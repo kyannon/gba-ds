@@ -2247,7 +2247,7 @@
    "id": "aw-us-pause-menu-home-only",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and the Controls tab's first row reads In-game pause menu: HOME key only (the clock's corner masked)",
+   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and the Controls tab's last row (UP twice from the first row, past the This game bar, wraps to it) reads In-game pause menu: HOME key only (the clock's corner masked)",
    "rules": [
     "GEN-23"
    ],
@@ -2293,6 +2293,22 @@
     ],
     [
      110,
+     "-"
+    ],
+    [
+     116,
+     "UP"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     124,
+     "UP"
+    ],
+    [
+     128,
      "-"
     ]
    ],
