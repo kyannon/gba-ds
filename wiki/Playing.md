@@ -19,7 +19,7 @@ GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS P
 | Y, or tap a game's star | Favorite on / off (favorites are listed first) |
 | Up from the first game | The sort bar: Left / Right, A to choose, Down to go back |
 | X, or tap the button left of Settings | Next view: list, two columns, three columns |
-| SELECT, or tap **Settings** | Settings (ROCKNIX: GBA DS in EmulationStation; BananaOS: GBA DS in its GBA list; Controls has Map Buttons and Hotkeys; System has [Save States](#save-states-shared-with-retroarch), RetroArch's State Folder, [GBA BIOS](#a-state-saved-with-a-gba-bios), Show ROM Path on Game List and Updates (Linux) or Folders, RetroAchievements sign-in, GBA BIOS, Show ROM Path on Game List and Updates (Android); Show ROM Path on Game List puts the selected game's folder and file name under the Play / Quit hints on the other screen) |
+| SELECT, or tap **Settings** | Settings (ROCKNIX: GBA DS in EmulationStation; BananaOS: GBA DS in its GBA list; Controls has Map Buttons and Hotkeys; System has [Save States](#save-states-shared-with-retroarch), RetroArch's State Folder, [GBA BIOS](#a-state-saved-with-a-gba-bios), Show ROM Path and Updates (Linux) or Folders, RetroAchievements sign-in, GBA BIOS, Show ROM Path and Updates (Android); Show ROM Path puts the selected game's folder and file name under the Play / Quit hints on the other screen, and the game's at the bottom of the other screen in the pause menu) |
 | B or HOME | Back to EmulationStation / the launcher |
 
 ## Resume points
@@ -65,7 +65,7 @@ GBA DS can update itself on ROCKNIX, BananaOS, the Stock Linux OS and Android. I
 
 ## The pause menu
 
-Tap the touchscreen, or press **HOME** (Android: **SELECT + START** together, or **BACK**). Both screens dim, the game and its sound pause, and the menu appears on the touchscreen. It has three pages; switch with **L1 / R1** or by tapping the tabs. While the menu is open, the top screen shows the time (24-hour, from the device's clock) at the top left and the battery level at the top right. The menu works by touch or with the D-pad and A; B, Start or HOME closes it.
+Tap the touchscreen, or press **HOME** (Android: **SELECT + START** together, or **BACK**). Both screens dim, the game and its sound pause, and the menu appears on the touchscreen. If a stray touch keeps pausing your game, set **In-game pause menu** to **HOME key only** (Settings > Controls, or the pause menu's Controls tab): then only HOME (and your menu buttons) opens it, and the quick bar's swipe and its Settings button still work. It has three pages; switch with **L1 / R1** or by tapping the tabs. While the menu is open, the top screen shows the time (24-hour, from the device's clock) at the top left and the battery level at the top right. The menu works by touch or with the D-pad and A; B, Start or HOME closes it.
 
 **Game**
 - **Resume**
@@ -111,9 +111,9 @@ Swipe up from the bottom edge of the touchscreen for the quick bar, or press **L
 
 When a game starts, a hint at the bottom of the touchscreen says **Swipe up for quick menu**; it slides away after 3 seconds, or as soon as you touch the screen (`quick_bar_hint = 0` in `gba-ds.cfg` turns it off; with the bar pinned it isn't shown).
 
-Swipe down, or tap anywhere off its buttons, to put the bar away (tap again for the pause menu). It also goes when the pause menu opens (HOME or your menu buttons), and after 5 seconds untouched.
+Swipe down, or tap anywhere off its buttons, to put the bar away (tap again for the pause menu, unless **In-game pause menu** is **HOME key only**). It also goes when the pause menu opens (HOME or your menu buttons), and after 5 seconds untouched.
 
-**The pin** (top right of the bar) keeps it up: tap it and it turns white. Pinned, the bar doesn't hide by itself, comes back when you leave the pause menu, and is up when you start a game; a tap outside it opens the pause menu. It stays pinned until you tap the pin again (`quick_bar_pinned` in `gba-ds.cfg`).
+**The pin** (top right of the bar) keeps it up: tap it and it turns white. Pinned, the bar doesn't hide by itself, comes back when you leave the pause menu, and is up when you start a game; a tap outside it opens the pause menu (not with **In-game pause menu** on **HOME key only**). It stays pinned until you tap the pin again (`quick_bar_pinned` in `gba-ds.cfg`).
 
 **Bug Report** (also in the pause menu: Extras > **Submit a Bug Report**) saves a bug report: a `.zip` in the `bug-reports` folder (`gba-ds/bug-reports/`, or `GBA DS/bug-reports/` on Android), named after the game and the date and time. First the game pauses and a keyboard comes up on the touchscreen for an optional note: what happened, and what you expected. Type it by touch, or with the D-pad and A (B deletes, X types a space, SELECT is Shift, START is Done); **Done** saves the report with the note, **Skip** (or B with nothing typed) without one. The report is of the moment you pressed the button, however long the note takes. It holds:
 - a save state of the game right then;
@@ -133,7 +133,7 @@ From these, what you did can be played back exactly, frame by frame. So when som
 | Top / left face buttons | Nothing (see [Changing the face buttons](#changing-the-face-buttons-for-a-game)) |
 | L1 / R1 | GBA L / R |
 | Start / Select | Start / Select |
-| HOME, or tap the touchscreen | Pause menu (Android: SELECT + START, or BACK) |
+| HOME, or tap the touchscreen | Pause menu (Android: SELECT + START, or BACK; the tap can be turned off: **In-game pause menu**) |
 | L2 (hold) | Rewind (another button can be chosen in [Hotkeys](#hotkeys)). HOME + L2 too |
 | L3 (press the left stick) | Quick bar (as swiping up; again to put it away) |
 | R2 (hold) | Fast-forward (default 3×; Fast Forward in Extras sets the speed or turns it off; another button can be chosen in [Hotkeys](#hotkeys)). HOME + R2 too |

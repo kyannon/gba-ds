@@ -59,7 +59,7 @@ Per-game keys: `swap`, `scale`, `map_scale`, `smooth`, `border_color`,
 `map_interval`, `custom_logos`, `pinball_live`, `rewind`,
 `rewind_seconds`, `fast_forward`, `ff_speed`, `ff_mute`, `ab_swap`, `show_fps`,
 `audio_latency`, `save_on_quit`, `auto_load`, and the new `brightness_top`,
-`brightness_bottom`, `left_stick_dpad`, `turbo_rate`, `rumble_strength`, `button_right`,
+`brightness_bottom`, `left_stick_dpad`, `pause_menu`, `turbo_rate`, `rumble_strength`, `button_right`,
 `button_bottom`, `button_top`, `button_left`, `button_l`, `button_r`, `button_dpad_up`,
 `button_dpad_down`, `button_dpad_left`, `button_dpad_right`. For all games only: folders,
 accounts, updates, `layout`, `touch_*`, `sway`, `vsync`, hotkeys,
@@ -100,7 +100,7 @@ returns one step. B/Back and HOME work as now.
 |---|---|
 | **Games** | Show all games: Supported only / All games (#54), Game name tags, Game folders (Android: choose; Linux: shown), Logo folder, Custom logos |
 | **Display** | Scale (game, second screen), Shader and strength, Brightness: top, Brightness: bottom (#56), Color correction, LCD ghosting, Scaling filter (Sharp, Smooth, Scale2x, Scale4x, hq2x, MMPX, xBR-lv2, xBR-lv3, OmniScale: issue #89), Swap screens, Screen shapes, Screen placement, Overlays and bezel, Border colour |
-| **Controls** | Map Buttons, Hotkeys, Left stick as D-pad (#57), Face buttons (#55), Turbo rate, Rumble strength (#83), GBA A/B swap, menu combo |
+| **Controls** | Map Buttons, Hotkeys, Left stick as D-pad (#57), Face buttons (#55), Turbo rate, Rumble strength (#83), In-game pause menu (#114), GBA A/B swap, menu combo |
 | **Speed and sound** | Show FPS, Performance, Frame buffer, Match display rate, Rewind and its length, Fast forward and its speed, Mute while fast forwarding (#109), Sound delay |
 | **Second screen** | Map on/off, Logo background, Map refresh, Pinball live view |
 | **Saves** | Save on quit, Auto-load, Save folder and type, GBA DS data folder |
@@ -182,6 +182,6 @@ second line, always visible on the four settings tabs.
 
 ## System: reset and delete
 
-System's layout (library.c `settings_geom`, slots from `row_slot` / `row_second`): Language (each press steps to the next language); Updates; room; Save States | RetroArch's State Folder; the OS's integration row; room; Reset | Delete. Left / Right switch between the two on a row, Up / Down go by slot. Every Settings page's help text is wrapped beside Back and centred on its height (`set_notes`); BananaOS's long text raises Back a little.
+System's layout (library.c `settings_geom`, slots from `row_slot` / `row_second`): Language (each press steps to the next language) | Updates; room; Save States | RetroArch's State Folder; the OS's integration row; room; Reset | Delete. Left / Right switch between the two on a row, Up / Down go by slot. Every Settings page's help text is wrapped beside Back and centred on its height (`set_notes`); BananaOS's long text raises Back a little.
 
 `Reset settings to defaults` (every key of the settings table removed from `prefs.cfg`, the in-memory values set from `config_defaults`, paths and other files untouched) and `Delete per-game settings` (every `*.cfg` in the state folder except prefs, library, hotkeys and update). Both use `confirmRow`: the first activation says "Are you sure?", the second acts; moving off the row or activating another cancels.
