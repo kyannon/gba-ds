@@ -108,7 +108,7 @@ $(OUT)/harness: tools/harness.c tools/png.c $(CORE_SRC) src/logo.c src/*.h $(RZS
 clean:
 	rm -rf build
 
-.PHONY: all tools clean module-check core host
+.PHONY: all tools clean module-check core host core-check
 
 # The second-screen module and the core it runs on, built with no SDL include path and linked
 # with no SDL library, then run (tools/module_check.c): it stays what a libretro core can compile
@@ -174,3 +174,35 @@ tools: $(if $(wildcard $(MGBA_PIC)/libmgba.a),$(OUT)/libretro-host)
 $(OUT)/libretro-host: tools/libretro_host.c tools/png.c src/*.h third_party/libretro/libretro.h $(RZSTD_OBJ)
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -Ithird_party/libretro $(SAN_FLAGS) -o $@ tools/libretro_host.c tools/png.c $(RZSTD_OBJ) $(ZLIB_A) -lpng -ldl -lpthread -lm
+
+# The core's checks (CI: .github/workflows/module.yml): it exports only retro_*, and the host plays
+# tests/libretro/gb-test-rom.txt on tools/make_gb_test_rom.py's ROMs as each kind of frontend does,
+# the serialize, run-ahead and netplay runs compared with the plain one, and a clock given to the
+# clock ROM's cartridge must reach the game and come back. The runs' folders are in
+# $(OUT)/core-check, their working directory (the core makes no file outside them)
+CHECK_DIR = $(abspath $(OUT))/core-check
+core-check: $(OUT)/$(CORE_NAME) $(OUT)/libretro-host
+	nm -D --defined-only $(OUT)/$(CORE_NAME) > $(OUT)/core-exports.txt || { echo "core-check: nm can't read $(OUT)/$(CORE_NAME)"; exit 1; }
+	! awk '{print $$3}' $(OUT)/core-exports.txt | grep -v '^retro_' || { echo "core-check: exports other than retro_* (above)"; exit 1; }
+	awk '{print $$3}' $(OUT)/core-exports.txt | grep -qx retro_run || { echo "core-check: retro_run isn't exported"; exit 1; }
+	python3 tools/make_gb_test_rom.py $(OUT)/gbtest
+	@mkdir -p $(CHECK_DIR) && cd $(CHECK_DIR) && n=0 && \
+	run() { \
+		name=$$1 rom=$$2; shift 2; \
+		$(abspath $(OUT))/libretro-host $(abspath $(OUT))/$(CORE_NAME) $(abspath $(OUT))/gbtest/$$rom - $$name \
+			--script $(abspath tests/libretro/gb-test-rom.txt) --gb "$$@" > $$name.log 2>&1 || \
+			{ cat $$name.log; echo "core-check: $$name failed ($(CHECK_DIR)/$$name.log)"; exit 1; }; \
+		n=$$((n + 1)); \
+	} && \
+	run plain gbads-test.gb && \
+	run serialize gbads-test.gb --mode serialize --compare plain && \
+	run runahead gbads-test.gb --mode runahead=2 --compare plain && \
+	run netplay gbads-test.gb --mode netplay=4 --compare plain && \
+	run preemptive gbads-test.gb --mode preemptive=2 && \
+	run second gbads-test.gb --mode second=2 && \
+	run second-drop gbads-test.gb --mode second=2 --drop-copy-every 89 && \
+	run rewind gbads-test.gb --mode rewind=60 --rewind-at 450 && \
+	run views-off gbads-test.gb --views off --no-swfb && \
+	run plain-gbc gbads-test.gbc && \
+	run clock gbads-test-clock.gb --rtc $(abspath $(OUT))/gbtest/gbads-test-clock.rtc && \
+	echo "core-check: $$n host runs passed"

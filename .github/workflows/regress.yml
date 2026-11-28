@@ -123,17 +123,33 @@ jobs:
           sudo apt-get install -y -qq cmake libpng-dev > /dev/null
           pip install --quiet --break-system-packages pillow
 
-      # mGBA and SDL2, built once per version of their settings
+      # mGBA and SDL2, built once per version of their settings, but not the core's
+      # PIC mGBA (a listed folder is archived whole: deps/mgba/* lists its entries, so
+      # one can be left out); module.yml restores this cache, with the same paths
       - uses: actions/cache@v4
         with:
           path: |
-            deps/mgba
+            deps/mgba/*
+            !deps/mgba/build-host-pic
             deps/SDL2
             deps/sdl-host
           key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh') }}
 
       - name: Build
         run: scripts/setup-host.sh > build.log 2>&1 || { tail -n 60 build.log; exit 1; }
+
+      # The core's PIC mGBA, built once per version of its settings, in a cache of its
+      # own. After Build: restored before it, deps/mgba would exist with no source and
+      # setup-host.sh wouldn't clone mGBA. setup-host.sh is in the key since a new clone
+      # is newer than the objects saved, which make would then build again.
+      - uses: actions/cache@v4
+        with:
+          path: deps/mgba/build-host-pic
+          key: host-pic-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'scripts/build-libretro.sh') }}
+
+      # (the libretro core and its host, for the cases' core check)
+      - name: The libretro core
+        run: scripts/build-libretro.sh host > core.log 2>&1 || { tail -n 60 core.log; exit 1; }
 
       - name: Which fixtures
         run: |

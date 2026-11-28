@@ -99,6 +99,10 @@
  *                          action between, and at least half the frames are such
  *   --option KEY=VALUE     a core option's value from the start
  *   --views on|off         whether the frontend presents views (default on)
+ *   --gb                   the game is a Game Boy or Game Boy Color one: T4
+ *                          expects the idle grey the app draws where the
+ *                          second screen shows nothing (GB-3; black with
+ *                          logoBlack)
  *   --no-phase, --no-context, --no-swfb, --no-save-dir, --no-system-dir
  *                          a frontend without GET_EXECUTION_PHASE,
  *                          GET_SAVESTATE_CONTEXT, GET_CURRENT_SOFTWARE_FRAMEBUFFER,
@@ -237,7 +241,7 @@ static struct {
 	int mode, ahead;     /* (ahead: runahead's, preemptive's, netplay's or second's N, rewind's K) */
 	const char* compare; /* --compare DIR */
 	const char* rtc;     /* --rtc FILE */
-	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign;
+	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign, gb;
 	long mapBy;     /* --map-by FRAME (0: none) */
 	long dropEvery; /* --drop-copy-every N (0: never) */
 	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
@@ -1058,9 +1062,10 @@ static uint32_t host_dimmed(uint32_t p) {
 /* T4 (docs/LIBRETRO.md, Frame layout): the last frame against the one shot
  * NAME's NAME.second (int32 kind, dim, w, h, then the picture) and NAME.game
  * (int32 240, 160, the game) make. The game at 2x in its half (gameBelow);
- * in the other, by the second screen's kind: nothing black, the HUD as it is,
- * the idle logo with no picture grey 0x303030 (with one, at 2 / sub: sub its
- * pixels to a GBA pixel, w / 240), any other picture at 2x centred on black;
+ * in the other, by the second screen's kind: nothing black (with --gb the
+ * idle grey 0x303030, or black with logoBlack), the HUD as it is, the idle
+ * logo with no picture grey 0x303030 (with one, at 2 / sub: sub its pixels
+ * to a GBA pixel, w / 240), any other picture at 2x centred on black;
  * dimmed as the app dims it (black at alpha 120: each channel c * 135 / 255).
  * mGBA's 0xXXBBGGRR to 0x00RRGGBB. The files are dir's; half: the second
  * screen's half alone. */
@@ -1090,7 +1095,8 @@ static void host_t4(const char* dir, const char* name, bool half) {
 		const uint32_t* spx = (const uint32_t*) (s + sizeof(head));
 		uint32_t* game = want + (gameBelow ? HALF : 0);
 		uint32_t* other = want + (gameBelow ? 0 : HALF);
-		uint32_t back = kind == SHOWN_LOGO && !w ? 0x303030 : 0;
+		bool black = testCfg && ((const Config*) testCfg)->logoBlack;
+		uint32_t back = (kind == SHOWN_LOGO && !w) || (kind == SHOWN_OFF && opt.gb && !black) ? 0x303030 : 0;
 		int x0 = (HOST_W - k * w) / 2, y0 = (HOST_H / 2 - k * h) / 2;
 		for (int y = 0; y < HOST_H / 2; ++y)
 			for (int x = 0; x < HOST_W; ++x) {
@@ -1958,6 +1964,7 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--rewind-at") && host_parse_at('b', v)) ++i;
 		else if (!strcmp(a, "--rzip")) opt.rzip = true;
 		else if (!strcmp(a, "--foreign")) opt.foreign = true;
+		else if (!strcmp(a, "--gb")) opt.gb = true;
 		else if (!strcmp(a, "--rtc") && v) opt.rtc = v, ++i;
 		else if (!strcmp(a, "--map-by") && v && (opt.mapBy = strtol(v, &end, 10)) >= 1 && !*end) ++i;
 		else if (!strcmp(a, "--drop-copy-every") && v && (opt.dropEvery = strtol(v, &end, 10)) >= 1 && !*end) ++i;
