@@ -2,6 +2,9 @@
 
 ## v1.6.6 (not yet released)
 
+### Second screen
+- **Logo background: Dark grey or Black** (issue #113). When the logo is all the second screen shows, it sits on a dark grey box the size of the game's screen. On OLED screens, such as the AYN Thor's, that grey glows against the black around it, so Settings > Second screen (and the pause menu's Map tab, for one game or all) now has **Logo background**: choose Black and the logo sits on black, still dimmed so you can tell the second screen is idle. A Game Boy game's plain grey second screen goes black too. Dark grey stays the default.
+
 ## v1.6.5 (2026-11-27)
 
 ### Widescreen patches
