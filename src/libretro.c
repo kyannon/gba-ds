@@ -60,7 +60,7 @@ static uint32_t framePx[CORE_W * CORE_H]; /* the frame, when the frontend lends 
 static int shownKind;                     /* the last frame's second screen (SHOWN_*), dimmed or not */
 static bool shownDim;
 static bool viewsCleared; /* the frontend presents no views, and the map is cleared */
-static unsigned audioRate; /* the sample rate the frontend was last told */
+static unsigned audioRate; /* the sample rate the frontend was last told (the game's at load: a copy isn't asked) */
 
 /* the battery save (RETRO_MEMORY_SAVE_RAM), and whether the game has it yet */
 static uint8_t saveRam[CORE_SAVE_SIZE];
@@ -329,11 +329,13 @@ static void core_views(void) {
  * sets its own once it runs, SOUNDBIAS: the frontend is told again, as mGBA's
  * libretro core tells it). Told from full frames only: run-ahead's
  * speculative frames reach a change first, and with the kept frames would
- * tell it back and forth until those reach it too. */
+ * tell it back and forth until those reach it too. Never from run-ahead's
+ * copy once it follows the first instance: its sound isn't heard, and
+ * RetroArch would take its rate for the game's. */
 static void core_audio(bool full) {
 	int16_t buf[2 * 1024];
 	size_t n;
-	if (full && emu_audio_rate(&emu) != audioRate) {
+	if (full && !copyLatched && emu_audio_rate(&emu) != audioRate) {
 		struct retro_system_av_info av;
 		retro_get_system_av_info(&av);
 		envCb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av);
@@ -791,6 +793,7 @@ bool retro_load_game(const struct retro_game_info* game) {
 	core_logo_start();
 	core_idle_picture();
 	core_input_descriptors();
+	audioRate = emu_audio_rate(&emu);
 	loaded = true, looping = false;
 	shownKind = SHOWN_OFF, shownDim = viewsCleared = false;
 	return true;

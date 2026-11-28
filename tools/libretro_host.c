@@ -155,8 +155,8 @@
  * trace: after the first frame_start since it next loaded a state, jump,
  * loaded STATE BLOCK n and new_subject (a load) or jump and restarted (a
  * reset), BLOCK the bytes of the block the first core's trace named at that
- * load, and each copy's startup load naming a block when the first core's
- * latest load did ("copy: ...").
+ * load, each copy's startup load naming a block when the first core's
+ * latest load did, and no SET_SYSTEM_AV_INFO from the copy ("copy: ...").
  *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
  * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
@@ -552,6 +552,8 @@ static bool host_set_av_info(const struct retro_system_av_info* av) {
 	       (unsigned) phase < 3 ? phases[phase] : "", hidden || videoOff ? " (hidden)" : "", av->timing.fps, av->timing.sample_rate);
 	if (memcmp(&av->geometry, &avInfo.geometry, sizeof(av->geometry)))
 		host_fail("video: SET_SYSTEM_AV_INFO at frame %ld changed the geometry", frameNo + 1);
+	if (inCopy) /* (RetroArch takes it, though only the first core's sound is heard) */
+		host_fail("copy: frame %ld: a SET_SYSTEM_AV_INFO from the second instance", frameNo + 1);
 	avInfo.timing = av->timing;
 	return true;
 }
