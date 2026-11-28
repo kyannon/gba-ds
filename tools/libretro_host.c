@@ -1,6 +1,9 @@
 /* A headless libretro frontend (discussion #75). It loads a core as RetroArch
  * does (dlopen RTLD_LAZY | RTLD_LOCAL, the environment, the callbacks, the
- * game by its path) and plays the game from an app trace or an input script,
+ * game by its path; a .zip unpacked as RetroArch unpacks one: in memory for a
+ * core that takes its game in memory and doesn't name zip among its
+ * extensions, into OUT_DIR/extract for one that takes a path and doesn't
+ * block extraction) and plays the game from an app trace or an input script,
  * so the GBA DS core's own trace can be compared with the app's, as
  * second-driver's is:
  *
@@ -43,9 +46,26 @@
  *                          N (1 to 12) frames ahead: each frame run RETAINED
  *                          and hidden, its state saved, N SPECULATIVE frames on
  *                          its keys (the last shown and heard), its state loaded
- *   --compare DIR          trace.txt and every NAME.second / NAME.game the same
- *                          as DIR's (another run's OUT_DIR), and frames.txt in
- *                          the plain and serialize modes; with runahead=N
+ *   --mode preemptive=N    RetroArch's preemptive frames (runahead.c), N (1 to
+ *                          12) states kept in RUNAHEAD_SAME_INSTANCE: on a
+ *                          frame whose keys differ from the last frame's, once
+ *                          N are kept, the oldest loaded and the N frames since
+ *                          run again on the new keys (REPLAY, hidden), each but
+ *                          the first after a save; then every frame's state
+ *                          saved and the frame run, shown; a load or a reset
+ *                          starts the count kept again
+ *   --mode netplay=N       netplay's rollback (netplay_frontend.c), N (1 to 60)
+ *                          frames: each frame's state saved (ROLLBACK_NETPLAY)
+ *                          and the frame run, shown; after every 30th frame the
+ *                          state of N frames back loaded and those frames run
+ *                          again on the keys they had (REPLAY, hidden), each
+ *                          after a save; never back past a load, a reset, a
+ *                          cheat, an option or the run's start
+ *   --compare DIR          trace.txt, every NAME.second / NAME.game and
+ *                          game.srm the same as DIR's (another run's OUT_DIR),
+ *                          and frames.txt in the plain, serialize and netplay
+ *                          modes (not with preemptive=N: its keys take effect
+ *                          frames early, by design); with runahead=N
  *                          T2c instead: the second screen's half shown at
  *                          frame t (kind, dim, picture, views) is DIR's at t,
  *                          and the game's half shown at frame t is DIR's
@@ -59,6 +79,13 @@
  *                          a frontend without GET_EXECUTION_PHASE,
  *                          GET_SAVESTATE_CONTEXT, GET_CURRENT_SOFTWARE_FRAMEBUFFER,
  *                          a save folder or a system folder
+ *   --rzip                 --dump-state's files as RetroArch writes a state
+ *                          file: a RASTATE's MEM block, in RZIP version 1 (zlib)
+ *   --map-by FRAME         the second screen shows a map (SHOWN_MAP) by FRAME,
+ *                          after the last load or reset before it ("map-by: ...")
+ *   --foreign              a core without the test hooks (mGBA's): no trace, no
+ *                          T4 or its views, kind -1 in frames.txt; its frames
+ *                          may be RGB565
  * Once FRAME frames have run (0: before the first), any number of times:
  *   --option-at FRAME:KEY=VALUE   a core option changed (before the next frame)
  *   --shot-at FRAME:NAME          a shot, as a trace's or a script's
@@ -68,6 +95,9 @@
  *                                 0 the startup load, else a player's)
  *   --expect-wram FRAME:OFFSET:HEX  the EWRAM byte at OFFSET is HEX in the
  *                                 bytes of a retro_serialize ("wram: ...")
+ *   --dump-state FRAME:FILE[:same-instance]  the bytes of a retro_serialize
+ *                                 (NORMAL, or RUNAHEAD_SAME_INSTANCE) into
+ *                                 FILE, before anything else at that frame
  * An action whose frame the run doesn't reach fails ("at: ...").
  *
  * Checks: T4 at each shot, the frame against the one NAME.second and
@@ -76,9 +106,9 @@
  * (with --views on the two screens' views before it, off one map with no
  * views before the first frame and none after); the sound, about each shown
  * frame's share of the sample rate in force for it (SET_SYSTEM_AV_INFO
- * changes it); in the serialize and runahead modes, a retro_serialize_size
+ * changes it); in the modes that save states, a retro_serialize_size
  * that stays the one first given ("size: ...") and states saved and loaded
- * ("runahead: ...").
+ * ("runahead: ...", "netplay: ..."); with --map-by, the map ("map-by: ...").
  *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
  * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
@@ -102,6 +132,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 
 #define HOST_W 480 /* the frame GET_CURRENT_SOFTWARE_FRAMEBUFFER offers */
@@ -109,7 +140,10 @@
 #define HOST_FILE_MAX (256u << 20) /* the largest state or save file read */
 #define HOST_OPTIONS 64
 #define HOST_AT_MAX 64
-#define HOST_AHEAD_MAX 12 /* RetroArch's MAX_RUNAHEAD_FRAMES */
+#define HOST_AHEAD_MAX 12        /* RetroArch's MAX_RUNAHEAD_FRAMES */
+#define HOST_ROLLBACK_MAX 60     /* netplay's NETPLAY_MAX_STALL_FRAMES */
+#define HOST_ROLLBACK_EVERY 30   /* (netplay=N: frames between rollbacks) */
+#define HOST_RZIP_CHUNK 131072u  /* rzip_stream.h's RZIP_DEFAULT_CHUNK_SIZE */
 
 /* the core's entry points */
 static struct {
@@ -145,13 +179,14 @@ static struct {
 } core;
 
 /* the frontend's options */
-enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD };
+enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD, MODE_PREEMPTIVE, MODE_NETPLAY };
 static struct {
 	long frames; /* (-1: no limit) */
 	const char* script;
-	int mode, ahead;     /* (ahead: runahead's N) */
+	int mode, ahead;     /* (ahead: runahead's, preemptive's or netplay's N) */
 	const char* compare; /* --compare DIR */
-	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir;
+	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign;
+	long mapBy; /* --map-by FRAME (0: none) */
 	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
 	int optionN;
 } opt = { .frames = -1, .views = true };
@@ -159,12 +194,13 @@ static struct {
 /* the --*-at actions, in the order given */
 typedef struct {
 	long frame;
-	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at, 'l' --load-at, 'w' --expect-wram */
+	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at, 'l' --load-at, 'w' --expect-wram, 'd' --dump-state */
 	const char* arg; /* KEY=VALUE, NAME, CODE, FILE or OFFSET:HEX */
 	unsigned index;  /* (a cheat's) */
 	size_t offset;   /* (--expect-wram's, and the byte) */
 	uint8_t byte;
 	bool done;
+	bool same; /* (--dump-state's :same-instance) */
 } HostAt;
 static HostAt at[HOST_AT_MAX];
 static int atN;
@@ -184,10 +220,17 @@ static int shots;
 static enum retro_savestate_context context = RETRO_SAVESTATE_CONTEXT_NORMAL;
 static enum retro_execution_phase phase = RETRO_EXECUTION_PHASE_RETAINED;
 static bool hidden;
-/* the serialize and runahead modes' state, retro_serialize_size bytes as
- * first given (RetroArch measures it once) */
+/* the states the serialize, runahead, preemptive and netplay modes keep:
+ * aheadSlots of retro_serialize_size bytes as first given (RetroArch
+ * measures it once) */
 static uint8_t* aheadState;
 static size_t aheadSize;
+static int aheadSlots = 1;
+static long kept;                           /* preemptive: frames run since a load or a reset */
+static uint32_t keyRing[HOST_ROLLBACK_MAX]; /* netplay: each frame's keys, in its state's slot */
+static long replays, replayed;              /* preemptive, netplay: replays, and the frames they ran */
+static long mapFrom, mapAt; /* --map-by: the last load or reset before it, and the first map shown after */
+static bool rgb565;         /* a --foreign core's frames are RGB565 */
 /* the frames after which a load, a reset, a cheat or an option changed the
  * game (T2c leaves out the frames whose run-ahead spans one) */
 static long* jumps;
@@ -240,6 +283,8 @@ static void host_fail(const char* fmt, ...) {
 }
 
 static uint32_t le32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t) p[3] << 24; }
+static unsigned le16(const uint8_t* p) { return p[0] | p[1] << 8; }
+static void le32_put(uint8_t* p, uint32_t v) { p[0] = v & 0xFF, p[1] = v >> 8 & 0xFF, p[2] = v >> 16 & 0xFF, p[3] = v >> 24; }
 
 static uint8_t* host_read_file(const char* path, size_t* n) {
 	FILE* f = fopen(path, "rb");
@@ -417,7 +462,12 @@ static bool host_environment(unsigned cmd, void* data) {
 		if (opt.noSaveDir) return false;
 		*(const char**) data = saveDir;
 		return true;
-	case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: return *(const enum retro_pixel_format*) data == RETRO_PIXEL_FORMAT_XRGB8888;
+	case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: {
+		enum retro_pixel_format f = *(const enum retro_pixel_format*) data;
+		if (f != RETRO_PIXEL_FORMAT_XRGB8888 && !(opt.foreign && f == RETRO_PIXEL_FORMAT_RGB565)) return false;
+		rgb565 = f == RETRO_PIXEL_FORMAT_RGB565;
+		return true;
+	}
 	case RETRO_ENVIRONMENT_GET_LOG_INTERFACE: ((struct retro_log_callback*) data)->log = host_log; return true;
 	case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION: *(unsigned*) data = 2; return true;
 	case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: return host_set_options(data);
@@ -487,13 +537,20 @@ static void host_check_views(void) {
 
 static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 	static bool told;
-	host_check_views();
+	if (!opt.foreign) host_check_views();
 	if (!data || hidden) return; /* (the frame before, again; or one RetroArch drops) */
-	if (w > frameMaxW || h > frameMaxH || pitch < w * sizeof(*frame)) {
+	if (w > frameMaxW || h > frameMaxH || pitch < w * (rgb565 ? 2 : sizeof(*frame))) {
 		if (!told) told = true, host_fail("video: a %ux%u frame (pitch %zu), outside the core's %ux%u", w, h, pitch, frameMaxW, frameMaxH);
 		return;
 	}
-	for (unsigned y = 0; y < h; ++y) memcpy(frame + (size_t) y * w, (const uint8_t*) data + y * pitch, w * sizeof(*frame));
+	for (unsigned y = 0; y < h; ++y) {
+		const uint8_t* row = (const uint8_t*) data + y * pitch;
+		if (!rgb565) memcpy(frame + (size_t) y * w, row, w * sizeof(*frame));
+		for (unsigned x = 0; rgb565 && x < w; ++x) { /* (to 0x00RRGGBB) */
+			unsigned p = le16(row + 2 * x);
+			frame[(size_t) y * w + x] = (p >> 8 & 0xF8) << 16 | (p >> 3 & 0xFC) << 8 | (p << 3 & 0xF8);
+		}
+	}
 	frameW = w, frameH = h;
 	++framesShown;
 	framesLent += data == swfb;
@@ -511,6 +568,7 @@ static int16_t host_input_state(unsigned port, unsigned device, unsigned index, 
 /* ---- What a trace or a script asks for */
 
 static void host_due(bool shots);
+static void host_dumps(void);
 
 /* a load, a reset, a cheat or an option after frameNo frames */
 static void host_jumped(void) {
@@ -518,26 +576,29 @@ static void host_jumped(void) {
 	if (grown) jumps = grown, jumps[jumpN++] = frameNo;
 }
 
-/* the state saved as RetroArch's run-ahead saves it: in RUNAHEAD_SAME_INSTANCE,
- * into the retro_serialize_size bytes first given */
-static bool host_ahead_save(void) {
+/* a state saved as RetroArch's run-ahead, preemptive frames and netplay save
+ * one: in context c, into slot's retro_serialize_size bytes as first given */
+static bool host_ahead_save(int slot, enum retro_savestate_context c) {
 	static bool toldSize, told;
 	size_t n = core.serializeSize();
-	if (!aheadSize && n && (aheadState = malloc(n))) aheadSize = n;
+	if (!aheadSize && n && (aheadState = calloc((size_t) aheadSlots, n))) aheadSize = n;
 	if (aheadSize && n != aheadSize && !toldSize)
 		toldSize = true, host_fail("size: frame %ld: retro_serialize_size %zu, first %zu", frameNo + 1, n, aheadSize);
-	context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
-	bool ok = aheadSize && core.serialize(aheadState, aheadSize);
+	context = c;
+	bool ok = aheadSize && core.serialize(aheadState + (size_t) slot * aheadSize, aheadSize);
 	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
-	if (!ok && !told) told = true, host_fail("runahead: frame %ld: retro_serialize of %zu bytes failed", frameNo + 1, aheadSize);
+	if (!ok && !told)
+		told = true, host_fail("%s: frame %ld: retro_serialize of %zu bytes failed", opt.mode == MODE_NETPLAY ? "netplay" : "runahead", frameNo + 1, aheadSize);
 	return ok;
 }
-static void host_ahead_load(void) {
+static bool host_ahead_load(int slot, enum retro_savestate_context c) {
 	static bool told;
-	context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
-	bool ok = core.unserialize(aheadState, aheadSize);
+	context = c;
+	bool ok = aheadSize && core.unserialize(aheadState + (size_t) slot * aheadSize, aheadSize);
 	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
-	if (!ok && !told) told = true, host_fail("runahead: frame %ld: retro_unserialize of %zu bytes failed", frameNo + 1, aheadSize);
+	if (!ok && !told)
+		told = true, host_fail("%s: frame %ld: retro_unserialize of %zu bytes failed", opt.mode == MODE_NETPLAY ? "netplay" : "runahead", frameNo + 1, aheadSize);
+	return ok;
 }
 
 /* RetroArch's run-ahead in one instance (runahead.c): the frame kept
@@ -548,7 +609,7 @@ static void host_run_ahead(void) {
 	hidden = true;
 	core.run();
 	hidden = false;
-	if (!host_ahead_save()) return;
+	if (!host_ahead_save(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE)) return;
 	phase = RETRO_EXECUTION_PHASE_SPECULATIVE;
 	for (int i = 1; i <= opt.ahead; ++i) {
 		hidden = i < opt.ahead;
@@ -556,7 +617,72 @@ static void host_run_ahead(void) {
 	}
 	hidden = false;
 	phase = RETRO_EXECUTION_PHASE_RETAINED;
-	host_ahead_load();
+	host_ahead_load(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE);
+}
+
+/* RetroArch's preemptive frames (runahead.c preempt_run): N states kept, the
+ * oldest at start. On a frame whose keys differ from the last frame's, once
+ * N are kept, the oldest loaded and the N frames since run again on this
+ * frame's keys (REPLAY, hidden), each but the first after a save into its
+ * slot; then this frame's state saved into start's slot and the frame run,
+ * kept and shown. (Its context: RUNAHEAD_SAME_INSTANCE, runahead.c
+ * preempt_init.) */
+static void host_preemptive(void) {
+	static uint32_t last; /* (RetroArch's joypad_state, zeroed) */
+	static int start;
+	const enum retro_savestate_context c = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+	bool dirty = keys != last;
+	last = keys;
+	if (dirty && kept >= opt.ahead) {
+		hidden = true;
+		if (host_ahead_load(start, c)) {
+			phase = RETRO_EXECUTION_PHASE_REPLAY;
+			core.run();
+			for (int i = (start + 1) % opt.ahead; i != start; i = (i + 1) % opt.ahead) {
+				host_ahead_save(i, c);
+				core.run();
+			}
+			phase = RETRO_EXECUTION_PHASE_RETAINED;
+			++replays, replayed += opt.ahead;
+		}
+		hidden = false;
+	}
+	host_ahead_save(start, c);
+	start = (start + 1) % opt.ahead;
+	core.run();
+	++kept;
+}
+
+/* Netplay's rollback (netplay_frontend.c), N frames: each frame's state saved
+ * before it (ROLLBACK_NETPLAY, in slot frameNo % N) and the frame run, kept
+ * and shown. After every 30th, as when a peer's input comes late, the state
+ * of N frames back loaded and those frames run again on the keys they had
+ * (REPLAY, hidden), each after a save, as netplay keeps the states it
+ * replays. Never back past a load, a reset, a cheat or an option (netplay
+ * replays from the states they make), nor past the run's start. */
+static void host_netplay(void) {
+	const enum retro_savestate_context c = RETRO_SAVESTATE_CONTEXT_ROLLBACK_NETPLAY;
+	long t = frameNo + 1, back = opt.ahead; /* (this frame's number; the frames replayed) */
+	uint32_t now = keys;
+	host_ahead_save((int) (frameNo % opt.ahead), c);
+	keyRing[frameNo % opt.ahead] = keys;
+	core.run();
+	if (t % HOST_ROLLBACK_EVERY) return;
+	long from = jumpN ? jumps[jumpN - 1] : 0; /* (the frames run before the oldest state it may load) */
+	if (t - from < back) back = t - from;
+	hidden = true;
+	if (host_ahead_load((int) ((t - back) % opt.ahead), c)) {
+		phase = RETRO_EXECUTION_PHASE_REPLAY;
+		for (long f = t - back; f < t; ++f) { /* (f: the frames run before it) */
+			host_ahead_save((int) (f % opt.ahead), c);
+			keys = keyRing[f % opt.ahead];
+			core.run();
+		}
+		phase = RETRO_EXECUTION_PHASE_RETAINED;
+		++replays, replayed += back;
+	}
+	hidden = false;
+	keys = now;
 }
 
 static void host_frame(uint32_t k) {
@@ -564,21 +690,33 @@ static void host_frame(uint32_t k) {
 	keys = k;
 	host_due(false);
 	if (opt.mode == MODE_RUNAHEAD) host_run_ahead();
+	else if (opt.mode == MODE_PREEMPTIVE) host_preemptive();
+	else if (opt.mode == MODE_NETPLAY) host_netplay();
 	else {
 		core.run();
-		if (opt.mode == MODE_SERIALIZE && host_ahead_save()) host_ahead_load();
+		if (opt.mode == MODE_SERIALIZE && host_ahead_save(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE))
+			host_ahead_load(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE);
 	}
 	++frameNo;
 	if (framesShown != shown) {
 		bool dim = false;
 		audioWant += avInfo.timing.sample_rate / (16777216.0 / 280896.0);
-		int kind = core.testShown(&dim);
+		int kind = opt.foreign ? -1 : core.testShown(&dim);
+		if (kind == SHOWN_MAP && frameNo <= opt.mapBy && !mapAt) mapAt = frameNo;
 		size_t n = (size_t) frameW * (frameH / 2) * sizeof(*frame);
 		const uint8_t* half[2] = { (const uint8_t*) frame, (const uint8_t*) frame + n };
 		fprintf(framesF, "%ld %x %d %d %08lx %08lx %u\n", frameNo, (unsigned) keys, kind, dim, crc32(0, half[gameBelow], (uInt) n),
 		        crc32(0, half[!gameBelow], (uInt) n), viewN);
 	}
+	host_dumps();
 	host_due(true);
+}
+
+/* a load or a reset: preemptive frames keep states again from none
+ * (CMD_EVENT_PREEMPT_RESET_BUFFER), and --map-by looks for a map after it */
+static void host_game_changed(void) {
+	kept = 0;
+	if (frameNo < opt.mapBy) mapFrom = frameNo, mapAt = 0;
 }
 
 static void host_load(const char* path) {
@@ -588,6 +726,7 @@ static void host_load(const char* path) {
 	uint8_t* b = host_state_file(path, &n, &why);
 	if (b && !core.unserialize(b, n)) why = "retro_unserialize refused it";
 	if (why) host_fail("load: %s: %s", path, why);
+	else host_game_changed();
 	free(b);
 }
 
@@ -600,6 +739,64 @@ static void host_expect_wram(size_t offset, uint8_t want) {
 	else if (pos >= n) host_fail("wram: frame %ld: a %zu-byte state has no EWRAM 0x%zX", frameNo, n, offset);
 	else if (b[pos] != want) host_fail("wram: frame %ld: EWRAM 0x%zX is %02X, not %02X", frameNo, offset, b[pos], want);
 	free(b);
+}
+
+/* A state file as RetroArch writes one (task_save.c, rzip_stream.c): a
+ * RASTATE, version 1, of the MEM block (name, u32 size, the bytes padded to
+ * 8) and END, in RZIP version 1: 131072-byte chunks, each a u32 size and a
+ * zlib stream at level 6. NULL on failure. */
+static uint8_t* host_rzip(const uint8_t* b, size_t n, size_t* outN) {
+	size_t ra = 8 + 8 + ((n + 7) & ~(size_t) 7) + 8, chunks = (ra + HOST_RZIP_CHUNK - 1) / HOST_RZIP_CHUNK, at = 20;
+	uint8_t* s = calloc(1, ra);
+	uint8_t* z = s ? malloc(20 + chunks * (4 + compressBound(HOST_RZIP_CHUNK))) : NULL;
+	if (!z) {
+		free(s);
+		return NULL;
+	}
+	memcpy(s, "RASTATE", 7), s[7] = 1, memcpy(s + 8, "MEM ", 4), le32_put(s + 12, (uint32_t) n), memcpy(s + 16, b, n);
+	memcpy(s + ra - 8, "END ", 4);
+	memcpy(z, "#RZIPv", 6), z[6] = 1, z[7] = '#';
+	le32_put(z + 8, HOST_RZIP_CHUNK), le32_put(z + 12, (uint32_t) ra), le32_put(z + 16, (uint32_t) ((uint64_t) ra >> 32));
+	for (size_t i = 0; i < chunks; ++i) {
+		size_t in = ra - i * HOST_RZIP_CHUNK < HOST_RZIP_CHUNK ? ra - i * HOST_RZIP_CHUNK : HOST_RZIP_CHUNK;
+		uLongf len = compressBound(HOST_RZIP_CHUNK);
+		if (compress2(z + at + 4, &len, s + i * HOST_RZIP_CHUNK, in, 6) != Z_OK) {
+			free(s), free(z);
+			return NULL;
+		}
+		le32_put(z + at, (uint32_t) len);
+		at += 4 + len;
+	}
+	free(s);
+	*outN = at;
+	return z;
+}
+
+/* --dump-state: a retro_serialize's bytes now (NORMAL, or with same
+ * RUNAHEAD_SAME_INSTANCE: a run-ahead state) into path; with --rzip as
+ * RetroArch writes a state file */
+static void host_dump(const char* path, bool same) {
+	size_t n = core.serializeSize(), outN = n;
+	uint8_t* b = n ? malloc(n) : NULL;
+	context = same ? RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE : RETRO_SAVESTATE_CONTEXT_NORMAL;
+	bool ok = b && core.serialize(b, n);
+	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
+	uint8_t* out = ok && opt.rzip ? host_rzip(b, n, &outN) : b;
+	FILE* f = ok && out ? fopen(path, "wb") : NULL;
+	bool written = f && fwrite(out, 1, outN, f) == outN;
+	if (f) written &= !fclose(f);
+	if (!ok) host_fail("dump: frame %ld: retro_serialize gave no state (%zu bytes)", frameNo, n);
+	else if (!written) host_fail("dump: frame %ld: can't write %s", frameNo, path);
+	else printf("libretro-host: after frame %ld: dump-state %s (%zu bytes%s)\n", frameNo, path, n, opt.rzip ? ", in a RetroArch state file" : "");
+	if (out != b) free(out);
+	free(b);
+}
+
+/* the --dump-state dumps due now (frameNo frames run): at that frame, before
+ * anything else (a load among them) */
+static void host_dumps(void) {
+	for (int i = 0; i < atN; ++i)
+		if (at[i].what == 'd' && !at[i].done && at[i].frame == frameNo) at[i].done = true, host_dump(at[i].arg, at[i].same);
 }
 
 static uint32_t host_xrgb(uint32_t p) { return (p & 0xFF) << 16 | (p & 0xFF00) | (p >> 16 & 0xFF); }
@@ -667,7 +864,7 @@ static void host_t4(const char* name) {
 static void host_shot(const char* shot) {
 	char name[200], path[PATH_MAX + 256];
 	const char* slash = strrchr(shot, '/');
-	core.testShot(shot);
+	if (!opt.foreign) core.testShot(shot);
 	++shots;
 	snprintf(name, sizeof(name), "%s", slash ? slash + 1 : shot);
 	if (strrchr(name, '.')) *strrchr(name, '.') = 0;
@@ -681,7 +878,7 @@ static void host_shot(const char* shot) {
 	snprintf(path, sizeof(path), "%s/%s.frame.png", outDir, name);
 	if (!px || !write_png(path, px, (int) frameW, (int) frameH, (int) frameW)) host_fail("shot: can't write %s", path);
 	free(px);
-	host_t4(name);
+	if (!opt.foreign) host_t4(name);
 }
 
 /* --option-at's KEY=VALUE, the frame after this on; the game's half follows
@@ -697,10 +894,12 @@ static void host_option_at(const char* kv) {
 static void host_reset(void) {
 	core.reset();
 	host_jumped();
+	host_game_changed();
 }
 
 static const char* host_at_name(char what) {
-	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : what == 'l' ? "load" : what == 'w' ? "expect-wram" : "reset";
+	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : what == 'l' ? "load" : what == 'w' ? "expect-wram" :
+	       what == 'd' ? "dump-state" : "reset";
 }
 
 /* The --*-at actions due now (frameNo frames run): the shots (of the frame
@@ -708,7 +907,7 @@ static const char* host_at_name(char what) {
 static void host_due(bool shots) {
 	for (int i = 0; i < atN; ++i) {
 		HostAt* a = &at[i];
-		if (a->done || a->frame != frameNo || (a->what == 's') != shots) continue;
+		if (a->done || a->frame != frameNo || a->what == 'd' || (a->what == 's') != shots) continue;
 		a->done = true;
 		if (a->what == 's') host_shot(a->arg);
 		else if (a->what == 'o') host_option_at(a->arg);
@@ -742,18 +941,34 @@ static bool host_parse_at(char what, const char* v) {
 		if (end == hex || *end || byte > 0xFF) return false;
 		a->offset = offset, a->byte = (uint8_t) byte;
 	}
+	if (what == 'd') { /* (FILE:same-instance: argv's string, which a program may change, cut before it) */
+		size_t len = strlen(a->arg), sl = strlen(":same-instance");
+		if ((a->same = len > sl && !strcmp(a->arg + len - sl, ":same-instance"))) ((char*) a->arg)[len - sl] = 0;
+	}
 	++atN;
 	return true;
 }
 
-/* --mode's plain, serialize or runahead=N */
+/* --mode's plain, serialize, runahead=N, preemptive=N or netplay=N */
 static bool host_parse_mode(const char* v) {
-	char* end = NULL;
-	long n = !strncmp(v, "runahead=", 9) ? strtol(v + 9, &end, 10) : 0;
+	static const struct {
+		const char* name;
+		int mode, max;
+	} withN[] = { { "runahead=", MODE_RUNAHEAD, HOST_AHEAD_MAX }, { "preemptive=", MODE_PREEMPTIVE, HOST_AHEAD_MAX }, { "netplay=", MODE_NETPLAY, HOST_ROLLBACK_MAX } };
 	if (!strcmp(v, "plain")) opt.mode = MODE_PLAIN;
 	else if (!strcmp(v, "serialize")) opt.mode = MODE_SERIALIZE;
-	else if (n >= 1 && n <= HOST_AHEAD_MAX && !*end) opt.mode = MODE_RUNAHEAD, opt.ahead = (int) n;
-	else return false;
+	else {
+		for (size_t i = 0; i < sizeof(withN) / sizeof(*withN); ++i) {
+			size_t len = strlen(withN[i].name);
+			char* end;
+			if (strncmp(v, withN[i].name, len)) continue;
+			long n = strtol(v + len, &end, 10);
+			if (n < 1 || n > withN[i].max || *end) return false;
+			opt.mode = withN[i].mode, opt.ahead = (int) n;
+			return true;
+		}
+		return false;
+	}
 	return true;
 }
 
@@ -1017,17 +1232,29 @@ static void host_t2c(const char* dir) {
 	free(p), free(o);
 }
 
-/* --compare: the trace and the shots; frames.txt too where the same frames
- * are shown (plain, serialize), else T2c */
+/* game.srm the same bytes as DIR's, where either run wrote one; whether one did */
+static bool host_compare_srm(const char* dir) {
+	char a[PATH_MAX + 16], b[PATH_MAX + 16];
+	struct stat st;
+	snprintf(a, sizeof(a), "%s/game.srm", outDir);
+	snprintf(b, sizeof(b), "%s/game.srm", dir);
+	if (stat(a, &st) && stat(b, &st)) return false;
+	host_compare_file(dir, "game.srm");
+	return true;
+}
+
+/* --compare: the trace, the shots and game.srm; frames.txt too where the
+ * same frames are shown (plain, serialize, netplay), else T2c */
 static void host_compare(const char* dir) {
 	long lines = host_compare_lines(dir, "trace.txt");
 	int files = host_compare_shots(dir);
+	const char* srm = host_compare_srm(dir) ? ", game.srm" : "";
 	if (opt.mode == MODE_RUNAHEAD) {
-		printf("libretro-host: compare: trace.txt (%ld lines) and %d shot files against %s\n", lines, files, dir);
+		printf("libretro-host: compare: trace.txt (%ld lines), %d shot files%s against %s\n", lines, files, srm, dir);
 		host_t2c(dir);
 	} else {
 		long frames = host_compare_lines(dir, "frames.txt");
-		printf("libretro-host: compare: trace.txt (%ld lines), %d shot files and frames.txt (%ld lines) against %s\n", lines, files, frames, dir);
+		printf("libretro-host: compare: trace.txt (%ld lines), %d shot files%s and frames.txt (%ld lines) against %s\n", lines, files, srm, frames, dir);
 	}
 }
 
@@ -1036,11 +1263,11 @@ static void host_compare(const char* dir) {
 static int host_usage(const char* me) {
 	fprintf(stderr,
 	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N]\n"
-	        "       [--mode plain|serialize|runahead=N] [--compare DIR]\n"
+	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N] [--compare DIR]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
-	        "       [--no-system-dir] [--option-at FRAME:KEY=VALUE]... [--shot-at FRAME:NAME]...\n"
-	        "       [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
-	        "       [--expect-wram FRAME:OFFSET:HEX]...\n",
+	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--foreign] [--option-at FRAME:KEY=VALUE]...\n"
+	        "       [--shot-at FRAME:NAME]... [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
+	        "       [--expect-wram FRAME:OFFSET:HEX]... [--dump-state FRAME:FILE[:same-instance]]...\n",
 	        me);
 	return 2;
 }
@@ -1085,11 +1312,103 @@ static bool host_core_symbols(void* dl, const char* path) {
 	HOST_SYM(getRegion, "retro_get_region");
 	HOST_SYM(getMemoryData, "retro_get_memory_data");
 	HOST_SYM(getMemorySize, "retro_get_memory_size");
+	if (opt.foreign) return true; /* (no test hooks) */
 	HOST_SYM(testConfig, "retro_gbads_test_config");
 	HOST_SYM(testTrace, "retro_gbads_test_trace");
 	HOST_SYM(testShot, "retro_gbads_test_shot");
 	HOST_SYM(testShown, "retro_gbads_test_shown");
 	return true;
+}
+
+/* whether name's extension (name: len characters) is one of exts's ("gba|gb|...") */
+static bool host_ext_in(const char* name, size_t len, const char* exts) {
+	const char* dot = NULL;
+	for (size_t i = 0; i < len; ++i)
+		if (name[i] == '.') dot = name + i;
+	size_t n = dot ? (size_t) (name + len - dot - 1) : 0;
+	for (const char* e = exts; dot && e; e = strchr(e, '|') ? strchr(e, '|') + 1 : NULL)
+		if (strcspn(e, "|") == n && !strncasecmp(e, dot + 1, n)) return true;
+	return false;
+}
+
+/* the first file in a zip (z, n bytes; its central directory) with an
+ * extension in exts, stored or deflated; NULL if none. name (nameSize bytes,
+ * or NULL): its file name without its folders */
+static uint8_t* host_unzip(const uint8_t* z, size_t n, const char* exts, size_t* outN, char* name, size_t nameSize) {
+	size_t end = n >= 22 ? n - 22 : 0, at;
+	while (end && le32(z + end) != 0x06054b50) --end;
+	if (n < 22 || le32(z + end) != 0x06054b50) return NULL;
+	at = le32(z + end + 16);
+	for (unsigned i = le16(z + end + 10); i-- && at + 46 <= n && le32(z + at) == 0x02014b50;) {
+		const uint8_t* c = z + at;
+		size_t nameN = le16(c + 28), packed = le32(c + 20), size = le32(c + 24), local = le32(c + 42);
+		unsigned method = le16(c + 10);
+		at += 46 + nameN + le16(c + 30) + le16(c + 32);
+		if (at > n || !host_ext_in((const char*) c + 46, nameN, exts)) continue;
+		const char *s = (const char*) c + 46, *base = s;
+		for (size_t k = 0; k < nameN; ++k)
+			if (s[k] == '/') base = s + k + 1;
+		if (name) snprintf(name, nameSize, "%.*s", (int) (s + nameN - base), base);
+		size_t data = local + 30 <= n ? local + 30 + le16(z + local + 26) + le16(z + local + 28) : n;
+		uint8_t* out = data <= n && packed <= n - data && size && size <= HOST_FILE_MAX && (method == 0 || method == 8) ? malloc(size) : NULL;
+		bool ok = false;
+		if (out && method == 0) ok = packed == size, memcpy(out, z + data, packed < size ? packed : size);
+		else if (out) {
+			z_stream s = { .next_in = (Bytef*) (z + data), .avail_in = (uInt) packed, .next_out = out, .avail_out = (uInt) size };
+			ok = inflateInit2(&s, -MAX_WBITS) == Z_OK && inflate(&s, Z_FINISH) == Z_STREAM_END && s.total_out == size;
+			inflateEnd(&s);
+		}
+		if (!ok) free(out), out = NULL;
+		*outN = ok ? size : 0;
+		return out;
+	}
+	return NULL;
+}
+
+/* ROM's bytes for a core that takes them in memory; a .zip the core's
+ * extensions don't name unpacked as RetroArch unpacks one
+ * (file_archive_extract_file): the first file in it with one they name */
+static uint8_t* host_rom(const char* path, const char* exts, size_t* n) {
+	size_t len = strlen(path), zipN = 0;
+	uint8_t* b = host_read_file(path, &zipN);
+	*n = zipN;
+	if (!b || !exts || host_ext_in(path, len, exts) || !host_ext_in(path, len, "zip")) return b;
+	uint8_t* rom = host_unzip(b, zipN, exts, n, NULL, 0);
+	free(b);
+	if (!rom) fprintf(stderr, "libretro-host: %s holds no file the core takes (%s)\n", path, exts);
+	return rom;
+}
+
+/* a .zip for a core that takes a path and doesn't block extraction, as
+ * RetroArch gives it (content_file_extract_from_archive): the file in it
+ * written into a folder of its own (dir/extract), removed after the core's
+ * deinit; a .7z goes to the core as it is */
+static char extracted[PATH_MAX + 300];
+static void host_extract_remove(void) {
+	if (!extracted[0]) return;
+	remove(extracted);
+	*strrchr(extracted, '/') = 0;
+	remove(extracted);
+	extracted[0] = 0;
+}
+static bool host_extract(const char* path, const char* exts, const char* dir) {
+	size_t zipN = 0, n = 0;
+	char name[256] = "", folder[PATH_MAX + 16];
+	if (!host_ext_in(path, strlen(path), "zip")) return true;
+	uint8_t* z = host_read_file(path, &zipN);
+	uint8_t* rom = z ? host_unzip(z, zipN, exts, &n, name, sizeof(name)) : NULL;
+	free(z);
+	snprintf(folder, sizeof(folder), "%s/extract", dir);
+	snprintf(extracted, sizeof(extracted), "%s/%s", folder, name);
+	FILE* f = rom && name[0] && host_dir(folder) ? fopen(extracted, "wb") : NULL;
+	bool ok = f && fwrite(rom, 1, n, f) == n;
+	if (f && fclose(f)) ok = false;
+	free(rom);
+	if (!ok) {
+		fprintf(stderr, "libretro-host: can't extract %s into %s\n", path, folder);
+		host_extract_remove();
+	}
+	return ok;
 }
 
 /* the settings of the trace's first open line (config-N.bin) to the core */
@@ -1159,12 +1478,25 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--reset-at") && host_parse_at('r', v)) ++i;
 		else if (!strcmp(a, "--load-at") && host_parse_at('l', v)) ++i;
 		else if (!strcmp(a, "--expect-wram") && host_parse_at('w', v)) ++i;
+		else if (!strcmp(a, "--dump-state") && host_parse_at('d', v)) ++i;
+		else if (!strcmp(a, "--rzip")) opt.rzip = true;
+		else if (!strcmp(a, "--foreign")) opt.foreign = true;
+		else if (!strcmp(a, "--map-by") && v && (opt.mapBy = strtol(v, &end, 10)) >= 1 && !*end) ++i;
 		else {
 			fprintf(stderr, "libretro-host: %s%s%s: not an option, or not a value it takes\n", a, v ? " " : "", v ? v : "");
 			return host_usage(argv[0]);
 		}
 	}
 	if (posN < 4 || !strcmp(pos[2], "-") != !!opt.script) return host_usage(argv[0]);
+	if (opt.compare && (opt.foreign || opt.mode == MODE_PREEMPTIVE)) {
+		fprintf(stderr, "libretro-host: --compare: not with --foreign or --mode preemptive=N\n");
+		return 2;
+	}
+	if (opt.mapBy && opt.foreign) {
+		fprintf(stderr, "libretro-host: --map-by: not with --foreign (no test hooks)\n");
+		return 2;
+	}
+	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY) aheadSlots = opt.ahead;
 	const char* corePath = pos[0];
 	const char* romPath = pos[1];
 	const char* traceDir = strcmp(pos[2], "-") ? pos[2] : NULL;
@@ -1209,21 +1541,26 @@ int main(int argc, char** argv) {
 			return 2;
 		}
 	optionsUpdated = false;
-	if (traceDir && !host_test_config(traceDir)) return 2;
+	if (traceDir && !opt.foreign && !host_test_config(traceDir)) return 2;
 	if (!traceDir) {
 		HostOption* screens = host_option("gbads_screens");
 		gameBelow = screens && !strcmp(screens->value, "game_bottom");
 	}
-	core.testTrace(outDir);
+	if (!opt.foreign) core.testTrace(outDir);
 	struct retro_game_info game = { romPath };
 	size_t romN = 0;
-	if (!si.need_fullpath && !(game.data = host_read_file(romPath, &romN))) {
+	if (si.need_fullpath && !si.block_extract) {
+		if (!host_extract(romPath, si.valid_extensions, real)) return 2;
+		if (extracted[0]) game.path = extracted;
+	}
+	if (!si.need_fullpath && !(game.data = host_rom(romPath, si.valid_extensions, &romN))) {
 		fprintf(stderr, "libretro-host: can't read %s\n", romPath);
 		return 2;
 	}
 	game.size = romN;
 	if (!core.loadGame(&game)) {
 		fprintf(stderr, "libretro-host: %s didn't load %s\n", corePath, romPath);
+		host_extract_remove();
 		return 2;
 	}
 	core.setVideoRefresh(host_video);
@@ -1241,10 +1578,16 @@ int main(int argc, char** argv) {
 	       avInfo.timing.sample_rate, optionN, inputDescriptors);
 	if (savePath && !host_save_ram(savePath)) return 2;
 
+	host_dumps();
 	int rc = traceDir ? host_play_trace(traceDir) : host_play_script(opt.script);
 	if (!rc) host_due(false); /* (the last frame's, before the game is unloaded) */
 	for (int i = 0; !rc && i < atN; ++i)
-		if (!at[i].done) host_fail("at: --%s-at %ld: the run ended after %ld frames", host_at_name(at[i].what), at[i].frame, frameNo);
+		if (!at[i].done)
+			host_fail("at: --%s%s %ld: the run ended after %ld frames", host_at_name(at[i].what), strchr("wd", at[i].what) ? "" : "-at", at[i].frame, frameNo);
+	if (opt.mapBy && !mapAt) host_fail("map-by: no map (SHOWN_MAP) shown after frame %ld and by frame %ld", mapFrom, opt.mapBy);
+	else if (opt.mapBy) printf("libretro-host: map-by: a map shown at frame %ld (the last load or reset before frame %ld: after frame %ld)\n", mapAt, opt.mapBy, mapFrom);
+	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY)
+		printf("libretro-host: %s: %ld replays, %ld frames run again\n", opt.mode == MODE_NETPLAY ? "netplay" : "preemptive", replays, replayed);
 	if (framesShown) { /* (the sound: each frame's share of the rate then, within 2%) */
 		double want = audioWant / framesShown, got = (double) audioFrames / framesShown;
 		if (!audioFrames || fabs(got - want) > want * 0.02)
@@ -1254,6 +1597,7 @@ int main(int argc, char** argv) {
 	core.unloadGame();
 	core.deinit();
 	dlclose(dl);
+	host_extract_remove();
 	free((void*) game.data);
 	free(frame);
 	host_options_free();
