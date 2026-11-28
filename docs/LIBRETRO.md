@@ -4,7 +4,7 @@ GBA DS's second screen (the game's map, a HUD, the logo, the two-screen views)
 comes from a module that builds without SDL, so a libretro core can run it as the
 app does (discussion #75). This page is for whoever writes that core,
 `libretro.c`: what to compile, what to call and when, what comes out, and what's
-left to the core. `tools/second_driver.c` (about 220 lines) makes every call a
+left to the core. `tools/second_driver.c` (about 300 lines) makes every call a
 core makes, in order, with no libretro glue: read it beside this page.
 
 The first version's scope, as settled in the discussion: ROM loading, audio,
@@ -60,32 +60,48 @@ calls are second.h's first section. On the thread that makes them, in this order
 5. `second_game_start()`; `second_open(path, emu.gameCode, 2)` (2: two screens,
    which the two-screen views need; `emu.gameCode` is as `emu_open` set it, empty
    for a game with no code unless a profile knows it by its CRC); then
-   `second_loop_start()`; then `second_idle_picture()` for the logo (below).
+   `second_idle_picture()` for the logo (below).
 
-**Each frame** (`retro_run`):
+**Each frame** (`retro_run`), in the app's order:
 
-1. `second_frame_start()` (puts back a loaded state's second screen, below).
-2. `second_run_frame(keys)` instead of `emu_frame`: the game's frame, with the
+1. The first frame only: `second_loop_start()` (the map refresh set up for this
+   game). It comes after a state the frontend loads at the start (see "Loading
+   a state"), as the app calls it after loading its own.
+2. `second_frame_start()` (puts back a loaded state's second screen, below).
+3. The logo check, while the game has no logo: if `logo_generation()` has
+   changed since it was last read (read before asking for the logo) and
+   the logo now loads, do as "The logo changed" says below.
+4. A player's state load since the last frame: its module calls (see "Loading
+   a state").
+5. `second_run_frame(keys)` instead of `emu_frame`: the game's frame, with the
    Pinball and climb copies run around it. `keys` is the GBA's key bits (mGBA's
    `GBAKey`: A 0, B 1, Select 2, Start 3, Right 4, Left 5, Up 6, Down 7, R 8, L 9).
-3. `++sec.frame` (the frame count is the core's: the app counts once a frame,
+6. `++sec.frame` (the frame count is the core's: the app counts once a frame,
    after the game's frame).
-4. `second_step(2)`: captures picked up, the refresh, the HUD, the views.
-5. A compilation (Game Boy Wars Advance 1+2): every 15 frames, if
+7. A compilation (Game Boy Wars Advance 1+2): every 15 frames, if
    `profile_find(emu.gameCode)` has `pick`, `pick(&emu)` names the game running
    in it (NULL: the compilation's own code); when that differs from
    `sec.subCode`, `second_drop()` then `second_open(path, code, 2)` and the idle
    picture again. (The app's `ss_switch`, game.c.)
-6. `second_shown(&dim)` says which picture the second screen shows now; draw
+8. `second_step(2)`: captures picked up, the refresh, the HUD, the views.
+9. `second_shown(&dim)` says which picture the second screen shows now; draw
    both screens (see [The pictures](#the-pictures)), then the sound (see
    [Audio](#audio)).
 
-**Loading a state** (`retro_unserialize`, a normal load): `emu_state_load_mem`,
-then `second_jump()` (the copies start again from the new moment),
-`second_state_loaded(block, n)` (GBA DS's own block from the state, or NULL: it
-takes the malloc'd block over and puts it back at the next
-`second_frame_start()`), `second_new_subject()` (the map captured again as soon
-as it can be). See [States](#states) for the bytes, and for run-ahead's loads.
+**Loading a state** (`retro_unserialize`, a normal load): `emu_state_load_mem`
+at once; the module's calls are `second_jump()` (the copies start again from the
+new moment), then `second_state_loaded(block, n)` (GBA DS's own block from the
+state, or NULL: it takes the malloc'd block over and puts it back at the next
+`second_frame_start()`). When they come depends on the load:
+
+- Before the first `retro_run` (a state the frontend loads at the start): at
+  once, with no `second_new_subject()`: the app's startup state isn't a new
+  subject.
+- After it (the player's load): in the next `retro_run`, at step 4 above, where
+  the app's quick load makes them, then `second_new_subject()` (the map captured
+  again as soon as it can be).
+
+See [States](#states) for the bytes, and for run-ahead's loads.
 
 **Saving a state** (`retro_serialize`): `second_state_save(&n)` gives the block
 (malloc'd), kept inside the state; see [States](#states).
@@ -100,7 +116,12 @@ as it can be). See [States](#states) for the bytes, and for run-ahead's loads.
 It does nothing while the toggle is off or a turn is under way.
 
 **Unloading** (`retro_unload_game`): `second_close()` (the capture, the copies,
-the pictures), then `emu_close(&emu)`.
+the profiles' workers, the pictures), then `emu_close(&emu)`.
+
+**Closing the core** (`retro_deinit`): `logo_shutdown()` (the logo's thread
+stopped and joined; a later `retro_init` can ask again) and `profiles_shutdown()`
+(the profiles' workers and their copies: `second_close()` already stops them,
+and it can be called again at any time).
 
 ## The pictures
 
@@ -124,8 +145,12 @@ the other way round, so the core swaps them as it copies.
   logos folder; a core's can be the one `logo.c` makes from the ROM:
   `logo_extract(path, emu.gameCode, png)` writes it as a PNG (it runs the game to
   its title screen, so keep the file, in the save or system folder), decoded with stb_image as
-  the driver does. `logo_request` does the same on a thread of its own;
-  `logo_generation()` changes when it's done (then `second_logo_changed()`).
+  the driver does. `logo_request(path, emu.gameCode, logo_mod_crc(emu.gameCode,
+  emu.romCrc), png)` does the same on a thread of its own; `logo_generation()`
+  changes when it's done (then `second_logo_changed()`). `logo_cache_path(dir,
+  emu.gameCode, emu.romCrc, emu.fileCrc, png, n)` names the file as the app
+  names its own, in `dir/logos/` (make that folder first): a known mod's has its
+  own, and so does each ROM file of a game whose romhacks share its code.
 
 `hud.hooks` (`HudHooks`):
 
@@ -176,7 +201,7 @@ read "each frame" takes effect at once.
 | `logoBlack` | `logo_background` | 0 (`grey`) | 0 `grey`, 1 `black` | when the idle picture is made | What's behind the logo on the idle second screen (`SHOWN_LOGO`, `second_idle_picture`, a fight's picture, the pinball view's top): dark grey `0x303030`, or black for OLED screens. The logo stays at half strength. After changing it, call `second_logo_changed()` and make the idle picture again. | Yes ("Logo background") |
 | `mapInterval` | `map_interval` | 60 | 30, 60, 90, 180 (frames: every 0.5, 1, 1.5, 3 s) | each frame | How often a captured screen is taken again. A profile's own shorter interval wins (Swordcraft Story); after failed captures it backs off up to 8 times longer. Shorter can make the sound crackle on a slow device. | Yes ("Map refresh") |
 | `swap` | `swap` | 0 | 0 game on top, 1 game below | each frame | In the two-screen pinball view, which half of the table goes on the second screen. Where the screens go is the core's own layout; this only has to agree with it. | Yes, as the core's screen order ("Screens") |
-| `tallLive` | `pinball_live` | 1 (on) | 0 off, 1 on | at open | The live two-screen views: Pokémon Pinball's and Sonic Pinball Party's table over both screens, DK: King of Swing's level above the game. Off: those games play on one screen with the logo on the other (for slower devices: the views run extra copies of the game). | Yes ("Pinball two-screen view"), applied at the next game start |
+| `tallLive` | `pinball_live` | 1 (on) | 0 off, 1 on | at open | The live two-screen views: Pokémon Pinball's and Sonic Pinball Party's table over both screens, DK: King of Swing's level above the game. Off: those games play on one screen with the logo on the other (for slower devices: the views run extra copies of the game). While a view is up (twins.h's `tallLive`, not this field), the game's half shows `tallTop` (`swap` 0) or `tallBot` (`swap` 1), not `emu.fb`: the module sends only the other half (`presentGba`), so a core shows the views only by drawing those. | Yes ("Pinball two-screen view"), applied at the next game start; 0 in a core that draws only `emu.fb` in the game's half |
 | `toggle` | `toggle` | 0 (off) | 0 off, 1 on | each frame | The contextual toggle: the player turns the second screen's pages or view by hand. The core calls `toggle_press()` for its button (the app's is HOME + A, or a button on the screen). | Yes ("Contextual toggle"), with a button for `toggle_press()` |
 | `autoRotate` | `auto_rotate` | 1 (on) | 0 off, 1 on | each frame | With the toggle on: timed pages keep turning by themselves. Off: a page stays until the player presses. | Yes ("Auto-rotate"), only meaningful with the toggle on |
 | `stateDir` | `state_dir` | the data folder's `states/` | a folder | when debugging | Only with `sec.debug` on: where the HUD backdrop is written as `hud-backdrop.bmp`. | No: point it at any folder the core may write to (its save folder) |
@@ -232,9 +257,10 @@ test, sets it on. The Pinball copies' workers and the save writer run either way
 A suggested layout: one frame of 480 x 640, two pixels to a GBA pixel, the two
 screens stacked (as the app's default puts them), each half 480 x 320:
 
-- the game in one half (240 x 160 at two pixels to one), the second screen in
-  the other: the HUD picture as it is (it's already 480 x 320), every other
-  picture at two pixels to one, centred, the rest black;
+- the game in one half (240 x 160 at two pixels to one; `tallTop` or `tallBot`
+  in a two-screen view, see `tallLive` in [Settings](#settings)), the second
+  screen in the other: the HUD picture as it is (it's already 480 x 320), every
+  other picture at two pixels to one, centred, the rest black;
 - `swap` 0: the game in the top half; 1: in the bottom half.
 
 `retro_get_system_av_info`: base and max 480 x 640, aspect 0.75, 59.7275 frames a
@@ -306,15 +332,17 @@ with GBA DS's block (the second screen as it was: the map's pictures, the screen
 copy, the HUD's held pieces) inside it as mGBA's extra data, which other
 emulators skip.
 
-- `retro_serialize_size`: make the state, `second_state_save(&n)` then
-  `emu_state_save_mem(&emu, block, n, &size)`, keep it, return `size`. Its size
-  changes (the block holds the map's pictures, up to 16 frames), so make it again
-  here every time rather than keep a number.
-- `retro_serialize`: copy the bytes just made (or make them again if a frame
-  ran in between); false if they don't fit.
+- `retro_serialize_size`: one size for the whole game,
+  `emu_state_max_size(&emu, second_state_max_size())` (the most a state can take
+  with the largest block: the block holds the map's pictures, up to 16 frames).
+  Run-ahead and netplay measure it once and pass that length to every later
+  `retro_serialize` and `retro_unserialize`, so it must not change.
+- `retro_serialize`: `second_state_save(&n)` then `emu_state_save_mem(&emu,
+  block, n, &size)`, copied in with zeros after it to the end; false if it
+  doesn't fit.
 - `retro_unserialize`: `block = emu_state_mem_get_extra(&emu, data, size, &n)`,
-  `emu_state_load_mem(&emu, data, size)`, then the calls under "Loading a state"
-  above.
+  `emu_state_load_mem(&emu, data, size)` (both ignore the zeros after a state's
+  bytes), then the calls under "Loading a state" above.
 
 Not `emu_state_save` / `emu_state_load`: those are the raw states the module
 uses for its own copies, and an older mGBA's state doesn't go through them byte
@@ -322,7 +350,11 @@ for byte (step 28 of the extraction log).
 
 `RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT` says why the frontend asks:
 `RETRO_SAVESTATE_CONTEXT_NORMAL` is the player's state, which needs all of the
-above. Run-ahead's contexts are below.
+above. The other contexts' states (run-ahead's, `ROLLBACK_NETPLAY`'s) are made
+with `emu_state_save_mem_no_metadata` instead, as mGBA's libretro core makes all
+of its states: without when the state was made and what made it, the same
+moment gives the same bytes (netplay compares states' CRCs between players).
+Run-ahead's contexts are below.
 
 ### Cheats
 
@@ -338,12 +370,19 @@ screenshot what both screens show); `build/host/second-driver ROM DIR OUT
 [SAVE]` replays that with the module alone and writes the same; regress.py's
 `"driver": true` cases (16) check the two are byte for byte the same
 (docs/TESTING.md). A core can be checked the same way: put the same trace calls
-in it (`second_trace_begin(dir)` once the hooks are set; `second_trace_shot(name)`
-at a picture), play the same input, and compare with the app's files. Two
-settings make the driver work as a core would, and still match the app:
-`GBADS_DRIVER_SAVE_MEM=1` (the battery save through `emu_save_memory`) and
-`GBADS_DRIVER_SERIALIZE=1` (the game's state through `emu_state_save_mem` /
-`emu_state_load_mem` after every frame).
+in it (`second_trace_begin(dir)` once the hooks are set;
+`second_trace_state_mem(data, size)` at a load, before its `second_state_loaded`,
+as the app's `second_trace_state_file`; `second_trace_shot(name)` at a picture),
+play the same input, and compare with the app's files. These settings make the
+driver work as a core would, and still match the app: `GBADS_DRIVER_SAVE_MEM=1`
+(the battery save through `emu_save_memory`), `GBADS_DRIVER_SERIALIZE=1` (the
+game's state through `emu_state_save_mem` / `emu_state_load_mem` after every frame),
+`GBADS_DRIVER_SERIALIZE=2` (as 1, and the state loaded again padded with zeros
+to `emu_state_max_size(&emu, second_state_max_size())`; at the close, two
+states made a second apart with `emu_state_save_mem_no_metadata` must be the
+same bytes) and `GBADS_DRIVER_LOAD_MEM=1` (the trace's states in mGBA's format
+loaded from their bytes with `emu_state_load_mem` and traced with
+`second_trace_state_mem`; RetroArch's are loaded from the file still).
 
 ## Open questions
 
