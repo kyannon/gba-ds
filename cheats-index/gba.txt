@@ -1,0 +1,515 @@
+# GBA DS: libretro-database's Game Boy Advance cheats (tools/make_cheat_index.py)
+# libretro-database f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029 2026-11-22
+# file (under cht/Nintendo - Game Boy Advance/)<TAB>game codes (comma-separated, or -)
+007 - Everything or Nothing (World) (Code Breaker).cht	BJBE,BJBJ
+007 - NightFire (USA, Europe) (Code Breaker).cht	A7OE
+ATV - Quad Power Racing (USA, Europe) (Code Breaker).cht	AQRE,AQRP
+Activision Anthology (USA) (Code Breaker).cht	BAVE
+Advance GT2 (Japan) (Code Breaker).cht	A2GJ
+Advance Guardian Heroes (World) (Code Breaker).cht	BAGJ,BGCE,BGCP
+Advance Wars (USA, Europe) (Code Breaker).cht	AWRE,AWRP
+Advance Wars 2 - Black Hole Rising (USA, Europe) (Code Breaker).cht	AW2E,AW2P
+Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe) (Code Breaker).cht	BJNE
+Aero the Acro-Bat - Rascal Rival Revenge (USA, Europe) (Code Breaker).cht	-
+Agassi Tennis Generation (USA, Europe) (Code Breaker).cht	ACEE,ACEP
+AirForce Delta Storm (USA, Japan) (Code Breaker).cht	AAKE
+Alienators - Evolution Continues (USA, Europe) (Code Breaker).cht	AEVE
+All-Star Baseball 2003 (USA) (Code Breaker).cht	AA3E
+All-Star Baseball 2004 (USA) (Code Breaker).cht	AA7E
+American Bass Challenge (USA) (Code Breaker).cht	AABE
+American Tail - Fievel's Gold Rush (USA) (Code Breaker).cht	-
+Army Men - Operation Green (USA) (Code Breaker).cht	AMEE
+Army Men Advance (USA, Europe) (Code Breaker).cht	ASAE
+Around the World in 80 Days (USA, Europe) (Code Breaker).cht	B8DE,B8DP
+Asterix and Obelix - Bash Them All! (Europe) (Code Breaker).cht	AOBP
+Astro Boy - Omega Factor (USA, Europe) (Code Breaker).cht	BTAE,BTAP
+Atari Anniversary Advance (USA, Europe) (Code Breaker).cht	AAVE,AAVP
+Atlantis - The Lost Empire (USA, Europe) (Code Breaker).cht	ATLE,ATLX
+Back Track (USA, Europe) (Code Breaker).cht	ABKE
+Backyard Baseball (USA) (Code Breaker).cht	ACKE,BCYE
+Backyard Football (USA) (Code Breaker).cht	AYFE,BYFE
+Baldur's Gate - Dark Alliance (USA, Europe) (Code Breaker).cht	BGDE,BGDP
+Banjo-Kazooie - Grunty's Revenge (USA, Europe) (Code Breaker).cht	BKZE,BKZX
+Baseball Advance (USA) (Code Breaker).cht	ABPE
+Batman - Rise of Sin Tzu (USA) (Code Breaker).cht	BATE
+Batman - Vengeance (USA, Europe) (Code Breaker).cht	ABTP
+BattleBots - Beyond the BattleBox (USA, Europe) (Code Breaker).cht	ABEE,ABEP
+BattleBots - Design _ Destroy (USA) (Code Breaker).cht	BBDE
+Beyblade G-Revolution (USA, Europe) (Code Breaker).cht	BB2E,BB2P
+Beyblade V-Force - Ultimate Blader Jam (USA, Europe) (Code Breaker).cht	BEYE,BEYP
+Blackthorne (USA, Europe) (Code Breaker).cht	AQXE,AQXP
+Blender Bros. (USA) (Code Breaker).cht	ABRE
+Boktai - The Sun Is in Your Hand (USA, Europe) (Code Breaker).cht	U3IE,U3IP
+Bomberman Max 2 - Blue Advance (USA, Europe) (Code Breaker).cht	AMHE,AMHP
+Bomberman Max 2 - Red Advance (USA, Europe) (Code Breaker).cht	AMYE,AMYP
+Bomberman Tournament (USA, Europe) (Code Breaker).cht	ABSE
+Boxing Fever (USA, Europe) (Code Breaker).cht	ABOE
+Breath of Fire (USA).cht	ABFE
+Breath of Fire II (USA, Europe) (Code Breaker).cht	AB2E,AB2P
+Britney's Dance Beat (USA, Europe) (Code Breaker).cht	ABYP,ABYX,ABYY
+Bruce Lee - Return of the Legend (USA, Europe) (Code Breaker).cht	ALEE,ALEP
+Bubble Bobble - Old _ New (World) (Code Breaker).cht	A2BJ,AONE,AONP
+Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe) (Code Breaker).cht	AVYE
+Butt-Ugly Martians - B.K.M. Battles (USA, Europe) (Code Breaker).cht	ABWE,AUQP
+CIMA - The Enemy (USA) (Code Breaker).cht	BCME
+CT Special Forces (USA, Europe) (Code Breaker).cht	A9CE,A9CP,AC7E,AC7P,BC3P
+Caesars Palace Advance - Millennium Gold Edition (USA, Europe) (Code Breaker).cht	ACPE
+Capcom Classics Mini Mix (USA) (Code Breaker).cht	BC6E
+Cars (World) (Code Breaker).cht	BCAD,BCAE,BCAI,BCAJ,BCAX,BCAY,BCAZ,BCPE,BCPP
+Castlevania (Europe) (Code Breaker).cht	AAMP,BXKP
+Castlevania - Aria of Sorrow (USA, Europe) (Code Breaker).cht	A2CE,A2CP
+Castlevania - Circle of the Moon (USA) (Code Breaker).cht	AAME
+Castlevania - Harmony of Dissonance (USA, Europe) (Code Breaker).cht	ACHE,ACHP
+Catwoman (USA, Europe) (Code Breaker).cht	BCWE
+Charlie and the Chocolate Factory (USA, Europe)(Code Breaker).cht	BCFE,BCFP
+Chessmaster (USA, Europe) (Code Breaker).cht	ACYD,ACYE,ACYF,ACYP
+Chocobo Land - A Game of Dice (Japan) (Code Breaker).cht	A5BJ
+ChuChu Rocket! (World) (Code Breaker).cht	ACRE,ACRJ,ACRP
+Classic NES Series - Donkey Kong (USA, Europe) (Code Breaker).cht	FDKE
+Classic NES Series - Super Mario Bros. (USA, Europe) (Code Breaker).cht	FSME
+Classic NES Series - The Legend of Zelda (USA, Europe) (Code Breaker).cht	FZLE
+Classic NES Series - Zelda II - The Adventure of Link (USA, Europe) (Code Breaker).cht	FLBE
+Codename - Kids Next Door - Operation S.O.D.A. (USA) (Code Breaker).cht	BNDE
+Colin McRae Rally 2.0 (USA, Europe) (Code Breaker).cht	ACME,ACMP
+Columns Crown (World) (Code Breaker).cht	ACGE,ACGJ,ACGP
+Contra Advance - The Alien Wars EX (USA, Europe) (Code Breaker).cht	AAWE,AAWP
+Crash Bandicoot - The Huge Adventure (USA) (Code Breaker).cht	ACQE
+Crash Bandicoot 2 - N-Tranced (USA, Europe) (Code Breaker).cht	AC8E,AC8P
+Crash Bandicoot Purple - Ripto's Rampage (USA) (Code Breaker).cht	BD4E
+Crazy Chase (USA, Europe) (Code Breaker).cht	ACCE,ACCP
+Crazy Taxi - Catch a Ride (USA, Europe) (Code Breaker).cht	A3CE,A3CP
+Cruis'n Velocity (USA, Europe) (Code Breaker).cht	ACFE
+Cubix - Robots for Everyone - Clash 'N Bash (USA) (Code Breaker).cht	ACXE
+DK - King of Swing (USA, Europe) (Code Breaker).cht	BBKE,BBKP
+Daredevil (USA, Europe) (Code Breaker).cht	AVLD,AVLE,AVLX
+Dark Arena (USA, Europe) (Code Breaker).cht	ADAE
+Dave Mirra Freestyle BMX 2 (USA, Europe) (Code Breaker).cht	AX2E,AX2P
+Dave Mirra Freestyle BMX 3 (USA, Europe) (Code Breaker).cht	AB3E
+Davis Cup (USA, Europe) (Code Breaker).cht	AD6E,AD6P
+Defender of the Crown (USA, Europe) (Code Breaker).cht	ADHE,ADHP
+Denki Blocks! (World) (Code Breaker).cht	ADBE,ADBJ,ADBP
+Desert Strike Advance (USA) (Code Breaker).cht	ADIE
+Dexter's Laboratory - Deesaster Strikes! (USA, Europe) (Code Breaker).cht	ADLE,ADLP
+Digimon - Battle Spirit (USA, Europe) (Code Breaker).cht	A8SE,A8SP
+Digimon - Battle Spirit 2 (USA, Europe) (Code Breaker).cht	BDSE,BDSP
+Dinotopia - The Timestone Pirates (USA, Europe) (Code Breaker).cht	AD3E
+Disney Princess (USA, Europe) (Code Breaker).cht	AQPE,BQNE,BQNP
+Disney Sports - Basketball (World) (Code Breaker).cht	A2AE,A2AJ,A2AP
+Disney Sports - Football (USA) (Code Breaker).cht	A3DE
+Disney Sports - Motocross (World) (Code Breaker).cht	AOME,AOMJ,AOMP
+Disney Sports - Skateboarding (World) (Code Breaker).cht	A4DE,A4DJ,A4DP
+Disney Sports - Soccer (USA, Japan) (Code Breaker).cht	A6DE,A6DJ
+Disney's Party (USA, Europe) (Code Breaker).cht	BD8E
+Dokapon Q - Monster Hunter! (Japan) (Code Breaker).cht	ADQJ
+Donald Duck Advance (World) (Code Breaker).cht	AADJ,ADKE,ADKP
+Donkey Kong Country (USA, Europe) (Code Breaker).cht	A5NE,A5NP
+Donkey Kong Country 2 (USA, Europe) (Code Breaker).cht	B2DE,B2DP
+Donkey Kong Country 3 (USA, Europe) (Code Breaker).cht	BDQE,BDQP
+Doom (USA, Europe) (Code Breaker).cht	A9DE,A9DP,ADME
+Dora the Explorer - The Search for the Pirate Pig's Treasure (USA) (Code Breaker).cht	AERE
+Double Dragon Advance (USA, Japan) (Code Breaker).cht	BDDE,BDDJ
+Downforce (Europe) (Code Breaker).cht	-
+Dragon Ball - Advanced Adventure (USA).cht	BDVE
+Dragon Ball - Advanced Adventure (World) (Code Breaker).cht	BDVE,BDVP
+Dragon Ball GT - Transformation (USA) (Code Breaker).cht	BT4E
+Dragon Ball Z - Buu's Fury (USA) (Code Breaker).cht	BG3E
+Dragon Ball Z - Taiketsu (USA, Europe) (Code Breaker).cht	BDBE,BDBP
+Dragon Ball Z - The Legacy of Goku (USA, Europe) (Code Breaker).cht	ALGE,ALGP
+Dragon Ball Z - The Legacy of Goku II (USA, Europe) (Code Breaker).cht	ALFE,ALFP
+Dragon Quest Monsters - Caravan Heart (Japan) (Code Breaker).cht	A9HJ
+Dragon Tales - Dragon Adventures (USA) (Code Breaker).cht	BD9E
+Drill Dozer (USA) (Code Breaker).cht	V49E
+Driven (USA, Europe) (Code Breaker).cht	ADVE,ADVP
+Drome Racers (USA, Europe) (Code Breaker).cht	AOEE,AOEX
+Dual Blades (USA, Japan) (Code Breaker).cht	AB9E,AB9J
+Duel Masters - Kaijudo Showdown (USA, Europe) (Code Breaker).cht	BD6E,BD6P
+Duel Masters - Sempai Legends (USA, Europe) (Code Breaker).cht	AA9E,AA9P
+Duel Masters - Shadow of the Code (USA).cht	BDUE
+Dungeons _ Dragons - Eye of the Beholder (USA, Europe) (Code Breaker).cht	AD4E,AD4P
+Dynasty Warriors Advance (USA, Europe) (Code Breaker) (diff).cht	B36E,B36P
+Dynasty Warriors Advance (USA, Europe) (Code Breaker).cht	B36E,B36P
+E.T. - The Extra-Terrestrial (USA, Europe) (Code Breaker).cht	AETE,AETP
+ESPN Great Outdoor Games - Bass 2002 (USA) (Code Breaker).cht	AMGE
+ESPN Winter X-Games Snowboarding 2002 (USA, Japan) (Code Breaker).cht	AWXE,AWXJ
+Earthworm Jim (USA, Europe) (Code Breaker).cht	AEJE,AJ4E,AJ4P
+Egg Mania (USA) (Code Breaker).cht	AEME
+Elf - The Movie (USA, Europe) (Code Breaker).cht	BELE,BELP
+Eragon (USA, Europe) (Code Breaker).cht	BENE,BENP
+F-14 Tomcat (USA, Europe) (Code Breaker).cht	AFTE
+F-Zero - GP Legend (USA, Europe) (Code Breaker).cht	BFZE,BFZP
+F-Zero - Maximum Velocity (USA, Europe) (Code Breaker).cht	AFZE
+F1 2002 (USA, Europe) (Code Breaker).cht	AF8E,AF8X
+FIFA Soccer 2004 (USA, Europe) (Code Breaker).cht	BFIE
+Fairly OddParents!, The - Breakin' da Rules (USA) (Code Breaker).cht	AF6E
+Fairly OddParents!, The - Enter the Cleft (USA) (Code Breaker).cht	AFVE
+Famicom Mini 21 - Super Mario Bros. 2 (Japan) (Code Breaker).cht	FM2J
+Final Fantasy I & II - Dawn of Souls (USA, Australia).cht	BFFE
+Final Fantasy IV Advance (World) (Code Breaker).cht	BZ4E,BZ4J,BZ4P
+Final Fantasy Tactics Advance (Code Breaker).cht	AFXE,AFXJ,AFXP
+Final Fantasy V Advance (World) (Code Breaker).cht	BZ5E,BZ5J,BZ5P
+Final Fantasy VI Advance (USA, Europe) (Code Breaker).cht	BZ6E,BZ6P
+Final Fight One (World) (Code Breaker).cht	AFFE,AFFJ,AFFP
+Finding Nemo (World) (Code Breaker).cht	AZIE,AZIX,AZIY,BFNJ,BZIE,BZIJ,BZIX,BZIY
+Fire Emblem - The Sacred Stones (USA, Australia) (CodeBreaker).cht	BE8E
+Fire Pro Wrestling 2 (USA) (Code Breaker).cht	AFYE
+Flintstones, The - Big Trouble in Bedrock (USA, Europe) (Code Breaker).cht	AFSE,AFSP
+Fortress (USA, Europe) (Code Breaker).cht	AFOE
+Freekstyle (USA, Europe) (Code Breaker).cht	BFSE,BFSP
+Frogger Advance - The Great Quest (USA, Europe) (Code Breaker).cht	AFQE,AFQP
+Frogger's Adventures - Temple of the Frog (USA, Europe) (Code Breaker).cht	AFRE,AFRP
+Frogger's Adventures 2 - The Lost Wand (USA, Europe) (Code Breaker).cht	AFBE,AFBP
+Frogger's Journey - The Forgotten Relic (USA) (Code Breaker).cht	BFJE
+GT Advance - Championship Racing (USA, Europe) (Code Breaker).cht	ACAE
+GT Advance 2 - Rally Racing (USA, Europe) (Code Breaker).cht	AGWE,AGWP
+GT Advance 3 - Pro Concept Racing (USA, Europe) (Code Breaker).cht	A2GE,A2GP
+Gadget Racers (USA, Europe) (Code Breaker).cht	AQ2P,AQAE
+Galidor - Defenders of the Outer Dimension (USA) (Code Breaker).cht	AG8E
+Game _ Watch Gallery 4 (USA) (Code Breaker).cht	AQWE
+Garfield and His Nine Lives (USA, Europe) (Code Breaker).cht	BG9E,BG9P
+Gauntlet - Dark Legacy (USA) (Code Breaker).cht	AYGE
+Gegege no Kitarou - Kikiippatsu! Youkai Rettou (Japan) (Code Breaker).cht	BGKJ
+Gekido Advance - Kintaro's Revenge (USA, Europe) (Code Breaker).cht	AGEE,AGEP
+Gem Smashers (USA) (Code Breaker).cht	AZSE
+Golden Sun (USA, Europe).cht	AGFD,AGFF,AGFI,AGFS,AGSD,AGSE,AGSF,AGSI,AGSS
+Golden Sun - The Lost Age (USA, Europe).cht	AGFE
+Gradius Galaxies (USA) (Code Breaker).cht	AGAE
+Grand Theft Auto Advance (USA, Europe) (Code Breaker).cht	-
+Guilty Gear X - Advance Edition (World) (Code Breaker).cht	AGXE,AGXJ,AGXP
+Hamtaro - Ham-Ham Heartbreak (USA, Europe) (Code Breaker).cht	AH3E,AH3P
+Harry Potter - Quidditch World Cup (World) (Code Breaker).cht	BHPE,BHPJ
+Harry Potter and the Chamber of Secrets (USA, Europe) (Code Breaker).cht	A7HE
+Harry Potter and the Prisoner of Azkaban (USA, Europe) (Code Breaker).cht	BHTE
+Harry Potter and the Sorcerer's Stone (USA, Europe) (Code Breaker).cht	AHRE
+Harvest Moon - Friends of Mineral Town (USA, Europe) (Code Breaker).cht	A4ND,A4NE,A4NP
+Harvest Moon - More Friends of Mineral Town (USA) (Code Breaker).cht	BFGE
+Hey Arnold! - The Movie (USA, Europe) (Code Breaker).cht	AAEE,AAEP
+High Heat Major League Baseball 2003 (USA, Japan).cht	AHHE,AHXJ
+Hobbit, The (USA, Europe) (Code Breaker).cht	AH9E,AH9P
+Hot Potato! (USA, Europe) (Code Breaker).cht	AHPE,AHPP,AHPX
+Hot Wheels - Burnin' Rubber (USA, Europe) (Code Breaker).cht	AHWE,AHWP
+Ice Age (World) (Code Breaker).cht	AIAE,AIAJ,AIAP,BIAE,BIAP
+Incredible Hulk, The (USA, Europe) (Code Breaker).cht	AHLE,AHLP
+Incredibles, The (USA, Europe) (Code Breaker).cht	BICE,BICX,BIQE,BIQX
+Inspector Gadget - Advance Mission (USA, Europe) (Code Breaker).cht	AIGE,AIGP
+Invader (Europe) (Code Breaker).cht	AIVP
+Iridion 3D (USA, Europe) (Code Breaker) (diff).cht	AI3E
+Iridion 3D (USA, Europe) (Code Breaker).cht	AI3E
+Iridion II (USA) (Code Breaker).cht	AI2E
+Jackie Chan Adventures - Legend of the Darkhand (USA, Europe) (Code Breaker).cht	AJCE
+Jazz Jackrabbit (USA, Europe) (Code Breaker).cht	AJJE
+Jet Grind Radio (USA) (Code Breaker).cht	AJRE
+Jimmy Neutron Boy Genius (USA, Europe) (Code Breaker).cht	AJNE,AJNX
+Jonny Moseley Mad Trix (USA) (Code Breaker).cht	AJME
+Jurassic Park III - Island Attack (USA) (Code Breaker).cht	AJQE
+Jurassic Park III - Park Builder (USA, Europe) (Code Breaker).cht	AJ3E,AJ3P
+Jurassic Park III - The DNA Factor (USA, Europe) (Code Breaker).cht	ADNE,ADNP
+Justice League - Injustice for All (USA, Europe) (Code Breaker).cht	AJLE,AJLP
+Kao the Kangaroo (USA, Europe) (Code Breaker).cht	AKKE,AKKP
+Karnaaj Rally (USA, Europe) (Code Breaker).cht	AYKE
+Kaze no Klonoa G2 - Dream Champ Tournament (Japan) (Code Breaker).cht	AN6J
+Kill Switch (USA, Europe) (Code Breaker).cht	BKHE,BKHP
+Kim Possible - Revenge of Monkey Fist (USA) (Code Breaker).cht	AEYE
+Kim Possible 2 - Drakken's Demise (USA, Europe) (Code Breaker).cht	BKME,BKMP
+King of Fighters EX, The - NeoBlood (World) (Code Breaker).cht	AKOE,AKOJ,AKOP
+King of Fighters EX2, The - Howling Blood (World) (Code Breaker) (diff).cht	AEXE,AEXJ
+King of Fighters EX2, The - Howling Blood (World) (Code Breaker).cht	-
+Kingdom Hearts - Chain of Memories (World) (Code Breaker).cht	B8CE,B8CJ,B8CP
+Kirby - Nightmare in Dream Land (USA, Europe) (Code Breaker).cht	A7KE,A7KP
+Kirby _ the Amazing Mirror (USA, Europe) (Code Breaker).cht	B8KE,B8KP
+Klonoa - Empire of Dreams (USA, Europe) (Code Breaker).cht	AKLE,AKLP
+Klonoa 2 - Dream Champ Tournament (USA) (Code Breaker).cht	AN6E
+Klonoa Heroes - Densetsu no Star Medal (Japan) (Code Breaker).cht	AK7J
+Knights' Kingdom (USA, Europe) (Code Breaker).cht	BKNE,BKNP
+Konami Collector's Series - Arcade Advanced (USA) (Code Breaker).cht	AKCE
+Konami Krazy Racers (USA, Europe) (Code Breaker).cht	AKWE,AKWP
+Kuru Kuru Kururin (Europe) (Code Breaker).cht	AKRP
+LEGO Bionicle (USA, Europe) (Code Breaker).cht	ALBE,ALBP
+LEGO Island - Xtreme Stunts (USA, Europe) (Code Breaker).cht	-
+LEGO Island 2 - The Brickster's Revenge (USA, Europe) (Code Breaker).cht	AL2E,AL2P
+LEGO Star Wars - The Video Game (World) (Code Breaker).cht	BLWE,BLWJ
+LEGO Star Wars II - The Original Trilogy (USA, Europe) (Code Breaker).cht	BL7E,BL7P
+Lady Sia (USA, Europe) (Code Breaker).cht	ALDE,ALDP
+Land Before Time, The - Into the Mysterious Beyond (USA, Europe) (Code Breaker).cht	BLOE,BLOP
+Legend of Spyro, The - A New Beginning (USA, Europe) (Code Breaker).cht	B3YE,B3YP
+Legend of Zelda, The - A Link to the Past _ Four Swords (USA, Europe) (Code Breaker).cht	AZLE,AZLP
+Legend of Zelda, The - The Minish Cap (USA) (Demo) (Code Breaker).cht	BZME
+Legend of Zelda, The - The Minish Cap (USA, Europe) (Code Breaker).cht	BZME,BZMP
+Legends of Wrestling II (USA, Europe) (Code Breaker).cht	A2LE
+Lilo _ Stitch (World) (Code Breaker).cht	ALTE,ALTP,BLSJ,BLSP
+Lilo _ Stitch 2 - Haemsterviel Havoc (USA) (Code Breaker).cht	BLSE
+Lion King 1 1-2, The (USA) (Code Breaker).cht	BLKE
+Little League Baseball 2002 (USA) (Code Breaker).cht	ALCE
+Lode Runner (Japan) (Code Breaker).cht	A39J
+Lord of the Rings, The - The Return of the King (USA, Europe) (Code Breaker).cht	BLRE
+Lord of the Rings, The - The Third Age (USA, Europe) (Code Breaker).cht	B3AE
+Lord of the Rings, The - The Two Towers (USA, Europe) (Code Breaker).cht	ALPE
+Lunar Legend (USA).cht	ALNE
+MLB SlugFest 20-04 (USA) (Code Breaker).cht	A5ME
+MX 2002 featuring Ricky Carmichael (USA, Europe) (Code Breaker).cht	A2XE
+Madden NFL 07 (USA) (Code Breaker).cht	B7ME
+Madden NFL 2002 (USA) (Code Breaker).cht	A2ME
+Madden NFL 2003 (USA) (Code Breaker).cht	ANJE
+Magical Quest 2 Starring Mickey _ Minnie (USA, Europe) (Code Breaker).cht	AQME,AQMP
+Magical Quest Starring Mickey _ Minnie (USA, Europe) (Code Breaker).cht	A3ME,A3MP
+Mario Golf - Advance Tour (Europe) (Code Breaker).cht	BMGD,BMGF,BMGI,BMGP,BMGS,BMGU
+Mario Kart - Super Circuit (USA, Europe) (Code Breaker).cht	AMKE,AMKP
+Mario Pinball Land (USA, Australia) (Code Breaker).cht	BMVE
+Mario Tennis Advance (Japan) (Code Breaker).cht	BTMJ
+Mario _ Luigi - Superstar Saga (USA, Europe) (Code Breaker).cht	A88E,A88P
+Mario _ Luigi - Superstar Saga (USA, Europe) (Gameshark).cht	A88E,A88P
+Mario vs. Donkey Kong (World) (Code Breaker).cht	BM5E,BM5J,BM5P
+Mary-Kate and Ashley - Girls Night Out (USA, Europe) (Code Breaker).cht	AKSE
+Mary-Kate and Ashley Sweet 16 - Licensed to Drive (USA, Europe) (Code Breaker).cht	AAYE
+Masters of the Universe He-Man - Power of Grayskull (USA) (Code Breaker).cht	AGUE
+Mat Hoffman's Pro BMX (USA, Europe) (Code Breaker).cht	AH2E,AHOE,AHOX
+Max Payne (USA) (Code Breaker).cht	BMEE
+Mazes of Fate (USA) (Code Breaker).cht	BFQE
+Mech Platoon (USA, Europe) (Code Breaker).cht	AKGE,AKGP
+Medabots - Metabee (USA, Europe) (Code Breaker).cht	A8BE,A8BP,A8BS
+Medabots - Rokusho (USA, Europe) (Code Breaker).cht	A9BE,A9BP,A9BS
+Medabots AX - Metabee Ver. (USA, Europe) (Code Breaker).cht	AK8E,AK8P
+Medabots AX - Rokusho Ver. (USA, Europe) (Code Breaker).cht	AK9E,AK9P
+Medal of Honor - Infiltrator (USA, Europe) (Code Breaker).cht	BMHE
+Medal of Honor - Underground (USA, Europe) (Code Breaker).cht	AUGE,AUGP,AUGX
+Medarot G - Kuwagata (Japan) (Code Breaker).cht	AGIJ
+Mega Man Battle Network (Code Breaker).cht	A3XE,A6BE,AREE
+Mega Man Battle Network 2 (USA, Europe) (Code Breaker).cht	AE2E
+Mega Man Battle Network 3 - Blue (Europe) (Code Breaker).cht	-
+Mega Man Battle Network 3 - White (Europe) (Code Breaker).cht	-
+Mega Man Battle Network 4 - Blue Moon (USA).cht	B4BE
+Mega Man Battle Network 4 - Red Sun (USA).cht	B4WE
+Mega Man Battle Network 5 - Team Colonel (USA).cht	BRKE
+Mega Man Battle Network 5 - Team Protoman (USA).cht	BRBE
+Mega Man Battle Network 6 - Cybeast Falzar (USA).cht	BR6E
+Mega Man Battle Network 6 - Cybeast Gregar (USA).cht	BR5E
+Mega Man Zero (USA, Europe) (Code Breaker).cht	AZCE
+Mega Man Zero 2 (USA, Europe) (Code Breaker).cht	A62E
+Mega Man Zero 3 (USA, Europe) (Code Breaker).cht	BZ3E
+Mega Man Zero 4 (USA, Europe) (Code Breaker).cht	B4ZE
+Men in Black - The Series (UAS, Europe) (Code Breaker).cht	AMIP
+Metal Slug Advance (World) (Code Breaker).cht	BSME,BSMJ,BSMP
+Metalgun Slinger (Japan) (Code Breaker).cht	AAPJ
+Metroid - Zero Mission (World) (Code Breaker).cht	BMXE,BMXJ,BMXP
+Metroid Fusion (World) (Code Breaker).cht	AMTE,AMTJ,AMTP
+Midnight Club - Street Racing (USA, Europe) (Code Breaker).cht	AMQE,AMQP
+Mobile Suit Gundam Seed - Battle Assault (USA) (Code Breaker).cht	BGNE
+Monster Force (USA, Europe) (Code Breaker).cht	AM8E,AM8P
+Monster House (USA, Europe) (Code Breaker).cht	BQ7E,BQ7P,BQ7X
+Monster Jam - Maximum Destruction (USA, Europe) (Code Breaker).cht	AJAE,AJAP
+Monster Rancher Advance (USA) (Code Breaker).cht	A2QE,AMFE
+Monster Truck Madness (USA, Europe) (Code Breaker).cht	BMTE
+Monster! Bass Fishing (USA, Europe) (Code Breaker).cht	A4BE,A4BP
+Monsters, Inc. (World) (Code Breaker).cht	AMXE,AMXJ,AMXX,AMXY
+Mortal Kombat - Tournament Edition (USA) (Code Breaker).cht	AW4E
+Mortal Kombat Advance (USA, Europe) (Code Breaker).cht	AM5E,AM5P
+Mother 3 (Japan).cht	A3UJ
+Moto GP (World) (Code Breaker).cht	AM4E,AM4J,AM4P
+Motocross Maniacs Advance (USA, Japan) (Code Breaker).cht	AMRE,AMRJ
+Muppet Pinball Mayhem (USA, Europe) (Code Breaker).cht	AMWE,AMWP
+Muppets, The - On with the Show! (USA, Europe) (Code Breaker).cht	AZME
+NASCAR Heat 2002 (USA) (Code Breaker).cht	ANHE
+NBA Jam 2002 (USA, Europe) (Code Breaker).cht	ABNE
+NES Classics - Castlevania (Europe) (Code Breaker).cht	FADP
+NFL Blitz 20-02 (USA) (Code Breaker).cht	ABZE
+NFL Blitz 20-03 (USA) (Code Breaker).cht	ANKE
+NHL 2002 (USA) (Code Breaker).cht	ANLE
+NHL Hitz 20-03 (USA) (Code Breaker).cht	AN4E
+Naruto - Ninjutsu Zenkai! Saikyou Ninja Daikesshuu (Japan) (Code Breaker).cht	A7AJ
+Need for Speed - Underground (USA, Europe) (Code Breaker).cht	BNSE
+Need for Speed - Underground 2 (USA, Europe) (Code Breaker).cht	BNFE
+Nicktoons Racing (USA, Europe) (Code Breaker).cht	ANQE,ANQP
+Ninja Five-0 (USA) (Code Breaker).cht	-
+No Rules - Get Phat (USA, Europe) (Code Breaker).cht	AGPE
+Oddworld - Munch's Oddysee (USA, Europe) (Code Breaker).cht	BODD,BODE
+Onimusha Tactics (World) (Code Breaker).cht	A6OE,A6OJ,A6OP
+Operation Armored Liberty (USA) (Code Breaker).cht	BAAE
+Peter Pan - Return to Neverland (USA, Europe) (Code Breaker).cht	APPE,APPP
+Peter Pan - The Motion Picture Event (USA, Europe) (Code Breaker).cht	BPTE,BPTP
+Phalanx (World) (Code Breaker).cht	APXE,APXJ,APXP
+Phantasy Star Collection (USA, Europe) (Code Breaker).cht	AYCE,AYCP
+Piglet's Big Game (USA, Europe) (Code Breaker).cht	A9NE,A9NX
+Pinball Tycoon (USA, Europe) (Code Breaker).cht	A2TE,A2TP
+Pink Panther - Pinkadelic Pursuit (USA, Europe) (Code Breaker).cht	AP7P,APEE
+Pinobee - Wings of Adventure (USA, Europe) (Code Breaker).cht	APBE
+Pinobee _ Phoebee (Japan) (Code Breaker).cht	AP6J
+Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (Code Breaker).cht	B8QE
+Pirates of the Caribbean - The Curse of the Black Pearl (USA, Europe) (Code Breaker).cht	A8QE,A8QP
+Pitfall - The Lost Expedition (USA, Europe) (Code Breaker).cht	BPHE,BPHP
+Pitfall - The Mayan Adventure (USA, Europe) (Code Breaker).cht	APFE
+Planet of the Apes (USA, Europe) (Code Breaker).cht	AYNE,AYNP
+Pocky _ Rocky with Becky (USA) (Code Breaker).cht	APKE
+Pocky _ Rocky with Becky (USA).cht	APKE
+Pokemon - Emerald Version (USA, Europe) (Code Breaker).cht	BPEE
+Pokemon - Feuerrote Edition (G).cht	BPRD
+Pokemon - FireRed Version (USA, Europe) (Rev 1).cht	BPRE
+Pokemon - Leaf Green Version (V1.1)(USA)(Code Breaker).cht	BPGE
+Pokemon - Rubin-Edition (G) (V1.1) [!].cht	AXVD
+Pokemon - Ruby Version (Code Breaker)(USA).cht	AXVE
+Pokemon - Saphir-Edition (G) (V1.1) [!].cht	AXPD
+Pokemon - Sapphire Version (USA)(Code Breaker).cht	AXPE
+Pokemon - Smaragd-Edition (G).cht	BPED
+Pokemon Mystery Dungeon - Red Rescue Team (USA, Europe) (Code Breaker).cht	B24E,B24P
+Pokemon Pinball - Ruby _ Sapphire (World) (Code Breaker).cht	BPPE,BPPJ,BPPP
+Power Rangers - Dino Thunder (USA, Europe) (Code Breaker).cht	BPOE,BPOX
+Power Rangers - Ninja Storm (USA, Europe) (Code Breaker).cht	BPWE,BPWP
+Power Rangers - Time Force (USA, Europe) (Code Breaker).cht	APRD,APRE
+Power Rangers - Wild Force (USA, Europe) (Code Breaker).cht	APWE
+Powerpuff Girls, The - Him and Seek (USA, Europe) (Code Breaker).cht	AP5E,AP5P
+Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA, Europe) (Code Breaker).cht	APTE,APTP
+Prehistorik Man (USA, Europe) (Code Breaker).cht	APHE
+Prince of Persia - The Sands of Time (USA, Europe) (Code Breaker).cht	B2QP,BPYE,BPYP
+Punch King - Arcade Boxing (USA, Europe) (Code Breaker).cht	APGE,APGP
+Puyo Pop (USA, Europe) (Code Breaker).cht	APYE,APYP,BPFP
+R-Type III - The Third Lightning (USA, Europe) (Code Breaker).cht	BR3E,BR3P
+Rampage - Puzzle Attack (USA, Europe) (Code Breaker).cht	ARXE
+Rave Master - Special Attack Force! (USA) (Code Breaker).cht	BRME
+Rayman 3 (USA) (Code Breaker).cht	AYZE
+Rayman Advance (USA, Europe) (Code Breaker).cht	ARYE,ARYP
+Razor Freestyle Scooter (USA) (Code Breaker).cht	ARFE
+Ready 2 Rumble Boxing - Round 2 (USA, Europe) (Code Breaker).cht	AR2E,AR2P
+Reign of Fire (USA, Europe) (Code Breaker).cht	AR9E,AR9P
+Rescue Heroes - Billy Blazes! (USA) (Code Breaker).cht	AQHE
+Revenge of Shinobi, The (USA, Europe) (Code Breaker).cht	A3RE,A3RP
+Riviera - The Promised Land (USA) (Code Breaker).cht	BREE
+Road Trip - Shifting Gears (USA) (Code Breaker).cht	-
+Robopon 2 - Cross Version (USA) (Code Breaker).cht	ACVE
+Robopon 2 - Ring Version (USA) (Code Breaker).cht	ARPE
+Rock n' Roll Racing (USA, Europe) (Code Breaker).cht	A4RE,A4RP
+Rocket Power - Beach Bandits (USA, Europe) (Code Breaker).cht	AR4E
+Rocket Power - Dream Scheme (USA, Europe) (Code Breaker).cht	ARKE
+Rocket Power - Zero Gravity Zone (USA) (Code Breaker).cht	AZZE
+Rugrats - Castle Capers (USA, Europe) (Code Breaker).cht	ARGE
+Rugrats - Go Wild (USA, Europe) (Code Breaker).cht	A5WE
+Rugrats - I Gotta Go Party (USA, Europe) (Code Breaker).cht	AR5E
+SD Gundam Force (USA, Japan) (Code Breaker).cht	BG4J,BGEE
+SSX 3 (USA, Europe) (Code Breaker).cht	BSXE
+Sabre Wulf (USA, Europe) (Code Breaker).cht	AWUE,AWUP
+Sabrina - The Teenage Witch - Potion Commotion (USA, Europe) (Code Breaker).cht	A3BE,A3BP
+Salt Lake 2002 (USA, Europe) (Code Breaker).cht	AS5E,AWGP
+Samurai Jack - The Amulet of Time (USA, Europe) (Code Breaker).cht	AJTE
+Scooby-Doo (USA, Europe) (Code Breaker).cht	AP8D,AP8E,AP8F,AP8P,AP8S,B25E,B25X,B25Y
+Scooby-Doo 2 - Monsters Unleashed (USA, Europe) (Code Breaker).cht	BMUE,BMUX
+Scooby-Doo and the Cyber Chase (USA, Europe) (Code Breaker).cht	ASDE,ASDX
+Scooby-Doo! - Mystery Mayhem (USA, Europe) (Code Breaker).cht	BMME,BMMP
+Scorpion King, The - Sword of Osiris (USA, Europe) (Code Breaker).cht	ASZE,ASZP
+Secret Agent Barbie - Royal Jewels Mission (USA, Europe) (Code Breaker).cht	AAHE,AAHP
+Sega Rally Championship (World) (Code Breaker).cht	AYLE,AYLJ,AYLP
+Shaman King - Legacy of the Spirits - Soaring Hawk (USA) (Code Breaker).cht	BHLE
+Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) (Code Breaker).cht	BWSE
+Shaman King - Master of Spirits (USA, Europe) (Code Breaker).cht	BSOE,BSOP
+Shaman King - Master of Spirits 2 (USA, Europe) (Code Breaker).cht	B2ME,B2MP
+Shaun Palmer's Pro Snowboarder (USA, Europe) (Code Breaker).cht	ASCD,ASCE
+Sheep (Europe) (Code Breaker).cht	AEPP
+Shining Force - Resurrection of the Dark Dragon (USA, Europe) (Code Breaker).cht	AF5E,AF5P
+Shining Soul II (World) (Code Breaker).cht	AU2E,AU2J,AU2P
+Shrek - Reekin' Havoc (USA, Europe) (Code Breaker).cht	AOIE,AOIP
+Shrek - Swamp Kart Speedway (USA, Europe) (Code Breaker).cht	AS4E
+Shrek 2 - Beg for Mercy (USA, Europe) (Code Breaker).cht	BSIE,BSIX
+Sigma Star Saga (USA, Europe) (Code Breaker).cht	B3GE
+Silent Scope (World) (Code Breaker).cht	AIPE,AIPJ,AIPP
+SimCity 2000 (USA, Europe) (Code Breaker).cht	A5CE,A5CP
+Simpsons, The - Road Rage (USA, Europe) (Code Breaker).cht	A4AE,A4AX
+Sims 2, The - Pets (USA, Europe) (Code Breaker).cht	B4OE,B4OX
+Sims, The - Bustin' Out (USA, Europe) (Code Breaker).cht	ASIE
+Smuggler's Run (USA, Europe) (Code Breaker).cht	ASGE,ASGP
+Snood (USA, Europe) (Code Breaker).cht	ASQE,ASQP,B2VE,B2VP
+Sonic Advance (World) (Code Breaker).cht	ASOE,ASOJ,ASOP
+Sonic Advance 2 (World) (Code Breaker).cht	A2NE,A2NJ,A2NP
+Sonic Advance 3 (World) (Code Breaker).cht	B3SE,B3SJ,B3SP
+Sonic Battle (World) (Code Breaker).cht	BSBE,BSBJ,BSBP
+Sonic Pinball Party (World) (Code Breaker).cht	A3VE,A3VP,A86J
+Sonic The Hedgehog - Genesis (USA) (Code Breaker).cht	BIJE
+Space Channel 5 - Ulala's Cosmic Attack (USA, Europe) (Code Breaker).cht	A5UE,A5UP
+Space Invaders (USA, Europe) (Code Breaker).cht	AIDE,AIDF
+Spider-Man (USA, Europe) (Code Breaker).cht	AKXD,AKXE,AKXF,BC9E,BC9P,BI3D,BI3E,BI3F,BI3I,BI3P,BI3S
+Spider-Man - Mysterio's Menace (USA, Europe) (Code Breaker).cht	ASEE
+Spider-Man 2 (USA, Europe) (Code Breaker).cht	BSPE,BSPI,BSPX
+Spider-Man 3 (USA) Game Shark.cht	-
+Spirit - Stallion of the Cimarron - Search for Homeland (USA, Europe) (Code Breaker).cht	AC6E,AC6P
+Spirits _ Spells (USA) (Code Breaker).cht	AWNE
+SpongeBob SquarePants - Battle for Bikini Bottom (USA, Europe) (Code Breaker).cht	BSQE,BSQP
+SpongeBob SquarePants - Creature from the Krusty Krab (USA, Europe) (Code Breaker).cht	BQ4E,BQ4P
+SpongeBob SquarePants - Revenge of the Flying Dutchman (USA) (Code Breaker).cht	AQ3E
+SpongeBob SquarePants - SuperSponge (USA, Europe) (Code Breaker).cht	ASPE
+SpongeBob SquarePants Movie, The (USA, Europe) (Code Breaker).cht	BSNE,BSNX
+Sports Illustrated for Kids - Baseball (USA) (Code Breaker).cht	AKBE
+Sports Illustrated for Kids - Football (USA) (Code Breaker).cht	AKFE
+Spy Hunter (USA, Europe) (Code Breaker).cht	AHNE,AHNP
+Spyro - Attack of the Rhynocs (USA) (Code Breaker).cht	AOWE
+Spyro - Season of Ice (USA, Europe) (Code Breaker).cht	ASYE,ASYP
+Spyro 2 - Season of Flame (USA, Europe) (Code Breaker).cht	A2SE,A2SP
+Star Wars - Episode III - Revenge of the Sith (USA, Europe) (Code Breaker).cht	BE3E,BE3P
+Star Wars - Flight of the Falcon (USA, Europe) (Code Breaker).cht	BSWE,BSWP
+Star Wars - Jedi Power Battles (USA, Europe) (Code Breaker).cht	ASWE,ASWX
+Star Wars - The New Droid Army (USA, Europe) (Code Breaker).cht	A2WE,A2WP
+Star Wars Trilogy - Apprentice of the Force (USA, Europe) (Code Breaker).cht	BCKE,BCKP
+Star X (USA, Europe) (Code Breaker).cht	AS8E,AS8P
+Street Fighter Alpha 3 (USA, Europe) (Code Breaker).cht	AZUE,AZUP
+Street Jam Basketball (USA, Europe) (Code Breaker).cht	A3ZE
+Stuart Little 2 (USA, Europe) (Code Breaker).cht	ASLE,ASLF,ASLP
+Summon Night - Swordcraft Story (USA) (Code Breaker).cht	AB4E
+Summon Night - Swordcraft Story 2 (USA) (Code Breaker).cht	BSKE
+Super Dodge Ball Advance (USA, Europe) (Code Breaker).cht	ADFE,ADFP
+Super Duper Sumos (USA) (Code Breaker).cht	BDPE
+Super Ghouls'n Ghosts (USA, Europe) (Code Breaker).cht	AG5E
+Super Hornet FA 18F (USA, Europe) (Code Breaker).cht	BF8E
+Super Mario Advance (USA, Europe) (Code Breaker).cht	AMAE
+Super Mario Advance 2 - Super Mario World (USA, Europe) (Code Breaker).cht	AA2E,AA2P
+Super Mario Advance 3 - Yoshi's Island (USA, Europe) (Code Breaker).cht	A3AE,A3AP
+Super Mario Advance 4 - Super Mario Bros. 3 (USA, Europe) (Code Breaker).cht	AX4E,AX4P
+Super Monkey Ball Jr. (USA, Europe) (Code Breaker).cht	ALUE,ALUP
+Super Street Fighter II Turbo - Revival (USA) (Code Breaker).cht	AXRE
+Sword of Mana (USA, Europe) (Code Breaker).cht	AVSE,AVSP,AVSX,AVSY
+Tales of Phantasia (World) (Code Breaker).cht	AN8E,AN8J,AN8P
+Tang Tang (USA, Europe) (Code Breaker).cht	ATAE,ATAP
+Tarzan - Return to the Jungle (USA, Europe) (Code Breaker).cht	AJGE
+Teen Titans 2 (USA) (Code Breaker).cht	BZUE
+Teenage Mutant Ninja Turtles (USA, Europe) (Code Breaker).cht	BNTE,BNTP,BT8E,BT8P
+Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA, Europe) (Code Breaker).cht	BT2E,BT2P
+Tekken Advance (World) (Code Breaker).cht	ATKE,ATKJ,ATKP
+Tennis no Ouji-sama - Aim at the Victory! (Japan) (Code Breaker).cht	AVAJ
+Terminator 3 - Rise of the Machines (USA, Europe) (Code Breaker).cht	AO3E,AO3P
+That's So Raven 2 - Supernatural Style (USA) (Code Breaker).cht	BZSE
+Three Stooges, The (USA) (Code Breaker).cht	A3TE
+Tom Clancy's Splinter Cell (USA, Europe) (Code Breaker).cht	AO4E,AO4P,BSLE,BSLP
+Tom and Jerry - The Magic Ring (USA, Europe) (Code Breaker).cht	ATJE,ATJP
+Tom and Jerry in Infurnal Escape (USA, Europe) (Code Breaker).cht	AIFE,AIFP
+Tony Hawk's Pro Skater 2 (USA, Europe) (Code Breaker).cht	ATHD,ATHE,ATHF
+Tony Hawk's Underground (USA, Europe) (Code Breaker).cht	BTOE
+Tony Hawk's Underground 2 (USA, Europe) (Code Breaker).cht	B2TE
+Tony Hawks Pro Skater 3 (USA, Europe) (Code Breaker).cht	AT3D,AT3E,AT3F
+Top Gear GT Championship (USA, Europe) (Code Breaker).cht	ATCE,ATCP
+Top Gun - Firestorm Advance (USA, Europe) (Code Breaker).cht	ATGE
+Tron 2.0 - Killer App (USA, Europe) (Code Breaker).cht	BTNE,BTNP
+Turok Evolution (USA, Europe) (Code Breaker).cht	AT4E,AT4P
+Tweety and the Magic Gems (USA, Europe) (Code Breaker).cht	ATMD,ATME,ATMH,ATMP
+Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) (Code Breaker).cht	AK2E
+Van Helsing (USA, Europe) (Code Breaker).cht	BANE,BANP
+Virtua Tennis (USA, Europe) (Code Breaker).cht	AVTE,AVTP
+Virtual Kasparov (USA, Europe) (Code Breaker).cht	AVKE,AVKP
+WWE - Road to WrestleMania X8 (USA, Europe) (Code Breaker).cht	AW8E
+WWF - Road to WrestleMania (USA, Europe) (Code Breaker).cht	AWFE
+Wade Hixton's Counter Punch (USA, Europe) (Code Breaker).cht	BSRE
+Wario Land 4 (USA, Europe) (Code Breaker).cht	AWAE
+WarioWare, Inc. - Mega Microgame$! (USA) (Code Breaker).cht	AZWE
+Wild Thornberrys, The - Chimp Chase (USA, Europe) (Code Breaker).cht	AWTE
+Wing Commander - Prophecy (USA, Europe) (Code Breaker).cht	AW9E,AW9P
+Wolfenstein 3D (USA, Europe) (Code Breaker).cht	AWOE
+Woody Woodpecker in Crazy Castle 5 (World) (Code Breaker).cht	AWWE,AWWP
+X-Men - Reign of Apocalypse (USA, Europe) (Code Breaker).cht	AXME
+Yggdra Union - We'll Never Fight Alone (USA, Europe) (Code Breaker).cht	-
+Yu Yu Hakusho - Ghostfiles - Spirit Detective (USA, Europe) (Code Breaker).cht	BYYE,BYYP
+Yu Yu Hakusho - Ghostfiles - Tournament Tactics (USA, Europe) (Code Breaker).cht	BRGE
+Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (Code Breaker).cht	BY7E
+Yu-Gi-Oh! - Destiny Board Traveler (USA, Europe) (Code Breaker).cht	BYDE,BYDP
+Yu-Gi-Oh! - Dungeon Dice Monsters (World) (Code Breaker).cht	AYDE,AYDJ,AYDP
+Yu-Gi-Oh! - Reshef of Destruction (USA, Europe) (Code Breaker).cht	AY8E,AY8P
+Yu-Gi-Oh! - The Sacred Cards (USA, Europe) (Code Breaker).cht	AY7E,AY7P
+Yu-Gi-Oh! - World Championship Tournament 2004 (USA, Europe) (Code Breaker).cht	BYWE,BYWP
+Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA, Europe) (Code Breaker).cht	AYWE,AYWP
+Yu-Gi-Oh! Ultimate Masters - World Championship Tournament 2006.cht	BY6E
+Zatchbell! - Electric Arena (USA) (Code Breaker).cht	A4GE
+Zoids Legacy (USA) (Code Breaker).cht	AZ2E
+Zone of the Enders - The Fist of Mars (USA, Europe) (Code Breaker).cht	AZEE,AZEP
+ZooCube (World) (Code Breaker).cht	ANCE,ANCJ,ANCP
+xXx (USA, Europe) (Code Breaker).cht	AX3E,AX3F

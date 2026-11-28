@@ -12,6 +12,9 @@
 - **The ROM path in the pause menu too.** With Settings > System > **Show ROM Path** on (it was called Show ROM Path on Game List), the pause menu's other screen now shows the game's folder and file name at its bottom, as the game list does: the same size, under a thin line, on black.
 - **Settings > System is shorter:** Updates now sits beside Language on the same row.
 
+### Cheats
+- **Download cheats from libretro.** A game's Cheats list (pause menu > Extras > Cheats) now starts with **Download cheats from libretro**: with the device on Wi-Fi, it gets the game's cheats from libretro's cheat database, the same cheats RetroArch uses, and they're found for the game whatever its ROM file is called. Afterwards the row says **Refresh cheats from libretro**, which fetches them again with any new codes and keeps the cheats you switched on. Cheats now opens for every game (except in hardcore), even one with no cheat files yet. Known: not on Android or in the web player yet; the new menu text isn't translated yet.
+
 ### Fixes
 - **Game Boy games use the same game code in game as in the game list.** The log and bug reports now say whether a Game Boy ROM is a known dump (they said "not checked" for every one). Custom overlay files for a Game Boy game are named by that code too, as for a GBA game: files made for one before this update under another name (starting with "-" or with a maker's code such as "VPHE") need renaming.
 - **RetroAchievements is off for Game Boy games**, and says so as the game starts: their achievements were being checked against the wrong memory, so they could never unlock properly (or could unlock by mistake). Achievements for Game Boy games come later.

@@ -126,32 +126,56 @@ typedef struct {
 	Cheats* out;
 } Search;
 
-static void consider(Search* s, const char* path) {
-	char title[256], tags[8][TAG_LEN], label[64];
-	int ntags = 0;
-	title_of(path, title, sizeof(title), tags, &ntags, 8);
+/* The file's title length if it fits the ROM's title (it must start it, at a
+ * word boundary) and region, else -1. */
+static int cheat_fits(const Search* s, const char* path, char tags[][TAG_LEN], int* ntags) {
+	char title[256];
+	title_of(path, title, sizeof(title), tags, ntags, 8);
 	size_t tl = strlen(title);
-	/* the file's title must start the ROM's, at a word boundary */
-	if (!tl || strncmp(s->romTitle, title, tl) || (s->romTitle[tl] && s->romTitle[tl] != ' ')) return;
+	if (!tl || strncmp(s->romTitle, title, tl) || (s->romTitle[tl] && s->romTitle[tl] != ' ')) return -1;
 	bool regionTag = false, regionOk = false;
-	for (int i = 0; i < ntags; ++i) {
+	for (int i = 0; i < *ntags; ++i) {
 		int m = tag_region_match(tags[i], s->region);
 		if (s->strict && m > 0 && strstr(tags[i], "world")) m = -1;
 		if (m) regionTag = true;
 		if (m > 0) regionOk = true;
 	}
-	if (regionTag && !regionOk) return;
-	/* the longest matching title wins ("Castlevania" vs "Castlevania - Aria of Sorrow") */
-	if (tl < s->bestLen) return;
-	if (tl > s->bestLen) {
-		s->bestLen = tl;
-		s->out->nFiles = 0;
+	if (regionTag && !regionOk) return -1;
+	return (int) tl;
+}
+
+static const char* file_name(const char* path);
+
+/* a file of that name is in the list already (GBA DS's own cheats folder is
+ * looked at first, so its copy wins over RetroArch's) */
+static bool listed(const Cheats* c, const char* path) {
+	for (int i = 0; i < c->nFiles; ++i) {
+		if (!strcmp(file_name(c->files[i].path), file_name(path))) return true;
 	}
-	if (s->out->nFiles >= CHEAT_MAX_FILES) return;
-	CheatFile* f = &s->out->files[s->out->nFiles++];
+	return false;
+}
+
+static void add_file(Cheats* c, const char* path, char tags[][TAG_LEN], int ntags) {
+	if (c->nFiles >= CHEAT_MAX_FILES || listed(c, path)) return;
+	char label[64];
+	CheatFile* f = &c->files[c->nFiles++];
 	snprintf(f->path, sizeof(f->path), "%s", path);
 	f->type = type_of(tags, ntags, label, sizeof(label));
 	snprintf(f->label, sizeof(f->label), "%s", label);
+}
+
+static void consider(Search* s, const char* path) {
+	char tags[8][TAG_LEN];
+	int ntags = 0;
+	int tl = cheat_fits(s, path, tags, &ntags);
+	if (tl < 0) return;
+	/* the longest matching title wins ("Castlevania" vs "Castlevania - Aria of Sorrow") */
+	if ((size_t) tl < s->bestLen) return;
+	if ((size_t) tl > s->bestLen) {
+		s->bestLen = (size_t) tl;
+		s->out->nFiles = 0;
+	}
+	add_file(s->out, path, tags, ntags);
 }
 
 /* Looks at every .cht file in dir and in the folders up to two levels below
@@ -327,13 +351,50 @@ static void load_prefs(Cheats* c) {
 
 /* ---------------------------------------------------------------- public */
 
+static void search_setup(Search* s, const char* romPath, const char* gameCode) {
+	title_of(romPath, s->romTitle, sizeof(s->romTitle), NULL, NULL, 0);
+	s->region = gameCode ? region_of(gameCode[3]) : 0;
+	s->strict = gameCode && profile_ram_moved(gameCode);
+}
+
+int cheats_fits(const char* romPath, const char* gameCode, const char* file) {
+	Search s = { 0 };
+	search_setup(&s, romPath, gameCode);
+	char tags[8][TAG_LEN];
+	int ntags = 0;
+	return cheat_fits(&s, file, tags, &ntags);
+}
+
+/* chtdl.c's downloads: <cheats>/libretro/codes.txt, "CODE<TAB>file name" for
+ * each file fetched for a game code, found by the code whatever the ROM's
+ * file is called (after the ones its title finds) */
+static void add_fetched(Cheats* c, const char* cheatsDir, const char* gameCode) {
+	if (!gameCode || strlen(gameCode) < 4) return;
+	char path[1100];
+	snprintf(path, sizeof(path), "%s/libretro/codes.txt", cheatsDir);
+	FILE* f = fopen(path, "r");
+	if (!f) return;
+	char line[600];
+	while (fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		if (line[0] == '#' || strncmp(line, gameCode, 4) || line[4] != '\t' || strchr(line + 5, '/')) continue;
+		char file[1400];
+		snprintf(file, sizeof(file), "%s/libretro/%s", cheatsDir, line + 5);
+		struct stat st;
+		if (stat(file, &st) != 0 || !S_ISREG(st.st_mode)) continue;
+		char title[256], tags[8][TAG_LEN];
+		int ntags = 0;
+		title_of(file, title, sizeof(title), tags, &ntags, 8);
+		add_file(c, file, tags, ntags);
+	}
+	fclose(f);
+}
+
 void cheats_load(Cheats* c, const Config* cfg, const char* romPath, const char* gameCode, const char* prefsPath) {
 	memset(c, 0, sizeof(*c));
 	snprintf(c->prefs, sizeof(c->prefs), "%s", prefsPath ? prefsPath : "");
 	Search s = { .out = c };
-	title_of(romPath, s.romTitle, sizeof(s.romTitle), NULL, NULL, 0);
-	s.region = gameCode ? region_of(gameCode[3]) : 0;
-	s.strict = gameCode && profile_ram_moved(gameCode);
+	search_setup(&s, romPath, gameCode);
 	char dirs[2200];
 #ifdef __ANDROID__
 	snprintf(dirs, sizeof(dirs), "%s", cfg->cheatDir);
@@ -343,6 +404,11 @@ void cheats_load(Cheats* c, const Config* cfg, const char* romPath, const char* 
 #endif
 	char* save;
 	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) scan(&s, d, 0);
+#ifndef __ANDROID__
+	char own[1100];
+	snprintf(own, sizeof(own), "%s/cheats", cfg->assetDir);
+	add_fetched(c, own, gameCode);
+#endif
 	qsort(c->files, c->nFiles, sizeof(*c->files), cmp_files);
 	for (int i = 0; i < c->nFiles; ++i) parse_file(c, i);
 	load_prefs(c);
