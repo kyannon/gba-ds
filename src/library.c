@@ -1074,8 +1074,10 @@ static bool pix_line(int scr, int x, int y, int scale, const char* text, SDL_Col
  * and colour of the preview's resume line ("no save state yet!"), right-aligned and centred in area's
  * height; on two lines if one is too wide (after a subtitle's colon, else the break that leaves the
  * longer line shortest), and only then smaller, to fit. */
-static void draw_title_right(int scr, SDL_Rect area, const char* title, int font, int cap, SDL_Color c) {
-	if (!title || !title[0] || area.w <= 0) return;
+/* below: room kept under the name inside area (a note written under it as a subtitle), the two
+ * centred together; returns the y the name's last line ends at (its capitals' bottom) */
+static int draw_title_right(int scr, SDL_Rect area, const char* title, int font, int cap, SDL_Color c, int below) {
+	if (!title || !title[0] || area.w <= 0) return area.y;
 	char one[256], two[2][256];
 	snprintf(one, sizeof(one), "%s", title);
 	int n = 1, w = ui_font_width_as_is(font, cap, one);
@@ -1098,13 +1100,15 @@ static void draw_title_right(int scr, SDL_Rect area, const char* title, int font
 	if (w > area.w) cap = SDL_max(1, cap * area.w / w);
 	int lineH = cap * 16 / 10; /* (a line and a half of capitals, a little more) */
 	if (n * lineH > area.h + lineH - cap) cap = SDL_max(1, cap * area.h / (n * lineH - lineH + cap)), lineH = cap * 16 / 10;
-	int top = area.y + area.h / 2 - ((n - 1) * lineH) / 2;
+	int blockH = (n - 1) * lineH + cap + below; /* (the first line's capitals' top to the note's bottom) */
+	int top = area.y + (area.h - blockH) / 2 + cap / 2;
 	int x = area.x + area.w;
 	if (n == 1) ui_font_text_as_is(scr, font, x, top, cap, one, c, 1);
 	else {
 		ui_font_text_as_is(scr, font, x, top, cap, two[0], c, 1);
 		ui_font_text_as_is(scr, font, x, top + lineH, cap, two[1], c, 1);
 	}
+	return top + (n - 1) * lineH + cap / 2;
 }
 
 /* the note under the game's logo: a romhack, or a modified ROM (GEN-8), patched by a patch
@@ -1193,7 +1197,7 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	} else if (g->supported) {
 		/* the game's name, as the line under it is written (GEN-25) */
 		const MapProfile* prof = profile_find(g->code);
-		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT);
+		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT, 0);
 	}
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
@@ -1264,6 +1268,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	}
 	GameEntry* g = &games[sel];
 	load_thumbs(cfg, sel);
+	bool noteDone = false; /* (the note written under the game's name already) */
 	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
 		/* the player's own or a scraped logo (GEN-11) */
 		int gameH = headH * 2;
@@ -1274,10 +1279,18 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
 		/* its name, never the logo extracted from it (GEN-25), in the resume line's
-		 * font and size ("no save state yet!") */
+		 * font and size ("no save state yet!"); a romhack / modified ROM note right
+		 * under it as its subtitle, the two centred together where the logo was */
 		const MapProfile* prof = profile_find(g->code);
-		int gameH = headH * 2, maxW = r.w - ourW - m * 3;
-		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BOLD, px * 7, C_TEXT);
+		int gameH = headH * 2, maxW = r.w - ourW - m * 3, noteCap = px * 4, gap = px * 3;
+		char sub[400];
+		game_note(g, sub, sizeof(sub));
+		if (prof && prof->title) {
+			int below = sub[0] ? gap + noteCap : 0;
+			int bottom = draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BOLD, px * 7, C_TEXT, below);
+			if (sub[0]) ui_font_text(scr, TF_BODY, r.w - m, bottom + gap + noteCap / 2, noteCap, sub, C_DIM, 1);
+			noteDone = true;
+		}
 	}
 	/* (a game with no profile has no logo either: the note goes where a
 	 * game's logo would, at the top right, beside ours) */
@@ -1286,7 +1299,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	 * by a patch file beside it or not (GEN-9) */
 	char line[400];
 	game_note(g, line, sizeof(line));
-	if (line[0]) ui_font_text(scr, TF_BODY, r.w - m, m + headH * 2 + px * 7, px * 4, line, C_DIM, 1);
+	if (line[0] && !noteDone) ui_font_text(scr, TF_BODY, r.w - m, m + headH * 2 + px * 7, px * 4, line, C_DIM, 1);
 
 	/* the resume point (the game screen only), or a note that there isn't one,
 	 * with clear space above (below the game's logo) and below (above the hints) */
