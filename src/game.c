@@ -1973,8 +1973,10 @@ static int battery_percent(void) {
 	return pct;
 }
 
-/* "Paused" in the middle of the other screen, on a key */
+/* "Paused" in the middle of the other screen, on a key; with Show ROM Path on, the game's file at its
+ * bottom as on the game list (GEN-21) */
 static void draw_paused_label(int o) {
+	library_rom_path_band(cfg, o, romPath);
 	float px = ui_px(o) + 1;
 	int cap = px * 7 * 34 / 35, tw = ui_font_width(TF_BOLD, cap, "Paused"), padX = px * 10, h = cap * 2 + px * 8;
 	SDL_Rect r = screens[o].rect;
@@ -6451,6 +6453,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_CONTROLS, "button_dpad_right");
 	ROW(PG_CONTROLS, "turbo_rate");
 	ROW(PG_CONTROLS, "rumble_strength");
+	ROW(PG_CONTROLS, "pause_menu"); /* (last: the rows above keep their places, issue #114) */
 	ROW(PG_SPEED, "show_fps");
 	ROW(PG_SPEED, "match_display");
 	ROW(PG_SPEED, "frame_buffer");
@@ -6619,7 +6622,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
 		}
 
-		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
+		/* ---- pointer: any tap opens the menu (unless pause_menu = home); taps in the menu press buttons */
 		Pointer p;
 		while (ui_next_pointer(&p)) {
 			if (p.kind == 1) hint_dismiss(); /* (any touch puts the hint away) */
@@ -6668,6 +6671,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						barGX = p.x, barGY = p.y;
 						continue;
 					}
+					if (cfg->menuHomeOnly) continue; /* (In-game pause menu: HOME key only, issue #114: a touch doesn't pause) */
 					open_menu();
 					ignorePointerUp = true;
 				} else if (p.kind == 3 && (barGesture == G_TRACK || barGesture == G_BTN || barGesture == G_PIN) && p.screen == ts) {
@@ -6732,6 +6736,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						SDL_Point pt = { barGX, barGY };
 						if (barDownOpen && !cfg->barPinned) {
 							bar_close();
+						} else if (cfg->menuHomeOnly) {
+							/* (HOME key only: a tap opens nothing; the bar's Settings button still does) */
 						} else if (!barDownOpen || !SDL_PointInRect(&pt, &b)) {
 							open_menu();
 							ignorePointerUp = false;

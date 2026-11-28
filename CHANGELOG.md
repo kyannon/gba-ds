@@ -5,6 +5,13 @@
 ### Second screen
 - **Logo background: Dark grey or Black** (issue #113). When the logo is all the second screen shows, it sits on a dark grey box the size of the game's screen. On OLED screens, such as the AYN Thor's, that grey glows against the black around it, so Settings > Second screen (and the pause menu's Map tab, for one game or all) now has **Logo background**: choose Black and the logo sits on black, still dimmed so you can tell the second screen is idle. A Game Boy game's plain grey second screen goes black too. Dark grey stays the default.
 
+### Controls
+- **In-game pause menu: Tap screen or HOME key / HOME key only** (issue #114). A light touch on the bottom screen pauses the game and opens the menu, which is easy to do by accident. Settings > Controls (and the pause menu's Controls tab, for one game or all) now has **In-game pause menu**: choose **HOME key only** and touching the screen no longer pauses the game; HOME (BACK on Android) and your menu buttons still open the menu, and the quick bar still comes up with a swipe from the bottom edge. Tap screen or HOME key stays the default.
+
+### Menus
+- **The ROM path in the pause menu too.** With Settings > System > **Show ROM Path** on (it was called Show ROM Path on Game List), the pause menu's other screen now shows the game's folder and file name at its bottom, as the game list does: the same size, under a thin line, on black.
+- **Settings > System is shorter:** Updates now sits beside Language on the same row.
+
 ### Fixes
 - **Game Boy games use the same game code in game as in the game list.** The log and bug reports now say whether a Game Boy ROM is a known dump (they said "not checked" for every one). Custom overlay files for a Game Boy game are named by that code too, as for a GBA game: files made for one before this update under another name (starting with "-" or with a maker's code such as "VPHE") need renaming.
 - **RetroAchievements is off for Game Boy games**, and says so as the game starts: their achievements were being checked against the wrong memory, so they could never unlock properly (or could unlock by mistake). Achievements for Game Boy games come later.
