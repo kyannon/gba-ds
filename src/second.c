@@ -21,6 +21,7 @@ static void trace(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 static void trace_open(int screens);
 static void trace_loaded(const uint8_t* block, size_t n);
 static void trace_step_end(void);
+static void trace_free_pictures(void);
 
 /* (only this file's: the steps second_open / second_step / second_close run) */
 /* the still map for "Map Animations: Off" into out (r->w * r->h), the pixels
@@ -173,12 +174,12 @@ static void compose_still(const MapResult* r, int pick, uint32_t* out, unsigned 
 	free(queue);
 }
 
+static uint32_t* fadeBuf; /* (second_fade's; second_close frees it) */
+static size_t fadeN;
 /* A turn that waits (GEN-14): the picture at fade level (0 black .. 256 as
  * it is), in a buffer of its own kept between calls; px itself if there's
  * no room for one. (Was inline in game.c's upload_map_frame.) */
 static const uint32_t* second_fade(const uint32_t* px, size_t n, int level) {
-	static uint32_t* fadeBuf;
-	static size_t fadeN;
 	if (n > fadeN) {
 		uint32_t* grown = realloc(fadeBuf, n * 4);
 		if (!grown) return px; /* (the old buffer kept, not lost) */
@@ -430,19 +431,19 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
 void snapshot_hiding_sprites(const SpriteRule* hide, int n, const SpriteRule* kept, int nKept, uint32_t* out) {
 	snapshot_hiding_sprites_poke(hide, n, kept, nKept, out, 0, 0);
 }
+static void* snapState; /* (snapshot_hiding_sprites_poke's; second_close frees it) */
+static size_t snapStateN;
 /* The same with a halfword written into the game's memory first (pokeAt 0:
  * none), for that one frame */
 void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRule* kept, int nKept, uint32_t* out, uint32_t pokeAt, uint16_t pokeV) {
-	static void* st;
-	static size_t stSize;
 	static uint32_t raw[GBA_W * GBA_H];
 	size_t sz = emu_state_size(sec.emu);
-	if (sz > stSize) {
-		free(st);
-		st = malloc(sz);
-		stSize = st ? sz : 0;
+	if (sz > snapStateN) {
+		free(snapState);
+		snapState = malloc(sz);
+		snapStateN = snapState ? sz : 0;
 	}
-	if (!st || !emu_state_save(sec.emu, st)) {
+	if (!snapState || !emu_state_save(sec.emu, snapState)) {
 		memcpy(out, sec.emu->fb, sizeof(raw));
 		return;
 	}
@@ -452,12 +453,12 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
 	for (int i = 0; i < nKept && na < 12; ++i) all[na++] = kept[i];
 	for (int i = 0; i < n && na < 12; ++i) all[na++] = hide[i];
 	emu_hide_sprites(sec.emu, all, na);
-	emu_state_load(sec.emu, st);
+	emu_state_load(sec.emu, snapState);
 	if (pokeAt) emu_write16(sec.emu, pokeAt, pokeV);
 	emu_frame(sec.emu, 0);
 	memcpy(out, sec.emu->fb, sizeof(raw));
 	emu_hide_sprites(sec.emu, nKept ? kept : NULL, nKept);
-	emu_state_load(sec.emu, st);
+	emu_state_load(sec.emu, snapState);
 	int16_t drop[2048];
 	while (emu_audio_read(sec.emu, drop, 1024) > 0) {}
 	memcpy(sec.emu->fb, raw, sizeof(raw));
@@ -893,6 +894,12 @@ void second_close(void) {
 	sec.stillValid = false;
 	profiles_shutdown();
 	second_restore_drop();
+	free(fadeBuf);
+	fadeBuf = NULL, fadeN = 0;
+	free(snapState);
+	snapState = NULL, snapStateN = 0;
+	hud_close();
+	trace_free_pictures();
 }
 
 /* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
@@ -1159,6 +1166,11 @@ static void trace_present_hud(const uint32_t* canvas) {
 static void trace_present_combat(const uint32_t* px) {
 	trace_keep(&traceCombat, &traceCombatW, &traceCombatH, px, sec.mapW, sec.mapH);
 	if (traceRealHud.presentCombat) traceRealHud.presentCombat(px);
+}
+static void trace_free_pictures(void) {
+	free(traceMap), free(traceCombat);
+	traceMap = traceCombat = NULL;
+	traceMapW = traceMapH = traceCombatW = traceCombatH = 0;
 }
 
 /* a module call made outside second.c (toggle.c's toggle_press), for the trace */

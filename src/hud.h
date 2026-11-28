@@ -127,6 +127,8 @@ const uint32_t* hud_over_map(const uint32_t* px);
 void hud_new_map(bool fresh);
 /* profile.combat's picture: the logo as on any other second screen */
 void make_combat_canvas(void);
+/* the fights' picture and hud_over_map's freed as the game ends (second_close) */
+void hud_close(void);
 /* hud.card: the best take as the backdrop */
 void card_backdrop(void);
 /* the HUD split's and the fights' picture's set-up for a game (second.h) */

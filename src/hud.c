@@ -1166,12 +1166,12 @@ static uint32_t shade_px(uint32_t c) {
 	return (c & 0xFF000000) | (((c >> 2) & 0x3F3F3F) + ((c >> 3) & 0x1F1F1F));
 }
 
+static uint32_t *over, *orig; /* (hud_over_map's picture and its shade's copy; hud_close frees them) */
+static int overSize, origSize;
 /* Profile hud.overMap: the map picture with the HUD's pieces in it (where
  * the picture has the profile's mapClear colour): each piece as last seen
  * (hud_take_pieces). */
 const uint32_t* hud_over_map(const uint32_t* px) {
-	static uint32_t* over;
-	static int overSize;
 	if (!hud.hudProf || (!sec.overOn && !hud.hudProf->hud.logoUnder)) return px;
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	if (h->logoUnder && hud.combatProf && !hud.combatMade) make_combat_canvas();
@@ -1239,8 +1239,6 @@ const uint32_t* hud_over_map(const uint32_t* px) {
 		}
 		bool shade = mv->alone && hud.hudAlt && h->alt.shade;
 		if (shade) {
-			static uint32_t* orig;
-			static int origSize;
 			if (origSize != sec.mapW * sec.mapH) free(orig), orig = malloc((size_t) sec.mapW * sec.mapH * 4), origSize = orig ? sec.mapW * sec.mapH : 0;
 			if (orig) {
 				/* the black (the game screen's, stretched over the whole
@@ -1314,6 +1312,15 @@ void make_combat_canvas(void) {
 	hud.hooks.presentCombat(px);
 	free(hud.combatPx);
 	hud.combatPx = px; /* (hud.logoUnder) */
+}
+
+/* The HUD's pictures freed as the game ends (second_close): the fights'
+ * picture and hud_over_map's. */
+void hud_close(void) {
+	free(hud.combatPx);
+	hud.combatPx = NULL, hud.combatMade = false;
+	free(over), free(orig);
+	over = orig = NULL, overSize = origSize = 0;
 }
 
 /* The HUD split's and the fights' picture's set-up for a game (lp: its
