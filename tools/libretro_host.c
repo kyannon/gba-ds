@@ -61,11 +61,27 @@
  *                          again on the keys they had (REPLAY, hidden), each
  *                          after a save; never back past a load, a reset, a
  *                          cheat, an option or the run's start
+ *   --mode second=N        RetroArch's run-ahead with a second instance
+ *                          (runahead.c), N (1 to 12) frames ahead: a copy of
+ *                          CORE.so (OUT_DIR/copy/gba_ds_libretro_copy.so)
+ *                          loaded as a core of its own, with its own
+ *                          environment, the same settings, and its trace in
+ *                          OUT_DIR/copy. For its first 3 frames, as while
+ *                          RetroArch makes the copy, runahead=N. Then each
+ *                          frame run RETAINED, heard but not shown; on keys
+ *                          unlike the last frame's, or with the copy new or
+ *                          after a load or a reset, its state saved
+ *                          (RUNAHEAD_SAME_BINARY) and loaded into the copy,
+ *                          which runs N - 1 frames hidden; then a frame of
+ *                          the copy shown, never heard (SPECULATIVE). Loads,
+ *                          resets and cheats go to the first core; shots are
+ *                          taken of both
  *   --compare DIR          trace.txt, every NAME.second / NAME.game and
  *                          game.srm the same as DIR's (another run's OUT_DIR),
  *                          and frames.txt in the plain, serialize and netplay
- *                          modes (not with preemptive=N: its keys take effect
- *                          frames early, by design); with runahead=N
+ *                          modes (not with preemptive=N, whose keys take effect
+ *                          frames early, nor second=N, whose frames shown are
+ *                          the copy's: by design); with runahead=N
  *                          T2c instead: the second screen's half shown at
  *                          frame t (kind, dim, picture, views) is DIR's at t,
  *                          and the game's half shown at frame t is DIR's
@@ -81,6 +97,10 @@
  *                          a save folder or a system folder
  *   --rzip                 --dump-state's files as RetroArch writes a state
  *                          file: a RASTATE's MEM block, in RZIP version 1 (zlib)
+ *   --drop-copy-every N    second=N: after every N frames the copy unloaded,
+ *                          deinitialised and closed, and made again from the
+ *                          next frame on (its 3 frames' wait first), as
+ *                          RetroArch does when a setting changes
  *   --map-by FRAME         the second screen shows a map (SHOWN_MAP) by FRAME,
  *                          after the last load or reset before it ("map-by: ...")
  *   --foreign              a core without the test hooks (mGBA's): no trace, no
@@ -102,13 +122,19 @@
  *
  * Checks: T4 at each shot, the frame against the one NAME.second and
  * NAME.game make (host_t4; with runahead=N the second screen's half alone:
- * the game's is N frames on, which T2c checks); T4's views at each frame
+ * the game's is N frames on, which T2c checks; with second=N the copy's
+ * files, the frame being its own); T4's views at each frame
  * (with --views on the two screens' views before it, off one map with no
  * views before the first frame and none after); the sound, about each shown
  * frame's share of the sample rate in force for it (SET_SYSTEM_AV_INFO
  * changes it); in the modes that save states, a retro_serialize_size
  * that stays the one first given ("size: ...") and states saved and loaded
- * ("runahead: ...", "netplay: ..."); with --map-by, the map ("map-by: ...").
+ * ("runahead: ...", "netplay: ..."); with --map-by, the map ("map-by: ...");
+ * with second=N, after each load or reset once the copy is made, the copy's
+ * trace: after the first frame_start since it next loaded a state, jump,
+ * loaded STATE BLOCK n and new_subject (a load) or jump and restarted (a
+ * reset), BLOCK the bytes of the block the first core's trace named at that
+ * load ("copy: ...").
  *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
  * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
@@ -145,8 +171,9 @@
 #define HOST_ROLLBACK_EVERY 30   /* (netplay=N: frames between rollbacks) */
 #define HOST_RZIP_CHUNK 131072u  /* rzip_stream.h's RZIP_DEFAULT_CHUNK_SIZE */
 
-/* the core's entry points */
-static struct {
+/* a core's entry points (core: the one loaded; copy: run-ahead's second
+ * instance, --mode second=N) */
+typedef struct {
 	void (*setEnvironment)(retro_environment_t);
 	void (*setVideoRefresh)(retro_video_refresh_t);
 	void (*setAudioSample)(retro_audio_sample_t);
@@ -176,17 +203,19 @@ static struct {
 	void (*testTrace)(const char*);
 	void (*testShot)(const char*);
 	int (*testShown)(bool*);
-} core;
+} HostCore;
+static HostCore core, copy;
 
 /* the frontend's options */
-enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD, MODE_PREEMPTIVE, MODE_NETPLAY };
+enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD, MODE_PREEMPTIVE, MODE_NETPLAY, MODE_SECOND };
 static struct {
 	long frames; /* (-1: no limit) */
 	const char* script;
-	int mode, ahead;     /* (ahead: runahead's, preemptive's or netplay's N) */
+	int mode, ahead;     /* (ahead: runahead's, preemptive's, netplay's or second's N) */
 	const char* compare; /* --compare DIR */
 	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign;
-	long mapBy; /* --map-by FRAME (0: none) */
+	long mapBy;     /* --map-by FRAME (0: none) */
+	long dropEvery; /* --drop-copy-every N (0: never) */
 	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
 	int optionN;
 } opt = { .frames = -1, .views = true };
@@ -216,10 +245,36 @@ static int shots;
 /* what GET_SAVESTATE_CONTEXT and GET_EXECUTION_PHASE say now (a context
  * other than NORMAL is also GET_AUDIO_VIDEO_ENABLE's FAST_SAVESTATES: RetroArch
  * sets both from one flag, runloop.c); hidden: the frame's sound and picture
- * dropped (RetroArch's suspended audio, inactive video) */
+ * dropped (RetroArch's suspended audio, inactive video); videoOff, audioOff:
+ * one of them (second=N: the first core's frames aren't shown, the copy's
+ * never heard) */
 static enum retro_savestate_context context = RETRO_SAVESTATE_CONTEXT_NORMAL;
 static enum retro_execution_phase phase = RETRO_EXECUTION_PHASE_RETAINED;
-static bool hidden;
+static bool hidden, videoOff, audioOff;
+/* second=N: the copy (copyDl: made), the frames run since it was asked for
+ * (made after HOST_COPY_PENDING, or never: copyFailed), whether the next
+ * frame loads the first core's state into it, whether the core called now
+ * is the copy, whether the last frame shown was the copy's, and the copy's
+ * options' update (its own, as RetroArch's copy has) */
+#define HOST_COPY_PENDING 3
+static void* copyDl;
+static char copyDir[PATH_MAX + 8];
+static int copyWait, copyMade;
+static long copyLoads, copyChecksMade, copyChecksPassed;
+static bool copyFailed, copyResync, inCopy, shownCopy, copyOptionsUpdated;
+/* the copy check: each load ('l') or reset ('r') after frame while the copy
+ * ran, and where the first core's trace and the copy's stood then and when
+ * the copy next loaded a state (copyAt -1: not yet) */
+typedef struct {
+	char what;
+	long frame, traceAt, copyAt;
+} HostCopyCheck;
+static HostCopyCheck* copyChecks;
+static size_t copyCheckN;
+static const char* corePath;
+static struct retro_game_info game;
+static uint8_t* testCfg; /* the settings the core took (retro_gbads_test_config), for the copy */
+static size_t testCfgN;
 /* the states the serialize, runahead, preemptive and netplay modes keep:
  * aheadSlots of retro_serialize_size bytes as first given (RetroArch
  * measures it once) */
@@ -371,12 +426,21 @@ static uint8_t* host_state_file(const char* path, size_t* n, const char** why) {
 
 /* ---- The environment */
 
-static void host_log(enum retro_log_level level, const char* fmt, ...) {
+static void host_vlog(const char* who, enum retro_log_level level, const char* fmt, va_list ap) {
 	static const char* names[] = { "debug", "info", "warn", "error" };
-	va_list ap;
-	fprintf(stderr, "[core %s] ", (unsigned) level < 4 ? names[level] : "log");
-	va_start(ap, fmt);
+	fprintf(stderr, "[%s %s] ", who, (unsigned) level < 4 ? names[level] : "log");
 	vfprintf(stderr, fmt, ap);
+}
+static void host_log(enum retro_log_level level, const char* fmt, ...) {
+	va_list ap;
+	va_start(ap, fmt);
+	host_vlog("core", level, fmt, ap);
+	va_end(ap);
+}
+static void host_copy_log(enum retro_log_level level, const char* fmt, ...) {
+	va_list ap;
+	va_start(ap, fmt);
+	host_vlog("copy", level, fmt, ap);
 	va_end(ap);
 }
 
@@ -419,7 +483,8 @@ static bool host_set_option(const char* kv, bool set) {
 	HostOption* h = host_option(key);
 	for (int j = 0; h && j < h->n; ++j)
 		if (!strcmp(h->values[j], eq + 1)) {
-			if (set) optionsUpdated |= h->value != h->values[j], h->value = h->values[j];
+			bool changed = h->value != h->values[j];
+			if (set) optionsUpdated |= changed, copyOptionsUpdated |= changed, h->value = h->values[j];
 			return true;
 		}
 	return false;
@@ -444,8 +509,8 @@ static bool host_set_views(const struct retro_video_views* v) {
 static bool host_set_av_info(const struct retro_system_av_info* av) {
 	static const char* phases[] = { "", " (a replay)", " (a speculative frame)" };
 	if (!av) return false;
-	printf("libretro-host: frame %ld%s%s: SET_SYSTEM_AV_INFO %.4f fps, %.0f Hz\n", frameNo + 1, (unsigned) phase < 3 ? phases[phase] : "",
-	       hidden ? " (hidden)" : "", av->timing.fps, av->timing.sample_rate);
+	printf("libretro-host: frame %ld%s%s%s: SET_SYSTEM_AV_INFO %.4f fps, %.0f Hz\n", frameNo + 1, inCopy ? " (the copy)" : "",
+	       (unsigned) phase < 3 ? phases[phase] : "", hidden || videoOff ? " (hidden)" : "", av->timing.fps, av->timing.sample_rate);
 	if (memcmp(&av->geometry, &avInfo.geometry, sizeof(av->geometry)))
 		host_fail("video: SET_SYSTEM_AV_INFO at frame %ld changed the geometry", frameNo + 1);
 	avInfo.timing = av->timing;
@@ -493,7 +558,7 @@ static bool host_environment(unsigned cmd, void* data) {
 		return true;
 	case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
 		if (data)
-			*(int*) data = (hidden ? 0 : RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO) |
+			*(int*) data = (hidden || videoOff ? 0 : RETRO_AV_ENABLE_VIDEO) | (hidden || audioOff ? 0 : RETRO_AV_ENABLE_AUDIO) |
 			               (context != RETRO_SAVESTATE_CONTEXT_NORMAL ? RETRO_AV_ENABLE_FAST_SAVESTATES : 0);
 		return true;
 	case RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS:
@@ -513,32 +578,51 @@ static bool host_environment(unsigned cmd, void* data) {
 	}
 }
 
+/* The copy's environment (runahead.c runloop_environment_secondary_core_hook):
+ * the first core's, but what only that one declares (its options, its input
+ * descriptors) taken and not kept, and its own log and options' update */
+static bool host_copy_environment(unsigned cmd, void* data) {
+	switch (cmd) {
+	case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2:
+	case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: return true;
+	case RETRO_ENVIRONMENT_GET_LOG_INTERFACE: ((struct retro_log_callback*) data)->log = host_copy_log; return true;
+	case RETRO_ENVIRONMENT_GET_VARIABLE: {
+		bool was = optionsUpdated;
+		bool ok = host_environment(cmd, data);
+		optionsUpdated = was, copyOptionsUpdated = false;
+		return ok;
+	}
+	case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool*) data = copyOptionsUpdated; return true;
+	default: return host_environment(cmd, data);
+	}
+}
+
 /* ---- Video, audio, input */
 
 /* T4's views, at each frame: with --views on, the two screens' views
  * (docs/LIBRETRO.md, Frame layout) sent before it; off, one map with no
- * views before the first frame and none after */
+ * views before each core's first frame and none after */
 static void host_check_views(void) {
 	static const struct retro_video_view two[2] = {
 		{ 0, 0, HOST_W, HOST_H / 2, 0, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
 		{ 0, HOST_H / 2, HOST_W, HOST_H / 2, 1, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
 	};
 	static unsigned callsBefore;
-	static bool seen, told;
+	static bool seen[2], told; /* (the first core's, the copy's) */
 	const char* why = NULL;
 	if (viewCalls != callsBefore && viewRefused) why = "the last SET_VIDEO_VIEWS refused";
 	else if (opt.views && viewCalls == callsBefore) why = "no SET_VIDEO_VIEWS before it";
 	else if (opt.views && (viewN != 2 || memcmp(viewMap, two, sizeof(two)))) why = "not the two screens' views";
-	else if (!opt.views && !seen && (viewCalls != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
-	else if (!opt.views && seen && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
-	callsBefore = viewCalls, seen = true;
+	else if (!opt.views && !seen[inCopy] && (viewCalls - callsBefore != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
+	else if (!opt.views && seen[inCopy] && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
+	callsBefore = viewCalls, seen[inCopy] = true;
 	if (why && !told) told = true, host_fail("T4 views: frame %ld: %s", frameNo + 1, why);
 }
 
 static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 	static bool told;
 	if (!opt.foreign) host_check_views();
-	if (!data || hidden) return; /* (the frame before, again; or one RetroArch drops) */
+	if (!data || hidden || videoOff) return; /* (the frame before, again; or one RetroArch drops) */
 	if (w > frameMaxW || h > frameMaxH || pitch < w * (rgb565 ? 2 : sizeof(*frame))) {
 		if (!told) told = true, host_fail("video: a %ux%u frame (pitch %zu), outside the core's %ux%u", w, h, pitch, frameMaxW, frameMaxH);
 		return;
@@ -551,13 +635,13 @@ static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 			frame[(size_t) y * w + x] = (p >> 8 & 0xF8) << 16 | (p >> 3 & 0xFC) << 8 | (p << 3 & 0xF8);
 		}
 	}
-	frameW = w, frameH = h;
+	frameW = w, frameH = h, shownCopy = inCopy;
 	++framesShown;
 	framesLent += data == swfb;
 }
-static void host_audio_sample(int16_t left, int16_t right) { audioFrames += !hidden; }
+static void host_audio_sample(int16_t left, int16_t right) { audioFrames += !hidden && !audioOff; }
 static size_t host_audio_batch(const int16_t* data, size_t n) {
-	if (!hidden) audioFrames += n;
+	if (!hidden && !audioOff) audioFrames += n;
 	return n;
 }
 static void host_input_poll(void) {}
@@ -569,6 +653,9 @@ static int16_t host_input_state(unsigned port, unsigned device, unsigned index, 
 
 static void host_due(bool shots);
 static void host_dumps(void);
+static bool host_copy_create(void);
+static void host_copy_destroy(void);
+static void host_copy_check(void);
 
 /* a load, a reset, a cheat or an option after frameNo frames */
 static void host_jumped(void) {
@@ -685,6 +772,72 @@ static void host_netplay(void) {
 	keys = now;
 }
 
+static long host_file_size(const char* path) {
+	struct stat st;
+	return stat(path, &st) ? 0 : (long) st.st_size;
+}
+
+/* the first core's state, just saved, into the copy (RUNAHEAD_SAME_BINARY,
+ * SPECULATIVE: runahead.c); a check waiting for it marks where the copy's
+ * trace stands */
+static bool host_copy_load(void) {
+	static bool told;
+	char path[PATH_MAX + 32];
+	context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY, phase = RETRO_EXECUTION_PHASE_SPECULATIVE, inCopy = true;
+	bool ok = aheadSize && copy.unserialize(aheadState, aheadSize);
+	context = RETRO_SAVESTATE_CONTEXT_NORMAL, phase = RETRO_EXECUTION_PHASE_RETAINED, inCopy = false;
+	if (!ok && !told) told = true, host_fail("runahead: frame %ld: the copy's retro_unserialize of %zu bytes failed", frameNo + 1, aheadSize);
+	if (!ok) return false;
+	++copyLoads;
+	snprintf(path, sizeof(path), "%s/trace.txt", copyDir);
+	if (copyCheckN && copyChecks[copyCheckN - 1].copyAt < 0) copyChecks[copyCheckN - 1].copyAt = host_file_size(path);
+	return true;
+}
+
+/* a frame of the copy on this frame's keys (RetroArch gives it the last
+ * input), SPECULATIVE, never heard; shown or not */
+static void host_copy_run(bool shown) {
+	inCopy = audioOff = true, videoOff = !shown, phase = RETRO_EXECUTION_PHASE_SPECULATIVE;
+	copy.run();
+	inCopy = audioOff = videoOff = false, phase = RETRO_EXECUTION_PHASE_RETAINED;
+}
+
+/* RetroArch's run-ahead with a second instance (runahead.c), N frames
+ * ahead. While the copy is being made (its first HOST_COPY_PENDING frames),
+ * run-ahead in one instance. Then the frame kept (RETAINED), heard but not
+ * shown; on keys unlike the last frame's, or with the copy new or after a
+ * load or a reset, its state saved (RUNAHEAD_SAME_BINARY) and loaded into
+ * the copy, which runs N - 1 frames hidden; then a frame of the copy, shown.
+ * A copy that can't be made: each frame once, as RetroArch then runs it. */
+static void host_second(void) {
+	static uint32_t last; /* (RetroArch's last input, zeroed) */
+	copyResync |= keys != last;
+	last = keys;
+	if (copyDl && opt.dropEvery && !(frameNo % opt.dropEvery)) {
+		host_copy_check(); /* (its trace is the next copy's to write) */
+		host_copy_destroy();
+		printf("libretro-host: after frame %ld: the second instance dropped\n", frameNo);
+	}
+	if (!copyDl && !copyFailed && copyWait < HOST_COPY_PENDING) {
+		++copyWait;
+		host_run_ahead();
+		return;
+	}
+	if (!copyDl && (copyFailed || !host_copy_create())) {
+		core.run();
+		return;
+	}
+	videoOff = true;
+	core.run();
+	videoOff = false;
+	if (copyResync) {
+		copyResync = false;
+		if (!host_ahead_save(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY) || !host_copy_load()) return;
+		for (int i = 1; i < opt.ahead; ++i) host_copy_run(false);
+	}
+	host_copy_run(true);
+}
+
 static void host_frame(uint32_t k) {
 	long shown = framesShown;
 	keys = k;
@@ -692,6 +845,7 @@ static void host_frame(uint32_t k) {
 	if (opt.mode == MODE_RUNAHEAD) host_run_ahead();
 	else if (opt.mode == MODE_PREEMPTIVE) host_preemptive();
 	else if (opt.mode == MODE_NETPLAY) host_netplay();
+	else if (opt.mode == MODE_SECOND) host_second();
 	else {
 		core.run();
 		if (opt.mode == MODE_SERIALIZE && host_ahead_save(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE))
@@ -701,7 +855,7 @@ static void host_frame(uint32_t k) {
 	if (framesShown != shown) {
 		bool dim = false;
 		audioWant += avInfo.timing.sample_rate / (16777216.0 / 280896.0);
-		int kind = opt.foreign ? -1 : core.testShown(&dim);
+		int kind = opt.foreign ? -1 : shownCopy && copyDl ? copy.testShown(&dim) : core.testShown(&dim);
 		if (kind == SHOWN_MAP && frameNo <= opt.mapBy && !mapAt) mapAt = frameNo;
 		size_t n = (size_t) frameW * (frameH / 2) * sizeof(*frame);
 		const uint8_t* half[2] = { (const uint8_t*) frame, (const uint8_t*) frame + n };
@@ -712,11 +866,31 @@ static void host_frame(uint32_t k) {
 	host_due(true);
 }
 
-/* a load or a reset: preemptive frames keep states again from none
- * (CMD_EVENT_PREEMPT_RESET_BUFFER), and --map-by looks for a map after it */
-static void host_game_changed(void) {
+/* second=N, a load or a reset (what 'l' or 'r'): the copy loads the first
+ * core's state at the next frame, as RetroArch's unserialize and reset hooks
+ * make it; once it is made, a check of what it was told, where the first
+ * core's trace stands now (one before it that the copy hasn't loaded a state
+ * since gives way: the copy hears of the last) */
+static void host_copy_expect(char what) {
+	char path[PATH_MAX + 16];
+	copyResync = true;
+	if (!copyDl) return;
+	if (!copyCheckN || copyChecks[copyCheckN - 1].copyAt >= 0) {
+		HostCopyCheck* grown = realloc(copyChecks, (copyCheckN + 1) * sizeof(*copyChecks));
+		if (!grown) return;
+		copyChecks = grown, ++copyCheckN;
+	}
+	snprintf(path, sizeof(path), "%s/trace.txt", outDir);
+	copyChecks[copyCheckN - 1] = (HostCopyCheck) { what, frameNo, host_file_size(path), -1 };
+}
+
+/* a load or a reset (what 'l' or 'r'): preemptive frames keep states again
+ * from none (CMD_EVENT_PREEMPT_RESET_BUFFER), --map-by looks for a map after
+ * it, and second=N's copy is told */
+static void host_game_changed(char what) {
 	kept = 0;
 	if (frameNo < opt.mapBy) mapFrom = frameNo, mapAt = 0;
+	if (opt.mode == MODE_SECOND) host_copy_expect(what);
 }
 
 static void host_load(const char* path) {
@@ -726,7 +900,7 @@ static void host_load(const char* path) {
 	uint8_t* b = host_state_file(path, &n, &why);
 	if (b && !core.unserialize(b, n)) why = "retro_unserialize refused it";
 	if (why) host_fail("load: %s: %s", path, why);
-	else host_game_changed();
+	else host_game_changed('l');
 	free(b);
 }
 
@@ -811,15 +985,16 @@ static uint32_t host_dimmed(uint32_t p) {
  * the idle logo with no picture grey 0x303030 (with one, at 2 / sub: sub its
  * pixels to a GBA pixel, w / 240), any other picture at 2x centred on black;
  * dimmed as the app dims it (black at alpha 120: each channel c * 135 / 255).
- * mGBA's 0xXXBBGGRR to 0x00RRGGBB. */
-static void host_t4(const char* name) {
+ * mGBA's 0xXXBBGGRR to 0x00RRGGBB. The files are dir's; half: the second
+ * screen's half alone. */
+static void host_t4(const char* dir, const char* name, bool half) {
 	enum { HALF = HOST_W * HOST_H / 2 };
 	char path[PATH_MAX + 256];
 	size_t sn = 0, gn = 0;
 	int32_t head[4] = { 0 }, ghead[2] = { 0 };
-	snprintf(path, sizeof(path), "%s/%s.second", outDir, name);
+	snprintf(path, sizeof(path), "%s/%s.second", dir, name);
 	uint8_t* s = host_read_file(path, &sn);
-	snprintf(path, sizeof(path), "%s/%s.game", outDir, name);
+	snprintf(path, sizeof(path), "%s/%s.game", dir, name);
 	uint8_t* g = host_read_file(path, &gn);
 	uint32_t* want = malloc(sizeof(swfb));
 	if (s && sn >= sizeof(head)) memcpy(head, s, sizeof(head));
@@ -848,7 +1023,7 @@ static void host_t4(const char* name) {
 				other[y * HOST_W + x] = dim ? host_dimmed(p) : p;
 			}
 		size_t bad = 0, first = 0, from = 0, to = (size_t) HOST_W * HOST_H;
-		if (opt.mode == MODE_RUNAHEAD) from = gameBelow ? 0 : HALF, to = from + HALF; /* (the second screen's half) */
+		if (half) from = gameBelow ? 0 : HALF, to = from + HALF;
 		for (size_t i = from; i < to; ++i)
 			if (frame[i] != want[i] && !bad++) first = i;
 		if (bad)
@@ -859,12 +1034,16 @@ static void host_t4(const char* name) {
 	free(s), free(g), free(want);
 }
 
-/* the core's NAME.second / NAME.game, and NAME.frame.png (NAME: the shot's
- * file name, its folder and extension dropped, as the module names it); T4 */
+/* the core's NAME.second / NAME.game (and the copy's, second=N), and
+ * NAME.frame.png (NAME: the shot's file name, its folder and extension
+ * dropped, as the module names it); T4: with runahead=N, or second=N before
+ * the copy is made, of the second screen's half alone */
 static void host_shot(const char* shot) {
 	char name[200], path[PATH_MAX + 256];
 	const char* slash = strrchr(shot, '/');
+	bool ofCopy = shownCopy && copyDl; /* (the frame shown is the copy's) */
 	if (!opt.foreign) core.testShot(shot);
+	if (ofCopy) copy.testShot(shot);
 	++shots;
 	snprintf(name, sizeof(name), "%s", slash ? slash + 1 : shot);
 	if (strrchr(name, '.')) *strrchr(name, '.') = 0;
@@ -878,7 +1057,7 @@ static void host_shot(const char* shot) {
 	snprintf(path, sizeof(path), "%s/%s.frame.png", outDir, name);
 	if (!px || !write_png(path, px, (int) frameW, (int) frameH, (int) frameW)) host_fail("shot: can't write %s", path);
 	free(px);
-	if (!opt.foreign) host_t4(name);
+	if (!opt.foreign) host_t4(ofCopy ? copyDir : outDir, name, opt.mode == MODE_RUNAHEAD || (opt.mode == MODE_SECOND && !ofCopy));
 }
 
 /* --option-at's KEY=VALUE, the frame after this on; the game's half follows
@@ -894,7 +1073,7 @@ static void host_option_at(const char* kv) {
 static void host_reset(void) {
 	core.reset();
 	host_jumped();
-	host_game_changed();
+	host_game_changed('r');
 }
 
 static const char* host_at_name(char what) {
@@ -949,12 +1128,13 @@ static bool host_parse_at(char what, const char* v) {
 	return true;
 }
 
-/* --mode's plain, serialize, runahead=N, preemptive=N or netplay=N */
+/* --mode's plain, serialize, runahead=N, preemptive=N, netplay=N or second=N */
 static bool host_parse_mode(const char* v) {
 	static const struct {
 		const char* name;
 		int mode, max;
-	} withN[] = { { "runahead=", MODE_RUNAHEAD, HOST_AHEAD_MAX }, { "preemptive=", MODE_PREEMPTIVE, HOST_AHEAD_MAX }, { "netplay=", MODE_NETPLAY, HOST_ROLLBACK_MAX } };
+	} withN[] = { { "runahead=", MODE_RUNAHEAD, HOST_AHEAD_MAX }, { "preemptive=", MODE_PREEMPTIVE, HOST_AHEAD_MAX }, { "netplay=", MODE_NETPLAY, HOST_ROLLBACK_MAX },
+		          { "second=", MODE_SECOND, HOST_AHEAD_MAX } };
 	if (!strcmp(v, "plain")) opt.mode = MODE_PLAIN;
 	else if (!strcmp(v, "serialize")) opt.mode = MODE_SERIALIZE;
 	else {
@@ -1263,9 +1443,9 @@ static void host_compare(const char* dir) {
 static int host_usage(const char* me) {
 	fprintf(stderr,
 	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N]\n"
-	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N] [--compare DIR]\n"
+	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N|second=N] [--compare DIR]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
-	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--foreign] [--option-at FRAME:KEY=VALUE]...\n"
+	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--drop-copy-every N] [--foreign] [--option-at FRAME:KEY=VALUE]...\n"
 	        "       [--shot-at FRAME:NAME]... [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
 	        "       [--expect-wram FRAME:OFFSET:HEX]... [--dump-state FRAME:FILE[:same-instance]]...\n",
 	        me);
@@ -1280,13 +1460,13 @@ static bool host_dir(const char* dir) {
 
 #define HOST_SYM(field, name) \
 	do { \
-		if (!(core.field = (__typeof__(core.field)) dlsym(dl, name))) { \
+		if (!(c->field = (__typeof__(c->field)) dlsym(dl, name))) { \
 			fprintf(stderr, "libretro-host: %s has no %s\n", path, name); \
 			return false; \
 		} \
 	} while (0)
 
-static bool host_core_symbols(void* dl, const char* path) {
+static bool host_core_symbols(HostCore* c, void* dl, const char* path) {
 	HOST_SYM(setEnvironment, "retro_set_environment");
 	HOST_SYM(setVideoRefresh, "retro_set_video_refresh");
 	HOST_SYM(setAudioSample, "retro_set_audio_sample");
@@ -1430,7 +1610,8 @@ static bool host_test_config(const char* dir) {
 	bool ok = b && core.testConfig(b, len);
 	if (!ok) fprintf(stderr, "libretro-host: the core doesn't take the settings %s (%zu bytes)\n", path, len);
 	else gameBelow = ((const Config*) b)->swap; /* (the core's Config: these bytes) */
-	free(b);
+	if (ok) testCfg = b, testCfgN = len;
+	else free(b);
 	return ok;
 }
 
@@ -1448,6 +1629,142 @@ static bool host_save_ram(const char* path) {
 	}
 	free(b);
 	return b != NULL;
+}
+
+/* ---- second=N: the copy */
+
+/* The copy as RetroArch makes it (runahead.c secondary_core_create): the
+ * core's file copied (so dlopen maps a second instance), its own
+ * environment, retro_init, the test hooks (the first core's settings, its
+ * trace in OUT_DIR/copy), the game, the callbacks; then the next frame
+ * loads the first core's state into it. False (said) if it can't be made. */
+static bool host_copy_create(void) {
+	char so[PATH_MAX + 48], tmp[PATH_MAX + 64];
+	size_t n = 0;
+	const char* why = NULL;
+	bool inited = false;
+	snprintf(so, sizeof(so), "%s/gba_ds_libretro_copy.so", copyDir);
+	snprintf(tmp, sizeof(tmp), "%s.tmp", so);
+	uint8_t* b = host_dir(copyDir) ? host_read_file(corePath, &n) : NULL;
+	FILE* f = b ? fopen(tmp, "wb") : NULL;
+	bool written = f && fwrite(b, 1, n, f) == n;
+	if (f) written &= !fclose(f);
+	free(b);
+	if (!written || rename(tmp, so)) why = "can't copy the core";
+	else if (!(copyDl = dlopen(so, RTLD_LAZY | RTLD_LOCAL))) why = dlerror();
+	else if (!host_core_symbols(&copy, copyDl, so) || copy.apiVersion() != RETRO_API_VERSION) why = "not a core this host takes";
+	if (!why) {
+		inCopy = true;
+		copy.setEnvironment(host_copy_environment);
+		copyOptionsUpdated = true;
+		copy.init();
+		inited = true;
+		if (testCfg && !copy.testConfig(testCfg, testCfgN)) why = "the settings not taken";
+		else if (copy.testTrace(copyDir), !copy.loadGame(&game)) why = "retro_load_game failed";
+		inCopy = false;
+	}
+	if (why) {
+		copyFailed = true;
+		host_fail("copy: frame %ld: the second instance not made: %s", frameNo + 1, why);
+		if (inited) host_copy_destroy();
+		else if (copyDl) dlclose(copyDl), copyDl = NULL;
+		return false;
+	}
+	copy.setVideoRefresh(host_video);
+	copy.setAudioSample(host_audio_sample);
+	copy.setAudioSampleBatch(host_audio_batch);
+	copy.setInputPoll(host_input_poll);
+	copy.setInputState(host_input_state);
+	copy.setControllerPortDevice(0, RETRO_DEVICE_JOYPAD);
+	copyWait = 0, copyResync = true, ++copyMade;
+	printf("libretro-host: frame %ld: the second instance made (%s)\n", frameNo + 1, so);
+	return true;
+}
+
+/* the copy closed as RetroArch closes it (runahead_secondary_core_destroy):
+ * retro_unload_game, retro_deinit, dlclose */
+static void host_copy_destroy(void) {
+	if (!copyDl) return;
+	inCopy = true;
+	copy.unloadGame();
+	copy.deinit();
+	inCopy = false;
+	dlclose(copyDl);
+	copyDl = NULL;
+	memset(&copy, 0, sizeof(copy));
+}
+
+/* dir's trace.txt, read from byte at; then each line, its newline dropped */
+static FILE* host_trace_at(const char* dir, long at) {
+	char path[PATH_MAX + 16];
+	snprintf(path, sizeof(path), "%s/trace.txt", dir);
+	FILE* f = fopen(path, "r");
+	if (f && fseek(f, at, SEEK_SET)) fclose(f), f = NULL;
+	return f;
+}
+static bool host_trace_line(FILE* f, char* line, size_t n) {
+	if (!f || !fgets(line, (int) n, f)) return false;
+	line[strcspn(line, "\n")] = 0;
+	return true;
+}
+
+/* The copy check (second=N): after each load or reset once the copy was
+ * made, the copy's trace, after its first frame_start since it next loaded
+ * a state, has jump, loaded STATE BLOCK n and new_subject (a load), or jump
+ * and restarted (a reset) (logo_changed aside); and a load's BLOCK is the
+ * bytes of the one the first core's trace named at that load. Run on the
+ * copy's checks so far, before it is dropped and at the end. */
+static void host_copy_check(void) {
+	static const char* const wantLoad[] = { "jump", "loaded ", "new_subject" }, * const wantReset[] = { "jump", "restarted" };
+	char line[1024], got[3][1024], path[PATH_MAX + 300], cblock[260], pblock[260];
+	long checked = 0;
+	for (size_t i = 0; i < copyCheckN; ++i) {
+		const HostCopyCheck* c = &copyChecks[i];
+		const char* what = c->what == 'l' ? "load" : "reset";
+		const char* const* want = c->what == 'l' ? wantLoad : wantReset; /* ("loaded ": the line starts so) */
+		int n = c->what == 'l' ? 3 : 2, k = 0, same = 0;
+		size_t cn = 0, pn = 0;
+		if (c->copyAt < 0) {
+			printf("libretro-host: copy: the %s after frame %ld: the copy loaded no state after it, not checked\n", what, c->frame);
+			continue;
+		}
+		FILE* f = host_trace_at(copyDir, c->copyAt);
+		bool found = false;
+		while (!found && host_trace_line(f, line, sizeof(line))) found = !strcmp(line, "frame_start");
+		while (found && k < n && host_trace_line(f, line, sizeof(line)))
+			if (strcmp(line, "logo_changed")) snprintf(got[k++], sizeof(got[0]), "%s", line);
+		if (f) fclose(f);
+		while (same < k && (want[same][strlen(want[same]) - 1] == ' ' ? !strncmp(got[same], want[same], strlen(want[same])) : !strcmp(got[same], want[same])))
+			++same;
+		if (!found) host_fail("copy: the %s after frame %ld: no frame_start in the copy's trace after it", what, c->frame);
+		else if (same < n)
+			host_fail("copy: the %s after frame %ld: line %d after the copy's next frame_start is \"%s\", not %s", what, c->frame, same + 1,
+			          same < k ? got[same] : "(the end)", want[same][0] == 'l' ? "loaded STATE BLOCK n" : want[same]);
+		if (!found || same < n) continue;
+		++checked;
+		if (c->what != 'l') continue;
+		f = host_trace_at(outDir, c->traceAt);
+		found = false;
+		while (!found && host_trace_line(f, line, sizeof(line))) found = !strncmp(line, "loaded ", 7);
+		if (f) fclose(f);
+		if (sscanf(got[1], "loaded %*s %259s %zu", cblock, &cn) != 2 || !found || sscanf(line, "loaded %*s %259s %zu", pblock, &pn) != 2) {
+			host_fail("copy: the load after frame %ld: %s", c->frame, found ? "a loaded line not understood" : "no loaded line after it in the first core's trace");
+			continue;
+		}
+		if (!strcmp(cblock, "-") || !strcmp(pblock, "-")) {
+			if (strcmp(cblock, pblock)) host_fail("copy: the load after frame %ld: the copy's block %s, the first core's %s", c->frame, cblock, pblock);
+			continue;
+		}
+		size_t an = 0, bn = 0;
+		snprintf(path, sizeof(path), "%s/%s", copyDir, cblock);
+		uint8_t* a = host_read_file(path, &an);
+		snprintf(path, sizeof(path), "%s/%s", outDir, pblock);
+		uint8_t* b = host_read_file(path, &bn);
+		if (!a || !b || an != bn || memcmp(a, b, an))
+			host_fail("copy: the load after frame %ld: the copy's %s (%zu bytes) isn't the first core's %s (%zu bytes)", c->frame, cblock, an, pblock, bn);
+		free(a), free(b);
+	}
+	copyChecksMade += (long) copyCheckN, copyChecksPassed += checked, copyCheckN = 0;
 }
 
 int main(int argc, char** argv) {
@@ -1482,14 +1799,23 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--rzip")) opt.rzip = true;
 		else if (!strcmp(a, "--foreign")) opt.foreign = true;
 		else if (!strcmp(a, "--map-by") && v && (opt.mapBy = strtol(v, &end, 10)) >= 1 && !*end) ++i;
+		else if (!strcmp(a, "--drop-copy-every") && v && (opt.dropEvery = strtol(v, &end, 10)) >= 1 && !*end) ++i;
 		else {
 			fprintf(stderr, "libretro-host: %s%s%s: not an option, or not a value it takes\n", a, v ? " " : "", v ? v : "");
 			return host_usage(argv[0]);
 		}
 	}
 	if (posN < 4 || !strcmp(pos[2], "-") != !!opt.script) return host_usage(argv[0]);
-	if (opt.compare && (opt.foreign || opt.mode == MODE_PREEMPTIVE)) {
-		fprintf(stderr, "libretro-host: --compare: not with --foreign or --mode preemptive=N\n");
+	if (opt.compare && (opt.foreign || opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_SECOND)) {
+		fprintf(stderr, "libretro-host: --compare: not with --foreign, --mode preemptive=N or --mode second=N\n");
+		return 2;
+	}
+	if (opt.foreign && opt.mode == MODE_SECOND) {
+		fprintf(stderr, "libretro-host: --mode second=N: not with --foreign (no test hooks)\n");
+		return 2;
+	}
+	if (opt.dropEvery && opt.mode != MODE_SECOND) {
+		fprintf(stderr, "libretro-host: --drop-copy-every: only with --mode second=N\n");
 		return 2;
 	}
 	if (opt.mapBy && opt.foreign) {
@@ -1497,13 +1823,14 @@ int main(int argc, char** argv) {
 		return 2;
 	}
 	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY) aheadSlots = opt.ahead;
-	const char* corePath = pos[0];
+	corePath = pos[0];
 	const char* romPath = pos[1];
 	const char* traceDir = strcmp(pos[2], "-") ? pos[2] : NULL;
 	const char* savePath = posN == 5 ? pos[4] : NULL;
 	char real[PATH_MAX];
 	outDir = pos[3];
 	if (!host_dir(outDir) || !realpath(outDir, real)) return 2;
+	snprintf(copyDir, sizeof(copyDir), "%s/copy", outDir);
 	snprintf(saveDir, sizeof(saveDir), "%s/save", real);
 	snprintf(systemDir, sizeof(systemDir), "%s/system", real);
 	if (!host_dir(saveDir) || !host_dir(systemDir)) return 2;
@@ -1519,7 +1846,7 @@ int main(int argc, char** argv) {
 		fprintf(stderr, "libretro-host: %s\n", dlerror());
 		return 2;
 	}
-	if (!host_core_symbols(dl, corePath)) return 2;
+	if (!host_core_symbols(&core, dl, corePath)) return 2;
 	if (core.apiVersion() != RETRO_API_VERSION) {
 		fprintf(stderr, "libretro-host: %s has libretro API %u, this host %u\n", corePath, core.apiVersion(), RETRO_API_VERSION);
 		return 2;
@@ -1547,7 +1874,7 @@ int main(int argc, char** argv) {
 		gameBelow = screens && !strcmp(screens->value, "game_bottom");
 	}
 	if (!opt.foreign) core.testTrace(outDir);
-	struct retro_game_info game = { romPath };
+	game = (struct retro_game_info) { romPath };
 	size_t romN = 0;
 	if (si.need_fullpath && !si.block_extract) {
 		if (!host_extract(romPath, si.valid_extensions, real)) return 2;
@@ -1594,11 +1921,19 @@ int main(int argc, char** argv) {
 			host_fail("audio: %.1f audio frames a frame, not %.1f (%.0f Hz at the end)", got, want, avInfo.timing.sample_rate);
 	}
 	host_write_srm();
+	host_copy_destroy(); /* (RetroArch's unload hook: the copy first) */
 	core.unloadGame();
 	core.deinit();
 	dlclose(dl);
 	host_extract_remove();
+	if (opt.mode == MODE_SECOND) {
+		host_copy_check();
+		printf("libretro-host: copy: made %d times, %ld states loaded into it; %ld of %ld loads and resets checked\n", copyMade, copyLoads,
+		       copyChecksPassed, copyChecksMade);
+	}
 	free((void*) game.data);
+	free(testCfg);
+	free(copyChecks);
 	free(frame);
 	host_options_free();
 	fclose(framesF);

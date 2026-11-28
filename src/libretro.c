@@ -75,6 +75,28 @@ static bool loadPending;
 static uint8_t* loadBlock;
 static size_t loadN;
 
+/* Run-ahead's second instance (RUNAHEAD_SAME_BINARY: RetroArch runs a copy of
+ * the core and loads the first one's state into it when the input changes).
+ * The copy runs a second screen of its own, told only of the player's loads
+ * and resets: such a state is this header, the block when one of those came
+ * since the last such state (or a copy may be new: see core_copy_save), then
+ * the game's alone. loadCounter: the player's loads and resets so far,
+ * loadKind the last one's (COPY_LOAD, COPY_RESET). The first instance made
+ * one (copySaved; copySent: loadCounter then; copyHasBlock: one since the
+ * game began, and since its last RUNAHEAD_SAME_INSTANCE state); the copy
+ * loaded one before it made any (copyLatched), and from then on follows
+ * copyCounter, the first instance's count; copyReset: a reset to make in its
+ * next frame. */
+typedef struct {
+	char magic[4]; /* "GDSR" */
+	uint32_t version, counter, kind, blockN;
+} CoreCopyHead;
+_Static_assert(sizeof(CoreCopyHead) == CORE_COPY_HEAD, "the second instance's header");
+enum { COPY_NONE, COPY_LOAD, COPY_RESET };
+static uint32_t loadCounter, loadKind, copySent, copyCounter;
+static bool copySaved, copyHasBlock, copyLatched, copyReset;
+static bool loadStart; /* (the load held is the copy's block alone: put back as at the start) */
+
 static const MapProfile* pickProf; /* a compilation's profile (pick), else NULL */
 
 /* the extracted logo: its file in the module's folder ("": no folder),
@@ -405,22 +427,27 @@ void retro_set_controller_port_device(unsigned port, unsigned device) {}
 
 /* ---- States (docs/LIBRETRO.md, States and Loading a state) */
 
-/* The frontend's own states (GET_SAVESTATE_CONTEXT; a frontend without it:
+/* The state's context (GET_SAVESTATE_CONTEXT; a frontend without it:
  * GET_AUDIO_VIDEO_ENABLE's FAST_SAVESTATES, which RetroArch sets for the same
- * states; NORMAL when it can't say): run-ahead's, preemptive frames' and
- * netplay's hold the game alone, and loading one tells the module nothing */
-static bool core_game_only(void) {
+ * states, as RUNAHEAD_SAME_INSTANCE; NORMAL when it can't say) */
+static enum retro_savestate_context core_context(void) {
 	enum retro_savestate_context c = RETRO_SAVESTATE_CONTEXT_NORMAL;
 	int av = 0;
-	if (!envCb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &c))
-		return envCb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av) && (av & RETRO_AV_ENABLE_FAST_SAVESTATES);
-	return c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE || c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY ||
-	       c == RETRO_SAVESTATE_CONTEXT_ROLLBACK_NETPLAY || c == RETRO_SAVESTATE_CONTEXT_SAME_INSTANCE_MANAGED;
+	if (envCb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &c)) return c;
+	return envCb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av) && (av & RETRO_AV_ENABLE_FAST_SAVESTATES) ? RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE
+	                                                                                                     : RETRO_SAVESTATE_CONTEXT_NORMAL;
+}
+
+/* the frontend's own states in one instance: run-ahead's, preemptive frames'
+ * and netplay's hold the game alone, and loading one tells the module nothing */
+static bool core_game_only(enum retro_savestate_context c) {
+	return c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE || c == RETRO_SAVESTATE_CONTEXT_ROLLBACK_NETPLAY ||
+	       c == RETRO_SAVESTATE_CONTEXT_SAME_INSTANCE_MANAGED;
 }
 
 static void core_load_drop(void) {
 	free(loadBlock);
-	loadBlock = NULL, loadN = 0, loadPending = false;
+	loadBlock = NULL, loadN = 0, loadPending = loadStart = false;
 }
 
 void retro_reset(void) {
@@ -429,6 +456,7 @@ void retro_reset(void) {
 	emu_reset(&emu);
 	second_jump();
 	second_restarted();
+	++loadCounter, loadKind = COPY_RESET;
 }
 
 /* One size from the first ask until the game is unloaded (run-ahead and
@@ -444,30 +472,117 @@ size_t retro_serialize_size(void) {
 	return stateSize;
 }
 
-/* The game's state with the second screen's block: a player's load's while
- * the core holds it, else second_state_save's (after a load the loaded one,
- * until it is put back); zeros after it to len. The frontend's own states
- * (core_game_only) are the game's alone, and without the time they were
- * made: the same moment gives the same bytes. */
+/* the second screen's block for a state: a player's load's while the core
+ * holds it, else second_state_save's (after a load the loaded one, until it
+ * is put back; *own, to free); NULL (*n 0) if none or too big for a state */
+static const void* core_block(void** own, size_t* n) {
+	*n = loadN;
+	*own = loadPending ? NULL : second_state_save(n);
+	const void* block = loadPending ? loadBlock : *own;
+	if (block && *n > second_state_max_size()) {
+		if (sec.debug) core_log(RETRO_LOG_WARN, "GBA DS: a %zu-byte second-screen block, more than a state has room for: left out\n", *n);
+		block = NULL;
+	}
+	if (!block) *n = 0;
+	return block;
+}
+
+/* st (size bytes: a state made, NULL: none) into the frontend's len bytes
+ * after the first at, zeros after it; false (said) if it wasn't made or
+ * doesn't fit */
+static bool core_state_out(uint8_t* data, size_t len, size_t at, const uint8_t* st, size_t size) {
+	bool fits = st && at + size <= len;
+	if (fits) memcpy(data + at, st, size), memset(data + at + size, 0, len - at - size);
+	else if (st) core_log(RETRO_LOG_ERROR, "GBA DS: a %zu-byte state doesn't fit in %zu bytes\n", at + size, len);
+	else core_log(RETRO_LOG_ERROR, "GBA DS: the state wasn't saved\n");
+	return fits;
+}
+
+/* The first instance's state for run-ahead's copy: the header, the block if
+ * a load or a reset came since the last one, or if this is the first since
+ * the game began or since a RUNAHEAD_SAME_INSTANCE state (RetroArch runs
+ * run-ahead in one instance while it makes a copy: the copy may be new);
+ * then the game's alone */
+static bool core_copy_save(uint8_t* data, size_t len) {
+	CoreCopyHead h = { { 'G', 'D', 'S', 'R' }, 1, loadCounter, loadKind, 0 };
+	void* own = NULL;
+	size_t n = 0, size = 0;
+	const void* block = !copyHasBlock || loadCounter != copySent ? core_block(&own, &n) : NULL;
+	uint8_t* st = emu_state_save_mem_no_metadata(&emu, NULL, 0, &size);
+	bool fits = core_state_out(data, len, sizeof(h) + n, st, size);
+	copySaved = true;
+	if (fits) {
+		h.blockN = (uint32_t) n;
+		memcpy(data, &h, sizeof(h));
+		if (n) memcpy(data + sizeof(h), block, n);
+		copySent = loadCounter, copyHasBlock = true;
+	}
+	free(own), free(st);
+	return fits;
+}
+
+/* The game's state with the second screen's block (core_block); zeros after
+ * it to len. The frontend's own states (core_game_only) are the game's
+ * alone, and without the time they were made: the same moment gives the same
+ * bytes; run-ahead's copy's are core_copy_save's. */
 bool retro_serialize(void* data, size_t len) {
-	size_t n = loadN, size = 0;
+	void* own = NULL;
+	size_t n = 0, size = 0;
 	if (!loaded || !data) return false;
 	core_attach_save();
-	bool gameOnly = core_game_only();
-	void* own = loadPending || gameOnly ? NULL : second_state_save(&n);
-	const void* block = gameOnly ? NULL : loadPending ? loadBlock : own;
-	if (block && n > second_state_max_size()) {
-		if (sec.debug) core_log(RETRO_LOG_WARN, "GBA DS: a %zu-byte second-screen block, more than a state has room for: left out\n", n);
-		block = NULL, n = 0;
-	}
+	enum retro_savestate_context c = core_context();
+	if (c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY) return core_copy_save(data, len);
+	if (c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE) copyHasBlock = false;
+	bool gameOnly = core_game_only(c);
+	const void* block = gameOnly ? NULL : core_block(&own, &n);
 	uint8_t* st = gameOnly ? emu_state_save_mem_no_metadata(&emu, NULL, 0, &size) : emu_state_save_mem(&emu, block, n, &size);
-	free(own);
-	bool fits = st && size <= len;
-	if (fits) memcpy(data, st, size), memset((uint8_t*) data + size, 0, len - size);
-	else if (st) core_log(RETRO_LOG_ERROR, "GBA DS: a %zu-byte state doesn't fit in %zu bytes\n", size, len);
-	else core_log(RETRO_LOG_ERROR, "GBA DS: the state wasn't saved\n");
-	free(st);
+	bool fits = core_state_out(data, len, 0, st, size);
+	free(own), free(st);
 	return fits;
+}
+
+/* A state for run-ahead's copy (core_copy_save's): the game's loaded at
+ * once, its battery save written through as with the frontend's own states.
+ * In the instance that made such states, nothing more. The copy (one loaded
+ * before it made any) follows the first instance's loads and resets: before
+ * its first frame as a startup load, with the header's block; after it, in
+ * its next frame: when the count moved, a load as the player's, a reset as
+ * a restart; a block with the count unmoved, as a startup load. (A copy that
+ * ran before its first such state is told the game jumped there as a load.) */
+static bool core_copy_load(const uint8_t* data, size_t len) {
+	CoreCopyHead h = { { 0 } };
+	if (len >= sizeof(h)) memcpy(&h, data, sizeof(h));
+	if (len < sizeof(h) || memcmp(h.magic, "GDSR", 4) || h.version != 1 || h.blockN > len - sizeof(h) || h.blockN > second_state_max_size()) {
+		core_log(RETRO_LOG_ERROR, "GBA DS: not a state for run-ahead's second instance\n");
+		return false;
+	}
+	const uint8_t* game = data + sizeof(h) + h.blockN;
+	size_t gameN = len - sizeof(h) - h.blockN;
+	if (!emu_state_load_mem_through(&emu, game, gameN)) {
+		core_log(RETRO_LOG_ERROR, "GBA DS: the state didn't load\n");
+		return false;
+	}
+	if (copySaved && !copyLatched) return true;
+	bool first = !copyLatched, moved = first || h.counter != copyCounter;
+	copyLatched = true, copyCounter = h.counter;
+	if (looping && !moved && !h.blockN) return true;
+	uint8_t* block = h.blockN ? malloc(h.blockN) : NULL;
+	if (block) memcpy(block, data + sizeof(h), h.blockN);
+	if (!looping) {
+		second_jump();
+		second_trace_state_mem(game, gameN);
+		second_state_loaded(block, block ? h.blockN : 0); /* (taken over) */
+		return true;
+	}
+	core_load_drop();
+	copyReset = moved && !first && h.kind == COPY_RESET;
+	if (copyReset) {
+		free(block);
+		return true;
+	}
+	second_trace_state_mem(game, gameN);
+	loadBlock = block, loadN = block ? h.blockN : 0, loadPending = true, loadStart = !moved;
+	return true;
 }
 
 /* The game's state at once. The module is told at once before the first
@@ -482,7 +597,9 @@ bool retro_unserialize(const void* data, size_t len) {
 	size_t n = 0;
 	if (!loaded || !data || !len) return false;
 	core_attach_save();
-	bool gameOnly = core_game_only();
+	enum retro_savestate_context c = core_context();
+	if (c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY) return core_copy_load(data, len);
+	bool gameOnly = core_game_only(c);
 	uint8_t* block = gameOnly ? NULL : emu_state_mem_get_extra(&emu, data, len, &n);
 	if (!(gameOnly ? emu_state_load_mem_through(&emu, data, len) : emu_state_load_mem(&emu, data, len))) {
 		free(block);
@@ -490,6 +607,7 @@ bool retro_unserialize(const void* data, size_t len) {
 		return false;
 	}
 	if (gameOnly) return true;
+	++loadCounter, loadKind = COPY_LOAD;
 	if (looping) {
 		second_trace_state_mem(data, len);
 		core_load_drop();
@@ -503,13 +621,15 @@ bool retro_unserialize(const void* data, size_t len) {
 }
 
 /* a player's load since the last frame, told to the module: the map
- * captured again as soon as it can be */
+ * captured again as soon as it can be (loadStart: the copy's block alone,
+ * as a startup load, no new subject) */
 static void core_player_load(void) {
 	if (!loadPending) return;
+	bool subject = !loadStart;
 	second_jump();
 	second_state_loaded(loadBlock, loadN); /* (taken over) */
-	loadBlock = NULL, loadN = 0, loadPending = false;
-	second_new_subject();
+	loadBlock = NULL, loadN = 0, loadPending = loadStart = false;
+	if (subject) second_new_subject();
 }
 
 /* a compilation, every 15 frames: the game running in it (pick; NULL the
@@ -680,10 +800,12 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info* info, 
 
 /* whether this frame is the module's: run for the first time and kept
  * (GET_EXECUTION_PHASE RETAINED, or the frontend can't say), not a
- * speculative frame or a replay */
+ * speculative frame or a replay; every frame of run-ahead's copy, which runs
+ * a second screen of its own */
 static bool core_full_frame(void) {
 	enum retro_execution_phase p = RETRO_EXECUTION_PHASE_RETAINED;
-	return !envCb(RETRO_ENVIRONMENT_GET_EXECUTION_PHASE, &p) || (p != RETRO_EXECUTION_PHASE_SPECULATIVE && p != RETRO_EXECUTION_PHASE_REPLAY);
+	return copyLatched || !envCb(RETRO_ENVIRONMENT_GET_EXECUTION_PHASE, &p) ||
+	       (p != RETRO_EXECUTION_PHASE_SPECULATIVE && p != RETRO_EXECUTION_PHASE_REPLAY);
 }
 
 /* A speculative frame or a replay: the game's frame alone (emu_frame_aside:
@@ -706,6 +828,7 @@ void retro_run(void) {
 	second_frame_start();
 	core_logo_check();
 	core_player_load();
+	if (copyReset) copyReset = false, second_jump(), second_restarted(); /* (the first instance's reset, in the copy) */
 	second_run_frame(core_keys());
 	++sec.frame;
 	core_pick_check();
@@ -726,7 +849,8 @@ void retro_unload_game(void) {
 	core_load_drop();
 	free(romPath), romPath = NULL;
 	pickProf = NULL, stateSize = 0;
-	loaded = looping = testCfgSet = saveGiven = false;
+	loadCounter = loadKind = copySent = copyCounter = 0;
+	loaded = looping = testCfgSet = saveGiven = copySaved = copyHasBlock = copyLatched = copyReset = false;
 }
 
 unsigned retro_get_region(void) { return RETRO_REGION_NTSC; }
