@@ -254,9 +254,12 @@ uint8_t* emu_rom_read_patched(const char* path, char files[][1024], int n, size_
  * before its first frame given buf (size bytes: 128 KB, GBA_SIZE_FLASH1M, set
  * to 0xFF and filled from the frontend's save), which the game reads and
  * writes in place. emu_save_memory_size: how much of it is the save (all of
- * it until the game's save type is known), as that core reports it. */
+ * it until the game's save type is known), as that core reports it.
+ * emu_save_clock_size: the bytes after it that hold a Game Boy cartridge's
+ * clock (MBC3's: mGBA keeps it there, that core's RETRO_MEMORY_RTC), else 0. */
 bool emu_save_memory(Emu* e, void* buf, size_t size);
 size_t emu_save_memory_size(Emu* e);
+size_t emu_save_clock_size(Emu* e);
 /* A memory region of the running game (GBA address >> 24: 2 EWRAM, 3 IWRAM,
  * 0xE save RAM), or NULL. */
 uint8_t* emu_memory(Emu* e, int region, size_t* size);

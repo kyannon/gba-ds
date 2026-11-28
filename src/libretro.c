@@ -15,10 +15,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#include "stb_image.h"
+#pragma GCC diagnostic pop
 
 #define CORE_W (GBA_W * 2) /* two pixels to a GBA pixel */
 #define CORE_H (GBA_H * 4) /* the two screens stacked */
 #define CORE_HALF (CORE_H / 2)
+#define CORE_SAVE_SIZE 0x20000 /* GBA_SIZE_FLASH1M: the largest battery save */
 
 static retro_environment_t envCb;
 static retro_video_refresh_t videoCb;
@@ -53,6 +60,33 @@ static int shownKind;                     /* the last frame's second screen (SHO
 static bool shownDim;
 static bool viewsCleared; /* the frontend presents no views, and the map is cleared */
 static unsigned audioRate; /* the sample rate the frontend was last told */
+
+/* the battery save (RETRO_MEMORY_SAVE_RAM), and whether the game has it yet */
+static uint8_t saveRam[CORE_SAVE_SIZE];
+static bool saveGiven;
+
+/* the extracted logo: its file in the module's folder ("": no folder),
+ * decoded once and kept until the game is unloaded; logo_generation() as
+ * last read; whether the game has its logo (at load, or since logo_changed) */
+static char logoPng[1024];
+static uint8_t* logoPx;
+static int logoW, logoH;
+static uint32_t logoGen;
+static bool logoShown;
+
+/* the frontend's cheats, by index */
+typedef struct {
+	char* code;
+	bool on;
+} CoreCheat;
+static CoreCheat* cheats;
+static size_t cheatN;
+
+/* the options read again during the game, as last read */
+static struct {
+	bool map, swap;
+	int mapInterval, solar;
+} coreOpts;
 
 /* the RetroPad's buttons as the GBA's keys */
 static const struct {
@@ -118,12 +152,54 @@ static void core_present_hud(const uint32_t* canvas) { core_keep(&hudPic, canvas
 static void core_present_combat(const uint32_t* px) { core_keep(&combatPic, px, sec.mapW, sec.mapH); }
 static bool core_has_combat(void) { return hud.combatProf != NULL; }
 static void core_save_bmp(const uint32_t* px, int w, int h, const char* path) { (void) px, (void) w, (void) h, (void) path; }
-static bool core_logo_load(LogoPic* p, int* sub) { (void) p, (void) sub; return false; }
-static void core_logo_free(LogoPic* p) { (void) p; }
+
+static bool core_logo_decode(void) {
+	int n;
+	if (!logoPx && logoPng[0]) logoPx = stbi_load(logoPng, &logoW, &logoH, &n, 4);
+	return logoPx != NULL;
+}
+static bool core_logo_load(LogoPic* p, int* sub) {
+	if (!core_logo_decode()) return false;
+	*p = (LogoPic) { logoPx, logoW, logoH, logoW * 4, NULL };
+	*sub = 1;
+	return true;
+}
+static void core_logo_free(LogoPic* p) { (void) p; } /* (kept until the game is unloaded) */
 
 static void core_idle_picture(void) {
 	free(idlePx);
 	idleKind = second_idle_picture(&idlePx, &idleW, &idleH, &idleSub);
+}
+
+/* The game's logo at load: its file in the module's folder's logos/ (made),
+ * decoded if it's there, else asked for (logo.c extracts it from the ROM: at
+ * once with emu_set_sync_work, else on its thread) unless this version
+ * failed to before. No folder, no logo. */
+static void core_logo_start(void) {
+	char dir[sizeof(cfg.stateDir) + 8];
+	struct stat st;
+	logoPng[0] = 0;
+	logoGen = logo_generation();
+	if (!cfg.stateDir[0] || (size_t) snprintf(dir, sizeof(dir), "%s/logos", cfg.stateDir) >= sizeof(dir)) return;
+	if (mkdir(dir, 0755) && errno != EEXIST) {
+		core_log(RETRO_LOG_WARN, "GBA DS: can't make %s\n", dir);
+		return;
+	}
+	logo_cache_path(cfg.stateDir, emu.gameCode, emu.romCrc, emu.fileCrc, logoPng, sizeof(logoPng));
+	if (!stat(logoPng, &st)) logoShown = core_logo_decode();
+	else if (!logo_failed(logoPng)) logo_request(romPath, emu.gameCode, logo_mod_crc(emu.gameCode, emu.romCrc), logoPng);
+}
+
+/* right after second_frame_start, while the game has no logo: one made since
+ * (logo_generation moved) that decodes is the logo changed, as the app checks */
+static void core_logo_check(void) {
+	uint32_t gen = logo_generation();
+	if (logoShown || gen == logoGen) return;
+	logoGen = gen;
+	if (!core_logo_decode()) return;
+	logoShown = true;
+	second_logo_changed();
+	core_idle_picture();
 }
 
 /* ---- The frame (docs/LIBRETRO.md, Frame layout) */
@@ -136,10 +212,15 @@ static uint32_t core_dimmed(uint32_t p) {
 /* A 480 x 320 half (pitchPx pixels a row): a w x h picture (mGBA's XBGR;
  * NULL: none) at k pixels to one, centred on back (XRGB); dim: all of it
  * dimmed. Rows are made in row and copied, so a frontend's memory is only
- * written. A picture bigger than the half isn't drawn. */
+ * written. A picture bigger than the half isn't drawn (said once). */
 static void core_put(uint32_t* half, size_t pitchPx, const uint32_t* px, int w, int h, int k, uint32_t back, bool dim) {
+	static bool toldBig;
 	uint32_t row[CORE_W];
-	if (!px || w <= 0 || h <= 0 || k * w > CORE_W || k * h > CORE_HALF) px = NULL, w = h = 0;
+	if (px && w > 0 && h > 0 && (k < 1 || k * w > CORE_W || k * h > CORE_HALF)) {
+		if (!toldBig) toldBig = true, core_log(RETRO_LOG_WARN, "GBA DS: a %dx%d picture at %d to 1 is bigger than its half: not drawn\n", w, h, k);
+		px = NULL;
+	}
+	if (!px || w <= 0 || h <= 0) px = NULL, w = h = 0;
 	int x0 = (CORE_W - k * w) / 2, y0 = (CORE_HALF - k * h) / 2, y = 0;
 	if (dim) back = core_dimmed(back);
 	for (int x = 0; x < CORE_W; ++x) row[x] = back;
@@ -159,8 +240,8 @@ static void core_put(uint32_t* half, size_t pitchPx, const uint32_t* px, int w, 
 
 /* the two screens: the game at 2x in its half (the top one, or the bottom
  * with swap); in the other what second_shown says: the HUD as it is, the
- * others at 2x on black, the idle logo with no picture grey, nothing black
- * (a Game Boy game's: the idle grey, GB-3) */
+ * idle logo at 2 / sub (with no picture grey), the others at 2x on black,
+ * nothing black (a Game Boy game's: the idle grey, GB-3) */
 static void core_draw(uint32_t* dst, size_t pitchPx) {
 	uint32_t* game = dst + (cfg.swap ? CORE_HALF * pitchPx : 0);
 	uint32_t* other = dst + (cfg.swap ? 0 : CORE_HALF * pitchPx);
@@ -172,7 +253,7 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 	else if (shownKind == SHOWN_MAP) p = &mapPic;
 	if (p) core_put(other, pitchPx, p->px, p->w, p->h, shownKind == SHOWN_HUD ? 1 : 2, 0, shownDim);
 	else if (shownKind == SHOWN_LOGO || (shownKind == SHOWN_OFF && emu_is_gb(&emu)))
-		core_put(other, pitchPx, idlePx, idleW, idleH, 2, idlePx ? 0 : core_xrgb(SCREEN_GREY), shownDim);
+		core_put(other, pitchPx, idlePx, idleW, idleH, 2 / (idleSub > 0 ? idleSub : 1), idlePx ? 0 : core_xrgb(SCREEN_GREY), shownDim);
 	else core_put(other, pitchPx, NULL, 0, 0, 2, 0, shownDim);
 }
 
@@ -297,47 +378,116 @@ void retro_get_system_av_info(struct retro_system_av_info* info) {
 
 void retro_set_controller_port_device(unsigned port, unsigned device) {}
 
-void retro_reset(void) {}
+void retro_reset(void) {
+	if (!loaded) return;
+	emu_reset(&emu);
+	second_jump();
+	second_restarted();
+}
 
 size_t retro_serialize_size(void) { return 0; }
 bool retro_serialize(void* data, size_t len) { return false; }
 bool retro_unserialize(const void* data, size_t len) { return false; }
 
-void retro_cheat_reset(void) {}
-void retro_cheat_set(unsigned index, bool enabled, const char* code) {}
+static void core_cheats_free(void) {
+	for (size_t i = 0; i < cheatN; ++i) free(cheats[i].code);
+	free(cheats);
+	cheats = NULL, cheatN = 0;
+}
 
-/* the save folder's gba-ds folder, made: the module's own files */
+/* the cheats on, in index order, as one set (emu_cheats_add tells each
+ * code's kind from its digits) */
+static void core_cheats_apply(void) {
+	if (!loaded) return;
+	const char** codes = cheatN ? malloc(cheatN * sizeof(*codes)) : NULL;
+	int n = 0;
+	emu_cheats_clear(&emu);
+	if (cheatN && !codes) {
+		core_log(RETRO_LOG_ERROR, "GBA DS: no memory for the cheats\n");
+		return;
+	}
+	for (size_t i = 0; i < cheatN; ++i)
+		if (cheats[i].on && cheats[i].code) codes[n++] = cheats[i].code;
+	int lines = n ? emu_cheats_add(&emu, "RetroArch", codes, n, EMU_CHEAT_DETECT) : 0;
+	core_log(RETRO_LOG_INFO, "GBA DS: cheats: %d code lines (%d on)\n", lines, n);
+	free(codes);
+}
+
+void retro_cheat_reset(void) {
+	core_cheats_free();
+	if (loaded) emu_cheats_clear(&emu);
+}
+
+void retro_cheat_set(unsigned index, bool enabled, const char* code) {
+	size_t n = (size_t) index + 1;
+	if (n > cheatN) {
+		CoreCheat* c = realloc(cheats, n * sizeof(*c));
+		if (!c) {
+			core_log(RETRO_LOG_ERROR, "GBA DS: no memory for cheat %u\n", index);
+			return;
+		}
+		memset(c + cheatN, 0, (n - cheatN) * sizeof(*c));
+		cheats = c, cheatN = n;
+	}
+	free(cheats[index].code);
+	cheats[index] = (CoreCheat) { code ? strdup(code) : NULL, enabled };
+	core_cheats_apply();
+}
+
+/* the module's own folder, made: the save folder's gba-ds folder, else the
+ * system folder's ("": neither, and no logo is kept) */
 static void core_state_dir(void) {
-	const char* save = NULL;
+	const char* base = NULL;
 	stateDir[0] = 0;
-	if (!envCb(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &save) || !save || !save[0]) return;
-	if ((size_t) snprintf(stateDir, sizeof(stateDir), "%s/gba-ds", save) >= sizeof(stateDir)) stateDir[0] = 0;
+	if ((!envCb(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &base) || !base || !base[0]) &&
+	    (!envCb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &base) || !base || !base[0]))
+		return;
+	if ((size_t) snprintf(stateDir, sizeof(stateDir), "%s/gba-ds", base) >= sizeof(stateDir)) stateDir[0] = 0;
 	else if (mkdir(stateDir, 0755) && errno != EEXIST) core_log(RETRO_LOG_WARN, "GBA DS: can't make %s\n", stateDir);
 }
 
-/* what emu.c reads for every copy of the game it opens: whether background
- * work runs on threads, the BIOS, the sun sensor */
-static void core_emu_settings(void) {
-	const char* system = NULL;
-	emu_set_sync_work(core_option_is("gbads_background_captures", "disabled"));
-	emu_bios_path[0] = 0;
-	if (core_option_is("gbads_bios", "enabled") && envCb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system) && system && system[0])
-		snprintf(emu_bios_path, sizeof(emu_bios_path), "%s/gba_bios.bin", system);
-	emu_solar_level = atoi(core_option("gbads_solar_level"));
-}
-
 /* the module's settings (docs/LIBRETRO.md, Settings): the test hook's, else
- * the options' and the ones a core sets */
+ * the ones a core sets (core_options: the options') */
 static void core_config(void) {
 	if (testCfgSet) cfg = testCfg;
-	else {
-		cfg = (Config) { 0 };
-		cfg.map = core_option_is("gbads_second_screen", "enabled");
-		cfg.mapInterval = atoi(core_option("gbads_map_refresh"));
-		cfg.swap = core_option_is("gbads_screens", "game_bottom");
-		cfg.autoRotate = true; /* (tallLive off: the two-screen views draw a game half this core doesn't; toggle off) */
-	}
+	else cfg = (Config) { .autoRotate = true }; /* (tallLive off: the two-screen views draw a game half this core doesn't; toggle off) */
 	snprintf(cfg.stateDir, sizeof(cfg.stateDir), "%s", stateDir);
+}
+
+/* The core options. At load: what emu.c reads for every copy of the game it
+ * opens (whether background work runs on threads, the BIOS, the sun sensor)
+ * and Config's map, mapInterval and swap, unless the test hook's Config is
+ * the module's. During the game, when GET_VARIABLE_UPDATE says so: those
+ * four that changed, at once. */
+static void core_options(bool atLoad) {
+	bool updated = false;
+	if (!atLoad && (!envCb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) || !updated)) return;
+	bool map = core_option_is("gbads_second_screen", "enabled"), swap = core_option_is("gbads_screens", "game_bottom");
+	int mapInterval = atoi(core_option("gbads_map_refresh")), solar = atoi(core_option("gbads_solar_level"));
+	if (atLoad) {
+		const char* system = NULL;
+		emu_set_sync_work(core_option_is("gbads_background_captures", "disabled"));
+		emu_bios_path[0] = 0;
+		if (core_option_is("gbads_bios", "enabled") && envCb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system) && system && system[0])
+			snprintf(emu_bios_path, sizeof(emu_bios_path), "%s/gba_bios.bin", system);
+		emu_solar_level = solar;
+		if (!testCfgSet) cfg.map = map, cfg.mapInterval = mapInterval, cfg.swap = swap;
+	} else {
+		if (map != coreOpts.map) cfg.map = map;
+		if (mapInterval != coreOpts.mapInterval) cfg.mapInterval = mapInterval;
+		if (swap != coreOpts.swap) cfg.swap = swap;
+		if (solar != coreOpts.solar) emu_solar_level = solar;
+	}
+	coreOpts.map = map, coreOpts.swap = swap, coreOpts.mapInterval = mapInterval, coreOpts.solar = solar;
+}
+
+/* the battery save (and a Game Boy cartridge's clock after it) to the game,
+ * once, before its first frame or state: the frontend fills it after
+ * retro_load_game */
+static void core_attach_save(void) {
+	if (saveGiven) return;
+	saveGiven = true;
+	if (!emu_save_memory(&emu, saveRam, sizeof(saveRam))) core_log(RETRO_LOG_ERROR, "GBA DS: the game didn't take its battery save\n");
 }
 
 static void core_input_descriptors(void) {
@@ -356,7 +506,8 @@ bool retro_load_game(const struct retro_game_info* game) {
 		return false;
 	}
 	core_state_dir();
-	core_emu_settings();
+	core_config();
+	core_options(true);
 	profile_set_rom(NULL, 0);
 	if (!(romPath = strdup(game->path)) || !emu_open(&emu, romPath, NULL, true)) {
 		core_log(RETRO_LOG_ERROR, "GBA DS: can't open %s\n", game->path);
@@ -364,7 +515,8 @@ bool retro_load_game(const struct retro_game_info* game) {
 		return false;
 	}
 	profile_set_rom(emu.gameCode, emu.romCrc);
-	core_config();
+	memset(saveRam, 0xFF, sizeof(saveRam));
+	saveGiven = false;
 	sec.emu = &emu, sec.cfg = &cfg, sec.debug = getenv("GBADS_DEBUG") != NULL, sec.romPath = romPath;
 	sec.hooks = (SecondHooks) { core_present, core_present_gba, core_logo_load, core_logo_free };
 	hud.hooks = (HudHooks) { core_present_hud, core_present_combat, core_has_combat, core_save_bmp };
@@ -377,6 +529,7 @@ bool retro_load_game(const struct retro_game_info* game) {
 	free(testTrace), testTrace = NULL;
 	second_game_start();
 	second_open(romPath, emu.gameCode, 2);
+	core_logo_start();
 	core_idle_picture();
 	core_input_descriptors();
 	loaded = true, looping = false;
@@ -388,8 +541,10 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info* info, 
 
 void retro_run(void) {
 	size_t pitchPx;
-	if (!looping) looping = true, second_loop_start();
+	if (!looping) looping = true, core_attach_save(), second_loop_start();
+	core_options(false);
 	second_frame_start();
+	core_logo_check();
 	second_run_frame(core_keys());
 	++sec.frame;
 	second_step(2);
@@ -406,11 +561,25 @@ void retro_unload_game(void) {
 	emu_close(&emu);
 	core_pic_free(&mapPic), core_pic_free(&hudPic), core_pic_free(&combatPic);
 	free(idlePx), idlePx = NULL;
+	stbi_image_free(logoPx), logoPx = NULL;
+	logoPng[0] = 0, logoShown = false;
+	core_cheats_free();
 	free(romPath), romPath = NULL;
-	loaded = looping = testCfgSet = false;
+	loaded = looping = testCfgSet = saveGiven = false;
 }
 
 unsigned retro_get_region(void) { return RETRO_REGION_NTSC; }
 
-void* retro_get_memory_data(unsigned id) { return NULL; }
-size_t retro_get_memory_size(unsigned id) { return 0; }
+/* the battery save, as mGBA's libretro core gives it: the whole buffer until
+ * the game's save type is known, then its size; a Game Boy cartridge's clock
+ * right after it (RETRO_MEMORY_RTC, the frontend's .rtc), where mGBA reads it
+ * with the save */
+void* retro_get_memory_data(unsigned id) {
+	if (!loaded) return NULL;
+	if (id == RETRO_MEMORY_SAVE_RAM) return saveRam;
+	return id == RETRO_MEMORY_RTC && emu_save_clock_size(&emu) ? saveRam + emu_save_memory_size(&emu) : NULL;
+}
+size_t retro_get_memory_size(unsigned id) {
+	if (!loaded) return 0;
+	return id == RETRO_MEMORY_SAVE_RAM ? emu_save_memory_size(&emu) : id == RETRO_MEMORY_RTC ? emu_save_clock_size(&emu) : 0;
+}

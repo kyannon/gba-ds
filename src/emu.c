@@ -3,6 +3,7 @@
 #include <mgba/flags.h>
 #include <mgba/internal/gba/gba.h>
 #include <mgba/internal/gb/gb.h>
+#include <mgba/internal/gb/mbc.h>
 #include <mgba/internal/gba/renderers/video-software.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
@@ -1432,6 +1433,10 @@ size_t emu_save_memory_size(Emu* e) {
 	if (gba) return gba->memory.savedata.type == GBA_SAVEDATA_AUTODETECT ? GBA_SIZE_FLASH1M : GBASavedataSize(&gba->memory.savedata);
 	if (e->core && e->platform == mPLATFORM_GB) return ((struct GB*) e->core->board)->sramSize;
 	return 0;
+}
+
+size_t emu_save_clock_size(Emu* e) {
+	return e->core && e->platform == mPLATFORM_GB && ((struct GB*) e->core->board)->memory.mbcType == GB_MBC3_RTC ? sizeof(struct GBMBCRTCSaveBuffer) : 0;
 }
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {

@@ -330,8 +330,12 @@ game's save type is known, then its size; a Game Boy game's cartridge RAM). The
 frontend fills the buffer after `retro_load_game`, so give it to the game with
 `emu_save_memory(&emu, buf, size)` before its first frame (mGBA's core does it
 at the first `retro_run`, for the same reason); the game then reads and writes
-it in place, and the frontend saves it as its `.srm`. The files are mGBA's
-core's, so they're shared with it. The hidden copies never get a save (they
+it in place, and the frontend saves it as its `.srm`. A Game Boy cartridge's
+clock (MBC3's) is right after the save, as mGBA keeps it:
+`retro_get_memory_data(RETRO_MEMORY_RTC)` returns the buffer there and
+`retro_get_memory_size` `emu_save_clock_size(&emu)` (0 for other games), and
+the frontend fills it with the save and saves it as its `.rtc`. The files are
+mGBA's core's, so they're shared with it. The hidden copies never get a save (they
 start from the game's state). (`emu_open` with a path instead keeps the save in
 a file the core manages, as the app does.)
 

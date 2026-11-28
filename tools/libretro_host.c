@@ -27,20 +27,27 @@
  * frame's number from 1, the keys held, the second screen's kind and dim as
  * the core drew it (retro_gbads_test_shown), the crc32 of each 480 x 320 half,
  * the game's first, and the views in the map). SAVE goes into the core's
- * save RAM after the load, as RetroArch puts an .srm there. The frontend's
- * folders are OUT_DIR/save and OUT_DIR/system. A state file is read as
- * RetroArch reads one: RZIP (version 1 zlib, 2 zstd) unwrapped, then a
- * RASTATE's MEM block.
+ * save RAM after the load, as RetroArch puts an .srm there, and the save RAM
+ * comes out as OUT_DIR/game.srm before the game is unloaded, as RetroArch
+ * writes one. The frontend's folders are OUT_DIR/save and OUT_DIR/system. A
+ * state file is read as RetroArch reads one: RZIP (version 1 zlib, 2 zstd)
+ * unwrapped, then a RASTATE's MEM block.
  *
  * Options:
  *   --frames N             stop after N frames
  *   --mode plain           each frame run once, shown and heard (the default)
  *   --option KEY=VALUE     a core option's value from the start
  *   --views on|off         whether the frontend presents views (default on)
- *   --no-phase, --no-context, --no-swfb, --no-save-dir
+ *   --no-phase, --no-context, --no-swfb, --no-save-dir, --no-system-dir
  *                          a frontend without GET_EXECUTION_PHASE,
- *                          GET_SAVESTATE_CONTEXT, GET_CURRENT_SOFTWARE_FRAMEBUFFER
- *                          or a save folder
+ *                          GET_SAVESTATE_CONTEXT, GET_CURRENT_SOFTWARE_FRAMEBUFFER,
+ *                          a save folder or a system folder
+ * Once FRAME frames have run (0: before the first), any number of times:
+ *   --option-at FRAME:KEY=VALUE   a core option changed (before the next frame)
+ *   --shot-at FRAME:NAME          a shot, as a trace's or a script's
+ *   --cheat-at FRAME:INDEX:CODE   retro_cheat_set(INDEX, true, CODE)
+ *   --reset-at FRAME              retro_reset
+ * An action whose frame the run doesn't reach fails ("at: ...").
  *
  * Checks: T4 at each shot, the frame against the one NAME.second and
  * NAME.game make (host_t4); T4's views at each frame (with --views on the
@@ -69,6 +76,7 @@
 #define HOST_H 640
 #define HOST_FILE_MAX (256u << 20) /* the largest state or save file read */
 #define HOST_OPTIONS 64
+#define HOST_AT_MAX 64
 
 /* the core's entry points */
 static struct {
@@ -107,10 +115,21 @@ static struct {
 static struct {
 	long frames; /* (-1: no limit) */
 	const char* script;
-	bool views, noPhase, noContext, noSwfb, noSaveDir;
+	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir;
 	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
 	int optionN;
 } opt = { .frames = -1, .views = true };
+
+/* the --*-at actions, in the order given */
+typedef struct {
+	long frame;
+	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at */
+	const char* arg; /* KEY=VALUE, NAME or CODE */
+	unsigned index;  /* (a cheat's) */
+	bool done;
+} HostAt;
+static HostAt at[HOST_AT_MAX];
+static int atN;
 
 static const char* outDir;
 static char saveDir[PATH_MAX + 8], systemDir[PATH_MAX + 8];
@@ -292,16 +311,16 @@ static HostOption* host_option(const char* key) {
 	return NULL;
 }
 
-/* KEY=VALUE as the option's value; false if the core has no such option or value */
-static bool host_set_option(const char* kv) {
+/* KEY=VALUE as the option's value (set false: only whether it can be); false
+ * if the core has no such option or value */
+static bool host_set_option(const char* kv, bool set) {
 	char key[128];
 	const char* eq = strchr(kv, '=');
 	snprintf(key, sizeof(key), "%.*s", (int) (eq - kv), kv);
 	HostOption* h = host_option(key);
 	for (int j = 0; h && j < h->n; ++j)
 		if (!strcmp(h->values[j], eq + 1)) {
-			optionsUpdated |= h->value != h->values[j];
-			h->value = h->values[j];
+			if (set) optionsUpdated |= h->value != h->values[j], h->value = h->values[j];
 			return true;
 		}
 	return false;
@@ -334,7 +353,10 @@ static bool host_set_av_info(const struct retro_system_av_info* av) {
 
 static bool host_environment(unsigned cmd, void* data) {
 	switch (cmd) {
-	case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY: *(const char**) data = systemDir; return true;
+	case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
+		if (opt.noSystemDir) return false;
+		*(const char**) data = systemDir;
+		return true;
 	case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
 		if (opt.noSaveDir) return false;
 		*(const char**) data = saveDir;
@@ -430,9 +452,12 @@ static int16_t host_input_state(unsigned port, unsigned device, unsigned index, 
 
 /* ---- What a trace or a script asks for */
 
+static void host_due(bool shots);
+
 static void host_frame(uint32_t k) {
 	long shown = framesShown;
 	keys = k;
+	host_due(false);
 	core.run();
 	++frameNo;
 	if (framesShown != shown) {
@@ -444,6 +469,7 @@ static void host_frame(uint32_t k) {
 		fprintf(framesF, "%ld %x %d %d %08lx %08lx %u\n", frameNo, (unsigned) keys, kind, dim, crc32(0, half[gameBelow], (uInt) n),
 		        crc32(0, half[!gameBelow], (uInt) n), viewN);
 	}
+	host_due(true);
 }
 
 static void host_load(const char* path) {
@@ -464,9 +490,10 @@ static uint32_t host_dimmed(uint32_t p) {
  * NAME's NAME.second (int32 kind, dim, w, h, then the picture) and NAME.game
  * (int32 240, 160, the game) make. The game at 2x in its half (gameBelow);
  * in the other, by the second screen's kind: nothing black, the HUD as it is,
- * the idle logo with no picture grey 0x303030, any other picture at 2x
- * centred on black; dimmed as the app dims it (black at alpha 120: each
- * channel c * 135 / 255). mGBA's 0xXXBBGGRR to 0x00RRGGBB. */
+ * the idle logo with no picture grey 0x303030 (with one, at 2 / sub: sub its
+ * pixels to a GBA pixel, w / 240), any other picture at 2x centred on black;
+ * dimmed as the app dims it (black at alpha 120: each channel c * 135 / 255).
+ * mGBA's 0xXXBBGGRR to 0x00RRGGBB. */
 static void host_t4(const char* name) {
 	enum { HALF = HOST_W * HOST_H / 2 };
 	char path[PATH_MAX + 256];
@@ -479,13 +506,14 @@ static void host_t4(const char* name) {
 	uint32_t* want = malloc(sizeof(swfb));
 	if (s && sn >= sizeof(head)) memcpy(head, s, sizeof(head));
 	if (g && gn >= sizeof(ghead)) memcpy(ghead, g, sizeof(ghead));
-	int kind = head[0], dim = head[1], w = head[2], h = head[3], k = kind == SHOWN_HUD ? 1 : 2;
+	int kind = head[0], dim = head[1], w = head[2], h = head[3];
+	int k = kind == SHOWN_HUD ? 1 : 2 / (kind == SHOWN_LOGO && w >= GBA_W ? w / GBA_W : 1);
 	const char* why = NULL;
 	if (!s || !g) why = "no .second or .game";
 	else if (!want) why = "no memory";
 	else if (w < 0 || h < 0 || sn != sizeof(head) + (size_t) w * h * 4) why = "a damaged .second";
 	else if (ghead[0] != GBA_W || ghead[1] != GBA_H || gn != sizeof(ghead) + GBA_W * GBA_H * 4) why = "a damaged .game";
-	else if (k * w > HOST_W || k * h > HOST_H / 2) why = "a second-screen picture bigger than its half";
+	else if (k < 1 || k * w > HOST_W || k * h > HOST_H / 2) why = "a second-screen picture bigger than its half";
 	else if (frameW != HOST_W || frameH != HOST_H) why = "the frame isn't 480x640";
 	if (!why) {
 		const uint32_t* gpx = (const uint32_t*) (g + sizeof(ghead));
@@ -532,6 +560,70 @@ static void host_shot(const char* shot) {
 	if (!px || !write_png(path, px, (int) frameW, (int) frameH, (int) frameW)) host_fail("shot: can't write %s", path);
 	free(px);
 	host_t4(name);
+}
+
+/* --option-at's KEY=VALUE, the frame after this on; the game's half follows
+ * gbads_screens when it changes (the core's swap) */
+static void host_option_at(const char* kv) {
+	HostOption* screens = host_option("gbads_screens");
+	const char* was = screens ? screens->value : NULL;
+	host_set_option(kv, true);
+	if (screens && screens->value != was) gameBelow = !strcmp(screens->value, "game_bottom");
+}
+
+static const char* host_at_name(char what) {
+	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : "reset";
+}
+
+/* The --*-at actions due now (frameNo frames run): the shots (of the frame
+ * just shown), or the others (before the next frame). */
+static void host_due(bool shots) {
+	for (int i = 0; i < atN; ++i) {
+		HostAt* a = &at[i];
+		if (a->done || a->frame != frameNo || (a->what == 's') != shots) continue;
+		a->done = true;
+		if (a->what == 's') host_shot(a->arg);
+		else if (a->what == 'o') host_option_at(a->arg);
+		else if (a->what == 'c') core.cheatSet(a->index, true, a->arg);
+		else core.reset();
+		if (a->what == 'c') printf("libretro-host: after frame %ld: cheat %u %s\n", frameNo, a->index, a->arg);
+		else if (a->what != 's') printf("libretro-host: after frame %ld: %s %s\n", frameNo, host_at_name(a->what), a->arg ? a->arg : "");
+	}
+}
+
+/* --NAME-at's FRAME[:REST] (what: HostAt's); false if it isn't one */
+static bool host_parse_at(char what, const char* v) {
+	char* end;
+	long f = v ? strtol(v, &end, 10) : -1;
+	if (!v || atN == HOST_AT_MAX || f < 0 || end == v || (what == 'r' ? *end != 0 : *end != ':' || !end[1])) return false;
+	HostAt* a = &at[atN];
+	*a = (HostAt) { f, what, what == 'r' ? NULL : end + 1 };
+	if (what == 'o' && !strchr(a->arg, '=')) return false;
+	if (what == 'c') {
+		unsigned long index = strtoul(a->arg, &end, 10);
+		if (end == a->arg || *end != ':' || !end[1] || index > UINT_MAX) return false;
+		a->index = (unsigned) index, a->arg = end + 1;
+	}
+	++atN;
+	return true;
+}
+
+/* the core's save RAM as OUT_DIR/game.srm, as RetroArch writes an .srm
+ * before it unloads the game */
+static void host_write_srm(void) {
+	char path[PATH_MAX + 16];
+	const uint8_t* m = core.getMemoryData(RETRO_MEMORY_SAVE_RAM);
+	size_t n = core.getMemorySize(RETRO_MEMORY_SAVE_RAM);
+	if (!m || !n) {
+		printf("libretro-host: the core has no save RAM: no game.srm\n");
+		return;
+	}
+	snprintf(path, sizeof(path), "%s/game.srm", outDir);
+	FILE* f = fopen(path, "wb");
+	bool ok = f && fwrite(m, 1, n, f) == n;
+	if (f) ok &= !fclose(f);
+	if (ok) printf("libretro-host: game.srm: %zu bytes of save RAM\n", n);
+	else host_fail("srm: can't write %s", path);
 }
 
 /* the core's own lines in an app trace: the core makes them itself */
@@ -646,7 +738,9 @@ static int host_play_script(const char* path) {
 static int host_usage(const char* me) {
 	fprintf(stderr,
 	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N] [--mode plain]\n"
-	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n",
+	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
+	        "       [--no-system-dir] [--option-at FRAME:KEY=VALUE]... [--shot-at FRAME:NAME]...\n"
+	        "       [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]...\n",
 	        me);
 	return 2;
 }
@@ -757,6 +851,11 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--no-context")) opt.noContext = true;
 		else if (!strcmp(a, "--no-swfb")) opt.noSwfb = true;
 		else if (!strcmp(a, "--no-save-dir")) opt.noSaveDir = true;
+		else if (!strcmp(a, "--no-system-dir")) opt.noSystemDir = true;
+		else if (!strcmp(a, "--option-at") && host_parse_at('o', v)) ++i;
+		else if (!strcmp(a, "--shot-at") && host_parse_at('s', v)) ++i;
+		else if (!strcmp(a, "--cheat-at") && host_parse_at('c', v)) ++i;
+		else if (!strcmp(a, "--reset-at") && host_parse_at('r', v)) ++i;
 		else {
 			fprintf(stderr, "libretro-host: %s%s%s: not an option, or not a value it takes\n", a, v ? " " : "", v ? v : "");
 			return host_usage(argv[0]);
@@ -797,8 +896,13 @@ int main(int argc, char** argv) {
 	core.setEnvironment(host_environment);
 	core.init();
 	for (int i = 0; i < opt.optionN; ++i)
-		if (!host_set_option(opt.options[i])) {
+		if (!host_set_option(opt.options[i], true)) {
 			fprintf(stderr, "libretro-host: --option %s: the core has no such option or value\n", opt.options[i]);
+			return 2;
+		}
+	for (int i = 0; i < atN; ++i)
+		if (at[i].what == 'o' && !host_set_option(at[i].arg, false)) {
+			fprintf(stderr, "libretro-host: --option-at %ld:%s: the core has no such option or value\n", at[i].frame, at[i].arg);
 			return 2;
 		}
 	optionsUpdated = false;
@@ -835,11 +939,15 @@ int main(int argc, char** argv) {
 	if (savePath && !host_save_ram(savePath)) return 2;
 
 	int rc = traceDir ? host_play_trace(traceDir) : host_play_script(opt.script);
+	if (!rc) host_due(false); /* (the last frame's, before the game is unloaded) */
+	for (int i = 0; !rc && i < atN; ++i)
+		if (!at[i].done) host_fail("at: --%s-at %ld: the run ended after %ld frames", host_at_name(at[i].what), at[i].frame, frameNo);
 	if (framesShown) { /* (the sound: each frame's share of the rate then, within 2%) */
 		double want = audioWant / framesShown, got = (double) audioFrames / framesShown;
 		if (!audioFrames || fabs(got - want) > want * 0.02)
 			host_fail("audio: %.1f audio frames a frame, not %.1f (%.0f Hz at the end)", got, want, avInfo.timing.sample_rate);
 	}
+	host_write_srm();
 	core.unloadGame();
 	core.deinit();
 	dlclose(dl);
