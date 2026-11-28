@@ -1,0 +1,4 @@
+RetroArch 7330b77313 (github.com/libretro/RetroArch, master, Nov 24, 2026; the file last changed in 325b5cc96b, Nov 20,
+2026): libretro-common/include/libretro.h, the libretro API, for the libretro core (src/libretro.c, discussion #75). From
+master because SET_VIDEO_VIEWS and GET_EXECUTION_PHASE are in no tagged release yet. MIT (the licence statement at the top
+of the file). Verbatim.

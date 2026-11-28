@@ -300,7 +300,7 @@ needed: GBA games aren't played by touch, and the toggle is a button.
 
 `RETRO_ENVIRONMENT_SET_PIXEL_FORMAT` (`XRGB8888`); `need_fullpath = true` in
 `retro_get_system_info` (the module opens the game by its path; extensions
-`gba|gb|gbc|zip|7z`, as `emu_open` takes); `GET_SAVE_DIRECTORY` /
+`gba|gb|gbc|sgb|dmg|cgb|zip|7z`, as `emu_open` takes); `GET_SAVE_DIRECTORY` /
 `GET_SYSTEM_DIRECTORY` (the logo's PNG, the BIOS); input descriptors; the core
 options from [Settings](#settings) (`SET_CORE_OPTIONS_V2`, read with
 `GET_VARIABLE` / `GET_VARIABLE_UPDATE`); the views above; optionally

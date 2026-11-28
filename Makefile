@@ -2,6 +2,7 @@
 #
 #   scripts/setup-host.sh     first time: fetches and builds mGBA and SDL2 into deps/, then builds
 #   make / make tools         host build (build/host/gba-ds, build/host/harness)
+#   make core                 the libretro core (build/host/gba_ds_libretro.so), with a PIC mGBA build (MGBA_PIC)
 #   make CROSS=aarch64-linux-gnu- MGBA_BUILD=../mgba/build-aarch64 SDL_PREFIX=../sdl-aarch64
 #
 # MGBA_SRC   mGBA source tree (headers)
@@ -49,7 +50,9 @@ OPTFLAGS   ?= -O2 -g
 RZSTD_DIR  := third_party/rzstd
 RZSTD_OBJ  := $(patsubst $(RZSTD_DIR)/src/%.c,$(OUT)/rzstd/%.o,$(wildcard $(RZSTD_DIR)/src/*.c))
 
-override CFLAGS := $(OPTFLAGS) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
+WARNFLAGS  := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers
+
+override CFLAGS := $(OPTFLAGS) -std=gnu11 $(WARNFLAGS) \
               -DGBADS_VERSION='"$(VERSION)"' $(SIDE_DEF) $(MGBA_DEFS) -I$(MGBA_SRC)/include -I$(MGBA_BUILD)/include -I$(SDL_PREFIX)/include/SDL2 -I$(RZSTD_DIR)/include -D_REENTRANT
 LDFLAGS    += -L$(SDL_PREFIX)/lib -Wl,-rpath-link,$(SDL_PREFIX)/lib
 # mGBA's bundled zlib (for .zip ROMs), when it was built with it
@@ -104,7 +107,7 @@ $(OUT)/harness: tools/harness.c tools/png.c $(CORE_SRC) src/logo.c src/*.h $(RZS
 clean:
 	rm -rf build
 
-.PHONY: all tools clean module-check
+.PHONY: all tools clean module-check core
 
 # The second-screen module and the core it runs on, built with no SDL include path and linked
 # with no SDL library, then run (tools/module_check.c): it stays what a libretro core can compile
@@ -131,3 +134,32 @@ test-i18n: tools/test_i18n.c src/i18n.c src/textfont.c src/fonts_data.c
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/test-i18n $^ -lm -lpthread
 	$(OUT)/test-i18n $(firstword $(wildcard /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf))
+
+# The libretro core (src/libretro.c, discussion #75): the module and the core files it runs on
+# (NOSDL_SRC) in one shared library that exports only retro_* (src/libretro.T), linked with an mGBA
+# built position-independent (MGBA_PIC; CMAKE_POSITION_INDEPENDENT_CODE=ON), so the app's mGBA
+# stays as it is. CORE_CPU: target CPU flags; SAN=address,undefined: a sanitizer build (core and host)
+MGBA_PIC   ?= $(MGBA_SRC)/build-host-pic
+CORE_NAME  ?= gba_ds_libretro.so
+CORE_LIBS  ?= -lpthread -lm
+CORE_CPU   ?=
+SAN        ?=
+SAN_FLAGS  := $(if $(SAN),-fsanitize=$(SAN) -fno-omit-frame-pointer)
+ZLIB_PIC_A := $(wildcard $(MGBA_PIC)/zlib/libz.a)
+RZSTD_PIC_OBJ := $(patsubst $(RZSTD_DIR)/src/%.c,$(OUT)/rzstd-pic/%.o,$(wildcard $(RZSTD_DIR)/src/*.c))
+# (=: read only when the core is built, so the other targets need no PIC build)
+MGBA_PIC_DEFS = $(shell sed -n 's/^C_DEFINES = //p' $(MGBA_PIC)/CMakeFiles/mgba.dir/flags.make)
+CORE_CFLAGS = $(OPTFLAGS) $(CORE_CPU) -std=gnu11 $(WARNFLAGS) -DGBADS_VERSION='"$(VERSION)"' -DGBADS_LIBRETRO $(MGBA_PIC_DEFS) \
+              -I$(MGBA_SRC)/include -I$(MGBA_PIC)/include -I$(RZSTD_DIR)/include -Ithird_party/libretro \
+              -fPIC -fvisibility=hidden -Werror=implicit-function-declaration $(SAN_FLAGS)
+CORE_LDFLAGS := -shared -Wl,--version-script=src/libretro.T -Wl,--no-undefined -Wl,--exclude-libs,ALL
+
+core: $(OUT)/$(CORE_NAME)
+
+$(OUT)/$(CORE_NAME): src/libretro.c src/libretro_core_options.h src/libretro.T third_party/libretro/libretro.h $(NOSDL_SRC) src/*.h VERSION $(MGBA_PIC)/libmgba.a $(RZSTD_PIC_OBJ)
+	@mkdir -p $(OUT)
+	$(CC) $(CORE_CFLAGS) $(CORE_LDFLAGS) -o $@ src/libretro.c $(NOSDL_SRC) $(RZSTD_PIC_OBJ) $(MGBA_PIC)/libmgba.a $(ZLIB_PIC_A) $(CORE_LIBS)
+
+$(OUT)/rzstd-pic/%.o: $(RZSTD_DIR)/src/%.c $(shell find $(RZSTD_DIR)/include -name '*.h')
+	@mkdir -p $(dir $@)
+	$(CC) $(OPTFLAGS) $(CORE_CPU) -std=gnu11 -fPIC -fvisibility=hidden $(SAN_FLAGS) -I$(RZSTD_DIR)/include -c $< -o $@
