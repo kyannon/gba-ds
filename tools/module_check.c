@@ -33,7 +33,7 @@ int main(void) {
 		(const void*) second_new_subject, (const void*) second_state_save, (const void*) second_state_load,
 		(const void*) second_state_max_size,
 		(const void*) second_idle_picture, (const void*) logo_draw,
-		(const void*) second_run_frame, (const void*) second_frame_start,
+		(const void*) second_run_frame, (const void*) second_game_pieces, (const void*) second_frame_start,
 		(const void*) second_shown, (const void*) second_jump, (const void*) second_state_loaded,
 		(const void*) second_restarted, (const void*) second_logo_changed, (const void*) second_game_start,
 		(const void*) second_loop_start, (const void*) emu_set_sync_work,

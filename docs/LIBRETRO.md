@@ -414,9 +414,10 @@ loaded one).
   (`RETAINED`), replayed (`REPLAY`) or thrown away (`SPECULATIVE`). A first
   approach to try: in a run-ahead context, serialize and unserialize only the
   game (no block, no module calls); run speculative frames with `emu_frame`
-  alone (no copies, no `second_step`), so the module only ever sees the kept
-  frames, in order. The second screen then lags the game by the run-ahead's
-  frames, which for a map is fine. Second-instance run-ahead
+  alone (no copies, no `second_step`; then `second_game_pieces`, which draws
+  what a step puts on the game's picture), so the module only ever sees the
+  kept frames, in order. The second screen then lags the game by the
+  run-ahead's frames, which for a map is fine. Second-instance run-ahead
   (`RUNAHEAD_SAME_BINARY`) loads a second copy of the core library, whose module
   is separate and only ever sees loaded states: untried. Preemptive frames
   (`REPLAY`) likewise. Davey's point from the discussion: gating captures on

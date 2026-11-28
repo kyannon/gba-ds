@@ -133,6 +133,12 @@ void second_drop(void);
  * second_step */
 void second_run_frame(uint32_t keys);
 void second_step(int screens);
+/* A frame the module doesn't see, run with emu_frame alone instead (a
+ * frontend's speculative frame or replay): what second_step draws onto the
+ * game's picture (the HUD's pieces put back on it) drawn onto this frame's,
+ * from the module's state as the last second_step left it, which this
+ * doesn't change or trace */
+void second_game_pieces(void);
 void second_close(void);
 
 /* A new subject: a state loaded, a rewind. The map is captured again as soon

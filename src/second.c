@@ -1018,6 +1018,12 @@ void second_step(int screens) {
 	trace_step_end();
 }
 
+/* a frame run with emu_frame alone: what second_step draws onto the game's
+ * picture (second.h) */
+void second_game_pieces(void) {
+	hud_game_pieces();
+}
+
 /* The game's logo as a GBA screen would show it, with nothing live to show:
  * centred on dark grey (black with logo_background, issue #113:
  * second_idle_back), at half strength (LOGO_IDLE). A Game Boy / Game Boy
