@@ -1,0 +1,712 @@
+/* A headless libretro frontend (discussion #75). It loads a core as RetroArch
+ * does (dlopen RTLD_LAZY | RTLD_LOCAL, the environment, the callbacks, the
+ * game by its path) and plays the game from an app trace or an input script,
+ * so the GBA DS core's own trace can be compared with the app's, as
+ * second-driver's is:
+ *
+ *   libretro-host CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [options]
+ *
+ * TRACE_DIR: an app trace (GBADS_MODULE_TRACE). Its run lines are the frames
+ * and their keys, its loaded lines the state loads (retro_unserialize of the
+ * traced file; before the first run line, before the first frame), its
+ * restarted lines the resets, its shot lines the shots; the module's other
+ * lines are the core's own to make, and toggle_press stops the run (the core
+ * has no toggle). The core takes the settings the trace's first open line
+ * names (retro_gbads_test_config).
+ * -: the frames from --script FILE, an input script in the app's format
+ * ("TICK ACTION" lines, '#' a comment): the buttons held from frame TICK on
+ * (A+B+..., - for none), SHOT:name after frame TICK, LOAD:file (a player's
+ * load) or RESET before it, QUIT after it; the app's touch and joystick
+ * actions do nothing here. With no QUIT and no --frames it stops after the
+ * frame of its last line.
+ *
+ * Either way the core traces into OUT_DIR (retro_gbads_test_trace): trace.txt
+ * and at each shot NAME.second / NAME.game (retro_gbads_test_shot); the host
+ * adds NAME.frame.png, the last frame the core sent. SAVE goes into the core's
+ * save RAM after the load, as RetroArch puts an .srm there. The frontend's
+ * folders are OUT_DIR/save and OUT_DIR/system. A state file is read as
+ * RetroArch reads one: RZIP (version 1 zlib, 2 zstd) unwrapped, then a
+ * RASTATE's MEM block.
+ *
+ * Options:
+ *   --frames N             stop after N frames
+ *   --mode plain           each frame run once, shown and heard (the default)
+ *   --option KEY=VALUE     a core option's value from the start
+ *   --views on|off         whether the frontend presents views (default on)
+ *   --no-phase, --no-context, --no-swfb, --no-save-dir
+ *                          a frontend without GET_EXECUTION_PHASE,
+ *                          GET_SAVESTATE_CONTEXT, GET_CURRENT_SOFTWARE_FRAMEBUFFER
+ *                          or a save folder
+ *
+ * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
+ * "load: ..."); 2: setup or usage. */
+#include "../src/emu.h"
+#include <encodings/rzstd.h>
+#include <libretro.h>
+#include <zlib.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#define HOST_W 480 /* the frame GET_CURRENT_SOFTWARE_FRAMEBUFFER offers */
+#define HOST_H 640
+#define HOST_FILE_MAX (256u << 20) /* the largest state or save file read */
+#define HOST_OPTIONS 64
+
+/* the core's entry points */
+static struct {
+	void (*setEnvironment)(retro_environment_t);
+	void (*setVideoRefresh)(retro_video_refresh_t);
+	void (*setAudioSample)(retro_audio_sample_t);
+	void (*setAudioSampleBatch)(retro_audio_sample_batch_t);
+	void (*setInputPoll)(retro_input_poll_t);
+	void (*setInputState)(retro_input_state_t);
+	void (*init)(void);
+	void (*deinit)(void);
+	unsigned (*apiVersion)(void);
+	void (*getSystemInfo)(struct retro_system_info*);
+	void (*getSystemAvInfo)(struct retro_system_av_info*);
+	void (*setControllerPortDevice)(unsigned, unsigned);
+	void (*reset)(void);
+	void (*run)(void);
+	size_t (*serializeSize)(void);
+	bool (*serialize)(void*, size_t);
+	bool (*unserialize)(const void*, size_t);
+	void (*cheatReset)(void);
+	void (*cheatSet)(unsigned, bool, const char*);
+	bool (*loadGame)(const struct retro_game_info*);
+	bool (*loadGameSpecial)(unsigned, const struct retro_game_info*, size_t);
+	void (*unloadGame)(void);
+	unsigned (*getRegion)(void);
+	void* (*getMemoryData)(unsigned);
+	size_t (*getMemorySize)(unsigned);
+	bool (*testConfig)(const void*, size_t);
+	void (*testTrace)(const char*);
+	void (*testShot)(const char*);
+} core;
+
+/* the frontend's options */
+static struct {
+	long frames; /* (-1: no limit) */
+	const char* script;
+	bool views, noPhase, noContext, noSwfb, noSaveDir;
+	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
+	int optionN;
+} opt = { .frames = -1, .views = true };
+
+static const char* outDir;
+static char saveDir[PATH_MAX + 8], systemDir[PATH_MAX + 8];
+static int failures;
+static char firstFailure[300];
+static long frameNo; /* frames run */
+static int shots;
+
+/* the core's options as it set them (SET_CORE_OPTIONS_V2), copied */
+typedef struct {
+	char* key;
+	char* def;
+	char* values[RETRO_NUM_CORE_OPTION_VALUES_MAX];
+	int n;
+	const char* value; /* now: def or one of values */
+} HostOption;
+static HostOption options[HOST_OPTIONS];
+static int optionN;
+static bool optionsUpdated; /* GET_VARIABLE_UPDATE: a value changed since the core last read one */
+static unsigned inputDescriptors;
+
+/* SET_VIDEO_VIEWS: the map now, and how many calls came */
+static struct retro_video_view viewMap[RETRO_VIDEO_VIEWS_MAX];
+static unsigned viewN, viewCalls;
+
+static uint32_t swfb[HOST_W * HOST_H];
+static uint32_t* frame; /* the last frame the core sent (frameW x frameH), up to av_info's largest */
+static unsigned frameW, frameH, frameMaxW, frameMaxH;
+static long framesShown;
+static unsigned long long audioFrames;
+
+static uint32_t keys; /* the GBA's keys held this frame (K_*) */
+static const uint32_t padKeys[16] = {
+	[RETRO_DEVICE_ID_JOYPAD_B] = K_B, [RETRO_DEVICE_ID_JOYPAD_SELECT] = K_SELECT, [RETRO_DEVICE_ID_JOYPAD_START] = K_START,
+	[RETRO_DEVICE_ID_JOYPAD_UP] = K_UP, [RETRO_DEVICE_ID_JOYPAD_DOWN] = K_DOWN, [RETRO_DEVICE_ID_JOYPAD_LEFT] = K_LEFT,
+	[RETRO_DEVICE_ID_JOYPAD_RIGHT] = K_RIGHT, [RETRO_DEVICE_ID_JOYPAD_A] = K_A, [RETRO_DEVICE_ID_JOYPAD_L] = K_L,
+	[RETRO_DEVICE_ID_JOYPAD_R] = K_R,
+};
+
+static void host_fail(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
+static void host_fail(const char* fmt, ...) {
+	char msg[sizeof(firstFailure)];
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(msg, sizeof(msg), fmt, ap);
+	va_end(ap);
+	fprintf(stderr, "%s\n", msg);
+	if (!failures++) snprintf(firstFailure, sizeof(firstFailure), "%s", msg);
+}
+
+static uint32_t le32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t) p[3] << 24; }
+
+static uint8_t* host_read_file(const char* path, size_t* n) {
+	FILE* f = fopen(path, "rb");
+	if (!f) return NULL;
+	fseek(f, 0, SEEK_END);
+	long len = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	uint8_t* b = len > 0 && (unsigned long) len <= HOST_FILE_MAX ? malloc((size_t) len) : NULL;
+	if (b && fread(b, 1, (size_t) len, f) != (size_t) len) free(b), b = NULL;
+	fclose(f);
+	*n = b ? (size_t) len : 0;
+	return b;
+}
+
+/* ---- State files, as RetroArch reads them */
+
+/* RZIP (libretro-common's rzip_stream.c): a 20-byte header ("#RZIPv", the
+ * version, '#', u32 chunk size, u64 total size, little-endian), then chunks of
+ * a u32 size and a zlib stream (version 1) or a zstd frame (2), each at most
+ * a chunk's size unpacked. NULL and why on failure. */
+static uint8_t* host_unrzip(const uint8_t* b, size_t n, size_t* outN, const char** why) {
+	uint8_t version = b[6];
+	uint32_t chunk = le32(b + 8);
+	uint64_t total = le32(b + 12) | (uint64_t) le32(b + 16) << 32;
+	if (version != 1 && version != 2) return *why = "an RZIP version other than 1 and 2", NULL;
+	if (!chunk || !total || total > HOST_FILE_MAX) return *why = "a damaged RZIP header", NULL;
+	uint8_t* out = malloc((size_t) total);
+	size_t got = 0, at = 20;
+	while (out && got < total) {
+		size_t want = total - got < chunk ? (size_t) (total - got) : chunk, made = 0;
+		uint32_t zn = at + 4 <= n ? le32(b + at) : 0;
+		bool ok = zn && zn <= n - at - 4;
+		if (ok && version == 1) {
+			uLongf len = want;
+			ok = uncompress(out + got, &len, b + at + 4, zn) == Z_OK;
+			made = len;
+		} else if (ok) ok = rzstd_decode(out + got, want, b + at + 4, zn, &made) == RZSTD_PROCESS_END;
+		if (!ok || !made) {
+			free(out);
+			return *why = "a damaged RZIP chunk", NULL;
+		}
+		got += made, at += 4 + zn;
+	}
+	if (!out) *why = "no memory";
+	*outN = got;
+	return out;
+}
+
+/* A state file's bytes for retro_unserialize (NULL and why on failure): RZIP
+ * unwrapped; of a RASTATE (task_save.c: "RASTATE", version 1, then blocks of a
+ * 4-byte name, a u32 size and the bytes padded to 8, up to "END "), the MEM
+ * block; anything else as it is (a state with no frontend wrapping). */
+static uint8_t* host_state_file(const char* path, size_t* n, const char** why) {
+	size_t len;
+	uint8_t* b = host_read_file(path, &len);
+	if (!b) return *why = "can't read it", NULL;
+	if (len >= 20 && !memcmp(b, "#RZIPv", 6) && b[7] == '#') {
+		uint8_t* u = host_unrzip(b, len, &len, why);
+		free(b);
+		if (!(b = u)) return NULL;
+	}
+	if (len >= 8 && !memcmp(b, "RASTATE", 7)) {
+		size_t at = 8, mem = 0, memN = 0;
+		bool found = false;
+		if (b[7] != 1) *why = "a RASTATE version other than 1";
+		while (!*why && at + 8 <= len && memcmp(b + at, "END ", 4)) {
+			size_t size = le32(b + at + 4), padded = (size + 7) & ~(size_t) 7;
+			at += 8;
+			if (size > len - at) *why = "a RASTATE block longer than the file";
+			else if (!memcmp(b + at - 8, "MEM ", 4)) found = true, mem = at, memN = size;
+			at += padded < len - at ? padded : len - at;
+		}
+		if (!*why && !found) *why = "a RASTATE with no MEM block";
+		if (*why) {
+			free(b);
+			return NULL;
+		}
+		memmove(b, b + mem, memN);
+		len = memN;
+	}
+	*n = len;
+	return b;
+}
+
+/* ---- The environment */
+
+static void host_log(enum retro_log_level level, const char* fmt, ...) {
+	static const char* names[] = { "debug", "info", "warn", "error" };
+	va_list ap;
+	fprintf(stderr, "[core %s] ", (unsigned) level < 4 ? names[level] : "log");
+	va_start(ap, fmt);
+	vfprintf(stderr, fmt, ap);
+	va_end(ap);
+}
+
+static void host_options_free(void) {
+	for (int i = 0; i < optionN; ++i) {
+		free(options[i].key), free(options[i].def);
+		for (int j = 0; j < options[i].n; ++j) free(options[i].values[j]);
+	}
+	optionN = 0;
+}
+
+/* SET_CORE_OPTIONS_V2: the options (categories aside), each at its default */
+static bool host_set_options(const struct retro_core_options_v2* o) {
+	if (!o || !o->definitions) return false;
+	host_options_free();
+	for (const struct retro_core_option_v2_definition* d = o->definitions; d->key && optionN < HOST_OPTIONS; ++d) {
+		HostOption* h = &options[optionN++];
+		*h = (HostOption) { strdup(d->key) };
+		for (int j = 0; j < RETRO_NUM_CORE_OPTION_VALUES_MAX && d->values[j].value; ++j) h->values[h->n++] = strdup(d->values[j].value);
+		h->def = strdup(d->default_value ? d->default_value : h->n ? h->values[0] : "");
+		h->value = h->def;
+		for (int j = 0; j < h->n; ++j)
+			if (!strcmp(h->values[j], h->def)) h->value = h->values[j];
+	}
+	return true;
+}
+
+static HostOption* host_option(const char* key) {
+	for (int i = 0; i < optionN; ++i)
+		if (!strcmp(options[i].key, key)) return &options[i];
+	return NULL;
+}
+
+/* KEY=VALUE as the option's value; false if the core has no such option or value */
+static bool host_set_option(const char* kv) {
+	char key[128];
+	const char* eq = strchr(kv, '=');
+	snprintf(key, sizeof(key), "%.*s", (int) (eq - kv), kv);
+	HostOption* h = host_option(key);
+	for (int j = 0; h && j < h->n; ++j)
+		if (!strcmp(h->values[j], eq + 1)) {
+			optionsUpdated |= h->value != h->values[j];
+			h->value = h->values[j];
+			return true;
+		}
+	return false;
+}
+
+/* SET_VIDEO_VIEWS: an invalid map (too many views, none given, an empty
+ * rectangle) is refused and leaves the one before */
+static bool host_set_views(const struct retro_video_views* v) {
+	++viewCalls;
+	if (!v || v->num_views > RETRO_VIDEO_VIEWS_MAX || (v->num_views && !v->views)) return false;
+	for (unsigned i = 0; i < v->num_views; ++i)
+		if (!v->views[i].width || !v->views[i].height || v->views[i].eye > RETRO_VIDEO_VIEW_EYE_RIGHT) return false;
+	memcpy(viewMap, v->views, v->num_views * sizeof(*viewMap));
+	viewN = v->num_views;
+	return true;
+}
+
+static bool host_environment(unsigned cmd, void* data) {
+	switch (cmd) {
+	case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY: *(const char**) data = systemDir; return true;
+	case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
+		if (opt.noSaveDir) return false;
+		*(const char**) data = saveDir;
+		return true;
+	case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: return *(const enum retro_pixel_format*) data == RETRO_PIXEL_FORMAT_XRGB8888;
+	case RETRO_ENVIRONMENT_GET_LOG_INTERFACE: ((struct retro_log_callback*) data)->log = host_log; return true;
+	case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION: *(unsigned*) data = 2; return true;
+	case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: return host_set_options(data);
+	case RETRO_ENVIRONMENT_GET_VARIABLE: {
+		struct retro_variable* v = data;
+		HostOption* h = v && v->key ? host_option(v->key) : NULL;
+		if (v) v->value = h ? h->value : NULL;
+		optionsUpdated = false; /* (as RetroArch: any read takes the update) */
+		return true;
+	}
+	case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool*) data = optionsUpdated; return true;
+	case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS:
+		inputDescriptors = 0;
+		for (const struct retro_input_descriptor* d = data; d && d->description; ++d) ++inputDescriptors;
+		return true;
+	case RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT:
+		if (opt.noContext) return false;
+		if (data) *(enum retro_savestate_context*) data = RETRO_SAVESTATE_CONTEXT_NORMAL;
+		return true;
+	case RETRO_ENVIRONMENT_GET_EXECUTION_PHASE:
+		if (opt.noPhase) return false;
+		if (data) *(enum retro_execution_phase*) data = RETRO_EXECUTION_PHASE_RETAINED;
+		return true;
+	case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
+		if (data) *(int*) data = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+		return true;
+	case RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS:
+		if (!data) return false;
+		*(unsigned*) data = opt.views ? RETRO_VIDEO_VIEWS_STATUS_PRESENTS : 0;
+		return true;
+	case RETRO_ENVIRONMENT_SET_VIDEO_VIEWS: return host_set_views(data);
+	case RETRO_ENVIRONMENT_GET_CURRENT_SOFTWARE_FRAMEBUFFER: {
+		struct retro_framebuffer* fb = data;
+		if (opt.noSwfb || !fb || fb->width != HOST_W || fb->height != HOST_H) return false;
+		fb->data = swfb, fb->pitch = HOST_W * sizeof(*swfb), fb->format = RETRO_PIXEL_FORMAT_XRGB8888;
+		fb->memory_flags = RETRO_MEMORY_TYPE_CACHED;
+		return true;
+	}
+	default: return false;
+	}
+}
+
+/* ---- Video, audio, input */
+
+static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
+	static bool told;
+	if (!data) return; /* (the frame before, again) */
+	if (w > frameMaxW || h > frameMaxH || pitch < w * sizeof(*frame)) {
+		if (!told) told = true, host_fail("video: a %ux%u frame (pitch %zu), outside the core's %ux%u", w, h, pitch, frameMaxW, frameMaxH);
+		return;
+	}
+	for (unsigned y = 0; y < h; ++y) memcpy(frame + (size_t) y * w, (const uint8_t*) data + y * pitch, w * sizeof(*frame));
+	frameW = w, frameH = h;
+	++framesShown;
+}
+static void host_audio_sample(int16_t left, int16_t right) { ++audioFrames; }
+static size_t host_audio_batch(const int16_t* data, size_t n) {
+	audioFrames += n;
+	return n;
+}
+static void host_input_poll(void) {}
+static int16_t host_input_state(unsigned port, unsigned device, unsigned index, unsigned id) {
+	return port == 0 && (device & RETRO_DEVICE_MASK) == RETRO_DEVICE_JOYPAD && index == 0 && id < 16 && (keys & padKeys[id]);
+}
+
+/* ---- What a trace or a script asks for */
+
+static void host_frame(uint32_t k) {
+	keys = k;
+	core.run();
+	++frameNo;
+}
+
+static void host_load(const char* path) {
+	const char* why = NULL;
+	size_t n = 0;
+	uint8_t* b = host_state_file(path, &n, &why);
+	if (b && !core.unserialize(b, n)) why = "retro_unserialize refused it";
+	if (why) host_fail("load: %s: %s", path, why);
+	free(b);
+}
+
+/* the core's NAME.second / NAME.game, and NAME.frame.png (NAME: the shot's
+ * file name, its folder and extension dropped, as the module names it) */
+static void host_shot(const char* shot) {
+	char name[200], path[PATH_MAX + 256];
+	const char* slash = strrchr(shot, '/');
+	core.testShot(shot);
+	++shots;
+	snprintf(name, sizeof(name), "%s", slash ? slash + 1 : shot);
+	if (strrchr(name, '.')) *strrchr(name, '.') = 0;
+	if (!frameW) return;
+	uint32_t* px = malloc((size_t) frameW * frameH * sizeof(*px));
+	for (size_t i = 0; px && i < (size_t) frameW * frameH; ++i) /* (0x00RRGGBB to write_png's 0xXXBBGGRR) */
+		px[i] = (frame[i] >> 16 & 0xFF) | (frame[i] & 0xFF00) | (frame[i] & 0xFF) << 16;
+	snprintf(path, sizeof(path), "%s/%s.frame.png", outDir, name);
+	if (!px || !write_png(path, px, (int) frameW, (int) frameH, (int) frameW)) host_fail("shot: can't write %s", path);
+	free(px);
+}
+
+/* the core's own lines in an app trace: the core makes them itself */
+static bool host_core_line(const char* line) {
+	static const char* own[] = { "game_start", "open", "loop_start", "frame_start", "logo_changed", "jump", "new_subject", "step", "drop", "close" };
+	char word[32];
+	if (sscanf(line, "%31s", word) != 1) return false;
+	for (size_t i = 0; i < sizeof(own) / sizeof(*own); ++i)
+		if (!strcmp(word, own[i])) return true;
+	return false;
+}
+
+/* an app trace's frames, loads, resets and shots; 0, or 2 for a trace this can't play */
+static int host_play_trace(const char* dir) {
+	char path[PATH_MAX + 256], line[1024], a[260];
+	unsigned x;
+	int lineNo = 0, rc = 0;
+	snprintf(path, sizeof(path), "%s/trace.txt", dir);
+	FILE* t = fopen(path, "r");
+	if (!t) {
+		fprintf(stderr, "libretro-host: no trace %s\n", path);
+		return 2;
+	}
+	while (!rc && fgets(line, sizeof(line), t)) {
+		++lineNo;
+		line[strcspn(line, "\n")] = 0;
+		if (sscanf(line, "run %x", &x) == 1) {
+			if (opt.frames >= 0 && frameNo >= opt.frames) break;
+			host_frame(x);
+		} else if (sscanf(line, "shot %259s", a) == 1) host_shot(a);
+		else if (sscanf(line, "loaded %259s", a) == 1) {
+			snprintf(path, sizeof(path), "%s/%s", dir, a);
+			host_load(path);
+		} else if (!strcmp(line, "restarted")) core.reset();
+		else if (!strcmp(line, "toggle_press")) {
+			fprintf(stderr, "libretro-host: %s/trace.txt line %d: toggle_press (a core has no toggle)\n", dir, lineNo);
+			rc = 2;
+		} else if (!host_core_line(line)) {
+			fprintf(stderr, "libretro-host: %s/trace.txt line %d not understood: %s\n", dir, lineNo, line);
+			rc = 2;
+		}
+	}
+	fclose(t);
+	return rc;
+}
+
+/* an input script's line: keys to hold (action ""), or an action */
+typedef struct {
+	long tick;
+	uint32_t keys;
+	char action[160];
+} HostLine;
+
+static uint32_t host_parse_keys(const char* s) {
+	static const struct {
+		const char* name;
+		uint32_t key;
+	} names[] = { { "A", K_A }, { "B", K_B }, { "START", K_START }, { "SELECT", K_SELECT }, { "L", K_L }, { "R", K_R },
+		          { "UP", K_UP }, { "DOWN", K_DOWN }, { "LEFT", K_LEFT }, { "RIGHT", K_RIGHT } };
+	uint32_t k = 0;
+	char buf[160];
+	snprintf(buf, sizeof(buf), "%s", s);
+	for (char* t = strtok(buf, "+"); t; t = strtok(NULL, "+"))
+		for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
+			if (!strcmp(t, names[i].name)) k |= names[i].key; /* (the app's X, Y, HOME... aren't the GBA's) */
+	return k;
+}
+
+static int host_play_script(const char* path) {
+	static const char* actions[] = { "SHOT:", "LOAD:", "RESET", "QUIT", "TAP:", "SWIPE:", "DRAG:", "MOVE:", "LIFT", "JOY" };
+	FILE* f = fopen(path, "r");
+	HostLine* lines = NULL;
+	size_t n = 0, pos = 0;
+	char line[256];
+	if (!f) {
+		fprintf(stderr, "libretro-host: can't open the script %s\n", path);
+		return 2;
+	}
+	while (fgets(line, sizeof(line), f)) {
+		HostLine l = { 0 };
+		if (line[0] == '#' || sscanf(line, "%ld %159s", &l.tick, l.action) != 2) continue;
+		bool action = false;
+		for (size_t i = 0; i < sizeof(actions) / sizeof(*actions); ++i) action |= !strncmp(l.action, actions[i], strlen(actions[i]));
+		if (!action) l.keys = host_parse_keys(l.action), l.action[0] = 0;
+		HostLine* grown = realloc(lines, (n + 1) * sizeof(*lines));
+		if (!grown) break;
+		lines = grown, lines[n++] = l;
+	}
+	fclose(f);
+	bool quit = false;
+	for (long t = 1; !quit && (opt.frames < 0 ? pos < n : frameNo < opt.frames); ++t) {
+		size_t end = pos;
+		while (end < n && lines[end].tick <= t) ++end;
+		for (size_t i = pos; i < end; ++i) {
+			const char* a = lines[i].action;
+			if (!a[0]) keys = lines[i].keys;
+			else if (!strncmp(a, "LOAD:", 5)) host_load(a + 5);
+			else if (!strcmp(a, "RESET")) core.reset();
+			else if (!strcmp(a, "QUIT")) quit = true;
+		}
+		host_frame(keys);
+		for (size_t i = pos; i < end; ++i)
+			if (!strncmp(lines[i].action, "SHOT:", 5)) host_shot(lines[i].action + 5);
+		pos = end;
+	}
+	free(lines);
+	return 0;
+}
+
+/* ---- Setup */
+
+static int host_usage(const char* me) {
+	fprintf(stderr,
+	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N] [--mode plain]\n"
+	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n",
+	        me);
+	return 2;
+}
+
+static bool host_dir(const char* dir) {
+	if (!mkdir(dir, 0755) || errno == EEXIST) return true;
+	fprintf(stderr, "libretro-host: can't make %s: %s\n", dir, strerror(errno));
+	return false;
+}
+
+#define HOST_SYM(field, name) \
+	do { \
+		if (!(core.field = (__typeof__(core.field)) dlsym(dl, name))) { \
+			fprintf(stderr, "libretro-host: %s has no %s\n", path, name); \
+			return false; \
+		} \
+	} while (0)
+
+static bool host_core_symbols(void* dl, const char* path) {
+	HOST_SYM(setEnvironment, "retro_set_environment");
+	HOST_SYM(setVideoRefresh, "retro_set_video_refresh");
+	HOST_SYM(setAudioSample, "retro_set_audio_sample");
+	HOST_SYM(setAudioSampleBatch, "retro_set_audio_sample_batch");
+	HOST_SYM(setInputPoll, "retro_set_input_poll");
+	HOST_SYM(setInputState, "retro_set_input_state");
+	HOST_SYM(init, "retro_init");
+	HOST_SYM(deinit, "retro_deinit");
+	HOST_SYM(apiVersion, "retro_api_version");
+	HOST_SYM(getSystemInfo, "retro_get_system_info");
+	HOST_SYM(getSystemAvInfo, "retro_get_system_av_info");
+	HOST_SYM(setControllerPortDevice, "retro_set_controller_port_device");
+	HOST_SYM(reset, "retro_reset");
+	HOST_SYM(run, "retro_run");
+	HOST_SYM(serializeSize, "retro_serialize_size");
+	HOST_SYM(serialize, "retro_serialize");
+	HOST_SYM(unserialize, "retro_unserialize");
+	HOST_SYM(cheatReset, "retro_cheat_reset");
+	HOST_SYM(cheatSet, "retro_cheat_set");
+	HOST_SYM(loadGame, "retro_load_game");
+	HOST_SYM(loadGameSpecial, "retro_load_game_special");
+	HOST_SYM(unloadGame, "retro_unload_game");
+	HOST_SYM(getRegion, "retro_get_region");
+	HOST_SYM(getMemoryData, "retro_get_memory_data");
+	HOST_SYM(getMemorySize, "retro_get_memory_size");
+	HOST_SYM(testConfig, "retro_gbads_test_config");
+	HOST_SYM(testTrace, "retro_gbads_test_trace");
+	HOST_SYM(testShot, "retro_gbads_test_shot");
+	return true;
+}
+
+/* the settings of the trace's first open line (config-N.bin) to the core */
+static bool host_test_config(const char* dir) {
+	char path[PATH_MAX + 256], line[1024], code[8], name[260];
+	int s;
+	size_t n = 0, len = 0;
+	snprintf(path, sizeof(path), "%s/trace.txt", dir);
+	FILE* t = fopen(path, "r");
+	bool found = false;
+	while (t && !found && fgets(line, sizeof(line), t)) found = sscanf(line, "open %4s %d %259s %zu", code, &s, name, &n) == 4;
+	if (t) fclose(t);
+	if (!found) {
+		fprintf(stderr, "libretro-host: %s has no open line\n", path);
+		return false;
+	}
+	snprintf(path, sizeof(path), "%s/%s", dir, name);
+	uint8_t* b = host_read_file(path, &len);
+	bool ok = b && core.testConfig(b, len);
+	if (!ok) fprintf(stderr, "libretro-host: the core doesn't take the settings %s (%zu bytes)\n", path, len);
+	free(b);
+	return ok;
+}
+
+/* SAVE into the core's save RAM, as RetroArch loads an .srm */
+static bool host_save_ram(const char* path) {
+	size_t n;
+	uint8_t* b = host_read_file(path, &n);
+	uint8_t* m = core.getMemoryData(RETRO_MEMORY_SAVE_RAM);
+	size_t mn = core.getMemorySize(RETRO_MEMORY_SAVE_RAM);
+	if (!b) fprintf(stderr, "libretro-host: can't read the save %s\n", path);
+	else if (!m || !mn) printf("libretro-host: the core has no save RAM; %s not used\n", path);
+	else {
+		memcpy(m, b, n < mn ? n : mn);
+		printf("libretro-host: %s: %zu bytes into the core's %zu of save RAM\n", path, n, mn);
+	}
+	free(b);
+	return b != NULL;
+}
+
+int main(int argc, char** argv) {
+	const char* pos[5];
+	int posN = 0;
+	setvbuf(stdout, NULL, _IOLBF, 0); /* (in order with the core's stderr lines in one log) */
+	for (int i = 1; i < argc; ++i) {
+		const char* a = argv[i];
+		const char* v = i + 1 < argc ? argv[i + 1] : NULL;
+		char* end;
+		if (strncmp(a, "--", 2)) {
+			if (posN == 5) return host_usage(argv[0]);
+			pos[posN++] = a;
+		} else if (!strcmp(a, "--script") && v) opt.script = v, ++i;
+		else if (!strcmp(a, "--frames") && v && (opt.frames = strtol(v, &end, 10)) >= 0 && !*end) ++i;
+		else if (!strcmp(a, "--mode") && v && !strcmp(v, "plain")) ++i;
+		else if (!strcmp(a, "--option") && v && strchr(v, '=') && opt.optionN < HOST_OPTIONS) opt.options[opt.optionN++] = v, ++i;
+		else if (!strcmp(a, "--views") && v && (!strcmp(v, "on") || !strcmp(v, "off"))) opt.views = !strcmp(v, "on"), ++i;
+		else if (!strcmp(a, "--no-phase")) opt.noPhase = true;
+		else if (!strcmp(a, "--no-context")) opt.noContext = true;
+		else if (!strcmp(a, "--no-swfb")) opt.noSwfb = true;
+		else if (!strcmp(a, "--no-save-dir")) opt.noSaveDir = true;
+		else {
+			fprintf(stderr, "libretro-host: %s%s%s: not an option, or not a value it takes\n", a, v ? " " : "", v ? v : "");
+			return host_usage(argv[0]);
+		}
+	}
+	if (posN < 4 || !strcmp(pos[2], "-") != !!opt.script) return host_usage(argv[0]);
+	const char* corePath = pos[0];
+	const char* romPath = pos[1];
+	const char* traceDir = strcmp(pos[2], "-") ? pos[2] : NULL;
+	const char* savePath = posN == 5 ? pos[4] : NULL;
+	char real[PATH_MAX];
+	outDir = pos[3];
+	if (!host_dir(outDir) || !realpath(outDir, real)) return 2;
+	snprintf(saveDir, sizeof(saveDir), "%s/save", real);
+	snprintf(systemDir, sizeof(systemDir), "%s/system", real);
+	if (!host_dir(saveDir) || !host_dir(systemDir)) return 2;
+
+	void* dl = dlopen(corePath, RTLD_LAZY | RTLD_LOCAL);
+	if (!dl) {
+		fprintf(stderr, "libretro-host: %s\n", dlerror());
+		return 2;
+	}
+	if (!host_core_symbols(dl, corePath)) return 2;
+	if (core.apiVersion() != RETRO_API_VERSION) {
+		fprintf(stderr, "libretro-host: %s has libretro API %u, this host %u\n", corePath, core.apiVersion(), RETRO_API_VERSION);
+		return 2;
+	}
+	/* RetroArch's order (runloop.c): the system info, the environment,
+	 * retro_init, the game, the callbacks, the A/V info */
+	struct retro_system_info si = { 0 };
+	core.getSystemInfo(&si);
+	core.setEnvironment(host_environment);
+	core.init();
+	for (int i = 0; i < opt.optionN; ++i)
+		if (!host_set_option(opt.options[i])) {
+			fprintf(stderr, "libretro-host: --option %s: the core has no such option or value\n", opt.options[i]);
+			return 2;
+		}
+	optionsUpdated = false;
+	if (traceDir && !host_test_config(traceDir)) return 2;
+	core.testTrace(outDir);
+	struct retro_game_info game = { romPath };
+	size_t romN = 0;
+	if (!si.need_fullpath && !(game.data = host_read_file(romPath, &romN))) {
+		fprintf(stderr, "libretro-host: can't read %s\n", romPath);
+		return 2;
+	}
+	game.size = romN;
+	if (!core.loadGame(&game)) {
+		fprintf(stderr, "libretro-host: %s didn't load %s\n", corePath, romPath);
+		return 2;
+	}
+	core.setVideoRefresh(host_video);
+	core.setAudioSample(host_audio_sample);
+	core.setAudioSampleBatch(host_audio_batch);
+	core.setInputPoll(host_input_poll);
+	core.setInputState(host_input_state);
+	core.setControllerPortDevice(0, RETRO_DEVICE_JOYPAD);
+	struct retro_system_av_info av = { 0 };
+	core.getSystemAvInfo(&av);
+	frameMaxW = av.geometry.max_width, frameMaxH = av.geometry.max_height;
+	size_t frameN = (size_t) frameMaxW * frameMaxH;
+	if (!(frame = calloc(frameN ? frameN : 1, sizeof(*frame)))) return 2;
+	printf("libretro-host: %s %s: %ux%u (largest %ux%u), %.4f fps, %.0f Hz; %d options, %u input descriptors\n", si.library_name,
+	       si.library_version, av.geometry.base_width, av.geometry.base_height, frameMaxW, frameMaxH, av.timing.fps,
+	       av.timing.sample_rate, optionN, inputDescriptors);
+	if (savePath && !host_save_ram(savePath)) return 2;
+
+	int rc = traceDir ? host_play_trace(traceDir) : host_play_script(opt.script);
+	core.unloadGame();
+	core.deinit();
+	dlclose(dl);
+	free((void*) game.data);
+	free(frame);
+	host_options_free();
+	printf("libretro-host: %ld frames (%ld shown), %d shots, %llu audio frames, %u SET_VIDEO_VIEWS (the last map %u views)%s\n",
+	       frameNo, framesShown, shots, audioFrames, viewCalls, viewN, rc ? "; stopped" : "");
+	if (failures) printf("libretro-host: %d checks failed, the first: %s\n", failures, firstFailure);
+	return rc ? rc : failures ? 1 : 0;
+}

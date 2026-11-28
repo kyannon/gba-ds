@@ -3,6 +3,7 @@
 #   scripts/setup-host.sh     first time: fetches and builds mGBA and SDL2 into deps/, then builds
 #   make / make tools         host build (build/host/gba-ds, build/host/harness)
 #   make core                 the libretro core (build/host/gba_ds_libretro.so), with a PIC mGBA build (MGBA_PIC)
+#   make host                 the core's test host (build/host/libretro-host; in make tools when MGBA_PIC is built)
 #   make CROSS=aarch64-linux-gnu- MGBA_BUILD=../mgba/build-aarch64 SDL_PREFIX=../sdl-aarch64
 #
 # MGBA_SRC   mGBA source tree (headers)
@@ -107,7 +108,7 @@ $(OUT)/harness: tools/harness.c tools/png.c $(CORE_SRC) src/logo.c src/*.h $(RZS
 clean:
 	rm -rf build
 
-.PHONY: all tools clean module-check core
+.PHONY: all tools clean module-check core host
 
 # The second-screen module and the core it runs on, built with no SDL include path and linked
 # with no SDL library, then run (tools/module_check.c): it stays what a libretro core can compile
@@ -163,3 +164,13 @@ $(OUT)/$(CORE_NAME): src/libretro.c src/libretro_core_options.h src/libretro.T t
 $(OUT)/rzstd-pic/%.o: $(RZSTD_DIR)/src/%.c $(shell find $(RZSTD_DIR)/include -name '*.h')
 	@mkdir -p $(dir $@)
 	$(CC) $(OPTFLAGS) $(CORE_CPU) -std=gnu11 -fPIC -fvisibility=hidden $(SAN_FLAGS) -I$(RZSTD_DIR)/include -c $< -o $@
+
+# the core's test host (tools/libretro_host.c): a headless libretro frontend that replays an app trace
+# or an input script through the core; one of the tools when there is a PIC mGBA build to make a core with
+host: $(OUT)/libretro-host
+
+tools: $(if $(wildcard $(MGBA_PIC)/libmgba.a),$(OUT)/libretro-host)
+
+$(OUT)/libretro-host: tools/libretro_host.c tools/png.c src/*.h third_party/libretro/libretro.h $(RZSTD_OBJ)
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -Ithird_party/libretro $(SAN_FLAGS) -o $@ tools/libretro_host.c tools/png.c $(RZSTD_OBJ) $(ZLIB_A) -lpng -ldl -lpthread -lm
