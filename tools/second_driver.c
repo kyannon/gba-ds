@@ -31,7 +31,10 @@
  * close checks that states without metadata made a second apart are the same
  * bytes (emu_state_save_mem_no_metadata).
  * GBADS_DRIVER_SAVE_MEM=1 gives the game its battery save in memory
- * (emu_save_memory, a core's RETRO_MEMORY_SAVE_RAM) instead of a file. */
+ * (emu_save_memory, a core's RETRO_MEMORY_SAVE_RAM) instead of a file.
+ * GBADS_DRIVER_LOAD_MEM=1 loads the trace's states in mGBA's format from their
+ * bytes (emu_state_load_mem, a core's retro_unserialize) and traces them with
+ * second_trace_state_mem; RetroArch's files are loaded from the file still. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/logo.h"
@@ -227,6 +230,7 @@ int main(int argc, char** argv) {
 	int lineNo = 0, bad = 0;
 	int serialize = getenv("GBADS_DRIVER_SERIALIZE") ? atoi(getenv("GBADS_DRIVER_SERIALIZE")) : 0;
 	bool metadataChecked = false;
+	bool loadMem = getenv("GBADS_DRIVER_LOAD_MEM") && atoi(getenv("GBADS_DRIVER_LOAD_MEM"));
 	while (fgets(line, sizeof(line), t)) {
 		++lineNo;
 		line[strcspn(line, "\n")] = 0;
@@ -249,9 +253,12 @@ int main(int argc, char** argv) {
 		else if (sscanf(line, "loaded %259s %259s %zu", a, b, &n) == 3) {
 			/* (the file the app loaded, loaded the same way; else the snapshot) */
 			bool ok;
+			void* mem = NULL;
+			size_t mn = 0;
 			if (strstr(a, ".ss")) {
 				snprintf(path, sizeof(path), "%s/%s", traceDir, a);
-				ok = emu_state_load_file(&emu, path);
+				if (loadMem && emu_state_file_kind(&emu, path, NULL) == STATE_FILE_MGBA) mem = read_file(NULL, path, &mn);
+				ok = mem ? emu_state_load_mem(&emu, mem, mn) : emu_state_load_file(&emu, path);
 			} else {
 				size_t sn;
 				void* st = read_file(traceDir, a, &sn);
@@ -262,7 +269,9 @@ int main(int argc, char** argv) {
 				fprintf(stderr, "second-driver: line %d: the state %s didn't load\n", lineNo, a);
 				++bad;
 			}
-			if (ok && strstr(a, ".ss")) second_trace_state_file(path); /* (as the app's state_load does) */
+			if (ok && mem) second_trace_state_mem(mem, mn); /* (as a core's retro_unserialize will) */
+			else if (ok && strstr(a, ".ss")) second_trace_state_file(path); /* (as the app's state_load does) */
+			free(mem);
 			uint8_t* block = strcmp(b, "-") ? read_file(traceDir, b, NULL) : NULL;
 			second_state_loaded(block, block ? n : 0); /* (taken over) */
 		} else if (sscanf(line, "open %4s %d %259s %zu", a, &s, b, &n) == 4) {

@@ -1175,8 +1175,15 @@ static void trace_open(int screens) {
 
 /* The game's state as the host loaded it: a copy of the file (a replay
  * loads that, with emu_state_load_file: a state from another mGBA version
- * doesn't come back byte for byte from emu_state_save's), else a snapshot. */
+ * doesn't come back byte for byte from emu_state_save's), else a snapshot.
+ * _mem: a load from bytes with no file (a core's retro_unserialize), kept as
+ * that copy; b NULL: a snapshot. */
 static char traceStateFile[60];
+void second_trace_state_mem(const void* b, size_t n) {
+	if (!traceF) return;
+	snprintf(traceStateFile, sizeof(traceStateFile), "state-%d.ss", ++traceFiles);
+	if (!b || !trace_write(traceStateFile, b, n, NULL, 0)) traceStateFile[0] = 0;
+}
 void second_trace_state_file(const char* path) {
 	if (!traceF) return;
 	FILE* f = fopen(path, "rb");
@@ -1187,8 +1194,7 @@ void second_trace_state_file(const char* path) {
 	void* b = len > 0 ? malloc((size_t) len) : NULL;
 	bool ok = b && fread(b, 1, (size_t) len, f) == (size_t) len;
 	fclose(f);
-	snprintf(traceStateFile, sizeof(traceStateFile), "state-%d.ss", ++traceFiles);
-	if (!ok || !trace_write(traceStateFile, b, (size_t) len, NULL, 0)) traceStateFile[0] = 0;
+	second_trace_state_mem(ok ? b : NULL, (size_t) len);
 	free(b);
 }
 

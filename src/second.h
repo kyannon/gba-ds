@@ -195,6 +195,7 @@ void snapshot_hiding_sprites(const SpriteRule* hide, int n, const SpriteRule* ke
 bool second_trace_begin(const char* dir);
 void second_trace_call(const char* what);
 void second_trace_state_file(const char* path);
+void second_trace_state_mem(const void* b, size_t n);
 void second_trace_shot(const char* name);
 
 #endif

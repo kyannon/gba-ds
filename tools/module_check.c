@@ -4,9 +4,10 @@
  * SDL library, so they stay what a libretro core can compile (discussion
  * #75). This program only has to build: it takes the address of every call a
  * core makes (second.h's first section, emu.c's for its states and battery
- * save in memory, and profiles_shutdown), so none of them can go missing. It
- * also checks the largest block second_state_max_size gives room for, and
- * that profiles_shutdown can be called with nothing running, twice. */
+ * save in memory, profiles_shutdown and second_trace_state_mem), so none of
+ * them can go missing. It also checks the largest block second_state_max_size
+ * gives room for, and that profiles_shutdown can be called with nothing
+ * running, twice. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -34,7 +35,7 @@ int main(void) {
 		(const void*) emu_state_save_mem, (const void*) emu_state_load_mem, (const void*) emu_state_mem_get_extra,
 		(const void*) emu_state_save_mem_no_metadata, (const void*) emu_state_max_size,
 		(const void*) emu_save_memory, (const void*) emu_save_memory_size,
-		(const void*) profiles_shutdown,
+		(const void*) profiles_shutdown, (const void*) second_trace_state_mem,
 	};
 	/* the synchronous-work setting (checklist item 4): off unless GBADS_SYNC says so, then
 	 * as a core sets it */
