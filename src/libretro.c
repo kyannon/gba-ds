@@ -251,14 +251,14 @@ static void core_put(uint32_t* half, size_t pitchPx, const uint32_t* px, int w, 
 }
 
 /* the two screens: the game at 2x in its half (the top one, or the bottom
- * with swap); in the other what second_shown says: the HUD as it is, the
- * idle logo at 2 / sub (with no picture grey), the others at 2x on black,
- * nothing black (a Game Boy game's: the idle grey, GB-3) */
+ * with swap); in the other what second_shown said at the last full frame
+ * (shownKind): the HUD as it is, the idle logo at 2 / sub (with no picture
+ * grey), the others at 2x on black, nothing black (a Game Boy game's: the
+ * idle grey, GB-3) */
 static void core_draw(uint32_t* dst, size_t pitchPx) {
 	uint32_t* game = dst + (cfg.swap ? CORE_HALF * pitchPx : 0);
 	uint32_t* other = dst + (cfg.swap ? 0 : CORE_HALF * pitchPx);
 	const CorePic* p = NULL;
-	shownKind = second_shown(&shownDim);
 	core_put(game, pitchPx, emu.fb, GBA_W, GBA_H, 2, 0, false);
 	if (shownKind == SHOWN_COMBAT) p = &combatPic;
 	else if (shownKind == SHOWN_HUD) p = &hudPic;
@@ -305,16 +305,29 @@ static void core_views(void) {
 
 /* the game's frame done: its sound, at a rate the frontend knows (a GBA game
  * sets its own once it runs, SOUNDBIAS: the frontend is told again, as mGBA's
- * libretro core tells it) */
-static void core_audio(void) {
+ * libretro core tells it). Told from full frames only: run-ahead's
+ * speculative frames reach a change first, and with the kept frames would
+ * tell it back and forth until those reach it too. */
+static void core_audio(bool full) {
 	int16_t buf[2 * 1024];
 	size_t n;
-	if (emu_audio_rate(&emu) != audioRate) {
+	if (full && emu_audio_rate(&emu) != audioRate) {
 		struct retro_system_av_info av;
 		retro_get_system_av_info(&av);
 		envCb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av);
 	}
 	while ((n = emu_audio_read(&emu, buf, 1024))) audioBatchCb(buf, n);
+}
+
+/* the frame to the frontend: the two screens, the views, the sound (full: a
+ * frame the module steps) */
+static void core_output(bool full) {
+	size_t pitchPx;
+	core_views();
+	uint32_t* dst = core_frame(&pitchPx);
+	core_draw(dst, pitchPx);
+	videoCb(dst, CORE_W, CORE_H, pitchPx * sizeof(*dst));
+	core_audio(full);
 }
 
 static uint32_t core_keys(void) {
@@ -392,6 +405,19 @@ void retro_set_controller_port_device(unsigned port, unsigned device) {}
 
 /* ---- States (docs/LIBRETRO.md, States and Loading a state) */
 
+/* The frontend's own states (GET_SAVESTATE_CONTEXT; a frontend without it:
+ * GET_AUDIO_VIDEO_ENABLE's FAST_SAVESTATES, which RetroArch sets for the same
+ * states; NORMAL when it can't say): run-ahead's, preemptive frames' and
+ * netplay's hold the game alone, and loading one tells the module nothing */
+static bool core_game_only(void) {
+	enum retro_savestate_context c = RETRO_SAVESTATE_CONTEXT_NORMAL;
+	int av = 0;
+	if (!envCb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &c))
+		return envCb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av) && (av & RETRO_AV_ENABLE_FAST_SAVESTATES);
+	return c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE || c == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY ||
+	       c == RETRO_SAVESTATE_CONTEXT_ROLLBACK_NETPLAY || c == RETRO_SAVESTATE_CONTEXT_SAME_INSTANCE_MANAGED;
+}
+
 static void core_load_drop(void) {
 	free(loadBlock);
 	loadBlock = NULL, loadN = 0, loadPending = false;
@@ -420,18 +446,21 @@ size_t retro_serialize_size(void) {
 
 /* The game's state with the second screen's block: a player's load's while
  * the core holds it, else second_state_save's (after a load the loaded one,
- * until it is put back); zeros after it to len. */
+ * until it is put back); zeros after it to len. The frontend's own states
+ * (core_game_only) are the game's alone, and without the time they were
+ * made: the same moment gives the same bytes. */
 bool retro_serialize(void* data, size_t len) {
 	size_t n = loadN, size = 0;
 	if (!loaded || !data) return false;
 	core_attach_save();
-	void* own = loadPending ? NULL : second_state_save(&n);
-	const void* block = loadPending ? loadBlock : own;
+	bool gameOnly = core_game_only();
+	void* own = loadPending || gameOnly ? NULL : second_state_save(&n);
+	const void* block = gameOnly ? NULL : loadPending ? loadBlock : own;
 	if (block && n > second_state_max_size()) {
 		if (sec.debug) core_log(RETRO_LOG_WARN, "GBA DS: a %zu-byte second-screen block, more than a state has room for: left out\n", n);
 		block = NULL, n = 0;
 	}
-	uint8_t* st = emu_state_save_mem(&emu, block, n, &size);
+	uint8_t* st = gameOnly ? emu_state_save_mem_no_metadata(&emu, NULL, 0, &size) : emu_state_save_mem(&emu, block, n, &size);
 	free(own);
 	bool fits = st && size <= len;
 	if (fits) memcpy(data, st, size), memset((uint8_t*) data + size, 0, len - size);
@@ -445,17 +474,22 @@ bool retro_serialize(void* data, size_t len) {
  * frame (a state the frontend loads at the start: as the app's startup
  * state, not a new subject), else in the next frame, where the app's quick
  * load tells it (core_player_load); a later load before then replaces it.
- * The trace keeps the bytes now: nothing writes a trace file before then. */
+ * The trace keeps the bytes now: nothing writes a trace file before then.
+ * The frontend's own states (core_game_only) are the game's alone, their
+ * battery save written through (they load every frame): the module isn't
+ * told, and a player's load it is still to be told of stays. */
 bool retro_unserialize(const void* data, size_t len) {
 	size_t n = 0;
 	if (!loaded || !data || !len) return false;
 	core_attach_save();
-	uint8_t* block = emu_state_mem_get_extra(&emu, data, len, &n);
-	if (!emu_state_load_mem(&emu, data, len)) {
+	bool gameOnly = core_game_only();
+	uint8_t* block = gameOnly ? NULL : emu_state_mem_get_extra(&emu, data, len, &n);
+	if (!(gameOnly ? emu_state_load_mem_through(&emu, data, len) : emu_state_load_mem(&emu, data, len))) {
 		free(block);
 		core_log(RETRO_LOG_ERROR, "GBA DS: the state didn't load\n");
 		return false;
 	}
+	if (gameOnly) return true;
 	if (looping) {
 		second_trace_state_mem(data, len);
 		core_load_drop();
@@ -644,8 +678,29 @@ bool retro_load_game(const struct retro_game_info* game) {
 
 bool retro_load_game_special(unsigned type, const struct retro_game_info* info, size_t num) { return false; }
 
+/* whether this frame is the module's: run for the first time and kept
+ * (GET_EXECUTION_PHASE RETAINED, or the frontend can't say), not a
+ * speculative frame or a replay */
+static bool core_full_frame(void) {
+	enum retro_execution_phase p = RETRO_EXECUTION_PHASE_RETAINED;
+	return !envCb(RETRO_ENVIRONMENT_GET_EXECUTION_PHASE, &p) || (p != RETRO_EXECUTION_PHASE_SPECULATIVE && p != RETRO_EXECUTION_PHASE_REPLAY);
+}
+
+/* A speculative frame or a replay: the game's frame alone (emu_frame_aside:
+ * what the next full frame finds of the HUD split and Emu.frames as it was),
+ * with what the module draws onto its picture (second_game_pieces), and the
+ * second screen as the last full frame left it */
+static void core_light_frame(void) {
+	emu_frame_aside(&emu, core_keys() & 0x3FF);
+	second_game_pieces();
+	core_output(false);
+}
+
 void retro_run(void) {
-	size_t pitchPx;
+	if (!core_full_frame() && looping) { /* (the first frame is a full one: the module's loop starts there) */
+		core_light_frame();
+		return;
+	}
 	if (!looping) looping = true, core_attach_save(), second_loop_start();
 	core_options(false);
 	second_frame_start();
@@ -655,11 +710,8 @@ void retro_run(void) {
 	++sec.frame;
 	core_pick_check();
 	second_step(2);
-	core_views();
-	uint32_t* dst = core_frame(&pitchPx);
-	core_draw(dst, pitchPx);
-	videoCb(dst, CORE_W, CORE_H, pitchPx * sizeof(*dst));
-	core_audio();
+	shownKind = second_shown(&shownDim);
+	core_output(true);
 }
 
 void retro_unload_game(void) {

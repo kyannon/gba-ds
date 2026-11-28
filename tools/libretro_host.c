@@ -36,6 +36,23 @@
  * Options:
  *   --frames N             stop after N frames
  *   --mode plain           each frame run once, shown and heard (the default)
+ *   --mode serialize       each frame run once, then a retro_serialize and a
+ *                          retro_unserialize of its state in
+ *                          RUNAHEAD_SAME_INSTANCE
+ *   --mode runahead=N      RetroArch's run-ahead in one instance (runahead.c),
+ *                          N (1 to 12) frames ahead: each frame run RETAINED
+ *                          and hidden, its state saved, N SPECULATIVE frames on
+ *                          its keys (the last shown and heard), its state loaded
+ *   --compare DIR          trace.txt and every NAME.second / NAME.game the same
+ *                          as DIR's (another run's OUT_DIR), and frames.txt in
+ *                          the plain and serialize modes; with runahead=N
+ *                          T2c instead: the second screen's half shown at
+ *                          frame t (kind, dim, picture, views) is DIR's at t,
+ *                          and the game's half shown at frame t is DIR's
+ *                          at t + N, for every frame t whose keys and second
+ *                          screen's kind in DIR stay the same to t + N with
+ *                          nothing loaded, reset or changed by an --*-at
+ *                          action between, and at least half the frames are such
  *   --option KEY=VALUE     a core option's value from the start
  *   --views on|off         whether the frontend presents views (default on)
  *   --no-phase, --no-context, --no-swfb, --no-save-dir, --no-system-dir
@@ -54,10 +71,14 @@
  * An action whose frame the run doesn't reach fails ("at: ...").
  *
  * Checks: T4 at each shot, the frame against the one NAME.second and
- * NAME.game make (host_t4); T4's views at each frame (with --views on the
- * two screens' views before it, off one map with no views before the first
- * frame and none after); the sound, about each shown frame's share of the
- * sample rate in force for it (SET_SYSTEM_AV_INFO changes it).
+ * NAME.game make (host_t4; with runahead=N the second screen's half alone:
+ * the game's is N frames on, which T2c checks); T4's views at each frame
+ * (with --views on the two screens' views before it, off one map with no
+ * views before the first frame and none after); the sound, about each shown
+ * frame's share of the sample rate in force for it (SET_SYSTEM_AV_INFO
+ * changes it); in the serialize and runahead modes, a retro_serialize_size
+ * that stays the one first given ("size: ...") and states saved and loaded
+ * ("runahead: ...").
  *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
  * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
@@ -72,6 +93,7 @@
 #include <encodings/rzstd.h>
 #include <libretro.h>
 #include <zlib.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <limits.h>
@@ -87,6 +109,7 @@
 #define HOST_FILE_MAX (256u << 20) /* the largest state or save file read */
 #define HOST_OPTIONS 64
 #define HOST_AT_MAX 64
+#define HOST_AHEAD_MAX 12 /* RetroArch's MAX_RUNAHEAD_FRAMES */
 
 /* the core's entry points */
 static struct {
@@ -122,9 +145,12 @@ static struct {
 } core;
 
 /* the frontend's options */
+enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD };
 static struct {
 	long frames; /* (-1: no limit) */
 	const char* script;
+	int mode, ahead;     /* (ahead: runahead's N) */
+	const char* compare; /* --compare DIR */
 	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir;
 	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
 	int optionN;
@@ -150,6 +176,22 @@ static int failures;
 static char firstFailure[300];
 static long frameNo; /* frames run */
 static int shots;
+
+/* what GET_SAVESTATE_CONTEXT and GET_EXECUTION_PHASE say now (a context
+ * other than NORMAL is also GET_AUDIO_VIDEO_ENABLE's FAST_SAVESTATES: RetroArch
+ * sets both from one flag, runloop.c); hidden: the frame's sound and picture
+ * dropped (RetroArch's suspended audio, inactive video) */
+static enum retro_savestate_context context = RETRO_SAVESTATE_CONTEXT_NORMAL;
+static enum retro_execution_phase phase = RETRO_EXECUTION_PHASE_RETAINED;
+static bool hidden;
+/* the serialize and runahead modes' state, retro_serialize_size bytes as
+ * first given (RetroArch measures it once) */
+static uint8_t* aheadState;
+static size_t aheadSize;
+/* the frames after which a load, a reset, a cheat or an option changed the
+ * game (T2c leaves out the frames whose run-ahead spans one) */
+static long* jumps;
+static size_t jumpN;
 
 /* the core's options as it set them (SET_CORE_OPTIONS_V2), copied */
 typedef struct {
@@ -355,8 +397,10 @@ static bool host_set_views(const struct retro_video_views* v) {
 /* SET_SYSTEM_AV_INFO: the new timing taken (the sound's rate from this
  * frame's audio on); the core's geometry stays as it is */
 static bool host_set_av_info(const struct retro_system_av_info* av) {
+	static const char* phases[] = { "", " (a replay)", " (a speculative frame)" };
 	if (!av) return false;
-	printf("libretro-host: frame %ld: SET_SYSTEM_AV_INFO %.4f fps, %.0f Hz\n", frameNo + 1, av->timing.fps, av->timing.sample_rate);
+	printf("libretro-host: frame %ld%s%s: SET_SYSTEM_AV_INFO %.4f fps, %.0f Hz\n", frameNo + 1, (unsigned) phase < 3 ? phases[phase] : "",
+	       hidden ? " (hidden)" : "", av->timing.fps, av->timing.sample_rate);
 	if (memcmp(&av->geometry, &avInfo.geometry, sizeof(av->geometry)))
 		host_fail("video: SET_SYSTEM_AV_INFO at frame %ld changed the geometry", frameNo + 1);
 	avInfo.timing = av->timing;
@@ -391,14 +435,16 @@ static bool host_environment(unsigned cmd, void* data) {
 		return true;
 	case RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT:
 		if (opt.noContext) return false;
-		if (data) *(enum retro_savestate_context*) data = RETRO_SAVESTATE_CONTEXT_NORMAL;
+		if (data) *(enum retro_savestate_context*) data = context;
 		return true;
 	case RETRO_ENVIRONMENT_GET_EXECUTION_PHASE:
 		if (opt.noPhase) return false;
-		if (data) *(enum retro_execution_phase*) data = RETRO_EXECUTION_PHASE_RETAINED;
+		if (data) *(enum retro_execution_phase*) data = phase;
 		return true;
 	case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
-		if (data) *(int*) data = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+		if (data)
+			*(int*) data = (hidden ? 0 : RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO) |
+			               (context != RETRO_SAVESTATE_CONTEXT_NORMAL ? RETRO_AV_ENABLE_FAST_SAVESTATES : 0);
 		return true;
 	case RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS:
 		if (!data) return false;
@@ -442,7 +488,7 @@ static void host_check_views(void) {
 static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 	static bool told;
 	host_check_views();
-	if (!data) return; /* (the frame before, again) */
+	if (!data || hidden) return; /* (the frame before, again; or one RetroArch drops) */
 	if (w > frameMaxW || h > frameMaxH || pitch < w * sizeof(*frame)) {
 		if (!told) told = true, host_fail("video: a %ux%u frame (pitch %zu), outside the core's %ux%u", w, h, pitch, frameMaxW, frameMaxH);
 		return;
@@ -452,9 +498,9 @@ static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 	++framesShown;
 	framesLent += data == swfb;
 }
-static void host_audio_sample(int16_t left, int16_t right) { ++audioFrames; }
+static void host_audio_sample(int16_t left, int16_t right) { audioFrames += !hidden; }
 static size_t host_audio_batch(const int16_t* data, size_t n) {
-	audioFrames += n;
+	if (!hidden) audioFrames += n;
 	return n;
 }
 static void host_input_poll(void) {}
@@ -466,11 +512,62 @@ static int16_t host_input_state(unsigned port, unsigned device, unsigned index, 
 
 static void host_due(bool shots);
 
+/* a load, a reset, a cheat or an option after frameNo frames */
+static void host_jumped(void) {
+	long* grown = realloc(jumps, (jumpN + 1) * sizeof(*jumps));
+	if (grown) jumps = grown, jumps[jumpN++] = frameNo;
+}
+
+/* the state saved as RetroArch's run-ahead saves it: in RUNAHEAD_SAME_INSTANCE,
+ * into the retro_serialize_size bytes first given */
+static bool host_ahead_save(void) {
+	static bool toldSize, told;
+	size_t n = core.serializeSize();
+	if (!aheadSize && n && (aheadState = malloc(n))) aheadSize = n;
+	if (aheadSize && n != aheadSize && !toldSize)
+		toldSize = true, host_fail("size: frame %ld: retro_serialize_size %zu, first %zu", frameNo + 1, n, aheadSize);
+	context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+	bool ok = aheadSize && core.serialize(aheadState, aheadSize);
+	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
+	if (!ok && !told) told = true, host_fail("runahead: frame %ld: retro_serialize of %zu bytes failed", frameNo + 1, aheadSize);
+	return ok;
+}
+static void host_ahead_load(void) {
+	static bool told;
+	context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+	bool ok = core.unserialize(aheadState, aheadSize);
+	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
+	if (!ok && !told) told = true, host_fail("runahead: frame %ld: retro_unserialize of %zu bytes failed", frameNo + 1, aheadSize);
+}
+
+/* RetroArch's run-ahead in one instance (runahead.c): the frame kept
+ * (RETAINED) and hidden, its state saved; N frames on its keys
+ * (SPECULATIVE: RetroArch polls no new input for them), all but the last
+ * hidden; the state loaded, RETAINED again */
+static void host_run_ahead(void) {
+	hidden = true;
+	core.run();
+	hidden = false;
+	if (!host_ahead_save()) return;
+	phase = RETRO_EXECUTION_PHASE_SPECULATIVE;
+	for (int i = 1; i <= opt.ahead; ++i) {
+		hidden = i < opt.ahead;
+		core.run();
+	}
+	hidden = false;
+	phase = RETRO_EXECUTION_PHASE_RETAINED;
+	host_ahead_load();
+}
+
 static void host_frame(uint32_t k) {
 	long shown = framesShown;
 	keys = k;
 	host_due(false);
-	core.run();
+	if (opt.mode == MODE_RUNAHEAD) host_run_ahead();
+	else {
+		core.run();
+		if (opt.mode == MODE_SERIALIZE && host_ahead_save()) host_ahead_load();
+	}
 	++frameNo;
 	if (framesShown != shown) {
 		bool dim = false;
@@ -487,6 +584,7 @@ static void host_frame(uint32_t k) {
 static void host_load(const char* path) {
 	const char* why = NULL;
 	size_t n = 0;
+	host_jumped();
 	uint8_t* b = host_state_file(path, &n, &why);
 	if (b && !core.unserialize(b, n)) why = "retro_unserialize refused it";
 	if (why) host_fail("load: %s: %s", path, why);
@@ -552,8 +650,9 @@ static void host_t4(const char* name) {
 				game[y * HOST_W + x] = host_xrgb(gpx[y / 2 * GBA_W + x / 2]);
 				other[y * HOST_W + x] = dim ? host_dimmed(p) : p;
 			}
-		size_t bad = 0, first = 0;
-		for (size_t i = 0; i < (size_t) HOST_W * HOST_H; ++i)
+		size_t bad = 0, first = 0, from = 0, to = (size_t) HOST_W * HOST_H;
+		if (opt.mode == MODE_RUNAHEAD) from = gameBelow ? 0 : HALF, to = from + HALF; /* (the second screen's half) */
+		for (size_t i = from; i < to; ++i)
 			if (frame[i] != want[i] && !bad++) first = i;
 		if (bad)
 			host_fail("T4 %s: %zu pixels differ, the first (%zu, %zu) 0x%08x, not 0x%08x (second screen: kind %d, dim %d, %dx%d; the game %s)",
@@ -592,6 +691,12 @@ static void host_option_at(const char* kv) {
 	const char* was = screens ? screens->value : NULL;
 	host_set_option(kv, true);
 	if (screens && screens->value != was) gameBelow = !strcmp(screens->value, "game_bottom");
+	host_jumped();
+}
+
+static void host_reset(void) {
+	core.reset();
+	host_jumped();
 }
 
 static const char* host_at_name(char what) {
@@ -607,10 +712,10 @@ static void host_due(bool shots) {
 		a->done = true;
 		if (a->what == 's') host_shot(a->arg);
 		else if (a->what == 'o') host_option_at(a->arg);
-		else if (a->what == 'c') core.cheatSet(a->index, true, a->arg);
+		else if (a->what == 'c') core.cheatSet(a->index, true, a->arg), host_jumped();
 		else if (a->what == 'l') host_load(a->arg);
 		else if (a->what == 'w') host_expect_wram(a->offset, a->byte);
-		else core.reset();
+		else host_reset();
 		if (a->what == 'c') printf("libretro-host: after frame %ld: cheat %u %s\n", frameNo, a->index, a->arg);
 		else if (a->what != 's') printf("libretro-host: after frame %ld: %s %s\n", frameNo, host_at_name(a->what), a->arg ? a->arg : "");
 	}
@@ -638,6 +743,17 @@ static bool host_parse_at(char what, const char* v) {
 		a->offset = offset, a->byte = (uint8_t) byte;
 	}
 	++atN;
+	return true;
+}
+
+/* --mode's plain, serialize or runahead=N */
+static bool host_parse_mode(const char* v) {
+	char* end = NULL;
+	long n = !strncmp(v, "runahead=", 9) ? strtol(v + 9, &end, 10) : 0;
+	if (!strcmp(v, "plain")) opt.mode = MODE_PLAIN;
+	else if (!strcmp(v, "serialize")) opt.mode = MODE_SERIALIZE;
+	else if (n >= 1 && n <= HOST_AHEAD_MAX && !*end) opt.mode = MODE_RUNAHEAD, opt.ahead = (int) n;
+	else return false;
 	return true;
 }
 
@@ -690,7 +806,7 @@ static int host_play_trace(const char* dir) {
 		else if (sscanf(line, "loaded %259s", a) == 1) {
 			snprintf(path, sizeof(path), "%s/%s", dir, a);
 			host_load(path);
-		} else if (!strcmp(line, "restarted")) core.reset();
+		} else if (!strcmp(line, "restarted")) host_reset();
 		else if (!strcmp(line, "toggle_press")) {
 			fprintf(stderr, "libretro-host: %s/trace.txt line %d: toggle_press (a core has no toggle)\n", dir, lineNo);
 			rc = 2;
@@ -754,7 +870,7 @@ static int host_play_script(const char* path) {
 			const char* a = lines[i].action;
 			if (!a[0]) keys = lines[i].keys;
 			else if (!strncmp(a, "LOAD:", 5)) host_load(a + 5);
-			else if (!strcmp(a, "RESET")) core.reset();
+			else if (!strcmp(a, "RESET")) host_reset();
 			else if (!strcmp(a, "QUIT")) quit = true;
 		}
 		host_frame(keys);
@@ -766,11 +882,161 @@ static int host_play_script(const char* path) {
 	return 0;
 }
 
+/* ---- --compare: this run against another's OUT_DIR */
+
+/* OUT_DIR's file name and DIR's, the same bytes */
+static void host_compare_file(const char* dir, const char* name) {
+	char a[PATH_MAX + 256], b[PATH_MAX + 256];
+	size_t an = 0, bn = 0;
+	snprintf(a, sizeof(a), "%s/%s", outDir, name);
+	snprintf(b, sizeof(b), "%s/%s", dir, name);
+	uint8_t* x = host_read_file(a, &an);
+	uint8_t* y = host_read_file(b, &bn);
+	if (!x || !y) host_fail("compare: %s: not in %s", name, x ? dir : outDir);
+	else if (an != bn || memcmp(x, y, an)) host_fail("compare: %s isn't %s's (%zu bytes, %zu there)", name, dir, an, bn);
+	free(x), free(y);
+}
+
+/* OUT_DIR's text file name and DIR's line for line; the lines compared */
+static long host_compare_lines(const char* dir, const char* name) {
+	char a[PATH_MAX + 32], b[PATH_MAX + 32], la[1024], lb[1024];
+	long line = 0;
+	snprintf(a, sizeof(a), "%s/%s", outDir, name);
+	snprintf(b, sizeof(b), "%s/%s", dir, name);
+	FILE* fa = fopen(a, "r");
+	FILE* fb = fopen(b, "r");
+	if (!fa || !fb) host_fail("compare: can't read %s", fa ? b : a);
+	while (fa && fb) {
+		bool ea = !fgets(la, sizeof(la), fa), eb = !fgets(lb, sizeof(lb), fb);
+		if (ea && eb) break;
+		++line;
+		la[ea ? 0 : strcspn(la, "\n")] = 0, lb[eb ? 0 : strcspn(lb, "\n")] = 0;
+		if (ea != eb || strcmp(la, lb)) {
+			host_fail("compare: %s line %ld: %s, not %s", name, line, ea ? "(the end)" : la, eb ? "(the end)" : lb);
+			break;
+		}
+	}
+	if (fa) fclose(fa);
+	if (fb) fclose(fb);
+	return line;
+}
+
+static bool host_shot_file(const char* name) {
+	size_t n = strlen(name);
+	return (n > 7 && !strcmp(name + n - 7, ".second")) || (n > 5 && !strcmp(name + n - 5, ".game"));
+}
+
+/* every NAME.second and NAME.game of DIR's in OUT_DIR, the same bytes, and
+ * none more; the files compared */
+static int host_compare_shots(const char* dir) {
+	char path[PATH_MAX + 256];
+	struct stat st;
+	struct dirent* e;
+	int n = 0;
+	DIR* d = opendir(dir);
+	if (!d) host_fail("compare: can't read %s", dir);
+	while (d && (e = readdir(d)))
+		if (host_shot_file(e->d_name)) host_compare_file(dir, e->d_name), ++n;
+	if (d) closedir(d);
+	if ((d = opendir(outDir))) {
+		while ((e = readdir(d))) {
+			snprintf(path, sizeof(path), "%s/%s", dir, e->d_name);
+			if (host_shot_file(e->d_name) && stat(path, &st)) host_fail("compare: %s: not in %s", e->d_name, dir);
+		}
+		closedir(d);
+	}
+	return n;
+}
+
+/* a frames.txt's lines by frame number (from 1; *n: one past the last) */
+typedef struct {
+	bool have;
+	uint32_t keys;
+	int kind, dim;
+	unsigned long game, other;
+	unsigned views;
+} HostShown;
+
+static HostShown* host_read_frames(const char* path, long* n) {
+	char line[256];
+	long cap = 0;
+	HostShown* s = NULL;
+	FILE* f = fopen(path, "r");
+	*n = 0;
+	while (f && fgets(line, sizeof(line), f)) {
+		long i;
+		unsigned k, views;
+		int kind, dim;
+		unsigned long game, other;
+		if (sscanf(line, "%ld %x %d %d %lx %lx %u", &i, &k, &kind, &dim, &game, &other, &views) != 7 || i < 1) continue;
+		if (i >= cap) {
+			long want = cap ? cap : 1024;
+			while (want <= i) want *= 2;
+			HostShown* grown = realloc(s, (size_t) want * sizeof(*s));
+			if (!grown) break;
+			memset(grown + cap, 0, (size_t) (want - cap) * sizeof(*s));
+			s = grown, cap = want;
+		}
+		s[i] = (HostShown) { true, k, kind, dim, game, other, views };
+		if (i >= *n) *n = i + 1;
+	}
+	if (f) fclose(f);
+	return s;
+}
+
+/* T2c: the second screen's half shown at frame t (its kind, dim, picture
+ * and the views) is DIR's (a plain run's) at t, at every frame; the game's
+ * half is DIR's at t + N, for every frame t whose keys and second screen's
+ * kind in DIR stay the same to t + N with no load, reset, cheat or option
+ * after frame t to t + N - 1, and at least half the frames are such */
+static void host_t2c(const char* dir) {
+	char path[PATH_MAX + 32];
+	long pn, on, frames = 0, qualify = 0, differ = 0, otherDiffer = 0, n = opt.ahead;
+	snprintf(path, sizeof(path), "%s/frames.txt", dir);
+	HostShown* p = host_read_frames(path, &pn);
+	snprintf(path, sizeof(path), "%s/frames.txt", outDir);
+	HostShown* o = host_read_frames(path, &on);
+	for (long t = 1; p && o && t < on; ++t) {
+		if (!o[t].have) continue;
+		++frames;
+		HostShown pt = t < pn ? p[t] : (HostShown) { 0 };
+		if ((!pt.have || o[t].kind != pt.kind || o[t].dim != pt.dim || o[t].other != pt.other || o[t].views != pt.views) && !otherDiffer++)
+			host_fail("compare: T2c frame %ld: the second screen's half kind %d, dim %d, %08lx, %u views, not %d, %d, %08lx, %u as in %s", t, o[t].kind, o[t].dim,
+			          o[t].other, o[t].views, pt.kind, pt.dim, pt.other, pt.views, dir);
+		bool same = pt.have && pt.keys == o[t].keys;
+		for (long j = t + 1; same && j <= t + n; ++j) same = j < pn && p[j].have && p[j].keys == p[t].keys && p[j].kind == p[t].kind;
+		for (size_t i = 0; same && i < jumpN; ++i) same = jumps[i] < t || jumps[i] >= t + n;
+		if (!same) continue;
+		++qualify;
+		if (o[t].game != p[t + n].game && !differ++)
+			host_fail("compare: T2c frame %ld: the game's half %08lx, not %08lx as at frame %ld in %s", t, o[t].game, p[t + n].game, t + n, dir);
+	}
+	if (!p || !o) host_fail("compare: T2c: no frames.txt in %s or %s", dir, outDir);
+	else if (qualify * 2 < frames) host_fail("compare: T2c: %ld of %ld frames qualify, fewer than half", qualify, frames);
+	else printf("libretro-host: T2c: %ld of %ld frames qualify, %ld of them differ; the second screen differs at %ld frames\n", qualify, frames, differ, otherDiffer);
+	free(p), free(o);
+}
+
+/* --compare: the trace and the shots; frames.txt too where the same frames
+ * are shown (plain, serialize), else T2c */
+static void host_compare(const char* dir) {
+	long lines = host_compare_lines(dir, "trace.txt");
+	int files = host_compare_shots(dir);
+	if (opt.mode == MODE_RUNAHEAD) {
+		printf("libretro-host: compare: trace.txt (%ld lines) and %d shot files against %s\n", lines, files, dir);
+		host_t2c(dir);
+	} else {
+		long frames = host_compare_lines(dir, "frames.txt");
+		printf("libretro-host: compare: trace.txt (%ld lines), %d shot files and frames.txt (%ld lines) against %s\n", lines, files, frames, dir);
+	}
+}
+
 /* ---- Setup */
 
 static int host_usage(const char* me) {
 	fprintf(stderr,
-	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N] [--mode plain]\n"
+	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N]\n"
+	        "       [--mode plain|serialize|runahead=N] [--compare DIR]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
 	        "       [--no-system-dir] [--option-at FRAME:KEY=VALUE]... [--shot-at FRAME:NAME]...\n"
 	        "       [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
@@ -878,7 +1144,8 @@ int main(int argc, char** argv) {
 			pos[posN++] = a;
 		} else if (!strcmp(a, "--script") && v) opt.script = v, ++i;
 		else if (!strcmp(a, "--frames") && v && (opt.frames = strtol(v, &end, 10)) >= 0 && !*end) ++i;
-		else if (!strcmp(a, "--mode") && v && !strcmp(v, "plain")) ++i;
+		else if (!strcmp(a, "--mode") && v && host_parse_mode(v)) ++i;
+		else if (!strcmp(a, "--compare") && v) opt.compare = v, ++i;
 		else if (!strcmp(a, "--option") && v && strchr(v, '=') && opt.optionN < HOST_OPTIONS) opt.options[opt.optionN++] = v, ++i;
 		else if (!strcmp(a, "--views") && v && (!strcmp(v, "on") || !strcmp(v, "off"))) opt.views = !strcmp(v, "on"), ++i;
 		else if (!strcmp(a, "--no-phase")) opt.noPhase = true;
@@ -991,6 +1258,9 @@ int main(int argc, char** argv) {
 	free(frame);
 	host_options_free();
 	fclose(framesF);
+	if (opt.compare) host_compare(opt.compare);
+	free(aheadState);
+	free(jumps);
 	printf("libretro-host: %ld frames (%ld shown, %ld in the lent buffer), %d shots, %llu audio frames, %u SET_VIDEO_VIEWS (the last map %u views)%s\n",
 	       frameNo, framesShown, framesLent, shots, audioFrames, viewCalls, viewN, rc ? "; stopped" : "");
 	if (failures) printf("libretro-host: %d checks failed, the first: %s\n", failures, firstFailure);
