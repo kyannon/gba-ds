@@ -1074,11 +1074,11 @@ static uint8_t* retroarch_wrap(const uint8_t* core, size_t n, bool compress, siz
 #endif
 }
 
-uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+static uint8_t* state_save_mem(Emu* e, const void* extra, size_t extraN, bool metadata, size_t* outN) {
 	*outN = 0;
 	struct VFile* vf = VFileMemChunk(NULL, 0);
 	if (!vf) return NULL;
-	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | SAVESTATE_METADATA);
+	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | (metadata ? SAVESTATE_METADATA : 0));
 	if (ok && extra) {
 		/* GBA DS's own data, put in with mGBA's (other emulators skip it) */
 		struct mStateExtdata ext;
@@ -1106,6 +1106,30 @@ uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* ou
 	}
 	*outN = n;
 	return core;
+}
+
+uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	return state_save_mem(e, extra, extraN, true, outN);
+}
+
+uint8_t* emu_state_save_mem_no_metadata(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	return state_save_mem(e, extra, extraN, false, outN);
+}
+
+/* What mCoreSaveStateNamed puts in (mGBA src/core/serialize.c): the state,
+ * a 16-byte header for each extra data tag (and one to end them), the
+ * battery save, the clock, when it was made and what made it (at most 256
+ * bytes); then GBA DS's own item. (Nothing of the renderer's: mGBA's
+ * software renderer keeps none; nor a link cable's: there is none.) */
+size_t emu_state_max_size(Emu* e, size_t extraMax) {
+	void* sram = NULL;
+	size_t save = e->core->savedataClone(e->core, &sram);
+	free(sram);
+	/* (what it can grow to: a GBA game's save type is found as the game uses
+	 * it, Flash 1M the largest; a Game Boy game's clock goes after its RAM) */
+	size_t most = gba_of(e) ? GBA_SIZE_FLASH1M : e->platform == mPLATFORM_GB ? ((struct GB*) e->core->board)->sramSize + 0x100 : 0;
+	if (save < most) save = most;
+	return e->core->stateSize(e->core) + (size_t) EXTDATA_MAX * 16 + save + sizeof(struct mRTCGenericState) + sizeof(uint64_t) + 256 + extraMax;
 }
 
 bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {

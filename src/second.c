@@ -528,6 +528,13 @@ void* second_state_save(size_t* n) {
 	return b.p;
 }
 
+/* the header, then MAP or SNAP (never together: the larger), TITL (32 rows at
+ * most), HELD, HNUM and CARD at their largest (crops are inside the GBA frame) */
+size_t second_state_max_size(void) {
+	size_t pic = (size_t) GBA_W * GBA_H * 4, map = 8 + 16 + pic * MAP_MAX_FRAMES, snap = 8 + sizeof(sec.snapShown);
+	return 12 + (map > snap ? map : snap) + (8 + 4 + (size_t) GBA_W * 32 * 4) + (8 + 4 + pic) + (8 + 8 + pic) + (8 + 4 + sizeof(hud.cardBest));
+}
+
 static const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size) {
 	for (size_t at = 12; at + 8 <= n;) {
 		uint32_t sz;

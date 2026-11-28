@@ -203,6 +203,15 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n);
 uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* n);
 bool emu_state_load_mem(Emu* e, const void* b, size_t n);
 void* emu_state_mem_get_extra(Emu* e, const void* b, size_t bn, size_t* n);
+/* The same bytes without mGBA's metadata (when the state was made, and what
+ * made it), as mGBA's own libretro core makes its states: the same moment
+ * gives the same bytes (run-ahead; netplay compares states' CRCs between
+ * players). emu_state_max_size: the most bytes either makes for this game
+ * from now until it closes, with extraN up to extraMax: a frontend sizes its
+ * state buffer once (emu_state_load_mem and emu_state_mem_get_extra ignore
+ * the zeros after a state's bytes). */
+uint8_t* emu_state_save_mem_no_metadata(Emu* e, const void* extra, size_t extraN, size_t* n);
+size_t emu_state_max_size(Emu* e, size_t extraMax);
 
 /* The whole ROM file (inside a .zip / .7z too), malloc'd; NULL on failure. */
 uint8_t* emu_rom_read_all(const char* path, size_t* size);

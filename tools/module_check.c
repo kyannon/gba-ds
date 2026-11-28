@@ -4,7 +4,8 @@
  * SDL library, so they stay what a libretro core can compile (discussion
  * #75). This program only has to build: it takes the address of every call a
  * core makes (second.h's first section, and emu.c's for its states and
- * battery save in memory), so none of them can go missing. */
+ * battery save in memory), so none of them can go missing. It also checks the
+ * largest block second_state_max_size gives room for. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -23,12 +24,14 @@ int main(void) {
 	const void* calls[] = {
 		(const void*) second_open, (const void*) second_drop, (const void*) second_step, (const void*) second_close,
 		(const void*) second_new_subject, (const void*) second_state_save, (const void*) second_state_load,
+		(const void*) second_state_max_size,
 		(const void*) second_idle_picture, (const void*) logo_draw,
 		(const void*) second_run_frame, (const void*) second_frame_start,
 		(const void*) second_shown, (const void*) second_jump, (const void*) second_state_loaded,
 		(const void*) second_restarted, (const void*) second_logo_changed, (const void*) second_game_start,
 		(const void*) second_loop_start, (const void*) emu_set_sync_work,
 		(const void*) emu_state_save_mem, (const void*) emu_state_load_mem, (const void*) emu_state_mem_get_extra,
+		(const void*) emu_state_save_mem_no_metadata, (const void*) emu_state_max_size,
 		(const void*) emu_save_memory, (const void*) emu_save_memory_size,
 	};
 	/* the synchronous-work setting (checklist item 4): off unless GBADS_SYNC says so, then
@@ -44,6 +47,15 @@ int main(void) {
 	emu_set_sync_work(false);
 	if (!on || emu_sync_work()) {
 		printf("module-check: emu_set_sync_work doesn't take\n");
+		return 1;
+	}
+	/* the sections one block can hold together: MAP or SNAP (second_state_save
+	 * writes MAP only without a snap profile, SNAP only with one), TITL, HELD,
+	 * HNUM, CARD */
+	size_t rest = 12 + (8 + 4 + GBA_W * 32 * 4) + (8 + 4 + GBA_W * GBA_H * 4) + (8 + 8 + GBA_W * GBA_H * 4) + (8 + 4 + sizeof(hud.cardBest));
+	size_t withMap = rest + 8 + 16 + (size_t) GBA_W * GBA_H * 4 * MAP_MAX_FRAMES, withSnap = rest + 8 + sizeof(sec.snapShown);
+	if (second_state_max_size() < withMap || second_state_max_size() < withSnap) {
+		printf("module-check: second_state_max_size() is %zu, a block can be %zu bytes (MAP) or %zu (SNAP)\n", second_state_max_size(), withMap, withSnap);
 		return 1;
 	}
 	int n = 0;

@@ -152,9 +152,11 @@ void second_frame_start(void);
 /* The second screen kept with save states (GBA DS's block inside the state:
  * EXTDATA_GBADS): made now (malloc'd, *n bytes; NULL if nothing), and put
  * back from a loaded state's block (b may be NULL: none; the title card and
- * the level name kept from before go either way) */
+ * the level name kept from before go either way); the most bytes a block can
+ * be (a frontend sizes its state buffer once) */
 void* second_state_save(size_t* n);
 void second_state_load(const uint8_t* b, size_t n);
+size_t second_state_max_size(void);
 
 /* what the second screen shows now, and whether the map's dimmed over it
  * (see second.c) */
