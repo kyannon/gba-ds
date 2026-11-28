@@ -53,7 +53,7 @@ static struct mLogger quietLogger = { .log = quiet_log };
  * Linux too since v1.5.3 (issue #50): on ROCKNIX an SD card, or the merged
  * /storage/roms folder, can hold an fsync just as long. */
 #include <unistd.h>
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 #include "android.h"
 #endif
 
@@ -69,7 +69,7 @@ typedef struct {
 
 static void* async_save_worker(void* arg) {
 	AsyncSave* a = arg;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 	android_pin_worker_thread("save writer"); /* threads start on their creator's cores: not the game's */
 #endif
 	pthread_mutex_lock(&a->lock);
