@@ -47,6 +47,10 @@
  *   --shot-at FRAME:NAME          a shot, as a trace's or a script's
  *   --cheat-at FRAME:INDEX:CODE   retro_cheat_set(INDEX, true, CODE)
  *   --reset-at FRAME              retro_reset
+ *   --load-at FRAME:FILE          retro_unserialize of the state file FILE (at
+ *                                 0 the startup load, else a player's)
+ *   --expect-wram FRAME:OFFSET:HEX  the EWRAM byte at OFFSET is HEX in the
+ *                                 bytes of a retro_serialize ("wram: ...")
  * An action whose frame the run doesn't reach fails ("at: ...").
  *
  * Checks: T4 at each shot, the frame against the one NAME.second and
@@ -57,6 +61,12 @@
  *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
  * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
+/* GBASerializedState (--expect-wram): mGBA's gba.h first, then emu.h takes
+ * its guard's name, GBA_H, over (as emu.c does) */
+#include <mgba/flags.h>
+#include <mgba/internal/gba/gba.h>
+#include <mgba/internal/gba/serialize.h>
+#undef GBA_H
 #include "../src/emu.h"
 #include "../src/second.h"
 #include <encodings/rzstd.h>
@@ -123,9 +133,11 @@ static struct {
 /* the --*-at actions, in the order given */
 typedef struct {
 	long frame;
-	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at */
-	const char* arg; /* KEY=VALUE, NAME or CODE */
+	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at, 'l' --load-at, 'w' --expect-wram */
+	const char* arg; /* KEY=VALUE, NAME, CODE, FILE or OFFSET:HEX */
 	unsigned index;  /* (a cheat's) */
+	size_t offset;   /* (--expect-wram's, and the byte) */
+	uint8_t byte;
 	bool done;
 } HostAt;
 static HostAt at[HOST_AT_MAX];
@@ -481,6 +493,17 @@ static void host_load(const char* path) {
 	free(b);
 }
 
+/* --expect-wram: the EWRAM byte at offset in a retro_serialize's bytes now
+ * (a GBA DS state starts as mGBA's GBASerializedState) */
+static void host_expect_wram(size_t offset, uint8_t want) {
+	size_t n = core.serializeSize(), pos = offsetof(struct GBASerializedState, wram) + offset;
+	uint8_t* b = n ? malloc(n) : NULL;
+	if (!b || !core.serialize(b, n)) host_fail("wram: frame %ld: retro_serialize gave no state (%zu bytes)", frameNo, n);
+	else if (pos >= n) host_fail("wram: frame %ld: a %zu-byte state has no EWRAM 0x%zX", frameNo, n, offset);
+	else if (b[pos] != want) host_fail("wram: frame %ld: EWRAM 0x%zX is %02X, not %02X", frameNo, offset, b[pos], want);
+	free(b);
+}
+
 static uint32_t host_xrgb(uint32_t p) { return (p & 0xFF) << 16 | (p & 0xFF00) | (p >> 16 & 0xFF); }
 static uint32_t host_dimmed(uint32_t p) {
 	return ((p >> 16 & 0xFF) * 135 / 255) << 16 | ((p >> 8 & 0xFF) * 135 / 255) << 8 | (p & 0xFF) * 135 / 255;
@@ -572,7 +595,7 @@ static void host_option_at(const char* kv) {
 }
 
 static const char* host_at_name(char what) {
-	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : "reset";
+	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : what == 'l' ? "load" : what == 'w' ? "expect-wram" : "reset";
 }
 
 /* The --*-at actions due now (frameNo frames run): the shots (of the frame
@@ -585,6 +608,8 @@ static void host_due(bool shots) {
 		if (a->what == 's') host_shot(a->arg);
 		else if (a->what == 'o') host_option_at(a->arg);
 		else if (a->what == 'c') core.cheatSet(a->index, true, a->arg);
+		else if (a->what == 'l') host_load(a->arg);
+		else if (a->what == 'w') host_expect_wram(a->offset, a->byte);
 		else core.reset();
 		if (a->what == 'c') printf("libretro-host: after frame %ld: cheat %u %s\n", frameNo, a->index, a->arg);
 		else if (a->what != 's') printf("libretro-host: after frame %ld: %s %s\n", frameNo, host_at_name(a->what), a->arg ? a->arg : "");
@@ -603,6 +628,14 @@ static bool host_parse_at(char what, const char* v) {
 		unsigned long index = strtoul(a->arg, &end, 10);
 		if (end == a->arg || *end != ':' || !end[1] || index > UINT_MAX) return false;
 		a->index = (unsigned) index, a->arg = end + 1;
+	}
+	if (what == 'w') {
+		unsigned long offset = strtoul(a->arg, &end, 0), byte;
+		if (end == a->arg || *end != ':' || offset >= GBA_SIZE_EWRAM) return false;
+		const char* hex = end + 1;
+		byte = strtoul(hex, &end, 16);
+		if (end == hex || *end || byte > 0xFF) return false;
+		a->offset = offset, a->byte = (uint8_t) byte;
 	}
 	++atN;
 	return true;
@@ -740,7 +773,8 @@ static int host_usage(const char* me) {
 	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N] [--mode plain]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
 	        "       [--no-system-dir] [--option-at FRAME:KEY=VALUE]... [--shot-at FRAME:NAME]...\n"
-	        "       [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]...\n",
+	        "       [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
+	        "       [--expect-wram FRAME:OFFSET:HEX]...\n",
 	        me);
 	return 2;
 }
@@ -856,6 +890,8 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--shot-at") && host_parse_at('s', v)) ++i;
 		else if (!strcmp(a, "--cheat-at") && host_parse_at('c', v)) ++i;
 		else if (!strcmp(a, "--reset-at") && host_parse_at('r', v)) ++i;
+		else if (!strcmp(a, "--load-at") && host_parse_at('l', v)) ++i;
+		else if (!strcmp(a, "--expect-wram") && host_parse_at('w', v)) ++i;
 		else {
 			fprintf(stderr, "libretro-host: %s%s%s: not an option, or not a value it takes\n", a, v ? " " : "", v ? v : "");
 			return host_usage(argv[0]);

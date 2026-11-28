@@ -26,6 +26,7 @@
 #define CORE_H (GBA_H * 4) /* the two screens stacked */
 #define CORE_HALF (CORE_H / 2)
 #define CORE_SAVE_SIZE 0x20000 /* GBA_SIZE_FLASH1M: the largest battery save */
+#define CORE_COPY_HEAD 20      /* room for the header of a state for run-ahead's second instance */
 
 static retro_environment_t envCb;
 static retro_video_refresh_t videoCb;
@@ -64,6 +65,17 @@ static unsigned audioRate; /* the sample rate the frontend was last told */
 /* the battery save (RETRO_MEMORY_SAVE_RAM), and whether the game has it yet */
 static uint8_t saveRam[CORE_SAVE_SIZE];
 static bool saveGiven;
+static void core_attach_save(void);
+
+/* the state size, fixed from the first ask until the game is unloaded (0:
+ * not asked yet); a player's load the module isn't told of until the next
+ * frame, and its block (malloc'd; NULL: none) */
+static size_t stateSize;
+static bool loadPending;
+static uint8_t* loadBlock;
+static size_t loadN;
+
+static const MapProfile* pickProf; /* a compilation's profile (pick), else NULL */
 
 /* the extracted logo: its file in the module's folder ("": no folder),
  * decoded once and kept until the game is unloaded; logo_generation() as
@@ -378,16 +390,107 @@ void retro_get_system_av_info(struct retro_system_av_info* info) {
 
 void retro_set_controller_port_device(unsigned port, unsigned device) {}
 
+/* ---- States (docs/LIBRETRO.md, States and Loading a state) */
+
+static void core_load_drop(void) {
+	free(loadBlock);
+	loadBlock = NULL, loadN = 0, loadPending = false;
+}
+
 void retro_reset(void) {
 	if (!loaded) return;
+	core_load_drop(); /* (a player's load the module isn't told of yet: the reset comes after it) */
 	emu_reset(&emu);
 	second_jump();
 	second_restarted();
 }
 
-size_t retro_serialize_size(void) { return 0; }
-bool retro_serialize(void* data, size_t len) { return false; }
-bool retro_unserialize(const void* data, size_t len) { return false; }
+/* One size from the first ask until the game is unloaded (run-ahead and
+ * netplay measure it once): the most a state takes with the largest block,
+ * and the second instance's header. A state holds the battery save, so the
+ * game is given it first, as mGBA's core gives it. */
+size_t retro_serialize_size(void) {
+	if (!loaded) return 0;
+	if (!stateSize) {
+		core_attach_save();
+		stateSize = emu_state_max_size(&emu, second_state_max_size()) + CORE_COPY_HEAD;
+	}
+	return stateSize;
+}
+
+/* The game's state with the second screen's block: a player's load's while
+ * the core holds it, else second_state_save's (after a load the loaded one,
+ * until it is put back); zeros after it to len. */
+bool retro_serialize(void* data, size_t len) {
+	size_t n = loadN, size = 0;
+	if (!loaded || !data) return false;
+	core_attach_save();
+	void* own = loadPending ? NULL : second_state_save(&n);
+	const void* block = loadPending ? loadBlock : own;
+	if (block && n > second_state_max_size()) {
+		if (sec.debug) core_log(RETRO_LOG_WARN, "GBA DS: a %zu-byte second-screen block, more than a state has room for: left out\n", n);
+		block = NULL, n = 0;
+	}
+	uint8_t* st = emu_state_save_mem(&emu, block, n, &size);
+	free(own);
+	bool fits = st && size <= len;
+	if (fits) memcpy(data, st, size), memset((uint8_t*) data + size, 0, len - size);
+	else if (st) core_log(RETRO_LOG_ERROR, "GBA DS: a %zu-byte state doesn't fit in %zu bytes\n", size, len);
+	else core_log(RETRO_LOG_ERROR, "GBA DS: the state wasn't saved\n");
+	free(st);
+	return fits;
+}
+
+/* The game's state at once. The module is told at once before the first
+ * frame (a state the frontend loads at the start: as the app's startup
+ * state, not a new subject), else in the next frame, where the app's quick
+ * load tells it (core_player_load); a later load before then replaces it.
+ * The trace keeps the bytes now: nothing writes a trace file before then. */
+bool retro_unserialize(const void* data, size_t len) {
+	size_t n = 0;
+	if (!loaded || !data || !len) return false;
+	core_attach_save();
+	uint8_t* block = emu_state_mem_get_extra(&emu, data, len, &n);
+	if (!emu_state_load_mem(&emu, data, len)) {
+		free(block);
+		core_log(RETRO_LOG_ERROR, "GBA DS: the state didn't load\n");
+		return false;
+	}
+	if (looping) {
+		second_trace_state_mem(data, len);
+		core_load_drop();
+		loadBlock = block, loadN = n, loadPending = true;
+		return true;
+	}
+	second_jump();
+	second_trace_state_mem(data, len);
+	second_state_loaded(block, n); /* (taken over) */
+	return true;
+}
+
+/* a player's load since the last frame, told to the module: the map
+ * captured again as soon as it can be */
+static void core_player_load(void) {
+	if (!loadPending) return;
+	second_jump();
+	second_state_loaded(loadBlock, loadN); /* (taken over) */
+	loadBlock = NULL, loadN = 0, loadPending = false;
+	second_new_subject();
+}
+
+/* a compilation, every 15 frames: the game running in it (pick; NULL the
+ * compilation's own) changed, so the second screen is set up for that one
+ * (the app's ss_switch) */
+static void core_pick_check(void) {
+	if (!pickProf || sec.frame % 15) return;
+	const char* code = pickProf->pick(&emu);
+	if (!code) code = emu.gameCode;
+	if (!strncmp(code, sec.subCode, 4)) return;
+	snprintf(sec.subCode, sizeof(sec.subCode), "%.4s", code);
+	second_drop();
+	second_open(romPath, sec.subCode, 2);
+	core_idle_picture();
+}
 
 static void core_cheats_free(void) {
 	for (size_t i = 0; i < cheatN; ++i) free(cheats[i].code);
@@ -528,6 +631,8 @@ bool retro_load_game(const struct retro_game_info* game) {
 	}
 	free(testTrace), testTrace = NULL;
 	second_game_start();
+	const MapProfile* gp = profile_find(emu.gameCode);
+	pickProf = gp && gp->pick ? gp : NULL;
 	second_open(romPath, emu.gameCode, 2);
 	core_logo_start();
 	core_idle_picture();
@@ -545,8 +650,10 @@ void retro_run(void) {
 	core_options(false);
 	second_frame_start();
 	core_logo_check();
+	core_player_load();
 	second_run_frame(core_keys());
 	++sec.frame;
+	core_pick_check();
 	second_step(2);
 	core_views();
 	uint32_t* dst = core_frame(&pitchPx);
@@ -564,7 +671,9 @@ void retro_unload_game(void) {
 	stbi_image_free(logoPx), logoPx = NULL;
 	logoPng[0] = 0, logoShown = false;
 	core_cheats_free();
+	core_load_drop();
 	free(romPath), romPath = NULL;
+	pickProf = NULL, stateSize = 0;
 	loaded = looping = testCfgSet = saveGiven = false;
 }
 
