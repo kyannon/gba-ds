@@ -321,6 +321,12 @@ def run_app(case, args, workdir):
             shutil.copy(src, os.path.join(ad, "cheats", name))
         if "--asset_dir=" + ad not in extra:
             extra.append("--asset_dir=" + ad)
+    # (a libretro_cheats case downloads into <asset_dir>/cheats/libretro/: its own, never the app's folder)
+    if case.get("libretro_cheats"):
+        ad = os.path.join(workdir, "assets")
+        os.makedirs(ad, exist_ok=True)
+        if "--asset_dir=" + ad not in extra:
+            extra.append("--asset_dir=" + ad)
     if case.get("save"):
         sav = os.path.join(args.fixtures, "saves", case["save"])
         if not os.path.exists(sav):
@@ -386,8 +392,8 @@ def run_app(case, args, workdir):
     # answers, so no case reaches GitHub (its list would change what a Patches menu shows)
     env["GBADS_WIDE_URL"] = widescreen_server() if case.get("widescreen_list") else "http://127.0.0.1:9/"
     # GEN-17: cheats from libretro (src/chtdl.c): the list is the repo's own cheats-index/gba.txt and
-    # the files the fixtures' cheats/libretro/ ones, served here, for a case with "libretro_cheats":
-    # true; for every other case an address nothing answers (no case reaches GitHub)
+    # the files the fixtures' cheats/libretro/ ones (a case's "libretro_cheats" names the ones it
+    # needs), served here; for every other case an address nothing answers (no case reaches GitHub)
     if case.get("libretro_cheats"):
         base = cheats_server(args.fixtures)
         env["GBADS_CHEATS_INDEX_URL"] = base + "index/gba.txt"
@@ -897,6 +903,8 @@ def main():
                 need.add("bios/" + c["bios"])
             for f in c.get("cheat_files", {}).values():  # (GEN-17's cheat files)
                 need.add("cheats/" + f)
+            for f in c.get("libretro_cheats") or []:  # (GEN-17's stand-in for libretro's files)
+                need.add("cheats/libretro/" + f)
             for f in c.get("state_files", {}).values():  # (an earlier play's auto state: GB-6's resume note)
                 if not f.startswith("text:"):
                     need.add("states/" + f)

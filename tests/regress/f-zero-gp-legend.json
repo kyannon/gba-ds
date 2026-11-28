@@ -1354,7 +1354,9 @@
    "rules": [
     "GEN-17"
    ],
-   "libretro_cheats": true,
+   "libretro_cheats": [
+  "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
+ ],
    "input": [
     [
      60,
