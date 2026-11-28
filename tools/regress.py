@@ -385,6 +385,15 @@ def run_app(case, args, workdir):
     # here, for a case with "widescreen_list": true; for every other case an address nothing
     # answers, so no case reaches GitHub (its list would change what a Patches menu shows)
     env["GBADS_WIDE_URL"] = widescreen_server() if case.get("widescreen_list") else "http://127.0.0.1:9/"
+    # GEN-17: cheats from libretro (src/chtdl.c): the list is the repo's own cheats-index/gba.txt and
+    # the files the fixtures' cheats/libretro/ ones, served here, for a case with "libretro_cheats":
+    # true; for every other case an address nothing answers (no case reaches GitHub)
+    if case.get("libretro_cheats"):
+        base = cheats_server(args.fixtures)
+        env["GBADS_CHEATS_INDEX_URL"] = base + "index/gba.txt"
+        env["GBADS_CHEATS_URL"] = base + "files/"
+    else:
+        env["GBADS_CHEATS_INDEX_URL"] = env["GBADS_CHEATS_URL"] = "http://127.0.0.1:9/"
     env.update({k: str(v) for k, v in case.get("env", {}).items()})  # (a case's own: GBADS_TOGGLE_WAIT...)
     # "driver": true (or --driver): the app traces its calls into the second-screen module, and
     # tools/second_driver.c replays them with the module alone (discussion #75): see driver_check
@@ -506,6 +515,43 @@ def _widescreen_server():
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         _wideServer = "http://127.0.0.1:%d/" % srv.server_address[1]
     return _wideServer
+
+
+_cheatsServer = None
+
+
+def cheats_server(fixtures):
+    """http://127.0.0.1:PORT/ with index/gba.txt (the repo's cheats-index/gba.txt) and
+    files/<path in the list> (the fixture cheats/libretro/<its file name>, else 404),
+    started once."""
+    global _cheatsServer
+    with _wideLock:
+        if _cheatsServer is None:
+            import http.server, threading, urllib.parse
+            class Handler(http.server.BaseHTTPRequestHandler):
+                def log_message(self, *a):
+                    pass
+                def do_GET(self):
+                    path = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
+                    if path == "/index/gba.txt":
+                        f = os.path.join(ROOT, "cheats-index", "gba.txt")
+                    elif path.startswith("/files/"):
+                        f = os.path.join(fixtures, "cheats", "libretro", os.path.basename(path))
+                    else:
+                        f = None
+                    if not f or not os.path.isfile(f):
+                        self.send_error(404)
+                        return
+                    with open(f, "rb") as fh:
+                        data = fh.read()
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            _cheatsServer = "http://127.0.0.1:%d/" % srv.server_address[1]
+        return _cheatsServer
 
 
 # ------------------------------------------------------------------ checks

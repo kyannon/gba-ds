@@ -250,6 +250,7 @@ frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
   where it must stay).
 - `bios` (GEN-15): a fixture under `bios/` (the official GBA BIOS, `gba_bios.bin`, from the owner) put as `<asset_dir>/bios/gba_bios.bin`; the case's `config` `gba_bios: 1` switches it on. Its states are made with the harness (`HARNESS_BIOS=FILE harness ROM OUT SCRIPT`, which runs with that BIOS; Sonic Advance 2 waits inside the BIOS every frame, Advance Wars never does) and wrapped with `tools/retroarch_state.py wrap`: `sonic-advance-2/us-retroarch-bios-real.state` (real BIOS, inside it), `us-retroarch-hle-in-bios.state` (built-in BIOS, inside it).
 - `cheat_files` (GEN-17): `{name there: fixture under cheats/}`, copied into `<asset_dir>/cheats/`. A `.cht` file is matched to its ROM by name, and a case's ROM is named by its code, so name it `BFZE (USA) (Code Breaker).cht` (the code, then the tags).
+- `libretro_cheats` (GEN-17): `true` serves the repo's `cheats-index/gba.txt` and the fixtures' `cheats/libretro/<file>` on 127.0.0.1 (`GBADS_CHEATS_INDEX_URL` / `GBADS_CHEATS_URL`) for the Cheats list's download; every other case gets an address nothing answers, so no case reaches GitHub or libretro.
 - `retroarch` (GEN-13) runs the case with save states shared with a
   stand-in RetroArch (`--state_folder=retroarch`): `cfg` is its
   retroarch.cfg's text, where `{states}` is its state folder in the case's
