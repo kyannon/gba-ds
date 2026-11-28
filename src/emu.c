@@ -1483,7 +1483,7 @@ static HideSlot* slot_for(struct GBAVideoRenderer* r) {
 }
 
 static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
-	int x = (int) (GBAObjAttributesBGetX(obj->b) << 23) >> 23;
+	int x = (int) ((uint32_t) GBAObjAttributesBGetX(obj->b) << 23) >> 23;
 	int y = GBAObjAttributesAGetY(obj->a);
 	if (y >= 160) y -= 256;
 	int tile = GBAObjAttributesCGetTile(obj->c);
@@ -1518,7 +1518,7 @@ static void hide_grouped(const HideSlot* s, const struct GBAVideoRendererSprite*
 	if (n > 128) n = 128;
 	for (int i = 0; i < n; ++i) {
 		const struct GBAObj* o = &sp[i].obj;
-		int x = (int) (GBAObjAttributesBGetX(o->b) << 23) >> 23;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(o->b) << 23) >> 23;
 		int w = GBAVideoObjSizes[GBAObjAttributesAGetShape(o->a) * 4 + GBAObjAttributesBGetSize(o->b)][0];
 		if (GBAObjAttributesAIsTransformed(o->a)) w <<= GBAObjAttributesAGetDoubleSize(o->a);
 		shown[i] = x < GBA_W && x + w > 0;
