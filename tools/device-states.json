@@ -1416,6 +1416,19 @@
      "Japan: the Boo room, the HUD on the second screen (MPL-2)"
     ]
    }
+  },
+  "pokemon-pinball": {
+   "Pokemon Pinball - Ruby & Sapphire PLUS v1.1.6 (callumsmile)": {
+    "1": ["plus-title.ss", "PLUS's title: its own PLUS logo at half strength on the other screen, the whole of it, nothing cut off at the bottom (PP-4, PP-16)"],
+    "2": ["plus-field-select.ss", "The field select: the PLUS logo on the other screen (PP-4, PP-16)"],
+    "3": ["plus-sapphire-start.ss", "Sapphire just picked: the opening sweep with the logo below, then the table over both screens, live, the score bar on the game screen (PP-1, PP-16)"],
+    "4": ["plus-ruby-top.ss", "Ruby, the camera at the top: the ball falls to the flippers and the table carries on across both screens, no jump or seam (PP-1, PP-16)"],
+    "5": ["plus-ruby-bottom.ss", "Ruby, loaded with the camera at the bottom: the table over both screens, its upper part on the top one (PP-1, PP-16)"],
+    "6": ["plus-ruby-pause.ss", "Paused on Ruby: the game's whole screen on the bottom one (PP-11). Down to POKeNAV and A: the PokeNav fills the game screen, the logo on the other (PP-4). Back out and unpause: the table over both screens again (PP-16)"],
+    "7": ["plus-ruby-jirachi.ss", "Ruby, Jirachi's catch mode: Jirachi flies about over the table, in the right place on both screens, not doubled or cut at the hinge (PP-16: PLUS's moved Jirachi)"],
+    "8": ["plus-ruby-evolution.ss", "Ruby, EVO's items collected, the ball in the centre hole: the EVOLUTION banners, then the evolved Pokemon, the table over both screens (PP-16)"],
+    "9": ["plus-bonus-kecleon.ss", "The Kecleon bonus stage: one screen, the logo on the other (bonus stages on one screen are intended)"]
+   }
   }
  }
 }
