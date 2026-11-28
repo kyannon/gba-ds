@@ -8,8 +8,9 @@
  * them can go missing. It also checks the largest block second_state_max_size
  * gives room for, that profiles_shutdown can be called with nothing running,
  * twice, the logo's file name, that the logo queue runs again after
- * logo_shutdown, what second_state_save gives after a load, and that a block
- * second_close finds still waiting isn't the next game's. */
+ * logo_shutdown, what second_state_save gives after a load, that a block
+ * second_close finds still waiting isn't the next game's, and that
+ * emu_frame_aside leaves the HUD split's state for the next frame. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -27,13 +28,59 @@
 #error "SDL reached the second-screen module"
 #endif
 
+/* emu_frame_aside on a game with the HUD split and its band on (a ROM written
+ * to TMPDIR that turns the screen on and waits: DISPCNT 0, then b .): a grab
+ * asked for isn't done into its buffer, and the next emu_frame does all of
+ * it; the band's rows and Emu.frames are as before. NULL, or what went
+ * wrong. */
+static const char* aside_check(void) {
+	static uint32_t hudPx[GBA_W * GBA_H], grab[GBA_W * GBA_H];
+	static Emu e;
+	static const uint32_t code[] = { 0xE3A00301, 0xE3A01000, 0xE1C010B0, 0xEAFFFFFE }; /* mov r0, #0x4000000; mov r1, #0; strh r1, [r0]; b . */
+	uint8_t rom[0x200] = { 0x2E, 0x00, 0x00, 0xEA }; /* b 0x080000C0 */
+	char path[600];
+	const char* tmp = getenv("TMPDIR");
+	rom[0xB2] = 0x96;
+	for (size_t i = 0; i < sizeof(code) / sizeof(code[0]); ++i)
+		for (int b = 0; b < 4; ++b) rom[0xC0 + i * 4 + b] = (uint8_t) (code[i] >> (8 * b));
+	snprintf(path, sizeof(path), "%s/gbads-module-check-%d.gba", tmp && tmp[0] ? tmp : "/tmp", (int) getpid());
+	FILE* f = fopen(path, "wb");
+	bool wrote = f && fwrite(rom, 1, sizeof(rom), f) == sizeof(rom);
+	if (f) wrote &= !fclose(f);
+	bool opened = wrote && emu_open(&e, path, NULL, false);
+	remove(path);
+	if (!opened) return "a test ROM didn't run";
+	const char* why = NULL;
+	int y0, y1;
+	emu_hud_split(&e, true, 1, NULL, 0, hudPx);
+	emu_frame(&e, 0); /* (the first frame starts part way down the screen) */
+	emu_hud_band(true, false, false); /* (no rows yet: 0, -1) */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) grab[i] = 0x12345678;
+	emu_hud_grab(&e, 1, grab);
+	emu_write16(&e, 0x05000000, 0x001F); /* (a new backdrop colour: every line drawn again) */
+	unsigned long frames = e.frames;
+	emu_frame_aside(&e, 0);
+	bool rows = emu_hud_band_rows(&y0, &y1) || y0 || y1 != -1;
+	if (e.frames != frames) why = "counted in Emu.frames";
+	else if (emu_hud_grabbed() || grab[0] != 0x12345678) why = "did the grab asked for the next frame";
+	else if (rows) why = "changed the band's last rows";
+	else {
+		emu_frame(&e, 0);
+		if (!emu_hud_grabbed() || grab[0] == 0x12345678 || grab[GBA_W * GBA_H - 1] == 0x12345678) why = "left no grab, or not all of it, for the next frame";
+	}
+	emu_hud_band(false, false, false);
+	emu_hud_split(&e, false, 0, NULL, 0, hudPx);
+	emu_close(&e);
+	return why;
+}
+
 int main(void) {
 	const void* calls[] = {
 		(const void*) second_open, (const void*) second_drop, (const void*) second_step, (const void*) second_close,
 		(const void*) second_new_subject, (const void*) second_state_save, (const void*) second_state_load,
 		(const void*) second_state_max_size,
 		(const void*) second_idle_picture, (const void*) logo_draw,
-		(const void*) second_run_frame, (const void*) second_game_pieces, (const void*) second_frame_start,
+		(const void*) second_run_frame, (const void*) second_game_pieces, (const void*) emu_frame_aside, (const void*) second_frame_start,
 		(const void*) second_shown, (const void*) second_jump, (const void*) second_state_loaded,
 		(const void*) second_restarted, (const void*) second_logo_changed, (const void*) second_game_start,
 		(const void*) second_loop_start, (const void*) emu_set_sync_work,
@@ -170,6 +217,10 @@ int main(void) {
 	if (got[0] != 12 || hud.mapTitleN) {
 		printf("module-check: a block loaded before second_close came back in the next game (%zu bytes saved, %d title rows)\n", got[0],
 		       hud.mapTitleN);
+		return 1;
+	}
+	if ((why = aside_check())) {
+		printf("module-check: emu_frame_aside %s\n", why);
 		return 1;
 	}
 	int n = 0;

@@ -2214,6 +2214,27 @@ bool emu_hud_grabbed(void) {
 	return g;
 }
 
+void emu_frame_aside(Emu* e, uint32_t keys) {
+	static uint32_t asideGrab[GBA_W * GBA_H];
+	unsigned long frames = e->frames;
+	uint32_t* grabBuf = split.grabBuf;
+	unsigned grabMask = split.grabMask;
+	uint16_t grabCnt = split.grabCnt;
+	bool grabbed = split.grabbed;
+	int bandY0 = lastBandY0, bandY1 = lastBandY1;
+	uint16_t normal[4];
+	memcpy(normal, bandNormal, sizeof(normal));
+	if (grabBuf) split.grabBuf = asideGrab; /* (done here as the next frame will do it, into a buffer of its own) */
+	emu_frame(e, keys);
+	e->frames = frames;
+	/* (the HUD renderer draws only the lines that changed: those it drew
+	 * into that buffer are drawn again into the real one) */
+	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed;
+	lastBandY0 = bandY0, lastBandY1 = bandY1;
+	memcpy(bandNormal, normal, sizeof(normal));
+}
+
 /* ---------------------------------------------------------------- cheats */
 
 void emu_cheats_clear(Emu* e) {

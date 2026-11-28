@@ -129,6 +129,14 @@ float emu_rumble_level(const Emu* e);
 /* The same without drawing it (e->fb keeps the last picture): for waits on
  * a hidden copy. */
 void emu_frame_blind(Emu* e, uint32_t keys);
+/* A frame the second-screen module won't step (a libretro frontend's
+ * speculative frame or replay, whose state is thrown away or run again):
+ * emu_frame, with what the HUD split carries from one frame to the next as
+ * it was before it (a one-frame grab asked for, done into a buffer of its
+ * own and still asked for; whether one was done; the band's last rows and
+ * the layers' settings outside it), and Emu.frames too, so the next frame
+ * run with emu_frame sees what it would have without this one. */
+void emu_frame_aside(Emu* e, uint32_t keys);
 /* the cartridge has a sun sensor (Boktai) */
 /* background work on the caller's thread (map captures, logo extraction, the
  * profiles' workers, the climb copy's pictures waited for): exact runs.
