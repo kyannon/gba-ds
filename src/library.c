@@ -832,6 +832,11 @@ static void free_brand(void) {
 }
 
 /* Draws built-in image `id` at height h with its top-left at x, y; returns the width drawn. */
+/* How far GBA DS's logo, drawn h tall, is raised on the game list's other screen so the top of its
+ * white lettering (34 rows into the 192 of BRAND_LOGO's picture: tools/make_brand.py) is level with the
+ * game's name's capitals at the margin (GEN-25, the owner's request); the GitHub link under it goes up
+ * with it. */
+static int brand_lift(int h) { return h * 34 / 192; }
 static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
 	int w = brandW[id] * h / brandH[id];
@@ -1153,10 +1158,10 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	float px = ui_px(scr);
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 	load_brand();
-	int m = px * 6, headH = px * 21;
-	int ourW = draw_brand(scr, BRAND_LOGO, m, m, headH);
+	int m = px * 6, headH = px * 21, lift = brand_lift(headH);
+	int ourW = draw_brand(scr, BRAND_LOGO, m, m - lift, headH);
 	int vpx = SDL_max(1, px / 2);
-	pix_line(scr, m + px * 2, m + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
+	pix_line(scr, m + px * 2, m - lift + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
 	/* the path at the bottom under its rule, as on the preview */
 	path_size(cfg->romPath);
 	int pathH = path_block_h(scr), rowBottom = r.h - px * 4;
@@ -1222,14 +1227,14 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 	/* our logo top left, the game's own logo top right, both the same height */
 	int m = px * 6;
-	int headH = px * 21;
-	int ourW = draw_brand(scr, BRAND_LOGO, m, m, headH);
+	int headH = px * 21, lift = brand_lift(headH);
+	int ourW = draw_brand(scr, BRAND_LOGO, m, m - lift, headH);
 	{
 		/* where to find us, under our logo, as the version number is drawn
 		 * (the quick bar's pixel font; without https://, so it stays clear
 		 * of a wide game logo on the right) */
 		int vpx = SDL_max(1, px / 2);
-		pix_line(scr, m + px * 2, m + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
+		pix_line(scr, m + px * 2, m - lift + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
 	}
 
 	/* the selected game's path at the bottom (Settings > System, GEN-21), the hints above it */
