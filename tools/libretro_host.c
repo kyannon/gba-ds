@@ -61,6 +61,13 @@
  *                          again on the keys they had (REPLAY, hidden), each
  *                          after a save; never back past a load, a reset, a
  *                          cheat, an option or the run's start
+ *   --mode rewind=K        RetroArch's rewind (state_manager.c), K (1 to 300)
+ *                          states: each frame's state saved before it
+ *                          (NORMAL) into a ring of K and the frame run; for
+ *                          K frames after each --rewind-at, no save: the
+ *                          newest state in the ring taken off it and loaded,
+ *                          and the frame run, kept, shown and heard; with the
+ *                          ring run out, the oldest reached loaded again
  *   --mode second=N        RetroArch's run-ahead with a second instance
  *                          (runahead.c), N (1 to 12) frames ahead: a copy of
  *                          CORE.so (OUT_DIR/copy/gba_ds_libretro_copy.so)
@@ -78,10 +85,11 @@
  *                          taken of both
  *   --compare DIR          trace.txt, every NAME.second / NAME.game and
  *                          game.srm the same as DIR's (another run's OUT_DIR),
- *                          and frames.txt in the plain, serialize and netplay
- *                          modes (not with preemptive=N, whose keys take effect
- *                          frames early, nor second=N, whose frames shown are
- *                          the copy's: by design); with runahead=N
+ *                          and frames.txt in the plain, serialize, netplay
+ *                          and rewind modes (not with preemptive=N, whose
+ *                          keys take effect frames early, nor second=N, whose
+ *                          frames shown are the copy's: by design); with
+ *                          runahead=N
  *                          T2c instead: the second screen's half shown at
  *                          frame t (kind, dim, picture, views) is DIR's at t,
  *                          and the game's half shown at frame t is DIR's
@@ -118,6 +126,8 @@
  *   --dump-state FRAME:FILE[:same-instance]  the bytes of a retro_serialize
  *                                 (NORMAL, or RUNAHEAD_SAME_INSTANCE) into
  *                                 FILE, before anything else at that frame
+ *   --rewind-at FRAME             rewind=K: the rewind key held for the next
+ *                                 K frames
  * An action whose frame the run doesn't reach fails ("at: ...").
  *
  * Checks: T4 at each shot, the frame against the one NAME.second and
@@ -129,12 +139,14 @@
  * frame's share of the sample rate in force for it (SET_SYSTEM_AV_INFO
  * changes it); in the modes that save states, a retro_serialize_size
  * that stays the one first given ("size: ...") and states saved and loaded
- * ("runahead: ...", "netplay: ..."); with --map-by, the map ("map-by: ...");
+ * ("runahead: ...", "netplay: ...", "rewind: ..."); with --map-by, the map
+ * ("map-by: ...");
  * with second=N, after each load or reset once the copy is made, the copy's
  * trace: after the first frame_start since it next loaded a state, jump,
  * loaded STATE BLOCK n and new_subject (a load) or jump and restarted (a
  * reset), BLOCK the bytes of the block the first core's trace named at that
- * load ("copy: ...").
+ * load, and each copy's startup load naming a block when the first core's
+ * latest load did ("copy: ...").
  *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
  * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
@@ -169,6 +181,7 @@
 #define HOST_AHEAD_MAX 12        /* RetroArch's MAX_RUNAHEAD_FRAMES */
 #define HOST_ROLLBACK_MAX 60     /* netplay's NETPLAY_MAX_STALL_FRAMES */
 #define HOST_ROLLBACK_EVERY 30   /* (netplay=N: frames between rollbacks) */
+#define HOST_REWIND_MAX 300      /* (rewind=K: 5 s of states, about 3.5 MB each) */
 #define HOST_RZIP_CHUNK 131072u  /* rzip_stream.h's RZIP_DEFAULT_CHUNK_SIZE */
 
 /* a core's entry points (core: the one loaded; copy: run-ahead's second
@@ -207,11 +220,11 @@ typedef struct {
 static HostCore core, copy;
 
 /* the frontend's options */
-enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD, MODE_PREEMPTIVE, MODE_NETPLAY, MODE_SECOND };
+enum { MODE_PLAIN, MODE_SERIALIZE, MODE_RUNAHEAD, MODE_PREEMPTIVE, MODE_NETPLAY, MODE_SECOND, MODE_REWIND };
 static struct {
 	long frames; /* (-1: no limit) */
 	const char* script;
-	int mode, ahead;     /* (ahead: runahead's, preemptive's, netplay's or second's N) */
+	int mode, ahead;     /* (ahead: runahead's, preemptive's, netplay's or second's N, rewind's K) */
 	const char* compare; /* --compare DIR */
 	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign;
 	long mapBy;     /* --map-by FRAME (0: none) */
@@ -223,7 +236,8 @@ static struct {
 /* the --*-at actions, in the order given */
 typedef struct {
 	long frame;
-	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at, 'l' --load-at, 'w' --expect-wram, 'd' --dump-state */
+	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at, 'l' --load-at, 'w' --expect-wram, 'd' --dump-state,
+	                  * 'b' --rewind-at */
 	const char* arg; /* KEY=VALUE, NAME, CODE, FILE or OFFSET:HEX */
 	unsigned index;  /* (a cheat's) */
 	size_t offset;   /* (--expect-wram's, and the byte) */
@@ -271,6 +285,13 @@ typedef struct {
 } HostCopyCheck;
 static HostCopyCheck* copyChecks;
 static size_t copyCheckN;
+/* and the copy made last (at frame copyMadeAt, the first core's trace then
+ * copyMadeTraceAt bytes long): its startup load names a block if the first
+ * core's latest load did (copyStartsWanted such copies, copyStartsChecked
+ * passed) */
+static long copyMadeAt, copyMadeTraceAt;
+static bool copyStartPending;
+static int copyStartsWanted, copyStartsChecked;
 static const char* corePath;
 static struct retro_game_info game;
 static uint8_t* testCfg; /* the settings the core took (retro_gbads_test_config), for the copy */
@@ -284,6 +305,12 @@ static int aheadSlots = 1;
 static long kept;                           /* preemptive: frames run since a load or a reset */
 static uint32_t keyRing[HOST_ROLLBACK_MAX]; /* netplay: each frame's keys, in its state's slot */
 static long replays, replayed;              /* preemptive, netplay: replays, and the frames they ran */
+/* rewind: the slot the next state goes in, the states kept, the frames
+ * each was saved after, the slot last loaded (-1: none since a save), the
+ * frames the rewind key is still held, the frames run back and the
+ * earliest state they loaded */
+static int rewindNext, rewindKept, rewindLast = -1;
+static long rewindFrom[HOST_REWIND_MAX], rewindLeft, rewound, rewindEarliest = -1;
 static long mapFrom, mapAt; /* --map-by: the last load or reset before it, and the first map shown after */
 static bool rgb565;         /* a --foreign core's frames are RGB565 */
 /* the frames after which a load, a reset, a cheat or an option changed the
@@ -304,10 +331,11 @@ static int optionN;
 static bool optionsUpdated; /* GET_VARIABLE_UPDATE: a value changed since the core last read one */
 static unsigned inputDescriptors;
 
-/* SET_VIDEO_VIEWS: the map now, how many calls came, and whether the last was refused */
+/* SET_VIDEO_VIEWS: the map now, how many calls came, and whether the last was refused;
+ * whether each core (the first, the copy) has sent a frame since it was made */
 static struct retro_video_view viewMap[RETRO_VIDEO_VIEWS_MAX];
 static unsigned viewN, viewCalls;
-static bool viewRefused;
+static bool viewRefused, viewSeen[2];
 
 static uint32_t swfb[HOST_W * HOST_H];
 static uint32_t* frame; /* the last frame the core sent (frameW x frameH), up to av_info's largest */
@@ -608,14 +636,14 @@ static void host_check_views(void) {
 		{ 0, HOST_H / 2, HOST_W, HOST_H / 2, 1, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
 	};
 	static unsigned callsBefore;
-	static bool seen[2], told; /* (the first core's, the copy's) */
+	static bool told;
 	const char* why = NULL;
 	if (viewCalls != callsBefore && viewRefused) why = "the last SET_VIDEO_VIEWS refused";
 	else if (opt.views && viewCalls == callsBefore) why = "no SET_VIDEO_VIEWS before it";
 	else if (opt.views && (viewN != 2 || memcmp(viewMap, two, sizeof(two)))) why = "not the two screens' views";
-	else if (!opt.views && !seen[inCopy] && (viewCalls - callsBefore != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
-	else if (!opt.views && seen[inCopy] && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
-	callsBefore = viewCalls, seen[inCopy] = true;
+	else if (!opt.views && !viewSeen[inCopy] && (viewCalls - callsBefore != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
+	else if (!opt.views && viewSeen[inCopy] && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
+	callsBefore = viewCalls, viewSeen[inCopy] = true;
 	if (why && !told) told = true, host_fail("T4 views: frame %ld: %s", frameNo + 1, why);
 }
 
@@ -653,6 +681,7 @@ static int16_t host_input_state(unsigned port, unsigned device, unsigned index, 
 
 static void host_due(bool shots);
 static void host_dumps(void);
+static void host_game_changed(char what);
 static bool host_copy_create(void);
 static void host_copy_destroy(void);
 static void host_copy_check(void);
@@ -663,8 +692,14 @@ static void host_jumped(void) {
 	if (grown) jumps = grown, jumps[jumpN++] = frameNo;
 }
 
-/* a state saved as RetroArch's run-ahead, preemptive frames and netplay save
- * one: in context c, into slot's retro_serialize_size bytes as first given */
+/* what a mode that saves states calls itself in its failures */
+static const char* host_ahead_name(void) {
+	return opt.mode == MODE_NETPLAY ? "netplay" : opt.mode == MODE_REWIND ? "rewind" : "runahead";
+}
+
+/* a state saved as RetroArch's run-ahead, preemptive frames, netplay and
+ * rewind save one: in context c, into slot's retro_serialize_size bytes as
+ * first given */
 static bool host_ahead_save(int slot, enum retro_savestate_context c) {
 	static bool toldSize, told;
 	size_t n = core.serializeSize();
@@ -675,7 +710,7 @@ static bool host_ahead_save(int slot, enum retro_savestate_context c) {
 	bool ok = aheadSize && core.serialize(aheadState + (size_t) slot * aheadSize, aheadSize);
 	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
 	if (!ok && !told)
-		told = true, host_fail("%s: frame %ld: retro_serialize of %zu bytes failed", opt.mode == MODE_NETPLAY ? "netplay" : "runahead", frameNo + 1, aheadSize);
+		told = true, host_fail("%s: frame %ld: retro_serialize of %zu bytes failed", host_ahead_name(), frameNo + 1, aheadSize);
 	return ok;
 }
 static bool host_ahead_load(int slot, enum retro_savestate_context c) {
@@ -684,7 +719,7 @@ static bool host_ahead_load(int slot, enum retro_savestate_context c) {
 	bool ok = aheadSize && core.unserialize(aheadState + (size_t) slot * aheadSize, aheadSize);
 	context = RETRO_SAVESTATE_CONTEXT_NORMAL;
 	if (!ok && !told)
-		told = true, host_fail("%s: frame %ld: retro_unserialize of %zu bytes failed", opt.mode == MODE_NETPLAY ? "netplay" : "runahead", frameNo + 1, aheadSize);
+		told = true, host_fail("%s: frame %ld: retro_unserialize of %zu bytes failed", host_ahead_name(), frameNo + 1, aheadSize);
 	return ok;
 }
 
@@ -772,6 +807,34 @@ static void host_netplay(void) {
 	keys = now;
 }
 
+/* RetroArch's rewind (state_manager.c), K states: each frame's state saved
+ * before it (NORMAL: content_serialize_state_rewind) into the ring and the
+ * frame run. While the rewind key is held (--rewind-at), no save: the
+ * newest state kept taken off the ring and loaded, then the frame run on
+ * this frame's keys, kept, shown and heard; with none left, the last one
+ * loaded again ("rewind reached the end"). Each load is a load as
+ * --map-by sees it. */
+static void host_rewind(void) {
+	const enum retro_savestate_context c = RETRO_SAVESTATE_CONTEXT_NORMAL;
+	if (!rewindLeft) {
+		if (host_ahead_save(rewindNext, c)) {
+			rewindFrom[rewindNext] = frameNo, rewindLast = -1;
+			rewindNext = (rewindNext + 1) % opt.ahead;
+			if (rewindKept < opt.ahead) ++rewindKept;
+		}
+		core.run();
+		return;
+	}
+	--rewindLeft, ++rewound;
+	if (rewindKept) rewindNext = (rewindNext + opt.ahead - 1) % opt.ahead, --rewindKept, rewindLast = rewindNext;
+	if (rewindLast >= 0 && host_ahead_load(rewindLast, c)) {
+		if (rewindEarliest < 0 || rewindFrom[rewindLast] < rewindEarliest) rewindEarliest = rewindFrom[rewindLast];
+		host_jumped();
+		host_game_changed('l');
+	}
+	core.run();
+}
+
 static long host_file_size(const char* path) {
 	struct stat st;
 	return stat(path, &st) ? 0 : (long) st.st_size;
@@ -846,6 +909,7 @@ static void host_frame(uint32_t k) {
 	else if (opt.mode == MODE_PREEMPTIVE) host_preemptive();
 	else if (opt.mode == MODE_NETPLAY) host_netplay();
 	else if (opt.mode == MODE_SECOND) host_second();
+	else if (opt.mode == MODE_REWIND) host_rewind();
 	else {
 		core.run();
 		if (opt.mode == MODE_SERIALIZE && host_ahead_save(0, RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE))
@@ -1078,7 +1142,7 @@ static void host_reset(void) {
 
 static const char* host_at_name(char what) {
 	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : what == 'l' ? "load" : what == 'w' ? "expect-wram" :
-	       what == 'd' ? "dump-state" : "reset";
+	       what == 'd' ? "dump-state" : what == 'b' ? "rewind" : "reset";
 }
 
 /* The --*-at actions due now (frameNo frames run): the shots (of the frame
@@ -1093,6 +1157,7 @@ static void host_due(bool shots) {
 		else if (a->what == 'c') core.cheatSet(a->index, true, a->arg), host_jumped();
 		else if (a->what == 'l') host_load(a->arg);
 		else if (a->what == 'w') host_expect_wram(a->offset, a->byte);
+		else if (a->what == 'b') rewindLeft = opt.ahead;
 		else host_reset();
 		if (a->what == 'c') printf("libretro-host: after frame %ld: cheat %u %s\n", frameNo, a->index, a->arg);
 		else if (a->what != 's') printf("libretro-host: after frame %ld: %s %s\n", frameNo, host_at_name(a->what), a->arg ? a->arg : "");
@@ -1103,9 +1168,10 @@ static void host_due(bool shots) {
 static bool host_parse_at(char what, const char* v) {
 	char* end;
 	long f = v ? strtol(v, &end, 10) : -1;
-	if (!v || atN == HOST_AT_MAX || f < 0 || end == v || (what == 'r' ? *end != 0 : *end != ':' || !end[1])) return false;
+	bool bare = what == 'r' || what == 'b'; /* (FRAME alone) */
+	if (!v || atN == HOST_AT_MAX || f < 0 || end == v || (bare ? *end != 0 : *end != ':' || !end[1])) return false;
 	HostAt* a = &at[atN];
-	*a = (HostAt) { f, what, what == 'r' ? NULL : end + 1 };
+	*a = (HostAt) { f, what, bare ? NULL : end + 1 };
 	if (what == 'o' && !strchr(a->arg, '=')) return false;
 	if (what == 'c') {
 		unsigned long index = strtoul(a->arg, &end, 10);
@@ -1128,13 +1194,13 @@ static bool host_parse_at(char what, const char* v) {
 	return true;
 }
 
-/* --mode's plain, serialize, runahead=N, preemptive=N, netplay=N or second=N */
+/* --mode's plain, serialize, runahead=N, preemptive=N, netplay=N, second=N or rewind=K */
 static bool host_parse_mode(const char* v) {
 	static const struct {
 		const char* name;
 		int mode, max;
 	} withN[] = { { "runahead=", MODE_RUNAHEAD, HOST_AHEAD_MAX }, { "preemptive=", MODE_PREEMPTIVE, HOST_AHEAD_MAX }, { "netplay=", MODE_NETPLAY, HOST_ROLLBACK_MAX },
-		          { "second=", MODE_SECOND, HOST_AHEAD_MAX } };
+		          { "second=", MODE_SECOND, HOST_AHEAD_MAX }, { "rewind=", MODE_REWIND, HOST_REWIND_MAX } };
 	if (!strcmp(v, "plain")) opt.mode = MODE_PLAIN;
 	else if (!strcmp(v, "serialize")) opt.mode = MODE_SERIALIZE;
 	else {
@@ -1424,7 +1490,7 @@ static bool host_compare_srm(const char* dir) {
 }
 
 /* --compare: the trace, the shots and game.srm; frames.txt too where the
- * same frames are shown (plain, serialize, netplay), else T2c */
+ * same frames are shown (plain, serialize, netplay, rewind), else T2c */
 static void host_compare(const char* dir) {
 	long lines = host_compare_lines(dir, "trace.txt");
 	int files = host_compare_shots(dir);
@@ -1443,11 +1509,11 @@ static void host_compare(const char* dir) {
 static int host_usage(const char* me) {
 	fprintf(stderr,
 	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N]\n"
-	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N|second=N] [--compare DIR]\n"
+	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N|second=N|rewind=K] [--compare DIR]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
 	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--drop-copy-every N] [--foreign] [--option-at FRAME:KEY=VALUE]...\n"
 	        "       [--shot-at FRAME:NAME]... [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
-	        "       [--expect-wram FRAME:OFFSET:HEX]... [--dump-state FRAME:FILE[:same-instance]]...\n",
+	        "       [--expect-wram FRAME:OFFSET:HEX]... [--dump-state FRAME:FILE[:same-instance]]... [--rewind-at FRAME]...\n",
 	        me);
 	return 2;
 }
@@ -1677,6 +1743,9 @@ static bool host_copy_create(void) {
 	copy.setInputState(host_input_state);
 	copy.setControllerPortDevice(0, RETRO_DEVICE_JOYPAD);
 	copyWait = 0, copyResync = true, ++copyMade;
+	viewSeen[1] = false;
+	snprintf(tmp, sizeof(tmp), "%s/trace.txt", outDir);
+	copyMadeAt = frameNo + 1, copyMadeTraceAt = host_file_size(tmp), copyStartPending = true;
 	printf("libretro-host: frame %ld: the second instance made (%s)\n", frameNo + 1, so);
 	return true;
 }
@@ -1712,12 +1781,31 @@ static bool host_trace_line(FILE* f, char* line, size_t n) {
  * made, the copy's trace, after its first frame_start since it next loaded
  * a state, has jump, loaded STATE BLOCK n and new_subject (a load), or jump
  * and restarted (a reset) (logo_changed aside); and a load's BLOCK is the
- * bytes of the one the first core's trace named at that load. Run on the
- * copy's checks so far, before it is dropped and at the end. */
+ * bytes of the one the first core's trace named at that load. And the
+ * copy's startup load (before its first frame_start) names a block if the
+ * first core's latest load before the copy was made did. Run on the copy's
+ * checks so far, before it is dropped and at the end. */
 static void host_copy_check(void) {
 	static const char* const wantLoad[] = { "jump", "loaded ", "new_subject" }, * const wantReset[] = { "jump", "restarted" };
 	char line[1024], got[3][1024], path[PATH_MAX + 300], cblock[260], pblock[260];
 	long checked = 0;
+	if (copyStartPending) {
+		FILE* f = host_trace_at(outDir, 0);
+		pblock[0] = cblock[0] = 0;
+		while (f && ftell(f) < copyMadeTraceAt && host_trace_line(f, line, sizeof(line))) sscanf(line, "loaded %*s %259s", pblock);
+		if (f) fclose(f);
+		f = host_trace_at(copyDir, 0);
+		while (!cblock[0] && host_trace_line(f, line, sizeof(line)) && strcmp(line, "frame_start")) sscanf(line, "loaded %*s %259s", cblock);
+		if (f) fclose(f);
+		copyStartPending = false;
+		if (pblock[0] && strcmp(pblock, "-")) {
+			++copyStartsWanted;
+			if (cblock[0] && strcmp(cblock, "-")) ++copyStartsChecked;
+			else
+				host_fail("copy: the copy made at frame %ld: its startup load names no block (%s), the first core's latest load %s", copyMadeAt,
+				          cblock[0] ? cblock : "none before its first frame_start", pblock);
+		}
+	}
 	for (size_t i = 0; i < copyCheckN; ++i) {
 		const HostCopyCheck* c = &copyChecks[i];
 		const char* what = c->what == 'l' ? "load" : "reset";
@@ -1796,6 +1884,7 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--load-at") && host_parse_at('l', v)) ++i;
 		else if (!strcmp(a, "--expect-wram") && host_parse_at('w', v)) ++i;
 		else if (!strcmp(a, "--dump-state") && host_parse_at('d', v)) ++i;
+		else if (!strcmp(a, "--rewind-at") && host_parse_at('b', v)) ++i;
 		else if (!strcmp(a, "--rzip")) opt.rzip = true;
 		else if (!strcmp(a, "--foreign")) opt.foreign = true;
 		else if (!strcmp(a, "--map-by") && v && (opt.mapBy = strtol(v, &end, 10)) >= 1 && !*end) ++i;
@@ -1818,11 +1907,16 @@ int main(int argc, char** argv) {
 		fprintf(stderr, "libretro-host: --drop-copy-every: only with --mode second=N\n");
 		return 2;
 	}
+	for (int i = 0; i < atN; ++i)
+		if (at[i].what == 'b' && opt.mode != MODE_REWIND) {
+			fprintf(stderr, "libretro-host: --rewind-at: only with --mode rewind=K\n");
+			return 2;
+		}
 	if (opt.mapBy && opt.foreign) {
 		fprintf(stderr, "libretro-host: --map-by: not with --foreign (no test hooks)\n");
 		return 2;
 	}
-	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY) aheadSlots = opt.ahead;
+	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY || opt.mode == MODE_REWIND) aheadSlots = opt.ahead;
 	corePath = pos[0];
 	const char* romPath = pos[1];
 	const char* traceDir = strcmp(pos[2], "-") ? pos[2] : NULL;
@@ -1915,6 +2009,9 @@ int main(int argc, char** argv) {
 	else if (opt.mapBy) printf("libretro-host: map-by: a map shown at frame %ld (the last load or reset before frame %ld: after frame %ld)\n", mapAt, opt.mapBy, mapFrom);
 	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY)
 		printf("libretro-host: %s: %ld replays, %ld frames run again\n", opt.mode == MODE_NETPLAY ? "netplay" : "preemptive", replays, replayed);
+	if (opt.mode == MODE_REWIND && rewindEarliest >= 0)
+		printf("libretro-host: rewind: %ld frames run back, the earliest from the state after frame %ld\n", rewound, rewindEarliest);
+	else if (opt.mode == MODE_REWIND) printf("libretro-host: rewind: %ld frames run back, no state loaded\n", rewound);
 	if (framesShown) { /* (the sound: each frame's share of the rate then, within 2%) */
 		double want = audioWant / framesShown, got = (double) audioFrames / framesShown;
 		if (!audioFrames || fabs(got - want) > want * 0.02)
@@ -1928,8 +2025,8 @@ int main(int argc, char** argv) {
 	host_extract_remove();
 	if (opt.mode == MODE_SECOND) {
 		host_copy_check();
-		printf("libretro-host: copy: made %d times, %ld states loaded into it; %ld of %ld loads and resets checked\n", copyMade, copyLoads,
-		       copyChecksPassed, copyChecksMade);
+		printf("libretro-host: copy: made %d times, %ld states loaded into it; %ld of %ld loads and resets checked; %d of %d started with a block\n",
+		       copyMade, copyLoads, copyChecksPassed, copyChecksMade, copyStartsChecked, copyStartsWanted);
 	}
 	free((void*) game.data);
 	free(testCfg);
