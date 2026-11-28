@@ -114,6 +114,16 @@
  *   --foreign              a core without the test hooks (mGBA's): no trace, no
  *                          T4 or its views, kind -1 in frames.txt; its frames
  *                          may be RGB565
+ *   --rtc FILE             FILE (a 48-byte .rtc) into the core's
+ *                          RETRO_MEMORY_RTC after the load, as RetroArch loads
+ *                          a .rtc, the cartridge clock held at FILE's time
+ *                          (GBADS_RTC_FIXED); the clock comes out as
+ *                          OUT_DIR/game.rtc. It must come back as FILE latched
+ *                          it, its current registers the latched ones (the
+ *                          game wrote it back with its save), and the save RAM
+ *                          must begin with those registers as the game read
+ *                          them (tools/make_gb_test_rom.py's clock ROM copies
+ *                          them there) ("rtc: ...")
  * Once FRAME frames have run (0: before the first), any number of times:
  *   --option-at FRAME:KEY=VALUE   a core option changed (before the next frame)
  *   --shot-at FRAME:NAME          a shot, as a trace's or a script's
@@ -226,6 +236,7 @@ static struct {
 	const char* script;
 	int mode, ahead;     /* (ahead: runahead's, preemptive's, netplay's or second's N, rewind's K) */
 	const char* compare; /* --compare DIR */
+	const char* rtc;     /* --rtc FILE */
 	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign;
 	long mapBy;     /* --map-by FRAME (0: none) */
 	long dropEvery; /* --drop-copy-every N (0: never) */
@@ -1236,6 +1247,41 @@ static void host_write_srm(void) {
 	else host_fail("srm: can't write %s", path);
 }
 
+/* --rtc: FILE's bytes (mGBA's GBMBCRTCSaveBuffer: the current and the
+ * latched registers as u32s, then the time they were latched) */
+#define HOST_RTC_N 48
+static uint8_t* rtcIn;
+
+/* --rtc: the core's clock as OUT_DIR/game.rtc, as RetroArch writes a .rtc
+ * before it unloads the game; held still, FILE's latched registers, now the
+ * current ones too, and FILE's time; the save RAM beginning with those
+ * registers */
+static void host_write_rtc(void) {
+	char path[PATH_MAX + 16];
+	const uint8_t* m = core.getMemoryData(RETRO_MEMORY_RTC);
+	const uint8_t* s = core.getMemoryData(RETRO_MEMORY_SAVE_RAM);
+	size_t sn = core.getMemorySize(RETRO_MEMORY_SAVE_RAM);
+	uint8_t want[HOST_RTC_N];
+	if (!m || core.getMemorySize(RETRO_MEMORY_RTC) != HOST_RTC_N) return; /* (said at the load) */
+	snprintf(path, sizeof(path), "%s/game.rtc", outDir);
+	FILE* f = fopen(path, "wb");
+	bool ok = f && fwrite(m, 1, HOST_RTC_N, f) == HOST_RTC_N;
+	if (f) ok &= !fclose(f);
+	if (!ok) host_fail("rtc: can't write %s", path);
+	memcpy(want, rtcIn + 20, 20), memcpy(want + 20, rtcIn + 20, 28);
+	for (int i = 0; i < HOST_RTC_N; ++i)
+		if (m[i] != want[i]) {
+			host_fail("rtc: game.rtc byte %d is %02X, not %02X", i, m[i], want[i]);
+			return;
+		}
+	for (int i = 0; i < 5; ++i)
+		if (!s || (size_t) i >= sn || s[i] != rtcIn[20 + 4 * i]) {
+			host_fail("rtc: save RAM byte %d is %02X, not the clock's register %02X", i, s && (size_t) i < sn ? s[i] : 0, rtcIn[20 + 4 * i]);
+			return;
+		}
+	printf("libretro-host: rtc: game.rtc, the clock as it went in, latched, and the game read it\n");
+}
+
 /* the core's own lines in an app trace: the core makes them itself */
 static bool host_core_line(const char* line) {
 	static const char* own[] = { "game_start", "open", "loop_start", "frame_start", "logo_changed", "jump", "new_subject", "step", "drop", "close" };
@@ -1511,7 +1557,8 @@ static int host_usage(const char* me) {
 	        "usage: %s CORE.so ROM TRACE_DIR|- OUT_DIR [SAVE] [--script FILE] [--frames N]\n"
 	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N|second=N|rewind=K] [--compare DIR]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
-	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--drop-copy-every N] [--foreign] [--option-at FRAME:KEY=VALUE]...\n"
+	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--drop-copy-every N] [--foreign] [--rtc FILE]\n"
+	        "       [--option-at FRAME:KEY=VALUE]...\n"
 	        "       [--shot-at FRAME:NAME]... [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
 	        "       [--expect-wram FRAME:OFFSET:HEX]... [--dump-state FRAME:FILE[:same-instance]]... [--rewind-at FRAME]...\n",
 	        me);
@@ -1695,6 +1742,28 @@ static bool host_save_ram(const char* path) {
 	}
 	free(b);
 	return b != NULL;
+}
+
+/* --rtc FILE read, its time the cartridge clock's (GBADS_RTC_FIXED: the core
+ * reads it at the load) */
+static bool host_read_rtc(const char* path) {
+	size_t n = 0;
+	char t[32];
+	rtcIn = host_read_file(path, &n);
+	if (!rtcIn || n != HOST_RTC_N) {
+		fprintf(stderr, "libretro-host: --rtc %s: not a %d-byte clock\n", path, HOST_RTC_N);
+		return false;
+	}
+	snprintf(t, sizeof(t), "%llu", (unsigned long long) le32(rtcIn + 40) | (unsigned long long) le32(rtcIn + 44) << 32);
+	return !setenv("GBADS_RTC_FIXED", t, 1);
+}
+
+/* --rtc: FILE into the core's clock, as RetroArch loads a .rtc */
+static void host_rtc(const char* path) {
+	uint8_t* m = core.getMemoryData(RETRO_MEMORY_RTC);
+	size_t mn = core.getMemorySize(RETRO_MEMORY_RTC);
+	if (!m || mn != HOST_RTC_N) host_fail("rtc: the core's clock (RETRO_MEMORY_RTC) is %zu bytes, not %d", m ? mn : 0, HOST_RTC_N);
+	else memcpy(m, rtcIn, HOST_RTC_N), printf("libretro-host: %s: %d bytes into the core's clock\n", path, HOST_RTC_N);
 }
 
 /* ---- second=N: the copy */
@@ -1887,6 +1956,7 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--rewind-at") && host_parse_at('b', v)) ++i;
 		else if (!strcmp(a, "--rzip")) opt.rzip = true;
 		else if (!strcmp(a, "--foreign")) opt.foreign = true;
+		else if (!strcmp(a, "--rtc") && v) opt.rtc = v, ++i;
 		else if (!strcmp(a, "--map-by") && v && (opt.mapBy = strtol(v, &end, 10)) >= 1 && !*end) ++i;
 		else if (!strcmp(a, "--drop-copy-every") && v && (opt.dropEvery = strtol(v, &end, 10)) >= 1 && !*end) ++i;
 		else {
@@ -1935,6 +2005,7 @@ int main(int argc, char** argv) {
 		return 2;
 	}
 
+	if (opt.rtc && !host_read_rtc(opt.rtc)) return 2;
 	void* dl = dlopen(corePath, RTLD_LAZY | RTLD_LOCAL);
 	if (!dl) {
 		fprintf(stderr, "libretro-host: %s\n", dlerror());
@@ -1998,6 +2069,7 @@ int main(int argc, char** argv) {
 	       si.library_version, avInfo.geometry.base_width, avInfo.geometry.base_height, frameMaxW, frameMaxH, avInfo.timing.fps,
 	       avInfo.timing.sample_rate, optionN, inputDescriptors);
 	if (savePath && !host_save_ram(savePath)) return 2;
+	if (opt.rtc) host_rtc(opt.rtc);
 
 	host_dumps();
 	int rc = traceDir ? host_play_trace(traceDir) : host_play_script(opt.script);
@@ -2018,6 +2090,7 @@ int main(int argc, char** argv) {
 			host_fail("audio: %.1f audio frames a frame, not %.1f (%.0f Hz at the end)", got, want, avInfo.timing.sample_rate);
 	}
 	host_write_srm();
+	if (opt.rtc) host_write_rtc();
 	host_copy_destroy(); /* (RetroArch's unload hook: the copy first) */
 	core.unloadGame();
 	core.deinit();
