@@ -2158,3 +2158,15 @@ msgstr "Game Boy 游戏不可用"
 
 msgid "Achievements aren't available for Game Boy games yet"
 msgstr "Game Boy 游戏暂时还不能获得成就"
+
+msgid "Load failed."
+msgstr "读取失败。"
+
+msgid "Shader: On"
+msgstr "滤镜：开"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "用 GBA BIOS 保存：请看 设置 > 系统 > GBA BIOS。"
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "未用 GBA BIOS 保存：请在 设置 > 系统 中关掉你的 BIOS。"

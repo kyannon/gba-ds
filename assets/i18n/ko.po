@@ -2158,3 +2158,15 @@ msgstr "게임보이 게임에서는 꺼짐"
 
 msgid "Achievements aren't available for Game Boy games yet"
 msgstr "게임보이 게임에서는 아직 업적을 사용할 수 없습니다"
+
+msgid "Load failed."
+msgstr "불러오기 실패."
+
+msgid "Shader: On"
+msgstr "셰이더: 켬"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "GBA BIOS로 저장됨: 설정 > 시스템 > GBA BIOS를 확인하세요."
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "GBA BIOS 없이 저장됨: 설정 > 시스템에서 BIOS를 끄세요."

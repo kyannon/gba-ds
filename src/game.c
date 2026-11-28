@@ -4114,9 +4114,10 @@ static bool state_load(const char* path) {
 
 /* the quick bar's and the hotkey's word for a load that failed */
 static const char* load_failed_osd(void) {
-	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return "Saved with a GBA BIOS: see Settings > System > GBA BIOS.";
-	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return "Saved without a GBA BIOS: switch yours off in Settings > System.";
-	return "Load failed.";
+	/* (N_: ui_osd translates its format; without the marks they never reached the .pot) */
+	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return N_("Saved with a GBA BIOS: see Settings > System > GBA BIOS.");
+	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return N_("Saved without a GBA BIOS: switch yours off in Settings > System.");
+	return N_("Load failed.");
 }
 
 /* The wide view (docs/WIDESCREEN.md, "The wide web player"): a ratio forced on
@@ -5346,7 +5347,7 @@ static int small_text_px(int s, int gap) {
 	return SDL_max(1, SDL_min(SDL_min(ui_px(s) - 1, 3), (gap - 6) / 7)); /* 7 rows tall, 3px margin each side */
 }
 
-/* Messages ("RESUMED", "STATE SAVED"...): bottom left of the touchscreen (the
+/* Messages ("State saved.", "Load failed."...): bottom left of the touchscreen (the
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
 
@@ -5365,13 +5366,7 @@ static void draw_osd(void) {
 	ui_font_text(s, TF_BOLD, fx, cy, cap, osd, C_TEXT, -1);
 }
 
-/* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
- * pixels to a logo pixel (one GBA pixel each for an extracted logo),
- * centred, blended over what's there at `alpha` (255: opaque; the logo
- * alone, with nothing live to show, at half: LOGO_IDLE); with `top` (a HUD
- * above it), centred in the rows below that. A user's own logo too big
- * for that is shrunk to fit. False if there's no logo. */
-/* (logo_draw: second.c. The logo's picture comes from here: second.h's
+/* (logo_draw, the logo at its own size on a canvas (GEN-1): second.c. The logo's picture comes from here: second.h's
  * logoLoad / logoFree hooks, the player's own, a scraped or the extracted
  * logo as ui_logo_surface finds it, locked for reading) */
 static bool logo_load(LogoPic* p, int* sub) {
@@ -7056,11 +7051,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						snprintf(cfg->gbShader, sizeof(cfg->gbShader), "%s", shader_now() != SH_OFF ? "off" : "dots");
 						ui_shader(shader_now());
 						commit_current("gb_shader");
-						ui_osd("%s", shader_now() != SH_OFF ? "Shader: On" : "Shader: Off");
+						ui_osd("%s", shader_now() != SH_OFF ? tr("Shader: On") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
 						break;
 					}
 					set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
-					ui_osd("%s", shader_label(cfg->shader));
+					ui_osd("%s", tr(shader_label(cfg->shader)));
 					break;
 				}
 			}
@@ -7199,17 +7194,17 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					rows_input();
 					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
 				} else {
-				if (btn_pressed(B_DOWN)) menu_move(1);
-				if (btn_pressed(B_UP)) menu_move(-1);
-				if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
-				if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && itemSide[menuSel] >= 0) {
-					/* the other half of the row */
-					int to = btn_pressed(B_LEFT) ? 0 : 1;
-					for (int i = 0; i < nMenuItems; ++i)
-						if (itemRow[i] == itemRow[menuSel] && itemSide[i] == to) menuSel = i;
-				}
-				if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
-				else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
+					if (btn_pressed(B_DOWN)) menu_move(1);
+					if (btn_pressed(B_UP)) menu_move(-1);
+					if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
+					if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && itemSide[menuSel] >= 0) {
+						/* the other half of the row */
+						int to = btn_pressed(B_LEFT) ? 0 : 1;
+						for (int i = 0; i < nMenuItems; ++i)
+							if (itemRow[i] == itemRow[menuSel] && itemSide[i] == to) menuSel = i;
+					}
+					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+					else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
 				}
 			}
 			if (menuOpen && !wasMenu && audio) {

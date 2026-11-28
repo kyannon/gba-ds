@@ -2161,3 +2161,15 @@ msgstr "Desactivado en juegos de Game Boy"
 
 msgid "Achievements aren't available for Game Boy games yet"
 msgstr "Los logros aún no están disponibles para juegos de Game Boy"
+
+msgid "Load failed."
+msgstr "Error al cargar."
+
+msgid "Shader: On"
+msgstr "Shader: Sí"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "Guardado con una BIOS de GBA: consulta Ajustes > Sistema > GBA BIOS."
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "Guardado sin BIOS de GBA: desactiva la tuya en Ajustes > Sistema."

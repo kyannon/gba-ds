@@ -2158,3 +2158,15 @@ msgstr "ゲームボーイのゲームではオフ"
 
 msgid "Achievements aren't available for Game Boy games yet"
 msgstr "ゲームボーイのゲームではまだ実績を利用できません"
+
+msgid "Load failed."
+msgstr "ロード失敗。"
+
+msgid "Shader: On"
+msgstr "シェーダー: オン"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "GBA BIOS ありで保存されています: 設定 > システム > GBA BIOS を確認してください。"
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "GBA BIOS なしで保存されています: 設定 > システム で BIOS をオフにしてください。"

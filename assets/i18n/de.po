@@ -2161,3 +2161,15 @@ msgstr "Aus bei Game-Boy-Spielen"
 
 msgid "Achievements aren't available for Game Boy games yet"
 msgstr "Erfolge gibt es für Game-Boy-Spiele noch nicht"
+
+msgid "Load failed."
+msgstr "Laden fehlgeschlagen."
+
+msgid "Shader: On"
+msgstr "Shader: An"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "Mit einem GBA-BIOS gespeichert: siehe Einstellungen > System > GBA BIOS."
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "Ohne GBA-BIOS gespeichert: schalte deins unter Einstellungen > System aus."
