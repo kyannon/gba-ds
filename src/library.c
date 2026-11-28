@@ -811,6 +811,7 @@ static SDL_Texture* thumbTex[2]; /* resume screenshot, per view */
 static int thumbW = GBA_W, thumbH = GBA_H; /* its size (a Game Boy game's is its own, GB-13) */
 static int thumbFor = -2;
 static uint32_t thumbMod; /* the known mod its logo was loaded for (GEN-20) */
+static bool thumbCustom; /* its logo is the player's own or a scraped one (GEN-11): shown; an extracted one isn't (GEN-25) */
 static SDL_Texture* logoTex[2];
 static int logoW, logoH;
 static bool logoPixel;
@@ -864,6 +865,7 @@ static void load_thumbs(Config* cfg, int idx) {
 	GamePaths gp;
 	game_paths(cfg, games[idx].path, &gp);
 	thumbMod = logo_mod_of(&games[idx]);
+	thumbCustom = cfg->customLogos != CL_OFF && ui_logo_custom(cfg, games[idx].path, games[idx].code);
 	if (ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH,
 	                 &logoPixel)) {
 		/* drawn at a fixed height rather than a whole-number scale, so filter it */
@@ -1068,6 +1070,43 @@ static bool pix_line(int scr, int x, int y, int scale, const char* text, SDL_Col
 	return true;
 }
 
+/* The game's name at the top right of the preview, where a logo would be (GEN-25): in the font, size
+ * and colour of the preview's resume line ("no save state yet!"), right-aligned and centred in area's
+ * height; on two lines if one is too wide (after a subtitle's colon, else the break that leaves the
+ * longer line shortest), and only then smaller, to fit. */
+static void draw_title_right(int scr, SDL_Rect area, const char* title, int font, int cap, SDL_Color c) {
+	if (!title || !title[0] || area.w <= 0) return;
+	char one[256], two[2][256];
+	snprintf(one, sizeof(one), "%s", title);
+	int n = 1, w = ui_font_width_as_is(font, cap, one);
+	if (w > area.w) {
+		int best = -1, bestW = 0;
+		const char* colon = strstr(one, ": ");
+		for (int i = 1; one[i]; ++i) {
+			if (one[i] != ' ') continue;
+			if (colon && one + i != colon + 1) continue; /* (a subtitle goes on its own line) */
+			snprintf(two[0], sizeof(two[0]), "%.*s", i, one);
+			int lw = SDL_max(ui_font_width_as_is(font, cap, two[0]), ui_font_width_as_is(font, cap, one + i + 1));
+			if (best < 0 || lw < bestW) best = i, bestW = lw;
+		}
+		if (best >= 0) {
+			snprintf(two[0], sizeof(two[0]), "%.*s", best, one);
+			snprintf(two[1], sizeof(two[1]), "%s", one + best + 1);
+			n = 2, w = bestW;
+		}
+	}
+	if (w > area.w) cap = SDL_max(1, cap * area.w / w);
+	int lineH = cap * 16 / 10; /* (a line and a half of capitals, a little more) */
+	if (n * lineH > area.h + lineH - cap) cap = SDL_max(1, cap * area.h / (n * lineH - lineH + cap)), lineH = cap * 16 / 10;
+	int top = area.y + area.h / 2 - ((n - 1) * lineH) / 2;
+	int x = area.x + area.w;
+	if (n == 1) ui_font_text_as_is(scr, font, x, top, cap, one, c, 1);
+	else {
+		ui_font_text_as_is(scr, font, x, top, cap, two[0], c, 1);
+		ui_font_text_as_is(scr, font, x, top + lineH, cap, two[1], c, 1);
+	}
+}
+
 /* the note under the game's logo: a romhack, or a modified ROM (GEN-8), patched by a patch
  * file beside it or not (GEN-9); "" for none */
 static void game_note(GameEntry* g, char* line, size_t n) {
@@ -1146,14 +1185,15 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	load_thumbs(cfg, sel);
 	/* the game's logo top right, a little taller than ours */
 	int gameH = px * 26, maxW = r.w - ourW - m * 3;
-	if (logoTex[0] || logoTex[1]) {
+	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
 		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
+		/* the game's name, as the line under it is written (GEN-25) */
 		const MapProfile* prof = profile_find(g->code);
-		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 7, C_TEXT);
+		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT);
 	}
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
@@ -1224,7 +1264,8 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	}
 	GameEntry* g = &games[sel];
 	load_thumbs(cfg, sel);
-	if (logoTex[0] || logoTex[1]) {
+	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
+		/* the player's own or a scraped logo (GEN-11) */
 		int gameH = headH * 2;
 		int maxW = r.w - ourW - m * 3;
 		int w = logoW * gameH / logoH, h = gameH;
@@ -1232,10 +1273,11 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
-		/* no logo for it yet (or none extracted for this game): its name in its place */
+		/* its name, never the logo extracted from it (GEN-25), in the resume line's
+		 * font and size ("no save state yet!") */
 		const MapProfile* prof = profile_find(g->code);
 		int gameH = headH * 2, maxW = r.w - ourW - m * 3;
-		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 9, C_TEXT);
+		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BOLD, px * 7, C_TEXT);
 	}
 	/* (a game with no profile has no logo either: the note goes where a
 	 * game's logo would, at the top right, beside ours) */

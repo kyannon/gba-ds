@@ -1,6 +1,6 @@
 ## The game list
 
-GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS Plus), with the selected game's logo and resume picture on the other screen.
+GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS Plus), with the selected game's name and resume picture on the other screen (its logo only if it's one of your own or a scraped one; the logo pulled out of the game shows on the second screen while you play, and in the grid view).
 
 - **Three views:** a list of names (the default), a two-column grid of the games' logos, or a three-column grid (smaller logos, more games on screen). Each press of **X** moves on to the next view, and so does the square button left of the **Supported** / **All** button, whose picture shows what the next press gives; GBA DS remembers which you chose.
 - **Sorting and favorites:** a bar at the top of the list (it scrolls away with the games, unlike the header) has two buttons: **A to Z** and **Recently played** (the game you played last first; games you haven't played yet come after, A to Z). Touch one, or press **Up** from the first game to reach the bar, choose with **Left** / **Right** and press **A**; **Down** goes back to the games. GBA DS remembers your choice (`library_sort` in `library.cfg`). **Favorites** always come first, whatever the sort: touch the star on a game's tile, or press **Y** with the game selected (the star turns gold; again to take it off). Favorites are kept in `favorites.txt` and the times you last played in `played.txt`, in GBA DS's states folder.
