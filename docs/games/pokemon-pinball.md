@@ -4,7 +4,8 @@
 |---|---|
 | Releases | `BPPE` USA · `BPPP` Europe (English, French, German, Spanish, Italian) · `BPPJ` Japan |
 | Dumps | `BPPE` cartridge `b992a3c0` (tested) · `BPPP` cartridge `a53ac14b` (tested) · `BPPJ` cartridge `8af1ec73` (tested), Rev 1 `925a5684` (tested) |
-| Profile | `src/profiles.c`: the `BPPE` entry (logo-only, with `tall`: the table over both screens, game.c `update_tall`); `BPPJ` is a `variants[]` row of it (`pp_jpn`: the state pointer, its limit and the four camera stores) |
+| Mods | `BPPE` Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 (callumsmile) `58c582ac` (tested) |
+| Profile | `src/profiles.c`: the `BPPE` entry (logo-only, with `tall`: the table over both screens, game.c `update_tall`); `BPPJ` is a `variants[]` row of it (`pp_jpn`: the state pointer, its limit and the four camera stores); PLUS is a `romVariants[]` row, by its checksum (`pp_plus`) |
 | Tests | `tests/regress/pokemon-pinball.json` (`tools/regress.py pokemon-pinball`) |
 | Status | supported |
 
@@ -46,6 +47,8 @@ Unlike the other games, both screens show the table itself, live: two more copie
 
 **PP-15. The European release.** Pokémon Pinball: Ruby & Sapphire in Europe (`BPPP`, English, French, German, Spanish, Italian) plays as the USA release does: PP-1 to PP-13 hold, in whichever language is chosen. The logo is the title's, found after the language menu that comes first (English is chosen for it, so a player's own language choice in the game isn't touched). Its state, camera code, scroll copies and one table pointer are at their own places (docs/PINBALL.md, "European release"; the tests run it in English).
 
+**PP-16. PLUS, a romhack.** Pokémon Pinball: Ruby & Sapphire PLUS (callumsmile's romhack, v1.1.6: the Mods row) plays as the USA release does: PP-1 to PP-13 hold for it, the table over both screens, the score bar, the logo on the title and menus (its own PLUS logo, GEN-20), and the bonus stages on one screen. It is the game rebuilt from its decompilation, so its code and memory are laid out anew although its header still says `BPPE`: GBA DS knows it by its checksum and uses its own addresses (docs/PINBALL.md, "PLUS"). Its own screens keep to the same rules: its pause menu (with the PokéNav) is PP-11's, and the PokéNav, a screen of its own over the whole picture, shows with the logo on the other screen, as the menus do (PP-4). Another version of PLUS has its code elsewhere again, so it plays on one screen with the logo on the other (PP-14) until its addresses are added. (Asked for by a player, Nov 28, 2026.)
+
 ## Exceptions
 
 PP-1 (the table over both screens, live, from two more copies of the game) is an exception to the philosophy's GBA screen (a GBA has one 240x160 screen) and cost rules: the owner's request, and the first game to have it (Sonic Pinball Party's SPP-2 and Muppet Pinball Mayhem's MPM-2 follow it), with `pinball_live = 0` as the way back (the game on one screen, the logo on the other).
@@ -56,3 +59,12 @@ PP-1 (the table over both screens, live, from two more copies of the game) is an
 Nothing the owner wants changed. Events (evolution, hatching, the bonus-stage entrances) were checked on the device for v1.4.2 (USA). The catch animation's outline (the Pokémon flashing red as it's caught) shows on your game's screen but not always on a copy's (cosmetic). The game always runs with the frame buffer on (Settings' Frame Buffer is shown as always on here): without it the device doesn't reach full speed.
 
 The Japanese and European releases are tested with states made from the ROMs alone (`tools/pinball_events.py`: the title, field select, the tables at the top and bottom, pause, the start of catch mode, the events and the bonus stages; Rev 1 with a smaller set). The USA's owner-saved moments have no twins yet there: the Wailmer spitting the ball out, the portrait's reveal, the catch loop, the ball saver's banner and the long seam run (PP-9, PP-10, PP-11 on those releases). Their rules are the same code; a player's report would say if one differed. Not checked on a device: PP-14 and PP-15 (by the owner, if the games are to hand).
+
+PLUS (PP-16) is tested with states made from its ROM alone, as the Japanese and European releases are (`tools/pinball_events.py`), and not checked on a device. Of its own additions, the pause menu's PokéNav is checked; the boards switched mid-game, its new area and bonus stage, the secret boss fights and hardcore mode aren't reached by the tests. Only v1.1.6 is known: a later version needs its addresses found again (docs/PINBALL.md, "PLUS").
+
+## For the merge
+
+- Shared code: profiles.c's `romVariants[]` (a romhack's own addresses by its CRC32, applied by `profile_set_rom` into the profile the colour patches use; nothing changes for a ROM it doesn't list). `tools/regress.py --changed` to run, with this game's cases. Shared tooling: the harness sets the profile up by the ROM's CRC32 as the app does (`profile_set_rom`), so a logo case of a mod in `romVariants[]` (`pp-logo-plus`) extracts it with the mod's own settings; nothing changes for the other cases (no other one runs a ROM it or `colorSwaps[]` lists).
+- Changelog (Fixes, or What's new): Pokémon Pinball: Ruby & Sapphire PLUS (callumsmile's romhack, v1.1.6) plays over both screens like the original, with its own logo. It used to play on one screen.
+- Supported games table, Pokémon Pinball's row, Romhacks and patches tested: Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6
+- Supported games, Pokémon Pinball's section: "A hacked copy whose code differs plays on one screen, with the logo on the other." becomes "The romhack Pokémon Pinball: Ruby & Sapphire PLUS (v1.1.6) plays as the original does, with its own logo; another hacked copy whose code differs plays on one screen, with the logo on the other."

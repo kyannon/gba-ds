@@ -448,6 +448,7 @@ static const KnownDump knownDumps[] = {
 	{ "BPEE", 0x6ce0ea9f, true, true, "Theta Emerald EX" },
 	{ "BPEE", 0x7b6e6fb9, true, true, "Flora Sky" },
 	{ "BPEE", 0xfda9453b, true, true, "Glazed 9.1.0" },
+	{ "BPPE", 0x58c582ac, true, true, "Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 (callumsmile)" },
 	{ "BPRE", 0x32b2929c, true, true, "Saiph" },
 	{ "BPRE", 0x4b3d4957, true, true, "Unbound 2.1.1.1" },
 	{ "BPRE", 0x8abbc1e1, true, true, "Fuligin" },
