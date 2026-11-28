@@ -15,6 +15,9 @@
 ### Cheats
 - **Download cheats from libretro.** A game's Cheats list (pause menu > Extras > Cheats) now starts with **Download cheats from libretro**: with the device on Wi-Fi, it gets the game's cheats from libretro's cheat database, the same cheats RetroArch uses, and they're found for the game whatever its ROM file is called. Afterwards the row says **Refresh cheats from libretro**, which fetches them again with any new codes and keeps the cheats you switched on. Cheats now opens for every game (except in hardcore), even one with no cheat files yet. Known: not on Android or in the web player yet; the new menu text isn't translated yet.
 
+### Fixes
+- **Pokémon Pinball: Ruby & Sapphire PLUS plays over both screens** (callumsmile's romhack, v1.1.6; pull request #116 by cmyksoda). It used to play on one screen with the logo on the other; now the table runs over both screens, live, as in the original, and the second screen shows PLUS's own logo on the title and menus. Its PokéNav, in the pause menu, fills the game screen with the logo on the other. Known: only v1.1.6 is known, so another version plays on one screen with the logo until it's added; switching boards mid-game, the new area, the secret boss fights and hardcore mode haven't been tried.
+
 ## v1.6.5 (2026-11-27)
 
 ### Widescreen patches

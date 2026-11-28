@@ -14032,6 +14032,22 @@ static void pp_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 (BPPE rebuilt from the pret
+ * decompilation, by its checksum: romVariants): the same camera code, moved;
+ * the game's struct 2 bytes longer from Jirachi's (S+0xC4), 4 from S+0xD0 (PP-16) */
+static void pp_plus(MapProfile* p) {
+	p->tall.live.nop[0] = 0x0806062A, p->tall.live.nop[1] = 0x0806063A;
+	p->tall.live.nop[2] = 0x08060388, p->tall.live.nop[3] = 0x08060398;
+	p->tall.live.shake = 0x125;
+	p->tall.live.ball = 0x1334;
+	p->tall.live.idle[0].addr = 0x02000600;
+	p->tall.live.jump.scroll[3] = 0xCE;
+	p->tall.live.jump.plus16 = 0; /* (its main loop keeps no row + 16 on the stack) */
+	/* PLUS runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it */
+	p->logo.maxY = 146;
+	p->logo.rev = 2;
+}
+
 /* Yu-Gi-Oh! Ultimate Masters in Europe (BY6P): the language menu first
  * (A: English, once it is up, not before: the Konami logo takes no A), then
  * the title as the USA release's. Its duel and Deck Edit screens are the
@@ -14316,6 +14332,18 @@ static const ColorSwap colorSwaps[] = {
 static const ColorSwap* romSwap; /* the game being played's, or NULL */
 static MapProfile swapped;        /* its profile with the colours swapped */
 
+/* A romhack rebuilt from source whose header keeps its game's code: its own
+ * addresses, by the ROM's CRC32 (a Mods row in its rules file) */
+typedef struct {
+	char code[5];
+	uint32_t crc;
+	void (*patch)(MapProfile* p);
+} RomVariant;
+static const RomVariant romVariants[] = {
+	{ "BPPE", 0x58c582ac, pp_plus }, /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 */
+};
+static const RomVariant* romVar; /* the game being played's, or NULL */
+
 static void swap_colour(uint32_t* c) {
 	for (int i = 0; romSwap && i < romSwap->n; ++i) {
 		if (*c == romSwap->from[i]) {
@@ -14328,15 +14356,22 @@ static void swap_colour(uint32_t* c) {
 static const MapProfile* find_unswapped(const char* gameCode);
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
-	romSwap = NULL;
+	romSwap = NULL, romVar = NULL;
+	for (size_t i = 0; gameCode && i < sizeof(romVariants) / sizeof(romVariants[0]); ++i)
+		if (!strncmp(romVariants[i].code, gameCode, 4) && romVariants[i].crc == crc) romVar = &romVariants[i];
 	for (size_t i = 0; gameCode && i < sizeof(colorSwaps) / sizeof(colorSwaps[0]); ++i)
 		if (!strncmp(colorSwaps[i].code, gameCode, 4) && colorSwaps[i].crc == crc) romSwap = &colorSwaps[i];
-	const MapProfile* p = romSwap ? find_unswapped(gameCode) : NULL;
+	const MapProfile* p = romSwap || romVar ? find_unswapped(gameCode) : NULL;
 	if (!p) {
-		romSwap = NULL;
+		romSwap = NULL, romVar = NULL;
 		return;
 	}
 	swapped = *p;
+	if (romVar) {
+		romVar->patch(&swapped);
+		fprintf(stderr, "profile: the romhack %08x's own addresses\n", crc);
+	}
+	if (!romSwap) return;
 	for (size_t i = 0; i < sizeof(swapped.probes) / sizeof(swapped.probes[0]); ++i) swap_colour(&swapped.probes[i].rgb);
 	for (size_t i = 0; i < sizeof(swapped.glyphs) / sizeof(swapped.glyphs[0]); ++i)
 		for (int k = 0; k < 8; ++k) swap_colour(&swapped.glyphs[i].rgb[k]);
@@ -14350,6 +14385,7 @@ void profile_set_rom(const char* gameCode, uint32_t crc) {
 
 const MapProfile* profile_find(const char* gameCode) {
 	if (romSwap && !strncmp(romSwap->code, gameCode, 4)) return &swapped;
+	if (romVar && !strncmp(romVar->code, gameCode, 4)) return &swapped;
 	return find_unswapped(gameCode);
 }
 
