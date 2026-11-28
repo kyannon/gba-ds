@@ -102,6 +102,7 @@ How the Metroid map screens are tidied:
 
 | Option | Default | |
 |---|---|---|
+| `pause_menu` | `tap` | **In-game pause menu**: `tap` (Tap screen or HOME key) opens the pause menu with a tap on the touchscreen or with HOME; `home` (HOME key only) only with HOME (Android: BACK) and the menu buttons, so a stray touch doesn't pause the game. The quick bar still comes up with a swipe, and its Settings button still opens the menu. For all games or one game. Settings > Controls. |
 | `left_stick_dpad` | `1` | `0`: the left stick does nothing in games (it still moves around the menus). Settings > Controls. |
 | `button_right`, `button_bottom`, `button_top`, `button_left`, `button_l`, `button_r`, `button_dpad_up`, `button_dpad_down`, `button_dpad_left`, `button_dpad_right` | by `ab_swap` | What each button gives the game: `a`, `b`, `l`, `r`, `up`, `down`, `left`, `right`, `start`, `select`, `turbo_a`, `turbo_b` or `none`. By default the right and bottom face buttons are GBA A and B, the top and left ones nothing, and L, R and the D-pad give their own GBA buttons. A game's own choices in the pause menu (Controls tab) replace them for that game. Settings > Controls. |
 | `turbo_rate` | `15` | How many times a second Turbo A and Turbo B press: `10`, `15` or `20`. |
