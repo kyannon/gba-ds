@@ -11,6 +11,8 @@ untracked files included. Each changed file is sorted into one of:
   (their codes and the regional variants built on them, matched to the
   "Releases" rows in docs/games/*.md). A line outside any definition, or
   a definition no profile reaches, counts as shared code;
+- the libretro core's own files (CORE_FILES): the games regress.py checks
+  the core on (core_games);
 - files that can't change what the app does (the wiki, the README, the
   changelog, VERSION, Android-only code, State Saver, other docs): nothing;
 - the app's other sources (src/*.c, *.h), when the fixtures repo has
@@ -24,7 +26,7 @@ untracked files included. Each changed file is sorted into one of:
 
 select() returns (slugs or None for every game, reasons).
 """
-import glob, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import regress_deps
@@ -42,6 +44,10 @@ NO_EFFECT = (
     "selection.txt", "games.json",  # (what CI's select job writes: older workflow versions put them in the checkout)
 )
 
+# the libretro core's own files (discussion #75): nothing of the app's
+CORE_FILES = ("src/libretro.c", "src/libretro.T", "src/libretro_core_options.h", "third_party/libretro/",
+              "tools/libretro_host.c", "scripts/build-libretro.sh", "tests/libretro/")
+
 
 def git(*args):
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, check=True).stdout
@@ -56,6 +62,16 @@ def default_base():
         except subprocess.CalledProcessError:
             continue
     return "HEAD"
+
+
+def core_games():
+    """The games regress.py checks the libretro core on: those with a "driver" case whose "core" isn't false."""
+    games = set()
+    for path in glob.glob(os.path.join(ROOT, "tests", "regress", "*.json")):
+        if any(c.get("driver") and c.get("core") is not False and c.get("kind") != "library"
+               for c in json.load(open(path))["cases"]):
+            games.add(os.path.basename(path)[:-5])
+    return games
 
 
 def changed_files(base):
@@ -251,6 +267,11 @@ def select(base=None, fixtures=None):
                     reasons.append("%s:%d: %s -> %s" % (path, ln, hit[0][0], " ".join(sorted(games))))
                 reached |= games
                 slugs |= games
+            continue
+        if path.startswith(CORE_FILES):
+            games = core_games()
+            slugs |= games
+            reasons.append("%s: the libretro core -> %s" % (path, " ".join(sorted(games))))
             continue
         if path.startswith(NO_EFFECT) or path.startswith("docs/games/README"):
             reasons.append("%s: no effect" % path)

@@ -147,9 +147,13 @@ jobs:
           path: deps/mgba/build-host-pic
           key: host-pic-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'scripts/build-libretro.sh') }}
 
-      # (the libretro core and its host, for the cases' core check)
+      # (the libretro core and its host, in a share with cases the core is checked on)
       - name: The libretro core
-        run: scripts/build-libretro.sh host > core.log 2>&1 || { tail -n 60 core.log; exit 1; }
+        run: |
+          python3 tools/regress.py $GAMES --shard "$SHARD" --core-cases > core-cases.txt
+          if [ -s core-cases.txt ]; then
+            scripts/build-libretro.sh host > core.log 2>&1 || { tail -n 60 core.log; exit 1; }
+          fi
 
       - name: Which fixtures
         run: |

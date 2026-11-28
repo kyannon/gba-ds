@@ -351,6 +351,7 @@
   {
    "id": "aw-us-exit-map",
    "driver": true,
+   "core": false,
    "rom": "AWRE",
    "state": "advance-wars/us-cursor-empty.ss",
    "desc": "the Battle Intel taken, then a map quit (Options > Exit Map) to the mode menu (a player's bug report)",

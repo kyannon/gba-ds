@@ -88,6 +88,7 @@ class Run:
         self.error = None
         self.ra_states = None  # a "retroarch" case's stand-in state folder
         self.driver = None  # a "driver" case's (ok, what): the module alone against the app
+        self.core = None  # the same for the libretro core (libretro-host), when both are built
 
     def screen(self, shot, name):
         img = self.shots[shot]
@@ -428,6 +429,11 @@ def run_app(case, args, workdir):
         env.pop("GBADS_MODULE_TRACE", None)
         sav = os.path.join(args.fixtures, "saves", case["save"]) if case.get("save") else None
         r.driver = driver_check(args, rom, tracedir, os.path.join(workdir, "driver"), env, sav)
+        # (the "driver" cases only, whose "core" keys say which the core can play: --driver's others
+        # have none. "core": false, a case the core can't play as the app does: two-screen views, the
+        # toggle...; "pictures", one whose trace it can't make the app's)
+        if core_case(case) and os.path.exists(args.core_bin) and os.path.exists(args.host_bin):
+            r.core = core_check(args, rom, tracedir, os.path.join(workdir, "core"), env, sav, case.get("core") != "pictures")
     return r
 
 
@@ -445,33 +451,72 @@ def driver_check(args, rom, tracedir, outdir, env, save=None):
     if p.returncode != 0:
         tail = [l for l in (p.stdout + p.stderr).strip().splitlines() if l.strip()][-2:]
         return False, "second-driver failed: " + " / ".join(tail)
-    names = sorted(n for n in os.listdir(tracedir) if n.endswith((".second", ".game")))
+    return compare_outputs(tracedir, outdir, "driver", True)
+
+
+def core_case(case):
+    """whether the core is checked on case (CORE)"""
+    return case.get("driver") and case.get("core") is not False
+
+
+def core_check(args, rom, tracedir, outdir, env, save=None, trace=True):
+    """The libretro core against the app (discussion #75): libretro-host plays the app's trace
+    through the core, whose trace and pictures must be the app's as second-driver's are (trace
+    false: the pictures alone). It runs in the case's folder (the trace's parent), where a trace's
+    relative paths point, so the core makes no file in the checkout. (ok, what)"""
+    paths = [os.path.abspath(f) for f in [args.host_bin, args.core_bin, rom, tracedir, outdir] + ([save] if save else [])]
+    with zipfile.ZipFile(rom) as z:  # (a Game Boy game's second screen with nothing to show: the idle grey, GB-3)
+        gb = any(n.lower().endswith((".gb", ".gbc", ".sgb", ".dmg", ".cgb")) for n in z.namelist())
+    try:
+        p = subprocess.run(paths + ["--option", "gbads_background_captures=disabled"] + (["--gb"] if gb else []), cwd=os.path.dirname(paths[3]), env=env,
+                           capture_output=True, text=True, errors="replace", timeout=args.timeout)
+    except subprocess.TimeoutExpired:
+        return False, "libretro-host timed out"
+    if p.returncode != 0:
+        tail = [l for l in (p.stdout + p.stderr).strip().splitlines() if l.strip()][-2:]
+        return False, "libretro-host failed: " + " / ".join(tail)
+    return compare_outputs(tracedir, outdir, "core", trace)
+
+
+def compare_outputs(a, b, who, trace):
+    """b's trace.txt (if trace) and every NAME.second / NAME.game in the app's trace a, byte for byte
+    the app's; who ("driver" or "core") wrote b. (ok, what)"""
+    names = sorted(n for n in os.listdir(a) if n.endswith((".second", ".game")))
     if not names:
         return False, "the app's trace has no screenshots"
     kinds = ["off", "fight", "HUD", "map", "logo"]
-    for n in ["trace.txt"] + names:
-        a, b = os.path.join(tracedir, n), os.path.join(outdir, n)
-        if not os.path.exists(b):
-            return False, "second-driver wrote no %s" % n
-        da, db = open(a, "rb").read(), open(b, "rb").read()
+    lines = 0
+    for n in (["trace.txt"] if trace else []) + names:
+        pa, pb = os.path.join(a, n), os.path.join(b, n)
+        if not os.path.exists(pb):
+            return False, "%s wrote no %s" % ("second-driver" if who == "driver" else "the " + who, n)
+        da, db = open(pa, "rb").read(), open(pb, "rb").read()
+        if n == "trace.txt":
+            # (the app sees its QUIT in a frame it has started, so its trace ends "frame_start",
+            # "close"; a core's last frame is whole)
+            if who == "core" and da.endswith(b"\nframe_start\nclose\n"):
+                da = da[:-len(b"frame_start\nclose\n")] + b"close\n"
+            lines = da.count(b"\n")
         if da == db:
             continue
         if n == "trace.txt":
             la, lb = da.decode(errors="replace").splitlines(), db.decode(errors="replace").splitlines()
             i = next((i for i in range(min(len(la), len(lb))) if la[i] != lb[i]), min(len(la), len(lb)))
-            return False, "the traces part at line %d: app %r, driver %r" % (
-                i + 1, la[i] if i < len(la) else "(end)", lb[i] if i < len(lb) else "(end)")
+            return False, "the traces part at line %d: app %r, %s %r" % (
+                i + 1, la[i] if i < len(la) else "(end)", who, lb[i] if i < len(lb) else "(end)")
         if n.endswith(".second"):
             ha, hb = struct.unpack("<4i", da[:16]), struct.unpack("<4i", db[:16])
             if ha != hb:
                 desc = lambda h: "%s%s %dx%d" % (kinds[h[0]] if 0 <= h[0] < 5 else h[0], ", dimmed" if h[1] else "", h[2], h[3])
-                return False, "%s: the app shows %s, the driver %s" % (n, desc(ha), desc(hb))
+                return False, "%s: the app shows %s, the %s %s" % (n, desc(ha), who, desc(hb))
             off = 16
         else:
             off = 8
         diff = sum(1 for i in range(off, min(len(da), len(db)), 4) if da[i:i + 4] != db[i:i + 4])
         return False, "%s: %d pixels differ" % (n, diff)
-    return True, "%d pictures and the trace (%d lines) match" % (len(names), open(os.path.join(tracedir, "trace.txt")).read().count("\n"))
+    if not trace:
+        return True, "%d pictures match" % len(names)
+    return True, "%d pictures and the trace (%d lines) match" % (len(names), lines)
 
 
 def run_logo(case, args, workdir):
@@ -677,6 +722,8 @@ def evaluate(case, args):
     if not run.error:
         if run.driver:
             res["checks"].append(("MODULE", "the module alone (second-driver) matches the app", run.driver[0], run.driver[1]))
+        if run.core:
+            res["checks"].append(("CORE", "the libretro core (libretro-host) matches the app", run.core[0], run.core[1]))
         for chk in case.get("checks", []):
             try:
                 ok, what = check(run, chk)
@@ -778,6 +825,11 @@ def main():
     ap.add_argument("--driver", action="store_true",
                     help="every case also checks the module alone against the app (as \"driver\": true cases do)")
     ap.add_argument("--driver-bin", default=os.path.join(ROOT, "build", "host", "second-driver"))
+    ap.add_argument("--core-bin", default=os.path.join(ROOT, "build", "host", "gba_ds_libretro.so"),
+                    help="the libretro core, checked against the app on the driver cases with --host-bin (when both are built)")
+    ap.add_argument("--host-bin", default=os.path.join(ROOT, "build", "host", "libretro-host"))
+    ap.add_argument("--core-cases", action="store_true",
+                    help="list the selected cases the core is checked on, if any (CI builds it only for them), and stop")
     ap.add_argument("--report", default=os.path.join(ROOT, "build", "regress"))
     ap.add_argument("--update", action="store_true", help="save the current pictures as the goldens")
     ap.add_argument("--list", action="store_true")
@@ -829,7 +881,8 @@ def main():
         # (dealt round-robin by game then case, so each share gets a mix of slow and quick games)
         cases = sorted(cases, key=lambda c: (c["slug"], c["id"]))[i - 1::n]
         if not cases:
-            print("Nothing in share %d of %d." % (i, n))
+            if not args.core_cases:
+                print("Nothing in share %d of %d." % (i, n))
             return
     if args.prune:
         want = set()
@@ -885,6 +938,11 @@ def main():
         return
     if not cases:
         sys.exit("no cases match %s" % " ".join(args.only))
+    if args.core_cases:
+        ids = [c["id"] for c in cases if core_case(c)]
+        if ids:
+            print("\n".join(ids))
+        return
     if args.fixture_paths:
         need = set()
         for c in cases:
