@@ -9,6 +9,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include "brand.h"
 #include "emu.h"
 #include "widedl.h"
+#include "chtdl.h"
 #include "mapcap.h"
 #include "hotkeys.h"
 #include "paths.h"
@@ -769,7 +770,7 @@ static void slot_step(int d) {
 }
 
 static bool item_enabled(int item) {
-	if (item == M_CHEATS) return cheats.n > 0 && !ra_hardcore();
+	if (item == M_CHEATS) return (cheats.n > 0 || chtdl_built()) && !ra_hardcore(); /* (none yet: the download is there) */
 	if (item == M_LOAD && ra_hardcore()) return false; /* (hardcore: no state loads) */
 	if (item == M_BUG && ra_hardcore()) return false;  /* (nor bug reports: they load an older state into the game) */
 	if (item == M_SHAPES) return ui_screens_differ(); /* (two screens of a shape: nothing to match) */
@@ -791,13 +792,32 @@ static int achPressY, achPressScroll;
 static bool achPressed;
 static int cheatSel;                 /* row index */
 static int cheatScroll;              /* pixels */
-/* >= 0 cheat index, < 0 file header (-1 - file); room for every cheat the loader can read, plus a header per file */
-static int cheatRows[CHEAT_MAX_FILES * (CHEATS_PER_FILE_MAX + 1)], nCheatRows;
+/* >= 0 cheat index, < 0 file header (-1 - file), CHEAT_ROW_DL the download from libretro (chtdl.h);
+ * room for every cheat the loader can read, plus a header per file and the download */
+static const char* romPath; /* (the game's ROM; set by game_run) */
+#define CHEAT_ROW_DL (-1000)
+static int cheatRows[CHEAT_MAX_FILES * (CHEATS_PER_FILE_MAX + 1) + 1], nCheatRows;
+static char cheatNote[300]; /* the download's outcome, under the list */
+static bool cheatDlHave;    /* files fetched for this game before: "Refresh" */
+static bool cheat_row_pickable(int row) {
+	return row >= 0 && row < nCheatRows && (cheatRows[row] >= 0 || cheatRows[row] == CHEAT_ROW_DL);
+}
 static int cheatPressRow = -1, cheatPressY, cheatPressScroll;
 static bool cheatDragging;
 
+/* GBA DS's own cheats folder, where downloads go (chtdl.h) */
+static const char* cheats_dir(void) {
+	static char dir[1100];
+	snprintf(dir, sizeof(dir), "%s/cheats", cfg->assetDir);
+	return dir;
+}
+
 static void build_cheat_rows(void) {
 	nCheatRows = 0;
+	if (chtdl_built()) {
+		cheatRows[nCheatRows++] = CHEAT_ROW_DL;
+		cheatDlHave = chtdl_have(cheats_dir(), emu.gameCode) > 0;
+	}
 	for (int f = 0; f < cheats.nFiles; ++f) {
 		if (cheats.nFiles > 1) cheatRows[nCheatRows++] = -1 - f;
 		for (int i = 0; i < cheats.n; ++i) {
@@ -840,10 +860,11 @@ static void cheat_keep_visible(int scr) {
 
 static void cheat_move(int dir) {
 	int i = cheatSel;
+	cheatNote[0] = 0;
 	for (int k = 0; k < nCheatRows; ++k) {
 		i += dir;
 		if (i < 0 || i >= nCheatRows) return;
-		if (cheatRows[i] >= 0) {
+		if (cheat_row_pickable(i)) {
 			cheatSel = i;
 			cheat_keep_visible(ui_touch_screen());
 			return;
@@ -852,11 +873,15 @@ static void cheat_move(int dir) {
 }
 
 static void open_cheats(void) {
+	if (chtdl_built()) chtdl_refresh(cfg->stateDir); /* (libretro's list, fetched once a run, in the background) */
 	build_cheat_rows();
 	cheatsOpen = true;
 	cheatSel = 0;
 	cheatScroll = 0;
+	cheatNote[0] = 0;
+	/* (the first cheat, or the download when there are none) */
 	if (nCheatRows && cheatRows[0] < 0) cheat_move(1);
+	if (!cheat_row_pickable(cheatSel)) cheatSel = 0;
 	cheatPressRow = -1;
 }
 
@@ -876,9 +901,38 @@ static void restart_game(void) {
 	second_restarted(); /* (second.c: back to the logo until the next map) */
 }
 
+/* "Download / Refresh cheats from libretro": fetches the game's files, then
+ * reads the cheats again (the ones on stay on: they're kept by file name and
+ * description) */
+static void cheats_download(void) {
+	ui_notice(tr("Downloading cheats from libretro..."), tr("A few seconds"));
+	char err[300] = "";
+	int n = chtdl_fetch(cheats_dir(), romPath, emu.gameCode, err, sizeof(err));
+	if (n > 0) {
+		cheats_free(&cheats);
+		cheats_load(&cheats, cfg, romPath, emu.gameCode, gp.cheats);
+		cheats_sync();
+		build_cheat_rows();
+		cheatSel = 0;
+		cheatScroll = 0;
+		if (err[0]) snprintf(cheatNote, sizeof(cheatNote), "%s", tr(err));
+		else snprintf(cheatNote, sizeof(cheatNote), tr("Done: %d cheats for this game"), cheats.n);
+	} else if (n == 0) {
+		snprintf(cheatNote, sizeof(cheatNote), "%s", tr("libretro has no cheats for this game"));
+	} else {
+		snprintf(cheatNote, sizeof(cheatNote), "%s", tr(err));
+	}
+	fprintf(stderr, "cheats: download: %d file(s), %d cheats, %s\n", n, cheats.n, err[0] ? err : "ok");
+}
+
+
 static void toggle_cheat(int row) {
-	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	if (ra_hardcore()) return;
+	if (row >= 0 && row < nCheatRows && cheatRows[row] == CHEAT_ROW_DL) {
+		cheats_download();
+		return;
+	}
+	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	Cheat* c = &cheats.items[cheatRows[row]];
 	c->on = !c->on;
 	cheats_sync();
@@ -928,6 +982,14 @@ static void draw_cheats(int scr) {
 		int y = g.top + i * (g.rowH + g.gap) - cheatScroll;
 		if (y + g.rowH <= g.top || y >= g.top + g.listH) continue;
 		char line[300];
+		if (cheatRows[i] == CHEAT_ROW_DL) {
+			SDL_Rect row = { g.x, y, g.w, g.rowH };
+			ui_key(scr, row, rad, i == cheatSel ? KEY_SEL : KEY_PLAIN);
+			fit_text(line, sizeof(line), TF_BOLD, tcap, cheatDlHave ? tr("Refresh cheats from libretro") : tr("Download cheats from libretro"),
+			         g.w - px * 8);
+			ui_font_text(scr, TF_BOLD, g.x + px * 4, y + g.rowH / 2, tcap, line, C_GOLD, -1);
+			continue;
+		}
 		if (cheatRows[i] < 0) {
 			const CheatFile* f = &cheats.files[-1 - cheatRows[i]];
 			fit_text(line, sizeof(line), TF_BOLD, tcap, f->label, g.w - px * 4);
@@ -954,8 +1016,13 @@ static void draw_cheats(int scr) {
 		int by = g.top + (g.listH - bh) * cheatScroll / maxS;
 		ui_fill_round(scr, (SDL_Rect) { r.w - px * 4, by, px * 2, bh }, C_BTN_EDGE, px);
 	}
-	/* footer: the selected cheat's whole name when the row had to cut it */
-	if (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] >= 0 &&
+	/* footer: the download's outcome or what it does, or the selected cheat's whole name when the row had to cut it */
+	if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
+		const char* note = cheatNote[0] ? cheatNote
+		                   : cheatDlHave ? tr("Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)")
+		                                 : tr("Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)");
+		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, note, C_GOLD);
+	} else if (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] >= 0 &&
 	    ui_font_width(TF_BODY, tcap, cheats.items[cheatRows[cheatSel]].desc) > nameW) {
 		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, cheats.items[cheatRows[cheatSel]].desc,
 		             C_GOLD);
@@ -978,7 +1045,6 @@ static void draw_cheats(int scr) {
  * ones on are tried together, in order, so the list can say which can't
  * follow which (a UPS, BPS or xdelta is made for the unchanged ROM) and which
  * change the same bytes. */
-static const char* romPath; /* (the game's ROM; set by game_run) */
 static PatchChoice patchChoice;  /* as chosen (saved as it changes) */
 static PatchChoice patchStarted; /* as the game started */
 static char patchDir[1024];
@@ -5818,7 +5884,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		break;
 	case M_CHEATS:
 		if (ra_hardcore()) snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (Achievements)"));
-		else if (!cheats.n) snprintf(menuNote, sizeof(menuNote), tr("No cheats found (see Cheats in the wiki)"));
+		else if (!cheats.n && !chtdl_built()) snprintf(menuNote, sizeof(menuNote), tr("No cheats found (see Cheats in the wiki)"));
 		else open_cheats();
 		break;
 	case M_PATCHES:
@@ -6916,7 +6982,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					}
 				} else if (p.kind == 2) {
 					int row = cheat_row_at(p.screen, p.x, p.y);
-					if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheatRows[row] >= 0) {
+					if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheat_row_pickable(row)) {
 						cheatSel = row;
 						toggle_cheat(row);
 					}

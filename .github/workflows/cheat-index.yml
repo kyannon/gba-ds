@@ -1,0 +1,60 @@
+# Is cheats-index/gba.txt (the list of libretro-database's GBA cheat files the
+# app offers to download: src/chtdl.c, tools/make_cheat_index.py) still what
+# libretro-database gives? Every week, and by hand. The repository's rules let
+# no workflow push to a branch, so when it isn't, this opens an issue (or adds a
+# comment to the open one) with the lines that changed; a session then runs
+# tools/make_cheat_index.py and the index goes in through a branch like any
+# other change. The cheat files themselves are fetched from libretro's master,
+# so between updates only new or renamed files are missing from the app.
+name: cheat-index
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - name: Fetch libretro-database's GBA cheats and No-Intro's GBA list
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/libretro/libretro-database "$RUNNER_TEMP/lrdb"
+          git -C "$RUNNER_TEMP/lrdb" sparse-checkout set --no-cone \
+            "/cht/Nintendo - Game Boy Advance/" "/metadat/no-intro/Nintendo - Game Boy Advance.dat"
+      - name: Compare
+        id: cmp
+        run: |
+          if python3 tools/make_cheat_index.py --db "$RUNNER_TEMP/lrdb" --check > "$RUNNER_TEMP/diff.txt"; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/diff.txt"
+          fi
+      - name: Open or update the issue
+        if: steps.cmp.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="libretro cheat index is out of date"
+          {
+            echo "libretro-database's Game Boy Advance cheats have changed since \`cheats-index/gba.txt\` was made (on \`dev\`). Run \`tools/make_cheat_index.py\` (its header says how to fetch the database) on a branch and merge it."
+            echo
+            echo '```'
+            head -c 60000 "$RUNNER_TEMP/diff.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
