@@ -2,10 +2,11 @@
 
 GBA DS's second screen (the game's map, a HUD, the logo, the two-screen views)
 comes from a module that builds without SDL, so a libretro core can run it as the
-app does (discussion #75). This page is for whoever writes that core,
-`libretro.c`: what to compile, what to call and when, what comes out, and what's
-left to the core. `tools/second_driver.c` (about 300 lines) makes every call a
-core makes, in order, with no libretro glue: read it beside this page.
+app does (discussion #75). This page is for whoever works on that core,
+`src/libretro.c` ([Building the core](#building-the-core)), or writes another:
+what to compile, what to call and when, what comes out, and what's left to the
+core. `tools/second_driver.c` (about 300 lines) makes every call a core makes,
+in order, with no libretro glue: read it beside this page.
 
 The first version's scope, as settled in the discussion: ROM loading, audio,
 battery saves, states, the map capture, the logo and the HUD split. The Pinball
@@ -27,14 +28,74 @@ Compile, with the same flags:
 - **Flags:** `-std=gnu11`, mGBA's own defines (the Makefile reads them from
   mGBA's build, `CMakeFiles/mgba.dir/flags.make`'s `C_DEFINES`: `-DM_CORE_GBA
   -DM_CORE_GB -DUSE_ZLIB -DUSE_PTHREADS ...`), `-DGBADS_VERSION='"x.y.z"'`
-  (logo.c tries again a logo an older version couldn't find), the include paths
-  `deps/mgba/include`, mGBA's build `include`, `third_party/rzstd/include`, and
-  `-fPIC` for a shared library.
+  (logo.c tries again a logo an older version couldn't find), `-DGBADS_LIBRETRO`
+  (on Android it leaves out the app's glue: `android.h`, which needs SDL, and
+  `android_pin_worker_thread`), the include paths `deps/mgba/include`, mGBA's
+  build `include`, `third_party/rzstd/include`, and `-fPIC` for a shared
+  library.
 
-`make module-check` is exactly this build (plus `tools/module_check.c`), linked
-with no SDL; CI runs it on every push. None of the app's files (`game.c`, `ui.c`,
-`config.c`, `paths.c`, `cheats.c`...) are needed. `src/stb_image.h` (in the repo)
-decodes the logo's PNG, as the driver does.
+`make module-check` builds the same files (plus `tools/module_check.c`) with the
+app's flags, so without `-DGBADS_LIBRETRO` (which changes only the Android
+build) and `-fPIC`, and links them with the app's mGBA build and no SDL; CI runs
+it on every push. None of the app's files (`game.c`, `ui.c`, `config.c`,
+`paths.c`, `cheats.c`...) are needed. `src/stb_image.h` (in the repo) decodes
+the logo's PNG, as the driver does.
+
+## Building the core
+
+`scripts/build-libretro.sh` builds `src/libretro.c` with an mGBA of its own,
+built position-independent (the app's mGBA builds stay as they are), except on
+Android, where it uses the APK's (`deps/mgba/build-android-arm64-v8a`, with
+`scripts/build-android.sh`'s flags):
+
+```sh
+scripts/build-libretro.sh host      # build/host/gba_ds_libretro.so, and build/host/libretro-host
+scripts/build-libretro.sh aarch64   # build/aarch64-linux-gnu/gba_ds_libretro.so (ROCKNIX)
+scripts/build-libretro.sh android   # build/android-arm64-v8a/gba_ds_libretro_android.so
+```
+
+It needs git, cmake and make, and for `host` gcc and libpng-dev (for the test
+host); for `aarch64` the toolchain `scripts/build-rocknix.sh` fetches into
+`deps/aarch64-linux-gnu` (or `AARCH64_TOOLCHAIN_BIN`); for `android` an NDK
+(`ANDROID_NDK_HOME`, as `scripts/build-android.sh`). The arm64 cores run on any
+ARMv8.0 chip, tuned for the RG DS's Cortex-A55, and are stripped (the host core
+keeps its debug information). RetroArch for Android names its
+cores `*_libretro_android.so`.
+
+The script builds that mGBA (`deps/mgba/build-host-pic`, `build-aarch64-pic`;
+the NDK's code is position-independent already) and runs `make core`: the files
+above and `src/libretro.c`, with the flags above, in one shared library that
+exports only `retro_*` (`src/libretro.T`). Once the host's PIC build is there,
+`make core` alone builds it again. The libretro header is RetroArch master's
+(`third_party/libretro/`, its commit in `VERSION` there): the views and the
+execution phase are in no release yet.
+
+The core's options are Second Screen (`map`), Map Refresh (`mapInterval`),
+Screens (`swap`), Use BIOS File (the system folder's `gba_bios.bin`), Solar
+Sensor Level and Background Captures (off: `emu_set_sync_work(true)`); the
+two-screen views and the toggle stay off (`tallLive` 0, `toggle` 0). The
+module's folder (`stateDir`: the extracted logos, in its `logos/`) is the save
+folder's `gba-ds`, else the system folder's.
+
+`build/host/libretro-host` (`tools/libretro_host.c`; `make host`, and `make
+tools` once the PIC build is there) is a headless libretro frontend for testing
+a core. It loads one as RetroArch does and plays an app trace (see
+[Checking a core against the app](#checking-a-core-against-the-app)) or an input
+script through it the ways RetroArch would (`--mode serialize`, `runahead=N`,
+`preemptive=N`, `netplay=N`, `second=N` for the second instance, `rewind=K`;
+`--views off`, `--no-phase`, `--no-context`, `--no-swfb` for an older
+frontend), and checks the frame the core sends against the pictures it traced,
+the views, the sound and the state size; `--compare DIR` checks a run against
+another's. Its first comment lists every option.
+
+`make core-check` (CI runs it after `make module-check`) checks that the core
+exports only `retro_*`, then has the host play `tests/libretro/gb-test-rom.txt`
+on `tools/make_gb_test_rom.py`'s Game Boy ROMs, which need no fixtures: plain;
+serialize, run-ahead and netplay, each compared with plain; preemptive frames;
+the second instance, also dropped and made again every 89 frames; rewind; no
+views and no lent frame buffer; the `.gbc` ROM; and the clock ROM, whose
+cartridge clock (`--rtc`) must reach the game and come back. The runs' folders
+are in `build/host/core-check/`.
 
 ## The calls
 
@@ -50,7 +111,9 @@ calls are second.h's first section. On the thread that makes them, in this order
    own copy: `true` gives it sound; the save is given next), then
    `profile_set_rom(emu.gameCode, emu.romCrc)` (a known colour patch's colours).
    A patch file beside the ROM (`.ips`, `.ups`, `.bps`, named as RetroArch names
-   them) is applied by `emu_open` to every copy of the game.
+   them) is applied by `emu_open` to every copy of the game. RetroArch extracts
+   a `.zip` or `.7z` to a temporary file first, so only a patch beside a bare
+   ROM is found.
 3. The battery save: `emu_save_memory(&emu, buf, 128 KB)` (see
    [Battery saves](#battery-saves)).
 4. What the module reads, set once per game: `sec.emu = &emu`, `sec.cfg =
@@ -177,7 +240,7 @@ What `second_shown(&dim)` returns, and what to show:
 
 | Returned | The second screen shows |
 |---|---|
-| `SHOWN_OFF` | Nothing: the `map` setting is off, or the game has no second screen. Black. |
+| `SHOWN_OFF` | Nothing: the `map` setting is off, or the game has no second screen. Black; a Game Boy game's, with `map` off too, the idle picture (plain grey, GB-3). |
 | `SHOWN_COMBAT` | The fights' picture (`presentCombat`'s). |
 | `SHOWN_HUD` | The HUD picture (`presentHud`'s). |
 | `SHOWN_MAP` | The map picture (`present` / `presentGba`'s). |
@@ -375,6 +438,111 @@ battery save through where a player's load masks it: loaded every frame, the
 save chip and the battery save follow the state.
 Run-ahead's contexts are below.
 
+### Run-ahead, netplay and rewind
+
+RetroArch asks for states for more than the player's saves. Run-ahead saves one
+every frame, runs frames ahead and loads it back; preemptive frames load an
+older one and run the frames since again when the input changes; netplay saves
+every frame and loads one to roll back; rewind saves every frame and loads one
+for each frame rewound. A software core can't refuse them, and taken as the
+player's loads they would start the copies again and ask for a capture every
+frame: the map would never come. So the core asks `GET_SAVESTATE_CONTEXT` in
+each `retro_serialize` and `retro_unserialize`, and `GET_EXECUTION_PHASE` in
+each `retro_run`:
+
+| | `retro_serialize` | `retro_unserialize` | `retro_run` |
+|---|---|---|---|
+| `NORMAL` (the player's states, rewind; or the frontend can't say) | the game and the block | a player's load ("Loading a state") | a full frame |
+| `RUNAHEAD_SAME_INSTANCE`, `SAME_INSTANCE_MANAGED`, `ROLLBACK_NETPLAY` | the game alone | the game alone, no module call (a player's load still to be told of stays) | by the phase |
+| `RUNAHEAD_SAME_BINARY` | the first instance: the game alone, behind a header (below) | the copy: the game alone; the first instance's loads and resets in its next `retro_run` | the first instance: by the phase; the copy: always a full frame |
+| Phase `RETAINED` (or the frontend can't say) | | | a full frame ("Each frame") |
+| Phase `SPECULATIVE`, `REPLAY` | | | a light frame (below) |
+
+The game alone is a state made without metadata and loaded with its battery
+save written through (above). So in run-ahead in one instance, in preemptive
+frames and in netplay, the module sees only the kept frames, in order; under
+run-ahead the second screen lags the game by the run-ahead's frames, which for a
+map is fine. A player joining a netplay game gets the host's state, and the
+other players get a player's load, as `ROLLBACK_NETPLAY` states, so their
+module isn't told the game jumped: their second screen keeps what it showed (a
+joining player's, the title screen's) and the copies keep their old place until
+the module sees the change itself, as in play (a new room's map).
+
+A light frame runs the game's frame with `emu_frame_aside(&emu, keys)`, then
+`second_game_pieces()`, and shows the second screen as the last full frame's
+`second_shown()` left it: no other module call, no `++sec.frame`, no logo
+check. `emu_frame_aside` is `emu_frame` leaving what the next frame reads as it
+was: `Emu.frames` (profiles read it) and the HUD split's state between frames (a
+grab asked for the next frame, the band's last rows). `second_game_pieces()`
+draws onto the game's picture what the last `second_step` put there (the HUD's
+pieces moved onto the game screen, a sign), changing and tracing nothing. Its
+sound goes out as a full frame's does; a new sample rate is told from full
+frames only. The HUD split's choices for the game screen lag as the second
+screen does: where the split comes on or goes off, the game screen changes up to
+the run-ahead's frames late. Sonic Advance 3's title card shows it: the app draws
+the frame the card comes up on again without the HUD (SA3-3; hud.c,
+`card.hideTillTake`), which a light frame doesn't, so under run-ahead the HUD is
+on the game screen over the card as it comes up, for the run-ahead's frames.
+
+**The second instance** (`RUNAHEAD_SAME_BINARY`): RetroArch loads a copy of the
+core's library and runs the frames ahead in it. Each instance has its own
+statics, so its own module, and they share the files (`logo.c` names its
+temporary file per instance). The copy's frames are the ones shown, so it runs
+a second screen of its own: every `retro_run` of the copy is a full frame,
+whatever the phase. RetroArch loads the first instance's state into the copy
+when the input changes, and sends the player's loads and resets to the first
+instance only, so its states for the copy carry them: a 20-byte header (`GDSR`,
+a version, a count of the player's loads and resets, the last one's kind, the
+block's size), the block when one came since the last such state, then the game
+alone. The first such state since the game began, or since run-ahead last ran in
+one instance (as RetroArch runs it while it makes a copy, which may be new),
+carries the block too. The copy loads the game at once. Before its first frame
+it takes the block as a startup load. After it, the calls wait for its next
+`retro_run`: when the count moved, a load's as a player's, with the header's
+block, and a reset's `second_jump()` and `second_restarted()`; a block with the
+count unmoved (the first such state since run-ahead ran in one instance) as a
+startup load, `second_jump()` and `second_state_loaded()` with no
+`second_new_subject()`. A copy that ran from its own boot before its first such
+state (RetroArch master can leave a new copy running on its own until the input
+changes) takes that state as a player's load: the game jumped there. An instance
+is the copy once it has loaded such a state before making one. The header never
+leaves the process: RetroArch neither writes these states to a file nor sends
+them.
+
+**The size** is the one fixed size (States, above), so that all of these can
+pass it: `emu_state_max_size(&emu, second_state_max_size())` and the header's
+20 bytes, measured once the game has its battery save (a state holds it), and
+the same until the game is unloaded: about 3.5 MB for a GBA game, most of it
+room for the map's frames (the map and a still never come together: the larger
+counts), and netplay keeps a buffer of it for every frame it can roll back. A
+state the core makes is padded with zeros to it (the game alone is far
+shorter), which loading ignores; a shorter one (from mGBA's core, an older GBA
+DS) loads as it is. One that doesn't fit isn't made (false, and a log line).
+
+**An older frontend:** without `GET_SAVESTATE_CONTEXT`, the core reads
+`GET_AUDIO_VIDEO_ENABLE`'s `RETRO_AV_ENABLE_FAST_SAVESTATES`, which RetroArch
+has set around the same states since long before it had the context: set, a
+state is `RUNAHEAD_SAME_INSTANCE`'s, else `NORMAL` (a frontend that set it for a
+player's state would make that load the game alone). The second instance's
+states then read as one instance's: no header, and the copy, whose second screen
+is the one shown, is never told of the player's loads and resets. Without
+`GET_EXECUTION_PHASE` (in no RetroArch release yet), every frame is a full one:
+the second screen still works, but the module steps on run-ahead's speculative
+frames in one instance and on preemptive frames' and netplay's replays too, so
+its copies can drift from the game. The second instance needs no phase: the
+first instance runs only the frames it keeps, and every frame of the copy is a
+full one anyway. So with RetroArch's releases, which have the context but not
+the phase, run-ahead works fully in its Second Instance Mode, the one to
+recommend to their users.
+
+**Rewind** saves and loads in `NORMAL` (RetroArch gives it no context of its
+own), so each frame rewound is a player's load: the second screen goes back
+with the states' blocks, the copies start again and a capture is asked for at
+every frame rewound.
+
+`libretro-host`'s modes run each of these as RetroArch's code does
+([Building the core](#building-the-core)).
+
 ### Cheats
 
 `retro_cheat_reset` / `retro_cheat_set`: `emu_cheats_clear` / `emu_cheats_add`
@@ -406,28 +574,15 @@ loaded from their bytes with `emu_state_load_mem` and traced with
 next frame puts it back, as RetroArch's run-ahead and rewind can: it must be the
 loaded one).
 
+`src/libretro.c` makes those three calls, `second_trace_begin`,
+`second_trace_state_mem` and `second_trace_shot`; its test hooks
+(`retro_gbads_test_*`, which `libretro-host` calls) give it the trace folder and
+ask for the pictures: `libretro-host CORE.so ROM TRACE_DIR OUT_DIR [SAVE]` plays
+an app trace through the core with the trace's settings, and regress.py's CORE
+check runs it on the driver cases (docs/TESTING.md).
+
 ## Open questions
 
-- **Run-ahead.** A software core can't refuse it. Plain run-ahead serializes,
-  runs frames ahead and unserializes every frame, on the same instance; the
-  module must not take those loads as the player's (a normal load starts the
-  copies again and asks for a new capture: every frame, the map would never
-  come). The frontend says which it is: `GET_SAVESTATE_CONTEXT` gives
-  `RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE` for run-ahead's states, and
-  `RETRO_ENVIRONMENT_GET_EXECUTION_PHASE` says whether a frame is kept
-  (`RETAINED`), replayed (`REPLAY`) or thrown away (`SPECULATIVE`). A first
-  approach to try: in a run-ahead context, serialize and unserialize only the
-  game (no block, no module calls); run speculative frames with
-  `emu_frame_aside` alone (no copies, no `second_step`, and the HUD split's
-  state between frames left as it was; then `second_game_pieces`, which draws
-  what a step puts on the game's picture), so the module only ever sees the
-  kept frames, in order. The second screen then lags the game by the
-  run-ahead's frames, which for a map is fine. Second-instance run-ahead
-  (`RUNAHEAD_SAME_BINARY`) loads a second copy of the core library, whose module
-  is separate and only ever sees loaded states: untried. Preemptive frames
-  (`REPLAY`) likewise. Davey's point from the discussion: gating captures on
-  `GET_AUDIO_VIDEO_ENABLE` would move them into the instance that shows.
-  `emu_set_sync_work(true)` makes such a test exact.
 - **What the app does that a core leaves out**, by design or for later: the
   player's own and scraped logos (GEN-11), the bezels and overlays, the SNES
   layout's camera pan in Super Mario Advance 2 (the app writes into the game's

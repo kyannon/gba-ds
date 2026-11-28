@@ -71,6 +71,9 @@ prints each changed file and what it picked:
   dozen games, `fe_compose` the two Fire Emblems). Regional variants count
   for their base profile's games. A line in shared machinery (variants,
   `profile_find`...) runs every game;
+- the libretro core's own files (`src/libretro.c`, `tools/libretro_host.c`,
+  `scripts/build-libretro.sh`, `tests/libretro/`...): the games whose driver
+  cases check the core (below);
 - docs, the wiki, the README, the changelog, VERSION, Android-only code,
   State Saver: nothing;
 - the app's other sources (`src/*.c`, `*.h`): the games that run the
@@ -229,6 +232,19 @@ before the next frame puts the block back (as RetroArch's run-ahead and rewind c
 that `second_state_save` gives the loaded block. The app ignores them, so the pictures must
 still be the app's. `to-us-resume` (a battery save, no state) runs with `SAVE_MEM=1` and
 `SERIALIZE=1`.
+
+With the libretro core and its test host built (`scripts/build-libretro.sh host`:
+`build/host/gba_ds_libretro.so` and `build/host/libretro-host`, or `--core-bin` and
+`--host-bin`), a `"driver": true` case also checks the core ("CORE"): `libretro-host` plays
+the app's trace through it as a frontend would (docs/LIBRETRO.md, "Building the core"), in the
+case's folder, with `--option gbads_background_captures=disabled` (as `GBADS_SYNC=1`), and
+the core's trace and every picture must be the app's, as second-driver's are. `--driver`
+doesn't add it to other cases. A case's `"core"`: `false` leaves it out, for a case the core
+can't play as the app does (the two-screen views and the toggle, which the core leaves off;
+`LOAD:` lines, which the core makes as the quick bar's loads, with `second_new_subject`);
+`"pictures"` compares the pictures but not the trace (the pause menu's restart, which the
+core hasn't). Without the two files the check isn't made; the regression workflow builds both.
+`make core-check` checks the core on its own, with no fixtures.
 
 ## Writing a case
 

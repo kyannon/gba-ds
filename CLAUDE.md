@@ -333,6 +333,14 @@ release zip, which replaces the main install.
   memory as a core would; `GBADS_DRIVER_PENDING_CHECK=1` saves right after each
   load and checks that the block is the loaded one. `docs/LIBRETRO.md` is the
   core writer's guide.
+- The libretro core (`src/libretro.c`, discussion #75):
+  `scripts/build-libretro.sh host|aarch64|android` builds it with an mGBA of
+  its own built position-independent (`make core` again once that's there;
+  `make host`: `build/host/libretro-host`, the headless frontend that tests
+  it). `make core-check` (CI, after module-check) plays the generated Game
+  Boy ROMs through it as each kind of frontend; regress.py's CORE check plays
+  the driver cases' traces through it when the host core is built
+  (docs/TESTING.md). `docs/LIBRETRO.md` has the details.
 - Device: `scripts/build-rocknix.sh` (fetches an aarch64 toolchain, mGBA
   and SDL2 into `deps/`) produces the release zip in `dist/`.
 - Android: `scripts/build-android.sh` (needs the Android SDK/NDK, so it
