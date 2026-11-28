@@ -1071,11 +1071,11 @@ static bool pix_line(int scr, int x, int y, int scale, const char* text, SDL_Col
 }
 
 /* The game's name at the top right of the preview, where a logo would be (GEN-25): in the font, size
- * and colour of the preview's resume line ("no save state yet!"), right-aligned and centred in area's
- * height; on two lines if one is too wide (after a subtitle's colon, else the break that leaves the
+ * and colour of the preview's resume line ("no save state yet!"), right-aligned, its capitals' top at
+ * area's top (level with GBA DS's logo); on two lines if one is too wide (after a subtitle's colon, else the break that leaves the
  * longer line shortest), and only then smaller, to fit. */
-/* below: room kept under the name inside area (a note written under it as a subtitle), the two
- * centred together; returns the y the name's last line ends at (its capitals' bottom) */
+/* below: room kept under the name inside area (a note written under it as a subtitle); the name's
+ * capitals start at area's top; returns the y the name's last line ends at (its capitals' bottom) */
 static int draw_title_right(int scr, SDL_Rect area, const char* title, int font, int cap, SDL_Color c, int below) {
 	if (!title || !title[0] || area.w <= 0) return area.y;
 	char one[256], two[2][256];
@@ -1100,8 +1100,8 @@ static int draw_title_right(int scr, SDL_Rect area, const char* title, int font,
 	if (w > area.w) cap = SDL_max(1, cap * area.w / w);
 	int lineH = cap * 16 / 10; /* (a line and a half of capitals, a little more) */
 	if (n * lineH > area.h + lineH - cap) cap = SDL_max(1, cap * area.h / (n * lineH - lineH + cap)), lineH = cap * 16 / 10;
-	int blockH = (n - 1) * lineH + cap + below; /* (the first line's capitals' top to the note's bottom) */
-	int top = area.y + (area.h - blockH) / 2 + cap / 2;
+	/* (the first line's capitals' top level with area's top, GBA DS's logo's top: the owner's choice) */
+	int top = area.y + cap / 2;
 	int x = area.x + area.w;
 	if (n == 1) ui_font_text_as_is(scr, font, x, top, cap, one, c, 1);
 	else {
@@ -1280,7 +1280,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	} else if (g->supported) {
 		/* its name, never the logo extracted from it (GEN-25), in the resume line's
 		 * font and size ("no save state yet!"); a romhack / modified ROM note right
-		 * under it as its subtitle, the two centred together where the logo was */
+		 * under it as its subtitle */
 		const MapProfile* prof = profile_find(g->code);
 		int gameH = headH * 2, maxW = r.w - ourW - m * 3, noteCap = px * 4, gap = px * 3;
 		char sub[400];
