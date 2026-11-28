@@ -330,7 +330,9 @@ release zip, which replaces the main install.
   regress.py's `"driver": true` cases and `--driver` (docs/TESTING.md);
   `GBADS_DRIVER_SAVE_MEM=1` / `GBADS_DRIVER_SERIALIZE=1` (`=2`: padded to the
   largest size) / `GBADS_DRIVER_LOAD_MEM=1` make it use the save and states in
-  memory as a core would. `docs/LIBRETRO.md` is the core writer's guide.
+  memory as a core would; `GBADS_DRIVER_PENDING_CHECK=1` saves right after each
+  load and checks that the block is the loaded one. `docs/LIBRETRO.md` is the
+  core writer's guide.
 - Device: `scripts/build-rocknix.sh` (fetches an aarch64 toolchain, mGBA
   and SDL2 into `deps/`) produces the release zip in `dist/`.
 - Android: `scripts/build-android.sh` (needs the Android SDK/NDK, so it

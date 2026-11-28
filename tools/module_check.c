@@ -7,8 +7,9 @@
  * save in memory, profiles_shutdown and second_trace_state_mem), so none of
  * them can go missing. It also checks the largest block second_state_max_size
  * gives room for, that profiles_shutdown can be called with nothing running,
- * twice, the logo's file name, and that the logo queue runs again after
- * logo_shutdown. */
+ * twice, the logo's file name, that the logo queue runs again after
+ * logo_shutdown, what second_state_save gives after a load, and that a block
+ * second_close finds still waiting isn't the next game's. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -123,6 +124,53 @@ int main(void) {
 			       i == 2 ? " (a file tried before it)" : "");
 			return 1;
 		}
+	}
+	/* a save between a load and the next frame: the loaded block, as it is; a second
+	 * load before that frame replaces the first, whose block is freed (two startup
+	 * loads; a leak checker sees the first block go) */
+	uint8_t* first = malloc(12), *second = malloc(12);
+	if (!first || !second) return 1;
+	memcpy(first, "GDS2\1\0\0\0AAAA", 12), memcpy(second, "GDS2\1\0\0\0BBBB", 12);
+	second_state_loaded(first, 12);
+	second_state_loaded(second, 12);
+	size_t got[3];
+	uint8_t* saved[3];
+	saved[0] = second_state_save(&got[0]);
+	second_frame_start();
+	saved[1] = second_state_save(&got[1]);
+	second_state_loaded(NULL, 0);
+	saved[2] = second_state_save(&got[2]);
+	second_frame_start();
+	const char* why = NULL;
+	if (got[0] != 12 || !saved[0] || memcmp(saved[0], "GDS2\1\0\0\0BBBB", 12)) why = "after two loads isn't the second's block";
+	else if (!saved[1] || got[1] < 12 || !memcmp(saved[1] + 8, "BBBB", 4)) why = "after the next frame is still the loaded block";
+	else if (saved[2] || got[2]) why = "after a load with no block isn't empty";
+	for (int i = 0; i < 3; ++i) free(saved[i]);
+	if (why) {
+		printf("module-check: second_state_save %s\n", why);
+		return 1;
+	}
+	/* a block loaded, then second_close with no frame: the next game (the same one
+	 * again too) gets nothing back, and the block is freed */
+	static Config cfg; /* (map off: second_open needs no game) */
+	sec.cfg = &cfg;
+	second_open("/nonexistent-gbads/x.gba", "AAAA", 2);
+	size_t tn = 12 + 8 + 4 + (size_t) GBA_W * 4;
+	uint8_t* titled = calloc(1, tn);
+	if (!titled) return 1;
+	uint32_t v[3] = { 1, 4 + GBA_W * 4, 1 }; /* (version; TITL's size, one row) */
+	memcpy(titled, "GDS2", 4), memcpy(titled + 4, &v[0], 4), memcpy(titled + 8, "AAAA", 4);
+	memcpy(titled + 12, "TITL", 4), memcpy(titled + 16, &v[1], 4), memcpy(titled + 20, &v[2], 4);
+	second_state_loaded(titled, tn);
+	second_close();
+	second_open("/nonexistent-gbads/x.gba", "AAAA", 2);
+	saved[0] = second_state_save(&got[0]);
+	second_frame_start();
+	free(saved[0]);
+	if (got[0] != 12 || hud.mapTitleN) {
+		printf("module-check: a block loaded before second_close came back in the next game (%zu bytes saved, %d title rows)\n", got[0],
+		       hud.mapTitleN);
+		return 1;
 	}
 	int n = 0;
 	for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) n += calls[i] != NULL;

@@ -141,7 +141,8 @@ void second_new_subject(void);
 /* The game jumped (a state loaded, a rewind, a restart): the copies start
  * again. A state loaded (after second_jump): its GBA DS block (malloc'd,
  * taken over; NULL: none) is put back by the next second_frame_start, called
- * at the start of each frame before the game's. Then second_new_subject. */
+ * at the start of each frame before the game's; a later load's before then
+ * replaces it (freed). Then second_new_subject. */
 void second_jump(void);
 /* the game restarted (after second_jump), and the logo changed (the host's
  * logoLoad now gives another: extracted at last, or switched) */
@@ -150,7 +151,8 @@ void second_logo_changed(void);
 void second_state_loaded(uint8_t* block, size_t n);
 void second_frame_start(void);
 /* The second screen kept with save states (GBA DS's block inside the state:
- * EXTDATA_GBADS): made now (malloc'd, *n bytes; NULL if nothing), and put
+ * EXTDATA_GBADS): made now (malloc'd, *n bytes; NULL if nothing; between a
+ * load and the next second_frame_start, the loaded block as it is), and put
  * back from a loaded state's block (b may be NULL: none; the title card and
  * the level name kept from before go either way); the most bytes a block can
  * be (a frontend sizes its state buffer once) */

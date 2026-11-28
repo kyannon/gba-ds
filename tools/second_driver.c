@@ -34,7 +34,10 @@
  * (emu_save_memory, a core's RETRO_MEMORY_SAVE_RAM) instead of a file.
  * GBADS_DRIVER_LOAD_MEM=1 loads the trace's states in mGBA's format from their
  * bytes (emu_state_load_mem, a core's retro_unserialize) and traces them with
- * second_trace_state_mem; RetroArch's files are loaded from the file still. */
+ * second_trace_state_mem; RetroArch's files are loaded from the file still.
+ * GBADS_DRIVER_PENDING_CHECK=1 saves the block right after each load, before
+ * the next second_frame_start puts it back (RetroArch's run-ahead and rewind
+ * save after every frame): it must be the loaded block, as it is. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/logo.h"
@@ -173,6 +176,16 @@ static bool states_without_metadata(int lineNo) {
 	return !why;
 }
 
+/* GBADS_DRIVER_PENDING_CHECK: the block second_state_save gives right after a load is
+ * the loaded one (loaded, n bytes; NULL: none) */
+static bool pending_block_saved(const void* loaded, size_t n) {
+	size_t m = 0;
+	void* got = second_state_save(&m);
+	bool ok = m == n && (loaded ? got && !memcmp(got, loaded, n) : !got);
+	free(got);
+	return ok;
+}
+
 int main(int argc, char** argv) {
 	if (argc != 4 && argc != 5) {
 		fprintf(stderr, "usage: %s ROM TRACE_DIR OUT_DIR [SAVE]\n", argv[0]);
@@ -231,6 +244,7 @@ int main(int argc, char** argv) {
 	int serialize = getenv("GBADS_DRIVER_SERIALIZE") ? atoi(getenv("GBADS_DRIVER_SERIALIZE")) : 0;
 	bool metadataChecked = false;
 	bool loadMem = getenv("GBADS_DRIVER_LOAD_MEM") && atoi(getenv("GBADS_DRIVER_LOAD_MEM"));
+	bool pendingCheck = getenv("GBADS_DRIVER_PENDING_CHECK") && atoi(getenv("GBADS_DRIVER_PENDING_CHECK"));
 	while (fgets(line, sizeof(line), t)) {
 		++lineNo;
 		line[strcspn(line, "\n")] = 0;
@@ -273,7 +287,15 @@ int main(int argc, char** argv) {
 			else if (ok && strstr(a, ".ss")) second_trace_state_file(path); /* (as the app's state_load does) */
 			free(mem);
 			uint8_t* block = strcmp(b, "-") ? read_file(traceDir, b, NULL) : NULL;
-			second_state_loaded(block, block ? n : 0); /* (taken over) */
+			size_t bn = block ? n : 0;
+			void* kept = pendingCheck && block ? malloc(bn) : NULL;
+			if (kept) memcpy(kept, block, bn);
+			second_state_loaded(block, bn); /* (taken over) */
+			if (pendingCheck && !pending_block_saved(kept, bn)) {
+				fprintf(stderr, "second-driver: line %d: a state saved before the next frame doesn't hold the loaded block\n", lineNo);
+				++bad;
+			}
+			free(kept);
 		} else if (sscanf(line, "open %4s %d %259s %zu", a, &s, b, &n) == 4) {
 			if (!strcmp(a, "-")) a[0] = 0; /* (a Game Boy game: no code) */
 			size_t cn;

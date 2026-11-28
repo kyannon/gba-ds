@@ -101,10 +101,20 @@ state, or NULL: it takes the malloc'd block over and puts it back at the next
   the app's quick load makes them, then `second_new_subject()` (the map captured
   again as soon as it can be).
 
+Until the next `second_frame_start()` puts the block back, a `retro_serialize`
+(RetroArch's run-ahead and rewind serialize after every frame) saves the loaded
+block as it is, not what the second screen shows: for a player's load, a copy
+of the block the core holds until step 4; once `second_state_loaded` has it,
+`second_state_save` gives it. A later load before then replaces the waiting
+one, whose block is freed: a second `retro_unserialize` before the next
+`retro_run` replaces the core's, a second `second_state_loaded` before
+`second_frame_start()` (two loads at the start) the module's.
+
 See [States](#states) for the bytes, and for run-ahead's loads.
 
 **Saving a state** (`retro_serialize`): `second_state_save(&n)` gives the block
-(malloc'd), kept inside the state; see [States](#states).
+(malloc'd; after a load, the loaded one until it is put back: above), kept
+inside the state; see [States](#states).
 
 **Reset** (`retro_reset`): `emu_reset(&emu)`, `second_jump()`,
 `second_restarted()`.
@@ -116,7 +126,8 @@ See [States](#states) for the bytes, and for run-ahead's loads.
 It does nothing while the toggle is off or a turn is under way.
 
 **Unloading** (`retro_unload_game`): `second_close()` (the capture, the copies,
-the profiles' workers, the pictures), then `emu_close(&emu)`.
+the profiles' workers, the pictures, a loaded block not put back yet), then
+`emu_close(&emu)`.
 
 **Closing the core** (`retro_deinit`): `logo_shutdown()` (the logo's thread
 stopped and joined; a later `retro_init` can ask again) and `profiles_shutdown()`
@@ -337,7 +348,8 @@ emulators skip.
   with the largest block: the block holds the map's pictures, up to 16 frames).
   Run-ahead and netplay measure it once and pass that length to every later
   `retro_serialize` and `retro_unserialize`, so it must not change.
-- `retro_serialize`: `second_state_save(&n)` then `emu_state_save_mem(&emu,
+- `retro_serialize`: `second_state_save(&n)` (or a copy of a load's block the
+  core still holds: "Loading a state" above) then `emu_state_save_mem(&emu,
   block, n, &size)`, copied in with zeros after it to the end; false if it
   doesn't fit.
 - `retro_unserialize`: `block = emu_state_mem_get_extra(&emu, data, size, &n)`,
@@ -380,9 +392,12 @@ game's state through `emu_state_save_mem` / `emu_state_load_mem` after every fra
 `GBADS_DRIVER_SERIALIZE=2` (as 1, and the state loaded again padded with zeros
 to `emu_state_max_size(&emu, second_state_max_size())`; at the close, two
 states made a second apart with `emu_state_save_mem_no_metadata` must be the
-same bytes) and `GBADS_DRIVER_LOAD_MEM=1` (the trace's states in mGBA's format
+same bytes), `GBADS_DRIVER_LOAD_MEM=1` (the trace's states in mGBA's format
 loaded from their bytes with `emu_state_load_mem` and traced with
-`second_trace_state_mem`; RetroArch's are loaded from the file still).
+`second_trace_state_mem`; RetroArch's are loaded from the file still) and
+`GBADS_DRIVER_PENDING_CHECK=1` (a block saved right after each load, before the
+next frame puts it back, as RetroArch's run-ahead and rewind can: it must be the
+loaded one).
 
 ## Open questions
 

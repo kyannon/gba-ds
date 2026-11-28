@@ -224,8 +224,11 @@ frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
 at the close checks that two states made a second apart without metadata
 (`emu_state_save_mem_no_metadata`) are the same bytes; `GBADS_DRIVER_LOAD_MEM=1` loads the
 trace's states in mGBA's format from their bytes (`emu_state_load_mem`, `retro_unserialize`;
-RetroArch's from the file still). The app ignores them, so the pictures must still be the
-app's. `to-us-resume` (a battery save, no state) runs with `SAVE_MEM=1` and `SERIALIZE=1`.
+RetroArch's from the file still); `GBADS_DRIVER_PENDING_CHECK=1` saves right after each load,
+before the next frame puts the block back (as RetroArch's run-ahead and rewind can), and checks
+that `second_state_save` gives the loaded block. The app ignores them, so the pictures must
+still be the app's. `to-us-resume` (a battery save, no state) runs with `SAVE_MEM=1` and
+`SERIALIZE=1`.
 
 ## Writing a case
 

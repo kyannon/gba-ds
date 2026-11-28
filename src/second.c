@@ -488,7 +488,17 @@ static void blob_u32(Blob* b, uint32_t v) { blob_add(b, &v, 4); }
 static void blob_section(Blob* b, const char* tag, const void* d, size_t n) {
 	blob_add(b, tag, 4), blob_u32(b, (uint32_t) n), blob_add(b, d, n);
 }
+/* a loaded state's block, until second_frame_start puts it back (second_state_loaded) */
+static uint8_t* restoreBlock;
+static size_t restoreN;
+static bool restorePending;
 void* second_state_save(size_t* n) {
+	if (restorePending) { /* (not put back yet: the loaded moment's block, as it is) */
+		void* p = restoreBlock ? malloc(restoreN) : NULL;
+		if (p) memcpy(p, restoreBlock, restoreN);
+		*n = p ? restoreN : 0;
+		return p;
+	}
 	Blob b = { 0 };
 	blob_add(&b, "GDS2", 4), blob_u32(&b, 1), blob_add(&b, sec.subCode, 4);
 	if (sec.mapShownIdx >= 0 && !sec.snapProf && sec.mapRes.ok && sec.mapRes.frames[0] && sec.mapRes.nFrames > 0 && sec.mapRes.w > 0 && sec.mapRes.h > 0) {
@@ -779,9 +789,6 @@ void second_jump(void) {
  * block (block, n bytes, malloc'd, taken over; NULL: none) is put back by the
  * next second_frame_start, and the HUD's pictures from before are dropped.
  * (Was in game.c's state_load and screen_restore_apply.) */
-static uint8_t* restoreBlock;
-static size_t restoreN;
-static bool restorePending;
 static void second_restore_drop(void) {
 	free(restoreBlock);
 	restoreBlock = NULL, restoreN = 0, restorePending = false;
@@ -870,7 +877,8 @@ void second_drop(void) {
 
 /* The game's second screen taken down as the game ends: its capture, the
  * Pinball copies, the climb copy and the profiles' own workers (their own
- * cores and threads), the pictures and the still. Call it before the game's
+ * cores and threads), the pictures and the still, and any loaded block
+ * still kept for the next frame. Call it before the game's
  * emulator is closed: the copies are taken from it. (Was inline in game.c's
  * end of a game.) */
 void second_close(void) {
@@ -884,6 +892,7 @@ void second_close(void) {
 	sec.stillPx = NULL;
 	sec.stillValid = false;
 	profiles_shutdown();
+	second_restore_drop();
 }
 
 /* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
@@ -1259,4 +1268,3 @@ void second_trace_shot(const char* name) {
 	trace_write(fname, ghead, sizeof(ghead), traceGame, sizeof(traceGame));
 	trace("shot %s", base);
 }
-
