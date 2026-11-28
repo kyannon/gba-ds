@@ -5,7 +5,6 @@
 #include "second.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "clamp.h"
 
 /* (only this file's) */
@@ -39,8 +38,9 @@ int second_page(void) {
  * picture to black (5 frames), holds on black until the next picture is
  * ready (2 s at most, then the old picture comes back and nothing
  * changes), and fades back (5 frames). Presses outside IDLE are ignored,
- * not queued. Step 2 turns pages only; views are for the profiles (step 4),
- * and GBADS_TOGGLE_WAIT=N (frames, for tests) makes a page turn wait too. */
+ * not queued. A press turns a page, or a profile's view (`views`: one of its
+ * pictures; `onPress`: captured on the press, tg_view_mode);
+ * GBADS_TOGGLE_WAIT=N (frames, for tests) makes a page turn wait too. */
 #define TG_FADE_FRAMES 5
 #define TG_HOLD_MAX 120
 #define TG_HOLD_PRESS_MAX 600 /* (capture on press: a capture can take seconds) */
