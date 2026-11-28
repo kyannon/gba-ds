@@ -109,6 +109,8 @@ typedef struct {
 static ScriptLine* script;
 static int scriptLen, scriptPos;
 static uint32_t scriptBtns;
+static void raw_push(int kind, SDL_JoystickID which, int index, int value);
+static bool scriptKeys[SDL_NUM_SCANCODES]; /* input scripts' KEY:n */
 #ifdef __wasi__
 /* The web player's buttons, held now: bit i is button i of ui.h's list
  * (B_A, B_B, B_X...), whatever key or controller the player mapped to it */
@@ -164,7 +166,7 @@ void ui_load_script(const char* path) {
 		s->btns = 0;
 		s->action[0] = 0;
 		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "DRAG:", 5) || !strncmp(what, "MOVE:", 5) || !strcmp(what, "LIFT") || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
-		    !strncmp(what, "JOY", 3)) {
+		    !strncmp(what, "JOY", 3) || !strncmp(what, "KEY:", 4)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
 			s->btns = parse_btns(what);
@@ -248,6 +250,14 @@ static void run_script(void) {
 			uiQuit = 1;
 		} else if (!strncmp(s->action, "JOY", 3)) {
 			script_joy(s->action);
+		} else if (!strncmp(s->action, "KEY:", 4)) {
+			/* a key by scancode, held until KEY:- (the button mapper's keys, issue #87) */
+			int sc;
+			if (!strcmp(s->action, "KEY:-")) memset(scriptKeys, 0, sizeof(scriptKeys));
+			else if (sscanf(s->action + 4, "%d", &sc) == 1 && sc > 0 && sc < SDL_NUM_SCANCODES) {
+				if (!scriptKeys[sc]) raw_push('k', -1, sc, 1);
+				scriptKeys[sc] = true;
+			}
 		} else {
 			scriptBtns = s->btns;
 		}
@@ -385,6 +395,73 @@ static void update_user_mapped(void) {
 void ui_reopen_pads(void) {
 	open_pads();
 	update_user_mapped(); /* (an open controller's mapping changes in place) */
+}
+
+/* Keyboard keys set with the button mapper (issue #87: a phone's keypad,
+ * such as the CAT S22 Flip's, arrives as keys, not as a controller), kept in
+ * <state_dir>/keys.txt as "name = scancode" lines, the names a controller
+ * mapping's (dpup, b, start, lefttrigger...). Each counts as that controller
+ * button, so it goes through the same A / B swap as a controller's. A key
+ * set here no longer does what the built-in keys give it (Return: Start). */
+#define KEYMAP_MAX 32
+static struct {
+	int sc;
+	int btn; /* an SDL_GameControllerButton, or KEY_L2 / KEY_R2 */
+} keyMap[KEYMAP_MAX];
+static int nKeyMap;
+enum { KEY_L2 = 1000, KEY_R2 };
+
+void ui_key_file(char* out, size_t n) {
+	snprintf(out, n, "%s/keys.txt", cfg->stateDir);
+}
+
+int ui_key_button(const char* name) {
+	if (!strcmp(name, "lefttrigger")) return KEY_L2;
+	if (!strcmp(name, "righttrigger")) return KEY_R2;
+	SDL_GameControllerButton b = SDL_GameControllerGetButtonFromString(name);
+	return b == SDL_CONTROLLER_BUTTON_INVALID ? -1 : (int) b;
+}
+
+void ui_load_keys(void) {
+	nKeyMap = 0;
+	char path[600];
+	ui_key_file(path, sizeof(path));
+	FILE* f = fopen(path, "r");
+	if (!f) return;
+	char line[256];
+	while (fgets(line, sizeof(line), f) && nKeyMap < KEYMAP_MAX) {
+		char name[32];
+		int sc;
+		if (line[0] == '#' || sscanf(line, " %31[a-z0-9] = %d", name, &sc) != 2) continue;
+		int btn = ui_key_button(name);
+		if (btn < 0 || sc <= 0 || sc >= SDL_NUM_SCANCODES) continue;
+		keyMap[nKeyMap].sc = sc;
+		keyMap[nKeyMap].btn = btn;
+		++nKeyMap;
+	}
+	fclose(f);
+	fprintf(stderr, "keyboard keys: %s (%d set)\n", path, nKeyMap);
+}
+
+static bool key_down(const Uint8* k, int sc) {
+	return k[sc] || scriptKeys[sc];
+}
+
+bool ui_keys_held(void) {
+	int n;
+	const Uint8* k = SDL_GetKeyboardState(&n);
+	for (int i = 1; i < n && i < SDL_NUM_SCANCODES; ++i) {
+		if (key_down(k, i)) return true;
+	}
+	return false;
+}
+
+/* a built-in key, unless the player set that key to something */
+static bool builtin_key(const Uint8* k, int sc) {
+	for (int i = 0; i < nKeyMap; ++i) {
+		if (keyMap[i].sc == sc) return false;
+	}
+	return key_down(k, sc);
 }
 
 /* Input scripts can press a virtual controller's raw inputs (testing the
@@ -579,6 +656,7 @@ bool ui_init(Config* c, bool wantDual) {
 	ui_mapping_file(mapFile, sizeof(mapFile));
 	if (SDL_GameControllerAddMappingsFromFile(mapFile) > 0) fprintf(stderr, "button mappings: %s\n", mapFile);
 	load_user_guids(mapFile);
+	ui_load_keys();
 	open_pads();
 
 #ifdef __ANDROID__
@@ -1487,6 +1565,14 @@ void ui_read_buttons(void) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
+	/* keys set with the button mapper count as those controller buttons */
+	const Uint8* k = SDL_GetKeyboardState(NULL);
+	for (int i = 0; i < nKeyMap; ++i) {
+		if (!key_down(k, keyMap[i].sc)) continue;
+		if (keyMap[i].btn == KEY_L2) l2 = true;
+		else if (keyMap[i].btn == KEY_R2) r2 = true;
+		else phys[keyMap[i].btn] = true;
+	}
 	bool rawHome = false;
 	if (cfg->homeButton >= 0) {
 		for (int p = 0; p < 8; ++p) {
@@ -1512,27 +1598,26 @@ void ui_read_buttons(void) {
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
 
-	/* keyboard (desktop testing, and devices whose HOME key arrives as a key) */
-	const Uint8* k = SDL_GetKeyboardState(NULL);
-	if (k[SDL_SCANCODE_X]) btnNow[B_A] = true;
-	if (k[SDL_SCANCODE_Z]) btnNow[B_B] = true;
-	if (k[SDL_SCANCODE_A]) btnNow[B_L] = true;
-	if (k[SDL_SCANCODE_S]) btnNow[B_R] = true;
-	if (k[SDL_SCANCODE_RETURN]) btnNow[B_START] = true;
-	if (k[SDL_SCANCODE_BACKSPACE] || k[SDL_SCANCODE_RSHIFT]) btnNow[B_SELECT] = true;
-	if (k[SDL_SCANCODE_UP]) btnNow[B_UP] = true;
-	if (k[SDL_SCANCODE_DOWN]) btnNow[B_DOWN] = true;
-	if (k[SDL_SCANCODE_LEFT]) btnNow[B_LEFT] = true;
-	if (k[SDL_SCANCODE_RIGHT]) btnNow[B_RIGHT] = true;
-	if (k[SDL_SCANCODE_TAB]) btnNow[B_L2] = true;
-	if (k[SDL_SCANCODE_SPACE]) btnNow[B_R2] = true;
-	if (k[SDL_SCANCODE_Q]) btnNow[B_L3] = true;
-	if (k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_F1] || k[SDL_SCANCODE_HOME] || k[SDL_SCANCODE_AC_HOME] ||
-	    k[SDL_SCANCODE_MENU] || k[SDL_SCANCODE_APPLICATION]) {
+	/* the built-in keys (desktop testing, and devices whose HOME key arrives as a key) */
+	if (builtin_key(k, SDL_SCANCODE_X)) btnNow[B_A] = true;
+	if (builtin_key(k, SDL_SCANCODE_Z)) btnNow[B_B] = true;
+	if (builtin_key(k, SDL_SCANCODE_A)) btnNow[B_L] = true;
+	if (builtin_key(k, SDL_SCANCODE_S)) btnNow[B_R] = true;
+	if (builtin_key(k, SDL_SCANCODE_RETURN)) btnNow[B_START] = true;
+	if (builtin_key(k, SDL_SCANCODE_BACKSPACE) || builtin_key(k, SDL_SCANCODE_RSHIFT)) btnNow[B_SELECT] = true;
+	if (builtin_key(k, SDL_SCANCODE_UP)) btnNow[B_UP] = true;
+	if (builtin_key(k, SDL_SCANCODE_DOWN)) btnNow[B_DOWN] = true;
+	if (builtin_key(k, SDL_SCANCODE_LEFT)) btnNow[B_LEFT] = true;
+	if (builtin_key(k, SDL_SCANCODE_RIGHT)) btnNow[B_RIGHT] = true;
+	if (builtin_key(k, SDL_SCANCODE_TAB)) btnNow[B_L2] = true;
+	if (builtin_key(k, SDL_SCANCODE_SPACE)) btnNow[B_R2] = true;
+	if (builtin_key(k, SDL_SCANCODE_Q)) btnNow[B_L3] = true;
+	if (builtin_key(k, SDL_SCANCODE_ESCAPE) || builtin_key(k, SDL_SCANCODE_F1) || builtin_key(k, SDL_SCANCODE_HOME) || builtin_key(k, SDL_SCANCODE_AC_HOME) ||
+	    builtin_key(k, SDL_SCANCODE_MENU) || builtin_key(k, SDL_SCANCODE_APPLICATION)) {
 		btnNow[B_HOME] = true;
 	}
 #ifdef __ANDROID__
-	if (k[SDL_SCANCODE_AC_BACK]) btnNow[B_HOME] = true; /* Android keeps HOME; BACK stands in */
+	if (builtin_key(k, SDL_SCANCODE_AC_BACK)) btnNow[B_HOME] = true; /* Android keeps HOME; BACK stands in */
 #endif
 
 	for (int i = 0; i < B_COUNT; ++i) {

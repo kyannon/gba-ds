@@ -833,6 +833,13 @@ Player-facing Android changes since the last release, for the main session
 to move into CHANGELOG.md and the release notes (see CLAUDE.md, "More than
 one session"). Empty after each release.
 
+Issue #87 (branch `issue-87`; the CAT S22 Flip, a flip phone with a keypad, 32-bit Android 11):
+- New: GBA DS runs on phones with 32-bit Android too: the APK now carries armeabi-v7a beside arm64-v8a.
+- New: Map Buttons takes a keypad's or a keyboard's keys (the number keys of a flip phone), kept in `keys.txt`; Back finishes and keeps the keys set so far.
+- Fix: a display too small for a GBA screen (a flip phone's cover display) is no longer used as the second screen: both screens go on the phone's own display.
+
+Notes for sessions (issue #87): the S22 Flip's keypad comes through SDL as keys (D-pad: arrows; OK: Return; 0-9: SDL_SCANCODE_0..9; `*` and `#` are SDL_SCANCODE_UNKNOWN in SDL 2.30's Android table, so they can't be used). ui.c `keyMap` / `ui_load_keys` (keys.txt, `name = scancode`, a controller mapping's names) counts each key as that controller button before the A / B swap; a key set there no longer gives its built-in button (`builtin_key`). Input scripts: `KEY:n` holds scancode n, `KEY:-` lets go. Displays under 240x160 are left out by `LauncherActivity.bigEnough` (both activities' display loops). The APK's ABIs: `scripts/build-android.sh` builds libmgba per ABI (`GBADS_ANDROID_ABIS` to build fewer), CMakeLists.txt sets the CPU flags per `ANDROID_ABI`. The player's own 1.6.1 build was an AI-made fork for ARMv7; their log showed about 5 ms of emulation per frame on the S22's Cortex-A53 at 1.2 GHz.
+
 Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6.1.1 Changes. Notes for sessions: `openSecondScreen` logs every display to launch.log and picks the display with FLAG_PRESENTATION, then one that is STATE_ON, then the first that isn't the activity's. Displays were read once at start; a display added or taken away later is picked up since issue #90 (a restart with the new layout: see "Notes for sessions: second display hot-plug" below; its line is in CHANGELOG.md's v1.6.2 Fixes).
 
 ## Rotation, and Performance (issue #60, Nov 2026; in v1.5.5)

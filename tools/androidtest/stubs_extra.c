@@ -36,3 +36,7 @@ bool android_one_display(void) {
 }
 int android_rotation_get(void) { return stubRotation; }
 void android_rotation_set(int mode) { stubRotation = mode; }
+
+/* the relayout's resume point (a display added or taken away): never here */
+bool android_relayout_save(void) { return false; }
+bool android_relayout_resume(void) { return false; }

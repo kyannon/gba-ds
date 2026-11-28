@@ -332,7 +332,7 @@ release zip, which replaces the main install.
   states in memory as a core would. `docs/LIBRETRO.md` is the core writer's guide.
 - Device: `scripts/build-rocknix.sh` (fetches an aarch64 toolchain, mGBA
   and SDL2 into `deps/`) produces the release zip in `dist/`.
-- Android: `scripts/build-android.sh` (needs the Android SDK/NDK, so it
+- Android: `scripts/build-android.sh` (arm64-v8a and armeabi-v7a in one APK; needs the Android SDK/NDK, so it
   runs on GitHub Actions: `.github/workflows/android.yml`, APK in the run's
   artifacts). See `docs/ANDROID.md`.
 - libmgba options live in `scripts/mgba-options.sh` (shared by all builds). It's
@@ -698,7 +698,7 @@ release zip, which replaces the main install.
   answers, then replayed at the next sign-in before the game loads
   (`pending_track` / `pending_replay`; `replayBusy` holds `begin_load`).
 - `drmlease.c` (Linux; issue #86): the second screen on a panel leased from gamescope. ui.c opens it when there's one display and `GBADS_DRM_LEASE` is set (`drmlease_open`: the lease through libwayland-client opened at run time, headers and drm-lease protocol code in `third_party/wayland`, MIT; the panel lit by one atomic commit; two dumb buffers flipped on the leased plane, turned by the panel's orientation; kernel ioctls, no libdrm), makes views[1] a software view (`create_software_view`, retained: drawn only when it changes, `UI_RETAINED`) and `drmlease_present` puts its surface on the panel each frame. The touchscreen's turn comes from the panel's orientation (`touch_rotate`), and `evdev_touch_poll` opens its device with the `openat` system call (Steam's preloaded overlay made `open` fail on it). Test without a panel: docs/TESTING.md, "The leased panel's second screen". Licence: the lease request is a port of Azahar-Enhanced's (GPLv2 or later), noted in the file, `wiki/Licenses.md` and the zip's licenses folder.
-- `mapper.c` Settings > Map Buttons (Linux): asks for each button, builds an SDL mapping for that controller, kept in `<state_dir>/controllers.txt` and logged (bake device ones into `dist/gamecontrollerdb.txt`). Input scripts drive it with a virtual pad: `JOYBTN:n`, `JOYHAT:v`, `JOYAXIS:n,v`, `JOYBTN:-`.
+- `mapper.c` Settings > Map Buttons (Linux): asks for each button, builds an SDL mapping for that controller, kept in `<state_dir>/controllers.txt` and logged (bake device ones into `dist/gamecontrollerdb.txt`). Keys (issue #87: a phone's keypad) when the first press is a key: `<state_dir>/keys.txt`, read by ui.c `ui_load_keys` (each key counts as that controller button). Input scripts drive it with a virtual pad: `JOYBTN:n`, `JOYHAT:v`, `JOYAXIS:n,v`, `JOYBTN:-`, and keys: `KEY:scancode`, `KEY:-`.
 - `update.c` updates (Linux): GitHub's latest release, the notice and
   Settings > Updates (library.c), download through `http.c` (curl, or
   libcurl), SHA-256 check (`sha256.c`), install over the app's folder via

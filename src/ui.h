@@ -286,7 +286,7 @@ const char* ui_osd_text(void); /* NULL when expired */
 /* Raw controller input for the button mapper (mapper.c): queued from
  * ui_events while capturing. kind: 'b' button down, 'h' hat (value: the
  * SDL_HAT_* direction), 'a' axis motion (value), 'k' a key (index: its
- * scancode; keys can't be mapped). */
+ * scancode; which: -1). */
 typedef struct {
 	int kind;
 	SDL_JoystickID which;
@@ -301,6 +301,13 @@ void ui_reopen_pads(void);
 /* The controller with this GUID has a mapping made with the button mapper
  * (by position, so Android's label-based A/B swap doesn't apply to it). */
 void ui_mapped_by_user(const char* guid);
+/* Keyboard keys set with the button mapper (issue #87), kept in keys.txt:
+ * where; the button a mapping name stands for (-1: none a key can be);
+ * (re)load them; any key held now. */
+void ui_key_file(char* out, size_t n);
+int ui_key_button(const char* name);
+void ui_load_keys(void);
+bool ui_keys_held(void);
 
 extern volatile int uiQuit; /* set by signals */
 

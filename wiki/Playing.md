@@ -176,7 +176,9 @@ If buttons do the wrong thing on your device (or a controller isn't recognised),
 - **L**, **R**, **L2**, **R2**, **Select**, **Start**, **Home** (the button you want to open GBA DS's menu), **L3** (pressing the left stick in);
 - the left stick, pushed up and then left.
 
-Press each one when it's asked for. **Tap the touchscreen to skip** a button your device doesn't have (without a touchscreen, each one is skipped after 15 seconds), or tap **Cancel** to stop and keep the old mapping. A button that's already been given to something else isn't taken twice. Volume keys and buttons that arrive as keyboard keys can't be mapped.
+Press each one when it's asked for. **Tap the touchscreen to skip** a button your device doesn't have (without a touchscreen, each one is skipped after 15 seconds), or tap **Cancel** to stop and keep the old mapping. A button that's already been given to something else isn't taken twice. Volume keys can't be mapped.
+
+**Keys work too.** A phone's keypad (the number keys of a flip phone such as the CAT S22 Flip) or a keyboard can be mapped the same way: press a key when a button is asked for, and the rest are taken as keys. The left stick's steps are skipped. Press **Back** (Escape on a keyboard) at any point to finish and keep the keys set so far. They're kept in `states/keys.txt`, and a key you set no longer does what it did before (Return gives Start until it's set to something else). Delete `keys.txt` to go back to the built-in keys. A controller and keys are set on separate runs. The phone keypad's `*` and `#` keys can't be mapped.
 
 The new mapping works straight away and is kept in `states/controllers.txt` for that controller. The log (`gba-ds.log`) has the same line: send it in an issue and it can be built into GBA DS for everyone with that device and system. Running Map Buttons again replaces it; deleting `controllers.txt` goes back to the built-in mappings.
 

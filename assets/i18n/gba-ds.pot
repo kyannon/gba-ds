@@ -54,12 +54,19 @@ msgid_plural "%d games found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/mapper.c:253
+#: src/mapper.c:454
+#, c-format
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/mapper.c:270
 #, c-format
 msgid "%d of %d"
 msgstr ""
 
-#: src/mapper.c:429
+#: src/mapper.c:496
 #, c-format
 msgid "%d of %d set for %s, kept in controllers.txt beside GBA DS's save states. The line for it is in gba-ds.log too: send it in to have it built into GBA DS for this device."
 msgstr ""
@@ -501,7 +508,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:263
 msgid "Buttons mapped"
 msgstr ""
 
@@ -535,7 +542,7 @@ msgstr ""
 msgid "Can't save in the chosen folder, files not moved: %s"
 msgstr ""
 
-#: src/folderpick.c:204 src/game.c:3113 src/mapper.c:270
+#: src/folderpick.c:204 src/game.c:3113 src/mapper.c:287
 msgid "Cancel"
 msgstr ""
 
@@ -676,10 +683,6 @@ msgstr ""
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr ""
 
-#: src/mapper.c:247
-msgid "Connect a controller and try again."
-msgstr ""
-
 #: src/config.c:622
 msgid "Contextual toggle"
 msgstr ""
@@ -762,7 +765,7 @@ msgstr ""
 msgid "Couldn't remove the setting file."
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:263
 msgid "Couldn't save"
 msgstr ""
 
@@ -960,7 +963,7 @@ msgstr ""
 msgid "Every 3 s"
 msgstr ""
 
-#: src/mapper.c:400
+#: src/mapper.c:467
 msgid "Every button was skipped, so nothing changed."
 msgstr ""
 
@@ -1375,7 +1378,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:1664
+#: src/ui.c:1749
 msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -1673,7 +1676,7 @@ msgstr ""
 msgid "Map"
 msgstr ""
 
-#: src/mapper.c:241
+#: src/mapper.c:259
 msgid "Map Buttons"
 msgstr ""
 
@@ -1769,7 +1772,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:1663
+#: src/ui.c:1748
 msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
 msgstr ""
 
@@ -1784,10 +1787,6 @@ msgstr ""
 
 #: src/game.c:5819
 msgid "No cheats found (see Cheats in the wiki)"
-msgstr ""
-
-#: src/mapper.c:245
-msgid "No controller found"
 msgstr ""
 
 #: src/esinteg.c:177
@@ -1906,7 +1905,7 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:263
 msgid "Nothing mapped"
 msgstr ""
 
@@ -2031,7 +2030,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3329
+#: src/ui.c:3414
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2197,7 +2196,7 @@ msgstr ""
 msgid "presets"
 msgstr ""
 
-#: src/mapper.c:256
+#: src/mapper.c:273
 #, c-format
 msgid "Press %s"
 msgstr ""
@@ -2206,12 +2205,16 @@ msgstr ""
 msgid "Press a button"
 msgstr ""
 
-#: src/mapper.c:249
+#: src/mapper.c:266
 msgid "Press A or tap to close"
 msgstr ""
 
-#: src/mapper.c:249
+#: src/mapper.c:266
 msgid "Press A to close"
+msgstr ""
+
+#: src/mapper.c:292
+msgid "Press Back to finish, keeping the keys set so far"
 msgstr ""
 
 #: src/hotkeys.c:190
@@ -2234,8 +2237,12 @@ msgstr ""
 msgid "push the left stick up"
 msgstr ""
 
-#: src/mapper.c:350
+#: src/mapper.c:390
 msgid "Push the stick: buttons don't count for this one."
+msgstr ""
+
+#: src/mapper.c:379
+msgid "Push the stick: keys don't count for this one."
 msgstr ""
 
 #: src/game.c:1301
@@ -2657,7 +2664,7 @@ msgstr ""
 msgid "Separate save states"
 msgstr ""
 
-#: src/mapper.c:433
+#: src/mapper.c:460 src/mapper.c:500
 #, c-format
 msgid "Set for now, but %s couldn't be written."
 msgstr ""
@@ -2804,7 +2811,7 @@ msgstr ""
 msgid "Skip this version"
 msgstr ""
 
-#: src/mapper.c:274
+#: src/mapper.c:295
 #, c-format
 msgid "Skipped in %d s if nothing is pressed"
 msgstr ""
@@ -3057,7 +3064,7 @@ msgstr ""
 msgid "Tap the screen or press HOME for the menu"
 msgstr ""
 
-#: src/mapper.c:265
+#: src/mapper.c:282
 msgid "Tap the touchscreen to skip a button this device doesn't have"
 msgstr ""
 
@@ -3065,7 +3072,7 @@ msgstr ""
 msgid "Tap to set none"
 msgstr ""
 
-#: src/mapper.c:265
+#: src/mapper.c:282
 msgid "Tap to skip a button this device doesn't have"
 msgstr ""
 
@@ -3082,13 +3089,13 @@ msgstr ""
 msgid "That folder's path is too long."
 msgstr ""
 
-#: src/mapper.c:343
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr ""
-
-#: src/mapper.c:358
+#: src/mapper.c:398
 #, c-format
 msgid "That one is already %s. Press another, or tap to skip."
+msgstr ""
+
+#: src/mapper.c:375
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
 msgstr ""
 
 #: src/library.c:2767
@@ -3248,7 +3255,7 @@ msgstr ""
 msgid "Toggle selected shader"
 msgstr ""
 
-#: src/ui.c:1662
+#: src/ui.c:1747
 msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
 msgstr ""
 
@@ -3367,7 +3374,7 @@ msgstr ""
 msgid "Used from the next time the game starts"
 msgstr ""
 
-#: src/ui.c:1258
+#: src/ui.c:1336
 #, c-format
 msgid "Volume %d%%"
 msgstr ""
