@@ -1355,8 +1355,8 @@
     "GEN-17"
    ],
    "libretro_cheats": [
-  "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
- ],
+    "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
+   ],
    "input": [
     [
      60,
@@ -1480,6 +1480,14 @@
       ]
      }
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
    ]
   }
  ]
