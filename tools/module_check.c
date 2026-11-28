@@ -38,7 +38,7 @@ int main(void) {
 		(const void*) second_restarted, (const void*) second_logo_changed, (const void*) second_game_start,
 		(const void*) second_loop_start, (const void*) emu_set_sync_work,
 		(const void*) emu_state_save_mem, (const void*) emu_state_load_mem, (const void*) emu_state_mem_get_extra,
-		(const void*) emu_state_save_mem_no_metadata, (const void*) emu_state_max_size,
+		(const void*) emu_state_save_mem_no_metadata, (const void*) emu_state_load_mem_through, (const void*) emu_state_max_size,
 		(const void*) emu_save_memory, (const void*) emu_save_memory_size,
 		(const void*) profiles_shutdown, (const void*) second_trace_state_mem,
 		(const void*) logo_mod_crc, (const void*) logo_cache_path,

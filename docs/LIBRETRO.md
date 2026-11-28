@@ -366,6 +366,9 @@ above. The other contexts' states (run-ahead's, `ROLLBACK_NETPLAY`'s) are made
 with `emu_state_save_mem_no_metadata` instead, as mGBA's libretro core makes all
 of its states: without when the state was made and what made it, the same
 moment gives the same bytes (netplay compares states' CRCs between players).
+They are loaded with `emu_state_load_mem_through`, which writes the state's
+battery save through where a player's load masks it: loaded every frame, the
+save chip and the battery save follow the state.
 Run-ahead's contexts are below.
 
 ### Cheats

@@ -212,6 +212,15 @@ void* emu_state_mem_get_extra(Emu* e, const void* b, size_t bn, size_t* n);
  * the zeros after a state's bytes). */
 uint8_t* emu_state_save_mem_no_metadata(Emu* e, const void* extra, size_t extraN, size_t* n);
 size_t emu_state_max_size(Emu* e, size_t extraMax);
+/* Loading such bytes with their battery save written into the game's at
+ * once. emu_state_load_mem, as mGBA loads a player's state, masks the game's
+ * save with the state's copy instead (the save chip set up again, the game's
+ * save written only once the game's next write to the copy has settled, or
+ * at a reset). A frontend's own states (run-ahead, netplay) load every
+ * frame: through this, the chip's state (a Flash write under way) and the
+ * battery save the frontend writes out follow the state. A player's load
+ * keeps emu_state_load_mem. */
+bool emu_state_load_mem_through(Emu* e, const void* b, size_t n);
 
 /* The whole ROM file (inside a .zip / .7z too), malloc'd; NULL on failure. */
 uint8_t* emu_rom_read_all(const char* path, size_t* size);

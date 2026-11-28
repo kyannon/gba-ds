@@ -1149,17 +1149,25 @@ bool emu_state_save_file(Emu* e, const char* path) {
 	return emu_state_save_file_as(e, path, NULL, 0, STATE_FORMAT_MGBA);
 }
 
-bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+static bool state_load_mem(Emu* e, const void* b, size_t n, int flags) {
 	bool ok = false;
 	struct VFile* vf = VFileFromConstMemory(b, n);
 	if (vf) {
-		ok = mCoreLoadStateNamed(e->core, vf, SAVESTATE_RTC);
+		ok = mCoreLoadStateNamed(e->core, vf, flags);
 		rtc_pin(e);
 		vf->close(vf);
 	}
 	split_resync(e);
 	wide_resync(e);
 	return ok;
+}
+
+bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+	return state_load_mem(e, b, n, SAVESTATE_RTC);
+}
+
+bool emu_state_load_mem_through(Emu* e, const void* b, size_t n) {
+	return state_load_mem(e, b, n, SAVESTATE_RTC | SAVESTATE_SAVEDATA);
 }
 
 bool emu_state_load_file(Emu* e, const char* path) {
