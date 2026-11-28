@@ -2,6 +2,9 @@
 
 ## v1.6.6 (not yet released)
 
+### Second screen
+- **Logo background: Dark grey or Black** (issue #113). When the logo is all the second screen shows, it sits on a dark grey box the size of the game's screen. On OLED screens, such as the AYN Thor's, that grey glows against the black around it, so Settings > Second screen (and the pause menu's Map tab, for one game or all) now has **Logo background**: choose Black and the logo sits on black, still dimmed so you can tell the second screen is idle. A Game Boy game's plain grey second screen goes black too. Dark grey stays the default.
+
 ### Fixes
 - **Game Boy games use the same game code in game as in the game list.** The log and bug reports now say whether a Game Boy ROM is a known dump (they said "not checked" for every one). Custom overlay files for a Game Boy game are named by that code too, as for a GBA game: files made for one before this update under another name (starting with "-" or with a maker's code such as "VPHE") need renaming.
 - **RetroAchievements is off for Game Boy games**, and says so as the game starts: their achievements were being checked against the wrong memory, so they could never unlock properly (or could unlock by mistake). Achievements for Game Boy games come later.
