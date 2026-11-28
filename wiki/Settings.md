@@ -28,7 +28,7 @@ In the game list's Settings > System, **Reset settings to defaults** puts every 
 | `quick_bar_pinned` | `0` | The quick bar stays up, as with its pin (top right of the bar) on; the pin sets this too. |
 | `auto_load` | `1` | Pick up from the resume point when you start a game. Also in the pause menu. (`auto_resume`, from older versions, sets both.) |
 | `gba_bios` | `0` | `1` runs games with your own GBA BIOS (`bios/gba_bios.bin` in the data folder) instead of the built-in one; if the file isn't a usable BIOS, the built-in one is used. Set by Settings > System > GBA BIOS in the game list (kept in `library.cfg`, which only switches it on when the file is there). See [[Playing#a-state-saved-with-a-gba-bios]]. |
-| `show_rom_path` | `0` | `1` to `4` show the selected game's full path and file name under the Play / Quit hints on the game list's other screen, its letters at 1x (small) to 4x their size; `0` is off. Set by Settings > System > Show ROM Path on Game List in the game list (kept in `library.cfg`). |
+| `show_rom_path` | `0` | `1` to `4` show the selected game's full path and file name under the Play / Quit hints on the game list's other screen, and the game's at the bottom of the other screen in the pause menu, its letters at 1x (small) to 4x their size; `0` is off. Set by Settings > System > Show ROM Path in the game list (kept in `library.cfg`). |
 | `update_check` | `1` | Look for a new release once a day when the game list opens, and ask before downloading it. The **Automatic checks** switch in Settings > Updates overrides this (kept in `states/update.cfg`). See [[Playing#updates]]. |
 
 ## Screens
@@ -102,6 +102,7 @@ How the Metroid map screens are tidied:
 
 | Option | Default | |
 |---|---|---|
+| `pause_menu` | `tap` | **In-game pause menu**: `tap` (Tap screen or HOME key) opens the pause menu with a tap on the touchscreen or with HOME; `home` (HOME key only) only with HOME (Android: BACK) and the menu buttons, so a stray touch doesn't pause the game. The quick bar still comes up with a swipe, and its Settings button still opens the menu. For all games or one game. Settings > Controls. |
 | `left_stick_dpad` | `1` | `0`: the left stick does nothing in games (it still moves around the menus). Settings > Controls. |
 | `button_right`, `button_bottom`, `button_top`, `button_left`, `button_l`, `button_r`, `button_dpad_up`, `button_dpad_down`, `button_dpad_left`, `button_dpad_right` | by `ab_swap` | What each button gives the game: `a`, `b`, `l`, `r`, `up`, `down`, `left`, `right`, `start`, `select`, `turbo_a`, `turbo_b` or `none`. By default the right and bottom face buttons are GBA A and B, the top and left ones nothing, and L, R and the D-pad give their own GBA buttons. A game's own choices in the pause menu (Controls tab) replace them for that game. Settings > Controls. |
 | `turbo_rate` | `15` | How many times a second Turbo A and Turbo B press: `10`, `15` or `20`. |
