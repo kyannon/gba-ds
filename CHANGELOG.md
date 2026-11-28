@@ -17,6 +17,7 @@
 
 ### Fixes
 - **Pokémon Pinball: Ruby & Sapphire PLUS plays over both screens** (callumsmile's romhack, v1.1.6; pull request #116 by cmyksoda). It used to play on one screen with the logo on the other; now the table runs over both screens, live, as in the original, and the second screen shows PLUS's own logo on the title and menus. Its PokéNav, in the pause menu, fills the game screen with the logo on the other. Known: only v1.1.6 is known, so another version plays on one screen with the logo until it's added; switching boards mid-game, the new area, the secret boss fights and hardcore mode haven't been tried.
+- **Pokémon Pinball: Ruby & Sapphire: the ball in front of BALL SAVE.** When the ball saver brings a ball back, Latios or Latias holds it in front of the BALL SAVE banner on the bottom screen, as in the game; it was hidden behind the banner.
 
 ## v1.6.5 (2026-11-27)
 
