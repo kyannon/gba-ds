@@ -880,16 +880,19 @@ static void load_thumbs(Config* cfg, int idx) {
 }
 
 /* Settings > System > Show ROM Path (GEN-21): the selected game's full path and file name
- * under the preview's button hints, on its black, written in the quick bar's small pixel
- * font (pixfont.h) at half a layout unit to a font pixel (2 screen pixels on the RG DS Plus), as the GitHub link. A path with a letter the
- * pixel font lacks is written in Jost at the same size. Too long for one line: up to three, broken after a
+ * under the preview's button hints, on its black. At 1x in the quick bar's small pixel
+ * font (pixfont.h) at half a layout unit to a font pixel (2 screen pixels on the RG DS Plus), as the GitHub link;
+ * at 2x-4x, and for a path with a letter the pixel font lacks, in Jost (the preview's body text, as its
+ * "No save state yet"), its capitals as tall as the pixel font's would be at that size. Too long for one line: up to three, broken after a
  * '/' where one is close enough, the last cut with "...". */
 #define PATH_LINES 3
 /* the pixel font the path is written in: the small one at 1x and 2x, the large one (7 rows to a capital,
  * not 6) at 3x and 4x, where its font pixels are big enough for the finer letters (the owner's choice) */
 static const PixFont* pathPf = &pixfont_small;
+static int pathSz = 1; /* the size being drawn or measured (1x-4x): the pixel font only at 1x */
 static const PixFont* path_font(int size) { return size >= 3 ? &pixfont_large : &pixfont_small; }
-static bool path_pixel(const char* s) { /* every character in the pixel font */
+static bool path_pixel(const char* s) { /* drawn in the pixel font: 1x, and every character in it */
+	if (pathSz > 1) return false;
 	for (const unsigned char* p = (const unsigned char*) s; *p; ++p)
 		if (*p >= 0x80) return false;
 	return pixfont_has(pathPf, s);
@@ -962,7 +965,7 @@ static int path_scale_at(int scr, int size) {
 	if (path_font(size) == &pixfont_large) s = SDL_max(1, (s * pixfont_small.cap + pixfont_large.cap / 2) / pixfont_large.cap);
 	return s;
 }
-static void path_size(int size) { pathStrip = size, pathPf = path_font(size); }
+static void path_size(int size) { pathStrip = size, pathSz = SDL_max(1, size), pathPf = path_font(size); }
 static int path_scale(int scr) { return path_scale_at(scr, pathStrip); }
 static int path_line_h(int scr) { return (pathPf->height + 2) * path_scale(scr); }
 /* The path's room under the preview's hints: the longest listed path's lines, so the hints above don't
@@ -970,7 +973,8 @@ static int path_line_h(int scr) { return (pathPf->height + 2) * path_scale(scr);
 static int path_block_h_at(int scr, int size) {
 	if (!size || nGames <= 0) return 0;
 	const PixFont* was = pathPf;
-	pathPf = path_font(size);
+	int wasSz = pathSz;
+	pathPf = path_font(size), pathSz = size;
 	static unsigned key[5];
 	static int lines[5] = { 1, 1, 1, 1, 1 };
 	int w = screens[scr].rect.w, scale = path_scale_at(scr, size), maxW = w - (int) (ui_px(scr) * 6) * 2;
@@ -986,7 +990,7 @@ static int path_block_h_at(int scr, int size) {
 		}
 	}
 	int h = (pathPf->height + 2) * scale * lines[size] - 2 * scale;
-	pathPf = was;
+	pathPf = was, pathSz = wasSz;
 	return h;
 }
 static int path_block_h(int scr) { return path_block_h_at(scr, pathStrip); }
@@ -1022,7 +1026,11 @@ static void draw_path_text(int scr, int y, const char* path, SDL_Color c) {
 		}
 		int ly = y + i * lineH;
 		if (pix) pix_draw(scr, pathPf, m, ly, scale, buf, k, c);
-		else ui_font_text_as_is(scr, TF_BODY, m, ly + pathPf->cap * scale / 2, pathPf->cap * scale, buf, c, -1);
+		else { /* (Jost's tall letters and slashes reach an eighth of its capitals above them: as much lower, clear
+		        * of the rule above; its descenders still end inside the line) */
+			int cap = pathPf->cap * scale;
+			ui_font_text_as_is(scr, TF_BODY, m, ly + cap / 2 + cap / 8, cap, buf, c, -1);
+		}
 	}
 }
 
@@ -1052,7 +1060,9 @@ void library_rom_path_band(const Config* cfg, int scr, const char* path) {
 /* a line in the quick bar's pixel font (the large one), its top at y; x is its left, or its right with
  * right set; false (nothing drawn) if the font lacks a character */
 static bool pix_line(int scr, int x, int y, int scale, const char* text, SDL_Color c, bool right) {
-	if (!path_pixel(text) || !pixfont_has(&pixfont_large, text)) return false;
+	for (const unsigned char* p = (const unsigned char*) text; *p; ++p)
+		if (*p >= 0x80) return false;
+	if (!pixfont_has(&pixfont_large, text)) return false;
 	if (right) x -= pixfont_width(&pixfont_large, text) * scale;
 	pix_draw(scr, &pixfont_large, x, y, scale, text, strlen(text), c);
 	return true;

@@ -345,9 +345,12 @@ release zip, which replaces the main install.
   write it in normal sentence case. The old pixel font (`ui_text`, capitals
   only) is left for the FPS counter (and the version number where the quick
   bar's pixel font lacks a character); the game list's GitHub link, version
-  number and ROM path strip (GEN-21) use the quick bar's Jost-like pixel font
-  (`pixfont.h`, library.c `pix_draw`).
-- Generated sources: `src/fonts_data.c` (above), `src/brand_data.c` (artwork
+  number and ROM path strip (GEN-21; the path only at 1x, Jost at 2x-4x) use
+  the quick bar's Jost-like pixel font (`pixfont.h`, library.c `pix_draw`).
+- Generated sources: `src/logo_prints.h` (`tools/make_logo_prints.py`: each release's logo print
+  from the logo cases' goldens, which a logo from a ROM GBA DS doesn't know must be like to be
+  kept, GEN-24; re-run it after approving a changed logo golden: the logo case fails until then),
+  `src/fonts_data.c` (above), `src/brand_data.c` (artwork
   only: the logo, button prompts and flags; `tools/make_brand.py` needs the
   Futura Bold Italic and Gamecuben fonts, which aren't in the repo: ask the
   owner for them), `src/logo_masks.c` (`tools/make_logo_masks.py`), `src/upscale_shaders.c`

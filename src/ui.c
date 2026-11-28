@@ -2536,12 +2536,13 @@ static bool ren_software(SDL_Renderer* ren) {
 static SDL_Texture* shader_mask(int v, int dw, int dh, int gw, int gh, int kc);
 
 /* draw_pixels for the curve on the software renderer; false: couldn't (draw as usual) */
+static int upSlot; /* the upscaler's slot for the picture being drawn: its screen (ui_image_pixels) */
 static bool curve_sw(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dst, int lcd, bool game) {
 	const uint32_t* pix = NULL;
 	int pw = w, ph = h;
 	bool box = cfg->filter != FILTER_SMOOTH;
 	int up = game ? upscale_factor(cfg->filter) : 0;
-	if (up && upscale_run(ren, src, w, h, cfg->filter)) {
+	if (up && upscale_run(ren, src, w, h, cfg->filter, upSlot)) {
 		pix = upscale_pixels(&pw, &ph);
 		box = true;
 	}
@@ -2618,6 +2619,7 @@ void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, c
 		SDL_RenderSetClipRect(ren, &c);
 	}
 	if (!strcmp(mode, "edges")) curve_setup(&pic, w, h);
+	upSlot = screen > 0 ? 1 : 0;
 	draw_pixels(ren, v, src, w, h, &dst, lcd);
 	curveAxis = 0;
 	if (clip) SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
@@ -2626,16 +2628,16 @@ void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, c
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */
 static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd) {
 	SDL_Rect dst = *dstp;
-	bool game = lcd & UI_PIX_GAME;
-	lcd &= ~UI_PIX_GAME;
+	bool game = lcd & UI_PIX_UPSCALE;
+	lcd &= ~UI_PIX_UPSCALE;
 	if (curveAxis && ren_software(ren) && curve_sw(ren, v, src, w, h, &dst, lcd, game)) return;
 	int up = game ? upscale_factor(cfg->filter) : 0;
 	if (up) {
-		/* the scaling filter's upscaler (issue #89): the game's picture made
-		 * 2x / 4x on the GPU, then scaled to its place (linear unless it is
+		/* the scaling filter's upscaler (issue #89): a GBA picture (the game's,
+		 * or the second screen's: one GBA, two screens) made 2x / 4x on the GPU, then scaled to its place (linear unless it is
 		 * already the size), without the grid. Where the renderer can't
 		 * (not OpenGL ES 2), the picture is drawn as with Sharp. */
-		SDL_Texture* big = upscale_run(ren, src, w, h, cfg->filter);
+		SDL_Texture* big = upscale_run(ren, src, w, h, cfg->filter, upSlot);
 		if (big) {
 			bool same = dst.w == w * up && dst.h == h * up;
 			SDL_SetTextureScaleMode(big, same ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
@@ -3030,6 +3032,45 @@ static uint32_t logo_mod(const char* code, uint32_t crc) {
 	return prof && !prof->logoPerRom && profile_known_mod(code, crc) ? crc : 0;
 }
 
+/* A release's extracted logo already in logos/ that isn't like the release's (GEN-24): made
+ * by a version from before that rule from a ROM GBA DS doesn't know (a translation's title
+ * over the logo's layer: junk). Deleted, so it's made again (from a ROM it's like, or the
+ * game's name shows). Each file looked at once a run. */
+static void extracted_vet(const char* code, const char* path) {
+	static char (*seen)[1200];
+	static int nSeen, capSeen;
+	for (int i = 0; i < nSeen; ++i) {
+		if (!strcmp(seen[i], path)) return;
+	}
+	if (!file_there(path)) return;
+	if (nSeen == capSeen) {
+		int cap = capSeen ? capSeen * 2 : 32;
+		char (*t)[1200] = realloc(seen, sizeof(*seen) * cap);
+		if (!t) return;
+		seen = t, capSeen = cap;
+	}
+	snprintf(seen[nSeen++], sizeof(*seen), "%s", path);
+	SDL_Surface* s = image_load(path);
+	SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0) : NULL; /* (R, G, B, A bytes) */
+	if (s) SDL_FreeSurface(s);
+	if (!c) return;
+	uint8_t* rgba = malloc((size_t) c->w * c->h * 4);
+	int dist = 0, like = -1;
+	if (rgba) {
+		for (int y = 0; y < c->h; ++y) memcpy(rgba + (size_t) y * c->w * 4, (uint8_t*) c->pixels + (size_t) y * c->pitch, (size_t) c->w * 4);
+		like = logo_print_check(code, rgba, c->w, c->h, &dist);
+	}
+	if (like == 0) {
+		fprintf(stderr, "logo: %s (%dx%d) isn't like the release's logo (print %d.%03d off; made from a ROM GBA DS "
+		                "doesn't know): deleted, to be made again\n",
+		        path, c->w, c->h, dist / 1000, dist % 1000);
+		remove(path);
+		seen[--nSeen][0] = 0; /* (looked at again once it's made again) */
+	}
+	free(rgba);
+	SDL_FreeSurface(c);
+}
+
 /* The extracted logo's file (whether it exists yet or not): per code (a
  * known mod's own, GEN-20), or (profile logoPerRom) per ROM file, so
  * romhacks that share a code each get their own; a patched game is its base
@@ -3058,6 +3099,7 @@ static bool extracted_path_for(const Config* c, const char* rom, const char* cod
 	else snprintf(key, sizeof(key), "%.4s", code);
 	if (prof && prof->logo.rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, key, prof->logo.rev);
 	else snprintf(path, n, "%s/logos/%s.png", c->stateDir, key);
+	if (!mod) extracted_vet(code, path);
 	return true;
 }
 static void extracted_path(const Config* c, const char* rom, const char* code, uint32_t crc, char* path, size_t n) {

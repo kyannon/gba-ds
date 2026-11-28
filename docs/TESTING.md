@@ -185,7 +185,13 @@ change doesn't touch the case's other pictures (`aw-retroarch-settings`).
 A case with `"state_files": {"NAME": "FIXTURE"}` puts the fixture `states/FIXTURE` in the app's state
 folder as NAME (`"text:..."` as the value writes that text instead): what an earlier play left
 there, as the automatic state `CODE.auto.state` and its note `CODE.auto.state.colours` (GB-6's
-resume logic). The app saves over a copy on leaving, never the fixture.
+resume logic), or a logo an earlier version extracted, `logos/CODE.png` (NAME can be in a folder, made
+as needed: GEN-24's `bt-logo-u3ie-stale`). The app saves over a copy on leaving, never the fixture.
+
+Logo cases also check the release's print (GEN-24, `src/logo_prints.h`): the harness's `logo` says
+"logo print: like / unlike", and a release's own case (a plain CODE, not a mod's or another dump's)
+fails while its print is out of step with the logo. After an intended change to a logo, approve the
+golden with `--update`, then run `tools/make_logo_prints.py` and commit `src/logo_prints.h`.
 
 A case with `"patch": "FILE"` puts the fixture `patches/FILE` (an IPS, UPS,
 BPS or xdelta) beside its ROM, named as the ROM with the patch's extension, so the app

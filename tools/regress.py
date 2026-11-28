@@ -190,9 +190,11 @@ def run_app(case, args, workdir):
     statedir = os.path.join(workdir, "state")
     os.makedirs(statedir)
     # "state_files" {a name in the state folder: a fixture under states/, or "text:..." for its content}:
-    # what an earlier play left there (the auto state and its ".colours" note, GB-6: the resume logic)
+    # what an earlier play left there (the auto state and its ".colours" note, GB-6: the resume logic;
+    # an earlier version's logo in logos/, GEN-24)
     for name, spec in case.get("state_files", {}).items():
         dst = os.path.join(statedir, name)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)  # (a name in a folder of it: logos/CODE.png, GEN-24)
         if spec.startswith("text:"):
             with open(dst, "w") as f:
                 f.write(spec[5:])
@@ -494,6 +496,10 @@ def run_logo(case, args, workdir):
     if "logo: ok" not in r.log or not os.path.exists(path):
         r.error = "logo extraction failed"
         return r
+    if len(case["rom"]) == 4 and "logo print: unlike" in r.log:
+        # (GEN-24: the release's print, from this case's golden, is out of step with the logo)
+        r.error = "logo isn't like its print in src/logo_prints.h: if the logo was meant to change, " \
+                  "update the golden, then run tools/make_logo_prints.py"
     r.shots["logo"] = Image.open(path).convert("RGBA")
     return r
 
