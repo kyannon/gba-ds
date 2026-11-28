@@ -18,6 +18,7 @@
 
 #define CORE_W (GBA_W * 2) /* two pixels to a GBA pixel */
 #define CORE_H (GBA_H * 4) /* the two screens stacked */
+#define CORE_HALF (CORE_H / 2)
 
 static retro_environment_t envCb;
 static retro_video_refresh_t videoCb;
@@ -47,7 +48,11 @@ typedef struct {
 static CorePic mapPic, hudPic, combatPic; /* map: present's and presentGba's */
 static uint32_t* idlePx;                  /* second_idle_picture's */
 static int idleKind, idleW, idleH, idleSub;
-static uint32_t framePx[CORE_W * CORE_H];
+static uint32_t framePx[CORE_W * CORE_H]; /* the frame, when the frontend lends none */
+static int shownKind;                     /* the last frame's second screen (SHOWN_*), dimmed or not */
+static bool shownDim;
+static bool viewsCleared; /* the frontend presents no views, and the map is cleared */
+static unsigned audioRate; /* the sample rate the frontend was last told */
 
 /* the RetroPad's buttons as the GBA's keys */
 static const struct {
@@ -121,10 +126,102 @@ static void core_idle_picture(void) {
 	idleKind = second_idle_picture(&idlePx, &idleW, &idleH, &idleSub);
 }
 
-/* the game's frame done: its sound */
+/* ---- The frame (docs/LIBRETRO.md, Frame layout) */
+static uint32_t core_xrgb(uint32_t p) { return (p & 0xFF) << 16 | (p & 0xFF00) | (p >> 16 & 0xFF); }
+/* as the app dims the second screen: black at alpha 120 over it (SDL: c * 135 / 255) */
+static uint32_t core_dimmed(uint32_t p) {
+	return ((p >> 16 & 0xFF) * 135 / 255) << 16 | ((p >> 8 & 0xFF) * 135 / 255) << 8 | (p & 0xFF) * 135 / 255;
+}
+
+/* A 480 x 320 half (pitchPx pixels a row): a w x h picture (mGBA's XBGR;
+ * NULL: none) at k pixels to one, centred on back (XRGB); dim: all of it
+ * dimmed. Rows are made in row and copied, so a frontend's memory is only
+ * written. A picture bigger than the half isn't drawn. */
+static void core_put(uint32_t* half, size_t pitchPx, const uint32_t* px, int w, int h, int k, uint32_t back, bool dim) {
+	uint32_t row[CORE_W];
+	if (!px || w <= 0 || h <= 0 || k * w > CORE_W || k * h > CORE_HALF) px = NULL, w = h = 0;
+	int x0 = (CORE_W - k * w) / 2, y0 = (CORE_HALF - k * h) / 2, y = 0;
+	if (dim) back = core_dimmed(back);
+	for (int x = 0; x < CORE_W; ++x) row[x] = back;
+	for (; y < y0; ++y) memcpy(half + y * pitchPx, row, sizeof(row));
+	for (int sy = 0; sy < h; ++sy) {
+		const uint32_t* s = px + (size_t) sy * w;
+		for (int sx = 0; sx < w; ++sx) {
+			uint32_t p = core_xrgb(s[sx]);
+			if (dim) p = core_dimmed(p);
+			for (int j = 0; j < k; ++j) row[x0 + sx * k + j] = p;
+		}
+		for (int j = 0; j < k; ++j, ++y) memcpy(half + y * pitchPx, row, sizeof(row));
+	}
+	for (int x = 0; x < CORE_W; ++x) row[x] = back;
+	for (; y < CORE_HALF; ++y) memcpy(half + y * pitchPx, row, sizeof(row));
+}
+
+/* the two screens: the game at 2x in its half (the top one, or the bottom
+ * with swap); in the other what second_shown says: the HUD as it is, the
+ * others at 2x on black, the idle logo with no picture grey, nothing black
+ * (a Game Boy game's: the idle grey, GB-3) */
+static void core_draw(uint32_t* dst, size_t pitchPx) {
+	uint32_t* game = dst + (cfg.swap ? CORE_HALF * pitchPx : 0);
+	uint32_t* other = dst + (cfg.swap ? 0 : CORE_HALF * pitchPx);
+	const CorePic* p = NULL;
+	shownKind = second_shown(&shownDim);
+	core_put(game, pitchPx, emu.fb, GBA_W, GBA_H, 2, 0, false);
+	if (shownKind == SHOWN_COMBAT) p = &combatPic;
+	else if (shownKind == SHOWN_HUD) p = &hudPic;
+	else if (shownKind == SHOWN_MAP) p = &mapPic;
+	if (p) core_put(other, pitchPx, p->px, p->w, p->h, shownKind == SHOWN_HUD ? 1 : 2, 0, shownDim);
+	else if (shownKind == SHOWN_LOGO || (shownKind == SHOWN_OFF && emu_is_gb(&emu)))
+		core_put(other, pitchPx, idlePx, idleW, idleH, 2, idlePx ? 0 : core_xrgb(SCREEN_GREY), shownDim);
+	else core_put(other, pitchPx, NULL, 0, 0, 2, 0, shownDim);
+}
+
+/* where the frame goes: the frontend's memory when it lends a 480 x 640
+ * XRGB8888 frame, else the core's own */
+static uint32_t* core_frame(size_t* pitchPx) {
+	struct retro_framebuffer fb = { .width = CORE_W, .height = CORE_H, .access_flags = RETRO_MEMORY_ACCESS_WRITE };
+	if (envCb(RETRO_ENVIRONMENT_GET_CURRENT_SOFTWARE_FRAMEBUFFER, &fb) && fb.data && fb.width == CORE_W && fb.height == CORE_H &&
+	    fb.format == RETRO_PIXEL_FORMAT_XRGB8888 && fb.pitch >= CORE_W * sizeof(uint32_t) && !(fb.pitch % sizeof(uint32_t))) {
+		*pitchPx = fb.pitch / sizeof(uint32_t);
+		return fb.data;
+	}
+	*pitchPx = CORE_W;
+	return framePx;
+}
+
+/* the views (docs/LIBRETRO.md): the two screens every frame while the
+ * frontend presents them (a state load or run-ahead covered); else the map
+ * cleared once */
+static void core_views(void) {
+	static const struct retro_video_view screens[2] = {
+		{ 0, 0, CORE_W, CORE_HALF, 0, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
+		{ 0, CORE_HALF, CORE_W, CORE_HALF, 1, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
+	};
+	unsigned status = 0;
+	if (!envCb(RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS, &status)) status = 0;
+	if (status & RETRO_VIDEO_VIEWS_STATUS_PRESENTS) {
+		struct retro_video_views map = { .views = screens, .num_views = 2 };
+		envCb(RETRO_ENVIRONMENT_SET_VIDEO_VIEWS, &map);
+		viewsCleared = false;
+	} else if (!viewsCleared) {
+		struct retro_video_views none = { .num_views = 0 };
+		envCb(RETRO_ENVIRONMENT_SET_VIDEO_VIEWS, &none);
+		viewsCleared = true;
+	}
+}
+
+/* the game's frame done: its sound, at a rate the frontend knows (a GBA game
+ * sets its own once it runs, SOUNDBIAS: the frontend is told again, as mGBA's
+ * libretro core tells it) */
 static void core_audio(void) {
 	int16_t buf[2 * 1024];
-	while (emu_audio_read(&emu, buf, 1024)) {}
+	size_t n;
+	if (emu_audio_rate(&emu) != audioRate) {
+		struct retro_system_av_info av;
+		retro_get_system_av_info(&av);
+		envCb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av);
+	}
+	while ((n = emu_audio_read(&emu, buf, 1024))) audioBatchCb(buf, n);
 }
 
 static uint32_t core_keys(void) {
@@ -153,6 +250,11 @@ RETRO_API void retro_gbads_test_trace(const char* dir) {
 /* what the screens show now, into the trace as name.second / name.game */
 RETRO_API void retro_gbads_test_shot(const char* name) {
 	second_trace_shot(name);
+}
+/* the last frame's second screen (SHOWN_*), and whether it was dimmed */
+RETRO_API int retro_gbads_test_shown(bool* dim) {
+	*dim = shownDim;
+	return shownKind;
 }
 
 /* ---- The libretro API */
@@ -188,8 +290,9 @@ void retro_get_system_info(struct retro_system_info* info) {
 
 void retro_get_system_av_info(struct retro_system_av_info* info) {
 	memset(info, 0, sizeof(*info));
+	audioRate = emu_audio_rate(&emu);
 	info->geometry = (struct retro_game_geometry) { CORE_W, CORE_H, CORE_W, CORE_H, 0.75f };
-	info->timing = (struct retro_system_timing) { 16777216.0 / 280896.0, emu_audio_rate(&emu) };
+	info->timing = (struct retro_system_timing) { 16777216.0 / 280896.0, audioRate };
 }
 
 void retro_set_controller_port_device(unsigned port, unsigned device) {}
@@ -277,18 +380,23 @@ bool retro_load_game(const struct retro_game_info* game) {
 	core_idle_picture();
 	core_input_descriptors();
 	loaded = true, looping = false;
+	shownKind = SHOWN_OFF, shownDim = viewsCleared = false;
 	return true;
 }
 
 bool retro_load_game_special(unsigned type, const struct retro_game_info* info, size_t num) { return false; }
 
 void retro_run(void) {
+	size_t pitchPx;
 	if (!looping) looping = true, second_loop_start();
 	second_frame_start();
 	second_run_frame(core_keys());
 	++sec.frame;
 	second_step(2);
-	videoCb(framePx, CORE_W, CORE_H, CORE_W * sizeof(*framePx));
+	core_views();
+	uint32_t* dst = core_frame(&pitchPx);
+	core_draw(dst, pitchPx);
+	videoCb(dst, CORE_W, CORE_H, pitchPx * sizeof(*dst));
 	core_audio();
 }
 

@@ -22,7 +22,11 @@
  *
  * Either way the core traces into OUT_DIR (retro_gbads_test_trace): trace.txt
  * and at each shot NAME.second / NAME.game (retro_gbads_test_shot); the host
- * adds NAME.frame.png, the last frame the core sent. SAVE goes into the core's
+ * adds NAME.frame.png, the last frame the core sent, and frames.txt, a line
+ * for each frame shown: "index keys kind dim crcGame crcOther views" (the
+ * frame's number from 1, the keys held, the second screen's kind and dim as
+ * the core drew it (retro_gbads_test_shown), the crc32 of each 480 x 320 half,
+ * the game's first, and the views in the map). SAVE goes into the core's
  * save RAM after the load, as RetroArch puts an .srm there. The frontend's
  * folders are OUT_DIR/save and OUT_DIR/system. A state file is read as
  * RetroArch reads one: RZIP (version 1 zlib, 2 zstd) unwrapped, then a
@@ -38,15 +42,23 @@
  *                          GET_SAVESTATE_CONTEXT, GET_CURRENT_SOFTWARE_FRAMEBUFFER
  *                          or a save folder
  *
+ * Checks: T4 at each shot, the frame against the one NAME.second and
+ * NAME.game make (host_t4); T4's views at each frame (with --views on the
+ * two screens' views before it, off one map with no views before the first
+ * frame and none after); the sound, about each shown frame's share of the
+ * sample rate in force for it (SET_SYSTEM_AV_INFO changes it).
+ *
  * Exit 0: every check passed; 1: one failed (a line on stderr names it, as
- * "load: ..."); 2: setup or usage. */
+ * "load: ..." or "T4 NAME: ..."); 2: setup or usage. */
 #include "../src/emu.h"
+#include "../src/second.h"
 #include <encodings/rzstd.h>
 #include <libretro.h>
 #include <zlib.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <limits.h>
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,6 +100,7 @@ static struct {
 	bool (*testConfig)(const void*, size_t);
 	void (*testTrace)(const char*);
 	void (*testShot)(const char*);
+	int (*testShown)(bool*);
 } core;
 
 /* the frontend's options */
@@ -101,6 +114,7 @@ static struct {
 
 static const char* outDir;
 static char saveDir[PATH_MAX + 8], systemDir[PATH_MAX + 8];
+static FILE* framesF; /* OUT_DIR/frames.txt */
 static int failures;
 static char firstFailure[300];
 static long frameNo; /* frames run */
@@ -119,15 +133,19 @@ static int optionN;
 static bool optionsUpdated; /* GET_VARIABLE_UPDATE: a value changed since the core last read one */
 static unsigned inputDescriptors;
 
-/* SET_VIDEO_VIEWS: the map now, and how many calls came */
+/* SET_VIDEO_VIEWS: the map now, how many calls came, and whether the last was refused */
 static struct retro_video_view viewMap[RETRO_VIDEO_VIEWS_MAX];
 static unsigned viewN, viewCalls;
+static bool viewRefused;
 
 static uint32_t swfb[HOST_W * HOST_H];
 static uint32_t* frame; /* the last frame the core sent (frameW x frameH), up to av_info's largest */
 static unsigned frameW, frameH, frameMaxW, frameMaxH;
-static long framesShown;
+static long framesShown, framesLent; /* (lent: sent in swfb) */
 static unsigned long long audioFrames;
+static struct retro_system_av_info avInfo; /* the core's, as SET_SYSTEM_AV_INFO last changed it */
+static double audioWant;                   /* the audio frames expected: each shown frame's share of the rate then */
+static bool gameBelow; /* the game in the frame's bottom half (the core's swap: the trace's settings', or gbads_screens) */
 
 static uint32_t keys; /* the GBA's keys held this frame (K_*) */
 static const uint32_t padKeys[16] = {
@@ -293,11 +311,24 @@ static bool host_set_option(const char* kv) {
  * rectangle) is refused and leaves the one before */
 static bool host_set_views(const struct retro_video_views* v) {
 	++viewCalls;
+	viewRefused = true;
 	if (!v || v->num_views > RETRO_VIDEO_VIEWS_MAX || (v->num_views && !v->views)) return false;
 	for (unsigned i = 0; i < v->num_views; ++i)
 		if (!v->views[i].width || !v->views[i].height || v->views[i].eye > RETRO_VIDEO_VIEW_EYE_RIGHT) return false;
-	memcpy(viewMap, v->views, v->num_views * sizeof(*viewMap));
+	if (v->num_views) memcpy(viewMap, v->views, v->num_views * sizeof(*viewMap));
 	viewN = v->num_views;
+	viewRefused = false;
+	return true;
+}
+
+/* SET_SYSTEM_AV_INFO: the new timing taken (the sound's rate from this
+ * frame's audio on); the core's geometry stays as it is */
+static bool host_set_av_info(const struct retro_system_av_info* av) {
+	if (!av) return false;
+	printf("libretro-host: frame %ld: SET_SYSTEM_AV_INFO %.4f fps, %.0f Hz\n", frameNo + 1, av->timing.fps, av->timing.sample_rate);
+	if (memcmp(&av->geometry, &avInfo.geometry, sizeof(av->geometry)))
+		host_fail("video: SET_SYSTEM_AV_INFO at frame %ld changed the geometry", frameNo + 1);
+	avInfo.timing = av->timing;
 	return true;
 }
 
@@ -340,6 +371,7 @@ static bool host_environment(unsigned cmd, void* data) {
 		*(unsigned*) data = opt.views ? RETRO_VIDEO_VIEWS_STATUS_PRESENTS : 0;
 		return true;
 	case RETRO_ENVIRONMENT_SET_VIDEO_VIEWS: return host_set_views(data);
+	case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO: return host_set_av_info(data);
 	case RETRO_ENVIRONMENT_GET_CURRENT_SOFTWARE_FRAMEBUFFER: {
 		struct retro_framebuffer* fb = data;
 		if (opt.noSwfb || !fb || fb->width != HOST_W || fb->height != HOST_H) return false;
@@ -353,8 +385,29 @@ static bool host_environment(unsigned cmd, void* data) {
 
 /* ---- Video, audio, input */
 
+/* T4's views, at each frame: with --views on, the two screens' views
+ * (docs/LIBRETRO.md, Frame layout) sent before it; off, one map with no
+ * views before the first frame and none after */
+static void host_check_views(void) {
+	static const struct retro_video_view two[2] = {
+		{ 0, 0, HOST_W, HOST_H / 2, 0, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
+		{ 0, HOST_H / 2, HOST_W, HOST_H / 2, 1, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
+	};
+	static unsigned callsBefore;
+	static bool seen, told;
+	const char* why = NULL;
+	if (viewCalls != callsBefore && viewRefused) why = "the last SET_VIDEO_VIEWS refused";
+	else if (opt.views && viewCalls == callsBefore) why = "no SET_VIDEO_VIEWS before it";
+	else if (opt.views && (viewN != 2 || memcmp(viewMap, two, sizeof(two)))) why = "not the two screens' views";
+	else if (!opt.views && !seen && (viewCalls != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
+	else if (!opt.views && seen && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
+	callsBefore = viewCalls, seen = true;
+	if (why && !told) told = true, host_fail("T4 views: frame %ld: %s", frameNo + 1, why);
+}
+
 static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 	static bool told;
+	host_check_views();
 	if (!data) return; /* (the frame before, again) */
 	if (w > frameMaxW || h > frameMaxH || pitch < w * sizeof(*frame)) {
 		if (!told) told = true, host_fail("video: a %ux%u frame (pitch %zu), outside the core's %ux%u", w, h, pitch, frameMaxW, frameMaxH);
@@ -363,6 +416,7 @@ static void host_video(const void* data, unsigned w, unsigned h, size_t pitch) {
 	for (unsigned y = 0; y < h; ++y) memcpy(frame + (size_t) y * w, (const uint8_t*) data + y * pitch, w * sizeof(*frame));
 	frameW = w, frameH = h;
 	++framesShown;
+	framesLent += data == swfb;
 }
 static void host_audio_sample(int16_t left, int16_t right) { ++audioFrames; }
 static size_t host_audio_batch(const int16_t* data, size_t n) {
@@ -377,9 +431,19 @@ static int16_t host_input_state(unsigned port, unsigned device, unsigned index, 
 /* ---- What a trace or a script asks for */
 
 static void host_frame(uint32_t k) {
+	long shown = framesShown;
 	keys = k;
 	core.run();
 	++frameNo;
+	if (framesShown != shown) {
+		bool dim = false;
+		audioWant += avInfo.timing.sample_rate / (16777216.0 / 280896.0);
+		int kind = core.testShown(&dim);
+		size_t n = (size_t) frameW * (frameH / 2) * sizeof(*frame);
+		const uint8_t* half[2] = { (const uint8_t*) frame, (const uint8_t*) frame + n };
+		fprintf(framesF, "%ld %x %d %d %08lx %08lx %u\n", frameNo, (unsigned) keys, kind, dim, crc32(0, half[gameBelow], (uInt) n),
+		        crc32(0, half[!gameBelow], (uInt) n), viewN);
+	}
 }
 
 static void host_load(const char* path) {
@@ -391,8 +455,65 @@ static void host_load(const char* path) {
 	free(b);
 }
 
+static uint32_t host_xrgb(uint32_t p) { return (p & 0xFF) << 16 | (p & 0xFF00) | (p >> 16 & 0xFF); }
+static uint32_t host_dimmed(uint32_t p) {
+	return ((p >> 16 & 0xFF) * 135 / 255) << 16 | ((p >> 8 & 0xFF) * 135 / 255) << 8 | (p & 0xFF) * 135 / 255;
+}
+
+/* T4 (docs/LIBRETRO.md, Frame layout): the last frame against the one shot
+ * NAME's NAME.second (int32 kind, dim, w, h, then the picture) and NAME.game
+ * (int32 240, 160, the game) make. The game at 2x in its half (gameBelow);
+ * in the other, by the second screen's kind: nothing black, the HUD as it is,
+ * the idle logo with no picture grey 0x303030, any other picture at 2x
+ * centred on black; dimmed as the app dims it (black at alpha 120: each
+ * channel c * 135 / 255). mGBA's 0xXXBBGGRR to 0x00RRGGBB. */
+static void host_t4(const char* name) {
+	enum { HALF = HOST_W * HOST_H / 2 };
+	char path[PATH_MAX + 256];
+	size_t sn = 0, gn = 0;
+	int32_t head[4] = { 0 }, ghead[2] = { 0 };
+	snprintf(path, sizeof(path), "%s/%s.second", outDir, name);
+	uint8_t* s = host_read_file(path, &sn);
+	snprintf(path, sizeof(path), "%s/%s.game", outDir, name);
+	uint8_t* g = host_read_file(path, &gn);
+	uint32_t* want = malloc(sizeof(swfb));
+	if (s && sn >= sizeof(head)) memcpy(head, s, sizeof(head));
+	if (g && gn >= sizeof(ghead)) memcpy(ghead, g, sizeof(ghead));
+	int kind = head[0], dim = head[1], w = head[2], h = head[3], k = kind == SHOWN_HUD ? 1 : 2;
+	const char* why = NULL;
+	if (!s || !g) why = "no .second or .game";
+	else if (!want) why = "no memory";
+	else if (w < 0 || h < 0 || sn != sizeof(head) + (size_t) w * h * 4) why = "a damaged .second";
+	else if (ghead[0] != GBA_W || ghead[1] != GBA_H || gn != sizeof(ghead) + GBA_W * GBA_H * 4) why = "a damaged .game";
+	else if (k * w > HOST_W || k * h > HOST_H / 2) why = "a second-screen picture bigger than its half";
+	else if (frameW != HOST_W || frameH != HOST_H) why = "the frame isn't 480x640";
+	if (!why) {
+		const uint32_t* gpx = (const uint32_t*) (g + sizeof(ghead));
+		const uint32_t* spx = (const uint32_t*) (s + sizeof(head));
+		uint32_t* game = want + (gameBelow ? HALF : 0);
+		uint32_t* other = want + (gameBelow ? 0 : HALF);
+		uint32_t back = kind == SHOWN_LOGO && !w ? 0x303030 : 0;
+		int x0 = (HOST_W - k * w) / 2, y0 = (HOST_H / 2 - k * h) / 2;
+		for (int y = 0; y < HOST_H / 2; ++y)
+			for (int x = 0; x < HOST_W; ++x) {
+				bool in = x >= x0 && x < x0 + k * w && y >= y0 && y < y0 + k * h;
+				uint32_t p = in ? host_xrgb(spx[(y - y0) / k * w + (x - x0) / k]) : back;
+				game[y * HOST_W + x] = host_xrgb(gpx[y / 2 * GBA_W + x / 2]);
+				other[y * HOST_W + x] = dim ? host_dimmed(p) : p;
+			}
+		size_t bad = 0, first = 0;
+		for (size_t i = 0; i < (size_t) HOST_W * HOST_H; ++i)
+			if (frame[i] != want[i] && !bad++) first = i;
+		if (bad)
+			host_fail("T4 %s: %zu pixels differ, the first (%zu, %zu) 0x%08x, not 0x%08x (second screen: kind %d, dim %d, %dx%d; the game %s)",
+			          name, bad, first % HOST_W, first / HOST_W, (unsigned) frame[first], (unsigned) want[first], kind, dim, w, h,
+			          gameBelow ? "below" : "on top");
+	} else host_fail("T4 %s: %s", name, why);
+	free(s), free(g), free(want);
+}
+
 /* the core's NAME.second / NAME.game, and NAME.frame.png (NAME: the shot's
- * file name, its folder and extension dropped, as the module names it) */
+ * file name, its folder and extension dropped, as the module names it); T4 */
 static void host_shot(const char* shot) {
 	char name[200], path[PATH_MAX + 256];
 	const char* slash = strrchr(shot, '/');
@@ -400,13 +521,17 @@ static void host_shot(const char* shot) {
 	++shots;
 	snprintf(name, sizeof(name), "%s", slash ? slash + 1 : shot);
 	if (strrchr(name, '.')) *strrchr(name, '.') = 0;
-	if (!frameW) return;
+	if (!frameW) {
+		host_fail("T4 %s: no frame sent before it", name);
+		return;
+	}
 	uint32_t* px = malloc((size_t) frameW * frameH * sizeof(*px));
 	for (size_t i = 0; px && i < (size_t) frameW * frameH; ++i) /* (0x00RRGGBB to write_png's 0xXXBBGGRR) */
 		px[i] = (frame[i] >> 16 & 0xFF) | (frame[i] & 0xFF00) | (frame[i] & 0xFF) << 16;
 	snprintf(path, sizeof(path), "%s/%s.frame.png", outDir, name);
 	if (!px || !write_png(path, px, (int) frameW, (int) frameH, (int) frameW)) host_fail("shot: can't write %s", path);
 	free(px);
+	host_t4(name);
 }
 
 /* the core's own lines in an app trace: the core makes them itself */
@@ -569,6 +694,7 @@ static bool host_core_symbols(void* dl, const char* path) {
 	HOST_SYM(testConfig, "retro_gbads_test_config");
 	HOST_SYM(testTrace, "retro_gbads_test_trace");
 	HOST_SYM(testShot, "retro_gbads_test_shot");
+	HOST_SYM(testShown, "retro_gbads_test_shown");
 	return true;
 }
 
@@ -590,6 +716,7 @@ static bool host_test_config(const char* dir) {
 	uint8_t* b = host_read_file(path, &len);
 	bool ok = b && core.testConfig(b, len);
 	if (!ok) fprintf(stderr, "libretro-host: the core doesn't take the settings %s (%zu bytes)\n", path, len);
+	else gameBelow = ((const Config*) b)->swap; /* (the core's Config: these bytes) */
 	free(b);
 	return ok;
 }
@@ -646,6 +773,12 @@ int main(int argc, char** argv) {
 	snprintf(saveDir, sizeof(saveDir), "%s/save", real);
 	snprintf(systemDir, sizeof(systemDir), "%s/system", real);
 	if (!host_dir(saveDir) || !host_dir(systemDir)) return 2;
+	char framesPath[PATH_MAX + 16];
+	snprintf(framesPath, sizeof(framesPath), "%s/frames.txt", outDir);
+	if (!(framesF = fopen(framesPath, "w"))) {
+		fprintf(stderr, "libretro-host: can't write %s\n", framesPath);
+		return 2;
+	}
 
 	void* dl = dlopen(corePath, RTLD_LAZY | RTLD_LOCAL);
 	if (!dl) {
@@ -670,6 +803,10 @@ int main(int argc, char** argv) {
 		}
 	optionsUpdated = false;
 	if (traceDir && !host_test_config(traceDir)) return 2;
+	if (!traceDir) {
+		HostOption* screens = host_option("gbads_screens");
+		gameBelow = screens && !strcmp(screens->value, "game_bottom");
+	}
 	core.testTrace(outDir);
 	struct retro_game_info game = { romPath };
 	size_t romN = 0;
@@ -688,25 +825,30 @@ int main(int argc, char** argv) {
 	core.setInputPoll(host_input_poll);
 	core.setInputState(host_input_state);
 	core.setControllerPortDevice(0, RETRO_DEVICE_JOYPAD);
-	struct retro_system_av_info av = { 0 };
-	core.getSystemAvInfo(&av);
-	frameMaxW = av.geometry.max_width, frameMaxH = av.geometry.max_height;
+	core.getSystemAvInfo(&avInfo);
+	frameMaxW = avInfo.geometry.max_width, frameMaxH = avInfo.geometry.max_height;
 	size_t frameN = (size_t) frameMaxW * frameMaxH;
 	if (!(frame = calloc(frameN ? frameN : 1, sizeof(*frame)))) return 2;
 	printf("libretro-host: %s %s: %ux%u (largest %ux%u), %.4f fps, %.0f Hz; %d options, %u input descriptors\n", si.library_name,
-	       si.library_version, av.geometry.base_width, av.geometry.base_height, frameMaxW, frameMaxH, av.timing.fps,
-	       av.timing.sample_rate, optionN, inputDescriptors);
+	       si.library_version, avInfo.geometry.base_width, avInfo.geometry.base_height, frameMaxW, frameMaxH, avInfo.timing.fps,
+	       avInfo.timing.sample_rate, optionN, inputDescriptors);
 	if (savePath && !host_save_ram(savePath)) return 2;
 
 	int rc = traceDir ? host_play_trace(traceDir) : host_play_script(opt.script);
+	if (framesShown) { /* (the sound: each frame's share of the rate then, within 2%) */
+		double want = audioWant / framesShown, got = (double) audioFrames / framesShown;
+		if (!audioFrames || fabs(got - want) > want * 0.02)
+			host_fail("audio: %.1f audio frames a frame, not %.1f (%.0f Hz at the end)", got, want, avInfo.timing.sample_rate);
+	}
 	core.unloadGame();
 	core.deinit();
 	dlclose(dl);
 	free((void*) game.data);
 	free(frame);
 	host_options_free();
-	printf("libretro-host: %ld frames (%ld shown), %d shots, %llu audio frames, %u SET_VIDEO_VIEWS (the last map %u views)%s\n",
-	       frameNo, framesShown, shots, audioFrames, viewCalls, viewN, rc ? "; stopped" : "");
+	fclose(framesF);
+	printf("libretro-host: %ld frames (%ld shown, %ld in the lent buffer), %d shots, %llu audio frames, %u SET_VIDEO_VIEWS (the last map %u views)%s\n",
+	       frameNo, framesShown, framesLent, shots, audioFrames, viewCalls, viewN, rc ? "; stopped" : "");
 	if (failures) printf("libretro-host: %d checks failed, the first: %s\n", failures, firstFailure);
 	return rc ? rc : failures ? 1 : 0;
 }
