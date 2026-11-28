@@ -879,7 +879,7 @@ static void load_thumbs(Config* cfg, int idx) {
 	}
 }
 
-/* Settings > System > Show ROM Path on Game List (GEN-21): the selected game's full path and file name
+/* Settings > System > Show ROM Path (GEN-21): the selected game's full path and file name
  * under the preview's button hints, on its black, written in the quick bar's small pixel
  * font (pixfont.h) at half a layout unit to a font pixel (2 screen pixels on the RG DS Plus), as the GitHub link. A path with a letter the
  * pixel font lacks is written in Jost at the same size. Too long for one line: up to three, broken after a
@@ -952,7 +952,7 @@ static int path_lines(const char* path, int maxW, int scale, const char** line, 
 	*cut = *s != 0;
 	return n;
 }
-static int pathStrip; /* Settings > System > Show ROM Path on Game List (cfg->romPath): 0 off, else the font size 1x-4x */
+static int pathStrip; /* Settings > System > Show ROM Path (cfg->romPath): 0 off, else the font size 1x-4x */
 /* a font pixel at 1x (the owner's choice: 2 on the RG DS Plus, as the GitHub link); the rule's thickness and its gaps */
 static int path_base(int scr) { return SDL_max(1, (int) ui_px(scr) / 2); }
 /* a font pixel at a size: 1x-4x the 1x one, in the large font the nearest whole number of screen pixels that
@@ -1024,6 +1024,29 @@ static void draw_path_text(int scr, int y, const char* path, SDL_Color c) {
 		if (pix) pix_draw(scr, pathPf, m, ly, scale, buf, k, c);
 		else ui_font_text_as_is(scr, TF_BODY, m, ly + pathPf->cap * scale / 2, pathPf->cap * scale, buf, c, -1);
 	}
+}
+
+/* The pause menu's copy of it (GEN-21): the game's path at the bottom of screen scr as the game list's
+ * other screen has it (the same font, size, margin, rule and gaps), on a black band from the rule's gap
+ * above to the screen's bottom, so it reads over the dimmed game or second screen. Its lines are this
+ * path's own (there is no list whose longest path to keep room for). Nothing when the setting is off. */
+void library_rom_path_band(const Config* cfg, int scr, const char* path) {
+	if (!cfg || !cfg->romPath || !path || !path[0]) return;
+	int was = pathStrip;
+	path_size(cfg->romPath);
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int m = px * 6, scale = path_scale(scr), ps = path_base(scr);
+	const char* line[PATH_LINES];
+	size_t len[PATH_LINES];
+	bool cut;
+	int n = path_lines(path, r.w - m * 2, scale, line, len, &cut);
+	int pathH = (pathPf->height + 2) * scale * n - 2 * scale;
+	int pathY = r.h - px * 4 - pathH, ruleY = pathY - 3 * ps, top = ruleY - 2 * ps;
+	ui_fill(scr, (SDL_Rect) { 0, top, r.w, r.h - top }, (SDL_Color) { 0, 0, 0, 255 });
+	ui_fill(scr, (SDL_Rect) { m, ruleY, r.w - m * 2, ps }, C_DIM);
+	draw_path_text(scr, pathY, path, C_DIM);
+	path_size(was);
 }
 
 /* a line in the quick bar's pixel font (the large one), its top at y; x is its left, or its right with
@@ -1527,7 +1550,7 @@ static void save_library_cfg(const Config* cfg) {
 	fprintf(f, "retroarch_state_dir = %s\n", cfg->raStateDir);
 	/* (Settings > GBA BIOS: the player's own, off unless switched on; issue #78) */
 	fprintf(f, "gba_bios = %d\n", cfg->gbaBios ? 1 : 0);
-	/* (Settings > Show ROM Path on Game List) */
+	/* (Settings > System > Show ROM Path) */
 	fprintf(f, "show_rom_path = %d\n", SDL_clamp(cfg->romPath, 0, 4));
 #ifdef __ANDROID__
 	fprintf(f, "rom_dir = %s\n", cfg->romDir);
@@ -1785,21 +1808,22 @@ static const char* bios_note(const Config* cfg, SDL_Color* col) {
 	return tr("Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one.");
 }
 
-/* System's Show ROM Path on Game List row: the selected game's file under the preview's hints (draw_path_text) */
+/* System's Show ROM Path row: the selected game's file under the preview's hints (draw_path_text), and the
+ * game's own at the bottom of the pause menu's other screen (library_rom_path_band) */
 static const char* rompath_label(const Config* cfg) {
-	static const char* const label[5] = { N_("Show ROM Path on Game List: Off"), N_("Show ROM Path on Game List: On (Font size: 1x)"),
-	                                      N_("Show ROM Path on Game List: On (Font size: 2x)"), N_("Show ROM Path on Game List: On (Font size: 3x)"),
-	                                      N_("Show ROM Path on Game List: On (Font size: 4x)") };
+	static const char* const label[5] = { N_("Show ROM Path: Off"), N_("Show ROM Path: On (Font size: 1x)"),
+	                                      N_("Show ROM Path: On (Font size: 2x)"), N_("Show ROM Path: On (Font size: 3x)"),
+	                                      N_("Show ROM Path: On (Font size: 4x)") };
 	return label[SDL_clamp(cfg->romPath, 0, 4)];
 }
-static const char* rompath_note(void) { return N_("Shows the selected game's folder and file name under Play and Quit on the game list's other screen."); }
+static const char* rompath_note(void) { return N_("Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."); }
 static void rompath_switch(Config* cfg) {
 	/* Off, then On at 1x, 2x, 3x, 4x, then Off again */
 	cfg->romPath = (SDL_clamp(cfg->romPath, 0, 4) + 1) % 5;
 	path_size(cfg->romPath);
 	save_library_cfg(cfg);
-	if (cfg->romPath) fprintf(stderr, "library: ROM path on the game list on (font size %dx)\n", cfg->romPath);
-	else fprintf(stderr, "library: ROM path on the game list off\n");
+	if (cfg->romPath) fprintf(stderr, "library: ROM path on the game list and pause menu on (font size %dx)\n", cfg->romPath);
+	else fprintf(stderr, "library: ROM path on the game list and pause menu off\n");
 	ui_list_strip_extra(rompath_strip_extra()); /* (the strip over the list grows with it, GEN-19) */
 }
 
@@ -1874,11 +1898,12 @@ static const char* update_blurb(void) {
 
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon);
 static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2);
-/* System's layout: Updates, a little room, the rows (Save States | RetroArch's State Folder side by
- * side, then the OS's integration), a little room, Reset | Delete side by side. A row that shares the
- * one before's slot is its second half. */
+/* System's layout: Language | Updates side by side, a little room, the rows (Save States | RetroArch's
+ * State Folder side by side, then the OS's integration), a little room, Reset | Delete side by side. A
+ * row that shares the one before's slot is its second half. */
 static bool row_second(int i) {
-	return i > 0 && ((rowKind[i] == ROW_STATES_DIR && rowKind[i - 1] == ROW_STATES) || (rowKind[i] == ROW_DELCFG && rowKind[i - 1] == ROW_RESET));
+	return i > 0 && ((rowKind[i] == ROW_STATES_DIR && rowKind[i - 1] == ROW_STATES) || (rowKind[i] == ROW_DELCFG && rowKind[i - 1] == ROW_RESET) ||
+	                 (rowKind[i] == ROW_UPDATES && rowKind[i - 1] == ROW_LANGUAGE));
 }
 static int row_slot(int i) { /* i == nRows: Back's */
 	int slot = -1;
@@ -3785,7 +3810,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
 			}
-			/* rows sharing a slot (Save States | RetroArch's State Folder, Reset | Delete): Left / Right
+			/* rows sharing a slot (Language | Updates, Save States | RetroArch's State Folder, Reset | Delete): Left / Right
 			 * between them, Up / Down to the slot above or below (Back's is the last) */
 			{
 				int sl = row_slot(settingsSel), nSl = row_slot(nRows) + 1;

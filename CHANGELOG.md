@@ -8,6 +8,10 @@
 ### Controls
 - **In-game pause menu: Tap screen or HOME key / HOME key only** (issue #114). A light touch on the bottom screen pauses the game and opens the menu, which is easy to do by accident. Settings > Controls (and the pause menu's Controls tab, for one game or all) now has **In-game pause menu**: choose **HOME key only** and touching the screen no longer pauses the game; HOME (BACK on Android) and your menu buttons still open the menu, and the quick bar still comes up with a swipe from the bottom edge. Tap screen or HOME key stays the default.
 
+### Menus
+- **The ROM path in the pause menu too.** With Settings > System > **Show ROM Path** on (it was called Show ROM Path on Game List), the pause menu's other screen now shows the game's folder and file name at its bottom, as the game list does: the same size, under a thin line, on black.
+- **Settings > System is shorter:** Updates now sits beside Language on the same row.
+
 ## v1.6.5 (2026-11-27)
 
 ### Widescreen patches

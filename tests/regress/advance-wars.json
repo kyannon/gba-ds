@@ -1642,14 +1642,6 @@
      "-"
     ],
     [
-     78,
-     "DOWN"
-    ],
-    [
-     82,
-     "-"
-    ],
-    [
      100,
      "DOWN"
     ],
@@ -1725,14 +1717,6 @@
     ],
     [
      74,
-     "-"
-    ],
-    [
-     78,
-     "DOWN"
-    ],
-    [
-     82,
      "-"
     ],
     [
@@ -1823,14 +1807,6 @@
      "-"
     ],
     [
-     78,
-     "DOWN"
-    ],
-    [
-     82,
-     "-"
-    ],
-    [
      86,
      "DOWN"
     ],
@@ -1880,7 +1856,7 @@
    "id": "aw-rom-path-list",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "Settings > System > Show ROM Path on Game List switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path under the Play / Quit hints, on black",
+   "desc": "Settings > System > Show ROM Path switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path under the Play / Quit hints, on black",
    "rules": [
     "GEN-21"
    ],
@@ -1923,14 +1899,6 @@
     ],
     [
      74,
-     "-"
-    ],
-    [
-     78,
-     "DOWN"
-    ],
-    [
-     82,
      "-"
     ],
     [
@@ -2003,7 +1971,7 @@
    "checks": [
     {
      "type": "log",
-     "match": "library: ROM path on the game list on",
+     "match": "library: ROM path on the game list and pause menu on",
      "rule": "GEN-21",
      "what": "switched on from the System page"
     },
@@ -2037,6 +2005,160 @@
      "rule": "GEN-21",
      "what": "no coloured strip: black below the path"
     }
+   ]
+  },
+  {
+   "id": "aw-rom-path-pause",
+   "rom": "AWRE",
+   "desc": "Show ROM Path on (1x): the pause menu's other screen shows the game's path at its bottom as the game list does, under a rule, on a black band over the dimmed game; \"Paused\" stays in the middle",
+   "rules": [
+    "GEN-21"
+   ],
+   "config": {
+    "show_rom_path": 1
+   },
+   "input": [
+    [
+     200,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     220,
+     "TAP:0.5,0.864"
+    ]
+   ],
+   "shots": {
+    "pause-rom-path-1x": 260
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     140,
+     60
+    ],
+    [
+     24,
+     734,
+     1000,
+     756
+    ]
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "shot": "pause-rom-path-1x",
+     "screen": "game",
+     "rect": [
+      24,
+      734,
+      700,
+      754
+     ],
+     "color": "000000",
+     "frac": 0.999,
+     "rule": "GEN-21",
+     "what": "the path written at the bottom of the other screen"
+    },
+    {
+     "type": "uniform",
+     "shot": "pause-rom-path-1x",
+     "screen": "game",
+     "rect": [
+      0,
+      755,
+      1024,
+      768
+     ],
+     "color": "000000",
+     "frac": 0.999,
+     "rule": "GEN-21",
+     "what": "black below the path, over the dimmed game"
+    }
+   ]
+  },
+  {
+   "id": "aw-rom-path-pause-4x",
+   "rom": "AWRE",
+   "desc": "Show ROM Path on (4x): the pause menu's path in the large pixel font at the size chosen for the game list, its band taller to fit",
+   "rules": [
+    "GEN-21"
+   ],
+   "config": {
+    "show_rom_path": 4
+   },
+   "input": [
+    [
+     200,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     220,
+     "TAP:0.5,0.864"
+    ]
+   ],
+   "shots": {
+    "pause-rom-path-4x": 260
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     140,
+     60
+    ],
+    [
+     0,
+     480,
+     1024,
+     768
+    ]
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "shot": "pause-rom-path-4x",
+     "screen": "game",
+     "rect": [
+      0,
+      758,
+      1024,
+      768
+     ],
+     "color": "000000",
+     "frac": 0.999,
+     "rule": "GEN-21",
+     "what": "black below the path"
+    }
+   ]
+  },
+  {
+   "id": "aw-rom-path-pause-off",
+   "rom": "AWRE",
+   "desc": "Show ROM Path off (the default): the pause menu's other screen has no path and no band, only \"Paused\" over the dimmed game",
+   "rules": [
+    "GEN-21"
+   ],
+   "input": [
+    [
+     200,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     220,
+     "TAP:0.5,0.864"
+    ]
+   ],
+   "shots": {
+    "pause-rom-path-off": 260
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     140,
+     60
+    ]
    ]
   },
   {

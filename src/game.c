@@ -1972,8 +1972,10 @@ static int battery_percent(void) {
 	return pct;
 }
 
-/* "Paused" in the middle of the other screen, on a key */
+/* "Paused" in the middle of the other screen, on a key; with Show ROM Path on, the game's file at its
+ * bottom as on the game list (GEN-21) */
 static void draw_paused_label(int o) {
+	library_rom_path_band(cfg, o, romPath);
 	float px = ui_px(o) + 1;
 	int cap = px * 7 * 34 / 35, tw = ui_font_width(TF_BOLD, cap, "Paused"), padX = px * 10, h = cap * 2 + px * 8;
 	SDL_Rect r = screens[o].rect;
