@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `BPPE` USA · `BPPP` Europe (English, French, German, Spanish, Italian) · `BPPJ` Japan |
 | Dumps | `BPPE` cartridge `b992a3c0` (tested) · `BPPP` cartridge `a53ac14b` (tested) · `BPPJ` cartridge `8af1ec73` (tested), Rev 1 `925a5684` (tested) |
-| Mods | `BPPE` Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 (callumsmile) `58c582ac` (tested) |
+| Mods | `BPPE` Pokemon Pinball - Ruby & Sapphire PLUS v1.1.6 (callumsmile) `58c582ac` (tested) |
 | Profile | `src/profiles.c`: the `BPPE` entry (logo-only, with `tall`: the table over both screens, game.c `update_tall`); `BPPJ` is a `variants[]` row of it (`pp_jpn`: the state pointer, its limit and the four camera stores); PLUS is a `romVariants[]` row, by its checksum (`pp_plus`) |
 | Tests | `tests/regress/pokemon-pinball.json` (`tools/regress.py pokemon-pinball`) |
 | Status | supported |
