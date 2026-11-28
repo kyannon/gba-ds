@@ -149,7 +149,7 @@ How the Metroid map screens are tidied:
 |---|---|---|
 | `retroachievements` | `auto` | `auto`: on when RetroAchievements is switched on in EmulationStation with an account signed in (ROCKNIX's `system.cfg`). `1` on, `0` off. |
 | `ra_username`, `ra_password` | empty | Use another account than EmulationStation's. After the first sign-in GBA DS keeps a token instead (`states/ra/login.cfg`). |
-| `ra_host` | empty | Send RetroAchievements requests (and the badge pictures) to another server, for a program on the same device that sits between GBA DS and RetroAchievements, such as a local caching proxy (`http://127.0.0.1:8080`). An `https://` address works anywhere; plain `http://` only for `127.0.0.1`, `localhost` and `[::1]`, anything else is ignored and the log says so. Empty: retroachievements.org. On Android, plain http to those three addresses is allowed for this. |
+| `ra_host` | empty | Send RetroAchievements requests to another server, such as a proxy program on the same device (`http://127.0.0.1:8080`). An `https://` address works anywhere; plain `http://` only at `127.0.0.1`, `localhost` and `[::1]` (on Android, `127.0.0.1` and `localhost`). Anything else is ignored, and `gba-ds.log` says so. Empty: retroachievements.org. Achievement badges still come from retroachievements.org. |
 
 ## Sound and timing
 
@@ -166,6 +166,6 @@ How the Metroid map screens are tidied:
 
 | Option | Default | |
 |---|---|---|
-| RetroAchievements server | Default | A local proxy app (RAOfflineProxy, say) can set the server by broadcast, instead of `ra_host`: `io.github.kyannon.gbads.action.SET_RETROACHIEVEMENTS_HOST_OVERRIDE` with the string extra `host` (`http://127.0.0.1:8080`), and `io.github.kyannon.gbads.action.CLEAR_RETROACHIEVEMENTS_HOST_OVERRIDE`. Only plain http to `127.0.0.1`, `localhost` or `[::1]`, with a port, is accepted. It is kept in GBA DS's private folder (not in `GBA DS/`), takes effect at the next game start or sign-in and wins over `ra_host`. While it is set GBA DS plays in casual mode (Hardcore stays off; your own setting is back after Clear). |
+| RetroAchievements Proxy | Off | Settings > System. Lets a RetroAchievements proxy app on the same device, such as RAOfflineProxy, handle GBA DS's RetroAchievements requests (for playing offline). Off, no app can. The proxy app gets your sign-in, so only turn it on for an app you trust (GBA DS asks once more). **Allowed**: an app can now ask GBA DS to use it; **In Use**: one has, from the next game. Choose the row again to stop using it. While a proxy is in use, achievements are earned in casual mode, and it overrides `ra_host`. |
 | `pin_cores` | `0` | `1` keeps the game thread on a CPU core of its own. It made no difference on the RG DS Plus; there for testing. |
 | Rotation | Auto | With one display (a phone, the Surface Duo): Settings > System > **Rotation**. **Portrait** holds GBA DS upright, the two screens one above the other; **Landscape** on its side, side by side; **Auto** leaves it to the phone and follows Android's rotation lock. Either way up still turns. Not shown on devices with two displays. |

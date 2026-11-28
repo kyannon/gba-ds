@@ -5883,7 +5883,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		 * banner comes up again to say which */
 		bool on = !ra_hardcore();
 		if (on && ra_host_override_active()) {
-			snprintf(menuNote, sizeof(menuNote), "Hardcore is off while a local RetroAchievements proxy is used");
+			snprintf(menuNote, sizeof(menuNote), "%s", tr("Hardcore is off while a RetroAchievements proxy app is used"));
 			break;
 		}
 		cfg->raHardcore = on;

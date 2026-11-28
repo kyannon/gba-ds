@@ -36,3 +36,7 @@ bool android_one_display(void) {
 }
 int android_rotation_get(void) { return stubRotation; }
 void android_rotation_set(int mode) { stubRotation = mode; }
+
+/* a display came or went and the game restarts (issue #90): never on the desktop */
+bool android_relayout_save(void) { return false; }
+bool android_relayout_resume(void) { return false; }

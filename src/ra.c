@@ -50,7 +50,8 @@ static char cacheDir[1100]; /* <state_dir>/ra: login token, badges */
 
 /* ra_host: https anywhere, plain http (also a bare host:port, which rcheevos
  * reads as http) only for this device itself, so a password or token never
- * travels unencrypted off the device */
+ * travels unencrypted off the device. (Android's network security config allows
+ * plain http only to 127.0.0.1 and localhost, so [::1] isn't offered there.) */
 static bool ra_host_allowed(const char* host) {
 	const char* rest = host;
 	const char* sep = strstr(host, "://");
@@ -67,22 +68,43 @@ static bool ra_host_allowed(const char* host) {
 		const char* close = memchr(rest, ']', len);
 		if (!close) return false;
 		nameLen = (size_t) (close - rest) + 1;
+		if (nameLen < len && rest[nameLen] != ':') return false; /* only a port may follow the address */
 	} else {
 		const char* colon = memchr(rest, ':', len);
 		if (colon) nameLen = (size_t) (colon - rest);
 	}
+#ifdef __ANDROID__
+	static const char* const local[] = { "localhost", "127.0.0.1" };
+#else
 	static const char* const local[] = { "localhost", "127.0.0.1", "[::1]" };
+#endif
 	for (size_t i = 0; i < sizeof(local) / sizeof(local[0]); ++i)
 		if (nameLen == strlen(local[i]) && !strncasecmp(rest, local[i], nameLen)) return true;
 	return false;
 }
 
 #ifdef __ANDROID__
-static bool ra_override_read(char* out, size_t n) {
+/* A local proxy app's server (Settings > System > RetroAchievements Proxy): two
+ * files in the app's private folder, which other apps can't write. ra-host-allow
+ * is the player's yes (made and removed only from GBA DS's Settings); ra-host-override
+ * the server the proxy app sent (RetroAchievementsHostOverrideReceiver, which takes
+ * it only while ra-host-allow is there). The override counts only with the yes. */
+static bool app_file(const char* name, char* path, size_t n) {
 	const char* files = getenv("GBADS_APP_FILES");
 	if (!files || !*files) return false;
+	snprintf(path, n, "%s/%s", files, name);
+	return true;
+}
+
+bool ra_proxy_allowed(void) {
 	char path[1200];
-	snprintf(path, sizeof(path), "%s/ra-host-override", files);
+	struct stat st;
+	return app_file("ra-host-allow", path, sizeof(path)) && stat(path, &st) == 0;
+}
+
+static bool ra_override_read(char* out, size_t n) {
+	char path[1200];
+	if (!ra_proxy_allowed() || !app_file("ra-host-override", path, sizeof(path))) return false;
 	FILE* f = fopen(path, "r");
 	if (!f) return false;
 	bool ok = fgets(out, (int) n, f) != NULL;
@@ -90,6 +112,29 @@ static bool ra_override_read(char* out, size_t n) {
 	if (!ok) return false;
 	out[strcspn(out, "\r\n")] = 0;
 	return !strncasecmp(out, "http://", 7) && ra_host_allowed(out);
+}
+
+bool ra_proxy_server(char* out, size_t n) {
+	char host[256];
+	if (!ra_override_read(host, sizeof(host))) return false;
+	snprintf(out, n, "%s", host);
+	return true;
+}
+
+bool ra_proxy_allow(bool on) {
+	char allow[1200], over[1200];
+	if (!app_file("ra-host-allow", allow, sizeof(allow)) || !app_file("ra-host-override", over, sizeof(over))) return false;
+	if (on) {
+		FILE* f = fopen(allow, "w");
+		if (!f) return false;
+		fputs("yes\n", f);
+		fclose(f);
+	} else {
+		remove(over); /* (turned off: the proxy's server goes too, and it has to ask again) */
+		remove(allow);
+	}
+	fprintf(stderr, "ra: proxy apps %s to set the server\n", on ? "allowed" : "no longer allowed");
+	return true;
 }
 #else
 static bool ra_override_read(char* out, size_t n) {
@@ -102,8 +147,8 @@ static char activeHost[256];
 static bool overrideActive;
 
 /* The server RetroAchievements requests go to: the override the Android app's
- * broadcast receiver keeps in its private folder (http on this device only),
- * else ra_host, else NULL (retroachievements.org). Read again each time, so a
+ * broadcast receiver keeps in its private folder (http on this device only, and
+ * only while the player allows it in Settings), else ra_host, else NULL (retroachievements.org). Read again each time, so a
  * change shows at the next game start or sign-in. */
 static const char* ra_host(void) {
 	static bool cfgRejectedLogged;
@@ -118,7 +163,9 @@ static const char* ra_host(void) {
 			fprintf(stderr, "ra: ra_host = %s ignored: http is only allowed for 127.0.0.1, localhost and [::1] (use https for another server)\n", cfg->raHost);
 		}
 	}
-	if (strcmp(want, activeHost)) {
+	static bool hostLogged;
+	if (!hostLogged || strcmp(want, activeHost)) {
+		hostLogged = true;
 		snprintf(activeHost, sizeof(activeHost), "%s", want);
 		if (want[0]) fprintf(stderr, "ra: using the server %s (%s)\n", want, overrideActive ? "set by the proxy app" : "ra_host");
 		else fprintf(stderr, "ra: using retroachievements.org\n");

@@ -9,8 +9,9 @@ import android.util.Log;
 /**
  * Lets a local RetroAchievements proxy app set or clear the server GBA DS talks
  * to (see RetroAchievementsHostOverride). SET carries the string extra "host";
- * the value is kept only if it is plain http to 127.0.0.1, localhost or [::1]
- * with a port. While it is set, GBA DS plays in casual mode; the player's own
+ * the value is kept only if the player has allowed proxy apps (Settings >
+ * System > RetroAchievements Proxy) and it is plain http to 127.0.0.1 or
+ * localhost with a port. While it is set, GBA DS plays in casual mode; the player's own
  * hardcore setting is not touched, so it is back when the override is cleared.
  */
 public final class RetroAchievementsHostOverrideReceiver extends BroadcastReceiver {
@@ -25,8 +26,10 @@ public final class RetroAchievementsHostOverrideReceiver extends BroadcastReceiv
         if (action == null) return;
         String prefix = context.getPackageName();
         if (action.equals(prefix + ACTION_SET_SUFFIX)) {
-            boolean ok = RetroAchievementsHostOverride.set(context.getFilesDir(), intent.getStringExtra(EXTRA_HOST));
-            Log.i(TAG, "RetroAchievements server override: " + (ok ? "set" : "refused"));
+            java.io.File dir = context.getFilesDir();
+            boolean allowed = RetroAchievementsHostOverride.allowed(dir);
+            boolean ok = allowed && RetroAchievementsHostOverride.set(dir, intent.getStringExtra(EXTRA_HOST));
+            Log.i(TAG, "RetroAchievements server override: " + (ok ? "set" : allowed ? "refused (not http to 127.0.0.1 or localhost with a port)" : "refused (proxy apps not allowed in Settings)"));
             if (!ok && isOrderedBroadcast()) setResultCode(Activity.RESULT_CANCELED);
         } else if (action.equals(prefix + ACTION_CLEAR_SUFFIX)) {
             RetroAchievementsHostOverride.clear(context.getFilesDir());
