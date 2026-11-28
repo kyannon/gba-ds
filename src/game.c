@@ -4364,9 +4364,27 @@ static void log_path(char* out, size_t size) {
 	if (android_home()) snprintf(out, size, "%s/gba-ds.log", android_home());
 #else
 	struct stat st;
-	if (fstat(2, &st) != 0 || !S_ISREG(st.st_mode)) return;
-	ssize_t n = readlink("/proc/self/fd/2", out, size - 1);
-	out[n > 0 ? n : 0] = 0;
+	if (fstat(2, &st) == 0 && S_ISREG(st.st_mode)) {
+		ssize_t n = readlink("/proc/self/fd/2", out, size - 1);
+		out[n > 0 ? n : 0] = 0;
+		if (out[0]) return;
+	}
+	/* launch.sh hands the output to `cat >> gba-ds.log` through a pipe (so the game never waits on the
+	 * card): the log is then gba-ds.log in the app's folder (GBADS_HOME when run from a copy, as main.c) */
+	char dir[1024] = "";
+	const char* home = getenv("GBADS_HOME");
+	if (home && home[0]) {
+		snprintf(dir, sizeof(dir), "%s", home);
+	} else {
+		ssize_t n = readlink("/proc/self/exe", dir, sizeof(dir) - 1);
+		dir[n > 0 ? n : 0] = 0;
+		char* slash = strrchr(dir, '/');
+		if (slash) *slash = 0;
+		else dir[0] = 0;
+	}
+	if (!dir[0]) return;
+	snprintf(out, size, "%s/gba-ds.log", dir);
+	if (stat(out, &st) != 0 || !S_ISREG(st.st_mode)) out[0] = 0;
 #endif
 }
 
