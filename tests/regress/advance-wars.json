@@ -2242,6 +2242,72 @@
     }
    ],
    "golden": []
+  },
+  {
+   "id": "aw-us-pause-menu-home-only",
+   "rom": "AWRE",
+   "state": "advance-wars/us-co-screen.ss",
+   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and the Controls tab's first row reads In-game pause menu: HOME key only (the clock's corner masked)",
+   "rules": [
+    "GEN-23"
+   ],
+   "config": {
+    "pause_menu": "home"
+   },
+   "input": [
+    [
+     30,
+     "TAP:0.5,0.75"
+    ],
+    [
+     40,
+     "TAP:0.5,0.995"
+    ],
+    [
+     80,
+     "HOME"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     90,
+     "R"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     98,
+     "R"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     106,
+     "R"
+    ],
+    [
+     110,
+     "-"
+    ]
+   ],
+   "shots": {
+    "game": 70,
+    "controls": 140
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     140,
+     70
+    ]
+   ]
   }
  ]
 }
