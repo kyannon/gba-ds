@@ -2694,3 +2694,9 @@ msgstr "Y: favorito"
 
 msgid "How hard the device's motor runs in games that rumble. Off at 0%."
 msgstr "Com que força o motor do aparelho vibra em jogos com vibração. Desligado em 0%."
+
+msgid "Initializing game..."
+msgstr "Preparando o jogo..."
+
+msgid "Loading achievements..."
+msgstr "Carregando conquistas..."

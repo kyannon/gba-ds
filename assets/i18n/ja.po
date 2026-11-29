@@ -2690,3 +2690,9 @@ msgstr "Y: お気に入り"
 
 msgid "How hard the device's motor runs in games that rumble. Off at 0%."
 msgstr "振動するゲームで本体のモーターをどれだけ強く動かすか。0% でオフ。"
+
+msgid "Initializing game..."
+msgstr "ゲームを準備中..."
+
+msgid "Loading achievements..."
+msgstr "実績を読み込み中..."

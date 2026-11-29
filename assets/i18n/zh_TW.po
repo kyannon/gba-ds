@@ -2690,3 +2690,9 @@ msgstr "Y：收藏"
 
 msgid "How hard the device's motor runs in games that rumble. Off at 0%."
 msgstr "在有震動的遊戲裡，裝置馬達轉動的強度。0% 為關閉。"
+
+msgid "Initializing game..."
+msgstr "正在準備遊戲..."
+
+msgid "Loading achievements..."
+msgstr "正在載入成就..."

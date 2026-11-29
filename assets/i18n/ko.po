@@ -2690,3 +2690,9 @@ msgstr "Y: 즐겨찾기"
 
 msgid "How hard the device's motor runs in games that rumble. Off at 0%."
 msgstr "진동하는 게임에서 기기의 모터를 얼마나 세게 돌릴지. 0%면 꺼짐."
+
+msgid "Initializing game..."
+msgstr "게임 준비 중..."
+
+msgid "Loading achievements..."
+msgstr "업적 불러오는 중..."

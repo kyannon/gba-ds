@@ -1537,6 +1537,10 @@ msgstr ""
 msgid "In-game pause menu"
 msgstr ""
 
+#: src/ui.c:3371
+msgid "Initializing game..."
+msgstr ""
+
 #: src/game.c:2872 src/game.c:3145
 msgid "Inner Bezel Color"
 msgstr ""
@@ -1715,6 +1719,10 @@ msgstr ""
 #: src/game.c:694 src/game.c:3741
 #, c-format
 msgid "Load State %d"
+msgstr ""
+
+#: src/game.c:6431
+msgid "Loading achievements..."
 msgstr ""
 
 #: src/library.c:728
