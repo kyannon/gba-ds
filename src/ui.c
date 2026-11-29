@@ -1477,6 +1477,13 @@ void ui_read_buttons(void) {
 		SDL_Joystick* js = padUserMapped[p] ? NULL : SDL_GameControllerGetJoystick(gc); /* (mapped: as the mapping says) */
 		if (js && SDL_JoystickGetButton(js, 15)) l2 = true;
 		if (js && SDL_JoystickGetButton(js, 16)) r2 = true;
+		/* the same for the sticks' presses: SDL numbers Android's THUMBL /
+		 * THUMBR keys 7 / 8 (its LEFTSTICK / RIGHTSTICK), but builds the
+		 * mapping from the keys the device says it has, and some leave
+		 * them out though they send them (the RG DS on stock Android: no
+		 * rightstick, R3 seen only as raw button 8) */
+		if (js && SDL_JoystickGetButton(js, SDL_CONTROLLER_BUTTON_LEFTSTICK)) phys[SDL_CONTROLLER_BUTTON_LEFTSTICK] = true;
+		if (js && SDL_JoystickGetButton(js, SDL_CONTROLLER_BUTTON_RIGHTSTICK)) phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK] = true;
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
