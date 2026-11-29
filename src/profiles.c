@@ -10482,8 +10482,7 @@ static const MapProfile profiles[] = {
 		.gridX = 0, .gridY = 0, .gridCell = 8,
 		.mem = { { 0x03000BDE, 0xFF, 0x03, 1 } },
 		.live = { { 0x03000BDE, 0xFF, 0x01, 1 } },
-		/* the pause screen's page (0x030000CF: 1 the map, 2 the Status, 0 in play): on one,
-		 * the other is shown (MF-6); a change of page, or leaving the pause, takes a capture */
+		/* pause page, 0x030000CF: 1 map, 2 Status, 0 in play (MF-6) */
 		.pageA = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x01, 1 } },
 		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
 		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },

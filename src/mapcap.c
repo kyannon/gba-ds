@@ -480,8 +480,7 @@ static int count_diff(const uint32_t* a, const uint32_t* b, size_t n, int limit)
 static bool map_up(const MapProfile* p, Emu* s) {
 	return memprobes_match(p->mem, 4, s) && screen_matches(p, s->fb);
 }
-/* the capture's screen is up; for a page of the pause screen (want: its probes) the page's own
- * value says so, its frame being another's (the Status page's isn't the map's) */
+/* want: a pause page's probes; its frame isn't the map's, so its RAM value says it's up */
 static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
 	return want ? memprobes_match(p->mem, 4, s) && memprobes_match(want, 2, s) : map_up(p, s);
 }
@@ -543,7 +542,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	 * the probes can't tell it apart from whatever is showing (or the player
 	 * has the map open themselves). Either way, don't trust a capture. */
 	emu_frame(s, 0);
-	/* (the game's own pause screen already up on one page: the other is asked for, MF-6) */
+	/* paused on one page: capture the other (MF-6) */
 	const bool onA = p->pageA[0].addr && memprobes_match(p->pageA, 2, s);
 	const bool onB = p->pageB[0].addr && memprobes_match(p->pageB, 2, s);
 	const MemProbe* wantPage = onA ? p->pageB : onB ? p->pageA : NULL;
