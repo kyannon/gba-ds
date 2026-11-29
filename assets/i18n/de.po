@@ -91,8 +91,8 @@ msgstr "%s gehörte %s: Jetzt hat es keine Taste mehr"
 msgid "%s, %s"
 msgstr "%s, %s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start oder L3. Tippen, um es zu belassen"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s, Select, Start, L3 oder R3. Tippen, um es zu belassen"
 
 msgid "%u of %u achievements unlocked"
 msgstr "%u von %u Erfolgen freigeschaltet"
@@ -1266,6 +1266,9 @@ msgstr "Drücke A zum Schließen"
 msgid "press the left stick in"
 msgstr "drücke den linken Stick"
 
+msgid "press the right stick in"
+msgstr "drücke den rechten Stick"
+
 msgid "Purple"
 msgstr "Lila"
 
@@ -1779,8 +1782,8 @@ msgstr "das Spiel"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "Das GBA-DS-Logo im generierten Rahmen."
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "Die Hotkey-Taste kann %s, Select, Start oder L3 sein"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "Die Hotkey-Taste kann %s, Select, Start, L3 oder R3 sein"
 
 msgid "the left face button"
 msgstr "die linke Taste"

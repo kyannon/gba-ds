@@ -88,8 +88,8 @@ msgstr "%s は %s のものでした。ボタンが割り当てられていま�
 msgid "%s, %s"
 msgstr "%s、%s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s、Select、Start、L3。タップするとそのままにします"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s、Select、Start、L3、R3。タップするとそのままにします"
 
 msgid "%u of %u achievements unlocked"
 msgstr "実績 %u / %u 解除済み"
@@ -1266,6 +1266,9 @@ msgstr "A で閉じる"
 msgid "press the left stick in"
 msgstr "左スティックを押し込む"
 
+msgid "press the right stick in"
+msgstr "右スティックを押し込む"
+
 msgid "Purple"
 msgstr "パープル"
 
@@ -1779,8 +1782,8 @@ msgstr "ゲーム"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "生成されたベゼルに GBA DS ロゴを入れます。"
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "ホットキーボタンは %s、Select、Start、L3 にできます"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "ホットキーボタンは %s、Select、Start、L3、R3 にできます"
 
 msgid "the left face button"
 msgstr "左のフェイスボタン"

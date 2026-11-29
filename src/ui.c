@@ -133,7 +133,7 @@ static void script_virtual_pad(void);
 
 static uint32_t parse_btns(const char* s) {
 	static const char* names[B_COUNT] = { "A", "B", "X", "Y", "START", "SELECT", "HOME", "L", "R", "L2", "R2", "L3",
-		                                  "UP", "DOWN", "LEFT", "RIGHT" };
+		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3" };
 	uint32_t m = 0;
 	char buf[128];
 	snprintf(buf, sizeof(buf), "%s", s);
@@ -1511,6 +1511,7 @@ void ui_read_buttons(void) {
 	btnNow[B_DOWN] = phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN];
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
+	btnNow[B_R3] = phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK];
 
 	/* keyboard (desktop testing, and devices whose HOME key arrives as a key) */
 	const Uint8* k = SDL_GetKeyboardState(NULL);
@@ -1527,6 +1528,7 @@ void ui_read_buttons(void) {
 	if (k[SDL_SCANCODE_TAB]) btnNow[B_L2] = true;
 	if (k[SDL_SCANCODE_SPACE]) btnNow[B_R2] = true;
 	if (k[SDL_SCANCODE_Q]) btnNow[B_L3] = true;
+	if (k[SDL_SCANCODE_W]) btnNow[B_R3] = true;
 	if (k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_F1] || k[SDL_SCANCODE_HOME] || k[SDL_SCANCODE_AC_HOME] ||
 	    k[SDL_SCANCODE_MENU] || k[SDL_SCANCODE_APPLICATION]) {
 		btnNow[B_HOME] = true;
