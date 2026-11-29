@@ -20,6 +20,14 @@
 #define PLATE_TO   { 0xADC6BD, 0xADC6BD, 0xADC6BD, 0xADC6BD, 0xC6DED6, 0xC6DED6, 0xC6DED6, 0xC6DED6, \
                      0xDEF7EF, 0xDEF7EF, 0xDEF7EF, 0xDEF7EF, 0x5A5A5A }
 
+#define COUNT(a) (sizeof(a) / sizeof(*(a)))
+/* a release's own logo steps in place of its base's (a variant's patch: regions, below) */
+#define SET_LOGO_STEPS(p, steps) do { \
+		_Static_assert(sizeof(steps) <= sizeof((p)->logo.steps), "too many logo steps"); \
+		memset((p)->logo.steps, 0, sizeof((p)->logo.steps)); \
+		memcpy((p)->logo.steps, steps, sizeof(steps)); \
+	} while (0)
+
 /* ---------------------------------------------------------- Advance Wars
  *
  * Advance Wars and Advance Wars 2. The second screen, after Advance Wars:
@@ -7094,8 +7102,7 @@ static const char* ff4_open_menu(Emu* s) {
 static void ff4_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 200 }, { K_A, 4 }, { 0, 146 }, { K_START, 4 }, { 0, 146 }, { K_START, 4 }, { 0, 146 },
 	                                   { K_START, 4 }, { 0, 146 }, { K_START, 4 }, { 0, 400 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* the "Switch Maps" screen Sight opens: its text window's lower frame at the
@@ -10135,8 +10142,7 @@ static const char* mpa_compose(Emu* s, const void* state, uint32_t* const* out, 
 static void mpa_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 60 }, { K_LEFT, 4 }, { 0, 20 }, { K_A, 4 }, { 0, 600 },
 	                                   { K_A, 30 }, { 0, 900 }, { K_START, 4 }, { 0, 100 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* ------------------------------------------------------ Cruis'n Velocity
@@ -10329,6 +10335,13 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	emu_hud_place(how, ab);
 	placing = true;
 }
+
+/* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
+ * lettering runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it
+ * (PP-16). A recipe of its own, so the game list makes it as the game does. */
+static const LogoFor ppLogos[] = {
+	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
+};
 
 static const MapProfile profiles[] = {
 	/* PRELIMINARY (pokemon-preliminary): see docs/pokemon-ideas.md. One entry per engine (the USA and Europe releases) */
@@ -10781,6 +10794,7 @@ static const MapProfile profiles[] = {
 		/* the title's logo is BG1, on its own white striped background
 		 * (cleared from the edges in), above PRESS START */
 		.logo = { .wait = 1440, .layer = 1, .maxY = 140, .lightEdgeClear = true },
+		.logoFor = ppLogos, .nLogoFor = (int) COUNT(ppLogos), /* (PLUS's) */
 	},
 	{
 		/* the table over both screens, live (see profiles.h tall; the two
@@ -13548,11 +13562,11 @@ typedef struct {
 	void (*patch)(MapProfile*);
 } Variant;
 
-/* Inserts n steps at position at (arrays hold max entries). */
+/* Inserts n steps at position at (arrays hold max entries); nothing if they don't fit. */
 static void insert_steps(MacroStep* steps, int max, int at, const MacroStep* add, int n) {
 	int len = 0;
 	while (len < max && steps[len].frames) ++len;
-	if (len + n > max) return;
+	if (at > len || len + n > max) return;
 	memmove(&steps[at + n], &steps[at], (size_t) (len - at) * sizeof(*steps));
 	memcpy(&steps[at], add, (size_t) n * sizeof(*steps));
 }
@@ -13569,8 +13583,7 @@ static void bk_eu(MapProfile* p) {
 }
 static void bk_lang(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 150 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	bk_eu(p);
 }
 /* Breath of Fire in Europe's English, French and German release (ABFX): a
@@ -13580,44 +13593,39 @@ static void bof_lang(MapProfile* p) {
 	 * Ubi Soft and Capcom logos and the title's fade-in */
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 },
 	                                   { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 1500 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 /* Breath of Fire II in Japan: the story text first, the title only after it; its lettering
  * is sprites and BG3 (the small BREATH OF FIRE and the (R)), above the copyright (BOF2-1) */
 static void bof2_jp(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 4100 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	p->logo.layers = 0x18;
 }
 /* WarioWare: Twisted! in Japan: no health and safety screen, so the title is up some 250 frames
  * in; its lettering is メイドインワリオ (BG0, above the copyright box from row 139) and まわる (BG2) */
 static void ww_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 100 }, { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 }, { 0, 100 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	p->logo.maxY = 139;
 	/* the lettering's soft edge, black blended into the title's yellow-green: left out, as Mario & Luigi's sky */
 	p->logo.edgeClear[0] = 0xC6D600, p->logo.edgeClear[1] = 0xADC600, p->logo.edgeClear[2] = 0x8C9C08, p->logo.edgeClear[3] = 0x526300;
 	p->logo.rev = 1;
 }
 static void lang_menu(MapProfile* p) {
-	insert_steps(p->logo.steps, 24, 0, LANGUAGE_A, 2);
+	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, LANGUAGE_A, 2);
 }
 /* Final Fantasy I & II in Europe: its language screen first (A:
  * English). In Japan: FINAL FANTASY I・II, the ADVANCE bar
  * (BG2) and the katakana under it (BG3) (FF-1) */
 static void ff_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 1000 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 /* Final Fantasy V Advance in Europe: the language menu first (A: English) */
 static void ffv_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 300 }, { K_A, 4 }, { 0, 1000 }, { K_A, 4 }, { 0, 300 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 static void ff_jpn(MapProfile* p) {
 	p->logo.layers = 0x0E;
@@ -13627,8 +13635,7 @@ static void ff_jpn(MapProfile* p) {
  * the health warning */
 static void ff6_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 1500 }, { K_A, 4 }, { 0, 300 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* in Japan the title's copyright line starts at row 99 */
@@ -13641,22 +13648,19 @@ static void ff6_jpn(MapProfile* p) {
 static void sm3_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 5 }, { 0, 300 }, { K_START, 5 }, { 0, 200 }, { K_START, 5 },
 	                                   { 0, 200 }, { K_A, 5 }, { 0, 360 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 /* Fire Emblem: The Sacred Stones in Europe: the language menu (A for
  * English), then as the USA's; in Japan, no health and safety screen */
 static void fe8_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 100 }, { K_A, 4 }, { 0, 250 }, { K_A, 4 }, { 0, 700 }, { K_START, 4 }, { 0, 90 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 /* Mario & Luigi: Superstar Saga in Europe: a language menu first (A:
  * English); the title is up by the end */
 static void ml_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 700 }, { K_A, 8 }, { 0, 600 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 /* Dragon Ball Z: The Legacy of Goku in Europe: a language menu first
  * (A: English); the counter's flag 0x3840 lower (at the USA's address
@@ -13664,8 +13668,7 @@ static void ml_eur(MapProfile* p) {
  * game screen walking about: DBZ-5) */
 static void dbz_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 6 }, { 0, 700 }, { K_A, 9 }, { 0, 150 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	p->hud.memLayers.when[0].addr = 0x0200000C;
 }
 /* Dragon Ball Z: The Legacy of Goku II in Europe: a language menu first
@@ -13673,8 +13676,7 @@ static void dbz_eur(MapProfile* p) {
  * 0x1174 lower */
 static void dbz2_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 450 }, { K_A, 6 }, { 0, 800 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	p->menu[0].addr = 0x03000F0D;
 	p->room[0].addr = 0x03000F0C;
 	p->hud.on[1].addr = 0x03000F0D;
@@ -13686,8 +13688,7 @@ static void dbz2_jpn(MapProfile* p) {
 }
 static void fe8_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 400 }, { K_START, 4 }, { 0, 90 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* Fire Emblem in Japan: "Press start" comes higher, under the subtitle */
@@ -13699,8 +13700,7 @@ static void fe_jpn(MapProfile* p) {
  * in), then the title comes by itself */
 static void som_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 150 }, { K_A, 4 }, { 0, 1400 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 /* and in Japan: 新約 over the title is sprites */
 static void som_jpn(MapProfile* p) {
@@ -13711,7 +13711,7 @@ static void som_jpn(MapProfile* p) {
  * the other games' */
 static void aw_eur(MapProfile* p) {
 	static const MacroStep lang[] = { { 0, 180 }, { K_A, 4 } };
-	insert_steps(p->logo.steps, 24, 0, lang, 2);
+	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, lang, 2);
 }
 
 /* Game Boy Wars Advance 1+2's two games: as Advance Wars and Advance
@@ -13743,7 +13743,7 @@ static void zelda_eur(MapProfile* p) {
 	p->listName = "Legend of Zelda, The - A Link to the Past (Europe)";
 	/* the language menu comes after the title, where USA has the file menu */
 	static const MacroStep lang[] = { { K_A, 4 }, { 0, 60 } };
-	insert_steps(p->logo.steps, 24, 1, lang, 2);
+	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 1, lang, 2);
 }
 static void zelda_jpn(MapProfile* p) {
 	p->listName = "Zelda no Densetsu - Kamigami no Triforce (Japan)";
@@ -13790,12 +13790,9 @@ static void sma4_eur(MapProfile* p) {
 	/* (A on the language menu first) */
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 1600 }, { K_START, 4 }, { 0, 150 }, { K_A, 4 }, { 0, 150 },
 	                                   { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 150 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
-/* Final Fantasy Tactics Advance in Europe: a language menu first (its RAM
- * is the USA release's); in Japan the cursor's 0x30 lower (ft_r) */
 /* Golden Sun: The Lost Age elsewhere: each release's logo (its emblem
  * sits a little differently in each title picture); in Japan, the one choosing 0x200 lower (gs2Addr) */
 static void gs2_ger(MapProfile* p) {
@@ -13820,6 +13817,8 @@ static void gs_ger(MapProfile* p) {
 	p->combat[1].addr += 0x10;
 }
 
+/* Final Fantasy Tactics Advance in Europe: a language menu first (its RAM
+ * is the USA release's); in Japan the cursor's 0x30 lower (ft_cursor) */
 static void ffta_eur(MapProfile* p) {
 	lang_menu(p);
 }
@@ -13877,15 +13876,15 @@ static void gt3_jpn(MapProfile* p) {
 	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J };
 }
 
-/* Spider-Man: Mysterio's Menace in Japan: the screen's handler 0x34 lower
- * (0x0300213C), and its values too (0x60F8 in a level, 0x41D8 elsewhere);
- * the display registers are the same */
 /* Ninja Cop (Europe): its title's NINJA COP to its white outline, without
  * the black and purple rim round it or the blue screen (NFO-1) */
 static void nfo_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskNFOP;
 }
 
+/* Spider-Man: Mysterio's Menace in Japan: the screen's handler 0x34 lower
+ * (0x0300213C), and its values too (0x60F8 in a level, 0x41D8 elsewhere);
+ * the display registers are the same */
 static void smm_jpn(MapProfile* p) {
 	p->mem[1].addr -= 0x34, p->mem[1].value -= 0x34;
 	p->live[1].addr -= 0x34, p->live[1].value -= 0x34;
@@ -13946,8 +13945,6 @@ static void hm_jpn(MapProfile* p) {
 	p->logo.maxY = 113;
 }
 
-/* Battle Network Rockman EXE (Japan): its logo, ロックマン エグゼ, fills
- * BG3 with the blue behind it (MMBN-1) */
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
 static void mmbn2_jpn(MapProfile* p) {
@@ -13956,6 +13953,8 @@ static void mmbn2_jpn(MapProfile* p) {
 	p->logo.edgeClear[0] = 0x080808, p->logo.edgeClear[1] = 0x214A29;
 	p->logo.edgeClear[2] = 0x316329, p->logo.edgeClear[3] = 0x4A7B39;
 }
+/* Battle Network Rockman EXE (Japan): its logo, ロックマン エグゼ, fills
+ * BG3 with the blue behind it (MMBN-1) */
 static void mmbn_jpn(MapProfile* p) {
 	p->logo.maxY = GBA_H;
 	p->logo.edgeClear[0] = 0x52B5FF;
@@ -14028,8 +14027,7 @@ static void pp_eur(MapProfile* p) {
 	 * as the USA release's: its logo waits (PP-4, PP-15) */
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1440 } };
 	p->logo.wait = 0;
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 (BPPE rebuilt from the pret
@@ -14043,9 +14041,7 @@ static void pp_plus(MapProfile* p) {
 	p->tall.live.idle[0].addr = 0x02000600;
 	p->tall.live.jump.scroll[3] = 0xCE;
 	p->tall.live.jump.plus16 = 0; /* (its main loop keeps no row + 16 on the stack) */
-	/* PLUS runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it */
-	p->logo.maxY = 146;
-	p->logo.rev = 2;
+	/* (its logo: ppLogos) */
 }
 
 /* Yu-Gi-Oh! Ultimate Masters in Europe (BY6P): the language menu first
@@ -14055,8 +14051,7 @@ static void pp_plus(MapProfile* p) {
 static void um6_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 620 }, { K_A, 4 }, { 0, 700 } };
 	p->logo.wait = 0;
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* Kirby: Nightmare in Dream Land in Japan (A7KJ, Hoshi no Kirby: Yume no
@@ -14083,7 +14078,7 @@ static void pmd_shift(MemProbe* list, int n, int dungeon, int canvas) {
 	}
 }
 static void pmd_moved(MapProfile* p, int dungeon, int canvas) {
-#define PMD_SHIFT(list) pmd_shift(list, sizeof(list) / sizeof(*list), dungeon, canvas)
+#define PMD_SHIFT(list) pmd_shift(list, (int) COUNT(list), dungeon, canvas)
 	PMD_SHIFT(p->hud.on);
 	PMD_SHIFT(p->hud.keep);
 	PMD_SHIFT(p->hud.freeze);
@@ -14094,7 +14089,7 @@ static void pmd_moved(MapProfile* p, int dungeon, int canvas) {
 /* Europe: the language menu (A: English) comes before the health screen */
 static void pmd_eur(MapProfile* p) {
 	static const MacroStep language[] = { { 0, 300 }, { K_A, 8 } };
-	insert_steps(p->logo.steps, 24, 0, language, 2);
+	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, language, 2);
 	pmd_moved(p, 0x2168, 0x2010);
 }
 static void pmd_jpn(MapProfile* p) {
@@ -14110,7 +14105,7 @@ static uint32_t dkks_at(uint32_t a, int cam, int rows, uint32_t cave) {
 	return a;
 }
 static void dkks_moved(MapProfile* p, int cam, int rows, uint32_t cave) {
-	for (int i = 0; i < 24 && p->climb.patch[i].addr; ++i) {
+	for (size_t i = 0; i < COUNT(p->climb.patch) && p->climb.patch[i].addr; ++i) {
 		uint32_t a = p->climb.patch[i].addr, *w = &p->climb.patch[i].word;
 		if (*w >> 24 == 0xEA) {
 			uint32_t to = dkks_at(a + 8 + (uint32_t) ((int32_t) (*w << 8) >> 6), cam, rows, cave);
@@ -14122,15 +14117,13 @@ static void dkks_moved(MapProfile* p, int cam, int rows, uint32_t cave) {
 /* Europe: the language menu first (A: English), then the title with no health warning to pass (DKKS-1) */
 static void dkks_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 8 }, { 0, 700 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	dkks_moved(p, 0x1D2F28, 0xF5880, 0x08AC5000);
 }
 /* Japan: the title by itself (no health warning), its lettering on a plank, the monkey below it (DKKS-1) */
 static void dkks_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 700 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
+	SET_LOGO_STEPS(p, steps);
 	p->logo.maxY = 58;
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	dkks_moved(p, -0x400C, -0x2C60, 0x087B3000);
@@ -14267,13 +14260,13 @@ static const Variant variants[] = {
 	{ "BBKP", "BBKE", 0, dkks_eur },
 	{ "BBKJ", "BBKE", 0, dkks_jpn },
 };
-#define N_VARIANTS (sizeof(variants) / sizeof(*variants))
+#define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
 static pthread_once_t variantsOnce = PTHREAD_ONCE_INIT;
 
 static const MapProfile* base_find(const char* gameCode) {
-	for (size_t i = 0; i < sizeof(profiles) / sizeof(*profiles); ++i) {
-		for (int j = 0; j < 4 && profiles[i].codes[j]; ++j) {
+	for (size_t i = 0; i < COUNT(profiles); ++i) {
+		for (size_t j = 0; j < COUNT(profiles[i].codes) && profiles[i].codes[j]; ++j) {
 			if (!strncmp(profiles[i].codes[j], gameCode, 4)) {
 				return &profiles[i];
 			}
@@ -14295,11 +14288,13 @@ static void build_variants(void) {
 		*p = *b;
 		memset(p->codes, 0, sizeof(p->codes));
 		p->codes[0] = v->code;
-		shift(p->mem, 4, v->memShift);
-		shift(p->live, 4, v->memShift);
-		shift(p->menu, 2, v->memShift);
-		shift(p->room, 4, v->memShift);
-		shift(p->open2If, 2, v->memShift);
+#define SHIFT(list) shift(list, (int) COUNT(list), v->memShift)
+		SHIFT(p->mem);
+		SHIFT(p->live);
+		SHIFT(p->menu);
+		SHIFT(p->room);
+		SHIFT(p->open2If);
+#undef SHIFT
 		if (v->patch) v->patch(p);
 	}
 }
@@ -14357,9 +14352,9 @@ static const MapProfile* find_unswapped(const char* gameCode);
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
 	romSwap = NULL, romVar = NULL;
-	for (size_t i = 0; gameCode && i < sizeof(romVariants) / sizeof(romVariants[0]); ++i)
+	for (size_t i = 0; gameCode && i < COUNT(romVariants); ++i)
 		if (!strncmp(romVariants[i].code, gameCode, 4) && romVariants[i].crc == crc) romVar = &romVariants[i];
-	for (size_t i = 0; gameCode && i < sizeof(colorSwaps) / sizeof(colorSwaps[0]); ++i)
+	for (size_t i = 0; gameCode && i < COUNT(colorSwaps); ++i)
 		if (!strncmp(colorSwaps[i].code, gameCode, 4) && colorSwaps[i].crc == crc) romSwap = &colorSwaps[i];
 	const MapProfile* p = romSwap || romVar ? find_unswapped(gameCode) : NULL;
 	if (!p) {
@@ -14372,12 +14367,12 @@ void profile_set_rom(const char* gameCode, uint32_t crc) {
 		fprintf(stderr, "profile: the romhack %08x's own addresses\n", crc);
 	}
 	if (!romSwap) return;
-	for (size_t i = 0; i < sizeof(swapped.probes) / sizeof(swapped.probes[0]); ++i) swap_colour(&swapped.probes[i].rgb);
-	for (size_t i = 0; i < sizeof(swapped.glyphs) / sizeof(swapped.glyphs[0]); ++i)
-		for (int k = 0; k < 8; ++k) swap_colour(&swapped.glyphs[i].rgb[k]);
-	for (size_t i = 0; i < sizeof(swapped.recolor) / sizeof(swapped.recolor[0]); ++i)
-		for (int k = 0; k < 16; ++k) swap_colour(&swapped.recolor[i].from[k]), swap_colour(&swapped.recolor[i].to[k]);
-	for (int k = 0; k < 12; ++k) swap_colour(&swapped.tab.colors[k]);
+	for (size_t i = 0; i < COUNT(swapped.probes); ++i) swap_colour(&swapped.probes[i].rgb);
+	for (size_t i = 0; i < COUNT(swapped.glyphs); ++i)
+		for (size_t k = 0; k < COUNT(swapped.glyphs[i].rgb); ++k) swap_colour(&swapped.glyphs[i].rgb[k]);
+	for (size_t i = 0; i < COUNT(swapped.recolor); ++i)
+		for (size_t k = 0; k < COUNT(swapped.recolor[i].from); ++k) swap_colour(&swapped.recolor[i].from[k]), swap_colour(&swapped.recolor[i].to[k]);
+	for (size_t k = 0; k < COUNT(swapped.tab.colors); ++k) swap_colour(&swapped.tab.colors[k]);
 	swap_colour(&swapped.bgColor);
 	swap_colour(&swapped.rate.text);
 	fprintf(stderr, "profile: colours swapped for the patched ROM %08x (%d)\n", crc, romSwap->n);
@@ -14402,7 +14397,7 @@ static const MapProfile* find_unswapped(const char* gameCode) {
 bool profile_patch_rom(const MapProfile* p, Emu* e) {
 	if (!p || !p->romPatch[0].addr) return false;
 	for (int pass = 0; pass < 2; ++pass) {
-		for (const RomPatch* r = p->romPatch; r < p->romPatch + 3 && r->addr; ++r) {
+		for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
 			for (int i = 0; i < r->len; ++i) {
 				if (pass == 0 && emu_read8(e, r->addr + i) != (r->orig ? r->orig[i] : 0xFF)) return false;
 				if (pass == 1) e->core->rawWrite8(e->core, r->addr + i, -1, r->bytes[i]);
@@ -14428,14 +14423,14 @@ typedef struct {
 #include "dumps_gb_data.h"
 
 const char* profile_codeless(uint32_t crc) {
-	for (size_t i = 0; i < sizeof(codelessDumps) / sizeof(codelessDumps[0]); ++i) {
+	for (size_t i = 0; i < COUNT(codelessDumps); ++i) {
 		if (codelessDumps[i].crc == crc) return codelessDumps[i].code;
 	}
 	return NULL;
 }
 
 bool profile_codeless_size(long long size) {
-	for (size_t i = 0; i < sizeof(codelessDumps) / sizeof(codelessDumps[0]); ++i) {
+	for (size_t i = 0; i < COUNT(codelessDumps); ++i) {
 		if (codelessDumps[i].size == size) return true;
 	}
 	return false;
@@ -14446,7 +14441,7 @@ bool profile_code_is_gb(const char* gameCode) {
 	return gameCode && (gameCode[0] == 'g' || gameCode[0] == 'c');
 }
 bool profile_gb_dump_known(uint32_t crc) {
-	size_t lo = 0, hi = sizeof(knownGbDumps) / sizeof(knownGbDumps[0]);
+	size_t lo = 0, hi = COUNT(knownGbDumps);
 	while (lo < hi) {
 		size_t mid = (lo + hi) / 2;
 		if (knownGbDumps[mid] == crc) return true;
@@ -14456,16 +14451,16 @@ bool profile_gb_dump_known(uint32_t crc) {
 	return false;
 }
 
-const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t fileCrc) {
+const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc) {
 	for (int i = 0; p && i < p->nLogoFor; ++i)
-		if (p->logoFor[i].crc == fileCrc) return &p->logoFor[i].logo;
+		if (p->logoFor[i].crc == crc) return &p->logoFor[i].logo;
 	return p ? &p->logo : NULL;
 }
 
 DumpKind profile_dump(const char* gameCode, uint32_t crc, const char** name) {
 	bool listed = false;
 	if (name) *name = NULL;
-	for (size_t i = 0; i < sizeof(knownDumps) / sizeof(knownDumps[0]); ++i) {
+	for (size_t i = 0; i < COUNT(knownDumps); ++i) {
 		if (strncmp(knownDumps[i].code, gameCode, 4)) continue;
 		if (!knownDumps[i].mod) listed = true; /* (only patches known for it: not checked) */
 		if (knownDumps[i].crc != crc) continue;
@@ -14485,7 +14480,7 @@ uint32_t doCrc32(const void* buf, size_t size); /* (libmgba's: its header wants 
 const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n) {
 	if (size <= 4) return NULL;
 	uint32_t id = doCrc32(file, size - 4);
-	for (size_t i = 0; i < sizeof(knownPatches) / sizeof(knownPatches[0]); ++i) {
+	for (size_t i = 0; i < COUNT(knownPatches); ++i) {
 		if (knownPatches[i].id != id || knownPatches[i].size != size) continue;
 		if (n-- == 0) return &knownPatches[i];
 	}
@@ -14499,7 +14494,7 @@ const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n) {
  * patches folder.) */
 bool profile_release_name(const char* gameCode, char* out, size_t size) {
 	const char* name = NULL;
-	for (size_t i = 0; i < sizeof(knownDumps) / sizeof(knownDumps[0]); ++i) {
+	for (size_t i = 0; i < COUNT(knownDumps); ++i) {
 		if (strncmp(knownDumps[i].code, gameCode, 4) || knownDumps[i].mod) continue;
 		if (!name || knownDumps[i].tested) name = knownDumps[i].name;
 		if (knownDumps[i].tested) break;

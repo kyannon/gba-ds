@@ -5775,6 +5775,51 @@
    ]
   },
   {
+   "id": "pp-plus-list",
+   "kind": "library",
+   "rom": "BPPE+plus-116",
+   "desc": "the game list with PLUS in it, as a grid: its logo made with PLUS's own recipe, the whole of PLUS, as the game makes it (PP-16)",
+   "rules": [
+    "GEN-20",
+    "PP-16"
+   ],
+   "input": [
+    [
+     30,
+     "X"
+    ],
+    [
+     34,
+     "-"
+    ]
+   ],
+   "shots": {
+    "grid": 80
+   },
+   "golden": [
+    "grid"
+   ],
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "config": {
+    "update_check": 0
+   },
+   "checks": [
+    {
+     "rule": "PP-16",
+     "what": "PLUS's logo comes out 146 rows tall, its outline whole (the game's recipe, not the original's 140)",
+     "type": "log",
+     "match": "^logo: BPPE 181x146 "
+    }
+   ]
+  },
+  {
    "id": "pp-jp1-sapphire-play",
    "rom": "BPPJ+rev1",
    "state": "pokemon-pinball/jp1-sapphire-play.ss",
