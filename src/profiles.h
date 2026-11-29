@@ -183,6 +183,10 @@ typedef struct MapProfile {
 	MemProbe open2If[2];
 	int open2Delay;
 	MacroStep open2[4];
+	/* Two pages of the game's pause screen (Fusion's map and Status): paused on one,
+	 * toB / toA reaches the other, which the second screen shows (MF-6) */
+	MemProbe pageA[2], pageB[2];
+	MacroStep toB[2], toA[2];
 	int settleMax;     /* frames to wait after the macro for the map to settle */
 	int openWithin;    /* give up if the memory probes don't match within this many frames (0 = settleMax) */
 	int openTries;     /* with openWithin: press `open` again this many times in all before giving

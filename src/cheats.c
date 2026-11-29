@@ -390,6 +390,14 @@ static void add_fetched(Cheats* c, const char* cheatsDir, const char* gameCode) 
 	fclose(f);
 }
 
+void cheats_own_dir(const Config* cfg, char* out, size_t size) {
+#ifdef __ANDROID__
+	snprintf(out, size, "%.*s", (int) strcspn(cfg->cheatDir, ":"), cfg->cheatDir);
+#else
+	snprintf(out, size, "%s/cheats", cfg->assetDir);
+#endif
+}
+
 void cheats_load(Cheats* c, const Config* cfg, const char* romPath, const char* gameCode, const char* prefsPath) {
 	memset(c, 0, sizeof(*c));
 	snprintf(c->prefs, sizeof(c->prefs), "%s", prefsPath ? prefsPath : "");
@@ -404,11 +412,9 @@ void cheats_load(Cheats* c, const Config* cfg, const char* romPath, const char* 
 #endif
 	char* save;
 	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) scan(&s, d, 0);
-#ifndef __ANDROID__
 	char own[1100];
-	snprintf(own, sizeof(own), "%s/cheats", cfg->assetDir);
+	cheats_own_dir(cfg, own, sizeof(own));
 	add_fetched(c, own, gameCode);
-#endif
 	qsort(c->files, c->nFiles, sizeof(*c->files), cmp_files);
 	for (int i = 0; i < c->nFiles; ++i) parse_file(c, i);
 	load_prefs(c);
