@@ -10139,6 +10139,212 @@ static void mpa_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* ---------------------------------------- Car Battler Joe
+ *
+ * docs/games/car-battler-joe.md. On foot the second screen takes turns between the game's own
+ * Machine and Player status windows (START, Status, then Player or Machine), each taken alone
+ * (BG1 only, on black) with the money box under it (CBJ-3, CBJ-4); in a battle the radar and
+ * meters move there (hud, CBJ-5). Both releases share the code; their screen numbers differ by
+ * one (Japan has no Natsume screen) and their windows are on the same BG1 tiles, some narrower.
+ *   CBJ_MODE    0x03001AC4: the screen number (TCRF's debug menu code sets it). USA: 0x00 power-on,
+ *               0x08-0x0A the company logos, 0x04 the title, 0x05 its menu, 0x0B the opening movie,
+ *               0x25 naming, 0x10 on foot, 0x0F a battle. Japan: 0x08-0x09, 0x04, 0x05, 0x0A the
+ *               movie, 0x24 naming, 0x0F on foot, 0x0E a battle.
+ *   CBJ_BG1MAP  BG1's map in the field and in battles (BG1CNT 0x5D09): the windows on foot, the
+ *               radar and meters in a battle (the HP label, tile 0x129, at row 18 column 8)
+ */
+#define CBJ_MODE 0x03001AC4
+#define CBJ_BG1MAP 0x0600E800
+#define CBJ_PAGE_STEP 300 /* 5 seconds a window */
+/* 1 from power-on to the opening movie and on the naming screens (CBJ-2) */
+#define CBJ_V_LOGO 0xF0000001
+/* what's on foot: CBJ_FREE nothing open, CBJ_MENU the START menu or one of its pages,
+ * CBJ_PLAYER / CBJ_MACHINE that Status window, CBJ_TALK a conversation, a shop or a scene;
+ * CBJ_BATTLE a battle; 0 anything else (the title, the movie, fades between screens) */
+#define CBJ_V_SCREEN 0xF0000002
+/* 1 while a battle's radar and meters are drawn (CBJ-5) */
+#define CBJ_V_HUD 0xF0000003
+enum { CBJ_FREE = 2, CBJ_MENU, CBJ_PLAYER, CBJ_MACHINE, CBJ_TALK, CBJ_BATTLE };
+
+static bool cbj_jpn(Emu* e) {
+	return emu_read8(e, 0x080000AF) == 'J';
+}
+
+static int cbj_tile(Emu* e, int row, int col) {
+	return emu_read16(e, CBJ_BG1MAP + (row * 32 + col) * 2) & 0x3FF;
+}
+
+static int cbj_screen(Emu* e) {
+	int mode = emu_read8(e, CBJ_MODE), j = cbj_jpn(e);
+	if (mode == 0x0F - j) return CBJ_BATTLE;
+	if (mode != 0x10 - j) return 0;
+	if (cbj_tile(e, 0, 1) == 0x110) {
+		/* a START menu window: which, by its top-right corner */
+		if (cbj_tile(e, 0, 26) == 0x111) return CBJ_MACHINE;
+		if (cbj_tile(e, 0, j ? 17 : 20) == 0x111) return CBJ_PLAYER;
+		return CBJ_MENU;
+	}
+	for (int r = 0; r < 20; ++r) {
+		for (int c = 0; c < 30; ++c) {
+			if (cbj_tile(e, r, c)) return CBJ_TALK;
+		}
+	}
+	return CBJ_FREE;
+}
+
+static uint32_t cbj_virt(Emu* e, uint32_t addr) {
+	if (addr == CBJ_V_LOGO) {
+		int mode = emu_read8(e, CBJ_MODE), j = cbj_jpn(e);
+		return mode == 0x00 || mode == 0x04 || mode == 0x05 || mode == 0x08 || mode == 0x09 || mode == 0x0B - j ||
+		       mode == 0x25 - j || (!j && mode == 0x0A);
+	}
+	if (addr == CBJ_V_SCREEN) return cbj_screen(e);
+	if (addr == CBJ_V_HUD) return emu_read8(e, CBJ_MODE) == 0x0F - cbj_jpn(e) && cbj_tile(e, 18, 8) == 0x129;
+	return 0;
+}
+
+/* The shadow's BG1 alone, on black (the windows without the town and the sprites: CBJ-4) */
+static void cbj_bg1(Emu* s) {
+	emu_layers(s, 0x02);
+	emu_write16(s, 0x05000000, 0);
+	emu_frame(s, 0);
+	emu_layers(s, 0x1F);
+}
+
+/* What isn't black in the tile rows r0..r1, columns c0..c1 of a BG1-only picture (extra: that
+ * many pixel rows below r1 too: USA's money box, whose bottom edge is the message box's top) */
+static bool cbj_box(const uint32_t* fb, int r0, int c0, int r1, int c1, int extra, int b[4]) {
+	b[0] = GBA_W, b[1] = GBA_H, b[2] = -1, b[3] = -1;
+	for (int y = r0 * 8; y < (r1 + 1) * 8 + extra && y < GBA_H; ++y) {
+		for (int x = c0 * 8; x < (c1 + 1) * 8 && x < GBA_W; ++x) {
+			if (!(fb[y * GBA_W + x] & 0xFFFFFF)) continue;
+			if (x < b[0]) b[0] = x;
+			if (x > b[2]) b[2] = x;
+			if (y < b[1]) b[1] = y;
+			if (y > b[3]) b[3] = y;
+		}
+	}
+	return b[2] >= b[0];
+}
+
+/* Waits for a Status window (CBJ_PLAYER / CBJ_MACHINE) and takes it, held still, BG1 alone;
+ * the money box from the same picture when money isn't NULL */
+static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_t* money, int mb[4]) {
+	static uint32_t last[GBA_W * GBA_H];
+	int f = 0;
+	while (f < 90 && cbj_screen(s) != which) aw_run(s, 0, 2), f += 2;
+	if (emu_cancelled(s)) return "called off";
+	if (cbj_screen(s) != which) return which == CBJ_PLAYER ? "the Player window didn't open" : "the Machine window didn't open";
+	bool still = false;
+	memset(last, 0, sizeof(last));
+	for (f = 0; f < 60 && !still; f += 4) {
+		aw_run(s, 0, 3);
+		cbj_bg1(s);
+		if (emu_cancelled(s)) return "called off";
+		/* (the windows' rows: G-COM's message types out below them) */
+		still = !memcmp(last, s->fb, 104 * GBA_W * sizeof(uint32_t));
+		memcpy(last, s->fb, sizeof(last));
+	}
+	if (!still || cbj_screen(s) != which) return "the window didn't settle";
+	/* the window: from its top-left corner to its top-right one (row 0) and its bottom-left one
+	 * (column 1) */
+	int c1 = 2, r1 = 1;
+	while (c1 < 29 && cbj_tile(s, 0, c1) != 0x111) ++c1;
+	while (r1 < 19 && cbj_tile(s, r1, 1) != 0x113) ++r1;
+	if (!cbj_box(last, 0, 1, r1, c1, 0, wb)) return "no window";
+	memcpy(win, last, sizeof(last));
+	if (!money) return NULL;
+	/* the money box: its top-left corner right of the window's middle, below it */
+	mb[2] = -1;
+	for (int r = r1 + 1; r < 18 && mb[2] < 0; ++r) {
+		for (int c = 14; c < 30; ++c) {
+			if (cbj_tile(s, r, c) != 0x110) continue;
+			int rb = r + 1;
+			while (rb < r + 3 && cbj_tile(s, rb, c) != 0x113) ++rb;
+			if (cbj_tile(s, rb, c) == 0x113) cbj_box(last, r, c, rb, 29, 0, mb);
+			else cbj_box(last, r, c, r + 1, 29, 1, mb);
+			break;
+		}
+	}
+	if (mb[2] >= 0) memcpy(money, last, sizeof(last));
+	return NULL;
+}
+
+/* A page: the window in the middle of the screen, the money box under its right end (CBJ-3) */
+static void cbj_page(uint32_t* out, int w, int h, const uint32_t* win, const int wb[4], const uint32_t* money, const int* mb) {
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000;
+	int ww = wb[2] - wb[0] + 1, wh = wb[3] - wb[1] + 1;
+	int mw = mb ? mb[2] - mb[0] + 1 : 0, mh = mb ? mb[3] - mb[1] + 1 : 0;
+	int x0 = (w - ww) / 2, y0 = (h - wh - mh) / 2;
+	for (int y = 0; y < wh; ++y) {
+		for (int x = 0; x < ww; ++x) {
+			int ox = x0 + x, oy = y0 + y;
+			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = win[(wb[1] + y) * GBA_W + wb[0] + x] | 0xFF000000;
+		}
+	}
+	for (int y = 0; y < mh; ++y) {
+		for (int x = 0; x < mw; ++x) {
+			int ox = x0 + ww - mw + x, oy = y0 + wh + y;
+			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = money[(mb[1] + y) * GBA_W + mb[0] + x] | 0xFF000000;
+		}
+	}
+}
+
+static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	static uint32_t player[GBA_W * GBA_H], machine[GBA_W * GBA_H], money[GBA_W * GBA_H];
+	int max = *nOut;
+	*nOut = 0;
+	*step = CBJ_PAGE_STEP;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int open = cbj_screen(s);
+	if (open < CBJ_FREE || open > CBJ_MACHINE) return "not walking about"; /* (CBJ-6) */
+	/* the game's own menu closed first, with B (CBJ-7) */
+	for (int i = 0; i < 4 && cbj_screen(s) != CBJ_FREE; ++i) {
+		aw_tap(s, K_B, 1);
+		for (int f = 0; f < 30 && cbj_screen(s) != CBJ_FREE; f += 2) aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+	}
+	if (cbj_screen(s) != CBJ_FREE) return "the menu didn't close";
+	/* START, Status (the fifth line), Player */
+	aw_tap(s, K_START, 1);
+	int f = 0;
+	while (f < 60 && cbj_screen(s) != CBJ_MENU) aw_run(s, 0, 2), f += 2;
+	if (cbj_screen(s) != CBJ_MENU) return "START opened nothing";
+	aw_run(s, 0, 20);
+	for (int i = 0; i < 4; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 2);
+	aw_tap(s, K_A, 1);
+	aw_run(s, 0, 16);
+	aw_tap(s, K_A, 1);
+	int pb[4], kb[4], mb[4];
+	const char* err = cbj_take(s, CBJ_PLAYER, player, pb, NULL, NULL);
+	if (err) return err;
+	/* back to the choice, then Machine (with the money box: CBJ-3) */
+	aw_tap(s, K_B, 1);
+	aw_run(s, 0, 16);
+	aw_tap(s, K_DOWN, 1);
+	aw_run(s, 0, 4);
+	aw_tap(s, K_A, 1);
+	err = cbj_take(s, CBJ_MACHINE, machine, kb, money, mb);
+	if (err) return err;
+	/* Machine first; the one open in the game left out, and the money box with the menu open
+	 * there (CBJ-7) */
+	const int* m = open == CBJ_FREE && mb[2] >= 0 ? mb : NULL;
+	int n = 0;
+	if (open != CBJ_MACHINE && n < max) cbj_page(out[n++], w, h, machine, kb, money, m);
+	if (open != CBJ_PLAYER && n < max) cbj_page(out[n++], w, h, player, pb, money, m);
+	*nOut = n;
+	return n ? NULL : "no room";
+}
+
+/* Japan (Gekitou! Car Battler Go!!): its own lettering (CBJ-1) */
+static void cbj_jpn_logo(MapProfile* p) {
+	p->listName = "Gekitou! Car Battler Go!! (Japan)";
+	p->logo.mask = &logoMaskCBJJ;
+}
+
 /* ------------------------------------------------------ Cruis'n Velocity
  *
  * After the last line the game's time box reads 0 and its results page adds up the laps' times
@@ -13509,6 +13715,43 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 30 }, { 0, 900 }, { K_START, 4 }, { 0, 100 } }, .layer = 0, .maxY = 100 },
 	},
 	{
+		/* Car Battler Joe (USA; Japan, Gekitou! Car Battler Go!!: a variant): on foot the game's
+		 * Machine and Player status windows in turn, in a battle the radar and meters; see
+		 * cbj_pages (docs/games/car-battler-joe.md) */
+		.codes = { "ACBE" },
+		.title = "Car Battler Joe",
+		.composePages = cbj_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST, /* (Map Animations off: the first page) */
+		.virt = cbj_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* on foot, with nothing open or the START menu (CBJ-3, CBJ-7); elsewhere the last pages
+		 * stay (CBJ-6) */
+		.live = { { CBJ_V_SCREEN, 0xFF, CBJ_FREE, 4, true, CBJ_MACHINE, true } },
+		/* power-on to the opening movie, naming: the logo, the pictures dropped (CBJ-2) */
+		.menu = { { CBJ_V_LOGO, 0xFF, 1, 4 } },
+		/* a battle over, a conversation or a shop closed, a menu opened or closed: at once */
+		.room = { { CBJ_V_SCREEN, 0xFF, 0, 4 } },
+		.hud = {
+			/* the radar and meters drawn: a message takes them off BG1 (CBJ-5) */
+			.on = { { CBJ_V_HUD, 0xFF, 1, 4 } },
+			/* in a battle otherwise (a message, the end): the last picture of them */
+			.keep = { { CBJ_V_SCREEN, 0xFF, CBJ_BATTLE, 4 } },
+			.bgMask = 0x2,
+			/* the radar's markers (a dot, tile 575; the green arrow at its rim, 558, 16x16), the only
+			 * priority-1 sprites in palette 2 by the radar */
+			.objs = { { -16, 88, 72, 159, 550, 600, 1, 1u << 2 } },
+			/* the radar and meters (rows 104-152) to the top, the logo below them */
+			.moves = { { 0, 100, 239, 159, 0, 0, 'T', 4 } },
+			.logoBelow = true,
+			.logoTop = 64,
+		},
+		/* the title's lettering, painted into its picture with Joe: a mask; PRESS START (sprites
+		 * below it) left out (CBJ-1) */
+		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } } },
+	},
+	{
 		/* Shantae Advance: Risky Revolution (docs/games/shantae-advance-risky-revolution.md): the 2024
 		 * cartridge's header has no game code, so it's known by its CRC32 (codelessDumps) */
 		.codes = { "CSAE" },
@@ -14145,6 +14388,8 @@ static const Variant variants[] = {
 	/* Mario Party Advance: Europe and Japan, the USA release's addresses */
 	{ "B8MP", "B8ME", 0, mpa_eur },
 	{ "B8MJ", "B8ME", 0, NULL },
+	/* Car Battler Joe: Japan, the same code (cbj_virt tells them apart) */
+	{ "ACBJ", "ACBE", 0, cbj_jpn_logo },
 	/* Kirby & The Amazing Mirror: Europe and Japan (Rev 1): the USA release's addresses */
 	{ "B8KP", "B8KE", 0, NULL },
 	{ "B8KJ", "B8KE", 0, NULL },

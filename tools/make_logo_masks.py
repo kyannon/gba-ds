@@ -4,7 +4,7 @@ full-screen title picture rather than drawn on a layer of their own.
 
     GBADS_LOGO_DEBUG=1 build/host/harness THPS2.gba out logo.txt   # 'logo logo'
     (writes out/logo.png.fg.png: the exact title frame GBA DS renders)
-    tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...]
+    tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -532,6 +532,36 @@ def sar(a):
     return ~np.isin(lab, list(edge))
 
 
+
+def _cbj(a, xmax, ymax, cut, jpn):
+    """Car Battler Joe's lettering and badge, painted into one title picture with Joe: what the
+    title's light background (and, in Japan, not the yellow burst behind 激闘!) reaches from the
+    frame's edges is out, so is everything right of xmax and below ymax, and Joe's fist where it
+    reaches the badge's top right corner (the polygon `cut`); the largest part, holes filled."""
+    from PIL import ImageDraw
+    luma = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
+    bgc = luma >= 170
+    if jpn:
+        bgc &= ~((a[..., 0] > 240) & (a[..., 1] > 240) & (a[..., 2] < 80))
+    poly = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(poly).polygon(cut, fill=255)
+    cutm = np.asarray(poly) > 0
+    bgc = bgc | cutm
+    bgc[:, xmax:] = True
+    bgc[ymax:] = True
+    logo = _from_edges(bgc) & ~cutm
+    return ndimage.binary_fill_holes(largest(logo))
+
+
+def cbj(a):
+    """Car Battler Joe (USA): CAR BATTLER JOE and its badge."""
+    return _cbj(a, 138, 100, [(118, 0), (160, 0), (160, 40), (134, 32), (124, 16)], False)
+
+
+def cbj_jpn(a):
+    """Gekitou! Car Battler Go!! (Japan): 激闘! カーバトラー GO!! and its badge, down to its tip."""
+    return _cbj(a, 135, 131, [(112, 0), (160, 0), (160, 45), (126, 40), (117, 32), (113, 17)], True)
+
 CRV_ARM = [(216, 91), (224, 84), (230.5, 80), (232.5, 82.5), (218, 97), (214.5, 94.5)]
 
 
@@ -601,7 +631,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
          ("VR3", vr3), ("VR3J", vr3), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
-         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv))
+         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
+         ("CBJ", cbj), ("CBJJ", cbj_jpn))
 
 
 def runs(mask):

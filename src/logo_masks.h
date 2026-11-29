@@ -49,5 +49,7 @@ extern const LogoMask logoMaskRS;
 extern const LogoMask logoMaskSAR;
 /* Cruis'n Velocity (USA, Europe) */
 extern const LogoMask logoMaskCRV;
+/* Car Battler Joe (USA), Gekitou! Car Battler Go!! (Japan) */
+extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
 
 #endif
