@@ -52,7 +52,8 @@ struct MapCapture {
 	bool busy;
 	volatile bool cancel; /* mapcap_cancel: the capture running is called off */
 	void* snapshot;
-	void* playState; /* the last state captured in play (a briefing's Status comes from it, MF-6) */
+	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
+	void* playOld;
 	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
 
 	uint32_t* published[MAP_MAX_FRAMES];
@@ -552,8 +553,12 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		return "screen already looks like the map";
 	}
 	if (p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s)) {
-		if (!mc->playState) mc->playState = malloc(mc->stateSize);
-		if (mc->playState) memcpy(mc->playState, state, mc->stateSize);
+		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
+		if (t) {
+			mc->playOld = mc->playState;
+			mc->playState = t;
+			memcpy(t, state, mc->stateSize);
+		}
 		mc->noFlip = false;
 	}
 	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
@@ -566,26 +571,33 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		}
 	}
 	if (wantPage) {
-		/* the game turns the page, or doesn't (a briefing shows the map but takes no R):
-		 * then the page is taken from the last state in play */
+		/* the game turns the page, or doesn't (a briefing shows the map but takes no R): then the
+		 * page is taken from a recent state in play (the last may be from as the briefing began) */
 		int g = 0;
 		while (!mc->noFlip && g < 90 && !page_up(p, s, wantPage)) emu_frame(s, 0), ++g;
 		if (mc->noFlip || g >= 90) {
-			if (!mc->playState) return "no other page here";
-			mc->noFlip = true;
-			if (!emu_state_load(s, mc->playState)) return "state load failed";
-			emu_frame(s, 0);
-			for (int i = 0; i < 8 && p->open[i].frames; ++i) {
-				for (int f = 0; f < p->open[i].frames; ++f) emu_frame(s, p->open[i].keys);
-			}
-			for (g = 0; g < 90 && !memprobes_match(p->pageA, 2, s); ++g) emu_frame(s, 0);
-			if (g >= 90) return "map button did nothing";
-			if (wantPage == p->pageB) {
-				for (g = 0; g < 40; ++g) emu_frame(s, 0); /* (the pause still opening takes no R) */
-				for (int i = 0; i < 2 && p->toB[i].frames; ++i) {
-					for (int f = 0; f < p->toB[i].frames; ++f) emu_frame(s, p->toB[i].keys);
+			bool got = false;
+			void* cand[2] = { mc->playState, mc->playOld };
+			for (int c = 0; c < 2 && !got; ++c) {
+				if (!cand[c] || !emu_state_load(s, cand[c])) continue;
+				emu_frame(s, 0);
+				for (int i = 0; i < 8 && p->open[i].frames; ++i) {
+					for (int f = 0; f < p->open[i].frames; ++f) emu_frame(s, p->open[i].keys);
 				}
+				for (g = 0; g < 90 && !memprobes_match(p->pageA, 2, s); ++g) emu_frame(s, 0);
+				if (g >= 90) continue;
+				if (wantPage == p->pageB) {
+					for (g = 0; g < 40; ++g) emu_frame(s, 0); /* (the pause still opening takes no R) */
+					for (int i = 0; i < 2 && p->toB[i].frames; ++i) {
+						for (int f = 0; f < p->toB[i].frames; ++f) emu_frame(s, p->toB[i].keys);
+					}
+					for (g = 0; g < 90 && !memprobes_match(p->pageB, 2, s); ++g) emu_frame(s, 0);
+					if (g >= 90) continue;
+				}
+				got = true;
 			}
+			mc->noFlip = got;
+			if (!got) return "no other page here";
 		}
 	}
 	if (p->open2[0].frames) {
@@ -922,6 +934,7 @@ void mapcap_destroy(MapCapture* mc) {
 	free(mc->rateRef);
 	free(mc->snapshot);
 	free(mc->playState);
+	free(mc->playOld);
 	pthread_mutex_destroy(&mc->lock);
 	pthread_cond_destroy(&mc->cond);
 	free(mc);
