@@ -180,8 +180,9 @@ async function allFiles() {
     });
   } catch (e) { return []; }
 }
-// what the app wrote: battery saves, states and the home folder into the browser; everything into the player's folder
-const BROWSER_KEEPS = /^\/(saves|states|home)\//;
+// what the app wrote: battery saves, states, the home folder and cheats downloaded from libretro (Extras > Cheats)
+// into the browser; everything into the player's folder
+const BROWSER_KEEPS = /^\/(saves|states|home)\/|^\/gba-ds\/cheats\/libretro\//;
 // a bug report's .zip, saved by the app into its bug-reports folder: handed to the browser as a download too,
 // so it can be kept outside the player's own storage (and sent)
 const BUG_ZIP = /^\/gba-ds\/bug-reports\/([^\/]+\.zip)$/, bugSent = new Map();

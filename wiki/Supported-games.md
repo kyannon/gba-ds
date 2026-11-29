@@ -52,8 +52,10 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
 | Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; on the net, a map of the area | |
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; on the net, a map of the area | |
+| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map | Color improvement v1 and v2 (USA) |
+| MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -580,6 +582,25 @@ Known issues: boss battles, Hard mode and link-cable net battles haven't been tr
   - the coloured plates are recoloured to the frame's greys so they don't stand out.
 - The European versions' label erasing was checked in English and German.
 - Zero Mission's colour patches (Color improvement v1 and v2) work on their own; with another patch on as well, its map may not come up.
+
+## Mega Man Battle Network 3
+
+Blue and White, the USA and European releases, and Battle Network Rockman EXE 3 and its Black in Japan; the Wii U Virtual Console releases too, as Mega Man Battle Network 2.
+
+Walking about in the real world, the second screen shows the PET's MegaMan screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan in the style he wears, and his Mega Buster's Attack, Speed, Charge and charged shot. The screen's own menu (Current status, NaviCust, the styles) is left out, and in its place, on the screen's grid, are the ZENNY and BUG FRAG boxes from the PET's menu. White's PET is blue, Blue's grey, as in the game.
+
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+Known issues: boss battles and link-cable net battles haven't been tried.
+
+## MOTHER 1+2
+
+Japan only; the English fan translation (v1.01, as a patched ROM or with its IPS in the Patches menu) works the same. The cartridge holds MOTHER and MOTHER 2; the translation translates MOTHER fully and only MOTHER 2's menus.
+
+- **MOTHER**: walking about where START opens the map, the second screen shows the map, with the party's green arrow; elsewhere (indoors, caves) the Status screen, turning through the party every 5 seconds, without its blinking cursor and the arrow beside PSI.
+- In MOTHER's battles, on the title, the game picker and MOTHER's own title, the logo; in a conversation, a shop or a menu, the last picture stays.
+- **MOTHER 2** plays with the logo on the second screen.
+- Known issues: the logo's lettering is black, as on the title, so it shows dark on the idle grey and not at all with the black Logo background. MOTHER's later areas haven't been tried.
 
 ## MOTHER 3
 

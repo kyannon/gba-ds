@@ -595,6 +595,22 @@ def crv(a):
     return comps(logo, 30)
 
 
+def m12(a):
+    """MOTHER 1+2 (Japan; the English translation's title is the same): the
+    MOTHER 1+2 lettering with its globe and (R), painted into the title's
+    red with it (one layer): every pixel but the red and its darker edge
+    (DE2908, BD2108), down to row 60 (not the copyright line); the red
+    inside the R, the (R) and between the letters goes too, and specks
+    under 16 pixels."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = np.zeros(r.shape, bool)
+    for c in ((0xDE, 0x29, 0x08), (0xBD, 0x21, 0x08)):
+        red |= (abs(r - c[0]) + abs(g - c[1]) + abs(b - c[2])) < 20
+    keep = ~red & ~(r > g + 40)
+    keep[60:] = False
+    return comps(keep, 16)
+
+
 def _mmbn4(a, below):
     """Mega Man Battle Network 4 (USA, Europe): the lettering on the title's
     streaked backdrop, the same layer. The backdrop's colours are the ones at
@@ -646,6 +662,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("VR3", vr3), ("VR3J", vr3), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
          ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
+         ("M12", m12),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn))
 
