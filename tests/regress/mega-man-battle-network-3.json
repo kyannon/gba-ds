@@ -1,0 +1,1832 @@
+{
+ "game": "Mega Man Battle Network 3",
+ "rules": "docs/games/mega-man-battle-network-3.md",
+ "cases": [
+  {
+   "id": "mmbn3-us-title",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-title.ss",
+   "desc": "the title: the logo, nothing taken",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-1",
+     "what": "no status taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-newgame",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-newgame.ss",
+   "desc": "a new game, Lan walking about in the first room: MegaMan's status with the ZENNY and BUG FRAG boxes",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-cheated",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-cheated.ss",
+   "desc": "a save edited to 999999 zenny, 9999 bug frags and Charge level 25 (Lab Hall): drawn as the game draws them",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-net",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-net.ss",
+   "desc": "MegaMan on Yoka 1 (0x92), half way through the game: the area's map, a third of its size, centred on him",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-endgame-net",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-endgame-net.ss",
+   "desc": "MegaMan on Undernet 7 (0x0694) in an endgame save: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0694 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-pet-menu",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-newgame.ss",
+   "desc": "START's menu, then the MegaMan screen, open in the game: the status stays as it was",
+   "rules": [
+    "MMBN3-3"
+   ],
+   "input": [
+    [
+     130,
+     "START"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     170,
+     "DOWN"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     186,
+     "DOWN"
+    ],
+    [
+     190,
+     "-"
+    ],
+    [
+     202,
+     "DOWN"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     220,
+     "A"
+    ],
+    [
+     224,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "menu": 180,
+    "megaman": 360
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-3",
+     "what": "the same picture with START's menu open",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    },
+    {
+     "rule": "MMBN3-3",
+     "what": "the same picture with the MegaMan screen open",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "megaman",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-battle-custom",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-battle-custom.ss",
+   "desc": "a random battle's custom screen loaded with no status taken before it: the logo",
+   "rules": [
+    "MMBN3-4"
+   ],
+   "shots": {
+    "custom": 60
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-4",
+     "what": "nothing taken in a battle",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-battle-status",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-newgame.ss",
+   "desc": "MegaMan's status taken, then a battle loaded (its custom screen, then fighting): the status stays through the battle",
+   "rules": [
+    "MMBN3-4"
+   ],
+   "input": [
+    [
+     130,
+     "LOAD:mega-man-battle-network-3/us-battle-custom.ss"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     214,
+     "A"
+    ],
+    [
+     218,
+     "-"
+    ]
+   ],
+   "shots": {
+    "status": 120,
+    "custom": 160,
+    "fighting": 300
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-4",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "custom",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "custom",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "custom",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "the status as it was when the battle began, while fighting",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "fighting",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-game-over",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-newgame.ss",
+   "desc": "MegaMan's status taken, then a battle where he's deleted (loaded in): the status in the battle, the logo on the game over screen",
+   "rules": [
+    "MMBN3-1",
+    "MMBN3-4"
+   ],
+   "input": [
+    [
+     130,
+     "LOAD:mega-man-battle-network-3/us-dying.ss"
+    ]
+   ],
+   "shots": {
+    "battle": 140,
+    "game_over": 420
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-4",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-4",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    },
+    {
+     "rule": "MMBN3-1",
+     "what": "game over: the logo",
+     "type": "uniform",
+     "shot": "game_over",
+     "screen": "second",
+     "rect": [
+      100,
+      90,
+      260,
+      170
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-results",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-winning.ss",
+   "desc": "a battle on Yoka 1 won (the viruses' HP set to 0), its results, then walking about again: the area's map made",
+   "rules": [
+    "MMBN3-4",
+    "MMBN3-6"
+   ],
+   "input": [
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     384,
+     "-"
+    ],
+    [
+     440,
+     "A"
+    ],
+    [
+     444,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 200,
+    "walking": 700
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-one-screen",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-battle-custom.ss",
+   "desc": "a battle's custom screen with one screen: the game as it is",
+   "rules": [
+    "MMBN3-5"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "custom": 60
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-5",
+     "what": "nothing on a second screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-us-vc-net",
+   "rom": "A3XE+vc",
+   "state": "mega-man-battle-network-3/us-vc-net.ss",
+   "desc": "Blue's Wii U Virtual Console release on Yoka 1: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-wh-newgame",
+   "rom": "A6BE",
+   "state": "mega-man-battle-network-3/wh-newgame.ss",
+   "desc": "White (USA), a new game: MegaMan's status in White's blue PET",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "6373C6"
+      ],
+      [
+       433,
+       513,
+       "6373C6"
+      ],
+      [
+       825,
+       513,
+       "6373C6"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "7B9CDE"
+      ],
+      [
+       545,
+       573,
+       "7B9CDE"
+      ],
+      [
+       153,
+       589,
+       "7B9CDE"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "7B9CDE"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-wh-net",
+   "rom": "A6BE",
+   "state": "mega-man-battle-network-3/wh-net.ss",
+   "desc": "White (USA) on Yoka 1 (the 2003 save, its checksum made White's): the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-wh-vc-net",
+   "rom": "A6BE+vc",
+   "state": "mega-man-battle-network-3/wh-vc-net.ss",
+   "desc": "White's Wii U Virtual Console release on Yoka 1: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-eu-newgame",
+   "rom": "A3XP",
+   "state": "mega-man-battle-network-3/eu-newgame.ss",
+   "desc": "Blue (Europe), a new game: MegaMan's status",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-eu-net",
+   "rom": "A3XP",
+   "state": "mega-man-battle-network-3/eu-net.ss",
+   "desc": "Blue (Europe) on Yoka 1: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-eu-vc-net",
+   "rom": "A3XP+vc",
+   "state": "mega-man-battle-network-3/eu-vc-net.ss",
+   "desc": "Blue (Europe)'s Wii U Virtual Console release on Yoka 1: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-euw-newgame",
+   "rom": "A6BP",
+   "state": "mega-man-battle-network-3/euw-newgame.ss",
+   "desc": "White (Europe), a new game: MegaMan's status in White's blue PET",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "6373C6"
+      ],
+      [
+       433,
+       513,
+       "6373C6"
+      ],
+      [
+       825,
+       513,
+       "6373C6"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "7B9CDE"
+      ],
+      [
+       545,
+       573,
+       "7B9CDE"
+      ],
+      [
+       153,
+       589,
+       "7B9CDE"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "7B9CDE"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-euw-net",
+   "rom": "A6BP",
+   "state": "mega-man-battle-network-3/euw-net.ss",
+   "desc": "White (Europe) on Yoka 1: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-euw-vc-net",
+   "rom": "A6BP+vc",
+   "state": "mega-man-battle-network-3/euw-vc-net.ss",
+   "desc": "White (Europe)'s Wii U Virtual Console release on Yoka 1: the area's map",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the area's map made",
+     "type": "log",
+     "match": "area 0092 mapped"
+    },
+    {
+     "rule": "MMBN3-6",
+     "what": "the map drawn around him (the middle of the second screen not black)",
+     "type": "not_uniform",
+     "shot": "map",
+     "screen": "second",
+     "rect": [
+      312,
+      284,
+      712,
+      484
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-jp-newgame",
+   "rom": "A6BJ",
+   "state": "mega-man-battle-network-3/jp-newgame.ss",
+   "desc": "Battle Network Rockman EXE 3 (Japan), a new game: the ROCKMAN screen with ZENNY and BUG PIECE, in White's blue PET",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "6373C6"
+      ],
+      [
+       433,
+       513,
+       "6373C6"
+      ],
+      [
+       825,
+       513,
+       "6373C6"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "7B9CDE"
+      ],
+      [
+       545,
+       573,
+       "7B9CDE"
+      ],
+      [
+       153,
+       589,
+       "7B9CDE"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "7B9CDE"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-jp-rev1-newgame",
+   "rom": "A6BJ+rev1",
+   "state": "mega-man-battle-network-3/jp-rev1-newgame.ss",
+   "desc": "Rockman EXE 3's Rev 1, a new game: its status",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "6373C6"
+      ],
+      [
+       433,
+       513,
+       "6373C6"
+      ],
+      [
+       825,
+       513,
+       "6373C6"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "7B9CDE"
+      ],
+      [
+       545,
+       573,
+       "7B9CDE"
+      ],
+      [
+       153,
+       589,
+       "7B9CDE"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "7B9CDE"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-jpb-newgame",
+   "rom": "A3XJ",
+   "state": "mega-man-battle-network-3/jpb-newgame.ss",
+   "desc": "Rockman EXE 3 Black (Japan, Rev 1), a new game: its status in Blue's grey PET",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-jpb-promo-newgame",
+   "rom": "A3XJ+promo",
+   "state": "mega-man-battle-network-3/jpb-promo-newgame.ss",
+   "desc": "Rockman EXE 3 Black's promotional dump, a new game: its status",
+   "rules": [
+    "MMBN3-2"
+   ],
+   "shots": {
+    "status": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       273,
+       77,
+       "7B7B7B"
+      ],
+      [
+       433,
+       513,
+       "7B7B7B"
+      ],
+      [
+       825,
+       513,
+       "7B7B7B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       153,
+       573,
+       "ADADAD"
+      ],
+      [
+       545,
+       573,
+       "ADADAD"
+      ],
+      [
+       153,
+       589,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "no green arrow by the MEGA BUSTER box",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       933,
+       273,
+       "18AD00"
+      ],
+      [
+       937,
+       281,
+       "18AD00"
+      ],
+      [
+       933,
+       285,
+       "18AD00"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN3-2",
+     "what": "the amounts drawn (the boxes not empty)",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      272,
+      560,
+      480,
+      600
+     ],
+     "color": "ADADAD"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-logo-a3xe",
+   "kind": "logo",
+   "rom": "A3XE",
+   "desc": "the logo (Blue, USA)",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn3-logo-a6be",
+   "kind": "logo",
+   "rom": "A6BE",
+   "desc": "the logo (White, USA)",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn3-logo-a3xp",
+   "kind": "logo",
+   "rom": "A3XP",
+   "desc": "the logo (Blue, Europe)",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn3-logo-a6bp",
+   "kind": "logo",
+   "rom": "A6BP",
+   "desc": "the logo (White, Europe)",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn3-logo-a6bj",
+   "kind": "logo",
+   "rom": "A6BJ",
+   "desc": "the logo (Japan)",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn3-logo-a3xj",
+   "kind": "logo",
+   "rom": "A3XJ",
+   "desc": "the logo (Japan, Black)",
+   "rules": [
+    "MMBN3-1"
+   ],
+   "checks": []
+  }
+ ]
+}

@@ -811,7 +811,7 @@ static bool cheatDragging;
 /* GBA DS's own cheats folder, where downloads go (chtdl.h) */
 static const char* cheats_dir(void) {
 	static char dir[1100];
-	snprintf(dir, sizeof(dir), "%s/cheats", cfg->assetDir);
+	cheats_own_dir(cfg, dir, sizeof(dir));
 	return dir;
 }
 

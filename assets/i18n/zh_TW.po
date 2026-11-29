@@ -2173,3 +2173,529 @@ msgstr "用 GBA BIOS 儲存：請看 設定 > 系統 > GBA BIOS。"
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "未用 GBA BIOS 儲存：請在 設定 > 系統 中關掉你的 BIOS。"
+
+msgid "Logo background"
+msgstr "標誌背景"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "副屏只顯示標誌時，標誌後面的背景。黑色與 OLED 螢幕融為一體。"
+
+msgid "Dark grey"
+msgstr "深灰"
+
+msgid "Black"
+msgstr "黑色"
+
+msgid "In-game pause menu"
+msgstr "遊戲中的暫停選單"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "遊戲中用什麼開啟這個選單。僅 HOME 鍵：觸碰螢幕不會暫停遊戲。"
+
+msgid "Tap screen or HOME key"
+msgstr "點螢幕或按 HOME 鍵"
+
+msgid "HOME key only"
+msgstr "僅 HOME 鍵"
+
+msgid "Download cheats from libretro"
+msgstr "從 libretro 下載金手指"
+
+msgid "Refresh cheats from libretro"
+msgstr "從 libretro 更新金手指"
+
+msgid "Downloading cheats from libretro..."
+msgstr "正在從 libretro 下載金手指..."
+
+msgid "A few seconds"
+msgstr "需要幾秒鐘"
+
+msgid "Done: %d cheats for this game"
+msgstr "完成：本遊戲有 %d 個金手指"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro 沒有本遊戲的金手指"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "無法取得 libretro 的金手指清單：Wi-Fi 開啟了嗎？"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "無法儲存到金手指資料夾"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "GBA DS 的清單製作之後，libretro 的檔案有了變化：請過幾天再試"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "從 libretro-database（RetroArch 使用的金手指）取得本遊戲的金手指（CC BY-SA 4.0）"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "從 libretro-database 重新取得本遊戲的金手指，取代之前下載的（CC BY-SA 4.0）"
+
+msgid "Couldn't download them: %s"
+msgstr "無法下載：%s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "無法下載（伺服器回應 %d）"
+
+#, c-format
+msgid "%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"
+msgstr "%s 作為熱鍵鍵，搭配 Start、B、R1、L1、X、上、下和 A；L2 和 R2 按住"
+
+#, c-format
+msgid ", widescreen %d:%d)"
+msgstr ", 寬螢幕 %d:%d)"
+
+msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
+msgstr "直握手機時扣在手機下方的手把（例如 8BitDo FlipPad）：畫面移到它上方。自動：插著手把時。"
+
+msgid "A to Z"
+msgstr "依名稱"
+
+msgid "Again for casual: the game restarts"
+msgstr "再按一次回到休閒模式：遊戲重新開始"
+
+msgid "Again for hardcore: restarts, no cheats, loads or fast forward"
+msgstr "再按一次進入硬核模式：重新開始，不能用金手指、讀檔或快進"
+
+msgid "Are you sure? Save your game first. A: download it, switch it on and restart. B: call it off"
+msgstr "確定嗎？請先存好遊戲。A：下載、啟用並重新開始。B：取消"
+
+msgid "As GBA"
+msgstr "同 GBA"
+
+msgid "Auto-rotate"
+msgstr "自動旋轉"
+
+msgid "Both, automatic"
+msgstr "兩者，自動"
+
+msgid "Bug reports aren't available in hardcore mode."
+msgstr "硬核模式下不能提交錯誤報告。"
+
+msgid "Center"
+msgstr "置中"
+
+msgid "Choose how to show both screens first"
+msgstr "請先選擇兩個螢幕的顯示方式"
+
+msgid "Close emulator"
+msgstr "關閉模擬器"
+
+msgid "Close game"
+msgstr "關閉遊戲"
+
+msgid "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them."
+msgstr "Game Boy 遊戲的顏色：同 GBA 遊戲的設定、不校正，或像 Game Boy Color、Game Boy Advance 螢幕顯示的那樣。"
+
+msgid "Contextual toggle"
+msgstr "情境切換"
+
+msgid "Controller over the screen"
+msgstr "手把在螢幕上方"
+
+msgid "Discard changes"
+msgstr "放棄變更"
+
+msgid "DMG"
+msgstr "DMG"
+
+msgid "Dot matrix"
+msgstr "點陣"
+
+msgid "Downloaded, but it doesn't fit this ROM: it's left off"
+msgstr "已下載，但它不適合這個 ROM：保持關閉"
+
+#, c-format
+msgid "Downloaded. Up to %d patches can be on at once: switch one off first"
+msgstr "已下載。最多可以同時啟用 %d 個補丁：請先關掉一個"
+
+msgid "Downloading the widescreen patch..."
+msgstr "正在下載寬螢幕補丁..."
+
+msgid "Dual-mode games"
+msgstr "雙模式遊戲"
+
+msgid "Equal"
+msgstr "相同"
+
+msgid "Fast forward (hold)"
+msgstr "快進（按住）"
+
+msgid "Fast forward is off in the settings."
+msgstr "快進已在設定中關閉。"
+
+msgid "Fast forward isn't available in hardcore mode."
+msgstr "硬核模式下不能快進。"
+
+msgid "Fast forward on/off"
+msgstr "快進開/關"
+
+msgid "Fast Forward: Off in hardcore"
+msgstr "快進：硬核模式下關閉"
+
+msgid "Fit"
+msgstr "符合"
+
+msgid "For the Game Boy screen: how its picture fills the screen."
+msgstr "Game Boy 螢幕：畫面如何填滿螢幕。"
+
+msgid "Game Boy Advance"
+msgstr "Game Boy Advance"
+
+msgid "Game Boy border"
+msgstr "Game Boy 邊框"
+
+msgid "Game Boy Color"
+msgstr "Game Boy Color"
+
+msgid "Game Boy color correction"
+msgstr "Game Boy 顏色校正"
+
+msgid "Game Boy games: in a GBA's frame, or the Game Boy's own screen."
+msgstr "Game Boy 遊戲：放在 GBA 的框裡，或用 Game Boy 自己的螢幕。"
+
+msgid "Game Boy ghosting"
+msgstr "Game Boy 拖影"
+
+msgid "Game Boy palette"
+msgstr "Game Boy 調色盤"
+
+msgid "Game Boy scale"
+msgstr "Game Boy 縮放"
+
+msgid "Game Boy screen"
+msgstr "Game Boy 螢幕"
+
+msgid "Game Boy shader"
+msgstr "Game Boy 畫面濾鏡"
+
+msgid "Game Boy size"
+msgstr "Game Boy 大小"
+
+msgid "Game only"
+msgstr "僅遊戲"
+
+msgid "Game's own"
+msgstr "遊戲自帶"
+
+msgid "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start."
+msgstr "同時支援 Game Boy 和 Game Boy Color 的遊戲：彩色，或像在 Game Boy 上那樣。下次啟動時生效。"
+
+msgid "Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder."
+msgstr "遊戲用 GBA DS 資料資料夾裡 bios 資料夾中 gba_bios.bin 的 GBA BIOS 啟動。"
+
+msgid "GBA BIOS: Built-in"
+msgstr "GBA BIOS：內建"
+
+msgid "GBA BIOS: Your Own"
+msgstr "GBA BIOS：你自己的"
+
+#, c-format
+msgid "GBA DS widescreen patch: the game at %d:%d (%d x %d). One widescreen patch is on at a time"
+msgstr "GBA DS 寬螢幕補丁：遊戲以 %d:%d（%d x %d）顯示。同一時間只啟用一個寬螢幕補丁"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the shape of the game's screen (%d:%d). A: download it, switch it on and restart"
+msgstr "GBA DS 為這個遊戲做的寬螢幕補丁，依遊戲螢幕的形狀（%d:%d）。A：下載、啟用並重新開始"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the shape of the other screen (%d:%d). A: download it, switch it on and restart"
+msgstr "GBA DS 為這個遊戲做的寬螢幕補丁，依另一個螢幕的形狀（%d:%d）。A：下載、啟用並重新開始"
+
+msgid "GBA frame"
+msgstr "GBA 框"
+
+msgid "gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder."
+msgstr "現在不能使用 gba_bios.bin，所以遊戲用內建 BIOS 執行。請把它放回 bios 資料夾。"
+
+msgid "Get"
+msgstr "取得"
+
+msgid "Grayscale"
+msgstr "灰階"
+
+msgid "Hardcore needs this game's achievements"
+msgstr "硬核模式需要這個遊戲有成就"
+
+msgid "Hardcore: Off"
+msgstr "硬核模式：關"
+
+msgid "Hardcore: On"
+msgstr "硬核模式：開"
+
+msgid "Held on its own or with the hotkey button. The game doesn't get this button"
+msgstr "單獨按住或與熱鍵鍵一起按住。遊戲收不到這個鍵"
+
+
+msgid "hq2x"
+msgstr "hq2x"
+
+msgid "In colour"
+msgstr "彩色"
+
+msgid "In monochrome"
+msgstr "黑白"
+
+msgid "LEADERBOARD ATTEMPT FAILED"
+msgstr "排行榜挑戰失敗"
+
+msgid "LEADERBOARD ATTEMPT STARTED"
+msgstr "排行榜挑戰開始"
+
+msgid "LEADERBOARD RANK"
+msgstr "排行榜名次"
+
+msgid "LEADERBOARD SUBMITTED"
+msgstr "已提交到排行榜"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "MMPX"
+msgstr "MMPX"
+
+msgid "Modified ROM: not a known dump"
+msgstr "修改過的 ROM：不是已知的 dump"
+
+msgid "Moving things leave a trail on a Game Boy game: as set for GBA games, none, a light one, only for flicker, or a long one."
+msgstr "Game Boy 遊戲裡移動的東西會留下拖影：同 GBA 遊戲的設定、無、輕微、只針對閃爍，或較長。"
+
+msgid "No save state yet"
+msgstr "還沒有即時存檔"
+
+msgid "Not available"
+msgstr "無法使用"
+
+msgid "Not available in this game: it does not support the Super Game Boy"
+msgstr "這個遊戲無法使用：它不支援 Super Game Boy"
+
+msgid "Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both"
+msgstr "這個遊戲無法使用：它是為 Game Boy 或 Game Boy Color 之一做的，不是兩者都支援"
+
+msgid "Not available in this game: it is made for the Game Boy Color, with colors of its own"
+msgstr "這個遊戲無法使用：它是 Game Boy Color 專用，有自己的顏色"
+
+msgid "Not available in this game: its second screen has nothing to turn"
+msgstr "這個遊戲無法使用：它的副屏沒有可切換的內容"
+
+msgid "Not available in this game: only the pinball games have a table to show on both screens"
+msgstr "這個遊戲無法使用：只有彈珠台遊戲有能顯示在兩個螢幕上的台面"
+
+msgid "Not available while this game plays in color: choose In monochrome under Dual-mode games"
+msgstr "這個遊戲以彩色執行時無法使用：請在雙模式遊戲中選擇黑白"
+
+msgid "Not available with the Super Game Boy border: the colors are the Super Game Boy's"
+msgstr "使用 Super Game Boy 邊框時無法使用：顏色是 Super Game Boy 的"
+
+msgid "Not in hardcore mode (Achievements)"
+msgstr "硬核模式下無法使用（成就）"
+
+msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
+msgstr "沒有繼續：自動存檔是用 GBA BIOS 儲存的（RetroArch 的核心有 BIOS）。要用你自己的，請看 設定 > 系統 > GBA BIOS。"
+
+msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
+msgstr "沒有繼續：自動存檔沒有用 GBA BIOS 儲存，而 GBA DS 設定為使用你的 BIOS。請在 設定 > 系統 > GBA BIOS 中關掉。"
+
+msgid "Off: games start with GBA DS's built-in BIOS again."
+msgstr "關：遊戲重新用 GBA DS 的內建 BIOS 啟動。"
+
+msgid "OmniScale"
+msgstr "OmniScale"
+
+msgid "On: games start with your BIOS from now on. A state saved with the other BIOS may not load."
+msgstr "開：從現在起遊戲用你的 BIOS 啟動。用另一個 BIOS 儲存的存檔可能讀不了。"
+
+msgid "One display"
+msgstr "單螢幕"
+
+msgid "Only for a single display: this device has two"
+msgstr "僅限單一螢幕：這台裝置有兩個"
+
+msgid "Only the first time for each game"
+msgstr "每個遊戲只有第一次"
+
+msgid "Patched ROM: not a known dump"
+msgstr "打過補丁的 ROM：不是已知的 dump"
+
+msgid "Pocket"
+msgstr "Pocket"
+
+msgid "Press once to start, again to stop"
+msgstr "按一次開始，再按一次停止"
+
+#, c-format
+msgid "Rank %u of %u · your score %s · best %s"
+msgstr "第 %u 名，共 %u 名 · 你的分數 %s · 最佳 %s"
+
+msgid "Recently played"
+msgstr "最近玩過"
+
+msgid "Restart now"
+msgstr "立即重新開始"
+
+msgid "Restarting starts it from the top."
+msgstr "重新開始會從頭開始。"
+
+msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
+msgstr "已在休閒模式下繼續（硬核模式從選單繼續）。點螢幕或按 HOME 開啟選單"
+
+msgid "RETROACHIEVEMENTS · HARDCORE"
+msgstr "RETROACHIEVEMENTS · 硬核模式"
+
+msgid "Rewind (hold)"
+msgstr "倒帶（按住）"
+
+msgid "Rewind is off in the settings."
+msgstr "倒帶已在設定中關閉。"
+
+msgid "Rewind isn't available in hardcore mode."
+msgstr "硬核模式下不能倒帶。"
+
+msgid "Rewind on/off"
+msgstr "倒帶開/關"
+
+msgid "Rewind: Off in hardcore"
+msgstr "倒帶：硬核模式下關閉"
+
+msgid "Rumble strength"
+msgstr "震動強度"
+
+msgid "Save state: picks up where you left off"
+msgstr "即時存檔：從你停下的地方繼續"
+
+msgid "Saved with a GBA BIOS: see Settings > System"
+msgstr "用 GBA BIOS 儲存：請看 設定 > 系統"
+
+msgid "Saved without a GBA BIOS: see Settings > System"
+msgstr "未用 GBA BIOS 儲存：請看 設定 > 系統"
+
+msgid "Scale2x"
+msgstr "Scale2x"
+
+msgid "Scale4x"
+msgstr "Scale4x"
+
+#, c-format
+msgid "Score: %s"
+msgstr "分數：%s"
+
+msgid "Second screen size"
+msgstr "副屏大小"
+
+msgid "Show ROM Path: Off"
+msgstr "顯示 ROM 路徑：關"
+
+msgid "Show ROM Path: On (Font size: 1x)"
+msgstr "顯示 ROM 路徑：開（字級：1x）"
+
+msgid "Show ROM Path: On (Font size: 2x)"
+msgstr "顯示 ROM 路徑：開（字級：2x）"
+
+msgid "Show ROM Path: On (Font size: 3x)"
+msgstr "顯示 ROM 路徑：開（字級：3x）"
+
+msgid "Show ROM Path: On (Font size: 4x)"
+msgstr "顯示 ROM 路徑：開（字級：4x）"
+
+msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."
+msgstr "在另一個螢幕底部顯示遊戲的資料夾和檔名，出現在遊戲清單（開始和退出下方）和暫停選單中。"
+
+msgid "Side by side"
+msgstr "左右並排"
+
+msgid "Small"
+msgstr "小"
+
+msgid "Smart"
+msgstr "智慧"
+
+msgid "Stacked"
+msgstr "上下疊放"
+
+msgid "Starting over: the colors were changed since the game was last played"
+msgstr "重新開始：自上次遊玩後顏色已變更"
+
+msgid "Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
+msgstr "仍然關閉：gba_bios.bin 不是 GBA BIOS（應為 16 KB）。"
+
+msgid "Still off: gba_bios.bin isn't a GBA BIOS."
+msgstr "仍然關閉：gba_bios.bin 不是 GBA BIOS。"
+
+msgid "Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
+msgstr "仍然關閉：請把你的 GBA BIOS 命名為 gba_bios.bin，放進 GBA DS 資料資料夾的 bios 資料夾。"
+
+msgid "Still off: that is a known broken BIOS dump."
+msgstr "仍然關閉：這是一個已知損壞的 BIOS dump。"
+
+msgid "Strong"
+msgstr "強"
+
+msgid "Sun"
+msgstr "陽光"
+
+msgid "Super Game Boy"
+msgstr "Super Game Boy"
+
+msgid "That folder's path is too long."
+msgstr "那個資料夾的路徑太長。"
+
+msgid "The border a Super Game Boy showed around a game that supports it: none, or the game's own. Counts from the next start of the game."
+msgstr "Super Game Boy 在支援它的遊戲周圍顯示的邊框：無，或遊戲自帶的。下次啟動遊戲時生效。"
+
+msgid "The new colors count when the game starts again."
+msgstr "新顏色在遊戲重新開始時生效。"
+
+msgid "The pattern over a Game Boy game: as set for GBA games, none, a grid, scanlines, soft cells, or a Game Boy's dot matrix with its shadows."
+msgstr "疊在 Game Boy 遊戲上的圖案：同 GBA 遊戲的設定、無、網格、掃描線、柔化格子，或帶陰影的 Game Boy 點陣。"
+
+msgid "The shades of a monochrome Game Boy game. Counts from the next start of the game."
+msgstr "黑白 Game Boy 遊戲的色調。下次啟動遊戲時生效。"
+
+msgid "Timed pages keep turning by themselves. Off: a page stays until you press."
+msgstr "定時的頁面會自己翻。關：頁面一直停留，直到你按鍵。"
+
+msgid "Toggle button"
+msgstr "切換按鈕"
+
+msgid "Turn on the contextual toggle first"
+msgstr "請先開啟情境切換"
+
+msgid "Turn second screen"
+msgstr "切換副屏"
+
+msgid "Turn the second screen's pages or view by hand: HOME + A, or its button."
+msgstr "手動切換副屏的頁面或檢視：HOME + A，或它的按鈕。"
+
+msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
+msgstr "用你自己的 GBA BIOS（GBA DS 資料資料夾裡 bios 資料夾中的 gba_bios.bin）代替內建的。只有用 BIOS 做的存檔才需要。"
+
+msgid "Where it sits on the second screen, in games with something to turn."
+msgstr "它在副屏上的位置（在有可切換內容的遊戲中）。"
+
+#, c-format
+msgid "Widescreen %d:%d: download"
+msgstr "寬螢幕 %d:%d：下載"
+
+msgid "With both screens on one display: how much of it the second screen gets."
+msgstr "兩個螢幕在一個螢幕上時：副屏佔多大。"
+
+msgid "With one display: the game alone (flip to the second screen), or both screens on it."
+msgstr "單一螢幕時：只顯示遊戲（可切到副屏），或兩個螢幕都顯示。"
+
+msgid "xBR-lv2"
+msgstr "xBR-lv2"
+
+msgid "xBR-lv3"
+msgstr "xBR-lv3"
+
+msgid "Y: favorite"
+msgstr "Y：收藏"
+
+msgid "How hard the device's motor runs in games that rumble. Off at 0%."
+msgstr "在有震動的遊戲裡，裝置馬達轉動的強度。0% 為關閉。"
+
+msgid "Initializing game..."
+msgstr "正在準備遊戲..."
+
+msgid "Loading achievements..."
+msgstr "正在載入成就..."

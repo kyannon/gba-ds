@@ -738,11 +738,21 @@ msgstr ""
 msgid "Couldn't download the update: %s."
 msgstr ""
 
+#: src/chtdl.c:306
+#, c-format
+msgid "Couldn't download them (the server said %d)"
+msgstr ""
+
+#: src/chtdl.c:304
+#, c-format
+msgid "Couldn't download them: %s"
+msgstr ""
+
 #: src/esinteg.c:331
 msgid "Couldn't find GBA DS's folder."
 msgstr ""
 
-#: src/chtdl.c:268
+#: src/chtdl.c:279
 msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
 msgstr ""
 
@@ -788,7 +798,7 @@ msgstr ""
 msgid "Couldn't save the bug report."
 msgstr ""
 
-#: src/chtdl.c:296
+#: src/chtdl.c:307
 msgid "Couldn't save them in the cheats folder"
 msgstr ""
 
@@ -1422,7 +1432,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:1666
+#: src/ui.c:1741
 msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -1483,8 +1493,7 @@ msgid "How fast Turbo A and Turbo B press."
 msgstr ""
 
 #: src/config.c:614
-#, c-format
-msgid "How hard the device's motor runs in games that rumble. 0% turns it off."
+msgid "How hard the device's motor runs in games that rumble. Off at 0%."
 msgstr ""
 
 #: src/config.c:569
@@ -1526,6 +1535,10 @@ msgstr ""
 
 #: src/config.c:601
 msgid "In-game pause menu"
+msgstr ""
+
+#: src/ui.c:3448
+msgid "Initializing game..."
 msgstr ""
 
 #: src/game.c:2872 src/game.c:3145
@@ -1675,7 +1688,7 @@ msgstr ""
 msgid "libretro has no cheats for this game"
 msgstr ""
 
-#: src/chtdl.c:294
+#: src/chtdl.c:305
 msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
 msgstr ""
 
@@ -1706,6 +1719,10 @@ msgstr ""
 #: src/game.c:694 src/game.c:3741
 #, c-format
 msgid "Load State %d"
+msgstr ""
+
+#: src/game.c:6431
+msgid "Loading achievements..."
 msgstr ""
 
 #: src/library.c:728
@@ -1836,7 +1853,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:1665
+#: src/ui.c:1740
 msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
 msgstr ""
 
@@ -2102,7 +2119,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3373
+#: src/ui.c:3448
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -3343,7 +3360,7 @@ msgstr ""
 msgid "Toggle selected shader"
 msgstr ""
 
-#: src/ui.c:1664
+#: src/ui.c:1739
 msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
 msgstr ""
 
@@ -3462,7 +3479,7 @@ msgstr ""
 msgid "Used from the next time the game starts"
 msgstr ""
 
-#: src/ui.c:1258
+#: src/ui.c:1297
 #, c-format
 msgid "Volume %d%%"
 msgstr ""
