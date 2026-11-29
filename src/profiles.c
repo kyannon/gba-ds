@@ -10532,22 +10532,23 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 	return NULL;
 }
 
-/* A page: the window in the middle of the screen, the money box under its right end (CBJ-3) */
+/* A page: the window in the middle of the screen, the money box (if any) above its right end
+ * (CBJ-3) */
 static void cbj_page(uint32_t* out, int w, int h, const uint32_t* win, const int wb[4], const uint32_t* money, const int* mb) {
 	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000;
 	int ww = wb[2] - wb[0] + 1, wh = wb[3] - wb[1] + 1;
 	int mw = mb ? mb[2] - mb[0] + 1 : 0, mh = mb ? mb[3] - mb[1] + 1 : 0;
 	int x0 = (w - ww) / 2, y0 = (h - wh - mh) / 2;
-	for (int y = 0; y < wh; ++y) {
-		for (int x = 0; x < ww; ++x) {
-			int ox = x0 + x, oy = y0 + y;
-			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = win[(wb[1] + y) * GBA_W + wb[0] + x] | 0xFF000000;
-		}
-	}
 	for (int y = 0; y < mh; ++y) {
 		for (int x = 0; x < mw; ++x) {
-			int ox = x0 + ww - mw + x, oy = y0 + wh + y;
+			int ox = x0 + ww - mw + x, oy = y0 + y;
 			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = money[(mb[1] + y) * GBA_W + mb[0] + x] | 0xFF000000;
+		}
+	}
+	for (int y = 0; y < wh; ++y) {
+		for (int x = 0; x < ww; ++x) {
+			int ox = x0 + x, oy = y0 + mh + y;
+			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = win[(wb[1] + y) * GBA_W + wb[0] + x] | 0xFF000000;
 		}
 	}
 }
@@ -10591,11 +10592,11 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 	aw_tap(s, K_A, 1);
 	err = cbj_take(s, CBJ_MACHINE, machine, kb, money, mb);
 	if (err) return err;
-	/* Machine first; the one open in the game left out, and the money box with the menu open
-	 * there (CBJ-7) */
-	const int* m = open == CBJ_FREE && mb[2] >= 0 ? mb : NULL;
+	/* Machine first, alone; Player with the money box above it, the menu open in the game or not;
+	 * the window open in the game left out (CBJ-3, CBJ-7) */
+	const int* m = mb[2] >= 0 ? mb : NULL;
 	int n = 0;
-	if (open != CBJ_MACHINE && n < max) cbj_page(out[n++], w, h, machine, kb, money, m);
+	if (open != CBJ_MACHINE && n < max) cbj_page(out[n++], w, h, machine, kb, NULL, NULL);
 	if (open != CBJ_PLAYER && n < max) cbj_page(out[n++], w, h, player, pb, money, m);
 	*nOut = n;
 	return n ? NULL : "no room";
@@ -14022,10 +14023,14 @@ static const MapProfile profiles[] = {
 			/* the radar's markers (a dot, tile 575; the green arrow at its rim, 558, 16x16), the only
 			 * priority-1 sprites in palette 2 by the radar */
 			.objs = { { -16, 88, 72, 159, 550, 600, 1, 1u << 2 } },
-			/* the radar and meters (rows 104-152) to the top, the logo below them */
-			.moves = { { 0, 100, 239, 159, 0, 0, 'T', 4 } },
-			.logoBelow = true,
-			.logoTop = 64,
+			/* the radar twice as big in the middle of the second screen, below HP and SP, on black,
+			 * no logo (CBJ-5: an exception, as Mario Kart's map) */
+			.layout = { { CBJ_V_HUD, 0xFF, 1, 4 } },
+			.map = { 0, 96, 61, 159 },
+			.mapAt = { 2, 120, 134 }, /* (its bottom at row 134: CBJ-5) */
+			/* HP and SP (rows 140-150) to the top, centred */
+			.moves = { { 62, 128, 239, 159, 'C', 120, 'T', 6 } },
+			.black = true,
 		},
 		/* the title's lettering, painted into its picture with Joe: a mask; PRESS START (sprites
 		 * below it) left out (CBJ-1) */
