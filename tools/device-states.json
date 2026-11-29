@@ -1418,6 +1418,9 @@
    }
   },
   "pokemon-pinball": {
+   "Pokemon Pinball - Ruby & Sapphire (USA)": {
+    "9": ["us-ruby-catch-ball-save.ss", "Ruby, catch mode with the ball saver on: the ball drains a few seconds in, then BALL SAVE on the bottom screen over the flippers with Latios holding the ball in front of the banner, not behind it (PP-10, new in v1.6.6); the catch timer stays whole on the top screen"]
+   },
    "Pokemon Pinball - Ruby & Sapphire PLUS v1.1.6 (callumsmile)": {
     "1": ["plus-title.ss", "PLUS's title: its own PLUS logo at half strength on the other screen, the whole of it, nothing cut off at the bottom (PP-4, PP-16)"],
     "2": ["plus-field-select.ss", "The field select: the PLUS logo on the other screen (PP-4, PP-16)"],
