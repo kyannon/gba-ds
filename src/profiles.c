@@ -328,6 +328,8 @@ static void aw_clean(Emu* s, void* tmp, uint32_t* pan, uint32_t* bg2) {
 	const SpriteRule rules[3] = { { -512, -256, 511, 255, 0, 1023, 3, 0, 0 }, AW_WEATHER, { -512, -256, 511, 255, ct, ct + 60, 0, 1u << 1, 0 } };
 	if (!emu_state_save(s, tmp)) {
 		memcpy(pan, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+		/* (and no boxes: not the last capture's, so no unit intel is found) */
+		for (int i = 0; bg2 && i < GBA_W * GBA_H; ++i) bg2[i] = AW_BG;
 		return;
 	}
 	emu_layers(s, 0);
@@ -378,6 +380,9 @@ static void aw_pick(Emu* s, int i) {
 	for (int tries = 0; tries < 6 && emu_read8(s, r->menuRow) != i; ++tries) aw_tap(s, K_DOWN, 1);
 }
 
+/* Status's row in the Intel menu where it opened last (-1: not yet) */
+static int awStatusRow = -1;
+
 /* tryUnit: the unit intel (R) if the cursor's on a unit, yours or not
  * (*unitPanel says which opened); else the Battle Intel. */
 static const char* aw_panel(Emu* s, const void* state, bool tryUnit, bool* unitPanel) {
@@ -395,8 +400,7 @@ static const char* aw_panel(Emu* s, const void* state, bool tryUnit, bool* unitP
 		/* Status: where it was last time, else the region's guess, else
 		 * the other rows (the campaign's menu has Terms first; the menu
 		 * keeps its last choice, so each try picks its row) */
-		static int worked = -1;
-		int rows[4] = { worked, r->statusItem, 0, 1 }, tried = 0;
+		int rows[4] = { awStatusRow, r->statusItem, 0, 1 }, tried = 0;
 		bool up = false;
 		for (int k = 0; k < 4 && !up; ++k) {
 			if (rows[k] < 0 || (tried >> rows[k] & 1)) continue;
@@ -414,7 +418,7 @@ static const char* aw_panel(Emu* s, const void* state, bool tryUnit, bool* unitP
 			aw_pick(s, rows[k]);
 			aw_tap(s, K_A, 1);
 			up = aw_settle(s, aw_intel_up, 90);
-			if (up) worked = rows[k];
+			if (up) awStatusRow = rows[k];
 		}
 		if (!up) return "battle intel did not open";
 	}
@@ -479,6 +483,11 @@ static int aw_edge_depth(const uint32_t* bg2, int x, int y, int dx, int dy, cons
 	return -1;
 }
 
+/* the minimap as last taken (AW-1): w x h (0: none), the units' and
+ * army's hash it was taken with, and how many pictures it's been kept for */
+static uint32_t awMini[GBA_W * GBA_H], awMiniKey;
+static int awMiniW, awMiniH, awMiniAge;
+
 /* The second screen (AW-1): the unit intel of the unit under the cursor
  * (R), its panel at the right and its text box at the top left, or else
  * the Battle Intel's panel, centred; on AW_BG. */
@@ -507,17 +516,18 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	 * lost), and every 8th time (a property captured, the fog); a cursor
 	 * moving over the map doesn't change it. If START won't open it,
 	 * the intel goes without. */
-	static uint32_t mm[GBA_W * GBA_H], mmKey;
-	static int mw, mh, mmAge;
+	uint32_t* mm = awMini;
+	int mw = awMiniW, mh = awMiniH;
 	if (!err && unitPanel) {
 		emu_state_load(s, state);
 		uint32_t key = 2166136261u;
 		for (uint32_t a = r->units; a < r->units + 4 * 0x300; a += 4) key = (key ^ emu_read32(s, a)) * 16777619u;
 		key = (key ^ emu_read8(s, r->army)) * 16777619u;
-		if (!mw || key != mmKey || ++mmAge >= 8) {
+		if (!mw || key != awMiniKey || ++awMiniAge >= 8) {
 			mw = mh = 0;
-			if (aw_minimap(s, state, tmp, mm, &mw, &mh)) mmKey = key, mmAge = 0;
+			if (aw_minimap(s, state, tmp, mm, &mw, &mh)) awMiniKey = key, awMiniAge = 0;
 			else mw = mh = 0;
+			awMiniW = mw, awMiniH = mh;
 		}
 	}
 	free(tmp);
@@ -686,11 +696,6 @@ static const char* sma4_pick(Emu* e) {
 #define SN_STATS_X 80          /* where the Status's lines between ATK, DEF... start */
 #define SN_CAP_X0 233          /* the heading's end piece, columns 233-238 */
 #define SN_CAP_X1 238
-
-
-
-
-
 #define SN_V_TITLE 0xF0000020  /* 1 on the title screen (BG1-3 set up as there) or in a battle: the logo */
 #define SN_SCENE 0x02000400    /* 1 in a battle (walking about 2-4, by area; 0 on the title) */
 
@@ -900,9 +905,9 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		++n, tries = 0;
 	}
 	*nOut = n;
-	if (n > 1 && w >= GBA_W && h >= GBA_H) {
+	if (n > 1 && w == GBA_W && h >= GBA_H) {
 		/* the icons covered on every page, from copies of the first and the
-		 * last as taken */
+		 * last as taken (rows GBA_W apart, as the profile's crop is) */
 		static uint32_t firstC[GBA_W * GBA_H], lastC[GBA_W * GBA_H];
 		memcpy(firstC, out[0], sizeof(firstC));
 		memcpy(lastC, out[n - 1], sizeof(lastC));
@@ -972,6 +977,7 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
                                  * clan's own place or between places, today's (orange) */
 /* (Japan's: its world map's found by what they do, its scene's 0x30 lower) */
 #define FT_JP(e, usa, jpn) ((e)->gameCode[3] == 'J' ? (uint32_t) (jpn) : (uint32_t) (usa))
+#define FT_JP30(e, usa) ((usa) - FT_JP(e, 0, 0x30)) /* (the battle's addresses: Japan's 0x30 lower) */
 #define FT_MODE_(e) FT_JP(e, FT_MODE, 0x02002221)
 #define FT_WM_STATE_(e) FT_JP(e, FT_WM_STATE, 0x0200FB63)
 #define FT_LOC_(e) FT_JP(e, FT_LOC, 0x02001F59)
@@ -1039,14 +1045,14 @@ static uint32_t ft_virt(Emu* e, uint32_t addr) {
 	if (addr == FT_V_BATTLE) return in;
 	if (addr == FT_V_TURN) {
 		if (!in) return 0;
-		uint32_t rec = emu_read32(e, FT_ACTIVE - (e->gameCode[3] == 'J' ? 0x30 : 0));
+		uint32_t rec = emu_read32(e, FT_JP30(e, FT_ACTIVE));
 		if (rec >> 24 != 0x02) return 0;
 		/* (the other units' counters in its top bits: the key stays changed
 		 * after a unit's second turn has begun, not only for the gap) */
 		return ((rec & 0xFFFF) | ft_virt(e, FT_V_THEIRS) << 16) ^ (ft_turn_sig(e, rec) & 0xFFFE0000u);
 	}
 	if (addr == FT_V_THEIRS) {
-		uint32_t rec = emu_read32(e, FT_ACTIVE - (e->gameCode[3] == 'J' ? 0x30 : 0));
+		uint32_t rec = emu_read32(e, FT_JP30(e, FT_ACTIVE));
 		uint32_t ch = rec >> 24 == 0x02 ? emu_read32(e, rec) : 0;
 		return in && ch >> 24 == 0x02 && (emu_read8(e, ch + 0x29) & 0xF0) != 0;
 	}
@@ -1068,7 +1074,7 @@ static uint32_t ft_virt(Emu* e, uint32_t addr) {
 }
 
 static uint32_t ft_cursor(Emu* e) {
-	return FT_CURSOR - (e->gameCode[3] == 'J' ? 0x30 : 0);
+	return FT_JP30(e, FT_CURSOR);
 }
 
 /* the bottom row of a unit's menu (always Status) has orange lettering in
@@ -1089,7 +1095,7 @@ static void ft_menu_row(Emu* s, int* orange, int* white) {
  * the list), and no more: B with nothing open hides the unit's panel and
  * then changes the view. False if it never gets there. */
 static bool ft_back(Emu* s) {
-	uint32_t ui = FT_UI - (s->gameCode[3] == 'J' ? 0x30 : 0);
+	uint32_t ui = FT_JP30(s, FT_UI);
 	for (int i = 0; i < 8; ++i) {
 		aw_run(s, 0, 12);
 		if (emu_read8(s, ui) == 1 && emu_read16(s, 0x04000008) == FT_MAP_CNT) return true;
@@ -1131,7 +1137,7 @@ static bool ft_status(Emu* s, const void* state, uint32_t page[2][GBA_W * GBA_H]
 	if (!emu_state_load(s, state)) return false;
 	emu_frame(s, 0);
 	if (!ft_bg0(s, FT_STATUS_CNT)) {
-		uint32_t jp = s->gameCode[3] == 'J' ? 0x30 : 0, ui = FT_UI - jp;
+		uint32_t ui = FT_JP30(s, FT_UI);
 		/* the active unit's menu up once it's moved (5): its Status from
 		 * there (B on it frees the cursor only for a moment, with the unit
 		 * under it not yet known) */
@@ -1139,12 +1145,12 @@ static bool ft_status(Emu* s, const void* state, uint32_t page[2][GBA_W * GBA_H]
 		if (!(ft_bg0(s, FT_MAP_CNT) && emu_read8(s, ui) == 5)) {
 			if (!ft_bg0(s, FT_MAP_CNT) || !ft_back(s)) return false;
 			/* no unit under the cursor: no Status (FT-9: the turn order) */
-			uint32_t at = emu_read32(s, FT_AT_UNIT - jp);
+			uint32_t at = emu_read32(s, FT_JP30(s, FT_AT_UNIT));
 			if (!at) return false;
 			/* another unit than the one whose turn it is: A brings up its own
 			 * menu (2); the judge has none, and A on it brings up the active
 			 * unit's (0) instead: no Status for the judge (FT-9) */
-			other = at != emu_read32(s, FT_ACTIVE - jp);
+			other = at != emu_read32(s, FT_JP30(s, FT_ACTIVE));
 		}
 		bool sel = false;
 		int moves = 0;
@@ -1234,7 +1240,7 @@ static bool ft_list(Emu* s, const void* state, void* tmp, uint32_t* out, uint32_
 	/* (the active unit's menu once it's moved (5): B on it frees the
 	 * cursor only for a moment, L then brings the menu back (0); B there,
 	 * and L again. Only from that menu: elsewhere, as it comes) */
-	uint32_t ui = FT_UI - (s->gameCode[3] == 'J' ? 0x30 : 0);
+	uint32_t ui = FT_JP30(s, FT_UI);
 	bool moved = emu_read8(s, ui) == 5;
 	if (!ft_back(s)) return false;
 	for (int i = 0; i < 3; ++i) {
@@ -1256,7 +1262,7 @@ static bool ft_system(Emu* s, const void* state, void* tmp, int row, uint32_t* o
 	emu_frame(s, 0);
 	if (!ft_bg0(s, FT_MAP_CNT) && !ft_bg0(s, FT_STATUS_CNT)) return false;
 	/* (as in ft_list: the moved unit's menu coming back, B, START again) */
-	uint32_t ui = FT_UI - (s->gameCode[3] == 'J' ? 0x30 : 0);
+	uint32_t ui = FT_JP30(s, FT_UI);
 	bool moved = emu_read8(s, ui) == 5;
 	if (!ft_back(s)) return false;
 	for (int i = 0; i < 3; ++i) {
@@ -1566,12 +1572,16 @@ static void ft_draw_turn(uint32_t* o, int w, int h) {
 	if (ww[0]) ft_put(o, w, h, win[0], ww[0], wh[0], (w - ww[0]) / 2, y0 + lh);
 }
 
+/* the Status as last taken (its 2 pages, or none: ftPages 0), the cursor's
+ * key it was taken with and how many pictures it's been kept for; the
+ * Party screen's tries for the checkerboard (FT-14) */
+static uint32_t ftPage[2][GBA_W * GBA_H];
+static int ftPages, ftAge, ftPartyTries;
+static uint32_t ftKey;
+
 static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[2][GBA_W * GBA_H];
 	uint32_t (*win)[GBA_W * GBA_H] = ftWin, (*win3)[GBA_W * GBA_H] = ftWin3;
 	int *ww = ftWw, *wh = ftWh;
-	static int pages, age;
-	static uint32_t key;
 	int max = *nOut;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a page */
@@ -1583,13 +1593,12 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 		/* no checkerboard yet (FT-14): taken from the Party screen; the
 		 * Laws aren't drawn until it is (the logo or the last picture
 		 * stays), three tries at most, then on dark grey */
-		static int partyTries;
-		if (!ftCheckerOk && partyTries < 3) {
-			if (ft_party_checker(s)) ++partyTries;
+		if (!ftCheckerOk && ftPartyTries < 3) {
+			if (ft_party_checker(s)) ++ftPartyTries;
 			if (emu_cancelled(s)) return "called off";
 			if (!emu_state_load(s, state)) return "state load failed";
 			emu_frame(s, 0);
-			if (!ftCheckerOk && partyTries < 3) return "no checkerboard yet";
+			if (!ftCheckerOk && ftPartyTries < 3) return "no checkerboard yet";
 		}
 		return ft_world_laws(s, out, w, h);
 	}
@@ -1598,7 +1607,7 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 	 * unit for a few frames; the turn order is taken again in the next of
 	 * your units' turns, whatever's under the cursor */
 	if (ft_virt(s, FT_V_BATTLE)) {
-		uint32_t rec = emu_read32(s, FT_ACTIVE - (s->gameCode[3] == 'J' ? 0x30 : 0));
+		uint32_t rec = emu_read32(s, FT_JP30(s, FT_ACTIVE));
 		/* (between two turns, or in a scene once the battle's won (no
 		 * unit's turn either): nothing taken, the last picture or the logo
 		 * stays) */
@@ -1624,8 +1633,8 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 	uint32_t k = emu_read32(s, ft_cursor(s)) ^ (uint32_t) emu_read16(s, 0x04000008) << 16;
 	/* (and what's open: A on the judge brings up the active unit's menu
 	 * with the cursor where it was; that's when its Status shows) */
-	k = (k ^ emu_read8(s, FT_UI - (s->gameCode[3] == 'J' ? 0x30 : 0))) * 16777619u;
-	bool again = k != key || ++age >= 4 || (!pages && !ww[0]) || !ftTurnTaken;
+	k = (k ^ emu_read8(s, FT_JP30(s, FT_UI))) * 16777619u;
+	bool again = k != ftKey || ++ftAge >= 4 || (!ftPages && !ww[0]) || !ftTurnTaken;
 	void* tmp = malloc(emu_state_size(s));
 	if (!tmp) return "out of memory";
 	if (again) {
@@ -1663,12 +1672,12 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 		/* (neither a Status nor the turn order opened, as while a unit
 		 * picks what to hit: the last picture stays, FT-13) */
 		if (!st && !ok[0]) {
-			key = k, age = 0;
+			ftKey = k, ftAge = 0;
 			free(tmp);
 			return "nothing opened";
 		}
-		if (st) memcpy(page, np, sizeof(page)), pages = 2;
-		else pages = 0;
+		if (st) memcpy(ftPage, np, sizeof(ftPage)), ftPages = 2;
+		else ftPages = 0;
 		if (!st || turn) {
 			if (ok[0] && !ftTurnTaken && getenv("GBADS_DEBUG")) fprintf(stderr, "ft turn %u (unit %04x): turn order taken\n", ftTurnN, (unsigned) (ftTurnRec & 0xFFFF));
 			if (ok[0]) ftTurnTaken = true;
@@ -1676,16 +1685,16 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 				if (ok[i]) memcpy(win[i], nw[i], (size_t) a[i] * b[i] * 4), memcpy(win3[i], nw3[i], (size_t) a[i] * b[i] * 4), ww[i] = a[i], wh[i] = b[i];
 			}
 		}
-		key = k, age = 0;
+		ftKey = k, ftAge = 0;
 	}
 	free(tmp);
-	if (!pages && !ww[0] && !ww[1]) return "nothing opened";
-	*nOut = pages && max >= 2 ? 2 : 1;
+	if (!ftPages && !ww[0] && !ww[1]) return "nothing opened";
+	*nOut = ftPages && max >= 2 ? 2 : 1;
 	for (int n = 0; n < *nOut; ++n) {
 		uint32_t* o = out[n];
 		for (int i = 0; i < w * h; ++i) o[i] = SCREEN_GREY;
-		if (pages) {
-			ft_put(o, w, h, page[n], GBA_W, GBA_H, (w - GBA_W) / 2, (h - GBA_H) / 2);
+		if (ftPages) {
+			ft_put(o, w, h, ftPage[n], GBA_W, GBA_H, (w - GBA_W) / 2, (h - GBA_H) / 2);
 			continue;
 		}
 		ft_draw_turn(o, w, h);
@@ -14658,8 +14667,25 @@ static void swap_colour(uint32_t* c) {
 
 static const MapProfile* find_unswapped(const char* gameCode);
 
+/* What the composers keep from one capture to the next (the last pictures,
+ * where a menu's row was, how far a game got), forgotten as a game starts
+ * or ends: a second game in the same run starts afresh, as the first did
+ * (profile_set_rom). The captures' thread isn't running then. */
+static void composers_forget(void) {
+	/* Advance Wars */
+	awStatusRow = -1;
+	awMiniW = awMiniH = awMiniAge = 0, awMiniKey = 0;
+	/* Final Fantasy Tactics Advance */
+	ftCheckerOk = false, ftPartyTries = 0;
+	ftLawsW = ftLawsH = 0, ftLawsAt = 0;
+	ftWw[0] = ftWw[1] = ftWh[0] = ftWh[1] = 0;
+	ftTurnRec = ftTurnSig = 0, ftTurnTaken = false, ftTurnN = 0;
+	ftPages = ftAge = 0, ftKey = 0;
+}
+
 void profile_set_rom(const char* gameCode, uint32_t crc) {
 	romSwap = NULL, romVar = NULL;
+	composers_forget();
 	for (size_t i = 0; gameCode && i < COUNT(romVariants); ++i)
 		if (!strncmp(romVariants[i].code, gameCode, 4) && romVariants[i].crc == crc) romVar = &romVariants[i];
 	for (size_t i = 0; gameCode && i < COUNT(colorSwaps); ++i)
