@@ -2102,7 +2102,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3371
+#: src/ui.c:3372
 msgid "Only the first time for each game"
 msgstr ""
 
