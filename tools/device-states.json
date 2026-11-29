@@ -1479,6 +1479,27 @@
    "Rockman EXE 4 - Tournament Blue Moon (Japan)": {
     "1": ["jp-blue-room.ss", "MMBN4-2: a new game: the purple ROCKMAN screen. Title: the Blue Moon Japanese logo."]
    }
+  },
+  "car-battler-joe": {
+   "Car Battler Joe (USA)": {
+    "1": ["us-title.ss", "The title: the CAR BATTLER JOE logo on the other screen at half strength on dark grey, cut cleanly from the title picture: no Joe, no fist over the R, no stars or PRESS START (CBJ-1, CBJ-2)"],
+    "2": ["us-town.ss", "Joe in his home town, free to walk: within a second or two the Machine window (Panther, its parts, three empty weapon slots, MaxHP 155) on its own, then after five seconds the Player window with the 0G money box above its right end, turning every five seconds; no menu list, cursor or G-COM box. Walk about: the game screen is untouched. With the contextual toggle on, HOME + A turns the windows by hand (CBJ-3, CBJ-4, CBJ-8)"],
+    "3": ["us-menu.ss", "The START menu open in the game: the two windows turn as in slot 2, the money box still above the Player window though the menu shows it too (CBJ-7)"],
+    "4": ["us-status-player.ss", "The game's own Player window open: only the Machine window on the other screen, not turning. Press B until the menu is closed: both windows again at once (CBJ-7)"],
+    "5": ["us-status-machine.ss", "The game's own Machine window open: only the Player window on the other screen, with the money box above it (CBJ-7)"],
+    "6": ["us-talk.ss", "A conversation with G-COM: load slot 2 first and wait for the windows, then this slot: the windows stay and keep turning. Loaded straight after starting the game, the logo (CBJ-6)"],
+    "7": ["us-battle.ss", "The opening battle: no logo; HP and SP centred at the top of the other screen, the radar twice as big in the middle below them, clear of the bars. The green arrow pointing at the enemy off screen stays on the game screen, also when it's in the radar's corner, and never shows on the radar; the radar's own dots for enemies in range do (CBJ-5, CBJ-8)"],
+    "8": ["us-battle-message.ss", "The opening battle with a message up: load slot 7 first, then this one: the last radar and meters picture stays while the message is on the game screen (here with the enemy's two dots on the radar) (CBJ-5)"],
+    "9": ["us-practice.ss", "The first driving practice (A to drive, the D-pad to steer): HP (full) and SP at the top of the other screen, the radar 2x below; the white guide arrows and the flag boxes stay on the game screen, and where the radar used to be on the game screen the flag boxes now show whole (in the game they pass under the radar). If anything still looks drawn in the wrong order, a photo or a State Saver state please (CBJ-5)"]
+   },
+   "Gekitou! Car Battler Go!! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: its own lettering (激闘! カーバトラー GO!! with the badge, down to its tip), without Joe's fist or the スタートボタン line (CBJ-1, CBJ-2)"],
+    "2": ["jp-town.ss", "Japan, on foot: the Machine window alone, then the Player window with the money box above it (which has its own bottom edge in this release) (CBJ-3)"],
+    "3": ["jp-menu.ss", "Japan, the START menu open: both windows, the money box above the Player window all the same (CBJ-7)"],
+    "4": ["jp-status-player.ss", "Japan, the game's own Player window open: the Machine window alone (CBJ-7)"],
+    "5": ["jp-status-machine.ss", "Japan, the game's own Machine window open: the Player window alone, with the money box (CBJ-7)"],
+    "6": ["jp-battle.ss", "Japan, the opening battle: HP and SP at the top of the other screen, the radar 2x below, no logo (CBJ-5)"]
+   }
   }
  }
 }

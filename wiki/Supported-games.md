@@ -9,6 +9,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
+| Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money above the Player one; in battles: HP and SP, and the radar twice as big | |
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
@@ -168,6 +169,16 @@ The USA, European and Japanese (Shimei no Ko) releases.
 - **Everywhere else** (towns, dungeons, castles) it shows the first page of SELECT's menu as a **party overview**: the place's name and the zenny, and each fighter's level, HP, AP and experience, without the command list.
 - **In a battle** it shows the party overview from before the fight, also when the map was up as it began; the numbers on it are those from before the battle (the battle's own boxes on the game screen are live). This is one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
 - With the menu, one of its pages or the map open on the game screen, the second screen shows the overview, not the same thing twice. On the title and file menu it shows the logo: the title's lettering. In conversations and shops the last picture stays.
+
+## Car Battler Joe
+
+The USA release and Gekitou! Car Battler Go!! in Japan.
+
+- **Walking about** in a town or a building, the second screen shows the game's own **Machine** window (the car, its chassis, engine and body, its three weapons and its MaxHP) and then its **Player** window (Joe's licence rank, gems, level, EXP and EXP to the next level), five seconds each, with the money box above the Player window. Both come from the START menu's Status, opened on a hidden copy of the game, and are taken again after a battle, a shop or a menu closing. The contextual toggle turns between them by hand.
+- With the game's own Player or Machine window open, the second screen shows the other one. The money box stays above the Player window while the START menu shows it too: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
+- **In a battle or a driving practice**, the HP and SP meters move from the arena's corner to the top of the second screen, and the radar, with the dots of the enemies in its range, is drawn twice as big below them, with no logo (another exception). The green arrows pointing at enemies off screen stay on the game screen. While the battle shows a message, the last picture stays.
+- Conversations, shops and scenes keep the last picture. The title, its menu, the opening and the naming screens show the logo: the title's lettering.
+- Known: the map where you choose the next destination, the driving stages between towns and later battles (with weapons) haven't been tried yet.
 
 ## Castlevania: Aria of Sorrow, Harmony of Dissonance, Circle of the Moon
 

@@ -82,6 +82,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Shin Megami Tensei II](shin-megami-tensei-2.md) | SMT2 | `A5TJ` |
 | [Mario Party Advance](mario-party-advance.md) | MPA | `B8ME` + 2 |
 | [Mega Man Battle Network 4: Red Sun and Blue Moon (Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan)](mega-man-battle-network-4.md) | MMBN4 | `B4WE` + 5 |
+| [Car Battler Joe (Gekitou! Car Battler Go!! in Japan)](car-battler-joe.md) | CBJ | `ACBE` + 1 |
 
 ## General rules
 
