@@ -138,6 +138,10 @@ Device test states (`tools/device-states.json`, for the final dev build; the sid
    "1": [
     "us-blue-room.ss",
     "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."
+   ],
+   "2": [
+    "us-blue-net.ss",
+    "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."
    ]
   },
   "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
