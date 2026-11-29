@@ -418,26 +418,25 @@
    "id": "mmbn4-us-net",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-net.ss",
-   "desc": "Red Sun, MegaMan jacked in to Lan's PC: the status on the net too, the game's HP box kept on the game screen",
+   "desc": "Red Sun, MegaMan jacked in to Lan's PC: the map of its homepage (Lan's PC), his head on the entrance pad; the game screen keeps its own HP box",
    "rules": [
-    "MMBN4-2",
     "MMBN4-6"
    ],
    "shots": {
-    "status": 90
+    "map": 120
    },
    "checks": [
     {
      "rule": "MMBN4-6",
-     "what": "MegaMan's status taken",
+     "what": "the area mapped",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "area 0088 mapped"
     },
     {
      "rule": "MMBN4-6",
-     "what": "the MegaMan screen's HP box at its top",
-     "type": "pixels",
-     "shot": "status",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
      "screen": "second",
      "probes": [
       [
@@ -451,93 +450,201 @@
        "4A637B"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-net-acdc",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-acdc.ss",
+   "desc": "ACDC Area, MegaMan just off its entrance pad: the area's map, stopping at its edges",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
     },
     {
      "rule": "MMBN4-6",
-     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
-     "type": "pixels",
-     "shot": "status",
-     "screen": "second",
-     "probes": [
-      [
-       114,
-       506,
-       "F7FFF7"
-      ],
-      [
-       462,
-       506,
-       "F7FFF7"
-      ],
-      [
-       114,
-       614,
-       "F7FFF7"
-      ],
-      [
-       598,
-       506,
-       "F7FFF7"
-      ],
-      [
-       946,
-       506,
-       "F7FFF7"
-      ],
-      [
-       946,
-       614,
-       "F7FFF7"
-      ]
-     ]
-    },
-    {
-     "rule": "MMBN4-6",
-     "what": "no arrow to the next page at its right edge",
+     "what": "the map, not MegaMan's status",
      "type": "not_pixels",
-     "shot": "status",
+     "shot": "map",
      "screen": "second",
      "probes": [
       [
-       934,
-       278,
-       "21A521"
+       122,
+       138,
+       "4A637B"
       ],
       [
-       934,
-       286,
-       "21A521"
-      ],
-      [
-       934,
-       294,
-       "21A521"
-      ],
-      [
-       938,
-       286,
-       "21A521"
-      ],
-      [
-       942,
-       290,
-       "21A521"
+       426,
+       182,
+       "4A637B"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-net-acdc2",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-net-acdc2.ss",
+   "desc": "the area beyond ACDC Area (0x91): its map",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0091 mapped"
     },
     {
      "rule": "MMBN4-6",
-     "what": "the money printed in the ZENNY box",
-     "type": "not_uniform",
-     "shot": "status",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
      "screen": "second",
-     "rect": [
-      192,
-      556,
-      451,
-      603
-     ],
-     "color": "E76B63"
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-net-acdc2-pad",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-net-acdc2-pad.ss",
+   "desc": "the same area's other part (sub-area 1), just arrived on its pad: the map once he steps off it (the camera not following him at first)",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0191 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-net-homepage",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-net-homepage.ss",
+   "desc": "a friend's homepage, reached from Lan's by a link mat: its floor and maze as the map, the backdrop left out",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0288 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-eu-net",
+   "rom": "B4WP",
+   "state": "mega-man-battle-network-4/eu-net.ss",
+   "desc": "Red Sun (Europe), Lan's PC: the same map as the USA's",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0088 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
     }
    ]
   },
@@ -670,9 +777,10 @@
    "id": "mmbn4-us-into-battle",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-acdc-primed.ss",
-   "desc": "ACDC Area with the steps toward a random battle set high (by memory): walking, then the battle's custom screen; the status from before it on the second screen",
+   "desc": "ACDC Area with the steps toward a random battle set high (by memory): walking, the area's map; then the battle's custom screen, with the status taken while he walked on the second screen",
    "rules": [
-    "MMBN4-4"
+    "MMBN4-4",
+    "MMBN4-6"
    ],
    "input": [
     [
@@ -841,7 +949,7 @@
     ]
    ],
    "shots": {
-    "walking": 5,
+    "walking": 90,
     "battle": 700
    },
    "checks": [
@@ -950,6 +1058,12 @@
       603
      ],
      "color": "E76B63"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "ACDC Area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
     }
    ]
   },

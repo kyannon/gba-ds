@@ -15,29 +15,34 @@ Every game also follows the [general rules](README.md#general-rules).
 
 The rules follow [Mega Man Battle Network](mega-man-battle-network.md)'s and [its sequel's](mega-man-battle-network-2.md): the PET, battles and the net are built the same way. What's different: this game's START menu already has MegaMan's HP, the money and the bug frags in boxes of their own, and its MegaMan screen has the souls MegaMan has won around his figure. Red Sun's PET is red and Blue Moon's purple; everything below is the same in both.
 
-How it fits the [philosophy](../../wiki/Philosophy.md): MegaMan's HP, souls and buster, the money and the bug frags are shown outside a battle only on the PET's screens, a few button presses away (principle 2: information the player would otherwise find in a menu). They're the game's own screens, opened on the hidden copy (principles 3 and 4). Two of START's boxes are put on the MegaMan screen where its message box was, on the screen's own grid: two of the game's own windows put together (principle 4's allowed changes), with nothing drawn for them. The MegaMan screen's arrow to its next page (a prompt) is left out (principle 2). Battles are left as the game plays them, on the game screen. No exceptions so far.
+How it fits the [philosophy](../../wiki/Philosophy.md): MegaMan's HP, souls and buster, the money and the bug frags are shown outside a battle only on the PET's screens, a few button presses away (principle 2: information the player would otherwise find in a menu). They're the game's own screens, opened on the hidden copy (principles 3 and 4). Two of START's boxes are put on the MegaMan screen where its message box was, on the screen's own grid: two of the game's own windows put together (principle 4's allowed changes), with nothing drawn for them. The MegaMan screen's arrow to its next page (a prompt) is left out (principle 2). Battles are left as the game plays them, on the game screen. One exception (see Exceptions), as in the first two games: on the net, a map of the area, which the game doesn't have, with MegaMan's head marking where he is.
 
 ## Rules
 
 **MMBN4-1. Logo.** On the title and its file menu, on the game over screen (from the moment it comes up, MegaMan's status forgotten) and until MegaMan's status is first taken (MMBN4-2), the second screen shows the logo: the title's lettering (MEGAMAN BATTLE NETWORK 4 with RED SUN or BLUE MOON; in Japan ロックマン エグゼ 4 with トーナメント レッドサン or ブルームーン and the emblem behind them), cut out of the title's backdrop along its outline, without PRESS START or the copyright lines.
 
-**MMBN4-2. MegaMan's status, money and bug frags.** Walking about with Lan in the real world, walking about on the net (MMBN4-6) and in battles (MMBN4-4), the second screen shows the PET's MegaMan screen (START, MegaMan) with two boxes from START's menu:
+**MMBN4-2. MegaMan's status, money and bug frags.** Walking about with Lan in the real world, and in battles (MMBN4-4; walking about on the net: the area's map, MMBN4-6), the second screen shows the PET's MegaMan screen (START, MegaMan) with two boxes from START's menu:
 - at the top, the MegaMan screen as the game draws it: its title bar (MEGAMAN, ROCKMAN in Japan), MegaMan's HP as it is now, his figure with the souls he has won around it, and his Mega Buster's Attack, Speed and Charge and its charged shot. The green arrow at its right edge (the way to the screen's next page) is left out, the screen's own grid there;
 - below them, where the game has its message box (NAVIGATOR, MegaMan's face and his question to the player), the screen's grid as the game draws it under that box, with the ZENNY box and the BUG FRAG box (BUG PIECE in Japan) from START's menu side by side on it, as the game draws them there (their white outline and shadow): the money at the left, under the HP, the bug frags at the right, under the buster's box.
 
 They're opened in the background on a silent copy of the game about once a second, and at once when MegaMan's HP or its maximum, the area or the money changes (back from a battle, a recovery, another area, a shop). Your game is never paused.
 
-**MMBN4-3. Elsewhere, the last picture.** In conversations and scenes, in the PET's own menus (the MegaMan screen open in the game too), shops, chip traders and the tournament's brackets, the second screen keeps the last picture. Back from a battle, the status is taken again at once.
+**MMBN4-3. Elsewhere, the last picture.** In conversations and scenes, in the PET's own menus (the MegaMan screen open in the game too), shops, chip traders and the tournament's brackets, the second screen keeps the last picture: MegaMan's status (MMBN4-2) in the real world, the area's map (MMBN4-6) on the net. Back from a battle, the status is taken again at once and the map made again.
 
-**MMBN4-4. Battles: on the game screen; MegaMan's status on the second.** A battle plays on the game screen as the game draws it: the field, MegaMan's HP, his emotion window, the custom gauge, the custom screen with its chips and cursor, the enemies' names, and the results. The second screen shows MegaMan's status (MMBN4-2) as it was when the battle began: his HP there is the HP he went in with, his HP in the battle being the game's own, on the game screen; it's taken again as the battle ends. A battle with no status taken before it (a save state loaded in a battle) shows the logo.
+**MMBN4-4. Battles: on the game screen; MegaMan's status on the second.** A battle plays on the game screen as the game draws it: the field, MegaMan's HP, his emotion window, the custom gauge, the custom screen with its chips and cursor, the enemies' names, and the results. The second screen shows MegaMan's status (MMBN4-2) as it was when the battle began, on the net too (in place of the map): his HP there is the HP he went in with, his HP in the battle being the game's own, on the game screen; it's taken again as the battle ends. A battle with no status taken before it (a save state loaded in a battle) shows the logo.
 
 **MMBN4-5. One screen.** With one screen, the game plays as it is.
 
-**MMBN4-6. On the net, the status.** Walking about on the net, the second screen shows MegaMan's status as in the real world (MMBN4-2). The game screen keeps the HP box the game draws at its top left there. (The first two games show a map of the area there; whether this game's net can be mapped the same way is still to be tried.)
+**MMBN4-6. On the net, the area's map.** As the first two games' (MMBN-6, MMBN2-6): walking about on the net, the second screen shows a map of the area MegaMan is in, at a third of its size, centred on MegaMan and following him as he walks, but stopping at the area's edges (an area smaller than the screen sits in its middle): the area's paths and panels as the game draws them, on black, drawn by a silent copy of the game, which the game redraws a whole screen at a time wherever its camera is put. Left out: the net's backdrop behind them (a homepage's patterned floor is its own panel and stays; the backdrop's pattern beyond it goes), Navis, viruses, Mystery Data, a homepage's link mats and other sprites, anything that animates. Where MegaMan is, his head marks the spot, at the game's own size: his standing sprite facing the camera, cut off at his chin, in his current colours. It never animates or turns, and only moves with him. The map is whole as soon as MegaMan arrives in an area and is made again each time he does: half a second after he arrives, or once he has stepped off the warp pad he arrived on (MegaMan's status until then). It stays up in conversations and the PET's menus on the net; in battles, MegaMan's status instead (MMBN4-4), and the map again after. The game screen keeps the HP box the game draws at its top left there. (In the first test build: MegaMan's status on the net, as in the real world.) Tried on Lan's PC, its homepage links, ACDC Area and the area beyond it (in Red Sun, USA and Europe), each mapped in about a quarter of a second on this machine's one core. *By hand: how the map looks on the device.*
+
+## Exceptions
+
+- **MegaMan's head on the net's maps (MMBN4-6).** As in the first two games (approved for them Nov 10, 2026; for this game Nov 29, 2026): a marker, not a second MegaMan to steer, from his standing sprite facing the camera, never animated or turned.
+- **The net's maps, drawn by the game wherever its camera is put (MMBN4-6).** As in the first two games (approved for this game Nov 29, 2026): the game's pictures at a third of their size (principle 1), and a screen the game never draws, put together from what the game draws wherever its camera is put (principles 3 and 4); it earns its place because the net is a maze of look-alike paths and the game gives you no map of it. Only the game's own tiles and colours, drawn by the GBA's own graphics hardware on a copy of the player's own game.
 
 ## Not covered yet
 
-From three GameShark saves (Red Sun, USA, from the owner; Europe's Red Sun takes them too): Lan's room, the NetBattle Tournament's dome (endgame, all five stars), a shop's chip trader. From new games (Blue Moon, USA and Europe; both Japanese releases): Lan's room once he has his PET. States made from those by play and by memory (see "Facts" below): the net (Lan's PC, his homepage, ACDC Area), a random battle there (its custom screen), MegaMan deleted and the game over. Japan's Tournament Blue Moon Rev 1 (Virtual Console, `0a27789e`) is in No-Intro's list without its game code, so `tools/make_dumps.py` doesn't list it yet and GBA DS calls it a modified ROM (GEN-8); its second screen is expected to work as the others' (a known issue until the tool matches such entries by name: shared tooling, for `dev`). Not tried: boss and tournament battles, Soul Unison and Dark Chips in a battle, the credits, link battles.
+From three GameShark saves (Red Sun, USA, from the owner; Europe's Red Sun takes them too): Lan's room, the NetBattle Tournament's dome (endgame, all five stars), a shop's chip trader. From new games (Blue Moon, USA and Europe; both Japanese releases): Lan's room once he has his PET. States made from those by play and by memory (see "Facts" below): the net (Lan's PC, a friend's homepage, ACDC Area and the area beyond it, in Red Sun, USA and Europe), a random battle there (its custom screen), MegaMan deleted and the game over. Blue Moon's and Japan's maps aren't tried: their new games can't jack in yet (the story holds it back), so they're expected to work as Red Sun's (the same addresses) but untested. Japan's Tournament Blue Moon Rev 1 (Virtual Console, `0a27789e`) is in No-Intro's list without its game code, so `tools/make_dumps.py` doesn't list it yet and GBA DS calls it a modified ROM (GEN-8); its second screen is expected to work as the others' (a known issue until the tool matches such entries by name: shared tooling, for `dev`). Not tried: boss and tournament battles, Soul Unison and Dark Chips in a battle, the credits, link battles.
 
 ## Facts found so far (for sessions)
 
@@ -52,6 +57,7 @@ The engine is the first two games', grown: BN6's (dism-exe/bn6f, a disassembly o
 | PET screens | `0x0200A450`: which (+0, 0x0C MegaMan), its step (+1, 4 open) |
 | MegaMan screen | BG1 the title bar, the grid and the screen's edge (`292929` outermost); BG2 the HP box (`4A637B`, x 20-99, rows 17-30) and the Mega Buster box (white outline from x 120, rows 16-91); sprites the souls' emblems and MegaMan (x 21-100, rows 35-85), the arrow to the next page (x 225-230, rows 52-59) and the message box's face and text; BG3 the message box (rows 94-153). The grid runs on under the message box to row 153. RIGHT turns to its second page (Reg.Mem, MegaChip and GigaChip, and the NaviCust's programs) |
 | Camera | `0x0200A380`, the first games' gCamera: cameraX (+4), cameraY (+6), the player's position pointer (+0x10: `0x0200A634`, x, y, z as 16.16, then a second copy at +0x0C; set both to move him), bounds (+0x14..+0x23). The same projection: camera = (x + y, (y - x) / 2) |
+| The net's maps | the paths are BG1, raised floors and a homepage's side BG2, the backdrop BG3 (left out by number: it has gaps). Set down far away with the camera's bounds opened, MegaMan's whole screen is drawn by the second frame. The area's extent is the camera's bounds (+0x14 x lower, +0x18 x upper, +0x1C y upper, +0x20 y lower, 16.16; ACDC Area x ±456, y ±288) and half a screen round them. The palette is copied every frame from two buffers in IWRAM, `0x03002A50` and `0x03002C50` (every release), so the copy's backdrop is made magenta in them too (Lan's homepage animates it); a homepage's link mats are sprites |
 | Battle | `0x02035810` (toolkit +0x18). MegaMan's battle HP `0x02035844` and `0x0203B1A4` (as the GameShark list's Infinite HP) |
 | Saves | GameFAQs' `.sps` files convert with `tools/sharkport.py` (SRAM, 64 KB; the save is XOR-masked, so it reads as runs of one letter). All three are Red Sun's (`B4WE`); Europe's Red Sun loads them, Blue Moon and Japan's releases don't |
 | New games | from the title: START, A (NEW GAME), then A about every 8 frames for 7,000 frames: Lan in his room with his PET on the desk. Set down at (-3, 37), UP+RIGHT for 10 frames and A: he takes it, and START's menu opens. R in front of his desk (the same spot) jacks in |
@@ -61,11 +67,15 @@ The engine is the first two games', grown: BN6's (dism-exe/bn6f, a disassembly o
 
 Changelog line (New games):
 
-- Mega Man Battle Network 4: Red Sun and Blue Moon (USA, Europe and Japan): MegaMan's status from the PET, with the money and bug frags from START's menu, on the second screen in the real world, on the net and through battles.
+- Mega Man Battle Network 4: Red Sun and Blue Moon (USA, Europe and Japan): MegaMan's status from the PET, with the money and bug frags from START's menu, on the second screen in the real world and through battles; on the net, a map of the area with MegaMan's head marking where he is, as in the first two games.
 
 Wiki section (`wiki/Supported-games.md`):
 
-> **Mega Man Battle Network 4: Red Sun and Blue Moon** (USA, Europe; Rockman EXE 4: Tournament Red Sun and Blue Moon, Japan). Walking about, in the real world and on the net, the second screen shows the PET's MegaMan screen (his HP, the souls he has won and his buster) with the ZENNY and BUG FRAG boxes from START's menu below it. Through a battle it keeps the status from before the battle; the battle itself, custom screen and all, stays on the game screen. The title's lettering shows on the title, the game over screen and until the status is first taken.
+> **Mega Man Battle Network 4: Red Sun and Blue Moon** (USA, Europe; Rockman EXE 4: Tournament Red Sun and Blue Moon, Japan). Walking about in the real world, the second screen shows the PET's MegaMan screen (his HP, the souls he has won and his buster) with the ZENNY and BUG FRAG boxes from START's menu below it. On the net, it shows a map of the area MegaMan is in, which the game itself doesn't have, made from the game's own paths, with his head marking where he is. Through a battle it keeps the status from before the battle; the battle itself, custom screen and all, stays on the game screen. The title's lettering shows on the title, the game over screen and until the status is first taken.
+
+Philosophy (`wiki/Philosophy.md`, its list of exceptions, after Mega Man Battle Network 2's line):
+
+>   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
 
 Device test states (`tools/device-states.json`, for the final dev build; the side builds were made with this as `--manifest`):
 
@@ -87,11 +97,11 @@ Device test states (`tools/device-states.json`, for the final dev build; the sid
    ],
    "4": [
     "us-net.ss",
-    "MMBN4-6: MegaMan jacked in to Lan's PC: the same status on the net; the game screen keeps its own HP box at the top left."
+    "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."
    ],
    "5": [
     "us-acdc-primed.ss",
-    "MMBN4-4: ACDC Area with the steps toward a random battle set high. Walk LEFT and RIGHT a few times: a battle starts; the second screen keeps the status from before it, the custom screen stays on the game screen. Win or run: the status is taken again."
+    "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."
    ],
    "6": [
     "us-battle-custom.ss",
@@ -114,6 +124,14 @@ Device test states (`tools/device-states.json`, for the final dev build; the sid
    "1": [
     "us-room.ss",
     "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."
+   ],
+   "2": [
+    "us-net-acdc2.ss",
+    "MMBN4-6: the area beyond ACDC Area: its maze of paths as the map, following MegaMan as he walks."
+   ],
+   "3": [
+    "us-net-homepage.ss",
+    "MMBN4-6: a friend's homepage (the shogi one): its floor and maze as the map, the patterned backdrop left out."
    ]
   },
   "Mega Man - Battle Network 4 - Blue Moon (USA)": {
@@ -132,6 +150,10 @@ Device test states (`tools/device-states.json`, for the final dev build; the sid
    "1": [
     "eu-room.ss",
     "MMBN4-2: your Red Sun save in Europe's release: as the USA's slot 1. Title: Europe's own lettering."
+   ],
+   "2": [
+    "eu-net.ss",
+    "MMBN4-6: Lan's PC on the net: the map, as the USA's."
    ]
   },
   "Megaman - Battle Network 4 - Red Sun (Europe) (Virtual Console)": {
