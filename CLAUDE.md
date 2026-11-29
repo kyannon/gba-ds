@@ -725,7 +725,7 @@ release zip, which replaces the main install.
   name_tags are the same); only the game just played is looked at again
   (log: "folders unchanged"). A ROM replaced in place, same name, keeps
   its old entry until the app starts again; `esinteg.c` the
-  EmulationStation integration; `cheats.c` RetroArch .cht files; `chtdl.c` the Cheats list's "Download / Refresh cheats from libretro" (GEN-17: GBA DS's list `cheats-index/gba.txt`, made by `tools/make_cheat_index.py` from libretro-database and checked weekly by `.github/workflows/cheat-index.yml`, which opens an issue when it's stale since no workflow can push; files from libretro's master into `cheats/libretro/`, `codes.txt` there by game code; not Android or web yet; regress.py's `libretro_cheats` cases serve a stand-in);
+  EmulationStation integration; `cheats.c` RetroArch .cht files; `chtdl.c` the Cheats list's "Download / Refresh cheats from libretro" (GEN-17: GBA DS's list `cheats-index/gba.txt`, made by `tools/make_cheat_index.py` from libretro-database and checked weekly by `.github/workflows/cheat-index.yml`, which opens an issue when it's stale since no workflow can push; files from libretro's master into `cheats/libretro/`, `codes.txt` there by game code (`cheats_own_dir`: on Android cheat_dir's first folder); on Android through Java's HTTP, in the web player through the worker's `web_http_get` (http.c's web build, no threads: the list fetched when a download is asked for); regress.py's `libretro_cheats` cases serve a stand-in);
   `ui.c` SDL windows, input, drawing, the pause-menu text images.
 
 ## Device facts

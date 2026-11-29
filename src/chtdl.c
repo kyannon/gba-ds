@@ -6,30 +6,26 @@
 #include <string.h>
 #include <strings.h>
 
-#if defined(__wasi__) || defined(__ANDROID__)
-bool chtdl_built(void) {
-	return false;
-}
-void chtdl_refresh(const char* stateDir) {
-	(void) stateDir;
-}
-int chtdl_have(const char* cheatsDir, const char* gameCode) {
-	(void) cheatsDir, (void) gameCode;
-	return 0;
-}
-int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode, char* err, size_t errSize) {
-	(void) cheatsDir, (void) romPath, (void) gameCode;
-	snprintf(err, errSize, "No downloads here");
-	return -1;
-}
-#else
 #include <errno.h>
-#include <pthread.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "cheats.h"
 #include "http.h"
 #include "i18n.h"
+
+#ifdef __wasi__
+/* the web build: one thread, and the player's own fetch (web/player/worker.js
+ * web_http_get, through http.c); State Saver's page has none (its imports
+ * answer 0), so the row isn't offered there */
+extern int web_http_ok(void) __attribute__((import_module("env"), import_name("web_http_ok")));
+#define LOCK() ((void) 0)
+#define UNLOCK() ((void) 0)
+#else
+#include <pthread.h>
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+#define LOCK() pthread_mutex_lock(&lock)
+#define UNLOCK() pthread_mutex_unlock(&lock)
+#endif
 
 #ifndef GBADS_WIDE_REF
 #define GBADS_WIDE_REF "main"
@@ -47,10 +43,9 @@ typedef struct {
 	char codes[200]; /* "ABCE,ABCP" or "" */
 } Entry;
 
-static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static Entry* list;
 static int nList;
-static bool started;
+static bool started, fetched; /* (fetched: the list came this run) */
 static char cachePath[1100];
 
 static const char* user_agent(void) {
@@ -67,7 +62,11 @@ static const char* env_or(const char* name, const char* def) {
 }
 
 bool chtdl_built(void) {
+#ifdef __wasi__
+	return web_http_ok() != 0;
+#else
 	return true;
+#endif
 }
 
 /* the list's text -> entries (NULL when it isn't GBA DS's list) */
@@ -117,11 +116,11 @@ static bool load(const char* path) {
 		free(e);
 		return false;
 	}
-	pthread_mutex_lock(&lock);
+	LOCK();
 	free(list);
 	list = e;
 	nList = n;
-	pthread_mutex_unlock(&lock);
+	UNLOCK();
 	return true;
 }
 
@@ -133,6 +132,7 @@ static bool fetch_list(int timeout) {
 	int code = http_get(url, user_agent(), timeout, tmp, NULL, NULL, err, sizeof(err), NULL);
 	if (code == 200 && load(tmp)) {
 		rename(tmp, cachePath);
+		fetched = true;
 		fprintf(stderr, "cheats: libretro list fetched (%s, %d files)\n", url, nList);
 		return true;
 	}
@@ -141,19 +141,24 @@ static bool fetch_list(int timeout) {
 	return false;
 }
 
+#ifndef __wasi__
 static void* fetch_thread(void* arg) {
 	(void) arg;
 	fetch_list(15);
 	return NULL;
 }
+#endif
 
 void chtdl_refresh(const char* stateDir) {
 	if (started) return;
 	started = true;
 	snprintf(cachePath, sizeof(cachePath), "%s/cheats-index.txt", stateDir);
 	load(cachePath);
+#ifndef __wasi__
 	pthread_t t;
 	if (!pthread_create(&t, NULL, fetch_thread, NULL)) pthread_detach(t);
+#endif
+	/* (the web build fetches it when the player first asks for a download) */
 }
 
 /* ------------------------------------------------------------ codes.txt */
@@ -215,7 +220,7 @@ static bool has_code(const char* codes, const char* code) {
  * cheats.c would take (with its ties) */
 static int pick(const char* romPath, const char* gameCode, char out[][256]) {
 	int n = 0, best = 0;
-	pthread_mutex_lock(&lock);
+	LOCK();
 	if (gameCode && strlen(gameCode) >= 4) {
 		for (int i = 0; i < nList && n < PICK_MAX; ++i) {
 			if (has_code(list[i].codes, gameCode)) snprintf(out[n++], 256, "%s", list[i].path);
@@ -229,7 +234,7 @@ static int pick(const char* romPath, const char* gameCode, char out[][256]) {
 			if (n < PICK_MAX) snprintf(out[n++], 256, "%s", list[i].path);
 		}
 	}
-	pthread_mutex_unlock(&lock);
+	UNLOCK();
 	return n;
 }
 
@@ -261,10 +266,16 @@ static void make_dir(const char* path) {
 
 int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode, char* err, size_t errSize) {
 	err[0] = 0;
-	pthread_mutex_lock(&lock);
+	LOCK();
 	int have = nList;
-	pthread_mutex_unlock(&lock);
-	if (!have && !fetch_list(15)) {
+	UNLOCK();
+#ifdef __wasi__
+	/* (no background fetch there: the list now, once a run; else the cached one) */
+	bool listOk = fetched ? have > 0 : fetch_list(15) || have > 0;
+#else
+	bool listOk = have > 0 || fetch_list(15);
+#endif
+	if (!listOk) {
 		snprintf(err, errSize, "%s", N_("Couldn't get the list of libretro's cheats: is the Wi-Fi on?"));
 		return -1;
 	}
@@ -303,4 +314,3 @@ int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode
 	if (gameCode && strlen(gameCode) >= 4) codes_write(cheatsDir, gameCode, saved, nSaved);
 	return nSaved;
 }
-#endif

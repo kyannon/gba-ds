@@ -9,6 +9,9 @@
 ### Menus
 - **All the menu text is translated again:** what was still in English in every language (Logo background, In-game pause menu, the Cheats list's download from libretro, the Game Boy settings, the contextual toggle, the one-display layout, Rumble strength, GBA BIOS, hardcore and leaderboards, Show ROM Path, the widescreen patch download and more) now reads in your language (machine translations, as before).
 
+### Cheats
+- **Download cheats from libretro on Android and in the web player.** The Cheats list's **Download cheats from libretro** row (pause menu > Extras > Cheats) now works on Android too, saving into the `cheats/libretro/` folder inside your GBA DS folder, and in the web player, which keeps the downloaded cheats in the browser (and in your folder, if you chose one). While it downloads in the web player, the game waits.
+
 ## v1.6.6 (2026-11-28)
 
 ### Second screen
