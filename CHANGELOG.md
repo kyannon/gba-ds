@@ -3,6 +3,7 @@
 ## v1.6.7 (not yet released)
 
 ### New games
+- **Mega Man Battle Network 3** (Blue and White, USA and Europe, and Battle Network Rockman EXE 3 and its Black in Japan; the Wii U Virtual Console releases too), as Mega Man Battle Network 2: walking about, the second screen shows the PET's MegaMan screen (his HP, his style and his Mega Buster) with the ZENNY and BUG FRAG boxes from the PET's menu, kept up to date; the screen's own menu is left out. Battles play on the game screen, and the second screen keeps MegaMan's status as it was when the battle began. On the net, it shows a map of the area you're in, following MegaMan, with his head marking where he is. Conversations, scenes, the PET's menus and shops keep the last picture; the title and game over show the logo. Not yet tried: boss battles and link-cable net battles.
 - **MOTHER 1+2** (Japan, and its English fan translation v1.01): in MOTHER, walking about, the second screen shows the game's map where START opens one, with the party's marker, kept up to date as you walk; elsewhere (indoors, caves) the Status screen, a page for each party member every 5 seconds, without its cursor and the arrow beside PSI. Battles, the title and the game picker show the logo; conversations keep the last picture. MOTHER 2 plays with the logo on the second screen for now. Known limitations: the logo's MOTHER lettering is black, so it shows dark on the idle grey (and doesn't show on a black Logo background); MOTHER's later areas haven't been tried.
 
 ### Menus
