@@ -27,6 +27,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -80,6 +81,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	outdir = argv[2];
+	mkdir(outdir, 0755); /* (a folder that isn't there yet: made, rather than every write failing; a dumpram crashed on it) */
 	FILE* in = argc > 3 ? fopen(argv[3], "r") : stdin;
 	if (!in) {
 		perror("script");

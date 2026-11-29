@@ -12,6 +12,8 @@ static struct {
 	void* arg;
 } work[WORKER_SLOTS] = { { .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER },
                          { .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER } };
+/* (a slot more needs its own initialiser above: a zeroed mutex is only glibc's initialiser by chance) */
+_Static_assert(WORKER_SLOTS == 2, "one initialiser per worker slot");
 
 static void* worker_main(void* arg) {
 	typeof(work[0])* w = arg;
@@ -39,6 +41,7 @@ void worker_start(int i, void (*fn)(void*), void* arg) {
 		w->started = pthread_create(&w->thread, NULL, worker_main, w) == 0;
 	}
 	bool ok = w->started;
+	while (ok && w->busy) pthread_cond_wait(&w->cond, &w->lock); /* (one job at a time: the last one finishes first, not overwritten) */
 	if (ok) w->fn = fn, w->arg = arg, w->busy = true, pthread_cond_broadcast(&w->cond);
 	pthread_mutex_unlock(&w->lock);
 	if (!ok) fn(arg);

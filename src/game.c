@@ -314,12 +314,15 @@ static const char* dump_text(char* buf, size_t n) {
 	size_t l = strlen(buf);
 	if (emu.patch == PATCH_APPLIED || emu.patch == PATCH_PARTIAL) {
 		const char* fname = NULL;
-		DumpKind fk = profile_dump(emu.gameCode, emu.fileCrc, &fname);
+		bool gb = profile_code_is_gb(emu.gameCode);
+		DumpKind fk = gb ? DUMP_UNLISTED : profile_dump(emu.gameCode, emu.fileCrc, &fname);
 		snprintf(buf + l, n - l, "; patched as it started with %s, the ROM file itself CRC32 %08x (%s)", emu.patchName,
 		         emu.fileCrc,
-		         fk == DUMP_TESTED     ? "the tested dump"
+		         gb                    ? (profile_gb_dump_known(emu.fileCrc) ? "a known Game Boy dump" : "not a known dump")
+		         : fk == DUMP_TESTED   ? "the tested dump"
 		         : fk == DUMP_OFFICIAL ? "an official dump"
 		         : fk == DUMP_MODIFIED ? "not a known dump"
+		         : fk == DUMP_UNLISTED ? "not checked"
 		                               : "a known mod");
 		l = strlen(buf);
 		if (emu.patch == PATCH_PARTIAL)
@@ -1986,9 +1989,7 @@ static void draw_note(int scr) {
 		for (int c = 0; c < note_row_len(r); ++c) {
 			SDL_Rect k = note_key_rect(scr, r, c);
 			bool sel = r == noteRow && c == noteCol;
-			bool special = noteKeys[r][c][0] < ' ';
-			bool lit = noteKeys[r][c][0] == '\x01' && noteShift;
-			(void) special; /* (the special keys look like the others) */
+			bool lit = noteKeys[r][c][0] == '\x01' && noteShift; /* (the special keys look like the others, Shift lit while on) */
 			ui_key(scr, k, rad, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
 			ui_label(scr, k.x + k.w / 2, k.y + k.h / 2, kc, note_key_label(r, c), lit ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT);
 		}
@@ -3771,14 +3772,7 @@ static void draw_menu(void) {
 
 /* ---------------------------------------------------------------- helpers */
 
-
-
-/* Logo-only games: copy a recognised screen (THPS2 goal sheet) to the second
- * screen; back to the logo at the menus. */
-/* The grabbed sky and scenery (the rows above the horizon), scaled up to
- * cover the canvas (centred), and dimmed well back. */
-
-/* (the HUD split: hud.c) */
+/* (the logo-only games' screen copy: second.c; the HUD split: hud.c) */
 
 /* (the tall view's composer, update_tall: twins.c) */
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
@@ -4188,9 +4182,10 @@ static bool state_load(const char* path) {
 
 /* the quick bar's and the hotkey's word for a load that failed */
 static const char* load_failed_osd(void) {
-	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return "Saved with a GBA BIOS: see Settings > System > GBA BIOS.";
-	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return "Saved without a GBA BIOS: switch yours off in Settings > System.";
-	return "Load failed.";
+	/* (N_: ui_osd translates its format; without the marks they never reached the .pot) */
+	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return N_("Saved with a GBA BIOS: see Settings > System > GBA BIOS.");
+	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return N_("Saved without a GBA BIOS: switch yours off in Settings > System.");
+	return N_("Load failed.");
 }
 
 /* The wide view (docs/WIDESCREEN.md, "The wide web player"): a ratio forced on
@@ -4347,7 +4342,6 @@ static void put32(FILE* f, uint32_t v) {
 }
 
 /* A .zip of n files, stored (states don't shrink much, and it needs no zlib). */
-int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
 static bool zip_write(const char* path, const char* const* names, uint8_t* const* data, const size_t* sizes, int n) {
 	FILE* f = fopen(path, "wb");
 	if (!f) return false;
@@ -4439,9 +4433,27 @@ static void log_path(char* out, size_t size) {
 	if (android_home()) snprintf(out, size, "%s/gba-ds.log", android_home());
 #else
 	struct stat st;
-	if (fstat(2, &st) != 0 || !S_ISREG(st.st_mode)) return;
-	ssize_t n = readlink("/proc/self/fd/2", out, size - 1);
-	out[n > 0 ? n : 0] = 0;
+	if (fstat(2, &st) == 0 && S_ISREG(st.st_mode)) {
+		ssize_t n = readlink("/proc/self/fd/2", out, size - 1);
+		out[n > 0 ? n : 0] = 0;
+		if (out[0]) return;
+	}
+	/* launch.sh hands the output to `cat >> gba-ds.log` through a pipe (so the game never waits on the
+	 * card): the log is then gba-ds.log in the app's folder (GBADS_HOME when run from a copy, as main.c) */
+	char dir[1024] = "";
+	const char* home = getenv("GBADS_HOME");
+	if (home && home[0]) {
+		snprintf(dir, sizeof(dir), "%s", home);
+	} else {
+		ssize_t n = readlink("/proc/self/exe", dir, sizeof(dir) - 1);
+		dir[n > 0 ? n : 0] = 0;
+		char* slash = strrchr(dir, '/');
+		if (slash) *slash = 0;
+		else dir[0] = 0;
+	}
+	if (!dir[0]) return;
+	snprintf(out, size, "%s/gba-ds.log", dir);
+	if (stat(out, &st) != 0 || !S_ISREG(st.st_mode)) out[0] = 0;
 #endif
 }
 
@@ -4540,12 +4552,16 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	fseek(lf, 0, SEEK_END);
 	long n = ftell(lf), keep = 48 * 1024;
 	fseek(lf, n > keep ? n - keep : 0, SEEK_SET);
-	if (n > keep && !fgets(line, sizeof(line), lf)) line[0] = 0; /* (from the next whole line) */
-	char big[1024];
-	while (fgets(big, sizeof(big), lf)) {
+	/* whole lines, however long: a line is left out by what it says anywhere in it (fgets' 1 KB
+	 * pieces let the rest of a long line about a token through) */
+	char* big = NULL;
+	size_t bigCap = 0;
+	if (n > keep && getline(&big, &bigCap, lf) < 0) n = 0; /* (from the next whole line; nothing after it: none) */
+	while (getline(&big, &bigCap, lf) > 0) {
 		if (strstr(big, "password") || strstr(big, "token")) continue;
 		text_add(t, "%s", big);
 	}
+	free(big);
 	fclose(lf);
 }
 
@@ -4717,7 +4733,7 @@ static bool bug_report(char* out, size_t outSize) {
 		bool xok = stbi_write_png(xtmp[0], GBA_W * 3, GBA_H * 2, 4, sheet, GBA_W * 3 * 4) != 0;
 		FILE* f = fopen(xtmp[1], "wb");
 		if (f) {
-			fprintf(f, "# GBA DS live view, the last %u frames (top/bottom screen and the copies' rows; game.c update_tall)\n",
+			fprintf(f, "# GBA DS live view, the last %u frames (top/bottom screen and the copies' rows; twins.c update_tall)\n",
 			        tallLogN < TALL_LOG ? tallLogN : TALL_LOG);
 			for (unsigned i = tallLogN > TALL_LOG ? tallLogN - TALL_LOG : 0; i < tallLogN; ++i) fprintf(f, "%s\n", tallLog[i % TALL_LOG]);
 			fclose(f);
@@ -5402,7 +5418,7 @@ static int small_text_px(int s) {
 	return SDL_max(1, (SDL_min(r.w, r.h) * 3 + 384) / 768);
 }
 
-/* Messages ("RESUMED", "STATE SAVED"...): bottom left of the touchscreen (the
+/* Messages ("State saved.", "Load failed."...): bottom left of the touchscreen (the
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
 
@@ -5421,13 +5437,7 @@ static void draw_osd(void) {
 	ui_font_text(s, TF_BOLD, fx, cy, cap, osd, C_TEXT, -1);
 }
 
-/* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
- * pixels to a logo pixel (one GBA pixel each for an extracted logo),
- * centred, blended over what's there at `alpha` (255: opaque; the logo
- * alone, with nothing live to show, at half: LOGO_IDLE); with `top` (a HUD
- * above it), centred in the rows below that. A user's own logo too big
- * for that is shrunk to fit. False if there's no logo. */
-/* (logo_draw: second.c. The logo's picture comes from here: second.h's
+/* (logo_draw, the logo at its own size on a canvas (GEN-1): second.c. The logo's picture comes from here: second.h's
  * logoLoad / logoFree hooks, the player's own, a scraped or the extracted
  * logo as ui_logo_surface finds it, locked for reading) */
 static bool logo_load(LogoPic* p, int* sub) {
@@ -6486,7 +6496,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_DISPLAY, "color_correction");
 	ROW(PG_DISPLAY, "lcd_ghosting");
 	ROW(PG_DISPLAY, "smooth"); /* the scaling filter (issue #89) */
-	if (ui_logo_custom(cfg, romPath, emu.gameCode)) ROW(PG_DISPLAY, "custom_logos"); /* the game has the player's own or a scraped logo (GEN-11) */
+	if (!emu_is_gb(&emu) && ui_logo_custom(cfg, romPath, emu.gameCode)) ROW(PG_DISPLAY, "custom_logos"); /* the game has the player's own or a scraped logo (GEN-11; a Game Boy game's second screen shows none, GB-3) */
 	if (nScreens >= 2) ROW(PG_SCREENS, "swap");
 	ROW(PG_SCREENS, "single_layout");
 	ROW(PG_SCREENS, "single_size");
@@ -7117,11 +7127,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						snprintf(cfg->gbShader, sizeof(cfg->gbShader), "%s", shader_now() != SH_OFF ? "off" : "dots");
 						ui_shader(shader_now());
 						commit_current("gb_shader");
-						ui_osd("%s", shader_now() != SH_OFF ? "Shader: On" : "Shader: Off");
+						ui_osd("%s", shader_now() != SH_OFF ? tr("Shader: On") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
 						break;
 					}
 					set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
-					ui_osd("%s", shader_label(cfg->shader));
+					ui_osd("%s", tr(shader_label(cfg->shader)));
 					break;
 				}
 			}
@@ -7260,17 +7270,17 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					rows_input();
 					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
 				} else {
-				if (btn_pressed(B_DOWN)) menu_move(1);
-				if (btn_pressed(B_UP)) menu_move(-1);
-				if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
-				if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && itemSide[menuSel] >= 0) {
-					/* the other half of the row */
-					int to = btn_pressed(B_LEFT) ? 0 : 1;
-					for (int i = 0; i < nMenuItems; ++i)
-						if (itemRow[i] == itemRow[menuSel] && itemSide[i] == to) menuSel = i;
-				}
-				if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
-				else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
+					if (btn_pressed(B_DOWN)) menu_move(1);
+					if (btn_pressed(B_UP)) menu_move(-1);
+					if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
+					if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && itemSide[menuSel] >= 0) {
+						/* the other half of the row */
+						int to = btn_pressed(B_LEFT) ? 0 : 1;
+						for (int i = 0; i < nMenuItems; ++i)
+							if (itemRow[i] == itemRow[menuSel] && itemSide[i] == to) menuSel = i;
+					}
+					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+					else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
 				}
 			}
 			if (menuOpen && !wasMenu && audio) {

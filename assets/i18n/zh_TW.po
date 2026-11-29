@@ -2143,3 +2143,30 @@ msgstr "遊戲快進時不發出聲音。"
 
 msgid "Turn on fast forward first"
 msgstr "請先開啟快進"
+
+msgid "GAME COMPLETED"
+msgstr "遊戲完成"
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "已解鎖 %u / %u · %u / %u 分 · 休閒模式"
+
+msgid "%u of %u unlocked · %u of %u points · hardcore"
+msgstr "已解鎖 %u / %u · %u / %u 分 · 硬核模式"
+
+msgid "Off for Game Boy games"
+msgstr "Game Boy 遊戲不可用"
+
+msgid "Achievements aren't available for Game Boy games yet"
+msgstr "Game Boy 遊戲暫時還不能獲得成就"
+
+msgid "Load failed."
+msgstr "讀取失敗。"
+
+msgid "Shader: On"
+msgstr "濾鏡：開"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "用 GBA BIOS 儲存：請看 設定 > 系統 > GBA BIOS。"
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "未用 GBA BIOS 儲存：請在 設定 > 系統 中關掉你的 BIOS。"

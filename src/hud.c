@@ -15,6 +15,19 @@
 
 HudState hud = { .cardScore = -1, .cardAway = 1000, .sideScore = -1, .heldArmed = true };
 
+/* the steps' own counters and last values (were static in their functions,
+ * so they carried over from one game to the next: hud_setup starts them
+ * again) */
+static struct {
+	long lastLevel; /* hud_make_backdrop: the last take's brightness */
+	int lastRacing; /* hud_compose: the layout last logged (debug) */
+	int emptyFor; /* update_hud: frames of an empty HUD (hud.emptyIsOff) */
+	int darkRun; /* update_hud: frames of a dark game screen (a scene change) */
+	int goneFor; /* update_hud: frames since the HUD went */
+	bool splitting; /* update_hud: the HUD split is on in emu.c */
+	int streak; /* hud_combat_step: frames the fights' state has differed */
+} run = { .lastRacing = -1 };
+
 /* How bright each of the first 8 BG palettes is (the map's; the menus use
  * the others): games that fade the screen by scaling their palettes. */
 static void bg_pal_levels(long out[8]) {
@@ -77,9 +90,8 @@ static void hud_make_backdrop(void) {
 		long level = luma / S_MAX(drawn, 1) / 3;
 		bool good = drawn > GBA_W * GBA_H / 2 && level > 60 && !frame_is_flat(hud.hudGrab);
 		/* after a fade, only once the brightness has stopped rising */
-		static long lastLevel;
-		if (hud.hudSettle && good && labs(level - lastLevel) > 3) good = false;
-		lastLevel = level;
+		if (hud.hudSettle && good && labs(level - run.lastLevel) > 3) good = false;
+		run.lastLevel = level;
 		hud.hudSettle = !good; /* (a poor take: the next must also hold steady) */
 		hud.hudRegrab = good ? 0 : hud.hudFrames + (hud.hudSettle ? 5 : 30);
 		if (sec.debug) fprintf(stderr, "frame %llu: backdrop taken: %ld%% drawn, brightness %ld%s\n", (unsigned long long) sec.frame,
@@ -95,7 +107,6 @@ static void hud_make_backdrop(void) {
 		hud.hooks.saveBmp(hud.hudGrab, GBA_W, GBA_H, path);
 		fprintf(stderr, "frame %llu: backdrop from %d rows (%s)\n", (unsigned long long) sec.frame, h, path);
 	}
-	if (!hud.hudBackValid) return;
 	/* where the layers drew nothing: black, not the 'nothing here' colour */
 	uint32_t clear = emu_hud_clear();
 	for (int i = 0; i < GBA_W * GBA_H; ++i) {
@@ -192,8 +203,6 @@ static int rule_count(const SpriteRule* r, int max) {
 	return n;
 }
 
-/* The second screen from this frame's HUD (hudPx). While racing, the turn
- * sign goes back onto the game picture and the map is drawn larger. */
 /* A sprite with this tile (the 1D character number) is shown */
 static bool oam_has_tile(int tile) {
 	for (int i = 0; i < 128; ++i) {
@@ -402,15 +411,14 @@ static void map_hold_update(const typeof(hud.hudProf->hud)* h, uint32_t clear) {
 	}
 }
 
+/* The second screen from this frame's HUD (hudPx). While racing, the turn
+ * sign goes back onto the game picture and the map is drawn larger. */
 static void hud_compose(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	uint32_t clear = emu_hud_clear();
 	bool racing = !hud.hudScene && memprobes_match(h->layout, 4, sec.emu);
-	{
-		static int lastRacing = -1;
-		if (sec.debug && racing != lastRacing) fprintf(stderr, "frame %llu: HUD layout %s\n", (unsigned long long) sec.frame, racing ? "racing" : "plain");
-		lastRacing = racing;
-	}
+	if (sec.debug && racing != run.lastRacing) fprintf(stderr, "frame %llu: HUD layout %s\n", (unsigned long long) sec.frame, racing ? "racing" : "plain");
+	run.lastRacing = racing;
 	/* the map's box: grown over the race's first frames, then kept */
 	if (racing && h->map.x1 && (hud.hudFrames <= 8 || h->mapAt.scale)) {
 		for (int y = h->map.y0; y <= h->map.y1; ++y) {
@@ -609,7 +617,7 @@ static void hud_compose(void) {
 			if ((c & 0xFFFFFF) == clear) continue;
 			int nx = x, ny = y;
 			bool toGame = false;
-			for (int m = 0; m < HUD_MOVES; ++m) {
+			for (int m = 0; moves && m < HUD_MOVES; ++m) {
 				const HudMove* mv = &moves[m];
 				if (moving[m] && x >= mv->x0 && x <= mv->x1 && y >= mv->y0 && y <= mv->y1) {
 					nx = x + moveDx[m], ny = y + moveDy[m];
@@ -927,15 +935,14 @@ void update_hud(void) {
 		}
 	} else if (hud.hudOn && race) {
 		/* hud.emptyIsOff: nothing drawn for 20 frames: the logo */
-		static int emptyFor;
 		bool empty = false;
 		if (h->emptyIsOff) {
 			uint32_t clear = emu_hud_clear();
 			empty = true;
 			for (int i = 0; i < GBA_W * GBA_H && empty; ++i) empty = (hud.hudPx[i] & 0xFFFFFF) == clear;
-			emptyFor = empty ? emptyFor + 1 : 0;
+			run.emptyFor = empty ? run.emptyFor + 1 : 0;
 		}
-		if (h->emptyIsOff && emptyFor >= 20) {
+		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
 		} else if (h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) {
@@ -1001,11 +1008,10 @@ void update_hud(void) {
 		/* (nothing split off: only the logo behind the map picture, as
 		 * for Fire Emblem and Final Fantasy Tactics Advance; no second
 		 * renderer) */
-		static bool splitting;
 		bool some = mask || nObjs || h->band;
 		if (alt != hud.hudAlt && h->alt.rows) emu_hud_rows(alt ? h->alt.rows : h->rows);
-		if (some || splitting) emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);
-		splitting = race && some;
+		if (some || run.splitting) emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);
+		run.splitting = race && some;
 		if (race && some) emu_hud_copy(sec.emu, cardObjs); /* (the card stays on the game screen too) */
 		hud.hudCard = card;
 		if (sec.debug && race && alt != hud.hudAlt) fprintf(stderr, "frame %llu: HUD on its other layer%s\n", (unsigned long long) sec.frame, alt ? "" : ": off");
@@ -1077,33 +1083,31 @@ void update_hud(void) {
 	/* a scene change: the game fades to black (or white) and back (to
 	 * another map, or the same one elsewhere); once the picture's back,
 	 * take the scene again (retried until its brightness settles) */
-	static int darkRun;
 	if (h->mapCnt) {
 		bool dark = frame_is_flat(sec.emu->fb);
 		if (dark) {
-			++darkRun;
+			++run.darkRun;
 		} else {
-			if (darkRun >= 6 && hud.hudBackValid) {
+			if (run.darkRun >= 6 && hud.hudBackValid) {
 				if (sec.debug) fprintf(stderr, "frame %llu: faded in: the backdrop again\n", (unsigned long long) sec.frame);
 				if (hud.hudOn) hud.hudRegrab = hud.hudFrames + 10;
 				hud.hudSettle = true;
 				hud.hudMapSum = 0; /* (and when the HUD comes back on) */
 			}
-			darkRun = 0;
+			run.darkRun = 0;
 		}
 	}
 	/* menus: the logo (or the map), once it's been gone for a third of a
 	 * second (not for a moment between rooms); no keep probes: never kept */
-	static int goneFor;
 	/* (not while the game screen is blank between scenes: the second
 	 * screen stays as dark, or as white, as the fade left it) */
 	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
 	            !(h->mapCnt && frame_is_flat(sec.emu->fb));
-	goneFor = gone ? goneFor + 1 : 0;
-	if (goneFor >= 20) {
+	run.goneFor = gone ? run.goneFor + 1 : 0;
+	if (run.goneFor >= 20) {
 		hud.hudShown = false;
 		hud.hudHeldOk = false;
-		goneFor = 0;
+		run.goneFor = 0;
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
 	}
 }
@@ -1302,6 +1306,14 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.mapTitleN = 0;
 	hud.hudBackValid = false;
 	hud.hudRegrab = 0;
+	/* (and what carried over from the game played before: its card's logo, its kept picture and number,
+	 * the card's and the onWith sprite's timing, the kept effect layers, the steps' counters) */
+	hud.cardLogoMade = false;
+	hud.heldArmed = true, hud.heldN = 0, hud.heldNumW = 0;
+	hud.cardTaken = false, hud.cardPreFor = 0, hud.cardAway = 1000;
+	hud.onWithAt = 0;
+	hud.hudKeep = 0;
+	run = (typeof(run)) { .lastRacing = -1 };
 }
 
 /* A game with fights shown as their own picture (profile .combat), once a
@@ -1309,18 +1321,17 @@ void hud_setup(const MapProfile* lp, int screens) {
  * logoAlways), and fights on or off after a few frames of it, not on one odd
  * frame. (Was inline in game.c's frame loop.) */
 void hud_combat_step(void) {
-		/* a fight: after a few frames of it, not on one odd frame */
-		static int streak;
-		hud.combatInGame = hud.combatProf->hud.on[0].addr && memprobes_match(hud.combatProf->hud.on, 1, sec.emu);
-		if ((hud.combatInGame || hud.combatProf->hud.logoAlways) && hud.combatProf->hud.logoUnder && !hud.combatMade) make_combat_canvas();
-		bool c = memprobes_match(hud.combatProf->combat, 2, sec.emu) ||
-		         (hud.combatProf->combatOr[0].addr && memprobes_match(hud.combatProf->combatOr, 2, sec.emu));
-		streak = c != hud.combatOn ? streak + 1 : 0;
-		if (streak >= 3) {
-			hud.combatOn = c;
-			streak = 0;
-			if (hud.combatOn && !hud.combatMade) make_combat_canvas();
-			fprintf(stderr, "frame %llu: fight %s (the second screen's logo %s)\n", (unsigned long long) sec.frame, hud.combatOn ? "on" : "off",
-			        hud.combatOn ? "up" : "gone");
-		}
+	/* a fight: after a few frames of it, not on one odd frame */
+	hud.combatInGame = hud.combatProf->hud.on[0].addr && memprobes_match(hud.combatProf->hud.on, 1, sec.emu);
+	if ((hud.combatInGame || hud.combatProf->hud.logoAlways) && hud.combatProf->hud.logoUnder && !hud.combatMade) make_combat_canvas();
+	bool c = memprobes_match(hud.combatProf->combat, 2, sec.emu) ||
+	         (hud.combatProf->combatOr[0].addr && memprobes_match(hud.combatProf->combatOr, 2, sec.emu));
+	run.streak = c != hud.combatOn ? run.streak + 1 : 0;
+	if (run.streak >= 3) {
+		hud.combatOn = c;
+		run.streak = 0;
+		if (hud.combatOn && !hud.combatMade) make_combat_canvas();
+		fprintf(stderr, "frame %llu: fight %s (the second screen's logo %s)\n", (unsigned long long) sec.frame, hud.combatOn ? "on" : "off",
+		        hud.combatOn ? "up" : "gone");
+	}
 }
