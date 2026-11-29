@@ -29,8 +29,3 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 to G
 ## Not covered yet
 
 - Each release has one moment of play, its pause screen (both pages, MF-6) and the file menu; the USA release also a Navigation Room's briefing (MF-6). Boss fights, an SA-X chase, Europe's and Japan's briefings and the ending haven't been run.
-
-## For the merge
-
-- Changelog (v1.6.7, What's new): "Metroid Fusion: while the game is paused, the second screen shows the pause screen's other page: the Status while the game shows the map, and the map while it shows the Status. A Navigation Room's briefing gets the Status too. Thanks to xXJSONDeruloXx (pull request #119)."
-- Wiki (`wiki/Supported-games.md`): the table row's second-screen column "map; paused, the pause screen's other page (the Status or the map)", and in "Metroid: Zero Mission and Metroid Fusion" a bullet: "**Fusion, paused:** the second screen shows the pause screen's other page: the Status while the game shows the map, the map while it shows the Status. A Navigation Room's briefing shows the Status."

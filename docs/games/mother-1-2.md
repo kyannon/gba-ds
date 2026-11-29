@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `A2UJ` entry (the compilation's menus and MOTHER 2: the logo) and its `pick`, which switches to the `A2U1` variant while MOTHER runs (`m1_compose`) |
 | Tests | `tests/regress/mother-1-2.json` (`tools/regress.py mother-1-2`) |
 | Toggle | `pages`: the party's members on MOTHER's Status (M12-5); `views`, `ONPRESS`: MOTHER's map (M12-4) and its Status (M12-5), the one the game doesn't show · GEN-14 |
-| Status | supported (merged Nov 29, 2026, v1.6.7) |
+| Status | supported (merged Nov 29, 2026, v1.7) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mother-1-2`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
