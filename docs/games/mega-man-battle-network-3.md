@@ -6,7 +6,7 @@
 | Dumps | `A3XE` cartridge `c0c780f9` (tested), Virtual Console `edd7106e` (tested) · `A6BE` cartridge `0be4410a` (tested), Virtual Console `f1c5ac80` (tested) · `A3XP` cartridge `1f036cba` (tested), Virtual Console `3213fc2d` (tested) · `A6BP` cartridge `23d0a981` (tested), Virtual Console `d9f1440b` (tested) · `A6BJ` cartridge `1c57724e` (tested), Rev 1 `e48e6bc9` (tested), Rev 1, Virtual Console `47ccb9b8` · `A3XJ` Promo `1f13c41f` (tested), Rev 1 `fd57493b` (tested), Rev 1, Virtual Console `93e89735` |
 | Profile | `src/profiles.c`: the `A3XE` entry (`mmbn3_compose`; the net's maps shared with Mega Man Battle Network and its sequel, `mmbn_live_view`, addresses in `mmbnNet`); variants `A6BE`, `A6BP` (`mmbn3_white`: their logo), `A3XP`, `A6BJ` (`mmbn3_jpn`), `A3XJ` (`mmbn3_jpn_black`) |
 | Tests | `tests/regress/mega-man-battle-network-3.json` (`tools/regress.py mega-man-battle-network-3`) |
-| Status | supported (merged Nov 29, 2026, v1.6.7) |
+| Status | supported (merged Nov 29, 2026, v1.7) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mega-man-battle-network-3`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

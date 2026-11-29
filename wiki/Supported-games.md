@@ -55,7 +55,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; on the net, a map of the area | |
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
-| Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map | Color improvement (USA) |
+| Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
@@ -592,6 +592,7 @@ Known issues: boss battles, Hard mode and link-cable net battles haven't been tr
   - Fusion's "A OBJECTIVE" prompt and its row of ticked item icons are left out, and the map grid behind them rebuilt;
   - Zero Mission's corner minimap gives way to the map underneath, with its "SELECT / CHANGE AREAS" prompt covered by a piece of the bezel;
   - the coloured plates are recoloured to the frame's greys so they don't stand out.
+- **Fusion, paused:** the second screen shows the pause screen's other page: the Status while the game shows the map, the map while it shows the Status. A Navigation Room's briefing shows the Status.
 - The European versions' label erasing was checked in English and German.
 - Zero Mission's colour patches (Color improvement v1 and v2) work on their own; with another patch on as well, its map may not come up.
 
