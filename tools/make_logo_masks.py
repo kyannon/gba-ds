@@ -595,13 +595,30 @@ def crv(a):
     return comps(logo, 30)
 
 
+def m12(a):
+    """MOTHER 1+2 (Japan; the English translation's title is the same): the
+    MOTHER 1+2 lettering with its globe and (R), painted into the title's
+    red with it (one layer): every pixel but the red and its darker edge
+    (DE2908, BD2108), down to row 60 (not the copyright line); the red
+    inside the R, the (R) and between the letters goes too, and specks
+    under 16 pixels."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = np.zeros(r.shape, bool)
+    for c in ((0xDE, 0x29, 0x08), (0xBD, 0x21, 0x08)):
+        red |= (abs(r - c[0]) + abs(g - c[1]) + abs(b - c[2])) < 20
+    keep = ~red & ~(r > g + 40)
+    keep[60:] = False
+    return comps(keep, 16)
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
          ("VR3", vr3), ("VR3J", vr3), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
-         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv))
+         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
+         ("M12", m12))
 
 
 def runs(mask):

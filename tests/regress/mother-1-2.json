@@ -1,0 +1,1195 @@
+{
+ "game": "MOTHER 1+2",
+ "rules": "docs/games/mother-1-2.md",
+ "cases": [
+  {
+   "id": "m12-logo",
+   "kind": "logo",
+   "rom": "A2UJ",
+   "desc": "the title's MOTHER 1+2 lettering and globe, without its red, the ® or the copyright line",
+   "rules": [
+    "M12-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "m12-logo-en101",
+   "kind": "logo",
+   "rom": "A2UJ+en101",
+   "desc": "the same lettering on the English translation v1.01, past its title card",
+   "rules": [
+    "M12-1",
+    "M12-11"
+   ],
+   "checks": []
+  },
+  {
+   "id": "m12-jp-title",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-title.ss",
+   "desc": "the compilation's title (MOTHER 1+2, ©2003 Nintendo)",
+   "rules": [
+    "M12-2",
+    "M12-1"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-2",
+     "what": "the compilation's own profile",
+     "type": "log",
+     "match": "logo only: MOTHER 1.2"
+    },
+    {
+     "rule": "M12-2",
+     "what": "not MOTHER's",
+     "type": "no_log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-2",
+     "what": "no captures",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-2",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-pick",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-pick.ss",
+   "desc": "the game picker (\"Which game?\"), MOTHER in front",
+   "rules": [
+    "M12-2"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-2",
+     "what": "the compilation's own profile",
+     "type": "log",
+     "match": "logo only: MOTHER 1.2"
+    },
+    {
+     "rule": "M12-2",
+     "what": "not MOTHER's",
+     "type": "no_log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-2",
+     "what": "no captures",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-2",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-en-splash",
+   "rom": "A2UJ+en101",
+   "state": "mother-1-2/en-splash.ss",
+   "desc": "the translation's title card, before the Nintendo logo",
+   "rules": [
+    "M12-2",
+    "M12-11"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-2",
+     "what": "the compilation's own profile",
+     "type": "log",
+     "match": "logo only: MOTHER 1.2"
+    },
+    {
+     "rule": "M12-2",
+     "what": "not MOTHER's",
+     "type": "no_log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-2",
+     "what": "no captures",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-2",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m2-start",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m2-start.ss",
+   "desc": "MOTHER 2 picked: its Nintendo logo",
+   "rules": [
+    "M12-3"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-3",
+     "what": "the compilation's own profile",
+     "type": "log",
+     "match": "logo only: MOTHER 1.2"
+    },
+    {
+     "rule": "M12-3",
+     "what": "not MOTHER's",
+     "type": "no_log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-3",
+     "what": "no captures",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-3",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m2-saturn",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m2-saturn.ss",
+   "desc": "MOTHER 2, walking about in Saturn Valley",
+   "rules": [
+    "M12-3"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-3",
+     "what": "the compilation's own profile",
+     "type": "log",
+     "match": "logo only: MOTHER 1.2"
+    },
+    {
+     "rule": "M12-3",
+     "what": "not MOTHER's",
+     "type": "no_log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-3",
+     "what": "no captures",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-3",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m2-cave",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m2-cave.ss",
+   "desc": "MOTHER 2, walking about in the Cave of the Past",
+   "rules": [
+    "M12-3"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-3",
+     "what": "the compilation's own profile",
+     "type": "log",
+     "match": "logo only: MOTHER 1.2"
+    },
+    {
+     "rule": "M12-3",
+     "what": "not MOTHER's",
+     "type": "no_log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-3",
+     "what": "no captures",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-3",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-title",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-title.ss",
+   "desc": "MOTHER picked: its own title (MOTHER, ©1989)",
+   "rules": [
+    "M12-12",
+    "M12-2"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-12",
+     "what": "MOTHER's profile",
+     "type": "log",
+     "match": "now A2U1"
+    },
+    {
+     "rule": "M12-12",
+     "what": "no picture before the game",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-12",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-podunk",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-podunk.ss",
+   "desc": "MOTHER, walking about in Podunk outside Ninten's house: the map, the green arrow at MY HOME",
+   "rules": [
+    "M12-4",
+    "M12-9"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-4",
+     "what": "the map was taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-house",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-house.ss",
+   "desc": "MOTHER, in Ninten's house (no map): the Status of the three, a page each",
+   "rules": [
+    "M12-5",
+    "M12-9"
+   ],
+   "shots": {
+    "first": 60,
+    "second": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-5",
+     "what": "three pages",
+     "type": "log",
+     "match": "map updated \\(3 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "M12-5",
+     "what": "the next member's page",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-status-open",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-status-open.ss",
+   "desc": "MOTHER, the Status open in the game in the house: the Status pages as walking about",
+   "rules": [
+    "M12-6"
+   ],
+   "shots": {
+    "first": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-6",
+     "what": "three pages",
+     "type": "log",
+     "match": "map updated \\(3 frame\\(s\\) 300 apart"
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-command",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-command.ss",
+   "desc": "MOTHER, the command menu (A) open in the house: the Status pages as walking about",
+   "rules": [
+    "M12-6"
+   ],
+   "shots": {
+    "first": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-6",
+     "what": "three pages",
+     "type": "log",
+     "match": "map updated \\(3 frame\\(s\\) 300 apart"
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-map-open",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-map-open.ss",
+   "desc": "MOTHER, the map open in the game in Podunk: the map, as walking about",
+   "rules": [
+    "M12-6",
+    "M12-4"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-6",
+     "what": "the map was taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-talk",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-talk.ss",
+   "desc": "MOTHER, L at the phone in the house (\"Ninten picked up the receiver.\"): no picture taken",
+   "rules": [
+    "M12-7"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-7",
+     "what": "no picture in a conversation",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-7",
+     "what": "the logo stays (no picture yet)",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-talk-stays",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-house.ss",
+   "desc": "the Status shown, then the phone state loaded: the same page stays",
+   "rules": [
+    "M12-7"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:mother-1-2/jp-m1-talk.ss"
+    ]
+   ],
+   "shots": {
+    "before": 380,
+    "after": 460
+   },
+   "checks": [
+    {
+     "rule": "M12-7",
+     "what": "not sent back to the logo",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    },
+    {
+     "rule": "M12-7",
+     "what": "the same page stays",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-battle",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-battle.ss",
+   "desc": "MOTHER, a battle with a snake east of Podunk: the logo",
+   "rules": [
+    "M12-8"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-8",
+     "what": "no picture in a battle",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-8",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-battle-starts",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-podunk.ss",
+   "desc": "the map shown, then the battle loaded: the logo",
+   "rules": [
+    "M12-8"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:mother-1-2/jp-m1-battle.ss"
+    ]
+   ],
+   "shots": {
+    "before": 380,
+    "after": 460
+   },
+   "checks": [
+    {
+     "rule": "M12-8",
+     "what": "the pictures dropped",
+     "type": "log",
+     "match": "second screen back to the logo"
+    },
+    {
+     "rule": "M12-8",
+     "what": "the map gone",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-room",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-house.ss",
+   "desc": "the Status shown, then Podunk loaded: its map at once",
+   "rules": [
+    "M12-4"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:mother-1-2/jp-m1-podunk.ss"
+    ]
+   ],
+   "shots": {
+    "before": 380,
+    "after": 420
+   },
+   "checks": [
+    {
+     "rule": "M12-4",
+     "what": "the map, not the Status",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-switch",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-house.ss",
+   "desc": "MOTHER's Status shown, then the game picker loaded: back to the compilation's profile and the logo",
+   "rules": [
+    "M12-12"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:mother-1-2/jp-pick.ss"
+    ]
+   ],
+   "shots": {
+    "before": 380,
+    "after": 480
+   },
+   "checks": [
+    {
+     "rule": "M12-12",
+     "what": "back to the compilation's profile",
+     "type": "log",
+     "match": "now A2UJ"
+    },
+    {
+     "rule": "M12-12",
+     "what": "the Status gone",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-toggle-view",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-podunk.ss",
+   "desc": "the toggle on, in Podunk: HOME + A shows the Status (taken on the press); the next presses turn its pages; after the last, the map comes back",
+   "rules": [
+    "GEN-14",
+    "M12-10"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     1000,
+     "HOME+A"
+    ],
+    [
+     1004,
+     "-"
+    ],
+    [
+     1100,
+     "HOME+A"
+    ],
+    [
+     1104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "after": 800,
+    "page2": 950,
+    "back": 1290
+   },
+   "checks": [
+    {
+     "rule": "M12-10",
+     "what": "the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "M12-10",
+     "what": "the next page",
+     "type": "differs",
+     "a": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "page2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "M12-10",
+     "what": "the map again after the last page",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-toggle-nomap",
+   "rom": "A2UJ",
+   "state": "mother-1-2/jp-m1-house.ss",
+   "desc": "the toggle on, in the house (no map): HOME + A turns to the next party member",
+   "rules": [
+    "GEN-14",
+    "M12-10"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     200,
+     "HOME+A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 190,
+    "after": 260
+   },
+   "checks": [
+    {
+     "rule": "M12-10",
+     "what": "the next member",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "M12-10",
+     "what": "a page turn, not a view",
+     "type": "no_log",
+     "match": "toggle: view"
+    }
+   ]
+  },
+  {
+   "id": "m12-en-m1-house",
+   "rom": "A2UJ+en101",
+   "state": "mother-1-2/en-m1-house.ss",
+   "desc": "the translation, in Ninten's house: the Status in English, three pages",
+   "rules": [
+    "M12-11",
+    "M12-5"
+   ],
+   "shots": {
+    "first": 60,
+    "second": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-11",
+     "what": "three pages",
+     "type": "log",
+     "match": "map updated \\(3 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "M12-11",
+     "what": "the next member's page",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "M12-11",
+     "what": "the mod, known and tested",
+     "type": "log",
+     "match": "ROM: CRC32 7b1ff152, a mod GBA DS is tested on"
+    }
+   ]
+  },
+  {
+   "id": "m12-en-m1-adam",
+   "rom": "A2UJ+en101",
+   "state": "mother-1-2/en-m1-adam.ss",
+   "desc": "the translation, Ninten (Lv 11) with Pippi following, indoors: the Status, one page (Pippi has none)",
+   "rules": [
+    "M12-11",
+    "M12-5"
+   ],
+   "shots": {
+    "first": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-11",
+     "what": "one page",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "m12-en-m1-podunk",
+   "rom": "A2UJ+en101",
+   "state": "mother-1-2/en-m1-podunk.ss",
+   "desc": "the translation, in Podunk: the map",
+   "rules": [
+    "M12-11",
+    "M12-4"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-11",
+     "what": "the map was taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "m12-en-m1-battle",
+   "rom": "A2UJ+en101",
+   "state": "mother-1-2/en-m1-battle.ss",
+   "desc": "the translation, a battle: the logo",
+   "rules": [
+    "M12-11",
+    "M12-8"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "M12-8",
+     "what": "no picture in a battle",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "M12-8",
+     "what": "the logo stays",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "m12-jp-m1-house-patch-en101",
+   "rom": "A2UJ",
+   "state": "mother-1-2/en-m1-house.ss",
+   "patch": "Mother_1+2_EN_v1.01.ips",
+   "desc": "the translation's IPS beside the Japanese ROM: known, and the Status as on the patched ROM",
+   "rules": [
+    "M12-11",
+    "GEN-9"
+   ],
+   "shots": {
+    "first": 60
+   },
+   "checks": [
+    {
+     "rule": "M12-11",
+     "what": "three pages",
+     "type": "log",
+     "match": "map updated \\(3 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "M12-11",
+     "what": "the mod, known and tested",
+     "type": "log",
+     "match": "ROM: CRC32 7b1ff152, a mod GBA DS is tested on"
+    }
+   ]
+  }
+ ]
+}
