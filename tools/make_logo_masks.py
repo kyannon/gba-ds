@@ -595,13 +595,59 @@ def crv(a):
     return comps(logo, 30)
 
 
+def _mmbn4(a, below):
+    """Mega Man Battle Network 4 (USA, Europe): the lettering on the title's
+    streaked backdrop, the same layer. The backdrop's colours are the ones at
+    the picture's edges and from row `below` down (under the lettering);
+    reached from the edges through them, they're clear, the lettering's own
+    outline (colours the backdrop doesn't have) stopping them. The shine
+    running over the lettering stays inside it."""
+    k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    ref = np.zeros(k.shape, bool)
+    ref[below:, :] = True
+    ref[:, :4] = ref[:, -4:] = ref[:3, :] = True
+    bg = np.isin(k, np.unique(k[ref]))
+    m = _from_edges(bg)
+    # the backdrop closed in by the lettering (Europe's, between NETWORK
+    # and the 4): patches of its colours of 8 pixels or more
+    lab, n = ndimage.label(m & bg)
+    sizes = ndimage.sum(m & bg, lab, range(1, n + 1))
+    return m & ~np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz >= 8])
+
+
+def mmbn4_usa(a):
+    """Mega Man Battle Network 4: Red Sun and Blue Moon (USA)."""
+    return _mmbn4(a, 118)
+
+
+def mmbn4_eur(a):
+    """Mega Man Battle Network 4: Red Sun and Blue Moon (Europe: the
+    lettering laid out its own way, the TM at its top right)."""
+    return _mmbn4(a, 125)
+
+
+def mmbn4_jpn(a):
+    """Rockman EXE 4: Tournament Red Sun and Blue Moon (Japan): the lettering
+    with the emblem's ring behind it, on a gradient (one colour a row, two
+    where it turns): a pixel is backdrop when its colour is one of the
+    picture's edge columns' within two rows of it."""
+    k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    bg = np.zeros(k.shape, bool)
+    cols = list(range(4)) + list(range(W - 4, W))
+    for y in range(H):
+        bg[y] = np.isin(k[y], np.unique(k[max(0, y - 2):y + 3][:, cols]))
+    return _from_edges(bg)
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
          ("VR3", vr3), ("VR3J", vr3), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
-         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv))
+         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
+         ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
+         ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn))
 
 
 def runs(mask):

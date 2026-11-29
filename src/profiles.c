@@ -5596,6 +5596,130 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Mega Man Battle Network 4
+ *
+ * Red Sun and Blue Moon (docs/games/mega-man-battle-network-4.md). Walking
+ * about, in the real world and on the net, the second screen is the PET's
+ * MegaMan screen with START's ZENNY and BUG FRAG boxes where its message box
+ * was (MMBN4-2): mmbn4_compose on the shadow core, START's menu opened and
+ * its boxes taken, then the MegaMan screen: its top (rows 0-99) drawn with
+ * BG1, BG2 and the sprites left of x 200 (the souls' emblems and MegaMan,
+ * not the arrow to the next page), the rest with BG1 and BG2 alone (the
+ * grid the game draws under the message box, BG3), the two boxes put on
+ * that grid. Kept through battles (MMBN4-4). The world's block (HP, the
+ * area, the money) moves in RAM (an anti-cheat shift), so it's read through
+ * its pointer in the game's toolkit: mmbn4_virt. Every release has the same
+ * RAM addresses; Red Sun's PET is red, Blue Moon's purple (the probes are
+ * colours both share). */
+#define MMBN4_MODE 0x0200A7E0   /* 0 title, 4 walking about, 8 battle, 0x18 game over, 0x1C a PET screen */
+#define MMBN4_WORLDP 0x02009EB0 /* the toolkit's pointer to the world (+4 area, +0x20 HP, +0x22 its maximum, +0x74 money) */
+#define MMBN4_SMENU 0x0200F770  /* START's menu: state (+0, 4 open), cursor (+4, 3 MegaMan) */
+#define MMBN4_PET 0x0200A450    /* the PET's screens: which (+0, 0x0C MegaMan), step (+1, 4 open) */
+#define MMBN4_V_HP 0xF0000040   /* HP and its maximum (a word) */
+#define MMBN4_V_AREA 0xF0000041 /* the area and sub-area */
+#define MMBN4_V_MONEY 0xF0000042
+#define MMBN4_TOP 100           /* the MegaMan screen's rows kept whole (its message box from row 94 is BG3) */
+#define MMBN4_OBJ_X 200         /* its sprites left of this (the arrow to the next page is at x 225-230) */
+/* START's boxes (sprites): x 133-220 with the shadow to 222; ZENNY rows
+ * 61-88, BUG FRAG 90-117, each with its shadow row below */
+#define MMBN4_BOX_X 133
+#define MMBN4_BOX_W 90
+#define MMBN4_BOX_H 29
+#define MMBN4_ZENNY_Y 61
+#define MMBN4_BUG_Y 90
+/* where they go: under the HP box (from x 20) and under the buster's box
+ * (its outline at x 228), in the middle of the grid's rows 96-153 */
+#define MMBN4_ZENNY_TO_X 20
+#define MMBN4_BUG_TO_X 141
+#define MMBN4_BOXES_TO_Y 110
+static const Probe mmbn4Panel[8] = { { 22, 18, 0x4A637B }, { 98, 29, 0x4A637B }, { 120, 30, 0xF7FFF7 }, { 120, 60, 0xF7FFF7 },
+                                     { 120, 85, 0xF7FFF7 }, { 140, 16, 0xF7FFF7 }, { 0, 50, 0x292929 }, { 239, 50, 0x292929 } };
+static const Probe mmbn4Boxes[8] = { { 133, 61, 0xF7FFF7 }, { 220, 61, 0xF7FFF7 }, { 133, 88, 0xF7FFF7 }, { 220, 88, 0xF7FFF7 },
+                                     { 133, 90, 0xF7FFF7 }, { 220, 117, 0xF7FFF7 }, { 180, 61, 0xF7FFF7 }, { 180, 117, 0xF7FFF7 } };
+
+static uint32_t mmbn4_world(Emu* e) {
+	uint32_t p = emu_read32(e, MMBN4_WORLDP);
+	return p >= 0x02000000 && p < 0x0203FF00 ? p : 0;
+}
+static uint32_t mmbn4_virt(Emu* e, uint32_t addr) {
+	uint32_t w = mmbn4_world(e);
+	if (!w) return 0;
+	if (addr == MMBN4_V_HP) return emu_read32(e, w + 0x20);
+	if (addr == MMBN4_V_AREA) return emu_read16(e, w + 4);
+	if (addr == MMBN4_V_MONEY) return emu_read32(e, w + 0x74);
+	return 0;
+}
+static bool mmbn4_megaman_up(Emu* s) {
+	return emu_read8(s, MMBN4_MODE) == 0x1C && emu_read8(s, MMBN4_PET) == 0x0C && emu_read8(s, MMBN4_PET + 1) == 4;
+}
+/* one of START's boxes onto the picture: the box, then its shadow (2
+ * pixels right of it from its third row, a row below it from its third
+ * column), the menu's own colour beside the shadow left out */
+static void mmbn4_box(uint32_t* out, const uint32_t* menu, int fromY, int toX, int toY) {
+	for (int r = 0; r < MMBN4_BOX_H; ++r)
+		for (int c = 0; c < MMBN4_BOX_W; ++c) {
+			bool box = c < MMBN4_BOX_W - 2 && r < MMBN4_BOX_H - 1;
+			bool shadow = (c >= MMBN4_BOX_W - 2 && r >= 2) || (r == MMBN4_BOX_H - 1 && c >= 2);
+			if (box || shadow) out[(toY + r) * GBA_W + toX + c] = menu[(fromY + r) * GBA_W + MMBN4_BOX_X + c] | 0xFF000000;
+		}
+}
+static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "not a GBA screen";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	if (emu_read8(s, MMBN4_MODE) != 4) return "not walking about";
+	mmbn_tap(s, K_START);
+	int f = 0;
+	while (f < 40 && emu_read8(s, MMBN4_SMENU) != 4) emu_frame_blind(s, 0), ++f;
+	if (emu_cancelled(s)) return "called off";
+	if (emu_read8(s, MMBN4_SMENU) != 4) return "START opened nothing";
+	/* (its boxes slide in: until their outlines are in place) */
+	for (f = 0; f < 30; ++f) {
+		aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+		if (som_probes(s, mmbn4Boxes, 8, 8, 8)) break;
+	}
+	if (!som_probes(s, mmbn4Boxes, 8, 8, 8)) return "no money box";
+	static uint32_t menu[GBA_W * GBA_H];
+	memcpy(menu, s->fb, sizeof(menu));
+	for (int i = 0; i < 10 && emu_read8(s, MMBN4_SMENU + 4) != 3; ++i)
+		mmbn_tap(s, emu_read8(s, MMBN4_SMENU + 4) < 3 ? K_DOWN : K_UP);
+	if (emu_read8(s, MMBN4_SMENU + 4) != 3) return "MegaMan not reached in the menu";
+	mmbn_tap(s, K_A);
+	f = 0;
+	while (f < 90 && !mmbn4_megaman_up(s)) emu_frame_blind(s, 0), ++f;
+	if (emu_cancelled(s)) return "called off";
+	if (!mmbn4_megaman_up(s)) return "the MegaMan screen didn't open";
+	for (f = 0; f < 30; ++f) {
+		aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+		if (som_probes(s, mmbn4Panel, 8, 8, 8)) break;
+	}
+	if (!som_probes(s, mmbn4Panel, 8, 8, 8)) return "not the MegaMan screen";
+	aw_run(s, 0, 4); /* (its values printed) */
+	if (emu_cancelled(s)) return "called off";
+	/* the screen without its message box (BG3) or sprites, then its top
+	 * with the sprites (the layers take effect as the display registers
+	 * are loaded) */
+	static uint8_t tmp[0x80000];
+	if (emu_state_size(s) > sizeof(tmp) || !emu_state_save(s, tmp)) return "state save failed";
+	emu_layers(s, 0x06);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	memcpy(out, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+	emu_layers(s, 0x16);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	for (int y = 0; y < MMBN4_TOP; ++y)
+		for (int x = 0; x < MMBN4_OBJ_X; ++x) out[y * GBA_W + x] = s->fb[y * GBA_W + x];
+	emu_layers(s, 0x1F);
+	emu_state_load(s, tmp); /* every layer back on */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000;
+	mmbn4_box(out, menu, MMBN4_ZENNY_Y, MMBN4_ZENNY_TO_X, MMBN4_BOXES_TO_Y);
+	mmbn4_box(out, menu, MMBN4_BUG_Y, MMBN4_BUG_TO_X, MMBN4_BOXES_TO_Y);
+	return NULL;
+}
+
 /* ------------------------------ Harry Potter and the Prisoner of Azkaban
  *
  * Walking about, the second screen is the party's summary from START's
@@ -12877,6 +13001,30 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 420, .layers = 0x8, .maxY = 112, .edgeClear = { 0x006B00, 0x52B500, 0x84D600, 0xCEFF00 } },
 	},
 	{
+		/* Mega Man Battle Network 4: Red Sun (USA; Blue Moon, Europe's and
+		 * Japan's Rockman EXE 4: variants). Walking about, in the real world
+		 * and on the net, the PET's MegaMan screen with START's ZENNY and
+		 * BUG FRAG boxes (mmbn4_compose, MMBN4-2), kept through battles
+		 * (MMBN4-4) */
+		.codes = { "B4WE" },
+		.title = "Mega Man Battle Network 4",
+		.compose = mmbn4_compose,
+		.virt = mmbn4_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* walking about (scenes too: START opens nothing there, the last
+		 * picture stays, MMBN4-3) */
+		.live = { { MMBN4_MODE, 0xFF, 4, 1 } },
+		/* the title, game over (0x18): the logo, the status forgotten
+		 * (MMBN4-1); in a battle the status from before it stays (MMBN4-4) */
+		.menu = { { MMBN4_MODE, 0xFF, 0, 1, true, 0x18 } },
+		/* HP and its maximum, the area, the money: taken again at once (MMBN4-2) */
+		.room = { { MMBN4_V_HP, 0, 0, 4 }, { MMBN4_V_AREA, 0, 0, 4 }, { MMBN4_V_MONEY, 0, 0, 4 } },
+		/* the title's lettering, cut out of its backdrop (the same layer)
+		 * along its outline: each release its own mask */
+		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE },
+	},
+	{
 		/* the overworld's map, or the Party screen in towns and dungeons:
 		 * see er_compose (docs/games/eragon.md) */
 		.codes = { "BENE" },
@@ -13950,6 +14098,22 @@ static void hm_jpn(MapProfile* p) {
  * BG3 with the blue behind it (MMBN-1) */
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
+/* Mega Man Battle Network 4's other releases: their own logos */
+static void mmbn4_b4be(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN4BE;
+}
+static void mmbn4_b4wp(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN4WP;
+}
+static void mmbn4_b4bp(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN4BP;
+}
+static void mmbn4_b4wj(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN4WJ;
+}
+static void mmbn4_b4bj(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN4BJ;
+}
 static void mmbn2_jpn(MapProfile* p) {
 	p->logo.wait = 560;
 	p->logo.maxY = 140;
@@ -14260,6 +14424,12 @@ static const Variant variants[] = {
 	{ "BZ6J", "BZ6E", 0, ff6_jpn },
 	{ "AM2P", "AE2E", 0, NULL },
 	{ "AE2J", "AE2E", 0, mmbn2_jpn },
+	/* (Mega Man Battle Network 4's RAM: the same in every release; each its logo) */
+	{ "B4BE", "B4WE", 0, mmbn4_b4be },
+	{ "B4WP", "B4WE", 0, mmbn4_b4wp },
+	{ "B4BP", "B4WE", 0, mmbn4_b4bp },
+	{ "B4WJ", "B4WE", 0, mmbn4_b4wj },
+	{ "B4BJ", "B4WE", 0, mmbn4_b4bj },
 	/* (Pokémon Pinball's cheats: its state moved, so the memory shift is only
 	 * for profile_ram_moved; the profile reads nothing at the shifted addresses) */
 	{ "BPPJ", "BPPE", -0x10A0, pp_jpn },

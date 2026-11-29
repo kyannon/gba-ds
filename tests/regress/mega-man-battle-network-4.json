@@ -1,0 +1,1939 @@
+{
+ "game": "Mega Man Battle Network 4",
+ "rules": "docs/games/mega-man-battle-network-4.md",
+ "cases": [
+  {
+   "id": "mmbn4-us-title",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-title.ss",
+   "desc": "the title: the logo, nothing taken",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-1",
+     "what": "no status taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN4-1",
+     "what": "the logo alone (idle grey below it)",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-room",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-room.ss",
+   "desc": "Red Sun, Lan in his room (a GameShark save): the MegaMan screen with START's ZENNY and BUG FRAG boxes",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-endgame-dome",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-endgame-dome.ss",
+   "desc": "Red Sun, the endgame save in the tournament's dome (all five stars): his souls round his figure, buster level 5",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-shop",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-shop.ss",
+   "desc": "Red Sun, a shop with its chip trader (a GameShark save): the status",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-net",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-net.ss",
+   "desc": "Red Sun, MegaMan jacked in to Lan's PC: the status on the net too, the game's HP box kept on the game screen",
+   "rules": [
+    "MMBN4-2",
+    "MMBN4-6"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-scene",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-room.ss",
+   "desc": "the status taken, then a scene (the endgame save's tournament conversation, loaded in): the last picture stays",
+   "rules": [
+    "MMBN4-3"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-battle-network-4/us-endgame-scene.ss"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "scene": 300
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-3",
+     "what": "the same picture in the scene",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "scene",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-pet-menu",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-room.ss",
+   "desc": "START's menu, then the MegaMan screen, open in the game: the status stays as it was",
+   "rules": [
+    "MMBN4-3"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     130,
+     "DOWN"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     146,
+     "DOWN"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     162,
+     "DOWN"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "menu": 140,
+    "megaman": 300
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-3",
+     "what": "the same picture with the MegaMan screen open",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "megaman",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-into-battle",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-acdc-primed.ss",
+   "desc": "ACDC Area with the steps toward a random battle set high (by memory): walking, then the battle's custom screen; the status from before it on the second screen",
+   "rules": [
+    "MMBN4-4"
+   ],
+   "input": [
+    [
+     10,
+     "LEFT"
+    ],
+    [
+     25,
+     "RIGHT"
+    ],
+    [
+     40,
+     "LEFT"
+    ],
+    [
+     55,
+     "RIGHT"
+    ],
+    [
+     70,
+     "LEFT"
+    ],
+    [
+     85,
+     "RIGHT"
+    ],
+    [
+     100,
+     "LEFT"
+    ],
+    [
+     115,
+     "RIGHT"
+    ],
+    [
+     130,
+     "LEFT"
+    ],
+    [
+     145,
+     "RIGHT"
+    ],
+    [
+     160,
+     "LEFT"
+    ],
+    [
+     175,
+     "RIGHT"
+    ],
+    [
+     190,
+     "LEFT"
+    ],
+    [
+     205,
+     "RIGHT"
+    ],
+    [
+     220,
+     "LEFT"
+    ],
+    [
+     235,
+     "RIGHT"
+    ],
+    [
+     250,
+     "LEFT"
+    ],
+    [
+     265,
+     "RIGHT"
+    ],
+    [
+     280,
+     "LEFT"
+    ],
+    [
+     295,
+     "RIGHT"
+    ],
+    [
+     310,
+     "LEFT"
+    ],
+    [
+     325,
+     "RIGHT"
+    ],
+    [
+     340,
+     "LEFT"
+    ],
+    [
+     355,
+     "RIGHT"
+    ],
+    [
+     370,
+     "LEFT"
+    ],
+    [
+     385,
+     "RIGHT"
+    ],
+    [
+     400,
+     "LEFT"
+    ],
+    [
+     415,
+     "RIGHT"
+    ],
+    [
+     430,
+     "LEFT"
+    ],
+    [
+     445,
+     "RIGHT"
+    ],
+    [
+     460,
+     "LEFT"
+    ],
+    [
+     475,
+     "RIGHT"
+    ],
+    [
+     490,
+     "LEFT"
+    ],
+    [
+     505,
+     "RIGHT"
+    ],
+    [
+     520,
+     "LEFT"
+    ],
+    [
+     535,
+     "RIGHT"
+    ],
+    [
+     550,
+     "LEFT"
+    ],
+    [
+     565,
+     "RIGHT"
+    ],
+    [
+     580,
+     "LEFT"
+    ],
+    [
+     595,
+     "RIGHT"
+    ],
+    [
+     610,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walking": 5,
+    "battle": 700
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-4",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-battle-custom",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-battle-custom.ss",
+   "desc": "a state loaded in a battle (the custom screen): no status taken before it, the logo",
+   "rules": [
+    "MMBN4-4"
+   ],
+   "shots": {
+    "custom": 60
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-4",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-game-over",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-room.ss",
+   "desc": "the status taken, then a battle where MegaMan's HP is 1 (loaded in): the status in the battle, the logo at once on the game over screen",
+   "rules": [
+    "MMBN4-1",
+    "MMBN4-4"
+   ],
+   "input": [
+    [
+     120,
+     "LOAD:mega-man-battle-network-4/us-dying.ss"
+    ]
+   ],
+   "shots": {
+    "battle": 130,
+    "game_over": 700
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-4",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-4",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    },
+    {
+     "rule": "MMBN4-1",
+     "what": "game over: the logo",
+     "type": "uniform",
+     "shot": "game_over",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-one-screen",
+   "rom": "B4WE",
+   "state": "mega-man-battle-network-4/us-room.ss",
+   "desc": "one screen: the game as it is (its golden: the game's picture alone)",
+   "rules": [
+    "MMBN4-5"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "room": 90
+   },
+   "checks": []
+  },
+  {
+   "id": "mmbn4-us-blue-room",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-room.ss",
+   "desc": "Blue Moon (USA), a new game, Lan in his room with his PET: the purple PET's MegaMan screen and boxes",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "AD73D6"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-eu-room",
+   "rom": "B4WP",
+   "state": "mega-man-battle-network-4/eu-room.ss",
+   "desc": "Red Sun (Europe), the USA's GameShark save: the status",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-eu-blue-room",
+   "rom": "B4BP",
+   "state": "mega-man-battle-network-4/eu-blue-room.ss",
+   "desc": "Blue Moon (Europe), a new game: the status",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "AD73D6"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-jp-room",
+   "rom": "B4WJ",
+   "state": "mega-man-battle-network-4/jp-room.ss",
+   "desc": "Tournament Red Sun (Japan), a new game: ROCKMAN's screen and BUG PIECE",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "E76B63"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-jp-blue-room",
+   "rom": "B4BJ",
+   "state": "mega-man-battle-network-4/jp-blue-room.ss",
+   "desc": "Tournament Blue Moon (Japan), a new game: the status",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the MegaMan screen's HP box at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "START's ZENNY and BUG FRAG boxes side by side below it (their white outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       506,
+       "F7FFF7"
+      ],
+      [
+       462,
+       506,
+       "F7FFF7"
+      ],
+      [
+       114,
+       614,
+       "F7FFF7"
+      ],
+      [
+       598,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       506,
+       "F7FFF7"
+      ],
+      [
+       946,
+       614,
+       "F7FFF7"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "not_pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       934,
+       278,
+       "21A521"
+      ],
+      [
+       934,
+       286,
+       "21A521"
+      ],
+      [
+       934,
+       294,
+       "21A521"
+      ],
+      [
+       938,
+       286,
+       "21A521"
+      ],
+      [
+       942,
+       290,
+       "21A521"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-2",
+     "what": "the money printed in the ZENNY box",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      192,
+      556,
+      451,
+      603
+     ],
+     "color": "AD73D6"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-jp-rev1-room",
+   "rom": "B4WJ+rev1",
+   "state": "mega-man-battle-network-4/jp-rev1-room.ss",
+   "desc": "Japan's Tournament Red Sun Rev 1: the same",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-b4we-vc-room",
+   "rom": "B4WE+vc",
+   "state": "mega-man-battle-network-4/us-room.ss",
+   "desc": "B4WE's Wii U Virtual Console dump: the same",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-b4be-vc-room",
+   "rom": "B4BE+vc",
+   "state": "mega-man-battle-network-4/us-blue-room.ss",
+   "desc": "B4BE's Wii U Virtual Console dump: the same",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-b4wp-vc-room",
+   "rom": "B4WP+vc",
+   "state": "mega-man-battle-network-4/eu-room.ss",
+   "desc": "B4WP's Wii U Virtual Console dump: the same",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-b4bp-vc-room",
+   "rom": "B4BP+vc",
+   "state": "mega-man-battle-network-4/eu-blue-room.ss",
+   "desc": "B4BP's Wii U Virtual Console dump: the same",
+   "rules": [
+    "MMBN4-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-logo-b4we",
+   "kind": "logo",
+   "rom": "B4WE",
+   "desc": "the logo (USA, Red Sun)",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn4-logo-b4be",
+   "kind": "logo",
+   "rom": "B4BE",
+   "desc": "the logo (USA, Blue Moon)",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn4-logo-b4wp",
+   "kind": "logo",
+   "rom": "B4WP",
+   "desc": "the logo (Europe, Red Sun)",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn4-logo-b4bp",
+   "kind": "logo",
+   "rom": "B4BP",
+   "desc": "the logo (Europe, Blue Moon)",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn4-logo-b4wj",
+   "kind": "logo",
+   "rom": "B4WJ",
+   "desc": "the logo (Japan, Tournament Red Sun)",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn4-logo-b4bj",
+   "kind": "logo",
+   "rom": "B4BJ",
+   "desc": "the logo (Japan, Tournament Blue Moon)",
+   "rules": [
+    "MMBN4-1"
+   ],
+   "checks": []
+  }
+ ]
+}
