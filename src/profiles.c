@@ -6594,7 +6594,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 	for (int i = 0; i < 3 && !m1_walking(s); ++i) {
 		if (!m1_status_open(s) && !m1_command_open(s) && !m1_map_open(s)) break;
 		aw_run(s, K_B, 4);
-		m1_wait_walking(s, 90);
+		if (m1_wait_walking(s, 90)) aw_run(s, 0, 20); /* (the game takes no buttons for a moment after) */
 	}
 	if (!m1_walking(s)) return "not walking about"; /* (M12-7) */
 
@@ -6635,7 +6635,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 	free(tmp);
 	aw_run(s, 0, 2);
 	int n = 0, members = 0;
-	for (int i = 0; i < 4; ++i) members += emu_read8(s, M1_PARTY + i) != 0;
+	for (int i = 0; i < 4; ++i) members += emu_read8(s, M1_PARTY + i) != 0; /* (at most: guests among them) */
 	for (; n < max && n < members; ++n) {
 		if (n) {
 			aw_run(s, K_DOWN, 4);
@@ -6654,6 +6654,8 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 		}
 		memcpy(page[n], s->fb, sizeof(page[n]));
 		m1_no_prompts(s, page[n]);
+		/* (a member the Status doesn't turn to, Pippi following: the same page again) */
+		if (n && !memcmp(page[n], page[n - 1], sizeof(page[n]))) break;
 	}
 	emu_layers(s, 0x1F);
 	*nOut = n;
