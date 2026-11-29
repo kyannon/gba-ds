@@ -5775,7 +5775,11 @@ static void* mmbn4_worker(void* arg) {
 	struct timespec t0;
 	clock_gettime(CLOCK_MONOTONIC, &t0);
 	const char* why = NULL;
-	if (!mmbn4EmuOpen) mmbn4EmuOpen = emu_open(e, mmbn4Rom, NULL, false);
+	/* (opened again when the game is another ROM: Red Sun, then Blue Moon
+	 * from the game list, the copy still held Red Sun and no map was made) */
+	static char opened[sizeof(mmbn4Rom)];
+	if (mmbn4EmuOpen && strcmp(opened, mmbn4Rom)) emu_close(e), mmbn4EmuOpen = false;
+	if (!mmbn4EmuOpen && (mmbn4EmuOpen = emu_open(e, mmbn4Rom, NULL, false))) snprintf(opened, sizeof(opened), "%s", mmbn4Rom);
 	if (!mmbn4EmuOpen && (why = "the ROM didn't open")) goto out;
 	if (!emu_state_load(e, mmbn4Job) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;

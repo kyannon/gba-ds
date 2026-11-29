@@ -649,6 +649,45 @@
    ]
   },
   {
+   "id": "mmbn4-us-blue-net",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-net.ss",
+   "desc": "Blue Moon (USA), the owner's state on Lan's PC: the homepage's map (in test build 2 the device showed none: the map's copy still held Red Sun, played before it in the same run)",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0088 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "mmbn4-us-scene",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-room.ss",
