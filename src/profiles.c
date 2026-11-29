@@ -14020,9 +14020,10 @@ static const MapProfile profiles[] = {
 			/* in a battle otherwise (a message, the end): the last picture of them */
 			.keep = { { CBJ_V_SCREEN, 0xFF, CBJ_BATTLE, 4 } },
 			.bgMask = 0x2,
-			/* the radar's markers (a dot, tile 575; the green arrow at its rim, 558, 16x16), the only
-			 * priority-1 sprites in palette 2 by the radar */
-			.objs = { { -16, 88, 72, 159, 550, 600, 1, 1u << 2 } },
+			/* the radar's dots for enemies in its range (tile 575, priority 1, palette 2); not the
+			 * green arrows (558, 16x16, the same palette and priority) at the game screen's edge,
+			 * which point at enemies off it, wherever they are, the radar's corner too (CBJ-5) */
+			.objs = { { -8, 96, 64, 159, 575, 575, 1, 1u << 2 } },
 			/* the radar twice as big in the middle of the second screen, below HP and SP, on black,
 			 * no logo (CBJ-5: an exception, as Mario Kart's map) */
 			.layout = { { CBJ_V_HUD, 0xFF, 1, 4 } },
