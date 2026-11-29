@@ -480,6 +480,11 @@ static int count_diff(const uint32_t* a, const uint32_t* b, size_t n, int limit)
 static bool map_up(const MapProfile* p, Emu* s) {
 	return memprobes_match(p->mem, 4, s) && screen_matches(p, s->fb);
 }
+/* the capture's screen is up; for a page of the pause screen (want: its probes) the page's own
+ * value says so, its frame being another's (the Status page's isn't the map's) */
+static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
+	return want ? memprobes_match(p->mem, 4, s) && memprobes_match(want, 2, s) : map_up(p, s);
+}
 
 static bool grab_rate(MapCapture* mc, const void* state);
 
@@ -538,12 +543,17 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	 * the probes can't tell it apart from whatever is showing (or the player
 	 * has the map open themselves). Either way, don't trust a capture. */
 	emu_frame(s, 0);
-	if (map_up(p, s)) {
+	/* (the game's own pause screen already up on one page: the other is asked for, MF-6) */
+	const bool onA = p->pageA[0].addr && memprobes_match(p->pageA, 2, s);
+	const bool onB = p->pageB[0].addr && memprobes_match(p->pageB, 2, s);
+	const MemProbe* wantPage = onA ? p->pageB : onB ? p->pageA : NULL;
+	if (!wantPage && map_up(p, s)) {
 		return "screen already looks like the map";
 	}
-	if (p->openPoke.addr) emu_write8(s, p->openPoke.addr, p->openPoke.value);
+	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
 	/* (openAlt: the game's other way to the map, from where it's asked for) */
-	const MacroStep* open = p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
+	const MacroStep* open = onA ? p->toB : onB ? p->toA :
+	                        p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
 	for (int i = 0; i < 8 && open[i].frames; ++i) {
 		for (int f = 0; f < open[i].frames; ++f) {
 			emu_frame(s, open[i].keys);
@@ -579,7 +589,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 			}
 			return "map button did nothing"; /* quick: no map available here */
 		}
-		if (!map_up(p, s)) {
+		if (!page_up(p, s, wantPage)) {
 			stable = 0;
 			havePrev = false;
 			continue;
@@ -617,7 +627,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		for (int k = 0; k < step; ++k) {
 			emu_frame(s, 0);
 		}
-		if (!map_up(p, s)) {
+		if (!page_up(p, s, wantPage)) {
 			break;
 		}
 		crop(mc, s->fb, mc->work[i]);
@@ -1161,7 +1171,9 @@ bool mapcap_in_menu(MapCapture* mc, Emu* live) {
 }
 
 bool mapcap_live_ok(MapCapture* mc, Emu* live) {
-	return memprobes_match(mc->prof->live, 4, live);
+	const MapProfile* p = mc->prof;
+	return memprobes_match(p->live, 4, live) ||
+	       (p->pageA[0].addr && (memprobes_match(p->pageA, 2, live) || memprobes_match(p->pageB, 2, live)));
 }
 
 uint32_t mapcap_room_key(MapCapture* mc, Emu* live) {

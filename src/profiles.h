@@ -183,6 +183,14 @@ typedef struct MapProfile {
 	MemProbe open2If[2];
 	int open2Delay;
 	MacroStep open2[4];
+	/* The game's own pause screen has two pages (Metroid Fusion's map and its
+	 * Status). While the live game is on one (every probe of pageA, or of pageB),
+	 * the capture starts from that state and presses toB (or toA) to reach the
+	 * other page, which then shows on the second screen instead of the one the
+	 * game shows (MF-6). Both lists hold the probe "the pause screen is open"
+	 * and the page's own value; pageA is the page `open` brings up. */
+	MemProbe pageA[2], pageB[2];
+	MacroStep toB[2], toA[2];
 	int settleMax;     /* frames to wait after the macro for the map to settle */
 	int openWithin;    /* give up if the memory probes don't match within this many frames (0 = settleMax) */
 	int openTries;     /* with openWithin: press `open` again this many times in all before giving
