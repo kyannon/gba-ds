@@ -52,4 +52,7 @@ extern const LogoMask logoMaskCRV;
 /* Car Battler Joe (USA), Gekitou! Car Battler Go!! (Japan) */
 extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
 
+/* MOTHER 1+2 (its title's lettering over its red) */
+extern const LogoMask logoMaskM12;
+
 #endif
