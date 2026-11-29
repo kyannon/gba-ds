@@ -786,9 +786,16 @@ void update_tall(const TallEnv* env) {
 				--tallFixedHold;
 			}
 		}
+		/* (on the bottom screen, when it shows the very rows the game's
+		 * screen does (the ball down at the flippers): the game's own
+		 * picture there, not the banner drawn on its own, so what the game
+		 * draws in front of a banner stays in front: the ball Latios or
+		 * Latias holds during BALL SAVE. Until v1.6.6 the ball was behind
+		 * the banner) */
+		bool sameRows = s == v + GBA_H;
 		for (int i = 0; i < GBA_W * t->hudRow; ++i) {
 			if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
-			if (!carry && box[i] && tallFixedBot) tallBot[i] = env->hudPx[i] | 0xFF000000;
+			if (!carry && box[i] && tallFixedBot) tallBot[i] = (sameRows ? sec.emu->fb[i] : env->hudPx[i]) | 0xFF000000;
 			else tallTop[i] = env->hudPx[i] | 0xFF000000;
 			++laid;
 		}
