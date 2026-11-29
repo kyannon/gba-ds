@@ -80,6 +80,9 @@ static SDL_Joystick* rawJoys[8];
  * last read, and when (ui_read_buttons, the SDL_JOYBUTTON events) */
 static bool rawStickTap[2];
 static Uint32 rawStickDownAt[2];
+/* per pad: read raw button 7 / 8 as L3 / R3 (its mapping has no L3 / R3 and
+ * nothing else on that button: update_user_mapped) */
+static bool padStickRaw[8][2];
 #endif
 static bool debug;
 #ifdef __ANDROID__
@@ -385,6 +388,36 @@ static void update_user_mapped(void) {
 		for (int k = 0; k < nUserGuids; ++k) {
 			if (!strcmp(userGuids[k], guid)) padUserMapped[i] = true;
 		}
+#ifdef __ANDROID__
+		/* SDL numbers Android's THUMBL / THUMBR keys 7 / 8 whoever made the
+		 * mapping, so a mapping without L3 / R3 (SDL's own, built from the
+		 * keys the device says it has, or one made with Map Buttons before
+		 * it asked for R3) gets them from those buttons, unless the
+		 * mapping uses that button for something else */
+		for (int st = 0; st < 2; ++st) {
+			int want = SDL_CONTROLLER_BUTTON_LEFTSTICK + st;
+			bool was = padStickRaw[i][st];
+			padStickRaw[i][st] = false;
+			if (SDL_GameControllerGetBindForButton(pads[i], want).bindType != SDL_CONTROLLER_BINDTYPE_NONE) continue;
+			const char* usedBy = NULL;
+			for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX && !usedBy; ++b) {
+				SDL_GameControllerButtonBind bb = SDL_GameControllerGetBindForButton(pads[i], b);
+				if (bb.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON && bb.value.button == want) usedBy = SDL_GameControllerGetStringForButton(b);
+			}
+			for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX && !usedBy; ++a) {
+				SDL_GameControllerButtonBind ab = SDL_GameControllerGetBindForAxis(pads[i], a);
+				if (ab.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON && ab.value.button == want) usedBy = SDL_GameControllerGetStringForAxis(a);
+			}
+			padStickRaw[i][st] = !usedBy;
+			static bool toldUsed[8][2];
+			if (padStickRaw[i][st] != was || (usedBy && !toldUsed[i][st])) {
+				toldUsed[i][st] = usedBy != NULL;
+				if (usedBy) fprintf(stderr, "controller %d: no %s in its mapping, and raw button %d is its %s: no %s\n", i, st ? "R3" : "L3", want, usedBy, st ? "R3" : "L3");
+				else fprintf(stderr, "controller %d: no %s in its mapping (%s): read from raw button %d\n", i, st ? "R3" : "L3",
+				             padUserMapped[i] ? "made with Map Buttons" : "SDL's own", want);
+			}
+		}
+#endif
 	}
 }
 
@@ -537,10 +570,6 @@ static void open_pads(void) {
 				fprintf(stderr, "controller: %s (%04x:%04x)\n", SDL_GameControllerName(pads[i]), SDL_JoystickGetDeviceVendor(i), SDL_JoystickGetDeviceProduct(i));
 				char* map = SDL_GameControllerMapping(pads[i]);
 				if (map) fprintf(stderr, "  mapping: %s\n", map), SDL_free(map);
-#ifdef __ANDROID__
-				SDL_GameControllerButtonBind r3 = SDL_GameControllerGetBindForButton(pads[i], SDL_CONTROLLER_BUTTON_RIGHTSTICK);
-				if (r3.bindType == SDL_CONTROLLER_BINDTYPE_NONE) fprintf(stderr, "  no R3 in the mapping: read from raw button %d\n", SDL_CONTROLLER_BUTTON_RIGHTSTICK);
-#endif
 			}
 		} else if (!pads[i] && rawJoys[i] && SDL_IsGameController(i)) {
 			/* mapped since (the button mapper): a controller now */
@@ -1504,19 +1533,20 @@ void ui_read_buttons(void) {
 		SDL_Joystick* js = padUserMapped[p] ? NULL : SDL_GameControllerGetJoystick(gc); /* (mapped: as the mapping says) */
 		if (js && SDL_JoystickGetButton(js, 15)) l2 = true;
 		if (js && SDL_JoystickGetButton(js, 16)) r2 = true;
-		/* the same for the sticks' presses: SDL numbers Android's THUMBL /
-		 * THUMBR keys 7 / 8 (its LEFTSTICK / RIGHTSTICK), but builds the
-		 * mapping from the keys the device says it has, and some leave
-		 * them out though they send them (the RG DS on stock Android: no
-		 * rightstick, R3 seen only as raw button 8) */
-		for (int s = 0; js && s < 2; ++s) {
+		/* the same for the sticks' presses, raw 7 / 8, when the pad's
+		 * mapping has no L3 / R3 (padStickRaw, update_user_mapped: the RG DS
+		 * on stock Android, whose own mapping and one made with Map Buttons
+		 * before it asked for R3 both lack it); a press is kept until read
+		 * (rawStickTap) */
+		SDL_Joystick* jraw = SDL_GameControllerGetJoystick(gc);
+		for (int s = 0; jraw && s < 2; ++s) {
 			int b = SDL_CONTROLLER_BUTTON_LEFTSTICK + s;
-			if (phys[b]) continue; /* (in the mapping, and down) */
-			if (SDL_JoystickGetButton(js, b) || rawStickTap[s]) {
+			if (!padStickRaw[p][s] || phys[b]) continue;
+			if (SDL_JoystickGetButton(jraw, b) || rawStickTap[s]) {
 				phys[b] = true;
 				static int readLogged;
 				if (debug || readLogged++ < 8) fprintf(stderr, "%s read from raw button %d%s\n", s ? "R3" : "L3", b,
-				                                       SDL_JoystickGetButton(js, b) ? "" : " (already let go)");
+				                                       SDL_JoystickGetButton(jraw, b) ? "" : " (already let go)");
 			}
 		}
 #endif
