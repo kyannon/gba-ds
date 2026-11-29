@@ -1765,7 +1765,7 @@ static const FeRegion feRegions[] = {
 };
 static const FeRegion* fe_r = &feRegions[0];
 static void fe_region(Emu* e) {
-	for (size_t i = 0; i < sizeof(feRegions) / sizeof(*feRegions); ++i) {
+	for (size_t i = 0; i < COUNT(feRegions); ++i) {
 		if (e->gameCode[2] == feRegions[i].game && e->gameCode[3] == feRegions[i].region) fe_r = &feRegions[i];
 	}
 }
@@ -1886,12 +1886,13 @@ static uint32_t fe_virt(Emu* e, uint32_t addr) {
 #define FE_PAGES 3
 #define FE_UNITS (fe_r->units)
 #define FE_UNITS_LEN (0x48 * fe_r->nUnits)
-static uint32_t pageKey;
-static int pageN;
+/* the status pages as last taken (FE-3): the units', cursor's and
+ * chapter's key they were taken for (0: none), how many, and the chapter */
+static uint32_t fePageKey;
+static int fePageN, feLastChapter = -1;
 
 static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	static uint32_t page[FE_PAGES][GBA_W * GBA_H], fresh[FE_PAGES][GBA_W * GBA_H];
-	static int lastChapter = -1;
 	int max = *nOut;
 	fe_region(s);
 	*nOut = 1;
@@ -1902,7 +1903,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 	int chapter = emu_read8(s, FE_CHAPTER_NO);
 	/* a unit selected (or its menu): no status (its commands take the place) */
 	bool cursorFree = fe_proc(s, FE_P_PHASE) == FE_IDLE;
-	if (chapter != lastChapter) lastChapter = chapter, pageKey = 0, pageN = 0;
+	if (chapter != feLastChapter) feLastChapter = chapter, fePageKey = 0, fePageN = 0;
 	if (cursorFree) {
 		/* the status of the unit under the cursor, if there's one: taken
 		 * again only when the cursor or a unit changes (so it doesn't move
@@ -1911,8 +1912,8 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 		for (uint32_t a = FE_UNITS; a < FE_UNITS + FE_UNITS_LEN; a += 4) key = (key ^ emu_read32(s, a)) * 16777619u;
 		key = (key ^ emu_read32(s, FE_CURSOR)) * 16777619u;
 		key = (key ^ (uint32_t) chapter) * 16777619u;
-		if (key == pageKey) {
-			pages = pageN;
+		if (key == fePageKey) {
+			pages = fePageN;
 		} else {
 			/* (the cursor still gliding to its place takes no R: let it
 			 * settle first) */
@@ -1940,7 +1941,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 			}
 			if (emu_cancelled(s)) return "called off";
 			memcpy(page, fresh, sizeof(page[0]) * (size_t) pages);
-			pageKey = pages || !unit ? key : 0, pageN = pages;
+			fePageKey = pages || !unit ? key : 0, fePageN = pages;
 		}
 	}
 	*nOut = pages ? pages : 1;
@@ -1959,7 +1960,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
  * The second screen: the Status screen (START's ring > Status > Status),
  * opened on the shadow core from the live state at every capture, so it's
  * up to date without the player opening it, at the game screen's size. The open ring's items are a
- * list of 8-byte entries from SOM_ring - 0x64 (the item first: in the main
+ * list of 8-byte entries from som_ring - 0x64 (the item first: in the main
  * ring 1 Items, 2 Weapons, 5 Spirits, 8 Status, as far as the story has
  * them; in Status's own, 1 Status, 2 NPC Setting...), their number at
  * - 0x0C and the one turned to at the ring address itself, each ring
@@ -1982,7 +1983,7 @@ static const SomRegion somRegions[] = {
 	                     { 112, 77, 0xFFFFFF }, { 137, 56, 0xFFFFFF }, { 34, 57, 0xF7DED6 }, { 222, 52, 0xFFFFFF } } },
 };
 static const SomRegion* som_r(Emu* e) {
-	for (size_t i = 0; i < sizeof(somRegions) / sizeof(*somRegions); ++i) {
+	for (size_t i = 0; i < COUNT(somRegions); ++i) {
 		if (e->gameCode[3] == somRegions[i].region) return &somRegions[i];
 	}
 	return &somRegions[0];
@@ -2384,6 +2385,128 @@ static bool ml_settle(Emu* s, int max) {
 	}
 	return false;
 }
+
+/* Bros. Info's frame, the same on both brothers' pages (its leather edges,
+ * the ring's rim, the plaid, the boxes): not the field or the menu */
+static const Probe mlBrosInfo[8] = { { 10, 150, 0x6B8C73 }, { 4, 80, 0x633921 }, { 235, 80, 0x7B736B }, { 120, 157, 0xBDC6B5 },
+                                     { 60, 5, 0x7B7B73 }, { 200, 4, 0x633921 }, { 20, 100, 0xEFEFE7 }, { 5, 5, 0x7B4231 } };
+static bool ml_bros_info(Emu* s) {
+	return som_probes(s, mlBrosInfo, 8, 7, 8);
+}
+static void ml_page(const uint32_t* fb, uint32_t* out, int w, int h) {
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+}
+/* Bros. Info's L and R prompts (ML-2): each a pink tab with its letter,
+ * drawn into BG2's magnifying glass (tiles 0x170-0x173 on map row 9 and
+ * 0x190-0x193 on row 10, columns 2-3 for L and 6-7 for R; not sprites, so
+ * they can't be hidden alone). Only the tabs' pixels (their letters, faces,
+ * shading and outlines) are replaced, from the owner's own repaint of the
+ * glass (Nov 10, 2026, on the Equipment page, which shows more of it),
+ * tidied: the lens's rim and its lighter outline closed round at the widths
+ * the game draws them on the lower arc, the glass's edge going
+ * on round under L, its thin dark outline drawn on to the glass's bottom
+ * outline, what's behind outside it, tapering into the handle under R and
+ * between the tabs' feet. The table is rows 72-87 from x 14:
+ * a-e the glass's colours, as the page has them on its left edge, '.' what
+ * lies behind BG2 there, '-' the game's own pixel kept (the portrait's
+ * sprites are clear outside the lens). Not this layout: left as it is */
+static const char mlGlass[16][53] = {
+	"----------------------------------------------------",
+	"----------------------------------------------------",
+	"----eddd--------------------------------aaabddd-----",
+	"----eedd--------------------------------abddddee----",
+	"----eeee--------------------------------bdddeeee----",
+	"----eeee---------------------------------ddeeeee----",
+	"----ddee---------------------------------eeeeeee----",
+	"---bddeeeee------------------------------eeeeeee----",
+	"...aaddddeeeeeee--------------------eeeeeeeeeeee----",
+	".....aaaddddeeee--------------------eeeeeeeeeeeee---",
+	"........aaddddee--------------------eeeeeeeeeeeeee--",
+	"..........aaaddd--------------------eeeeeeeeeeeeee--",
+	".............aaddd------------------eeeeeeeeeeeeee--",
+	"................aaddddd-------------eeeeeeeeeeeee---",
+	"..................abb---------------eeeeeeeeeeee----",
+	"...................a---------------b----------------"
+};
+static void ml_no_prompts(Emu* s, uint32_t* out, int w, int h) {
+	if (w < 66 || h < 88) return;
+	uint32_t map = 0x06000000 + ((emu_read16(s, 0x0400000C) >> 8) & 0x1F) * 0x800;
+	static const uint16_t want9[4] = { 0x172, 0x173, 0x170, 0x171 }, want10[4] = { 0x192, 0x193, 0x190, 0x191 };
+	static const int cols[4] = { 2, 3, 6, 7 };
+	for (int i = 0; i < 4; ++i)
+		if ((emu_read16(s, map + (9 * 32 + cols[i]) * 2) & 0x3FF) != want9[i] ||
+		    (emu_read16(s, map + (10 * 32 + cols[i]) * 2) & 0x3FF) != want10[i])
+			return;
+	/* the page without BG2, the same frame on: BG2's whole map blank for a
+	 * frame (tile 0 is empty), then back (emu_layers doesn't reach the
+	 * app's renderer) */
+	static uint32_t bare[GBA_W * GBA_H];
+	static uint16_t saved[32 * 32];
+	for (int i = 0; i < 32 * 32; ++i) saved[i] = emu_read16(s, map + i * 2), emu_write16(s, map + i * 2, 0);
+	emu_frame(s, 0);
+	memcpy(bare, s->fb, sizeof(bare));
+	for (int i = 0; i < 32 * 32; ++i) emu_write16(s, map + i * 2, saved[i]);
+	/* the glass's colours, from its left edge (dark, -, highlight, light,
+	 * medium; b a step in from row 52's) */
+	const uint32_t glass[5] = { out[60 * w + 2], out[52 * w + 8], out[60 * w + 3], out[60 * w + 4], out[60 * w + 5] };
+	for (int y = 72; y < 88; ++y)
+		for (int x = 14; x < 66; ++x) {
+			char c = mlGlass[y - 72][x - 14];
+			if (c == '-') continue;
+			uint32_t* o = &out[y * w + x];
+			int i = y * GBA_W + x;
+			*o = c == '.' ? bare[i] : glass[c - 'a'];
+		}
+}
+static const char* ml_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	*nOut = 1;
+	*step = 300;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	/* the brother in front's page; the toggle's other view (GEN-14) is the other brother's */
+	const bool luigi = (emu_read8(s, ML_LEAD) == 1) != mapcap_alt_view();
+	int at = ml_screen(s);
+	if (at == ML_FIELD) {
+		aw_tap(s, K_SELECT, 1);
+		/* (the menu's scene some 50 frames on, as the suitcase opens) */
+		if (!ml_wait(s, ML_MENU, 90)) return "map button did nothing";
+		at = ML_MENU;
+	}
+	if (at == ML_MENU) {
+		aw_run(s, 0, 20); /* (past its opening: DOWN is taken 10 to 15 frames on) */
+		for (int i = 0; i < 8 && emu_read8(s, ML_CURSOR(s)) != 2; ++i) {
+			aw_tap(s, emu_read8(s, ML_CURSOR(s)) < 2 ? K_DOWN : K_UP, 1);
+			aw_run(s, 0, 4);
+		}
+		if (emu_read8(s, ML_CURSOR(s)) != 2) return "Bros. Info not reached in the menu";
+		aw_tap(s, K_A, 1);
+		if (!ml_wait(s, ML_BROS, 90)) return "Bros. Info didn't open";
+	} else if (at != ML_BROS) {
+		return "not walking about";
+	}
+	if (!ml_settle(s, 150)) return "Bros. Info didn't settle";
+	if (!ml_bros_info(s)) return "not Bros. Info";
+	if (!luigi) {
+		ml_page(s->fb, out[0], w, h);
+		ml_no_prompts(s, out[0], w, h);
+		return NULL;
+	}
+	/* Luigi in front: R (the portrait turns round), until the page changes */
+	static uint32_t first[GBA_W * GBA_H];
+	memcpy(first, s->fb, sizeof(first));
+	for (int tries = 0; tries < 3; ++tries) {
+		aw_tap(s, K_R, 1);
+		aw_run(s, 0, 20); /* (the turn: 12 frames) */
+		if (!ml_settle(s, 150) || !ml_bros_info(s)) break;
+		if (memcmp(first, s->fb, sizeof(first))) {
+			ml_page(s->fb, out[0], w, h);
+			ml_no_prompts(s, out[0], w, h);
+			return NULL;
+		}
+	}
+	return "Luigi's page didn't come up";
+}
+
 /* ---------------------------------------------------------- Kingdom Hearts: Chain of Memories
  *
  * The second screen (KHC-1): the World Map, opened on the shadow core from
@@ -3556,127 +3679,6 @@ static const char* zl_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (zl_past(s)) return zl_message(s, out[0], w, h);
 	*nOut = max;
 	return zl_map(s, out, nOut, step, w, h);
-}
-
-/* Bros. Info's frame, the same on both brothers' pages (its leather edges,
- * the ring's rim, the plaid, the boxes): not the field or the menu */
-static const Probe mlBrosInfo[8] = { { 10, 150, 0x6B8C73 }, { 4, 80, 0x633921 }, { 235, 80, 0x7B736B }, { 120, 157, 0xBDC6B5 },
-                                     { 60, 5, 0x7B7B73 }, { 200, 4, 0x633921 }, { 20, 100, 0xEFEFE7 }, { 5, 5, 0x7B4231 } };
-static bool ml_bros_info(Emu* s) {
-	return som_probes(s, mlBrosInfo, 8, 7, 8);
-}
-static void ml_page(const uint32_t* fb, uint32_t* out, int w, int h) {
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
-}
-/* Bros. Info's L and R prompts (ML-2): each a pink tab with its letter,
- * drawn into BG2's magnifying glass (tiles 0x170-0x173 on map row 9 and
- * 0x190-0x193 on row 10, columns 2-3 for L and 6-7 for R; not sprites, so
- * they can't be hidden alone). Only the tabs' pixels (their letters, faces,
- * shading and outlines) are replaced, from the owner's own repaint of the
- * glass (Nov 10, 2026, on the Equipment page, which shows more of it),
- * tidied: the lens's rim and its lighter outline closed round at the widths
- * the game draws them on the lower arc, the glass's edge going
- * on round under L, its thin dark outline drawn on to the glass's bottom
- * outline, what's behind outside it, tapering into the handle under R and
- * between the tabs' feet. The table is rows 72-87 from x 14:
- * a-e the glass's colours, as the page has them on its left edge, '.' what
- * lies behind BG2 there, '-' the game's own pixel kept (the portrait's
- * sprites are clear outside the lens). Not this layout: left as it is */
-static const char mlGlass[16][53] = {
-	"----------------------------------------------------",
-	"----------------------------------------------------",
-	"----eddd--------------------------------aaabddd-----",
-	"----eedd--------------------------------abddddee----",
-	"----eeee--------------------------------bdddeeee----",
-	"----eeee---------------------------------ddeeeee----",
-	"----ddee---------------------------------eeeeeee----",
-	"---bddeeeee------------------------------eeeeeee----",
-	"...aaddddeeeeeee--------------------eeeeeeeeeeee----",
-	".....aaaddddeeee--------------------eeeeeeeeeeeee---",
-	"........aaddddee--------------------eeeeeeeeeeeeee--",
-	"..........aaaddd--------------------eeeeeeeeeeeeee--",
-	".............aaddd------------------eeeeeeeeeeeeee--",
-	"................aaddddd-------------eeeeeeeeeeeee---",
-	"..................abb---------------eeeeeeeeeeee----",
-	"...................a---------------b----------------"
-};
-static void ml_no_prompts(Emu* s, uint32_t* out, int w, int h) {
-	if (w < 66 || h < 88) return;
-	uint32_t map = 0x06000000 + ((emu_read16(s, 0x0400000C) >> 8) & 0x1F) * 0x800;
-	static const uint16_t want9[4] = { 0x172, 0x173, 0x170, 0x171 }, want10[4] = { 0x192, 0x193, 0x190, 0x191 };
-	static const int cols[4] = { 2, 3, 6, 7 };
-	for (int i = 0; i < 4; ++i)
-		if ((emu_read16(s, map + (9 * 32 + cols[i]) * 2) & 0x3FF) != want9[i] ||
-		    (emu_read16(s, map + (10 * 32 + cols[i]) * 2) & 0x3FF) != want10[i])
-			return;
-	/* the page without BG2, the same frame on: BG2's whole map blank for a
-	 * frame (tile 0 is empty), then back (emu_layers doesn't reach the
-	 * app's renderer) */
-	static uint32_t bare[GBA_W * GBA_H];
-	static uint16_t saved[32 * 32];
-	for (int i = 0; i < 32 * 32; ++i) saved[i] = emu_read16(s, map + i * 2), emu_write16(s, map + i * 2, 0);
-	emu_frame(s, 0);
-	memcpy(bare, s->fb, sizeof(bare));
-	for (int i = 0; i < 32 * 32; ++i) emu_write16(s, map + i * 2, saved[i]);
-	/* the glass's colours, from its left edge (dark, -, highlight, light,
-	 * medium; b a step in from row 52's) */
-	const uint32_t glass[5] = { out[60 * w + 2], out[52 * w + 8], out[60 * w + 3], out[60 * w + 4], out[60 * w + 5] };
-	for (int y = 72; y < 88; ++y)
-		for (int x = 14; x < 66; ++x) {
-			char c = mlGlass[y - 72][x - 14];
-			if (c == '-') continue;
-			uint32_t* o = &out[y * w + x];
-			int i = y * GBA_W + x;
-			*o = c == '.' ? bare[i] : glass[c - 'a'];
-		}
-}
-static const char* ml_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	*nOut = 1;
-	*step = 300;
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
-	/* the brother in front's page; the toggle's other view (GEN-14) is the other brother's */
-	const bool luigi = (emu_read8(s, ML_LEAD) == 1) != mapcap_alt_view();
-	int at = ml_screen(s);
-	if (at == ML_FIELD) {
-		aw_tap(s, K_SELECT, 1);
-		/* (the menu's scene some 50 frames on, as the suitcase opens) */
-		if (!ml_wait(s, ML_MENU, 90)) return "map button did nothing";
-		at = ML_MENU;
-	}
-	if (at == ML_MENU) {
-		aw_run(s, 0, 20); /* (past its opening: DOWN is taken 10 to 15 frames on) */
-		for (int i = 0; i < 8 && emu_read8(s, ML_CURSOR(s)) != 2; ++i) {
-			aw_tap(s, emu_read8(s, ML_CURSOR(s)) < 2 ? K_DOWN : K_UP, 1);
-			aw_run(s, 0, 4);
-		}
-		if (emu_read8(s, ML_CURSOR(s)) != 2) return "Bros. Info not reached in the menu";
-		aw_tap(s, K_A, 1);
-		if (!ml_wait(s, ML_BROS, 90)) return "Bros. Info didn't open";
-	} else if (at != ML_BROS) {
-		return "not walking about";
-	}
-	if (!ml_settle(s, 150)) return "Bros. Info didn't settle";
-	if (!ml_bros_info(s)) return "not Bros. Info";
-	if (!luigi) {
-		ml_page(s->fb, out[0], w, h);
-		ml_no_prompts(s, out[0], w, h);
-		return NULL;
-	}
-	/* Luigi in front: R (the portrait turns round), until the page changes */
-	static uint32_t first[GBA_W * GBA_H];
-	memcpy(first, s->fb, sizeof(first));
-	for (int tries = 0; tries < 3; ++tries) {
-		aw_tap(s, K_R, 1);
-		aw_run(s, 0, 20); /* (the turn: 12 frames) */
-		if (!ml_settle(s, 150) || !ml_bros_info(s)) break;
-		if (memcmp(first, s->fb, sizeof(first))) {
-			ml_page(s->fb, out[0], w, h);
-			ml_no_prompts(s, out[0], w, h);
-			return NULL;
-		}
-	}
-	return "Luigi's page didn't come up";
 }
 
 /* ---------------------------------------------------------- Harvest Moon: Friends of Mineral Town
@@ -14675,6 +14677,8 @@ static void composers_forget(void) {
 	/* Advance Wars */
 	awStatusRow = -1;
 	awMiniW = awMiniH = awMiniAge = 0, awMiniKey = 0;
+	/* Fire Emblem */
+	fePageKey = 0, fePageN = 0, feLastChapter = -1;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;
 	ftLawsW = ftLawsH = 0, ftLawsAt = 0;
