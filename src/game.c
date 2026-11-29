@@ -5409,10 +5409,13 @@ static void draw_overlay(int s, int which) {
 }
 
 
-/* Text size for the FPS counter and messages: fits the empty band (gap px tall)
- * above or below the picture, even in full-width scaling. */
-static int small_text_px(int s, int gap) {
-	return SDL_max(1, SDL_min(SDL_min(ui_px(s) - 1, 3), (gap - 6) / 7)); /* 7 rows tall, 3px margin each side */
+/* Text size for the FPS counter and messages, in screen pixels to a font pixel: the same share of
+ * any screen as on the RG DS Plus, 3 to a font pixel on its 768 rows (the screen's shorter side, so
+ * a tablet's or a phone's isn't drawn tiny). Where the band above or below the picture is too
+ * small for it, the text goes over the picture rather than shrinking. */
+static int small_text_px(int s) {
+	SDL_Rect r = screens[s].rect;
+	return SDL_max(1, (SDL_min(r.w, r.h) * 3 + 384) / 768);
 }
 
 /* Messages ("State saved.", "Load failed."...): bottom left of the touchscreen (the
@@ -5427,7 +5430,7 @@ static void draw_osd(void) {
 	bool gameHere = nScreens == 1 || s == game_screen() || !((sec.mc || sec.logoOnly) && cfg->map);
 	SDL_Rect img = gameHere ? ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale()) : ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
 	int gap = r.h - (img.y + img.h);
-	int fpx = small_text_px(s, img.y < gap ? img.y : gap);
+	int fpx = small_text_px(s);
 	int fy = gap >= 7 * fpx + 2 ? img.y + img.h + (gap - 7 * fpx) / 2 : r.h - fpx * 9;
 	int fx = img.x + fpx * 2, cy = fy + fpx * 7 / 2, cap = fpx * 6;
 	ui_font_text(s, TF_BOLD, fx + SDL_max(1, fpx / 2), cy + SDL_max(1, fpx / 2), cap, osd, (SDL_Color) { 0, 0, 0, 255 }, -1);
@@ -5490,11 +5493,11 @@ static void draw_game(void) {
 				/* no map: the other screen black, in its bezel if it has one (a Game Boy game's:
 				 * idle grey, the same as a logo's, with no logo: GB-3) */
 				if (emu_is_gb(&emu) && (logoCanvasTex[0] || logoCanvasTex[1]))
-					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 				if (overlay_on(s)) draw_overlay(s, 1);
 				continue;
 			}
-			ui_image_pixels(s, gameTex, game_tex_w(), game_tex_h(), game_scale(), SHADER_ON | UI_PIX_GAME);
+			ui_image_pixels(s, gameTex, game_tex_w(), game_tex_h(), game_scale(), SHADER_ON | UI_PIX_UPSCALE);
 			if (hud.hudProf && hud.hudOn && hud.hudAlt && hud.hudProf->hud.alt.dimGame) {
 				/* (the phase banner moved to the other screen) */
 				SDL_Rect img = ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale());
@@ -5507,7 +5510,7 @@ static void draw_game(void) {
 				snprintf(buf, sizeof(buf), "%.1f FPS  %d%%", fps, (int) (speedPct + 0.5));
 				SDL_Rect img = ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale());
 				int gap = img.y;
-				int fpx = small_text_px(s, gap);
+				int fpx = small_text_px(s);
 				int fy = gap >= 7 * fpx + 2 ? (gap - 7 * fpx) / 2 : fpx * 2;
 				int fx = img.x + fpx * 2;
 				ui_text(s, fx + 1, fy + 1, fpx, buf, (SDL_Color) { 0, 0, 0, 255 });
@@ -5520,22 +5523,22 @@ static void draw_game(void) {
 			/* WarioWare: Twisted!'s Touch mode: the menu's wheel, turned with the dial (WWT-4) */
 			ww_wheel_update();
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (ww_gyro_shown()) {
 			/* Gyro mode: the logo on white, tilting with the sensor (WWT-2) */
 			ww_gyro_update();
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_COMBAT) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, combatTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, combatTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, SHADER_ON ? 2 : 0);
+			ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 			/* a scraped logo at full resolution (GEN-11): its picture made at
 			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
@@ -5544,7 +5547,7 @@ static void draw_game(void) {
 		} else if (logoCanvasTex[0] || logoCanvasTex[1]) {
 			/* no map yet (title screen, intro...): the game's logo, as if the
 			 * game drew it on a second GBA screen */
-			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (logoTex[0] || logoTex[1]) {
 			/* a user's high-resolution logo: fitted to where the picture goes */
 			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);

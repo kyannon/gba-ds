@@ -811,6 +811,7 @@ static SDL_Texture* thumbTex[2]; /* resume screenshot, per view */
 static int thumbW = GBA_W, thumbH = GBA_H; /* its size (a Game Boy game's is its own, GB-13) */
 static int thumbFor = -2;
 static uint32_t thumbMod; /* the known mod its logo was loaded for (GEN-20) */
+static bool thumbCustom; /* its logo is the player's own or a scraped one (GEN-11): shown; an extracted one isn't (GEN-25) */
 static SDL_Texture* logoTex[2];
 static int logoW, logoH;
 static bool logoPixel;
@@ -831,6 +832,11 @@ static void free_brand(void) {
 }
 
 /* Draws built-in image `id` at height h with its top-left at x, y; returns the width drawn. */
+/* How far GBA DS's logo, drawn h tall, is raised on the game list's other screen so the top of its
+ * white lettering (34 rows into the 192 of BRAND_LOGO's picture: tools/make_brand.py) is level with the
+ * game's name's capitals at the margin (GEN-25, the owner's request); the GitHub link under it goes up
+ * with it. */
+static int brand_lift(int h) { return h * 34 / 192; }
 static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
 	int w = brandW[id] * h / brandH[id];
@@ -864,6 +870,7 @@ static void load_thumbs(Config* cfg, int idx) {
 	GamePaths gp;
 	game_paths(cfg, games[idx].path, &gp);
 	thumbMod = logo_mod_of(&games[idx]);
+	thumbCustom = cfg->customLogos != CL_OFF && ui_logo_custom(cfg, games[idx].path, games[idx].code);
 	if (ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH,
 	                 &logoPixel)) {
 		/* drawn at a fixed height rather than a whole-number scale, so filter it */
@@ -880,16 +887,19 @@ static void load_thumbs(Config* cfg, int idx) {
 }
 
 /* Settings > System > Show ROM Path (GEN-21): the selected game's full path and file name
- * under the preview's button hints, on its black, written in the quick bar's small pixel
- * font (pixfont.h) at half a layout unit to a font pixel (2 screen pixels on the RG DS Plus), as the GitHub link. A path with a letter the
- * pixel font lacks is written in Jost at the same size. Too long for one line: up to three, broken after a
+ * under the preview's button hints, on its black. At 1x in the quick bar's small pixel
+ * font (pixfont.h) at half a layout unit to a font pixel (2 screen pixels on the RG DS Plus), as the GitHub link;
+ * at 2x-4x, and for a path with a letter the pixel font lacks, in Jost (the preview's body text, as its
+ * "No save state yet"), its capitals as tall as the pixel font's would be at that size. Too long for one line: up to three, broken after a
  * '/' where one is close enough, the last cut with "...". */
 #define PATH_LINES 3
 /* the pixel font the path is written in: the small one at 1x and 2x, the large one (7 rows to a capital,
  * not 6) at 3x and 4x, where its font pixels are big enough for the finer letters (the owner's choice) */
 static const PixFont* pathPf = &pixfont_small;
+static int pathSz = 1; /* the size being drawn or measured (1x-4x): the pixel font only at 1x */
 static const PixFont* path_font(int size) { return size >= 3 ? &pixfont_large : &pixfont_small; }
-static bool path_pixel(const char* s) { /* every character in the pixel font */
+static bool path_pixel(const char* s) { /* drawn in the pixel font: 1x, and every character in it */
+	if (pathSz > 1) return false;
 	for (const unsigned char* p = (const unsigned char*) s; *p; ++p)
 		if (*p >= 0x80) return false;
 	return pixfont_has(pathPf, s);
@@ -962,7 +972,7 @@ static int path_scale_at(int scr, int size) {
 	if (path_font(size) == &pixfont_large) s = SDL_max(1, (s * pixfont_small.cap + pixfont_large.cap / 2) / pixfont_large.cap);
 	return s;
 }
-static void path_size(int size) { pathStrip = size, pathPf = path_font(size); }
+static void path_size(int size) { pathStrip = size, pathSz = SDL_max(1, size), pathPf = path_font(size); }
 static int path_scale(int scr) { return path_scale_at(scr, pathStrip); }
 static int path_line_h(int scr) { return (pathPf->height + 2) * path_scale(scr); }
 /* The path's room under the preview's hints: the longest listed path's lines, so the hints above don't
@@ -970,7 +980,8 @@ static int path_line_h(int scr) { return (pathPf->height + 2) * path_scale(scr);
 static int path_block_h_at(int scr, int size) {
 	if (!size || nGames <= 0) return 0;
 	const PixFont* was = pathPf;
-	pathPf = path_font(size);
+	int wasSz = pathSz;
+	pathPf = path_font(size), pathSz = size;
 	static unsigned key[5];
 	static int lines[5] = { 1, 1, 1, 1, 1 };
 	int w = screens[scr].rect.w, scale = path_scale_at(scr, size), maxW = w - (int) (ui_px(scr) * 6) * 2;
@@ -986,7 +997,7 @@ static int path_block_h_at(int scr, int size) {
 		}
 	}
 	int h = (pathPf->height + 2) * scale * lines[size] - 2 * scale;
-	pathPf = was;
+	pathPf = was, pathSz = wasSz;
 	return h;
 }
 static int path_block_h(int scr) { return path_block_h_at(scr, pathStrip); }
@@ -1022,7 +1033,11 @@ static void draw_path_text(int scr, int y, const char* path, SDL_Color c) {
 		}
 		int ly = y + i * lineH;
 		if (pix) pix_draw(scr, pathPf, m, ly, scale, buf, k, c);
-		else ui_font_text_as_is(scr, TF_BODY, m, ly + pathPf->cap * scale / 2, pathPf->cap * scale, buf, c, -1);
+		else { /* (Jost's tall letters and slashes reach an eighth of its capitals above them: as much lower, clear
+		        * of the rule above; its descenders still end inside the line) */
+			int cap = pathPf->cap * scale;
+			ui_font_text_as_is(scr, TF_BODY, m, ly + cap / 2 + cap / 8, cap, buf, c, -1);
+		}
 	}
 }
 
@@ -1052,10 +1067,53 @@ void library_rom_path_band(const Config* cfg, int scr, const char* path) {
 /* a line in the quick bar's pixel font (the large one), its top at y; x is its left, or its right with
  * right set; false (nothing drawn) if the font lacks a character */
 static bool pix_line(int scr, int x, int y, int scale, const char* text, SDL_Color c, bool right) {
-	if (!path_pixel(text) || !pixfont_has(&pixfont_large, text)) return false;
+	for (const unsigned char* p = (const unsigned char*) text; *p; ++p)
+		if (*p >= 0x80) return false;
+	if (!pixfont_has(&pixfont_large, text)) return false;
 	if (right) x -= pixfont_width(&pixfont_large, text) * scale;
 	pix_draw(scr, &pixfont_large, x, y, scale, text, strlen(text), c);
 	return true;
+}
+
+/* The game's name at the top right of the preview, where a logo would be (GEN-25): in the font, size
+ * and colour of the preview's resume line ("no save state yet!"), right-aligned, its capitals' top at
+ * area's top (level with GBA DS's logo); on two lines if one is too wide (after a subtitle's colon, else the break that leaves the
+ * longer line shortest), and only then smaller, to fit. */
+/* below: room kept under the name inside area (a note written under it as a subtitle); the name's
+ * capitals start at area's top; returns the y the name's last line ends at (its capitals' bottom) */
+static int draw_title_right(int scr, SDL_Rect area, const char* title, int font, int cap, SDL_Color c, int below) {
+	if (!title || !title[0] || area.w <= 0) return area.y;
+	char one[256], two[2][256];
+	snprintf(one, sizeof(one), "%s", title);
+	int n = 1, w = ui_font_width_as_is(font, cap, one);
+	if (w > area.w) {
+		int best = -1, bestW = 0;
+		const char* colon = strstr(one, ": ");
+		for (int i = 1; one[i]; ++i) {
+			if (one[i] != ' ') continue;
+			if (colon && one + i != colon + 1) continue; /* (a subtitle goes on its own line) */
+			snprintf(two[0], sizeof(two[0]), "%.*s", i, one);
+			int lw = SDL_max(ui_font_width_as_is(font, cap, two[0]), ui_font_width_as_is(font, cap, one + i + 1));
+			if (best < 0 || lw < bestW) best = i, bestW = lw;
+		}
+		if (best >= 0) {
+			snprintf(two[0], sizeof(two[0]), "%.*s", best, one);
+			snprintf(two[1], sizeof(two[1]), "%s", one + best + 1);
+			n = 2, w = bestW;
+		}
+	}
+	if (w > area.w) cap = SDL_max(1, cap * area.w / w);
+	int lineH = cap * 16 / 10; /* (a line and a half of capitals, a little more) */
+	if (n * lineH > area.h + lineH - cap) cap = SDL_max(1, cap * area.h / (n * lineH - lineH + cap)), lineH = cap * 16 / 10;
+	/* (the first line's capitals' top level with area's top, GBA DS's logo's top: the owner's choice) */
+	int top = area.y + cap / 2;
+	int x = area.x + area.w;
+	if (n == 1) ui_font_text_as_is(scr, font, x, top, cap, one, c, 1);
+	else {
+		ui_font_text_as_is(scr, font, x, top, cap, two[0], c, 1);
+		ui_font_text_as_is(scr, font, x, top + lineH, cap, two[1], c, 1);
+	}
+	return top + (n - 1) * lineH + cap / 2;
 }
 
 /* the note under the game's logo: a romhack, or a modified ROM (GEN-8), patched by a patch
@@ -1100,10 +1158,10 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	float px = ui_px(scr);
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 	load_brand();
-	int m = px * 6, headH = px * 21;
-	int ourW = draw_brand(scr, BRAND_LOGO, m, m, headH);
+	int m = px * 6, headH = px * 21, lift = brand_lift(headH);
+	int ourW = draw_brand(scr, BRAND_LOGO, m, m - lift, headH);
 	int vpx = SDL_max(1, px / 2);
-	pix_line(scr, m + px * 2, m + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
+	pix_line(scr, m + px * 2, m - lift + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
 	/* the path at the bottom under its rule, as on the preview */
 	path_size(cfg->romPath);
 	int pathH = path_block_h(scr), rowBottom = r.h - px * 4;
@@ -1136,14 +1194,15 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	load_thumbs(cfg, sel);
 	/* the game's logo top right, a little taller than ours */
 	int gameH = px * 26, maxW = r.w - ourW - m * 3;
-	if (logoTex[0] || logoTex[1]) {
+	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
 		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
+		/* the game's name, as the line under it is written (GEN-25) */
 		const MapProfile* prof = profile_find(g->code);
-		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 7, C_TEXT);
+		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT, 0);
 	}
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
@@ -1168,14 +1227,14 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 	/* our logo top left, the game's own logo top right, both the same height */
 	int m = px * 6;
-	int headH = px * 21;
-	int ourW = draw_brand(scr, BRAND_LOGO, m, m, headH);
+	int headH = px * 21, lift = brand_lift(headH);
+	int ourW = draw_brand(scr, BRAND_LOGO, m, m - lift, headH);
 	{
 		/* where to find us, under our logo, as the version number is drawn
 		 * (the quick bar's pixel font; without https://, so it stays clear
 		 * of a wide game logo on the right) */
 		int vpx = SDL_max(1, px / 2);
-		pix_line(scr, m + px * 2, m + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
+		pix_line(scr, m + px * 2, m - lift + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
 	}
 
 	/* the selected game's path at the bottom (Settings > System, GEN-21), the hints above it */
@@ -1214,7 +1273,9 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	}
 	GameEntry* g = &games[sel];
 	load_thumbs(cfg, sel);
-	if (logoTex[0] || logoTex[1]) {
+	bool noteDone = false; /* (the note written under the game's name already) */
+	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
+		/* the player's own or a scraped logo (GEN-11) */
 		int gameH = headH * 2;
 		int maxW = r.w - ourW - m * 3;
 		int w = logoW * gameH / logoH, h = gameH;
@@ -1222,10 +1283,19 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
-		/* no logo for it yet (or none extracted for this game): its name in its place */
+		/* its name, never the logo extracted from it (GEN-25), in the resume line's
+		 * font and size ("no save state yet!"); a romhack / modified ROM note right
+		 * under it as its subtitle */
 		const MapProfile* prof = profile_find(g->code);
-		int gameH = headH * 2, maxW = r.w - ourW - m * 3;
-		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 9, C_TEXT);
+		int gameH = headH * 2, maxW = r.w - ourW - m * 3, noteCap = px * 4, gap = px * 3;
+		char sub[400];
+		game_note(g, sub, sizeof(sub));
+		if (prof && prof->title) {
+			int below = sub[0] ? gap + noteCap : 0;
+			int bottom = draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BOLD, px * 7, C_TEXT, below);
+			if (sub[0]) ui_font_text(scr, TF_BODY, r.w - m, bottom + gap + noteCap / 2, noteCap, sub, C_DIM, 1);
+			noteDone = true;
+		}
 	}
 	/* (a game with no profile has no logo either: the note goes where a
 	 * game's logo would, at the top right, beside ours) */
@@ -1234,7 +1304,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	 * by a patch file beside it or not (GEN-9) */
 	char line[400];
 	game_note(g, line, sizeof(line));
-	if (line[0]) ui_font_text(scr, TF_BODY, r.w - m, m + headH * 2 + px * 7, px * 4, line, C_DIM, 1);
+	if (line[0] && !noteDone) ui_font_text(scr, TF_BODY, r.w - m, m + headH * 2 + px * 7, px * 4, line, C_DIM, 1);
 
 	/* the resume point (the game screen only), or a note that there isn't one,
 	 * with clear space above (below the game's logo) and below (above the hints) */

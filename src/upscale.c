@@ -173,10 +173,11 @@ static int webGl = -1;              /* web_gl_ok, asked once */
 static char* webSrc[PROG_COUNT][5]; /* per program: vs0, fs0, vs1, fs1, uniforms */
 static uint32_t* webBuf[MAX_PASSES + 1];
 static size_t webBufN[MAX_PASSES + 1];
-static SDL_Texture* webTex;
-static SDL_Renderer* webTexRen;
-static SDL_Texture* webRead; /* the source copied into a target, to read it back */
-static int webTexW, webTexH, webReadW, webReadH;
+/* (per slot: UPSCALE_SLOTS pictures a frame, each kept as it is: the game's and the second screen's) */
+static SDL_Texture* webTex[UPSCALE_SLOTS];
+static SDL_Renderer* webTexRen[UPSCALE_SLOTS];
+static SDL_Texture* webRead[UPSCALE_SLOTS]; /* the source copied into a target, to read it back */
+static int webTexW[UPSCALE_SLOTS], webTexH[UPSCALE_SLOTS], webReadW[UPSCALE_SLOTS], webReadH[UPSCALE_SLOTS];
 static const uint32_t* webLast;
 static int webLastW, webLastH;
 
@@ -248,24 +249,25 @@ bool upscale_filter_ready(SDL_Renderer* ren, int filter) {
 	(void) ren;
 	return upscale_factor(filter) && web_gl() && web_prog(filters[filter].prog);
 }
-SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter) {
+SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter, int slot) {
 	webLast = NULL;
+	if (slot < 0 || slot >= UPSCALE_SLOTS) slot = 0;
 	if (!upscale_filter_ready(ren, filter)) return NULL;
 	int p = filters[filter].prog, scale = filters[filter].scale, passes = filters[filter].passes;
 	/* src's pixels: copied into a target of its size and read back */
-	if (!webRead || webReadW != w || webReadH != h) {
-		if (webRead) SDL_DestroyTexture(webRead);
-		webRead = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h);
-		webReadW = w, webReadH = h;
+	if (!webRead[slot] || webReadW[slot] != w || webReadH[slot] != h) {
+		if (webRead[slot]) SDL_DestroyTexture(webRead[slot]);
+		webRead[slot] = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h);
+		webReadW[slot] = w, webReadH[slot] = h;
 	}
 	uint32_t* in = web_buf(0, w, h);
-	if (!webRead || !in) return NULL;
+	if (!webRead[slot] || !in) return NULL;
 	SDL_Texture* was = SDL_GetRenderTarget(ren);
 	SDL_Rect clip;
 	bool clipped = SDL_RenderIsClipEnabled(ren);
 	SDL_RenderGetClipRect(ren, &clip);
 	SDL_RenderSetClipRect(ren, NULL);
-	SDL_SetRenderTarget(ren, webRead);
+	SDL_SetRenderTarget(ren, webRead[slot]);
 	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 	SDL_RenderClear(ren);
 	SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
@@ -286,24 +288,26 @@ SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int 
 		}
 		cur = out, sw *= scale, sh *= scale;
 	}
-	if (!webTex || webTexRen != ren || webTexW != sw || webTexH != sh) {
-		if (webTex && webTexRen == ren) SDL_DestroyTexture(webTex);
-		webTex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sw, sh);
-		webTexRen = ren, webTexW = sw, webTexH = sh;
-		if (!webTex) return NULL;
-		SDL_SetTextureBlendMode(webTex, SDL_BLENDMODE_NONE);
+	if (!webTex[slot] || webTexRen[slot] != ren || webTexW[slot] != sw || webTexH[slot] != sh) {
+		if (webTex[slot] && webTexRen[slot] == ren) SDL_DestroyTexture(webTex[slot]);
+		webTex[slot] = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sw, sh);
+		webTexRen[slot] = ren, webTexW[slot] = sw, webTexH[slot] = sh;
+		if (!webTex[slot]) return NULL;
+		SDL_SetTextureBlendMode(webTex[slot], SDL_BLENDMODE_NONE);
 	}
-	SDL_UpdateTexture(webTex, NULL, cur, sw * 4);
+	SDL_UpdateTexture(webTex[slot], NULL, cur, sw * 4);
 	webLast = cur, webLastW = sw, webLastH = sh;
-	return webTex;
+	return webTex[slot];
 }
 const uint32_t* upscale_pixels(int* w, int* h) {
 	if (webLast) *w = webLastW, *h = webLastH;
 	return webLast;
 }
 void upscale_forget(SDL_Renderer* ren) {
-	if (webTexRen == ren) webTex = NULL, webTexRen = NULL;
-	if (webRead) webRead = NULL; /* (destroyed with its renderer) */
+	for (int k = 0; k < UPSCALE_SLOTS; ++k) {
+		if (webTexRen[k] == ren) webTex[k] = NULL, webTexRen[k] = NULL;
+		webRead[k] = NULL; /* (destroyed with its renderer) */
+	}
 }
 
 #else
@@ -408,8 +412,8 @@ typedef struct {
 	int gpuClass;   /* gpu_class */
 	GLuint vbo, fbo;
 	Prog progs[PROG_COUNT];
-	SDL_Texture* step[MAX_PASSES];
-	int stepW[MAX_PASSES], stepH[MAX_PASSES];
+	SDL_Texture* step[UPSCALE_SLOTS][MAX_PASSES]; /* (per slot: the game's picture, the second screen's) */
+	int stepW[UPSCALE_SLOTS][MAX_PASSES], stepH[UPSCALE_SLOTS][MAX_PASSES];
 } Ctx;
 
 static Ctx ctxs[4];
@@ -622,21 +626,23 @@ bool upscale_filter_ready(SDL_Renderer* ren, int filter) {
 }
 
 /* the i-th pass's target, made when its size changes */
-static SDL_Texture* step_tex(Ctx* c, int i, int w, int h) {
-	if (c->step[i] && c->stepW[i] == w && c->stepH[i] == h) return c->step[i];
-	if (c->step[i]) SDL_DestroyTexture(c->step[i]);
-	c->step[i] = SDL_CreateTexture(c->ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h);
-	c->stepW[i] = w, c->stepH[i] = h;
-	if (c->step[i]) {
-		SDL_SetTextureBlendMode(c->step[i], SDL_BLENDMODE_NONE);
-		SDL_SetTextureScaleMode(c->step[i], SDL_ScaleModeNearest);
+static SDL_Texture* step_tex(Ctx* c, int slot, int i, int w, int h) {
+	SDL_Texture** t = &c->step[slot][i];
+	if (*t && c->stepW[slot][i] == w && c->stepH[slot][i] == h) return *t;
+	if (*t) SDL_DestroyTexture(*t);
+	*t = SDL_CreateTexture(c->ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h);
+	c->stepW[slot][i] = w, c->stepH[slot][i] = h;
+	if (*t) {
+		SDL_SetTextureBlendMode(*t, SDL_BLENDMODE_NONE);
+		SDL_SetTextureScaleMode(*t, SDL_ScaleModeNearest);
 	}
-	return c->step[i];
+	return *t;
 }
 
-SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter) {
+SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter, int slot) {
 	if (!upscale_filter_ready(ren, filter)) return NULL;
 	Ctx* c = ctx_for(ren);
+	if (slot < 0 || slot >= UPSCALE_SLOTS) slot = 0;
 	const Prog* pr = &c->progs[filters[filter].prog];
 	int scale = filters[filter].scale, passes = filters[filter].passes;
 	int tw, th;
@@ -646,7 +652,7 @@ SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int 
 	int ow = w, oh = h;
 	for (int i = 0; i < passes; ++i) {
 		ow *= scale, oh *= scale;
-		if (!(out[i] = step_tex(c, i, ow, oh))) return NULL;
+		if (!(out[i] = step_tex(c, slot, i, ow, oh))) return NULL;
 	}
 	/* the targets' GL names (making the renderer's context current) */
 	for (int i = 0; i < passes; ++i) {

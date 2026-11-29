@@ -139,9 +139,10 @@ void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const ch
  * size), optional LCD grid, then filtered to the final size on the GPU.
  * lcd: 0 no grid, 1 a cell per pixel, n a cell per n x n pixels (a picture
  * made at n times the GBA's resolution, like Mario Kart's HUD screen).
- * | UI_PIX_GAME: the game's own picture, which the scaling filter's
- * upscalers (upscale.c) enlarge. */
-#define UI_PIX_GAME 0x100
+ * | UI_PIX_UPSCALE: a GBA picture the scaling filter's upscalers (upscale.c)
+ * enlarge: the game's, and every picture on the second screen (map, HUD, logo),
+ * so both screens look like one GBA's. */
+#define UI_PIX_UPSCALE 0x100
 /* Whether the scaling filter is an upscaler that runs here (an OpenGL ES 2
  * renderer): then every shader counts as Off (issue #89). */
 bool ui_upscaling(void);
