@@ -319,6 +319,61 @@
    ]
   },
   {
+   "id": "mf-us-briefing",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-nav-room.ss",
+   "desc": "a Navigation Room: Samus walks onto the console and Adam's briefing begins (the owner's state, Nov 29, 2026)",
+   "rules": [
+    "MF-6",
+    "MF-4"
+   ],
+   "input": [
+    [
+     5,
+     "LEFT"
+    ],
+    [
+     35,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 25,
+    "briefing": 600
+   },
+   "checks": [
+    {
+     "rule": "MF-6",
+     "what": "the briefing shows the map: the Status on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "briefing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MF-6",
+     "what": "the Status was had from play",
+     "type": "no_log",
+     "match": "no other page here"
+    }
+   ]
+  },
+  {
    "id": "mf-us-menu",
    "rom": "AMTE",
    "state": "metroid-fusion/us-menu.ss",
