@@ -29,10 +29,10 @@
    "id": "mf-us-paused",
    "rom": "AMTE",
    "state": "metroid-fusion/us-play.ss",
-   "desc": "the map up, then the game's own pause menu open (no capture can succeed)",
+   "desc": "the map up, then the game's own pause open on its map: the Status on the second screen",
    "rules": [
     "GEN-3",
-    "MF-4"
+    "MF-6"
    ],
    "input": [
     [
@@ -50,9 +50,9 @@
    },
    "checks": [
     {
-     "rule": "MF-4",
-     "what": "the map from before stays",
-     "type": "same",
+     "rule": "MF-6",
+     "what": "the Status, not the map from before",
+     "type": "differs",
      "a": {
       "shot": "before",
       "rect": [
@@ -70,8 +70,306 @@
        1024,
        768
       ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mf-us-pause-pages",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-play.ss",
+   "desc": "paused, the game's page turned with R to the Status and L back to the map, then the pause left",
+   "rules": [
+    "MF-6",
+    "MF-1"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     420,
+     "R"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     720,
+     "L"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     1020,
+     "START"
+    ],
+    [
+     1024,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "on_map": 400,
+    "on_status": 700,
+    "back_on_map": 1000,
+    "after": 1400
+   },
+   "checks": [
+    {
+     "rule": "MF-6",
+     "what": "the game on its Status: the map on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MF-6",
+     "what": "the map from the Status page is the map from play",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
      },
      "frac": 0.02
+    },
+    {
+     "rule": "MF-6",
+     "what": "back on the map: the Status again",
+     "type": "same",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back_on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MF-1",
+     "what": "the pause left: the map again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "mf-eu-paused",
+   "rom": "AMTP",
+   "state": "metroid-fusion/eu-play.ss",
+   "desc": "paused on the map: the Status on the second screen",
+   "rules": [
+    "MF-6"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "paused": 600
+   },
+   "checks": [
+    {
+     "rule": "MF-6",
+     "what": "the Status, not the map from before",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mf-jp-paused",
+   "rom": "AMTJ",
+   "state": "metroid-fusion/jp-play.ss",
+   "desc": "paused on the map: the Status on the second screen",
+   "rules": [
+    "MF-6"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "paused": 600
+   },
+   "checks": [
+    {
+     "rule": "MF-6",
+     "what": "the Status, not the map from before",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mf-us-briefing",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-nav-room.ss",
+   "desc": "a Navigation Room: Samus walks onto the console and Adam's briefing begins (the owner's state, Nov 29, 2026)",
+   "rules": [
+    "MF-6",
+    "MF-4"
+   ],
+   "input": [
+    [
+     5,
+     "LEFT"
+    ],
+    [
+     35,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 25,
+    "briefing": 600
+   },
+   "checks": [
+    {
+     "rule": "MF-6",
+     "what": "the briefing shows the map: the Status on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "briefing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MF-6",
+     "what": "the Status was had from play",
+     "type": "no_log",
+     "match": "no other page here"
     }
    ]
   },
