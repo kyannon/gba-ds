@@ -2,6 +2,9 @@
 
 ## v1.6.7 (not yet released)
 
+### Cheats
+- **Download cheats from libretro on Android and in the web player.** The Cheats list's **Download cheats from libretro** row (pause menu > Extras > Cheats) now works on Android too, saving into the `cheats/libretro/` folder inside your GBA DS folder, and in the web player, which keeps the downloaded cheats in the browser (and in your folder, if you chose one). While it downloads in the web player, the game waits.
+
 ## v1.6.6 (2026-11-28)
 
 ### Second screen
