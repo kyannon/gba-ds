@@ -1432,6 +1432,53 @@
     "8": ["plus-ruby-evolution.ss", "Ruby, EVO's items collected, the ball in the centre hole: the EVOLUTION banners, then the evolved Pokemon, the table over both screens (PP-16)"],
     "9": ["plus-bonus-kecleon.ss", "The Kecleon bonus stage: one screen, the logo on the other (bonus stages on one screen are intended)"]
    }
+  },
+  "mega-man-battle-network-4": {
+   "Mega Man - Battle Network 4 - Red Sun (USA)": {
+    "1": ["us-room.ss", "MMBN4-2: Lan's room (your GameShark save 22565). Second screen: the MegaMan screen (1250/1250, buster LV 1) with ZENNY 158070z and BUG FRAG 3 below it, no green arrow at its right edge."],
+    "2": ["us-endgame-dome.ss", "MMBN4-2: the endgame save (4752) in the tournament's dome. 780/780, buster LV 5, the six soul emblems round MegaMan, 82320z, 12 bug frags."],
+    "3": ["us-shop.ss", "MMBN4-2, MMBN4-3: a shop (save 4429): the status (180/180, 12900z). Talk to the chip trader or the shopkeeper: the picture stays as it is."],
+    "4": ["us-net.ss", "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."],
+    "5": ["us-acdc-primed.ss", "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."],
+    "6": ["us-battle-custom.ss", "MMBN4-4: a battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
+    "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
+    "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
+   },
+   "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console)": {
+    "1": ["us-room.ss", "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."],
+    "2": ["us-net-acdc2.ss", "MMBN4-6: the area beyond ACDC Area: its maze of paths as the map, following MegaMan as he walks."],
+    "3": ["us-net-homepage.ss", "MMBN4-6: a friend's homepage (the shogi one): its floor and maze as the map, the patterned backdrop left out."]
+   },
+   "Mega Man - Battle Network 4 - Blue Moon (USA)": {
+    "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
+    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."]
+   },
+   "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
+    "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
+   },
+   "Megaman - Battle Network 4 - Red Sun (Europe)": {
+    "1": ["eu-room.ss", "MMBN4-2: your Red Sun save in Europe's release: as the USA's slot 1. Title: Europe's own lettering."],
+    "2": ["eu-net.ss", "MMBN4-6: Lan's PC on the net: the map, as the USA's."]
+   },
+   "Megaman - Battle Network 4 - Red Sun (Europe) (Virtual Console)": {
+    "1": ["eu-room.ss", "MMBN4-2: as the cartridge's slot 1."]
+   },
+   "Megaman - Battle Network 4 - Blue Moon (Europe)": {
+    "1": ["eu-blue-room.ss", "MMBN4-2: a new game: the purple status. Title: Europe's Blue Moon lettering."]
+   },
+   "Megaman - Battle Network 4 - Blue Moon (Europe) (Virtual Console)": {
+    "1": ["eu-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
+   },
+   "Rockman EXE 4 - Tournament Red Sun (Japan)": {
+    "1": ["jp-room.ss", "MMBN4-2: a new game: ROCKMAN's screen with ZENNY and BUG PIECE. Title: the Japanese logo with its emblem ring."]
+   },
+   "Rockman EXE 4 - Tournament Red Sun (Japan) (Rev 1)": {
+    "1": ["jp-rev1-room.ss", "MMBN4-2: Rev 1, a new game: as above."]
+   },
+   "Rockman EXE 4 - Tournament Blue Moon (Japan)": {
+    "1": ["jp-blue-room.ss", "MMBN4-2: a new game: the purple ROCKMAN screen. Title: the Blue Moon Japanese logo."]
+   }
   }
  }
 }

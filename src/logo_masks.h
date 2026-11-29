@@ -49,6 +49,8 @@ extern const LogoMask logoMaskRS;
 extern const LogoMask logoMaskSAR;
 /* Cruis'n Velocity (USA, Europe) */
 extern const LogoMask logoMaskCRV;
+/* Mega Man Battle Network 4: Red Sun and Blue Moon, each release's */
+extern const LogoMask logoMaskMMBN4WE, logoMaskMMBN4BE, logoMaskMMBN4WP, logoMaskMMBN4BP, logoMaskMMBN4WJ, logoMaskMMBN4BJ;
 
 /* MOTHER 1+2 (its title's lettering over its red) */
 extern const LogoMask logoMaskM12;
