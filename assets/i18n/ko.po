@@ -88,8 +88,8 @@ msgstr "%s은(는) %s의 것이었습니다. 이제 할당된 버튼이 없습�
 msgid "%s, %s"
 msgstr "%s, %s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start 또는 L3. 눌러서 그대로 두기"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s, Select, Start, L3 또는 R3. 눌러서 그대로 두기"
 
 msgid "%u of %u achievements unlocked"
 msgstr "업적 %2$u개 중 %1$u개 달성"
@@ -1266,6 +1266,9 @@ msgstr "A를 눌러 닫기"
 msgid "press the left stick in"
 msgstr "왼쪽 스틱을 누르세요"
 
+msgid "press the right stick in"
+msgstr "오른쪽 스틱을 누르세요"
+
 msgid "Purple"
 msgstr "보라"
 
@@ -1779,8 +1782,8 @@ msgstr "게임"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "생성된 베젤의 GBA DS 로고."
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "핫키 버튼은 %s, Select, Start 또는 L3일 수 있습니다"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "핫키 버튼은 %s, Select, Start, L3 또는 R3일 수 있습니다"
 
 msgid "the left face button"
 msgstr "왼쪽 버튼"

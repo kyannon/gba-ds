@@ -5263,7 +5263,7 @@ static void set_shader(int sh) {
 	save_prefs();
 }
 
-/* ---- hotkeys (hotkeys.c): the hotkey button (HOME, SELECT, START or L3)
+/* ---- hotkeys (hotkeys.c): the hotkey button (HOME, SELECT, START, L3 or R3)
  * held with an action's button (Settings > Hotkeys, gba-ds.cfg).
  * SELECT or START as the hotkey still reach the game when tapped alone;
  * L3 tapped alone opens the quick menu, as it does when it isn't the hotkey. */

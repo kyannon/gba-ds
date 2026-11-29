@@ -11,6 +11,9 @@
 ### Second screen
 - **Metroid Fusion: the pause screen's other page.** While the game is paused, the second screen shows the pause screen's other page: the Status while the game shows the map, and the map while it shows the Status. A Navigation Room's briefing gets the Status too. Thanks to xXJSONDeruloXx (pull request #119).
 
+### Controls
+- **R3 for hotkeys.** Settings > Controls > Hotkeys now takes R3 (pressing the right stick in): for any shortcut, for rewind or fast forward while held, or as the hotkey button itself, beside HOME, Select, Start and L3. Settings > Controls > Map Buttons asks for R3 too. On Android, R3 works even when the controller's button map leaves it out, as on the RG DS (including a map made with Map Buttons before it asked for R3).
+
 ### Menus
 - **All the menu text is translated again:** what was still in English in every language (Logo background, In-game pause menu, the Cheats list's download from libretro, the Game Boy settings, the contextual toggle, the one-display layout, Rumble strength, GBA BIOS, hardcore and leaderboards, Show ROM Path, the widescreen patch download and more) now reads in your language (machine translations, as before).
 

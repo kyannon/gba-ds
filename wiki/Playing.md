@@ -151,7 +151,7 @@ If HOME doesn't open the menu on your device, see `home_button` in [[Settings]];
 
 The HOME + button shortcuts above are hotkeys: hold the hotkey button, then press the other one. To change them, open **Settings** in the game list and open **Controls** and choose **Hotkeys** (at the top, under Map buttons):
 
-- **Hotkey button**: HOME (the default), SELECT, START or L3. With SELECT or START, the button still reaches the game when you tap it on its own; with L3, a tap on its own still opens the quick bar. HOME opens the menu whichever is the hotkey.
+- **Hotkey button**: HOME (the default), SELECT, START, L3 or R3. With SELECT or START, the button still reaches the game when you tap it on its own; with L3, a tap on its own still opens the quick bar; R3 on its own does nothing. HOME opens the menu whichever is the hotkey.
 - **Close emulator** (closes GBA DS), **Close game** (back to the game list), **Quick save state**, **Quick load state**, **Open quick menu** (the quick bar), **Swap screens** and **Toggle selected shader** (off, and back on to the one picked in the pause menu's Shader) and **Turn the second screen** (with the contextual toggle on): the button for each.
 - **Rewind (hold)** and **Fast forward (hold)**: the button you hold to rewind or fast-forward, L2 and R2 at first. These work on their own, without the hotkey button, and with it too (HOME + L2 rewinds as L2 does). A button you give one of them no longer reaches the game, so if you move fast forward to Y, say, a game can't use Y while it's held. A button can be a held button and a shortcut's at once: hold it alone to rewind or fast-forward, with the hotkey button for the shortcut.
 - **Rewind on/off** and **Fast forward on/off**: hotkey + this button starts rewinding or fast-forwarding, which carries on until you press it again (no button at first). Starting one stops the other. Rewinding stops at the start of the buffer and waits there, with **Can't rewind further**, until you press it again.
@@ -173,7 +173,7 @@ If buttons do the wrong thing on your device (or a controller isn't recognised),
 
 - the D-pad's four directions;
 - **A** (the right face button), **B** (bottom), **X** (top), **Y** (left);
-- **L**, **R**, **L2**, **R2**, **Select**, **Start**, **Home** (the button you want to open GBA DS's menu), **L3** (pressing the left stick in);
+- **L**, **R**, **L2**, **R2**, **Select**, **Start**, **Home** (the button you want to open GBA DS's menu), **L3** (pressing the left stick in), **R3** (pressing the right stick in);
 - the left stick, pushed up and then left.
 
 Press each one when it's asked for. **Tap the touchscreen to skip** a button your device doesn't have (without a touchscreen, each one is skipped after 15 seconds), or tap **Cancel** to stop and keep the old mapping. A button that's already been given to something else isn't taken twice. Volume keys and buttons that arrive as keyboard keys can't be mapped.

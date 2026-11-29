@@ -75,6 +75,15 @@ static bool padUserMapped[8]; /* its mapping came from the button mapper (contro
 static char userGuids[16][40]; /* the controllers.txt GUIDs */
 static int nUserGuids;
 static SDL_Joystick* rawJoys[8];
+#ifdef __ANDROID__
+/* the sticks' presses seen as raw buttons 7 / 8 (L3 / R3): pressed since the
+ * last read, and when (ui_read_buttons, the SDL_JOYBUTTON events) */
+static bool rawStickTap[2];
+static Uint32 rawStickDownAt[2];
+/* per pad: read raw button 7 / 8 as L3 / R3 (its mapping has no L3 / R3 and
+ * nothing else on that button: update_user_mapped) */
+static bool padStickRaw[8][2];
+#endif
 static bool debug;
 #ifdef __ANDROID__
 static int lastTouchScreen = -1; /* the screen touches came from (Android: either display may have the panel) */
@@ -133,7 +142,7 @@ static void script_virtual_pad(void);
 
 static uint32_t parse_btns(const char* s) {
 	static const char* names[B_COUNT] = { "A", "B", "X", "Y", "START", "SELECT", "HOME", "L", "R", "L2", "R2", "L3",
-		                                  "UP", "DOWN", "LEFT", "RIGHT" };
+		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3" };
 	uint32_t m = 0;
 	char buf[128];
 	snprintf(buf, sizeof(buf), "%s", s);
@@ -379,6 +388,36 @@ static void update_user_mapped(void) {
 		for (int k = 0; k < nUserGuids; ++k) {
 			if (!strcmp(userGuids[k], guid)) padUserMapped[i] = true;
 		}
+#ifdef __ANDROID__
+		/* SDL numbers Android's THUMBL / THUMBR keys 7 / 8 whoever made the
+		 * mapping, so a mapping without L3 / R3 (SDL's own, built from the
+		 * keys the device says it has, or one made with Map Buttons before
+		 * it asked for R3) gets them from those buttons, unless the
+		 * mapping uses that button for something else */
+		for (int st = 0; st < 2; ++st) {
+			int want = SDL_CONTROLLER_BUTTON_LEFTSTICK + st;
+			bool was = padStickRaw[i][st];
+			padStickRaw[i][st] = false;
+			if (SDL_GameControllerGetBindForButton(pads[i], want).bindType != SDL_CONTROLLER_BINDTYPE_NONE) continue;
+			const char* usedBy = NULL;
+			for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX && !usedBy; ++b) {
+				SDL_GameControllerButtonBind bb = SDL_GameControllerGetBindForButton(pads[i], b);
+				if (bb.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON && bb.value.button == want) usedBy = SDL_GameControllerGetStringForButton(b);
+			}
+			for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX && !usedBy; ++a) {
+				SDL_GameControllerButtonBind ab = SDL_GameControllerGetBindForAxis(pads[i], a);
+				if (ab.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON && ab.value.button == want) usedBy = SDL_GameControllerGetStringForAxis(a);
+			}
+			padStickRaw[i][st] = !usedBy;
+			static bool toldUsed[8][2];
+			if (padStickRaw[i][st] != was || (usedBy && !toldUsed[i][st])) {
+				toldUsed[i][st] = usedBy != NULL;
+				if (usedBy) fprintf(stderr, "controller %d: no %s in its mapping, and raw button %d is its %s: no %s\n", i, st ? "R3" : "L3", want, usedBy, st ? "R3" : "L3");
+				else fprintf(stderr, "controller %d: no %s in its mapping (%s): read from raw button %d\n", i, st ? "R3" : "L3",
+				             padUserMapped[i] ? "made with Map Buttons" : "SDL's own", want);
+			}
+		}
+#endif
 	}
 }
 
@@ -1381,6 +1420,13 @@ bool ui_events(void) {
 #ifdef __ANDROID__
 			/* buttons outside the standard set (15 L2, 16 R2, 17 C, 18 Z...) */
 			if (!debug && ev.jbutton.button >= 15) fprintf(stderr, "raw joystick button %d\n", ev.jbutton.button);
+			/* L3 / R3: kept until read, so a press let go of before the next
+			 * frame still counts (ui_read_buttons) */
+			if (ev.jbutton.button == SDL_CONTROLLER_BUTTON_LEFTSTICK || ev.jbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK) {
+				int s = ev.jbutton.button - SDL_CONTROLLER_BUTTON_LEFTSTICK;
+				rawStickTap[s] = true;
+				rawStickDownAt[s] = SDL_GetTicks();
+			}
 #endif
 			{
 				static int rawLogged;
@@ -1389,6 +1435,16 @@ bool ui_events(void) {
 			}
 			volume_button(ev.jbutton.button);
 			break;
+#ifdef __ANDROID__
+		case SDL_JOYBUTTONUP:
+			if (ev.jbutton.button == SDL_CONTROLLER_BUTTON_LEFTSTICK || ev.jbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK) {
+				static int upLogged;
+				int s = ev.jbutton.button - SDL_CONTROLLER_BUTTON_LEFTSTICK;
+				if (debug || upLogged++ < 8) fprintf(stderr, "%s (raw joystick %d button %d) let go after %u ms\n", s ? "R3" : "L3",
+				                                     (int) ev.jbutton.which, ev.jbutton.button, (unsigned) (SDL_GetTicks() - rawStickDownAt[s]));
+			}
+			break;
+#endif
 		case SDL_CONTROLLERBUTTONDOWN:
 			{
 				static int padLogged;
@@ -1477,6 +1533,22 @@ void ui_read_buttons(void) {
 		SDL_Joystick* js = padUserMapped[p] ? NULL : SDL_GameControllerGetJoystick(gc); /* (mapped: as the mapping says) */
 		if (js && SDL_JoystickGetButton(js, 15)) l2 = true;
 		if (js && SDL_JoystickGetButton(js, 16)) r2 = true;
+		/* the same for the sticks' presses, raw 7 / 8, when the pad's
+		 * mapping has no L3 / R3 (padStickRaw, update_user_mapped: the RG DS
+		 * on stock Android, whose own mapping and one made with Map Buttons
+		 * before it asked for R3 both lack it); a press is kept until read
+		 * (rawStickTap) */
+		SDL_Joystick* jraw = SDL_GameControllerGetJoystick(gc);
+		for (int s = 0; jraw && s < 2; ++s) {
+			int b = SDL_CONTROLLER_BUTTON_LEFTSTICK + s;
+			if (!padStickRaw[p][s] || phys[b]) continue;
+			if (SDL_JoystickGetButton(jraw, b) || rawStickTap[s]) {
+				phys[b] = true;
+				static int readLogged;
+				if (debug || readLogged++ < 8) fprintf(stderr, "%s read from raw button %d%s\n", s ? "R3" : "L3", b,
+				                                       SDL_JoystickGetButton(jraw, b) ? "" : " (already let go)");
+			}
+		}
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
@@ -1487,6 +1559,9 @@ void ui_read_buttons(void) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
+#ifdef __ANDROID__
+	rawStickTap[0] = rawStickTap[1] = false;
+#endif
 	bool rawHome = false;
 	if (cfg->homeButton >= 0) {
 		for (int p = 0; p < 8; ++p) {
@@ -1511,6 +1586,7 @@ void ui_read_buttons(void) {
 	btnNow[B_DOWN] = phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN];
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
+	btnNow[B_R3] = phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK];
 
 	/* keyboard (desktop testing, and devices whose HOME key arrives as a key) */
 	const Uint8* k = SDL_GetKeyboardState(NULL);
@@ -1527,6 +1603,7 @@ void ui_read_buttons(void) {
 	if (k[SDL_SCANCODE_TAB]) btnNow[B_L2] = true;
 	if (k[SDL_SCANCODE_SPACE]) btnNow[B_R2] = true;
 	if (k[SDL_SCANCODE_Q]) btnNow[B_L3] = true;
+	if (k[SDL_SCANCODE_W]) btnNow[B_R3] = true;
 	if (k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_F1] || k[SDL_SCANCODE_HOME] || k[SDL_SCANCODE_AC_HOME] ||
 	    k[SDL_SCANCODE_MENU] || k[SDL_SCANCODE_APPLICATION]) {
 		btnNow[B_HOME] = true;
