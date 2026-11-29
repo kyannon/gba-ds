@@ -13890,6 +13890,10 @@ static void ww_jpn(MapProfile* p) {
 static void lang_menu(MapProfile* p) {
 	insert_steps(p->logo.steps, 24, 0, LANGUAGE_A, 2);
 }
+/* Metroid Fusion in Japan: the pause page byte is 4 higher, not 0x34 like the rest (MF-6) */
+static void mf_jpn(MapProfile* p) {
+	p->pageA[1].addr = p->pageB[1].addr = p->room[0].addr = 0x030000D3;
+}
 /* Final Fantasy I & II in Europe: its language screen first (A:
  * English). In Japan: FINAL FANTASY I・II, the ADVANCE bar
  * (BG2) and the katakana under it (BG3) (FF-1) */
@@ -14489,7 +14493,7 @@ static const Variant variants[] = {
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },
 	{ "AMTP", "AMTE", 0, lang_menu },
-	{ "AMTJ", "AMTE", 0x34, NULL },
+	{ "AMTJ", "AMTE", 0x34, mf_jpn },
 	{ "AZLP", "AZLE", 0, zelda_eur },
 	{ "AZLJ", "AZLE", 0, zelda_jpn },
 	{ "BZMP", "BZME", 0, NULL },
