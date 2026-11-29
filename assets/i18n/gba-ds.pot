@@ -1493,8 +1493,7 @@ msgid "How fast Turbo A and Turbo B press."
 msgstr ""
 
 #: src/config.c:614
-#, c-format
-msgid "How hard the device's motor runs in games that rumble. 0% turns it off."
+msgid "How hard the device's motor runs in games that rumble. Off at 0%."
 msgstr ""
 
 #: src/config.c:569

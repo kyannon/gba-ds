@@ -3,7 +3,7 @@
 ## v1.6.7 (not yet released)
 
 ### Menus
-- **The newest menu text is translated:** Logo background, In-game pause menu, and the Cheats list's Download / Refresh cheats from libretro with its messages now read in every language (machine translations, as before).
+- **All the menu text is translated again:** what was still in English in every language (Logo background, In-game pause menu, the Cheats list's download from libretro, the Game Boy settings, the contextual toggle, the one-display layout, Rumble strength, GBA BIOS, hardcore and leaderboards, Show ROM Path, the widescreen patch download and more) now reads in your language (machine translations, as before).
 
 ## v1.6.6 (2026-11-28)
 
