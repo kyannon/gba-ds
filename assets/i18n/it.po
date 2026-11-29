@@ -2174,3 +2174,66 @@ msgstr "Salvato con un BIOS GBA: vedi Impostazioni > Sistema > GBA BIOS."
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "Salvato senza BIOS GBA: disattiva il tuo in Impostazioni > Sistema."
+
+msgid "Logo background"
+msgstr "Sfondo del logo"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "Dietro il logo quando è tutto ciò che mostra il secondo schermo. Il nero si fonde con gli schermi OLED."
+
+msgid "Dark grey"
+msgstr "Grigio scuro"
+
+msgid "Black"
+msgstr "Nero"
+
+msgid "In-game pause menu"
+msgstr "Menu di pausa in gioco"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "Cosa apre questo menu durante una partita. Solo tasto HOME: toccare lo schermo non mette in pausa il gioco."
+
+msgid "Tap screen or HOME key"
+msgstr "Tocco sullo schermo o tasto HOME"
+
+msgid "HOME key only"
+msgstr "Solo tasto HOME"
+
+msgid "Download cheats from libretro"
+msgstr "Scarica i trucchi da libretro"
+
+msgid "Refresh cheats from libretro"
+msgstr "Aggiorna i trucchi da libretro"
+
+msgid "Downloading cheats from libretro..."
+msgstr "Download dei trucchi da libretro..."
+
+msgid "A few seconds"
+msgstr "Qualche secondo"
+
+msgid "Done: %d cheats for this game"
+msgstr "Fatto: %d trucchi per questo gioco"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro non ha trucchi per questo gioco"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "Impossibile ottenere l'elenco dei trucchi di libretro: il Wi-Fi è attivo?"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "Impossibile salvarli nella cartella dei trucchi"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "I file di libretro sono cambiati da quando è stato creato l'elenco di GBA DS: riprova tra qualche giorno"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "Scarica i trucchi di questo gioco da libretro-database, i trucchi usati da RetroArch (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "Scarica di nuovo i trucchi di questo gioco da libretro-database, sostituendo quelli scaricati prima (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "Impossibile scaricarli: %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "Impossibile scaricarli (il server ha risposto %d)"

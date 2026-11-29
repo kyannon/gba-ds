@@ -2,6 +2,9 @@
 
 ## v1.6.7 (not yet released)
 
+### Menus
+- **The newest menu text is translated:** Logo background, In-game pause menu, and the Cheats list's Download / Refresh cheats from libretro with its messages now read in every language (machine translations, as before).
+
 ## v1.6.6 (2026-11-28)
 
 ### Second screen

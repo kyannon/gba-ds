@@ -738,6 +738,16 @@ msgstr ""
 msgid "Couldn't download the update: %s."
 msgstr ""
 
+#: src/chtdl.c:295
+#, c-format
+msgid "Couldn't download them (the server said %d)"
+msgstr ""
+
+#: src/chtdl.c:293
+#, c-format
+msgid "Couldn't download them: %s"
+msgstr ""
+
 #: src/esinteg.c:331
 msgid "Couldn't find GBA DS's folder."
 msgstr ""

@@ -2170,3 +2170,66 @@ msgstr "GBA BIOS ありで保存されています: 設定 > システム > GBA 
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "GBA BIOS なしで保存されています: 設定 > システム で BIOS をオフにしてください。"
+
+msgid "Logo background"
+msgstr "ロゴの背景"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "2 画面目がロゴだけを表示しているときの背景。黒は OLED 画面になじみます。"
+
+msgid "Dark grey"
+msgstr "ダークグレー"
+
+msgid "Black"
+msgstr "黒"
+
+msgid "In-game pause menu"
+msgstr "ゲーム中のポーズメニュー"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "ゲーム中にこのメニューを開く方法。HOME キーのみ: 画面に触れてもゲームは一時停止しません。"
+
+msgid "Tap screen or HOME key"
+msgstr "画面タップまたは HOME キー"
+
+msgid "HOME key only"
+msgstr "HOME キーのみ"
+
+msgid "Download cheats from libretro"
+msgstr "libretro からチートをダウンロード"
+
+msgid "Refresh cheats from libretro"
+msgstr "libretro のチートを更新"
+
+msgid "Downloading cheats from libretro..."
+msgstr "libretro からチートをダウンロード中..."
+
+msgid "A few seconds"
+msgstr "数秒かかります"
+
+msgid "Done: %d cheats for this game"
+msgstr "完了: このゲームのチート %d 件"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro にはこのゲームのチートがありません"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "libretro のチート一覧を取得できませんでした: Wi-Fi はオンですか？"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "チートフォルダに保存できませんでした"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "GBA DS の一覧を作成した後に libretro のファイルが変わりました: 数日後にもう一度お試しください"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "このゲームのチートを libretro-database (RetroArch が使うチート) から取得します (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "このゲームのチートを libretro-database からもう一度取得し、前にダウンロードしたものを置き換えます (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "ダウンロードできませんでした: %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "ダウンロードできませんでした (サーバーの応答: %d)"

@@ -2170,3 +2170,66 @@ msgstr "用 GBA BIOS 保存：请看 设置 > 系统 > GBA BIOS。"
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "未用 GBA BIOS 保存：请在 设置 > 系统 中关掉你的 BIOS。"
+
+msgid "Logo background"
+msgstr "徽标背景"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "副屏只显示徽标时，徽标后面的背景。黑色与 OLED 屏幕融为一体。"
+
+msgid "Dark grey"
+msgstr "深灰"
+
+msgid "Black"
+msgstr "黑色"
+
+msgid "In-game pause menu"
+msgstr "游戏中的暂停菜单"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "游戏中用什么打开这个菜单。仅 HOME 键：触摸屏幕不会暂停游戏。"
+
+msgid "Tap screen or HOME key"
+msgstr "点屏幕或按 HOME 键"
+
+msgid "HOME key only"
+msgstr "仅 HOME 键"
+
+msgid "Download cheats from libretro"
+msgstr "从 libretro 下载金手指"
+
+msgid "Refresh cheats from libretro"
+msgstr "从 libretro 更新金手指"
+
+msgid "Downloading cheats from libretro..."
+msgstr "正在从 libretro 下载金手指..."
+
+msgid "A few seconds"
+msgstr "需要几秒钟"
+
+msgid "Done: %d cheats for this game"
+msgstr "完成：本游戏有 %d 个金手指"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro 没有本游戏的金手指"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "无法获取 libretro 的金手指列表：Wi-Fi 打开了吗？"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "无法保存到金手指文件夹"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "GBA DS 的列表制作之后，libretro 的文件有了变化：请过几天再试"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "从 libretro-database（RetroArch 使用的金手指）获取本游戏的金手指（CC BY-SA 4.0）"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "从 libretro-database 重新获取本游戏的金手指，替换之前下载的（CC BY-SA 4.0）"
+
+msgid "Couldn't download them: %s"
+msgstr "无法下载：%s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "无法下载（服务器返回 %d）"

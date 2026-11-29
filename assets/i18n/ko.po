@@ -2170,3 +2170,66 @@ msgstr "GBA BIOS로 저장됨: 설정 > 시스템 > GBA BIOS를 확인하세요.
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "GBA BIOS 없이 저장됨: 설정 > 시스템에서 BIOS를 끄세요."
+
+msgid "Logo background"
+msgstr "로고 배경"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "두 번째 화면에 로고만 표시될 때 로고 뒤의 배경. 검정은 OLED 화면에 자연스럽게 어우러집니다."
+
+msgid "Dark grey"
+msgstr "어두운 회색"
+
+msgid "Black"
+msgstr "검정"
+
+msgid "In-game pause menu"
+msgstr "게임 중 일시정지 메뉴"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "게임 중에 이 메뉴를 여는 방법. HOME 키만: 화면을 만져도 게임이 일시정지되지 않습니다."
+
+msgid "Tap screen or HOME key"
+msgstr "화면 탭 또는 HOME 키"
+
+msgid "HOME key only"
+msgstr "HOME 키만"
+
+msgid "Download cheats from libretro"
+msgstr "libretro에서 치트 다운로드"
+
+msgid "Refresh cheats from libretro"
+msgstr "libretro 치트 새로 고침"
+
+msgid "Downloading cheats from libretro..."
+msgstr "libretro에서 치트를 다운로드하는 중..."
+
+msgid "A few seconds"
+msgstr "몇 초 걸립니다"
+
+msgid "Done: %d cheats for this game"
+msgstr "완료: 이 게임의 치트 %d개"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro에는 이 게임의 치트가 없습니다"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "libretro 치트 목록을 가져오지 못했습니다: Wi-Fi가 켜져 있나요?"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "치트 폴더에 저장하지 못했습니다"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "GBA DS의 목록을 만든 뒤 libretro의 파일이 바뀌었습니다: 며칠 뒤에 다시 시도하세요"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "이 게임의 치트를 RetroArch가 쓰는 libretro-database에서 가져옵니다 (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "이 게임의 치트를 libretro-database에서 다시 가져와 전에 받은 것을 바꿉니다 (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "다운로드하지 못했습니다: %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "다운로드하지 못했습니다 (서버 응답: %d)"

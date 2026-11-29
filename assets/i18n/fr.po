@@ -2174,3 +2174,66 @@ msgstr "Sauvegardé avec un BIOS GBA : voir Réglages > Système > GBA BIOS."
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "Sauvegardé sans BIOS GBA : désactivez le vôtre dans Réglages > Système."
+
+msgid "Logo background"
+msgstr "Fond du logo"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "Derrière le logo quand le deuxième écran n'affiche que lui. Le noir se fond dans les écrans OLED."
+
+msgid "Dark grey"
+msgstr "Gris foncé"
+
+msgid "Black"
+msgstr "Noir"
+
+msgid "In-game pause menu"
+msgstr "Menu pause en jeu"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "Ce qui ouvre ce menu pendant une partie. Touche HOME seule : toucher l'écran ne met pas le jeu en pause."
+
+msgid "Tap screen or HOME key"
+msgstr "Toucher l'écran ou touche HOME"
+
+msgid "HOME key only"
+msgstr "Touche HOME seule"
+
+msgid "Download cheats from libretro"
+msgstr "Télécharger les codes de triche de libretro"
+
+msgid "Refresh cheats from libretro"
+msgstr "Actualiser les codes de triche de libretro"
+
+msgid "Downloading cheats from libretro..."
+msgstr "Téléchargement des codes de triche de libretro..."
+
+msgid "A few seconds"
+msgstr "Quelques secondes"
+
+msgid "Done: %d cheats for this game"
+msgstr "Terminé : %d codes de triche pour ce jeu"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro n'a pas de codes de triche pour ce jeu"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "Impossible d'obtenir la liste des codes de triche de libretro : le Wi-Fi est-il activé ?"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "Impossible de les enregistrer dans le dossier des codes de triche"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "Les fichiers de libretro ont changé depuis la création de la liste de GBA DS : réessayez dans quelques jours"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "Récupère les codes de triche de ce jeu depuis libretro-database, ceux qu'utilise RetroArch (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "Récupère à nouveau les codes de triche de ce jeu depuis libretro-database, en remplaçant ceux téléchargés avant (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "Impossible de les télécharger : %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "Impossible de les télécharger (le serveur a répondu %d)"

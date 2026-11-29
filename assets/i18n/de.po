@@ -2173,3 +2173,66 @@ msgstr "Mit einem GBA-BIOS gespeichert: siehe Einstellungen > System > GBA BIOS.
 
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr "Ohne GBA-BIOS gespeichert: schalte deins unter Einstellungen > System aus."
+
+msgid "Logo background"
+msgstr "Logo-Hintergrund"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "Hinter dem Logo, wenn der zweite Bildschirm nur es zeigt. Schwarz verschmilzt mit OLED-Bildschirmen."
+
+msgid "Dark grey"
+msgstr "Dunkelgrau"
+
+msgid "Black"
+msgstr "Schwarz"
+
+msgid "In-game pause menu"
+msgstr "Pausenmenü im Spiel"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "Was dieses Menü während eines Spiels öffnet. Nur HOME-Taste: Eine Berührung des Bildschirms pausiert das Spiel nicht."
+
+msgid "Tap screen or HOME key"
+msgstr "Bildschirm tippen oder HOME-Taste"
+
+msgid "HOME key only"
+msgstr "Nur HOME-Taste"
+
+msgid "Download cheats from libretro"
+msgstr "Cheats von libretro herunterladen"
+
+msgid "Refresh cheats from libretro"
+msgstr "Cheats von libretro aktualisieren"
+
+msgid "Downloading cheats from libretro..."
+msgstr "Cheats werden von libretro heruntergeladen..."
+
+msgid "A few seconds"
+msgstr "Ein paar Sekunden"
+
+msgid "Done: %d cheats for this game"
+msgstr "Fertig: %d Cheats für dieses Spiel"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro hat keine Cheats für dieses Spiel"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "Die Liste der Cheats von libretro konnte nicht geladen werden: Ist das WLAN an?"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "Sie konnten nicht im Cheats-Ordner gespeichert werden"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "Die Dateien von libretro haben sich geändert, seit die Liste von GBA DS erstellt wurde: Versuche es in ein paar Tagen erneut"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "Lädt die Cheats dieses Spiels aus libretro-database, die Cheats, die RetroArch verwendet (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "Lädt die Cheats dieses Spiels erneut aus libretro-database und ersetzt die zuvor heruntergeladenen (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "Sie konnten nicht heruntergeladen werden: %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "Sie konnten nicht heruntergeladen werden (der Server antwortete %d)"
