@@ -301,9 +301,9 @@ int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode
 		if (code != 200 || !looks_like_cht(tmp) || rename(tmp, dest)) {
 			unlink(tmp);
 			fprintf(stderr, "cheats: %s: %d %s\n", url, code, why);
-			if (code < 0) snprintf(err, errSize, "Couldn't download them: %s", why);
+			if (code < 0) snprintf(err, errSize, tr("Couldn't download them: %s"), why);
 			else if (code == 404) snprintf(err, errSize, "%s", N_("libretro's files have changed since GBA DS's list was made: try again in a few days"));
-			else if (code != 200) snprintf(err, errSize, "Couldn't download them (the server said %d)", code);
+			else if (code != 200) snprintf(err, errSize, tr("Couldn't download them (the server said %d)"), code);
 			else snprintf(err, errSize, "%s", N_("Couldn't save them in the cheats folder"));
 			continue;
 		}
