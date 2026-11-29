@@ -1,5 +1,7 @@
 # Changelog
 
+## v1.6.7 (not yet released)
+
 ## v1.6.6 (2026-11-28)
 
 ### Second screen
