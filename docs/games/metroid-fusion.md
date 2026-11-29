@@ -24,6 +24,8 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 to G
 
 **MF-5. Logo before the first map.** Until the first map is captured, and at the title and file menus, the second screen shows the logo.
 
+**MF-6. The other page while the game is paused.** The game's own pause screen has two pages, the map and the Status (the suit screen). While the game shows one of them, the second screen shows the other: the Status while the game shows the map, the map while it shows the Status, tidied as in MF-2 (the key and title plates left out). Turning the game's page turns the second screen's; leaving the pause (or a page the game shows that is neither, such as Sleep) goes back to MF-1's map as soon as it is captured, the last picture staying until then. The hidden copy presses R (to the Status) or L (back to the map) from the game's own pause state; the page is read from RAM (`0x030000CF`: 1 the map, 2 the Status, 0 in play). A Navigation Room's briefing, which shows the map but takes no R, gets the Status too, taken from the last moment of play. *By hand:* the Status page's tidy-up and how quickly the pages follow each other, on the device.
+
 ## Not covered yet
 
 - Each release has one moment of play, its pause screen and the file menu. Boss fights, an SA-X chase, a Navigation Room's briefing in mid-play (MF-4) and the ending haven't been run.

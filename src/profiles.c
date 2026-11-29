@@ -10744,6 +10744,11 @@ static const MapProfile profiles[] = {
 		.gridX = 0, .gridY = 0, .gridCell = 8,
 		.mem = { { 0x03000BDE, 0xFF, 0x03, 1 } },
 		.live = { { 0x03000BDE, 0xFF, 0x01, 1 } },
+		/* pause page, 0x030000CF: 1 map, 2 Status, 0 in play (MF-6) */
+		.pageA = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x01, 1 } },
+		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
+		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
+		.room = { { 0x030000CF, 0xFF, 0, 1 } },
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125, .blackIsClear = true,
 		          .rev = 1 /* was saved with its black fill */ },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
@@ -14608,6 +14613,8 @@ static void build_variants(void) {
 		shift(p->menu, 2, v->memShift);
 		shift(p->room, 4, v->memShift);
 		shift(p->open2If, 2, v->memShift);
+		shift(p->pageA, 2, v->memShift);
+		shift(p->pageB, 2, v->memShift);
 		if (v->patch) v->patch(p);
 	}
 }
