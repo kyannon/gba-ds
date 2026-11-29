@@ -6415,6 +6415,268 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 	return NULL;
 }
 
+/* ------------------------------------------------------------ MOTHER 1+2
+ *
+ * docs/games/mother-1-2.md. Two games on one cartridge, each with its own
+ * code and RAM: the compilation's menus and MOTHER 2 show the logo (the
+ * A2UJ profile, M12-2, M12-3); while MOTHER runs, m12_pick switches to
+ * A2U1 (M12-12): walking about, its map where START opens one (M12-4), else
+ * the Status a page per party member (M12-5). MOTHER's names, from the m12
+ * disassembly (github.com/Normmatt/m12), the same in the English
+ * translation:
+ *   M1_IRQ_AT  the interrupt vector: MOTHER copies its handler to
+ *              M1_IRQ (gUnknown_03000C70), the menus and MOTHER 2 run
+ *              theirs from 0x03001310
+ *   M1_BG0BUF  gBg0TilemapBuffer: BG0's 32x32 map, every window (all 0
+ *              walking about)
+ *   M1_VBLANK  v_blank_fnc: the battle's own from its start to its end, 0
+ *              otherwise
+ *   M1_PARTY   gGameInfo's CharactersInParty[4] (0 on the title)
+ *   M1_AREA    gUnknown_030007F8: 1 or 2 where START opens the map
+ *              (UseMap), else "This location is not on the map."
+ *   M1_MUSIC   gCurrentBgMusic (with M1_AREA: another area)
+ * DISPCNT: walking about BG0 + BG2 (0x1500), the map BG3 alone (0x1800),
+ * a battle BG0, BG1, BG3. Window tiles (BG0): 0xF0DB a window's top left
+ * corner, 0xF0DC its top edge, 0xF010 blank; the Status's name box at
+ * (9..18, 0..2) with its cursor at (10, 1) (0xF0FF, blinking), its PSI
+ * window's title with the arrow to turn its list at (19, 3) (0xF0E0) and
+ * a blank before it at (18, 3). */
+#define M1_IRQ_AT 0x03007FFC
+#define M1_IRQ 0x03000C70
+#define M1_BG0BUF 0x03001530
+#define M1_VBLANK 0x03003494
+#define M1_PARTY 0x03003198
+#define M1_AREA 0x030007F8
+#define M1_MUSIC 0x03000798
+#define M1_PAGES 8
+#define M1_V_LOGO 0xF00000E0 /* not in the game yet (the title, its file screen), or a battle */
+#define M1_TILE_CORNER 0xF0DB
+#define M1_TILE_EDGE 0xF0DC
+#define M1_TILE_BLANK 0xF010
+
+static bool m1_running(Emu* e) {
+	return emu_read32(e, M1_IRQ_AT) == M1_IRQ;
+}
+
+static const char* m12_pick(Emu* e) {
+	return m1_running(e) ? "A2U1" : NULL;
+}
+
+static bool m1_in_game(Emu* e) {
+	return emu_read8(e, M1_PARTY) != 0;
+}
+
+static bool m1_battle(Emu* e) {
+	return emu_read32(e, M1_VBLANK) != 0;
+}
+
+static uint32_t m1_virt(Emu* e, uint32_t addr) {
+	if (addr == M1_V_LOGO) return !m1_running(e) || !m1_in_game(e) || m1_battle(e);
+	return 0;
+}
+
+static uint16_t m1_bg0(Emu* e, int x, int y) {
+	return emu_read16(e, M1_BG0BUF + (uint32_t) (y * 32 + x) * 2);
+}
+
+static unsigned m1_shown(Emu* e) {
+	return (emu_read16(e, 0x04000000) >> 8) & 0x0F;
+}
+
+/* walking about: no window up, the field (BG2) shown */
+static bool m1_walking(Emu* e) {
+	if (m1_shown(e) != 0x05 || m1_battle(e) || !m1_in_game(e)) return false;
+	for (int i = 0; i < 32 * 20; ++i) {
+		if (emu_read16(e, M1_BG0BUF + (uint32_t) i * 2)) return false;
+	}
+	return true;
+}
+
+/* the Status (B): its name box above the windows, nothing at the top left */
+static bool m1_status_open(Emu* e) {
+	return m1_bg0(e, 0, 0) == 0 && m1_bg0(e, 9, 0) == M1_TILE_CORNER && m1_bg0(e, 0, 3) == M1_TILE_CORNER;
+}
+
+/* the command menu (A) alone: its window at the top left and the party's
+ * window along the bottom, no conversation's box above that */
+static bool m1_command_open(Emu* e) {
+	if (m1_bg0(e, 0, 0) != M1_TILE_CORNER || m1_bg0(e, 0, 15) != M1_TILE_CORNER) return false;
+	for (int y = 6; y < 15; ++y) {
+		for (int x = 0; x < 30; ++x) {
+			if (m1_bg0(e, x, y)) return false;
+		}
+	}
+	return true;
+}
+
+static bool m1_map_open(Emu* e) {
+	return m1_shown(e) == 0x08;
+}
+
+static bool m1_map_here(Emu* e) {
+	return (uint8_t) (emu_read8(e, M1_AREA) - 1) <= 1;
+}
+
+/* the Status where the map is: the toggle's other view (GEN-14) */
+static bool m1_alt_here(Emu* live) {
+	return m1_map_here(live);
+}
+
+/* runs until walking about (at most n frames) */
+static bool m1_wait_walking(Emu* s, int n) {
+	for (int f = 0; f < n && !m1_walking(s); ++f) emu_frame_blind(s, 0);
+	return m1_walking(s);
+}
+
+/* the 8x8 cell (x, y) of the picture made a copy of the cell (sx, sy) */
+static void m1_cell(uint32_t* px, int x, int y, int sx, int sy) {
+	for (int r = 0; r < 8; ++r) memcpy(&px[(y * 8 + r) * GBA_W + x * 8], &px[(sy * 8 + r) * GBA_W + sx * 8], 8 * sizeof(uint32_t));
+}
+
+/* The Status without its prompts (M12-5): the name box's cursor (blank
+ * there, as in its other blinking frames) and the arrow before PSI that
+ * turns its list (the window's top edge there, as before Status), as the
+ * hidden copy's BG0 map has them. */
+static void m1_no_prompts(Emu* s, uint32_t* px) {
+	if (m1_bg0(s, 10, 1) != M1_TILE_BLANK) {
+		for (int x = 11; x < 18; ++x) {
+			if (m1_bg0(s, x, 1) == M1_TILE_BLANK) {
+				m1_cell(px, 10, 1, x, 1);
+				break;
+			}
+		}
+	}
+	if (m1_bg0(s, 17, 3) == M1_TILE_EDGE) {
+		for (int x = 18; x <= 19; ++x) {
+			if (m1_bg0(s, x, 3) != M1_TILE_EDGE) m1_cell(px, x, 3, 17, 3);
+		}
+	}
+}
+
+/* sprites shown (the map's marker blinks) */
+static int m1_sprites(Emu* s) {
+	int n = 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		int y = a0 & 0xFF;
+		if (y >= GBA_H && y < 240) continue;
+		++n;
+	}
+	return n;
+}
+
+/* the windows drawn and still: BG0's map unchanged for 6 frames, the
+ * name box's blinking cursor aside (at most n frames), then a frame drawn */
+static bool m1_still(Emu* s, int n) {
+	static uint16_t last[32 * 20];
+	int still = 0;
+	memset(last, 0xFF, sizeof(last));
+	for (int f = 0; f < n && still < 6; ++f) {
+		emu_frame_blind(s, 0);
+		bool same = true;
+		for (int i = 0; i < 32 * 20; ++i) {
+			uint16_t t = i == 32 + 10 ? 0 : emu_read16(s, M1_BG0BUF + (uint32_t) i * 2);
+			same = same && t == last[i];
+			last[i] = t;
+		}
+		still = same ? still + 1 : 0;
+	}
+	aw_run(s, 0, 2);
+	return still >= 6;
+}
+
+static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	static uint32_t page[M1_PAGES][GBA_W * GBA_H];
+	int max = *nOut < M1_PAGES ? *nOut : M1_PAGES;
+	*nOut = 1;
+	*step = 300; /* 5 seconds a party member (M12-5) */
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!m1_running(s)) return "not MOTHER";
+	if (!m1_in_game(s)) return "the title";
+	if (m1_battle(s)) return "a battle"; /* (M12-8) */
+	/* back to walking about from the Status, the command menu or the map (M12-6) */
+	for (int i = 0; i < 3 && !m1_walking(s); ++i) {
+		if (!m1_status_open(s) && !m1_command_open(s) && !m1_map_open(s)) break;
+		aw_run(s, K_B, 4);
+		if (m1_wait_walking(s, 90)) aw_run(s, 0, 20); /* (the game takes no buttons for a moment after) */
+	}
+	if (!m1_walking(s)) return "not walking about"; /* (M12-7) */
+
+	/* the map (M12-4): START, where there's one; not for the toggle's other view, the Status (GEN-14) */
+	if (m1_map_here(s) && !mapcap_alt_view()) {
+		aw_run(s, K_START, 4);
+		for (int f = 0; f < 120 && !m1_map_open(s); ++f) emu_frame_blind(s, 0);
+		if (!m1_map_open(s)) return "the map didn't open";
+		aw_run(s, 0, 40); /* (its fade in) */
+		/* the frame with its marker shown (it blinks) */
+		int best = -1;
+		for (int f = 0; f < 32; ++f) {
+			emu_frame(s, 0);
+			int n = m1_sprites(s);
+			if (n > best) {
+				best = n;
+				memcpy(page[0], s->fb, sizeof(page[0]));
+			}
+		}
+		if (emu_cancelled(s)) return "called off";
+		if (!m1_map_open(s)) return "the map closed";
+		m3_put(page[0], out[0], w, h);
+		return NULL;
+	}
+
+	/* no map here: the Status (B), its windows alone (M12-5) */
+	aw_run(s, K_B, 4);
+	for (int f = 0; f < 60 && !m1_status_open(s); ++f) emu_frame_blind(s, 0);
+	if (!m1_status_open(s)) return "the Status didn't open";
+	if (!m1_still(s, 60)) return "the Status didn't settle";
+	void* tmp = malloc(emu_state_size(s));
+	if (!tmp || !emu_state_save(s, tmp)) {
+		free(tmp);
+		return "state save failed";
+	}
+	emu_layers(s, 0x01); /* (only the windows: the field and the party left out) */
+	emu_state_load(s, tmp);
+	free(tmp);
+	aw_run(s, 0, 2);
+	int n = 0, members = 0;
+	for (int i = 0; i < 4; ++i) members += emu_read8(s, M1_PARTY + i) != 0; /* (at most: guests among them) */
+	for (; n < max && n < members; ++n) {
+		if (n) {
+			aw_run(s, K_DOWN, 4);
+			if (!m1_still(s, 60)) {
+				emu_layers(s, 0x1F);
+				return "the Status didn't settle";
+			}
+			if (!m1_status_open(s)) {
+				emu_layers(s, 0x1F);
+				return "the Status closed";
+			}
+		}
+		if (emu_cancelled(s)) {
+			emu_layers(s, 0x1F);
+			return "called off";
+		}
+		memcpy(page[n], s->fb, sizeof(page[n]));
+		m1_no_prompts(s, page[n]);
+		/* (a member the Status doesn't turn to, Pippi following: the same page again) */
+		if (n && !memcmp(page[n], page[n - 1], sizeof(page[n]))) break;
+	}
+	emu_layers(s, 0x1F);
+	*nOut = n;
+	for (int k = 0; k < n; ++k) m3_put(page[k], out[k], w, h);
+	return NULL;
+}
+
+/* the English translation (v1.01): its title card waits for A, then the
+ * Nintendo logo and the title, as in the Japanese game (M12-1, M12-11) */
+static const LogoFor m12Logos[] = {
+	{ 0x7B1FF152, "MOTHER 1+2 English v1.01", { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 300 } }, .mask = &logoMaskM12 } },
+};
+
 /* ------------------------------------------- Final Fantasy I & II: Dawn of Souls
  *
  * docs/games/final-fantasy-1-2-dawn-of-souls.md. Two games on one cartridge,
@@ -13087,6 +13349,24 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 1800 } }, .layer = 3, .maxY = 160, .blackIsClear = true },
 	},
 	{
+		/* MOTHER 1+2 (Japan only; the English translation is a mod of
+		 * it): MOTHER and MOTHER 2, each with its own code and RAM, picked
+		 * from the compilation's menu. Its menus and MOTHER 2: the logo;
+		 * in MOTHER, the A2U1 variant (m1_compose), switched to by
+		 * m12_pick (M12-12) */
+		.codes = { "A2UJ" },
+		.title = "MOTHER 1+2",
+		.logoOnly = true,
+		.pick = m12_pick,
+		/* the title's MOTHER 1+2 lettering, painted into its red on BG0
+		 * (logoMaskM12; without the copyright line below it): up from
+		 * about frame 240 until the menu picking a game (M12-1) */
+		.logo = { .steps = { { 0, 300 } }, .mask = &logoMaskM12 },
+		/* (the translation: its title card first, A, then the title) */
+		.logoFor = m12Logos,
+		.nLogoFor = 1,
+	},
+	{
 		/* Boktai: The Sun Is in Your Hand (USA; the other releases are
 		 * variants): the Map page of SELECT's menu, see bt_compose */
 		.codes = { "U3IE" },
@@ -13733,6 +14013,32 @@ static void gbw2(MapProfile* p) {
 	gbw_set(p, GBW2_ARMY, GBW2_CURSOR);
 }
 
+/* MOTHER 1+2's MOTHER: walking about, the map or the Status (m1_compose,
+ * M12-4 to M12-10) */
+static void m12_m1(MapProfile* p) {
+	p->title = "MOTHER 1+2: MOTHER";
+	p->logoOnly = false;
+	p->pick = NULL;
+	memset(&p->logo, 0, sizeof(p->logo)); /* (the compilation's: A2UJ) */
+	p->logoFor = NULL;
+	p->nLogoFor = 0;
+	p->composePages = m1_compose;
+	p->pages = true; /* (the Status's pages turn: Toggle `pages`) */
+	p->onPress = true; /* the map and the Status: the other is captured on a press (GEN-14, M12-10) */
+	p->altHere = m1_alt_here;
+	p->stillPick = STILL_FIRST; /* (Map Animations off: the first page) */
+	p->virt = m1_virt;
+	p->crop_w = GBA_W; /* a GBA screen, scaled as the game is */
+	p->crop_h = GBA_H;
+	/* the title and file screens, and battles: the logo (the pictures
+	 * dropped), no captures (M12-8) */
+	p->live[0] = (MemProbe) { M1_V_LOGO, 0xFF, 0, 4 };
+	p->menu[0] = (MemProbe) { M1_V_LOGO, 0xFF, 1, 4 };
+	/* another area: its map or the Status at once (M12-4) */
+	p->room[0] = (MemProbe) { M1_AREA, 0xFF, 0, 1 };
+	p->room[1] = (MemProbe) { M1_MUSIC, 0xFF, 0, 1 };
+}
+
 static void thps2_jpn(MapProfile* p) {
 	/* SK8: its own badge, and a later title screen */
 	p->logo.wait = 1130;
@@ -14221,6 +14527,8 @@ static const Variant variants[] = {
 	/* (the two games in Game Boy Wars Advance 1+2: BGWJ's pick) */
 	{ "BGW1", "AWRE", 0, gbw1 },
 	{ "BGW2", "AW2E", 0, gbw2 },
+	/* (MOTHER in MOTHER 1+2: A2UJ's pick) */
+	{ "A2U1", "A2UJ", 0, m12_m1 },
 	/* (Sword of Mana's ring address: SomRegion) */
 	{ "AVSY", "AVSE", 0, som_eur },
 	{ "AVSJ", "AVSE", 0, som_jpn },

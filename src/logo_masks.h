@@ -50,4 +50,7 @@ extern const LogoMask logoMaskSAR;
 /* Cruis'n Velocity (USA, Europe) */
 extern const LogoMask logoMaskCRV;
 
+/* MOTHER 1+2 (its title's lettering over its red) */
+extern const LogoMask logoMaskM12;
+
 #endif
