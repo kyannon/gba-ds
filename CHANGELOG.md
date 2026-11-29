@@ -14,6 +14,10 @@
 ### Cheats
 - **Download cheats from libretro on Android and in the web player.** The Cheats list's **Download cheats from libretro** row (pause menu > Extras > Cheats) now works on Android too, saving into the `cheats/libretro/` folder inside your GBA DS folder, and in the web player, which keeps the downloaded cheats in the browser (and in your folder, if you chose one). While it downloads in the web player, the game waits.
 
+### Fixes
+- **Pokémon Pinball: Ruby & Sapphire PLUS's logo in the game list is whole.** Until you'd played it, the list cut it short, losing the bottom of PLUS and its outline; after playing it, the original Pokémon Pinball's logo was made with PLUS's settings for the rest of the run. The list and the game now make the same logos.
+- **Advance Wars, Final Fantasy Tactics Advance and Fire Emblem start their second screen afresh** when you play them again, or another game, in the same run. Final Fantasy Tactics Advance could show the earlier battle's turn order and Laws on the enemy's turn.
+
 ## v1.6.6 (2026-11-28)
 
 ### Second screen

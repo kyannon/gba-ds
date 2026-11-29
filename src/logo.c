@@ -184,10 +184,11 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	bool opened = emu_open(&e, romPath, NULL, false);
 	if (p->logoPerRom) emu_open_unpatched(false);
 	if (!opened) return false;
-	/* this ROM file's recipe (a romhack's own, by its CRC32), and for a game
-	 * whose logos are per ROM file, never a patched copy's (a patched game
-	 * is the base game: it uses the base's logo, from the unpatched file) */
-	const LogoSpec* L = profile_logo_spec(p, e.fileCrc);
+	/* this ROM's recipe (a romhack's own, by its CRC32 as played: the file's
+	 * for a game whose logos are per ROM file, which never uses a patched
+	 * copy (a patched game is the base game: it uses the base's logo, from
+	 * the unpatched file)) */
+	const LogoSpec* L = profile_logo_spec(p, e.romCrc);
 	if ((!L->wait && !L->steps[0].frames) || (p->logoPerRom && e.romCrc != e.fileCrc)) {
 		emu_close(&e);
 		return false;
