@@ -7740,6 +7740,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #endif
 	ui_rumble(0);
 	emu_close(&emu); /* flushes the battery save */
+	profile_set_rom(NULL, 0); /* (the game list's profiles are every ROM's, not this one's) */
 	for (int i = 0; i < nViews; ++i) {
 		SDL_DestroyTexture(gameTex[i]);
 		SDL_DestroyTexture(mapTex[i]);

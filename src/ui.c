@@ -3174,7 +3174,8 @@ static bool extracted_path_for(const Config* c, const char* rom, const char* cod
 	char key[16];
 	if (mod) snprintf(key, sizeof(key), "%.4s-%08X", code, mod);
 	else snprintf(key, sizeof(key), "%.4s", code);
-	if (prof && prof->logo.rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, key, prof->logo.rev);
+	const LogoSpec* spec = profile_logo_spec(prof, mod); /* (a known mod's own recipe, if it has one) */
+	if (spec && spec->rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, key, spec->rev);
 	else snprintf(path, n, "%s/logos/%s.png", c->stateDir, key);
 	if (!mod) extracted_vet(code, path);
 	return true;

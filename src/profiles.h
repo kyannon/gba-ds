@@ -155,7 +155,7 @@ typedef struct {
 	RomPatch patch[2];
 } LogoSpec;
 
-/* A romhack's own logo recipe, by its ROM file's CRC32 (the Pokémon games:
+/* A romhack's own logo recipe, by its ROM's CRC32 (the Pokémon games:
  * every hack has its own title screen, reached its own way) */
 typedef struct {
 	uint32_t crc;
@@ -787,7 +787,9 @@ typedef struct MapProfile {
 	LogoSpec logo;
 	/* logoPerRom: every ROM file has an extracted logo of its own
 	 * (logos/CODE-crc.png: romhacks that share a game code), made from
-	 * logoFor[] where the file's CRC32 is listed, else from `logo` */
+	 * logoFor[] where the file's CRC32 is listed, else from `logo`. Without
+	 * it, logoFor[] is a known mod's recipe, by the ROM's CRC32 as played
+	 * (its logo is its own too, GEN-20: Pokémon Pinball's PLUS) */
 	bool logoPerRom;
 	const LogoFor* logoFor;
 	int nLogoFor;
@@ -920,7 +922,7 @@ typedef struct MapProfile {
 
 const MapProfile* profile_find(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
-const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t fileCrc);
+const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);
