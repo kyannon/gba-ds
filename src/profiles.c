@@ -5049,11 +5049,14 @@ typedef struct {
 	uint32_t state, area, fading, cam, bgdm;
 	const char* title;
 } MmbnNet;
-static const MmbnNet mmbnNet[2] = {
+static const MmbnNet mmbnNet[3] = {
 	{ MMBN_STATE, MMBN_AREA, MMBN_FADING, MMBN_CAM, MMBN_BGDM, "Mega Man Battle Network" },
 	{ 0x02009078, 0x02000DC4, 0x02009073, 0x02006370, 0x0200C1F0, "Mega Man Battle Network 2" },
+	/* (Mega Man Battle Network 3, docs/games/mega-man-battle-network-3.md) */
+	{ 0x020097F8, 0x02001884, 0x020097F3, 0x02008F50, 0x0200C700, "Mega Man Battle Network 3" },
 };
 static const MmbnNet* mmbn_net(const Emu* e) {
+	if (e->gameCode[1] == '3' || e->gameCode[1] == '6') return &mmbnNet[2]; /* (A3Xx Blue, A6Bx White) */
 	return &mmbnNet[e->gameCode[2] == '2']; /* (AE2E, AM2P, AE2J; the first game AREx) */
 }
 static const MmbnNet* mmbnN = &mmbnNet[0]; /* the live game's, set as a map is asked for */
@@ -5593,6 +5596,119 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = x < MMBN2_BOX_X || m[x] == light ? head : m[x];
 	}
 	memcpy(&out[y * GBA_W], panel, sizeof(panel));
+	return NULL;
+}
+
+/* ---------------------------------------------------------- Mega Man Battle Network 3
+ *
+ * Blue and White (docs/games/mega-man-battle-network-3.md): walking about,
+ * MegaMan's status, money and bug frags in one picture (MMBN3-2),
+ * mmbn3_compose on the shadow core: START's menu opened, its ZENNY and BUG
+ * FRAG boxes kept, then the MegaMan screen: its window drawn without the
+ * NAVIGATOR box (BG3: the screen's own menu, its cursor and MegaMan's
+ * face) or the arrow by the MEGA BUSTER box, the window's grid where the
+ * box was, and the two boxes laid on that grid side by side. On the net,
+ * the area's map (MMBN3-6): mmbn_live_view, shared with the first two
+ * games (mmbnNet). Every release has the same RAM addresses (the code's
+ * table of RAM pointers, at 0x4C0, is the same in all twelve dumps). */
+#define MMBN3_STATE 0x020097F8  /* gManager (0x020097F0) + 8: 4 walking about, 8 battle, 0x18 a PET menu, 0x20 game over */
+#define MMBN3_FADING 0x020097F3 /* gManager + 3: a fade going */
+#define MMBN3_AREA 0x02001884   /* gWorld (0x02001880) + 4: the area (halfword) */
+#define MMBN3_HP 0x020018A0     /* HP, then its maximum */
+#define MMBN3_ZENNY 0x020018F4  /* the money (word) */
+#define MMBN3_BUGS 0x020018F8   /* bug frags (halfword) */
+#define MMBN3_SMENU 0x0200DE50  /* START's menu: state (+0, 4 open), cursor (+6, 3 MegaMan) */
+#define MMBN3_MENU 0x020093D0   /* the PET's menus: which (+0, 0x0C MegaMan), step (+1, 4 open) */
+/* START's ZENNY and BUG FRAG boxes (their white outline x 126-213, their
+ * shadow two pixels right and below: 90 x 30 with it), at rows 52 and 84 */
+#define MMBN3_BOX_X 126
+#define MMBN3_BOX_W 90
+#define MMBN3_BOX_H 30
+#define MMBN3_ZENNY_Y 52
+#define MMBN3_BUGS_Y 84
+/* the MegaMan screen: its NAVIGATOR box from row 94 down; MegaMan and his
+ * style's name left of x 120, the MEGA BUSTER box's arrow at x 224 */
+#define MMBN3_NAV_Y 94
+#define MMBN3_SPRITES_X 120
+#define MMBN3_GAP 8             /* between the two boxes */
+static const Probe mmbn3Boxes[8] = { { 126, 52, 0xF7FFFF }, { 126, 79, 0xF7FFFF }, { 126, 84, 0xF7FFFF }, { 126, 111, 0xF7FFFF },
+                                     { 200, 55, 0x7B7B7B }, { 200, 87, 0x7B7B7B }, { 130, 80, 0x7B7B7B }, { 130, 100, 0xADADAD } };
+/* the MegaMan screen's window (drawn without BG3): its frame, its heading
+ * bar, HP's box and the MEGA BUSTER box's inside */
+static const Probe mmbn3Panel[8] = { { 2, 2, 0xE7E7E7 }, { 60, 3, 0x7B7B7B }, { 200, 3, 0x7B7B7B }, { 1, 50, 0xF7FFFF },
+                                     { 10, 40, 0x5A5A5A }, { 5, 150, 0xE7E7E7 }, { 234, 150, 0xE7E7E7 }, { 120, 159, 0x292929 } };
+/* White's PET (A6Bx, Japan's Rockman EXE 3 too) is blue where Blue's is grey */
+static const Probe mmbn3BoxesW[8] = { { 126, 52, 0xF7FFFF }, { 126, 79, 0xF7FFFF }, { 126, 84, 0xF7FFFF }, { 126, 111, 0xF7FFFF },
+                                      { 200, 55, 0x6373C6 }, { 200, 87, 0x6373C6 }, { 130, 80, 0x6373C6 }, { 130, 100, 0x7B9CDE } };
+static const Probe mmbn3PanelW[8] = { { 2, 2, 0xCEE7FF }, { 60, 3, 0x6373C6 }, { 200, 3, 0x6373C6 }, { 1, 50, 0xF7FFFF },
+                                      { 10, 40, 0x4A637B }, { 5, 150, 0xCEE7FF }, { 234, 150, 0xCEE7FF }, { 120, 159, 0x292929 } };
+static bool mmbn3_megaman_up(Emu* s) {
+	return emu_read8(s, MMBN3_STATE) == 0x18 && emu_read8(s, MMBN3_MENU) == 0x0C && emu_read8(s, MMBN3_MENU + 1) == 4 &&
+	       !emu_read8(s, MMBN3_FADING);
+}
+static const char* mmbn3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "not a GBA screen";
+	bool white = s->gameCode[1] == '6';
+	const Probe* boxes = white ? mmbn3BoxesW : mmbn3Boxes;
+	const Probe* panel = white ? mmbn3PanelW : mmbn3Panel;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	if (emu_read8(s, MMBN3_STATE) != 4) return "not walking about";
+	/* (START's menu already open in the game: left as it is) */
+	if (emu_read8(s, MMBN3_SMENU) != 4) mmbn_tap(s, K_START);
+	int f = 0;
+	while (f < 40 && emu_read8(s, MMBN3_SMENU) != 4) emu_frame_blind(s, 0), ++f;
+	if (emu_cancelled(s)) return "called off";
+	if (emu_read8(s, MMBN3_SMENU) != 4) return "START opened nothing";
+	/* (its boxes drawn about 15 frames after it opens) */
+	f = 0;
+	while (f < 40 && !som_probes(s, boxes, 8, 8, 8) && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+	aw_run(s, 0, 2);
+	if (emu_cancelled(s)) return "called off";
+	if (!som_probes(s, boxes, 8, 8, 8)) return "no ZENNY and BUG FRAG boxes";
+	static uint32_t box[2][MMBN3_BOX_H * MMBN3_BOX_W];
+	for (int b = 0; b < 2; ++b)
+		for (int r = 0; r < MMBN3_BOX_H; ++r)
+			memcpy(&box[b][r * MMBN3_BOX_W], &s->fb[((b ? MMBN3_BUGS_Y : MMBN3_ZENNY_Y) + r) * GBA_W + MMBN3_BOX_X],
+			       MMBN3_BOX_W * sizeof(uint32_t));
+	for (int i = 0; i < 10 && emu_read8(s, MMBN3_SMENU + 6) != 3; ++i)
+		mmbn_tap(s, emu_read8(s, MMBN3_SMENU + 6) < 3 ? K_DOWN : K_UP);
+	if (emu_read8(s, MMBN3_SMENU + 6) != 3) return "MegaMan not reached in the menu";
+	mmbn_tap(s, K_A);
+	f = 0;
+	while (f < 90 && !mmbn3_megaman_up(s)) emu_frame_blind(s, 0), ++f;
+	if (emu_cancelled(s)) return "called off";
+	if (!mmbn3_megaman_up(s)) return "the MegaMan screen didn't open";
+	aw_run(s, 0, 4); /* (its values printed) */
+	if (emu_cancelled(s)) return "called off";
+	/* the window without the NAVIGATOR box (BG3) or sprites, then MegaMan
+	 * (sprites, under BG2's style name) from a frame with sprites, left of
+	 * the MEGA BUSTER box and above the NAVIGATOR box */
+	static uint8_t tmp[0x80000];
+	if (emu_state_size(s) > sizeof(tmp) || !emu_state_save(s, tmp)) return "state save failed";
+	emu_layers(s, 0x06);
+	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
+	emu_frame(s, 0);
+	bool ok = som_probes(s, panel, 8, 8, 8);
+	memcpy(out, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+	emu_layers(s, 0x16);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	for (int y = 0; y < MMBN3_NAV_Y; ++y)
+		memcpy(&out[y * GBA_W], &s->fb[y * GBA_W], MMBN3_SPRITES_X * sizeof(uint32_t));
+	emu_layers(s, 0x1F);
+	emu_state_load(s, tmp); /* every layer back on */
+	if (!ok) return "not the MegaMan screen";
+	/* the two boxes side by side, in the middle of the grid where the
+	 * NAVIGATOR box was (their shadows' outer corners, the PET's grey,
+	 * left out) */
+	int x0 = (GBA_W - 2 * MMBN3_BOX_W - MMBN3_GAP) / 2, y0 = MMBN3_NAV_Y + (GBA_H - 6 - MMBN3_NAV_Y - MMBN3_BOX_H) / 2;
+	for (int b = 0; b < 2; ++b)
+		for (int r = 0; r < MMBN3_BOX_H; ++r)
+			for (int c = 0; c < MMBN3_BOX_W; ++c) {
+				if ((c >= MMBN3_BOX_W - 2 && r < 2) || (c < 2 && r >= MMBN3_BOX_H - 2)) continue;
+				out[(y0 + r) * GBA_W + x0 + b * (MMBN3_BOX_W + MMBN3_GAP) + c] = box[b][r * MMBN3_BOX_W + c];
+			}
 	return NULL;
 }
 
@@ -12877,6 +12993,33 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 420, .layers = 0x8, .maxY = 112, .edgeClear = { 0x006B00, 0x52B500, 0x84D600, 0xCEFF00 } },
 	},
 	{
+		/* Mega Man Battle Network 3 (Blue, the Wii U's too; White A6BE,
+		 * Europe A3XP / A6BP, Japan Battle Network Rockman EXE 3 A6BJ and
+		 * its Black A3XJ: variants, for their logos). As the first two: walking about, the
+		 * PET's MegaMan screen with the money and bug frags
+		 * (mmbn3_compose, MMBN3-2), kept through battles (MMBN3-4); on the
+		 * net the area's map (MMBN3-6) */
+		.codes = { "A3XE" },
+		.title = "Mega Man Battle Network 3",
+		.compose = mmbn3_compose,
+		.liveView = mmbn_live_view,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* walking about (scenes too: START opens nothing there, the last
+		 * picture stays, MMBN3-3) */
+		.live = { { MMBN3_STATE, 0xFF, 4, 1 } },
+		/* the title, game over (0x20): the logo, the status forgotten
+		 * (MMBN3-1); in a battle the status from before it stays (MMBN3-4) */
+		.menu = { { MMBN3_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* HP, its maximum, the area, the money, the bug frags: taken again
+		 * at once (MMBN3-2) */
+		.room = { { MMBN3_HP, 0xFFFF, 0, 2 }, { MMBN3_HP + 2, 0xFFFF, 0, 2 }, { MMBN3_AREA, 0xFFFF, 0, 2 }, { MMBN3_ZENNY, 0, 0, 4 } },
+		/* the title's lettering, its emblem and BLUE / WHITE (BG2), above
+		 * PRESS START, the blue streaks behind it on the same layer left out
+		 * (each pair of their nine shades within reach of one colour) */
+		.logo = { .wait = 420, .layers = 0x4, .maxY = 104, .edgeClear = { 0x006BD2, 0x008CE2, 0x00ADF3, 0x00CEFF, 0x00E7FF } },
+	},
+	{
 		/* the overworld's map, or the Party screen in towns and dungeons:
 		 * see er_compose (docs/games/eragon.md) */
 		.codes = { "BENE" },
@@ -13962,6 +14105,35 @@ static void mmbn_jpn(MapProfile* p) {
 	p->logo.rev = 1;
 }
 
+/* Mega Man Battle Network 3 White (USA, Europe): its title's streaks are
+ * grey, not blue (MMBN3-1) */
+static void mmbn3_white(MapProfile* p) {
+	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
+	p->logo.edgeClear[0] = 0xB9B1BD, p->logo.edgeClear[1] = 0xCAC2CA, p->logo.edgeClear[2] = 0xD2CED6;
+	p->logo.edgeClear[3] = 0xDADADE, p->logo.edgeClear[4] = 0xE7E7E7;
+}
+/* Battle Network Rockman EXE 3 (Japan): its logo, バトルネットワーク
+ * ロックマン エグゼ 3 with its emblem, on BG2 over an orange circuit board,
+ * the code scrolling on BG1 showing through the emblem's swoosh; up a
+ * little later, and lower, its PRESS START (sprites) over the emblem's
+ * bottom left out (MMBN3-1) */
+static void mmbn3_jpn(MapProfile* p) {
+	p->logo.wait = 700;
+	p->logo.layers = 0x6;
+	p->logo.objMaxY = 1;
+	p->logo.maxY = 136;
+	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
+	p->logo.edgeClear[0] = 0xFF8400, p->logo.edgeClear[1] = 0xFFBD10, p->logo.edgeClear[2] = 0xFFA500;
+	p->logo.edgeClear[3] = 0xF76B10, p->logo.edgeClear[4] = 0xFFE710;
+}
+/* its Black: the same logo with BLACK, over olive streaks */
+static void mmbn3_jpn_black(MapProfile* p) {
+	mmbn3_jpn(p);
+	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
+	p->logo.edgeClear[0] = 0x4E563E, p->logo.edgeClear[1] = 0x5F6746, p->logo.edgeClear[2] = 0x6F7756;
+	p->logo.edgeClear[3] = 0x808867, p->logo.edgeClear[4] = 0x8C946F;
+}
+
 /* Harry Potter to Azkaban no Shuujin (Japan): the screen's byte 0x60
  * higher (hpa_compose, hpa_virt: HPA_J); no language screen before the
  * company screens; its logo the title's lettering too (BG2) */
@@ -14260,6 +14432,12 @@ static const Variant variants[] = {
 	{ "BZ6J", "BZ6E", 0, ff6_jpn },
 	{ "AM2P", "AE2E", 0, NULL },
 	{ "AE2J", "AE2E", 0, mmbn2_jpn },
+	/* (Mega Man Battle Network 3's RAM: the same in every release) */
+	{ "A6BE", "A3XE", 0, mmbn3_white },
+	{ "A3XP", "A3XE", 0, NULL },
+	{ "A6BP", "A3XE", 0, mmbn3_white },
+	{ "A6BJ", "A3XE", 0, mmbn3_jpn },
+	{ "A3XJ", "A3XE", 0, mmbn3_jpn_black },
 	/* (Pokémon Pinball's cheats: its state moved, so the memory shift is only
 	 * for profile_ram_moved; the profile reads nothing at the shifted addresses) */
 	{ "BPPJ", "BPPE", -0x10A0, pp_jpn },
