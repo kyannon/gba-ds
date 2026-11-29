@@ -10,7 +10,14 @@ void glReadPixels(int, int, int, int, unsigned, unsigned, void*);
 #include <stdlib.h>
 void android_init_log(void) {}
 const char* android_home(void) { return getenv("GBADS_HOME"); }
-void android_config_defaults(Config* c) { (void) c; }
+/* the folders android.c's defaults put in the GBA DS folder (GBADS_HOME), without the README files */
+void android_config_defaults(Config* c) {
+	const char* home = android_home();
+	if (!home) return;
+	snprintf(c->screenshotDir, sizeof(c->screenshotDir), "%s/screenshots", home);
+	snprintf(c->cheatDir, sizeof(c->cheatDir), "%s/cheats", home);
+	snprintf(c->patchDir, sizeof(c->patchDir), "%s/patches", home);
+}
 static int pickAsked;
 bool android_pick_folder(void) { pickAsked = 1; return true; }
 int android_take_picked_folder(char* o, size_t n) {

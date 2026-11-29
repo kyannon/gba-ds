@@ -6,6 +6,7 @@
 #include "emu.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #define CHEAT_MAX_FILES 8
 #define CHEATS_PER_FILE_MAX 512 /* cheats read from one file, and switched on from it at once */
@@ -31,6 +32,10 @@ typedef struct {
 	char prefs[1024]; /* where the on/off choices are kept */
 } Cheats;
 
+/* GBA DS's own cheats folder, where downloads from libretro go (chtdl.h):
+ * <assetDir>/cheats, or on Android the cheats folder in the GBA DS folder
+ * (cheat_dir's first folder, the one cheats_load searches there). */
+void cheats_own_dir(const Config* cfg, char* out, size_t size);
 /* Finds the .cht files for this ROM (by title, and region where the file
  * names one) in GBA DS's own cheats folder (assetDir/cheats, not on Android)
  * and then cfg->cheatDir's folders (a file name found twice: the first), plus
