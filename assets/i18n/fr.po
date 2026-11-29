@@ -92,8 +92,8 @@ msgstr "%s était à %s : il n'a plus de touche"
 msgid "%s, %s"
 msgstr "%s, %s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start ou L3. Touchez pour le laisser tel quel"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s, Select, Start, L3 ou R3. Touchez pour le laisser tel quel"
 
 msgid "%u of %u achievements unlocked"
 msgstr "%u succès sur %u débloqués"
@@ -1270,6 +1270,9 @@ msgstr "Appuyez sur A pour fermer"
 msgid "press the left stick in"
 msgstr "appuyez sur le stick gauche"
 
+msgid "press the right stick in"
+msgstr "appuyez sur le stick droit"
+
 msgid "Purple"
 msgstr "Violet"
 
@@ -1783,8 +1786,8 @@ msgstr "le jeu"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "Le logo GBA DS dans le cadre généré."
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "La touche de raccourci peut être %s, Select, Start ou L3"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "La touche de raccourci peut être %s, Select, Start, L3 ou R3"
 
 msgid "the left face button"
 msgstr "le bouton de gauche"

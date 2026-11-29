@@ -88,8 +88,8 @@ msgstr "%s 原来是 %s 的：它现在没有按键"
 msgid "%s, %s"
 msgstr "%s，%s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s、Select、Start 或 L3。点击可保持原样"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s、Select、Start、L3 或 R3。点击可保持原样"
 
 msgid "%u of %u achievements unlocked"
 msgstr "已解锁 %u / %u 个成就"
@@ -1263,6 +1263,9 @@ msgstr "按 A 关闭"
 msgid "press the left stick in"
 msgstr "把左摇杆按下去"
 
+msgid "press the right stick in"
+msgstr "把右摇杆按下去"
+
 msgid "Purple"
 msgstr "紫"
 
@@ -1776,8 +1779,8 @@ msgstr "游戏"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "生成的边框里的 GBA DS 徽标。"
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "热键键可以是 %s、Select、Start 或 L3"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "热键键可以是 %s、Select、Start、L3 或 R3"
 
 msgid "the left face button"
 msgstr "左边的主按键"

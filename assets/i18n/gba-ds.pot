@@ -28,7 +28,7 @@ msgstr ""
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr ""
 
-#: src/mapper.c:113
+#: src/mapper.c:114
 #, c-format
 msgid "%ca%d"
 msgstr ""
@@ -54,12 +54,12 @@ msgid_plural "%d games found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/mapper.c:253
+#: src/mapper.c:254
 #, c-format
 msgid "%d of %d"
 msgstr ""
 
-#: src/mapper.c:429
+#: src/mapper.c:430
 #, c-format
 msgid "%d of %d set for %s, kept in controllers.txt beside GBA DS's save states. The line for it is in gba-ds.log too: send it in to have it built into GBA DS for this device."
 msgstr ""
@@ -91,22 +91,22 @@ msgstr ""
 msgid "%s (beside the ROM)"
 msgstr ""
 
-#: src/hotkeys.c:192
+#: src/hotkeys.c:193
 #, c-format
 msgid "%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"
 msgstr ""
 
-#: src/hotkeys.c:229 src/hotkeys.c:234
+#: src/hotkeys.c:230 src/hotkeys.c:235
 #, c-format
 msgid "%s has no button now"
 msgstr ""
 
-#: src/hotkeys.c:228
+#: src/hotkeys.c:229
 #, c-format
 msgid "%s is now Start + Select"
 msgstr ""
 
-#: src/hotkeys.c:239
+#: src/hotkeys.c:240
 #, c-format
 msgid "%s opens the menu: press another button"
 msgstr ""
@@ -116,7 +116,7 @@ msgstr ""
 msgid "%s v%s. Restarting..."
 msgstr ""
 
-#: src/hotkeys.c:253 src/hotkeys.c:263
+#: src/hotkeys.c:254 src/hotkeys.c:264
 #, c-format
 msgid "%s was %s's: that has no button now"
 msgstr ""
@@ -126,9 +126,9 @@ msgstr ""
 msgid "%s, %s"
 msgstr ""
 
-#: src/hotkeys.c:183
+#: src/hotkeys.c:184
 #, c-format
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
 msgstr ""
 
 #: src/ra.c:1181
@@ -454,7 +454,7 @@ msgstr ""
 msgid "Back online"
 msgstr ""
 
-#: src/hotkeys.c:406
+#: src/hotkeys.c:407
 #, c-format
 msgid "Back to %s and the buttons it started with"
 msgstr ""
@@ -515,7 +515,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:246
 msgid "Buttons mapped"
 msgstr ""
 
@@ -549,7 +549,7 @@ msgstr ""
 msgid "Can't save in the chosen folder, files not moved: %s"
 msgstr ""
 
-#: src/folderpick.c:204 src/game.c:3182 src/mapper.c:270
+#: src/folderpick.c:204 src/game.c:3182 src/mapper.c:271
 msgid "Cancel"
 msgstr ""
 
@@ -690,7 +690,7 @@ msgstr ""
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr ""
 
-#: src/mapper.c:247
+#: src/mapper.c:248
 msgid "Connect a controller and try again."
 msgstr ""
 
@@ -790,7 +790,7 @@ msgstr ""
 msgid "Couldn't remove the setting file."
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:246
 msgid "Couldn't save"
 msgstr ""
 
@@ -915,7 +915,7 @@ msgstr ""
 msgid "DMG"
 msgstr ""
 
-#: src/game.c:1911 src/game.c:3036 src/hotkeys.c:146
+#: src/game.c:1911 src/game.c:3036 src/hotkeys.c:147
 msgid "Done"
 msgstr ""
 
@@ -1005,7 +1005,7 @@ msgstr ""
 msgid "Every 3 s"
 msgstr ""
 
-#: src/mapper.c:400
+#: src/mapper.c:401
 msgid "Every button was skipped, so nothing changed."
 msgstr ""
 
@@ -1432,11 +1432,11 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:1664
+#: src/ui.c:1741
 msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
-#: src/hotkeys.c:188
+#: src/hotkeys.c:189
 msgid "Held on its own or with the hotkey button. The game doesn't get this button"
 msgstr ""
 
@@ -1472,11 +1472,11 @@ msgstr ""
 msgid "HOME key only"
 msgstr ""
 
-#: src/hotkeys.c:111
+#: src/hotkeys.c:112
 msgid "Hotkey button"
 msgstr ""
 
-#: src/hotkeys.c:138 src/library.c:2312
+#: src/hotkeys.c:139 src/library.c:2312
 msgid "Hotkeys"
 msgstr ""
 
@@ -1516,7 +1516,7 @@ msgstr ""
 msgid "hue"
 msgstr ""
 
-#: src/hotkeys.c:139
+#: src/hotkeys.c:140
 msgid "In a game, hold the hotkey button and press another"
 msgstr ""
 
@@ -1537,7 +1537,7 @@ msgstr ""
 msgid "In-game pause menu"
 msgstr ""
 
-#: src/ui.c:3372
+#: src/ui.c:3449
 msgid "Initializing game..."
 msgstr ""
 
@@ -1577,12 +1577,12 @@ msgstr ""
 msgid "Keep saves next to the games"
 msgstr ""
 
-#: src/hotkeys.c:182
+#: src/hotkeys.c:183
 #, c-format
 msgid "Kept as it was in %d s if nothing is pressed"
 msgstr ""
 
-#: src/hotkeys.c:194
+#: src/hotkeys.c:195
 msgid "Kept for every game"
 msgstr ""
 
@@ -1672,11 +1672,11 @@ msgstr ""
 msgid "Left stick as D-pad"
 msgstr ""
 
-#: src/mapper.c:46
+#: src/mapper.c:47
 msgid "Left stick: left"
 msgstr ""
 
-#: src/mapper.c:45
+#: src/mapper.c:46
 msgid "Left stick: up"
 msgstr ""
 
@@ -1757,7 +1757,7 @@ msgstr ""
 msgid "Map"
 msgstr ""
 
-#: src/mapper.c:241
+#: src/mapper.c:242
 msgid "Map Buttons"
 msgstr ""
 
@@ -1853,7 +1853,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:1663
+#: src/ui.c:1740
 msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
 msgstr ""
 
@@ -1870,7 +1870,7 @@ msgstr ""
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:246
 msgid "No controller found"
 msgstr ""
 
@@ -1922,7 +1922,7 @@ msgstr ""
 msgid "No supported games in"
 msgstr ""
 
-#: src/config.c:522 src/hotkeys.c:158
+#: src/config.c:522 src/hotkeys.c:159
 msgid "None"
 msgstr ""
 
@@ -1990,7 +1990,7 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: src/mapper.c:245
+#: src/mapper.c:246
 msgid "Nothing mapped"
 msgstr ""
 
@@ -2119,7 +2119,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3372
+#: src/ui.c:3449
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2285,24 +2285,24 @@ msgstr ""
 msgid "presets"
 msgstr ""
 
-#: src/mapper.c:256
+#: src/mapper.c:257
 #, c-format
 msgid "Press %s"
 msgstr ""
 
-#: src/hotkeys.c:156
+#: src/hotkeys.c:157
 msgid "Press a button"
 msgstr ""
 
-#: src/mapper.c:249
+#: src/mapper.c:250
 msgid "Press A or tap to close"
 msgstr ""
 
-#: src/mapper.c:249
+#: src/mapper.c:250
 msgid "Press A to close"
 msgstr ""
 
-#: src/hotkeys.c:190
+#: src/hotkeys.c:191
 msgid "Press once to start, again to stop"
 msgstr ""
 
@@ -2310,19 +2310,23 @@ msgstr ""
 msgid "press the left stick in"
 msgstr ""
 
+#: src/mapper.c:45
+msgid "press the right stick in"
+msgstr ""
+
 #: src/config.c:510
 msgid "Purple"
 msgstr ""
 
-#: src/mapper.c:46
+#: src/mapper.c:47
 msgid "push the left stick left"
 msgstr ""
 
-#: src/mapper.c:45
+#: src/mapper.c:46
 msgid "push the left stick up"
 msgstr ""
 
-#: src/mapper.c:350
+#: src/mapper.c:351
 msgid "Push the stick: buttons don't count for this one."
 msgstr ""
 
@@ -2372,7 +2376,7 @@ msgstr ""
 msgid "Refresh cheats from libretro"
 msgstr ""
 
-#: src/hotkeys.c:146
+#: src/hotkeys.c:147
 msgid "Reset"
 msgstr ""
 
@@ -2741,7 +2745,7 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: src/hotkeys.c:186
+#: src/hotkeys.c:187
 msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
 msgstr ""
 
@@ -2757,7 +2761,7 @@ msgstr ""
 msgid "Separate save states"
 msgstr ""
 
-#: src/mapper.c:433
+#: src/mapper.c:434
 #, c-format
 msgid "Set for now, but %s couldn't be written."
 msgstr ""
@@ -2908,7 +2912,7 @@ msgstr ""
 msgid "Skip this version"
 msgstr ""
 
-#: src/mapper.c:274
+#: src/mapper.c:275
 #, c-format
 msgid "Skipped in %d s if nothing is pressed"
 msgstr ""
@@ -3165,15 +3169,15 @@ msgstr ""
 msgid "Tap the screen or press HOME for the menu"
 msgstr ""
 
-#: src/mapper.c:265
+#: src/mapper.c:266
 msgid "Tap the touchscreen to skip a button this device doesn't have"
 msgstr ""
 
-#: src/hotkeys.c:184
+#: src/hotkeys.c:185
 msgid "Tap to set none"
 msgstr ""
 
-#: src/mapper.c:265
+#: src/mapper.c:266
 msgid "Tap to skip a button this device doesn't have"
 msgstr ""
 
@@ -3190,11 +3194,11 @@ msgstr ""
 msgid "That folder's path is too long."
 msgstr ""
 
-#: src/mapper.c:343
+#: src/mapper.c:344
 msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
 msgstr ""
 
-#: src/mapper.c:358
+#: src/mapper.c:359
 #, c-format
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr ""
@@ -3203,7 +3207,7 @@ msgstr ""
 msgid "That's inside GBA DS's own folder: choose one outside it."
 msgstr ""
 
-#: src/hotkeys.c:243
+#: src/hotkeys.c:244
 msgid "That's the hotkey button: press another"
 msgstr ""
 
@@ -3235,9 +3239,9 @@ msgstr ""
 msgid "The GBA DS logo in the generated bezel."
 msgstr ""
 
-#: src/hotkeys.c:212
+#: src/hotkeys.c:213
 #, c-format
-msgid "The hotkey button can be %s, Select, Start or L3"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
 msgstr ""
 
 #: src/mapper.c:36
@@ -3356,7 +3360,7 @@ msgstr ""
 msgid "Toggle selected shader"
 msgstr ""
 
-#: src/ui.c:1662
+#: src/ui.c:1739
 msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
 msgstr ""
 
@@ -3475,7 +3479,7 @@ msgstr ""
 msgid "Used from the next time the game starts"
 msgstr ""
 
-#: src/ui.c:1258
+#: src/ui.c:1297
 #, c-format
 msgid "Volume %d%%"
 msgstr ""

@@ -91,8 +91,8 @@ msgstr "%s era de %s: ahora no tiene botón"
 msgid "%s, %s"
 msgstr "%s, %s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start o L3. Toca para dejarlo como está"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s, Select, Start, L3 o R3. Toca para dejarlo como está"
 
 msgid "%u of %u achievements unlocked"
 msgstr "%u de %u logros desbloqueados"
@@ -1266,6 +1266,9 @@ msgstr "Pulsa A para cerrar"
 msgid "press the left stick in"
 msgstr "pulsa el stick izquierdo"
 
+msgid "press the right stick in"
+msgstr "pulsa el stick derecho"
+
 msgid "Purple"
 msgstr "Morado"
 
@@ -1779,8 +1782,8 @@ msgstr "el juego"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "El logo de GBA DS en el marco generado."
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "El botón de atajos puede ser %s, Select, Start o L3"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "El botón de atajos puede ser %s, Select, Start, L3 o R3"
 
 msgid "the left face button"
 msgstr "el botón izquierdo"
