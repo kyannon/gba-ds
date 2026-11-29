@@ -2,6 +2,9 @@
 
 ## v1.6.7 (not yet released)
 
+### New games
+- **MOTHER 1+2** (Japan, and its English fan translation v1.01): in MOTHER, walking about, the second screen shows the game's map where START opens one, with the party's marker, kept up to date as you walk; elsewhere (indoors, caves) the Status screen, a page for each party member every 5 seconds, without its cursor and the arrow beside PSI. Battles, the title and the game picker show the logo; conversations keep the last picture. MOTHER 2 plays with the logo on the second screen for now. Known limitations: the logo's MOTHER lettering is black, so it shows dark on the idle grey (and doesn't show on a black Logo background); MOTHER's later areas haven't been tried.
+
 ### Menus
 - **All the menu text is translated again:** what was still in English in every language (Logo background, In-game pause menu, the Cheats list's download from libretro, the Game Boy settings, the contextual toggle, the one-display layout, Rumble strength, GBA BIOS, hardcore and leaderboards, Show ROM Path, the widescreen patch download and more) now reads in your language (machine translations, as before).
 

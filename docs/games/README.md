@@ -64,6 +64,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Dragon Ball Z: Buu's Fury](dragon-ball-z-buus-fury.md) | BF | `BG3E` |
 | [GT Advance 3: Pro Concept Racing (Advance GT2 in Japan)](gt-advance-3-pro-concept-racing.md) | GT3 | `A2GE` + 2 |
 | [Eragon](eragon.md) | ER | `BENE` + 1 |
+| [MOTHER 1+2](mother-1-2.md) | M12 | `A2UJ` |
 | [MOTHER 3](mother-3.md) | M3 | `A3UJ` |
 | [Baldur's Gate: Dark Alliance](baldurs-gate-dark-alliance.md) | BGD | `BGDE` + 1 |
 | [Fire Emblem: Fuuin no Tsurugi (The Binding Blade)](fire-emblem-fuuin-no-tsurugi.md) | FE6 | `AFEJ` |
