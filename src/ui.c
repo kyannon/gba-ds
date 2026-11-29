@@ -75,6 +75,12 @@ static bool padUserMapped[8]; /* its mapping came from the button mapper (contro
 static char userGuids[16][40]; /* the controllers.txt GUIDs */
 static int nUserGuids;
 static SDL_Joystick* rawJoys[8];
+#ifdef __ANDROID__
+/* the sticks' presses seen as raw buttons 7 / 8 (L3 / R3): pressed since the
+ * last read, and when (ui_read_buttons, the SDL_JOYBUTTON events) */
+static bool rawStickTap[2];
+static Uint32 rawStickDownAt[2];
+#endif
 static bool debug;
 #ifdef __ANDROID__
 static int lastTouchScreen = -1; /* the screen touches came from (Android: either display may have the panel) */
@@ -531,6 +537,10 @@ static void open_pads(void) {
 				fprintf(stderr, "controller: %s (%04x:%04x)\n", SDL_GameControllerName(pads[i]), SDL_JoystickGetDeviceVendor(i), SDL_JoystickGetDeviceProduct(i));
 				char* map = SDL_GameControllerMapping(pads[i]);
 				if (map) fprintf(stderr, "  mapping: %s\n", map), SDL_free(map);
+#ifdef __ANDROID__
+				SDL_GameControllerButtonBind r3 = SDL_GameControllerGetBindForButton(pads[i], SDL_CONTROLLER_BUTTON_RIGHTSTICK);
+				if (r3.bindType == SDL_CONTROLLER_BINDTYPE_NONE) fprintf(stderr, "  no R3 in the mapping: read from raw button %d\n", SDL_CONTROLLER_BUTTON_RIGHTSTICK);
+#endif
 			}
 		} else if (!pads[i] && rawJoys[i] && SDL_IsGameController(i)) {
 			/* mapped since (the button mapper): a controller now */
@@ -1381,6 +1391,13 @@ bool ui_events(void) {
 #ifdef __ANDROID__
 			/* buttons outside the standard set (15 L2, 16 R2, 17 C, 18 Z...) */
 			if (!debug && ev.jbutton.button >= 15) fprintf(stderr, "raw joystick button %d\n", ev.jbutton.button);
+			/* L3 / R3: kept until read, so a press let go of before the next
+			 * frame still counts (ui_read_buttons) */
+			if (ev.jbutton.button == SDL_CONTROLLER_BUTTON_LEFTSTICK || ev.jbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK) {
+				int s = ev.jbutton.button - SDL_CONTROLLER_BUTTON_LEFTSTICK;
+				rawStickTap[s] = true;
+				rawStickDownAt[s] = SDL_GetTicks();
+			}
 #endif
 			{
 				static int rawLogged;
@@ -1389,6 +1406,16 @@ bool ui_events(void) {
 			}
 			volume_button(ev.jbutton.button);
 			break;
+#ifdef __ANDROID__
+		case SDL_JOYBUTTONUP:
+			if (ev.jbutton.button == SDL_CONTROLLER_BUTTON_LEFTSTICK || ev.jbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK) {
+				static int upLogged;
+				int s = ev.jbutton.button - SDL_CONTROLLER_BUTTON_LEFTSTICK;
+				if (debug || upLogged++ < 8) fprintf(stderr, "%s (raw joystick %d button %d) let go after %u ms\n", s ? "R3" : "L3",
+				                                     (int) ev.jbutton.which, ev.jbutton.button, (unsigned) (SDL_GetTicks() - rawStickDownAt[s]));
+			}
+			break;
+#endif
 		case SDL_CONTROLLERBUTTONDOWN:
 			{
 				static int padLogged;
@@ -1482,8 +1509,16 @@ void ui_read_buttons(void) {
 		 * mapping from the keys the device says it has, and some leave
 		 * them out though they send them (the RG DS on stock Android: no
 		 * rightstick, R3 seen only as raw button 8) */
-		if (js && SDL_JoystickGetButton(js, SDL_CONTROLLER_BUTTON_LEFTSTICK)) phys[SDL_CONTROLLER_BUTTON_LEFTSTICK] = true;
-		if (js && SDL_JoystickGetButton(js, SDL_CONTROLLER_BUTTON_RIGHTSTICK)) phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK] = true;
+		for (int s = 0; js && s < 2; ++s) {
+			int b = SDL_CONTROLLER_BUTTON_LEFTSTICK + s;
+			if (phys[b]) continue; /* (in the mapping, and down) */
+			if (SDL_JoystickGetButton(js, b) || rawStickTap[s]) {
+				phys[b] = true;
+				static int readLogged;
+				if (debug || readLogged++ < 8) fprintf(stderr, "%s read from raw button %d%s\n", s ? "R3" : "L3", b,
+				                                       SDL_JoystickGetButton(js, b) ? "" : " (already let go)");
+			}
+		}
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
@@ -1494,6 +1529,9 @@ void ui_read_buttons(void) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
+#ifdef __ANDROID__
+	rawStickTap[0] = rawStickTap[1] = false;
+#endif
 	bool rawHome = false;
 	if (cfg->homeButton >= 0) {
 		for (int p = 0; p < 8; ++p) {
