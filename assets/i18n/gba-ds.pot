@@ -738,12 +738,12 @@ msgstr ""
 msgid "Couldn't download the update: %s."
 msgstr ""
 
-#: src/chtdl.c:295
+#: src/chtdl.c:306
 #, c-format
 msgid "Couldn't download them (the server said %d)"
 msgstr ""
 
-#: src/chtdl.c:293
+#: src/chtdl.c:304
 #, c-format
 msgid "Couldn't download them: %s"
 msgstr ""
@@ -752,7 +752,7 @@ msgstr ""
 msgid "Couldn't find GBA DS's folder."
 msgstr ""
 
-#: src/chtdl.c:268
+#: src/chtdl.c:279
 msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
 msgstr ""
 
@@ -798,7 +798,7 @@ msgstr ""
 msgid "Couldn't save the bug report."
 msgstr ""
 
-#: src/chtdl.c:296
+#: src/chtdl.c:307
 msgid "Couldn't save them in the cheats folder"
 msgstr ""
 
@@ -1688,7 +1688,7 @@ msgstr ""
 msgid "libretro has no cheats for this game"
 msgstr ""
 
-#: src/chtdl.c:294
+#: src/chtdl.c:305
 msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
 msgstr ""
 

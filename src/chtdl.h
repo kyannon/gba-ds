@@ -16,8 +16,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* the download is offered in this build (not the web player; not Android yet,
- * whose cheats live in its own folder) */
+/* the download is offered in this build (everywhere but State Saver's page,
+ * whose web build has no way to fetch) */
 bool chtdl_built(void);
 /* fetch the list in the background, once a run (cached in stateDir) */
 void chtdl_refresh(const char* stateDir);
