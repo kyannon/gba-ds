@@ -11353,6 +11353,29 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	placing = true;
 }
 
+void profiles_shutdown(void) {
+	mmbnStop = mmbn4Stop = bgdStop = true;
+	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+	if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
+	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
+	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
+	if (mmbn4EmuOpen) emu_close(&mmbn4Emu), mmbn4EmuOpen = false;
+	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
+	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
+	free(mmbnMap.px);
+	memset(&mmbnMap, 0, sizeof(mmbnMap));
+	free(mmbnJob), mmbnJob = NULL, mmbnJobSize = 0;
+	free(mmbn4Map.px);
+	memset(&mmbn4Map, 0, sizeof(mmbn4Map));
+	free(mmbn4Job), mmbn4Job = NULL, mmbn4JobSize = 0;
+	free(bgdMap.px);
+	memset(&bgdMap, 0, sizeof(bgdMap));
+	free(bgdJob), bgdJob = NULL, bgdJobSize = 0;
+	free(mplJob), mplJob = NULL, mplJobSize = 0;
+	mplDone = mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
+}
+
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
  * lettering runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it
  * (PP-16). A recipe of its own, so the game list makes it as the game does. */

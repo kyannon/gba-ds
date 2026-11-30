@@ -3,9 +3,10 @@
  * profiles.c, logo.c...) built with no SDL include path and linked with no
  * SDL library, so they stay what a libretro core can compile (discussion
  * #75). This program only has to build: it takes the address of every call a
- * core makes (second.h's first section, and emu.c's for its states and
- * battery save in memory), so none of them can go missing. It also checks the
- * largest block second_state_max_size gives room for. */
+ * core makes (second.h's first section, emu.c's for its states and battery
+ * save in memory, and profiles_shutdown), so none of them can go missing. It
+ * also checks the largest block second_state_max_size gives room for, and
+ * that profiles_shutdown can be called with nothing running, twice. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -33,6 +34,7 @@ int main(void) {
 		(const void*) emu_state_save_mem, (const void*) emu_state_load_mem, (const void*) emu_state_mem_get_extra,
 		(const void*) emu_state_save_mem_no_metadata, (const void*) emu_state_max_size,
 		(const void*) emu_save_memory, (const void*) emu_save_memory_size,
+		(const void*) profiles_shutdown,
 	};
 	/* the synchronous-work setting (checklist item 4): off unless GBADS_SYNC says so, then
 	 * as a core sets it */
@@ -58,6 +60,10 @@ int main(void) {
 		printf("module-check: second_state_max_size() is %zu, a block can be %zu bytes (MAP) or %zu (SNAP)\n", second_state_max_size(), withMap, withSnap);
 		return 1;
 	}
+	/* the profiles' workers joined with none started, and again (a core's
+	 * retro_deinit after second_close) */
+	profiles_shutdown();
+	profiles_shutdown();
 	int n = 0;
 	for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) n += calls[i] != NULL;
 	printf("module-check: the second-screen module builds and links without SDL (%d calls, SecondState %zu bytes, HudState %zu bytes)\n",

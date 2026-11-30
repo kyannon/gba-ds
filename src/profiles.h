@@ -957,6 +957,11 @@ bool profile_codeless_size(long long size);
 /* The ROM being played (its code and CRC32; NULL: none): a known colour
  * patch's result gets its profile with the colours it changes swapped */
 void profile_set_rom(const char* gameCode, uint32_t crc);
+/* The profiles' own workers (Mega Man Battle Network's and Baldur's Gate's
+ * maps, Mario Pinball Land's HUD layout) called off and joined, their copies
+ * closed and their jobs and maps freed: as the game ends (second_close), and
+ * again at any time */
+void profiles_shutdown(void);
 /* A patch GBA DS knows (docs/patches.md, src/dumps_data.h), by its file's
  * checksum: the CRC32 of the file without its last four bytes, and its size */
 typedef struct {

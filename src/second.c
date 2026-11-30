@@ -869,9 +869,10 @@ void second_drop(void) {
 }
 
 /* The game's second screen taken down as the game ends: its capture, the
- * Pinball copies and the climb copy (their own cores and threads), the
- * pictures and the still. Call it before the game's emulator is closed: the
- * copies are taken from it. (Was inline in game.c's end of a game.) */
+ * Pinball copies, the climb copy and the profiles' own workers (their own
+ * cores and threads), the pictures and the still. Call it before the game's
+ * emulator is closed: the copies are taken from it. (Was inline in game.c's
+ * end of a game.) */
 void second_close(void) {
 	trace("close");
 	mapcap_destroy(sec.mc);
@@ -882,6 +883,7 @@ void second_close(void) {
 	free(sec.stillPx);
 	sec.stillPx = NULL;
 	sec.stillValid = false;
+	profiles_shutdown();
 }
 
 /* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
