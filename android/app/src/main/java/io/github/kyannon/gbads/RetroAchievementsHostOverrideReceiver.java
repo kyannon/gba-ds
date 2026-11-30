@@ -10,7 +10,7 @@ import android.util.Log;
  * Lets a local RetroAchievements proxy app set or clear the server GBA DS talks
  * to (see RetroAchievementsHostOverride). SET carries the string extra "host";
  * the value is kept only if the player has allowed proxy apps (Settings >
- * System > RetroAchievements Proxy) and it is plain http to 127.0.0.1 or
+ * System > RAOfflineProxy) and it is plain http to 127.0.0.1 or
  * localhost with a port. While it is set, GBA DS plays in casual mode; the player's own
  * hardcore setting is not touched, so it is back when the override is cleared.
  */

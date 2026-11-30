@@ -35,6 +35,11 @@ bool android_one_display(void) {
 	return v && !strcmp(v, "none");
 }
 int android_rotation_get(void) { return stubRotation; }
+/* installed apps (PR #115): STUB_PACKAGES="com.raofflineproxy ..." */
+bool android_package_installed(const char* package) {
+	const char* v = getenv("STUB_PACKAGES");
+	return v && package && *package && strstr(v, package);
+}
 void android_rotation_set(int mode) { stubRotation = mode; }
 
 /* a display came or went and the game restarts (issue #90): never on the desktop */

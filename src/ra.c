@@ -84,7 +84,7 @@ static bool ra_host_allowed(const char* host) {
 }
 
 #ifdef __ANDROID__
-/* A local proxy app's server (Settings > System > RetroAchievements Proxy): two
+/* A local proxy app's server (Settings > System > RAOfflineProxy): two
  * files in the app's private folder, which other apps can't write. ra-host-allow
  * is the player's yes (made and removed only from GBA DS's Settings); ra-host-override
  * the server the proxy app sent (RetroAchievementsHostOverrideReceiver, which takes

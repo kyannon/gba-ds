@@ -16,7 +16,7 @@ import java.util.Locale;
  * is accepted, so nothing can send the player's sign-in to another server.
  *
  * Any app can listen on 127.0.0.1, so this is taken only while the player
- * allows it: Settings > System > RetroAchievements Proxy makes ALLOW_FILE
+ * allows it: Settings > System > RAOfflineProxy makes ALLOW_FILE
  * (src/ra.c ra_proxy_allow), and ra.c ignores the server without it too.
  * [::1] isn't accepted: the network security config allows plain http only to
  * 127.0.0.1 and localhost.

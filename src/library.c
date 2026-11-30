@@ -1716,7 +1716,7 @@ static int updatesSel;
  * Linux: Language, Updates, Save States | RetroArch's State Folder, GBA DS in BananaOS's list or in
  * EmulationStation where there's one (not in a side build), GBA BIOS, Show ROM Path, Reset | Delete.
  * Android: Language, Updates, GBA DS in ES-DE, Folders, Save States | RetroArch's State Folder,
- * RetroAchievements, RetroAchievements Proxy, Rotation (one display), GBA BIOS, Show ROM Path, Reset | Delete. (Map Buttons and
+ * RetroAchievements, RAOfflineProxy (while installed or allowed), Rotation (one display), GBA BIOS, Show ROM Path, Reset | Delete. (Map Buttons and
  * Hotkeys are Controls' rows; Performance is Speed and sound's.) */
 #define SETTINGS_MAX 14 /* (Android's thirteen at most, with room) */
 static int nRows = 1; /* rows shown (Back is row nRows) */
@@ -1828,8 +1828,10 @@ static void settings_rows(const Config* cfg) {
 			rowKind[nRows++] = ROW_STATES; /* (save states shared with RetroArch: issue #111) */
 			rowKind[nRows++] = ROW_STATES_DIR;
 		}
-		/* a local RetroAchievements proxy app (RAOfflineProxy) may set the server only with the player's yes (PR #115) */
-		if (android[i] == ROW_RA) rowKind[nRows++] = ROW_RA_PROXY;
+		/* RAOfflineProxy may set the server only with the player's yes (PR #115); the row only while it's
+		 * installed, or while allowed, so it can be turned off after the app is gone */
+		if (android[i] == ROW_RA && (android_package_installed("com.raofflineproxy") || ra_proxy_allowed()))
+			rowKind[nRows++] = ROW_RA_PROXY;
 		/* one display (a phone, a Surface Duo): hold the window portrait or landscape (issue #60) */
 		if (android[i] == ROW_RA && android_one_display()) rowKind[nRows++] = ROW_ROTATION;
 	}
@@ -2566,30 +2568,32 @@ static bool srm_saves(const Config* cfg) {
 	return !strcmp(cfg->saveExt, "srm");
 }
 
-/* RetroAchievements Proxy: whether a proxy app on this device (RAOfflineProxy) may send GBA DS's
+/* RAOfflineProxy (PR #115): whether the RetroAchievements proxy app RAOfflineProxy may send GBA DS's
  * RetroAchievements requests, sign-in included, to itself. Off: not allowed (asks again before allowing,
- * as whoever sets it gets the sign-in). Allowed: an app may set it (ra.c's override). In Use: one has;
- * choosing it then stops using it and takes the permission back. */
+ * as whoever sets it gets the sign-in). Allowed: it may set the server (ra.c's override). In Use: it has;
+ * choosing it then stops using it and takes the permission back. Shown only while RAOfflineProxy is
+ * installed, or while allowed (so it can always be turned off). Android can't say which app sent the
+ * request, so the note says another app could ask too. */
 static const char* proxy_label(int row) {
 	char server[256];
-	if (ra_proxy_server(server, sizeof(server))) return N_("RetroAchievements Proxy: In Use");
-	if (ra_proxy_allowed()) return N_("RetroAchievements Proxy: Allowed");
-	return confirmRow == row ? N_("Are you sure? Allow proxy apps") : N_("RetroAchievements Proxy: Off");
+	if (ra_proxy_server(server, sizeof(server))) return N_("RAOfflineProxy: In Use");
+	if (ra_proxy_allowed()) return N_("RAOfflineProxy: Allowed");
+	return confirmRow == row ? N_("Are you sure? Allow RAOfflineProxy") : N_("RAOfflineProxy: Off");
 }
 static void proxy_note(char* line, size_t n) {
 	char server[256];
 	if (ra_proxy_server(server, sizeof(server)))
-		snprintf(line, n, tr("A proxy app on this device gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."), server);
+		snprintf(line, n, tr("RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."), server);
 	else if (ra_proxy_allowed())
-		snprintf(line, n, "%s", tr("A RetroAchievements proxy app on this device can now ask GBA DS to use it. None has yet. Choose to turn it off."));
+		snprintf(line, n, "%s", tr("RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."));
 	else
-		snprintf(line, n, "%s", tr("Lets a RetroAchievements proxy app on this device, such as RAOfflineProxy, receive GBA DS's requests, your sign-in included. Only for an app you trust."));
+		snprintf(line, n, "%s", tr("Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."));
 }
 static void proxy_switch(int row) {
 	if (ra_proxy_allowed()) {
 		bool used = ra_proxy_server(NULL, 0);
 		if (ra_proxy_allow(false))
-			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped: RetroAchievements goes to retroachievements.org from the next game.") : tr("Off: proxy apps can't set the server."));
+			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped: RetroAchievements goes to retroachievements.org from the next game.") : tr("Off: RAOfflineProxy can't set the server."));
 		return;
 	}
 	if (confirmRow != row) {
@@ -2597,7 +2601,7 @@ static void proxy_switch(int row) {
 		return;
 	}
 	confirmRow = -1;
-	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed: a proxy app can now set the server. Turn it off here at any time."));
+	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."));
 	else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't keep that choice."));
 }
 

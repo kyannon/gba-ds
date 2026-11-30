@@ -40,7 +40,7 @@ void ra_game_patched(void);
 bool ra_hardcore(void);                           /* hardcore is on for this game */
 bool ra_host_override_active(void);              /* the Android proxy app has set the server (hardcore stays off) */
 #ifdef __ANDROID__
-/* Settings > System > RetroAchievements Proxy: whether the player lets a proxy app set the server, letting it
+/* Settings > System > RAOfflineProxy: whether the player lets a proxy app set the server, letting it
  * (on) or not (off, which also drops a server already set), and the server set, if any (only while allowed) */
 bool ra_proxy_allowed(void);
 bool ra_proxy_allow(bool on);

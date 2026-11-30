@@ -915,9 +915,14 @@ such as RAOfflineProxy (github.com/misantronic/RAOfflineProxy).
 
 - **Only with the player's yes.** Any app can listen on 127.0.0.1, so an
   unguarded SET would let any installed app collect the RetroAchievements
-  password or token. Settings > System > RetroAchievements Proxy (library.c
+  password or token. Settings > System > RAOfflineProxy (library.c
   `proxy_*`, ra.c `ra_proxy_allow`) makes `<getFilesDir()>/ra-host-allow`,
-  asking once more before it does. SET is refused without it, and ra.c
+  asking once more before it does. The row is shown only while RAOfflineProxy
+  (package `com.raofflineproxy`) is installed, or while it's allowed, so it
+  can always be turned off (`android_package_installed` ->
+  `GbaDsActivity.isPackageInstalled`; the package is in the manifest's
+  `<queries>` for Android 11+). Android can't say which app sent a SET, so
+  the row's note says another app could ask while it's allowed. SET is refused without it, and ra.c
   ignores an override without it too. Turning the row off (Allowed or In Use)
   removes both files. CLEAR always works.
 - `RetroAchievementsHostOverride.normalize` accepts only plain http to
