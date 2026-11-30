@@ -1,0 +1,271 @@
+# Hardware support: what exists for which device
+
+The devices, systems and peripherals GBA DS explicitly supports, each as a
+numbered rule (HW-n), with the code, settings and tests that exist for it.
+The point is to stop one device's fix from quietly breaking another's: before
+changing anything a rule names, read the rule, and say in the commit which
+rules the change touches.
+
+The player-facing list is `wiki/Supported-hardware.md`. Keep the two in step:
+the wiki says *what works and when it was last tried*, this page says *why it
+works and where*.
+
+## How to use this page
+
+- **A change for a device** (an issue labelled `hardware-support`, a device in
+  a bug report, a new system in `dist/launch.sh`): add or update its HW rule
+  here and its row on the wiki page in the same branch. A new rule gets the
+  next free number; numbers are never reused.
+- **A change to code a rule names** (grep this page for the file or function):
+  check the rule still holds, and list the rules in the commit message. Where
+  the rule has a desktop check, run it.
+- **Code markers.** Device-specific code carries a comment naming its rule
+  (`/* HW-7 */`, `// HW-7`, `# HW-7`), so `grep -rn "HW-7" src android dist`
+  finds all of it. Mark code as you touch it; the rules below name the places
+  that existed when this page was written (Nov 30, 2026).
+- **Latest version tested** (wiki column) changes only when someone actually
+  runs that version on the device: the owner, a player on an issue, or a
+  pull request's author. Never bump it at release time on its own. Record the
+  evidence (issue, comment date, build) in the rule's *Tested* line. The one
+  exception is the primary test environment (HW-1, the RG DS Plus on
+  BananaOS): every build is tested there, so its row moves to each release's
+  version as part of the release. A version pencilled in for a test the owner
+  has planned is marked so on the *Tested* line until it's done.
+- **Status words** (wiki): *Tested on every build* (only the RG DS Plus on
+  BananaOS, the primary test environment), *Tested now and then* (the owner's
+  RG DS Plus on another system),
+  *Confirmed by a player* (a player ran it and said it works), *Should work*
+  (code exists, nobody has confirmed it), *In progress* (on a branch, not
+  released), *Known problems* (open issue).
+
+## The owner's device
+
+### HW-1: Anbernic RG DS Plus on BananaOS (the reference device)
+
+Two 1024x768 screens, the bottom a touchscreen; Mali-G52 GPU (HW-15). The
+owner plays and tests every build here (since v1.4 at the latest); the other
+rules must not change what it does. BananaOS also runs on the RG DS.
+
+- `dist/launch.sh`, the `/etc/banana` branch: KMSDRM with a window per panel
+  (`SDL_KMSDRM_FIRST`, `--touch-map=screen`), backlight back on, Banana's
+  paths, `.srm` saves in `/data/saves/gba` (CLAUDE.md, "Device facts").
+  `GBADS_BANANA_VIDEO=evdev / offscreen` are the slow fallbacks.
+- `dist/gamecontrollerdb.txt`: `retrogame_joypad` (Banana ships no SDL
+  mapping).
+- `esinteg.c` `banana_*` and `dist/banana-play.sh`: Banana's GBA list; `ra.c`
+  libcurl fallback (no curl program); second SD card's `roms/gba` (v1.5.1).
+- Performance: Banana sets its own clocks (`clocks.c`; the setting is hidden
+  there).
+- `ui.c` `knownDevices[]`: its screens' sizes and diagonals
+  (`docs/devices.csv`), for `screen_match = size`.
+- Rumble: the built-in motor is a force-feedback input device SDL lists as
+  haptic (`ui.c`, issue #83).
+- Known issue: unsupported games play without Banana's own second screen.
+- *Tested:* every build, by the owner (v1.7.1 on the wiki). A player, issue #61 (Nov 19).
+
+### HW-5: Anbernic RG DS Plus on Android (GammaOS)
+
+- Two displays of one size: the activity's (display 0) is the bottom screen
+  (`ui.c` `layout_screens`, `top_screen` overrides).
+- GammaOS reports face buttons by their printed labels: SDL's A and B swapped
+  back to position (`ui.c`, `#ifdef __ANDROID__`, "GammaOS reports the face
+  buttons"); digital L2 / R2 as raw buttons 15 / 16.
+- The game activity in its own task (`LauncherActivity`, singleTask): GammaOS
+  put the launcher's task on either display.
+- GammaOS's launcher needs the explicit intent template (`docs/ANDROID.md`,
+  "Launching from GammaOS"; `wiki/Launching-from-Android-frontends.md`).
+- Swap interval 1 is never used on the Presentation surface (the BLAST buffer
+  hang, `docs/ANDROID.md`); `pin_cores` off by default (no gain measured).
+- *Tested:* now and then, by the owner (not every build): v1.7.1's release
+  build (planned, Nov 30, 2026; pencilled in on the wiki).
+
+## Other systems on the RG DS family
+
+### HW-3: Anbernic RG DS Plus on ROCKNIX / ROCKNIXDS
+
+The system GBA DS was first built for (and the zip's name and paths still
+assume), but not the one the owner tests on since v1.4.
+
+- `dist/screens.sh` (run by launch.sh): powers DSI-1 (stock ROCKNIX keeps it
+  off), places it right of DSI-2, maps touch to the whole layout, puts it all
+  back on exit; its `"Anbernic RG DS" | "Anbernic RG DS Plus"` case (also
+  HW-2). CLAUDE.md, "Device facts".
+- `dist/launch.sh`: services that get in the way and the system's clocks while
+  GBA DS runs (issue #50); Performance setting (`clocks.c`).
+- Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
+- *Tested:* now and then, by the owner (not every build): v1.7.1's release
+  build (planned, Nov 30, 2026; pencilled in on the wiki); a player on
+  ROCKNIXDS, v1.2.1 (issue #1, Oct 22, 2026).
+
+### HW-2: Anbernic RG DS on ROCKNIX / ROCKNIXDS
+
+Two 640x480 screens.
+
+- `ui.c`: `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS` = 1, since under sway with
+  both panels the window may never get focus (issue #45).
+- `screens.sh`: the same case as HW-3.
+- 640x480 is the smallest layout the menus are made for (`ui.c`
+  `list_part_fits`, library.c's unrounded units: 2.67 to a GBA pixel at Full
+  Width).
+- Won't fix: the LCD grid shader is uneven at Full Width (non-integer scale,
+  issue #74).
+- *Tested:* a player, v1.5.3 (issue #50, Nov 16, 2026); ROCKNIXDS, issue #74
+  (Nov 22, version not given).
+
+### HW-4: RG DS Plus on Anbernic's Stock Linux OS (experimental)
+
+- `dist/launch.sh` "another system" branch: `anbernic_misc/tpctrl` on for the
+  run and put back; `GBADS_VOLUME` + raw volume buttons 16 / 15 when
+  `ANBERNIC-rk3568-keys` is present; HOME as raw 13; `AUDIODEV=pulse`.
+- `dist/gamecontrollerdb.txt`: `ANBERNIC-rk3568-keys`, `leftx:a0` unflipped
+  (issue #104: `a0~` swapped the stick).
+- `touch_device` read straight from the gt9xx device.
+- Known issue: some runs silent, cause unknown (launch.sh logs the sinks).
+- *Tested:* a player, v1.6.4 (issue #104, Nov 26, 2026).
+
+### HW-6: Anbernic RG DS on Android (stock, GammaOS Nano)
+
+- Raw stick presses 7 / 8 as L3 / R3 when the pad's mapping lacks them
+  (`ui.c` `padStickRaw`, `rawStickTap`).
+- Known problems (issue #70, open): on GammaOS Nano the second screen keeps
+  GammaOS's Control Center; a player's workaround is starting on the primary
+  screen and swapping.
+- *Tested:* a player, issue #70 (not working as of Nov 27, 2026).
+
+## Other dual-screen handhelds
+
+### HW-7: AYN Thor on Android
+
+1920x1080 top, 1240x1080 bottom (AMOLED).
+
+- The larger display goes on top (`ui.c` `layout_screens`: `appOnTop` when the
+  app's display is over 10% bigger; issue #13: Pinball's table was upside
+  down).
+- `knownDevices[]` entry (screen sizes, for `screen_match`).
+- Back and Select both on the pad: `GbaDsActivity.dispatchKeyEvent` sends a
+  gamepad's Back as the keyboard Back when the device `hasKeys` Select too
+  (not tried on a Thor).
+- The second display hidden while the app is in the background (issue #28,
+  Thor report).
+- Trade-off to keep in mind: with a TV plugged in as well, the display chooser
+  (HW-13) may pick the TV; `second_display` sets it back (after issue #124).
+- *Tested:* a player, v1.6.1.1 (issue #92, Nov 25, 2026); issue #13 (v1.4.6).
+
+### HW-8: AYN Thor on Armada OS (experimental)
+
+- `dist/launch.sh`: `/usr/libexec/armada/device-env` gives the bottom panel's
+  connector and touchscreen; in Game Mode `GBADS_DRM_LEASE` and
+  `GAMESCOPE_WAYLAND_DISPLAY=gamescope-primary`.
+- `src/drmlease.c`: the bottom panel leased from gamescope
+  (`wp_drm_lease_device_v1`), a software view on it, turned by the panel's
+  orientation; `ui.c` `touch_rotate`, `evdev_touch_poll` opening with the
+  `openat` system call (Steam's overlay broke `open`).
+- Desktop check: docs/TESTING.md, "The leased panel's second screen".
+- *Tested:* pull request #96's author, on a Thor in Game Mode (merged for
+  v1.6.4).
+
+### HW-9: Retroid Pocket Duo and Duo Lite on Android
+
+1920x1080 top, 1280x960 bottom.
+
+- A second display of another size: `android_second_begin` sizes the buffer to
+  it, `ui.c` lays view 1 out at its size (`view_size`) and draws it through a
+  viewport (issue #8).
+- ARMv8.0 CPUs (Duo Lite: QCS6125): native code built with
+  `-march=armv8-a -mtune=cortex-a55` (`scripts/build-android.sh`; issue #4: an
+  illegal instruction before any log).
+- `knownDevices[]`: Duo and Duo Lite share resolutions; the nearer reported
+  density wins.
+- Untried: both screens take touch on these.
+- *Tested:* a player, Duo Lite, v1.4.1 (issues #4 and #8, Oct 29, 2026). Duo:
+  nobody has confirmed.
+
+### HW-16: AYANEO Pocket DS, Anbernic RG DDS
+
+- Only their screens are known (`knownDevices[]`, `docs/devices.csv`); nothing
+  else is device-specific. *Tested:* nobody yet.
+
+## One display
+
+### HW-10: Microsoft Surface Duo and Duo 2
+
+One Android display spanned over two screens with a hinge.
+
+- `android.c` `android_hinge_gap`: by `ro.product.model` and the spanned width
+  (2784: 84 px; Duo 2, 2754: 66 px); `ui.c` leaves the gap out, span-v held
+  tall, span-h held wide.
+- No orientation lock in the manifest: `GbaDsActivity.orientationWanted` (a
+  landscape lock takes a spanned app back to one screen).
+- Opening spanned: `GbaDsHereActivity` in the launcher's task (issue #48,
+  branch `issue-48`).
+- *Tested:* a player, v1.5.3-dev (rotation right; opening spanned fixed after,
+  not confirmed).
+
+### HW-11: Phones and tablets (one display)
+
+- One display layouts (issue #84), the game list keeping both screens (issue
+  #108), Rotation (issue #60, `rotation.cfg`, `ROW_ROTATION` only when
+  `android_one_display()`), Show FPS sized to the screen (issue #117).
+- *Tested:* a player, Lenovo Legion Y700 Gen 5 (Snapdragon 8 Elite Gen 5,
+  Adreno 840; issues #84, #108, #117; last report Nov 28, 2026, on v1.6.5 or
+  v1.6.6: confirm). All the heavy scaling filters at full speed there (HW-15).
+
+### HW-12: 8BitDo FlipPad
+
+- `ui.c`: a controller whose name has "flippad" / "flip pad" sets `flipPadIn`;
+  `pad_cover` (auto / on / off, `pad_cover_mm`) keeps that many rows free at
+  the bottom of a phone held upright (issue #107).
+- *Tested:* nobody has confirmed (shipped in v1.6.4).
+
+## Second displays and input on Android
+
+### HW-13: External and USB-C second displays (AYN Odin 2 + Retroid Dual Screen Add-on)
+
+- `GbaDsActivity.openSecondScreen`: every display logged to `launch.log`; the
+  choice scores presentation +2, on +1 (issue #65).
+- Hot-plug: `watchDisplays` restarts the game with the new layout, where the
+  player was (issue #90, `relayout.flag`).
+- **In progress, branch `issue-124`:** `chooseSecondDisplay` adds external +4
+  (hidden `Display.getType()` by reflection, else API 31+
+  `getConnectionToSinkType()`), and `gba-ds.cfg` `second_display` (number or
+  part of the name) wins. On the Odin 2, display 4 "Built-in Screen" is
+  INTERNAL with FLAG_PRESENTATION and no panel; the add-on is display 9.
+- Desktop check to add: the display lists from players' `launch.log`s as data,
+  each run through the chooser.
+- *Tested:* a player, 1.7.1-dev test build (issue #124, Nov 30, 2026).
+
+### HW-14: CAT S22 Flip (keypad, 32-bit Android)
+
+- **In progress, branch `issue-87`:** Map Buttons takes keys (`mapper.c` keys
+  mode, `states/keys.txt`, `ui_load_keys`); displays under 240x160 skipped
+  (`LauncherActivity.bigEnough`: its 128x128 cover display); the APK carries
+  armeabi-v7a beside arm64-v8a (`GBADS_ANDROID_ABIS`).
+- *Tested:* test APK sent to the player (Nov 28, 2026); no answer yet.
+
+## GPUs
+
+### HW-15: Mali-G52 (RG DS Plus, every system)
+
+- `upscale.c` `tooWeak[]`: the heavy scaling filters (MMPX, xBR-lv2 / lv3,
+  OmniScale) shown greyed and drawn as Sharp (issue #89). `triedFine[]` lists
+  the chips they were tried on at full speed (HW-17); any other GPU runs them
+  with a warning. `GBADS_GPU=NAME` tests it.
+- *Tested:* the owner, BananaOS (Panfrost), Nov 26, 2026.
+
+### HW-17: Adreno 840 (Snapdragon 8 Elite Gen 5)
+
+- Every heavy scaling filter runs at full speed: confirmed by the Lenovo
+  Legion Y700 Gen 5's owner (issue #84, Nov 2026). In `upscale.c`
+  `triedFine[]` ("Adreno (TM) 840", Qualcomm's driver's name, and "Adreno 840"),
+  so the filters show no "not tried" warning there. `GBADS_GPU="Adreno (TM) 840"`
+  tests it.
+- *Tested:* a player, Lenovo Legion Y700 Gen 5.
+
+## Adding a device
+
+1. The issue gets the `hardware-support` label.
+2. A rule here: what the device does differently, the code that handles it,
+   how to check it without the device (if at all), who tested which version.
+3. A row on `wiki/Supported-hardware.md`, status *In progress* until released.
+4. Its screens in `docs/devices.csv` and `ui.c` `knownDevices[]` if it has two.
+5. At the merge: the status and version on the wiki row.
