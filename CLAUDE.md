@@ -481,6 +481,12 @@ release zip, which replaces the main install.
   tools/statesaver; route `**/jszip.min.js` to
   /opt/npm-tools/node_modules/jszip/dist/jszip.min.js, as the CDN may be
   unreachable). It has no `window.claude` there, so it uses browser storage.
+- **Rule risk** (docs/RULE-RISK.md): `tools/rule_risk.py` scores each game's rules by how
+  likely they are to break where no case looks (what the profile leans on, weighed by how
+  often each method broke before, plus coverage and the game's own record); `--methods` ranks
+  the detection methods. When a commit fixes a rule, add it to `tools/rulerisk/fix_history.py`
+  (method and failure mode) and say in its message where it was found (device, player, issue);
+  `tools/rulerisk/mine.py` lists fix-like commits not read yet.
 - **Finding a game's addresses:** `tools/romxref.py FROM.gba TO.gba ADDR...`
   maps RAM addresses between releases or engine-sharing sequels by matching
   the code that loads them (Advance Wars 2's from Advance Wars'); harness

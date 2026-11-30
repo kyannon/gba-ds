@@ -1,0 +1,206 @@
+"""Rule fixes found in the commit history, classified by hand (Nov 30, 2026).
+
+Each entry: commit -> (rules file slug, detection method that failed, how it failed).
+Read from every non-merge commit that touched src/profiles.c with a fix-like
+message (tools/rulerisk/mine.py lists the candidates); new games, owner's
+changes of mind, refactors and visual polish are left out. Where a commit fixed
+two things, the main one is listed, plus extra entries keyed "hash/2".
+
+Methods (what a rule leaned on):
+  RAM    a RAM byte / word read as the game's mode, scene or flag (MemProbe on 0x02/0x03)
+  REG    display registers read as a signature (DISPCNT, BGxCNT exact values)
+  PIX    screen pixels / colours / "enough non-black pixels" on the captured picture
+  OAM    sprite rules: tiles, palettes, priority, position boxes
+  GEO    fixed geometry: rows, rects, crops, which BG layer holds what
+  MAC    the hidden copy's button macro: menu order, cursor, starting state
+  TIM    timing: settle, grace periods, the frame a picture is taken, debounce
+  VIRT   values derived from memory structures (pointers, process lists)
+  COPY   live copies (twins, climb, worker copies) and their camera / tiles
+  LOGO   the title logo's extraction recipe
+
+Failure modes:
+  OVERLOAD   the value / shape also occurs in another context (false positive)
+  INCOMPLETE the target context has a value never seen in the tests (false negative)
+  WRONGVAR   the location isn't what it was taken for (scratch, DMA count, sprite slot)
+  STICKY     the value stays set after its first use (first battle, story progress)
+  REGION     another release keeps it elsewhere / lays it out otherwise
+  RANGE      a box, row or tile range one step too tight
+  RACE       a frame or two early / late, a transient missed, a grace too short
+  NAV        the macro's assumption about menus, cursor or save didn't hold
+  EXACT      an exact match where part of the value varies harmlessly
+  CONTENT    depends on what the player has (party, save, weather, animation, colour patch)
+"""
+
+FIXES = {
+	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
+	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
+	"3368f45c": ("mother-1-2", "MAC", "RACE"),
+	"18868e74": ("shin-megami-tensei-2", "OAM", "CONTENT"),
+	"455c4a9b": ("pokemon-mystery-dungeon-red-rescue-team", "GEO", "OVERLOAD"),
+	"11468587": ("pokemon", "MAC", "NAV"),
+	"be8e6d21": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
+	"60948930": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
+	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
+	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
+	"07708cb7": ("pokemon", "MAC", "CONTENT"),
+	"3c31d4ce": ("zelda-the-minish-cap", "OAM", "CONTENT"),
+	"38ef1475": ("zelda-the-minish-cap", "OAM", "RANGE"),
+	"8c6ff745": ("pokemon", "MAC", "NAV"),
+	"885b99de": ("pokemon", "MAC", "NAV"),
+	"32f9081f": ("final-fantasy-iv-advance", "MAC", "NAV"),
+	"a95df1e7": ("final-fantasy-vi-advance", "RAM", "STICKY"),
+	"afdaa7e6": ("final-fantasy-iv-advance", "MAC", "NAV"),
+	"8b811eff": ("shin-megami-tensei", "TIM", "RACE"),
+	"b49ab61f": ("final-fantasy-iv-advance", "MAC", "NAV"),
+	"c0332dfb": ("shin-megami-tensei", "GEO", "RANGE"),
+	"bcf280e1": ("final-fantasy-v-advance", "RAM", "WRONGVAR"),
+	"535e0379": ("final-fantasy-1-2-dawn-of-souls", "GEO", "REGION"),
+	"8e8c8166": ("final-fantasy-1-2-dawn-of-souls", "OAM", "WRONGVAR"),
+	"22bacc65": ("banjo-kazooie-gruntys-revenge", "RAM", "WRONGVAR"),
+	"1783327d": ("pokemon-pinball", "LOGO", "REGION"),
+	"2a0dc15f": ("lady-sia", "OAM", "OVERLOAD"),
+	"a2bb4e1c": ("mario-and-luigi-superstar-saga", "RAM", "OVERLOAD"),
+	"01b51355": ("mega-man-battle-network-2", "TIM", "CONTENT"),
+	"8a20bc1e": ("baldurs-gate-dark-alliance", "GEO", "CONTENT"),
+	"a3b55b30": ("final-fantasy-1-2-dawn-of-souls", "MAC", "RACE"),
+	"0cb0f5dc": ("mario-vs-donkey-kong", "OAM", "RACE"),
+	"82c49b0d": ("mega-man-battle-network-2", "PIX", "CONTENT"),
+	"681432f0": ("mother-3", "RAM", "OVERLOAD"),
+	"bd35cf31": ("mother-3", "RAM", "INCOMPLETE"),
+	"cab2f51e": ("spider-man-mysterios-menace", "REG", "EXACT"),
+	"1182bce3": ("f-zero-maximum-velocity", "OAM", "RANGE"),
+	"1ceb151e": ("mario-and-luigi-superstar-saga", "OAM", "RANGE"),
+	"a9f18517": ("mario-and-luigi-superstar-saga", "RAM", "REGION"),
+	"f4f8687f": ("mega-man-battle-network", "RAM", "INCOMPLETE"),
+	"ffa90a7c": ("mega-man-battle-network", "COPY", "CONTENT"),
+	"e373e703": ("mega-man-battle-network", "TIM", "RACE"),
+	"b536c78d": ("eragon", "GEO", "RANGE"),
+	"8fd4ffd9": ("gt-advance-3-pro-concept-racing", "OAM", "RANGE"),
+	"7542cec1": ("mega-man-battle-network", "COPY", "REGION"),
+	"bc53cdcc": ("muppet-pinball-mayhem", "COPY", "RACE"),
+	"a4ada125": ("ninja-five-o", "TIM", "RACE"),
+	"da0086fe": ("ninja-five-o", "GEO", "OVERLOAD"),
+	"33a48e63": ("muppet-pinball-mayhem", "COPY", "WRONGVAR"),
+	"94b46b2d": ("ninja-five-o", "LOGO", "CONTENT"),
+	"4b4f5463": ("mega-man-battle-network", "RAM", "INCOMPLETE"),
+	"277a40e8": ("mega-man-battle-network", "GEO", "CONTENT"),
+	"62f8cc64": ("tactics-ogre", "PIX", "OVERLOAD"),
+	"62f8cc64/2": ("tactics-ogre", "TIM", "RACE"),
+	"a92989aa": ("tactics-ogre", "RAM", "REGION"),
+	"73ef10be": ("tactics-ogre", "RAM", "INCOMPLETE"),
+	"b68f4729": ("tactics-ogre", "PIX", "CONTENT"),
+	"55ced0c9": ("tactics-ogre", "RAM", "INCOMPLETE"),
+	"69bc0fb6": ("yu-gi-oh-the-eternal-duelist-soul", "RAM", "WRONGVAR"),
+	"345370b4": ("yu-gi-oh-the-eternal-duelist-soul", "RAM", "OVERLOAD"),
+	"0201f8a4": ("yu-gi-oh-the-eternal-duelist-soul", "RAM", "OVERLOAD"),
+	"d1fd7856": ("final-fantasy-tactics-advance", "TIM", "RACE"),
+	"36d40dbf": ("super-mario-advance-4", "RAM", "INCOMPLETE"),
+	"2477f5e6": ("super-mario-advance-4", "REG", "CONTENT"),
+	"2cec2121": ("super-mario-advance-4", "REG", "OVERLOAD"),
+	"3d17695c": ("f-zero-maximum-velocity", "RAM", "OVERLOAD"),
+	"1ebab725": ("sonic-advance-3", "TIM", "RACE"),
+	"c5b29a74": ("wario-land-4", "OAM", "RACE"),
+	"32253437": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
+	"cdb32daa": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
+	"625a5ffe": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
+	"05401f27": ("super-mario-advance-4", "RAM", "OVERLOAD"),
+	"bb1a5690": ("lady-sia", "OAM", "RANGE"),
+	"9d714084": ("harvest-moon-friends-of-mineral-town", "TIM", "RACE"),
+	"97d01b7b": ("sonic-advance-2", "OAM", "CONTENT"),
+	"9b63d83e": ("f-zero-maximum-velocity", "RAM", "INCOMPLETE"),
+	"ec620602": ("f-zero-maximum-velocity", "RAM", "INCOMPLETE"),
+	"bdb2ff7a": ("sonic-advance-3", "OAM", "OVERLOAD"),
+	"a06ca3e8": ("super-mario-advance-4", "RAM", "INCOMPLETE"),
+	"a06ca3e8/2": ("super-mario-advance-4", "RAM", "WRONGVAR"),
+	"6795e48a": ("super-mario-advance-4", "MAC", "NAV"),
+	"a4a48b03": ("super-mario-advance-4", "LOGO", "CONTENT"),
+	"56d2b1ce": ("super-mario-advance-4", "PIX", "CONTENT"),
+	"f11ba56c": ("zoids-legacy", "RAM", "STICKY"),
+	"374d579b": ("golden-sun-2", "LOGO", "CONTENT"),
+	"8b177c5c": ("lady-sia", "RAM", "WRONGVAR"),
+	"527167fe": ("zoids-legacy", "RAM", "INCOMPLETE"),
+	"aadd514d": ("golden-sun-2", "GEO", "CONTENT"),
+	"cc56d74e": ("final-fantasy-tactics-advance", "RAM", "OVERLOAD"),
+	"d8b0881a": ("final-fantasy-tactics-advance", "RAM", "STICKY"),
+	"5b806da7": ("final-fantasy-tactics-advance", "RAM", "INCOMPLETE"),
+	"caae94ae": ("final-fantasy-tactics-advance", "RAM", "RACE"),
+	"4e87d3b1": ("final-fantasy-tactics-advance", "GEO", "CONTENT"),
+	"7aa846ab": ("sonic-advance", "TIM", "CONTENT"),
+	"bc2beb51": ("advance-wars", "RAM", "REGION"),
+	"543a4f0c": ("lady-sia", "OAM", "CONTENT"),
+	"59dbc9d8": ("kingdom-hearts-chain-of-memories", "PIX", "CONTENT"),
+	"b378b3bc": ("sonic-advance-2", "REG", "EXACT"),
+	"a3ebd423": ("lady-sia", "PIX", "OVERLOAD"),
+	"9f34b7be": ("kingdom-hearts-chain-of-memories", "OAM", "CONTENT"),
+	"3e688972": ("f-zero-gp-legend", "OAM", "OVERLOAD"),
+	"f43953bf": ("dragon-ball-z-legacy-of-goku-2", "TIM", "RACE"),
+	"a1c05937": ("f-zero-gp-legend", "OAM", "RANGE"),
+	"7c1f7579": ("dragon-ball-z-legacy-of-goku-2", "GEO", "CONTENT"),
+	"eb84b6ff": ("sonic-pinball-party", "COPY", "RACE"),
+	"c86c0871": ("sonic-pinball-party", "LOGO", "RANGE"),
+	"167e3682": ("spider-man-mysterios-menace", "RAM", "STICKY"),
+	"167e3682/2": ("spider-man-mysterios-menace", "REG", "OVERLOAD"),
+	"fd3cb867": ("tactics-ogre", "RAM", "REGION"),
+	"ba1d76fd": ("final-fantasy-tactics-advance", "GEO", "REGION"),
+	"9646aa3f": ("advance-wars", "RAM", "INCOMPLETE"),
+	"9646aa3f/2": ("final-fantasy-tactics-advance", "RAM", "REGION"),
+	"fca543e0": ("golden-sun", "RAM", "REGION"),
+	"fca543e0/2": ("golden-sun", "RAM", "OVERLOAD"),
+	"fca543e0/3": ("super-mario-advance-2", "RAM", "REGION"),
+	"a5887836": ("final-fantasy-tactics-advance", "MAC", "NAV"),
+	"d385d56c": ("golden-sun", "RAM", "INCOMPLETE"),
+	"ef178e2c": ("golden-sun", "RAM", "WRONGVAR"),
+	"bc0c3d4c": ("super-mario-advance-2", "GEO", "OVERLOAD"),
+	"c2e66fd2": ("final-fantasy-tactics-advance", "RAM", "INCOMPLETE"),
+	"3fa3fbe9": ("final-fantasy-tactics-advance", "RAM", "STICKY"),
+	"12f6e545": ("pokemon-pinball", "COPY", "CONTENT"),
+	"dc94ccb3": ("advance-wars-2", "LOGO", "CONTENT"),
+	"ee0faca7": ("advance-wars-2", "GEO", "CONTENT"),
+	"ab4419cb": ("advance-wars", "REG", "INCOMPLETE"),
+	"e7c6cb90": ("fire-emblem", "RAM", "INCOMPLETE"),
+	"c9048a96": ("fire-emblem", "OAM", "CONTENT"),
+	"1e12120e": ("fire-emblem", "OAM", "INCOMPLETE"),
+	"9008cf9d": ("fire-emblem", "RAM", "WRONGVAR"),
+	"ab5acfe5": ("advance-wars", "OAM", "OVERLOAD"),
+	"f7e8b9eb": ("advance-wars", "OAM", "RANGE"),
+	"f7e8b9eb/2": ("advance-wars", "TIM", "CONTENT"),
+	"e1d05877": ("advance-wars", "GEO", "RANGE"),
+	"5753802a": ("advance-wars", "TIM", "STICKY"),
+	"a9dd5914": ("advance-wars", "OAM", "CONTENT"),
+	"3cf64323": ("super-mario-advance-2", "REG", "INCOMPLETE"),
+	"0645ffc0": ("super-mario-advance-2", "REG", "EXACT"),
+	"173c536d": ("tony-hawks-pro-skater-3", "OAM", "RANGE"),
+	"80128bfd": ("super-mario-advance-2", "TIM", "RACE"),
+	"83406d54": ("final-fantasy-tactics-advance", "OAM", "CONTENT"),
+	"95adcdb3": ("final-fantasy-tactics-advance", "REG", "EXACT"),
+	"477c4c63": ("super-mario-advance-2", "REG", "OVERLOAD"),
+	"c80db06a": ("tony-hawks-pro-skater-2", "RAM", "WRONGVAR"),
+	"a32158a1": ("metroid-zero-mission", "TIM", "RACE"),
+	"9c37125d": ("zelda-a-link-to-the-past", "PIX", "OVERLOAD"),
+	"6d5a98a7": ("zelda-a-link-to-the-past", "TIM", "RACE"),
+}
+
+# Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
+# tools/rulerisk/mine.py leaves them out.
+REVIEWED_NOT_FIXES = {
+	"02bfc831", "08084631", "08795921", "0a8e2e3f", "0a9f1983", "0e1e0a9a", "0ec43a88", "0ee5a98c",
+	"0eea842e", "0f4d5d41", "1223f03f", "132d9594", "15c9e252", "16e5042a", "182187bd", "19318426",
+	"1b98615a", "1c782449", "1e655764", "21feb2cf", "225b4718", "25b2061f", "28b618ca", "28eb891a",
+	"2a421f4b", "2b5ce23d", "2c1ace43", "2d0598c6", "2d172885", "2d19e784", "2de69b88", "2fbc2760",
+	"30494fb8", "30a435a2", "36807a96", "38005553", "3824e6b0", "38f99de5", "39c249d1", "3a29b2ff",
+	"3d842b58", "3e395738", "3e77f60c", "43e379c5", "4d4dc1e9", "4d53e8ce", "50064612", "52ede17a",
+	"5316054f", "531ebfd7", "559a7d9a", "562757e1", "56e439eb", "587bc46b", "58f69454", "5c0c3bf5",
+	"5fe414d8", "6016836f", "604ec534", "60ebcb04", "621543e2", "623bba09", "6362e676", "642c0841",
+	"652e6d92", "6562e68f", "6d8cc16f", "6fb86f8b", "72e6d5b6", "730da325", "73d2cc9c", "74aabde8",
+	"76425418", "7a8f6660", "7bcb611e", "7fc76fd6", "80bc0b1e", "812055c7", "83a06233", "8957a1f0",
+	"89c8ebe3", "8aa2d8df", "8ad967e8", "8b019f86", "8c46179e", "8c9ee902", "8cfe359a", "8e3eac88",
+	"8e66856f", "8f259e96", "90b8105d", "91ef306c", "940062fe", "95ae482e", "96854a66", "96d522e6",
+	"971559a1", "9904a5cb", "999df010", "9b634f62", "9b8a2ccc", "9ccaa9fc", "9e0ffe22", "9f04e0e4",
+	"a067c9af", "a14b0545", "a173cffa", "a36552c9", "a4087c2c", "a4605e76", "a5a1c046", "a62aa40c",
+	"a64b0460", "a815c29a", "a8ad6ea5", "a99d2839", "a9efef13", "ae17d870", "aee232e2", "b09d01c4",
+	"b10dbc5f", "b4349fa9", "b48988b5", "b5d91994", "b64965de", "b68493a5", "b8144757", "ba2ee3b0",
+	"bd6c3719", "c283ff63", "c3de3bec", "c5fcb26f", "c6b2a3e4", "ca28e3c6", "cfb237f5", "d170d195",
+	"d2267652", "d37d57a6", "d48cff60", "d4a06a76", "d569fd63", "d5cc67c1", "d6bde394", "d6c86877",
+	"d737b31c", "d7ab7e4d", "e122c5a2", "e715b45a", "e76437fb", "e83c279e", "e9f92977", "eb1e24b4",
+	"ee6ef9bb", "ef719684", "f00145ba", "f30dbf69", "f4d6aca1", "fada9c4e", "fc63a054", "fe6b30be",
+}
