@@ -26,7 +26,11 @@ works and where*.
 - **Latest version tested** (wiki column) changes only when someone actually
   runs that version on the device: the owner, a player on an issue, or a
   pull request's author. Never bump it at release time on its own. Record the
-  evidence (issue, comment date, build) in the rule's *Tested* line.
+  evidence (issue, comment date, build) in the rule's *Tested* line. The one
+  exception is the primary test environment (HW-1, the RG DS Plus on
+  BananaOS): every build is tested there, so its row moves to each release's
+  version as part of the release. A version pencilled in for a test the owner
+  has planned is marked so on the *Tested* line until it's done.
 - **Status words** (wiki): *Tested on every build* (only the RG DS Plus on
   BananaOS, the primary test environment), *Tested now and then* (the owner's
   RG DS Plus on another system),
@@ -57,7 +61,7 @@ rules must not change what it does. BananaOS also runs on the RG DS.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as
   haptic (`ui.c`, issue #83).
 - Known issue: unsupported games play without Banana's own second screen.
-- *Tested:* every build, by the owner (v1.7). A player, issue #61 (Nov 19).
+- *Tested:* every build, by the owner (v1.7.1 on the wiki). A player, issue #61 (Nov 19).
 
 ### HW-5: Anbernic RG DS Plus on Android (GammaOS)
 
@@ -72,7 +76,8 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   "Launching from GammaOS"; `wiki/Launching-from-Android-frontends.md`).
 - Swap interval 1 is never used on the Presentation surface (the BLAST buffer
   hang, `docs/ANDROID.md`); `pin_cores` off by default (no gain measured).
-- *Tested:* now and then, by the owner (not every build).
+- *Tested:* now and then, by the owner (not every build): v1.7.1's release
+  build (planned, Nov 30, 2026; pencilled in on the wiki).
 
 ## Other systems on the RG DS family
 
@@ -88,7 +93,8 @@ assume), but not the one the owner tests on since v1.4.
 - `dist/launch.sh`: services that get in the way and the system's clocks while
   GBA DS runs (issue #50); Performance setting (`clocks.c`).
 - Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
-- *Tested:* now and then, by the owner (not every build); a player on
+- *Tested:* now and then, by the owner (not every build): v1.7.1's release
+  build (planned, Nov 30, 2026; pencilled in on the wiki); a player on
   ROCKNIXDS, v1.2.1 (issue #1, Oct 22, 2026).
 
 ### HW-2: Anbernic RG DS on ROCKNIX / ROCKNIXDS

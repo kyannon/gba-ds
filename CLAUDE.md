@@ -741,7 +741,9 @@ release zip, which replaces the main install.
   the rule (`/* HW-7 */`). Before changing code a rule names (grep the page
   for the file or function), read the rule, keep it true, and list the rules
   touched in the commit message. The wiki's "Last tested" changes only when
-  someone runs that version on the device, never at release time on its own.
+  someone runs that version on the device, never at release time on its own,
+  except the RG DS Plus on BananaOS row (HW-1, the primary test environment,
+  tested on every build): the release moves it to the new version.
 - ROCKNIX on the RG DS Plus, sway compositor; the app spans both screens
   with one window ("fullscreen global"). Face buttons arrive by position:
   SDL "B" is the right button (GBA A), "A" the bottom, "X" the top, "Y" the
