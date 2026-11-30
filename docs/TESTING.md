@@ -182,6 +182,12 @@ pictures before they're compared; any case can use it). A fifth item, a shot's n
 leaves out the Updates row's note ("This is v<version>...") in that shot only, so a version
 change doesn't touch the case's other pictures (`aw-retroarch-settings`).
 
+A case that draws the ROM's path on screen (Show ROM Path, GEN-21) runs in a folder whose
+name is the same every run, `<temp>/gbads-regress-fixed/<case id>`, so the path, and where
+its letters fall against a mask's edge, doesn't change between runs: any case with a
+`show_rom_path` in its `config`, or `"fixed_dir": true` (one that switches it on in Settings:
+`aw-rom-path-list`). The folder is emptied before the case and removed after the run.
+
 A case with `"state_files": {"NAME": "FIXTURE"}` puts the fixture `states/FIXTURE` in the app's state
 folder as NAME (`"text:..."` as the value writes that text instead): what an earlier play left
 there, as the automatic state `CODE.auto.state` and its note `CODE.auto.state.colours` (GB-6's
