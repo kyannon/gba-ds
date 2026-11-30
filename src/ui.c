@@ -9,6 +9,7 @@
 #include "textfont.h"
 #include "fonts_data.h"
 #include "logo.h"
+#include "rgba.h"
 #include "paths.h"
 #include "upscale.h"
 #include "profiles.h"
@@ -75,6 +76,15 @@ static bool padUserMapped[8]; /* its mapping came from the button mapper (contro
 static char userGuids[16][40]; /* the controllers.txt GUIDs */
 static int nUserGuids;
 static SDL_Joystick* rawJoys[8];
+#ifdef __ANDROID__
+/* the sticks' presses seen as raw buttons 7 / 8 (L3 / R3): pressed since the
+ * last read, and when (ui_read_buttons, the SDL_JOYBUTTON events) */
+static bool rawStickTap[2];
+static Uint32 rawStickDownAt[2];
+/* per pad: read raw button 7 / 8 as L3 / R3 (its mapping has no L3 / R3 and
+ * nothing else on that button: update_user_mapped) */
+static bool padStickRaw[8][2];
+#endif
 static bool debug;
 #ifdef __ANDROID__
 static int lastTouchScreen = -1; /* the screen touches came from (Android: either display may have the panel) */
@@ -133,7 +143,7 @@ static void script_virtual_pad(void);
 
 static uint32_t parse_btns(const char* s) {
 	static const char* names[B_COUNT] = { "A", "B", "X", "Y", "START", "SELECT", "HOME", "L", "R", "L2", "R2", "L3",
-		                                  "UP", "DOWN", "LEFT", "RIGHT" };
+		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3" };
 	uint32_t m = 0;
 	char buf[128];
 	snprintf(buf, sizeof(buf), "%s", s);
@@ -379,6 +389,36 @@ static void update_user_mapped(void) {
 		for (int k = 0; k < nUserGuids; ++k) {
 			if (!strcmp(userGuids[k], guid)) padUserMapped[i] = true;
 		}
+#ifdef __ANDROID__
+		/* SDL numbers Android's THUMBL / THUMBR keys 7 / 8 whoever made the
+		 * mapping, so a mapping without L3 / R3 (SDL's own, built from the
+		 * keys the device says it has, or one made with Map Buttons before
+		 * it asked for R3) gets them from those buttons, unless the
+		 * mapping uses that button for something else */
+		for (int st = 0; st < 2; ++st) {
+			int want = SDL_CONTROLLER_BUTTON_LEFTSTICK + st;
+			bool was = padStickRaw[i][st];
+			padStickRaw[i][st] = false;
+			if (SDL_GameControllerGetBindForButton(pads[i], want).bindType != SDL_CONTROLLER_BINDTYPE_NONE) continue;
+			const char* usedBy = NULL;
+			for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX && !usedBy; ++b) {
+				SDL_GameControllerButtonBind bb = SDL_GameControllerGetBindForButton(pads[i], b);
+				if (bb.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON && bb.value.button == want) usedBy = SDL_GameControllerGetStringForButton(b);
+			}
+			for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX && !usedBy; ++a) {
+				SDL_GameControllerButtonBind ab = SDL_GameControllerGetBindForAxis(pads[i], a);
+				if (ab.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON && ab.value.button == want) usedBy = SDL_GameControllerGetStringForAxis(a);
+			}
+			padStickRaw[i][st] = !usedBy;
+			static bool toldUsed[8][2];
+			if (padStickRaw[i][st] != was || (usedBy && !toldUsed[i][st])) {
+				toldUsed[i][st] = usedBy != NULL;
+				if (usedBy) fprintf(stderr, "controller %d: no %s in its mapping, and raw button %d is its %s: no %s\n", i, st ? "R3" : "L3", want, usedBy, st ? "R3" : "L3");
+				else fprintf(stderr, "controller %d: no %s in its mapping (%s): read from raw button %d\n", i, st ? "R3" : "L3",
+				             padUserMapped[i] ? "made with Map Buttons" : "SDL's own", want);
+			}
+		}
+#endif
 	}
 }
 
@@ -1407,6 +1447,13 @@ bool ui_events(void) {
 #ifdef __ANDROID__
 			/* buttons outside the standard set (15 L2, 16 R2, 17 C, 18 Z...) */
 			if (!debug && ev.jbutton.button >= 15) fprintf(stderr, "raw joystick button %d\n", ev.jbutton.button);
+			/* L3 / R3: kept until read, so a press let go of before the next
+			 * frame still counts (ui_read_buttons) */
+			if (ev.jbutton.button == SDL_CONTROLLER_BUTTON_LEFTSTICK || ev.jbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK) {
+				int s = ev.jbutton.button - SDL_CONTROLLER_BUTTON_LEFTSTICK;
+				rawStickTap[s] = true;
+				rawStickDownAt[s] = SDL_GetTicks();
+			}
 #endif
 			{
 				static int rawLogged;
@@ -1415,6 +1462,16 @@ bool ui_events(void) {
 			}
 			volume_button(ev.jbutton.button);
 			break;
+#ifdef __ANDROID__
+		case SDL_JOYBUTTONUP:
+			if (ev.jbutton.button == SDL_CONTROLLER_BUTTON_LEFTSTICK || ev.jbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK) {
+				static int upLogged;
+				int s = ev.jbutton.button - SDL_CONTROLLER_BUTTON_LEFTSTICK;
+				if (debug || upLogged++ < 8) fprintf(stderr, "%s (raw joystick %d button %d) let go after %u ms\n", s ? "R3" : "L3",
+				                                     (int) ev.jbutton.which, ev.jbutton.button, (unsigned) (SDL_GetTicks() - rawStickDownAt[s]));
+			}
+			break;
+#endif
 		case SDL_CONTROLLERBUTTONDOWN:
 			{
 				static int padLogged;
@@ -1503,6 +1560,22 @@ void ui_read_buttons(void) {
 		SDL_Joystick* js = padUserMapped[p] ? NULL : SDL_GameControllerGetJoystick(gc); /* (mapped: as the mapping says) */
 		if (js && SDL_JoystickGetButton(js, 15)) l2 = true;
 		if (js && SDL_JoystickGetButton(js, 16)) r2 = true;
+		/* the same for the sticks' presses, raw 7 / 8, when the pad's
+		 * mapping has no L3 / R3 (padStickRaw, update_user_mapped: the RG DS
+		 * on stock Android, whose own mapping and one made with Map Buttons
+		 * before it asked for R3 both lack it); a press is kept until read
+		 * (rawStickTap) */
+		SDL_Joystick* jraw = SDL_GameControllerGetJoystick(gc);
+		for (int s = 0; jraw && s < 2; ++s) {
+			int b = SDL_CONTROLLER_BUTTON_LEFTSTICK + s;
+			if (!padStickRaw[p][s] || phys[b]) continue;
+			if (SDL_JoystickGetButton(jraw, b) || rawStickTap[s]) {
+				phys[b] = true;
+				static int readLogged;
+				if (debug || readLogged++ < 8) fprintf(stderr, "%s read from raw button %d%s\n", s ? "R3" : "L3", b,
+				                                       SDL_JoystickGetButton(jraw, b) ? "" : " (already let go)");
+			}
+		}
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
@@ -1513,6 +1586,9 @@ void ui_read_buttons(void) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
+#ifdef __ANDROID__
+	rawStickTap[0] = rawStickTap[1] = false;
+#endif
 	bool rawHome = false;
 	if (cfg->homeButton >= 0) {
 		for (int p = 0; p < 8; ++p) {
@@ -1537,6 +1613,7 @@ void ui_read_buttons(void) {
 	btnNow[B_DOWN] = phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN];
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
+	btnNow[B_R3] = phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK];
 
 	/* keyboard (desktop testing, and devices whose HOME key arrives as a key) */
 	const Uint8* k = SDL_GetKeyboardState(NULL);
@@ -1553,6 +1630,7 @@ void ui_read_buttons(void) {
 	if (k[SDL_SCANCODE_TAB]) btnNow[B_L2] = true;
 	if (k[SDL_SCANCODE_SPACE]) btnNow[B_R2] = true;
 	if (k[SDL_SCANCODE_Q]) btnNow[B_L3] = true;
+	if (k[SDL_SCANCODE_W]) btnNow[B_R3] = true;
 	if (k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_F1] || k[SDL_SCANCODE_HOME] || k[SDL_SCANCODE_AC_HOME] ||
 	    k[SDL_SCANCODE_MENU] || k[SDL_SCANCODE_APPLICATION]) {
 		btnNow[B_HOME] = true;
@@ -2049,6 +2127,10 @@ void ui_brightness(int top, int bottom) {
 	brightPct[1] = SDL_clamp(bottom, 20, 100);
 }
 
+/* tests: told each scripted screenshot's name as it's taken (GBADS_MODULE_TRACE) */
+static void (*shotHook)(const char* name);
+void ui_on_shot(void (*fn)(const char* name)) { shotHook = fn; }
+
 void ui_present(void) {
 	{
 		/* testing (issue #50): GBADS_TEST_PRESENT_STALL=MS,EVERY holds every
@@ -2062,6 +2144,7 @@ void ui_present(void) {
 		if (stallMs > 0 && stallEvery > 0 && ++presents % stallEvery == 0) SDL_Delay((Uint32) stallMs);
 	}
 	if (pendingShot[0]) {
+		if (shotHook) shotHook(pendingShot);
 		ui_screenshot(pendingShot);
 		pendingShot[0] = 0;
 	}
@@ -2557,12 +2640,13 @@ static bool ren_software(SDL_Renderer* ren) {
 static SDL_Texture* shader_mask(int v, int dw, int dh, int gw, int gh, int kc);
 
 /* draw_pixels for the curve on the software renderer; false: couldn't (draw as usual) */
+static int upSlot; /* the upscaler's slot for the picture being drawn: its screen (ui_image_pixels) */
 static bool curve_sw(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dst, int lcd, bool game) {
 	const uint32_t* pix = NULL;
 	int pw = w, ph = h;
 	bool box = cfg->filter != FILTER_SMOOTH;
 	int up = game ? upscale_factor(cfg->filter) : 0;
-	if (up && upscale_run(ren, src, w, h, cfg->filter)) {
+	if (up && upscale_run(ren, src, w, h, cfg->filter, upSlot)) {
 		pix = upscale_pixels(&pw, &ph);
 		box = true;
 	}
@@ -2639,6 +2723,7 @@ void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, c
 		SDL_RenderSetClipRect(ren, &c);
 	}
 	if (!strcmp(mode, "edges")) curve_setup(&pic, w, h);
+	upSlot = screen > 0 ? 1 : 0;
 	draw_pixels(ren, v, src, w, h, &dst, lcd);
 	curveAxis = 0;
 	if (clip) SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
@@ -2647,16 +2732,16 @@ void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, c
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */
 static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd) {
 	SDL_Rect dst = *dstp;
-	bool game = lcd & UI_PIX_GAME;
-	lcd &= ~UI_PIX_GAME;
+	bool game = lcd & UI_PIX_UPSCALE;
+	lcd &= ~UI_PIX_UPSCALE;
 	if (curveAxis && ren_software(ren) && curve_sw(ren, v, src, w, h, &dst, lcd, game)) return;
 	int up = game ? upscale_factor(cfg->filter) : 0;
 	if (up) {
-		/* the scaling filter's upscaler (issue #89): the game's picture made
-		 * 2x / 4x on the GPU, then scaled to its place (linear unless it is
+		/* the scaling filter's upscaler (issue #89): a GBA picture (the game's,
+		 * or the second screen's: one GBA, two screens) made 2x / 4x on the GPU, then scaled to its place (linear unless it is
 		 * already the size), without the grid. Where the renderer can't
 		 * (not OpenGL ES 2), the picture is drawn as with Sharp. */
-		SDL_Texture* big = upscale_run(ren, src, w, h, cfg->filter);
+		SDL_Texture* big = upscale_run(ren, src, w, h, cfg->filter, upSlot);
 		if (big) {
 			bool same = dst.w == w * up && dst.h == h * up;
 			SDL_SetTextureScaleMode(big, same ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
@@ -3052,6 +3137,45 @@ static uint32_t logo_mod(const char* code, uint32_t crc) {
 	return prof && !prof->logoPerRom && profile_known_mod(code, crc) ? crc : 0;
 }
 
+/* A release's extracted logo already in logos/ that isn't like the release's (GEN-24): made
+ * by a version from before that rule from a ROM GBA DS doesn't know (a translation's title
+ * over the logo's layer: junk). Deleted, so it's made again (from a ROM it's like, or the
+ * game's name shows). Each file looked at once a run. */
+static void extracted_vet(const char* code, const char* path) {
+	static char (*seen)[1200];
+	static int nSeen, capSeen;
+	for (int i = 0; i < nSeen; ++i) {
+		if (!strcmp(seen[i], path)) return;
+	}
+	if (!file_there(path)) return;
+	if (nSeen == capSeen) {
+		int cap = capSeen ? capSeen * 2 : 32;
+		char (*t)[1200] = realloc(seen, sizeof(*seen) * cap);
+		if (!t) return;
+		seen = t, capSeen = cap;
+	}
+	snprintf(seen[nSeen++], sizeof(*seen), "%s", path);
+	SDL_Surface* s = image_load(path);
+	SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0) : NULL; /* (R, G, B, A bytes) */
+	if (s) SDL_FreeSurface(s);
+	if (!c) return;
+	uint8_t* rgba = malloc((size_t) c->w * c->h * 4);
+	int dist = 0, like = -1;
+	if (rgba) {
+		for (int y = 0; y < c->h; ++y) memcpy(rgba + (size_t) y * c->w * 4, (uint8_t*) c->pixels + (size_t) y * c->pitch, (size_t) c->w * 4);
+		like = logo_print_check(code, rgba, c->w, c->h, &dist);
+	}
+	if (like == 0) {
+		fprintf(stderr, "logo: %s (%dx%d) isn't like the release's logo (print %d.%03d off; made from a ROM GBA DS "
+		                "doesn't know): deleted, to be made again\n",
+		        path, c->w, c->h, dist / 1000, dist % 1000);
+		remove(path);
+		seen[--nSeen][0] = 0; /* (looked at again once it's made again) */
+	}
+	free(rgba);
+	SDL_FreeSurface(c);
+}
+
 /* The extracted logo's file (whether it exists yet or not): per code (a
  * known mod's own, GEN-20), or (profile logoPerRom) per ROM file, so
  * romhacks that share a code each get their own; a patched game is its base
@@ -3078,8 +3202,10 @@ static bool extracted_path_for(const Config* c, const char* rom, const char* cod
 	char key[16];
 	if (mod) snprintf(key, sizeof(key), "%.4s-%08X", code, mod);
 	else snprintf(key, sizeof(key), "%.4s", code);
-	if (prof && prof->logo.rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, key, prof->logo.rev);
+	const LogoSpec* spec = profile_logo_spec(prof, mod); /* (a known mod's own recipe, if it has one) */
+	if (spec && spec->rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, key, spec->rev);
 	else snprintf(path, n, "%s/logos/%s.png", c->stateDir, key);
+	if (!mod) extracted_vet(code, path);
 	return true;
 }
 static void extracted_path(const Config* c, const char* rom, const char* code, uint32_t crc, char* path, size_t n) {
@@ -3221,29 +3347,7 @@ static SDL_Surface* trim_alpha(SDL_Surface* s, bool jpeg) {
 SDL_Surface* ui_resample(const SDL_Surface* s, int w, int h) {
 	SDL_Surface* o = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
 	if (!o) return NULL;
-	for (int y = 0; y < h; ++y) {
-		int sy0 = y * s->h / h, sy1 = SDL_max(sy0 + 1, (y + 1) * s->h / h);
-		uint8_t* out = (uint8_t*) o->pixels + (size_t) y * o->pitch;
-		for (int x = 0; x < w; ++x) {
-			int sx0 = x * s->w / w, sx1 = SDL_max(sx0 + 1, (x + 1) * s->w / w);
-			double r = 0, g = 0, b = 0, a = 0;
-			int cnt = 0;
-			for (int yy = sy0; yy < sy1; ++yy) {
-				const uint8_t* p = (const uint8_t*) s->pixels + (size_t) yy * s->pitch + (size_t) sx0 * 4;
-				for (int xx = sx0; xx < sx1; ++xx, p += 4) {
-					r += p[0] * p[3], g += p[1] * p[3], b += p[2] * p[3], a += p[3];
-					++cnt;
-				}
-			}
-			uint8_t* q = out + x * 4;
-			if (a > 0) {
-				q[0] = (uint8_t) lround(r / a), q[1] = (uint8_t) lround(g / a), q[2] = (uint8_t) lround(b / a);
-			} else {
-				q[0] = q[1] = q[2] = 0;
-			}
-			q[3] = (uint8_t) lround(a / cnt);
-		}
-	}
+	rgba_resample(s->pixels, s->w, s->h, s->pitch, o->pixels, w, h, o->pitch); /* (rgba.c) */
 	return o;
 }
 

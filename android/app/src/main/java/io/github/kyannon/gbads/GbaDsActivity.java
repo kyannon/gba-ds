@@ -266,6 +266,26 @@ public class GbaDsActivity extends SDLActivity {
     }
 
     /** Called by the native side when Settings > Rotation changes (the file is written already). */
+    /**
+     * Whether the app with that package name is installed (from the game
+     * thread: src/android.c android_package_installed). On Android 11+ only
+     * packages named in the manifest's <queries> are visible: Settings >
+     * System's RAOfflineProxy row (PR #115).
+     */
+    @SuppressWarnings("deprecation")
+    public boolean isPackageInstalled(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        try {
+            getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "package check failed for " + pkg, e);
+            return false;
+        }
+    }
+
     public void applyRotation(String mode) {
         runOnUiThread(() -> setRequestedOrientation(orientationWanted()));
     }

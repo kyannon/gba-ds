@@ -43,7 +43,9 @@ extern int nScreens;
 /* Logical buttons (after face-button mapping). */
 enum {
 	B_A, B_B, B_X, B_Y, B_START, B_SELECT, B_HOME, B_L, B_R, B_L2, B_R2, B_L3,
-	B_UP, B_DOWN, B_LEFT, B_RIGHT, B_COUNT
+	B_UP, B_DOWN, B_LEFT, B_RIGHT,
+	B_R3, /* (last: the web player's bits for the others stay where they were) */
+	B_COUNT
 };
 extern bool btnNow[B_COUNT], btnPrev[B_COUNT];
 static inline bool btn_pressed(int b) {
@@ -108,6 +110,7 @@ void ui_load_script(const char* path);
 
 void ui_clear(void);
 void ui_present(void);
+void ui_on_shot(void (*fn)(const char* name)); /* tests: told each scripted screenshot's name */
 /* Which views the last ui_present drew (bit 0: view 0, bit 1: view 1; on
  * Android a view whose picture didn't change isn't redrawn). */
 int ui_last_redraws(void);
@@ -138,9 +141,10 @@ void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const ch
  * size), optional LCD grid, then filtered to the final size on the GPU.
  * lcd: 0 no grid, 1 a cell per pixel, n a cell per n x n pixels (a picture
  * made at n times the GBA's resolution, like Mario Kart's HUD screen).
- * | UI_PIX_GAME: the game's own picture, which the scaling filter's
- * upscalers (upscale.c) enlarge. */
-#define UI_PIX_GAME 0x100
+ * | UI_PIX_UPSCALE: a GBA picture the scaling filter's upscalers (upscale.c)
+ * enlarge: the game's, and every picture on the second screen (map, HUD, logo),
+ * so both screens look like one GBA's. */
+#define UI_PIX_UPSCALE 0x100
 /* Whether the scaling filter is an upscaler that runs here (an OpenGL ES 2
  * renderer): then every shader counts as Off (issue #89). */
 bool ui_upscaling(void);

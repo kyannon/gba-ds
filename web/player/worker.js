@@ -290,6 +290,33 @@ function serveTick() {
   serve.stateBack = null;
   post({ t: "capresult", job: done, frames, step: i[1], tileValid: i[2], failed: err ? 1 : 0, buf: out.buffer, len, state }, state ? [out.buffer, state] : [out.buffer]);
 }
+/* Downloads the app asks for (Extras > Cheats > "Download cheats from libretro":
+ * src/chtdl.c, through http.c's web build): a synchronous request, which a
+ * worker may make, its body written into the in-memory file the app named
+ * (under /gba-ds/cheats, kept like the player's other files). GitHub's raw
+ * files answer any page (CORS). */
+function httpImports(exports, fs) {
+  const cstr = (p) => { if (!p) return ""; const u = new Uint8Array(exports().memory.buffer); let e = p; while (u[e]) e++; return new TextDecoder().decode(u.subarray(p, e)); };
+  return {
+    web_http_ok() { return 1; },
+    web_http_get(urlPtr, outPtr) {
+      const url = cstr(urlPtr), out = cstr(outPtr);
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", url, false);
+        x.responseType = "arraybuffer";
+        x.timeout = 30000;
+        x.send();
+        if (x.status >= 200 && x.status < 300 && x.response) fs.write(out, new Uint8Array(x.response));
+        return x.status || -1;
+      } catch (e) {
+        log("download failed: " + url + ": " + (e.message || e));
+        return -1;
+      }
+    },
+  };
+}
+
 /* The Scaling filter's upscalers (src/upscale.c, the web build): SDL draws in
  * software here, so the app hands each pass to web_gl_pass, which runs the
  * same shader as a device does in a WebGL2 context of its own (not the one
@@ -488,7 +515,7 @@ async function boot(m) {
   fpsT = performance.now(); snd.wall = fpsT;
   try {
     h = await GBADS.start({
-      wasm: m.wasm, fs, args: m.args, env: m.env, log, imports: glUpscaleImports,
+      wasm: m.wasm, fs, args: m.args, env: m.env, log, imports: (x) => Object.assign(glUpscaleImports(x), httpImports(x, fs)),
       onFrame: (px, w, fh, pitch) => {
         if (dbg.on) {
           const n = performance.now(), gap = n - dbg.last;
@@ -521,6 +548,17 @@ async function boot(m) {
   setInterval(() => { if (h) syncFiles(); }, 4000);
 }
 
+// the wide view's ratio ("16:9", or "off": the GBA's 3:2) for the game running now and the next
+// ones (game.c web_wide); between the game's frames, so tried again shortly if it's mid-frame
+function wideSet(ratio, tries) {
+  if (!h) return;
+  if (!h.has("web_wide")) { post({ t: "wide", ok: false }); return; }
+  const [n, d] = ratio === "off" ? [0, 0] : String(ratio).split(":").map(Number);
+  if (!h.idle) { if (tries < 60) setTimeout(() => wideSet(ratio, tries + 1), 16); return; }
+  h.call("web_wide", n || 0, d || 0);
+  post({ t: "wide", ok: true, ratio });
+}
+
 onmessage = async (e) => {
   const m = e.data;
   switch (m.t) {
@@ -539,6 +577,7 @@ onmessage = async (e) => {
     case "layout": setLayout(m.layout, 0); if (m.layout2) setLayout(m.layout2, 1); break;
     case "view2": setView2(m.canvas || null, m.layout || null); break;
     case "buttons": if (!paused) setButtons(m.mask); break;
+    case "wide": wideSet(m.ratio, 0); break;
     case "touch": if (h && !paused) h.touch(m.type, m.x, m.y); break;
     case "pause":
       paused = m.on;

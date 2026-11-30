@@ -69,6 +69,7 @@ typedef struct Config {
 	bool frameBuffer; /* emulate a frame ahead on a second thread: smoother, a frame more input delay */
 	bool pinCores; /* Android: the game thread on a core of its own, the map capture off it (off by default) */
 	bool map;          /* enable the second-screen map */
+	bool logoBlack;    /* the idle logo on black instead of dark grey (logo_background = black; issue #113: OLED screens) */
 	bool tallLive;     /* Pokemon Pinball: a second copy of the game draws the bottom screen live */
 	bool toggle;       /* the contextual toggle (GEN-14, issue #37): the second screen's pages or view turned by hand; off */
 	bool autoRotate;   /* with the toggle on: timed pages keep turning by themselves (a press moves them on); on */
@@ -137,6 +138,7 @@ typedef struct Config {
 	int brightTop, brightBottom; /* this app's brightness for each screen, 20..100 (brightness_top / _bottom, issue #56): a dimming layer, not the system's */
 	char accent[16];      /* the menus' colour: purple | blue | teal | green | red | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
+	bool menuHomeOnly;    /* the pause menu opens only with HOME (and the menu buttons), not with a tap on the screen (pause_menu = home; issue #114) */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int rumbleStrength;   /* how hard the device's motor runs when a game rumbles, 0..100 %, 0 off (rumble_strength, issue #83) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */

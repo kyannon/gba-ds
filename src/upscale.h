@@ -39,8 +39,12 @@ bool upscale_filter_ready(SDL_Renderer* ren, int filter);
 /* src (w x h, SDL_PIXELFORMAT_ABGR8888) upscaled by the filter: a texture of
  * w x h times its factor, owned by this module (kept for the next frame), or
  * NULL when ren can't (then draw src as usual). Call with ren's current render
- * target being whatever it should stay: it is put back. */
-SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter);
+ * target being whatever it should stay: it is put back. slot (0 to
+ * UPSCALE_SLOTS - 1): which of the frame's pictures this is (the screen it goes
+ * on), each with textures of its own, so the game's picture and the second
+ * screen's don't make each other's again every frame. */
+#define UPSCALE_SLOTS 2
+SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter, int slot);
 
 /* The web build: the pixels (ABGR8888) of upscale_run's last result, which
  * stay good until its next call; NULL elsewhere (they are on the GPU). */

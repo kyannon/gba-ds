@@ -64,11 +64,19 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS = os.path.join(ROOT, "build", "host", "harness")
 S = 0x02000000
-BALL = 0x02001334
+PLUS_CRC = 0x58C582AC  # Pokemon Pinball: Ruby & Sapphire PLUS v1.1.6, rebuilt from the decompilation
+grow = False  # (PLUS: its struct is 2 bytes longer from before jirachiCenterX, 0xC4, and 4 from 0xD0)
+
+
+def at(off):
+    return S + off + (0 if not grow or off < 0xC4 else 2 if off < 0xD0 else 4)
+
+
 GMAIN_FIELD = 0x0200B0C4  # gMain.selectedField
 FIELDS = {"dusclops": 2, "kecleon": 3, "kyogre": 4, "groudon": 5, "rayquaza": 6, "spheal": 7}
 
@@ -99,6 +107,7 @@ class Game:
 
 
 def tp(x, y):
+    BALL = at(0x1334)
     return ["poke %#x 4 0" % (BALL + 0x30),
             "poke %#x 4 %d" % (BALL + 0x10, x | y << 16),
             "poke %#x 4 %d" % (BALL + 0x28, 2 * x | 2 * y << 16), "poke %#x 4 %d" % (BALL + 0x2C, 2 * x | 2 * y << 16),
@@ -125,7 +134,7 @@ def egg(g, base, wander, catch):
             break
     L += tp(*HOLD) + ["wait 30", "save ./%s.ss" % wander]
     for _ in range(2):
-        x, y = g.run(L, [(S + 0x1FC, 4), (S + 0x200, 4)])
+        x, y = g.run(L, [(at(0x1FC), 4), (at(0x200), 4)])
         L += tp(x // 10 + 12, y // 10 + 14) + ["wait 9"]
     L += ["wait 30", "save ./%s.ss" % catch]
     g.run(L)
@@ -137,7 +146,7 @@ def evolution(g, base, name):
     for _ in range(80):
         sub = g.board(L)[1]
         if sub == 2:  # an item out: onto it
-            x, y = g.run(L, [(S + 0x258, 2), (S + 0x25A, 2)])
+            x, y = g.run(L, [(at(0x258), 2), (at(0x25A), 2)])
             L += tp(s16(x) + 8, s16(y) + 8) + ["wait 30"]
         elif sub == 4:  # the centre hole open
             L += tp(120, 268) + ["wait 10"]
@@ -159,7 +168,7 @@ def travel(g, base, name):
     for _ in range(60):
         sub = g.board(L)[1]
         if sub == 1:  # the lanes lit: one hit
-            L += ["poke %#x 1 1" % (S + 0x6BC)] + tp(*HOLD) + ["wait 20"]
+            L += ["poke %#x 1 1" % (at(0x6BC))] + tp(*HOLD) + ["wait 20"]
         elif sub == 3:  # the centre hole open: once
             L += tp(120, 268)
             for _ in range(30):
@@ -178,8 +187,8 @@ def travel(g, base, name):
 
 
 def slot_prize(prize):
-    return ["poke %#x 2 %d" % (S + 0x6F8 + 2 * i, prize) for i in range(6)] + \
-           ["poke %#x 2 %d" % (S + 0x6EC, prize | prize << 8), "hold A 4"]
+    return ["poke %#x 2 %d" % (at(0x6F8) + 2 * i, prize) for i in range(6)] + \
+           ["poke %#x 2 %d" % (at(0x6EC), prize | prize << 8), "hold A 4"]
 
 
 def jirachi(g, base, flying, caught):
@@ -194,13 +203,13 @@ def jirachi(g, base, flying, caught):
         L += ["wait 10"]
     L += ["wait 30", "save ./%s.ss" % flying]
     for _ in range(40):
-        cx, cy = g.run(L, [(S + 0xC4, 2), (S + 0xC6, 2)])
-        L += tp(cx + 24, cy - 6) + ["poke %#x 2 300" % (BALL + 0x32), "wait 8"]
-        if g.run(L, [(S + 0x5A4, 1)])[0] == 2:  # its catch scene
+        cx, cy = g.run(L, [(at(0xC4), 2), (at(0xC6), 2)])
+        L += tp(cx + 24, cy - 6) + ["poke %#x 2 300" % (at(0x1334) + 0x32), "wait 8"]
+        if g.run(L, [(at(0x5A4), 1)])[0] == 2:  # its catch scene
             break
     L += ["wait 30", "save ./%s.ss" % caught]
     g.run(L)
-    return g.run(L, [(S + 0x5A4, 1)])[0] == 2
+    return g.run(L, [(at(0x5A4), 1)])[0] == 2
 
 
 def sapphire_default(g, base, name):
@@ -225,7 +234,7 @@ def bonus(g, base, field, name):
         L += ["wait 30"]
         if g.board(L) == (3, 4):  # Bonus / Cancel
             break
-    L += ["wait 30", "poke %#x 1 %d" % (S + 0x284, field), "hold A 4"]
+    L += ["wait 30", "poke %#x 1 %d" % (at(0x284), field), "hold A 4"]
     for _ in range(30):
         L += ["wait 30"]
         if g.run(L, [(GMAIN_FIELD, 1)])[0] == field:
@@ -267,6 +276,9 @@ def main():
     if len(args) < 3:
         sys.exit(__doc__)
     rom, fixtures, out = (os.path.abspath(a) for a in args[:3])
+    global grow
+    with open(rom, "rb") as f:
+        grow = zlib.crc32(f.read()) == PLUS_CRC
     want = set(args[3:])
     os.makedirs(out, exist_ok=True)
     starts = ("%s-ruby-top.ss" % prefix, "%s-sapphire-play.ss" % prefix)

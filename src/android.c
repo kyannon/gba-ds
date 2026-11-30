@@ -507,6 +507,28 @@ bool android_one_display(void) {
 	return !android_second_size(&w, &h);
 }
 
+/* GbaDsActivity.isPackageInstalled(String) -> boolean (the package must be in the manifest's <queries>) */
+bool android_package_installed(const char* package) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "isPackageInstalled", "(Ljava/lang/String;)Z");
+	bool yes = false;
+	if (m) {
+		jstring s = (*env)->NewStringUTF(env, package ? package : "");
+		yes = (*env)->CallBooleanMethod(env, activity, m, s);
+		(*env)->DeleteLocalRef(env, s);
+	}
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		yes = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return yes;
+}
+
 int android_rotation_get(void) {
 	char path[1100], line[32] = "";
 	if (!rotation_file(path, sizeof(path))) return 0;

@@ -4,7 +4,7 @@ full-screen title picture rather than drawn on a layer of their own.
 
     GBADS_LOGO_DEBUG=1 build/host/harness THPS2.gba out logo.txt   # 'logo logo'
     (writes out/logo.png.fg.png: the exact title frame GBA DS renders)
-    tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...]
+    tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -532,6 +532,36 @@ def sar(a):
     return ~np.isin(lab, list(edge))
 
 
+
+def _cbj(a, xmax, ymax, cut, jpn):
+    """Car Battler Joe's lettering and badge, painted into one title picture with Joe: what the
+    title's light background (and, in Japan, not the yellow burst behind 激闘!) reaches from the
+    frame's edges is out, so is everything right of xmax and below ymax, and Joe's fist where it
+    reaches the badge's top right corner (the polygon `cut`); the largest part, holes filled."""
+    from PIL import ImageDraw
+    luma = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
+    bgc = luma >= 170
+    if jpn:
+        bgc &= ~((a[..., 0] > 240) & (a[..., 1] > 240) & (a[..., 2] < 80))
+    poly = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(poly).polygon(cut, fill=255)
+    cutm = np.asarray(poly) > 0
+    bgc = bgc | cutm
+    bgc[:, xmax:] = True
+    bgc[ymax:] = True
+    logo = _from_edges(bgc) & ~cutm
+    return ndimage.binary_fill_holes(largest(logo))
+
+
+def cbj(a):
+    """Car Battler Joe (USA): CAR BATTLER JOE and its badge."""
+    return _cbj(a, 138, 100, [(118, 0), (160, 0), (160, 40), (134, 32), (124, 16)], False)
+
+
+def cbj_jpn(a):
+    """Gekitou! Car Battler Go!! (Japan): 激闘! カーバトラー GO!! and its badge, down to its tip."""
+    return _cbj(a, 135, 131, [(112, 0), (160, 0), (160, 45), (126, 40), (117, 32), (113, 17)], True)
+
 CRV_ARM = [(216, 91), (224, 84), (230.5, 80), (232.5, 82.5), (218, 97), (214.5, 94.5)]
 
 
@@ -595,13 +625,76 @@ def crv(a):
     return comps(logo, 30)
 
 
+def m12(a):
+    """MOTHER 1+2 (Japan; the English translation's title is the same): the
+    MOTHER 1+2 lettering with its globe and (R), painted into the title's
+    red with it (one layer): every pixel but the red and its darker edge
+    (DE2908, BD2108), down to row 60 (not the copyright line); the red
+    inside the R, the (R) and between the letters goes too, and specks
+    under 16 pixels."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = np.zeros(r.shape, bool)
+    for c in ((0xDE, 0x29, 0x08), (0xBD, 0x21, 0x08)):
+        red |= (abs(r - c[0]) + abs(g - c[1]) + abs(b - c[2])) < 20
+    keep = ~red & ~(r > g + 40)
+    keep[60:] = False
+    return comps(keep, 16)
+
+
+def _mmbn4(a, below):
+    """Mega Man Battle Network 4 (USA, Europe): the lettering on the title's
+    streaked backdrop, the same layer. The backdrop's colours are the ones at
+    the picture's edges and from row `below` down (under the lettering);
+    reached from the edges through them, they're clear, the lettering's own
+    outline (colours the backdrop doesn't have) stopping them. The shine
+    running over the lettering stays inside it."""
+    k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    ref = np.zeros(k.shape, bool)
+    ref[below:, :] = True
+    ref[:, :4] = ref[:, -4:] = ref[:3, :] = True
+    bg = np.isin(k, np.unique(k[ref]))
+    m = _from_edges(bg)
+    # the backdrop closed in by the lettering (Europe's, between NETWORK
+    # and the 4): patches of its colours of 8 pixels or more
+    lab, n = ndimage.label(m & bg)
+    sizes = ndimage.sum(m & bg, lab, range(1, n + 1))
+    return m & ~np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz >= 8])
+
+
+def mmbn4_usa(a):
+    """Mega Man Battle Network 4: Red Sun and Blue Moon (USA)."""
+    return _mmbn4(a, 118)
+
+
+def mmbn4_eur(a):
+    """Mega Man Battle Network 4: Red Sun and Blue Moon (Europe: the
+    lettering laid out its own way, the TM at its top right)."""
+    return _mmbn4(a, 125)
+
+
+def mmbn4_jpn(a):
+    """Rockman EXE 4: Tournament Red Sun and Blue Moon (Japan): the lettering
+    with the emblem's ring behind it, on a gradient (one colour a row, two
+    where it turns): a pixel is backdrop when its colour is one of the
+    picture's edge columns' within two rows of it."""
+    k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    bg = np.zeros(k.shape, bool)
+    cols = list(range(4)) + list(range(W - 4, W))
+    for y in range(H):
+        bg[y] = np.isin(k[y], np.unique(k[max(0, y - 2):y + 3][:, cols]))
+    return _from_edges(bg)
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
          ("VR3", vr3), ("VR3J", vr3), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
-         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv))
+         ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
+         ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
+         ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
+         ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn))
 
 
 def runs(mask):

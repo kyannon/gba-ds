@@ -833,8 +833,6 @@ Player-facing Android changes since the last release, for the main session
 to move into CHANGELOG.md and the release notes (see CLAUDE.md, "More than
 one session"). Empty after each release.
 
-- **Save states shared with RetroArch on Android too** (issue #111): the game list's Settings now has **Save States: Shared with RetroArch** and **RetroArch's State Folder**, as on Linux, so the pause menu's slots 0 to 9 and the resume point can be RetroArch's own (save in one, go on in the other, or on another device you sync the folder with). GBA DS finds them in `RetroArch/states/mGBA` on your storage; choose another folder with **RetroArch's State Folder** (needs All files access). Known: RetroArch builds that keep their states inside `Android/data` can't share them, as Android keeps other apps out of that folder: set RetroArch's Settings > Directory > Save States to a folder on your storage first.
-
 Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6.1.1 Changes. Notes for sessions: `openSecondScreen` logs every display to launch.log and picks the display with FLAG_PRESENTATION, then one that is STATE_ON, then the first that isn't the activity's. Displays were read once at start; a display added or taken away later is picked up since issue #90 (a restart with the new layout: see "Notes for sessions: second display hot-plug" below; its line is in CHANGELOG.md's v1.6.2 Fixes).
 
 ## Rotation, and Performance (issue #60, Nov 2026; in v1.5.5)
@@ -908,6 +906,44 @@ Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6
   logo is on it, where you were. `launch.log` has "displays changed (one -> two)".
   Unplugging goes back to one screen the same way.
 
+## A local RetroAchievements proxy sets the server (broadcast receiver, PR #115)
+
+`RetroAchievementsHostOverrideReceiver` (exported, in the manifest) takes
+`<applicationId>.action.SET_RETROACHIEVEMENTS_HOST_OVERRIDE` (string extra
+`host`) and `...CLEAR_RETROACHIEVEMENTS_HOST_OVERRIDE`. It's for a proxy app
+such as RAOfflineProxy (github.com/misantronic/RAOfflineProxy).
+
+- **Only with the player's yes.** Any app can listen on 127.0.0.1, so an
+  unguarded SET would let any installed app collect the RetroAchievements
+  password or token. Settings > System > RAOfflineProxy (library.c
+  `proxy_*`, ra.c `ra_proxy_allow`) makes `<getFilesDir()>/ra-host-allow`,
+  asking once more before it does. The row sits beside RetroAchievements
+  (library.c `row_second`) and is shown only while RAOfflineProxy
+  (package `com.raofflineproxy`) is installed, or while it's allowed, so it
+  can always be turned off (`android_package_installed` ->
+  `GbaDsActivity.isPackageInstalled`; the package is in the manifest's
+  `<queries>` for Android 11+). Android can't say which app sent a SET, so
+  the row's note says another app could ask while it's allowed. SET is refused without it, and ra.c
+  ignores an override without it too. Turning the row off (Allowed or In Use)
+  removes both files. CLEAR always works.
+- `RetroAchievementsHostOverride.normalize` accepts only plain http to
+  127.0.0.1 or localhost with a port (no user info, query, fragment or path
+  other than `/dorequest.php`). [::1] isn't accepted: the network security
+  config allows cleartext only to 127.0.0.1 and localhost. A refused SET leaves
+  the old value and sets RESULT_CANCELED on an ordered broadcast. The log says
+  why ("not allowed in Settings" or "not http to 127.0.0.1 or localhost
+  with a port").
+- The value goes to `<getFilesDir()>/ra-host-override` (app-private, written
+  whole or not at all). Native code reads it through GBADS_APP_FILES (ra.c
+  `ra_host()`) at each game start (`ra_game_start`) and sign-in
+  (`ra_sign_in`), and it wins over `ra_host`.
+- While it's in use, `ra_start_mode`, `ra_set_hardcore` and the pause menu
+  keep hardcore off without touching `ra_hardcore` in prefs.cfg.
+- Tried on the desktop: the receiver and the file logic against stand-in
+  Android classes; the Settings row and the override with
+  `tools/androidtest` and `tools/ra_mock.py`. To try on a device:
+  `adb shell am broadcast -a io.github.kyannon.gbads.action.SET_RETROACHIEVEMENTS_HOST_OVERRIDE -n io.github.kyannon.gbads/.RetroAchievementsHostOverrideReceiver --es host http://127.0.0.1:8080`.
+
 ## Diagnostic trace (issue #36, GammaOS performance; branch `issue-36-gammaos-trace`)
 
 A test build that logs far more than the usual log, to find where the RG DS
@@ -973,8 +1009,9 @@ every 2 s then 5 s).
     thread and waited for), `hide_hud`, `state_save`, `game_frame`,
     `second_wait` (waiting for the copies after the game's frame: how much
     slower they are), `state_load`, `copy_blind_frame`, `copy_rerun`,
-    `copiesN.first|second.lag|run|cpu` (per copy: asked -> started, wall time,
-    CPU time: run >> cpu means the copy was kept off the CPU),
+    `copyN.lag|run|cpu` (per copy worker, first and second frame together:
+    asked -> started, wall time, CPU time: run >> cpu means the copy was kept
+    off the CPU),
     `copies_running` / `copies_idle` (counts).
   - `mapcap` (capture ms, frames, called off), `logo.extract_ms`.
 - Reading it: a frame that is slow with `cpu` ~ `run` is work; `run` >> `cpu`

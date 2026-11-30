@@ -185,15 +185,42 @@ change doesn't touch the case's other pictures (`aw-retroarch-settings`).
 A case with `"state_files": {"NAME": "FIXTURE"}` puts the fixture `states/FIXTURE` in the app's state
 folder as NAME (`"text:..."` as the value writes that text instead): what an earlier play left
 there, as the automatic state `CODE.auto.state` and its note `CODE.auto.state.colours` (GB-6's
-resume logic). The app saves over a copy on leaving, never the fixture.
+resume logic), or a logo an earlier version extracted, `logos/CODE.png` (NAME can be in a folder, made
+as needed: GEN-24's `bt-logo-u3ie-stale`). The app saves over a copy on leaving, never the fixture.
+
+Logo cases also check the release's print (GEN-24, `src/logo_prints.h`): the harness's `logo` says
+"logo print: like / unlike", and a release's own case (a plain CODE, not a mod's or another dump's)
+fails while its print is out of step with the logo. After an intended change to a logo, approve the
+golden with `--update`, then run `tools/make_logo_prints.py` and commit `src/logo_prints.h`.
 
 A case with `"patch": "FILE"` puts the fixture `patches/FILE` (an IPS, UPS,
 BPS or xdelta) beside its ROM, named as the ROM with the patch's extension, so the app
 applies it as the game starts (GEN-9). `"patch_folder": [FILE, ...]` puts
 fixtures in the game's own patches folder (`<work>/patches/<release name>`,
 the release's No-Intro name as `profile_release_name` gives it), and
-`"patch_on": "FILE"` switches one on there (writing `<rom>.patches`; a list switches on several, in the order they're applied; `"patch_separate": false` turns the separate battery save and states switches off). Every
+`"widescreen_list": true` serves the repository's `widescreen/` folder (the widescreen patches' list and files, WS-6) to the case from a local server, as `GBADS_WIDE_URL`; every other case gets an address nothing answers, so none reaches GitHub. `"patch_on": "FILE"` switches one on there (writing `<rom>.patches`; a list switches on several, in the order they're applied; `"patch_separate": false` turns the separate battery save and states switches off). Every
 app case runs with its own `--patch_dir`.
+
+A case with `"driver": true` (or every case, with `--driver`) also checks the second-screen
+module alone against the app (discussion #75): the app runs with `GBADS_MODULE_TRACE`, which
+writes every call it makes into the module (second.c's `second_trace_begin`: open, each frame's
+`second_frame_start` / `second_run_frame` / `second_step`, state loads with the file loaded,
+`second_new_subject`, `toggle_press`, close) and, at each screenshot, what the second screen
+shows (`NAME.second`: `second_shown`'s kind, dim, and the picture) and the game's picture
+(`NAME.game`); then `build/host/second-driver` (tools/second_driver.c, `make tools`) replays
+that trace with only the module and the emulator core, no SDL and none of the app, and writes
+the same. The check ("MODULE") passes when its trace and every picture are the app's, byte for
+byte: a difference means the app changes the module's state outside its calls, which a libretro
+core couldn't. Left out by design (the host's choices, not the module's): ROM patches (the
+driver opens the plain ROM), the player's own or a scraped logo (the driver's is the extracted
+one), Game Boy palettes and the restart prompt (it starts the game again in the same run).
+Two settings in a case's `env` (or the shell's) make the driver work as a libretro core
+would: `GBADS_DRIVER_SAVE_MEM=1` gives the game its battery save in memory
+(`emu_save_memory`, a core's `RETRO_MEMORY_SAVE_RAM`) instead of a file, and
+`GBADS_DRIVER_SERIALIZE=1` saves the game's state and loads it back in memory after every
+frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
+`retro_unserialize`); the app ignores both, so the pictures must still be the app's.
+`to-us-resume` (a battery save, no state) runs with both.
 
 ## Writing a case
 
@@ -229,6 +256,7 @@ app case runs with its own `--patch_dir`.
   where it must stay).
 - `bios` (GEN-15): a fixture under `bios/` (the official GBA BIOS, `gba_bios.bin`, from the owner) put as `<asset_dir>/bios/gba_bios.bin`; the case's `config` `gba_bios: 1` switches it on. Its states are made with the harness (`HARNESS_BIOS=FILE harness ROM OUT SCRIPT`, which runs with that BIOS; Sonic Advance 2 waits inside the BIOS every frame, Advance Wars never does) and wrapped with `tools/retroarch_state.py wrap`: `sonic-advance-2/us-retroarch-bios-real.state` (real BIOS, inside it), `us-retroarch-hle-in-bios.state` (built-in BIOS, inside it).
 - `cheat_files` (GEN-17): `{name there: fixture under cheats/}`, copied into `<asset_dir>/cheats/`. A `.cht` file is matched to its ROM by name, and a case's ROM is named by its code, so name it `BFZE (USA) (Code Breaker).cht` (the code, then the tags).
+- `libretro_cheats` (GEN-17): a list of file names under the fixtures' `cheats/libretro/` (so GitHub fetches them); the case gets its own asset folder, and the repo's `cheats-index/gba.txt` and those files are served on 127.0.0.1 (`GBADS_CHEATS_INDEX_URL` / `GBADS_CHEATS_URL`) for the Cheats list's download; every other case gets an address nothing answers, so no case reaches GitHub or libretro.
 - `retroarch` (GEN-13) runs the case with save states shared with a
   stand-in RetroArch (`--state_folder=retroarch`): `cfg` is its
   retroarch.cfg's text, where `{states}` is its state folder in the case's
