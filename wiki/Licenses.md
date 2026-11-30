@@ -38,6 +38,14 @@ GBA DS talks to the RetroAchievements service through `curl` (a program already 
 
 The SHA-256 code (`src/sha256.c`) is GBA DS's own.
 
+## Downloaded on request
+
+| Part | License | Source |
+|---|---|---|
+| **libretro-database's cheat files** (`.cht`), fetched unchanged into `cheats/libretro/` only when you choose **Download cheats from libretro** in a game's Cheats list; GBA DS's list of which file is for which game (`cheats-index/gba.txt`) is made from them and from No-Intro's Game Boy Advance list in the same database. The cheats were gathered by libretro's contributors | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [libretro/libretro-database](https://github.com/libretro/libretro-database) (`cht/Nintendo - Game Boy Advance`) |
+
+GBA DS's widescreen patches, also downloaded on request, are GBA DS's own.
+
 ## Linux on the AYN Thor (Armada)
 
 | Part | Version | License | Source |

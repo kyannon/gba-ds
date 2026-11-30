@@ -1,9 +1,71 @@
 # Changelog
 
-## v1.6.6 (not yet released)
+## v1.7.1 (not yet released)
+
+### Menus
+- **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
+
+## v1.7 (2026-11-29)
+
+### New games
+- **Car Battler Joe** (USA, and Gekitou! Car Battler Go!! in Japan): walking about, the second screen shows the car's Machine window (its parts, weapons and MaxHP) and Joe's Player window (licence rank, gems, level and EXP) from the START menu's Status, in turn every 5 seconds, with the money box above the Player window. In battles and driving practices, the HP and SP meters move there from the arena's corner, with the radar twice as big below them; the arrows pointing at enemies off screen stay on the game screen. Conversations, shops and scenes keep the last picture; the title, the opening and naming show the logo. Not yet tried: the map between towns, the driving stages and later battles.
+- **Mega Man Battle Network 3** (Blue and White, USA and Europe, and Battle Network Rockman EXE 3 and its Black in Japan; the Wii U Virtual Console releases too), as Mega Man Battle Network 2: walking about, the second screen shows the PET's MegaMan screen (his HP, his style and his Mega Buster) with the ZENNY and BUG FRAG boxes from the PET's menu, kept up to date; the screen's own menu is left out. Battles play on the game screen, and the second screen keeps MegaMan's status as it was when the battle began. On the net, it shows a map of the area you're in, following MegaMan, with his head marking where he is. Conversations, scenes, the PET's menus and shops keep the last picture; the title and game over show the logo. Not yet tried: boss battles and link-cable net battles.
+- **Mega Man Battle Network 4** (Red Sun and Blue Moon, USA and Europe, and Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan; the Wii U Virtual Console releases too): walking about in the real world, the second screen shows the PET's MegaMan screen (his HP, the souls he has won and his Mega Buster) with the ZENNY and BUG FRAG boxes from START's menu, kept up to date; the screen's own menu and its arrow to the next page are left out. Battles play on the game screen, and the second screen keeps MegaMan's status as it was when the battle began. On the net, it shows a map of the area you're in, following MegaMan, with his head marking where he is, as in the first three games. Conversations, scenes, the PET's menus and shops keep the last picture; the title and game over show the logo. Not yet tried: boss and tournament battles, link-cable net battles, and the net in Blue Moon's European and Japanese releases. Japan's Tournament Blue Moon Rev 1 (Wii U Virtual Console) shows as a modified ROM in the game list, though it plays the same.
+- **MOTHER 1+2** (Japan, and its English fan translation v1.01): in MOTHER, walking about, the second screen shows the game's map where START opens one, with the party's marker, kept up to date as you walk; elsewhere (indoors, caves) the Status screen, a page for each party member every 5 seconds, without its cursor and the arrow beside PSI. Battles, the title and the game picker show the logo; conversations keep the last picture. MOTHER 2 plays with the logo on the second screen for now. Known limitations: the logo's MOTHER lettering is black, so it shows dark on the idle grey (and doesn't show on a black Logo background); MOTHER's later areas haven't been tried.
+
+### Second screen
+- **Metroid Fusion: the pause screen's other page.** While the game is paused, the second screen shows the pause screen's other page: the Status while the game shows the map, and the map while it shows the Status. A Navigation Room's briefing gets the Status too. Thanks to xXJSONDeruloXx (pull request #119).
+
+### Controls
+- **R3 for hotkeys.** Settings > Controls > Hotkeys now takes R3 (pressing the right stick in): for any shortcut, for rewind or fast forward while held, or as the hotkey button itself, beside HOME, Select, Start and L3. Settings > Controls > Map Buttons asks for R3 too. On Android, R3 works even when the controller's button map leaves it out, as on the RG DS (including a map made with Map Buttons before it asked for R3).
+
+### RetroAchievements
+- **Android: RetroAchievements offline with RAOfflineProxy.** With the RAOfflineProxy app installed (it keeps your achievements when you play offline and sends them later), Settings > System has a new row, RAOfflineProxy. Turned on, it lets RAOfflineProxy handle GBA DS's RetroAchievements requests. It's off unless you turn it on, because the proxy gets your sign-in: only turn it on if you trust your apps. The row shows when a proxy is in use, and choosing it again stops using it. Achievements are earned in casual mode while a proxy is in use. (Pull request #115; thanks to misantronic.)
+- **`ra_host` takes plain `http://` only for this device.** An `https://` server works as before; a plain `http://` one is now used only at `127.0.0.1`, `localhost` or `[::1]` (on Android, `127.0.0.1` or `localhost`), so your password and sign-in can't leave the device unencrypted. Any other `http://` address is ignored, `gba-ds.log` says so, and GBA DS uses retroachievements.org.
+
+### Menus
+- **All the menu text is translated again:** what was still in English in every language (Logo background, In-game pause menu, the Cheats list's download from libretro, the Game Boy settings, the contextual toggle, the one-display layout, Rumble strength, GBA BIOS, hardcore and leaderboards, Show ROM Path, the widescreen patch download and more) now reads in your language (machine translations, as before).
+
+### Cheats
+- **Download cheats from libretro on Android and in the web player.** The Cheats list's **Download cheats from libretro** row (pause menu > Extras > Cheats) now works on Android too, saving into the `cheats/libretro/` folder inside your GBA DS folder, and in the web player, which keeps the downloaded cheats in the browser (and in your folder, if you chose one). While it downloads in the web player, the game waits.
+
+### Fixes
+- **Pokémon Pinball: Ruby & Sapphire PLUS's logo in the game list is whole.** Until you'd played it, the list cut it short, losing the bottom of PLUS and its outline; after playing it, the original Pokémon Pinball's logo was made with PLUS's settings for the rest of the run. The list and the game now make the same logos.
+- **Advance Wars, Final Fantasy Tactics Advance and Fire Emblem start their second screen afresh** when you play them again, or another game, in the same run. Final Fantasy Tactics Advance could show the earlier battle's turn order and Laws on the enemy's turn.
+
+### Known issues
+- The RAOfflineProxy row in Android's Settings > System, and its notes, are in English in every language for now.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
+
+## v1.6.6 (2026-11-28)
 
 ### Second screen
 - **Logo background: Dark grey or Black** (issue #113). When the logo is all the second screen shows, it sits on a dark grey box the size of the game's screen. On OLED screens, such as the AYN Thor's, that grey glows against the black around it, so Settings > Second screen (and the pause menu's Map tab, for one game or all) now has **Logo background**: choose Black and the logo sits on black, still dimmed so you can tell the second screen is idle. A Game Boy game's plain grey second screen goes black too. Dark grey stays the default.
+
+### Controls
+- **In-game pause menu: Tap screen or HOME key / HOME key only** (issue #114). A light touch on the bottom screen pauses the game and opens the menu, which is easy to do by accident. Settings > Controls (and the pause menu's Controls tab, for one game or all) now has **In-game pause menu**: choose **HOME key only** and touching the screen no longer pauses the game; HOME (BACK on Android) and your menu buttons still open the menu, and the quick bar still comes up with a swipe from the bottom edge. Tap screen or HOME key stays the default.
+
+### Menus
+- **The game list shows the game's name instead of its logo.** The selected game's panel shows its name at the top right, level with GBA DS's logo, with a romhack's or modified ROM's note right under it as a subtitle. Your own or scraped logos still show there, and the game's logo is still on the second screen while you play and in the grid view.
+- **Show ROM Path at 2x, 3x and 4x** is written in the game list's own font; the pixel font is kept for 1x, where it matches the GitHub link.
+- **The ROM path in the pause menu too.** With Settings > System > **Show ROM Path** on (it was called Show ROM Path on Game List), the pause menu's other screen now shows the game's folder and file name at its bottom, as the game list does: the same size, under a thin line, on black.
+- **Settings > System is shorter:** Updates now sits beside Language on the same row.
+
+### Cheats
+- **Download cheats from libretro.** A game's Cheats list (pause menu > Extras > Cheats) now starts with **Download cheats from libretro**: with the device on Wi-Fi, it gets the game's cheats from libretro's cheat database, the same cheats RetroArch uses, and they're found for the game whatever its ROM file is called. Afterwards the row says **Refresh cheats from libretro**, which fetches them again with any new codes and keeps the cheats you switched on. Cheats now opens for every game (except in hardcore), even one with no cheat files yet. Known: not on Android or in the web player yet; the new menu text isn't translated yet.
+
+### Fixes
+- **No more garbled logos from translations and hacks GBA DS doesn't know.** A logo taken from such a ROM could come out as junk (white bars) and then stay the game's logo for every ROM of it. Now a logo from an unknown ROM is kept only when it looks like the game's own; otherwise the game's name shows. A garbled logo left by an earlier version is replaced the next time it's needed. Official dumps, known romhacks and your own or scraped logos are unaffected.
+- **Upscaling filters on both screens.** Scale2x, Scale4x, hq2x, MMPX, xBR and OmniScale now apply to the second screen (map, status bar, logo) as well as the game, as the other display options always did.
+- **Show FPS is the same size for the screen everywhere.** On tablets and other large or high-resolution displays it was drawn tiny; it now takes the same share of the screen as on the RG DS Plus, where nothing changes. Messages such as "Tap the screen or press HOME for the menu" are sized the same way, so in Game Boy games they're a little larger than before.
+- **Pokémon Pinball: Ruby & Sapphire PLUS plays over both screens** (callumsmile's romhack, v1.1.6; pull request #116 by cmyksoda). It used to play on one screen with the logo on the other; now the table runs over both screens, live, as in the original, and the second screen shows PLUS's own logo on the title and menus. Its PokéNav, in the pause menu, fills the game screen with the logo on the other. Known: only v1.1.6 is known, so another version plays on one screen with the logo until it's added; switching boards mid-game, the new area, the secret boss fights and hardcore mode haven't been tried.
+- **Pokémon Pinball: Ruby & Sapphire: the ball in front of BALL SAVE.** When the ball saver brings a ball back, Latios or Latias holds it in front of the BALL SAVE banner on the bottom screen, as in the game; it was hidden behind the banner.
+- **Game Boy games use the same game code in game as in the game list.** The log and bug reports now say whether a Game Boy ROM is a known dump (they said "not checked" for every one). Custom overlay files for a Game Boy game are named by that code too, as for a GBA game: files made for one before this update under another name (starting with "-" or with a maker's code such as "VPHE") need renaming.
+- **RetroAchievements is off for Game Boy games**, and says so as the game starts: their achievements were being checked against the wrong memory, so they could never unlock properly (or could unlock by mistake). Achievements for Game Boy games come later.
+- **Bug reports on ROCKNIX and BananaOS carry the end of the log again.** Since v1.6 they said "The end of the log (not found)", because the log is now written through a pipe; they read gba-ds.log in the app's folder now. Lines mentioning a password or token are still left out, however long the line (part of a very long one could get through before).
+- **Playing a second game in the same run starts its second screen afresh.** Leaving a game in the middle of a toggle's fade, or while the logo was held for a moment, could leave the next game's first picture faded or show a second of logo; a second card game could show the first one's logo; and after one pinball game, the next could start with the last one's banners or screen shake for a moment, and its bug reports could carry the other game's live-view log.
+- **More messages translated:** the shader hotkey's message ("Shader: LCD Grid"...), and "Load failed." with its two GBA BIOS reasons, were in English in every language.
+- **RetroAchievements messages in the right words:** in French, German, Spanish, Italian, Portuguese, Japanese and Korean, the message for a patched game, "couldn't start", "is off" and the casual banner had each other's text. Also translated now: the achievements list's summary line and "Game completed". In Korean, the count of unlocked achievements had its two numbers the wrong way round.
 
 ## v1.6.5 (2026-11-27)
 

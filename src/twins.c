@@ -75,6 +75,7 @@ static bool tallFixedBot; /* PP-10: the game's banners on the bottom screen (the
 static int tallFixedHold; /* frames the banners stay where they went with none shown */
 static uint32_t lastTop[GBA_W * GBA_H]; /* the top screen before PP-11's screen came up */
 static bool haveLastTop;
+static int noObjHold; /* (carry) frames the copies still draw no sprites after the sweep (twin_step) */
 
 static bool twin_ball(Emu* e, uint32_t S, int32_t* x, int32_t* y) {
 	uint32_t b = emu_read32(e, S + twinProf->tall.live.ball);
@@ -451,7 +452,6 @@ static void twin_step(void) {
 		twins[0].need = twins[1].need = true;
 		/* (and for two frames after: the game's first frame after the sweep
 		 * still shows the sprites where the sweep moved them) */
-		static int noObjHold;
 		if (L->carry.noObj.addr && memprobes_match(&L->carry.noObj, 1, sec.emu)) noObjHold = 3;
 		twinNoObj = noObjHold > 0;
 		if (noObjHold > 0) --noObjHold;
@@ -507,6 +507,11 @@ void twin_close(void) {
 
 void twin_open(const char* rom, const MapProfile* p) {
 	twin_close();
+	/* (what the last table game left: its banners, shake, sprites fixed to the screen, the copies' readiness
+	 * and the live view's log, which a bug report in this game would carry) */
+	twinArmed = 0, twinShakeNow = twinShakeNext = 0, twinNoObj = false, noObjHold = 0, twinCur = 0;
+	nTallFixed = nTallBandFixed = 0, tallBandY0 = tallBandY1 = -1;
+	tallLogN = 0;
 	if (!p || (!p->tall.live.state && !tall_carry(p))) return;
 	if (tall_carry(p)) {
 		for (int i = 0; i < TWINS; ++i) {
@@ -786,9 +791,16 @@ void update_tall(const TallEnv* env) {
 				--tallFixedHold;
 			}
 		}
+		/* (on the bottom screen, when it shows the very rows the game's
+		 * screen does (the ball down at the flippers): the game's own
+		 * picture there, not the banner drawn on its own, so what the game
+		 * draws in front of a banner stays in front: the ball Latios or
+		 * Latias holds during BALL SAVE. Until v1.6.6 the ball was behind
+		 * the banner) */
+		bool sameRows = s == v + GBA_H;
 		for (int i = 0; i < GBA_W * t->hudRow; ++i) {
 			if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
-			if (!carry && box[i] && tallFixedBot) tallBot[i] = env->hudPx[i] | 0xFF000000;
+			if (!carry && box[i] && tallFixedBot) tallBot[i] = (sameRows ? sec.emu->fb[i] : env->hudPx[i]) | 0xFF000000;
 			else tallTop[i] = env->hudPx[i] | 0xFF000000;
 			++laid;
 		}

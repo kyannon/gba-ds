@@ -35,8 +35,13 @@ bool android_one_display(void) {
 	return v && !strcmp(v, "none");
 }
 int android_rotation_get(void) { return stubRotation; }
+/* installed apps (PR #115): STUB_PACKAGES="com.raofflineproxy ..." */
+bool android_package_installed(const char* package) {
+	const char* v = getenv("STUB_PACKAGES");
+	return v && package && *package && strstr(v, package);
+}
 void android_rotation_set(int mode) { stubRotation = mode; }
 
-/* the relayout's resume point (a display added or taken away): never here */
+/* the relayout after a display change (no displays come and go here) */
 bool android_relayout_save(void) { return false; }
 bool android_relayout_resume(void) { return false; }

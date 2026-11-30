@@ -378,6 +378,14 @@ without the capture worker (before 1.4.13-dev (v1.5's first dev builds), or game
 merged with dev since) pause the game at each capture: the player says so
 when one is dropped.
 
+- **Cheats from libretro** (Extras > Cheats, GEN-17): the app's `http_get`
+  (http.c's `__wasi__` part) calls the worker's `web_http_get`, a
+  synchronous XMLHttpRequest (allowed in a worker; GitHub's raw files answer
+  any page), which writes the body into the in-memory file; `web_http_ok`
+  says the page can fetch (State Saver's page answers 0, so no row there).
+  The game waits while it downloads. The files are kept like the others
+  under `/gba-ds/cheats/`, and in IndexedDB too (`BROWSER_KEEPS`).
+
 ## Known limitations
 
 - The capture worker needs a free CPU core to help: on a computer with

@@ -24,11 +24,24 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "키 %d개를 지정했습니다. GBA DS 상태 저장 파일 옆의 keys.txt에 저장됩니다. gba-ds.log에도 기록되니, 보내 주시면 이 기기용으로 GBA DS에 넣을 수 있습니다."
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS가 그 폴더를 사용할 수 없습니다. RetroArch에서 Settings > Directory > Save States를 저장소의 폴더(Android/data 밖)로 설정한 다음 여기서 선택하세요."
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "뒤로를 누르면 지금까지 지정한 키를 저장하고 끝냅니다"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "스틱을 움직이세요. 이 항목에는 키를 쓸 수 없습니다."
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "RetroArch 상태를 찾을 수 없습니다. RetroArch에서 Settings > Directory > Save States를 저장소의 폴더(Android/data 밖)로 설정한 다음 여기서 선택하세요."
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "키보드 키입니다. 여기서는 컨트롤러 버튼을 지정하고 있습니다. 탭하면 건너뜁니다."
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "게임을 시작할 때 \"위로 스와이프하여 빠른 메뉴\"."
@@ -88,11 +101,11 @@ msgstr "%s은(는) %s의 것이었습니다. 이제 할당된 버튼이 없습�
 msgid "%s, %s"
 msgstr "%s, %s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start 또는 L3. 눌러서 그대로 두기"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s, Select, Start, L3 또는 R3. 눌러서 그대로 두기"
 
 msgid "%u of %u achievements unlocked"
-msgstr "업적 %u개 중 %u개 달성"
+msgstr "업적 %2$u개 중 %1$u개 달성"
 
 msgid ", RetroArch"
 msgstr ", RetroArch"
@@ -414,9 +427,6 @@ msgstr "게임보이 어드밴스 화면이 보여 주던 색상입니다."
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "Android 설치 프로그램에서 v%s 업데이트를 확인하세요. 설치하는 동안 Android가 GBA DS를 종료합니다. 끝나면 다시 여세요. Android가 먼저 묻는다면 GBA DS의 앱 설치를 허용하세요."
-
-msgid "Connect a controller and try again."
-msgstr "컨트롤러를 연결한 뒤 다시 시도하세요."
 
 msgid "Controls"
 msgstr "조작"
@@ -1006,9 +1016,6 @@ msgstr "이 ROM에는 업적이 없습니다 (MD5 %s)"
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "치트를 찾을 수 없습니다 (위키의 Cheats 참조)"
 
-msgid "No controller found"
-msgstr "컨트롤러를 찾을 수 없습니다"
-
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg를 찾을 수 없습니다."
 
@@ -1266,6 +1273,9 @@ msgstr "A를 눌러 닫기"
 msgid "press the left stick in"
 msgstr "왼쪽 스틱을 누르세요"
 
+msgid "press the right stick in"
+msgstr "오른쪽 스틱을 누르세요"
+
 msgid "Purple"
 msgstr "보라"
 
@@ -1333,16 +1343,16 @@ msgid "Resumed. Tap or HOME for the menu"
 msgstr "이어서 플레이합니다. 탭하거나 HOME으로 메뉴"
 
 msgid "RetroAchievements couldn't start"
-msgstr "RetroAchievements couldn't start"
-
-msgid "RetroAchievements doesn't allow patched games"
 msgstr "RetroAchievements를 시작할 수 없었습니다"
 
-msgid "RetroAchievements is off"
+msgid "RetroAchievements doesn't allow patched games"
 msgstr "RetroAchievements는 패치된 게임을 허용하지 않습니다"
 
-msgid "RETROACHIEVEMENTS · CASUAL"
+msgid "RetroAchievements is off"
 msgstr "RetroAchievements가 꺼져 있습니다"
+
+msgid "RETROACHIEVEMENTS · CASUAL"
+msgstr "RETROACHIEVEMENTS · 캐주얼"
 
 msgid "RetroAchievements: Off"
 msgstr "RetroAchievements: 끔"
@@ -1755,9 +1765,6 @@ msgstr "청록"
 msgid "Tested romhack: %s"
 msgstr "테스트된 롬핵: %s"
 
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "이것은 키보드 키로 전달되므로 매핑할 수 없습니다. 탭하여 건너뛰세요."
-
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "이것은 이미 %s입니다. 다른 것을 누르거나 탭하여 건너뛰세요."
 
@@ -1779,8 +1786,8 @@ msgstr "게임"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "생성된 베젤의 GBA DS 로고."
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "핫키 버튼은 %s, Select, Start 또는 L3일 수 있습니다"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "핫키 버튼은 %s, Select, Start, L3 또는 R3일 수 있습니다"
 
 msgid "the left face button"
 msgstr "왼쪽 버튼"
@@ -2143,3 +2150,590 @@ msgstr "게임을 빨리 감는 동안 소리를 내지 않습니다."
 
 msgid "Turn on fast forward first"
 msgstr "먼저 빨리 감기를 켜세요"
+
+msgid "GAME COMPLETED"
+msgstr "게임 완료"
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%2$u개 중 %1$u개 달성 · %4$u점 중 %3$u점 · 캐주얼"
+
+msgid "%u of %u unlocked · %u of %u points · hardcore"
+msgstr "%2$u개 중 %1$u개 달성 · %4$u점 중 %3$u점 · 하드코어"
+
+msgid "Off for Game Boy games"
+msgstr "게임보이 게임에서는 꺼짐"
+
+msgid "Achievements aren't available for Game Boy games yet"
+msgstr "게임보이 게임에서는 아직 업적을 사용할 수 없습니다"
+
+msgid "Load failed."
+msgstr "불러오기 실패."
+
+msgid "Shader: On"
+msgstr "셰이더: 켬"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "GBA BIOS로 저장됨: 설정 > 시스템 > GBA BIOS를 확인하세요."
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "GBA BIOS 없이 저장됨: 설정 > 시스템에서 BIOS를 끄세요."
+
+msgid "Logo background"
+msgstr "로고 배경"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "두 번째 화면에 로고만 표시될 때 로고 뒤의 배경. 검정은 OLED 화면에 자연스럽게 어우러집니다."
+
+msgid "Dark grey"
+msgstr "어두운 회색"
+
+msgid "Black"
+msgstr "검정"
+
+msgid "In-game pause menu"
+msgstr "게임 중 일시정지 메뉴"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "게임 중에 이 메뉴를 여는 방법. HOME 키만: 화면을 만져도 게임이 일시정지되지 않습니다."
+
+msgid "Tap screen or HOME key"
+msgstr "화면 탭 또는 HOME 키"
+
+msgid "HOME key only"
+msgstr "HOME 키만"
+
+msgid "Download cheats from libretro"
+msgstr "libretro에서 치트 다운로드"
+
+msgid "Refresh cheats from libretro"
+msgstr "libretro 치트 새로 고침"
+
+msgid "Downloading cheats from libretro..."
+msgstr "libretro에서 치트를 다운로드하는 중..."
+
+msgid "A few seconds"
+msgstr "몇 초 걸립니다"
+
+msgid "Done: %d cheats for this game"
+msgstr "완료: 이 게임의 치트 %d개"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro에는 이 게임의 치트가 없습니다"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "libretro 치트 목록을 가져오지 못했습니다: Wi-Fi가 켜져 있나요?"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "치트 폴더에 저장하지 못했습니다"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "GBA DS의 목록을 만든 뒤 libretro의 파일이 바뀌었습니다: 며칠 뒤에 다시 시도하세요"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "이 게임의 치트를 RetroArch가 쓰는 libretro-database에서 가져옵니다 (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "이 게임의 치트를 libretro-database에서 다시 가져와 전에 받은 것을 바꿉니다 (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "다운로드하지 못했습니다: %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "다운로드하지 못했습니다 (서버 응답: %d)"
+
+#, c-format
+msgid "%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"
+msgstr "%s을(를) 핫키 버튼으로, Start, B, R1, L1, X, 위, 아래, A와 함께; L2와 R2는 누른 채"
+
+#, c-format
+msgid ", widescreen %d:%d)"
+msgstr ", 와이드 %d:%d)"
+
+msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
+msgstr "세로로 든 휴대폰 아래쪽에 접혀 끼우는 컨트롤러(8BitDo FlipPad 등): 화면이 그 위로 올라갑니다. 자동: 연결되어 있는 동안."
+
+msgid "A to Z"
+msgstr "가나다순"
+
+msgid "Again for casual: the game restarts"
+msgstr "한 번 더 누르면 캐주얼: 게임이 다시 시작됩니다"
+
+msgid "Again for hardcore: restarts, no cheats, loads or fast forward"
+msgstr "한 번 더 누르면 하드코어: 다시 시작하며 치트, 불러오기, 빨리 감기를 쓸 수 없습니다"
+
+msgid "Are you sure? Save your game first. A: download it, switch it on and restart. B: call it off"
+msgstr "확실한가요? 먼저 게임을 저장하세요. A: 다운로드해 켜고 다시 시작. B: 취소"
+
+msgid "As GBA"
+msgstr "GBA와 같게"
+
+msgid "Auto-rotate"
+msgstr "자동 회전"
+
+msgid "Both, automatic"
+msgstr "둘 다, 자동"
+
+msgid "Bug reports aren't available in hardcore mode."
+msgstr "하드코어 모드에서는 버그 보고를 쓸 수 없습니다."
+
+msgid "Center"
+msgstr "가운데"
+
+msgid "Choose how to show both screens first"
+msgstr "먼저 두 화면을 보여 줄 방식을 고르세요"
+
+msgid "Close emulator"
+msgstr "에뮬레이터 닫기"
+
+msgid "Close game"
+msgstr "게임 닫기"
+
+msgid "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them."
+msgstr "게임보이 게임의 색: GBA 게임 설정과 같게, 없음, 또는 게임보이 컬러나 게임보이 어드밴스 화면에서 보이던 대로."
+
+msgid "Contextual toggle"
+msgstr "상황별 전환"
+
+msgid "Controller over the screen"
+msgstr "화면 위 컨트롤러"
+
+msgid "Discard changes"
+msgstr "변경 취소"
+
+msgid "DMG"
+msgstr "DMG"
+
+msgid "Dot matrix"
+msgstr "도트 매트릭스"
+
+msgid "Downloaded, but it doesn't fit this ROM: it's left off"
+msgstr "다운로드했지만 이 ROM에 맞지 않습니다: 꺼진 채로 둡니다"
+
+#, c-format
+msgid "Downloaded. Up to %d patches can be on at once: switch one off first"
+msgstr "다운로드했습니다. 패치는 한 번에 %d개까지 켤 수 있습니다: 먼저 하나를 끄세요"
+
+msgid "Downloading the widescreen patch..."
+msgstr "와이드 패치를 다운로드하는 중..."
+
+msgid "Dual-mode games"
+msgstr "듀얼 모드 게임"
+
+msgid "Equal"
+msgstr "같게"
+
+msgid "Fast forward (hold)"
+msgstr "빨리 감기(누르는 동안)"
+
+msgid "Fast forward is off in the settings."
+msgstr "빨리 감기가 설정에서 꺼져 있습니다."
+
+msgid "Fast forward isn't available in hardcore mode."
+msgstr "하드코어 모드에서는 빨리 감기를 쓸 수 없습니다."
+
+msgid "Fast forward on/off"
+msgstr "빨리 감기 켜기/끄기"
+
+msgid "Fast Forward: Off in hardcore"
+msgstr "빨리 감기: 하드코어에서 끔"
+
+msgid "Fit"
+msgstr "맞추기"
+
+msgid "For the Game Boy screen: how its picture fills the screen."
+msgstr "게임보이 화면: 그림이 화면을 채우는 방식."
+
+msgid "Game Boy Advance"
+msgstr "게임보이 어드밴스"
+
+msgid "Game Boy border"
+msgstr "게임보이 테두리"
+
+msgid "Game Boy Color"
+msgstr "게임보이 컬러"
+
+msgid "Game Boy color correction"
+msgstr "게임보이 색 보정"
+
+msgid "Game Boy games: in a GBA's frame, or the Game Boy's own screen."
+msgstr "게임보이 게임: GBA 틀 안에, 또는 게임보이 자체 화면으로."
+
+msgid "Game Boy ghosting"
+msgstr "게임보이 잔상"
+
+msgid "Game Boy palette"
+msgstr "게임보이 팔레트"
+
+msgid "Game Boy scale"
+msgstr "게임보이 배율"
+
+msgid "Game Boy screen"
+msgstr "게임보이 화면"
+
+msgid "Game Boy shader"
+msgstr "게임보이 셰이더"
+
+msgid "Game Boy size"
+msgstr "게임보이 크기"
+
+msgid "Game only"
+msgstr "게임만"
+
+msgid "Game's own"
+msgstr "게임 자체"
+
+msgid "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start."
+msgstr "게임보이와 게임보이 컬러 둘 다용 게임: 컬러로, 또는 게임보이처럼. 다음 실행부터 적용됩니다."
+
+msgid "Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder."
+msgstr "게임이 GBA DS 데이터 폴더의 bios 폴더에 있는 gba_bios.bin의 GBA BIOS로 시작합니다."
+
+msgid "GBA BIOS: Built-in"
+msgstr "GBA BIOS: 내장"
+
+msgid "GBA BIOS: Your Own"
+msgstr "GBA BIOS: 내 것"
+
+#, c-format
+msgid "GBA DS widescreen patch: the game at %d:%d (%d x %d). One widescreen patch is on at a time"
+msgstr "GBA DS 와이드 패치: 게임을 %d:%d(%d x %d)로. 와이드 패치는 한 번에 하나만 켜집니다"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the shape of the game's screen (%d:%d). A: download it, switch it on and restart"
+msgstr "이 게임용 GBA DS 와이드 패치, 게임 화면 모양(%d:%d). A: 다운로드해 켜고 다시 시작"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the shape of the other screen (%d:%d). A: download it, switch it on and restart"
+msgstr "이 게임용 GBA DS 와이드 패치, 다른 화면 모양(%d:%d). A: 다운로드해 켜고 다시 시작"
+
+msgid "GBA frame"
+msgstr "GBA 틀"
+
+msgid "gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder."
+msgstr "지금은 gba_bios.bin을 쓸 수 없어 게임이 내장 BIOS로 실행됩니다. bios 폴더에 다시 넣으세요."
+
+msgid "Get"
+msgstr "받기"
+
+msgid "Grayscale"
+msgstr "회색조"
+
+msgid "Hardcore needs this game's achievements"
+msgstr "하드코어에는 이 게임의 업적이 필요합니다"
+
+msgid "Hardcore: Off"
+msgstr "하드코어: 끔"
+
+msgid "Hardcore: On"
+msgstr "하드코어: 켬"
+
+msgid "Held on its own or with the hotkey button. The game doesn't get this button"
+msgstr "단독으로 또는 핫키 버튼과 함께 누른 채. 게임에는 이 버튼이 전달되지 않습니다"
+
+
+msgid "hq2x"
+msgstr "hq2x"
+
+msgid "In colour"
+msgstr "컬러로"
+
+msgid "In monochrome"
+msgstr "흑백으로"
+
+msgid "LEADERBOARD ATTEMPT FAILED"
+msgstr "리더보드 도전 실패"
+
+msgid "LEADERBOARD ATTEMPT STARTED"
+msgstr "리더보드 도전 시작"
+
+msgid "LEADERBOARD RANK"
+msgstr "리더보드 순위"
+
+msgid "LEADERBOARD SUBMITTED"
+msgstr "리더보드 제출 완료"
+
+msgid "Medium"
+msgstr "중간"
+
+msgid "MMPX"
+msgstr "MMPX"
+
+msgid "Modified ROM: not a known dump"
+msgstr "수정된 ROM: 알려진 덤프가 아닙니다"
+
+msgid "Moving things leave a trail on a Game Boy game: as set for GBA games, none, a light one, only for flicker, or a long one."
+msgstr "게임보이 게임에서 움직이는 것이 잔상을 남깁니다: GBA 게임 설정과 같게, 없음, 약하게, 깜빡임에만, 또는 길게."
+
+msgid "No save state yet"
+msgstr "아직 상태 저장이 없습니다"
+
+msgid "Not available"
+msgstr "사용할 수 없음"
+
+msgid "Not available in this game: it does not support the Super Game Boy"
+msgstr "이 게임에서는 사용할 수 없음: 슈퍼 게임보이를 지원하지 않습니다"
+
+msgid "Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both"
+msgstr "이 게임에서는 사용할 수 없음: 게임보이용이나 게임보이 컬러용 중 하나로, 둘 다용이 아닙니다"
+
+msgid "Not available in this game: it is made for the Game Boy Color, with colors of its own"
+msgstr "이 게임에서는 사용할 수 없음: 자체 색이 있는 게임보이 컬러 전용입니다"
+
+msgid "Not available in this game: its second screen has nothing to turn"
+msgstr "이 게임에서는 사용할 수 없음: 두 번째 화면에 전환할 것이 없습니다"
+
+msgid "Not available in this game: only the pinball games have a table to show on both screens"
+msgstr "이 게임에서는 사용할 수 없음: 두 화면에 테이블을 보여 주는 것은 핀볼 게임뿐입니다"
+
+msgid "Not available while this game plays in color: choose In monochrome under Dual-mode games"
+msgstr "이 게임을 컬러로 하는 동안은 사용할 수 없음: 듀얼 모드 게임에서 흑백으로를 고르세요"
+
+msgid "Not available with the Super Game Boy border: the colors are the Super Game Boy's"
+msgstr "슈퍼 게임보이 테두리에서는 사용할 수 없음: 색은 슈퍼 게임보이의 것입니다"
+
+msgid "Not in hardcore mode (Achievements)"
+msgstr "하드코어 모드에서는 안 됨(업적)"
+
+msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
+msgstr "이어 하지 않음: 자동 상태가 GBA BIOS로 저장되었습니다(RetroArch 코어에 BIOS가 있었습니다). 내 BIOS를 쓰려면 설정 > 시스템 > GBA BIOS를 확인하세요."
+
+msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
+msgstr "이어 하지 않음: 자동 상태가 GBA BIOS 없이 저장되었고, GBA DS는 내 BIOS를 쓰도록 되어 있습니다. 설정 > 시스템 > GBA BIOS에서 끄세요."
+
+msgid "Off: games start with GBA DS's built-in BIOS again."
+msgstr "끔: 게임이 다시 GBA DS 내장 BIOS로 시작합니다."
+
+msgid "OmniScale"
+msgstr "OmniScale"
+
+msgid "On: games start with your BIOS from now on. A state saved with the other BIOS may not load."
+msgstr "켬: 이제부터 게임이 내 BIOS로 시작합니다. 다른 BIOS로 저장한 상태는 불러오지 못할 수 있습니다."
+
+msgid "One display"
+msgstr "디스플레이 하나"
+
+msgid "Only for a single display: this device has two"
+msgstr "디스플레이가 하나일 때만: 이 기기에는 둘 있습니다"
+
+msgid "Only the first time for each game"
+msgstr "게임마다 처음 한 번만"
+
+msgid "Patched ROM: not a known dump"
+msgstr "패치된 ROM: 알려진 덤프가 아닙니다"
+
+msgid "Pocket"
+msgstr "포켓"
+
+msgid "Press once to start, again to stop"
+msgstr "한 번 누르면 시작, 다시 누르면 멈춤"
+
+#, c-format
+msgid "Rank %u of %u · your score %s · best %s"
+msgstr "%2$u명 중 %1$u위 · 내 점수 %3$s · 최고 %4$s"
+
+msgid "Recently played"
+msgstr "최근 플레이 순"
+
+msgid "Restart now"
+msgstr "지금 다시 시작"
+
+msgid "Restarting starts it from the top."
+msgstr "다시 시작하면 처음부터 시작합니다."
+
+msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
+msgstr "캐주얼 모드로 이어 합니다(하드코어는 메뉴에서 이어 합니다). 탭하거나 HOME으로 메뉴"
+
+msgid "RETROACHIEVEMENTS · HARDCORE"
+msgstr "RETROACHIEVEMENTS · 하드코어"
+
+msgid "Rewind (hold)"
+msgstr "되감기(누르는 동안)"
+
+msgid "Rewind is off in the settings."
+msgstr "되감기가 설정에서 꺼져 있습니다."
+
+msgid "Rewind isn't available in hardcore mode."
+msgstr "하드코어 모드에서는 되감기를 쓸 수 없습니다."
+
+msgid "Rewind on/off"
+msgstr "되감기 켜기/끄기"
+
+msgid "Rewind: Off in hardcore"
+msgstr "되감기: 하드코어에서 끔"
+
+msgid "Rumble strength"
+msgstr "진동 세기"
+
+msgid "Save state: picks up where you left off"
+msgstr "상태 저장: 멈춘 곳에서 이어 합니다"
+
+msgid "Saved with a GBA BIOS: see Settings > System"
+msgstr "GBA BIOS로 저장됨: 설정 > 시스템을 확인하세요"
+
+msgid "Saved without a GBA BIOS: see Settings > System"
+msgstr "GBA BIOS 없이 저장됨: 설정 > 시스템을 확인하세요"
+
+msgid "Scale2x"
+msgstr "Scale2x"
+
+msgid "Scale4x"
+msgstr "Scale4x"
+
+#, c-format
+msgid "Score: %s"
+msgstr "점수: %s"
+
+msgid "Second screen size"
+msgstr "두 번째 화면 크기"
+
+msgid "Show ROM Path: Off"
+msgstr "ROM 경로 표시: 끔"
+
+msgid "Show ROM Path: On (Font size: 1x)"
+msgstr "ROM 경로 표시: 켬(글자 크기: 1x)"
+
+msgid "Show ROM Path: On (Font size: 2x)"
+msgstr "ROM 경로 표시: 켬(글자 크기: 2x)"
+
+msgid "Show ROM Path: On (Font size: 3x)"
+msgstr "ROM 경로 표시: 켬(글자 크기: 3x)"
+
+msgid "Show ROM Path: On (Font size: 4x)"
+msgstr "ROM 경로 표시: 켬(글자 크기: 4x)"
+
+msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."
+msgstr "게임의 폴더와 파일 이름을 다른 화면 아래쪽에 표시합니다. 게임 목록(플레이와 종료 아래)과 일시정지 메뉴에서 보입니다."
+
+msgid "Side by side"
+msgstr "나란히"
+
+msgid "Small"
+msgstr "작게"
+
+msgid "Smart"
+msgstr "스마트"
+
+msgid "Stacked"
+msgstr "위아래로"
+
+msgid "Starting over: the colors were changed since the game was last played"
+msgstr "처음부터 시작: 마지막으로 플레이한 뒤 색이 바뀌었습니다"
+
+msgid "Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
+msgstr "여전히 끔: gba_bios.bin은 GBA BIOS가 아닙니다(16 KB여야 합니다)."
+
+msgid "Still off: gba_bios.bin isn't a GBA BIOS."
+msgstr "여전히 끔: gba_bios.bin은 GBA BIOS가 아닙니다."
+
+msgid "Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
+msgstr "여전히 끔: GBA BIOS를 gba_bios.bin이라는 이름으로 GBA DS 데이터 폴더의 bios 폴더에 넣으세요."
+
+msgid "Still off: that is a known broken BIOS dump."
+msgstr "여전히 끔: 손상된 것으로 알려진 BIOS 덤프입니다."
+
+msgid "Strong"
+msgstr "강하게"
+
+msgid "Sun"
+msgstr "태양"
+
+msgid "Super Game Boy"
+msgstr "슈퍼 게임보이"
+
+msgid "That folder's path is too long."
+msgstr "그 폴더의 경로가 너무 깁니다."
+
+msgid "The border a Super Game Boy showed around a game that supports it: none, or the game's own. Counts from the next start of the game."
+msgstr "슈퍼 게임보이가 지원 게임 둘레에 보여 주던 테두리: 없음, 또는 게임 자체의 테두리. 다음 게임 실행부터 적용됩니다."
+
+msgid "The new colors count when the game starts again."
+msgstr "새 색은 게임이 다시 시작될 때 적용됩니다."
+
+msgid "The pattern over a Game Boy game: as set for GBA games, none, a grid, scanlines, soft cells, or a Game Boy's dot matrix with its shadows."
+msgstr "게임보이 게임 위의 무늬: GBA 게임 설정과 같게, 없음, 격자, 주사선, 부드러운 셀, 또는 그림자가 있는 게임보이 도트 매트릭스."
+
+msgid "The shades of a monochrome Game Boy game. Counts from the next start of the game."
+msgstr "흑백 게임보이 게임의 색조. 다음 게임 실행부터 적용됩니다."
+
+msgid "Timed pages keep turning by themselves. Off: a page stays until you press."
+msgstr "시간에 따라 넘어가는 페이지가 저절로 넘어갑니다. 끔: 누를 때까지 페이지가 그대로 있습니다."
+
+msgid "Toggle button"
+msgstr "전환 버튼"
+
+msgid "Turn on the contextual toggle first"
+msgstr "먼저 상황별 전환을 켜세요"
+
+msgid "Turn second screen"
+msgstr "두 번째 화면 전환"
+
+msgid "Turn the second screen's pages or view by hand: HOME + A, or its button."
+msgstr "두 번째 화면의 페이지나 보기를 직접 전환합니다: HOME + A, 또는 전환 버튼."
+
+msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
+msgstr "내장 BIOS 대신 내 GBA BIOS(GBA DS 데이터 폴더의 bios 폴더에 있는 gba_bios.bin)를 씁니다. BIOS로 만든 상태 저장에만 필요합니다."
+
+msgid "Where it sits on the second screen, in games with something to turn."
+msgstr "두 번째 화면에서 놓일 자리(전환할 것이 있는 게임에서)."
+
+#, c-format
+msgid "Widescreen %d:%d: download"
+msgstr "와이드 %d:%d: 다운로드"
+
+msgid "With both screens on one display: how much of it the second screen gets."
+msgstr "두 화면을 디스플레이 하나에 보일 때: 두 번째 화면이 차지하는 크기."
+
+msgid "With one display: the game alone (flip to the second screen), or both screens on it."
+msgstr "디스플레이가 하나일 때: 게임만(두 번째 화면으로 넘길 수 있음), 또는 두 화면 모두."
+
+msgid "xBR-lv2"
+msgstr "xBR-lv2"
+
+msgid "xBR-lv3"
+msgstr "xBR-lv3"
+
+msgid "Y: favorite"
+msgstr "Y: 즐겨찾기"
+
+msgid "How hard the device's motor runs in games that rumble. Off at 0%."
+msgstr "진동하는 게임에서 기기의 모터를 얼마나 세게 돌릴지. 0%면 꺼짐."
+
+msgid "Initializing game..."
+msgstr "게임 준비 중..."
+
+msgid "Loading achievements..."
+msgstr "업적 불러오는 중..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: 끔"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: 허용됨"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy: 사용 중"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "확실한가요? RAOfflineProxy 허용"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy가 GBA DS의 RetroAchievements 요청을 받고 있습니다 (%s). 선택하면 사용을 중지합니다."
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "이제 RAOfflineProxy가 GBA DS에 자신을 사용하도록 요청할 수 있습니다. 아직 요청하지 않았습니다. 선택하면 끕니다."
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "RAOfflineProxy가 오프라인에서 RetroAchievements를 처리하게 합니다. 로그인 정보가 전달되며, 허용된 동안에는 다른 앱도 그럴 수 있습니다. 앱을 신뢰할 때만 사용하세요."
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "중지됨: 다음 게임부터 RetroAchievements는 retroachievements.org로 갑니다."
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "끔: RAOfflineProxy가 서버를 설정할 수 없습니다."
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "허용됨: 이제 RAOfflineProxy가 서버를 설정할 수 있습니다. 여기서 언제든지 끌 수 있습니다."
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "RetroAchievements 프록시 앱을 사용하는 동안 하드코어는 꺼집니다"

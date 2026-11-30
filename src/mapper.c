@@ -42,6 +42,7 @@ static const Step steps[] = {
 	{ "start", "Start", "", false },
 	{ "guide", N_("Home"), N_("the button that opens GBA DS's menu (Home, Menu or Function)"), false },
 	{ "leftstick", "L3", N_("press the left stick in"), false },
+	{ "rightstick", "R3", N_("press the right stick in"), false },
 	{ "lefty", N_("Left stick: up"), N_("push the left stick up"), true },
 	{ "leftx", N_("Left stick: left"), N_("push the left stick left"), true },
 };
@@ -408,7 +409,7 @@ void mapper_run(const Config* cfg) {
 					if (skip) fprintf(stderr, "button mapper: %s skipped\n", st->key);
 					v.note = NULL;
 					++v.step;
-					while (keys && v.step < N_STEPS && (steps[v.step].stick || !strcmp(steps[v.step].key, "leftstick"))) ++v.step; /* (a stick: no key) */
+					while (keys && v.step < N_STEPS && steps[v.step].stick) ++v.step; /* (pushing a stick: no key for that; L3 / R3 are buttons, so keys can be them) */
 					waitRelease = true;
 					releasedAt = 0;
 				}

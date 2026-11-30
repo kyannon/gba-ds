@@ -267,6 +267,51 @@
      "match": "^frame \\d+: sun 10$"
     }
    ]
+  },
+  {
+   "id": "bt-logo-u3ie-unlike",
+   "kind": "library",
+   "rom": "U3IE",
+   "desc": "the game list with the USA ROM and a patch beside it that turns the title's logo white (a ROM GBA DS doesn't know, its logo not like the release's): the game's name at the top right, not the white logo",
+   "rules": [
+    "GEN-24",
+    "GEN-8"
+   ],
+   "shots": {
+    "list": 40
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "patch": "Boktai (USA) - logo palettes white (GEN-24 test).ips"
+  },
+  {
+   "id": "bt-logo-u3ie-stale",
+   "kind": "library",
+   "rom": "U3IE",
+   "desc": "the game list with the USA ROM and, in logos/, the white logo an earlier version made from a ROM it didn't know: deleted and made again from this ROM, the release's own logo at the top right",
+   "rules": [
+    "GEN-24"
+   ],
+   "state_files": {
+    "logos/U3IE-r1.png": "boktai-the-sun-is-in-your-hand/junk-logo-U3IE-r1.png"
+   },
+   "shots": {
+    "list": 40
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ]
   }
  ]
 }

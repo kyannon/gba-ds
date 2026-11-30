@@ -52,6 +52,9 @@ struct MapCapture {
 	bool busy;
 	volatile bool cancel; /* mapcap_cancel: the capture running is called off */
 	void* snapshot;
+	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
+	void* playOld;
+	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
 
 	uint32_t* published[MAP_MAX_FRAMES];
 	int pubFrames;
@@ -480,6 +483,10 @@ static int count_diff(const uint32_t* a, const uint32_t* b, size_t n, int limit)
 static bool map_up(const MapProfile* p, Emu* s) {
 	return memprobes_match(p->mem, 4, s) && screen_matches(p, s->fb);
 }
+/* want: a pause page's probes; its frame isn't the map's, so its RAM value says it's up */
+static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
+	return want ? memprobes_match(p->mem, 4, s) && memprobes_match(want, 2, s) : map_up(p, s);
+}
 
 static bool grab_rate(MapCapture* mc, const void* state);
 
@@ -538,15 +545,59 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	 * the probes can't tell it apart from whatever is showing (or the player
 	 * has the map open themselves). Either way, don't trust a capture. */
 	emu_frame(s, 0);
-	if (map_up(p, s)) {
+	/* paused on one page: capture the other (MF-6) */
+	const bool onA = p->pageA[0].addr && memprobes_match(p->pageA, 2, s);
+	const bool onB = p->pageB[0].addr && memprobes_match(p->pageB, 2, s);
+	const MemProbe* wantPage = onA ? p->pageB : onB ? p->pageA : NULL;
+	if (!wantPage && map_up(p, s)) {
 		return "screen already looks like the map";
 	}
-	if (p->openPoke.addr) emu_write8(s, p->openPoke.addr, p->openPoke.value);
+	if (p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s)) {
+		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
+		if (t) {
+			mc->playOld = mc->playState;
+			mc->playState = t;
+			memcpy(t, state, mc->stateSize);
+		}
+		mc->noFlip = false;
+	}
+	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
 	/* (openAlt: the game's other way to the map, from where it's asked for) */
-	const MacroStep* open = p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
+	const MacroStep* open = onA ? p->toB : onB ? p->toA :
+	                        p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
 	for (int i = 0; i < 8 && open[i].frames; ++i) {
 		for (int f = 0; f < open[i].frames; ++f) {
 			emu_frame(s, open[i].keys);
+		}
+	}
+	if (wantPage) {
+		/* the game turns the page, or doesn't (a briefing shows the map but takes no R): then the
+		 * page is taken from a recent state in play (the last may be from as the briefing began) */
+		int g = 0;
+		while (!mc->noFlip && g < 90 && !page_up(p, s, wantPage)) emu_frame(s, 0), ++g;
+		if (mc->noFlip || g >= 90) {
+			bool got = false;
+			void* cand[2] = { mc->playState, mc->playOld };
+			for (int c = 0; c < 2 && !got; ++c) {
+				if (!cand[c] || !emu_state_load(s, cand[c])) continue;
+				emu_frame(s, 0);
+				for (int i = 0; i < 8 && p->open[i].frames; ++i) {
+					for (int f = 0; f < p->open[i].frames; ++f) emu_frame(s, p->open[i].keys);
+				}
+				for (g = 0; g < 90 && !memprobes_match(p->pageA, 2, s); ++g) emu_frame(s, 0);
+				if (g >= 90) continue;
+				if (wantPage == p->pageB) {
+					for (g = 0; g < 40; ++g) emu_frame(s, 0); /* (the pause still opening takes no R) */
+					for (int i = 0; i < 2 && p->toB[i].frames; ++i) {
+						for (int f = 0; f < p->toB[i].frames; ++f) emu_frame(s, p->toB[i].keys);
+					}
+					for (g = 0; g < 90 && !memprobes_match(p->pageB, 2, s); ++g) emu_frame(s, 0);
+					if (g >= 90) continue;
+				}
+				got = true;
+			}
+			mc->noFlip = got;
+			if (!got) return "no other page here";
 		}
 	}
 	if (p->open2[0].frames) {
@@ -579,7 +630,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 			}
 			return "map button did nothing"; /* quick: no map available here */
 		}
-		if (!map_up(p, s)) {
+		if (!page_up(p, s, wantPage)) {
 			stable = 0;
 			havePrev = false;
 			continue;
@@ -617,7 +668,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		for (int k = 0; k < step; ++k) {
 			emu_frame(s, 0);
 		}
-		if (!map_up(p, s)) {
+		if (!page_up(p, s, wantPage)) {
 			break;
 		}
 		crop(mc, s->fb, mc->work[i]);
@@ -882,6 +933,8 @@ void mapcap_destroy(MapCapture* mc) {
 	free(mc->underState);
 	free(mc->rateRef);
 	free(mc->snapshot);
+	free(mc->playState);
+	free(mc->playOld);
 	pthread_mutex_destroy(&mc->lock);
 	pthread_cond_destroy(&mc->cond);
 	free(mc);
@@ -1161,7 +1214,9 @@ bool mapcap_in_menu(MapCapture* mc, Emu* live) {
 }
 
 bool mapcap_live_ok(MapCapture* mc, Emu* live) {
-	return memprobes_match(mc->prof->live, 4, live);
+	const MapProfile* p = mc->prof;
+	return memprobes_match(p->live, 4, live) ||
+	       (p->pageA[0].addr && (memprobes_match(p->pageA, 2, live) || memprobes_match(p->pageB, 2, live)));
 }
 
 uint32_t mapcap_room_key(MapCapture* mc, Emu* live) {

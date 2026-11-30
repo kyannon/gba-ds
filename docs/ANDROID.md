@@ -912,3 +912,41 @@ Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6
   the screen in, and after about a second the game restarts and the map or
   logo is on it, where you were. `launch.log` has "displays changed (one -> two)".
   Unplugging goes back to one screen the same way.
+
+## A local RetroAchievements proxy sets the server (broadcast receiver, PR #115)
+
+`RetroAchievementsHostOverrideReceiver` (exported, in the manifest) takes
+`<applicationId>.action.SET_RETROACHIEVEMENTS_HOST_OVERRIDE` (string extra
+`host`) and `...CLEAR_RETROACHIEVEMENTS_HOST_OVERRIDE`. It's for a proxy app
+such as RAOfflineProxy (github.com/misantronic/RAOfflineProxy).
+
+- **Only with the player's yes.** Any app can listen on 127.0.0.1, so an
+  unguarded SET would let any installed app collect the RetroAchievements
+  password or token. Settings > System > RAOfflineProxy (library.c
+  `proxy_*`, ra.c `ra_proxy_allow`) makes `<getFilesDir()>/ra-host-allow`,
+  asking once more before it does. The row sits beside RetroAchievements
+  (library.c `row_second`) and is shown only while RAOfflineProxy
+  (package `com.raofflineproxy`) is installed, or while it's allowed, so it
+  can always be turned off (`android_package_installed` ->
+  `GbaDsActivity.isPackageInstalled`; the package is in the manifest's
+  `<queries>` for Android 11+). Android can't say which app sent a SET, so
+  the row's note says another app could ask while it's allowed. SET is refused without it, and ra.c
+  ignores an override without it too. Turning the row off (Allowed or In Use)
+  removes both files. CLEAR always works.
+- `RetroAchievementsHostOverride.normalize` accepts only plain http to
+  127.0.0.1 or localhost with a port (no user info, query, fragment or path
+  other than `/dorequest.php`). [::1] isn't accepted: the network security
+  config allows cleartext only to 127.0.0.1 and localhost. A refused SET leaves
+  the old value and sets RESULT_CANCELED on an ordered broadcast. The log says
+  why ("not allowed in Settings" or "not http to 127.0.0.1 or localhost
+  with a port").
+- The value goes to `<getFilesDir()>/ra-host-override` (app-private, written
+  whole or not at all). Native code reads it through GBADS_APP_FILES (ra.c
+  `ra_host()`) at each game start (`ra_game_start`) and sign-in
+  (`ra_sign_in`), and it wins over `ra_host`.
+- While it's in use, `ra_start_mode`, `ra_set_hardcore` and the pause menu
+  keep hardcore off without touching `ra_hardcore` in prefs.cfg.
+- Tried on the desktop: the receiver and the file logic against stand-in
+  Android classes; the Settings row and the override with
+  `tools/androidtest` and `tools/ra_mock.py`. To try on a device:
+  `adb shell am broadcast -a io.github.kyannon.gbads.action.SET_RETROACHIEVEMENTS_HOST_OVERRIDE -n io.github.kyannon.gbads/.RetroAchievementsHostOverrideReceiver --es host http://127.0.0.1:8080`.

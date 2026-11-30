@@ -9,6 +9,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include "brand.h"
 #include "emu.h"
 #include "widedl.h"
+#include "chtdl.h"
 #include "mapcap.h"
 #include "hotkeys.h"
 #include "paths.h"
@@ -313,12 +314,15 @@ static const char* dump_text(char* buf, size_t n) {
 	size_t l = strlen(buf);
 	if (emu.patch == PATCH_APPLIED || emu.patch == PATCH_PARTIAL) {
 		const char* fname = NULL;
-		DumpKind fk = profile_dump(emu.gameCode, emu.fileCrc, &fname);
+		bool gb = profile_code_is_gb(emu.gameCode);
+		DumpKind fk = gb ? DUMP_UNLISTED : profile_dump(emu.gameCode, emu.fileCrc, &fname);
 		snprintf(buf + l, n - l, "; patched as it started with %s, the ROM file itself CRC32 %08x (%s)", emu.patchName,
 		         emu.fileCrc,
-		         fk == DUMP_TESTED     ? "the tested dump"
+		         gb                    ? (profile_gb_dump_known(emu.fileCrc) ? "a known Game Boy dump" : "not a known dump")
+		         : fk == DUMP_TESTED   ? "the tested dump"
 		         : fk == DUMP_OFFICIAL ? "an official dump"
 		         : fk == DUMP_MODIFIED ? "not a known dump"
+		         : fk == DUMP_UNLISTED ? "not checked"
 		                               : "a known mod");
 		l = strlen(buf);
 		if (emu.patch == PATCH_PARTIAL)
@@ -769,7 +773,7 @@ static void slot_step(int d) {
 }
 
 static bool item_enabled(int item) {
-	if (item == M_CHEATS) return cheats.n > 0 && !ra_hardcore();
+	if (item == M_CHEATS) return (cheats.n > 0 || chtdl_built()) && !ra_hardcore(); /* (none yet: the download is there) */
 	if (item == M_LOAD && ra_hardcore()) return false; /* (hardcore: no state loads) */
 	if (item == M_BUG && ra_hardcore()) return false;  /* (nor bug reports: they load an older state into the game) */
 	if (item == M_SHAPES) return ui_screens_differ(); /* (two screens of a shape: nothing to match) */
@@ -791,13 +795,32 @@ static int achPressY, achPressScroll;
 static bool achPressed;
 static int cheatSel;                 /* row index */
 static int cheatScroll;              /* pixels */
-/* >= 0 cheat index, < 0 file header (-1 - file); room for every cheat the loader can read, plus a header per file */
-static int cheatRows[CHEAT_MAX_FILES * (CHEATS_PER_FILE_MAX + 1)], nCheatRows;
+/* >= 0 cheat index, < 0 file header (-1 - file), CHEAT_ROW_DL the download from libretro (chtdl.h);
+ * room for every cheat the loader can read, plus a header per file and the download */
+static const char* romPath; /* (the game's ROM; set by game_run) */
+#define CHEAT_ROW_DL (-1000)
+static int cheatRows[CHEAT_MAX_FILES * (CHEATS_PER_FILE_MAX + 1) + 1], nCheatRows;
+static char cheatNote[300]; /* the download's outcome, under the list */
+static bool cheatDlHave;    /* files fetched for this game before: "Refresh" */
+static bool cheat_row_pickable(int row) {
+	return row >= 0 && row < nCheatRows && (cheatRows[row] >= 0 || cheatRows[row] == CHEAT_ROW_DL);
+}
 static int cheatPressRow = -1, cheatPressY, cheatPressScroll;
 static bool cheatDragging;
 
+/* GBA DS's own cheats folder, where downloads go (chtdl.h) */
+static const char* cheats_dir(void) {
+	static char dir[1100];
+	cheats_own_dir(cfg, dir, sizeof(dir));
+	return dir;
+}
+
 static void build_cheat_rows(void) {
 	nCheatRows = 0;
+	if (chtdl_built()) {
+		cheatRows[nCheatRows++] = CHEAT_ROW_DL;
+		cheatDlHave = chtdl_have(cheats_dir(), emu.gameCode) > 0;
+	}
 	for (int f = 0; f < cheats.nFiles; ++f) {
 		if (cheats.nFiles > 1) cheatRows[nCheatRows++] = -1 - f;
 		for (int i = 0; i < cheats.n; ++i) {
@@ -840,10 +863,11 @@ static void cheat_keep_visible(int scr) {
 
 static void cheat_move(int dir) {
 	int i = cheatSel;
+	cheatNote[0] = 0;
 	for (int k = 0; k < nCheatRows; ++k) {
 		i += dir;
 		if (i < 0 || i >= nCheatRows) return;
-		if (cheatRows[i] >= 0) {
+		if (cheat_row_pickable(i)) {
 			cheatSel = i;
 			cheat_keep_visible(ui_touch_screen());
 			return;
@@ -852,11 +876,15 @@ static void cheat_move(int dir) {
 }
 
 static void open_cheats(void) {
+	if (chtdl_built()) chtdl_refresh(cfg->stateDir); /* (libretro's list, fetched once a run, in the background) */
 	build_cheat_rows();
 	cheatsOpen = true;
 	cheatSel = 0;
 	cheatScroll = 0;
+	cheatNote[0] = 0;
+	/* (the first cheat, or the download when there are none) */
 	if (nCheatRows && cheatRows[0] < 0) cheat_move(1);
+	if (!cheat_row_pickable(cheatSel)) cheatSel = 0;
 	cheatPressRow = -1;
 }
 
@@ -876,9 +904,38 @@ static void restart_game(void) {
 	second_restarted(); /* (second.c: back to the logo until the next map) */
 }
 
+/* "Download / Refresh cheats from libretro": fetches the game's files, then
+ * reads the cheats again (the ones on stay on: they're kept by file name and
+ * description) */
+static void cheats_download(void) {
+	ui_notice(tr("Downloading cheats from libretro..."), tr("A few seconds"));
+	char err[300] = "";
+	int n = chtdl_fetch(cheats_dir(), romPath, emu.gameCode, err, sizeof(err));
+	if (n > 0) {
+		cheats_free(&cheats);
+		cheats_load(&cheats, cfg, romPath, emu.gameCode, gp.cheats);
+		cheats_sync();
+		build_cheat_rows();
+		cheatSel = 0;
+		cheatScroll = 0;
+		if (err[0]) snprintf(cheatNote, sizeof(cheatNote), "%s", tr(err));
+		else snprintf(cheatNote, sizeof(cheatNote), tr("Done: %d cheats for this game"), cheats.n);
+	} else if (n == 0) {
+		snprintf(cheatNote, sizeof(cheatNote), "%s", tr("libretro has no cheats for this game"));
+	} else {
+		snprintf(cheatNote, sizeof(cheatNote), "%s", tr(err));
+	}
+	fprintf(stderr, "cheats: download: %d file(s), %d cheats, %s\n", n, cheats.n, err[0] ? err : "ok");
+}
+
+
 static void toggle_cheat(int row) {
-	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	if (ra_hardcore()) return;
+	if (row >= 0 && row < nCheatRows && cheatRows[row] == CHEAT_ROW_DL) {
+		cheats_download();
+		return;
+	}
+	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	Cheat* c = &cheats.items[cheatRows[row]];
 	c->on = !c->on;
 	cheats_sync();
@@ -928,6 +985,14 @@ static void draw_cheats(int scr) {
 		int y = g.top + i * (g.rowH + g.gap) - cheatScroll;
 		if (y + g.rowH <= g.top || y >= g.top + g.listH) continue;
 		char line[300];
+		if (cheatRows[i] == CHEAT_ROW_DL) {
+			SDL_Rect row = { g.x, y, g.w, g.rowH };
+			ui_key(scr, row, rad, i == cheatSel ? KEY_SEL : KEY_PLAIN);
+			fit_text(line, sizeof(line), TF_BOLD, tcap, cheatDlHave ? tr("Refresh cheats from libretro") : tr("Download cheats from libretro"),
+			         g.w - px * 8);
+			ui_font_text(scr, TF_BOLD, g.x + px * 4, y + g.rowH / 2, tcap, line, C_GOLD, -1);
+			continue;
+		}
 		if (cheatRows[i] < 0) {
 			const CheatFile* f = &cheats.files[-1 - cheatRows[i]];
 			fit_text(line, sizeof(line), TF_BOLD, tcap, f->label, g.w - px * 4);
@@ -954,8 +1019,13 @@ static void draw_cheats(int scr) {
 		int by = g.top + (g.listH - bh) * cheatScroll / maxS;
 		ui_fill_round(scr, (SDL_Rect) { r.w - px * 4, by, px * 2, bh }, C_BTN_EDGE, px);
 	}
-	/* footer: the selected cheat's whole name when the row had to cut it */
-	if (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] >= 0 &&
+	/* footer: the download's outcome or what it does, or the selected cheat's whole name when the row had to cut it */
+	if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
+		const char* note = cheatNote[0] ? cheatNote
+		                   : cheatDlHave ? tr("Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)")
+		                                 : tr("Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)");
+		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, note, C_GOLD);
+	} else if (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] >= 0 &&
 	    ui_font_width(TF_BODY, tcap, cheats.items[cheatRows[cheatSel]].desc) > nameW) {
 		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, cheats.items[cheatRows[cheatSel]].desc,
 		             C_GOLD);
@@ -978,7 +1048,6 @@ static void draw_cheats(int scr) {
  * ones on are tried together, in order, so the list can say which can't
  * follow which (a UPS, BPS or xdelta is made for the unchanged ROM) and which
  * change the same bytes. */
-static const char* romPath; /* (the game's ROM; set by game_run) */
 static PatchChoice patchChoice;  /* as chosen (saved as it changes) */
 static PatchChoice patchStarted; /* as the game started */
 static char patchDir[1024];
@@ -1920,9 +1989,7 @@ static void draw_note(int scr) {
 		for (int c = 0; c < note_row_len(r); ++c) {
 			SDL_Rect k = note_key_rect(scr, r, c);
 			bool sel = r == noteRow && c == noteCol;
-			bool special = noteKeys[r][c][0] < ' ';
-			bool lit = noteKeys[r][c][0] == '\x01' && noteShift;
-			(void) special; /* (the special keys look like the others) */
+			bool lit = noteKeys[r][c][0] == '\x01' && noteShift; /* (the special keys look like the others, Shift lit while on) */
 			ui_key(scr, k, rad, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
 			ui_label(scr, k.x + k.w / 2, k.y + k.h / 2, kc, note_key_label(r, c), lit ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT);
 		}
@@ -1972,8 +2039,10 @@ static int battery_percent(void) {
 	return pct;
 }
 
-/* "Paused" in the middle of the other screen, on a key */
+/* "Paused" in the middle of the other screen, on a key; with Show ROM Path on, the game's file at its
+ * bottom as on the game list (GEN-21) */
 static void draw_paused_label(int o) {
+	library_rom_path_band(cfg, o, romPath);
 	float px = ui_px(o) + 1;
 	int cap = px * 7 * 34 / 35, tw = ui_font_width(TF_BOLD, cap, "Paused"), padX = px * 10, h = cap * 2 + px * 8;
 	SDL_Rect r = screens[o].rect;
@@ -3703,14 +3772,7 @@ static void draw_menu(void) {
 
 /* ---------------------------------------------------------------- helpers */
 
-
-
-/* Logo-only games: copy a recognised screen (THPS2 goal sheet) to the second
- * screen; back to the logo at the menus. */
-/* The grabbed sky and scenery (the rows above the horizon), scaled up to
- * cover the canvas (centred), and dimmed well back. */
-
-/* (the HUD split: hud.c) */
+/* (the logo-only games' screen copy: second.c; the HUD split: hud.c) */
 
 /* (the tall view's composer, update_tall: twins.c) */
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
@@ -4120,9 +4182,10 @@ static bool state_load(const char* path) {
 
 /* the quick bar's and the hotkey's word for a load that failed */
 static const char* load_failed_osd(void) {
-	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return "Saved with a GBA BIOS: see Settings > System > GBA BIOS.";
-	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return "Saved without a GBA BIOS: switch yours off in Settings > System.";
-	return "Load failed.";
+	/* (N_: ui_osd translates its format; without the marks they never reached the .pot) */
+	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return N_("Saved with a GBA BIOS: see Settings > System > GBA BIOS.");
+	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return N_("Saved without a GBA BIOS: switch yours off in Settings > System.");
+	return N_("Load failed.");
 }
 
 /* The wide view (docs/WIDESCREEN.md, "The wide web player"): a ratio forced on
@@ -4279,7 +4342,6 @@ static void put32(FILE* f, uint32_t v) {
 }
 
 /* A .zip of n files, stored (states don't shrink much, and it needs no zlib). */
-int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
 static bool zip_write(const char* path, const char* const* names, uint8_t* const* data, const size_t* sizes, int n) {
 	FILE* f = fopen(path, "wb");
 	if (!f) return false;
@@ -4371,9 +4433,27 @@ static void log_path(char* out, size_t size) {
 	if (android_home()) snprintf(out, size, "%s/gba-ds.log", android_home());
 #else
 	struct stat st;
-	if (fstat(2, &st) != 0 || !S_ISREG(st.st_mode)) return;
-	ssize_t n = readlink("/proc/self/fd/2", out, size - 1);
-	out[n > 0 ? n : 0] = 0;
+	if (fstat(2, &st) == 0 && S_ISREG(st.st_mode)) {
+		ssize_t n = readlink("/proc/self/fd/2", out, size - 1);
+		out[n > 0 ? n : 0] = 0;
+		if (out[0]) return;
+	}
+	/* launch.sh hands the output to `cat >> gba-ds.log` through a pipe (so the game never waits on the
+	 * card): the log is then gba-ds.log in the app's folder (GBADS_HOME when run from a copy, as main.c) */
+	char dir[1024] = "";
+	const char* home = getenv("GBADS_HOME");
+	if (home && home[0]) {
+		snprintf(dir, sizeof(dir), "%s", home);
+	} else {
+		ssize_t n = readlink("/proc/self/exe", dir, sizeof(dir) - 1);
+		dir[n > 0 ? n : 0] = 0;
+		char* slash = strrchr(dir, '/');
+		if (slash) *slash = 0;
+		else dir[0] = 0;
+	}
+	if (!dir[0]) return;
+	snprintf(out, size, "%s/gba-ds.log", dir);
+	if (stat(out, &st) != 0 || !S_ISREG(st.st_mode)) out[0] = 0;
 #endif
 }
 
@@ -4472,12 +4552,16 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	fseek(lf, 0, SEEK_END);
 	long n = ftell(lf), keep = 48 * 1024;
 	fseek(lf, n > keep ? n - keep : 0, SEEK_SET);
-	if (n > keep && !fgets(line, sizeof(line), lf)) line[0] = 0; /* (from the next whole line) */
-	char big[1024];
-	while (fgets(big, sizeof(big), lf)) {
+	/* whole lines, however long: a line is left out by what it says anywhere in it (fgets' 1 KB
+	 * pieces let the rest of a long line about a token through) */
+	char* big = NULL;
+	size_t bigCap = 0;
+	if (n > keep && getline(&big, &bigCap, lf) < 0) n = 0; /* (from the next whole line; nothing after it: none) */
+	while (getline(&big, &bigCap, lf) > 0) {
 		if (strstr(big, "password") || strstr(big, "token")) continue;
 		text_add(t, "%s", big);
 	}
+	free(big);
 	fclose(lf);
 }
 
@@ -4649,7 +4733,7 @@ static bool bug_report(char* out, size_t outSize) {
 		bool xok = stbi_write_png(xtmp[0], GBA_W * 3, GBA_H * 2, 4, sheet, GBA_W * 3 * 4) != 0;
 		FILE* f = fopen(xtmp[1], "wb");
 		if (f) {
-			fprintf(f, "# GBA DS live view, the last %u frames (top/bottom screen and the copies' rows; game.c update_tall)\n",
+			fprintf(f, "# GBA DS live view, the last %u frames (top/bottom screen and the copies' rows; twins.c update_tall)\n",
 			        tallLogN < TALL_LOG ? tallLogN : TALL_LOG);
 			for (unsigned i = tallLogN > TALL_LOG ? tallLogN - TALL_LOG : 0; i < tallLogN; ++i) fprintf(f, "%s\n", tallLog[i % TALL_LOG]);
 			fclose(f);
@@ -5179,7 +5263,7 @@ static void set_shader(int sh) {
 	save_prefs();
 }
 
-/* ---- hotkeys (hotkeys.c): the hotkey button (HOME, SELECT, START or L3)
+/* ---- hotkeys (hotkeys.c): the hotkey button (HOME, SELECT, START, L3 or R3)
  * held with an action's button (Settings > Hotkeys, gba-ds.cfg).
  * SELECT or START as the hotkey still reach the game when tapped alone;
  * L3 tapped alone opens the quick menu, as it does when it isn't the hotkey. */
@@ -5325,13 +5409,16 @@ static void draw_overlay(int s, int which) {
 }
 
 
-/* Text size for the FPS counter and messages: fits the empty band (gap px tall)
- * above or below the picture, even in full-width scaling. */
-static int small_text_px(int s, int gap) {
-	return SDL_max(1, SDL_min(SDL_min(ui_px(s) - 1, 3), (gap - 6) / 7)); /* 7 rows tall, 3px margin each side */
+/* Text size for the FPS counter and messages, in screen pixels to a font pixel: the same share of
+ * any screen as on the RG DS Plus, 3 to a font pixel on its 768 rows (the screen's shorter side, so
+ * a tablet's or a phone's isn't drawn tiny). Where the band above or below the picture is too
+ * small for it, the text goes over the picture rather than shrinking. */
+static int small_text_px(int s) {
+	SDL_Rect r = screens[s].rect;
+	return SDL_max(1, (SDL_min(r.w, r.h) * 3 + 384) / 768);
 }
 
-/* Messages ("RESUMED", "STATE SAVED"...): bottom left of the touchscreen (the
+/* Messages ("State saved.", "Load failed."...): bottom left of the touchscreen (the
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
 
@@ -5343,20 +5430,14 @@ static void draw_osd(void) {
 	bool gameHere = nScreens == 1 || s == game_screen() || !((sec.mc || sec.logoOnly) && cfg->map);
 	SDL_Rect img = gameHere ? ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale()) : ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
 	int gap = r.h - (img.y + img.h);
-	int fpx = small_text_px(s, img.y < gap ? img.y : gap);
+	int fpx = small_text_px(s);
 	int fy = gap >= 7 * fpx + 2 ? img.y + img.h + (gap - 7 * fpx) / 2 : r.h - fpx * 9;
 	int fx = img.x + fpx * 2, cy = fy + fpx * 7 / 2, cap = fpx * 6;
 	ui_font_text(s, TF_BOLD, fx + SDL_max(1, fpx / 2), cy + SDL_max(1, fpx / 2), cap, osd, (SDL_Color) { 0, 0, 0, 255 }, -1);
 	ui_font_text(s, TF_BOLD, fx, cy, cap, osd, C_TEXT, -1);
 }
 
-/* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
- * pixels to a logo pixel (one GBA pixel each for an extracted logo),
- * centred, blended over what's there at `alpha` (255: opaque; the logo
- * alone, with nothing live to show, at half: LOGO_IDLE); with `top` (a HUD
- * above it), centred in the rows below that. A user's own logo too big
- * for that is shrunk to fit. False if there's no logo. */
-/* (logo_draw: second.c. The logo's picture comes from here: second.h's
+/* (logo_draw, the logo at its own size on a canvas (GEN-1): second.c. The logo's picture comes from here: second.h's
  * logoLoad / logoFree hooks, the player's own, a scraped or the extracted
  * logo as ui_logo_surface finds it, locked for reading) */
 static bool logo_load(LogoPic* p, int* sub) {
@@ -5412,11 +5493,11 @@ static void draw_game(void) {
 				/* no map: the other screen black, in its bezel if it has one (a Game Boy game's:
 				 * idle grey, the same as a logo's, with no logo: GB-3) */
 				if (emu_is_gb(&emu) && (logoCanvasTex[0] || logoCanvasTex[1]))
-					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 				if (overlay_on(s)) draw_overlay(s, 1);
 				continue;
 			}
-			ui_image_pixels(s, gameTex, game_tex_w(), game_tex_h(), game_scale(), SHADER_ON | UI_PIX_GAME);
+			ui_image_pixels(s, gameTex, game_tex_w(), game_tex_h(), game_scale(), SHADER_ON | UI_PIX_UPSCALE);
 			if (hud.hudProf && hud.hudOn && hud.hudAlt && hud.hudProf->hud.alt.dimGame) {
 				/* (the phase banner moved to the other screen) */
 				SDL_Rect img = ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale());
@@ -5429,7 +5510,7 @@ static void draw_game(void) {
 				snprintf(buf, sizeof(buf), "%.1f FPS  %d%%", fps, (int) (speedPct + 0.5));
 				SDL_Rect img = ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale());
 				int gap = img.y;
-				int fpx = small_text_px(s, gap);
+				int fpx = small_text_px(s);
 				int fy = gap >= 7 * fpx + 2 ? (gap - 7 * fpx) / 2 : fpx * 2;
 				int fx = img.x + fpx * 2;
 				ui_text(s, fx + 1, fy + 1, fpx, buf, (SDL_Color) { 0, 0, 0, 255 });
@@ -5442,22 +5523,22 @@ static void draw_game(void) {
 			/* WarioWare: Twisted!'s Touch mode: the menu's wheel, turned with the dial (WWT-4) */
 			ww_wheel_update();
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (ww_gyro_shown()) {
 			/* Gyro mode: the logo on white, tilting with the sensor (WWT-2) */
 			ww_gyro_update();
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_COMBAT) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, combatTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, combatTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, SHADER_ON ? 2 : 0);
+			ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 			/* a scraped logo at full resolution (GEN-11): its picture made at
 			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
@@ -5466,7 +5547,7 @@ static void draw_game(void) {
 		} else if (logoCanvasTex[0] || logoCanvasTex[1]) {
 			/* no map yet (title screen, intro...): the game's logo, as if the
 			 * game drew it on a second GBA screen */
-			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON);
+			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if (logoTex[0] || logoTex[1]) {
 			/* a user's high-resolution logo: fitted to where the picture goes */
 			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
@@ -5816,7 +5897,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		break;
 	case M_CHEATS:
 		if (ra_hardcore()) snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (Achievements)"));
-		else if (!cheats.n) snprintf(menuNote, sizeof(menuNote), tr("No cheats found (see Cheats in the wiki)"));
+		else if (!cheats.n && !chtdl_built()) snprintf(menuNote, sizeof(menuNote), tr("No cheats found (see Cheats in the wiki)"));
 		else open_cheats();
 		break;
 	case M_PATCHES:
@@ -5882,6 +5963,10 @@ static bool activate(int item, enum GameExit* exitTo) {
 		/* either way the game starts over (a whole run counts as one mode), and the
 		 * banner comes up again to say which */
 		bool on = !ra_hardcore();
+		if (on && ra_host_override_active()) {
+			snprintf(menuNote, sizeof(menuNote), "%s", tr("Hardcore is off while a RetroAchievements proxy app is used"));
+			break;
+		}
 		cfg->raHardcore = on;
 		save_prefs();
 		ra_set_hardcore(on);
@@ -6415,7 +6500,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_DISPLAY, "color_correction");
 	ROW(PG_DISPLAY, "lcd_ghosting");
 	ROW(PG_DISPLAY, "smooth"); /* the scaling filter (issue #89) */
-	if (ui_logo_custom(cfg, romPath, emu.gameCode)) ROW(PG_DISPLAY, "custom_logos"); /* the game has the player's own or a scraped logo (GEN-11) */
+	if (!emu_is_gb(&emu) && ui_logo_custom(cfg, romPath, emu.gameCode)) ROW(PG_DISPLAY, "custom_logos"); /* the game has the player's own or a scraped logo (GEN-11; a Game Boy game's second screen shows none, GB-3) */
 	if (nScreens >= 2) ROW(PG_SCREENS, "swap");
 	ROW(PG_SCREENS, "single_layout");
 	ROW(PG_SCREENS, "single_size");
@@ -6441,6 +6526,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_CONTROLS, "button_dpad_right");
 	ROW(PG_CONTROLS, "turbo_rate");
 	ROW(PG_CONTROLS, "rumble_strength");
+	ROW(PG_CONTROLS, "pause_menu"); /* (last: the rows above keep their places, issue #114) */
 	ROW(PG_SPEED, "show_fps");
 	ROW(PG_SPEED, "match_display");
 	ROW(PG_SPEED, "frame_buffer");
@@ -6480,7 +6566,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd("Starting over: the colors were changed since the game was last played"); /* (GB-6, GB-7: a new start) */
 	} else if (autoLoadNow && !patchReload && file_exists(gp.autoState)) { /* (not right after switching a patch) */
 		if (state_load(gp.autoState)) {
-			if (!stateWarned) ui_osd(cfg->raHardcore && ra_enabled() && !ra_hardcore() ? "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu": "Resumed. Tap or HOME for the menu");
+			if (!stateWarned) ui_osd(cfg->raHardcore && ra_enabled() && !ra_hardcore() && !ra_host_override_active() ? "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu": "Resumed. Tap or HOME for the menu");
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's automatic state, from another of its GBA cores) */
 			ui_osd_long("Not resumed: RetroArch's automatic state is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA.");
@@ -6609,7 +6695,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
 		}
 
-		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
+		/* ---- pointer: any tap opens the menu (unless pause_menu = home); taps in the menu press buttons */
 		Pointer p;
 		while (ui_next_pointer(&p)) {
 			if (p.kind == 1) hint_dismiss(); /* (any touch puts the hint away) */
@@ -6658,6 +6744,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						barGX = p.x, barGY = p.y;
 						continue;
 					}
+					if (cfg->menuHomeOnly) continue; /* (In-game pause menu: HOME key only, issue #114: a touch doesn't pause) */
 					open_menu();
 					ignorePointerUp = true;
 				} else if (p.kind == 3 && (barGesture == G_TRACK || barGesture == G_BTN || barGesture == G_PIN) && p.screen == ts) {
@@ -6722,6 +6809,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						SDL_Point pt = { barGX, barGY };
 						if (barDownOpen && !cfg->barPinned) {
 							bar_close();
+						} else if (cfg->menuHomeOnly) {
+							/* (HOME key only: a tap opens nothing; the bar's Settings button still does) */
 						} else if (!barDownOpen || !SDL_PointInRect(&pt, &b)) {
 							open_menu();
 							ignorePointerUp = false;
@@ -6910,7 +6999,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					}
 				} else if (p.kind == 2) {
 					int row = cheat_row_at(p.screen, p.x, p.y);
-					if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheatRows[row] >= 0) {
+					if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheat_row_pickable(row)) {
 						cheatSel = row;
 						toggle_cheat(row);
 					}
@@ -7042,11 +7131,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						snprintf(cfg->gbShader, sizeof(cfg->gbShader), "%s", shader_now() != SH_OFF ? "off" : "dots");
 						ui_shader(shader_now());
 						commit_current("gb_shader");
-						ui_osd("%s", shader_now() != SH_OFF ? "Shader: On" : "Shader: Off");
+						ui_osd("%s", shader_now() != SH_OFF ? tr("Shader: On") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
 						break;
 					}
 					set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
-					ui_osd("%s", shader_label(cfg->shader));
+					ui_osd("%s", tr(shader_label(cfg->shader)));
 					break;
 				}
 			}
@@ -7185,17 +7274,17 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					rows_input();
 					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
 				} else {
-				if (btn_pressed(B_DOWN)) menu_move(1);
-				if (btn_pressed(B_UP)) menu_move(-1);
-				if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
-				if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && itemSide[menuSel] >= 0) {
-					/* the other half of the row */
-					int to = btn_pressed(B_LEFT) ? 0 : 1;
-					for (int i = 0; i < nMenuItems; ++i)
-						if (itemRow[i] == itemRow[menuSel] && itemSide[i] == to) menuSel = i;
-				}
-				if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
-				else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
+					if (btn_pressed(B_DOWN)) menu_move(1);
+					if (btn_pressed(B_UP)) menu_move(-1);
+					if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
+					if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && itemSide[menuSel] >= 0) {
+						/* the other half of the row */
+						int to = btn_pressed(B_LEFT) ? 0 : 1;
+						for (int i = 0; i < nMenuItems; ++i)
+							if (itemRow[i] == itemRow[menuSel] && itemSide[i] == to) menuSel = i;
+					}
+					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+					else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
 				}
 			}
 			if (menuOpen && !wasMenu && audio) {
@@ -7655,6 +7744,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #endif
 	ui_rumble(0);
 	emu_close(&emu); /* flushes the battery save */
+	profile_set_rom(NULL, 0); /* (the game list's profiles are every ROM's, not this one's) */
 	for (int i = 0; i < nViews; ++i) {
 		SDL_DestroyTexture(gameTex[i]);
 		SDL_DestroyTexture(mapTex[i]);
