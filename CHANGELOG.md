@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.7 (not yet released)
+## v1.7 (2026-11-29)
 
 ### New games
 - **Car Battler Joe** (USA, and Gekitou! Car Battler Go!! in Japan): walking about, the second screen shows the car's Machine window (its parts, weapons and MaxHP) and Joe's Player window (licence rank, gems, level and EXP) from the START menu's Status, in turn every 5 seconds, with the money box above the Player window. In battles and driving practices, the HP and SP meters move there from the arena's corner, with the radar twice as big below them; the arrows pointing at enemies off screen stay on the game screen. Conversations, shops and scenes keep the last picture; the title, the opening and naming show the logo. Not yet tried: the map between towns, the driving stages and later battles.
