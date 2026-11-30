@@ -2,6 +2,9 @@
 
 ## v1.7.1 (not yet released)
 
+### Menus
+- **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
+
 ## v1.7 (2026-11-29)
 
 ### New games

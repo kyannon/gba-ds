@@ -2699,3 +2699,37 @@ msgstr "正在准备游戏..."
 
 msgid "Loading achievements..."
 msgstr "正在载入成就..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy：关"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy：已允许"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy：使用中"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "确定吗？允许 RAOfflineProxy"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy 正在接收 GBA DS 的 RetroAchievements 请求（%s）。选择即可停止使用。"
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "RAOfflineProxy 现在可以请求 GBA DS 使用它，但还没有请求。选择即可关闭。"
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "让 RAOfflineProxy 在离线时处理 RetroAchievements。它会拿到你的登录信息，允许期间其他应用也可以：只在你信任自己的应用时开启。"
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "已停止：从下一个游戏起，RetroAchievements 将连接 retroachievements.org。"
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "已关闭：RAOfflineProxy 无法设置服务器。"
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "已允许：RAOfflineProxy 现在可以设置服务器。随时可以在这里关闭。"
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "使用 RetroAchievements 代理应用时，硬核模式关闭"

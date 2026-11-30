@@ -2699,3 +2699,37 @@ msgstr "ゲームを準備中..."
 
 msgid "Loading achievements..."
 msgstr "実績を読み込み中..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: オフ"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: 許可済み"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy: 使用中"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "よろしいですか？ RAOfflineProxy を許可する"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy が GBA DS の RetroAchievements のリクエストを受け取っています (%s)。選ぶと使用をやめます。"
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "RAOfflineProxy は GBA DS に使用を求められるようになりました。まだ求められていません。選ぶとオフにします。"
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "RAOfflineProxy にオフラインでの RetroAchievements を任せます。サインイン情報が渡り、許可している間は他のアプリも同じことができます。信頼できるアプリだけの場合に使ってください。"
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "停止しました: 次のゲームから RetroAchievements は retroachievements.org に送られます。"
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "オフ: RAOfflineProxy はサーバーを設定できません。"
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "許可しました: RAOfflineProxy がサーバーを設定できるようになりました。ここでいつでもオフにできます。"
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "RetroAchievements のプロキシアプリを使っている間はハードコアはオフです"

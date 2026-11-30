@@ -2703,3 +2703,37 @@ msgstr "Preparando o jogo..."
 
 msgid "Loading achievements..."
 msgstr "Carregando conquistas..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: Não"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: permitido"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy: em uso"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "Tem certeza? Permitir RAOfflineProxy"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "O RAOfflineProxy recebe as solicitações do RetroAchievements do GBA DS (%s). Escolha para parar de usá-lo."
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "O RAOfflineProxy já pode pedir ao GBA DS para usá-lo. Ainda não pediu. Escolha para desativá-lo."
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "Deixa o RAOfflineProxy cuidar do RetroAchievements offline. Ele recebe seu login e, enquanto estiver permitido, outro app também poderia: só se você confia nos seus apps."
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "Parado: o RetroAchievements vai para retroachievements.org a partir do próximo jogo."
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "Desativado: o RAOfflineProxy não pode definir o servidor."
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "Permitido: o RAOfflineProxy já pode definir o servidor. Desative aqui quando quiser."
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "O Hardcore fica desativado enquanto um app proxy do RetroAchievements é usado"
