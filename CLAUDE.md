@@ -1,15 +1,18 @@
 # GBA DS: notes for Claude sessions
 
 GBA DS is a GBA emulator (libmgba) for dual-screen handhelds, built for the
-**Anbernic RG DS Plus on ROCKNIX** (two 1024x768 screens, the bottom one a
-touchscreen; the RG DS has two 640x480 ones). The game runs on one screen; the other shows the game's own
+**Anbernic RG DS Plus** (two 1024x768 screens, the bottom one a
+touchscreen; the RG DS has two 640x480 ones). **The primary test
+environment is the RG DS Plus on BananaOS**; ROCKNIX and Android (GammaOS)
+on the same device are tested only now and then. The game runs on one screen; the other shows the game's own
 map (captured from a hidden second copy of the game) or the game's logo.
 User docs live in `wiki/` (published to the GitHub wiki by
 `.github/workflows/wiki.yml` when `main` moves, i.e. at release time; edit
 the pages there for user-visible changes, never the wiki directly); the
 README is the overview and build guide; CHANGELOG.md the history.
 
-The owner (kyannon) tests every build on real hardware and reports back
+The owner (kyannon) tests every build on real hardware (the RG DS Plus on
+BananaOS) and reports back
 with photos and screenshots; nothing ships untested on the device.
 
 ## Philosophy
@@ -736,6 +739,17 @@ release zip, which replaces the main install.
 
 ## Device facts
 
+- **Hardware support is written down as rules** (`docs/HARDWARE.md`, HW-n;
+  the player-facing list is `wiki/Supported-hardware.md`), as games' are in
+  `docs/games/`. Work for a device (an issue labelled `hardware-support`, a
+  device in a bug report, a new system in launch.sh) adds or updates its HW
+  rule and its wiki row in the same branch, and marks the code it adds with
+  the rule (`/* HW-7 */`). Before changing code a rule names (grep the page
+  for the file or function), read the rule, keep it true, and list the rules
+  touched in the commit message. The wiki's "Last tested" changes only when
+  someone runs that version on the device, never at release time on its own,
+  except the RG DS Plus on BananaOS row (HW-1, the primary test environment,
+  tested on every build): the release moves it to the new version.
 - ROCKNIX on the RG DS Plus, sway compositor; the app spans both screens
   with one window ("fullscreen global"). Face buttons arrive by position:
   SDL "B" is the right button (GBA A), "A" the bottom, "X" the top, "Y" the

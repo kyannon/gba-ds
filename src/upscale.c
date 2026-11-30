@@ -60,12 +60,18 @@ static const struct {
  * the heavy ones are for stronger devices, greyed out where they can't hold
  * full speed). On a GPU in neither list they're allowed, with a warning. */
 static const char* const tooWeak[] = {
-	"Mali-G52", /* RG DS Plus (BananaOS, Panfrost), Nov 26, 2026: MMPX and xBR-lv3
+	"Mali-G52", /* HW-15: RG DS Plus (BananaOS, Panfrost), Nov 26, 2026: MMPX and xBR-lv3
 	             * about 200 ms a frame, OmniScale about 60; xBR-lv2 about 40 fps
 	             * even in a light game (Ninja Five-O) */
 };
-/* GPUs they were tried on at full speed (none yet) */
-static const char* const triedFine[] = { NULL };
+/* GPUs they were tried on at full speed: no warning there */
+static const char* const triedFine[] = {
+	/* HW-17: Snapdragon 8 Elite Gen 5 (Lenovo Legion Y700 Gen 5), every heavy filter at
+	 * full speed, its owner's report (issue #84, Nov 2026). Qualcomm's driver says
+	 * "Adreno (TM) 840", Mesa's "Adreno 840"-like names: both are matched. */
+	"Adreno (TM) 840",
+	"Adreno 840",
+};
 
 static int gpu_class(const char* gpu) {
 	if (!gpu || !*gpu) return 0;
