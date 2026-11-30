@@ -34,23 +34,28 @@ works and where*.
 
 ## The owner's device
 
-### HW-1: Anbernic RG DS Plus on ROCKNIX (the reference device)
+### HW-1: Anbernic RG DS Plus on BananaOS (the reference device)
 
-Two 1024x768 screens, the bottom a touchscreen; Mali-G52 GPU (HW-15).
-Everything is tested here first; the other rules must not change what it does.
+Two 1024x768 screens, the bottom a touchscreen; Mali-G52 GPU (HW-15). The
+owner plays and tests every build here (since v1.4 at the latest); the other
+rules must not change what it does. BananaOS also runs on the RG DS.
 
-- `dist/screens.sh` (run by launch.sh): powers DSI-1 (stock ROCKNIX keeps it
-  off), places it right of DSI-2, maps touch to the whole layout, puts it all
-  back on exit; its `"Anbernic RG DS" | "Anbernic RG DS Plus"` case (also
-  HW-2). CLAUDE.md, "Device facts".
-- `dist/launch.sh`: services that get in the way and the system's clocks while
-  GBA DS runs (issue #50); Performance setting (`clocks.c`).
-- `ui.c` `knownDevices[]`: its screens' sizes and diagonals (`docs/devices.csv`),
-  for `screen_match = size`.
+- `dist/launch.sh`, the `/etc/banana` branch: KMSDRM with a window per panel
+  (`SDL_KMSDRM_FIRST`, `--touch-map=screen`), backlight back on, Banana's
+  paths, `.srm` saves in `/data/saves/gba` (CLAUDE.md, "Device facts").
+  `GBADS_BANANA_VIDEO=evdev / offscreen` are the slow fallbacks.
+- `dist/gamecontrollerdb.txt`: `retrogame_joypad` (Banana ships no SDL
+  mapping).
+- `esinteg.c` `banana_*` and `dist/banana-play.sh`: Banana's GBA list; `ra.c`
+  libcurl fallback (no curl program); second SD card's `roms/gba` (v1.5.1).
+- Performance: Banana sets its own clocks (`clocks.c`; the setting is hidden
+  there).
+- `ui.c` `knownDevices[]`: its screens' sizes and diagonals
+  (`docs/devices.csv`), for `screen_match = size`.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as
   haptic (`ui.c`, issue #83).
-- Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
-- *Tested:* every build, by the owner.
+- Known issue: unsupported games play without Banana's own second screen.
+- *Tested:* every build, by the owner (v1.7). A player, issue #61 (Nov 19).
 
 ### HW-5: Anbernic RG DS Plus on Android (GammaOS)
 
@@ -65,9 +70,24 @@ Everything is tested here first; the other rules must not change what it does.
   "Launching from GammaOS"; `wiki/Launching-from-Android-frontends.md`).
 - Swap interval 1 is never used on the Presentation surface (the BLAST buffer
   hang, `docs/ANDROID.md`); `pin_cores` off by default (no gain measured).
-- *Tested:* every build, by the owner.
+- *Tested:* by the owner (how often: to confirm).
 
 ## Other systems on the RG DS family
+
+### HW-3: Anbernic RG DS Plus on ROCKNIX / ROCKNIXDS
+
+The system GBA DS was first built for (and the zip's name and paths still
+assume), but not the one the owner tests on since v1.4.
+
+- `dist/screens.sh` (run by launch.sh): powers DSI-1 (stock ROCKNIX keeps it
+  off), places it right of DSI-2, maps touch to the whole layout, puts it all
+  back on exit; its `"Anbernic RG DS" | "Anbernic RG DS Plus"` case (also
+  HW-2). CLAUDE.md, "Device facts".
+- `dist/launch.sh`: services that get in the way and the system's clocks while
+  GBA DS runs (issue #50); Performance setting (`clocks.c`).
+- Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
+- *Tested:* a player on ROCKNIXDS, v1.2.1 (issue #1, Oct 22, 2026); the owner
+  before moving to BananaOS. Nothing recent: a confirmation is wanted.
 
 ### HW-2: Anbernic RG DS on ROCKNIX / ROCKNIXDS
 
@@ -75,7 +95,7 @@ Two 640x480 screens.
 
 - `ui.c`: `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS` = 1, since under sway with
   both panels the window may never get focus (issue #45).
-- `screens.sh`: the same case as HW-1.
+- `screens.sh`: the same case as HW-3.
 - 640x480 is the smallest layout the menus are made for (`ui.c`
   `list_part_fits`, library.c's unrounded units: 2.67 to a GBA pixel at Full
   Width).
@@ -83,19 +103,6 @@ Two 640x480 screens.
   issue #74).
 - *Tested:* a player, v1.5.3 (issue #50, Nov 16, 2026); ROCKNIXDS, issue #74
   (Nov 22, version not given).
-
-### HW-3: BananaOS (RG DS, RG DS Plus)
-
-- `dist/launch.sh`, the `/etc/banana` branch: KMSDRM with a window per panel
-  (`SDL_KMSDRM_FIRST`, `--touch-map=screen`), backlight back on, Banana's
-  paths, `.srm` saves in `/data/saves/gba` (CLAUDE.md, "Device facts").
-- `dist/gamecontrollerdb.txt`: `retrogame_joypad` (Banana ships no SDL
-  mapping).
-- `esinteg.c` `banana_*`: Banana's GBA list; `ra.c` libcurl fallback; second
-  SD card's `roms/gba` (v1.5.1).
-- Known issue: unsupported games play without Banana's own second screen.
-- *Tested:* the owner (filters measured, Nov 26, 2026: v1.6.4); a player
-  (issue #61, Nov 19).
 
 ### HW-4: RG DS Plus on Anbernic's Stock Linux OS (experimental)
 
@@ -191,8 +198,9 @@ One Android display spanned over two screens with a hinge.
 - One display layouts (issue #84), the game list keeping both screens (issue
   #108), Rotation (issue #60, `rotation.cfg`, `ROW_ROTATION` only when
   `android_one_display()`), Show FPS sized to the screen (issue #117).
-- *Tested:* a player, Lenovo Legion Y700 Gen 5 (issues #84, #108, #117; last
-  report Nov 28, 2026, on v1.6.5 or v1.6.6: confirm).
+- *Tested:* a player, Lenovo Legion Y700 Gen 5 (Snapdragon 8 Elite Gen 5,
+  Adreno 840; issues #84, #108, #117; last report Nov 28, 2026, on v1.6.5 or
+  v1.6.6: confirm). All the heavy scaling filters at full speed there (HW-15).
 
 ### HW-12: 8BitDo FlipPad
 
@@ -228,12 +236,19 @@ One Android display spanned over two screens with a hinge.
 
 ## GPUs
 
-### HW-15: Mali-G52 (RG DS Plus, all systems)
+### HW-15: Mali-G52 (RG DS Plus, every system)
 
 - `upscale.c` `tooWeak[]`: the heavy scaling filters (MMPX, xBR-lv2 / lv3,
   OmniScale) shown greyed and drawn as Sharp (issue #89). `triedFine[]` is
   empty; any other GPU runs them with a warning. `GBADS_GPU=NAME` tests it.
 - *Tested:* the owner, BananaOS (Panfrost), Nov 26, 2026.
+
+### HW-17: Adreno 840 (Snapdragon 8 Elite Gen 5)
+
+- Every heavy scaling filter runs at full speed: confirmed by the Lenovo
+  Legion Y700 Gen 5's owner (issue #84, Nov 2026). Not yet in `upscale.c`
+  `triedFine[]`, so the filters still show the "not tried" warning there.
+- *Tested:* a player, Lenovo Legion Y700 Gen 5.
 
 ## Adding a device
 
