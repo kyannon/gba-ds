@@ -27,7 +27,9 @@ works and where*.
   runs that version on the device: the owner, a player on an issue, or a
   pull request's author. Never bump it at release time on its own. Record the
   evidence (issue, comment date, build) in the rule's *Tested* line.
-- **Status words** (wiki): *Tested on every build* (the owner's device),
+- **Status words** (wiki): *Tested on every build* (only the RG DS Plus on
+  BananaOS, the primary test environment), *Tested now and then* (the owner's
+  RG DS Plus on another system),
   *Confirmed by a player* (a player ran it and said it works), *Should work*
   (code exists, nobody has confirmed it), *In progress* (on a branch, not
   released), *Known problems* (open issue).
@@ -70,7 +72,7 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   "Launching from GammaOS"; `wiki/Launching-from-Android-frontends.md`).
 - Swap interval 1 is never used on the Presentation surface (the BLAST buffer
   hang, `docs/ANDROID.md`); `pin_cores` off by default (no gain measured).
-- *Tested:* by the owner (how often: to confirm).
+- *Tested:* now and then, by the owner (not every build).
 
 ## Other systems on the RG DS family
 
@@ -86,8 +88,8 @@ assume), but not the one the owner tests on since v1.4.
 - `dist/launch.sh`: services that get in the way and the system's clocks while
   GBA DS runs (issue #50); Performance setting (`clocks.c`).
 - Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
-- *Tested:* a player on ROCKNIXDS, v1.2.1 (issue #1, Oct 22, 2026); the owner
-  before moving to BananaOS. Nothing recent: a confirmation is wanted.
+- *Tested:* now and then, by the owner (not every build); a player on
+  ROCKNIXDS, v1.2.1 (issue #1, Oct 22, 2026).
 
 ### HW-2: Anbernic RG DS on ROCKNIX / ROCKNIXDS
 
@@ -239,15 +241,18 @@ One Android display spanned over two screens with a hinge.
 ### HW-15: Mali-G52 (RG DS Plus, every system)
 
 - `upscale.c` `tooWeak[]`: the heavy scaling filters (MMPX, xBR-lv2 / lv3,
-  OmniScale) shown greyed and drawn as Sharp (issue #89). `triedFine[]` is
-  empty; any other GPU runs them with a warning. `GBADS_GPU=NAME` tests it.
+  OmniScale) shown greyed and drawn as Sharp (issue #89). `triedFine[]` lists
+  the chips they were tried on at full speed (HW-17); any other GPU runs them
+  with a warning. `GBADS_GPU=NAME` tests it.
 - *Tested:* the owner, BananaOS (Panfrost), Nov 26, 2026.
 
 ### HW-17: Adreno 840 (Snapdragon 8 Elite Gen 5)
 
 - Every heavy scaling filter runs at full speed: confirmed by the Lenovo
-  Legion Y700 Gen 5's owner (issue #84, Nov 2026). Not yet in `upscale.c`
-  `triedFine[]`, so the filters still show the "not tried" warning there.
+  Legion Y700 Gen 5's owner (issue #84, Nov 2026). In `upscale.c`
+  `triedFine[]` ("Adreno (TM) 840", Qualcomm's driver's name, and "Adreno 840"),
+  so the filters show no "not tried" warning there. `GBADS_GPU="Adreno (TM) 840"`
+  tests it.
 - *Tested:* a player, Lenovo Legion Y700 Gen 5.
 
 ## Adding a device

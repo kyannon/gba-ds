@@ -1,15 +1,18 @@
 # GBA DS: notes for Claude sessions
 
 GBA DS is a GBA emulator (libmgba) for dual-screen handhelds, built for the
-**Anbernic RG DS Plus on ROCKNIX** (two 1024x768 screens, the bottom one a
-touchscreen; the RG DS has two 640x480 ones). The game runs on one screen; the other shows the game's own
+**Anbernic RG DS Plus** (two 1024x768 screens, the bottom one a
+touchscreen; the RG DS has two 640x480 ones). **The primary test
+environment is the RG DS Plus on BananaOS**; ROCKNIX and Android (GammaOS)
+on the same device are tested only now and then. The game runs on one screen; the other shows the game's own
 map (captured from a hidden second copy of the game) or the game's logo.
 User docs live in `wiki/` (published to the GitHub wiki by
 `.github/workflows/wiki.yml` when `main` moves, i.e. at release time; edit
 the pages there for user-visible changes, never the wiki directly); the
 README is the overview and build guide; CHANGELOG.md the history.
 
-The owner (kyannon) tests every build on real hardware and reports back
+The owner (kyannon) tests every build on real hardware (the RG DS Plus on
+BananaOS) and reports back
 with photos and screenshots; nothing ships untested on the device.
 
 ## Philosophy
