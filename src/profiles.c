@@ -5915,6 +5915,9 @@ static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	m->headW = m->headH = 0;
 	emu_layers(e, 0x10);
 	mmbn4_set_down(e, pos, m->x0 + 40, m->y0 + 60); /* (a corner: nothing else there) */
+	/* (first the end of his arrival: just after a warp he's still the cyan
+	 * shape he arrives as, and doesn't turn; 60 frames were too few) */
+	for (int f = 0; f < 120; ++f) emu_frame_blind(e, 0);
 	for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
 	for (int f = 0; f < 20; ++f) emu_frame_blind(e, 0);
 	mmbn4_magenta(e);
@@ -5949,6 +5952,31 @@ static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 			m->head[r * 24 + c] = mmbn4_is_magenta(px) ? 0 : px | 0xFF000000;
 		}
 	m->headW = 24, m->headH = h, m->headDown = fy - top;
+}
+/* a screen's worth of the map around (tx, ty) with something never seen in it.
+ * spots: also where to stand to see the parts cut off, that is drawn pixels
+ * (a path) beside never-seen ones, up to n of them a little apart (the empty
+ * backdrop round the area's edges gives none); their number */
+static int mmbn4_unseen(const MmbnMap* m, int tx, int ty, int (*spots)[2], int n) {
+	int found = 0;
+	bool any = false;
+	for (int y = ty - GBA_H / 2; y < ty + GBA_H / 2; y += 4)
+		for (int x = tx - GBA_W / 2; x < tx + GBA_W / 2; x += 4) {
+			int px = x - m->x0, py = y - m->y0;
+			if (px < 0 || py < 0 || px >= m->w || py >= m->h || m->px[(size_t) py * m->w + px]) continue;
+			any = true;
+			for (int d = 0; d < 4 && found < n; ++d) {
+				int nx = px + (d == 0 ? 4 : d == 1 ? -4 : 0), ny = py + (d == 2 ? 4 : d == 3 ? -4 : 0);
+				if (nx < 0 || ny < 0 || nx >= m->w || ny >= m->h || m->px[(size_t) ny * m->w + nx] >> 24 != 0xFF) continue;
+				/* (further onto the path where it goes on: its edge may not be walkable) */
+				int fx = px + (nx - px) * 6, fy = py + (ny - py) * 6;
+				if (fx >= 0 && fy >= 0 && fx < m->w && fy < m->h && m->px[(size_t) fy * m->w + fx] >> 24 == 0xFF) nx = fx, ny = fy;
+				bool near = false;
+				for (int k = 0; k < found && !near; ++k) near = abs(spots[k][0] - (nx + m->x0)) < 48 && abs(spots[k][1] - (ny + m->y0)) < 32;
+				if (!near) spots[found][0] = nx + m->x0, spots[found][1] = ny + m->y0, ++found;
+			}
+		}
+	return n ? found : any;
 }
 static void* mmbn4_worker(void* arg) {
 	(void) arg;
@@ -5988,28 +6016,42 @@ static void* mmbn4_worker(void* arg) {
 		if (drawn && clear) layers |= 1u << L;
 	}
 	if (!layers && !work_stopping(&mmbn4Work) && (why = "nothing drawn")) goto out;
+	/* a second pass over the screens with something never seen: set down a
+	 * little way off. The game puts him back where he stood when a spot isn't
+	 * free (off the paths, or a Navi there: it varies with the moment), so a
+	 * screen can be missed from both (arriving back in ACDC Area from Lan's
+	 * homepage left paths cut off, a third of it black); then on the path
+	 * beside each part still cut off, a few at most */
+	enum { MMBN4_SPOTS = 6 };
 	for (int pass = 0; pass < 2 && !work_stopping(&mmbn4Work); ++pass)
 		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !work_stopping(&mmbn4Work); ty0 += GBA_H - 8)
 			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !work_stopping(&mmbn4Work); tx0 += GBA_W - 8) {
 				int tx = tx0 < X0 + W - GBA_W / 2 ? tx0 : X0 + W - GBA_W / 2, ty = ty0 < Y0 + H - GBA_H / 2 ? ty0 : Y0 + H - GBA_H / 2;
-				if (pass) {
-					bool need = false;
-					for (int y = ty - GBA_H / 2; y < ty + GBA_H / 2 && !need; y += 4)
-						for (int x = tx - GBA_W / 2; x < tx + GBA_W / 2 && !need; x += 4)
-							need = x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H && !m->px[(size_t) (y - Y0) * W + x - X0];
-					if (!need) continue;
-					tx += 24, ty += 16;
-				}
-				if (!mmbn4_look(e, area, pos, tx, ty, layers, &cx, &cy)) continue;
-				for (int sy = 0; sy < GBA_H; ++sy) {
-					int py = cy - GBA_H / 2 + sy - Y0;
-					if (py < 0 || py >= H) continue;
-					for (int sx = 0; sx < GBA_W; ++sx) {
-						int qx = cx - GBA_W / 2 + sx - X0;
-						if (qx < 0 || qx >= W) continue;
-						uint32_t c = e->fb[sy * GBA_W + sx] & 0xFFFFFF;
-						m->px[(size_t) py * W + qx] = mmbn4_is_magenta(c) ? 0xFE000000 : c | 0xFF000000;
-					}
+				int spots[MMBN4_SPOTS][2], nSpots = 0, next = 0, rounds = 0;
+				for (int t = 0; !work_stopping(&mmbn4Work); ++t) {
+					int lx = tx, ly = ty;
+					if (pass && t == 0) {
+						if (!mmbn4_unseen(m, tx, ty, NULL, 0)) break;
+						lx += 24, ly += 16;
+					} else if (pass) {
+						if (next == nSpots) {
+							/* (again from what's still cut off: two rounds at most) */
+							if (++rounds > 2 || !(nSpots = mmbn4_unseen(m, tx, ty, spots, MMBN4_SPOTS))) break;
+							next = 0;
+						}
+						lx = spots[next][0], ly = spots[next][1], ++next;
+					} else if (t) break;
+					if (mmbn4_look(e, area, pos, lx, ly, layers, &cx, &cy))
+						for (int sy = 0; sy < GBA_H; ++sy) {
+							int py = cy - GBA_H / 2 + sy - Y0;
+							if (py < 0 || py >= H) continue;
+							for (int sx = 0; sx < GBA_W; ++sx) {
+								int qx = cx - GBA_W / 2 + sx - X0;
+								if (qx < 0 || qx >= W) continue;
+								uint32_t c = e->fb[sy * GBA_W + sx] & 0xFFFFFF;
+								m->px[(size_t) py * W + qx] = mmbn4_is_magenta(c) ? 0xFE000000 : c | 0xFF000000;
+							}
+						}
 				}
 			}
 	emu_layers(e, 0x1F);
