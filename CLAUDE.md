@@ -730,6 +730,15 @@ release zip, which replaces the main install.
 
 ## Device facts
 
+- **Hardware support is written down as rules** (`docs/HARDWARE.md`, HW-n;
+  the player-facing list is `wiki/Supported-hardware.md`), as games' are in
+  `docs/games/`. Work for a device (an issue labelled `hardware-support`, a
+  device in a bug report, a new system in launch.sh) adds or updates its HW
+  rule and its wiki row in the same branch, and marks the code it adds with
+  the rule (`/* HW-7 */`). Before changing code a rule names (grep the page
+  for the file or function), read the rule, keep it true, and list the rules
+  touched in the commit message. The wiki's "Last tested" changes only when
+  someone runs that version on the device, never at release time on its own.
 - ROCKNIX on the RG DS Plus, sway compositor; the app spans both screens
   with one window ("fullscreen global"). Face buttons arrive by position:
   SDL "B" is the right button (GBA A), "A" the bottom, "X" the top, "Y" the
