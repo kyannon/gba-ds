@@ -26,6 +26,8 @@
 #include "stb_image_write.h"
 #pragma GCC diagnostic pop
 
+#include "logo_prints.h" /* (tools/make_logo_prints.py) */
+
 enum { NLAYERS = 5 }; /* bg0-3, obj */
 static volatile bool cancelAll;
 /* The queue's job running is called off (logo_yield: a game is starting
@@ -73,6 +75,39 @@ bool logo_failed(const char* outPng) {
 	line[strcspn(line, "\r\n")] = 0;
 	return !strcmp(line, GBADS_VERSION);
 }
+/* The ROM files whose logo wasn't like the release's (GEN-24), so they aren't tried again at
+ * every start: <outPng>.unlike, a line each, "VERSION<TAB>SIZE<TAB>MTIME<TAB>PATH" (the file
+ * changed, or a new version: tried once more). */
+static bool unlike_key(const char* romPath, char* key, size_t n) {
+	struct stat st;
+	if (stat(romPath, &st) != 0) return false;
+	snprintf(key, n, "%s\t%lld\t%lld\t%s", GBADS_VERSION, (long long) st.st_size, (long long) st.st_mtime, romPath);
+	return true;
+}
+static bool unlike_marked(const char* outPng, const char* romPath) {
+	char path[1100], key[1300], line[1300];
+	if (!unlike_key(romPath, key, sizeof(key))) return false;
+	snprintf(path, sizeof(path), "%s.unlike", outPng);
+	FILE* f = fopen(path, "r");
+	if (!f) return false;
+	bool found = false;
+	while (!found && fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		found = !strcmp(line, key);
+	}
+	fclose(f);
+	return found;
+}
+static void unlike_mark(const char* outPng, const char* romPath) {
+	char path[1100], key[1300];
+	if (unlike_marked(outPng, romPath) || !unlike_key(romPath, key, sizeof(key))) return;
+	snprintf(path, sizeof(path), "%s.unlike", outPng);
+	FILE* f = fopen(path, "a");
+	if (!f) return;
+	fprintf(f, "%s\n", key);
+	fclose(f);
+}
+
 static void failed_mark(const char* outPng, bool failed) {
 	char path[1100];
 	failed_path(outPng, path, sizeof(path));
@@ -84,6 +119,57 @@ static void failed_mark(const char* outPng, bool failed) {
 	if (!f) return;
 	fprintf(f, "%s\n", GBADS_VERSION);
 	fclose(f);
+}
+
+/* ------------------------------------------------------------ prints (GEN-24) */
+
+enum { PRINT_GX = 16, PRINT_GY = 8 };
+
+/* A logo's print, as tools/make_logo_prints.py makes them (keep the two in step): over a
+ * PRINT_GX x PRINT_GY grid of its box, each cell's share of opaque pixels and its mean
+ * brightness, transparent pixels counting as black. rgba: R, G, B, A bytes. */
+static void print_of(const uint8_t* rgba, int w, int h, unsigned char* cell) {
+	for (int cy = 0; cy < PRINT_GY; ++cy) {
+		int y0 = cy * h / PRINT_GY, y1 = (cy + 1) * h / PRINT_GY;
+		if (y1 < y0 + 1) y1 = y0 + 1;
+		if (y1 > h) y1 = h;
+		for (int cx = 0; cx < PRINT_GX; ++cx) {
+			int x0 = cx * w / PRINT_GX, x1 = (cx + 1) * w / PRINT_GX;
+			if (x1 < x0 + 1) x1 = x0 + 1;
+			if (x1 > w) x1 = w;
+			long n = 0, op = 0, lum = 0;
+			for (int y = y0; y < y1; ++y) {
+				for (int x = x0; x < x1; ++x) {
+					const uint8_t* p = &rgba[((size_t) y * w + x) * 4];
+					++n;
+					if (p[3] >= 128) ++op, lum += (p[0] * 77 + p[1] * 150 + p[2] * 29) >> 8;
+				}
+			}
+			cell[(cy * PRINT_GX + cx) * 2] = (unsigned char) (n ? op * 255 / n : 0);
+			cell[(cy * PRINT_GX + cx) * 2 + 1] = (unsigned char) (n ? lum / n : 0);
+		}
+	}
+}
+
+int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, int* dist) {
+	const LogoPrint* lp = NULL;
+	for (size_t i = 0; i < sizeof(logoPrints) / sizeof(logoPrints[0]) && !lp; ++i) {
+		if (!strncmp(logoPrints[i].code, gameCode, 4)) lp = &logoPrints[i];
+	}
+	if (dist) *dist = 0;
+	if (!lp || !rgba || w <= 0 || h <= 0) return -1;
+	unsigned char cell[sizeof(lp->cell)];
+	print_of(rgba, w, h, cell);
+	long sum = 0;
+	for (size_t i = 0; i < sizeof(cell); ++i) sum += abs((int) cell[i] - (int) lp->cell[i]);
+	/* (in thousandths of the most two prints can differ by) */
+	int d = (int) (sum * 1000 / ((long) sizeof(cell) * 255));
+	if (dist) *dist = d;
+	/* Alike: within a tenth of the release's size each way, and of its print. Regions of
+	 * one game differ by up to about 0.09 (another language's subtitle), different games
+	 * by about 0.29 (median, the fixtures' 221 releases, Nov 28, 2026). */
+	bool sizeOk = abs(w - lp->w) * 10 <= lp->w && abs(h - lp->h) * 10 <= lp->h;
+	return sizeOk && d <= LOGO_PRINT_NEAR;
 }
 
 /* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known
@@ -98,14 +184,19 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	bool opened = emu_open(&e, romPath, NULL, false);
 	if (p->logoPerRom) emu_open_unpatched(false);
 	if (!opened) return false;
-	/* this ROM file's recipe (a romhack's own, by its CRC32), and for a game
-	 * whose logos are per ROM file, never a patched copy's (a patched game
-	 * is the base game: it uses the base's logo, from the unpatched file) */
-	const LogoSpec* L = profile_logo_spec(p, e.fileCrc);
+	/* this ROM's recipe (a romhack's own, by its CRC32 as played: the file's
+	 * for a game whose logos are per ROM file, which never uses a patched
+	 * copy (a patched game is the base game: it uses the base's logo, from
+	 * the unpatched file)) */
+	const LogoSpec* L = profile_logo_spec(p, e.romCrc);
 	if ((!L->wait && !L->steps[0].frames) || (p->logoPerRom && e.romCrc != e.fileCrc)) {
 		emu_close(&e);
 		return false;
 	}
+	/* the release's logo from a ROM that's no known dump: checked against the release's
+	 * print before it's kept (GEN-24) */
+	bool unknownRom = want && !*want && !p->logoPerRom && profile_dump(gameCode, e.romCrc, NULL) == DUMP_MODIFIED;
+	uint32_t romCrc = e.romCrc;
 	if (want && !p->logoPerRom && (*want ? e.romCrc != *want : profile_known_mod(gameCode, e.romCrc))) {
 		fprintf(stderr, "logo: %s is CRC32 %08x as played, not the ROM %s is for\n", romPath, e.romCrc, outPng);
 		emu_close(&e);
@@ -383,6 +474,24 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 				o[3] = opaque[i] ? 255 : 0;
 			}
 		}
+		int dist = 0, like = rgba ? logo_print_check(gameCode, rgba, w, h, &dist) : -1;
+		if (!want && like >= 0) /* (the harness: says how it compares, for the logo cases) */
+			fprintf(stderr, "logo print: %s (%d.%03d)\n", like ? "like" : "unlike", dist / 1000, dist % 1000);
+		if (unknownRom && like == 0) {
+			/* The release's logo from a ROM GBA DS doesn't know, not like the release's
+			 * (GEN-24): not kept; the game's name meanwhile, and this ROM file isn't
+			 * tried again by this version */
+			fprintf(stderr, "logo: %s from %s (CRC32 %08x, not a known dump) is %dx%d, not like the release's logo "
+			                "(print %d.%03d off): not kept\n",
+			        gameCode, romPath, romCrc, w, h, dist / 1000, dist % 1000);
+			unlike_mark(outPng, romPath);
+			free(rgba);
+			free(back);
+			free(fg);
+			free(opaque);
+			free(inMask);
+			return false;
+		}
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
@@ -532,7 +641,7 @@ static void enqueue(const char* romPath, const char* gameCode, uint32_t crc, con
 	 * apply there) */
 	char key[2100];
 	snprintf(key, sizeof(key), "%s%s|%s", paused ? "game:" : "", outPng, romPath);
-	if (logo_failed(outPng) || tried_before(key)) {
+	if (logo_failed(outPng) || (!crc && unlike_marked(outPng, romPath)) || tried_before(key)) {
 		pthread_mutex_unlock(&qlock);
 		return;
 	}

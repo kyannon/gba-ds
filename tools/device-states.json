@@ -1416,6 +1416,171 @@
      "Japan: the Boo room, the HUD on the second screen (MPL-2)"
     ]
    }
+  },
+  "pokemon-pinball": {
+   "Pokemon Pinball - Ruby & Sapphire (USA)": {
+    "9": ["us-ruby-catch-ball-save.ss", "Ruby, catch mode with the ball saver on: the ball drains a few seconds in, then BALL SAVE on the bottom screen over the flippers with Latios holding the ball in front of the banner, not behind it (PP-10, new in v1.6.6); the catch timer stays whole on the top screen"]
+   },
+   "Pokemon Pinball - Ruby & Sapphire PLUS v1.1.6 (callumsmile)": {
+    "1": ["plus-title.ss", "PLUS's title: its own PLUS logo at half strength on the other screen, the whole of it, nothing cut off at the bottom (PP-4, PP-16)"],
+    "2": ["plus-field-select.ss", "The field select: the PLUS logo on the other screen (PP-4, PP-16)"],
+    "3": ["plus-sapphire-start.ss", "Sapphire just picked: the opening sweep with the logo below, then the table over both screens, live, the score bar on the game screen (PP-1, PP-16)"],
+    "4": ["plus-ruby-top.ss", "Ruby, the camera at the top: the ball falls to the flippers and the table carries on across both screens, no jump or seam (PP-1, PP-16)"],
+    "5": ["plus-ruby-bottom.ss", "Ruby, loaded with the camera at the bottom: the table over both screens, its upper part on the top one (PP-1, PP-16)"],
+    "6": ["plus-ruby-pause.ss", "Paused on Ruby: the game's whole screen on the bottom one (PP-11). Down to POKeNAV and A: the PokeNav fills the game screen, the logo on the other (PP-4). Back out and unpause: the table over both screens again (PP-16)"],
+    "7": ["plus-ruby-jirachi.ss", "Ruby, Jirachi's catch mode: Jirachi flies about over the table, in the right place on both screens, not doubled or cut at the hinge (PP-16: PLUS's moved Jirachi)"],
+    "8": ["plus-ruby-evolution.ss", "Ruby, EVO's items collected, the ball in the centre hole: the EVOLUTION banners, then the evolved Pokemon, the table over both screens (PP-16)"],
+    "9": ["plus-bonus-kecleon.ss", "The Kecleon bonus stage: one screen, the logo on the other (bonus stages on one screen are intended)"]
+   }
+  },
+  "mega-man-battle-network-4": {
+   "Mega Man - Battle Network 4 - Red Sun (USA)": {
+    "1": ["us-room.ss", "MMBN4-2: Lan's room (your GameShark save 22565). Second screen: the MegaMan screen (1250/1250, buster LV 1) with ZENNY 158070z and BUG FRAG 3 below it, no green arrow at its right edge."],
+    "2": ["us-endgame-dome.ss", "MMBN4-2: the endgame save (4752) in the tournament's dome. 780/780, buster LV 5, the six soul emblems round MegaMan, 82320z, 12 bug frags."],
+    "3": ["us-shop.ss", "MMBN4-2, MMBN4-3: a shop (save 4429): the status (180/180, 12900z). Talk to the chip trader or the shopkeeper: the picture stays as it is."],
+    "4": ["us-net.ss", "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."],
+    "5": ["us-acdc-primed.ss", "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."],
+    "6": ["us-battle-custom.ss", "MMBN4-4: a battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
+    "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
+    "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
+   },
+   "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console)": {
+    "1": ["us-room.ss", "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."],
+    "2": ["us-net-acdc2.ss", "MMBN4-6: the area beyond ACDC Area: its maze of paths as the map, following MegaMan as he walks."],
+    "3": ["us-net-homepage.ss", "MMBN4-6: a friend's homepage (the shogi one): its floor and maze as the map, the patterned backdrop left out."]
+   },
+   "Mega Man - Battle Network 4 - Blue Moon (USA)": {
+    "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
+    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."]
+   },
+   "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
+    "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
+   },
+   "Megaman - Battle Network 4 - Red Sun (Europe)": {
+    "1": ["eu-room.ss", "MMBN4-2: your Red Sun save in Europe's release: as the USA's slot 1. Title: Europe's own lettering."],
+    "2": ["eu-net.ss", "MMBN4-6: Lan's PC on the net: the map, as the USA's."]
+   },
+   "Megaman - Battle Network 4 - Red Sun (Europe) (Virtual Console)": {
+    "1": ["eu-room.ss", "MMBN4-2: as the cartridge's slot 1."]
+   },
+   "Megaman - Battle Network 4 - Blue Moon (Europe)": {
+    "1": ["eu-blue-room.ss", "MMBN4-2: a new game: the purple status. Title: Europe's Blue Moon lettering."]
+   },
+   "Megaman - Battle Network 4 - Blue Moon (Europe) (Virtual Console)": {
+    "1": ["eu-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
+   },
+   "Rockman EXE 4 - Tournament Red Sun (Japan)": {
+    "1": ["jp-room.ss", "MMBN4-2: a new game: ROCKMAN's screen with ZENNY and BUG PIECE. Title: the Japanese logo with its emblem ring."]
+   },
+   "Rockman EXE 4 - Tournament Red Sun (Japan) (Rev 1)": {
+    "1": ["jp-rev1-room.ss", "MMBN4-2: Rev 1, a new game: as above."]
+   },
+   "Rockman EXE 4 - Tournament Blue Moon (Japan)": {
+    "1": ["jp-blue-room.ss", "MMBN4-2: a new game: the purple ROCKMAN screen. Title: the Blue Moon Japanese logo."]
+   }
+  },
+  "car-battler-joe": {
+   "Car Battler Joe (USA)": {
+    "1": ["us-title.ss", "The title: the CAR BATTLER JOE logo on the other screen at half strength on dark grey, cut cleanly from the title picture: no Joe, no fist over the R, no stars or PRESS START (CBJ-1, CBJ-2)"],
+    "2": ["us-town.ss", "Joe in his home town, free to walk: within a second or two the Machine window (Panther, its parts, three empty weapon slots, MaxHP 155) on its own, then after five seconds the Player window with the 0G money box above its right end, turning every five seconds; no menu list, cursor or G-COM box. Walk about: the game screen is untouched. With the contextual toggle on, HOME + A turns the windows by hand (CBJ-3, CBJ-4, CBJ-8)"],
+    "3": ["us-menu.ss", "The START menu open in the game: the two windows turn as in slot 2, the money box still above the Player window though the menu shows it too (CBJ-7)"],
+    "4": ["us-status-player.ss", "The game's own Player window open: only the Machine window on the other screen, not turning. Press B until the menu is closed: both windows again at once (CBJ-7)"],
+    "5": ["us-status-machine.ss", "The game's own Machine window open: only the Player window on the other screen, with the money box above it (CBJ-7)"],
+    "6": ["us-talk.ss", "A conversation with G-COM: load slot 2 first and wait for the windows, then this slot: the windows stay and keep turning. Loaded straight after starting the game, the logo (CBJ-6)"],
+    "7": ["us-battle.ss", "The opening battle: no logo; HP and SP centred at the top of the other screen, the radar twice as big in the middle below them, clear of the bars. The green arrow pointing at the enemy off screen stays on the game screen, also when it's in the radar's corner, and never shows on the radar; the radar's own dots for enemies in range do (CBJ-5, CBJ-8)"],
+    "8": ["us-battle-message.ss", "The opening battle with a message up: load slot 7 first, then this one: the last radar and meters picture stays while the message is on the game screen (here with the enemy's two dots on the radar) (CBJ-5)"],
+    "9": ["us-practice.ss", "The first driving practice (A to drive, the D-pad to steer): HP (full) and SP at the top of the other screen, the radar 2x below; the white guide arrows and the flag boxes stay on the game screen, and where the radar used to be on the game screen the flag boxes now show whole (in the game they pass under the radar). If anything still looks drawn in the wrong order, a photo or a State Saver state please (CBJ-5)"]
+   },
+   "Gekitou! Car Battler Go!! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: its own lettering (激闘! カーバトラー GO!! with the badge, down to its tip), without Joe's fist or the スタートボタン line (CBJ-1, CBJ-2)"],
+    "2": ["jp-town.ss", "Japan, on foot: the Machine window alone, then the Player window with the money box above it (which has its own bottom edge in this release) (CBJ-3)"],
+    "3": ["jp-menu.ss", "Japan, the START menu open: both windows, the money box above the Player window all the same (CBJ-7)"],
+    "4": ["jp-status-player.ss", "Japan, the game's own Player window open: the Machine window alone (CBJ-7)"],
+    "5": ["jp-status-machine.ss", "Japan, the game's own Machine window open: the Player window alone, with the money box (CBJ-7)"],
+    "6": ["jp-battle.ss", "Japan, the opening battle: HP and SP at the top of the other screen, the radar 2x below, no logo (CBJ-5)"]
+   }
+  },
+  "mega-man-battle-network-3": {
+   "Mega Man - Battle Network 3 - Blue Version (USA)": {
+    "1": ["us-title.ss", "MMBN3-1: the title: the logo (MEGAMAN BATTLE NETWORK with its emblem, 3 and BLUE with the band behind them), without the blue streaks, PRESS START or the copyright lines."],
+    "2": ["us-newgame.ss", "MMBN3-2: a new game, Lan in his room: within a second, the PET's MegaMan screen (MEGAMAN at the top, his HP, NormStyl, the MEGA BUSTER box) with the ZENNY and BUG FRAG boxes side by side on the grid below; no NAVIGATOR box, no green arrow beside the MEGA BUSTER box. Open START's menu and the MegaMan screen in the game: the picture stays as it was (MMBN3-3)."],
+    "3": ["us-cheated.ss", "MMBN3-2: a save edited to 999999 zenny, 9999 bug frags and Charge level 25 (Lab Hall): the numbers drawn as the game draws them, nothing cut off."],
+    "4": ["us-net.ss", "MMBN3-6: MegaMan on Yoka 1: the area's map at a third of its size, on black, his head marking where he is; walk about: it follows him, stopping at the edges, his head never animating or turning. The game screen untouched."],
+    "5": ["us-endgame-net.ss", "MMBN3-6: Undernet 7 in an endgame save: its map, as in slot 4."],
+    "6": ["us-battle-custom.ss", "MMBN3-4: a random battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "7": ["us-dying.ss", "MMBN3-4, MMBN3-1: load slot 2 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
+    "8": ["us-winning.ss", "MMBN3-4, MMBN3-6: a battle on Yoka 1 about to be won (the viruses' HP at 0): press A through the results; back on the net, the area's map is made again."]
+   },
+   "Mega Man - Battle Network 3 - Blue Version (USA) (Virtual Console)": {
+    "1": ["us-vc-net.ss", "MMBN3-6: Blue's Wii U Virtual Console release on Yoka 1: the area's map, as on the cartridge."]
+   },
+   "Mega Man - Battle Network 3 - White Version (USA)": {
+    "1": ["wh-newgame.ss", "MMBN3-2: White, a new game: the MegaMan screen with ZENNY and BUG FRAG, in White's blue PET colours; the logo (seen on the title) says WHITE on grey streaks (MMBN3-1)."],
+    "2": ["wh-net.ss", "MMBN3-6: White on Yoka 1: the area's map."]
+   },
+   "Mega Man - Battle Network 3 - White Version (USA) (Virtual Console)": {
+    "1": ["wh-vc-net.ss", "MMBN3-6: White's Wii U Virtual Console release on Yoka 1: the area's map."]
+   },
+   "Megaman - Battle Network 3 - Blue Version (Europe)": {
+    "1": ["eu-newgame.ss", "MMBN3-2: Blue (Europe), a new game: the MegaMan screen with ZENNY and BUG FRAG."],
+    "2": ["eu-net.ss", "MMBN3-6: Blue (Europe) on Yoka 1: the area's map."]
+   },
+   "Megaman - Battle Network 3 - Blue Version (Europe) (Virtual Console)": {
+    "1": ["eu-vc-net.ss", "MMBN3-6: Blue (Europe)'s Virtual Console release on Yoka 1: the area's map."]
+   },
+   "Megaman - Battle Network 3 - White Version (Europe)": {
+    "1": ["euw-newgame.ss", "MMBN3-2: White (Europe), a new game: the MegaMan screen in White's blue PET colours."],
+    "2": ["euw-net.ss", "MMBN3-6: White (Europe) on Yoka 1: the area's map."]
+   },
+   "Megaman - Battle Network 3 - White Version (Europe) (Virtual Console)": {
+    "1": ["euw-vc-net.ss", "MMBN3-6: White (Europe)'s Virtual Console release on Yoka 1: the area's map."]
+   },
+   "Battle Network - Rockman EXE 3 (Japan)": {
+    "1": ["jp-newgame.ss", "MMBN3-2: Rockman EXE 3, a new game: the ROCKMAN screen with ZENNY and BUG PIECE, in White's blue PET colours; its logo (title) is バトルネットワーク ロックマン エグゼ 3 (MMBN3-1)."]
+   },
+   "Battle Network - Rockman EXE 3 (Japan) (Rev 1)": {
+    "1": ["jp-rev1-newgame.ss", "MMBN3-2: Rockman EXE 3 Rev 1, a new game: its status, as on slot 1 of the first release."]
+   },
+   "Battle Network - Rockman EXE 3 - Black (Japan) (Rev 1)": {
+    "1": ["jpb-newgame.ss", "MMBN3-2: Rockman EXE 3 Black, a new game: the ROCKMAN screen in Blue's grey PET colours; its logo (title) has BLACK (MMBN3-1)."]
+   },
+   "Battle Network - Rockman EXE 3 - Black (Japan) (Promo)": {
+    "1": ["jpb-promo-newgame.ss", "MMBN3-2: Rockman EXE 3 Black's promotional dump, a new game: its status."]
+   }
+  },
+  "mother-1-2": {
+   "Mother 1+2 (Japan)": {
+    "1": ["jp-title.ss", "M12-1, M12-2: the compilation's title: the logo (MOTHER 1+2 with the globe). Expect: its MOTHER lettering is black, so it shows dark on the idle grey (known limitation)."],
+    "2": ["jp-pick.ss", "M12-2: the game picker (Which game?): the logo, nothing taken."],
+    "3": ["jp-m2-saturn.ss", "M12-3: MOTHER 2, walking about in Saturn Valley: the logo, the game as it is."],
+    "4": ["jp-m1-podunk.ss", "M12-4, M12-9: MOTHER, in Podunk outside Ninten's house: the game's map with the party's marker (the green arrow at MY HOME), kept up to date as you walk; the game screen untouched. With the contextual toggle on, HOME + A shows the Status, the next presses turn its pages, and after the last the map comes back (M12-10)."],
+    "5": ["jp-m1-house.ss", "M12-5: MOTHER, in Ninten's house (no map here): the Status, a page for each of the three every 5 seconds, without its cursor or the arrow beside PSI. Walk out of the door: the map at once (M12-4)."],
+    "6": ["jp-m1-command.ss", "M12-6: the command menu (A) open in the house: the Status pages as walking about."],
+    "7": ["jp-m1-map-open.ss", "M12-6: the map open in the game in Podunk: the map on the second screen too, as walking about."],
+    "8": ["jp-m1-talk.ss", "M12-7: load slot 5 first and wait for the Status, then this (L at the phone): the same page stays, nothing new taken. Loaded straight after starting the game, the logo."],
+    "9": ["jp-m1-battle.ss", "M12-8: a battle with a snake east of Podunk: the logo from the battle's first frame. Load slot 4 first, then this: the map gives way to the logo at once."]
+   },
+   "English v1.01 (fan translation by Jeffman and Tomato)": {
+    "1": ["en-splash.ss", "M12-2, M12-11: the translation's title card (a ROM patched with the translation and named exactly as this): the logo."],
+    "2": ["en-m1-house.ss", "M12-11, M12-5: in Ninten's house: the Status in English, three pages, turning every 5 seconds."],
+    "3": ["en-m1-adam.ss", "M12-11, M12-5: Ninten (Lv 11) with Pippi following, indoors: the Status, one page (Pippi has none)."],
+    "4": ["en-m1-podunk.ss", "M12-11, M12-4: in Podunk: the map with the party's marker."],
+    "5": ["en-m1-battle.ss", "M12-11, M12-8: a battle: the logo."]
+   }
+  },
+  "metroid-fusion": {
+   "Metroid Fusion (USA)": {
+    "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
+    "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
+    "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."]
+   },
+   "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+   },
+   "Metroid Fusion (Japan)": {
+    "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+   }
   }
  }
 }

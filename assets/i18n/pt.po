@@ -92,8 +92,8 @@ msgstr "%s era de %s: agora não tem botão"
 msgid "%s, %s"
 msgstr "%s, %s"
 
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start ou L3. Toque para deixar como está"
+msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
+msgstr "%s, Select, Start, L3 ou R3. Toque para deixar como está"
 
 msgid "%u of %u achievements unlocked"
 msgstr "%u de %u conquistas desbloqueadas"
@@ -1270,6 +1270,9 @@ msgstr "Pressione A para fechar"
 msgid "press the left stick in"
 msgstr "pressione o analógico esquerdo"
 
+msgid "press the right stick in"
+msgstr "pressione o analógico direito"
+
 msgid "Purple"
 msgstr "Roxo"
 
@@ -1337,16 +1340,16 @@ msgid "Resumed. Tap or HOME for the menu"
 msgstr "Retomado. Toque ou HOME para o menu"
 
 msgid "RetroAchievements couldn't start"
-msgstr "RetroAchievements couldn't start"
-
-msgid "RetroAchievements doesn't allow patched games"
 msgstr "O RetroAchievements não conseguiu iniciar"
 
-msgid "RetroAchievements is off"
+msgid "RetroAchievements doesn't allow patched games"
 msgstr "O RetroAchievements não permite jogos com patch"
 
-msgid "RETROACHIEVEMENTS · CASUAL"
+msgid "RetroAchievements is off"
 msgstr "O RetroAchievements está desativado"
+
+msgid "RETROACHIEVEMENTS · CASUAL"
+msgstr "RETROACHIEVEMENTS · CASUAL"
 
 msgid "RetroAchievements: Off"
 msgstr "RetroAchievements: Não"
@@ -1783,8 +1786,8 @@ msgstr "o jogo"
 msgid "The GBA DS logo in the generated bezel."
 msgstr "O logo do GBA DS na moldura gerada."
 
-msgid "The hotkey button can be %s, Select, Start or L3"
-msgstr "O botão de atalho pode ser %s, Select, Start ou L3"
+msgid "The hotkey button can be %s, Select, Start, L3 or R3"
+msgstr "O botão de atalho pode ser %s, Select, Start, L3 ou R3"
 
 msgid "the left face button"
 msgstr "o botão da esquerda"
@@ -2147,3 +2150,556 @@ msgstr "Sem som enquanto o jogo avança rápido."
 
 msgid "Turn on fast forward first"
 msgstr "Ative primeiro o avanço rápido"
+
+msgid "GAME COMPLETED"
+msgstr "JOGO CONCLUÍDO"
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%u de %u desbloqueadas · %u de %u pontos · casual"
+
+msgid "%u of %u unlocked · %u of %u points · hardcore"
+msgstr "%u de %u desbloqueadas · %u de %u pontos · hardcore"
+
+msgid "Off for Game Boy games"
+msgstr "Desativado para jogos de Game Boy"
+
+msgid "Achievements aren't available for Game Boy games yet"
+msgstr "As conquistas ainda não estão disponíveis para jogos de Game Boy"
+
+msgid "Load failed."
+msgstr "Falha ao carregar."
+
+msgid "Shader: On"
+msgstr "Shader: Sim"
+
+msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
+msgstr "Salvo com uma BIOS de GBA: veja Configurações > Sistema > GBA BIOS."
+
+msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
+msgstr "Salvo sem BIOS de GBA: desative a sua em Configurações > Sistema."
+
+msgid "Logo background"
+msgstr "Fundo do logo"
+
+msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
+msgstr "Atrás do logo quando ele é tudo o que a segunda tela mostra. O preto se mistura às telas OLED."
+
+msgid "Dark grey"
+msgstr "Cinza-escuro"
+
+msgid "Black"
+msgstr "Preto"
+
+msgid "In-game pause menu"
+msgstr "Menu de pausa no jogo"
+
+msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
+msgstr "O que abre este menu durante um jogo. Só a tecla HOME: tocar na tela não pausa o jogo."
+
+msgid "Tap screen or HOME key"
+msgstr "Tocar na tela ou tecla HOME"
+
+msgid "HOME key only"
+msgstr "Só a tecla HOME"
+
+msgid "Download cheats from libretro"
+msgstr "Baixar cheats do libretro"
+
+msgid "Refresh cheats from libretro"
+msgstr "Atualizar cheats do libretro"
+
+msgid "Downloading cheats from libretro..."
+msgstr "Baixando cheats do libretro..."
+
+msgid "A few seconds"
+msgstr "Alguns segundos"
+
+msgid "Done: %d cheats for this game"
+msgstr "Pronto: %d cheats para este jogo"
+
+msgid "libretro has no cheats for this game"
+msgstr "O libretro não tem cheats para este jogo"
+
+msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
+msgstr "Não foi possível obter a lista de cheats do libretro: o Wi-Fi está ligado?"
+
+msgid "Couldn't save them in the cheats folder"
+msgstr "Não foi possível salvá-los na pasta de cheats"
+
+msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
+msgstr "Os arquivos do libretro mudaram desde que a lista do GBA DS foi feita: tente de novo em alguns dias"
+
+msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr "Baixa os cheats deste jogo do libretro-database, os cheats que o RetroArch usa (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "Baixa de novo os cheats deste jogo do libretro-database, substituindo os baixados antes (CC BY-SA 4.0)"
+
+msgid "Couldn't download them: %s"
+msgstr "Não foi possível baixá-los: %s"
+
+msgid "Couldn't download them (the server said %d)"
+msgstr "Não foi possível baixá-los (o servidor respondeu %d)"
+
+#, c-format
+msgid "%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"
+msgstr "%s como botão de atalho, com Start, B, R1, L1, X, Cima, Baixo e A; L2 e R2 segurados"
+
+#, c-format
+msgid ", widescreen %d:%d)"
+msgstr ", widescreen %d:%d)"
+
+msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
+msgstr "Um controle que se dobra sobre a parte de baixo de um celular na vertical, como o 8BitDo FlipPad: as telas sobem acima dele. Automático: enquanto um estiver conectado."
+
+msgid "A to Z"
+msgstr "De A a Z"
+
+msgid "Again for casual: the game restarts"
+msgstr "De novo para casual: o jogo reinicia"
+
+msgid "Again for hardcore: restarts, no cheats, loads or fast forward"
+msgstr "De novo para hardcore: reinicia, sem cheats, carregamentos ou avanço rápido"
+
+msgid "Are you sure? Save your game first. A: download it, switch it on and restart. B: call it off"
+msgstr "Tem certeza? Salve seu jogo primeiro. A: baixar, ativar e reiniciar. B: cancelar"
+
+msgid "As GBA"
+msgstr "Como GBA"
+
+msgid "Auto-rotate"
+msgstr "Girar sozinho"
+
+msgid "Both, automatic"
+msgstr "Ambas, automático"
+
+msgid "Bug reports aren't available in hardcore mode."
+msgstr "Relatórios de erro não estão disponíveis no modo hardcore."
+
+msgid "Center"
+msgstr "Centro"
+
+msgid "Choose how to show both screens first"
+msgstr "Escolha primeiro como mostrar as duas telas"
+
+msgid "Close emulator"
+msgstr "Fechar emulador"
+
+msgid "Close game"
+msgstr "Fechar jogo"
+
+msgid "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them."
+msgstr "Cores de um jogo de Game Boy: como definido para jogos de GBA, nenhuma, ou como a tela de um Game Boy Color ou de um Game Boy Advance as mostrava."
+
+msgid "Contextual toggle"
+msgstr "Alternância contextual"
+
+msgid "Controller over the screen"
+msgstr "Controle sobre a tela"
+
+msgid "Discard changes"
+msgstr "Descartar alterações"
+
+msgid "DMG"
+msgstr "DMG"
+
+msgid "Dot matrix"
+msgstr "Matriz de pontos"
+
+msgid "Downloaded, but it doesn't fit this ROM: it's left off"
+msgstr "Baixado, mas não serve para esta ROM: fica desativado"
+
+#, c-format
+msgid "Downloaded. Up to %d patches can be on at once: switch one off first"
+msgstr "Baixado. Até %d patches podem estar ativos ao mesmo tempo: desative um primeiro"
+
+msgid "Downloading the widescreen patch..."
+msgstr "Baixando o patch widescreen..."
+
+msgid "Dual-mode games"
+msgstr "Jogos de modo duplo"
+
+msgid "Equal"
+msgstr "Igual"
+
+msgid "Fast forward (hold)"
+msgstr "Avanço rápido (segurar)"
+
+msgid "Fast forward is off in the settings."
+msgstr "O avanço rápido está desativado nas configurações."
+
+msgid "Fast forward isn't available in hardcore mode."
+msgstr "O avanço rápido não está disponível no modo hardcore."
+
+msgid "Fast forward on/off"
+msgstr "Avanço rápido sim/não"
+
+msgid "Fast Forward: Off in hardcore"
+msgstr "Avanço rápido: Não no hardcore"
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "For the Game Boy screen: how its picture fills the screen."
+msgstr "Para a tela de Game Boy: como a imagem preenche a tela."
+
+msgid "Game Boy Advance"
+msgstr "Game Boy Advance"
+
+msgid "Game Boy border"
+msgstr "Borda de Game Boy"
+
+msgid "Game Boy Color"
+msgstr "Game Boy Color"
+
+msgid "Game Boy color correction"
+msgstr "Correção de cor do Game Boy"
+
+msgid "Game Boy games: in a GBA's frame, or the Game Boy's own screen."
+msgstr "Jogos de Game Boy: na moldura de um GBA, ou na própria tela do Game Boy."
+
+msgid "Game Boy ghosting"
+msgstr "Ghosting do Game Boy"
+
+msgid "Game Boy palette"
+msgstr "Paleta do Game Boy"
+
+msgid "Game Boy scale"
+msgstr "Escala do Game Boy"
+
+msgid "Game Boy screen"
+msgstr "Tela do Game Boy"
+
+msgid "Game Boy shader"
+msgstr "Shader do Game Boy"
+
+msgid "Game Boy size"
+msgstr "Tamanho do Game Boy"
+
+msgid "Game only"
+msgstr "Só o jogo"
+
+msgid "Game's own"
+msgstr "As do jogo"
+
+msgid "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start."
+msgstr "Jogos feitos tanto para Game Boy quanto para Game Boy Color: em cores, ou como num Game Boy. Vale a partir da próxima vez que o jogo iniciar."
+
+msgid "Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder."
+msgstr "Os jogos iniciam com a BIOS de GBA em gba_bios.bin, na pasta bios da pasta de dados do GBA DS."
+
+msgid "GBA BIOS: Built-in"
+msgstr "BIOS de GBA: embutida"
+
+msgid "GBA BIOS: Your Own"
+msgstr "BIOS de GBA: a sua"
+
+#, c-format
+msgid "GBA DS widescreen patch: the game at %d:%d (%d x %d). One widescreen patch is on at a time"
+msgstr "Patch widescreen do GBA DS: o jogo em %d:%d (%d x %d). Só um patch widescreen fica ativo por vez"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the shape of the game's screen (%d:%d). A: download it, switch it on and restart"
+msgstr "O patch widescreen do GBA DS para este jogo, no formato da tela do jogo (%d:%d). A: baixar, ativar e reiniciar"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the shape of the other screen (%d:%d). A: download it, switch it on and restart"
+msgstr "O patch widescreen do GBA DS para este jogo, no formato da outra tela (%d:%d). A: baixar, ativar e reiniciar"
+
+msgid "GBA frame"
+msgstr "Moldura de GBA"
+
+msgid "gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder."
+msgstr "gba_bios.bin não pode ser usado agora, então os jogos rodam com a BIOS embutida. Coloque-o de volta na pasta bios."
+
+msgid "Get"
+msgstr "Obter"
+
+msgid "Grayscale"
+msgstr "Tons de cinza"
+
+msgid "Hardcore needs this game's achievements"
+msgstr "O hardcore precisa de conquistas para este jogo"
+
+msgid "Hardcore: Off"
+msgstr "Hardcore: Não"
+
+msgid "Hardcore: On"
+msgstr "Hardcore: Sim"
+
+msgid "Held on its own or with the hotkey button. The game doesn't get this button"
+msgstr "Segurado sozinho ou com o botão de atalho. O jogo não recebe este botão"
+
+
+msgid "hq2x"
+msgstr "hq2x"
+
+msgid "In colour"
+msgstr "Em cores"
+
+msgid "In monochrome"
+msgstr "Em monocromático"
+
+msgid "LEADERBOARD ATTEMPT FAILED"
+msgstr "TENTATIVA NO PLACAR FALHOU"
+
+msgid "LEADERBOARD ATTEMPT STARTED"
+msgstr "TENTATIVA NO PLACAR INICIADA"
+
+msgid "LEADERBOARD RANK"
+msgstr "POSIÇÃO NO PLACAR"
+
+msgid "LEADERBOARD SUBMITTED"
+msgstr "ENVIADO AO PLACAR"
+
+msgid "Medium"
+msgstr "Médio"
+
+msgid "MMPX"
+msgstr "MMPX"
+
+msgid "Modified ROM: not a known dump"
+msgstr "ROM modificada: não é um dump conhecido"
+
+msgid "Moving things leave a trail on a Game Boy game: as set for GBA games, none, a light one, only for flicker, or a long one."
+msgstr "O que se move deixa um rastro num jogo de Game Boy: como definido para jogos de GBA, nenhum, um leve, só contra o tremor, ou um longo."
+
+msgid "No save state yet"
+msgstr "Nenhum estado salvo ainda"
+
+msgid "Not available"
+msgstr "Não disponível"
+
+msgid "Not available in this game: it does not support the Super Game Boy"
+msgstr "Não disponível neste jogo: ele não é compatível com o Super Game Boy"
+
+msgid "Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both"
+msgstr "Não disponível neste jogo: ele foi feito para Game Boy ou para Game Boy Color, não para ambos"
+
+msgid "Not available in this game: it is made for the Game Boy Color, with colors of its own"
+msgstr "Não disponível neste jogo: ele foi feito para o Game Boy Color, com cores próprias"
+
+msgid "Not available in this game: its second screen has nothing to turn"
+msgstr "Não disponível neste jogo: sua segunda tela não tem nada para alternar"
+
+msgid "Not available in this game: only the pinball games have a table to show on both screens"
+msgstr "Não disponível neste jogo: só os jogos de pinball têm uma mesa para mostrar nas duas telas"
+
+msgid "Not available while this game plays in color: choose In monochrome under Dual-mode games"
+msgstr "Não disponível enquanto este jogo roda em cores: escolha Em monocromático em Jogos de modo duplo"
+
+msgid "Not available with the Super Game Boy border: the colors are the Super Game Boy's"
+msgstr "Não disponível com a borda do Super Game Boy: as cores são as do Super Game Boy"
+
+msgid "Not in hardcore mode (Achievements)"
+msgstr "Não no modo hardcore (Conquistas)"
+
+msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
+msgstr "Não retomado: o estado automático foi salvo com uma BIOS de GBA (o core do RetroArch tinha uma). Para usar a sua, veja Configurações > Sistema > BIOS de GBA."
+
+msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
+msgstr "Não retomado: o estado automático foi salvo sem BIOS de GBA, e o GBA DS está configurado para usar a sua. Desative-a em Configurações > Sistema > BIOS de GBA."
+
+msgid "Off: games start with GBA DS's built-in BIOS again."
+msgstr "Não: os jogos voltam a iniciar com a BIOS embutida do GBA DS."
+
+msgid "OmniScale"
+msgstr "OmniScale"
+
+msgid "On: games start with your BIOS from now on. A state saved with the other BIOS may not load."
+msgstr "Sim: os jogos iniciam com a sua BIOS a partir de agora. Um estado salvo com a outra BIOS pode não carregar."
+
+msgid "One display"
+msgstr "Uma tela"
+
+msgid "Only for a single display: this device has two"
+msgstr "Só para uma única tela: este aparelho tem duas"
+
+msgid "Only the first time for each game"
+msgstr "Só na primeira vez de cada jogo"
+
+msgid "Patched ROM: not a known dump"
+msgstr "ROM com patch: não é um dump conhecido"
+
+msgid "Pocket"
+msgstr "Pocket"
+
+msgid "Press once to start, again to stop"
+msgstr "Pressione uma vez para começar, de novo para parar"
+
+#, c-format
+msgid "Rank %u of %u · your score %s · best %s"
+msgstr "Posição %u de %u · sua pontuação %s · melhor %s"
+
+msgid "Recently played"
+msgstr "Jogados recentemente"
+
+msgid "Restart now"
+msgstr "Reiniciar agora"
+
+msgid "Restarting starts it from the top."
+msgstr "Reiniciar começa do início."
+
+msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
+msgstr "Retomado no modo casual (o hardcore retoma pelo menu). Toque ou HOME para o menu"
+
+msgid "RETROACHIEVEMENTS · HARDCORE"
+msgstr "RETROACHIEVEMENTS · HARDCORE"
+
+msgid "Rewind (hold)"
+msgstr "Retroceder (segurar)"
+
+msgid "Rewind is off in the settings."
+msgstr "Retroceder está desativado nas configurações."
+
+msgid "Rewind isn't available in hardcore mode."
+msgstr "Retroceder não está disponível no modo hardcore."
+
+msgid "Rewind on/off"
+msgstr "Retroceder sim/não"
+
+msgid "Rewind: Off in hardcore"
+msgstr "Retroceder: Não no hardcore"
+
+msgid "Rumble strength"
+msgstr "Força da vibração"
+
+msgid "Save state: picks up where you left off"
+msgstr "Estado salvo: continua de onde você parou"
+
+msgid "Saved with a GBA BIOS: see Settings > System"
+msgstr "Salvo com uma BIOS de GBA: veja Configurações > Sistema"
+
+msgid "Saved without a GBA BIOS: see Settings > System"
+msgstr "Salvo sem BIOS de GBA: veja Configurações > Sistema"
+
+msgid "Scale2x"
+msgstr "Scale2x"
+
+msgid "Scale4x"
+msgstr "Scale4x"
+
+#, c-format
+msgid "Score: %s"
+msgstr "Pontuação: %s"
+
+msgid "Second screen size"
+msgstr "Tamanho da segunda tela"
+
+msgid "Show ROM Path: Off"
+msgstr "Mostrar caminho da ROM: Não"
+
+msgid "Show ROM Path: On (Font size: 1x)"
+msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 1x)"
+
+msgid "Show ROM Path: On (Font size: 2x)"
+msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 2x)"
+
+msgid "Show ROM Path: On (Font size: 3x)"
+msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 3x)"
+
+msgid "Show ROM Path: On (Font size: 4x)"
+msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 4x)"
+
+msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."
+msgstr "Mostra a pasta e o nome do arquivo do jogo embaixo da outra tela, na lista de jogos (abaixo de Jogar e Sair) e no menu de pausa."
+
+msgid "Side by side"
+msgstr "Lado a lado"
+
+msgid "Small"
+msgstr "Pequeno"
+
+msgid "Smart"
+msgstr "Inteligente"
+
+msgid "Stacked"
+msgstr "Empilhadas"
+
+msgid "Starting over: the colors were changed since the game was last played"
+msgstr "Começando de novo: as cores mudaram desde a última vez que o jogo foi jogado"
+
+msgid "Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
+msgstr "Ainda desativado: gba_bios.bin não é uma BIOS de GBA (deveria ter 16 KB)."
+
+msgid "Still off: gba_bios.bin isn't a GBA BIOS."
+msgstr "Ainda desativado: gba_bios.bin não é uma BIOS de GBA."
+
+msgid "Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
+msgstr "Ainda desativado: coloque sua BIOS de GBA na pasta bios da pasta de dados do GBA DS, com o nome gba_bios.bin."
+
+msgid "Still off: that is a known broken BIOS dump."
+msgstr "Ainda desativado: esse é um dump de BIOS conhecido por estar com defeito."
+
+msgid "Strong"
+msgstr "Forte"
+
+msgid "Sun"
+msgstr "Sol"
+
+msgid "Super Game Boy"
+msgstr "Super Game Boy"
+
+msgid "That folder's path is too long."
+msgstr "O caminho dessa pasta é longo demais."
+
+msgid "The border a Super Game Boy showed around a game that supports it: none, or the game's own. Counts from the next start of the game."
+msgstr "A borda que um Super Game Boy mostrava em volta de um jogo compatível: nenhuma, ou a do jogo. Vale a partir da próxima vez que o jogo iniciar."
+
+msgid "The new colors count when the game starts again."
+msgstr "As novas cores valem quando o jogo iniciar de novo."
+
+msgid "The pattern over a Game Boy game: as set for GBA games, none, a grid, scanlines, soft cells, or a Game Boy's dot matrix with its shadows."
+msgstr "O padrão sobre um jogo de Game Boy: como definido para jogos de GBA, nenhum, uma grade, linhas de varredura, células suaves, ou a matriz de pontos de um Game Boy com suas sombras."
+
+msgid "The shades of a monochrome Game Boy game. Counts from the next start of the game."
+msgstr "Os tons de um jogo de Game Boy monocromático. Vale a partir da próxima vez que o jogo iniciar."
+
+msgid "Timed pages keep turning by themselves. Off: a page stays until you press."
+msgstr "Páginas com tempo viram sozinhas. Não: uma página fica até você apertar."
+
+msgid "Toggle button"
+msgstr "Botão de alternar"
+
+msgid "Turn on the contextual toggle first"
+msgstr "Ative primeiro a alternância contextual"
+
+msgid "Turn second screen"
+msgstr "Alternar a segunda tela"
+
+msgid "Turn the second screen's pages or view by hand: HOME + A, or its button."
+msgstr "Vire à mão as páginas ou a vista da segunda tela: HOME + A, ou o botão dela."
+
+msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
+msgstr "Usar sua própria BIOS de GBA (gba_bios.bin, na pasta bios da pasta de dados do GBA DS) em vez da embutida. Só é preciso para estados salvos com uma."
+
+msgid "Where it sits on the second screen, in games with something to turn."
+msgstr "Onde ele fica na segunda tela, em jogos com algo para alternar."
+
+#, c-format
+msgid "Widescreen %d:%d: download"
+msgstr "Widescreen %d:%d: baixar"
+
+msgid "With both screens on one display: how much of it the second screen gets."
+msgstr "Com as duas telas numa só tela: quanto dela a segunda tela recebe."
+
+msgid "With one display: the game alone (flip to the second screen), or both screens on it."
+msgstr "Com uma tela: só o jogo (alterne para a segunda tela), ou as duas telas nela."
+
+msgid "xBR-lv2"
+msgstr "xBR-lv2"
+
+msgid "xBR-lv3"
+msgstr "xBR-lv3"
+
+msgid "Y: favorite"
+msgstr "Y: favorito"
+
+msgid "How hard the device's motor runs in games that rumble. Off at 0%."
+msgstr "Com que força o motor do aparelho vibra em jogos com vibração. Desligado em 0%."
+
+msgid "Initializing game..."
+msgstr "Preparando o jogo..."
+
+msgid "Loading achievements..."
+msgstr "Carregando conquistas..."

@@ -35,6 +35,7 @@ DRAW_CALLS = {
     "ui_label": [4], "ui_font_text": [5], "ui_font_wrap": [6], "ui_font_wrap_around": [6],
     "ui_font_wrap_height": [5], "ui_label_width": [2], "ui_font_width": [2], "ui_title_block": [2],
     "ui_osd": [0], "ui_osd_long": [0],        # formats: translated before the arguments go in
+    "ui_notice": [0, 1],
     "draw_set_heading": [2], "draw_wrapped": [5], "set_notes": [3, 6],   # library.c
     "patch_row_add": [2, 3], "folder_pick": [0, 4], "note": [0, 1],      # game.c, folderpick.c, ra.c
 }

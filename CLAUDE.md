@@ -345,9 +345,12 @@ release zip, which replaces the main install.
   write it in normal sentence case. The old pixel font (`ui_text`, capitals
   only) is left for the FPS counter (and the version number where the quick
   bar's pixel font lacks a character); the game list's GitHub link, version
-  number and ROM path strip (GEN-21) use the quick bar's Jost-like pixel font
-  (`pixfont.h`, library.c `pix_draw`).
-- Generated sources: `src/fonts_data.c` (above), `src/brand_data.c` (artwork
+  number and ROM path strip (GEN-21; the path only at 1x, Jost at 2x-4x) use
+  the quick bar's Jost-like pixel font (`pixfont.h`, library.c `pix_draw`).
+- Generated sources: `src/logo_prints.h` (`tools/make_logo_prints.py`: each release's logo print
+  from the logo cases' goldens, which a logo from a ROM GBA DS doesn't know must be like to be
+  kept, GEN-24; re-run it after approving a changed logo golden: the logo case fails until then),
+  `src/fonts_data.c` (above), `src/brand_data.c` (artwork
   only: the logo, button prompts and flags; `tools/make_brand.py` needs the
   Futura Bold Italic and Gamecuben fonts, which aren't in the repo: ask the
   owner for them), `src/logo_masks.c` (`tools/make_logo_masks.py`), `src/upscale_shaders.c`
@@ -722,7 +725,7 @@ release zip, which replaces the main install.
   name_tags are the same); only the game just played is looked at again
   (log: "folders unchanged"). A ROM replaced in place, same name, keeps
   its old entry until the app starts again; `esinteg.c` the
-  EmulationStation integration; `cheats.c` RetroArch .cht files;
+  EmulationStation integration; `cheats.c` RetroArch .cht files; `chtdl.c` the Cheats list's "Download / Refresh cheats from libretro" (GEN-17: GBA DS's list `cheats-index/gba.txt`, made by `tools/make_cheat_index.py` from libretro-database and checked weekly by `.github/workflows/cheat-index.yml`, which opens an issue when it's stale since no workflow can push; files from libretro's master into `cheats/libretro/`, `codes.txt` there by game code (`cheats_own_dir`: on Android cheat_dir's first folder); on Android through Java's HTTP, in the web player through the worker's `web_http_get` (http.c's web build, no threads: the list fetched when a download is asked for); regress.py's `libretro_cheats` cases serve a stand-in);
   `ui.c` SDL windows, input, drawing, the pause-menu text images.
 
 ## Device facts

@@ -18,6 +18,13 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
  * start; a new version tries once more. */
 bool logo_failed(const char* outPng);
 
+/* GEN-24: how a logo (rgba: R, G, B, A bytes, w x h) compares with its release's print
+ * (src/logo_prints.h, from the logo cases' goldens): 1 alike, 0 not (from a ROM GBA DS
+ * doesn't know, it isn't kept), -1 no print for the release. *dist: how far off, in
+ * thousandths; alike is within LOGO_PRINT_NEAR and a tenth of the size each way. */
+#define LOGO_PRINT_NEAR 100
+int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, int* dist);
+
 /* Background queue: extracts outPng if it doesn't exist yet, from the known
  * mod with that CRC32, or (0) from any ROM but a known mod (GEN-20). */
 void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const char* outPng);

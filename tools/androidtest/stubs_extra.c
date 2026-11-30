@@ -42,6 +42,6 @@ bool android_package_installed(const char* package) {
 }
 void android_rotation_set(int mode) { stubRotation = mode; }
 
-/* a display came or went and the game restarts (issue #90): never on the desktop */
+/* the relayout after a display change (no displays come and go here) */
 bool android_relayout_save(void) { return false; }
 bool android_relayout_resume(void) { return false; }

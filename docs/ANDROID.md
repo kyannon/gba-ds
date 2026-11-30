@@ -917,7 +917,8 @@ such as RAOfflineProxy (github.com/misantronic/RAOfflineProxy).
   unguarded SET would let any installed app collect the RetroAchievements
   password or token. Settings > System > RAOfflineProxy (library.c
   `proxy_*`, ra.c `ra_proxy_allow`) makes `<getFilesDir()>/ra-host-allow`,
-  asking once more before it does. The row is shown only while RAOfflineProxy
+  asking once more before it does. The row sits beside RetroAchievements
+  (library.c `row_second`) and is shown only while RAOfflineProxy
   (package `com.raofflineproxy`) is installed, or while it's allowed, so it
   can always be turned off (`android_package_installed` ->
   `GbaDsActivity.isPackageInstalled`; the package is in the manifest's

@@ -27,6 +27,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -80,6 +81,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	outdir = argv[2];
+	mkdir(outdir, 0755); /* (a folder that isn't there yet: made, rather than every write failing; a dumpram crashed on it) */
 	FILE* in = argc > 3 ? fopen(argv[3], "r") : stdin;
 	if (!in) {
 		perror("script");
@@ -91,6 +93,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	fprintf(stderr, "game code %s\n", emu.gameCode);
+	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known mod's own profile, as the app has it) */
 	/* the profile's ROM patches, as the app applies them (HUD split games) */
 	if (profile_patch_rom(profile_find(emu.gameCode), &emu)) fprintf(stderr, "ROM patched\n");
 	MapCapture* mc = mapcap_create(argv[1], emu.gameCode, getenv("FULLMAP") == NULL);

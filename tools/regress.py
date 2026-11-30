@@ -190,9 +190,11 @@ def run_app(case, args, workdir):
     statedir = os.path.join(workdir, "state")
     os.makedirs(statedir)
     # "state_files" {a name in the state folder: a fixture under states/, or "text:..." for its content}:
-    # what an earlier play left there (the auto state and its ".colours" note, GB-6: the resume logic)
+    # what an earlier play left there (the auto state and its ".colours" note, GB-6: the resume logic;
+    # an earlier version's logo in logos/, GEN-24)
     for name, spec in case.get("state_files", {}).items():
         dst = os.path.join(statedir, name)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)  # (a name in a folder of it: logos/CODE.png, GEN-24)
         if spec.startswith("text:"):
             with open(dst, "w") as f:
                 f.write(spec[5:])
@@ -321,6 +323,12 @@ def run_app(case, args, workdir):
             shutil.copy(src, os.path.join(ad, "cheats", name))
         if "--asset_dir=" + ad not in extra:
             extra.append("--asset_dir=" + ad)
+    # (a libretro_cheats case downloads into <asset_dir>/cheats/libretro/: its own, never the app's folder)
+    if case.get("libretro_cheats"):
+        ad = os.path.join(workdir, "assets")
+        os.makedirs(ad, exist_ok=True)
+        if "--asset_dir=" + ad not in extra:
+            extra.append("--asset_dir=" + ad)
     if case.get("save"):
         sav = os.path.join(args.fixtures, "saves", case["save"])
         if not os.path.exists(sav):
@@ -385,6 +393,15 @@ def run_app(case, args, workdir):
     # here, for a case with "widescreen_list": true; for every other case an address nothing
     # answers, so no case reaches GitHub (its list would change what a Patches menu shows)
     env["GBADS_WIDE_URL"] = widescreen_server() if case.get("widescreen_list") else "http://127.0.0.1:9/"
+    # GEN-17: cheats from libretro (src/chtdl.c): the list is the repo's own cheats-index/gba.txt and
+    # the files the fixtures' cheats/libretro/ ones (a case's "libretro_cheats" names the ones it
+    # needs), served here; for every other case an address nothing answers (no case reaches GitHub)
+    if case.get("libretro_cheats"):
+        base = cheats_server(args.fixtures)
+        env["GBADS_CHEATS_INDEX_URL"] = base + "index/gba.txt"
+        env["GBADS_CHEATS_URL"] = base + "files/"
+    else:
+        env["GBADS_CHEATS_INDEX_URL"] = env["GBADS_CHEATS_URL"] = "http://127.0.0.1:9/"
     env.update({k: str(v) for k, v in case.get("env", {}).items()})  # (a case's own: GBADS_TOGGLE_WAIT...)
     # "driver": true (or --driver): the app traces its calls into the second-screen module, and
     # tools/second_driver.c replays them with the module alone (discussion #75): see driver_check
@@ -479,6 +496,10 @@ def run_logo(case, args, workdir):
     if "logo: ok" not in r.log or not os.path.exists(path):
         r.error = "logo extraction failed"
         return r
+    if len(case["rom"]) == 4 and "logo print: unlike" in r.log:
+        # (GEN-24: the release's print, from this case's golden, is out of step with the logo)
+        r.error = "logo isn't like its print in src/logo_prints.h: if the logo was meant to change, " \
+                  "update the golden, then run tools/make_logo_prints.py"
     r.shots["logo"] = Image.open(path).convert("RGBA")
     return r
 
@@ -506,6 +527,43 @@ def _widescreen_server():
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         _wideServer = "http://127.0.0.1:%d/" % srv.server_address[1]
     return _wideServer
+
+
+_cheatsServer = None
+
+
+def cheats_server(fixtures):
+    """http://127.0.0.1:PORT/ with index/gba.txt (the repo's cheats-index/gba.txt) and
+    files/<path in the list> (the fixture cheats/libretro/<its file name>, else 404),
+    started once."""
+    global _cheatsServer
+    with _wideLock:
+        if _cheatsServer is None:
+            import http.server, threading, urllib.parse
+            class Handler(http.server.BaseHTTPRequestHandler):
+                def log_message(self, *a):
+                    pass
+                def do_GET(self):
+                    path = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
+                    if path == "/index/gba.txt":
+                        f = os.path.join(ROOT, "cheats-index", "gba.txt")
+                    elif path.startswith("/files/"):
+                        f = os.path.join(fixtures, "cheats", "libretro", os.path.basename(path))
+                    else:
+                        f = None
+                    if not f or not os.path.isfile(f):
+                        self.send_error(404)
+                        return
+                    with open(f, "rb") as fh:
+                        data = fh.read()
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            _cheatsServer = "http://127.0.0.1:%d/" % srv.server_address[1]
+        return _cheatsServer
 
 
 # ------------------------------------------------------------------ checks
@@ -851,6 +909,8 @@ def main():
                 need.add("bios/" + c["bios"])
             for f in c.get("cheat_files", {}).values():  # (GEN-17's cheat files)
                 need.add("cheats/" + f)
+            for f in c.get("libretro_cheats") or []:  # (GEN-17's stand-in for libretro's files)
+                need.add("cheats/libretro/" + f)
             for f in c.get("state_files", {}).values():  # (an earlier play's auto state: GB-6's resume note)
                 if not f.startswith("text:"):
                     need.add("states/" + f)
