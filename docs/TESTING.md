@@ -110,8 +110,8 @@ A change to the fixtures alone isn't seen: name the game, or run them all.
 
 ### On GitHub
 
-`.github/workflows/regress.yml` runs the suite on every push to `dev`,
-`android` and `game/*`: the games `--changed` picks since the push's
+`.github/workflows/regress.yml` runs the suite on every push to `dev` and
+`game/*` (on any other branch, dispatch it): the games `--changed` picks since the push's
 previous commit, split over up to six runners (`--shard I/N`), each
 fetching only the fixtures its cases use (`--fixture-paths`, a sparse
 checkout). Only "Run workflow" with "full"

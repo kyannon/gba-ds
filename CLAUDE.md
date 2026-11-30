@@ -61,9 +61,12 @@ it lives here:
   only when it is complete** (the owner's rule, Nov 18, 2026), whether it is
   game-specific or not: a new game or work on one on `game/<slug>` (see "More
   than one session" below); ROCKNIX and shared work, an issue's fix, a docs or
-  tooling change, a test build's preparation on a topic branch named for it
-  (`issue-61`, `menu-brightness`, `release/v1.5.6-final-dev-build`), cut from
-  the latest `dev` and pushed; Android work on `android`. Complete means:
+  tooling change, Android work, a test build's preparation on a topic branch
+  named for it (`issue-61`, `issue-124`, `menu-brightness`,
+  `release/v1.5.6-final-dev-build`), cut from the latest `dev` and pushed.
+  There is no standing `android` branch any more (its last merge was Nov 27,
+  2026): Android work goes on an issue's or topic branch like any other.
+  Complete means:
   built and tried, its own cases (and any shared code's) passing, its
   changelog line and docs ready (the main session writes them; a game branch
   keeps them under "For the merge"). Then `dev` is merged into the branch,
@@ -100,7 +103,9 @@ it lives here:
   the v1.5.1 hotfix was named v1.5.2 for that reason). CHANGELOG.md has a
   `## vX.Y.Z (not yet released)` section on top. Add a line there for every
   user-visible change, written for players (not implementation notes).
-- **Release:** merge `android` into `dev` if it has anything new. Set
+- **Release:** check that every branch the owner means for this release
+  (Android work included) is merged into `dev`, and that `docs/ANDROID.md`'s
+  "For the next release" list is in the changelog. Set
   VERSION to `X.Y.Z` and date the changelog section, commit
   "Release vX.Y.Z", push `dev`, push that commit to `main`. Two files:
   - the Linux zip, `gba-ds-vX.Y.Z-linux-aarch64.zip` (ROCKNIX and BananaOS),
@@ -124,7 +129,7 @@ it lives here:
   **The full regression suite runs once per release, when the owner asks to
   cut it,** and nowhere else (see "Regression tests" below). Dispatch it on
   `dev` ("Run workflow", full) on the last commit before the release commit:
-  after `android` is merged in and the changelog and docs are done. Wait
+  after the release's branches are merged and the changelog and docs are done. Wait
   for it to finish green before pushing the release commit: a push to `dev`
   cancels the run still going there (regress.yml's concurrency), as
   happened to v1.4.11's and v1.4.12's. The release commit changes only
@@ -137,8 +142,10 @@ it lives here:
   `dist/gba-ds-vX.Y.Z-dev-linux-aarch64.zip`; **a build of any other branch
   is a side build** (see "Side builds" below): a test build for an issue, a
   topic branch or a game branch never replaces the owner's GBA DS install.
-  Android test APKs are the artifacts of the workflow runs on `android` /
-  `dev` (link the run).
+  Android test APKs are the artifacts of the Android workflow's runs: on
+  `dev` after each push, on any other branch by dispatching it (`gh api -X
+  POST repos/kyannon/gba-ds/actions/workflows/android.yml/dispatches -f
+  ref=BRANCH`); link the run.
 - **Widescreen and other aspect-ratio patches: send the IPS, not a test
   build** (the owner's rule, Nov 27, 2026). When the work is a game's patch
   under `widescreen/` (with its build source in `tools/widepatches/`, rule,
@@ -199,15 +206,17 @@ it lives here:
 
 ## More than one session
 
-The owner runs a main session (ROCKNIX work, `dev`, `main`, releases) and an
-Android session at the same time. To keep them from colliding:
+The owner runs a main session (`dev`, `main`, releases) and other sessions
+(games, issues, Android work) at the same time. To keep them from colliding:
 
-- **The main session owns `dev`, `main`, the changelog and releases.** The
-  Android session works on `android` only. When an Android milestone is
-  done and tested on the device, it merges `android` into `dev` in one step
-  (and nothing else on `dev`). Before starting new Android work, it merges
-  `dev` into `android` so it builds on current shared code.
-- **Only the main session edits CHANGELOG.md.** The Android session lists
+- **The main session owns `dev`, `main`, the changelog and releases.** Every
+  other session works on its own branch (Branches, above): an Android issue
+  on its issue's branch (`issue-124`), Android work with no issue on a topic
+  branch named for it. When the work is done and tested on the device, `dev`
+  is merged into the branch, its cases and CI run, and the branch is merged
+  into `dev` in one step (and nothing else on `dev`). A branch that waits
+  long merges `dev` in before new work so it builds on current shared code.
+- **Only the main session edits CHANGELOG.md.** An Android branch lists
   its player-facing changes under "For the next release" in
   `docs/ANDROID.md`; the main session moves them into the changelog and the
   release notes at release time, and empties that list. Android-specific
@@ -224,11 +233,11 @@ Android session at the same time. To keep them from colliding:
   (`ui.c`, `game.c`, `library.c`, `emu.c`...) affects ROCKNIX too: build
   and test the ROCKNIX side as well, and say so in the commit message.
 - **Fetch before starting and before pushing.** `git fetch` the branch
-  you're on and the other one; if the push is rejected, rebase onto (or
+  you're on and `dev`; if the push is rejected, rebase onto (or
   merge) the remote and resolve conflicts, keeping both sessions' work.
   Never force-push or drop the other session's commits.
 - One session at a time on a given task; when the owner switches sessions,
-  read the other session's latest commits on `dev` / `android` first.
+  read the other session's latest commits on `dev` and its branch first.
 
 ### New games on their own branches
 
@@ -547,7 +556,8 @@ release zip, which replaces the main install.
   `--uncovered` lists the rules marked *By hand:* to check on the device
   (and the releases tested only on their logo). `--changed` runs only the
   games a change touches (docs/TESTING.md); GitHub runs that on every push
-  to dev / android / game/* (`.github/workflows/regress.yml`; the full
+  to dev and game/* (`.github/workflows/regress.yml`; on any other branch,
+  dispatch it; the full
   suite only for "Run workflow" with "full", once per release). The
   workflow has time limits (`select` 10 min, a shard 45, the fixtures'
   download two tries of 5 min, the cases 30): a shard that fails on a time
