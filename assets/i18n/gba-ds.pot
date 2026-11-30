@@ -1549,7 +1549,7 @@ msgstr ""
 msgid "In-game pause menu"
 msgstr ""
 
-#: src/ui.c:3449
+#: src/ui.c:3430
 msgid "Initializing game..."
 msgstr ""
 
@@ -2139,7 +2139,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3449
+#: src/ui.c:3430
 msgid "Only the first time for each game"
 msgstr ""
 

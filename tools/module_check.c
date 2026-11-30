@@ -6,8 +6,9 @@
  * core makes (second.h's first section, emu.c's for its states and battery
  * save in memory, profiles_shutdown and second_trace_state_mem), so none of
  * them can go missing. It also checks the largest block second_state_max_size
- * gives room for, and that profiles_shutdown can be called with nothing
- * running, twice. */
+ * gives room for, that profiles_shutdown can be called with nothing running,
+ * twice, the logo's file name, and that the logo queue runs again after
+ * logo_shutdown. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -15,8 +16,11 @@
 #include "../src/workers.h"
 #include "../src/rgba.h"
 #include "../src/clamp.h"
+#include "../src/logo.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 #ifdef SDL_h_
 #error "SDL reached the second-screen module"
@@ -36,6 +40,7 @@ int main(void) {
 		(const void*) emu_state_save_mem_no_metadata, (const void*) emu_state_max_size,
 		(const void*) emu_save_memory, (const void*) emu_save_memory_size,
 		(const void*) profiles_shutdown, (const void*) second_trace_state_mem,
+		(const void*) logo_mod_crc, (const void*) logo_cache_path,
 	};
 	/* the synchronous-work setting (checklist item 4): off unless GBADS_SYNC says so, then
 	 * as a core sets it */
@@ -65,6 +70,60 @@ int main(void) {
 	 * retro_deinit after second_close) */
 	profiles_shutdown();
 	profiles_shutdown();
+	/* the logo's file name, as the game list names it (rev: the revision of
+	 * the recipe the ROM plays with, a known mod's own if it has one, at its
+	 * end) */
+	static const struct {
+		const char* code;
+		uint32_t romCrc, fileCrc;
+		const char* key;
+		bool rev;
+	} names[] = {
+		{ "AE7E", 0, 0x12345678, "AE7E", true },
+		{ "AZLE", 0xabd1a38b, 0x12345678, "AZLE-ABD1A38B", true }, /* (a known mod, GEN-20) */
+		{ "BPRE", 0, 0x12345678, "BPRE-12345678", false },         /* (logoPerRom: per ROM file) */
+		{ "BPRE", 0, 0, "BPRE", true },                            /* (its file's CRC32 not known) */
+		{ "BPPE", 0x58c582ac, 0x12345678, "BPPE-58C582AC", true }, /* (a known mod with a recipe of its own) */
+	};
+	for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+		const MapProfile* p = profile_find(names[i].code);
+		char got[64], want[64];
+		logo_cache_path("D", names[i].code, names[i].romCrc, names[i].fileCrc, got, sizeof(got));
+		const LogoSpec* spec = profile_logo_spec(p, names[i].romCrc);
+		if (names[i].rev && spec && spec->rev) snprintf(want, sizeof(want), "D/logos/%s-r%d.png", names[i].key, spec->rev);
+		else snprintf(want, sizeof(want), "D/logos/%s.png", names[i].key);
+		if (strcmp(got, want)) {
+			printf("module-check: logo_cache_path for %s %08x %08x is %s, not %s\n", names[i].code, names[i].romCrc,
+			       names[i].fileCrc, got, want);
+			return 1;
+		}
+	}
+	if (logo_mod_crc("AZLE", 0xabd1a38b) != 0xabd1a38b || logo_mod_crc("AZLE", 0x12345678) ||
+	    logo_mod_crc("AXVE", 0x41d07817)) { /* (AXVE's known mod: logoPerRom, its own file's) */
+		printf("module-check: logo_mod_crc is %08x, %08x, %08x for AZLE's known mod, AZLE, AXVE's known mod\n",
+		       logo_mod_crc("AZLE", 0xabd1a38b), logo_mod_crc("AZLE", 0x12345678), logo_mod_crc("AXVE", 0x41d07817));
+		return 1;
+	}
+	/* the logo queue after logo_shutdown (a core's retro_deinit, then its
+	 * retro_init in the same process): it runs again, a file tried before too */
+	const MapProfile* fe = profile_find("AE7E");
+	if (!fe || (!fe->logo.wait && !fe->logo.steps[0].frames)) {
+		printf("module-check: AE7E has no logo recipe\n");
+		return 1;
+	}
+	const char* outs[] = { "/nonexistent-gbads/a.png", "/nonexistent-gbads/b.png", "/nonexistent-gbads/a.png" };
+	for (int i = 0; i < 3; ++i) {
+		uint32_t gen = logo_generation();
+		logo_request("/nonexistent-gbads/x.gba", "AE7E", 0, outs[i]);
+		for (int t = 0; t < 500 && logo_generation() == gen; ++t) usleep(10000);
+		bool ran = logo_generation() != gen;
+		logo_shutdown();
+		if (!ran) {
+			printf("module-check: logo_request%s never ran%s\n", i ? " after logo_shutdown" : "",
+			       i == 2 ? " (a file tried before it)" : "");
+			return 1;
+		}
+	}
 	int n = 0;
 	for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) n += calls[i] != NULL;
 	printf("module-check: the second-screen module builds and links without SDL (%d calls, SecondState %zu bytes, HudState %zu bytes)\n",
