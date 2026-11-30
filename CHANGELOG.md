@@ -11,6 +11,9 @@
 ### Menus
 - **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
 
+### Fixes
+- **A game's logo could come out wrong if a patched game was started while it was still being made.** A logo still being made in the background (Pokémon Pinball: Ruby & Sapphire PLUS's, say) could be made with the settings of a colour-patched or romhacked game started meanwhile (Metroid: Zero Mission with its colour improvement), and kept under the first game's name. Each logo is now made from its own game's settings (issue #123).
+
 ## v1.7 (2026-11-29)
 
 ### New games
