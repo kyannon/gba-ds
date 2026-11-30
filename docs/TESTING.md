@@ -110,8 +110,8 @@ A change to the fixtures alone isn't seen: name the game, or run them all.
 
 ### On GitHub
 
-`.github/workflows/regress.yml` runs the suite on every push to `dev`,
-`android` and `game/*`: the games `--changed` picks since the push's
+`.github/workflows/regress.yml` runs the suite on every push to `dev` and
+`game/*` (on any other branch, dispatch it): the games `--changed` picks since the push's
 previous commit, split over up to six runners (`--shard I/N`), each
 fetching only the fixtures its cases use (`--fixture-paths`, a sparse
 checkout). Only "Run workflow" with "full"
@@ -181,6 +181,12 @@ pictures before they're compared; any case can use it). A fifth item, a shot's n
 (or a list of names), keeps a rect to those shots: `[40, 1440, 800, 1474, "system-language"]`
 leaves out the Updates row's note ("This is v<version>...") in that shot only, so a version
 change doesn't touch the case's other pictures (`aw-retroarch-settings`).
+
+A case that draws the ROM's path on screen (Show ROM Path, GEN-21) runs in a folder whose
+name is the same every run, `<temp>/gbads-regress-fixed/<case id>`, so the path, and where
+its letters fall against a mask's edge, doesn't change between runs: any case with a
+`show_rom_path` in its `config`, or `"fixed_dir": true` (one that switches it on in Settings:
+`aw-rom-path-list`). The folder is emptied before the case and removed after the run.
 
 A case with `"state_files": {"NAME": "FIXTURE"}` puts the fixture `states/FIXTURE` in the app's state
 folder as NAME (`"text:..."` as the value writes that text instead): what an earlier play left

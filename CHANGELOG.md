@@ -2,6 +2,12 @@
 
 ## v1.7.1 (not yet released)
 
+### Display
+- **Scaling filter: no "not yet tried" note on the Adreno 840.** The heavier filters (MMPX, xBR and OmniScale) run at full speed on the Snapdragon 8 Elite Gen 5's graphics chip (tried on a Lenovo Legion Y700 Gen 5, issue #84), so they're offered there without the note.
+
+### Documentation
+- **A Supported hardware page in the wiki.** It lists the devices and systems GBA DS does something specific for, what that is, and the last version someone tried on each. GBA DS is tested on every build on the RG DS Plus with BananaOS; ROCKNIX and Android (GammaOS) on the same device are tried now and then.
+
 ### Menus
 - **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
 
