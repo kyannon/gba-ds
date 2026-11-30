@@ -28,6 +28,10 @@
 - **Pokémon Pinball: Ruby & Sapphire PLUS's logo in the game list is whole.** Until you'd played it, the list cut it short, losing the bottom of PLUS and its outline; after playing it, the original Pokémon Pinball's logo was made with PLUS's settings for the rest of the run. The list and the game now make the same logos.
 - **Advance Wars, Final Fantasy Tactics Advance and Fire Emblem start their second screen afresh** when you play them again, or another game, in the same run. Final Fantasy Tactics Advance could show the earlier battle's turn order and Laws on the enemy's turn.
 
+### Known issues
+- The RAOfflineProxy row in Android's Settings > System, and its notes, are in English in every language for now.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
+
 ## v1.6.6 (2026-11-28)
 
 ### Second screen
