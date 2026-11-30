@@ -260,6 +260,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	if (!strcmp(key, "watch_system")) return true; /* (read by launch.sh on ROCKNIX: kernel, journal and sway events in the log) */
 	if (!strcmp(key, "cpu_performance")) return true; /* (v1.5.3, launch.sh's: always on unless 0; now performance, off by default) */
 	if (!strcmp(key, "data_dir_now")) return true; /* (data-folder.cfg: where the data is, written by the app) */
+	if (!strcmp(key, "second_display")) return true; /* (Android: read by GbaDsActivity before the game starts, issue #124) */
 	STR("touch_screen", touchScreen)
 	STR("top_screen", topScreen)
 	STR("screen_match", screenMatch)
