@@ -642,9 +642,7 @@ static void core_pick_check(void) {
 	const char* code = pickProf->pick(&emu);
 	if (!code) code = emu.gameCode;
 	if (!strncmp(code, sec.subCode, 4)) return;
-	snprintf(sec.subCode, sizeof(sec.subCode), "%.4s", code);
-	second_drop();
-	second_open(romPath, sec.subCode, 2);
+	second_switch(romPath, code, 2);
 	core_idle_picture();
 }
 

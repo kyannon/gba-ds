@@ -557,6 +557,9 @@ static const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uin
 	return NULL;
 }
 static uint32_t rd32(const uint8_t* p) { uint32_t v; memcpy(&v, p, 4); return v; }
+static bool second_state_matches(const uint8_t* b, size_t n, const char* code) {
+	return b && n >= 12 && !memcmp(b, "GDS2", 4) && rd32(b + 4) == 1 && !memcmp(b + 8, code, 4);
+}
 /* a loaded state's frames are pages when this game's profile says its
  * frames are (a state keeps the frames and their pace, not what they are) */
 static bool state_pages(int nFrames) {
@@ -565,7 +568,7 @@ static bool state_pages(int nFrames) {
 }
 
 void second_state_load(const uint8_t* b, size_t n) {
-	bool ours = b && n >= 12 && !memcmp(b, "GDS2", 4) && rd32(b + 4) == 1 && !memcmp(b + 8, sec.subCode, 4);
+	bool ours = second_state_matches(b, n, sec.subCode);
 	/* what was kept from before the load is another moment's: the title
 	 * card and the level name go (back from the state, if it has them) */
 	if (hud.hudProf && hud.hudProf->hud.card.tile) hud.hudBackValid = false, hud.cardScore = -1, hud.sideScore = -1;
@@ -717,7 +720,7 @@ static void second_map_setup(const char* code, bool logoOnly) {
  * pinning). screens: how many there are (the tall view and climbs need two).
  * With the second screen off (cfg->map) only the reset. (Was inline in game.c's
  * ss_setup.) */
-void second_open(const char* rom, const char* code, int screens) {
+static void second_open_profile(const char* rom, const char* code, int screens, bool switching) {
 	if (code != sec.subCode) snprintf(sec.subCode, sizeof(sec.subCode), "%.4s", code); /* (the app's callers set it already) */
 	trace_open(screens);
 	second_reset();
@@ -730,12 +733,13 @@ void second_open(const char* rom, const char* code, int screens) {
 	climb_close();
 	climbMissing = climbBetween = 0, climbBlackTop = false;
 	/* (what the game before left: a toggle turn under way or its other view, the logo held by logoIf, a
-	 * profile's live view, a loaded state's block not yet put back; the first state, if any, comes after) */
+	 * profile's live view) */
 	sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.tgFrames = 0, sec.fadeUpload = false;
 	sec.viewAlt = sec.viewWait = sec.pressCap = false, sec.tgCapWant = 0, sec.pageOffset = 0;
 	sec.logoForced = false, sec.logoHolding = 0;
 	sec.liveOn = false, sec.capSubject = false;
-	second_restore_drop();
+	/* A quick-load can be queued just before the core detects the new subgame. */
+	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
 	if (!sec.cfg->map) return;
 	sec.mc = mapcap_create(rom, code, true);
 	const MapProfile* lp = profile_find(code);
@@ -752,6 +756,15 @@ void second_open(const char* rom, const char* code, int screens) {
 	if (sec.mc) mapcap_set_still(sec.mc, !map_anim());
 	if (sec.logoOnly) fprintf(stderr, "logo only: %s\n", lp->title);
 	second_map_setup(code, sec.logoOnly);
+}
+
+void second_open(const char* rom, const char* code, int screens) {
+	second_open_profile(rom, code, screens, false);
+}
+
+void second_switch(const char* rom, const char* code, int screens) {
+	second_drop();
+	second_open_profile(rom, code, screens, true);
 }
 
 /* the capture's pictures freed (second_drop, second_close) */

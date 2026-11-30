@@ -144,8 +144,8 @@ calls are second.h's first section. On the thread that makes them, in this order
 7. A compilation (Game Boy Wars Advance 1+2): every 15 frames, if
    `profile_find(emu.gameCode)` has `pick`, `pick(&emu)` names the game running
    in it (NULL: the compilation's own code); when that differs from
-   `sec.subCode`, `second_drop()` then `second_open(path, code, 2)` and the idle
-   picture again. (The app's `ss_switch`, game.c.)
+   `sec.subCode`, `second_switch(path, code, 2)` and the idle picture again.
+   A pending state block for the destination is put back on the next frame.
 8. `second_step(2)`: captures picked up, the refresh, the HUD, the views.
 9. `second_shown(&dim)` says which picture the second screen shows now; draw
    both screens (see [The pictures](#the-pictures)), then the sound (see

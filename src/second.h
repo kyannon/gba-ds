@@ -120,14 +120,16 @@ extern SecondState sec;
  * Once the game is open and sec.emu / cfg / debug / romPath, sec.hooks and
  * hud.hooks are set: second_open (code: the profile in use, the game's or for
  * a compilation the game running in it, sec.subCode; screens: how many there
- * are). A compilation whose game changes: second_drop, then second_open for the
- * new one. Each frame: second_run_frame (the game's frame), then second_step.
+ * are). In the core a compilation whose game changes uses second_switch.
+ * Each frame: second_run_frame (the game's frame), then second_step.
  * As the game ends, before its emulator is closed: second_close. */
 /* a new game, before second_open; and once its first state is loaded, before
  * the first frame (see second.c) */
 void second_game_start(void);
 void second_loop_start(void);
 void second_open(const char* rom, const char* code, int screens);
+/* In-ROM profile switch: only a pending block for the destination survives. */
+void second_switch(const char* rom, const char* code, int screens);
 void second_drop(void);
 /* the game's frame (instead of emu_frame: the copies run around it), then
  * second_step */

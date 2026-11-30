@@ -74,9 +74,19 @@ static const char* aside_check(void) {
 	return why;
 }
 
+static uint8_t* title_block(const char* code, size_t* n) {
+	uint32_t v[] = { 1, 4 + GBA_W * 4, 1, 0xFF012345 }; /* version, TITL size, rows, first pixel */
+	*n = 12 + 8 + v[1];
+	uint8_t* b = calloc(1, *n);
+	if (!b) return NULL;
+	memcpy(b, "GDS2", 4), memcpy(b + 4, &v[0], 4), memcpy(b + 8, code, 4);
+	memcpy(b + 12, "TITL", 4), memcpy(b + 16, &v[1], sizeof(v) - 4);
+	return b;
+}
+
 int main(void) {
 	const void* calls[] = {
-		(const void*) second_open, (const void*) second_drop, (const void*) second_step, (const void*) second_close,
+		(const void*) second_open, (const void*) second_switch, (const void*) second_drop, (const void*) second_step, (const void*) second_close,
 		(const void*) second_new_subject, (const void*) second_state_save, (const void*) second_state_load,
 		(const void*) second_state_max_size,
 		(const void*) second_idle_picture, (const void*) logo_draw,
@@ -197,17 +207,57 @@ int main(void) {
 		printf("module-check: second_state_save %s\n", why);
 		return 1;
 	}
+	static Config cfg; /* (map off: second_open needs no game) */
+	static Emu emptyEmu;
+	sec.cfg = &cfg;
+	sec.emu = &emptyEmu;
+
+	/* The core queues a loaded block after frame start, then detects the
+	 * subgame switch on the same frame. The next frame uses the saved picture. */
+	second_open("/nonexistent-gbads/x.gba", "AAAA", 2);
+	second_frame_start();
+	size_t tn;
+	uint8_t* titled = title_block("BBBB", &tn);
+	if (!titled) return 1;
+	second_state_loaded(titled, tn);
+	second_switch("/nonexistent-gbads/x.gba", "BBBB", 2);
+	second_frame_start();
+	if (hud.mapTitleN != 1 || hud.mapTitle[0] != 0xFF012345) {
+		second_close();
+		puts("module-check: the destination's saved picture was lost on a subgame switch");
+		return 1;
+	}
+	second_state_load(NULL, 0);
+
+	titled = title_block("BBBB", &tn);
+	if (!titled) return 1;
+	second_state_loaded(titled, tn);
+	second_switch("/nonexistent-gbads/x.gba", "AAAA", 2);
+	saved[0] = second_state_save(&got[0]);
+	bool dropped = got[0] == 12 && saved[0] && !memcmp(saved[0] + 8, "AAAA", 4);
+	free(saved[0]);
+	if (!dropped) {
+		second_close();
+		puts("module-check: a block for another subgame survived the switch");
+		return 1;
+	}
+
+	titled = title_block("AAAA", &tn);
+	if (!titled) return 1;
+	second_state_loaded(titled, tn);
+	second_open("/nonexistent-gbads/y.gba", "AAAA", 2);
+	second_frame_start();
+	if (hud.mapTitleN) {
+		second_close();
+		puts("module-check: a pending block survived opening another ROM");
+		return 1;
+	}
+
 	/* a block loaded, then second_close with no frame: the next game (the same one
 	 * again too) gets nothing back, and the block is freed */
-	static Config cfg; /* (map off: second_open needs no game) */
-	sec.cfg = &cfg;
 	second_open("/nonexistent-gbads/x.gba", "AAAA", 2);
-	size_t tn = 12 + 8 + 4 + (size_t) GBA_W * 4;
-	uint8_t* titled = calloc(1, tn);
+	titled = title_block("AAAA", &tn);
 	if (!titled) return 1;
-	uint32_t v[3] = { 1, 4 + GBA_W * 4, 1 }; /* (version; TITL's size, one row) */
-	memcpy(titled, "GDS2", 4), memcpy(titled + 4, &v[0], 4), memcpy(titled + 8, "AAAA", 4);
-	memcpy(titled + 12, "TITL", 4), memcpy(titled + 16, &v[1], 4), memcpy(titled + 20, &v[2], 4);
 	second_state_loaded(titled, tn);
 	second_close();
 	second_open("/nonexistent-gbads/x.gba", "AAAA", 2);
