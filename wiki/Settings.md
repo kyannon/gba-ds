@@ -151,6 +151,7 @@ How the Metroid map screens are tidied:
 |---|---|---|
 | `retroachievements` | `auto` | `auto`: on when RetroAchievements is switched on in EmulationStation with an account signed in (ROCKNIX's `system.cfg`). `1` on, `0` off. |
 | `ra_username`, `ra_password` | empty | Use another account than EmulationStation's. After the first sign-in GBA DS keeps a token instead (`states/ra/login.cfg`). |
+| `ra_host` | empty | Send RetroAchievements requests to another server, such as a proxy program on the same device (`http://127.0.0.1:8080`). An `https://` address works anywhere; plain `http://` only at `127.0.0.1`, `localhost` and `[::1]` (on Android, `127.0.0.1` and `localhost`). Anything else is ignored, and `gba-ds.log` says so. Empty: retroachievements.org. Achievement badges still come from retroachievements.org. |
 
 ## Sound and timing
 
@@ -167,5 +168,6 @@ How the Metroid map screens are tidied:
 
 | Option | Default | |
 |---|---|---|
+| RAOfflineProxy | Off | Settings > System, beside RetroAchievements, shown when the RAOfflineProxy app is installed. Lets RAOfflineProxy handle GBA DS's RetroAchievements requests, so you keep your achievements while you play offline. Off, it can't. It gets your sign-in, and while it's allowed another app on the device could ask too, so only allow it if you trust your apps (GBA DS asks once more). **Allowed**: RAOfflineProxy can now ask GBA DS to use it; **In Use**: it has, from the next game. Choose the row again to stop using it. While a proxy is in use, achievements are earned in casual mode, and it overrides `ra_host`. |
 | `pin_cores` | `0` | `1` keeps the game thread on a CPU core of its own. It made no difference on the RG DS Plus; there for testing. |
 | Rotation | Auto | With one display (a phone, the Surface Duo): Settings > System > **Rotation**. **Portrait** holds GBA DS upright, the two screens one above the other; **Landscape** on its side, side by side; **Auto** leaves it to the phone and follows Android's rotation lock. Either way up still turns. Not shown on devices with two displays. |

@@ -29,6 +29,10 @@
 ### Second screen
 - **Logo background: Dark grey or Black** (issue #113). When the logo is all the second screen shows, it sits on a dark grey box the size of the game's screen. On OLED screens, such as the AYN Thor's, that grey glows against the black around it, so Settings > Second screen (and the pause menu's Map tab, for one game or all) now has **Logo background**: choose Black and the logo sits on black, still dimmed so you can tell the second screen is idle. A Game Boy game's plain grey second screen goes black too. Dark grey stays the default.
 
+### RetroAchievements
+- **Android: RetroAchievements offline with RAOfflineProxy.** With the RAOfflineProxy app installed (it keeps your achievements when you play offline and sends them later), Settings > System has a new row, RAOfflineProxy. Turned on, it lets RAOfflineProxy handle GBA DS's RetroAchievements requests. It's off unless you turn it on, because the proxy gets your sign-in: only turn it on if you trust your apps. The row shows when a proxy is in use, and choosing it again stops using it. Achievements are earned in casual mode while a proxy is in use. (Pull request #115; thanks to misantronic.)
+- **`ra_host` takes plain `http://` only for this device.** An `https://` server works as before; a plain `http://` one is now used only at `127.0.0.1`, `localhost` or `[::1]` (on Android, `127.0.0.1` or `localhost`), so your password and sign-in can't leave the device unencrypted. Any other `http://` address is ignored, `gba-ds.log` says so, and GBA DS uses retroachievements.org.
+
 ### Controls
 - **In-game pause menu: Tap screen or HOME key / HOME key only** (issue #114). A light touch on the bottom screen pauses the game and opens the menu, which is easy to do by accident. Settings > Controls (and the pause menu's Controls tab, for one game or all) now has **In-game pause menu**: choose **HOME key only** and touching the screen no longer pauses the game; HOME (BACK on Android) and your menu buttons still open the menu, and the quick bar still comes up with a swipe from the bottom edge. Tap screen or HOME key stays the default.
 

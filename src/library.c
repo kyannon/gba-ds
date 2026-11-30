@@ -1809,11 +1809,11 @@ static int updatesSel;
  * Linux: Language, Updates, Save States | RetroArch's State Folder, GBA DS in BananaOS's list or in
  * EmulationStation where there's one (not in a side build), GBA BIOS, Show ROM Path, Reset | Delete.
  * Android: Language, Updates, GBA DS in ES-DE, Folders, Save States | RetroArch's State Folder,
- * RetroAchievements, Rotation (one display), GBA BIOS, Show ROM Path, Reset | Delete. (Map Buttons and
+ * RetroAchievements, RAOfflineProxy (while installed or allowed), Rotation (one display), GBA BIOS, Show ROM Path, Reset | Delete. (Map Buttons and
  * Hotkeys are Controls' rows; Performance is Speed and sound's.) */
-#define SETTINGS_MAX 14 /* (Android's twelve at most, with room) */
+#define SETTINGS_MAX 14 /* (Android's thirteen at most, with room) */
 static int nRows = 1; /* rows shown (Back is row nRows) */
-enum { ROW_BANANA, ROW_ES, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_ESDE, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BIOS, ROW_ROMPATH };
+enum { ROW_BANANA, ROW_ES, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_ESDE, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BIOS, ROW_ROMPATH, ROW_RA_PROXY };
 static int rowKind[SETTINGS_MAX];
 
 /* System's top row: the interface's language, stepped on each press (the setting is the one in config.c's table) */
@@ -1922,6 +1922,10 @@ static void settings_rows(const Config* cfg) {
 			rowKind[nRows++] = ROW_STATES; /* (save states shared with RetroArch: issue #111) */
 			rowKind[nRows++] = ROW_STATES_DIR;
 		}
+		/* RAOfflineProxy may set the server only with the player's yes (PR #115): beside RetroAchievements
+		 * (row_second), only while it's installed, or while allowed, so it can be turned off after the app is gone */
+		if (android[i] == ROW_RA && (android_package_installed("com.raofflineproxy") || ra_proxy_allowed()))
+			rowKind[nRows++] = ROW_RA_PROXY;
 		/* one display (a phone, a Surface Duo): hold the window portrait or landscape (issue #60) */
 		if (android[i] == ROW_RA && android_one_display()) rowKind[nRows++] = ROW_ROTATION;
 	}
@@ -1969,11 +1973,12 @@ static const char* update_blurb(void) {
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon);
 static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2);
 /* System's layout: Language | Updates side by side, a little room, the rows (Save States | RetroArch's
- * State Folder side by side, then the OS's integration), a little room, Reset | Delete side by side. A
+ * State Folder side by side, RetroAchievements | RAOfflineProxy on Android, then the OS's integration), a little room, Reset | Delete side by side. A
  * row that shares the one before's slot is its second half. */
 static bool row_second(int i) {
 	return i > 0 && ((rowKind[i] == ROW_STATES_DIR && rowKind[i - 1] == ROW_STATES) || (rowKind[i] == ROW_DELCFG && rowKind[i - 1] == ROW_RESET) ||
-	                 (rowKind[i] == ROW_UPDATES && rowKind[i - 1] == ROW_LANGUAGE));
+	                 (rowKind[i] == ROW_UPDATES && rowKind[i - 1] == ROW_LANGUAGE) ||
+	                 (rowKind[i] == ROW_RA_PROXY && rowKind[i - 1] == ROW_RA)); /* (Android: RetroAchievements | RAOfflineProxy, PR #115) */
 }
 static int row_slot(int i) { /* i == nRows: Back's */
 	int slot = -1;
@@ -2659,6 +2664,43 @@ static bool srm_saves(const Config* cfg) {
 	return !strcmp(cfg->saveExt, "srm");
 }
 
+/* RAOfflineProxy (PR #115): whether the RetroAchievements proxy app RAOfflineProxy may send GBA DS's
+ * RetroAchievements requests, sign-in included, to itself. Off: not allowed (asks again before allowing,
+ * as whoever sets it gets the sign-in). Allowed: it may set the server (ra.c's override). In Use: it has;
+ * choosing it then stops using it and takes the permission back. Shown only while RAOfflineProxy is
+ * installed, or while allowed (so it can always be turned off). Android can't say which app sent the
+ * request, so the note says another app could ask too. */
+static const char* proxy_label(int row) {
+	char server[256];
+	if (ra_proxy_server(server, sizeof(server))) return N_("RAOfflineProxy: In Use");
+	if (ra_proxy_allowed()) return N_("RAOfflineProxy: Allowed");
+	return confirmRow == row ? N_("Are you sure? Allow RAOfflineProxy") : N_("RAOfflineProxy: Off");
+}
+static void proxy_note(char* line, size_t n) {
+	char server[256];
+	if (ra_proxy_server(server, sizeof(server)))
+		snprintf(line, n, tr("RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."), server);
+	else if (ra_proxy_allowed())
+		snprintf(line, n, "%s", tr("RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."));
+	else
+		snprintf(line, n, "%s", tr("Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."));
+}
+static void proxy_switch(int row) {
+	if (ra_proxy_allowed()) {
+		bool used = ra_proxy_server(NULL, 0);
+		if (ra_proxy_allow(false))
+			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped: RetroAchievements goes to retroachievements.org from the next game.") : tr("Off: RAOfflineProxy can't set the server."));
+		return;
+	}
+	if (confirmRow != row) {
+		confirmRow = row; /* (asked once more: the label says it) */
+		return;
+	}
+	confirmRow = -1;
+	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."));
+	else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't keep that choice."));
+}
+
 /* "Games are read from ... Saves are kept in ..." (the Folders panel's) */
 static void folders_text(const Config* cfg, char* line, size_t n) {
 	char dirs[sizeof(cfg->romDir)];
@@ -2691,6 +2733,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : k == ROW_STATES  ? (!strcmp(cfg->stateFolder, "retroarch") ? N_("Save States: Shared with RetroArch"): N_("Save States: GBA DS's Own"))
 		          : k == ROW_STATES_DIR ? "RetroArch's State Folder"
 		          : k == ROW_RA      ? raLabel
+		          : k == ROW_RA_PROXY ? proxy_label(i)
 		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Auto"))
 		          : k == ROW_RESET   ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
 		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
@@ -2718,6 +2761,10 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	case ROW_RESET:
 	case ROW_DELCFG:
 		text = NULL; /* (the label says it; asks again before doing it) */
+		break;
+	case ROW_RA_PROXY:
+		proxy_note(line, sizeof(line));
+		text = line;
 		break;
 	case ROW_ROTATION:
 		text = android_rotation_get() == 1 ? N_("Held upright: the two screens one above the other. Either way up."): android_rotation_get() == 2 ? N_("Held on its side: the two screens side by side. Either way round."): N_("Follows how you hold the phone, and Android's own rotation lock.");
@@ -2767,6 +2814,10 @@ static void settings_activate(Config* cfg, int row) {
 	settingsMsgRow = row;
 	if (rowKind[row] == ROW_RESET || rowKind[row] == ROW_DELCFG) {
 		system_action(cfg, row);
+		return;
+	}
+	if (rowKind[row] == ROW_RA_PROXY) {
+		proxy_switch(row);
 		return;
 	}
 	confirmRow = -1;

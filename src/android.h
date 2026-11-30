@@ -78,6 +78,9 @@ int android_hinge_gap(int w, int h);
  * display): 0 auto (follow the phone), 1 portrait, 2 landscape. Kept in the
  * app's own storage; set also turns the window to it. */
 bool android_one_display(void);
+/* Whether the app with that package name is installed (and visible to GBA DS: Android 11+ needs it in
+ * the manifest's <queries>). Settings > System's RAOfflineProxy row (PR #115). */
+bool android_package_installed(const char* package);
 int android_rotation_get(void);
 void android_rotation_set(int mode);
 /* Size of the second display, if there is one. */
