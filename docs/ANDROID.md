@@ -841,6 +841,8 @@ Issue #36 (GammaOS on the RG DS / RG DS Plus; branch `issue-36-gammaos-trace`, n
 - Fixes: when the system holds up the screen for a moment (GammaOS short of memory), the game now reads the buttons as they are instead of as they were when it began, every press reaches the game even if let go of within a frame, and the game waits after a quarter of a second instead of playing on unseen.
 - Fixes: a sound delay raised because the sound broke up comes back down a step after a minute without dropouts, instead of staying raised for the rest of the game.
 - Fixes: the game list and menus answer faster on systems that lower the CPU clock when little is happening (GammaOS): a button press or touch there asks for full speed for half a second.
+- Fixes: on GammaOS, closing GBA DS could leave a black screen for a long time: the game had been started twice as the system rearranged the screens, and the hidden copy came up when you quit.
+- Changes: on Android, GBA DS asks the system to keep the game's memory, the ROM and its own code in RAM where it allows (GammaOS swapped them out mid-game, causing freezes of up to 2 s).
 - New: on GammaOS, if Dual-Stack Display isn't on for GBA DS (so the Control Center takes the second screen), the game list says once how to turn it on.
 
 Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6.1.1 Changes. Notes for sessions: `openSecondScreen` logs every display to launch.log and picks the display with FLAG_PRESENTATION, then one that is STATE_ON, then the first that isn't the activity's. Displays were read once at start; a display added or taken away later is picked up since issue #90 (a restart with the new layout: see "Notes for sessions: second display hot-plug" below; its line is in CHANGELOG.md's v1.6.2 Fixes).
@@ -1024,6 +1026,14 @@ every 2 s then 5 s).
     off the CPU),
     `copies_running` / `copies_idle` (counts).
   - `mapcap` (capture ms, frames, called off), `logo.extract_ms`.
+- `memory setup:` at start and at the first game: the kernel's swap settings
+  (`/proc/sys/vm`, `/proc/swaps`, zram0), lmkd's properties, `RLIMIT_MEMLOCK`,
+  and this process's memory cgroup, its parent and the root (limits, soft
+  limit, swappiness, usage). `pin:` lines say which parts of the game's memory
+  (each core's work RAM, fast RAM, VRAM, the game's ROM) and the app's code
+  were kept in RAM (`mlock`, Android only, issue #36), and why not. A second
+  `memory (WHY): unnamed anonymous regions by size` line splits the unnamed
+  anonymous memory by region size, with the five holding the most.
 - `memory (WHY):` at a game's start and every 10 s (`trace_memory`,
   `/proc/self/smaps` summed): resident (anonymous, files, own share) and
   swapped MB, then the biggest pieces by resident+swapped (a file by its base

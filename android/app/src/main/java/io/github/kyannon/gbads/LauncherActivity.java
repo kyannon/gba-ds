@@ -205,6 +205,8 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    private boolean launched; /* (launchGame ran: once per launcher) */
+
     private void startGame() {
         if (starting) return;
         starting = true;
@@ -228,6 +230,19 @@ public class LauncherActivity extends Activity {
     }
 
     private void launchGame(String rom) {
+        /* (issue #36: GammaOS rearranged the screens as the launcher started, Android
+         * made the launcher again, and both copies started the game, one in each
+         * kind of task; the unseen one came up when the player quit, started the
+         * game list again and hung there. A launcher that is gone starts nothing.) */
+        if (isDestroyed()) {
+            Trace.log(this, "launcher: this launcher was closed before the game's path was worked out: the one after it starts the game");
+            return;
+        }
+        if (launched) {
+            Trace.log(this, "launcher: the game was already started by this launcher");
+            return;
+        }
+        launched = true;
         GbaDsActivity now = GbaDsActivity.running;
         /* One display (a phone, a Surface Duo; issue #48): the game in this
          * task, which keeps this window: a Duo opens a new task on one screen,

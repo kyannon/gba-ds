@@ -763,6 +763,57 @@ static void hide_release(Emu* e);
 static struct mCoreRewindContext rewindCtx;
 static Emu* rewindOwner;
 
+/* ---------------------------------------------------------------- pinning (issue #36)
+ * GammaOS (a low-RAM Android) swapped out most of GBA DS while a game ran, the
+ * game's own memory included, and every thread that touched a swapped page
+ * stopped until it came back (freezes up to 2 s). emu_pin asks the kernel to
+ * keep the emulated game's memory in RAM (mlock): its work RAM, the VRAM and,
+ * for the game itself, the ROM's mapping. The system may allow only a little
+ * (RLIMIT_MEMLOCK): what was and wasn't pinned is logged. */
+#if defined(__linux__) && !defined(__wasi__)
+#include <errno.h>
+#include <sys/mman.h>
+#include <sys/resource.h>
+static size_t pinnedBytes;
+static bool pinLimitRaised;
+static bool pin_range(const void* p, size_t len, const char* what, const char* code) {
+	if (!p || !len) return false;
+	if (mlock(p, len) == 0) {
+		pinnedBytes += len;
+		return true;
+	}
+	fprintf(stderr, "pin: %s's %s (%zu KB) not kept in memory: %s\n", code, what, len / 1024, strerror(errno));
+	return false;
+}
+void emu_pin(Emu* e, bool rom, const char* who) {
+	struct GBA* gba = gba_of(e);
+	if (!gba) return;
+	if (!pinLimitRaised) {
+		pinLimitRaised = true;
+		struct rlimit rl;
+		if (getrlimit(RLIMIT_MEMLOCK, &rl) == 0) {
+			if (rl.rlim_cur < rl.rlim_max) {
+				struct rlimit up = { rl.rlim_max, rl.rlim_max };
+				if (setrlimit(RLIMIT_MEMLOCK, &up) == 0) rl.rlim_cur = rl.rlim_max;
+			}
+			fprintf(stderr, "pin: memory this app may keep in RAM (RLIMIT_MEMLOCK, -1 = no limit): %lld KB (hard %lld KB)\n", rl.rlim_cur == RLIM_INFINITY ? -1LL : (long long) (rl.rlim_cur / 1024),
+			        rl.rlim_max == RLIM_INFINITY ? -1LL : (long long) (rl.rlim_max / 1024));
+		}
+	}
+	size_t before = pinnedBytes;
+	int ok = 0, tried = 0;
+	tried++, ok += pin_range(gba->memory.wram, GBA_SIZE_EWRAM, "work RAM", who);
+	tried++, ok += pin_range(gba->memory.iwram, GBA_SIZE_IWRAM, "fast RAM", who);
+	tried++, ok += pin_range(gba->video.vram, GBA_SIZE_VRAM, "VRAM", who);
+	if (rom) tried++, ok += pin_range(gba->memory.rom, gba->memory.romSize, "ROM", who);
+	fprintf(stderr, "pin: %s: %d of %d parts kept in memory (%zu KB; %zu KB in all)\n", who, ok, tried, (pinnedBytes - before) / 1024, pinnedBytes / 1024);
+}
+#else
+void emu_pin(Emu* e, bool rom, const char* who) {
+	(void) e, (void) rom, (void) who;
+}
+#endif
+
 void emu_close(Emu* e) {
 	if (e->core) {
 		if (rewindOwner == e) emu_rewind_deinit();

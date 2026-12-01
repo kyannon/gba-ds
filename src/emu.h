@@ -124,6 +124,8 @@ bool emu_rom_code(const uint8_t* h, size_t n, char code[5]);
 bool emu_rom_file_code(const char* path, char code[5]);
 void emu_rom_title(const uint8_t* h, size_t n, char title[17]);
 void emu_close(Emu* e);
+/* keep the emulated game's memory (and the ROM, rom = true) in RAM where the system allows (issue #36); logged as "pin:" */
+void emu_pin(Emu* e, bool rom, const char* who);
 void emu_frame(Emu* e, uint32_t keys);
 
 /* Rumble (issue #83): how hard the game is asking its motor to run right now, 0 to 1

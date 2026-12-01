@@ -589,6 +589,30 @@ void trace_memory(const char* why) {
 	}
 	static MemGroup g[MEMG_MAX];
 	int ng = 0, cur = -1;
+	/* unnamed anonymous regions by size (the C heap's arenas, mGBA's own maps,
+	 * GPU staging...): count, resident, swapped; and the five biggest */
+	static const long bucketKb[] = { 64, 1024, 4096, 16384, -1 };
+	long bN[5] = { 0 }, bRss[5] = { 0 }, bSwap[5] = { 0 };
+	struct { long kb, rss, swap; unsigned long at; } big[5];
+	memset(big, 0, sizeof(big));
+	bool rAnon = false;
+	long rKb = 0, rRss = 0, rSwap = 0;
+	unsigned long rAt = 0;
+#define REGION_DONE() \
+	do { \
+		if (rAnon) { \
+			int b = 0; \
+			while (bucketKb[b] >= 0 && rKb >= bucketKb[b]) ++b; \
+			bN[b]++, bRss[b] += rRss, bSwap[b] += rSwap; \
+			for (int k = 0; k < 5; ++k) \
+				if (rRss + rSwap > big[k].rss + big[k].swap) { /* (by what it holds, not its size) */ \
+					memmove(&big[k + 1], &big[k], sizeof(big[0]) * (size_t) (4 - k)); \
+					big[k].kb = rKb, big[k].rss = rRss, big[k].swap = rSwap, big[k].at = rAt; \
+					break; \
+				} \
+		} \
+		rAnon = false, rRss = rSwap = 0; \
+	} while (0)
 	long tRss = 0, tSwap = 0, tAnon = 0, tFile = 0, tPss = 0;
 	char line[512];
 	while (fgets(line, sizeof(line), f)) {
@@ -600,6 +624,9 @@ void trace_memory(const char* why) {
 			while (*nm == ' ' || *nm == '\t') ++nm;
 			char key[64];
 			size_t len = strcspn(nm, "\n");
+			REGION_DONE();
+			rAnon = !len || !strncmp(nm, "[anon]", 6);
+			rKb = (long) ((hi - lo) / 1024), rAt = lo;
 			if (!len) snprintf(key, sizeof(key), "[anon]");
 			else if (*nm == '/') {
 				const char* base = strrchr(nm, '/') + 1;
@@ -623,11 +650,13 @@ void trace_memory(const char* why) {
 		}
 		long kb;
 		if (cur < 0) continue;
-		if (sscanf(line, "Rss: %ld kB", &kb) == 1) g[cur].rss += kb, tRss += kb;
+		if (sscanf(line, "Rss: %ld kB", &kb) == 1) g[cur].rss += kb, tRss += kb, rRss += kb;
 		else if (sscanf(line, "Pss: %ld kB", &kb) == 1) g[cur].pss += kb, tPss += kb;
-		else if (sscanf(line, "Swap: %ld kB", &kb) == 1) g[cur].swap += kb, tSwap += kb;
+		else if (sscanf(line, "Swap: %ld kB", &kb) == 1) g[cur].swap += kb, tSwap += kb, rSwap += kb;
 		else if (sscanf(line, "Anonymous: %ld kB", &kb) == 1) g[cur].anon += kb, tAnon += kb;
 	}
+	REGION_DONE();
+#undef REGION_DONE
 	fclose(f);
 	tFile = tRss - tAnon;
 	qsort(g, (size_t) ng, sizeof(g[0]), memg_cmp);
@@ -639,6 +668,134 @@ void trace_memory(const char* why) {
 		n += snprintf(out + n, sizeof(out) - (size_t) n, " %s %.1f+%.1f;", g[i].name, g[i].rss / 1024.0, g[i].swap / 1024.0);
 	}
 	trace("%s (MB resident+swapped)", out);
+	static const char* const bName[] = { "<64 KB", "64 KB-1 MB", "1-4 MB", "4-16 MB", ">=16 MB" };
+	n = snprintf(out, sizeof(out), "memory (%s): unnamed anonymous regions by size:", why);
+	for (int b = 0; b < 5; ++b)
+		if (bN[b]) n += snprintf(out + n, sizeof(out) - (size_t) n, " %s x%ld %.1f+%.1f;", bName[b], bN[b], bRss[b] / 1024.0, bSwap[b] / 1024.0);
+	n += snprintf(out + n, sizeof(out) - (size_t) n, " | biggest:");
+	for (int k = 0; k < 5 && big[k].kb; ++k)
+		n += snprintf(out + n, sizeof(out) - (size_t) n, " %.1f MB at %lx (%.1f+%.1f);", big[k].kb / 1024.0, big[k].at, big[k].rss / 1024.0, big[k].swap / 1024.0);
+	trace("%s", out);
+}
+
+/* How the system keeps (or takes) this app's memory: its memory cgroup's limits and
+ * swappiness, the kernel's swap settings, zram, the low-memory killer's properties.
+ * GammaOS kept GBA DS at 22-75 MB resident with 280+ MB available system-wide:
+ * a per-app limit or swappiness would show here. */
+static void memcg_files(const char* dir, const char* label) {
+	static const char* const files[] = { "memory.limit_in_bytes", "memory.soft_limit_in_bytes", "memory.memsw.limit_in_bytes",
+		"memory.swappiness", "memory.usage_in_bytes", "memory.max_usage_in_bytes", "memory.max", "memory.high", "memory.low",
+		"memory.min", "memory.swap.max", "memory.current", "memory.swap.current" };
+	char line[900];
+	int n = 0;
+	for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); ++i) {
+		char path[700], v[64];
+		snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
+		if (!read_text(path, v, sizeof(v))) continue;
+		v[strcspn(v, "\n")] = 0;
+		n += snprintf(line + n, sizeof(line) - (size_t) n, " %s=%s", files[i] + 7, v);
+		if (n > (int) sizeof(line) - 80) break;
+	}
+	if (n) trace("memory setup: %s %.300s:%s", label, dir, line);
+}
+void trace_memory_setup(const char* why) {
+	if (!traceOn) return;
+	trace("memory setup (%s)", why);
+	char v[256], all[700];
+	int n = 0;
+	static const char* const vm[] = { "swappiness", "min_free_kbytes", "extra_free_kbytes", "watermark_scale_factor", "vfs_cache_pressure", "page-cluster" };
+	for (size_t i = 0; i < sizeof(vm) / sizeof(vm[0]); ++i) {
+		char path[96];
+		snprintf(path, sizeof(path), "/proc/sys/vm/%s", vm[i]);
+		if (read_text(path, v, sizeof(v))) v[strcspn(v, "\n")] = 0, n += snprintf(all + n, sizeof(all) - (size_t) n, " %s=%s", vm[i], v);
+	}
+	trace("memory setup: vm%s", n ? all : " (none readable)");
+	if (read_text("/proc/swaps", all, sizeof(all))) {
+		for (char* p = all; *p; ++p)
+			if (*p == '\n') *p = '|';
+		trace("memory setup: swaps %s", all);
+	}
+	n = 0;
+	static const char* const zr[] = { "disksize", "comp_algorithm", "mm_stat", "max_comp_streams" };
+	for (size_t i = 0; i < sizeof(zr) / sizeof(zr[0]); ++i) {
+		char path[96];
+		snprintf(path, sizeof(path), "/sys/block/zram0/%s", zr[i]);
+		if (read_text(path, v, sizeof(v))) v[strcspn(v, "\n")] = 0, n += snprintf(all + n, sizeof(all) - (size_t) n, " %s=%s;", zr[i], v);
+	}
+	if (n) trace("memory setup: zram0%s", all);
+#ifdef __ANDROID__
+	static const char* const props[] = { "ro.config.low_ram", "ro.lmk.use_psi", "ro.lmk.use_minfree_levels", "ro.lmk.low", "ro.lmk.medium",
+		"ro.lmk.critical", "ro.lmk.swap_free_low_percentage", "ro.lmk.thrashing_limit", "ro.lmk.swap_util_max", "ro.lmk.psi_partial_stall_ms",
+		"ro.lmk.psi_complete_stall_ms", "persist.sys.zram_enabled", "ro.zram.mark_idle_delay_mins", "ro.zram.first_wb_delay_mins",
+		"persist.device_config.lmkd_native.thrashing_limit_critical", "sys.lmk.minfree_levels", "persist.sys.fflag.override.settings_enable_monitor_phantom_procs" };
+	n = 0;
+	for (size_t i = 0; i < sizeof(props) / sizeof(props[0]); ++i) {
+		char pv[PROP_VALUE_MAX];
+		if (__system_property_get(props[i], pv) > 0) n += snprintf(all + n, sizeof(all) - (size_t) n, " %s=%s", props[i], pv);
+		if (n > (int) sizeof(all) - 120) break;
+	}
+	trace("memory setup: props%s", n ? all : " (none set)");
+#endif
+	struct rlimit rl;
+	if (getrlimit(RLIMIT_MEMLOCK, &rl) == 0)
+		trace("memory setup: RLIMIT_MEMLOCK %lld KB (hard %lld KB; -1 = none)", rl.rlim_cur == RLIM_INFINITY ? -1LL : (long long) (rl.rlim_cur / 1024),
+		      rl.rlim_max == RLIM_INFINITY ? -1LL : (long long) (rl.rlim_max / 1024));
+	/* this process's memory cgroup (v1 "N:memory:/path", v2 "0::/path"), and its parent */
+	char cg[600];
+	if (read_text("/proc/self/cgroup", cg, sizeof(cg))) {
+		char* save = NULL;
+		for (char* l = strtok_r(cg, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
+			char* c1 = strchr(l, ':');
+			char* c2 = c1 ? strchr(c1 + 1, ':') : NULL;
+			if (!c2) continue;
+			bool v1 = !strncmp(c1 + 1, "memory:", 7), v2 = c1[1] == ':';
+			if (!v1 && !v2) continue;
+			const char* path = c2 + 1;
+			static const char* const roots1[] = { "/dev/memcg", "/sys/fs/cgroup/memory" };
+			static const char* const roots2[] = { "/sys/fs/cgroup" };
+			const char* const* roots = v1 ? roots1 : roots2;
+			int nr = v1 ? 2 : 1;
+			for (int r = 0; r < nr; ++r) {
+				char dir[700];
+				snprintf(dir, sizeof(dir), "%s%s", roots[r], path);
+				memcg_files(dir, v1 ? "cgroup (v1)" : "cgroup (v2)");
+				char* slash = strrchr(dir, '/');
+				if (slash && slash > dir + strlen(roots[r])) {
+					*slash = 0;
+					memcg_files(dir, "its parent");
+				}
+				memcg_files(roots[r], "the root");
+			}
+		}
+	}
+}
+
+/* The app's own code kept in RAM where the system allows (issue #36): the
+ * executable segments of the library this file is in (Android: libmain.so). */
+#include <dlfcn.h>
+#include <link.h>
+#include <sys/mman.h>
+static int pin_phdr(struct dl_phdr_info* info, size_t size, void* data) {
+	(void) size;
+	const char* want = data;
+	if (!info->dlpi_name || strcmp(info->dlpi_name, want)) return 0;
+	for (int i = 0; i < info->dlpi_phnum; ++i) {
+		const ElfW(Phdr)* ph = &info->dlpi_phdr[i];
+		if (ph->p_type != PT_LOAD || !(ph->p_flags & PF_X)) continue;
+		uintptr_t a = (uintptr_t) (info->dlpi_addr + ph->p_vaddr) & ~(uintptr_t) 4095;
+		size_t len = (size_t) (info->dlpi_addr + ph->p_vaddr + ph->p_memsz - a);
+		if (mlock((void*) a, len) == 0) trace("pin: the app's code (%zu KB of %s) kept in memory", len / 1024, want);
+		else trace("pin: the app's code (%zu KB) not kept in memory: %s", len / 1024, strerror(errno));
+	}
+	return 1;
+}
+void trace_pin_code(void) {
+	static bool done;
+	if (done) return;
+	done = true;
+	Dl_info di;
+	if (dladdr((void*) trace_pin_code, &di) && di.dli_fname) dl_iterate_phdr(pin_phdr, (void*) di.dli_fname);
+	trace_memory_setup("at the first game");
 }
 
 void trace_start(void) {
@@ -647,6 +804,7 @@ void trace_start(void) {
 	if (started) return;
 	started = true;
 	trace_snapshot("at start");
+	trace_memory_setup("at start");
 	pthread_t t;
 	if (pthread_create(&t, NULL, sampler_main, NULL) == 0) pthread_detach(t);
 }

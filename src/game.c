@@ -6322,7 +6322,7 @@ static void health_frame(Health* h, const HealthFrame* in) {
 		/* A raised delay comes back down a step after a minute with the sound
 		 * never running dry (issue #36: one bad moment on GammaOS left the sound
 		 * 150 ms late for the rest of the game) */
-		if (h->audioMs > h->baseMs && frameNow - SDL_max(h->lastDry, h->quietUntil) > 3600) {
+		if (h->audioMs > h->baseMs && frameNow > SDL_max(h->lastDry, h->quietUntil) + 3600) { /* (not a difference: quietUntil can be ahead of now) */
 			static const int steps[] = { 32, 64, 96, 128, 192 };
 			int to = h->baseMs;
 			for (size_t k = 0; k < sizeof(steps) / sizeof(steps[0]); ++k)
@@ -6532,6 +6532,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
 	}
 	tG = trace_since("game load: ROM and save opened (emu_open: file read / unzip, core reset)", tG);
+#ifdef __ANDROID__
+	/* issue #36: the game's memory, the ROM and the app's code kept in RAM where
+	 * the system allows (GammaOS swapped them out mid-game) */
+	trace_pin_code();
+	emu_pin(&emu, true, "the game");
+	tG = trace_since("game load: memory pinned (pin: lines)", tG);
+#endif
 	sun_load();
 	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known colour patch: the profile's colours as it draws them) */
 	{
