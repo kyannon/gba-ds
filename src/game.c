@@ -914,6 +914,7 @@ static void cheats_sync(void) {
 
 static void restart_game(void) {
 	fprintf(stderr, "game restarted\n");
+	emu_gbp = cfg->gbp; /* (issue #85: a change to Game Boy Player counts from here) */
 	emu_reset(&emu);
 	aheadReady = false;
 	bug_reset();
@@ -3491,6 +3492,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			rowTagOn[i] = true;
 		}
 		if ((!strcmp(key, "pinball_live") && cfg->tallLive != tallLiveAtStart) ||
+		    (!strcmp(key, "game_boy_player") && cfg->gbp != emu_gbp && !emu_is_gb(&emu)) ||
 		    ((!strcmp(key, "gb_palette") || !strcmp(key, "gb_dual") || !strcmp(key, "gb_border")) && gb_colours_changed())) {
 			/* changed since GBA DS started: it only counts once GBA DS is closed and started again */
 			int tc = SDL_max(6, cap * 5 / 8), gp2 = mg->pad / 2;
@@ -4549,6 +4551,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         cfg->swap, cfg->scale, cfg->mapScale, shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->filter, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
 	text_add(t, "map %d, map_interval %d, pinball_live %d, toggle %d, auto_rotate %d, toggle_button %s\n", cfg->map, cfg->mapInterval, cfg->tallLive,
 	         cfg->toggle, cfg->autoRotate, cfg->toggleButton);
+	text_add(t, "rumble_strength %d, game_boy_player %d (this run: %d, %s)\n", cfg->rumbleStrength, cfg->gbp, emu_gbp, emu_gbp_found(&emu) ? "found by the game" : "not found by the game");
 	text_add(t, "logo_folder %s, custom_logos %s; logo: %s\n", cfg->logoFolder[0] ? cfg->logoFolder : "(not set)",
 	         cfg->customLogos == CL_OFF ? "off" : cfg->customLogos == CL_FULL ? "full" : "pixelated", ui_logo_note());
 	text_add(t, "frame_buffer %d, match_display %d, vsync %d, audio_latency %d, rewind %d (%d s), fast_forward %d, ff_speed %d, ff_mute %d\n", cfg->frameBuffer,
@@ -6417,6 +6420,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gbAskOpen = false;
 	patches_setup(rom); /* GEN-9: the patches folder, what's on, and the plan every core opens the ROM with */
 	profile_set_rom(NULL, 0);
+	emu_gbp = cfg->gbp; /* (issue #85: the game being played finds a Game Boy Player at its boot) */
 	tG = trace_since("game load: settings, buttons and patch plan", tG);
 	if (!emu_open(&emu, rom, gp.sav, true)) {
 		ui_osd("Couldn't load the game");
@@ -6556,6 +6560,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_CONTROLS, "button_dpad_right");
 	ROW(PG_CONTROLS, "turbo_rate");
 	ROW(PG_CONTROLS, "rumble_strength");
+	ROW(PG_CONTROLS, "game_boy_player");
 	ROW(PG_CONTROLS, "pause_menu"); /* (last: the rows above keep their places, issue #114) */
 	ROW(PG_SPEED, "show_fps");
 	ROW(PG_SPEED, "match_display");
@@ -7577,6 +7582,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		{ /* (the log says what the game did, for a device that doesn't buzz) */
 			static bool rumbleSaid, stopSaid;
 			if (rumbleSaid && !stopSaid && emu_rumble_level(&emu) <= 0) stopSaid = true, fprintf(stderr, "rumble: the game stopped rumble (frame %llu)\n", (unsigned long long) sec.frame);
+			static bool gbpSaid;
+			if (!gbpSaid && emu_gbp_found(&emu)) gbpSaid = true, fprintf(stderr, "rumble: the game found a Game Boy Player (frame %llu; game_boy_player %d)\n", (unsigned long long) sec.frame, cfg->gbp); /* (issue #85) */
 			if (!rumbleSaid && emu_rumble_level(&emu) > 0) rumbleSaid = true, fprintf(stderr, "rumble: the game asked for rumble (frame %llu, level %.2f, strength %d%%, motor %.2f)\n", (unsigned long long) sec.frame, emu_rumble_level(&emu), cfg->rumbleStrength, emu_rumble_level(&emu) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
 		}
 		/* the rewind buffer: a state every second emulated frame */
