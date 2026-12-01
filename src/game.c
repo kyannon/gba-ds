@@ -6139,6 +6139,7 @@ static void ss_setup(const char* rom, const char* code) {
 #ifdef __ANDROID__
 	if (cfg->map) android_set_pinning(cfg->pinCores);
 #endif
+	ui_set_game_alone(second_logo_only_game(code)); /* HW-14 (before second_open: it may cut the display again) */
 	second_open(rom, code, nScreens); /* (second.c) */
 	if (cfg->map) {
 		const MapProfile* lp = profile_find(code);

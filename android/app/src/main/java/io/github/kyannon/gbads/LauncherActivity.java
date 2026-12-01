@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Point;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build;
@@ -298,8 +299,18 @@ public class LauncherActivity extends Activity {
      * screens are one display. */
     private boolean hasSecondDisplay() {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-        for (Display d : dm.getDisplays()) if (d.getDisplayId() != Display.DEFAULT_DISPLAY) return true;
+        for (Display d : dm.getDisplays()) if (d.getDisplayId() != Display.DEFAULT_DISPLAY && bigEnough(d)) return true;
         return false;
+    }
+
+    /** A display that can hold a GBA screen (240x160, either way round).
+     * Smaller ones aren't a second screen: a flip phone's cover display
+     * (the CAT S22 Flip's is 128x128, issue #87), which nobody sees while
+     * the phone is open; the game then has both screens on its own display. */
+    static boolean bigEnough(Display d) {
+        Point size = new Point();
+        d.getRealSize(size);
+        return Math.max(size.x, size.y) >= 240 && Math.min(size.x, size.y) >= 160;
     }
 
     /* ------------------------------------------------------------ the ROM from an intent */
