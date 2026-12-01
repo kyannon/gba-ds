@@ -488,6 +488,12 @@ static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
 	return want ? memprobes_match(p->mem, 4, s) && memprobes_match(want, 2, s) : map_up(p, s);
 }
 
+/* A frame of the shadow core, drawn only if its picture is looked at after. */
+static void frame_if(Emu* s, uint32_t keys, bool drawn) {
+	if (drawn) emu_frame(s, keys);
+	else emu_frame_blind(s, keys);
+}
+
 static bool grab_rate(MapCapture* mc, const void* state);
 
 /* Summed brightness of a frame (fast, for comparing fade levels). */
@@ -565,9 +571,10 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	/* (openAlt: the game's other way to the map, from where it's asked for) */
 	const MacroStep* open = onA ? p->toB : onB ? p->toA :
 	                        p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
+	/* (the button presses and the waits on memory aren't looked at: they run without drawing) */
 	for (int i = 0; i < 8 && open[i].frames; ++i) {
 		for (int f = 0; f < open[i].frames; ++f) {
-			emu_frame(s, open[i].keys);
+			emu_frame_blind(s, open[i].keys);
 		}
 	}
 	if (wantPage) {
@@ -603,12 +610,12 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	if (p->open2[0].frames) {
 		int limit = p->openWithin ? p->openWithin : p->settleMax;
 		int g = 0;
-		while (g < limit && !memprobes_match(p->mem, 4, s)) emu_frame(s, 0), ++g;
+		while (g < limit && !memprobes_match(p->mem, 4, s)) emu_frame_blind(s, 0), ++g;
 		if (g >= limit) return "map button did nothing";
 		if (memprobes_match(p->open2If, 2, s)) {
-			for (int f = 0; f < p->open2Delay; ++f) emu_frame(s, 0);
+			for (int f = 0; f < p->open2Delay; ++f) emu_frame_blind(s, 0);
 			for (int i = 0; i < 4 && p->open2[i].frames; ++i) {
-				for (int f = 0; f < p->open2[i].frames; ++f) emu_frame(s, p->open2[i].keys);
+				for (int f = 0; f < p->open2[i].frames; ++f) emu_frame_blind(s, p->open2[i].keys);
 			}
 		}
 	}
@@ -623,7 +630,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 			if (presses < p->openTries) {
 				/* ignored for now: press it again */
 				for (int i = 0; i < 8 && open[i].frames; ++i) {
-					for (int g = 0; g < open[i].frames; ++g) emu_frame(s, open[i].keys);
+					for (int g = 0; g < open[i].frames; ++g) emu_frame_blind(s, open[i].keys);
 				}
 				++presses, base = f;
 				continue;
@@ -665,9 +672,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	mc->workPages = false; /* (blinking markers) */
 	bool animated = false;
 	for (int i = 1; i < want; ++i) {
-		for (int k = 0; k < step; ++k) {
-			emu_frame(s, 0);
-		}
+		for (int k = 0; k < step; ++k) frame_if(s, 0, k == step - 1);
 		if (!page_up(p, s, wantPage)) {
 			break;
 		}
@@ -720,11 +725,14 @@ static bool grab_rate(MapCapture* mc, const void* state) {
 	Emu* s = &mc->shadow;
 	int w = p->rate.w, h = p->rate.h;
 	if ((w + 2) * (h + 2) > 256 * 16 || !emu_state_load(s, state)) return false;
-	emu_frame(s, 0);
+	/* (only the last frame's picture is looked at) */
+	int left = 1 + p->rate.wait;
+	for (int i = 0; i < 4 && p->rate.open[i].frames; ++i) left += p->rate.open[i].frames;
+	frame_if(s, 0, --left == 0);
 	for (int i = 0; i < 4 && p->rate.open[i].frames; ++i) {
-		for (int f = 0; f < p->rate.open[i].frames; ++f) emu_frame(s, p->rate.open[i].keys);
+		for (int f = 0; f < p->rate.open[i].frames; ++f) frame_if(s, p->rate.open[i].keys, --left == 0);
 	}
-	for (int f = 0; f < p->rate.wait; ++f) emu_frame(s, 0);
+	for (int f = 0; f < p->rate.wait; ++f) frame_if(s, 0, --left == 0);
 	uint32_t text = to_fb(p->rate.text);
 	/* the digits, plus a 1-pixel outline in the map's background colour */
 	int count = 0;

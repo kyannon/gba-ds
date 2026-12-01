@@ -130,6 +130,11 @@ static inline void emu_fb_put_run(Emu* e, int x, int y, const uint32_t* px, int 
 static inline void emu_fb_set(Emu* e, const uint32_t* px) {
 	memcpy(e->fbRaw, px, GBA_W * GBA_H * sizeof(uint32_t));
 }
+/* second.c's frame_is_dark samples every EMU_DARK_STEP-th pixel from the first and counts the bright ones. */
+#define EMU_DARK_STEP 7
+static inline bool emu_bright(uint32_t c) {
+	return (((c & 0xFF) + ((c >> 8) & 0xFF) * 2 + ((c >> 16) & 0xFF)) >> 2) > 40;
+}
 
 /* savePath may be NULL (no battery save attached). */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);

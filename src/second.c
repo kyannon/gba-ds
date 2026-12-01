@@ -207,14 +207,13 @@ bool frame_is_flat(Emu* e, const uint32_t* fb) { /* (fb: a picture of its own; e
 }
 
 static bool frame_is_dark(Emu* e) {
-	int bright = 0, total = 0;
-	for (int i = 0; i < GBA_W * GBA_H; i += 7) {
-		uint32_t c = emu_pixel_n(e, i);
-		int lum = ((c & 0xFF) + ((c >> 8) & 0xFF) * 2 + ((c >> 16) & 0xFF)) >> 2;
-		bright += lum > 40;
-		++total;
+	/* dark: under 1 bright pixel in 40 of the ones sampled; a lit picture says no after the first few hundred */
+	const int total = (GBA_W * GBA_H + EMU_DARK_STEP - 1) / EMU_DARK_STEP, most = (total - 1) / 40;
+	int bright = 0;
+	for (int i = 0; i < GBA_W * GBA_H; i += EMU_DARK_STEP) {
+		if (emu_bright(emu_pixel_n(e, i)) && ++bright > most) return false;
 	}
-	return bright * 40 < total;
+	return true;
 }
 
 /* put picture idx up: the HUD's pieces over it, faded during a turn that
@@ -926,13 +925,21 @@ bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
 	}
 	/* centred on the canvas, or with a HUD above it in the room below */
 	int x0 = (cw - w) / 2, y0 = top ? top + (room - h) / 2 : (ch - h) / 2;
+	/* (each column's source worked out once (a division a pixel was most of the 11 ms of a 372x142 logo on the 3DS),
+	 * and a wholly opaque pixel stored as the blend comes to, not worked out) */
+	int* col = malloc(sizeof(int) * (size_t) w);
+	for (int x = 0; col && x < w; ++x) col[x] = x * lw / w;
 	for (int y = 0; y < h; ++y) {
 		const uint8_t* row = lpx + (size_t) (y * lh / h) * lpitch;
 		for (int x = 0; x < w; ++x) {
-			const uint8_t* p = row + (size_t) (x * lw / w) * 4; /* RGBA32: bytes R, G, B, A */
+			const uint8_t* p = row + (size_t) (col ? col[x] : x * lw / w) * 4; /* RGBA32: bytes R, G, B, A */
 			int a = p[3] * alpha / 255;
 			if (!a) continue;
 			uint32_t* o = &px[(y0 + y) * cw + x0 + x];
+			if (a == 255) {
+				*o = 0xFF000000 | p[0] | (uint32_t) p[1] << 8 | (uint32_t) p[2] << 16;
+				continue;
+			}
 			uint32_t out = 0xFF000000;
 			for (int c = 0; c < 3; ++c) {
 				int bg = (*o >> (c * 8)) & 0xFF;
@@ -941,6 +948,7 @@ bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
 			*o = out;
 		}
 	}
+	free(col);
 	free(sm);
 	sec.hooks.logoFree(&lg);
 	return true;
