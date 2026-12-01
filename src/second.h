@@ -120,8 +120,8 @@ extern SecondState sec;
  * Once the game is open and sec.emu / cfg / debug / romPath, sec.hooks and
  * hud.hooks are set: second_open (code: the profile in use, the game's or for
  * a compilation the game running in it, sec.subCode; screens: how many there
- * are). A compilation whose game changes: second_drop, then second_open for the
- * new one. Each frame: second_run_frame (the game's frame), then second_step.
+ * are). In the core a compilation whose game changes uses second_switch.
+ * Each frame: second_run_frame (the game's frame), then second_step.
  * As the game ends, before its emulator is closed: second_close. */
 /* a new game, before second_open; and once its first state is loaded, before
  * the first frame (see second.c) */
@@ -129,11 +129,19 @@ void second_game_start(void);
 void second_loop_start(void);
 bool second_logo_only_game(const char* code); /* only ever the logo on the second screen (HW-14) */
 void second_open(const char* rom, const char* code, int screens);
+/* In-ROM profile switch: only a pending block for the destination survives. */
+void second_switch(const char* rom, const char* code, int screens);
 void second_drop(void);
 /* the game's frame (instead of emu_frame: the copies run around it), then
  * second_step */
 void second_run_frame(uint32_t keys);
 void second_step(int screens);
+/* A frame the module doesn't see, run with emu_frame alone instead (a
+ * frontend's speculative frame or replay): what second_step draws onto the
+ * game's picture (the HUD's pieces put back on it) drawn onto this frame's,
+ * from the module's state as the last second_step left it, which this
+ * doesn't change or trace */
+void second_game_pieces(void);
 void second_close(void);
 
 /* A new subject: a state loaded, a rewind. The map is captured again as soon
@@ -142,7 +150,8 @@ void second_new_subject(void);
 /* The game jumped (a state loaded, a rewind, a restart): the copies start
  * again. A state loaded (after second_jump): its GBA DS block (malloc'd,
  * taken over; NULL: none) is put back by the next second_frame_start, called
- * at the start of each frame before the game's. Then second_new_subject. */
+ * at the start of each frame before the game's; a later load's before then
+ * replaces it (freed). Then second_new_subject. */
 void second_jump(void);
 /* the game restarted (after second_jump), and the logo changed (the host's
  * logoLoad now gives another: extracted at last, or switched) */
@@ -151,11 +160,14 @@ void second_logo_changed(void);
 void second_state_loaded(uint8_t* block, size_t n);
 void second_frame_start(void);
 /* The second screen kept with save states (GBA DS's block inside the state:
- * EXTDATA_GBADS): made now (malloc'd, *n bytes; NULL if nothing), and put
+ * EXTDATA_GBADS): made now (malloc'd, *n bytes; NULL if nothing; between a
+ * load and the next second_frame_start, the loaded block as it is), and put
  * back from a loaded state's block (b may be NULL: none; the title card and
- * the level name kept from before go either way) */
+ * the level name kept from before go either way); the most bytes a block can
+ * be (a frontend sizes its state buffer once) */
 void* second_state_save(size_t* n);
 void second_state_load(const uint8_t* b, size_t n);
+size_t second_state_max_size(void);
 
 /* what the second screen shows now, and whether the map's dimmed over it
  * (see second.c) */
@@ -194,6 +206,7 @@ void snapshot_hiding_sprites(const SpriteRule* hide, int n, const SpriteRule* ke
 bool second_trace_begin(const char* dir);
 void second_trace_call(const char* what);
 void second_trace_state_file(const char* path);
+void second_trace_state_mem(const void* b, size_t n);
 void second_trace_shot(const char* name);
 
 #endif

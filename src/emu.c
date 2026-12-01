@@ -3,6 +3,7 @@
 #include <mgba/flags.h>
 #include <mgba/internal/gba/gba.h>
 #include <mgba/internal/gb/gb.h>
+#include <mgba/internal/gb/mbc.h>
 #include <mgba/internal/gba/renderers/video-software.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
@@ -56,7 +57,7 @@ static struct mLogger quietLogger = { .log = quiet_log };
  * Linux too since v1.5.3 (issue #50): on ROCKNIX an SD card, or the merged
  * /storage/roms folder, can hold an fsync just as long. */
 #include <unistd.h>
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 #include "android.h"
 #endif
 
@@ -73,7 +74,7 @@ typedef struct {
 static void* async_save_worker(void* arg) {
 	AsyncSave* a = arg;
 	trace_thread("gbads-save");
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 	android_pin_worker_thread("save writer"); /* threads start on their creator's cores: not the game's */
 #endif
 	pthread_mutex_lock(&a->lock);
@@ -1185,11 +1186,11 @@ static uint8_t* retroarch_wrap(const uint8_t* core, size_t n, bool compress, siz
 #endif
 }
 
-uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+static uint8_t* state_save_mem(Emu* e, const void* extra, size_t extraN, bool metadata, size_t* outN) {
 	*outN = 0;
 	struct VFile* vf = VFileMemChunk(NULL, 0);
 	if (!vf) return NULL;
-	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | SAVESTATE_METADATA);
+	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | (metadata ? SAVESTATE_METADATA : 0));
 	if (ok && extra) {
 		/* GBA DS's own data, put in with mGBA's (other emulators skip it) */
 		struct mStateExtdata ext;
@@ -1219,6 +1220,30 @@ uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* ou
 	return core;
 }
 
+uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	return state_save_mem(e, extra, extraN, true, outN);
+}
+
+uint8_t* emu_state_save_mem_no_metadata(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	return state_save_mem(e, extra, extraN, false, outN);
+}
+
+/* What mCoreSaveStateNamed puts in (mGBA src/core/serialize.c): the state,
+ * a 16-byte header for each extra data tag (and one to end them), the
+ * battery save, the clock, when it was made and what made it (at most 256
+ * bytes); then GBA DS's own item. (Nothing of the renderer's: mGBA's
+ * software renderer keeps none; nor a link cable's: there is none.) */
+size_t emu_state_max_size(Emu* e, size_t extraMax) {
+	void* sram = NULL;
+	size_t save = e->core->savedataClone(e->core, &sram);
+	free(sram);
+	/* (what it can grow to: a GBA game's save type is found as the game uses
+	 * it, Flash 1M the largest; a Game Boy game's clock goes after its RAM) */
+	size_t most = gba_of(e) ? GBA_SIZE_FLASH1M : e->platform == mPLATFORM_GB ? ((struct GB*) e->core->board)->sramSize + 0x100 : 0;
+	if (save < most) save = most;
+	return e->core->stateSize(e->core) + (size_t) EXTDATA_MAX * 16 + save + sizeof(struct mRTCGenericState) + sizeof(uint64_t) + 256 + extraMax;
+}
+
 bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
 	size_t n;
 	uint8_t* core = emu_state_save_mem(e, extra, extraN, &n);
@@ -1236,17 +1261,25 @@ bool emu_state_save_file(Emu* e, const char* path) {
 	return emu_state_save_file_as(e, path, NULL, 0, STATE_FORMAT_MGBA);
 }
 
-bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+static bool state_load_mem(Emu* e, const void* b, size_t n, int flags) {
 	bool ok = false;
 	struct VFile* vf = VFileFromConstMemory(b, n);
 	if (vf) {
-		ok = mCoreLoadStateNamed(e->core, vf, SAVESTATE_RTC);
+		ok = mCoreLoadStateNamed(e->core, vf, flags);
 		rtc_pin(e);
 		vf->close(vf);
 	}
 	split_resync(e);
 	wide_resync(e);
 	return ok;
+}
+
+bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+	return state_load_mem(e, b, n, SAVESTATE_RTC);
+}
+
+bool emu_state_load_mem_through(Emu* e, const void* b, size_t n) {
+	return state_load_mem(e, b, n, SAVESTATE_RTC | SAVESTATE_SAVEDATA);
 }
 
 bool emu_state_load_file(Emu* e, const char* path) {
@@ -1516,6 +1549,10 @@ size_t emu_save_memory_size(Emu* e) {
 	return 0;
 }
 
+size_t emu_save_clock_size(Emu* e) {
+	return e->core && e->platform == mPLATFORM_GB && ((struct GB*) e->core->board)->memory.mbcType == GB_MBC3_RTC ? sizeof(struct GBMBCRTCSaveBuffer) : 0;
+}
+
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
 	size_t n = 0;
 	uint8_t* p = e->core ? e->core->getMemoryBlock(e->core, (size_t) region, &n) : NULL;
@@ -1565,7 +1602,7 @@ static HideSlot* slot_for(struct GBAVideoRenderer* r) {
 }
 
 static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
-	int x = (int) (GBAObjAttributesBGetX(obj->b) << 23) >> 23;
+	int x = (int) ((uint32_t) GBAObjAttributesBGetX(obj->b) << 23) >> 23;
 	int y = GBAObjAttributesAGetY(obj->a);
 	if (y >= 160) y -= 256;
 	int tile = GBAObjAttributesCGetTile(obj->c);
@@ -1600,7 +1637,7 @@ static void hide_grouped(const HideSlot* s, const struct GBAVideoRendererSprite*
 	if (n > 128) n = 128;
 	for (int i = 0; i < n; ++i) {
 		const struct GBAObj* o = &sp[i].obj;
-		int x = (int) (GBAObjAttributesBGetX(o->b) << 23) >> 23;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(o->b) << 23) >> 23;
 		int w = GBAVideoObjSizes[GBAObjAttributesAGetShape(o->a) * 4 + GBAObjAttributesBGetSize(o->b)][0];
 		if (GBAObjAttributesAIsTransformed(o->a)) w <<= GBAObjAttributesAGetDoubleSize(o->a);
 		shown[i] = x < GBA_W && x + w > 0;
@@ -2294,6 +2331,27 @@ bool emu_hud_grabbed(void) {
 	bool g = split.grabbed;
 	split.grabbed = false;
 	return g;
+}
+
+void emu_frame_aside(Emu* e, uint32_t keys) {
+	static uint32_t asideGrab[GBA_W * GBA_H];
+	unsigned long frames = e->frames;
+	uint32_t* grabBuf = split.grabBuf;
+	unsigned grabMask = split.grabMask;
+	uint16_t grabCnt = split.grabCnt;
+	bool grabbed = split.grabbed;
+	int bandY0 = lastBandY0, bandY1 = lastBandY1;
+	uint16_t normal[4];
+	memcpy(normal, bandNormal, sizeof(normal));
+	if (grabBuf) split.grabBuf = asideGrab; /* (done here as the next frame will do it, into a buffer of its own) */
+	emu_frame(e, keys);
+	e->frames = frames;
+	/* (the HUD renderer draws only the lines that changed: those it drew
+	 * into that buffer are drawn again into the real one) */
+	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed;
+	lastBandY0 = bandY0, lastBandY1 = bandY1;
+	memcpy(bandNormal, normal, sizeof(normal));
 }
 
 /* ---------------------------------------------------------------- cheats */
