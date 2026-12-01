@@ -13,9 +13,12 @@ with the same behaviour as the ROCKNIX build: game on one screen, map or
 logo (and the Tony Hawk goal sheet and Controls picker) on the other, the
 pause menu and game list on the touchscreen.
 
-The ROCKNIX build stays the main product. Android work happens on an
-`android` branch off `dev` and is merged into `dev` once it builds and the
-ROCKNIX build is unaffected.
+The Linux build stays the main product. Android work happens on a branch
+of its own cut from `dev` (an issue's, `issue-124`, or a topic branch named
+for the work) and is merged into `dev` once it builds, is tried on the device
+and the Linux build is unaffected (CLAUDE.md, "Branches"). Until Nov 27, 2026
+it went on a standing `android` branch; that branch is gone, and the
+"`android`" in older section titles below is history.
 
 ## What carries over
 
@@ -108,8 +111,9 @@ APK.
 The Claude workspace can't download Google's Android SDK/NDK (blocked), so
 APKs are built by **GitHub Actions** (its Ubuntu runners include the SDK and
 NDK): a workflow at `.github/workflows/android.yml` builds on every push to
-`android`/`dev` and uploads the APK as a run artifact. The owner downloads
-it from the Actions tab and sideloads it.
+`dev` and uploads the APK as a run artifact; on any other branch, dispatch
+it (`gh api -X POST repos/kyannon/gba-ds/actions/workflows/android.yml/dispatches
+-f ref=BRANCH`). The owner downloads it from the Actions tab and sideloads it.
 
 - If a session can't push workflow files (GitHub needs the `workflow`
   permission for that), the session gives the owner the file to commit

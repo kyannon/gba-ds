@@ -669,8 +669,29 @@ def compare_golden(run, args, shot):
     return frac <= limit, "%d pixels differ (%.3f%%, allowed %.3f%%%s)" % (n, frac * 100, limit * 100, where)
 
 
+# Cases that draw the ROM's path on screen (Show ROM Path, GEN-21) run in a folder whose name is
+# the same every run: a random temp name moved a letter's descender across a golden mask's edge
+# now and then (cva-us-single-library-strip-4x, aw-rom-path-pause-4x on f50143b). Those cases:
+# a show_rom_path in their config, or "fixed_dir": true (a case that switches it on in Settings).
+FIXED_ROOT = os.path.join(tempfile.gettempdir(), "gbads-regress-fixed")
+
+
+def fixed_dir(case):
+    return bool(case.get("fixed_dir")) or str(case.get("config", {}).get("show_rom_path", 0)) not in ("0", "")
+
+
+def case_workdir(case, args):
+    if not fixed_dir(case):
+        return tempfile.mkdtemp(prefix=case["id"] + "-", dir=args.work)
+    d = os.path.join(FIXED_ROOT, case["id"])  # (case ids are unique, so cases running together never share it)
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    args.fixed_dirs.append(d)
+    return d
+
+
 def evaluate(case, args):
-    workdir = tempfile.mkdtemp(prefix=case["id"] + "-", dir=args.work)
+    workdir = case_workdir(case, args)
     t0 = time.time()
     run = run_logo(case, args, workdir) if case.get("kind") == "logo" else run_app(case, args, workdir)
     res = {"case": case, "dir": workdir, "secs": 0, "checks": [], "goldens": [], "error": run.error}
@@ -929,6 +950,7 @@ def main():
     if not os.path.isdir(os.path.join(args.fixtures, "roms")):
         sys.exit("fixtures not found at %s (clone kyannon/gba-ds-tests there, or pass --fixtures / set GBADS_TESTS)" % args.fixtures)
     args.work = tempfile.mkdtemp(prefix="gbads-regress-")
+    args.fixed_dirs = []
     with ThreadPoolExecutor(max_workers=args.j) as pool:
         results = list(pool.map(lambda c: evaluate(c, args), cases))
     write_report(results, args.report)
@@ -955,6 +977,8 @@ def main():
                 if line.startswith(LOG_KEYS):
                     print("       log: %s" % line[:240])
     shutil.rmtree(args.work, ignore_errors=True)
+    for d in args.fixed_dirs:
+        shutil.rmtree(d, ignore_errors=True)
     print("\n%d of %d cases pass%s. Report: %s" % (len(results) - len(fails), len(results),
           " (goldens approved)" if args.update else "", os.path.join(args.report, "index.html")))
     sys.exit(1 if fails else 0)

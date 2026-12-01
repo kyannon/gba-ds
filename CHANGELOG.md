@@ -5,8 +5,17 @@
 ### Controls
 - **Game Boy Player rumble.** Settings > Controls has a new setting, **Game Boy Player** (off unless you turn it on, for all games or one). On, games run as on a Game Boy Player, so the ones made to rumble on it do: Mario & Luigi: Superstar Saga, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4, without a rumble patch (turn on the game's own rumble option too, where it has one). Mario & Luigi and Super Mario Advance 4 then use their darker Game Boy Player colors, as they did on a TV. A game looks for the Game Boy Player only as it starts: after changing the setting, use Restart Game; a saved state stays as the game was when it was saved. Rumble patches keep working either way. (Issue #85)
 
+### Display
+- **Scaling filter: no "not yet tried" note on the Adreno 840.** The heavier filters (MMPX, xBR and OmniScale) run at full speed on the Snapdragon 8 Elite Gen 5's graphics chip (tried on a Lenovo Legion Y700 Gen 5, issue #84), so they're offered there without the note.
+
+### Documentation
+- **A Supported hardware page in the wiki.** It lists the devices and systems GBA DS does something specific for, what that is, and the last version someone tried on each. GBA DS is tested on every build on the RG DS Plus with BananaOS; ROCKNIX and Android (GammaOS) on the same device are tried now and then.
+
 ### Menus
 - **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
+
+### Fixes
+- **A game's logo could come out wrong if a patched game was started while it was still being made.** A logo still being made in the background (Pokémon Pinball: Ruby & Sapphire PLUS's, say) could be made with the settings of a colour-patched or romhacked game started meanwhile (Metroid: Zero Mission with its colour improvement), and kept under the first game's name. Each logo is now made from its own game's settings (issue #123).
 
 ## v1.7 (2026-11-29)
 
