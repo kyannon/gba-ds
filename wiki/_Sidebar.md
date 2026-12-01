@@ -12,6 +12,7 @@
 **Use**
 - [[Playing]]
 - [[Supported games]]
+- [[Supported hardware]]
 - [[Game Boy games]]
 - [[Overlays]]
 - [[Settings]]
