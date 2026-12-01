@@ -148,7 +148,8 @@ Two 640x480 screens.
 - The second display hidden while the app is in the background (issue #28,
   Thor report).
 - Trade-off to keep in mind: with a TV plugged in as well, the display chooser
-  (HW-13) may pick the TV; `second_display` sets it back (after issue #124).
+  (HW-13) picks the TV (a plugged-in display comes first since issue #124);
+  `second_display` in gba-ds.cfg sets it back.
 - *Tested:* a player, v1.6.1.1 (issue #92, Nov 25, 2026); issue #13 (v1.4.6).
 
 ### HW-8: AYN Thor on Armada OS (experimental)
@@ -176,6 +177,8 @@ Two 640x480 screens.
   illegal instruction before any log).
 - `knownDevices[]`: Duo and Duo Lite share resolutions; the nearer reported
   density wins.
+- Trade-off to keep in mind: with a TV plugged in as well, the display chooser
+  (HW-13) picks the TV (issue #124); `second_display` sets it back.
 - Untried: both screens take touch on these.
 - *Tested:* a player, Duo Lite, v1.4.1 (issues #4 and #8, Oct 29, 2026). Duo:
   nobody has confirmed.
@@ -225,11 +228,14 @@ One Android display spanned over two screens with a hinge.
   choice scores presentation +2, on +1 (issue #65).
 - Hot-plug: `watchDisplays` restarts the game with the new layout, where the
   player was (issue #90, `relayout.flag`).
-- **In progress, branch `issue-124`:** `chooseSecondDisplay` adds external +4
-  (hidden `Display.getType()` by reflection, else API 31+
-  `getConnectionToSinkType()`), and `gba-ds.cfg` `second_display` (number or
-  part of the name) wins. On the Odin 2, display 4 "Built-in Screen" is
-  INTERNAL with FLAG_PRESENTATION and no panel; the add-on is display 9.
+- `chooseSecondDisplay` (issue #124, merged Dec 1, 2026): external +4 (hidden
+  `Display.getType()` by reflection, else API 31+ `getConnectionToSinkType()`),
+  displays under 240x160 left out (`LauncherActivity.bigEnough`, issue #87),
+  and `gba-ds.cfg` `second_display` (number or part of the name) wins. On the
+  Odin 2, display 4 "Built-in Screen" is INTERNAL with FLAG_PRESENTATION and no
+  panel; the add-on is display 9. There `getType()` tells them apart and
+  `getConnectionToSinkType()` returns 0 for both: if a later Android blocks the
+  reflection, `second_display` is what's left.
 - Desktop check to add: the display lists from players' `launch.log`s as data,
   each run through the chooser.
 - *Tested:* a player, 1.7.1-dev test build (issue #124, Nov 30, 2026).
