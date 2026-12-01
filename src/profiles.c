@@ -5870,6 +5870,28 @@ static void mmbn4_magenta(Emu* e) {
 static bool mmbn4_is_magenta(uint32_t c) {
 	return (c & 0xFF) >= 0xF0 && ((c >> 8) & 0xFF) < 0x10 && ((c >> 16) & 0xFF) >= 0xF0;
 }
+/* a frame drawn with the backdrop magenta: Lan's homepage animates its
+ * colours, and on one frame in 30 (Blue Moon's) the game puts its own back
+ * before the frame is drawn (MegaMan's head came out as a block of its blue).
+ * Told by the palette after the frame holding the game's own colour (not our
+ * magenta, nor it faded by a fade) and the frame showing that colour; the
+ * palette alone can't tell, as Red Sun's homepage puts its colour back after
+ * every frame is drawn. Then again, a few times at most */
+static bool mmbn4_frame_magenta(Emu* e) {
+	for (int k = 0; k < 4; ++k) {
+		mmbn4_magenta(e);
+		emu_frame(e, 0);
+		uint16_t v = emu_read16(e, 0x05000000);
+		uint32_t r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+		if (!g && r == b) return true; /* (magenta, or it faded) */
+		uint32_t own = (r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16;
+		bool theirs = false;
+		for (int i = 0; i < GBA_W * GBA_H && !theirs; ++i) theirs = (e->fb[i] & 0xFFFFFF) == own;
+		if (!theirs) return true;
+	}
+	return false;
+}
+
 static MmbnMap mmbn4Map;
 static pthread_t mmbn4Thread;
 static WorkHandoff mmbn4Work;
@@ -5905,10 +5927,9 @@ static bool mmbn4_look(Emu* e, uint16_t area, uint32_t pos, int cx, int cy, unsi
 	emu_layers(e, layers); /* (layers take effect as a state's registers load) */
 	mmbn4_set_down(e, pos, cx, cy);
 	for (int f = 0; f < MMBN_SETTLE; ++f) emu_frame_blind(e, 0);
-	mmbn4_magenta(e);
-	emu_frame(e, 0);
+	bool clear = mmbn4_frame_magenta(e);
 	*camx = (int16_t) emu_read16(e, MMBN4_CAM + 4), *camy = (int16_t) emu_read16(e, MMBN4_CAM + 6);
-	return mmbn4_walking(e, area);
+	return clear && mmbn4_walking(e, area);
 }
 /* his head, facing the camera, set down in a corner of the area (as mmbn_head) */
 static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
@@ -5916,13 +5937,14 @@ static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	emu_layers(e, 0x10);
 	mmbn4_set_down(e, pos, m->x0 + 40, m->y0 + 60); /* (a corner: nothing else there) */
 	/* (first the end of his arrival: just after a warp he's still the cyan
-	 * shape he arrives as, and doesn't turn; 60 frames were too few) */
-	for (int f = 0; f < 120; ++f) emu_frame_blind(e, 0);
+	 * shape he arrives as, and doesn't turn; about 90 frames. His state, 27
+	 * bytes before his position, is 0x14 till then) */
+	for (int f = 0; f < 150 && emu_read8(e, pos - 0x1B) == 0x14; ++f) emu_frame_blind(e, 0);
 	for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
 	for (int f = 0; f < 20; ++f) emu_frame_blind(e, 0);
-	mmbn4_magenta(e);
-	emu_frame(e, 0);
+	bool clear = mmbn4_frame_magenta(e);
 	emu_layers(e, 0x1F);
+	if (!clear) return;
 	if (!mmbn4_walking(e, area)) return;
 	int x = (int32_t) emu_read32(e, pos) >> 16, y = (int32_t) emu_read32(e, pos + 4) >> 16;
 	int camx = (int16_t) emu_read16(e, MMBN4_CAM + 4), camy = (int16_t) emu_read16(e, MMBN4_CAM + 6);

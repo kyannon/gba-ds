@@ -652,6 +652,40 @@
    ]
   },
   {
+   "id": "mmbn2-us-endgame-back",
+   "rom": "AE2E",
+   "state": "mega-man-battle-network-2/us-endgame-net.ss",
+   "desc": "walking into the next area and straight back (issue #122's edge case, tried on all four games): each area mapped whole as he arrives, his head on the map",
+   "rules": [
+    "MMBN2-6"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN+LEFT"
+    ],
+    [
+     206,
+     "UP+RIGHT"
+    ],
+    [
+     501,
+     "-"
+    ]
+   ],
+   "shots": {
+    "back": 800
+   },
+   "checks": [
+    {
+     "rule": "MMBN2-6",
+     "what": "the next area mapped, then the first again",
+     "type": "log",
+     "match": "area 0394 mapped[\\s\\S]*area 0794 mapped"
+    }
+   ]
+  },
+  {
    "id": "mmbn2-us-cheated-save",
    "rom": "AE2E",
    "state": "mega-man-battle-network-2/us-cheated-save.ss",

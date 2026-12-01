@@ -784,6 +784,74 @@
    ]
   },
   {
+   "id": "mmbn4-us-blue-home-head",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-home-arrived.ss",
+   "desc": "Blue Moon (USA): just arrived back on Lan's homepage from ACDC Area (the owner's second device test of issue #122), at a moment where the copy's head is taken on the frame the homepage's colour animation puts its own backdrop back: his head, not a block of the backdrop's blue",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 200
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the homepage mapped",
+     "type": "log",
+     "match": "area 0088 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "no block of the backdrop's blue where his head goes",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       736,
+       172,
+       "31008C"
+      ],
+      [
+       780,
+       180,
+       "31008C"
+      ],
+      [
+       812,
+       186,
+       "31008C"
+      ],
+      [
+       758,
+       198,
+       "31008C"
+      ],
+      [
+       806,
+       220,
+       "31008C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "his helmet",
+     "type": "pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       756,
+       210,
+       "3163DE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "mmbn4-us-scene",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-room.ss",
