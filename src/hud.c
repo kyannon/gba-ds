@@ -13,7 +13,7 @@
 #include "clamp.h"
 
 
-HudState hud = { .cardScore = -1, .cardAway = 1000, .sideScore = -1, .heldArmed = true, .hudLayerGen = 1 };
+HudState hud = { .cardScore = -1, .cardAway = 1000, .sideScore = -1, .heldArmed = true };
 
 /* the steps' own counters and last values (were static in their functions,
  * so they carried over from one game to the next: hud_setup starts them
@@ -478,17 +478,11 @@ static inline int next_lit(const uint32_t* row, int x, int x1, uint32_t clear) {
 	return x;
 }
 
-/* ---- hud_layers (see hud.hudLayered) */
+/* ---- hud.hooks.layers: the app draws the picture from layers (hud.h) */
 
-void hud_stale_all(void) {
-	for (int v = 0; v < 2; ++v) hud.hudOld[v].base = hud.hudOld[v].map = hud.hudOld[v].flat = true, hud.hudOld[v].overStrips = (1u << (GBA_H / 8)) - 1;
-	++hud.hudLayerGen;
-}
-
-/* the level's name is on hud.hudCanvas over its backdrop, whose key stays: the views need the canvas, and it isn't remade */
+/* the level's name is on hud.hudCanvas over its backdrop, whose key stays: the app needs the canvas, and it isn't remade */
 static void hud_canvas_titled(void) {
-	for (int v = 0; v < 2; ++v) hud.hudOld[v].base = true;
-	++hud.hudLayerGen;
+	hud.hooks.layers->baseChanged();
 	hud.hudTitleSerial = hud.hudBaseSerial, hud.hudTitleGen = hud.mapTitleGen;
 }
 
@@ -496,66 +490,33 @@ static void hud_canvas_titled(void) {
 static void hud_base_changed(uint64_t key) {
 	hud.hudBaseKey = key;
 	++hud.hudBaseSerial;
-	for (int v = 0; v < 2; ++v) hud.hudOld[v].base = true;
-	++hud.hudLayerGen;
+	if (hud.hooks.layers) hud.hooks.layers->baseChanged();
 }
 
 /* hud.hudCanvas is made from src, unless it already is that backdrop */
 static void hud_backdrop_from(const uint32_t* src, uint64_t key) {
-	if (hud.hudLayered && hud.hudBaseKey == key) return;
+	if (hud.hooks.layers && hud.hudBaseKey == key) return;
 	memcpy(hud.hudCanvas, src, sizeof(hud.hudCanvas));
 	hud_base_changed(key);
 }
 
-/* ... or, with the layers off, the canvas rows c0 .. c0 + cn - 1 of it (hud_compose's band) */
+/* ... or, with no layers, the canvas rows c0 .. c0 + cn - 1 of it (hud_compose's band) */
 static void hud_backdrop_band(const uint32_t* src, uint64_t key, size_t c0, size_t cn) {
-	if (hud.hudLayered) hud_backdrop_from(src, key);
+	if (hud.hooks.layers) hud_backdrop_from(src, key);
 	else memcpy(hud.hudCanvas + c0, src + c0, cn * 4);
 }
 
-/* Pieces from lo to hi are in hud.hudOverBuild's row y (a stretch of pixels going to one row is told once) */
-static void hud_over_span(int y, int lo, int hi) {
-	if (y < 0) return;
-	if (!hud.hudOverUse[y]) hud.hudOverUse[y] = true, hud.hudBuildSpan[y][0] = (int16_t) lo, hud.hudBuildSpan[y][1] = (int16_t) hi;
-	else hud.hudBuildSpan[y][0] = (int16_t) S_MIN(hud.hudBuildSpan[y][0], lo), hud.hudBuildSpan[y][1] = (int16_t) S_MAX(hud.hudBuildSpan[y][1], hi);
-}
-
-/* A sec.frame's hud.pieces are made in hud.hudOverBuild, from a clean sheet */
-static void hud_over_begin(void) {
-	for (int y = 0; y < GBA_H; ++y) {
-		if (!hud.hudOverUse[y]) continue;
-		memset(&hud.hudOverBuild[y * GBA_W + hud.hudBuildSpan[y][0]], 0, (size_t) (hud.hudBuildSpan[y][1] - hud.hudBuildSpan[y][0] + 1) * 4);
-		hud.hudOverUse[y] = false;
-	}
-}
-
-/* ... and the rows that differ from the textures' go into hud.hudOver, to be sent */
-static void hud_over_end(void) {
-	for (int y = 0; y < GBA_H; ++y) {
-		if (!hud.hudOverUse[y] && !hud.hudOverRow[y]) continue;
-		/* (only the stretch either row has hud.pieces in: the rest is clear in both) */
-		int x0 = GBA_W, x1 = -1;
-		if (hud.hudOverRow[y]) x0 = hud.hudOverSpan[y][0], x1 = hud.hudOverSpan[y][1];
-		if (hud.hudOverUse[y]) x0 = S_MIN(x0, hud.hudBuildSpan[y][0]), x1 = S_MAX(x1, hud.hudBuildSpan[y][1]);
-		hud.hudOverRow[y] = hud.hudOverUse[y];
-		hud.hudOverSpan[y][0] = hud.hudBuildSpan[y][0], hud.hudOverSpan[y][1] = hud.hudBuildSpan[y][1];
-		if (!memcmp(&hud.hudOver[y * GBA_W + x0], &hud.hudOverBuild[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4)) continue;
-		memcpy(&hud.hudOver[y * GBA_W + x0], &hud.hudOverBuild[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
-		for (int v = 0; v < 2; ++v) hud.hudOld[v].overStrips |= 1u << (y / 8);
-		++hud.hudLayerGen;
-	}
-}
-
-/* No hud.pieces or map over the canvas */
+/* No pieces or map over the canvas */
 static void hud_layers_off(void) {
-	hud_over_begin();
-	hud_over_end();
-	if (hud.hudMapSrc.w) hud.hudMapSrc.w = 0, ++hud.hudLayerGen;
+	const HudLayerHooks* L = hud.hooks.layers;
+	L->overBegin();
+	L->overEnd();
+	L->mapOff();
 }
 
-/* hud.hudCanvas holds the whole picture (no hud.pieces or map over it) and has to be sent: the layers off */
+/* hud.hudCanvas holds the whole picture (no pieces or map over it) and has to be shown: the layers off */
 static void hud_canvas_whole(void) {
-	if (!hud.hudLayered) {
+	if (!hud.hooks.layers) {
 		hud.hooks.presentHud(hud.hudCanvas);
 		return;
 	}
@@ -563,8 +524,8 @@ static void hud_canvas_whole(void) {
 	hud_layers_off();
 }
 
-/* The hud.pieces that go back onto the game picture, from a list of runs made once for each HUD picture and set of moves
- * (the game picture is new every sec.frame, the core makes a HUD picture one sec.frame in five). */
+/* The pieces that go back onto the game picture, from a list of runs made once for each HUD picture and set of moves
+ * (the game picture is new every frame, the core makes a HUD picture one frame in five). */
 #define HUD_PUT_MAX 2048
 static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mosV, uint32_t clear, const bool* moving, const int* moveDx,
                            const int* moveDy) {
@@ -622,7 +583,7 @@ static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mos
 					while (e < hi && (row[e] & 0xFFFFFF) != clear) ++e;
 					for (int i = x; i < e; ++i) emu_fb_put(sec.emu, i + dx, ny, row[i]); /* back onto the game picture */
 					if (put.n < HUD_PUT_MAX) put.run[put.n++] = (typeof(put.run[0])) { (uint16_t) (x + dx), (uint16_t) ny, (uint16_t) (e - x), (uint32_t) (y * GBA_W + x) };
-					else put.ok = false; /* (too many to list: made again each sec.frame) */
+					else put.ok = false; /* (too many to list: made again each frame) */
 					x = e;
 				}
 			}
@@ -643,7 +604,8 @@ static int hud_band_n(int band) { return band == 2 ? HUD_CH - 2 * HUD_BAND_ROWS 
 static void hud_compose(int band) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	uint32_t clear = emu_hud_clear();
-	const bool lay = hud.hudLayered; /* (whole pictures only: bands are for the layers off) */
+	const HudLayerHooks* const L = hud.hooks.layers;
+	const bool lay = L != NULL; /* (whole pictures only: bands are for the layers off) */
 	/* (what's done once a picture: with its first band, or the whole) */
 	bool first = band == HB_ALL || band == 0;
 	bool canvas = band != HB_NONE;
@@ -891,7 +853,7 @@ static void hud_compose(int band) {
 	}
 	hud_put_pieces(moves, movesIn, mosV, clear, moving, moveDx, moveDy);
 	if (!canvas) return;
-	if (lay) hud_over_begin();
+	uint32_t* const over = lay ? L->overBegin() : NULL;
 	int movingIdx[HUD_MOVES], nMoving = 0; /* (the pieces that move, to look through for each pixel) */
 	for (int m = 0; m < HUD_MOVES; ++m) {
 		if (moving[m]) movingIdx[nMoving++] = m;
@@ -957,7 +919,7 @@ static void hud_compose(int band) {
 				while (e < hi && (row[e] & 0xFFFFFF) != clear) ++e;
 				for (int i = x; i < e; ++i) {
 					if (lay) {
-						hud.hudOverBuild[ny * GBA_W + i + dx] = row[i] | 0xFF000000;
+						over[ny * GBA_W + i + dx] = row[i] | 0xFF000000;
 					} else {
 						uint32_t* o = &hud.hudCanvas[ny * 2 * HUD_CW + (i + dx) * 2];
 						o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = row[i];
@@ -967,10 +929,10 @@ static void hud_compose(int band) {
 				last = e - 1;
 				x = e;
 			}
-			if (lay && first >= 0) hud_over_span(ny, first + dx, last + dx);
+			if (lay && first >= 0) L->overSpan(ny, first + dx, last + dx);
 		}
 	}
-	if (lay) hud_over_end();
+	if (lay) L->overEnd();
 	if (bigMap) {
 		/* 2x if it fits comfortably right of the faces and below the top
 		 * row (about 200 x 128 HUD pixels), else 1.5x; centred there */
@@ -980,27 +942,21 @@ static void hud_compose(int band) {
 		if (h->mapAt.scale) q = h->mapAt.scale * 2, cx = h->mapAt.cx * 2, cy = h->mapAt.bottom * 2 + 2 - hh * q / 2;
 		int tx = S_CLAMP(cx - w * q / 2, 0, HUD_CW - w * q), ty = S_CLAMP(cy - hh * q / 2, 0, HUD_CH - hh * q);
 		if (lay) {
-			/* (the map's own picture, put on by the GPU at q to a pixel) */
-			if (w > hud.hudMapTexW || hh > hud.hudMapTexH) {
-				if (hud.hudMapSrc.w) hud.hudMapSrc.w = 0, ++hud.hudLayerGen;
+			/* (the map's own picture, put on by the app at q to a pixel) */
+			int stride = 0;
+			uint32_t* box = L->mapBox(w, hh, &stride);
+			if (!box) {
+				L->mapOff();
 				return;
 			}
 			for (int y = by0; y <= by1; ++y) {
 				for (int x = bx0; x <= bx1; ++x) {
 					uint32_t c = hud.hudPx[y * GBA_W + x];
 					if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
-					hud.hudMapBuild[(y - by0) * hud.hudMapTexW + x - bx0] = (c & 0xFFFFFF) == clear ? 0 : c | 0xFF000000;
+					box[(y - by0) * stride + x - bx0] = (c & 0xFFFFFF) == clear ? 0 : c | 0xFF000000;
 				}
 			}
-			HudRect src = { 0, 0, w, hh }, dst = { tx, ty, w * q, hh * q };
-			bool same = hud.hudMapSrc.w == w && hud.hudMapSrc.h == hh && !memcmp(&hud.hudMapDst, &dst, sizeof(dst));
-			for (int y = 0; y < hh && same; ++y) same = !memcmp(&hud.hudMapPx[y * hud.hudMapTexW], &hud.hudMapBuild[y * hud.hudMapTexW], (size_t) w * 4);
-			if (!same) {
-				for (int y = 0; y < hh; ++y) memcpy(&hud.hudMapPx[y * hud.hudMapTexW], &hud.hudMapBuild[y * hud.hudMapTexW], (size_t) w * 4);
-				hud.hudMapSrc = src, hud.hudMapDst = dst;
-				for (int v = 0; v < 2; ++v) hud.hudOld[v].map = true;
-				++hud.hudLayerGen;
-			}
+			L->mapEnd(w, hh, (HudRect) { tx, ty, w * q, hh * q });
 			return;
 		}
 		for (int y = by0; y <= by1; ++y) {
@@ -1019,7 +975,7 @@ static void hud_compose(int band) {
 			}
 		}
 	}
-	if (lay && hud.hudMapSrc.w) hud.hudMapSrc.w = 0, ++hud.hudLayerGen; /* (no big map this frame) */
+	if (lay) L->mapOff(); /* (no big map this frame) */
 }
 
 /* The BG layers whose tile maps mostly use palettes below pal (shown or
@@ -1148,7 +1104,7 @@ void update_hud(void) {
 		bool mir = mirMain || (h->mirrorOr[0].addr && memprobes_match(h->mirrorOr, 2, sec.emu));
 		if (mir) {
 			/* here, the picture from before (none after loading a state in
-			 * the middle of it: left as it is; shown instead of emu.fb,
+			 * the middle of it: left as it is; shown instead of the game's picture,
 			 * which can't be written over: the renderer redraws only the
 			 * lines that change) */
 			if (!hud.mirrorOn && sec.debug) fprintf(stderr, "frame %llu: the screen mirrored\n", (unsigned long long) sec.frame);
@@ -1291,11 +1247,11 @@ void update_hud(void) {
 			/* (a take already on the canvas as sent, with no level's name over it, isn't copied and sent again every
 			 * frame: 600 KB each way, a few ms of a New 3DS's frame for as long as the card is up) */
 			uint64_t key = HUD_KEY(3, hud.hudBackGen);
-			if (hud.hudLayered && hud.hudBaseKey == key && hud.hudTitleSerial != hud.hudBaseSerial) {
+			if ((hud.hooks.layers != NULL) && hud.hudBaseKey == key && hud.hudTitleSerial != hud.hudBaseSerial) {
 				hud_layers_off();
 			} else {
 				memcpy(hud.hudCanvas, hud.hudBack, sizeof(hud.hudCanvas));
-				if (hud.hudLayered) hud_base_changed(key), hud_layers_off();
+				if ((hud.hooks.layers != NULL)) hud_base_changed(key), hud_layers_off();
 				else hud.hooks.presentHud(hud.hudCanvas);
 			}
 			hud.hudShown = true;
@@ -1330,7 +1286,7 @@ void update_hud(void) {
 			bool fresh = emu_hud_fresh();
 			hud.hudPicOld = !fresh;
 			hud.hudPicSerial += fresh;
-			if (hud.hudLayered) {
+			if ((hud.hooks.layers != NULL)) {
 				/* (the layers kept as they are between new pictures; the pieces that go on the game screen every frame) */
 				hud_compose(fresh || grabbed || !hud.hudShown || hud.hudFrames <= 3 ? HB_ALL : HB_NONE);
 			} else {

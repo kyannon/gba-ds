@@ -75,7 +75,7 @@ typedef struct ArmCore {
 	 * MARK_555, where every pixel no layer or sprite drew stays MARK_555 */
 	uint16_t* markFrame;
 	/* armgba_picture_thread: the render workers widen the frames they hand over, into wideBuf in turn, and
-	 * e->fb points at the one that holds the frame taken (fbOwn is the one this machine made) */
+	 * e->fbRaw points at the one that holds the frame taken (fbOwn is the one this machine made) */
 	uint32_t* fbOwn;
 	uint32_t* wideBuf[2];
 	bool wideLinear;   /* raw_picture: wideBuf is linear memory, written back by the worker, that the copy engine reads as it is */
@@ -906,6 +906,19 @@ static uint8_t brightRows[2][GBA_H];
 
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
+#ifdef __3DS__
+void emu_fb_to_gpu(Emu* e, bool plain) {
+	/* (the twin's rows the HUD's pieces were put on: written back before the GPU reads it) */
+	for (unsigned bands = e->fbGpu ? e->fbGpuDirty : 0; bands; bands &= bands - 1) {
+		host_flush_data(e->fbGpu + __builtin_ctz(bands) * 8 * e->fbGpuStride, 8 * e->fbGpuStride * sizeof(uint32_t));
+	}
+	e->fbGpuDirty = 0;
+	const bool picRaw = e->fbGpu && e->fbGpu == e->fbRaw;
+	host_picture_twin(e->fbRaw, plain || picRaw ? NULL : e->fbGpu);
+	host_picture_raw(picRaw && !plain ? e->fbRaw : NULL);
+}
+#endif
+
 /* (issue #85, the Game Boy Player's rumble: armGBA doesn't play the part of one, so no game finds it) */
 bool emu_gbp;
 bool emu_gbp_found(const Emu* e) {
@@ -1352,7 +1365,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	if (getenv("GBADS_AUDIO_THREAD")) audioThreadStart(gba);
 #endif
 
-	e->fb = c->fbOwn = calloc(GBA_W * GBA_H, sizeof(uint32_t));
+	e->fbRaw = c->fbOwn = calloc(GBA_W * GBA_H, sizeof(uint32_t));
 	e->audio = audio;
 	if (c->late && getenv("GBADS_ARMGBA_PICTURE_THREAD") && atoi(getenv("GBADS_ARMGBA_PICTURE_THREAD")) == 1) {
 #ifdef __3DS__
@@ -1385,7 +1398,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	}
 	cheatsInit(&c->cheats);
 	widen_tables(); /* (before any other thread takes a picture) */
-	if (!e->fb || (audio && !c->ring)) goto fail;
+	if (!e->fbRaw || (audio && !c->ring)) goto fail;
 #ifdef __3DS__
 	host_mem_note(audio ? "the game opened" : "a copy opened");
 #endif
@@ -1396,8 +1409,8 @@ fail:
 #endif
 	close_core(c);
 	e->core = NULL;
-	free(e->fb);
-	e->fb = NULL;
+	free(e->fbRaw);
+	e->fbRaw = NULL;
 	return false;
 }
 
@@ -1412,14 +1425,14 @@ void emu_close(Emu* e) {
 	}
 #endif
 	if (e->core) {
-		if (AC(e)->fbOwn) e->fb = AC(e)->fbOwn;
+		if (AC(e)->fbOwn) e->fbRaw = AC(e)->fbOwn;
 		e->fbPitch = GBA_W;
 		if (rewindOwner == e) emu_rewind_deinit();
 		close_core(AC(e));
 		e->core = NULL;
 	}
-	free(e->fb);
-	e->fb = NULL;
+	free(e->fbRaw);
+	e->fbRaw = NULL;
 	e->fbGpu = NULL;
 	free(e->fbCompact);
 	e->fbCompact = NULL;
@@ -1713,9 +1726,9 @@ static void take_picture(Emu* e) {
 	if (wide && c->wideLinear && c->widePitch != GBA_W && c->markFrame) {
 		/* (the marks are put on rows of GBA_W: on a copy) */
 		for (int y = 0; y < GBA_H; ++y) memcpy(&c->fbOwn[y * GBA_W], &wide[y * c->widePitch], GBA_W * sizeof(uint32_t));
-		e->fb = c->fbOwn;
+		e->fbRaw = c->fbOwn;
 	} else if (wide) {
-		e->fb = (uint32_t*) wide;
+		e->fbRaw = (uint32_t*) wide;
 		if (c->twin[0] && !c->markFrame) { /* (a marked picture's fourth bytes are not the twin's) */
 			e->fbGpu = c->twin[wide == c->wideBuf[1]];
 			e->fbGpuStride = EMU_TWIN_STRIDE;
@@ -1725,13 +1738,13 @@ static void take_picture(Emu* e) {
 			e->fbPitch = c->widePitch;
 		}
 	} else {
-		e->fb = c->fbOwn;
-		widen_picture(e->fb, (const uint16_t*) c->gba->renderer.frame);
+		e->fbRaw = c->fbOwn;
+		widen_picture(e->fbRaw, (const uint16_t*) c->gba->renderer.frame);
 	}
 	/* (emu_mark_backdrop: the backdrop's pixels told apart by their fourth byte, as mGBA's flags there tell them apart) */
 	const uint16_t* mark = AC(e)->markFrame;
 	for (int i = 0; mark && i < GBA_W * GBA_H; ++i) {
-		if (mark[i] == MARK_555) e->fb[i] = (e->fb[i] & 0x00FFFFFFu) | 0xFC000000u;
+		if (mark[i] == MARK_555) e->fbRaw[i] = (e->fbRaw[i] & 0x00FFFFFFu) | 0xFC000000u;
 	}
 	/* (the marks are in the fourth bytes, which emu_bright doesn't read) */
 	c->bright = wide ? bright_sum(wide == c->wideBuf[1]) : -1;
@@ -1752,11 +1765,11 @@ static void run_frame(Emu* e, uint32_t keys, bool draw) {
 		c->codeCore = core;
 	}
 #endif
-	if (!draw && e->fb != c->fbOwn) {
+	if (!draw && e->fbRaw != c->fbOwn) {
 		/* (the picture kept is a worker's buffer, which it writes again when this frame ends: copied before) */
 		const int pitch = emu_pitch(e);
-		for (int y = 0; y < GBA_H; ++y) memcpy(&c->fbOwn[y * GBA_W], &e->fb[y * pitch], GBA_W * sizeof(uint32_t));
-		e->fb = c->fbOwn;
+		for (int y = 0; y < GBA_H; ++y) memcpy(&c->fbOwn[y * GBA_W], &e->fbRaw[y * pitch], GBA_W * sizeof(uint32_t));
+		e->fbRaw = c->fbOwn;
 		e->fbPitch = GBA_W;
 		e->fbCompactOk = false;
 		e->fbGpu = NULL;

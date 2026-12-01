@@ -38,7 +38,7 @@ ARMGBA_COPY := $(BUILD)/armgba-src
 ARMGBA_LINE_NAMES := $(filter gen use,$(PGO))
 include $(REPO)/3ds/emu/armgba.mk
 CORE_DEFS := -DGBADS_ARMGBA -DGBADS_BENCH
-CORE_INC  := -I$(ARMGBA)/src
+CORE_INC  := -I$(ARMGBA)/src -I$(REPO)/3ds/emu
 
 ARCH     := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 # As armGBA-3DS builds (its Makefile says why): -fwrapv or every game hangs after 128 seconds,
@@ -68,7 +68,7 @@ endif
 
 D3 := $(REPO)/3ds
 S  := $(REPO)/src
-APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c folderpick.c game.c paths.c image.c brand_data.c \
+APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c folderpick.c game.c hud_layers.c paths.c image.c brand_data.c \
 	bezel.c bezel_logo.c logo.c cheats.c textfont.c pixfont.c ra.c sha256.c patch.c mapcap.c profiles.c logo_masks.c \
 	workers.c twins.c toggle.c second.c hud.c rgba.c climb.c) \
 	$(D3)/ctr/stubs.c $(D3)/ctr/fonts_ctr.c $(D3)/bench/bench.c

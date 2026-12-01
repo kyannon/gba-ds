@@ -41,6 +41,22 @@ typedef struct {
 	bool atBottom; /* it reached the game screen's bottom edge */
 } Piece;
 
+/* An app that draws the HUD's picture from layers gives these (hud_layers.c): hud.hudCanvas is then the backdrop
+ * alone, made again only when it changes, and the HUD's pieces and the big map go to the app's own pictures, which
+ * it lays over the backdrop as it draws. presentHud isn't called for a composed picture then. */
+typedef struct {
+	void (*baseChanged)(void); /* hud.hudCanvas has changed */
+	/* this frame's pieces: a clear sheet, GBA_W x GBA_H, a pixel to a HUD pixel (alpha 0: nothing there), then each
+	 * stretch of a row written (x0 to x1), then the end */
+	uint32_t* (*overBegin)(void);
+	void (*overSpan)(int y, int x0, int x1);
+	void (*overEnd)(void);
+	/* the big map: room for w x h pixels (rows *stride apart; NULL: none that large), then where the picture
+	 * written there goes on the canvas (its pixels as many times as dst is larger); or no big map this frame */
+	uint32_t* (*mapBox)(int w, int h, int* stride);
+	void (*mapEnd)(int w, int h, HudRect dst);
+	void (*mapOff)(void);
+} HudLayerHooks;
 /* What the app does for the HUD split (set once per game): put the HUD's
  * canvas (HUD_CW x HUD_CH) or the fights' picture (sec.mapW x sec.mapH) on the
  * second screen, whether it has somewhere to put the fights' picture, and the
@@ -50,8 +66,10 @@ typedef struct {
 	void (*presentCombat)(const uint32_t* px);
 	bool (*hasCombat)(void);
 	void (*saveBmp)(const uint32_t* px, int w, int hgt, const char* path);
-	/* (HUD_TEX_SHARED, the 3DS: only these rows of the canvas; last, so that those who set the four above leave it NULL) */
+	/* (HUD_TEX_SHARED, the 3DS: only these rows of the canvas; after the four above, so that those who set them leave it NULL) */
 	void (*presentHudRows)(const uint32_t* canvas, int y0, int rows);
+	/* (NULL: the HUD as one canvas, through presentHud) */
+	const HudLayerHooks* layers;
 } HudHooks;
 
 typedef struct {
@@ -126,30 +144,13 @@ typedef struct {
 	/* hud.mirror: the game screen's last picture from before */
 	uint32_t mirrorHeld[GBA_W * GBA_H];
 	bool mirrorHave, mirrorOn;
-	/* hud_layers (the 3DS): hudCanvas is the backdrop alone, made again only
-	 * when it changes; the HUD's pieces (hudOver, a pixel to a GBA pixel) and
-	 * the big map (hudMapPx) are laid over it by the GPU as the picture is
-	 * drawn (the app's hud_draw), so a frame sends only what moved, not the
-	 * whole picture */
-	bool hudLayered;
-	uint32_t hudOver[GBA_W * GBA_H];      /* the pieces as the textures have them: alpha 0 where nothing */
-	uint32_t hudOverBuild[GBA_W * GBA_H]; /* this frame's */
-	bool hudOverRow[GBA_H], hudOverUse[GBA_H]; /* rows of hudOver, of hudOverBuild with a piece in them */
-	int16_t hudOverSpan[GBA_H][2], hudBuildSpan[GBA_H][2]; /* the first and last pixel of a piece in those rows */
-	uint32_t hudMapPx[GBA_W * GBA_H], hudMapBuild[GBA_W * GBA_H]; /* the big map's box, rows hudMapTexW apart */
-	int hudMapTexW, hudMapTexH;
-	HudRect hudMapSrc, hudMapDst; /* the map's part of the app's map texture, and its place on the canvas (w 0: no big map) */
-	uint64_t hudBaseKey; /* which backdrop hudCanvas holds as it is (0: none, or changed since) */
+	/* with hooks.layers (the app draws the HUD from layers): which backdrop hudCanvas, then the backdrop alone,
+	 * holds as it is (0: none, or changed since), so that it is made and sent again only when it changes */
+	uint64_t hudBaseKey;
 	unsigned hudBaseSerial, hudTitleSerial, hudTitleGen; /* a count of remakes of hudCanvas, and as of the level's name on it */
-	unsigned hudLayerGen, hudFlatGen; /* a count of changes to the layers (from 1), and as of the app's flattened picture */
 	unsigned hudBackGen, hudLogoBackGen, hudLogoBelowGen, cardLogoGen; /* a count of each backdrop's remakes */
 	unsigned mapTitleGen; /* a count of changes to mapTitle */
 	uint32_t hudPicSerial; /* (goes up with each new HUD picture, so what was found in hudPx is kept till then) */
-	/* what each view's textures don't have yet */
-	struct {
-		bool base, map, flat;
-		unsigned overStrips; /* bit i: rows 8i to 8i + 7 of hudOver */
-	} hudOld[2];
 	HudHooks hooks;
 } HudState;
 #define HUD_KEY(kind, gen) ((uint64_t) (kind) << 32 | (uint32_t) (gen))
@@ -170,8 +171,6 @@ void card_backdrop(void);
 void hud_setup(const MapProfile* lp, int screens);
 /* fights on or off, once a frame (hud.combatProf) */
 void hud_combat_step(void);
-/* hud_layers: every view's textures need all of the picture again (the views were made again) */
-void hud_stale_all(void);
 /* the HUD's logo pictures that depend on the logo alone, drawn where the frame has no hurry (a held picture or the
  * level's name decides the one under the HUD: that one waits for its use) */
 void hud_logo_pictures(void);

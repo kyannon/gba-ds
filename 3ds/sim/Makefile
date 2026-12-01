@@ -15,7 +15,7 @@ obj = $(patsubst $(REPO)/%,$(OUT)/obj/%.o,$(1))
 APP_OBJ := $(call obj,$(APP_SRC))
 CORE_OBJ := $(call ARMGBA_OBJ,$(OUT)/obj)
 $(APP_OBJ):  EXTRA := -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DGBADS_ARMGBA \
-	-DGBADS_VERSION='"sim"' -DGBADS_TEST_PROFILE -I$(ARMGBA)/src -I$(REPO)/src -D_REENTRANT
+	-DGBADS_VERSION='"sim"' -DGBADS_TEST_PROFILE -I$(ARMGBA)/src -I$(REPO)/3ds/emu -I$(REPO)/src -D_REENTRANT
 $(CORE_OBJ): EXTRA := -std=gnu11 $(ARMGBA_CORE_FLAGS)
 
 $(APP_OBJ) $(CORE_OBJ) $(ARMGBA_CORE_SRC): $(ARMGBA_STAMP)

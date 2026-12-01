@@ -1,6 +1,7 @@
 /* One play session: the emulator, the second-screen map, and the pause menu. */
 #include "game.h"
 #include "bench.h"
+#include "hud_layers.h"
 #include "library.h"
 #include "i18n.h"
 #ifdef __wasi__
@@ -387,7 +388,7 @@ static const uint32_t* game_tex_px(const uint32_t* fb, int pitch, int* bytes) {
 		*bytes = SGB_W * 4;
 		return borderOut;
 	}
-	*bytes = pitch * 4; /* (a window in the sec.frame has the sec.frame's rows) */
+	*bytes = pitch * 4; /* (a window in the frame has the frame's rows) */
 	return gb_native() ? fb + emu.picY * pitch + emu.picX : fb;
 }
 static int game_tex_pitch(void) {
@@ -403,12 +404,6 @@ static const char* game_scale(void) {
 static SDL_Texture* mapTex[2];
 static SDL_Texture* combatTex[2];
 static SDL_Texture* hudTex[2]; /* the HUD's second screen (HUD_CW x HUD_CH) */
-/* hud_layers (hud.h's hudLayered): the pieces' and the big map's textures, laid over hudTex's backdrop as it is drawn */
-static SDL_Texture* hudOverTex[2];
-static SDL_Texture* hudMapTex[2];
-static SDL_Texture* hudFlatTex[2]; /* the layers flattened, where they can't be drawn as layers (Smooth) */
-static uint32_t* hudFlat;
-static void hud_draw(int s);
 static SDL_Texture* logoTex[2];
 /* the logo centred in a GBA-sized picture, so it's scaled (and gridded)
  * like the game; NULL for a user's high-resolution logo */
@@ -5298,7 +5293,7 @@ static SDL_Texture* const* game_textures(void) {
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
 	 * (frames go only where the game is shown; the menu uploads none) */
-	if (emu.fb) {
+	if (emu_fb_ready(&emu)) {
 		for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
 	}
 	if (nScreens < 2) {
@@ -5508,7 +5503,7 @@ static void hud_logo_surface_drop(void) {
 	hudLogoSurf = NULL;
 }
 
-/* A game with a HUD or a fight picture draws its logo in a sec.frame, so the decoded logo is kept (a fight's first sec.frame read and
+/* A game with a HUD or a fight picture draws its logo in a frame, so the decoded logo is kept (a fight's first frame read and
  * decoded the file: 68-70 ms in Zoids: Legacy and Advance Wars 2) */
 static bool logo_kept(void) {
 	return hud.hudProf || hud.combatProf || tallProf;
@@ -5521,7 +5516,7 @@ static SDL_Surface* hud_logo_surface(bool* pixelArt, int* sub) {
 	return hudLogoSurf;
 }
 
-/* (the logo's file read now, at the start or when the logo changes, where the sec.frame has no hurry) */
+/* (the logo's file read now, at the start or when the logo changes, where the frame has no hurry) */
 static void hud_logo_prime(void) {
 	hud_logo_surface_drop();
 	if (!logo_kept()) return;
@@ -5625,7 +5620,8 @@ static void draw_game(void) {
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			hud_draw(s);
+			if (hud.hooks.layers) hud_layers_draw(s, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
@@ -5744,7 +5740,7 @@ static void setting_applied(const Setting* st) {
 		ghostHave = false;
 	} else if (!strcmp(k, "swap")) {
 		if (ui_one_display()) ui_layout(); /* (which end the game is at) */
-		if (emu.fb) {
+		if (emu_fb_ready(&emu)) {
 			for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
 		}
 	} else if (!strcmp(k, "single_layout") || !strcmp(k, "single_size") || !strcmp(k, "pad_cover")) {
@@ -6133,148 +6129,15 @@ static void ss_setup(const char* rom, const char* code) {
 	}
 }
 
-/* A view's textures, made when it first shows the HUD (not for the screen that never does) */
-static void hud_view_textures(int v) {
-	static Uint32 tried[2];
-	if (hudTex[v] && hudOverTex[v] && (hudMapTex[v] || !hud.hudMapTexW)) return;
-	if (tried[v] && SDL_GetTicks() - tried[v] < 1000) return; /* (no room: not tried again every sec.frame) */
-	tried[v] = SDL_GetTicks() | 1;
-	if (!hudTex[v]) {
-		hudTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH);
-		if (hudTex[v]) SDL_SetTextureBlendMode(hudTex[v], SDL_BLENDMODE_NONE), hud.hudOld[v].base = true;
-	}
-	if (!hudOverTex[v]) {
-		hudOverTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GBA_W, GBA_H);
-		if (hudOverTex[v]) SDL_SetTextureBlendMode(hudOverTex[v], SDL_BLENDMODE_BLEND), hud.hudOld[v].overStrips = (1u << (GBA_H / 8)) - 1;
-	}
-	if (!hudMapTex[v] && hud.hudMapTexW) {
-		hudMapTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, hud.hudMapTexW, hud.hudMapTexH);
-		if (hudMapTex[v]) SDL_SetTextureBlendMode(hudMapTex[v], SDL_BLENDMODE_BLEND), hud.hudOld[v].map = true;
-	}
-}
-
-/* The picture's layers on one view's textures, what they lack sent */
-static void hud_sync(int v) {
-	hud_view_textures(v);
-	if (hud.hudOld[v].base && hudTex[v]) {
-		ui_update_texture(hudTex[v], hud.hudCanvas, HUD_CW * 4);
-		hud.hudOld[v].base = false;
-	}
-	while (hud.hudOld[v].overStrips && hudOverTex[v]) {
-		unsigned m = hud.hudOld[v].overStrips;
-		int a = __builtin_ctz(m), b = a;
-		/* (a run of strips, over gaps of one: a send has its own cost) */
-		while (b + 1 < GBA_H / 8 && (m >> (b + 1) & 1 || (b + 2 < GBA_H / 8 && m >> (b + 2) & 1))) ++b;
-		for (int i = a; i <= b; ++i) hud.hudOld[v].overStrips &= ~(1u << i);
-		ui_update_texture_rows(hudOverTex[v], hud.hudOver, GBA_W * 4, a * 8, SDL_min(b * 8 + 8, GBA_H) - a * 8);
-	}
-	if (hud.hudOld[v].map && hudMapTex[v]) {
-		ui_update_texture(hudMapTex[v], hud.hudMapPx, hud.hudMapTexW * 4);
-		hud.hudOld[v].map = false;
-	}
-}
-
-/* The layers as one picture, as hud.hudCanvas would have been without them (for a view that can't draw them) */
-static const uint32_t* hud_flatten(void) {
-	if (!hudFlat) hudFlat = malloc(sizeof(hud.hudCanvas));
-	if (!hudFlat) return hud.hudCanvas;
-	if (hud.hudFlatGen != hud.hudLayerGen) {
-		memcpy(hudFlat, hud.hudCanvas, sizeof(hud.hudCanvas));
-		for (int y = 0; y < GBA_H; ++y) {
-			if (!hud.hudOverRow[y]) continue;
-			for (int x = 0; x < GBA_W; ++x) {
-				uint32_t c = hud.hudOver[y * GBA_W + x];
-				if (!c) continue;
-				uint32_t* o = &hudFlat[y * 2 * HUD_CW + x * 2];
-				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
-			}
-		}
-		if (hud.hudMapSrc.w) {
-			int q = hud.hudMapDst.w / hud.hudMapSrc.w;
-			for (int y = 0; y < hud.hudMapSrc.h; ++y) {
-				for (int x = 0; x < hud.hudMapSrc.w; ++x) {
-					uint32_t c = hud.hudMapPx[(hud.hudMapSrc.y + y) * hud.hudMapTexW + hud.hudMapSrc.x + x];
-					if (!c) continue;
-					for (int j = 0; j < q; ++j) {
-						uint32_t* o = &hudFlat[(hud.hudMapDst.y + y * q + j) * HUD_CW + hud.hudMapDst.x + x * q];
-						for (int i = 0; i < q; ++i) o[i] = c;
-					}
-				}
-			}
-		}
-		hud.hudFlatGen = hud.hudLayerGen;
-		for (int v = 0; v < 2; ++v) hud.hudOld[v].flat = true;
-	}
-	return hudFlat;
-}
-
-/* The HUD's second screen on screen s */
-static void hud_draw(int s) {
-	int lcd = (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE, v = screens[s].view;
-	if (!hud.hudLayered) {
-		ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, lcd);
-		return;
-	}
-	if (!ui_pixels_over_ok(s, HUD_CW, HUD_CH, cfg->mapScale, lcd)) {
-		const uint32_t* flat = hud_flatten();
-		if (!hudFlatTex[v]) {
-			hudFlatTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH);
-			if (hudFlatTex[v]) SDL_SetTextureBlendMode(hudFlatTex[v], SDL_BLENDMODE_NONE);
-			hud.hudOld[v].flat = true;
-		}
-		if (hud.hudOld[v].flat) ui_update_texture(hudFlatTex[v], flat, HUD_CW * 4), hud.hudOld[v].flat = false;
-		ui_image_pixels(s, hudFlatTex, HUD_CW, HUD_CH, cfg->mapScale, lcd);
-		return;
-	}
-	hud_sync(v);
-	/* the hud.pieces' rows, a layer for each stretch of them (the GPU draws no more than there is) */
-	UiLayer layers[8];
-	int n = 0;
-	int last = -1;
-	for (int y = 0; y < GBA_H; ++y) last = hud.hudOverRow[y] ? y : last;
-	for (int y = 0; y <= last; ++y) {
-		if (!hud.hudOverRow[y]) continue;
-		int y1 = y;
-		for (int k = y + 1; k <= last && k <= y1 + 8; ++k) y1 = hud.hudOverRow[k] ? k : y1;
-		if (n == 6) y1 = last;
-		layers[n++] = (UiLayer) { hudOverTex, { 0, y, GBA_W, y1 - y + 1 }, { 0, y * 2, HUD_CW, (y1 - y + 1) * 2 } };
-		y = y1;
-	}
-	if (hud.hudMapSrc.w) {
-		const HudRect ms = hud.hudMapSrc, md = hud.hudMapDst;
-		layers[n++] = (UiLayer) { hudMapTex, { ms.x, ms.y, ms.w, ms.h }, { md.x, md.y, md.w, md.h } };
-	}
-	ui_image_pixels_over(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, lcd, layers, n);
-}
-
-/* hud_layers' state for the HUD profile (its textures are made as each view shows it: hud_view_textures) */
-static void hud_layers_textures(void) {
-	for (int i = 0; i < 2; ++i) {
-		if (hudOverTex[i]) SDL_DestroyTexture(hudOverTex[i]);
-		if (hudMapTex[i]) SDL_DestroyTexture(hudMapTex[i]);
-		if (hudFlatTex[i]) SDL_DestroyTexture(hudFlatTex[i]);
-		hudOverTex[i] = hudMapTex[i] = hudFlatTex[i] = NULL;
-	}
-	memset(hud.hudOver, 0, sizeof(hud.hudOver));
-	memset(hud.hudOverBuild, 0, sizeof(hud.hudOverBuild));
-	memset(hud.hudOverRow, 0, sizeof(hud.hudOverRow));
-	memset(hud.hudOverUse, 0, sizeof(hud.hudOverUse));
-	memset(hud.hudMapPx, 0, sizeof(hud.hudMapPx));
-	hud.hudMapSrc.w = 0;
-	hud.hudBaseKey = 0;
-	hud_stale_all();
-	hud.hudMapTexW = hud.hudMapTexH = 0;
-	if (!hud.hudLayered) return;
-	const typeof(hud.hudProf->hud.map)* m = &hud.hudProf->hud.map;
-	if (m->x1) hud.hudMapTexW = (SDL_clamp(m->x1, 0, GBA_W - 1) - SDL_max(m->x0, 0) + 8) & ~7, hud.hudMapTexH = (SDL_clamp(m->y1, 0, GBA_H - 1) - SDL_max(m->y0, 0) + 8) & ~7;
-}
-
 /* the textures the second screen's set-up needs (again after a switch) */
 static void ss_textures(void) {
-	hud.hudLayered = hud.hudProf && cfg->hudLayers;
+	/* (hud_layers: the HUD drawn from layers, hud_layers.c; not on Android, whose screens are drawn from recorded calls: see ui.c) */
 #ifdef __ANDROID__
-	hud.hudLayered = false; /* (its screens are drawn from recorded calls: see ui.c) */
+	hud.hooks.layers = NULL;
+#else
+	hud.hooks.layers = hud_layers_open(cfg->hudLayers ? hud.hudProf : NULL);
 #endif
+	hud.hudBaseKey = 0;
 	for (int i = 0; i < nViews; ++i) {
 		if (mapTex[i]) SDL_DestroyTexture(mapTex[i]);
 		if (combatTex[i]) SDL_DestroyTexture(combatTex[i]);
@@ -6282,11 +6145,10 @@ static void ss_textures(void) {
 		mapTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sec.mapW, sec.mapH);
 		combatTex[i] = hud.combatProf ? SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sec.mapW, sec.mapH) : NULL;
 		if (combatTex[i]) SDL_SetTextureBlendMode(combatTex[i], SDL_BLENDMODE_NONE);
-		hudTex[i] = hud.hudProf && !hud.hudLayered ? (HUD_TEX_SHARED && i > 0 ? hudTex[0] : SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH)) : NULL;
+		hudTex[i] = hud.hudProf && !hud.hooks.layers ? (HUD_TEX_SHARED && i > 0 ? hudTex[0] : SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH)) : NULL;
 		if (hudTex[i]) SDL_SetTextureBlendMode(hudTex[i], SDL_BLENDMODE_NONE);
 		SDL_SetTextureBlendMode(mapTex[i], SDL_BLENDMODE_NONE);
 	}
-	hud_layers_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -6302,14 +6164,14 @@ static void rebuild_textures(void) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	ss_textures();
-	if (emu.fb) for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
+	if (emu_fb_ready(&emu)) for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
 	if (sec.mapShownIdx >= 0) {
 		int idx = sec.mapShownIdx;
 		sec.overDirty = true;
 		upload_map_frame(idx);
 	}
 	if (hud.combatMade) make_combat_canvas();
-	if (hud.hudProf && hud.hudLayered) hud_stale_all();
+	if (hud.hudProf && hud.hooks.layers) hud_layers_stale();
 	else if (hud.hudProf) show_hud(hud.hudCanvas);
 	ui_free_image(logoTex);
 	if (romPath && ui_load_logo(cfg, romPath, emu.gameCode, emu.romCrc, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
@@ -6631,7 +6493,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	/* what the second screen reads, and how it puts its pictures up (second.h) */
 	sec.emu = &emu, sec.cfg = cfg, sec.debug = debug, sec.romPath = romPath;
 	sec.hooks = (SecondHooks) { show_picture, tall_show, logo_load, logo_free };
-	hud.hooks = (HudHooks) { show_hud, show_combat, has_combat, save_bmp, show_hud_rows };
+	hud.hooks = (HudHooks) { show_hud, show_combat, has_combat, save_bmp, show_hud_rows, hud.hooks.layers };
 	/* tests (tools/regress.py's driver cases): the module's calls traced, and what the screens show at each screenshot */
 	if (getenv("GBADS_MODULE_TRACE") && second_trace_begin(getenv("GBADS_MODULE_TRACE"))) ui_on_shot(second_trace_shot);
 	game_paths(cfg, rom, &gp);
@@ -6910,7 +6772,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	android_pin_game_thread();
 #endif
 	while (!done) {
-		Uint64 loopT0 = SDL_GetPerformanceCounter(); /* (before the wait for the sec.frame buffer's thread: capture_throttle counts it) */
+		Uint64 loopT0 = SDL_GetPerformanceCounter(); /* (before the wait for the frame buffer's thread: capture_throttle counts it) */
 		{
 			/* the last iteration, if it was a stall (issue #50) */
 			Uint64 t = SDL_GetPerformanceCounter();
@@ -7853,8 +7715,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
 		/* frame buffer: start the next frame now; this one is drawn from a copy */
-		const uint32_t* shownFb = emu.fb;
-		int shownPitch = emu_pitch(&emu); /* (raw_picture's pictures have rows 256 words apart) */
+		int shownPitch = GBA_W;
+		const uint32_t* shownFb = emu_fb_rows(&emu, &shownPitch); /* (the 3DS's raw_picture: rows 256 words apart) */
 		/* (Pokemon Pinball's tall view always: two copies of the game beside
 		 * it only keep full speed with the frame emulated alongside the drawing) */
 		if ((cfg->frameBuffer || tallProf || sec.climbProf) && !ff && !rewinding) {
@@ -7866,14 +7728,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (ghost_mode() != GH_OFF) shownFb = ghost_frame(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu), ghost_mode()), shownPitch = GBA_W;
 		if (dots_on()) shownFb = dots_filter(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu)), shownPitch = GBA_W;
 #ifdef __3DS__
-		/* (the twin's rows the HUD's hud.pieces were put on: written back before the GPU reads it) */
-		for (unsigned bands = emu.fbGpu ? emu.fbGpuDirty : 0; bands; bands &= bands - 1) {
-			host_flush_data(emu.fbGpu + __builtin_ctz(bands) * 8 * emu.fbGpuStride, 8 * emu.fbGpuStride * sizeof(uint32_t));
-		}
-		emu.fbGpuDirty = 0;
-		const bool picRaw = emu.fbGpu && emu.fbGpu == emu.fb;
-		host_picture_twin(emu.fb, ff || rewinding || picRaw ? NULL : emu.fbGpu); /* (fast forward: frames come faster than a copy is sure to be read) */
-		host_picture_raw(picRaw && !ff && !rewinding ? emu.fb : NULL);
+		emu_fb_to_gpu(&emu, ff || rewinding);
 #endif
 		/* only the view the game is on needs it (all of them right after a swap,
 		 * since the menu draws the game without uploading) */
@@ -8056,6 +7911,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ww_free();
 	second_close(); /* (second.c: the capture, the copies, the pictures; before emu_close) */
 	hud_logo_surface_drop();
+	hud_layers_close();
+	hud.hooks.layers = NULL;
 #ifdef __3DS__
 	host_checks_report();
 #endif
@@ -8072,10 +7929,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		SDL_DestroyTexture(mapTex[i]);
 		if (hudTex[i] && (i == 0 || hudTex[i] != hudTex[0])) SDL_DestroyTexture(hudTex[i]);
 		gameTex[i] = mapTex[i] = hudTex[i] = NULL;
-		if (hudOverTex[i]) SDL_DestroyTexture(hudOverTex[i]);
-		if (hudMapTex[i]) SDL_DestroyTexture(hudMapTex[i]);
-		if (hudFlatTex[i]) SDL_DestroyTexture(hudFlatTex[i]);
-		hudOverTex[i] = hudMapTex[i] = hudFlatTex[i] = NULL;
 	}
 	ui_free_image(logoTex);
 	ui_free_image(combatTex);
@@ -8088,7 +7941,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	bezelKey[0][0] = bezelKey[1][0] = 0;
 #ifdef __3DS__
 	/* (the scaling pipeline's targets first made mid-game sat at the heap's peak, and let-go textures waited for the next
-	 * sec.frame: they held malloc's break up, and no 32 MiB game could start after Baldur's Gate's live map, 2026-11-25) */
+	 * frame: they held malloc's break up, and no 32 MiB game could start after Baldur's Gate's live map, 2026-11-25) */
 	ui_textures_reset();
 	host_textures_free_now();
 #endif

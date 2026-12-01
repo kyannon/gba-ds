@@ -1254,7 +1254,7 @@ static void trace_loaded(const uint8_t* block, size_t n) {
 }
 
 static void trace_step_end(void) {
-	if (traceF && sec.emu && sec.emu->fb) emu_fb_copy(sec.emu, traceGame);
+	if (traceF && sec.emu && emu_fb_ready(sec.emu)) emu_fb_copy(sec.emu, traceGame);
 }
 
 /* What the screens show now (as of the last second_step), into dir/name.second
