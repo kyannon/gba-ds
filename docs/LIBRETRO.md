@@ -357,8 +357,9 @@ default; `swap` moves the game to screen 1 the same way it moves it in the
 packed frame, and a frontend without views shows the packed frame as it is.
 Without `PRESENTS`, or with the Separate Screens option off, send a map with no
 views once, to clear it. (The option is there for a frontend whose views don't
-work: RetroArch 1.22.2 on ROCKNIX nightly, Dec 1, 2026, was closed by sway with
-an xdg_surface protocol error as it put the views up on the RG DS Plus.) Touch isn't
+work: RetroArch 1.22.2 on ROCKNIX nightly, Dec 1, 2026, started from its own
+menu, was closed by sway with an xdg_surface protocol error as it put the views
+up on the RG DS Plus; see Open questions.) Touch isn't
 needed: GBA games aren't played by touch, and the toggle is a button.
 
 ## What's left to `libretro.c`
@@ -594,8 +595,17 @@ check runs it on the driver cases (docs/TESTING.md).
   (`emu_rumble_level`, which a core could hand to the rumble interface), the
   Super Game Boy border, Game Boy palettes (`emu_gb_colours`, GB-6 and GB-7), and
   GBA DS's own run-ahead-like frame worker.
-- **The RG DS Plus:** whether RetroArch's views drive both screens on stock
-  ROCKNIX (which keeps the bottom panel off) is unknown.
+- **The RG DS Plus on ROCKNIX** (tried Dec 1, 2026, ROCKNIX nightly): the core
+  runs, started the way EmulationStation starts a game (`runemu.sh ...
+  --core=gba_ds`; picking a game from RetroArch's own Load Content menu crashed
+  RetroArch with mGBA's core too). Both screens stay in RetroArch's one window
+  on the top panel: ROCKNIX's RetroArch (pinned at f726f0955a, Nov 6, 2026) is
+  built without `HAVE_VIDEO_WINDOWS` (off by default outside Android then), so
+  it has no setting to put a screen on another display, and stock ROCKNIX
+  keeps the bottom panel off anyway (`dist/screens.sh` powers it on). With
+  views the two screens are laid out by its Settings > Video > Stereo 3D &
+  Screens > Screen Layout; with Separate Screens off, the packed frame. Both
+  screens on their own panels needs a RetroArch built with screen windows.
 - **RetroAchievements:** hardcore with a new core needs their approval, as the
   app's does (GEN-16).
 - **Licence and the buildbot:** the repository is GPLv3, libmgba MPL-2.0; not
