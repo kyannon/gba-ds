@@ -37,7 +37,7 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 |---|---|---|---|---|
 | A USB-C or HDMI display | Android | Should work | | GBA DS puts the second screen on a display Android offers for presentations, and starts again on the new layout, where you were, when one is plugged in or out while you play. |
 | AYN Odin 2 with the Retroid Dual Screen Add-on | Android | Known problems ([#124](https://github.com/kyannon/gba-ds/issues/124)) | | The Odin 2 lists a hidden built-in display ahead of the add-on, and the second screen can go to it. A fix is being tested. |
-| CAT S22 Flip | Android (32-bit) | Known problems ([#87](https://github.com/kyannon/gba-ds/issues/87)) | | Not running yet: the app is 64-bit only, and its keypad can't be mapped to A and B. A fix is being tested. |
+| CAT S22 Flip | Android (32-bit) | In progress ([#87](https://github.com/kyannon/gba-ds/issues/87)) | 1.6.6-dev test build | A player has it running at full speed with a test build. The keypad's keys are set already (A 3, B 1, X 2, Y 5, L 4, R 6, L2 7, R2 9, Select 8, Start 0), and Map Buttons can change them. The small cover display is left alone. The game list and menus use the whole screen. A game with something on its second screen gets both screens, one above the other; any other game gets the whole screen (choose Stretch in Game screen scale to fill it). |
 
 ## Graphics chips
 

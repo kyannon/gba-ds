@@ -29,6 +29,9 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <time.h>
+#ifdef __ANDROID__
+#include <sys/system_properties.h> /* (deviceKeys: the model) */
+#endif
 
 /* the left stick presses the D-pad (issue #57): game.c turns it off for a game
  * with left_stick_dpad = 0, and on again for its menus and the game list */
@@ -461,22 +464,60 @@ int ui_key_button(const char* name) {
 	return b == SDL_CONTROLLER_BUTTON_INVALID ? -1 : (int) b;
 }
 
+/* one "name = scancode" binding (keys.txt's lines, deviceKeys' words) */
+static void key_bind(const char* name, int sc) {
+	int btn = ui_key_button(name);
+	if (nKeyMap >= KEYMAP_MAX || btn < 0 || sc <= 0 || sc >= SDL_NUM_SCANCODES) return;
+	keyMap[nKeyMap].sc = sc;
+	keyMap[nKeyMap].btn = btn;
+	++nKeyMap;
+}
+
+/* Devices whose keypad has keys built in, used while there's no keys.txt
+ * (Map Buttons writes one, which then wins): by Android's ro.product.model
+ * (GBADS_KEYS_MODEL stands in for it in tests). The D-pad's arrows are the
+ * built-in keys already. */
+static const struct {
+	const char* model;
+	const char* keys;
+} deviceKeys[] = {
+	/* HW-14: the CAT S22 Flip's keypad, the player's layout (issue #87):
+	 * A 3, B 1, X 2, Y 5, L 4, R 6, L2 7, R2 9, Select 8, Start 0 */
+	{ "S22 FLIP", "b=32 a=30 x=31 y=34 leftshoulder=33 rightshoulder=35 lefttrigger=36 righttrigger=38 back=37 start=39" },
+};
+
+static void device_keys(void) {
+	char model[96] = "";
+	if (getenv("GBADS_KEYS_MODEL")) snprintf(model, sizeof(model), "%s", getenv("GBADS_KEYS_MODEL"));
+#ifdef __ANDROID__
+	else __system_property_get("ro.product.model", model);
+#endif
+	for (size_t d = 0; model[0] && d < SDL_arraysize(deviceKeys); ++d) {
+		if (SDL_strcasecmp(model, deviceKeys[d].model)) continue;
+		const char* p = deviceKeys[d].keys;
+		char name[32];
+		int sc, n;
+		while (sscanf(p, " %31[a-z0-9]=%d%n", name, &sc, &n) == 2) key_bind(name, sc), p += n;
+		fprintf(stderr, "keyboard keys: built in for %s (%d set; Map Buttons replaces them)\n", model, nKeyMap);
+		return;
+	}
+}
+
 void ui_load_keys(void) {
 	nKeyMap = 0;
 	char path[600];
 	ui_key_file(path, sizeof(path));
 	FILE* f = fopen(path, "r");
-	if (!f) return;
+	if (!f) {
+		device_keys();
+		return;
+	}
 	char line[256];
-	while (fgets(line, sizeof(line), f) && nKeyMap < KEYMAP_MAX) {
+	while (fgets(line, sizeof(line), f)) {
 		char name[32];
 		int sc;
 		if (line[0] == '#' || sscanf(line, " %31[a-z0-9] = %d", name, &sc) != 2) continue;
-		int btn = ui_key_button(name);
-		if (btn < 0 || sc <= 0 || sc >= SDL_NUM_SCANCODES) continue;
-		keyMap[nKeyMap].sc = sc;
-		keyMap[nKeyMap].btn = btn;
-		++nKeyMap;
+		key_bind(name, sc);
 	}
 	fclose(f);
 	fprintf(stderr, "keyboard keys: %s (%d set)\n", path, nKeyMap);
@@ -951,6 +992,7 @@ void ui_layout_pictures(void) {
 
 static bool oneDisplay; /* (set by layout_screens) */
 static bool stripMode; /* the game list's strip over the list (GEN-19; set by layout_screens) */
+static bool gameAlone; /* the game's second screen only ever shows its logo (ui_set_game_alone) */
 static float stripPx;  /* the strip's layout unit */
 static int stripExtra; /* pixels the strip needs beyond UI_STRIP_UNITS (a larger ROM path, GEN-21) */
 bool ui_list_strip(void) { return stripMode; }
@@ -976,6 +1018,14 @@ void ui_face(enum UiFace f) {
 	if (f == face) return;
 	face = f;
 	if (oneDisplay) ui_layout();
+}
+
+/* HW-14: the game playing has nothing but its logo for the second screen
+ * (second_logo_only_game): on a small display it has all of it */
+void ui_set_game_alone(bool alone) {
+	if (alone == gameAlone) return;
+	gameAlone = alone;
+	if (oneDisplay && face == UI_FACE_GAME) ui_layout();
 }
 
 enum UiFace ui_face_now(void) {
@@ -1074,6 +1124,17 @@ static void layout_screens(void) {
 		if (gap > 0) lay = h > w ? "span-v" : "span-h";
 		else lay = w >= h * 18 / 10 ? "span-h" : h >= w * 12 / 10 ? "span-v" : "single";
 	}
+	/* HW-14: a small display cut in two by itself (Android, no hinge; the CAT
+	 * S22 Flip's 480x640): each half too small for the game list (GEN-19's
+	 * measure), so it's cut as one display is instead, One display's Game only
+	 * standing for automatic there (smallSplit, below) */
+	bool smallSplit = false;
+#ifdef __ANDROID__
+	if (gap == 0 && !strcmp(cfg->layout, "auto") && (!strcmp(lay, "span-v") || !strcmp(lay, "span-h"))) {
+		SDL_Rect half = !strcmp(lay, "span-v") ? (SDL_Rect) { 0, 0, w, h / 2 } : (SDL_Rect) { 0, 0, w / 2, h };
+		if (!list_part_fits(half)) smallSplit = true, lay = "small";
+	}
+#endif
 	static char logged[64];
 	char line[64];
 	snprintf(line, sizeof(line), "%dx%d %s gap %d cover %d", w, h + cover, lay, gap, cover);
@@ -1095,6 +1156,9 @@ static void layout_screens(void) {
 		 * Where the game is (swap) is the player's, as with two screens. */
 		oneDisplay = true;
 		const char* sl = cfg->singleLayout;
+		/* HW-14: a small display's Game only (the default) is automatic: both screens,
+		 * but the whole display for a game with nothing but its logo for the second */
+		if (smallSplit && !strcmp(sl, "off") && !(face == UI_FACE_GAME && gameAlone)) sl = "auto";
 		bool together = strcmp(sl, "off") != 0 && strcmp(sl, "single") != 0 && face != UI_FACE_MENU;
 		if (together) {
 			bool side = !strcmp(sl, "side") || (!strcmp(sl, "auto") && w >= h);
