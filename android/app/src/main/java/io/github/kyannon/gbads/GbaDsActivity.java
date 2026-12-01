@@ -213,7 +213,7 @@ public class GbaDsActivity extends SDLActivity {
     private boolean hasSecondDisplay() {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         int mine = getWindowManager().getDefaultDisplay().getDisplayId();
-        for (Display d : dm.getDisplays()) if (d.getDisplayId() != mine) return true;
+        for (Display d : dm.getDisplays()) if (d.getDisplayId() != mine && LauncherActivity.bigEnough(d)) return true;
         return false;
     }
 
@@ -313,7 +313,7 @@ public class GbaDsActivity extends SDLActivity {
         layoutTwo = hasSecondDisplay();
         int mine = getWindowManager().getDefaultDisplay().getDisplayId();
         for (Display d : dm.getDisplays()) {
-            if (d.getDisplayId() != mine) {
+            if (d.getDisplayId() != mine && LauncherActivity.bigEnough(d)) {
                 layoutSecondId = d.getDisplayId();
                 d.getRealSize(layoutSecondSize);
                 break;
@@ -401,6 +401,10 @@ public class GbaDsActivity extends SDLActivity {
                     + ((flags & Display.FLAG_PRESENTATION) != 0 ? " (presentation)" : "") + " state " + d.getState()
                     + (d.getDisplayId() == mine ? " (game activity)" : ""));
             if (d.getDisplayId() == mine) continue;
+            if (!LauncherActivity.bigEnough(d)) {
+                LauncherActivity.launchLog(this, "display " + d.getDisplayId() + " is smaller than a GBA screen: not used");
+                continue;
+            }
             int score = ((flags & Display.FLAG_PRESENTATION) != 0 ? 2 : 0) + (d.getState() == Display.STATE_ON ? 1 : 0);
             if (score > bestScore) {
                 bestScore = score;

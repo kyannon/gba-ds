@@ -24,11 +24,24 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "%d 個のキーを設定しました。GBA DS のステートセーブと同じ場所の keys.txt に保存されています。gba-ds.log にも記録されているので、送ってもらえればこの端末用に GBA DS に組み込めます。"
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS はそのフォルダを使えません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "戻るを押すと、ここまで設定したキーを保存して終了します"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "スティックを倒してください。この項目にはキーを使えません。"
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "RetroArch のステートが見つかりません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "これはキーボードのキーです。ここではコントローラーのボタンを設定しています。タップでスキップ。"
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "ゲーム開始時の「上にスワイプでクイックメニュー」。"
@@ -414,9 +427,6 @@ msgstr "ゲームボーイアドバンスの画面に近い色合い。"
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は Android が GBA DS を終了します。完了後にもう一度開いてください。Android が先に確認してきた場合は、GBA DS にアプリのインストールを許可してください。"
-
-msgid "Connect a controller and try again."
-msgstr "コントローラーを接続してもう一度お試しください。"
 
 msgid "Controls"
 msgstr "操作"
@@ -1005,9 +1015,6 @@ msgstr "この ROM には実績がありません (MD5 %s)"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "チートが見つかりません (Wiki の「チート」を参照)"
-
-msgid "No controller found"
-msgstr "コントローラーが見つかりません"
 
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg が見つかりません。"
@@ -1757,9 +1764,6 @@ msgstr "ティール"
 
 msgid "Tested romhack: %s"
 msgstr "動作確認済みの ROM ハック: %s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "これはここではキーボードのキーとして届くため、割り当てられません。タップでスキップ。"
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "それはすでに %s です。別のボタンを押すか、タップでスキップ。"

@@ -240,7 +240,29 @@ One Android display spanned over two screens with a hinge.
   mode, `states/keys.txt`, `ui_load_keys`); displays under 240x160 skipped
   (`LauncherActivity.bigEnough`: its 128x128 cover display); the APK carries
   armeabi-v7a beside arm64-v8a (`GBADS_ANDROID_ABIS`).
-- *Tested:* test APK sent to the player (Nov 28, 2026); no answer yet.
+- Built-in keys while there's no `keys.txt`: `ui.c` `deviceKeys[]` by
+  `ro.product.model` "S22 FLIP" (the player's layout: A 3, B 1, X 2, Y 5, L 4,
+  R 6, L2 7, R2 9, Select 8, Start 0; the arrows are the built-in D-pad);
+  `GBADS_KEYS_MODEL` stands in for the model on the desktop.
+- A small display cut in two by itself (`ui.c` `layout_screens`, `smallSplit`,
+  Android only, no hinge, `layout = auto`): each half under the game list's
+  640x480 (`list_part_fits`), as the S22's 480x640, is cut as one display is
+  (GEN-19) instead, with One display's Game only (the default) standing for
+  automatic: the list under the strip, menus over the whole display, the game
+  stacked 50/50, except a game with nothing but its logo for the second
+  screen (`second_logo_only_game`, set by game.c `ss_setup` through
+  `ui_set_game_alone`), which has the whole display. Its picture keeps its
+  shape by default (the owner's choice, Dec 1, 2026: GEN-5; Game screen
+  scale > Stretch fills the display). Bigger phones' halves fit the list, so
+  they're cut as before (HW-11).
+- Desktop check: `tools/androidtest` with `GBADS_WINDOW=480x640
+  STUB_SECOND=none` (and `GBADS_KEYS_MODEL="S22 FLIP"`): the list with the
+  strip, Settings whole, Advance Wars 2 and Pokémon Pinball stacked, Mother
+  1+2's game picker alone (log "screens: one window, 480x640 small").
+- *Tested:* a player, the first test APK (1.6.6-dev, 8b161b1; Dec 1, 2026):
+  installed, keys set with Map Buttons, the cover display left out, Pokémon
+  Pinball at 59.7 fps on both halves. Asked then for the built-in keys and the
+  layout above.
 
 ## GPUs
 
