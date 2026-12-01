@@ -43,11 +43,11 @@ typedef struct {
  * debug dump of the backdrop taken (GBADS_DEBUG) */
 typedef struct {
 	void (*presentHud)(const uint32_t* canvas);
-	/* (HUD_TEX_SHARED: only these rows of the canvas) */
-	void (*presentHudRows)(const uint32_t* canvas, int y0, int rows);
 	void (*presentCombat)(const uint32_t* px);
 	bool (*hasCombat)(void);
 	void (*saveBmp)(const uint32_t* px, int w, int hgt, const char* path);
+	/* (HUD_TEX_SHARED, the 3DS: only these rows of the canvas; last, so that those who set the four above leave it NULL) */
+	void (*presentHudRows)(const uint32_t* canvas, int y0, int rows);
 } HudHooks;
 
 typedef struct {

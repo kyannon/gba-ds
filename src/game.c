@@ -6403,7 +6403,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	/* what the second screen reads, and how it puts its pictures up (second.h) */
 	sec.emu = &emu, sec.cfg = cfg, sec.debug = debug, sec.romPath = romPath;
 	sec.hooks = (SecondHooks) { show_picture, tall_show, logo_load, logo_free };
-	hud.hooks = (HudHooks) { show_hud, show_hud_rows, show_combat, has_combat, save_bmp };
+	hud.hooks = (HudHooks) { show_hud, show_combat, has_combat, save_bmp, show_hud_rows };
 	/* tests (tools/regress.py's driver cases): the module's calls traced, and what the screens show at each screenshot */
 	if (getenv("GBADS_MODULE_TRACE") && second_trace_begin(getenv("GBADS_MODULE_TRACE"))) ui_on_shot(second_trace_shot);
 	game_paths(cfg, rom, &gp);
