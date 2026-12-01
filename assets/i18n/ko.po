@@ -24,11 +24,24 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "키 %d개를 지정했습니다. GBA DS 상태 저장 파일 옆의 keys.txt에 저장됩니다. gba-ds.log에도 기록되니, 보내 주시면 이 기기용으로 GBA DS에 넣을 수 있습니다."
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS가 그 폴더를 사용할 수 없습니다. RetroArch에서 Settings > Directory > Save States를 저장소의 폴더(Android/data 밖)로 설정한 다음 여기서 선택하세요."
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "뒤로를 누르면 지금까지 지정한 키를 저장하고 끝냅니다"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "스틱을 움직이세요. 이 항목에는 키를 쓸 수 없습니다."
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "RetroArch 상태를 찾을 수 없습니다. RetroArch에서 Settings > Directory > Save States를 저장소의 폴더(Android/data 밖)로 설정한 다음 여기서 선택하세요."
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "키보드 키입니다. 여기서는 컨트롤러 버튼을 지정하고 있습니다. 탭하면 건너뜁니다."
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "게임을 시작할 때 \"위로 스와이프하여 빠른 메뉴\"."
@@ -414,9 +427,6 @@ msgstr "게임보이 어드밴스 화면이 보여 주던 색상입니다."
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "Android 설치 프로그램에서 v%s 업데이트를 확인하세요. 설치하는 동안 Android가 GBA DS를 종료합니다. 끝나면 다시 여세요. Android가 먼저 묻는다면 GBA DS의 앱 설치를 허용하세요."
-
-msgid "Connect a controller and try again."
-msgstr "컨트롤러를 연결한 뒤 다시 시도하세요."
 
 msgid "Controls"
 msgstr "조작"
@@ -1005,9 +1015,6 @@ msgstr "이 ROM에는 업적이 없습니다 (MD5 %s)"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "치트를 찾을 수 없습니다 (위키의 Cheats 참조)"
-
-msgid "No controller found"
-msgstr "컨트롤러를 찾을 수 없습니다"
 
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg를 찾을 수 없습니다."
@@ -1757,9 +1764,6 @@ msgstr "청록"
 
 msgid "Tested romhack: %s"
 msgstr "테스트된 롬핵: %s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "이것은 키보드 키로 전달되므로 매핑할 수 없습니다. 탭하여 건너뛰세요."
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "이것은 이미 %s입니다. 다른 것을 누르거나 탭하여 건너뛰세요."
@@ -2699,3 +2703,37 @@ msgstr "게임 준비 중..."
 
 msgid "Loading achievements..."
 msgstr "업적 불러오는 중..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: 끔"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: 허용됨"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy: 사용 중"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "확실한가요? RAOfflineProxy 허용"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy가 GBA DS의 RetroAchievements 요청을 받고 있습니다 (%s). 선택하면 사용을 중지합니다."
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "이제 RAOfflineProxy가 GBA DS에 자신을 사용하도록 요청할 수 있습니다. 아직 요청하지 않았습니다. 선택하면 끕니다."
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "RAOfflineProxy가 오프라인에서 RetroAchievements를 처리하게 합니다. 로그인 정보가 전달되며, 허용된 동안에는 다른 앱도 그럴 수 있습니다. 앱을 신뢰할 때만 사용하세요."
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "중지됨: 다음 게임부터 RetroAchievements는 retroachievements.org로 갑니다."
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "끔: RAOfflineProxy가 서버를 설정할 수 없습니다."
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "허용됨: 이제 RAOfflineProxy가 서버를 설정할 수 있습니다. 여기서 언제든지 끌 수 있습니다."
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "RetroAchievements 프록시 앱을 사용하는 동안 하드코어는 꺼집니다"

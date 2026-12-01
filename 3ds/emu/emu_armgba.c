@@ -906,6 +906,12 @@ static uint8_t brightRows[2][GBA_H];
 
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
+/* (issue #85, the Game Boy Player's rumble: armGBA doesn't play the part of one, so no game finds it) */
+bool emu_gbp;
+bool emu_gbp_found(const Emu* e) {
+	(void) e;
+	return false;
+}
 
 /* What src/emu.c has for libmgba's Game Boy core, the cartridge's motor and the BIOS's states (GBA DS 1.6): armGBA
  * here runs GBA games only (emu_is_rom_name takes no .gb), drives no motor, and its states don't depend on which

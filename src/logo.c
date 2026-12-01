@@ -181,7 +181,14 @@ int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, in
 /* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known
  * mod's (GEN-20); NULL: any ROM */
 static bool extract(const char* romPath, const char* gameCode, const char* outPng, const uint32_t* want) {
-	const MapProfile* p = profile_find(gameCode);
+	/* The game's own profile, not the one being played's (issue #123): profile_find
+	 * gives the profile profile_set_rom rewrites each time a game starts (a romhack's
+	 * addresses, a colour patch's colours), which a game started while this job runs
+	 * would change under it. Nothing a logo uses is in what it rewrites: a colour
+	 * swap changes probes, glyphs, recolour, tab colours, bgColor and rate.text,
+	 * never the LogoSpec, and a romhack's own logo is in logoFor, picked below by
+	 * this job's own ROM's CRC32. */
+	const MapProfile* p = profile_find_stable(gameCode);
 	if (!p) return false;
 	Emu e;
 	/* a game whose logos are per ROM file: the file's own logo, whatever
@@ -765,7 +772,7 @@ void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const
 		if (exists(none)) return;
 	}
 #endif
-	const MapProfile* p = profile_find(gameCode);
+	const MapProfile* p = profile_find_stable(gameCode); /* (as extract's) */
 	if (!p || (!p->logo.wait && !p->logo.steps[0].frames)) return;
 	enqueue(romPath, gameCode, crc, outPng);
 }

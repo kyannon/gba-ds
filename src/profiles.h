@@ -921,6 +921,11 @@ typedef struct MapProfile {
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);
+/* The game's own profile (its release's, or its regional variant's), never the
+ * one profile_set_rom rewrites for the game being played (a romhack's own
+ * addresses, a colour patch's colours): safe on another thread, and for a game
+ * other than the one being played (logo extraction, issue #123) */
+const MapProfile* profile_find_stable(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't

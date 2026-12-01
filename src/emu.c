@@ -9,6 +9,7 @@
 #include <mgba/internal/gba/bios.h>
 #include <mgba/internal/gba/serialize.h>
 #include <mgba/internal/gba/cart/gpio.h>
+#include <mgba/internal/gba/io.h>
 #undef GBA_H
 #include "emu.h"
 
@@ -641,14 +642,52 @@ BiosFile emu_bios_check(const char* path) {
 typedef struct {
 	struct mRumbleIntegrator integrator;
 	volatile float level;
+	/* (issue #85) the Game Boy Player's motor, apart from the cartridge's: the last command the game
+	 * sent it over the link port, and the frames since */
+	volatile bool gbpOn;
+	volatile unsigned gbpAge;
 } EmuRumble;
 
 static void emu_rumble_set(struct mRumbleIntegrator* i, float v) {
 	((EmuRumble*) i)->level = v;
 }
 
+/* (issue #85) A game that sends the Game Boy Player nothing for half a second has stopped
+ * rumbling, whatever its last command was (paused, a state loaded, a reset). */
+#define GBP_RUMBLE_FRAMES 30
+
 float emu_rumble_level(const Emu* e) {
-	return e->rumble ? ((EmuRumble*) e->rumble)->level : 0.0f;
+	if (!e->rumble) return 0.0f;
+	const EmuRumble* r = (const EmuRumble*) e->rumble;
+	float gbp = r->gbpOn && r->gbpAge < GBP_RUMBLE_FRAMES ? 1.0f : 0.0f;
+	return r->level > gbp ? r->level : gbp;
+}
+
+bool emu_gbp;
+
+bool emu_gbp_found(const Emu* e) {
+	return e->core && e->platform == mPLATFORM_GBA && (((struct GBA*) e->core->board)->memory.hw.devices & HW_GB_PLAYER);
+}
+
+/* The Game Boy Player's rumble (issue #85). mGBA's emulated Game Boy Player (gba.forceGbp, given
+ * to the game being played only: emu_open, emu_reset) answers the game's check at its boot and
+ * then the link port's transfers, and passes their motor commands to the same integrator as the
+ * cartridge's motor pin. Two games that do both (a cartridge rumble patch on a game found on a Game
+ * Boy Player: Pokemon Pinball's leaves the pins alone then, others may not) would have each route
+ * turn the other's motor off. So the live game's transfers are read here instead, as mGBA reads
+ * them (gbp.c _gbpSioStart: after the 12 words of the handshake, 0x22 start, 0x00 stop, 0x11 hard
+ * stop), into a motor of their own; emu_rumble_level takes the stronger of the two. The hidden
+ * copies keep mGBA's own (they have no integrator, so it does nothing). */
+static bool gbp_sio_start(struct GBASIODriver* driver) {
+	struct GBASIOPlayer* gbp = (struct GBASIOPlayer*) driver;
+	struct GBA* gba = gbp->p;
+	if (gbp->txPosition >= 12 && gba->rumble) {
+		uint32_t rx = gba->memory.io[GBA_REG(SIODATA32_LO)] | (gba->memory.io[GBA_REG(SIODATA32_HI)] << 16);
+		EmuRumble* r = (EmuRumble*) gba->rumble; /* (the integrator's mRumble is EmuRumble's first member) */
+		r->gbpOn = (rx & 0x33) == 0x22;
+		r->gbpAge = 0;
+	}
+	return true;
 }
 
 /* Cartridge rumble for games mGBA doesn't know (issue #83). A romhack's rumble patch drives the
@@ -794,6 +833,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 		mCoreConfigSetDefaultIntValue(&e->core->config, "sgb.borders", e->gbBorder ? 1 : 0);
 	}
+	if (e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp && (audio || getenv("GBADS_HARNESS_RUMBLE")) ? 1 : 0); /* (issue #85: the game being played only, see emu_gbp) */
 	mCoreLoadConfig(e->core);
 	if (biosFile) {
 		struct VFile* bf = VFileOpen(biosFile, O_RDONLY);
@@ -858,6 +898,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 				if (!mgbaStore8) mgbaStore8 = cpu->memory.store8, mgbaStore16 = cpu->memory.store16;
 				cpu->memory.store8 = gpio_store8;
 				cpu->memory.store16 = gpio_store16;
+				((struct GBA*) e->core->board)->sio.gbp.d.start = gbp_sio_start; /* (issue #85; set once at the core's creation, kept through resets) */
 			}
 		}
 	}
@@ -1085,6 +1126,10 @@ static void run_frame(Emu* e, uint32_t keys, bool draws) {
 		clock_gettime(CLOCK_MONOTONIC, &t1);
 		__atomic_fetch_add(&videoWaitUs, (uint32_t) ((t1.tv_sec - t0.tv_sec) * 1000000 + (t1.tv_nsec - t0.tv_nsec) / 1000), __ATOMIC_RELAXED);
 	}
+	if (e->rumble) {
+		EmuRumble* r = (EmuRumble*) e->rumble;
+		if (r->gbpAge < GBP_RUMBLE_FRAMES) ++r->gbpAge;
+	}
 	if (e->sgbFb) gb_border_hide_default(e);
 	if (e->sgbFb && e->fb) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
 		for (int y = 0; y < e->picH; ++y) {
@@ -1126,6 +1171,7 @@ void emu_frame_blind(Emu* e, uint32_t keys) {
 }
 
 void emu_reset(Emu* e) {
+	if (e->rumble && e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp ? 1 : 0); /* (issue #85: read by the core's reset) */
 	e->core->reset(e->core);
 	if (e->gbBorder) gb_border_snapshot(e);
 	split_resync(e);

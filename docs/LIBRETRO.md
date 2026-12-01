@@ -182,9 +182,10 @@ read "each frame" takes effect at once.
 | `stateDir` | `state_dir` | the data folder's `states/` | a folder | when debugging | Only with `sec.debug` on: where the HUD backdrop is written as `hud-backdrop.bmp`. | No: point it at any folder the core may write to (its save folder) |
 <!-- /module-settings -->
 
-Two values outside `Config` are read by emu.c for every copy of the game it opens
-(the game, the hidden copy that captures, the logo's and the two-screen views'
-copies). The core sets them before `emu_open()`:
+Three values outside `Config` are read by emu.c when it opens a copy of the game: the
+first two for every copy (the game, the hidden copy that captures, the logo's and the
+two-screen views' copies), `emu_gbp` for the game's own copy only. The core sets them
+before `emu_open()`:
 
 <!-- module-globals -->
 | Variable | gba-ds.cfg key | Default | Choices | What it changes | As a core option |
@@ -193,6 +194,7 @@ copies). The core sets them before `emu_open()`:
 | `emu_solar_level` | `solar_level` | 6 | 0 (dark) to 10 (full sun) | The sun sensor's reading in Boktai, for every copy alike. | Yes, or the frontend's sensor interface feeding it |
 | `emuRenderWorkers` | `render_workers` | 1 (2 on the 3DS) | 1, 2 | The 3DS port (armGBA, `3ds/emu/emu_armgba.c`): how many threads draw the game opened next. libmgba leaves it be. | No: the 3DS port's own |
 | `emuHiddenCopy` | none | off | on, off | The 3DS port: the game opened next will have a hidden copy, so its recompiler leaves the heap more room. Set by the app before `emu_open()`. | No: the 3DS port's own |
+| `emu_gbp` | `game_boy_player` | false | false, true | The game being played (only the copy opened with sound) runs as on a Game Boy Player, found by the game at its boot: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4 then rumble through it (`emu_rumble_level`), and Mario & Luigi and Super Mario Advance 4 take their darker Game Boy Player colours. Read by `emu_open` and `emu_reset` (issue #85). | Yes ("Game Boy Player"), applied at the next reset |
 <!-- /module-globals -->
 
 Not settings, but the core gives them too: the number of screens it shows
