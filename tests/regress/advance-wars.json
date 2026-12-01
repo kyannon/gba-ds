@@ -1856,6 +1856,7 @@
   {
    "id": "aw-rom-path-list",
    "kind": "library",
+   "fixed_dir": true,
    "rom": "AWRE",
    "desc": "Settings > System > Show ROM Path switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path under the Play / Quit hints, on black",
    "rules": [
@@ -2437,7 +2438,7 @@
    ],
    "shots": {
     "game": 70,
-    "controls": 140
+    "controls-gbp": 140
    },
    "golden_mask": [
     [

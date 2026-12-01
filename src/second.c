@@ -767,6 +767,20 @@ void second_switch(const char* rom, const char* code, int screens) {
 	second_open_profile(rom, code, screens, true);
 }
 
+/* Nothing but the game's logo can ever be on its second screen (code: the
+ * profile in use): no map capture (no profile, or a logo-only one), no screen
+ * copy, HUD split, tall view, climb or WarioWare dial, or the second screen
+ * switched off. From the profile alone, before second_open, so the app can cut
+ * the display for it first (HW-14: a small display gives such a game all of it). */
+bool second_logo_only_game(const char* code) {
+	if (!sec.cfg->map) return true;
+	const MapProfile* lp = profile_find(code);
+	if (!lp) return true;
+	if (!lp->logoOnly) return false;
+	bool live = (lp->tall.on[0].addr || lp->climb.on[0].addr) && sec.cfg->tallLive;
+	return !live && !lp->snap.showMin && !lp->hud.on[0].addr && !lp->gyroDial;
+}
+
 /* the capture's pictures freed (second_drop, second_close) */
 static void map_frames_free(void) {
 	for (int i = 0; i < MAP_MAX_FRAMES; ++i) {

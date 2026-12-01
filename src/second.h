@@ -127,6 +127,7 @@ extern SecondState sec;
  * the first frame (see second.c) */
 void second_game_start(void);
 void second_loop_start(void);
+bool second_logo_only_game(const char* code); /* only ever the logo on the second screen (HW-14) */
 void second_open(const char* rom, const char* code, int screens);
 /* In-ROM profile switch: only a pending block for the destination survives. */
 void second_switch(const char* rom, const char* code, int screens);

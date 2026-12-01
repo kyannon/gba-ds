@@ -282,15 +282,17 @@ read "each frame" takes effect at once.
 | `stateDir` | `state_dir` | the data folder's `states/` | a folder | when debugging | Only with `sec.debug` on: where the HUD backdrop is written as `hud-backdrop.bmp`. | No: point it at any folder the core may write to (its save folder) |
 <!-- /module-settings -->
 
-Two values outside `Config` are read by emu.c for every copy of the game it opens
-(the game, the hidden copy that captures, the logo's and the two-screen views'
-copies). The core sets them before `emu_open()`:
+Three values outside `Config` are read by emu.c when it opens a copy of the game: the
+first two for every copy (the game, the hidden copy that captures, the logo's and the
+two-screen views' copies), `emu_gbp` for the game's own copy only. The core sets them
+before `emu_open()`:
 
 <!-- module-globals -->
 | Variable | gba-ds.cfg key | Default | Choices | What it changes | As a core option |
 |---|---|---|---|---|---|
 | `emu_bios_path` | `gba_bios` (on: the data folder's `bios/gba_bios.bin`) | empty: mGBA's built-in BIOS | a GBA BIOS file's path, or empty | The player's own BIOS, for save states made with one (RetroArch's mGBA core with a BIOS file). | Yes: the frontend's system folder's `gba_bios.bin`, as mGBA's libretro core offers it |
 | `emu_solar_level` | `solar_level` | 6 | 0 (dark) to 10 (full sun) | The sun sensor's reading in Boktai, for every copy alike. | Yes, or the frontend's sensor interface feeding it |
+| `emu_gbp` | `game_boy_player` | false | false, true | The game being played (only the copy opened with sound) runs as on a Game Boy Player, found by the game at its boot: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4 then rumble through it (`emu_rumble_level`), and Mario & Luigi and Super Mario Advance 4 take their darker Game Boy Player colours. Read by `emu_open` and `emu_reset` (issue #85). | Yes ("Game Boy Player"), applied at the next reset |
 <!-- /module-globals -->
 
 Not settings, but the core gives them too: the number of screens it shows

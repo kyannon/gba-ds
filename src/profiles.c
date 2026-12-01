@@ -15599,7 +15599,6 @@ static void swap_colour(uint32_t* c) {
 	}
 }
 
-static const MapProfile* find_unswapped(const char* gameCode);
 
 /* What the composers keep from one capture to the next (the last pictures,
  * where a menu's row was, how far a game got), forgotten as a game starts
@@ -15626,7 +15625,7 @@ void profile_set_rom(const char* gameCode, uint32_t crc) {
 		if (!strncmp(romVariants[i].code, gameCode, 4) && romVariants[i].crc == crc) romVar = &romVariants[i];
 	for (size_t i = 0; gameCode && i < COUNT(colorSwaps); ++i)
 		if (!strncmp(colorSwaps[i].code, gameCode, 4) && colorSwaps[i].crc == crc) romSwap = &colorSwaps[i];
-	const MapProfile* p = romSwap || romVar ? find_unswapped(gameCode) : NULL;
+	const MapProfile* p = romSwap || romVar ? profile_find_stable(gameCode) : NULL;
 	if (!p) {
 		romSwap = NULL, romVar = NULL;
 		return;
@@ -15651,10 +15650,10 @@ void profile_set_rom(const char* gameCode, uint32_t crc) {
 const MapProfile* profile_find(const char* gameCode) {
 	if (romSwap && !strncmp(romSwap->code, gameCode, 4)) return &swapped;
 	if (romVar && !strncmp(romVar->code, gameCode, 4)) return &swapped;
-	return find_unswapped(gameCode);
+	return profile_find_stable(gameCode);
 }
 
-static const MapProfile* find_unswapped(const char* gameCode) {
+const MapProfile* profile_find_stable(const char* gameCode) {
 	const MapProfile* p = base_find(gameCode);
 	if (p) return p;
 	pthread_once(&variantsOnce, build_variants);

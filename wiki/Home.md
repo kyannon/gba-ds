@@ -1,4 +1,4 @@
-**GBA DS** is a Game Boy Advance emulator for dual-screen handhelds, made for the Anbernic RG DS Plus (on [ROCKNIX](https://rocknix.org) and on Android with GammaOS). The game runs on one screen; the other screen shows the game's own map, kept current as you play, or other second-screen information such as Mario Kart's race HUD, the way the DS Castlevanias use their bottom screen.
+**GBA DS** is a Game Boy Advance emulator for dual-screen handhelds, made for the Anbernic RG DS Plus and tested on it with BananaOS; it also runs on [ROCKNIX](https://rocknix.org), Android and other systems (see [[Supported hardware]]). The game runs on one screen; the other screen shows the game's own map, kept current as you play, or other second-screen information such as Mario Kart's race HUD, the way the DS Castlevanias use their bottom screen.
 
 <p>
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/fusion.png" width="19%" alt="Metroid Fusion with its map">
@@ -22,6 +22,7 @@
 
 - **[[Playing]]**: the game list, the pause menu, buttons, resume points, cheats, RetroAchievements, screenshots, and where every file goes.
 - **[[Supported games]]**: what each game shows on the second screen, and per-game details.
+- **[[Supported hardware]]**: the devices and systems GBA DS supports, what it does for each, and the last version tried on each.
 - **[[Game Boy games]]**: playing Game Boy and Game Boy Color games, and their display options (size, palette, colour correction, ghosting, shader).
 - **[[Overlays]]**: GBA DS's bezel round the picture, and your own overlay images.
 - **[[Settings]]**: every option in `gba-ds.cfg`, explained.

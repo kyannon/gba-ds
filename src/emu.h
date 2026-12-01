@@ -31,6 +31,13 @@ extern int emu_solar_level;
 /* The player's own GBA BIOS (issue #78; off unless Settings > System turns it on): the file's
  * path, or "" to run games with mGBA's built-in one, as always. emu_open gives it to every core. */
 extern char emu_bios_path[512];
+/* The Game Boy Player (issue #85; Settings > Controls, game_boy_player, off by default): the game
+ * being played (only it: the copy emu_open gives sound) runs as on a Game Boy Player, so a game that
+ * looks for one at its boot finds it and rumbles through it (Mario & Luigi: Superstar Saga, Pokemon
+ * Pinball: Ruby & Sapphire, Super Mario Advance 4; the first and last also take their Game Boy
+ * Player colours). Read by emu_open and emu_reset: it counts from the game's next start. A state
+ * keeps how the game was when it was saved. */
+extern bool emu_gbp;
 typedef enum { BIOS_FILE_OK, BIOS_FILE_MISSING, BIOS_FILE_SIZE, BIOS_FILE_NOT_BIOS, BIOS_FILE_BROKEN } BiosFile;
 BiosFile emu_bios_check(const char* path);
 
@@ -126,6 +133,7 @@ void emu_frame(Emu* e, uint32_t keys);
  * docs/TESTING.md. Only the live game (emu_open with audio) has it, 0 otherwise.
  * May be read from another thread than the one running frames. */
 float emu_rumble_level(const Emu* e);
+bool emu_gbp_found(const Emu* e); /* the game found a Game Boy Player (at its boot, or in the state it was loaded from) */
 /* The same without drawing it (e->fb keeps the last picture): for waits on
  * a hidden copy. */
 void emu_frame_blind(Emu* e, uint32_t keys);
