@@ -89,7 +89,7 @@ void host_gpu_settle(void);
 /* What to give host_next_thread_core for the map capture's thread, and for the Frame Buffer's (mGBA's
  * drawing thread on or not). */
 int host_capture_core(void);
-int host_ahead_core(bool threadedVideo);
+int host_ahead_core(void);
 /* The next machine made is the game itself (the large share of the
  * recompiler's memory), or a copy. */
 void host_log_checkpoint(void);

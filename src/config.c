@@ -45,7 +45,6 @@ void config_defaults(Config* c) {
 	strcpy(c->padCover, "auto");
 	c->padCoverMm = 64;
 	strcpy(c->touchMap, "window");
-	strcpy(c->idleLoops, "remove");
 	c->touchRotate = -1;
 	c->map = true;
 	c->tallLive = true;
@@ -77,12 +76,10 @@ void config_defaults(Config* c) {
 	c->keepSound = true;
 	c->ffSpeed = 3;
 #ifdef __3DS__
-	strcpy(c->idleLoops, "known"); /* (skips the known waiting loops; "remove" is the cycle-exact setting) */
 	strcpy(c->armgba[6], "auto"); /* (armgba_copy_code_mib: 8, as at 4 the hidden copy keeps filling its code memory and starting over; 4 beside a 32 MiB ROM: jitmem.c) */
 	c->overlayMode = OVM_OFF; /* (black beside the picture, as most emulators show it) */
 	c->ffMute = 1;
 	c->tallLive = false; /* (Pinball's live view runs two more copies of the game, two frames each, every frame) */
-	c->threadedVideo = true;
 	c->asyncUpload = true;
 	c->rawPicture = 1; /* (on: 0.5 to 0.8 ms a frame off Crash, GT3 and Tactics Ogre on a New 2DS XL, 2026-11-20) */
 	c->gpuTwin = false; /* (off: on the console its extra pass on the render worker slowed the game thread more than it saved, 2026-11-19) */
@@ -270,8 +267,6 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		return true;
 	}
 	BOOL("match_display", matchDisplay)
-	BOOL("threaded_video", threadedVideo)
-	STR("idle_loops", idleLoops)
 	BOOL("hud_layers", hudLayers)
 	BOOL("rewind", rewind)
 	BOOL("keep_sound", keepSound)

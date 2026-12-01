@@ -159,6 +159,7 @@ static uint32_t parse_btns(const char* s) {
 	return m;
 }
 
+#ifdef GBADS_BENCH
 /* A new script from tick 0 (the test bench's next job). */
 void ui_script_restart(const char* path) {
 	free(script);
@@ -168,6 +169,7 @@ void ui_script_restart(const char* path) {
 	ticks = 0;
 	ui_load_script(path);
 }
+#endif
 
 void ui_load_script(const char* path) {
 	FILE* f = fopen(path, "r");
@@ -1983,18 +1985,6 @@ void ui_update_texture_plain(SDL_Texture* t, const void* px, int pitch) {
 	update_texture_rows(t, px, pitch, 0, 0, false);
 }
 
-#ifdef COLOR_16_BIT
-void ui_update_texture_565_cc(SDL_Texture* t, const uint16_t* px, int stride) {
-	static uint32_t buf[240 * 160];
-	for (int y = 0; y < 160; ++y) {
-		for (int x = 0; x < 240; ++x) {
-			unsigned c = px[y * stride + x];
-			buf[y * 240 + x] = ccLut[(c >> 11) | (c >> 6 & 31) << 5 | (c & 31) << 10];
-		}
-	}
-	update_texture_rows(t, buf, 240 * 4, 0, 0, false);
-}
-#endif
 static void font_text_raw(int screen, int font, int x, int cy, int capPx, const char* text, SDL_Color c, int align);
 
 /* Retained views (Android: both screens). A view's draw calls are recorded
@@ -3435,6 +3425,7 @@ static void extracted_path(const Config* c, const char* rom, const char* code, u
 	extracted_path_for(c, rom, code, crc, path, n, true);
 }
 
+#ifdef GBADS_BENCH
 /* The game's own logo made now, if it isn't yet (the test bench, before its timing). */
 void ui_logo_prepare(const Config* c, const char* rom) {
 	uint8_t h[0xB0];
@@ -3450,6 +3441,7 @@ void ui_logo_prepare(const Config* c, const char* rom) {
 	bool ok = logo_extract(rom, code, path);
 	fprintf(stderr, "logo: %s %s in %u ms (before the bench's timing)\n", code, ok ? "made" : "not made", (unsigned) (SDL_GetTicks() - t0));
 }
+#endif
 
 /* The player's own logo for the game: <asset_dir>/logos/<CODE>.png|.bmp|.jpg|.webp. */
 static bool own_logo(const Config* c, const char* code, char* path, size_t n) {

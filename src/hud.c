@@ -583,11 +583,7 @@ static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mos
 	            !memcmp(put.moving, moving, sizeof(put.moving)) && !memcmp(put.dx, moveDx, sizeof(put.dx)) && !memcmp(put.dy, moveDy, sizeof(put.dy));
 	if (same) {
 		for (int i = 0; i < put.n; ++i) {
-#ifdef COLOR_16_BIT
-			for (int k = 0; k < put.run[i].n; ++k) emu_fb_put(sec.emu, put.run[i].x + k, put.run[i].y, hud.hudPx[put.run[i].src + k]);
-#else
 			emu_fb_put_run(sec.emu, put.run[i].x, put.run[i].y, &hud.hudPx[put.run[i].src], put.run[i].n);
-#endif
 		}
 		return;
 	}

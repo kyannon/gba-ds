@@ -72,12 +72,6 @@ typedef struct Emu {
 	bool fbPainted; /* fb written by emu_fb_put, emu_fb_put_run or emu_fb_set since its frame was made (emu_bright_samples);
 	                 * anything else that paints fb must set it too, or frame_is_dark gets the workers' count of the old picture */
 	unsigned fbCompactCopies; /* how many copies emu_fb() made (each costs the game thread a read of the whole picture) */
-#ifdef COLOR_16_BIT
-	/* libmgba with 16-bit pixels (RGB565): mGBA draws into fb16; fb is made from it by emu_fb() */
-	uint16_t* fb16;
-	bool fb16Linear; /* in linear memory: the GPU can read it */
-	bool fbStale;    /* fb16 has a newer picture than fb */
-#endif
 	/* The core's platform (mPlatform: mPLATFORM_GBA, mPLATFORM_GB). A Game Boy / Game Boy Color game
 	 * (issue #77) draws its 160x144 picture centred in the same GBA_W x GBA_H frame, at (picX, picY),
 	 * so the rest of the app sees a GBA-sized picture; for a GBA game it is the whole frame. */
@@ -107,46 +101,6 @@ typedef struct Emu {
 	volatile bool* cancel;
 } Emu;
 
-#ifdef COLOR_16_BIT
-#define EMU_FB16_STRIDE 256 /* a GPU texture's width: the picture goes to the GPU as it is */
-/* fb made from fb16: the 8-bit values mGBA's 32-bit pixels have for the same colors (except blends, which land between steps there) */
-void emu_fb_sync(Emu* e);
-/* n pixels of RGB565 as XBGR8888 (the same colors as emu_fb's) */
-void emu_expand565_row(uint32_t* dst, const uint16_t* src, int n);
-extern uint32_t emuExpandLo[256], emuExpandHi[256];
-static inline uint32_t emu_expand565_one(uint16_t c) {
-	return emuExpandHi[c >> 8] | emuExpandLo[c & 0xFF];
-}
-static inline uint32_t* emu_fb(Emu* e) {
-	if (e->fbStale) emu_fb_sync(e);
-	return e->fb;
-}
-/* The picture in rows of GBA_W copied to dst (GBA_W * GBA_H words), and whether it is the same as px. */
-static inline void emu_fb_copy(Emu* e, uint32_t* dst) {
-	memcpy(dst, emu_fb(e), GBA_W * GBA_H * sizeof(uint32_t));
-}
-static inline bool emu_fb_same(Emu* e, const uint32_t* px) {
-	return !memcmp(px, emu_fb(e), GBA_W * GBA_H * sizeof(uint32_t));
-}
-/* Painting over the picture goes to fb16 too (mGBA redraws only changed lines, so it starts the next frame from this one). */
-static inline void emu_fb_put(Emu* e, int x, int y, uint32_t c) {
-	e->fb16[y * EMU_FB16_STRIDE + x] = (c & 0xF8) << 8 | (c >> 5 & 0x7C0) | (c >> 19 & 0x1F);
-	if (!e->fbStale) e->fb[y * GBA_W + x] = c;
-}
-/* The whole picture put back (GBA_W * GBA_H of XBGR8888). */
-void emu_fb_set(Emu* e, const uint32_t* px);
-/* One pixel of the picture as XBGR8888, without making all of fb. */
-static inline uint32_t emu_pixel(Emu* e, int x, int y) {
-	return e->fbStale ? emu_expand565_one(e->fb16[y * EMU_FB16_STRIDE + x]) : e->fb[y * GBA_W + x];
-}
-/* The same by pixel number (row after row, GBA_W to a row). */
-static inline uint32_t emu_pixel_n(Emu* e, int i) {
-	return e->fbStale ? emu_expand565_one(e->fb16[i / GBA_W * EMU_FB16_STRIDE + i % GBA_W]) : e->fb[i];
-}
-/* The next core opened has fb16 in linear memory, for the GPU's transfer. */
-void emu_picture_linear(bool on);
-
-#else
 static inline int emu_pitch(const Emu* e) {
 	return e->fbPitch ? (int) e->fbPitch : GBA_W;
 }
@@ -216,7 +170,6 @@ static inline void emu_fb_set(Emu* e, const uint32_t* px) {
 	e->fbGpu = NULL;
 	e->fbPainted = true;
 }
-#endif
 /* game.c's frame_is_dark samples every EMU_DARK_STEP-th pixel from the first and counts the bright ones. */
 #define EMU_DARK_STEP 7
 static inline bool emu_bright(uint32_t c) {
@@ -232,9 +185,6 @@ static inline int emu_bright_samples(Emu* e) {
 }
 #endif
 
-#ifdef GBADS_PICDUMP
-void emu_pic_dump_shown(Emu* e, const uint32_t* shown);
-#endif
 
 /* savePath may be NULL (no battery save attached). */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);
@@ -290,15 +240,6 @@ bool emu_gbp_found(const Emu* e); /* the game found a Game Boy Player (at its bo
 /* The same without drawing it (e->fb keeps the last picture): for waits on
  * a hidden copy. */
 void emu_frame_blind(Emu* e, uint32_t keys);
-/* The next game core opened with sound has its picture drawn on a thread of mGBA's (threaded_video). */
-void emu_threaded_video(bool on);
-/* How the next cores opened skip their games' idle loops (idle_loops): "remove" (mGBA's own table), "detect",
- * "ignore", or "known" (remove for the games with a known loop, mGBA's table and ours, ignore for the rest). */
-void emu_idle_loops(const char* mode);
-/* this core's picture is drawn on mGBA's thread */
-bool emu_threaded(const Emu* e);
-/* The time emu_frame has waited for the thread that draws (mGBA's threaded video, armGBA's render worker), in microseconds (a sum that wraps). */
-uint32_t emu_video_wait_us(void);
 /* the cartridge has a sun sensor (Boktai) */
 /* background work on the caller's thread (map captures, logo extraction, the
  * profiles' workers, the climb copy's pictures waited for): exact runs.

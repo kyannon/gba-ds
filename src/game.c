@@ -267,8 +267,7 @@ static bool ahead_start(uint32_t keys) {
 	if (!ahead.started) {
 		ahead.quit = false;
 #ifdef __3DS__
-		/* (the New 3DS's third core, unless mGBA's drawing thread is there) */
-		host_next_thread_core(host_ahead_core(emu_threaded(&emu)));
+		host_next_thread_core(host_ahead_core()); /* (the New 3DS's third core) */
 		host_next_thread_name("sec.frame buffer");
 #endif
 		ahead.started = pthread_create(&ahead.thread, NULL, ahead_worker, NULL) == 0;
@@ -350,11 +349,6 @@ static const char* dump_text(char* buf, size_t n) {
 static GamePaths gp;
 
 static SDL_Texture* gameTex[2];
-#ifdef COLOR_16_BIT
-/* the picture as mGBA's own RGB565, for the GPU's transfer as it is; gameIs16: view i's last picture went there */
-static SDL_Texture* gameTex16[2];
-static bool gameIs16[2];
-#endif
 /* A Game Boy game with Display > Game Boy size = Game Boy screen (GB-2, GB-2a): the game's texture
  * is just the 160x144 picture (taken from where emu.c put it in the frame), drawn in
  * Game Boy scale; else the whole 240x160 frame in the game screen's scale, as every game. */
@@ -5290,21 +5284,6 @@ static bool gameTexAll = true; /* upload the game's frame to every view next tim
 
 /* The game's picture to view i's texture: `shown`, XBGR8888 with `pitch` words to a row, or (NULL) what mGBA drew. */
 static void game_upload(int i, const uint32_t* shown, int pitch) {
-#ifdef GBADS_PICDUMP
-	emu_pic_dump_shown(&emu, shown);
-#endif
-#ifdef COLOR_16_BIT
-	if (!shown && gameTex16[i] && !ui_color_correct_on() && !gb_native()) {
-		ui_update_texture(gameTex16[i], emu.fb16, EMU_FB16_STRIDE * 2);
-		gameIs16[i] = true;
-		return;
-	}
-	gameIs16[i] = false;
-	if (!shown && ui_color_correct_on() && !gb_native()) {
-		ui_update_texture_565_cc(gameTex[i], emu.fb16, EMU_FB16_STRIDE);
-		return;
-	}
-#endif
 	if (!shown) shown = emu_fb(&emu), pitch = GBA_W;
 	int bytes;
 	const uint32_t* px = game_tex_px(shown, pitch, &bytes);
@@ -5313,13 +5292,7 @@ static void game_upload(int i, const uint32_t* shown, int pitch) {
 
 /* the textures draw_game puts on the views */
 static SDL_Texture* const* game_textures(void) {
-#ifdef COLOR_16_BIT
-	static SDL_Texture* now[2];
-	for (int i = 0; i < 2; ++i) now[i] = gameIs16[i] && gameTex16[i] ? gameTex16[i] : gameTex[i];
-	return now;
-#else
 	return gameTex;
-#endif
 }
 
 static void swap_screens(void) {
@@ -6327,12 +6300,6 @@ static void rebuild_textures(void) {
 		if (gameTex[i]) SDL_DestroyTexture(gameTex[i]);
 		gameTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, game_tex_w(), game_tex_h());
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
-#ifdef COLOR_16_BIT
-		if (gameTex16[i]) SDL_DestroyTexture(gameTex16[i]);
-		gameTex16[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, GBA_W, GBA_H);
-		if (gameTex16[i]) SDL_SetTextureBlendMode(gameTex16[i], SDL_BLENDMODE_NONE);
-		gameIs16[i] = false;
-#endif
 	}
 	ss_textures();
 	if (emu.fb) for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
@@ -6675,7 +6642,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gbAskOpen = false;
 	patches_setup(rom); /* GEN-9: the patches folder, what's on, and the plan every core opens the ROM with */
 	profile_set_rom(NULL, 0);
-	emu_idle_loops(cfg->idleLoops);
 #ifdef __3DS__
 	/* (again for each game: the bench's per-job options) */
 	host_set_cores(cfg->sideCore, cfg->captureCore, cfg->aheadCore, cfg->videoCore, cfg->core1Limit, false);
@@ -6689,9 +6655,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	host_set_raw_picture(cfg->rawPicture);
 	host_set_raw_check(cfg->rawCheck);
 	host_set_tex_check(cfg->texCheck);
-	emu_threaded_video(cfg->threadedVideo && isNew3ds()); /* (mGBA's drawing thread on the New 3DS's third core) */
-#else
-	emu_threaded_video(cfg->threadedVideo);
 #endif
 	emuRenderWorkers = cfg->renderWorkers == 2 ? 2 : 1;
 #ifdef __3DS__
@@ -6708,14 +6671,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (emuHiddenCopy) emuRenderWorkers = 1;
 	}
 #endif
-#ifdef COLOR_16_BIT
-	emu_picture_linear(true);
-#endif
 	emu_gbp = cfg->gbp; /* (issue #85: the game being played finds a Game Boy Player at its boot) */
 	bool opened = emu_open(&emu, rom, gp.sav, true);
-#ifdef COLOR_16_BIT
-	emu_picture_linear(false);
-#endif
 	if (!opened) {
 		ui_osd("Couldn't load the game");
 		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
@@ -6784,11 +6741,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	for (int i = 0; i < nViews; ++i) {
 		gameTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, game_tex_w(), game_tex_h());
 		SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
-#ifdef COLOR_16_BIT
-		gameTex16[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, GBA_W, GBA_H);
-		if (gameTex16[i]) SDL_SetTextureBlendMode(gameTex16[i], SDL_BLENDMODE_NONE);
-		gameIs16[i] = false;
-#endif
 	}
 	ss_textures();
 	unsigned bc = (unsigned) strtoul(cfg->borderColor, NULL, 16);
@@ -7901,13 +7853,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
 		/* frame buffer: start the next frame now; this one is drawn from a copy */
-#ifdef COLOR_16_BIT
-		const uint32_t* shownFb = NULL; /* (NULL: the picture as mGBA drew it) */
-		int shownPitch = GBA_W;
-#else
 		const uint32_t* shownFb = emu.fb;
 		int shownPitch = emu_pitch(&emu); /* (raw_picture's pictures have rows 256 words apart) */
-#endif
 		/* (Pokemon Pinball's tall view always: two copies of the game beside
 		 * it only keep full speed with the frame emulated alongside the drawing) */
 		if ((cfg->frameBuffer || tallProf || sec.climbProf) && !ff && !rewinding) {
@@ -8122,10 +8069,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	profile_set_rom(NULL, 0); /* (the game list's profiles are every ROM's, not this one's) */
 	for (int i = 0; i < nViews; ++i) {
 		SDL_DestroyTexture(gameTex[i]);
-#ifdef COLOR_16_BIT
-		if (gameTex16[i]) SDL_DestroyTexture(gameTex16[i]);
-		gameTex16[i] = NULL;
-#endif
 		SDL_DestroyTexture(mapTex[i]);
 		if (hudTex[i] && (i == 0 || hudTex[i] != hudTex[0])) SDL_DestroyTexture(hudTex[i]);
 		gameTex[i] = mapTex[i] = hudTex[i] = NULL;

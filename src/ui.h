@@ -122,8 +122,10 @@ double ui_last_present_ms(int view);
  * (the one the game is on: each frame is shown, none dropped when one comes
  * a little late); -1 for none. Elsewhere: nothing. */
 void ui_sync_view(int view);
+#ifdef GBADS_BENCH /* (the 3DS port's test bench, 3ds/bench/: a new script from tick 0, and the game's logo made before its timing) */
 void ui_script_restart(const char* path);
 void ui_logo_prepare(const Config* c, const char* rom);
+#endif
 bool ui_script_quiet(void);
 /* an input script is running (tests: frame-exact, so nothing may run frames on its own) */
 bool ui_scripted(void);
@@ -176,10 +178,6 @@ void ui_clip(int screen, const SDL_Rect* clip);
 void ui_update_texture(SDL_Texture* t, const void* px, int pitch);
 /* Only rows y0 .. y0 + rows - 1 of it (px is still the whole picture). */
 void ui_update_texture_rows(SDL_Texture* t, const void* px, int pitch, int y0, int rows);
-#ifdef COLOR_16_BIT
-/* A whole 240x160 RGB565 picture (px, `stride` pixels a row) through the color correction into a 32-bit texture. */
-void ui_update_texture_565_cc(SDL_Texture* t, const uint16_t* px, int stride);
-#endif
 /* ui_update_texture for the interface's own pictures: not colour-corrected */
 void ui_update_texture_plain(SDL_Texture* t, const void* px, int pitch);
 /* Colour correction for everything given to ui_update_texture (the game's

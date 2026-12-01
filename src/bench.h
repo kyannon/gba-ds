@@ -10,6 +10,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* (bench.c is the 3DS port's, 3ds/bench/, built with -DGBADS_BENCH: every other build has none of it) */
+#ifdef GBADS_BENCH
 /* Runs the jobs file cfg->bench; false if it can't be read. */
 bool bench_run(Config* cfg);
 bool bench_active(void);
@@ -25,5 +27,19 @@ struct Emu;
 void bench_check(struct Emu* e, uint64_t frame);
 /* A frame that spent 100 ms or more before emulating: a line saying where in the top of the loop it went. */
 void bench_pre_note(uint64_t frame, double preMs, double inputMs, double midMs, double healthMs, double restMs);
+
+#else
+struct Emu;
+static inline bool bench_run(Config* cfg) { (void) cfg; return false; }
+static inline bool bench_active(void) { return false; }
+static inline void bench_note(const char* text) { (void) text; }
+static inline void bench_frame(uint64_t frame, double emuMs, double drawMs, double screenMs, bool captureBusy, double preMs, double loopMs) {
+	(void) frame, (void) emuMs, (void) drawMs, (void) screenMs, (void) captureBusy, (void) preMs, (void) loopMs;
+}
+static inline void bench_check(struct Emu* e, uint64_t frame) { (void) e, (void) frame; }
+static inline void bench_pre_note(uint64_t frame, double preMs, double inputMs, double midMs, double healthMs, double restMs) {
+	(void) frame, (void) preMs, (void) inputMs, (void) midMs, (void) healthMs, (void) restMs;
+}
+#endif
 
 #endif

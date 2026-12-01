@@ -19,6 +19,9 @@
 #endif
 
 #include <SDL.h>
+
+/* (emu_armgba.c's: the time the game thread has waited for the render worker, in microseconds, a sum that wraps) */
+uint32_t emu_video_wait_us(void);
 #include <dirent.h>
 #include <limits.h>
 #include <stdint.h>

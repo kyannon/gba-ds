@@ -14,10 +14,10 @@ SDL_PREFIX ?= $(REPO)/deps/sdl-host
 
 CC ?= cc
 S := $(REPO)/src
-APP_SRC := $(addprefix $(S)/,main.c bench.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c game.c paths.c image.c brand_data.c \
+APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c game.c paths.c image.c brand_data.c \
 	bezel.c bezel_logo.c logo.c cheats.c folderpick.c esinteg.c clocks.c textfont.c pixfont.c fonts_data.c ra.c sha256.c patch.c mapcap.c \
 	profiles.c logo_masks.c workers.c twins.c toggle.c second.c hud.c rgba.c climb.c http.c chtdl.c widedl.c drmlease.c \
-	upscale.c upscale_shaders.c) $(REPO)/3ds/emu/emu_armgba.c $(REPO)/third_party/wayland/drm-lease-v1-protocol.c
+	upscale.c upscale_shaders.c) $(REPO)/3ds/emu/emu_armgba.c $(REPO)/3ds/bench/bench.c $(REPO)/third_party/wayland/drm-lease-v1-protocol.c
 # WebP logos: libwebp's decoder, as ../../Makefile builds it
 WEBP_DIR := $(REPO)/third_party/libwebp
 WEBP_SRC := $(wildcard $(WEBP_DIR)/src/dec/*.c $(WEBP_DIR)/src/dsp/*.c $(WEBP_DIR)/src/utils/*.c)
@@ -26,7 +26,7 @@ APP_OBJ := $(call obj,$(APP_SRC))
 WEBP_OBJ := $(call obj,$(WEBP_SRC))
 CORE_OBJ := $(call ARMGBA_OBJ,$(OUT)/app-obj)
 VERSION := $(shell cat $(REPO)/VERSION)
-$(APP_OBJ):  EXTRA := -std=gnu11 -O2 -g -Wall -Wno-unused-parameter -Wno-missing-field-initializers -DGBADS_ARMGBA \
+$(APP_OBJ):  EXTRA := -std=gnu11 -O2 -g -Wall -Wno-unused-parameter -Wno-missing-field-initializers -DGBADS_ARMGBA -DGBADS_BENCH \
 	-DGBADS_VERSION='"$(VERSION)+armgba"' -I$(ARMGBA)/src -I$(S) -I$(WEBP_DIR) -I$(SDL_PREFIX)/include/SDL2 -I$(REPO)/third_party/wayland -D_REENTRANT -D_GNU_SOURCE
 $(CORE_OBJ): EXTRA := -std=gnu11 $(ARMGBA_CORE_FLAGS)
 $(WEBP_OBJ): EXTRA := -std=gnu11 -O2 -I$(WEBP_DIR)

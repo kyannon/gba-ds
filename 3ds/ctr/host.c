@@ -682,8 +682,8 @@ int host_capture_core(void) {
 	return captureCore >= 0 ? captureCore : HOST_CORE_AUTO;
 }
 
-int host_ahead_core(bool threadedVideo) {
-	return aheadCore >= 0 ? aheadCore : threadedVideo ? 3 : 2;
+int host_ahead_core(void) {
+	return aheadCore >= 0 ? aheadCore : 2;
 }
 
 struct spin {
