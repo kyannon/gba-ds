@@ -83,7 +83,7 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/game.c:4831 src/game.c:6790 src/game.c:7132 src/game.c:7139 ...
+#: src/game.c:4831 src/game.c:6791 src/game.c:7133 src/game.c:7140 ...
 #, c-format
 msgid "%s"
 msgstr ""
@@ -234,7 +234,7 @@ msgstr ""
 msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
 msgstr ""
 
-#: src/game.c:912 src/game.c:6439
+#: src/game.c:912 src/game.c:6440
 msgid "A few seconds"
 msgstr ""
 
@@ -522,7 +522,7 @@ msgstr ""
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
-#: src/game.c:6788
+#: src/game.c:6789
 msgid "Bug reports aren't available in hardcore mode."
 msgstr ""
 
@@ -780,7 +780,7 @@ msgstr ""
 msgid "Couldn't load the achievements"
 msgstr ""
 
-#: src/game.c:6403
+#: src/game.c:6404
 msgid "Couldn't load the game"
 msgstr ""
 
@@ -1040,11 +1040,11 @@ msgstr ""
 msgid "Fast forward (hold)"
 msgstr ""
 
-#: src/game.c:7127
+#: src/game.c:7128
 msgid "Fast forward is off in the settings."
 msgstr ""
 
-#: src/game.c:7126
+#: src/game.c:7127
 msgid "Fast forward isn't available in hardcore mode."
 msgstr ""
 
@@ -1455,7 +1455,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:1826
+#: src/ui.c:1890
 msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -1560,7 +1560,7 @@ msgstr ""
 msgid "In-game pause menu"
 msgstr ""
 
-#: src/ui.c:3534
+#: src/ui.c:3598
 msgid "Initializing game..."
 msgstr ""
 
@@ -1748,7 +1748,7 @@ msgstr ""
 msgid "Load State %d"
 msgstr ""
 
-#: src/game.c:6439
+#: src/game.c:6440
 msgid "Loading achievements..."
 msgstr ""
 
@@ -1880,7 +1880,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:1825
+#: src/ui.c:1889
 msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
 msgstr ""
 
@@ -1921,7 +1921,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:6779 src/game.c:7112
+#: src/game.c:6780 src/game.c:7113
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -1989,15 +1989,15 @@ msgstr ""
 msgid "Not in the folder any more: it's left out"
 msgstr ""
 
-#: src/game.c:6577
+#: src/game.c:6578
 msgid "Not resumed: RetroArch's automatic state is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
 msgstr ""
 
-#: src/game.c:6579
+#: src/game.c:6580
 msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
 msgstr ""
 
-#: src/game.c:6581
+#: src/game.c:6582
 msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
 msgstr ""
 
@@ -2146,7 +2146,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3534
+#: src/ui.c:3598
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2224,7 +2224,7 @@ msgstr ""
 msgid "Patches"
 msgstr ""
 
-#: src/game.c:6569
+#: src/game.c:6570
 msgid "Patches changed"
 msgstr ""
 
@@ -2232,7 +2232,7 @@ msgstr ""
 msgid "Patches changed since the game started"
 msgstr ""
 
-#: src/game.c:6569
+#: src/game.c:6570
 msgid "Patches changed: carrying on from where you were"
 msgstr ""
 
@@ -2260,7 +2260,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:6807
+#: src/game.c:6808
 msgid "Pinned: the bar stays up."
 msgstr ""
 
@@ -2476,11 +2476,11 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
-#: src/game.c:6574
+#: src/game.c:6575
 msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
 msgstr ""
 
-#: src/game.c:6574
+#: src/game.c:6575
 msgid "Resumed. Tap or HOME for the menu"
 msgstr ""
 
@@ -2549,11 +2549,11 @@ msgstr ""
 msgid "Rewind (hold)"
 msgstr ""
 
-#: src/game.c:7122
+#: src/game.c:7123
 msgid "Rewind is off in the settings."
 msgstr ""
 
-#: src/game.c:7121
+#: src/game.c:7122
 msgid "Rewind isn't available in hardcore mode."
 msgstr ""
 
@@ -2627,7 +2627,7 @@ msgstr ""
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:6775 src/game.c:7109
+#: src/game.c:6776 src/game.c:7110
 msgid "Save failed."
 msgstr ""
 
@@ -2850,15 +2850,15 @@ msgstr ""
 msgid "Shader: LCD Grid"
 msgstr ""
 
-#: src/game.c:2755 src/game.c:7139
+#: src/game.c:2755 src/game.c:7140
 msgid "Shader: Off"
 msgstr ""
 
-#: src/game.c:7132
+#: src/game.c:7133
 msgid "Shader: Off (scaling filter)"
 msgstr ""
 
-#: src/game.c:7139
+#: src/game.c:7140
 msgid "Shader: On"
 msgstr ""
 
@@ -3058,7 +3058,7 @@ msgstr ""
 msgid "Sound delay"
 msgstr ""
 
-#: src/game.c:6210
+#: src/game.c:6211
 #, c-format
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr ""
@@ -3087,11 +3087,11 @@ msgstr ""
 msgid "Starting a game picks up where you closed it."
 msgstr ""
 
-#: src/game.c:6571
+#: src/game.c:6572
 msgid "Starting over: the colors were changed since the game was last played"
 msgstr ""
 
-#: src/game.c:6780 src/game.c:7113
+#: src/game.c:6781 src/game.c:7114
 msgid "State loaded."
 msgstr ""
 
@@ -3100,7 +3100,7 @@ msgstr ""
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:6775 src/game.c:7109
+#: src/game.c:6776 src/game.c:7110
 msgid "State saved."
 msgstr ""
 
@@ -3217,7 +3217,7 @@ msgstr ""
 msgid "Tap \"Supported\" to see every game."
 msgstr ""
 
-#: src/game.c:6794
+#: src/game.c:6795
 msgid "Tap again to close GBA DS."
 msgstr ""
 
@@ -3225,7 +3225,7 @@ msgstr ""
 msgid "Tap screen or HOME key"
 msgstr ""
 
-#: src/game.c:6584
+#: src/game.c:6585
 msgid "Tap the screen or press HOME for the menu"
 msgstr ""
 
@@ -3420,7 +3420,7 @@ msgstr ""
 msgid "Toggle selected shader"
 msgstr ""
 
-#: src/ui.c:1824
+#: src/ui.c:1888
 msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
 msgstr ""
 
@@ -3489,7 +3489,7 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:6807
+#: src/game.c:6808
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr ""
 
@@ -3539,7 +3539,7 @@ msgstr ""
 msgid "Used from the next time the game starts"
 msgstr ""
 
-#: src/ui.c:1375
+#: src/ui.c:1439
 #, c-format
 msgid "Volume %d%%"
 msgstr ""
