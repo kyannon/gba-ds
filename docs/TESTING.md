@@ -355,16 +355,33 @@ Cackletta scene the state is 2 and the level 1.00; back to state 0 it is 0.00 wi
 of 0xC0-0xCA: a branch at 0xC0 makes mGBA take it for a multiboot image, and the GPIO registers read
 back pins).
 
-Game Boy Player rumble (Mario & Luigi, Pokemon Pinball R&S, SMA4) is not supported. Correction
-of Nov 22's note: with mGBA's `gba.forceGbp` on the live game, the *unpatched* Pokemon Pinball
-does rumble over the link port once its own Rumble option is on (cold boot, the option forced
-on, rumble at frame 1205; traced Nov 23, 2026): the earlier 2500-frame trace never reached a
-table with the option on. That is how v1.6.1's side build rumbled with the patch on (the
-patch leaves the pins alone while the game's Game Boy Player flag is set), and removing
-forceGbp for the release is why the patch stopped. Not brought back: the Game Boy Player is
-only found at the boot logo, so a resumed state never has it (and a state saved with it holds
-the game's flag set, which also turns the patch's cartridge route off), and forcing it on a
-copy that extracts logos changed the logos. A future feature.
+Game Boy Player rumble (issue #85, Nov 30, 2026): Settings > Controls > Game Boy Player
+(`game_boy_player`, off by default; `emu_gbp`). With it on, the game being played, and only it,
+gets mGBA's `gba.forceGbp` at `emu_open` and at every `emu_reset` (the core reads it at reset), so
+the game finds the Game Boy Player at its boot ("rumble: the game found a Game Boy Player (frame
+N)" in the log: Pinball at frame 5). The hidden copies never get it: forcing it there changed
+the extracted logos (74 of 123 ml-/sm4- cases, Nov 22). They load the game's states, which carry
+mGBA's device list (`HW_GB_PLAYER`) and the game's own flag, so a copy taken from a game that
+found it runs as it does, link transfers answered by mGBA's driver, without a motor. A state
+keeps how the game was when it was saved: one saved without it needs Restart Game with the setting
+on; one saved with it stays so with the setting off, until Restart Game. Found at boot, Mario &
+Luigi and SMA4 change their palettes to their darker Game Boy Player ones (their title screens
+differ in every pixel; the owner's decision: an opt-in setting that says so); Pinball's
+picture is unchanged; all three show the Game Boy Player logo at their boot a little longer.
+The motor commands (after the 12-word handshake: 0x22 start, 0x00 stop, 0x11 hard stop) are read
+by emu.c `gbp_sio_start` (in place of mGBA's `_gbpSioStart` on the live core) into a motor of
+their own, apart from the cartridge pin's integrator; `emu_rumble_level` gives the stronger, and a
+game that sends nothing for 30 frames is taken as stopped. So a rumble patch on a game that also
+finds the Game Boy Player can't have one route turn the other's motor off (Pinball's patch leaves
+the pins alone then; others may not). Checked with the harness (`HARNESS_GBP=1
+GBADS_HARNESS_RUMBLE=1`, `rumble`), cold boots of the USA ROMs: Pinball, the Rumble option forced
+(`poke 0x0200B201 1 1`) and A / START pressed into a table: rumble 1.00 then 0.00 in turn, never
+with the setting off (its flag `gGameBoyPlayerEnabled`, 0x02019C0C, is 1 only with it); Mario &
+Luigi, its rumble setting forced (`poke 0x3000bd7 1 1`, bit 0; 0x03000BD4 = 2 when it found the
+Game Boy Player), A pressed through the intro: 1.00 while 0x03000D28 is 2, back to 0.00 with it;
+never with the setting off. SMA4 (flags at 0x03000030 / 0x03000034 = 1 when found) was not
+steered into a level; on the device (owner, Nov 30) the unpatched Pinball and SMA4 rumble with it on. `RUMBLE_TEST_GBP=1 tools/rumble_test.py` runs
+the cartridge cases with the setting on: the same results (the cartridge's route is untouched).
 
 ## Rules checked by hand
 

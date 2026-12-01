@@ -2,6 +2,9 @@
 
 ## v1.7.1 (not yet released)
 
+### Controls
+- **Game Boy Player rumble.** Settings > Controls has a new setting, **Game Boy Player** (off unless you turn it on, for all games or one). On, games run as on a Game Boy Player, so the ones made to rumble on it do: Mario & Luigi: Superstar Saga, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4, without a rumble patch (turn on the game's own rumble option too, where it has one). Mario & Luigi and Super Mario Advance 4 then use their darker Game Boy Player colors, as they did on a TV. A game looks for the Game Boy Player only as it starts: after changing the setting, use Restart Game; a saved state stays as the game was when it was saved. Rumble patches keep working either way. (Issue #85)
+
 ### Display
 - **Scaling filter: no "not yet tried" note on the Adreno 840.** The heavier filters (MMPX, xBR and OmniScale) run at full speed on the Snapdragon 8 Elite Gen 5's graphics chip (tried on a Lenovo Legion Y700 Gen 5, issue #84), so they're offered there without the note.
 

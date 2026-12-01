@@ -4096,6 +4096,21 @@
      "match": "toggle: view 2$"
     }
    ]
+  },
+  {
+   "id": "ml-us-gbp-title",
+   "rom": "A88E",
+   "desc": "Game Boy Player on (game_boy_player 1) from a cold boot: the opening's suitcase and the title screen in the game's darker Game Boy Player colours on the game screen; the second screen's logo as without it (extracted from a copy that never finds the Game Boy Player)",
+   "rules": [
+    "GEN-26"
+   ],
+   "config": {
+    "game_boy_player": "1"
+   },
+   "shots": {
+    "intro": 560,
+    "title": 760
+   }
   }
  ]
 }
