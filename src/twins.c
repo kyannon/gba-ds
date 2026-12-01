@@ -535,9 +535,6 @@ void twin_open(const char* rom, const MapProfile* p) {
 		for (int i = 0; i < 2; ++i) free(twinStates[i]), twinStates[i] = NULL;
 		return;
 	}
-#ifdef __ANDROID__
-	for (int i = 0; i < TWINS; ++i) emu_pin(&twins[i].e, false, i ? "live view copy 2" : "live view copy 1"); /* (issue #36) */
-#endif
 	/* The camera's stores (a dump of its own: its Rev's set, by CRC32) are Thumb
 	 * STR / STRH with an immediate offset (top bits 6 / 8). A ROM whose code is
 	 * elsewhere (an untried dump of the release) has something else there: no

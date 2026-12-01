@@ -6534,11 +6534,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	}
 	tG = trace_since("game load: ROM and save opened (emu_open: file read / unzip, core reset)", tG);
 #ifdef __ANDROID__
-	/* issue #36: the game's memory, the ROM and the app's code kept in RAM where
-	 * the system allows (GammaOS swapped them out mid-game) */
-	trace_pin_code();
-	emu_pin(&emu, true, "the game");
-	tG = trace_since("game load: memory pinned (pin: lines)", tG);
+	{ /* issue #36: the system's memory settings, once */
+		static bool memSetupLogged;
+		if (!memSetupLogged) memSetupLogged = true, trace_memory_setup("at the first game");
+	}
 #endif
 	sun_load();
 	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known colour patch: the profile's colours as it draws them) */

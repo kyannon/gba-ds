@@ -219,7 +219,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 	for (int k = 0; k < 2 && patchOk && L->patch[k].addr; ++k) {
 		const RomPatch* r = &L->patch[k];
-		for (int i = 0; i < r->len; ++i) e.core->rawWrite8(e.core, r->addr + i, -1, r->bytes[i]);
+		for (int i = 0; i < r->len; ++i) emu_write8(&e, r->addr + i, r->bytes[i]);
 	}
 
 	for (int i = 0; i < 24 && L->steps[i].frames && !stopped(); ++i) {

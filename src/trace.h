@@ -56,7 +56,6 @@ void trace_memory(const char* why);
 /* the system's memory rules for this app (cgroup, swap, zram, lmkd) */
 void trace_memory_setup(const char* why);
 /* the app's code kept in RAM where allowed (issue #36); also logs the memory setup */
-void trace_pin_code(void);
 
 #else
 
@@ -75,7 +74,6 @@ static inline void trace_start(void) {}
 static inline void trace_snapshot(const char* why) { (void) why; }
 static inline void trace_memory(const char* why) { (void) why; }
 static inline void trace_memory_setup(const char* why) { (void) why; }
-static inline void trace_pin_code(void) {}
 
 #endif
 #endif

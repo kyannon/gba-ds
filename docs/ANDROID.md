@@ -850,6 +850,7 @@ Issue #36 (GammaOS on the RG DS / RG DS Plus; branch `issue-36-gammaos-trace`, n
 - Fixes: when the system holds up the screen for a moment (GammaOS short of memory), the game now reads the buttons as they are instead of as they were when it began, every press reaches the game even if let go of within a frame, and the game waits after a quarter of a second instead of playing on unseen.
 - Fixes: a sound delay raised because the sound broke up comes back down a step after a minute without dropouts, instead of staying raised for the rest of the game.
 - Fixes: the game list and menus answer faster on systems that lower the CPU clock when little is happening (GammaOS): a button press or touch there asks for full speed for half a second.
+- Fixes: Pokémon Pinball's two-screen view (and other games that run extra copies of the game, such as Sonic Pinball Party and DK: King of Swing) uses about 48 MB less memory, so systems short of memory (GammaOS) no longer push the game out of RAM mid-game, which caused stutters.
 - Fixes: on GammaOS, closing GBA DS could leave a black screen for a long time: the game had been started twice as the system rearranged the screens, and the hidden copy came up when you quit.
 - New: on GammaOS, if Dual-Stack Display isn't on for GBA DS (so the Control Center takes the second screen), the game list says once how to turn it on.
 
@@ -1037,9 +1038,10 @@ every 2 s then 5 s).
 - `memory setup:` at start and at the first game: the kernel's swap settings
   (`/proc/sys/vm`, `/proc/swaps`, zram0), lmkd's properties, `RLIMIT_MEMLOCK`,
   and this process's memory cgroup, its parent and the root (limits, soft
-  limit, swappiness, usage). `pin:` lines say which parts of the game's memory
-  (each core's work RAM, fast RAM, VRAM, the game's ROM) and the app's code
-  were kept in RAM (`mlock`, Android only, issue #36), and why not. A second
+  limit, swappiness, usage). (Pinning memory with `mlock` was tried and taken
+  out: GammaOS allows an app 64 KB.) `rom:` lines say when a core's ROM was
+  copied to be written (emu.c `rom_small`: the ROM's power-of-two size, not
+  mGBA's 32 MB buffer filled to the end). A second
   `memory (WHY): unnamed anonymous regions by size` line splits the unnamed
   anonymous memory by region size, with the five holding the most.
 - `memory (WHY):` at a game's start and every 10 s (`trace_memory`,

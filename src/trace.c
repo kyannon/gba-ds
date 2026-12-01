@@ -770,33 +770,6 @@ void trace_memory_setup(const char* why) {
 	}
 }
 
-/* The app's own code kept in RAM where the system allows (issue #36): the
- * executable segments of the library this file is in (Android: libmain.so). */
-#include <dlfcn.h>
-#include <link.h>
-#include <sys/mman.h>
-static int pin_phdr(struct dl_phdr_info* info, size_t size, void* data) {
-	(void) size;
-	const char* want = data;
-	if (!info->dlpi_name || strcmp(info->dlpi_name, want)) return 0;
-	for (int i = 0; i < info->dlpi_phnum; ++i) {
-		const ElfW(Phdr)* ph = &info->dlpi_phdr[i];
-		if (ph->p_type != PT_LOAD || !(ph->p_flags & PF_X)) continue;
-		uintptr_t a = (uintptr_t) (info->dlpi_addr + ph->p_vaddr) & ~(uintptr_t) 4095;
-		size_t len = (size_t) (info->dlpi_addr + ph->p_vaddr + ph->p_memsz - a);
-		if (mlock((void*) a, len) == 0) trace("pin: the app's code (%zu KB of %s) kept in memory", len / 1024, want);
-		else trace("pin: the app's code (%zu KB) not kept in memory: %s", len / 1024, strerror(errno));
-	}
-	return 1;
-}
-void trace_pin_code(void) {
-	static bool done;
-	if (done) return;
-	done = true;
-	Dl_info di;
-	if (dladdr((void*) trace_pin_code, &di) && di.dli_fname) dl_iterate_phdr(pin_phdr, (void*) di.dli_fname);
-	trace_memory_setup("at the first game");
-}
 
 void trace_start(void) {
 	if (!traceOn) return;

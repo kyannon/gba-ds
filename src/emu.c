@@ -19,6 +19,7 @@
 #include <mgba/core/config.h>
 #include <mgba-util/audio-buffer.h>
 #include <mgba-util/vfs.h>
+#include <mgba-util/math.h>
 #include <mgba/core/log.h>
 #include "patch.h"
 #include "trace.h"
@@ -572,6 +573,7 @@ void emu_set_gyro(Emu* e, int32_t value) {
 
 static void gb_border_snapshot(Emu* e);
 
+static void rom_small_gpio(Emu* e); /* (issue #36: below) */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	double tOpen = trace_ms();
 	memset(e, 0, sizeof(*e));
@@ -737,6 +739,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			e->core->loadBIOS(e->core, bvf, 0);
 		}
 	}
+	rom_small_gpio(e); /* (issue #36) */
 	e->core->reset(e->core);
 	if (e->gbBorder) gb_border_snapshot(e);
 
@@ -763,56 +766,60 @@ static void hide_release(Emu* e);
 static struct mCoreRewindContext rewindCtx;
 static Emu* rewindOwner;
 
-/* ---------------------------------------------------------------- pinning (issue #36)
- * GammaOS (a low-RAM Android) swapped out most of GBA DS while a game ran, the
- * game's own memory included, and every thread that touched a swapped page
- * stopped until it came back (freezes up to 2 s). emu_pin asks the kernel to
- * keep the emulated game's memory in RAM (mlock): its work RAM, the VRAM and,
- * for the game itself, the ROM's mapping. The system may allow only a little
- * (RLIMIT_MEMLOCK): what was and wasn't pinned is logged. */
-#if defined(__linux__) && !defined(__wasi__)
-#include <errno.h>
+/* ---------------------------------------------------------------- a small ROM copy (issue #36)
+ * The first write to a GBA core's ROM (a copy's camera code NOPed, a logo's or
+ * profile's patch) or a cartridge with GPIO (rumble, RTC, sensors) at reset
+ * makes mGBA copy the ROM into a 32 MB buffer and fill all of it past the ROM
+ * with 0xFF (memory.c _pristineCow): every page touched, 24 MB of padding for
+ * an 8 MB game, per copy. On GammaOS (160 MB per app before the system takes
+ * memory back) Pokemon Pinball's two live-view copies alone were 64 MB, most
+ * of it swapped out and read back from storage mid-game.
+ * rom_small does the copy first, as mGBA would but touching only the ROM's
+ * power-of-two size: the buffer is still 32 MB of address space (mGBA frees it
+ * as that) but the rest is never written, so it costs no memory. Reads past the
+ * ROM's size are open bus in mGBA (the size is checked first), and the 0xFF up
+ * to the power of two keeps what code fetched there sees; only a write beyond
+ * that, growing the ROM, would read zeros between where mGBA had 0xFF (nothing
+ * in GBA DS writes there). Linux and Android only (mGBA's anonymous maps are
+ * mmap there; elsewhere they're calloc, which this would not match). */
+#if defined(__linux__) && !defined(__wasi__) && !defined(__SANITIZE_ADDRESS__)
 #include <sys/mman.h>
-#include <sys/resource.h>
-static size_t pinnedBytes;
-static bool pinLimitRaised;
-static bool pin_range(const void* p, size_t len, const char* what, const char* code) {
-	if (!p || !len) return false;
-	if (mlock(p, len) == 0) {
-		pinnedBytes += len;
-		return true;
-	}
-	fprintf(stderr, "pin: %s's %s (%zu KB) not kept in memory: %s\n", code, what, len / 1024, strerror(errno));
-	return false;
-}
-void emu_pin(Emu* e, bool rom, const char* who) {
+static void rom_small(Emu* e) {
 	struct GBA* gba = gba_of(e);
-	if (!gba) return;
-	if (!pinLimitRaised) {
-		pinLimitRaised = true;
-		struct rlimit rl;
-		if (getrlimit(RLIMIT_MEMLOCK, &rl) == 0) {
-			if (rl.rlim_cur < rl.rlim_max) {
-				struct rlimit up = { rl.rlim_max, rl.rlim_max };
-				if (setrlimit(RLIMIT_MEMLOCK, &up) == 0) rl.rlim_cur = rl.rlim_max;
-			}
-			fprintf(stderr, "pin: memory this app may keep in RAM (RLIMIT_MEMLOCK, -1 = no limit): %lld KB (hard %lld KB)\n", rl.rlim_cur == RLIM_INFINITY ? -1LL : (long long) (rl.rlim_cur / 1024),
-			        rl.rlim_max == RLIM_INFINITY ? -1LL : (long long) (rl.rlim_max / 1024));
-		}
-	}
-	size_t before = pinnedBytes;
-	int ok = 0, tried = 0;
-	tried++, ok += pin_range(gba->memory.wram, GBA_SIZE_EWRAM, "work RAM", who);
-	tried++, ok += pin_range(gba->memory.iwram, GBA_SIZE_IWRAM, "fast RAM", who);
-	tried++, ok += pin_range(gba->video.vram, GBA_SIZE_VRAM, "VRAM", who);
-	if (rom) tried++, ok += pin_range(gba->memory.rom, gba->memory.romSize, "ROM", who);
-	fprintf(stderr, "pin: %s: %d of %d parts kept in memory (%zu KB; %zu KB in all)\n", who, ok, tried, (pinnedBytes - before) / 1024, pinnedBytes / 1024);
+	if (!gba || !gba->isPristine || !gba->memory.rom || !gba->memory.romSize || gba->memory.romSize > GBA_SIZE_ROM0) return;
+	size_t size = toPow2(gba->memory.romSize);
+	if (size > GBA_SIZE_ROM0) size = GBA_SIZE_ROM0;
+	void* rom = mmap(NULL, GBA_SIZE_ROM0, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+	if (rom == MAP_FAILED) return; /* (mGBA makes its own) */
+	memcpy(rom, gba->memory.rom, gba->memory.romSize);
+	memset((uint8_t*) rom + gba->memory.romSize, 0xFF, size - gba->memory.romSize);
+	if (gba->cpu->memory.activeRegion == gba->memory.rom) gba->cpu->memory.activeRegion = rom;
+	if (gba->romVf) gba->romVf->unmap(gba->romVf, gba->memory.rom, gba->memory.romSize);
+	gba->memory.rom = rom;
+	gba->memory.hw.gpioBase = &((uint16_t*) rom)[GPIO_REG_DATA >> 1];
+	gba->isPristine = false;
+	trace("rom: %.4s's ROM copied for writing: %zu KB instead of %d KB", (const char*) rom + 0xAC, size / 1024, GBA_SIZE_ROM0 / 1024);
+}
+/* before a reset: mGBA's own table says the cartridge has GPIO (_pristineCow at
+ * GBAMemoryReset). Games it finds GPIO in another way still get mGBA's copy. */
+static void rom_small_gpio(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !gba->isPristine || !gba->memory.rom) return;
+	struct GBACartridgeOverride o = { .idleLoop = GBA_IDLE_LOOP_NONE };
+	memcpy(o.id, &((const struct GBACartridge*) gba->memory.rom)->id, sizeof(o.id));
+	if (GBAOverrideFind(NULL, &o) && o.hardware != HW_NO_OVERRIDE && (o.hardware & HW_GPIO)) rom_small(e);
 }
 #else
-void emu_pin(Emu* e, bool rom, const char* who) {
-	(void) e, (void) rom, (void) who;
+static void rom_small(Emu* e) {
+	(void) e;
+}
+static void rom_small_gpio(Emu* e) {
+	(void) e;
 }
 #endif
+static inline void rom_write_check(Emu* e, uint32_t a) {
+	if (a >= 0x08000000 && a < 0x0E000000 && e->platform == mPLATFORM_GBA) rom_small(e);
+}
 
 void emu_close(Emu* e) {
 	if (e->core) {
@@ -1338,12 +1345,15 @@ uint8_t emu_read8(Emu* e, uint32_t a) {
 	return e->core->rawRead8(e->core, a, -1);
 }
 void emu_write8(Emu* e, uint32_t a, uint8_t v) {
+	rom_write_check(e, a);
 	e->core->rawWrite8(e->core, a, -1, v);
 }
 void emu_write16(Emu* e, uint32_t a, uint16_t v) {
+	rom_write_check(e, a);
 	e->core->rawWrite16(e->core, a, -1, v);
 }
 void emu_write32(Emu* e, uint32_t a, uint32_t v) {
+	rom_write_check(e, a);
 	e->core->rawWrite32(e->core, a, -1, v);
 }
 uint16_t emu_read16(Emu* e, uint32_t a) {
