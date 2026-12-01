@@ -3798,8 +3798,20 @@ static void draw_menu(void) {
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
 
 /* (update_tall hands the second screen's picture over: the textures) */
+/* (issue #36) The picture is kept and put up with the frame's other textures,
+ * once the next frame has started (tall_flush, in the draw): handing it to the
+ * GPU here, before the next frame starts, sometimes took 8 ms on GammaOS (the
+ * GPU busy) instead of 1, and the game's frames went over their time. */
+static uint32_t tallPending[GBA_W * GBA_H];
+static bool tallHavePending;
 static void tall_show(const uint32_t* second) {
-	for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], second, GBA_W * 4);
+	memcpy(tallPending, second, sizeof(tallPending));
+	tallHavePending = true;
+}
+static void tall_flush(void) {
+	if (!tallHavePending) return;
+	tallHavePending = false;
+	for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], tallPending, GBA_W * 4);
 }
 
 
@@ -6320,19 +6332,20 @@ static void health_frame(Health* h, const HealthFrame* in) {
 			}
 		}
 		h->dryQueueBefore = queuedNow;
-		/* A raised delay comes back down a step after a minute with the sound
+		/* A raised delay comes back down a step after 15 s with the sound
 		 * never running dry (issue #36: one bad moment on GammaOS left the sound
-		 * 150 ms late for the rest of the game) */
-		if (h->audioMs > h->baseMs && frameNow > SDL_max(h->lastDry, h->quietUntil) + 3600) { /* (not a difference: quietUntil can be ahead of now) */
+		 * 150 ms late for the rest of the game; then a minute a step, still over
+		 * a minute of late sound after a few slow seconds) */
+		if (h->audioMs > h->baseMs && frameNow > SDL_max(h->lastDry, h->quietUntil) + 900) { /* (not a difference: quietUntil can be ahead of now) */
 			static const int steps[] = { 32, 64, 96, 128, 192 };
 			int to = h->baseMs;
 			for (size_t k = 0; k < sizeof(steps) / sizeof(steps[0]); ++k)
 				if (steps[k] < h->audioMs && steps[k] > to) to = steps[k];
-			fprintf(stderr, "frame %llu: the sound hasn't run dry for a minute: sound delay lowered from %d to %d ms\n",
+			fprintf(stderr, "frame %llu: the sound hasn't run dry for 15 s: sound delay lowered from %d to %d ms\n",
 			        (unsigned long long) frameNow, h->audioMs, to);
 			h->audioMs = to;
 			h->targetQueued = in->freq * h->audioMs / 1000;
-			h->lastDry = frameNow; /* (another minute before the next step) */
+			h->lastDry = frameNow; /* (another 15 s before the next step) */
 		}
 	} else {
 		h->dryQueueBefore = 1;
@@ -6447,6 +6460,7 @@ static SDL_AudioDeviceID open_game_audio(SDL_AudioSpec* want) {
 
 /* (second.h hook) the second screen's picture, put up as it is */
 static void show_picture(const uint32_t* px) {
+	tallHavePending = false; /* (a tall view's picture not yet up is older than this one) */
 	for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], px, sec.mapW * 4);
 }
 
@@ -7700,6 +7714,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* only the view the game is on needs it (all of them right after a swap,
 		 * since the menu draws the game without uploading) */
 		double trU0 = trace_ms();
+		tall_flush(); /* (issue #36: the live view's picture, kept by tall_show) */
 		for (int i = 0; i < nViews; ++i) {
 			if (gameTexAll || i == screens[game_screen()].view) ui_update_texture(gameTex[i], game_tex_px(shownFb), game_tex_pitch());
 		}

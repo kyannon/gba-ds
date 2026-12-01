@@ -852,7 +852,8 @@ Issue #124 (notes for sessions): `chooseSecondDisplay` scores external +4 (hidde
 
 Issue #36 (GammaOS on the RG DS / RG DS Plus; branch `issue-36-gammaos-trace`, not merged yet), for the changelog:
 - Fixes: when the system holds up the screen for a moment (GammaOS short of memory), the game now reads the buttons as they are instead of as they were when it began, every press reaches the game even if let go of within a frame, and the game waits after a quarter of a second instead of playing on unseen.
-- Fixes: a sound delay raised because the sound broke up comes back down a step after a minute without dropouts, instead of staying raised for the rest of the game.
+- Fixes: a sound delay raised because the sound broke up comes back down a step after 15 seconds without dropouts, instead of staying raised for the rest of the game.
+- Fixes: Pokémon Pinball's two-screen view (and Sonic Pinball Party's, and DK: King of Swing's climb view) no longer slows down for a few seconds at a time when the system's graphics are busy (GammaOS): the second screen's picture goes to the graphics chip while the screens are drawn, not before the next frame can start.
 - Fixes: the game list and menus answer faster on systems that lower the CPU clock when little is happening (GammaOS): a button press or touch there asks for full speed for half a second.
 - Fixes: Pokémon Pinball's two-screen view (and other games that run extra copies of the game, such as Sonic Pinball Party and DK: King of Swing) uses about 48 MB less memory, so systems short of memory (GammaOS) no longer push the game out of RAM mid-game, which caused stutters.
 - Fixes: on GammaOS, closing GBA DS could leave a black screen for a long time: the game had been started twice as the system rearranged the screens, and the hidden copy came up when you quit.
