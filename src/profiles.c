@@ -6017,6 +6017,21 @@ static void* mmbn4_worker(void* arg) {
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, MMBN4_CAM + 0x10);
 	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	/* (arriving on a link pad, the camera stays put till his arrival is over,
+	 * about 70 frames: his state, 27 bytes before his position, 0x14 till
+	 * then (4 walking, 0 standing), and the camera free a few frames after.
+	 * The copy plays it out first and starts every look from there, rather
+	 * than failing "the camera isn't following him yet" and trying again a
+	 * second later, twice or more: MegaMan's status, not the map, for
+	 * seconds on the device. 0x14 is also stepping onto a pad to leave: then
+	 * the area changes, and the moment is kept as it was) */
+	if (emu_read8(e, pos - 0x1B) == 0x14) {
+		for (int f = 0; f < 150 && emu_read8(e, pos - 0x1B) == 0x14; ++f) emu_frame_blind(e, 0);
+		for (int f = 0; f < 10; ++f) emu_frame_blind(e, 0);
+		if (mmbn4_walking(e, area) && emu_read32(e, MMBN4_CAM + 0x10) == pos) {
+			if (!emu_state_save(e, mmbn4Job) && (why = "the game's moment didn't save")) goto out;
+		} else if (!emu_state_load(e, mmbn4Job) && (why = "the game's moment didn't load")) goto out;
+	}
 	int W = m->w, H = m->h, X0 = m->x0, Y0 = m->y0, cx, cy;
 	if (!mmbn4_look(e, area, pos, X0 + W / 2, Y0 + H / 2, 0, &cx, &cy) && (why = "he can't be set down")) goto out;
 	if ((cx < X0 + W / 2 - 16 || cx > X0 + W / 2 + 16 || cy < Y0 + H / 2 - 16 || cy > Y0 + H / 2 + 16) &&
