@@ -260,6 +260,10 @@ SDL_Joystick* SDL_GameControllerGetJoystick(SDL_GameController* c);
 Uint8 SDL_GameControllerGetButton(SDL_GameController* c, SDL_GameControllerButton b);
 Sint16 SDL_GameControllerGetAxis(SDL_GameController* c, SDL_GameControllerAxis a);
 const char* SDL_GameControllerGetStringForButton(SDL_GameControllerButton b);
+SDL_GameControllerButton SDL_GameControllerGetButtonFromString(const char* name);
+const char* SDL_GetScancodeName(SDL_Scancode sc);
+#include <strings.h>
+#define SDL_strcasecmp strcasecmp
 int SDL_GameControllerAddMapping(const char* mapping);
 int SDL_GameControllerAddMappingsFromFile(const char* path);
 SDL_Joystick* SDL_JoystickOpen(int index);
