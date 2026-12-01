@@ -24,11 +24,25 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "%d touche définie, gardée dans keys.txt à côté des sauvegardes d'état de GBA DS. Elle est aussi dans gba-ds.log : envoyez-la pour qu'elle soit intégrée à GBA DS pour cet appareil."
+msgstr[1] "%d touches définies, gardées dans keys.txt à côté des sauvegardes d'état de GBA DS. Elles sont aussi dans gba-ds.log : envoyez-les pour qu'elles soient intégrées à GBA DS pour cet appareil."
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS ne peut pas utiliser ce dossier. Dans RetroArch, réglez Settings > Directory > Save States sur un dossier de votre stockage (pas dans Android/data), puis choisissez-le ici."
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "Appuyez sur Retour pour terminer en gardant les touches déjà définies"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "Poussez le stick : les touches ne comptent pas pour celui-ci."
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "Les états de RetroArch sont introuvables. Dans RetroArch, réglez Settings > Directory > Save States sur un dossier de votre stockage (pas dans Android/data), puis choisissez-le ici."
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "C'est une touche de clavier, et ce sont les boutons d'une manette qui sont définis ici. Touchez l'écran pour passer."
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "« Balayez vers le haut pour le menu rapide » au lancement d'un jeu."
@@ -418,9 +432,6 @@ msgstr "Les couleurs telles que l'écran d'une Game Boy Advance les affichait."
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "Confirmez la mise à jour vers v%s dans l'installateur d'Android. Android ferme GBA DS pendant l'installation ; rouvrez-le ensuite. Si Android demande d'abord une autorisation, autorisez GBA DS à installer des applications."
-
-msgid "Connect a controller and try again."
-msgstr "Branchez une manette et réessayez."
 
 msgid "Controls"
 msgstr "Commandes"
@@ -1009,9 +1020,6 @@ msgstr "Aucun succès pour cette ROM (MD5 %s)"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "Aucun code de triche trouvé (voir Cheats dans le wiki)"
-
-msgid "No controller found"
-msgstr "Aucune manette trouvée"
 
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg introuvable."
@@ -1761,9 +1769,6 @@ msgstr "Sarcelle"
 
 msgid "Tested romhack: %s"
 msgstr "Romhack testé : %s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "Celui-ci arrive ici comme une touche de clavier : il ne peut pas être assigné. Touchez pour ignorer."
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "Celui-ci est déjà %s. Appuyez sur un autre, ou touchez pour ignorer."

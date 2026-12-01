@@ -213,7 +213,7 @@ public class GbaDsActivity extends SDLActivity {
     private boolean hasSecondDisplay() {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         int mine = getWindowManager().getDefaultDisplay().getDisplayId();
-        for (Display d : dm.getDisplays()) if (d.getDisplayId() != mine) return true;
+        for (Display d : dm.getDisplays()) if (d.getDisplayId() != mine && LauncherActivity.bigEnough(d)) return true;
         return false;
     }
 
@@ -466,6 +466,10 @@ public class GbaDsActivity extends SDLActivity {
                     + " connection " + conn + (external ? " (external)" : "")
                     + (d.getDisplayId() == mine ? " (game activity)" : ""));
             if (d.getDisplayId() == mine) continue;
+            if (!LauncherActivity.bigEnough(d)) {
+                if (log) LauncherActivity.launchLog(this, "display " + d.getDisplayId() + " is smaller than a GBA screen: not used");
+                continue;
+            }
             if (want != null && named == null
                     && (want.equals(String.valueOf(d.getDisplayId())) || d.getName().toLowerCase(java.util.Locale.ROOT).contains(want.toLowerCase(java.util.Locale.ROOT))))
                 named = d;

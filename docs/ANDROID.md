@@ -13,9 +13,12 @@ with the same behaviour as the ROCKNIX build: game on one screen, map or
 logo (and the Tony Hawk goal sheet and Controls picker) on the other, the
 pause menu and game list on the touchscreen.
 
-The ROCKNIX build stays the main product. Android work happens on an
-`android` branch off `dev` and is merged into `dev` once it builds and the
-ROCKNIX build is unaffected.
+The Linux build stays the main product. Android work happens on a branch
+of its own cut from `dev` (an issue's, `issue-124`, or a topic branch named
+for the work) and is merged into `dev` once it builds, is tried on the device
+and the Linux build is unaffected (CLAUDE.md, "Branches"). Until Nov 27, 2026
+it went on a standing `android` branch; that branch is gone, and the
+"`android`" in older section titles below is history.
 
 ## What carries over
 
@@ -108,8 +111,9 @@ APK.
 The Claude workspace can't download Google's Android SDK/NDK (blocked), so
 APKs are built by **GitHub Actions** (its Ubuntu runners include the SDK and
 NDK): a workflow at `.github/workflows/android.yml` builds on every push to
-`android`/`dev` and uploads the APK as a run artifact. The owner downloads
-it from the Actions tab and sideloads it.
+`dev` and uploads the APK as a run artifact; on any other branch, dispatch
+it (`gh api -X POST repos/kyannon/gba-ds/actions/workflows/android.yml/dispatches
+-f ref=BRANCH`). The owner downloads it from the Actions tab and sideloads it.
 
 - If a session can't push workflow files (GitHub needs the `workflow`
   permission for that), the session gives the owner the file to commit
@@ -833,9 +837,18 @@ Player-facing Android changes since the last release, for the main session
 to move into CHANGELOG.md and the release notes (see CLAUDE.md, "More than
 one session"). Empty after each release.
 
+Issue #87 (branch `issue-87`; the CAT S22 Flip, a flip phone with a keypad, 32-bit Android 11):
+- New: GBA DS runs on phones with 32-bit Android too: the APK now carries armeabi-v7a beside arm64-v8a.
+- New: Map Buttons takes a keypad's or a keyboard's keys (the number keys of a flip phone), kept in `keys.txt`; Back finishes and keeps the keys set so far.
+- Fix: a display too small for a GBA screen (a flip phone's cover display) is no longer used as the second screen: both screens go on the phone's own display.
+- New: the CAT S22 Flip's keypad works with no setting up: A 3, B 1, X 2, Y 5, L 4, R 6, L2 7, R2 9, Select 8, Start 0 (Map Buttons can change them).
+- New: on a small phone screen (480x640, as the S22 Flip's), the game list and menus use the whole screen; a game with something on its second screen has both screens one above the other, and any other game has the whole screen (Game screen scale > Stretch fills it).
+
+Notes for sessions (issue #87): the S22 Flip's keypad comes through SDL as keys (D-pad: arrows; OK: Return; 0-9: SDL_SCANCODE_0..9; `*` and `#` are SDL_SCANCODE_UNKNOWN in SDL 2.30's Android table, so they can't be used). ui.c `keyMap` / `ui_load_keys` (keys.txt, `name = scancode`, a controller mapping's names) counts each key as that controller button before the A / B swap; a key set there no longer gives its built-in button (`builtin_key`). Input scripts: `KEY:n` holds scancode n, `KEY:-` lets go. Displays under 240x160 are left out by `LauncherActivity.bigEnough` (both activities' display loops). The APK's ABIs: `scripts/build-android.sh` builds libmgba per ABI (`GBADS_ANDROID_ABIS` to build fewer), CMakeLists.txt sets the CPU flags per `ANDROID_ABI`. The player's own 1.6.1 build was an AI-made fork for ARMv7; their log showed about 5 ms of emulation per frame on the S22's Cortex-A53 at 1.2 GHz.
+
 - Fixed: the AYN Odin 2 with the Retroid Dual Screen Add-on shows the second screen on the add-on, not on a hidden built-in display (issue #124). A screen plugged in over USB-C or HDMI is now chosen first, and `second_display` in gba-ds.cfg names the display to use (its number or name, as launch.log lists them).
 
-Issue #124 (notes for sessions): `chooseSecondDisplay` scores external +4 (hidden `Display.getType()` by reflection, 2 = external; else Android 12+'s public `DeviceProductInfo.getConnectionToSinkType()`, 2 direct / 3 transitive), FLAG_PRESENTATION +2, STATE_ON +1; gba-ds.cfg's `second_display` (id or a part of the name, read from `LauncherActivity.dataDir`) wins when it matches. launch.log's display lines now carry `type` and `connection`. The Odin 2 lists display 4 "Built-in Screen" (INTERNAL, presentation, no panel) before display 9 "DP Screen" (EXTERNAL, the add-on), which the old scoring tied and took first. The hot-plug check (#90) uses the same chooser, so a better display arriving restarts onto it. Tried by the reporter on the Odin 2 (Android 13, 1.7.1-dev, Nov 30, 2026): the second screen on display 9, 59.7 fps. launch.log there: display 4 `type internal connection 0`, display 9 `type external connection 0 (external)`, so the hidden `getType()` is what works on that device; `getConnectionToSinkType()` said nothing for either. If a later Android blocks the reflection, `second_display` is the way left.  (Thor, RP Duo) with a TV plugged in now sends the second screen to the TV; `second_display` sets it back.
+Issue #124 (notes for sessions): `chooseSecondDisplay` scores external +4 (hidden `Display.getType()` by reflection, 2 = external; else Android 12+'s public `DeviceProductInfo.getConnectionToSinkType()`, 2 direct / 3 transitive), FLAG_PRESENTATION +2, STATE_ON +1; gba-ds.cfg's `second_display` (id or a part of the name, read from `LauncherActivity.dataDir`) wins when it matches. launch.log's display lines now carry `type` and `connection`. The Odin 2 lists display 4 "Built-in Screen" (INTERNAL, presentation, no panel) before display 9 "DP Screen" (EXTERNAL, the add-on), which the old scoring tied and took first. The hot-plug check (#90) uses the same chooser, so a better display arriving restarts onto it. Tried by the reporter on the Odin 2 (Android 13, 1.7.1-dev, Nov 30, 2026): the second screen on display 9, 59.7 fps. launch.log there: display 4 `type internal connection 0`, display 9 `type external connection 0 (external)`, so the hidden `getType()` is what works on that device; `getConnectionToSinkType()` said nothing for either. If a later Android blocks the reflection, `second_display` is the way left. Trade-off: a device with a built-in second screen (Thor, RP Duo) with a TV plugged in now sends the second screen to the TV; `second_display` sets it back.
 
 Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6.1.1 Changes. Notes for sessions: `openSecondScreen` logs every display to launch.log and picks the display with FLAG_PRESENTATION, then one that is STATE_ON, then the first that isn't the activity's. Displays were read once at start; a display added or taken away later is picked up since issue #90 (a restart with the new layout: see "Notes for sessions: second display hot-plug" below; its line is in CHANGELOG.md's v1.6.2 Fixes).
 
