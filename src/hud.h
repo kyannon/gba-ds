@@ -21,6 +21,10 @@
 #define HUD_TEX_SHARED 0
 #endif
 
+/* (a box, as SDL_Rect has it: the module is built without SDL) */
+typedef struct {
+	int x, y, w, h;
+} HudRect;
 /* the HUD's pieces as last seen (hud.overMap): the pixels inside each
  * move's box, cut to what's there (0: nothing); latched pieces wait for
  * a new value at their latch address, then for the piece to hold still */
@@ -122,8 +126,33 @@ typedef struct {
 	/* hud.mirror: the game screen's last picture from before */
 	uint32_t mirrorHeld[GBA_W * GBA_H];
 	bool mirrorHave, mirrorOn;
+	/* hud_layers (the 3DS): hudCanvas is the backdrop alone, made again only
+	 * when it changes; the HUD's pieces (hudOver, a pixel to a GBA pixel) and
+	 * the big map (hudMapPx) are laid over it by the GPU as the picture is
+	 * drawn (the app's hud_draw), so a frame sends only what moved, not the
+	 * whole picture */
+	bool hudLayered;
+	uint32_t hudOver[GBA_W * GBA_H];      /* the pieces as the textures have them: alpha 0 where nothing */
+	uint32_t hudOverBuild[GBA_W * GBA_H]; /* this frame's */
+	bool hudOverRow[GBA_H], hudOverUse[GBA_H]; /* rows of hudOver, of hudOverBuild with a piece in them */
+	int16_t hudOverSpan[GBA_H][2], hudBuildSpan[GBA_H][2]; /* the first and last pixel of a piece in those rows */
+	uint32_t hudMapPx[GBA_W * GBA_H], hudMapBuild[GBA_W * GBA_H]; /* the big map's box, rows hudMapTexW apart */
+	int hudMapTexW, hudMapTexH;
+	HudRect hudMapSrc, hudMapDst; /* the map's part of the app's map texture, and its place on the canvas (w 0: no big map) */
+	uint64_t hudBaseKey; /* which backdrop hudCanvas holds as it is (0: none, or changed since) */
+	unsigned hudBaseSerial, hudTitleSerial, hudTitleGen; /* a count of remakes of hudCanvas, and as of the level's name on it */
+	unsigned hudLayerGen, hudFlatGen; /* a count of changes to the layers (from 1), and as of the app's flattened picture */
+	unsigned hudBackGen, hudLogoBackGen, hudLogoBelowGen, cardLogoGen; /* a count of each backdrop's remakes */
+	unsigned mapTitleGen; /* a count of changes to mapTitle */
+	uint32_t hudPicSerial; /* (goes up with each new HUD picture, so what was found in hudPx is kept till then) */
+	/* what each view's textures don't have yet */
+	struct {
+		bool base, map, flat;
+		unsigned overStrips; /* bit i: rows 8i to 8i + 7 of hudOver */
+	} hudOld[2];
 	HudHooks hooks;
 } HudState;
+#define HUD_KEY(kind, gen) ((uint64_t) (kind) << 32 | (uint32_t) (gen))
 extern HudState hud;
 
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
@@ -141,5 +170,10 @@ void card_backdrop(void);
 void hud_setup(const MapProfile* lp, int screens);
 /* fights on or off, once a frame (hud.combatProf) */
 void hud_combat_step(void);
+/* hud_layers: every view's textures need all of the picture again (the views were made again) */
+void hud_stale_all(void);
+/* the HUD's logo pictures that depend on the logo alone, drawn where the frame has no hurry (a held picture or the
+ * level's name decides the one under the HUD: that one waits for its use) */
+void hud_logo_pictures(void);
 
 #endif

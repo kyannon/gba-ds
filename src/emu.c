@@ -4,6 +4,7 @@
 #include <mgba/internal/gba/gba.h>
 #include <mgba/internal/gb/gb.h>
 #include <mgba/internal/gba/renderers/video-software.h>
+#include <mgba/internal/gba/renderers/proxy.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
 #include <mgba/internal/gba/serialize.h>
@@ -21,6 +22,7 @@
 #include <mgba/core/log.h>
 #include "patch.h"
 #include "profiles.h"
+#include "idle_loops.h"
 #include <stdarg.h>
 #include <stddef.h>
 #include <sys/stat.h>
@@ -31,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <time.h>
 #include <fcntl.h>
 
 static void quiet_log(struct mLogger* l, int cat, enum mLogLevel level, const char* fmt, va_list args) {
@@ -56,6 +59,10 @@ static struct mLogger quietLogger = { .log = quiet_log };
 #ifdef __ANDROID__
 #include "android.h"
 #endif
+#ifdef __3DS__
+#include "host.h"
+enum { SAVE_MAX = 128 * 1024 }; /* (flash 1M, the largest) */
+#endif
 
 typedef struct {
 	struct VFile d;
@@ -65,8 +72,42 @@ typedef struct {
 	pthread_mutex_t lock;
 	pthread_cond_t cond;
 	bool started, pending, quit;
+#ifdef __3DS__
+	/* (no mmap: the save is a copy in memory that sync writes out whole, so the thread writes a copy of its own; io keeps
+	 * a write in flight apart from every other call on the file, which all share its FILE position) */
+	pthread_mutex_t io;
+	char *queued, *writing;
+	size_t queuedSize;
+	unsigned epoch; /* (counts unmaps: a copy older than one is out of date, the unmap wrote the newer memory) */
+#endif
 } AsyncSave;
 
+#ifdef __3DS__
+static void* async_save_worker(void* arg) {
+	AsyncSave* a = arg;
+	pthread_mutex_lock(&a->lock);
+	for (;;) {
+		while (!a->pending && !a->quit) pthread_cond_wait(&a->cond, &a->lock);
+		if (!a->pending) break;
+		a->pending = false;
+		char* copy = a->queued;
+		a->queued = a->writing;
+		a->writing = copy;
+		size_t size = a->queuedSize;
+		unsigned epoch = a->epoch;
+		pthread_mutex_unlock(&a->lock);
+		pthread_mutex_lock(&a->io);
+		pthread_mutex_lock(&a->lock);
+		bool stale = epoch != a->epoch;
+		pthread_mutex_unlock(&a->lock);
+		if (!stale && !a->inner->sync(a->inner, a->writing, size)) fprintf(stderr, "save: couldn't write %s\n", a->path);
+		pthread_mutex_unlock(&a->io);
+		pthread_mutex_lock(&a->lock);
+	}
+	pthread_mutex_unlock(&a->lock);
+	return NULL;
+}
+#else
 static void* async_save_worker(void* arg) {
 	AsyncSave* a = arg;
 #ifdef __ANDROID__
@@ -90,14 +131,31 @@ static void* async_save_worker(void* arg) {
 	pthread_mutex_unlock(&a->lock);
 	return NULL;
 }
+#endif
 
 static bool as_sync(struct VFile* vf, void* buffer, size_t size) {
+#ifndef __3DS__
 	(void) buffer;
 	(void) size;
+#endif
 	AsyncSave* a = (AsyncSave*) vf;
 	pthread_mutex_lock(&a->lock);
+#ifdef __3DS__
+	if (!a->started) host_next_thread_name("save writer");
+#endif
 	if (!a->started) a->started = pthread_create(&a->thread, NULL, async_save_worker, a) == 0;
 	bool ok = a->started;
+#ifdef __3DS__
+	if (ok && !a->queued) {
+		a->queued = malloc(SAVE_MAX);
+		a->writing = malloc(SAVE_MAX);
+	}
+	ok = ok && a->queued && a->writing && size <= SAVE_MAX;
+	if (ok) {
+		memcpy(a->queued, buffer, size);
+		a->queuedSize = size;
+	}
+#endif
 	if (ok) {
 		a->pending = true;
 		pthread_cond_signal(&a->cond);
@@ -119,18 +177,81 @@ static bool as_close(struct VFile* vf) {
 	bool ok = a->inner->close(a->inner);
 	pthread_mutex_destroy(&a->lock);
 	pthread_cond_destroy(&a->cond);
+#ifdef __3DS__
+	pthread_mutex_destroy(&a->io);
+	free(a->queued);
+	free(a->writing);
+#endif
 	free(a);
 	return ok;
 }
 
-static off_t as_seek(struct VFile* vf, off_t o, int w) { return ((AsyncSave*) vf)->inner->seek(((AsyncSave*) vf)->inner, o, w); }
-static ssize_t as_read(struct VFile* vf, void* b, size_t n) { return ((AsyncSave*) vf)->inner->read(((AsyncSave*) vf)->inner, b, n); }
-static ssize_t as_readline(struct VFile* vf, char* b, size_t n) { return ((AsyncSave*) vf)->inner->readline(((AsyncSave*) vf)->inner, b, n); }
-static ssize_t as_write(struct VFile* vf, const void* b, size_t n) { return ((AsyncSave*) vf)->inner->write(((AsyncSave*) vf)->inner, b, n); }
-static void* as_map(struct VFile* vf, size_t n, int f) { return ((AsyncSave*) vf)->inner->map(((AsyncSave*) vf)->inner, n, f); }
-static void as_unmap(struct VFile* vf, void* m, size_t n) { ((AsyncSave*) vf)->inner->unmap(((AsyncSave*) vf)->inner, m, n); }
-static void as_truncate(struct VFile* vf, size_t n) { ((AsyncSave*) vf)->inner->truncate(((AsyncSave*) vf)->inner, n); }
-static ssize_t as_size(struct VFile* vf) { return ((AsyncSave*) vf)->inner->size(((AsyncSave*) vf)->inner); }
+#ifdef __3DS__
+#define IO_LOCK(vf) pthread_mutex_lock(&((AsyncSave*) (vf))->io)
+#define IO_UNLOCK(vf) pthread_mutex_unlock(&((AsyncSave*) (vf))->io)
+#else
+#define IO_LOCK(vf) ((void) 0)
+#define IO_UNLOCK(vf) ((void) 0)
+#endif
+/* (mGBA seeks and writes the clock's bytes after a save's end right after each sync, and a write in flight moves the FILE position) */
+static off_t as_seek(struct VFile* vf, off_t o, int w) {
+	AsyncSave* a = (AsyncSave*) vf;
+	IO_LOCK(vf);
+	off_t r = a->inner->seek(a->inner, o, w);
+	IO_UNLOCK(vf);
+	return r;
+}
+static ssize_t as_read(struct VFile* vf, void* buf, size_t n) {
+	AsyncSave* a = (AsyncSave*) vf;
+	IO_LOCK(vf);
+	ssize_t r = a->inner->read(a->inner, buf, n);
+	IO_UNLOCK(vf);
+	return r;
+}
+static ssize_t as_readline(struct VFile* vf, char* buf, size_t n) {
+	AsyncSave* a = (AsyncSave*) vf;
+	IO_LOCK(vf);
+	ssize_t r = a->inner->readline(a->inner, buf, n);
+	IO_UNLOCK(vf);
+	return r;
+}
+static ssize_t as_write(struct VFile* vf, const void* buf, size_t n) {
+	AsyncSave* a = (AsyncSave*) vf;
+	IO_LOCK(vf);
+	ssize_t r = a->inner->write(a->inner, buf, n);
+	IO_UNLOCK(vf);
+	return r;
+}
+static void* as_map(struct VFile* vf, size_t n, int f) {
+	IO_LOCK(vf);
+	void* m = ((AsyncSave*) vf)->inner->map(((AsyncSave*) vf)->inner, n, f);
+	IO_UNLOCK(vf);
+	return m;
+}
+static void as_unmap(struct VFile* vf, void* m, size_t n) {
+	AsyncSave* a = (AsyncSave*) vf;
+	IO_LOCK(vf);
+#ifdef __3DS__
+	pthread_mutex_lock(&a->lock);
+	a->pending = false;
+	++a->epoch;
+	pthread_mutex_unlock(&a->lock);
+#endif
+	a->inner->unmap(a->inner, m, n);
+	IO_UNLOCK(vf);
+}
+static void as_truncate(struct VFile* vf, size_t n) {
+	IO_LOCK(vf);
+	((AsyncSave*) vf)->inner->truncate(((AsyncSave*) vf)->inner, n);
+	IO_UNLOCK(vf);
+}
+static ssize_t as_size(struct VFile* vf) {
+	AsyncSave* a = (AsyncSave*) vf;
+	IO_LOCK(vf);
+	ssize_t r = a->inner->size(a->inner);
+	IO_UNLOCK(vf);
+	return r;
+}
 
 static struct VFile* async_save_open(const char* path) {
 	struct VFile* inner = VFileOpen(path, O_CREAT | O_RDWR);
@@ -141,6 +262,9 @@ static struct VFile* async_save_open(const char* path) {
 	snprintf(a->path, sizeof(a->path), "%s", path);
 	pthread_mutex_init(&a->lock, NULL);
 	pthread_cond_init(&a->cond, NULL);
+#ifdef __3DS__
+	pthread_mutex_init(&a->io, NULL);
+#endif
 	a->d = (struct VFile) { as_close, as_seek, as_read, as_readline, as_write, as_map, as_unmap, as_truncate, as_size, as_sync };
 	return &a->d;
 }
@@ -335,6 +459,78 @@ uint8_t* emu_rom_read_played(const char* path, size_t* size, int* patch, char* p
 	return rom;
 }
 
+#ifdef __3DS__
+#include "host.h"
+/* 3ds/ctr/emu_ctr.c: one copy of the ROM in memory for every copy of the game */
+bool emu_ctr_load(struct mCore* core, const char* path);
+void emu_ctr_unload(const struct mCore* core);
+#define load_rom_file emu_ctr_load
+#else
+#define load_rom_file mCoreLoadFile
+#endif
+
+#ifdef COLOR_16_BIT
+/* RGB565 as mGBA's 32-bit XBGR8888; every bit makes the same bits, so one table per byte is enough. */
+uint32_t emuExpandLo[256], emuExpandHi[256];
+
+static uint32_t expand_one(unsigned c) {
+	unsigned r = c >> 11, g = (c >> 6) & 0x1F, b = c & 0x1F;
+	return (r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16;
+}
+
+static void expand_tables(void) {
+	static bool made;
+	if (made) return;
+	for (unsigned i = 0; i < 256; ++i) emuExpandLo[i] = expand_one(i), emuExpandHi[i] = expand_one(i << 8);
+	made = true;
+}
+
+typedef uint32_t __attribute__((may_alias)) PixelPair; /* (-flto: the pixels are written as uint16_t elsewhere) */
+void emu_expand565_row(uint32_t* dst, const uint16_t* src, int n) {
+	const PixelPair* pairs = (const PixelPair*) src; /* (rows start on a word, n is even) */
+	for (int x = 0; x < n; x += 2) {
+		uint32_t w = pairs[x >> 1];
+		dst[x] = emuExpandHi[w >> 8 & 0xFF] | emuExpandLo[w & 0xFF];
+		dst[x + 1] = emuExpandHi[w >> 24] | emuExpandLo[w >> 16 & 0xFF];
+	}
+}
+
+
+void emu_fb_sync(Emu* e) {
+	for (int y = 0; y < GBA_H; ++y) emu_expand565_row(&e->fb[y * GBA_W], &e->fb16[y * EMU_FB16_STRIDE], GBA_W);
+	e->fbStale = false;
+}
+
+void emu_fb_set(Emu* e, const uint32_t* px) {
+	memcpy(e->fb, px, GBA_W * GBA_H * sizeof(uint32_t));
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t c = px[y * GBA_W + x];
+			e->fb16[y * EMU_FB16_STRIDE + x] = (c & 0xF8) << 8 | (c >> 5 & 0x7C0) | (c >> 19 & 0x1F);
+		}
+	}
+	e->fbStale = false;
+}
+
+static bool pictureLinear;
+void emu_picture_linear(bool on) {
+	pictureLinear = on;
+}
+#endif
+
+static bool threadedVideo;
+void emu_threaded_video(bool on) {
+	threadedVideo = on;
+}
+
+static char idleLoops[8] = "remove";
+void emu_idle_loops(const char* mode) {
+	snprintf(idleLoops, sizeof(idleLoops), "%s", mode && *mode ? mode : "remove");
+}
+
+bool emu_threaded(const Emu* e) {
+	return e->core && e->core->videoLogger;
+}
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
 /* The game cartridge's sun sensor (Boktai): there's none on the device, so
@@ -560,6 +756,12 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	const char* biosFile = getenv("GBADS_BIOS");
 	struct mCoreOptions opts = { .useBios = biosFile != NULL, .skipBios = true, .volume = 0x100, .audioBuffers = 1024 };
 	mCoreConfigLoadDefaults(&e->core->config, &opts);
+	if (audio && threadedVideo) {
+		/* (as mGBA's own 3DS port on a New 3DS: the picture drawn a few lines behind the CPU) */
+		mCoreConfigSetIntValue(&e->core->config, "threadedVideo", 1);
+		mCoreConfigSetIntValue(&e->core->config, "threadedVideo.flushScanline", 0);
+	}
+	mCoreConfigSetDefaultValue(&e->core->config, "idleOptimization", strcmp(idleLoops, "known") ? idleLoops : "remove");
 	if (e->platform == mPLATFORM_GB) {
 		/* A Game Boy or Game Boy Color game as the GBA itself played it (issue #77): on the GBA's
 		 * Game Boy Color hardware (AGB), whatever the cartridge (not as a plain DMG, and not as a
@@ -608,6 +810,19 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		e->picW = 160, e->picH = 144;
 		e->picX = (GBA_W - e->picW) / 2, e->picY = (GBA_H - e->picH) / 2;
 	}
+#ifdef COLOR_16_BIT
+	/* (the 3DS's libmgba with 16-bit pixels: no Super Game Boy border, whose picture is the core's own 256x224) */
+	e->gbBorder = false;
+	expand_tables();
+	size_t fb16Bytes = EMU_FB16_STRIDE * GBA_H * sizeof(uint16_t);
+#ifdef __3DS__
+	e->fb16Linear = pictureLinear;
+	e->fb16 = pictureLinear ? host_linear_alloc(fb16Bytes) : NULL;
+#endif
+	if (!e->fb16) e->fb16Linear = false, e->fb16 = malloc(fb16Bytes);
+	if (e->fb16) memset(e->fb16, 0, fb16Bytes);
+	e->core->setVideoBuffer(e->core, (mColor*) (e->fb16 + e->picY * EMU_FB16_STRIDE + e->picX), EMU_FB16_STRIDE);
+#else
 	if (e->gbBorder) { /* (GB-12) the core draws the border and the window in a 256x224 picture of its own */
 		e->sgbFb = calloc(SGB_W * SGB_H, sizeof(uint32_t));
 		if (!e->sgbFb) {
@@ -618,6 +833,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	} else {
 		e->core->setVideoBuffer(e->core, (mColor*) (e->fb + e->picY * GBA_W + e->picX), GBA_W);
 	}
+#endif
 	if (e->platform == mPLATFORM_GBA) e->core->setPeripheral(e->core, mPERIPH_GBA_LUMINANCE, &luxSource);
 	if (e->platform == mPLATFORM_GBA) {
 		EmuGyro* g = calloc(1, sizeof(*g));
@@ -662,7 +878,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			emu_close(e); /* (callers don't: a game that failed went back to the list with its core open) */
 			return false;
 		}
-	} else if (!mCoreLoadFile(e->core, romPath)) {
+	} else if (!load_rom_file(e->core, romPath)) {
 		fprintf(stderr, "could not load ROM %s\n", romPath);
 		emu_close(e);
 		return false;
@@ -700,6 +916,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	}
 	e->core->reset(e->core);
 	if (e->gbBorder) gb_border_snapshot(e);
+	if (e->core->videoLogger) fprintf(stderr, "video: the picture drawn on mGBA's own thread\n");
 
 	struct mGameInfo info;
 	memset(&info, 0, sizeof(info));
@@ -715,6 +932,15 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	 * player's logo (GEN-11), overlays and cheats are all named by it. From the ROM file as it is, as the list
 	 * reads it: a patch that fixes the header's checksums would otherwise change it. */
 	if (profile_code_is_gb(gbCode)) memcpy(e->gameCode, gbCode, 5); /* (a file without the Game Boy's header keeps mGBA's) */
+	struct GBA* knownGba = gba_of(e);
+	if (!strcmp(idleLoops, "known") && knownGba) {
+		struct GBA* gba = knownGba;
+		for (size_t i = 0; i < sizeof(idleKnown) / sizeof(*idleKnown) && gba->idleLoop == GBA_IDLE_LOOP_NONE; ++i) {
+			if (!strcmp(idleKnown[i].code, e->gameCode) && idleKnown[i].crc == e->romCrc) gba->idleLoop = idleKnown[i].address;
+		}
+		/* (a game with no loop to skip then pays for no idle checks at all) */
+		gba->idleOptimization = gba->idleLoop == GBA_IDLE_LOOP_NONE ? IDLE_LOOP_IGNORE : IDLE_LOOP_REMOVE;
+	}
 	return true;
 }
 
@@ -731,6 +957,9 @@ void emu_close(Emu* e) {
 		hide_release(e);
 		mCoreConfigDeinit(&e->core->config);
 		e->core->deinit(e->core);
+#ifdef __3DS__
+		emu_ctr_unload(e->core);
+#endif
 		e->core = NULL;
 	}
 	free(e->fb);
@@ -739,6 +968,14 @@ void emu_close(Emu* e) {
 	free(e->gbBorderDefault);
 	e->gbBorderDefault = NULL;
 	e->sgbFb = NULL;
+#ifdef COLOR_16_BIT
+#ifdef __3DS__
+	if (e->fb16Linear) host_linear_free(e->fb16);
+	else
+#endif
+		free(e->fb16);
+	e->fb16 = NULL;
+#endif
 	free(e->rumble);
 	e->rumble = NULL;
 	free(e->gyro);
@@ -787,23 +1024,89 @@ static void gb_border_hide_default(Emu* e) {
 	e->gbBorderOwn = true; /* the game's own: from now on as the core draws it */
 }
 
-void emu_frame(Emu* e, uint32_t keys) {
+static uint32_t videoWaitUs;
+uint32_t emu_video_wait_us(void) {
+	return __atomic_load_n(&videoWaitUs, __ATOMIC_RELAXED);
+}
+
+#ifdef GBADS_PICDUMP
+/* TEST: every 100th frame's picture (and the HUD's) at 5 bits a channel into /3ds/gba-ds/pd/; bit 15: a color between 5-bit steps (32-bit builds) */
+static void pic_put(const char* code, unsigned long frame, const char* tag, const uint32_t* p32) {
+	static uint16_t out[GBA_W * GBA_H];
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t p = p32[y * GBA_W + x];
+			unsigned r = p >> 3 & 0x1F, g = p >> 11 & 0x1F, b = p >> 19 & 0x1F;
+			bool between = (p & 0xFFFFFF) != ((r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16);
+			out[y * GBA_W + x] = r | g << 5 | b << 10 | (between ? 0x8000 : 0);
+		}
+	}
+	char name[96];
+	mkdir("/3ds/gba-ds/pd", 0777);
+	snprintf(name, sizeof(name), "/3ds/gba-ds/pd/%s-%06lu%s.bin", code, frame, tag);
+	FILE* f = fopen(name, "wb");
+	if (f) fwrite(out, sizeof(out), 1, f), fclose(f);
+}
+/* TEST: the picture as handed to the GPU, after the HUD painted over it (shown: XBGR8888, or NULL for what mGBA drew) */
+void emu_pic_dump_shown(Emu* e, const uint32_t* shown) {
+	if (!e->audio || e->frames % 100) return;
+#ifdef COLOR_16_BIT
+	static uint32_t px[GBA_W * GBA_H];
+	if (!shown) {
+		for (int y = 0; y < GBA_H; ++y) emu_expand565_row(&px[y * GBA_W], &e->fb16[y * EMU_FB16_STRIDE], GBA_W);
+		shown = px;
+	}
+#else
+	if (!shown) shown = e->fb;
+#endif
+	pic_put(e->gameCode, e->frames, "-s", shown);
+}
+static const uint32_t* pic_hud(void);
+static void pic_dump(Emu* e) {
+	if (!e->audio || e->frames % 100) return;
+	pic_put(e->gameCode, e->frames, "", emu_fb(e));
+	const uint32_t* h = pic_hud();
+	if (h) pic_put(e->gameCode, e->frames, "-h", h);
+}
+#endif
+
+static void run_frame(Emu* e, uint32_t keys, bool draws) {
 	if (emu_cancelled(e)) return;
 	++e->frames;
 	e->core->setKeys(e->core, keys);
 	e->core->runFrame(e->core);
+	if (e->core->videoLogger) {
+		/* (the picture is drawn on mGBA's thread: wait for its last lines) */
+		const void* px;
+		size_t stride;
+		struct timespec t0, t1;
+		clock_gettime(CLOCK_MONOTONIC, &t0);
+		e->core->getPixels(e->core, &px, &stride);
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		__atomic_fetch_add(&videoWaitUs, (uint32_t) ((t1.tv_sec - t0.tv_sec) * 1000000 + (t1.tv_nsec - t0.tv_nsec) / 1000), __ATOMIC_RELAXED);
+	}
 	if (e->sgbFb) gb_border_hide_default(e);
 	if (e->sgbFb && e->fb) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
 		for (int y = 0; y < e->picH; ++y) {
 			memcpy(e->fb + (size_t) (e->picY + y) * GBA_W + e->picX, e->sgbFb + (size_t) (SGB_WIN_Y + y) * SGB_W + SGB_WIN_X, (size_t) e->picW * sizeof(uint32_t));
 		}
 	}
+#ifdef COLOR_16_BIT
+	if (draws) e->fbStale = true;
+#endif
+#ifdef GBADS_PICDUMP
+	if (draws) pic_dump(e);
+#endif
 	if (!e->audio) {
 		struct mAudioBuffer* ab = e->core->getAudioBuffer(e->core);
 		if (ab) {
 			mAudioBufferClear(ab);
 		}
 	}
+}
+
+void emu_frame(Emu* e, uint32_t keys) {
+	run_frame(e, keys, true);
 }
 
 /* A frame run without drawing it (the renderer still gets every write to
@@ -817,7 +1120,8 @@ void emu_frame_blind(Emu* e, uint32_t keys) {
 		return;
 	}
 	gba->video.frameskipCounter = 1;
-	emu_frame(e, keys);
+	++e->blindFrames;
+	run_frame(e, keys, false);
 	gba->video.frameskipCounter = 0;
 }
 
@@ -1451,6 +1755,14 @@ typedef struct {
 static HideSlot hideSlots[8];
 static pthread_mutex_t hideLock = PTHREAD_MUTEX_INITIALIZER;
 
+/* The software renderer: behind mGBA's proxy when the picture is drawn on its thread. */
+static struct GBAVideoRenderer* soft_renderer(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
+	if (r && e->core->videoLogger) r = ((struct GBAVideoProxyRenderer*) r)->backend;
+	return r;
+}
+
 static HideSlot* slot_for(struct GBAVideoRenderer* r) {
 	for (int i = 0; i < 8; ++i) {
 		if (hideSlots[i].renderer == r) return &hideSlots[i];
@@ -1542,9 +1854,11 @@ static uint16_t placeAB[128][2];
  * hidden sprites, and mark it clean so the renderer uses ours. */
 static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) renderer;
+	/* (locked: with mGBA's drawing thread, the rules change on another thread than this one) */
+	pthread_mutex_lock(&hideLock);
 	HideSlot* s = slot_for(renderer);
-	if (!s) return;
-	if ((s->n || s->keepOnly || s->nExact || s->nRetile) && sw->oamDirty) {
+	void (*orig)(struct GBAVideoRenderer*, int) = s ? s->orig : NULL;
+	if (s && (s->n || s->keepOnly || s->nExact || s->nRetile) && sw->oamDirty) {
 		struct GBAObj* table = sw->d.oam->obj;
 		static struct GBAObj placed[128];
 		if (renderer == placeRenderer) {
@@ -1576,12 +1890,12 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 		sw->oamMax = kept;
 		sw->oamDirty = false;
 	}
-	s->orig(renderer, y);
+	pthread_mutex_unlock(&hideLock);
+	if (orig) orig(renderer, y);
 }
 
 void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n) {
-	struct GBA* gba = gba_of(e);
-	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
+	struct GBAVideoRenderer* r = soft_renderer(e);
 	if (!r) return;
 	pthread_mutex_lock(&hideLock);
 	HideSlot* s = slot_for(r);
@@ -1596,13 +1910,12 @@ void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n) {
 		s->exactKeep = false;
 		if (s->nExact) memcpy(s->exact, attrs, sizeof(*attrs) * s->nExact);
 	}
-	pthread_mutex_unlock(&hideLock);
 	((struct GBAVideoSoftwareRenderer*) r)->oamDirty = true;
+	pthread_mutex_unlock(&hideLock);
 }
 
 void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
-	struct GBA* gba = gba_of(e);
-	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
+	struct GBAVideoRenderer* r = soft_renderer(e);
 	if (!r) return;
 	pthread_mutex_lock(&hideLock);
 	HideSlot* s = slot_for(r);
@@ -1616,8 +1929,8 @@ void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
 			r->drawScanline = filtered_draw_scanline;
 		}
 	}
-	pthread_mutex_unlock(&hideLock);
 	((struct GBAVideoSoftwareRenderer*) r)->oamDirty = true;
+	pthread_mutex_unlock(&hideLock);
 }
 
 /* The sprites the rules match are hidden only in groups (hide_grouped).
@@ -1653,10 +1966,9 @@ void emu_layers(Emu* e, unsigned mask) {
 }
 
 static void hide_release(Emu* e) {
-	struct GBA* gba = gba_of(e);
-	if (!gba) return;
+	if (!gba_of(e)) return;
 	pthread_mutex_lock(&hideLock);
-	HideSlot* s = slot_for(gba->video.renderer);
+	HideSlot* s = slot_for(soft_renderer(e));
 	if (s) memset(s, 0, sizeof(*s));
 	pthread_mutex_unlock(&hideLock);
 }
@@ -1703,6 +2015,9 @@ typedef struct {
 	struct GBA* gba;
 	bool grabbing, grabbed;
 	uint32_t* hudBuf;
+#ifdef COLOR_16_BIT
+	uint32_t* dst; /* where the lines the HUD renderer draws (into hud16) go as XBGR8888: hudBuf or the grab's */
+#endif
 	uint16_t (*writeVideoRegister)(struct GBAVideoRenderer*, uint32_t, uint16_t);
 	void (*writeVRAM)(struct GBAVideoRenderer*, uint32_t);
 	void (*writePalette)(struct GBAVideoRenderer*, uint32_t, uint16_t);
@@ -1808,6 +2123,13 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 	return false;
 }
 
+#ifdef COLOR_16_BIT
+/* the grab frame draws into a buffer of its own: mGBA leaves unchanged lines alone, so hud16 must keep the HUD's picture */
+static uint16_t hud16[GBA_W * GBA_H], grab16[GBA_W * GBA_H];
+#define HUD_OUT(p) (split.dst = (p), split.hud.outputBuffer = (p) == split.hudBuf ? hud16 : grab16)
+#else
+#define HUD_OUT(p) (split.hud.outputBuffer = (mColor*) (p))
+#endif
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
@@ -1873,7 +2195,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			if (split.grabCnt) split.grabMask = bgs_with_cnt(split.grabCnt);
 			/* this frame: the grab layers into grabBuf, no sprites */
 			split.grabbing = true;
-			split.hud.outputBuffer = (mColor*) split.grabBuf;
+			HUD_OUT(split.grabBuf);
 			split_layers(split.grabMask, false);
 		}
 		if (bandOn && !split.prioBelow) {
@@ -1911,6 +2233,9 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			}
 		}
 		filtered_draw_scanline(&split.hud.d, y);
+#ifdef COLOR_16_BIT
+		emu_expand565_row(&split.dst[y * GBA_W], &split.hud.outputBuffer[y * GBA_W], GBA_W);
+#endif
 	}
 	split.drawScanline(r, y);
 }
@@ -1922,7 +2247,7 @@ static void split_finish(struct GBAVideoRenderer* r) {
 		split.grabbing = false;
 		split.grabBuf = NULL;
 		split.grabbed = true;
-		split.hud.outputBuffer = (mColor*) split.hudBuf;
+		HUD_OUT(split.hudBuf);
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
 	}
 }
@@ -1968,8 +2293,13 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		memset(&split, 0, sizeof(split));
 		splitCopying = false; /* (emu_hud_copy needs the split installed: nothing to keep) */
 		GBAVideoSoftwareRendererCreate(&split.hud);
+#ifdef COLOR_16_BIT
+		split.hud.outputBuffer = hud16;
+#else
 		split.hud.outputBuffer = (mColor*) hud;
+#endif
 		split.hudBuf = hud;
+		HUD_OUT(hud);
 		split.hud.outputBufferStride = GBA_W;
 		struct GBAVideoRenderer* h = &split.hud.d;
 		h->palette = gba->video.palette;
@@ -2114,7 +2444,11 @@ void emu_hud_game_reg(uint32_t addr, uint16_t bits) {
 
 uint32_t emu_hud_clear(void) {
 	/* exactly what the HUD renderer writes for its backdrop */
+#ifdef COLOR_16_BIT
+	return split.installed ? emu_expand565_one(split.hud.normalPalette[0]) : 0xFF00FF;
+#else
 	return split.installed ? (uint32_t) split.hud.normalPalette[0] & 0xFFFFFF : 0xFF00FF;
+#endif
 }
 
 void emu_hud_by_priority(int prioBelow) {
@@ -2169,6 +2503,12 @@ const uint16_t* emu_vram(Emu* e) {
 	struct GBA* gba = gba_of(e);
 	return gba ? gba->video.vram : NULL;
 }
+
+#ifdef GBADS_PICDUMP
+static const uint32_t* pic_hud(void) {
+	return split.installed && split.active ? split.hudBuf : NULL;
+}
+#endif
 
 void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	(void) e;
