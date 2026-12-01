@@ -25,16 +25,32 @@
  * GBADS_DRIVER_SERIALIZE=1 also saves the game's state and loads it back in
  * memory after every frame (emu_state_save_mem / emu_state_load_mem, a
  * core's retro_serialize / retro_unserialize): the pictures must still be the
- * app's. GBADS_DRIVER_SAVE_MEM=1 gives the game its battery save in memory
- * (emu_save_memory, a core's RETRO_MEMORY_SAVE_RAM) instead of a file. */
+ * app's. =2 also checks its size and loads it again from a buffer of the
+ * largest size, zeros after the state (emu_state_max_size,
+ * second_state_max_size: a frontend that sizes its buffer once), and at the
+ * close checks that states without metadata made a second apart are the same
+ * bytes (emu_state_save_mem_no_metadata).
+ * GBADS_DRIVER_SAVE_MEM=1 gives the game its battery save in memory
+ * (emu_save_memory, a core's RETRO_MEMORY_SAVE_RAM) instead of a file.
+ * GBADS_DRIVER_LOAD_MEM=1 loads the trace's states in mGBA's format from their
+ * bytes (emu_state_load_mem, a core's retro_unserialize) and traces them with
+ * second_trace_state_mem; RetroArch's files are loaded from the file still.
+ * GBADS_DRIVER_PENDING_CHECK=1 saves the block right after each load, before
+ * the next second_frame_start puts it back (RetroArch's run-ahead and rewind
+ * save after every frame): it must be the loaded block, as it is. */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/logo.h"
 #include "../src/toggle.h"
+#include <mgba/flags.h>
+#include <mgba/core/core.h>
+#include <mgba/core/serialize.h>
+#include <mgba-util/vfs.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
 #pragma GCC diagnostic push
@@ -85,6 +101,89 @@ static void* read_file(const char* dir, const char* name, size_t* n) {
 	fclose(f);
 	if (n) *n = b ? (size_t) len : 0;
 	return b;
+}
+
+/* GBADS_DRIVER_SERIALIZE: the game's state saved and loaded back in memory, with the
+ * second screen's block inside as a core's retro_serialize keeps it (it must come out
+ * of the bytes as it went in); padded (=2): the block within second_state_max_size,
+ * the state within emu_state_max_size for that block's size (so within it for the
+ * largest block too), then loaded again from a zeroed buffer of the largest size, as
+ * a frontend that sizes its buffer once passes it */
+static bool state_through_memory(int lineNo, bool padded) {
+	size_t sn, bn = 0, en = 0;
+	void* block = second_state_save(&bn);
+	uint8_t* st = emu_state_save_mem(&emu, block, bn, &sn);
+	void* back = st ? emu_state_mem_get_extra(&emu, st, sn, &en) : NULL;
+	bool ok = st && (!block || (en == bn && !memcmp(back, block, bn))) && emu_state_load_mem(&emu, st, sn);
+	free(back);
+	if (ok && padded) {
+		size_t blockMax = second_state_max_size(), max = emu_state_max_size(&emu, blockMax), most = emu_state_max_size(&emu, bn);
+		uint8_t* pad = bn <= blockMax && sn <= most ? calloc(1, max) : NULL;
+		if (bn > blockMax || sn > most)
+			fprintf(stderr, "second-driver: line %d: a state of %zu bytes with a block of %zu, the largest %zu and %zu\n", lineNo, sn, bn, most, blockMax);
+		back = pad ? emu_state_mem_get_extra(&emu, memcpy(pad, st, sn), max, &en) : NULL;
+		ok = pad && (!block || (en == bn && !memcmp(back, block, bn))) && emu_state_load_mem(&emu, pad, max);
+		free(pad), free(back);
+	}
+	free(st), free(block);
+	return ok;
+}
+
+/* the size of a state's item of mGBA's extra data (0: none), its first 8 bytes in *v */
+static int32_t state_item(const uint8_t* st, size_t n, enum mStateExtdataTag tag, uint64_t* v) {
+	struct VFile* vf = VFileFromConstMemory(st, n);
+	struct mStateExtdata ext;
+	struct mStateExtdataItem item = { 0 };
+	mStateExtdataInit(&ext);
+	if (vf && mCoreExtractExtdata(emu.core, vf, &ext)) mStateExtdataGet(&ext, tag, &item);
+	int32_t size = item.data ? item.size : 0;
+	*v = 0;
+	if (size >= 8) memcpy(v, item.data, 8);
+	mStateExtdataDeinit(&ext);
+	if (vf) vf->close(vf);
+	return size;
+}
+
+/* GBADS_DRIVER_SERIALIZE=2, once: at one moment, two states without metadata made a
+ * second apart are the same bytes (a core's run-ahead and netplay states: RetroArch
+ * compares their CRCs between players) and have neither item; emu_state_save_mem's
+ * carry when each was made; all fit emu_state_max_size; one without metadata gives
+ * its block back and loads */
+static bool states_without_metadata(int lineNo) {
+	size_t bn = 0, en = 0, n[4] = { 0 };
+	void* block = second_state_save(&bn);
+	uint8_t* st[4];
+	st[0] = emu_state_save_mem(&emu, block, bn, &n[0]);
+	st[1] = emu_state_save_mem_no_metadata(&emu, block, bn, &n[1]);
+	sleep(1);
+	st[2] = emu_state_save_mem(&emu, block, bn, &n[2]);
+	st[3] = emu_state_save_mem_no_metadata(&emu, block, bn, &n[3]);
+	size_t max = emu_state_max_size(&emu, bn);
+	uint64_t t0, t2, v;
+	void* back = NULL;
+	const char* why = NULL;
+	if (!st[0] || !st[1] || !st[2] || !st[3]) why = "a state wasn't made";
+	else if (n[0] > max || n[1] > max || n[2] > max || n[3] > max) why = "a state is larger than emu_state_max_size";
+	else if (n[1] != n[3] || memcmp(st[1], st[3], n[1])) why = "two states without metadata a second apart differ";
+	else if (state_item(st[1], n[1], EXTDATA_META_TIME, &v) || state_item(st[1], n[1], EXTDATA_META_CREATOR, &v)) why = "a state without metadata has some";
+	else if (state_item(st[0], n[0], EXTDATA_META_TIME, &t0) != 8 || state_item(st[2], n[2], EXTDATA_META_TIME, &t2) != 8 || t2 < t0 + 1000000)
+		why = "emu_state_save_mem's states don't carry when they were made";
+	else if (!(back = emu_state_mem_get_extra(&emu, st[1], n[1], &en)) || en != bn || memcmp(back, block, bn) || !emu_state_load_mem(&emu, st[1], n[1]))
+		why = "a state without metadata didn't go through memory";
+	if (why) fprintf(stderr, "second-driver: line %d: %s\n", lineNo, why);
+	for (int i = 0; i < 4; ++i) free(st[i]);
+	free(block), free(back);
+	return !why;
+}
+
+/* GBADS_DRIVER_PENDING_CHECK: the block second_state_save gives right after a load is
+ * the loaded one (loaded, n bytes; NULL: none) */
+static bool pending_block_saved(const void* loaded, size_t n) {
+	size_t m = 0;
+	void* got = second_state_save(&m);
+	bool ok = m == n && (loaded ? got && !memcmp(got, loaded, n) : !got);
+	free(got);
+	return ok;
 }
 
 int main(int argc, char** argv) {
@@ -142,7 +241,10 @@ int main(int argc, char** argv) {
 	}
 	char line[1024];
 	int lineNo = 0, bad = 0;
-	bool roundTrip = getenv("GBADS_DRIVER_SERIALIZE") && atoi(getenv("GBADS_DRIVER_SERIALIZE"));
+	int serialize = getenv("GBADS_DRIVER_SERIALIZE") ? atoi(getenv("GBADS_DRIVER_SERIALIZE")) : 0;
+	bool metadataChecked = false;
+	bool loadMem = getenv("GBADS_DRIVER_LOAD_MEM") && atoi(getenv("GBADS_DRIVER_LOAD_MEM"));
+	bool pendingCheck = getenv("GBADS_DRIVER_PENDING_CHECK") && atoi(getenv("GBADS_DRIVER_PENDING_CHECK"));
 	while (fgets(line, sizeof(line), t)) {
 		++lineNo;
 		line[strcspn(line, "\n")] = 0;
@@ -154,18 +256,9 @@ int main(int argc, char** argv) {
 		if (!strcmp(line, "frame_start")) second_frame_start();
 		else if (sscanf(line, "run %x", &x) == 1) {
 			second_run_frame(x);
-			if (roundTrip) { /* (GBADS_DRIVER_SERIALIZE: the game's state saved and loaded back in memory after every frame) */
-				/* (with the second screen's block inside, as a core's retro_serialize keeps it:
-				 * it must come out of the bytes as it went in) */
-				size_t sn, bn = 0, en = 0;
-				void* block = second_state_save(&bn);
-				uint8_t* st = emu_state_save_mem(&emu, block, bn, &sn);
-				void* back = st ? emu_state_mem_get_extra(&emu, st, sn, &en) : NULL;
-				if (!st || (block && (en != bn || memcmp(back, block, bn))) || !emu_state_load_mem(&emu, st, sn)) {
-					fprintf(stderr, "second-driver: line %d: the state didn't go through memory\n", lineNo);
-					++bad;
-				}
-				free(st), free(block), free(back);
+			if (serialize && !state_through_memory(lineNo, serialize >= 2)) {
+				fprintf(stderr, "second-driver: line %d: the state didn't go through memory\n", lineNo);
+				++bad;
 			}
 		}
 		else if (sscanf(line, "step %d %llu", &s, &fr) == 2) sec.frame = fr, second_step(s); /* (the frame count is the host's) */
@@ -174,9 +267,12 @@ int main(int argc, char** argv) {
 		else if (sscanf(line, "loaded %259s %259s %zu", a, b, &n) == 3) {
 			/* (the file the app loaded, loaded the same way; else the snapshot) */
 			bool ok;
+			void* mem = NULL;
+			size_t mn = 0;
 			if (strstr(a, ".ss")) {
 				snprintf(path, sizeof(path), "%s/%s", traceDir, a);
-				ok = emu_state_load_file(&emu, path);
+				if (loadMem && emu_state_file_kind(&emu, path, NULL) == STATE_FILE_MGBA) mem = read_file(NULL, path, &mn);
+				ok = mem ? emu_state_load_mem(&emu, mem, mn) : emu_state_load_file(&emu, path);
 			} else {
 				size_t sn;
 				void* st = read_file(traceDir, a, &sn);
@@ -187,9 +283,19 @@ int main(int argc, char** argv) {
 				fprintf(stderr, "second-driver: line %d: the state %s didn't load\n", lineNo, a);
 				++bad;
 			}
-			if (ok && strstr(a, ".ss")) second_trace_state_file(path); /* (as the app's state_load does) */
+			if (ok && mem) second_trace_state_mem(mem, mn); /* (as a core's retro_unserialize will) */
+			else if (ok && strstr(a, ".ss")) second_trace_state_file(path); /* (as the app's state_load does) */
+			free(mem);
 			uint8_t* block = strcmp(b, "-") ? read_file(traceDir, b, NULL) : NULL;
-			second_state_loaded(block, block ? n : 0); /* (taken over) */
+			size_t bn = block ? n : 0;
+			void* kept = pendingCheck && block ? malloc(bn) : NULL;
+			if (kept) memcpy(kept, block, bn);
+			second_state_loaded(block, bn); /* (taken over) */
+			if (pendingCheck && !pending_block_saved(kept, bn)) {
+				fprintf(stderr, "second-driver: line %d: a state saved before the next frame doesn't hold the loaded block\n", lineNo);
+				++bad;
+			}
+			free(kept);
 		} else if (sscanf(line, "open %4s %d %259s %zu", a, &s, b, &n) == 4) {
 			if (!strcmp(a, "-")) a[0] = 0; /* (a Game Boy game: no code) */
 			size_t cn;
@@ -202,7 +308,10 @@ int main(int argc, char** argv) {
 			free(c);
 			second_open(romPath, a, s);
 		} else if (!strcmp(line, "drop")) second_drop();
-		else if (!strcmp(line, "close")) second_close();
+		else if (!strcmp(line, "close")) {
+			if (serialize >= 2 && !metadataChecked) metadataChecked = true, bad += !states_without_metadata(lineNo);
+			second_close();
+		}
 		else if (!strcmp(line, "game_start")) second_game_start();
 		else if (!strcmp(line, "toggle_press")) toggle_press();
 		else if (!strcmp(line, "restarted")) emu_reset(&emu), second_restarted(); /* (the app reset the game, then second_jump: traced before this) */
@@ -215,6 +324,7 @@ int main(int argc, char** argv) {
 		}
 	}
 	fclose(t);
+	if (serialize >= 2 && !metadataChecked) bad += !states_without_metadata(lineNo); /* (a trace with no close) */
 	emu_close(&emu);
 	free(logoPx);
 	printf("second-driver: %d lines replayed%s\n", lineNo, bad ? " (with errors)" : "");

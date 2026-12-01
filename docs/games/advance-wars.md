@@ -40,4 +40,4 @@ The Battle Intel is opened with SELECT > Intel > Status, wherever Status is in t
 
 ## Known issues
 
-Known issue (won't fix): in Field Training the tutorial blocks SELECT and START, so the panels can't be brought up: the second screen keeps the logo. That's the game's tutorial doing what it does on one screen, so it stays as it is.
+Known issue (won't fix): in Field Training the tutorial blocks R (which opens the unit intel), SELECT and START, so the panels can't be brought up: the second screen keeps the logo. That's the game's tutorial doing what it does on one screen, so it stays as it is.

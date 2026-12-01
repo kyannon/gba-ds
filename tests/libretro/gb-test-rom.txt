@@ -1,0 +1,10 @@
+# make core-check's input script (Makefile): libretro-host plays it on
+# tools/make_gb_test_rom.py's ROMs, which invert the palette and move the
+# picture down while A is held
+100 A
+120 SHOT:a-held.bmp
+200 -
+300 SHOT:a-let-go.bmp
+400 RESET
+500 SHOT:after-reset.bmp
+600 QUIT
