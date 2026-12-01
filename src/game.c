@@ -3340,7 +3340,7 @@ static void fb_load(void) {
 }
 
 /* the GBA keys the face buttons give the game (the GBA layout) */
-static uint32_t fb_keys(bool faces) {
+static uint32_t fb_keys_in(const bool* now, bool faces) {
 	static const uint32_t key[FG_COUNT] = { K_A, K_B, K_L, K_R, K_UP, K_DOWN, K_LEFT, K_RIGHT, K_START, K_SELECT, K_A, K_B, 0 };
 	/* Turbo A / B (#55): the key goes down and up turbo_rate times a second (60 frames a second) */
 	int period = SDL_clamp(60 / SDL_max(1, cfg->turboRate), 2, 12);
@@ -3350,9 +3350,10 @@ static uint32_t fb_keys(bool faces) {
 	uint32_t keys = 0;
 	/* faces only, or the shoulders and the D-pad (only = false) */
 	for (int i = faces ? 0 : FB_FACES; i < (faces ? FB_FACES : FB_COUNT); ++i)
-		if (HELD(phys[i]) && (fbMap[i] != FG_TURBO_A && fbMap[i] != FG_TURBO_B ? true : turboOn)) keys |= key[fbMap[i]];
+		if (now[phys[i]] && !suppress[phys[i]] && (fbMap[i] != FG_TURBO_A && fbMap[i] != FG_TURBO_B ? true : turboOn)) keys |= key[fbMap[i]];
 	return keys;
 }
+
 
 static const char* scale_label(const char* scale) {
 	return !strcmp(scale, "fit")       ? N_("Scale: Full Width"):
@@ -5062,6 +5063,66 @@ static double audioSpeed = 1.0; /* emulated time per real time */
  * break and the game doesn't fall behind. Not run: RetroAchievements'
  * frame check (main thread only), the rewind buffer's states, the map's
  * room checks; those carry on with the next frame. keep_sound = 0: off. */
+/* The GBA keys for the buttons in now[] (the loop's btnNow, or the keeper's
+ * live read while a present is held up: issue #36). Pulses (the hotkey tapped
+ * alone, the menu combo) are added by the loop. */
+#define HELD_IN(b) (now[b] && !suppress[b])
+static uint32_t build_keys(const bool* now, int modBtn, bool modIsGame, bool ffMod, int comboHold) {
+	uint32_t keys = 0;
+	if (!now[modBtn] || modIsGame || ffMod) {
+		/* the SNES layout only where it applies (Super Mario Advance 2: in
+		 * a level; on the world map R switches Mario and Luigi, and only A
+		 * enters a level) */
+		bool snes = ctl_four() && ctl_snes() && snesHere;
+		if (snes) {
+			/* by position, as the profile says (Super Mario Advance 2: B
+			 * bottom jumps, Y left runs, A right and X top spin jump) */
+			const typeof(ctlProf->controls.snes)* sn = &ctlProf->controls.snes;
+			int right = cfg->abSwap ? B_B : B_A, bottom = cfg->abSwap ? B_A : B_B;
+			if (HELD_IN(right)) keys |= sn->right;
+			if (HELD_IN(bottom)) keys |= sn->bottom;
+			if (HELD_IN(B_X)) keys |= sn->top;
+			if (HELD_IN(B_Y)) keys |= sn->left;
+		} else if (ctl_four() && !ctl_snes()) {
+			/* by position: top A, bottom B, left L, right R (on the RG DS
+			 * the top face button arrives as X, the left one as Y) */
+			int right = cfg->abSwap ? B_B : B_A, bottom = cfg->abSwap ? B_A : B_B;
+			if (HELD_IN(B_X)) keys |= K_A;
+			if (HELD_IN(bottom)) keys |= K_B;
+			if (HELD_IN(B_Y)) keys |= K_L;
+			if (HELD_IN(right)) keys |= K_R;
+		} else {
+			keys |= fb_keys_in(now, true); /* the player's choices (GEN-10), else ab_swap's */
+		}
+		if (HELD_IN(B_START) && modBtn != B_START && comboHold != B_START) keys |= K_START;
+		if (HELD_IN(B_SELECT) && modBtn != B_SELECT && comboHold != B_SELECT) keys |= K_SELECT;
+		if (snes) {
+			/* both shoulders are GBA L, panning the camera their own way */
+			if (HELD_IN(B_L)) keys |= K_L | KX_PAN_L;
+			else if (HELD_IN(B_R)) keys |= K_L | KX_PAN_R;
+		} else {
+			keys |= fb_keys_in(now, false); /* L, R and the D-pad, as chosen (GEN-10) */
+			static bool told;
+			if (!told && ctl_four() && ctl_snes() && (HELD_IN(B_L) || HELD_IN(B_R))) {
+				told = true; /* (for reports: once) */
+				fprintf(stderr, "controls: SNES chosen, but the GBA layout here (game mode %02x, paused %02x)\n",
+				        emu_read8(&emu, ctlProf->controls.snes.when[0].addr), emu_read8(&emu, ctlProf->controls.snes.when[2].addr));
+			}
+		}
+		if (snes) {
+			if (HELD_IN(B_UP)) keys |= K_UP;
+			if (HELD_IN(B_DOWN)) keys |= K_DOWN;
+			if (HELD_IN(B_LEFT)) keys |= K_LEFT;
+			if (HELD_IN(B_RIGHT)) keys |= K_RIGHT;
+		}
+	}
+	return keys;
+}
+#undef HELD_IN
+
+/* how long a held-up present may go on with the game running unseen */
+#define KEEPER_CAP_S 0.25
+
 #ifndef __wasi__
 static struct {
 	pthread_t thread;
@@ -5070,6 +5131,11 @@ static struct {
 	bool started, quit, armed, running;
 	Uint64 armedAt;
 	uint32_t keys;
+	/* (issue #36) the buttons are read live for each frame the keeper runs,
+	 * through build_keys with the loop's hotkey state as it was when armed */
+	int modBtn, comboHold;
+	bool modIsGame, ffMod;
+	unsigned capped;   /* presents held up past KEEPER_CAP_S: the game waited from there */
 	int ran;      /* frames run while armed */
 	int ahead;    /* frames already emulated ahead when armed (the frame buffer's) */
 	double ms;    /* how long the present took, as the keeper saw it */
@@ -5117,10 +5183,19 @@ static void* keeper_worker(void* arg) {
 		if (keeper.quit) break;
 		Uint64 t0 = keeper.armedAt;
 		int n = 0;
+		bool capNoted = false;
 		while (keeper.armed && !keeper.quit) {
 			/* the first frame once the present has taken 1.5 frames (one more if the
 			 * frame buffer's worker already ran the next), then one a frame */
 			double due = (1.5 + keeper.ahead + n) * frameSec, now = (double) (SDL_GetPerformanceCounter() - t0) / freq;
+			if (due > KEEPER_CAP_S) {
+				/* held up past the cap: the game waits for the screen rather
+				 * than play on unseen (issue #36: flippers missed in half a
+				 * second of play nobody could see) */
+				if (!capNoted) ++keeper.capped, capNoted = true;
+				pthread_cond_wait(&keeper.cond, &keeper.lock);
+				continue;
+			}
 			if (now < due) {
 				struct timespec ts;
 				clock_gettime(CLOCK_REALTIME, &ts);
@@ -5132,7 +5207,15 @@ static void* keeper_worker(void* arg) {
 			}
 			keeper.running = true;
 			uint32_t keys = keeper.keys;
+			const int modBtn = keeper.modBtn, comboHold = keeper.comboHold;
+			const bool modIsGame = keeper.modIsGame, ffMod = keeper.ffMod;
 			pthread_mutex_unlock(&keeper.lock);
+			{
+				/* the buttons as they are now, not as they were when the present began */
+				bool btns[B_COUNT];
+				ui_peek_buttons(btns);
+				keys = build_keys(btns, modBtn, modIsGame, ffMod, comboHold);
+			}
 			/* (a frame the frame buffer's worker is running comes first) */
 			pthread_mutex_lock(&ahead.lock);
 			while (ahead.busy) pthread_cond_wait(&ahead.cond, &ahead.lock);
@@ -5151,7 +5234,7 @@ static void* keeper_worker(void* arg) {
 }
 
 /* Before a present: the keeper may run frames until keeper_disarm. */
-static void keeper_arm(uint32_t keys, SDL_AudioDeviceID audio, int outRate, int maxQueued, int ahead) {
+static void keeper_arm(uint32_t keys, SDL_AudioDeviceID audio, int outRate, int maxQueued, int ahead, int modBtn, bool modIsGame, bool ffMod, int comboHold) {
 	pthread_mutex_lock(&keeper.lock);
 	if (!keeper.started) {
 		keeper.quit = false;
@@ -5159,6 +5242,7 @@ static void keeper_arm(uint32_t keys, SDL_AudioDeviceID audio, int outRate, int 
 	}
 	if (keeper.started) {
 		keeper.keys = keys;
+		keeper.modBtn = modBtn, keeper.modIsGame = modIsGame, keeper.ffMod = ffMod, keeper.comboHold = comboHold;
 		keeper.audio = audio, keeper.outRate = outRate, keeper.maxQueued = maxQueued;
 		keeper.armedAt = SDL_GetPerformanceCounter();
 		keeper.ran = 0;
@@ -5194,8 +5278,8 @@ static void keeper_stop(void) {
 	keeper.conv = NULL, keeper.convFrom = 0;
 }
 #else
-static void keeper_arm(uint32_t keys, SDL_AudioDeviceID audio, int outRate, int maxQueued, int ahead) {
-	(void) keys, (void) audio, (void) outRate, (void) maxQueued, (void) ahead;
+static void keeper_arm(uint32_t keys, SDL_AudioDeviceID audio, int outRate, int maxQueued, int ahead, int modBtn, bool modIsGame, bool ffMod, int comboHold) {
+	(void) keys, (void) audio, (void) outRate, (void) maxQueued, (void) ahead, (void) modBtn, (void) modIsGame, (void) ffMod, (void) comboHold;
 }
 static int keeper_disarm(void) { return 0; }
 static void keeper_stop(void) {}
@@ -6170,6 +6254,8 @@ static void logo_refresh(void) {
 typedef struct {
 	int audioMs;                /* the sound delay in use: the setting, raised a step when the sound keeps running dry (audio_auto; only for this run, the setting is left alone) */
 	int targetQueued;           /* the queue's target, in sample frames */
+	int baseMs;                 /* the setting's delay: a raised one comes back down to it (issue #36) */
+	uint64_t lastDry;           /* the frame the sound last ran dry */
 	uint64_t quietUntil;        /* no dry-queue counting before this frame: the sound was being started again (a menu, a rewind) */
 	uint64_t dryWindowStart;
 	int dryQueueBefore, dryEvents;
@@ -6189,7 +6275,7 @@ typedef struct {
 	bool autoRaise;             /* cfg->audioAuto */
 } HealthFrame;
 static void health_init(Health* h, int audioLatencyMs, int freq) {
-	*h = (Health) { .audioMs = audioLatencyMs, .targetQueued = freq * audioLatencyMs / 1000, .dryQueueBefore = 1,
+	*h = (Health) { .audioMs = audioLatencyMs, .baseMs = audioLatencyMs, .targetQueued = freq * audioLatencyMs / 1000, .dryQueueBefore = 1,
 		            .queueLo = 1 << 30, .queueHi = -1, .preemptT0 = thread_preemptions(), .windowT0 = SDL_GetPerformanceCounter() };
 	/* (the file-wide counts the reports read start again too: a game closed
 	 * before its first report left its stalls and times in them) */
@@ -6213,6 +6299,7 @@ static void health_frame(Health* h, const HealthFrame* in) {
 	if (ff || rewinding || dropAudio) h->quietUntil = frameNow + 150;
 	if (audio && in->autoRaise && frameNow > 120 && frameNow >= h->quietUntil) {
 		if (queuedNow == 0 && h->dryQueueBefore > 0) {
+			h->lastDry = frameNow;
 			if (!h->dryEvents || frameNow - h->dryWindowStart > 600) h->dryWindowStart = frameNow, h->dryEvents = 0;
 			if (++h->dryEvents >= 3) {
 				static const int steps[] = { 32, 64, 96, 128, 192 };
@@ -6232,6 +6319,20 @@ static void health_frame(Health* h, const HealthFrame* in) {
 			}
 		}
 		h->dryQueueBefore = queuedNow;
+		/* A raised delay comes back down a step after a minute with the sound
+		 * never running dry (issue #36: one bad moment on GammaOS left the sound
+		 * 150 ms late for the rest of the game) */
+		if (h->audioMs > h->baseMs && frameNow - SDL_max(h->lastDry, h->quietUntil) > 3600) {
+			static const int steps[] = { 32, 64, 96, 128, 192 };
+			int to = h->baseMs;
+			for (size_t k = 0; k < sizeof(steps) / sizeof(steps[0]); ++k)
+				if (steps[k] < h->audioMs && steps[k] > to) to = steps[k];
+			fprintf(stderr, "frame %llu: the sound hasn't run dry for a minute: sound delay lowered from %d to %d ms\n",
+			        (unsigned long long) frameNow, h->audioMs, to);
+			h->audioMs = to;
+			h->targetQueued = in->freq * h->audioMs / 1000;
+			h->lastDry = frameNow; /* (another minute before the next step) */
+		}
 	} else {
 		h->dryQueueBefore = 1;
 	}
@@ -6266,6 +6367,10 @@ static void health_frame(Health* h, const HealthFrame* in) {
 			if (stallCount) fprintf(stderr, "; %d stall(s) over %d ms, the longest %.0f ms", stallCount, STALL_MS, stallWorst);
 			if (h->dropped) fprintf(stderr, "; sound thrown away on %d frame(s) (queue too long)", h->dropped);
 			if (keptTotal) fprintf(stderr, "; %u frame(s) run while the screen held a frame up", keptTotal);
+#ifndef __wasi__
+			if (keeper.capped) fprintf(stderr, "; %u hold(s) past %.2f s: the game waited for the screen", keeper.capped, KEEPER_CAP_S);
+			keeper.capped = 0;
+#endif
 			fputc('\n', stderr);
 		}
 		h->underruns = h->slow = h->captureBusy = h->dropped = h->frames = h->emuFrames = 0;
@@ -6667,6 +6772,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	android_pin_game_thread();
 #endif
 	trace("game: loaded, entering the loop (%.0f ms since loading began; the map's first capture and logo may still be running)", trace_ms() - traceGameT0);
+	trace_memory("game loaded");
 	trace_phase("game");
 	const char* tracePh = "game";
 	while (!done) {
@@ -7402,53 +7508,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (hkBtn[i] >= 0 && btnNow[hkBtn[i]]) suppress[hkBtn[i]] = true;
 			}
 		}
-		if (!btnNow[modBtn] || modIsGame || ffMod) {
-			/* the SNES layout only where it applies (Super Mario Advance 2: in
-			 * a level; on the world map R switches Mario and Luigi, and only A
-			 * enters a level) */
-			bool snes = ctl_four() && ctl_snes() && snesHere;
-			if (snes) {
-				/* by position, as the profile says (Super Mario Advance 2: B
-				 * bottom jumps, Y left runs, A right and X top spin jump) */
-				const typeof(ctlProf->controls.snes)* sn = &ctlProf->controls.snes;
-				int right = cfg->abSwap ? B_B : B_A, bottom = cfg->abSwap ? B_A : B_B;
-				if (HELD(right)) keys |= sn->right;
-				if (HELD(bottom)) keys |= sn->bottom;
-				if (HELD(B_X)) keys |= sn->top;
-				if (HELD(B_Y)) keys |= sn->left;
-			} else if (ctl_four() && !ctl_snes()) {
-				/* by position: top A, bottom B, left L, right R (on the RG DS
-				 * the top face button arrives as X, the left one as Y) */
-				int right = cfg->abSwap ? B_B : B_A, bottom = cfg->abSwap ? B_A : B_B;
-				if (HELD(B_X)) keys |= K_A;
-				if (HELD(bottom)) keys |= K_B;
-				if (HELD(B_Y)) keys |= K_L;
-				if (HELD(right)) keys |= K_R;
-			} else {
-				keys |= fb_keys(true); /* the player's choices (GEN-10), else ab_swap's */
-			}
-			if (HELD(B_START) && modBtn != B_START && comboHold != B_START) keys |= K_START;
-			if (HELD(B_SELECT) && modBtn != B_SELECT && comboHold != B_SELECT) keys |= K_SELECT;
-			if (snes) {
-				/* both shoulders are GBA L, panning the camera their own way */
-				if (HELD(B_L)) keys |= K_L | KX_PAN_L;
-				else if (HELD(B_R)) keys |= K_L | KX_PAN_R;
-			} else {
-				keys |= fb_keys(false); /* L, R and the D-pad, as chosen (GEN-10) */
-				static bool told;
-				if (!told && ctl_four() && ctl_snes() && (HELD(B_L) || HELD(B_R))) {
-					told = true; /* (for reports: once) */
-					fprintf(stderr, "controls: SNES chosen, but the GBA layout here (game mode %02x, paused %02x)\n",
-					        emu_read8(&emu, ctlProf->controls.snes.when[0].addr), emu_read8(&emu, ctlProf->controls.snes.when[2].addr));
-				}
-			}
-			if (snes) {
-				if (HELD(B_UP)) keys |= K_UP;
-				if (HELD(B_DOWN)) keys |= K_DOWN;
-				if (HELD(B_LEFT)) keys |= K_LEFT;
-				if (HELD(B_RIGHT)) keys |= K_RIGHT;
-			}
-		}
+		keys |= build_keys(btnNow, modBtn, modIsGame, ffMod, comboHold);
 		if (modPulse > 0) keys |= modBtn == B_START ? K_START : K_SELECT, --modPulse;
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
@@ -7665,7 +7725,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			/* (the keeper: the game and its sound go on if this is held up; not
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
-			if (keep) keeper_arm(keys, audio, want.freq, hl.targetQueued * 3, aheadInFlight ? 1 : 0);
+			if (keep) keeper_arm(keys, audio, want.freq, hl.targetQueued * 3, aheadInFlight ? 1 : 0, modBtn, modIsGame, ffMod, comboHold);
 			double trD1 = trace_ms();
 			TRACE_ADD("loop.draw_calls", trD1 - trD0); /* drawing the pictures (before the buffers are shown) */
 			ui_present();
@@ -7776,6 +7836,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (next < now - 4 * frameSec) next = now;
 		if (noPace) next = now; /* benchmarking: run as fast as possible */
 #ifdef __ANDROID__
+		android_perf_ui(menuOpen); /* (a press in the menu asks for full speed: issue #36) */
 		android_perf_report((int64_t) ((SDL_GetPerformanceCounter() - workT0) * 1e9 / freq));
 #endif
 		double wait = next - now;

@@ -51,6 +51,8 @@ void trace_add(int id, double value);
  * device and system facts that matter, then the sampler thread */
 void trace_start(void);
 void trace_snapshot(const char* why);
+/* what the process's memory is made of (/proc/self/smaps, summed, the biggest) */
+void trace_memory(const char* why);
 
 #else
 
@@ -67,6 +69,7 @@ static inline int trace_stat(const char* n) { (void) n; return -1; }
 static inline void trace_add(int id, double v) { (void) id; (void) v; }
 static inline void trace_start(void) {}
 static inline void trace_snapshot(const char* why) { (void) why; }
+static inline void trace_memory(const char* why) { (void) why; }
 
 #endif
 #endif

@@ -554,8 +554,91 @@ static void* sampler_main(void* arg) {
 			stats_report();
 			lastStats = now;
 		}
+		{
+			static double lastMem;
+			if (now - lastMem >= 10000.0) {
+				trace_memory("every 10 s");
+				lastMem = now;
+			}
+		}
 	}
 	return NULL;
+}
+
+/* ---------------------------------------------------------------- memory map
+ * What the process's memory is made of (issue #36: on GammaOS's 950 MB more of
+ * GBA DS sat in swap than in memory, and its freezes came as the system pushed
+ * more out): /proc/self/smaps, summed by what each mapping is (a file's base
+ * name, an [anon:...] name, the GPU's device), the biggest by resident + swap. */
+typedef struct {
+	char name[64];
+	long rss, swap, anon, pss; /* KB */
+} MemGroup;
+#define MEMG_MAX 160
+static int memg_cmp(const void* a, const void* b) {
+	const MemGroup *x = a, *y = b;
+	long u = x->rss + x->swap, v = y->rss + y->swap;
+	return u < v ? 1 : u > v ? -1 : 0;
+}
+void trace_memory(const char* why) {
+	if (!traceOn) return;
+	FILE* f = fopen("/proc/self/smaps", "r");
+	if (!f) {
+		trace("memory (%s): /proc/self/smaps can't be read (%s)", why, errname());
+		return;
+	}
+	static MemGroup g[MEMG_MAX];
+	int ng = 0, cur = -1;
+	long tRss = 0, tSwap = 0, tAnon = 0, tFile = 0, tPss = 0;
+	char line[512];
+	while (fgets(line, sizeof(line), f)) {
+		unsigned long lo, hi;
+		char perms[8];
+		int off = 0;
+		if (sscanf(line, "%lx-%lx %7s %*s %*s %*s%n", &lo, &hi, perms, &off) == 3 && off > 0) {
+			const char* nm = line + off;
+			while (*nm == ' ' || *nm == '\t') ++nm;
+			char key[64];
+			size_t len = strcspn(nm, "\n");
+			if (!len) snprintf(key, sizeof(key), "[anon]");
+			else if (*nm == '/') {
+				const char* base = strrchr(nm, '/') + 1;
+				int bl = (int) strcspn(base, "\n");
+				/* (the GPU's device, a ROM, the app's own library: by their base name) */
+				snprintf(key, sizeof(key), "%.*s", bl < 60 ? bl : 60, base);
+			} else snprintf(key, sizeof(key), "%.*s", (int) (len < 60 ? len : 60), nm);
+			/* scudo / malloc arenas and Java heaps by their family, not each region */
+			if (!strncmp(key, "[anon:scudo:", 12)) snprintf(key, sizeof(key), "[anon:scudo]");
+			else if (!strncmp(key, "[anon:dalvik-", 13)) snprintf(key, sizeof(key), "[anon:dalvik]");
+			else if (!strncmp(key, "[anon:stack_and_tls", 19)) snprintf(key, sizeof(key), "[thread stacks]");
+			cur = -1;
+			for (int i = 0; i < ng; ++i)
+				if (!strcmp(g[i].name, key)) { cur = i; break; }
+			if (cur < 0 && ng < MEMG_MAX) {
+				cur = ng++;
+				memset(&g[cur], 0, sizeof(g[cur]));
+				snprintf(g[cur].name, sizeof(g[cur].name), "%s", key);
+			}
+			continue;
+		}
+		long kb;
+		if (cur < 0) continue;
+		if (sscanf(line, "Rss: %ld kB", &kb) == 1) g[cur].rss += kb, tRss += kb;
+		else if (sscanf(line, "Pss: %ld kB", &kb) == 1) g[cur].pss += kb, tPss += kb;
+		else if (sscanf(line, "Swap: %ld kB", &kb) == 1) g[cur].swap += kb, tSwap += kb;
+		else if (sscanf(line, "Anonymous: %ld kB", &kb) == 1) g[cur].anon += kb, tAnon += kb;
+	}
+	fclose(f);
+	tFile = tRss - tAnon;
+	qsort(g, (size_t) ng, sizeof(g[0]), memg_cmp);
+	char out[1400];
+	int n = snprintf(out, sizeof(out), "memory (%s): resident %ld MB (anonymous %ld, files %ld; own share %ld), swapped %ld MB | biggest:",
+	                 why, tRss / 1024, tAnon / 1024, tFile / 1024, tPss / 1024, tSwap / 1024);
+	for (int i = 0; i < ng && i < 14 && n < (int) sizeof(out) - 120; ++i) {
+		if (g[i].rss + g[i].swap < 512) break;
+		n += snprintf(out + n, sizeof(out) - (size_t) n, " %s %.1f+%.1f;", g[i].name, g[i].rss / 1024.0, g[i].swap / 1024.0);
+	}
+	trace("%s (MB resident+swapped)", out);
 }
 
 void trace_start(void) {

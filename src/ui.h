@@ -104,6 +104,7 @@ void ui_on_background(void (*fn)(void));
 void ui_on_foreground(void (*fn)(void));
 bool ui_next_pointer(Pointer* p);
 void ui_read_buttons(void);
+void ui_peek_buttons(bool* now); /* (another thread: the buttons now, nothing consumed) */
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);

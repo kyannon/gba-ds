@@ -3701,11 +3701,74 @@ void library_language_ask(Config* cfg) {
 	ui_read_buttons();
 }
 
+#ifdef __ANDROID__
+/* GammaOS without Dual-Stack Display for GBA DS: its Control Center takes the
+ * second screen. Said once (issue #36), with how to turn it on; a file in the
+ * states folder says it was. */
+static void gammaos_note(Config* cfg) {
+	char mark[1100];
+	snprintf(mark, sizeof(mark), "%s/gammaos-dualstack-noted", cfg->stateDir);
+	int ds = android_gammaos_dualstack();
+	if (ds != 0) return;
+	FILE* f = fopen(mark, "r");
+	if (f) {
+		fclose(f);
+		return;
+	}
+	bool waitRelease = true;
+	Uint32 releasedAt = 0, shownAt = SDL_GetTicks();
+	for (;;) {
+		if (!ui_events()) return;
+		ui_tick();
+		ui_read_buttons();
+		Uint32 now = SDL_GetTicks();
+		bool go = false;
+		Pointer pt;
+		while (ui_next_pointer(&pt))
+			if (pt.kind == 1 && now - shownAt > 500) go = true;
+		if (waitRelease) {
+			bool any = false;
+			for (int b = 0; b < B_COUNT; ++b) any |= btnNow[b];
+			if (any) releasedAt = 0;
+			else if (!releasedAt) releasedAt = now;
+			if (releasedAt && now - releasedAt > 150) waitRelease = false;
+		} else if (btn_pressed(B_A) || btn_pressed(B_B) || btn_pressed(B_START)) go = true;
+		if (go) break;
+		ui_clear();
+		for (int scr = 0; scr < nScreens; ++scr) {
+			SDL_Rect r = screens[scr].rect;
+			float px = ui_px(scr);
+			int w = r.w * 8 / 10;
+			ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+			ui_label(scr, r.w / 2, r.h / 2 - px * 34, px * 6, tr("Turn on Dual-Stack Display"), C_TEXT);
+			ui_font_wrap(scr, TF_BODY, (r.w - w) / 2, r.h / 2 - px * 20, w, (int) (px * 4),
+			             tr("GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. "
+			                "Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."), C_DIM);
+			ui_label(scr, r.w / 2, r.h / 2 + px * 30, px * 4, tr("A: OK"), C_TEXT);
+		}
+		ui_present();
+		SDL_Delay(15);
+	}
+	mkdirs(cfg->stateDir);
+	f = fopen(mark, "w");
+	if (f) fclose(f);
+	fprintf(stderr, "GammaOS: the Dual-Stack Display note shown (once: %s)\n", mark);
+	ui_read_buttons();
+	ui_read_buttons();
+}
+#endif
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
+#ifdef __ANDROID__
+	android_perf_ui(true); /* (a press here asks for full speed: issue #36) */
+#endif
 	double tLib = trace_ms();
 	trace("library: opening the game list");
 	path_size(cfg->romPath); /* (the preview's room for the ROM path, GEN-21) */
 	if (!cfg->languageAsked) library_language_ask(cfg); /* (a first install, issue #92) */
+#ifdef __ANDROID__
+	gammaos_note(cfg);
+#endif
 	storage_check(cfg);
 	sortMode = !strcmp(cfg->librarySort, "recent") ? 1 : 0;
 	barFocus = false;

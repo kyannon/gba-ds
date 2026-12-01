@@ -837,6 +837,12 @@ Player-facing Android changes since the last release, for the main session
 to move into CHANGELOG.md and the release notes (see CLAUDE.md, "More than
 one session"). Empty after each release.
 
+Issue #36 (GammaOS on the RG DS / RG DS Plus; branch `issue-36-gammaos-trace`, not merged yet), for the changelog:
+- Fixes: when the system holds up the screen for a moment (GammaOS short of memory), the game now reads the buttons as they are instead of as they were when it began, every press reaches the game even if let go of within a frame, and the game waits after a quarter of a second instead of playing on unseen.
+- Fixes: a sound delay raised because the sound broke up comes back down a step after a minute without dropouts, instead of staying raised for the rest of the game.
+- Fixes: the game list and menus answer faster on systems that lower the CPU clock when little is happening (GammaOS): a button press or touch there asks for full speed for half a second.
+- New: on GammaOS, if Dual-Stack Display isn't on for GBA DS (so the Control Center takes the second screen), the game list says once how to turn it on.
+
 Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6.1.1 Changes. Notes for sessions: `openSecondScreen` logs every display to launch.log and picks the display with FLAG_PRESENTATION, then one that is STATE_ON, then the first that isn't the activity's. Displays were read once at start; a display added or taken away later is picked up since issue #90 (a restart with the new layout: see "Notes for sessions: second display hot-plug" below; its line is in CHANGELOG.md's v1.6.2 Fixes).
 
 ## Rotation, and Performance (issue #60, Nov 2026; in v1.5.5)
@@ -1018,6 +1024,13 @@ every 2 s then 5 s).
     off the CPU),
     `copies_running` / `copies_idle` (counts).
   - `mapcap` (capture ms, frames, called off), `logo.extract_ms`.
+- `memory (WHY):` at a game's start and every 10 s (`trace_memory`,
+  `/proc/self/smaps` summed): resident (anonymous, files, own share) and
+  swapped MB, then the biggest pieces by resident+swapped (a file by its base
+  name: the ROM, `libmain.so`, the GPU's `mali0`; `[anon:scudo]` the C heap,
+  `[anon:dalvik]` Java's, `[thread stacks]`). Added after GammaOS's logs showed
+  more of GBA DS in swap than in memory, with the freezes coming as the system
+  pushed more out.
 - Reading it: a frame that is slow with `cpu` ~ `run` is work; `run` >> `cpu`
   or a big `lag` is a thread kept off the CPU (look at `runnable`, the core
   busy %, and the clocks in `sys:`); `IN I/O WAIT` on the game thread is

@@ -327,6 +327,54 @@ void android_perf_report(int64_t workNs) {
 	if (hintSession && workNs > 0) hintReport(hintSession, workNs);
 }
 
+/* Menus and the game list (issue #36): little work a frame, so the system lets
+ * the clocks fall (GammaOS: to 408 MHz), and the first redraw after a press took
+ * 10-60 ms. A press or touch there reports frames of twice the target for about
+ * half a second, so the clocks are up while the screen answers it. */
+static bool perfUi;          /* a menu or the game list is up */
+static int boostLeft;        /* reads still boosted */
+void android_perf_ui(bool on) {
+	if (on && !hintSession) android_perf_init(PERF_UI_TARGET_NS); /* (the game list comes first: the session starts there) */
+	perfUi = on;
+}
+void android_perf_input(void) {
+	if (perfUi) boostLeft = 30;
+}
+void android_perf_tick(void) {
+	if (!perfUi || boostLeft <= 0) return;
+	--boostLeft;
+	if (hintSession && hintBaseNs > 0) hintReport(hintSession, hintBaseNs * 2);
+}
+
+/* ------------------------------------------------------------- GammaOS's Dual-Stack Display
+ * GammaOS (RG DS, RG DS Plus) gives an app both panels only when Dual-Stack
+ * Display is on for it, kept as the system property persist.gammaos.dualstack.pkgs
+ * (a comma-separated list of packages; DraStic is on it by default). An app can't
+ * set a persist. property, so GBA DS says so (library.c gammaos_note). */
+#define GBADS_PACKAGE "io.github.kyannon.gbads"
+static char dsPkgs[1024];
+static void ds_read(void* cookie, const char* name, const char* value, uint32_t serial) {
+	(void) cookie, (void) name, (void) serial;
+	snprintf(dsPkgs, sizeof(dsPkgs), "%s", value);
+}
+int android_gammaos_dualstack(void) {
+	char model[PROP_VALUE_MAX] = "";
+	__system_property_get("ro.product.model", model);
+	const prop_info* pi = __system_property_find("persist.gammaos.dualstack.pkgs");
+	dsPkgs[0] = 0;
+	if (pi) __system_property_read_callback(pi, ds_read, NULL);
+	bool gamma = pi || strstr(model, "GammaOS");
+	if (!gamma) return -1;
+	bool on = false;
+	for (const char* p = dsPkgs; *p;) {
+		size_t n = strcspn(p, ",");
+		if (n == strlen(GBADS_PACKAGE) && !strncmp(p, GBADS_PACKAGE, n)) on = true;
+		p += n + (p[n] == ',');
+	}
+	fprintf(stderr, "GammaOS: Dual-Stack Display %s for GBA DS (persist.gammaos.dualstack.pkgs = %s)\n", on ? "on" : "off", dsPkgs[0] ? dsPkgs : "(not set)");
+	return on ? 1 : 0;
+}
+
 /* ------------------------------------------------------------- HTTP (RetroAchievements, updates) */
 
 static jclass httpClass;

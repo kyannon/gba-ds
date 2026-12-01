@@ -76,6 +76,10 @@ static bool padUserMapped[8]; /* its mapping came from the button mapper (contro
 static char userGuids[16][40]; /* the controllers.txt GUIDs */
 static int nUserGuids;
 static SDL_Joystick* rawJoys[8];
+/* Controller buttons pressed since the last read (ui_read_buttons): a press let
+ * go of before the next frame still counts for one frame (issue #36: taps lost
+ * while the screen was held up) */
+static bool padTap[8][SDL_CONTROLLER_BUTTON_MAX];
 #ifdef __ANDROID__
 /* the sticks' presses seen as raw buttons 7 / 8 (L3 / R3): pressed since the
  * last read, and when (ui_read_buttons, the SDL_JOYBUTTON events) */
@@ -1118,6 +1122,9 @@ static int view_of_window(Uint32 id) {
 }
 
 static void queue_pointer(int kind, int view, float px, float py, bool normalized) {
+#ifdef __ANDROID__
+	if (kind == 1) android_perf_input();
+#endif
 	Pointer p = { kind, 0, 0, 0 };
 	int ts = ui_touch_screen();
 	if (normalized && !strcmp(cfg->touchMap, "screen")) {
@@ -1477,6 +1484,10 @@ bool ui_events(void) {
 				static int padLogged;
 				if (debug || padLogged++ < 8) fprintf(stderr, "controller button %s\n", SDL_GameControllerGetStringForButton(ev.cbutton.button));
 			}
+			for (int p = 0; p < 8; ++p) {
+				if (pads[p] && ev.cbutton.button < SDL_CONTROLLER_BUTTON_MAX &&
+				    SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pads[p])) == ev.cbutton.which) padTap[p][ev.cbutton.button] = true;
+			}
 			break;
 		case SDL_KEYDOWN: {
 			if (!ev.key.repeat) raw_push('k', -1, ev.key.keysym.scancode, 1);
@@ -1526,16 +1537,22 @@ bool ui_events(void) {
 	return !uiQuit;
 }
 
-void ui_read_buttons(void) {
-	memcpy(btnPrev, btnNow, sizeof(btnNow));
-	memset(btnNow, 0, sizeof(btnNow));
+/* The buttons as they are now, into now[] (B_COUNT). consume: a real read (the
+ * loop's), which takes the taps latched since the last one; a peek (another
+ * thread, while the loop is held up in a present) leaves them and the loop's
+ * own state alone. */
+static void read_buttons_into(bool* btnNow, bool consume) {
+	memset(btnNow, 0, sizeof(bool) * B_COUNT);
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
 		bool pb[SDL_CONTROLLER_BUTTON_MAX];
-		for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; ++b) pb[b] = SDL_GameControllerGetButton(gc, b);
+		for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; ++b) {
+			pb[b] = SDL_GameControllerGetButton(gc, b) || (consume && padTap[p][b]);
+			if (consume) padTap[p][b] = false;
+		}
 #ifdef __ANDROID__
 		if (!padUserMapped[p]) {
 			/* GammaOS reports the face buttons by their printed (Nintendo)
@@ -1587,7 +1604,7 @@ void ui_read_buttons(void) {
 		}
 	}
 #ifdef __ANDROID__
-	rawStickTap[0] = rawStickTap[1] = false;
+	if (consume) rawStickTap[0] = rawStickTap[1] = false;
 #endif
 	bool rawHome = false;
 	if (cfg->homeButton >= 0) {
@@ -1645,6 +1662,26 @@ void ui_read_buttons(void) {
 		if (webBtns & (1u << i)) btnNow[i] = true;
 #endif
 	}
+}
+
+void ui_read_buttons(void) {
+	memcpy(btnPrev, btnNow, sizeof(btnNow));
+	read_buttons_into(btnNow, true);
+#ifdef __ANDROID__
+	for (int b = 0; b < B_COUNT; ++b)
+		if (btnNow[b] && !btnPrev[b]) android_perf_input();
+	android_perf_tick();
+#endif
+}
+
+/* For a thread other than the loop's, while the loop is held up in a present
+ * (game.c's keeper): the controllers' buttons as they are this moment.
+ * SDL updates them as the system hands them over (Android: from its input
+ * thread), so they're current though the loop pumps no events meanwhile. */
+void ui_peek_buttons(bool* now) {
+	SDL_LockJoysticks();
+	read_buttons_into(now, false);
+	SDL_UnlockJoysticks();
 }
 
 /* ------------------------------------------------------------- drawing */
