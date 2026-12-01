@@ -644,22 +644,26 @@ static bool host_copy_environment(unsigned cmd, void* data) {
 
 /* ---- Video, audio, input */
 
-/* T4's views, at each frame: with --views on, the two screens' views
- * (docs/LIBRETRO.md, Frame layout) sent before it; off, one map with no
- * views before each core's first frame and none after */
+/* T4's views, at each frame: with --views on (and the core's gbads_views not
+ * disabled), the two screens' views (docs/LIBRETRO.md, Frame layout) sent
+ * before it; off, one map with no views before each core's first frame (or
+ * the first after gbads_views changed) and none after */
 static void host_check_views(void) {
 	static const struct retro_video_view two[2] = {
 		{ 0, 0, HOST_W, HOST_H / 2, 0, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
 		{ 0, HOST_H / 2, HOST_W, HOST_H / 2, 1, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
 	};
 	static unsigned callsBefore;
-	static bool told;
+	static bool told, wantedBefore = true;
 	const char* why = NULL;
+	HostOption* o = host_option("gbads_views");
+	bool want = opt.views && !(o && !strcmp(o->value, "disabled"));
+	if (want != wantedBefore) viewSeen[0] = viewSeen[1] = false, wantedBefore = want;
 	if (viewCalls != callsBefore && viewRefused) why = "the last SET_VIDEO_VIEWS refused";
-	else if (opt.views && viewCalls == callsBefore) why = "no SET_VIDEO_VIEWS before it";
-	else if (opt.views && (viewN != 2 || memcmp(viewMap, two, sizeof(two)))) why = "not the two screens' views";
-	else if (!opt.views && !viewSeen[inCopy] && (viewCalls - callsBefore != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
-	else if (!opt.views && viewSeen[inCopy] && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
+	else if (want && viewCalls == callsBefore) why = "no SET_VIDEO_VIEWS before it";
+	else if (want && (viewN != 2 || memcmp(viewMap, two, sizeof(two)))) why = "not the two screens' views";
+	else if (!want && !viewSeen[inCopy] && (viewCalls - callsBefore != 1 || viewN)) why = "not one SET_VIDEO_VIEWS with no views before it";
+	else if (!want && viewSeen[inCopy] && viewCalls != callsBefore) why = "a SET_VIDEO_VIEWS after the first frame";
 	callsBefore = viewCalls, viewSeen[inCopy] = true;
 	if (why && !told) told = true, host_fail("T4 views: frame %ld: %s", frameNo + 1, why);
 }

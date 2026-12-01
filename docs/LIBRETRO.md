@@ -71,7 +71,8 @@ exports only `retro_*` (`src/libretro.T`). Once the host's PIC build is there,
 execution phase are in no release yet.
 
 The core's options are Second Screen (`map`), Map Refresh (`mapInterval`),
-Screens (`swap`), Use BIOS File (the system folder's `gba_bios.bin`), Solar
+Screens (`swap`), Separate Screens (off: no views, the packed frame only; see
+below), Use BIOS File (the system folder's `gba_bios.bin`), Solar
 Sensor Level and Background Captures (off: `emu_set_sync_work(true)`); the
 two-screen views and the toggle stay off (`tallLive` 0, `toggle` 0). The
 module's folder (`stateDir`: the extracted logos, in its `logos/`) is the save
@@ -354,7 +355,10 @@ frame (the header asks for that: it covers state loads and run-ahead):
 Screen 0 is the frontend's primary screen, so it's the top half, the game's by
 default; `swap` moves the game to screen 1 the same way it moves it in the
 packed frame, and a frontend without views shows the packed frame as it is.
-Without `PRESENTS`, send a map with no views once, to clear it. Touch isn't
+Without `PRESENTS`, or with the Separate Screens option off, send a map with no
+views once, to clear it. (The option is there for a frontend whose views don't
+work: RetroArch 1.22.2 on ROCKNIX nightly, Dec 1, 2026, was closed by sway with
+an xdg_surface protocol error as it put the views up on the RG DS Plus.) Touch isn't
 needed: GBA games aren't played by touch, and the toggle is a button.
 
 ## What's left to `libretro.c`

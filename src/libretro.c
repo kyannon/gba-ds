@@ -118,7 +118,7 @@ static size_t cheatN;
 
 /* the options read again during the game, as last read */
 static struct {
-	bool map, swap;
+	bool map, swap, views;
 	int mapInterval, solar;
 } coreOpts;
 
@@ -313,7 +313,7 @@ static void core_views(void) {
 		{ 0, CORE_HALF, CORE_W, CORE_HALF, 1, RETRO_VIDEO_VIEW_EYE_NONE, 0.0f },
 	};
 	unsigned status = 0;
-	if (!envCb(RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS, &status)) status = 0;
+	if (!coreOpts.views || !envCb(RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS, &status)) status = 0;
 	if (status & RETRO_VIDEO_VIEWS_STATUS_PRESENTS) {
 		struct retro_video_views map = { .views = screens, .num_views = 2 };
 		envCb(RETRO_ENVIRONMENT_SET_VIDEO_VIEWS, &map);
@@ -720,6 +720,7 @@ static void core_options(bool atLoad) {
 	bool updated = false;
 	if (!atLoad && (!envCb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) || !updated)) return;
 	bool map = core_option_is("gbads_second_screen", "enabled"), swap = core_option_is("gbads_screens", "game_bottom");
+	bool views = !core_option_is("gbads_views", "disabled");
 	int mapInterval = atoi(core_option("gbads_map_refresh")), solar = atoi(core_option("gbads_solar_level"));
 	if (atLoad) {
 		const char* system = NULL;
@@ -735,7 +736,7 @@ static void core_options(bool atLoad) {
 		if (swap != coreOpts.swap) cfg.swap = swap;
 		if (solar != coreOpts.solar) emu_solar_level = solar;
 	}
-	coreOpts.map = map, coreOpts.swap = swap, coreOpts.mapInterval = mapInterval, coreOpts.solar = solar;
+	coreOpts.map = map, coreOpts.swap = swap, coreOpts.views = views, coreOpts.mapInterval = mapInterval, coreOpts.solar = solar;
 }
 
 /* the battery save (and a Game Boy cartridge's clock after it) to the game,
