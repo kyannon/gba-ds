@@ -98,20 +98,22 @@ jobs:
           if-no-files-found: error
 
       # The libretro core for RetroArch on Android (arm64-v8a), from the APK's
-      # mGBA build. Its own artifact, zipped as a release's
-      # gba_ds_libretro-vX.Y.Z-android-arm64.zip is (CLAUDE.md, Release).
+      # mGBA build, zipped as the release's gba_ds_libretro-vX.Y.Z-android-arm64.zip
+      # (scripts/package-libretro.sh; CLAUDE.md, Release): its own artifact,
+      # holding that zip as the APK's holds the APK.
       - name: libretro core
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME}"
           scripts/build-libretro.sh android 2>&1 | tail -n 20
           core=build/android-arm64-v8a/gba_ds_libretro_android.so
           [ -f "$core" ] || { echo "::error title=libretro core::$core wasn't built"; exit 1; }
-          mkdir -p dist/core
-          cp "$core" dist/core/
-          echo "::notice title=Android core SHA-256::$(cd dist/core && sha256sum gba_ds_libretro_android.so)"
+          out=$(scripts/package-libretro.sh android-arm64 "$core")
+          echo "$out"
+          echo "::notice title=Android core SHA-256::$(echo "$out" | grep gba_ds_libretro_android.so)"
+          echo "::notice title=Android core zip SHA-256::$(echo "$out" | grep -- '-android-arm64.zip$')"
 
       - uses: actions/upload-artifact@v4
         with:
           name: gba_ds_libretro-v${{ steps.v.outputs.version }}-android-arm64
-          path: dist/core/gba_ds_libretro_android.so
+          path: dist/gba_ds_libretro-*-android-arm64.zip
           if-no-files-found: error
