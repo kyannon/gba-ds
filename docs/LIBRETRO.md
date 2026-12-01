@@ -601,8 +601,8 @@ check runs it on the driver cases (docs/TESTING.md).
   RetroArch with mGBA's core too). Both screens stay in RetroArch's one window
   on the top panel: ROCKNIX's RetroArch (pinned at f726f0955a, Nov 6, 2026) is
   built without `HAVE_VIDEO_WINDOWS` (off by default outside Android then), so
-  it has no setting to put a screen on another display, and stock ROCKNIX
-  keeps the bottom panel off anyway (`dist/screens.sh` powers it on). With
+  it has no setting to put a screen on another display. (ROCKNIX nightly
+  keeps the bottom panel on during play, with its own touch menu there.) With
   views the two screens are laid out by its Settings > Video > Stereo 3D &
   Screens > Screen Layout; with Separate Screens off, the packed frame. Both
   screens on their own panels needs a RetroArch built with screen windows.
