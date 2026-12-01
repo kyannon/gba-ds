@@ -110,7 +110,7 @@ jobs:
           out=$(scripts/package-libretro.sh android-arm64 "$core")
           echo "$out"
           echo "::notice title=Android core SHA-256::$(echo "$out" | grep gba_ds_libretro_android.so)"
-          echo "::notice title=Android core zip SHA-256::$(echo "$out" | grep -- '-android-arm64.zip$')"
+          echo "::notice title=Android core zip SHA-256::$(echo "$out" | grep -E '^[0-9a-f]{64}  .*-android-arm64\.zip$')"
 
       - uses: actions/upload-artifact@v4
         with:
