@@ -92,7 +92,16 @@ when the app closes. Build without `LOG_URL` again
   Party, Muppet Pinball Mayhem): it runs up to three copies of the game a frame,
   far beyond a New 3DS (0.0.1-alpha ran out of memory opening it and froze).
   They play on the top screen with their logo on the bottom one, whatever
-  `pinball_live` says.
+  `pinball_live` says. DK: King of Swing's climbing view (another copy of the
+  game too) likewise.
+- Of what GBA DS 1.7 added: Game Boy and Game Boy Color games and the Super
+  Game Boy border (armGBA here runs GBA games only), widescreen patches (a
+  patched game plays in its 240 columns), the upscaling filters (OpenGL ES
+  programs: each draws as Sharp), cheat and widescreen-patch downloads, and
+  WarioWare: Twisted!'s tilt sensors (the game gets a gyro at rest).
+- Mario Pinball Land's counters placed as the game has them when paused, and
+  Cruis'n Velocity's HUD sprites given other tiles: armGBA draws the HUD's
+  picture from the game's own sprite table, so both are as the game has them.
 
 ## Memory
 
@@ -125,6 +134,17 @@ Castlevania: Circle of the Moon at 60 frames a second with its map on the
 bottom screen, save states and fast-forward. Pokémon Pinball froze on its table
 with 0.0.1-alpha; 0.0.2-alpha's fix (see "What isn't there") has been checked in
 Azahar, not yet on a console.
+
+After 0.0.7-alpha, GBA DS 1.7 and armGBA 2.1.1's core were merged in
+(2026-12-01; not released). That has only been built and run in Azahar: the
+language choice and game list, Mario Kart: Super Circuit into a race with its
+HUD and map on the bottom screen (2,100 frames at 55 to 59 frames a second),
+and the capture test with Pokemon Emerald (the hidden copy's menu on the
+bottom screen, the pause menu). On the desktop, Mario Kart's play script alone
+was run on libmgba and on armGBA drawn as the 3DS draws (`dualrun.py --runs
+mgba,armgba-3ds`): the HUD screens the same, the game screens a frame apart.
+The other 56 play scripts have NOT been run since the merge, and nothing of
+it has been on a console.
 
 0.0.7-alpha (2026-11-24: GBA DS 1.6.2-dev and armGBA-3DS 1.0, which is
 upstream armGBA 2.0's core) has not been on a console yet. On the desktop:
@@ -203,7 +223,8 @@ the console; Azahar's copies finish at once).
 
 ## armGBA
 
-`third_party/armgba` is armGBA-3DS 1.0: upstream armGBA 2.0's core, file for
+`third_party/armgba` is armGBA-3DS 1.0.1 with upstream armGBA 2.1.1 merged
+(ratherDashing/armGBA `3ds-release` at 8ec7523): upstream's core, file for
 file, with the 3DS port's `platform/3ds` on top (ratherDashing/armGBA). Everything
 below that GBA DS needs of the core is in upstream armGBA now.
 What GBA DS uses of it that other frontends don't:

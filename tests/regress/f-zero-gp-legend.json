@@ -1345,6 +1345,150 @@
      60
     ]
    ]
+  },
+  {
+   "id": "fz-us-cheats-libretro",
+   "rom": "BFZE",
+   "state": "f-zero-gp-legend/us-gp-pause.ss",
+   "desc": "No cheat files: Extras > Cheats opens with only \"Download cheats from libretro\"; A downloads the game's file from (a stand-in for) libretro-database, found by the game code (the ROM is named BFZE, so its title finds nothing), and the list fills; the row says Refresh, and A again fetches it again",
+   "rules": [
+    "GEN-17"
+   ],
+   "libretro_cheats": [
+    "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
+   ],
+   "input": [
+    [
+     60,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     90,
+     "TAP:0.5,0.864"
+    ],
+    [
+     115,
+     "DOWN"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     121,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     127,
+     "DOWN"
+    ],
+    [
+     130,
+     "-"
+    ],
+    [
+     133,
+     "A"
+    ],
+    [
+     136,
+     "-"
+    ],
+    [
+     160,
+     "A"
+    ],
+    [
+     163,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     203,
+     "-"
+    ]
+   ],
+   "shots": {
+    "empty": 150,
+    "downloaded": 190,
+    "refreshed": 230
+   },
+   "checks": [
+    {
+     "rule": "GEN-17",
+     "what": "nothing found at the start",
+     "type": "log",
+     "match": "cheats: 0 in 0 file"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "libretro's list fetched (the stand-in)",
+     "type": "log",
+     "match": "cheats: libretro list fetched"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "the game's file picked by its code",
+     "type": "log",
+     "match": "cheats: 1 file\\(s\\) for BFZE in libretro's list"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "downloaded into the cheats folder's libretro folder",
+     "type": "log",
+     "match": "cheats: downloaded .*/cheats/libretro/F-Zero - GP Legend \\(USA, Europe\\) \\(Code Breaker\\)\\.cht"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "read for the ROM by its code: 17 cheats",
+     "type": "log",
+     "match": "cheats: 17 in 1 file"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "fetched twice (download, then refresh)",
+     "type": "log",
+     "match": "(?s)cheats: download: 1 file.*cheats: download: 1 file"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "the list changed when the cheats came",
+     "type": "differs",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       0,
+       60,
+       1024,
+       700
+      ]
+     },
+     "b": {
+      "shot": "downloaded",
+      "rect": [
+       0,
+       60,
+       1024,
+       700
+      ]
+     }
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
+   ]
   }
  ]
 }

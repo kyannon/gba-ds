@@ -505,6 +505,28 @@ bool android_one_display(void) {
 	return !android_second_size(&w, &h);
 }
 
+/* GbaDsActivity.isPackageInstalled(String) -> boolean (the package must be in the manifest's <queries>) */
+bool android_package_installed(const char* package) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "isPackageInstalled", "(Ljava/lang/String;)Z");
+	bool yes = false;
+	if (m) {
+		jstring s = (*env)->NewStringUTF(env, package ? package : "");
+		yes = (*env)->CallBooleanMethod(env, activity, m, s);
+		(*env)->DeleteLocalRef(env, s);
+	}
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		yes = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return yes;
+}
+
 int android_rotation_get(void) {
 	char path[1100], line[32] = "";
 	if (!rotation_file(path, sizeof(path))) return 0;
@@ -857,6 +879,36 @@ JNIEXPORT void JNICALL Java_io_github_kyannon_gbads_SecondScreen_nativeSetPpi(JN
 
 float android_display_ppi(int view) {
 	return view == 0 || view == 1 ? displayPpi[view] : 0;
+}
+
+/* ---- A display came or went while a game runs (issue #90): the activity
+ * restarts the game with the new layout. Whatever the player's Save on quit
+ * and Auto-load say, that restart keeps their place: nativeRelayout() (called
+ * just before the quit) makes the quit save, and relayout.flag in the app's
+ * own storage (written before the quit, read and removed once at the next
+ * start) makes that start load. */
+static volatile bool relayoutQuit;
+
+JNIEXPORT void JNICALL Java_io_github_kyannon_gbads_GbaDsActivity_nativeRelayout(JNIEnv* env, jclass cls) {
+	relayoutQuit = true;
+}
+
+bool android_relayout_save(void) {
+	return relayoutQuit;
+}
+
+bool android_relayout_resume(void) {
+	static int known = -1;
+	if (known < 0) {
+		const char* files = getenv("GBADS_APP_FILES");
+		char path[1100];
+		known = 0;
+		if (files && *files) {
+			snprintf(path, sizeof(path), "%s/relayout.flag", files);
+			if (access(path, F_OK) == 0) known = 1, remove(path);
+		}
+	}
+	return known == 1;
 }
 
 /* Called on the UI thread; holding the lock means the native side is done

@@ -39,6 +39,11 @@ static inline SDL_bool SDL_PointInRect(const SDL_Point* p, const SDL_Rect* r) {
 	return p->x >= r->x && p->x < r->x + r->w && p->y >= r->y && p->y < r->y + r->h ? SDL_TRUE : SDL_FALSE;
 }
 SDL_bool SDL_IntersectRect(const SDL_Rect* a, const SDL_Rect* b, SDL_Rect* out);
+static inline SDL_bool SDL_RectEquals(const SDL_Rect* a, const SDL_Rect* b) {
+	return a && b && a->x == b->x && a->y == b->y && a->w == b->w && a->h == b->h ? SDL_TRUE : SDL_FALSE;
+}
+/* (this stand-in is no SDL release: code that asks for one gets its plain path) */
+#define SDL_VERSION_ATLEAST(a, b, c) 0
 
 /* ------------------------------------------------------------ the basics */
 #define SDL_INIT_AUDIO 0x10u
@@ -97,6 +102,7 @@ SDL_Surface* SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int dept
 SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom(void* pixels, int w, int h, int depth, int pitch, Uint32 format);
 void SDL_FreeSurface(SDL_Surface* s);
 SDL_Surface* SDL_DuplicateSurface(SDL_Surface* s);
+SDL_Surface* SDL_ConvertSurfaceFormat(SDL_Surface* s, Uint32 format, Uint32 flags);
 static inline int SDL_LockSurface(SDL_Surface* s) { (void) s; return 0; }
 static inline void SDL_UnlockSurface(SDL_Surface* s) { (void) s; }
 Uint32 SDL_MapRGBA(const SDL_PixelFormat* f, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
@@ -156,6 +162,13 @@ int SDL_RenderSetViewport(SDL_Renderer* r, const SDL_Rect* rect);
 int SDL_RenderFillRect(SDL_Renderer* r, const SDL_Rect* rect);
 int SDL_RenderFillRects(SDL_Renderer* r, const SDL_Rect* rects, int n);
 int SDL_RenderCopy(SDL_Renderer* r, SDL_Texture* t, const SDL_Rect* src, const SDL_Rect* dst);
+/* (no triangles here: the caller draws the picture straight instead, ui.c put_pic) */
+typedef struct SDL_FPoint { float x, y; } SDL_FPoint;
+typedef struct SDL_Vertex { SDL_FPoint position; SDL_Color color; SDL_FPoint tex_coord; } SDL_Vertex;
+static inline int SDL_RenderGeometry(SDL_Renderer* r, SDL_Texture* t, const SDL_Vertex* v, int nv, const int* idx, int ni) {
+	(void) r, (void) t, (void) v, (void) nv, (void) idx, (void) ni;
+	return -1;
+}
 int SDL_RenderReadPixels(SDL_Renderer* r, const SDL_Rect* rect, Uint32 format, void* pixels, int pitch);
 SDL_bool SDL_RenderTargetSupported(SDL_Renderer* r);
 int SDL_SetRenderTarget(SDL_Renderer* r, SDL_Texture* t);
@@ -208,7 +221,7 @@ typedef struct { Uint8 data[16]; } SDL_JoystickGUID;
 typedef Sint32 SDL_Keycode;
 typedef enum {
 	SDL_SCANCODE_UNKNOWN = 0,
-	SDL_SCANCODE_A = 4, SDL_SCANCODE_Q = 20, SDL_SCANCODE_S = 22, SDL_SCANCODE_X = 27, SDL_SCANCODE_Z = 29,
+	SDL_SCANCODE_A = 4, SDL_SCANCODE_Q = 20, SDL_SCANCODE_S = 22, SDL_SCANCODE_W = 26, SDL_SCANCODE_X = 27, SDL_SCANCODE_Z = 29,
 	SDL_SCANCODE_RETURN = 40, SDL_SCANCODE_ESCAPE = 41, SDL_SCANCODE_BACKSPACE = 42, SDL_SCANCODE_TAB = 43, SDL_SCANCODE_SPACE = 44,
 	SDL_SCANCODE_F1 = 58, SDL_SCANCODE_HOME = 74, SDL_SCANCODE_RIGHT = 79, SDL_SCANCODE_LEFT = 80, SDL_SCANCODE_DOWN = 81, SDL_SCANCODE_UP = 82,
 	SDL_SCANCODE_APPLICATION = 101, SDL_SCANCODE_MENU = 118, SDL_SCANCODE_VOLUMEUP = 128, SDL_SCANCODE_VOLUMEDOWN = 129,
@@ -252,6 +265,10 @@ SDL_Joystick* SDL_JoystickOpen(int index);
 void SDL_JoystickClose(SDL_Joystick* j);
 SDL_Joystick* SDL_JoystickFromInstanceID(SDL_JoystickID id);
 const char* SDL_JoystickName(SDL_Joystick* j);
+/* (the console's own buttons are the only controller: no names or USB ids to tell) */
+static inline const char* SDL_JoystickNameForIndex(int index) { (void) index; return NULL; }
+static inline Uint16 SDL_JoystickGetDeviceVendor(int index) { (void) index; return 0; }
+static inline Uint16 SDL_JoystickGetDeviceProduct(int index) { (void) index; return 0; }
 SDL_JoystickGUID SDL_JoystickGetGUID(SDL_Joystick* j);
 void SDL_JoystickGetGUIDString(SDL_JoystickGUID guid, char* out, int n);
 SDL_JoystickID SDL_JoystickGetDeviceInstanceID(int index);

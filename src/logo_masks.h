@@ -45,5 +45,16 @@ extern const LogoMask logoMaskMVDK, logoMaskMVDKJ;
 extern const LogoMask logoMaskBGD;
 /* Rebelstar: Tactical Command (USA, Europe) */
 extern const LogoMask logoMaskRS;
+/* Shantae Advance: Risky Revolution (the 2024 cartridge) */
+extern const LogoMask logoMaskSAR;
+/* Cruis'n Velocity (USA, Europe) */
+extern const LogoMask logoMaskCRV;
+/* Car Battler Joe (USA), Gekitou! Car Battler Go!! (Japan) */
+extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
+/* Mega Man Battle Network 4: Red Sun and Blue Moon, each release's */
+extern const LogoMask logoMaskMMBN4WE, logoMaskMMBN4BE, logoMaskMMBN4WP, logoMaskMMBN4BP, logoMaskMMBN4WJ, logoMaskMMBN4BJ;
+
+/* MOTHER 1+2 (its title's lettering over its red) */
+extern const LogoMask logoMaskM12;
 
 #endif

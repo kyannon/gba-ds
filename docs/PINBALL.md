@@ -193,6 +193,23 @@ All three are the same game and table as `BPPE` (the profile is `BPPE`'s with a 
 
 Rev 1's stores are chosen by its CRC32 (`live.rev`), because it shares the code `BPPJ`. `twin_open` (game.c) checks the four stores it's about to NOP are Thumb `str` / `strh` (top bits 6 / 8) and turns the copies off otherwise, so a dump of a release nobody has looked at gets the logo, not a copy with broken code. Two things only the pictures showed (the checks passed): the European top screen stayed black until the VOFS shadows and the table pointer were right (the log's "copy 0: 152 row(s) off, run again", every frame).
 
+### PLUS (a romhack, PP-16)
+
+Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 (callumsmile, CRC32 `58c582ac` patched onto the USA dump) is the USA game rebuilt from the pret decompilation with more content, in a 16 MB ROM whose header still says `BPPE`: only 5 of its 2048 4 KB blocks are the USA ROM's. So it can't be a `variants[]` row (those go by game code): profiles.c `romVariants[]` picks `pp_plus` by the ROM's CRC32 (`profile_set_rom`, into the profile colour patches use). Any other version has other addresses and gets PP-14's one screen.
+
+| What | BPPE | PLUS v1.1.6 |
+|---|---|---|
+| State pointer, `bound`, gMain's VOFS shadows (`view`), shadow OAM, BG3 table tiles, the `on` probes | as above | the same |
+| Camera stores, main routine (`str`, `strh` row) | `0x0804DCFA`, `0x0804DD0A` | `0x0806062A`, `0x0806063A` |
+| Camera stores, catch mode | `0x0804DA54`, `0x0804DA64` | `0x08060388`, `0x08060398` |
+| S: camera `+0x54`, row `+0x4E`, view copies `+0x5A`, `+0x64`, `+0x68`, `+0x6A` | | the same |
+| S: Jirachi's centre, scrollEffectX / Ypx (the scroll copy `+0xCC`) | `+0xC4`, `+0xC6`; `+0xCA`, `+0xCC` | 2 bytes higher: `+0xC6`, `+0xC8`; `+0xCC`, `+0xCE` |
+| S from ballTrailPosition (`+0xD0`) on: the shake `+0x121`, the sweep `+0x5FC`, the ball's pointer `+0x1330` | | 4 bytes higher: `+0x125`, `+0x600`, `+0x1334` |
+| Tile streamer, its table | `0x08047030`, `0x086B0010` | `0x08054954` (a check of the hack's first), `0x088580E0` |
+| The stack slot with the row + 16 (`plus16`) | `0x03007ED8` | none kept: left out |
+
+How: the stores by matching the Thumb code round BPPE's with pool loads and branches masked (two matched outright; the code is BPPE's byte for byte, moved `0x12930`, so the other two are at the same distances); the struct by dumping S from both ROMs at the same moment (the table's opening sweep) and lining them up (the first 2 bytes go in somewhere in `+0x6C`-`+0xC3`, all zeros there; Jirachi's centre, read as it flies about, is 2 higher); the shake from PLUS's view routine, whose literal pool holds `0x125` and `0x2AE` (BPPE's `0x121`, `0x2AA`); the row + 16 by searching IWRAM's stack for it at the same moment (not there). `tools/pinball_events.py` steers PLUS too (its struct offsets moved by the same rule when the ROM's CRC32 is PLUS's). Its title's logo (BG1, as BPPE's) is taller: PLUS runs to row 143, and the white outline put back round the logo (`lightEdgeClear`) is 2 rows more, so `pp_plus` takes rows to 146 (`logo.maxY`; BPPE's 140 cut PLUS's bottom off, 144 its outline; `logo.rev` 2 has a cut one taken again). Its own screens: the pause menu has a POKéNAV row (CANCEL is where the cursor starts); the PokéNav (the area's Pokémon, their odds and evolutions) is a full screen with other BG settings, so the table isn't up there.
+
 ## Reaching events (tools/pinball_events.py)
 
 The game's events and bonus stages can be reached without playing, by

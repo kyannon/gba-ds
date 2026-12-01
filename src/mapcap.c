@@ -52,6 +52,9 @@ struct MapCapture {
 	bool busy;
 	volatile bool cancel; /* mapcap_cancel: the capture running is called off */
 	void* snapshot;
+	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
+	void* playOld;
+	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
 
 	uint32_t* published[MAP_MAX_FRAMES];
 	int pubFrames;
@@ -118,16 +121,20 @@ static bool screen_matches(const MapProfile* p, const uint32_t* fb) {
 
 uint32_t (*memprobe_virtual)(Emu* e, uint32_t addr);
 
+/* a probe's value: its byte, halfword or word, or a profile's virtual address (0xF...) */
+static uint32_t memprobe_read(Emu* e, const MemProbe* m) {
+	if (m->addr >= 0xF0000000u) return memprobe_virtual ? memprobe_virtual(e, m->addr) : 0;
+	switch (m->size) {
+	case 2: return emu_read16(e, m->addr);
+	case 4: return emu_read32(e, m->addr);
+	default: return emu_read8(e, m->addr);
+	}
+}
+
 bool memprobes_match(const MemProbe* list, int n, Emu* e) {
 	for (int i = 0; i < n && list[i].addr; ++i) {
 		const MemProbe* m = &list[i];
-		uint32_t v;
-		if (m->addr >= 0xF0000000u) v = memprobe_virtual ? memprobe_virtual(e, m->addr) : 0;
-		else switch (m->size) {
-		case 2: v = emu_read16(e, m->addr); break;
-		case 4: v = emu_read32(e, m->addr); break;
-		default: v = emu_read8(e, m->addr); break;
-		}
+		uint32_t v = memprobe_read(e, m);
 		uint32_t mask = m->mask ? m->mask : 0xFFFFFFFF;
 		if (m->range ? (v & mask) < m->value || (v & mask) > m->alt
 		             : (v & mask) != (m->value & mask) && !(m->hasAlt && (v & mask) == (m->alt & mask))) {
@@ -216,9 +223,6 @@ static void remove_arrows(MapCapture* mc, uint32_t* out) {
 	}
 }
 
-/* Erases button-prompt letters (profile glyphs): pixels of the letter's colours
- * are replaced, outside in, by the most common colour among their already-clean
- * 8 neighbours, so the letter takes on the button face around it. */
 #define IMAX(a, b) ((a) > (b) ? (a) : (b))
 #define IMIN(a, b) ((a) < (b) ? (a) : (b))
 
@@ -271,6 +275,10 @@ static bool is_key(const uint32_t* keys, int nk, uint32_t c) {
 	return false;
 }
 
+/* Erases button-prompt letters (profile glyphs): pixels of the letter's colours
+ * are replaced, outside in, by the most common colour among their already-clean
+ * 8 neighbours, so the letter takes on the button face around it (or, as the
+ * glyph says: the grid rebuilt, a flat plate's colour, or one colour over all). */
 static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 	const MapProfile* p = mc->prof;
 	for (int g = 0; g < 10 && p->glyphs[g].w; ++g) {
@@ -281,7 +289,6 @@ static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 			uint32_t rgb = p->glyphs[g].rgb[i];
 			keys[i] = ((rgb >> 16) & 0xFF) | (rgb & 0xFF00) | ((rgb & 0xFF) << 16);
 		}
-#define IS_KEY(c) is_key(keys, nk, c)
 		int x0 = IMAX(p->glyphs[g].x, mc->cx), x1 = IMIN(p->glyphs[g].x + p->glyphs[g].w, mc->cx + mc->cw);
 		int y0 = IMAX(p->glyphs[g].y, mc->cy), y1 = IMIN(p->glyphs[g].y + p->glyphs[g].h, mc->cy + mc->ch);
 		if (x0 >= x1 || y0 >= y1) continue;
@@ -305,7 +312,7 @@ static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 			for (int y = y0; y < y1; ++y) {
 				for (int x = x0; x < x1; ++x) {
 					uint32_t c = out[(y - mc->cy) * mc->cw + (x - mc->cx)];
-					if (IS_KEY(c)) continue;
+					if (is_key(keys, nk, c)) continue;
 					int i = 0;
 					while (i < ncols && cols[i] != c) ++i;
 					if (i == ncols) {
@@ -323,7 +330,7 @@ static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 			for (int y = y0; y < y1; ++y) {
 				for (int x = x0; x < x1; ++x) {
 					uint32_t* px = &out[(y - mc->cy) * mc->cw + (x - mc->cx)];
-					if (IS_KEY(*px)) *px = cols[best];
+					if (is_key(keys, nk, *px)) *px = cols[best];
 				}
 			}
 			continue;
@@ -334,7 +341,7 @@ static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 			for (int y = y0; y < y1; ++y) {
 				for (int x = x0; x < x1; ++x) {
 					uint32_t* px = &out[(y - mc->cy) * mc->cw + (x - mc->cx)];
-					if (!IS_KEY(*px)) continue;
+					if (!is_key(keys, nk, *px)) continue;
 					uint32_t cands[8];
 					int nc = 0;
 					for (int dy = -1; dy <= 1; ++dy) {
@@ -342,7 +349,7 @@ static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 							int u = x + dx - mc->cx, v = y + dy - mc->cy;
 							if ((!dx && !dy) || u < 0 || v < 0 || u >= mc->cw || v >= mc->ch) continue;
 							uint32_t c = out[v * mc->cw + u];
-							if (!IS_KEY(c)) cands[nc++] = c;
+							if (!is_key(keys, nk, c)) cands[nc++] = c;
 						}
 					}
 					if (nc < 2) continue; /* deep inside the letter: wait for the next pass */
@@ -476,9 +483,11 @@ static int count_diff(const uint32_t* a, const uint32_t* b, size_t n, int limit)
 static bool map_up(const MapProfile* p, Emu* s) {
 	return memprobes_match(p->mem, 4, s) && screen_matches(p, s->fb);
 }
+/* want: a pause page's probes; its frame isn't the map's, so its RAM value says it's up */
+static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
+	return want ? memprobes_match(p->mem, 4, s) && memprobes_match(want, 2, s) : map_up(p, s);
+}
 
-/* Runs the shadow core from `state`; returns NULL on success or a reason.
- * Fills mc->work[0..workFrames). */
 static bool grab_rate(MapCapture* mc, const void* state);
 
 /* Summed brightness of a frame (fast, for comparing fade levels). */
@@ -504,6 +513,8 @@ static const char* do_capture(MapCapture* mc, const void* state) {
 	                 mc->cancel ? ", called off" : err ? ": " : "", mc->cancel ? "" : err ? err : "");
 	return err;
 }
+/* Runs the shadow core from `state`; returns NULL on success or a reason.
+ * Fills mc->work[0..workFrames). */
 static const char* do_capture_(MapCapture* mc, const void* state) {
 	const MapProfile* p = mc->prof;
 	Emu* s = &mc->shadow;
@@ -513,9 +524,9 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	mc->tileValid = false;
 	mc->underValid = false;
 	if (p->composePages) {
-		int n = MAP_MAX_FRAMES, step = 1;
-		const char* err = p->composePages(s, state, mc->work, &n, &step, mc->cw, mc->ch);
-		mc->workFrames = err ? 0 : n < 1 ? 1 : n > MAP_MAX_FRAMES ? MAP_MAX_FRAMES : n;
+		int nf = MAP_MAX_FRAMES, step = 1;
+		const char* err = p->composePages(s, state, mc->work, &nf, &step, mc->cw, mc->ch);
+		mc->workFrames = err ? 0 : nf < 1 ? 1 : nf > MAP_MAX_FRAMES ? MAP_MAX_FRAMES : nf;
 		mc->workStep = step < 1 ? 1 : step;
 		mc->workPages = (p->pages || p->views) && mc->workFrames > 1;
 		return err;
@@ -534,15 +545,59 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	 * the probes can't tell it apart from whatever is showing (or the player
 	 * has the map open themselves). Either way, don't trust a capture. */
 	emu_frame(s, 0);
-	if (map_up(p, s)) {
+	/* paused on one page: capture the other (MF-6) */
+	const bool onA = p->pageA[0].addr && memprobes_match(p->pageA, 2, s);
+	const bool onB = p->pageB[0].addr && memprobes_match(p->pageB, 2, s);
+	const MemProbe* wantPage = onA ? p->pageB : onB ? p->pageA : NULL;
+	if (!wantPage && map_up(p, s)) {
 		return "screen already looks like the map";
 	}
-	if (p->openPoke.addr) emu_write8(s, p->openPoke.addr, p->openPoke.value);
+	if (p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s)) {
+		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
+		if (t) {
+			mc->playOld = mc->playState;
+			mc->playState = t;
+			memcpy(t, state, mc->stateSize);
+		}
+		mc->noFlip = false;
+	}
+	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
 	/* (openAlt: the game's other way to the map, from where it's asked for) */
-	const MacroStep* open = p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
+	const MacroStep* open = onA ? p->toB : onB ? p->toA :
+	                        p->openAlt[0].frames && memprobes_match(p->openAltIf, 2, s) ? p->openAlt : p->open;
 	for (int i = 0; i < 8 && open[i].frames; ++i) {
 		for (int f = 0; f < open[i].frames; ++f) {
 			emu_frame(s, open[i].keys);
+		}
+	}
+	if (wantPage) {
+		/* the game turns the page, or doesn't (a briefing shows the map but takes no R): then the
+		 * page is taken from a recent state in play (the last may be from as the briefing began) */
+		int g = 0;
+		while (!mc->noFlip && g < 90 && !page_up(p, s, wantPage)) emu_frame(s, 0), ++g;
+		if (mc->noFlip || g >= 90) {
+			bool got = false;
+			void* cand[2] = { mc->playState, mc->playOld };
+			for (int c = 0; c < 2 && !got; ++c) {
+				if (!cand[c] || !emu_state_load(s, cand[c])) continue;
+				emu_frame(s, 0);
+				for (int i = 0; i < 8 && p->open[i].frames; ++i) {
+					for (int f = 0; f < p->open[i].frames; ++f) emu_frame(s, p->open[i].keys);
+				}
+				for (g = 0; g < 90 && !memprobes_match(p->pageA, 2, s); ++g) emu_frame(s, 0);
+				if (g >= 90) continue;
+				if (wantPage == p->pageB) {
+					for (g = 0; g < 40; ++g) emu_frame(s, 0); /* (the pause still opening takes no R) */
+					for (int i = 0; i < 2 && p->toB[i].frames; ++i) {
+						for (int f = 0; f < p->toB[i].frames; ++f) emu_frame(s, p->toB[i].keys);
+					}
+					for (g = 0; g < 90 && !memprobes_match(p->pageB, 2, s); ++g) emu_frame(s, 0);
+					if (g >= 90) continue;
+				}
+				got = true;
+			}
+			mc->noFlip = got;
+			if (!got) return "no other page here";
 		}
 	}
 	if (p->open2[0].frames) {
@@ -575,7 +630,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 			}
 			return "map button did nothing"; /* quick: no map available here */
 		}
-		if (!map_up(p, s)) {
+		if (!page_up(p, s, wantPage)) {
 			stable = 0;
 			havePrev = false;
 			continue;
@@ -615,7 +670,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		for (int k = 0; k < step; ++k) {
 			emu_frame(s, 0);
 		}
-		if (!map_up(p, s)) {
+		if (!page_up(p, s, wantPage)) {
 			break;
 		}
 		crop(mc, s->fb, mc->work[i]);
@@ -788,12 +843,15 @@ MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight)
 		return NULL;
 	}
 	MapCapture* mc = calloc(1, sizeof(*mc));
+	if (!mc) return NULL;
 	mc->prof = p;
 	memprobe_virtual = p->virt;
 	if (!emu_open(&mc->shadow, romPath, NULL, false)) {
 		free(mc);
 		return NULL;
 	}
+	pthread_mutex_init(&mc->lock, NULL);
+	pthread_cond_init(&mc->cond, NULL);
 	mc->shadow.cancel = &mc->cancel;
 	mc->stateSize = emu_state_size(&mc->shadow);
 	mc->snapshot = malloc(mc->stateSize);
@@ -826,23 +884,26 @@ MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight)
 		mc->underState = malloc(mc->stateSize);
 	}
 	mc->rateRef = calloc(mc->cropPixels, sizeof(uint32_t));
+	bool ok = mc->snapshot && mc->prev && mc->rateRef;
+	for (int i = 0; i < MAP_MAX_FRAMES; ++i) ok &= mc->work[i] && mc->published[i];
+	if (mc->clean && p->underRect[0].x1) ok &= mc->under && mc->underState;
+	if (!ok) {
+		mapcap_destroy(mc);
+		return NULL;
+	}
 #ifdef __wasi__
 	snprintf(webRom, sizeof(webRom), "%s", romPath);
 	snprintf(webCode, sizeof(webCode), "%s", gameCode);
 	webTight = tight;
 #endif
-	pthread_mutex_init(&mc->lock, NULL);
-	pthread_cond_init(&mc->cond, NULL);
 	return mc;
 }
 
-/* GBADS_SYNC=1 (regression tests): captures run in mapcap_request, the
- * game waiting for them, as in the web build, so every run gives the same
- * pictures at the same frames. */
+/* emu_sync_work (the regression tests' GBADS_SYNC=1, a core's choice):
+ * captures run in mapcap_request, the game waiting for them, as in the web
+ * build, so every run gives the same pictures at the same frames. */
 static void start_thread(MapCapture* mc) {
-	static int sync = -1;
-	if (sync < 0) sync = getenv("GBADS_SYNC") && atoi(getenv("GBADS_SYNC"));
-	if (sync) mc->noThread = true;
+	if (emu_sync_work()) mc->noThread = true;
 	if (!mc->running && !mc->noThread) {
 		mc->running = true;
 		if (pthread_create(&mc->thread, NULL, worker, mc) != 0) mc->running = false, mc->noThread = true;
@@ -874,6 +935,8 @@ void mapcap_destroy(MapCapture* mc) {
 	free(mc->underState);
 	free(mc->rateRef);
 	free(mc->snapshot);
+	free(mc->playState);
+	free(mc->playOld);
 	pthread_mutex_destroy(&mc->lock);
 	pthread_cond_destroy(&mc->cond);
 	free(mc);
@@ -1129,7 +1192,7 @@ bool mapcap_poll(MapCapture* mc, uint32_t lastSerial, MapResult* out) {
 			if (!out->frames[i]) {
 				out->frames[i] = malloc(n * sizeof(uint32_t));
 			}
-			if (i < mc->pubFrames) {
+			if (i < mc->pubFrames && out->frames[i]) {
 				memcpy(out->frames[i], mc->published[i], n * sizeof(uint32_t));
 			}
 		}
@@ -1153,7 +1216,9 @@ bool mapcap_in_menu(MapCapture* mc, Emu* live) {
 }
 
 bool mapcap_live_ok(MapCapture* mc, Emu* live) {
-	return memprobes_match(mc->prof->live, 4, live);
+	const MapProfile* p = mc->prof;
+	return memprobes_match(p->live, 4, live) ||
+	       (p->pageA[0].addr && (memprobes_match(p->pageA, 2, live) || memprobes_match(p->pageB, 2, live)));
 }
 
 uint32_t mapcap_room_key(MapCapture* mc, Emu* live) {
@@ -1161,8 +1226,7 @@ uint32_t mapcap_room_key(MapCapture* mc, Emu* live) {
 	bool any = false;
 	for (int i = 0; i < 4 && mc->prof->room[i].addr; ++i) {
 		const MemProbe* m = &mc->prof->room[i];
-		uint32_t v = m->addr >= 0xF0000000u ? (memprobe_virtual ? memprobe_virtual(live, m->addr) : 0)
-		           : m->size == 4 ? emu_read32(live, m->addr) : m->size == 2 ? emu_read16(live, m->addr) : emu_read8(live, m->addr);
+		uint32_t v = memprobe_read(live, m);
 		if (m->mask) {
 			v &= m->mask;
 		}

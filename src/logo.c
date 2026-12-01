@@ -31,9 +31,22 @@
 #include "stb_image_write.h"
 #pragma GCC diagnostic pop
 
+#include "logo_prints.h" /* (tools/make_logo_prints.py) */
+
 enum { NLAYERS = 5 }; /* bg0-3, obj */
 static volatile bool cancelAll;
-static volatile bool cancelJob; /* the extraction under way is given up (logo_drop_other) */
+/* The queue's job running is called off (logo_yield: a game is starting
+ * whose own logo is ready): only the worker's extraction stops, not one a
+ * game's start runs itself (ui_game_prepare). */
+static volatile bool cancelJob;
+#ifdef __wasi__
+static bool onWorker; /* (no threads there) */
+#else
+static __thread bool onWorker;
+#endif
+static bool stopped(void) {
+	return cancelAll || (onWorker && cancelJob);
+}
 
 static void layers(Emu* e, int only) {
 	emu_layers(e, only == -2 ? 0x1F : only < 0 ? 0 : 1u << only);
@@ -52,27 +65,156 @@ static void logo_hide(Emu* e, const LogoSpec* L) {
 	emu_hide_sprites(e, n ? L->hide : NULL, n);
 }
 
-bool logo_extract(const char* romPath, const char* gameCode, const char* outPng) {
+#ifndef GBADS_VERSION
+#define GBADS_VERSION "dev"
+#endif
+static void failed_path(const char* outPng, char* path, size_t n) {
+	snprintf(path, n, "%s.none", outPng);
+}
+bool logo_failed(const char* outPng) {
+	char path[1100], line[64] = "";
+	failed_path(outPng, path, sizeof(path));
+	FILE* f = fopen(path, "r");
+	if (!f) return false;
+	if (!fgets(line, sizeof(line), f)) line[0] = 0;
+	fclose(f);
+	line[strcspn(line, "\r\n")] = 0;
+	return !strcmp(line, GBADS_VERSION);
+}
+/* The ROM files whose logo wasn't like the release's (GEN-24), so they aren't tried again at
+ * every start: <outPng>.unlike, a line each, "VERSION<TAB>SIZE<TAB>MTIME<TAB>PATH" (the file
+ * changed, or a new version: tried once more). */
+static bool unlike_key(const char* romPath, char* key, size_t n) {
+	struct stat st;
+	if (stat(romPath, &st) != 0) return false;
+	snprintf(key, n, "%s\t%lld\t%lld\t%s", GBADS_VERSION, (long long) st.st_size, (long long) st.st_mtime, romPath);
+	return true;
+}
+static bool unlike_marked(const char* outPng, const char* romPath) {
+	char path[1100], key[1300], line[1300];
+	if (!unlike_key(romPath, key, sizeof(key))) return false;
+	snprintf(path, sizeof(path), "%s.unlike", outPng);
+	FILE* f = fopen(path, "r");
+	if (!f) return false;
+	bool found = false;
+	while (!found && fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		found = !strcmp(line, key);
+	}
+	fclose(f);
+	return found;
+}
+static void unlike_mark(const char* outPng, const char* romPath) {
+	char path[1100], key[1300];
+	if (unlike_marked(outPng, romPath) || !unlike_key(romPath, key, sizeof(key))) return;
+	snprintf(path, sizeof(path), "%s.unlike", outPng);
+	FILE* f = fopen(path, "a");
+	if (!f) return;
+	fprintf(f, "%s\n", key);
+	fclose(f);
+}
+
+static void failed_mark(const char* outPng, bool failed) {
+	char path[1100];
+	failed_path(outPng, path, sizeof(path));
+	if (!failed) {
+		unlink(path);
+		return;
+	}
+	FILE* f = fopen(path, "w");
+	if (!f) return;
+	fprintf(f, "%s\n", GBADS_VERSION);
+	fclose(f);
+}
+
+/* ------------------------------------------------------------ prints (GEN-24) */
+
+enum { PRINT_GX = 16, PRINT_GY = 8 };
+
+/* A logo's print, as tools/make_logo_prints.py makes them (keep the two in step): over a
+ * PRINT_GX x PRINT_GY grid of its box, each cell's share of opaque pixels and its mean
+ * brightness, transparent pixels counting as black. rgba: R, G, B, A bytes. */
+static void print_of(const uint8_t* rgba, int w, int h, unsigned char* cell) {
+	for (int cy = 0; cy < PRINT_GY; ++cy) {
+		int y0 = cy * h / PRINT_GY, y1 = (cy + 1) * h / PRINT_GY;
+		if (y1 < y0 + 1) y1 = y0 + 1;
+		if (y1 > h) y1 = h;
+		for (int cx = 0; cx < PRINT_GX; ++cx) {
+			int x0 = cx * w / PRINT_GX, x1 = (cx + 1) * w / PRINT_GX;
+			if (x1 < x0 + 1) x1 = x0 + 1;
+			if (x1 > w) x1 = w;
+			long n = 0, op = 0, lum = 0;
+			for (int y = y0; y < y1; ++y) {
+				for (int x = x0; x < x1; ++x) {
+					const uint8_t* p = &rgba[((size_t) y * w + x) * 4];
+					++n;
+					if (p[3] >= 128) ++op, lum += (p[0] * 77 + p[1] * 150 + p[2] * 29) >> 8;
+				}
+			}
+			cell[(cy * PRINT_GX + cx) * 2] = (unsigned char) (n ? op * 255 / n : 0);
+			cell[(cy * PRINT_GX + cx) * 2 + 1] = (unsigned char) (n ? lum / n : 0);
+		}
+	}
+}
+
+int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, int* dist) {
+	const LogoPrint* lp = NULL;
+	for (size_t i = 0; i < sizeof(logoPrints) / sizeof(logoPrints[0]) && !lp; ++i) {
+		if (!strncmp(logoPrints[i].code, gameCode, 4)) lp = &logoPrints[i];
+	}
+	if (dist) *dist = 0;
+	if (!lp || !rgba || w <= 0 || h <= 0) return -1;
+	unsigned char cell[sizeof(lp->cell)];
+	print_of(rgba, w, h, cell);
+	long sum = 0;
+	for (size_t i = 0; i < sizeof(cell); ++i) sum += abs((int) cell[i] - (int) lp->cell[i]);
+	/* (in thousandths of the most two prints can differ by) */
+	int d = (int) (sum * 1000 / ((long) sizeof(cell) * 255));
+	if (dist) *dist = d;
+	/* Alike: within a tenth of the release's size each way, and of its print. Regions of
+	 * one game differ by up to about 0.09 (another language's subtitle), different games
+	 * by about 0.29 (median, the fixtures' 221 releases, Nov 28, 2026). */
+	bool sizeOk = abs(w - lp->w) * 10 <= lp->w && abs(h - lp->h) * 10 <= lp->h;
+	return sizeOk && d <= LOGO_PRINT_NEAR;
+}
+
+/* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known
+ * mod's (GEN-20); NULL: any ROM */
+static bool extract(const char* romPath, const char* gameCode, const char* outPng, const uint32_t* want) {
 	const MapProfile* p = profile_find(gameCode);
 	if (!p) return false;
 	Emu e;
+	/* a game whose logos are per ROM file: the file's own logo, whatever
+	 * patch is beside it or switched on (a patched game shows its base's) */
+	if (p->logoPerRom) emu_open_unpatched(true);
 #ifdef __3DS__
 	void emu_read_cancel(const volatile bool* flag);
 	emu_read_cancel(&cancelJob);
-	bool opened = emu_open(&e, romPath, NULL, false);
-	emu_read_cancel(NULL);
-	if (!opened) {
-#else
-	if (!emu_open(&e, romPath, NULL, false)) {
 #endif
+	bool opened = emu_open(&e, romPath, NULL, false);
+#ifdef __3DS__
+	emu_read_cancel(NULL);
+#endif
+	if (p->logoPerRom) emu_open_unpatched(false);
+	if (!opened) {
 		openFailed = true;
 		return false;
 	}
-	/* this ROM file's recipe (a romhack's own, by its CRC32), and for a game
-	 * whose logos are per ROM file, never a patched copy's (a patched game
-	 * is the base game: it uses the base's logo, from the unpatched file) */
-	const LogoSpec* L = profile_logo_spec(p, e.fileCrc);
+	/* this ROM's recipe (a romhack's own, by its CRC32 as played: the file's
+	 * for a game whose logos are per ROM file, which never uses a patched
+	 * copy (a patched game is the base game: it uses the base's logo, from
+	 * the unpatched file)) */
+	const LogoSpec* L = profile_logo_spec(p, e.romCrc);
 	if ((!L->wait && !L->steps[0].frames) || (p->logoPerRom && e.romCrc != e.fileCrc)) {
+		emu_close(&e);
+		return false;
+	}
+	/* the release's logo from a ROM that's no known dump: checked against the release's
+	 * print before it's kept (GEN-24) */
+	bool unknownRom = want && !*want && !p->logoPerRom && profile_dump(gameCode, e.romCrc, NULL) == DUMP_MODIFIED;
+	uint32_t romCrc = e.romCrc;
+	if (want && !p->logoPerRom && (*want ? e.romCrc != *want : profile_known_mod(gameCode, e.romCrc))) {
+		fprintf(stderr, "logo: %s is CRC32 %08x as played, not the ROM %s is for\n", romPath, e.romCrc, outPng);
 		emu_close(&e);
 		return false;
 	}
@@ -88,15 +230,15 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		for (int i = 0; i < r->len; ++i) emu_write8(&e, r->addr + i, r->bytes[i]);
 	}
 
-	for (int i = 0; i < 24 && L->steps[i].frames && !(cancelAll || cancelJob); ++i) {
-		for (int f = 0; f < L->steps[i].frames && !(cancelAll || cancelJob); ++f) emu_frame(&e, L->steps[i].keys);
+	for (int i = 0; i < 24 && L->steps[i].frames && !stopped(); ++i) {
+		for (int f = 0; f < L->steps[i].frames && !stopped(); ++f) emu_frame(&e, L->steps[i].keys);
 	}
-	for (int f = 0; f < L->wait && !(cancelAll || cancelJob); ++f) emu_frame(&e, 0);
+	for (int f = 0; f < L->wait && !stopped(); ++f) emu_frame(&e, 0);
 	if (L->pressStart) {
 		for (int f = 0; f < 4; ++f) emu_frame(&e, K_START);
-		for (int f = 0; f < L->wait2 && !(cancelAll || cancelJob); ++f) emu_frame(&e, 0);
+		for (int f = 0; f < L->wait2 && !stopped(); ++f) emu_frame(&e, 0);
 	}
-	if (cancelAll || cancelJob) {
+	if (stopped()) {
 		emu_close(&e);
 		return false;
 	}
@@ -106,6 +248,11 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 	uint32_t* back = malloc(GBA_W * GBA_H * 4);
 	uint32_t* fg = malloc(GBA_W * GBA_H * 4);
 	uint8_t* opaque = calloc(GBA_W * GBA_H, 1);
+	if (!st || !back || !fg || !opaque) {
+		emu_close(&e);
+		free(st), free(back), free(fg), free(opaque);
+		return false;
+	}
 	emu_state_save(&e, st);
 	/* (a pixel of the logo's layer the backdrop's colour is still the
 	 * logo's: Sonic Advance 3's white glow on white) */
@@ -191,7 +338,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		int* stack = malloc(sizeof(int) * GBA_W * GBA_H);
 		uint8_t* seen = calloc(GBA_W * GBA_H, 1);
 		int n = 0;
-		for (int y = 0; y < maxY; ++y) {
+		for (int y = 0; stack && seen && y < maxY; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				if (x == 0 || y == 0 || x == GBA_W - 1 || y == maxY - 1) stack[n++] = y * GBA_W + x, seen[y * GBA_W + x] = 1;
 			}
@@ -240,7 +387,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 				uint32_t c = fg[i];
 				int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
 				bool clearIt = false;
-				for (int k = 0; k < 4 && L->edgeClear[k] && !clearIt; ++k) {
+				for (int k = 0; k < 8 && L->edgeClear[k] && !clearIt; ++k) {
 					uint32_t e = L->edgeClear[k];
 					clearIt = abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20;
 				}
@@ -335,7 +482,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 	if (count >= 400) {
 		int w = x1 - x0 + 1, h = y1 - y0 + 1;
 		uint8_t* rgba = malloc((size_t) w * h * 4);
-		for (int y = 0; y < h; ++y) {
+		for (int y = 0; rgba && y < h; ++y) {
 			for (int x = 0; x < w; ++x) {
 				int i = (y0 + y) * GBA_W + x0 + x;
 				uint32_t c = fg[i];
@@ -346,13 +493,33 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 				o[3] = opaque[i] ? 255 : 0;
 			}
 		}
+		int dist = 0, like = rgba ? logo_print_check(gameCode, rgba, w, h, &dist) : -1;
+		if (!want && like >= 0) /* (the harness: says how it compares, for the logo cases) */
+			fprintf(stderr, "logo print: %s (%d.%03d)\n", like ? "like" : "unlike", dist / 1000, dist % 1000);
+		if (unknownRom && like == 0) {
+			/* The release's logo from a ROM GBA DS doesn't know, not like the release's
+			 * (GEN-24): not kept; the game's name meanwhile, and this ROM file isn't
+			 * tried again by this version */
+			fprintf(stderr, "logo: %s from %s (CRC32 %08x, not a known dump) is %dx%d, not like the release's logo "
+			                "(print %d.%03d off): not kept\n",
+			        gameCode, romPath, romCrc, w, h, dist / 1000, dist % 1000);
+			unlike_mark(outPng, romPath);
+			free(rgba);
+			free(back);
+			free(fg);
+			free(opaque);
+			free(inMask);
+			return false;
+		}
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
-		ok = stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
+		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
 		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : "write failed");
+		if (ok) failed_mark(outPng, false);
 	} else {
 		fprintf(stderr, "logo: %s not found on the title screen (%d px)\n", gameCode, count);
+		failed_mark(outPng, true); /* (not again at every start: logo_failed) */
 	}
 	free(back);
 	free(fg);
@@ -361,10 +528,15 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 	return ok;
 }
 
+bool logo_extract(const char* romPath, const char* gameCode, const char* outPng) {
+	return extract(romPath, gameCode, outPng, NULL);
+}
+
 /* ------------------------------------------------------------ queue */
 
 typedef struct Job {
 	char rom[1024], code[5], out[1024];
+	uint32_t crc; /* the known mod it's for, or 0 (GEN-20) */
 	bool urgent; /* runs while the queue's paused: the game being started or played */
 	struct Job* next;
 } Job;
@@ -392,25 +564,61 @@ static void none_path(const char* out, char* p, size_t n) {
 }
 #endif
 
-static void do_job(Job* j) {
+/* False: called off (logo_yield), the job kept for later. */
+static bool do_job(Job* j) {
 	if (!exists(j->out)) {
 #ifdef __3DS__
 		Uint32 t0 = SDL_GetTicks();
 		openFailed = false;
-		bool ok = logo_extract(j->rom, j->code, j->out);
-		fprintf(stderr, "logo: %s %s after %u ms\n", j->code, ok ? "made" : cancelAll || cancelJob ? "stopped" : "not made", (unsigned) (SDL_GetTicks() - t0));
-		if (!ok && !cancelAll && !cancelJob && !openFailed) {
+		bool ok = extract(j->rom, j->code, j->out, &j->crc);
+		fprintf(stderr, "logo: %s %s after %u ms\n", j->code, ok ? "made" : stopped() ? "stopped" : "not made", (unsigned) (SDL_GetTicks() - t0));
+		if (!ok && !stopped() && !openFailed) {
 			char none[1100];
 			none_path(j->out, none, sizeof(none));
 			FILE* f = fopen(none, "w");
 			if (f) fclose(f);
 		}
 #else
-		logo_extract(j->rom, j->code, j->out);
+		extract(j->rom, j->code, j->out, &j->crc);
 #endif
+		if (onWorker && cancelJob && !exists(j->out)) return false;
 	}
 	free(j);
 	__atomic_add_fetch(&generation, 1, __ATOMIC_SEQ_CST);
+	return true;
+}
+
+/* (qlock held) the first job, or while paused the first urgent one; NULL if none */
+static Job* take_job(void) {
+	Job** at = &queue;
+	while (*at && paused && !(*at)->urgent) at = &(*at)->next;
+	Job* j = *at;
+	if (j) *at = j->next;
+	return j;
+}
+
+/* (qlock held) a job taken from the queue, done with the lock let go meanwhile.
+ * One called off for a game starting (only on the worker: logo_request) goes
+ * back in the queue, after the urgent ones, to be made once the list is back. */
+static void run_job(Job* j) {
+	snprintf(current, sizeof(current), "%s", j->code);
+	cancelJob = false;
+	pthread_mutex_unlock(&qlock);
+	bool done = do_job(j);
+	pthread_mutex_lock(&qlock);
+	current[0] = 0;
+	cancelJob = false;
+	if (done) {
+		--pending;
+		++finished;
+	} else {
+		fprintf(stderr, "logo: %s put off (a game is starting)\n", j->code);
+		j->urgent = false;
+		Job** tail = &queue;
+		while (*tail && (*tail)->urgent) tail = &(*tail)->next;
+		j->next = *tail;
+		*tail = j;
+	}
 }
 
 static void* worker(void* arg) {
@@ -422,25 +630,15 @@ static void* worker(void* arg) {
 #ifdef __ANDROID__
 	android_pin_worker_thread("logo extraction");
 #endif
+	onWorker = true;
 	pthread_mutex_lock(&qlock);
 	while (!stopping) {
-		/* the first job, or while paused the first urgent one */
-		Job** at = &queue;
-		while (*at && paused && !(*at)->urgent) at = &(*at)->next;
-		Job* j = *at;
+		Job* j = take_job();
 		if (!j) {
 			pthread_cond_wait(&qcond, &qlock);
 			continue;
 		}
-		*at = j->next;
-		snprintf(current, sizeof(current), "%s", j->code);
-		pthread_mutex_unlock(&qlock);
-		do_job(j);
-		pthread_mutex_lock(&qlock);
-		cancelJob = false;
-		current[0] = 0;
-		--pending;
-		++finished;
+		run_job(j);
 		pthread_cond_broadcast(&qcond);
 	}
 	pthread_mutex_unlock(&qlock);
@@ -452,7 +650,7 @@ static void* worker(void* arg) {
  * queued again until the next start: each finished job makes the game list
  * reload its logos, which asked for the missing one again, so one failure
  * looped for ever (and "Preparing games" counted up without end). */
-static char (*tried)[1024];
+static char (*tried)[2100];
 static int nTried, capTried;
 
 static bool tried_before(const char* out) {
@@ -461,7 +659,7 @@ static bool tried_before(const char* out) {
 	}
 	if (nTried == capTried) {
 		int cap = capTried ? capTried * 2 : 32;
-		char (*t)[1024] = realloc(tried, sizeof(*tried) * cap);
+		char (*t)[2100] = realloc(tried, sizeof(*tried) * cap);
 		if (!t) return false;
 		tried = t;
 		capTried = cap;
@@ -470,22 +668,32 @@ static bool tried_before(const char* out) {
 	return false;
 }
 
-static void enqueue(const char* romPath, const char* gameCode, const char* outPng) {
+static void enqueue(const char* romPath, const char* gameCode, uint32_t crc, const char* outPng) {
 	pthread_mutex_lock(&qlock);
 	for (Job* j = queue; j; j = j->next) {
-		if (!strcmp(j->out, outPng)) {
+		if (!strcmp(j->out, outPng) && !strcmp(j->rom, romPath)) {
 			pthread_mutex_unlock(&qlock);
 			return;
 		}
 	}
-	if (tried_before(outPng)) {
+	/* (per ROM: one refused for being another version leaves the file to the
+	 * others, GEN-20; and apart while a game's played, as its own patches
+	 * apply there) */
+	char key[2100];
+	snprintf(key, sizeof(key), "%s%s|%s", paused ? "game:" : "", outPng, romPath);
+	if (logo_failed(outPng) || (!crc && unlike_marked(outPng, romPath)) || tried_before(key)) {
 		pthread_mutex_unlock(&qlock);
 		return;
 	}
 	Job* j = calloc(1, sizeof(*j));
+	if (!j) {
+		pthread_mutex_unlock(&qlock);
+		return;
+	}
 	snprintf(j->rom, sizeof(j->rom), "%s", romPath);
 	snprintf(j->code, sizeof(j->code), "%.4s", gameCode);
 	snprintf(j->out, sizeof(j->out), "%s", outPng);
+	j->crc = crc;
 	j->urgent = paused; /* (asked for by the game being played: its own logo) */
 	if (!pending) finished = 0;
 	++pending;
@@ -497,10 +705,10 @@ static void enqueue(const char* romPath, const char* gameCode, const char* outPn
 		while (*tail) tail = &(*tail)->next;
 	}
 	*tail = j;
-	/* (GBADS_SYNC=1, regression tests: inline too, like the web build) */
-	if (!running && !(getenv("GBADS_SYNC") && atoi(getenv("GBADS_SYNC")))) running = pthread_create(&thread, NULL, worker, NULL) == 0;
+	/* (emu_sync_work: the regression tests, a core's choice: inline too, like the web build) */
+	if (!running && !emu_sync_work()) running = pthread_create(&thread, NULL, worker, NULL) == 0;
 	if (!running) {
-		/* no threads (the web build), or GBADS_SYNC: the work now */
+		/* no threads (the web build), or emu_sync_work: the work now */
 #ifdef __wasi__
 		/* (the web build: only a game's own logo, asked for while it's
 		 * played; the rest one a frame, logo_step, so the game list shows
@@ -542,24 +750,13 @@ static void enqueue(const char* romPath, const char* gameCode, const char* outPn
 #ifdef __wasi__
 void logo_step(void) {
 	pthread_mutex_lock(&qlock);
-	Job** at = &queue;
-	while (*at && paused && !(*at)->urgent) at = &(*at)->next;
-	Job* j = *at;
-	if (j) {
-		*at = j->next;
-		snprintf(current, sizeof(current), "%s", j->code);
-		pthread_mutex_unlock(&qlock);
-		do_job(j);
-		pthread_mutex_lock(&qlock);
-		current[0] = 0;
-		--pending;
-		++finished;
-	}
+	Job* j = take_job();
+	if (j) run_job(j);
 	pthread_mutex_unlock(&qlock);
 }
 #endif
 
-void logo_request(const char* romPath, const char* gameCode, const char* outPng) {
+void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const char* outPng) {
 	if (exists(outPng)) return;
 #ifdef __3DS__
 	{
@@ -570,7 +767,7 @@ void logo_request(const char* romPath, const char* gameCode, const char* outPng)
 #endif
 	const MapProfile* p = profile_find(gameCode);
 	if (!p || (!p->logo.wait && !p->logo.steps[0].frames)) return;
-	enqueue(romPath, gameCode, outPng);
+	enqueue(romPath, gameCode, crc, outPng);
 }
 
 void logo_front(const char* gameCode, bool urgent) {
@@ -595,14 +792,6 @@ void logo_front(const char* gameCode, bool urgent) {
 	pthread_mutex_unlock(&qlock);
 }
 
-/* A game is being started: the logo being made for another game is given up
- * (the game needn't wait for it, and can't share the console's memory with it). */
-void logo_drop_other(const char* gameCode) {
-	pthread_mutex_lock(&qlock);
-	if (current[0] && strncmp(current, gameCode, 4)) cancelJob = true;
-	pthread_mutex_unlock(&qlock);
-}
-
 bool logo_busy(const char* gameCode) {
 	pthread_mutex_lock(&qlock);
 	bool busy = (gameCode && !strncmp(current, gameCode, 4)) || (!gameCode && current[0]);
@@ -611,6 +800,11 @@ bool logo_busy(const char* gameCode) {
 	return busy;
 }
 
+void logo_yield(const char* gameCode) {
+	pthread_mutex_lock(&qlock);
+	if (current[0] && strncmp(current, gameCode, 4)) cancelJob = true;
+	pthread_mutex_unlock(&qlock);
+}
 void logo_pause(bool on) {
 	pthread_mutex_lock(&qlock);
 	paused = on;

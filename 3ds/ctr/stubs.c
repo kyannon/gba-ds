@@ -73,3 +73,74 @@ int pclose(FILE* f) {
 	(void) f;
 	return -1;
 }
+
+/* GBA DS 1.7's parts the 3DS build is without: cheat and widescreen-patch
+ * downloads (no network use here but a diagnosis build's log), and the
+ * upscaling filters (OpenGL ES programs: the 3DS's GPU has no shaders of
+ * that kind, so each filter draws as Sharp). */
+#include "chtdl.h"
+#include "upscale.h"
+#include "widedl.h"
+#include <unistd.h>
+
+bool chtdl_built(void) {
+	return false;
+}
+void chtdl_refresh(const char* stateDir) {
+	(void) stateDir;
+}
+int chtdl_have(const char* cheatsDir, const char* gameCode) {
+	(void) cheatsDir, (void) gameCode;
+	return 0;
+}
+int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode, char* err, size_t errSize) {
+	(void) cheatsDir, (void) romPath, (void) gameCode;
+	if (errSize) snprintf(err, errSize, "not on a 3DS");
+	return -1;
+}
+
+void widedl_refresh(const char* stateDir) {
+	(void) stateDir;
+}
+int widedl_generation(void) {
+	return 0;
+}
+int widedl_for(const char* code, uint32_t fileCrc, WideEntry* out, int max) {
+	(void) code, (void) fileCrc, (void) out, (void) max;
+	return 0;
+}
+const WideEntry* widedl_nearest(const WideEntry* e, int n, int w, int h) {
+	(void) e, (void) n, (void) w, (void) h;
+	return NULL;
+}
+bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize) {
+	(void) e, (void) dir;
+	if (errSize) snprintf(err, errSize, "not on a 3DS");
+	return false;
+}
+
+int upscale_factor(int filter) {
+	(void) filter;
+	return 0;
+}
+int upscale_fit(SDL_Renderer* ren, int filter) {
+	(void) ren, (void) filter;
+	return UPSCALE_FITS;
+}
+bool upscale_filter_ready(SDL_Renderer* ren, int filter) {
+	(void) ren, (void) filter;
+	return false;
+}
+SDL_Texture* upscale_run(SDL_Renderer* ren, SDL_Texture* src, int w, int h, int filter, int slot) {
+	(void) ren, (void) src, (void) w, (void) h, (void) filter, (void) slot;
+	return NULL;
+}
+void upscale_forget(SDL_Renderer* ren) {
+	(void) ren;
+}
+
+/* (the C library here is without it; WarioWare: Twisted!'s sensor files, which a 3DS hasn't) */
+ssize_t pread(int fd, void* buf, size_t n, off_t at) {
+	if (lseek(fd, at, SEEK_SET) < 0) return -1;
+	return read(fd, buf, n);
+}

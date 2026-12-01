@@ -17,6 +17,10 @@ enum { OVL_TOP = 1, OVL_BOTTOM = 2, OVL_BOTH = 3 };
  * LCD grid; the subpixel presets also brighten the colours to make up for
  * their stripes (the colour table, ui.c). */
 enum { SH_OFF, SH_GRID, SH_SCANLINES, SH_SOFT, SH_SUB_LIGHT, SH_SUB, SH_SUB_STRONG, SH_COUNT };
+/* Display > Scaling filter (gba-ds.cfg's "smooth"; issue #89): the upscalers
+ * run on the GPU (upscale.c) */
+enum { FILTER_SHARP, FILTER_SMOOTH, FILTER_SCALE2X, FILTER_SCALE4X, FILTER_HQ2X, FILTER_MMPX, FILTER_XBR_LV2, FILTER_XBR_LV3, FILTER_OMNISCALE, FILTER_COUNT };
+extern const char* const filterNames[FILTER_COUNT];
 extern const char* const shaderNames[SH_COUNT]; /* gba-ds.cfg's names: off, grid, ... */
 /* the fast-forward speeds the pause menu goes through (ff_speed) */
 #define FF_SPEED_MIN 2
@@ -48,9 +52,10 @@ typedef struct Config {
 	char gbShader[12]; /* GB-10: same | off | grid | scanlines | soft | dots */
 	char gbGhosting[8]; /* GB-9: same | off | light | smart | strong */
 	char gbPalette[8]; /* GB-6: own | dmg | pocket | light | gray | sgb: a monochrome game's shades (from the next start) */
+	char gbBorder[8];  /* GB-12: none | sgb: a Super Game Boy game with its own border (from the next start) */
 	char gbDual[8];    /* GB-7: colour | mono: a dual-mode game in colour, or as on a plain Game Boy (from the next start) */
 	char gbScale[16];  /* ...and how that frame fills the screen (GB-2a): integer | fit | stretch */
-	bool smooth;       /* plain linear filtering when scaling (blurry) */
+	int filter;        /* FILTER_* (upscale.h): sharp, smooth (linear) or an upscaler; gba-ds.cfg's "smooth" */
 	char borderColor[16]; /* RRGGBB behind the map screen (outside the map image) */
 	int overlayMode;   /* OVM_*: overlays */
 	int overlays;      /* OVL_TOP | OVL_BOTTOM: overlay_screens, the screens that have them */
@@ -64,6 +69,7 @@ typedef struct Config {
 	bool frameBuffer; /* emulate a frame ahead on a second thread: smoother, a frame more input delay */
 	bool pinCores; /* Android: the game thread on a core of its own, the map capture off it (off by default) */
 	bool map;          /* enable the second-screen map */
+	bool logoBlack;    /* the idle logo on black instead of dark grey (logo_background = black; issue #113: OLED screens) */
 	bool tallLive;     /* Pokemon Pinball: a second copy of the game draws the bottom screen live */
 	bool toggle;       /* the contextual toggle (GEN-14, issue #37): the second screen's pages or view turned by hand; off */
 	bool autoRotate;   /* with the toggle on: timed pages keep turning by themselves (a press moves them on); on */
@@ -71,6 +77,7 @@ typedef struct Config {
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */
 	bool fastForward;  /* hold R2 to fast-forward */
+	bool ffMute;       /* no sound while fast-forwarding (ff_mute, issue #109); on */
 	bool matchDisplay; /* run at the display's refresh rate (if close to the GBA's) instead of 59.73 Hz */
 	int mapInterval;   /* frames between periodic map refreshes */
 	int solarLevel;    /* the sunlight a sun sensor (Boktai) reads, 0-10 */
@@ -88,7 +95,6 @@ typedef struct Config {
 	bool keepSound;    /* the game and its sound go on while the system holds up a frame's present (game.c keeper) */
 	bool perfMax;      /* Linux: CPU, memory and GPU clocks held at their fastest while GBA DS runs (clocks.c); off: the system decides */
 	int ffSpeed;       /* fast-forward multiplier (the menu cycles FF_SPEED_MIN..MAX) */
-	int ffMute;        /* ff_mute: no sound while fast-forwarding (the 3DS's default) */
 	int renderWorkers; /* render_workers: armGBA's drawing threads (the 3DS), 1 or 2 */
 	char saveDir[512]; /* battery saves; default: next to the ROM */
 	char saveExt[8];   /* their extension: sav, or srm (RetroArch's: BananaOS's GBA saves, shared) */
@@ -102,6 +108,7 @@ typedef struct Config {
 	char cheatDir[1024]; /* RetroArch .cht folders, ':'-separated (searched two levels deep) */
 	char patchDir[1024]; /* patches, a folder per game in it (GEN-9); default: <assetDir>/patches */
 	char libraryView[8]; /* game list: "list" (names), "grid" (two columns of logos) or "grid3" (three) */
+	char librarySort[8]; /* game list: "alpha" (A to Z, the default) or "recent" (last played first); favorites come first in both */
 	char esConfigDir[512]; /* EmulationStation's config folder (Settings: GBA DS in EmulationStation) */
 	char assetDir[512]; /* logos etc.; default: the data folder */
 	char logoFolder[512]; /* scraped logos, found by the ROM's file name (GEN-11); empty: none */
@@ -110,6 +117,10 @@ typedef struct Config {
 	char touchScreen[16]; /* first | second: which screen has the touch panel */
 	char topScreen[16];   /* Android: auto | app | second: which display is the top screen */
 	char screenMatch[8];  /* keep | aspect | size: the wider screen's picture area (ui.c ui_layout_pictures) */
+	char singleLayout[8]; /* off | auto | side | stacked: with one display, both screens on it (issue #84; ui.c layout_screens) */
+	char singleSize[8];   /* equal | medium | small: the second screen's share of it (50 / 40 / 30 %) */
+	char padCover[8];     /* auto | on | off: a controller folded over the bottom of a phone held upright (8BitDo FlipPad, issue #107): the screens kept above it (ui.c pad_cover) */
+	int padCoverMm;       /* how much of the display it covers, from the bottom edge (mm) */
 	char screenPlace[8];  /* center | no_gap: two screens' pictures centred, or against the edges nearest each other (issue #46) */
 	char screenPpi[32];   /* "top,bottom": the screens' pixels per inch, instead of what the system says */
 	char touchMap[16];    /* window | screen: how touch coordinates map */
@@ -128,6 +139,7 @@ typedef struct Config {
 	int brightTop, brightBottom; /* this app's brightness for each screen, 20..100 (brightness_top / _bottom, issue #56): a dimming layer, not the system's */
 	char accent[16];      /* the menus' colour: purple | blue | teal | green | red | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
+	bool menuHomeOnly;    /* the pause menu opens only with HOME (and the menu buttons), not with a tap on the screen (pause_menu = home; issue #114) */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int rumbleStrength;   /* how hard the device's motor runs when a game rumbles, 0..100 %, 0 off (rumble_strength, issue #83) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
@@ -140,10 +152,13 @@ typedef struct Config {
 	bool raHardcore;      /* RetroAchievements hardcore (ra_hardcore; the pause menu's switch, kept in prefs.cfg) */
 	char raHost[256];     /* testing: another server */
 	bool gbaBios;         /* run games with the player's own GBA BIOS (<data folder>/bios/gba_bios.bin; issue #78; Settings > System) */
+	int romPath;          /* the selected game's full path and file name under the game list's other screen: 0 off, else its font size 1x-4x (show_rom_path; Settings > System; GEN-21) */
 	bool updateCheck;     /* look for a new release once a day (the game list's Settings can switch it) */
 	char updateUrl[256];  /* testing: the release API to ask instead of GitHub's */
 	char rom[512];        /* launch straight into this game (skips the library) */
 	char language[16];    /* the interface's language (i18n.h): auto (the system's), en or a catalogue's code */
+	bool languageAsked;   /* language_asked (prefs.cfg): 0 on a first install until the player has confirmed the
+	                       * language (library_language_ask, issue #92); absent (every older install) is 1 */
 
 	/* testing / automation */
 	char loadState[512];

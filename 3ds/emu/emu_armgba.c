@@ -350,8 +350,16 @@ static uint8_t* patched_with(const char* romPath, char files[][1024], int n, siz
 	return copy;
 }
 
+static __thread bool openUnpatched;
+void emu_open_unpatched(bool on) {
+	openUnpatched = on;
+}
 static uint8_t* patched_rom(const char* romPath, size_t* size, int* result, char* patchName, uint32_t* fileCrc,
                             char* skipped) {
+	if (openUnpatched) {
+		*result = PATCH_NONE;
+		return NULL;
+	}
 	static char files[PLAN_MAX][1024];
 	static pthread_mutex_t filesLock = PTHREAD_MUTEX_INITIALIZER;
 	int n = 0;
@@ -642,6 +650,118 @@ int emu_gb_kind(const Emu* e) {
 	(void) e;
 	return 0;
 }
+bool emu_gb_sgb(const Emu* e) {
+	(void) e;
+	return false;
+}
+bool emu_gb_sgb_header(const Emu* e) {
+	(void) e;
+	return false;
+}
+void emu_gb_border_wanted(bool on) {
+	(void) on;
+}
+bool emu_gb_border(const Emu* e) {
+	(void) e;
+	return false;
+}
+const uint32_t* emu_gb_border_px(const Emu* e) {
+	(void) e;
+	return NULL;
+}
+
+/* What GBA DS 1.7 added to src/emu.c, as far as armGBA here goes. */
+
+/* Background work on the caller's thread (exact runs: tests), as src/emu.c has it. */
+static int syncWork = -1;
+void emu_set_sync_work(bool on) {
+	syncWork = on;
+}
+bool emu_sync_work(void) {
+	if (syncWork < 0) {
+		const char* e = getenv("GBADS_SYNC");
+		syncWork = e && atoi(e);
+	}
+	return syncWork;
+}
+
+/* Widescreen patches (docs/WIDESCREEN.md): the marker is read as src/emu.c reads it, but armGBA draws 240 x 160
+ * only, so the wider picture is never on: a patched game plays in its 240 columns. */
+#define WIDE_MAGIC "GBADS-WIDESCREEN"
+bool emu_wide_parse(const uint8_t* rom, size_t size, EmuWide* out) {
+	memset(out, 0, sizeof(*out));
+	if (!rom || size < 32) return false;
+	for (size_t at = 0; at + 32 <= size; at += 16) {
+		const uint8_t* p = rom + at;
+		if (p[0] != 'G' || memcmp(p, WIDE_MAGIC, 16)) continue;
+		int ver = p[16], num = p[17], den = p[18];
+		int w = p[20] | p[21] << 8, h = p[22] | p[23] << 8;
+		if (ver != 1 || !num || !den) continue;
+		if (w < GBA_W || h < GBA_H || (w - GBA_W) % 2 || (h - GBA_H) % 2) continue;
+		if (w > GBA_W + 2 * WIDE_MARGIN_MAX || h > GBA_H + 2 * WIDE_MARGIN_MAX) continue;
+		if (w > GBA_W && h > GBA_H) continue; /* (one axis at a time) */
+		out->found = true;
+		out->num = num, out->den = den, out->w = w, out->h = h;
+		out->offset = (uint32_t) at;
+		return true;
+	}
+	return false;
+}
+bool emu_wide_ratio(int num, int den, EmuWide* out) {
+	memset(out, 0, sizeof(*out));
+	if (num <= 0 || den <= 0 || num > 255 || den > 255) return false;
+	int w = GBA_W, h = GBA_H;
+	if (num * GBA_H >= den * GBA_W) {
+		w = (GBA_H * num * 2 + den) / (2 * den); /* (rounded) */
+		w -= (w - GBA_W) % 2;
+	} else {
+		h = (GBA_W * den * 2 + num) / (2 * num);
+		h -= (h - GBA_H) % 2;
+	}
+	if (w > GBA_W + 2 * WIDE_MARGIN_MAX || h > GBA_H + 2 * WIDE_MARGIN_MAX) return false;
+	*out = (EmuWide) { .found = true, .num = num, .den = den, .w = w, .h = h };
+	return true;
+}
+bool emu_wide_find(const Emu* e, EmuWide* out) {
+	(void) e;
+	memset(out, 0, sizeof(*out));
+	return false;
+}
+bool emu_wide_on(Emu* e, const EmuWide* w) {
+	(void) e, (void) w;
+	return false;
+}
+bool emu_wide_set(Emu* e, const EmuWide* w) {
+	(void) e, (void) w;
+	return false;
+}
+bool emu_wide_active(void) {
+	return false;
+}
+int emu_wide_w(void) {
+	return GBA_W;
+}
+int emu_wide_h(void) {
+	return GBA_H;
+}
+const uint32_t* emu_wide_compose(const uint32_t* centre) {
+	return centre;
+}
+
+/* The HUD's sprites moved or given other tiles in its picture only (Mario Pinball Land's counters, MPL-3; hud.retile):
+ * armGBA's second picture is drawn from the game's own sprite table, so these are left as the game has them. */
+void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]) {
+	(void) how, (void) ab;
+}
+void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n) {
+	(void) oamIndex, (void) tile, (void) n;
+}
+
+/* A word of a saved state's RAM changed (the climbing copy, src/climb.c, which the 3DS never opens: second.c). */
+bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32_t word) {
+	(void) e, (void) state, (void) addr, (void) orig, (void) word;
+	return false;
+}
 void emu_gb_colours(int colors, const uint32_t* rgb, bool mono) {
 	(void) colors, (void) rgb, (void) mono;
 }
@@ -652,6 +772,13 @@ float emu_rumble_level(const Emu* e) {
 BiosRefusal emu_state_file_bios_refusal(Emu* e, const char* path) {
 	(void) e, (void) path;
 	return BIOS_REFUSAL_NONE;
+}
+
+/* (a GBA header with no code keeps none here: src/emu.c looks its whole file's CRC32 up, a read of the whole game off
+ * the SD card for each such file in the list) */
+bool emu_rom_file_code(const char* path, char code[5]) {
+	uint8_t h[EMU_HEADER_MAX];
+	return emu_rom_header(path, h, sizeof(h)) && emu_rom_code(h, sizeof(h), code);
 }
 
 /* The game's code and title from its header, as src/emu.c has them for a GBA game. */
@@ -893,7 +1020,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		 * fourth core beside the hidden copy. Late: each frame is shown one
 		 * frame after it's made, so the game never waits for the drawing; the
 		 * HUD picture, drawn one frame in hooks.secondEvery (6), with it) */
-		if (renderThreadStart(gba, true, emuRenderWorkers == 2)) renderSetHooks(gba, &c->hooks), c->late = true;
+		if (renderThreadStart(gba, true, emuRenderWorkers == 2, false)) renderSetHooks(gba, &c->hooks), c->late = true;
 		audioThreadStart(gba);
 		warm_load(c, e->romCrc);
 	}
@@ -902,7 +1029,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	 * 2: on two, each drawing every other line) */
 	/* (GBADS_RENDER_LATE=1: the game itself a frame late, as on the 3DS; its
 	 * hidden copies aren't) */
-	if (getenv("GBADS_RENDER_THREAD") && renderThreadStart(gba, audio && getenv("GBADS_RENDER_LATE") != NULL, atoi(getenv("GBADS_RENDER_THREAD")) == 2))
+	if (getenv("GBADS_RENDER_THREAD") && renderThreadStart(gba, audio && getenv("GBADS_RENDER_LATE") != NULL, atoi(getenv("GBADS_RENDER_THREAD")) == 2, false))
 		renderSetHooks(gba, &c->hooks), c->late = audio && getenv("GBADS_RENDER_LATE") != NULL;
 #endif
 
@@ -2072,6 +2199,12 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 	}
 	if (taken) c->cheatsOn = true;
 	return taken;
+}
+
+/* The cartridge's gyro (WarioWare: Twisted!), in mGBA's units as armGBA takes them. */
+void emu_set_gyro(Emu* e, int32_t value) {
+	ArmCore* c = e ? AC(e) : NULL;
+	if (c && c->gba) c->gba->gpio.gyroZ = value;
 }
 
 bool emu_has_solar(Emu* e) {

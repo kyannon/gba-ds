@@ -334,3 +334,36 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 	return code;
 }
 #endif
+
+#ifdef __wasi__
+/* The web player: its worker fetches (web/player/worker.js web_http_get, a
+ * synchronous request, allowed in a worker) and writes the body into the
+ * in-memory file outPath. Only to a file; browsers set the user agent. Where
+ * there's no fetch (State Saver's page) the import answers 0. */
+#include <stdio.h>
+#include <unistd.h>
+
+extern int web_http_get(const char* url, const char* outPath) __attribute__((import_module("env"), import_name("web_http_get")));
+
+int http_get(const char* url, const char* userAgent, int timeoutSec, const char* outPath, char** body, size_t* len,
+             char* err, size_t errSize, volatile bool* cancel) {
+	(void) userAgent, (void) timeoutSec, (void) cancel;
+	char dummy[8];
+	if (!err) err = dummy, errSize = sizeof(dummy);
+	err[0] = 0;
+	if (body) *body = NULL;
+	if (len) *len = 0;
+	if (!outPath) {
+		snprintf(err, errSize, "not in the web player");
+		return -1;
+	}
+	int code = web_http_get(url, outPath);
+	if (code / 100 != 2) unlink(outPath);
+	if (code <= 0) {
+		snprintf(err, errSize, "no answer from the server (is the device online?)");
+		return -1;
+	}
+	if (code / 100 != 2) snprintf(err, errSize, "the server answered %d", code);
+	return code;
+}
+#endif

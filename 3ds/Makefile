@@ -35,6 +35,6 @@ azahar-test: 3ds-test
 	mkdir -p $(OUT)
 	docker run --rm -e APP=gba-ds-test.3dsx -v "$(REPO):/repo" -v "$(abspath $(ROMS)):/roms:ro" -v "$(REPO)/3ds/test/sd:/sd:ro" -v "$(OUT):/out" \
 		--entrypoint /bin/sh $(AZAHAR_IMAGE) /repo/3ds/test/azahar_run.sh \
-		shot:01-list a wait:14 shot:02-game m wait:12 shot:03-capture 1 wait:2 shot:04-menu
+		m wait:4 shot:01-list a wait:16 shot:02-game m wait:14 shot:03-capture 1 wait:3 shot:04-menu
 	python3 test/xwd2png.py $(OUT)/*.xwd
 	@echo "screenshots in $(OUT)"

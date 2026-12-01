@@ -2,6 +2,7 @@
  * screen height: include it first, then let emu.h take the name over. */
 #include <mgba/flags.h>
 #include <mgba/internal/gba/gba.h>
+#include <mgba/internal/gb/gb.h>
 #include <mgba/internal/gba/renderers/video-software.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
@@ -9,8 +10,6 @@
 #include <mgba/internal/gba/cart/gpio.h>
 #undef GBA_H
 #include "emu.h"
-
-#include <mgba/flags.h>
 
 #include <mgba/core/core.h>
 #include <mgba/core/cheats.h>
@@ -21,6 +20,7 @@
 #include <mgba-util/vfs.h>
 #include <mgba/core/log.h>
 #include "patch.h"
+#include "profiles.h"
 #include <stdarg.h>
 #include <stddef.h>
 #include <sys/stat.h>
@@ -53,7 +53,6 @@ static struct mLogger quietLogger = { .log = quiet_log };
  * Linux too since v1.5.3 (issue #50): on ROCKNIX an SD card, or the merged
  * /storage/roms folder, can hold an fsync just as long. */
 #include <unistd.h>
-#include <sys/stat.h>
 #ifdef __ANDROID__
 #include "android.h"
 #endif
@@ -149,6 +148,8 @@ static struct VFile* async_save_open(const char* path) {
 
 static void split_resync(Emu* e);
 static void split_release(Emu* e);
+static void wide_resync(Emu* e);
+static void wide_release(Emu* e);
 
 /* ---------------------------------------------- patches (GEN-9) */
 /* Which patches the game applies (emu_patch_plan): every core that opens
@@ -174,7 +175,10 @@ static struct {
 	size_t size;
 } patched;
 
-static struct { int colors; bool usePal; uint32_t rgb[4]; bool mono; } gbOpt = { 1, false, { 0 }, false };
+static struct { int colors; bool usePal; uint32_t rgb[4]; bool mono; bool border; } gbOpt = { 1, false, { 0 }, false, false };
+void emu_gb_border_wanted(bool on) {
+	gbOpt.border = on;
+}
 void emu_gb_colours(int colors, const uint32_t* rgb, bool mono) {
 	gbOpt.colors = colors;
 	gbOpt.usePal = rgb != NULL;
@@ -212,8 +216,20 @@ static uint8_t* read_file(const char* path, size_t* n) {
  * between. */
 static uint8_t* patched_with(const char* romPath, char files[][1024], int n, size_t* size, int* result, char* patchName,
                              uint32_t* fileCrc, char* skipped);
+#ifdef __wasi__
+static bool openUnpatched; /* (no threads there) */
+#else
+static __thread bool openUnpatched;
+#endif
+void emu_open_unpatched(bool on) {
+	openUnpatched = on;
+}
 static uint8_t* patched_rom(const char* romPath, size_t* size, int* result, char* patchName, uint32_t* fileCrc,
                             char* skipped) {
+	if (openUnpatched) {
+		*result = PATCH_NONE;
+		return NULL;
+	}
 	char files[PLAN_MAX][1024];
 	int n = 0;
 	bool planned = false;
@@ -235,8 +251,9 @@ static uint8_t* patched_with(const char* romPath, char files[][1024], int n, siz
 	if (!n) return NULL;
 	char key[sizeof(patched.key)];
 	struct stat st;
-	int k = snprintf(key, sizeof(key), "%s|%lld|%lld", romPath, stat(romPath, &st) ? -1LL : (long long) st.st_size,
-	                 stat(romPath, &st) ? -1LL : (long long) st.st_mtime);
+	bool romOk = stat(romPath, &st) == 0;
+	int k = snprintf(key, sizeof(key), "%s|%lld|%lld", romPath, romOk ? (long long) st.st_size : -1LL,
+	                 romOk ? (long long) st.st_mtime : -1LL);
 	for (int i = 0; i < n && k < (int) sizeof(key); ++i) {
 		bool ok = stat(files[i], &st) == 0;
 		k += snprintf(key + k, sizeof(key) - (size_t) k, "|%s|%lld|%lld", files[i], ok ? (long long) st.st_size : -1LL,
@@ -349,6 +366,29 @@ static void rtc_pin(Emu* e) {
 	if (!t) return;
 	e->core->rtc.override = RTC_FIXED;
 	e->core->rtc.value = atoll(t) * 1000;
+}
+
+/* Background work done on the caller's thread, with no thread of its own:
+ * map captures (mapcap.c, run in mapcap_request), logo extraction (logo.c),
+ * the profiles' own workers (profiles.c: Mega Man Battle Network's map,
+ * Baldur's Gate's, Mario Pinball Land's counters) and the climb copy's
+ * pictures, each waited for (climb.c). Exact and repeatable (the same
+ * pictures at the same frames), at the cost of frames that take longer:
+ * the regression tests run so, and a libretro core can choose it (run-ahead,
+ * or a frontend that wants no threads). Off unless set; GBADS_SYNC=1 sets it
+ * at the start (as the tests do). (The battery save's writer, emu.c, and the
+ * Pinball copies' workers, workers.c, run as they always do: the copies'
+ * frames are waited for each frame either way.) */
+static int syncWork = -1;
+void emu_set_sync_work(bool on) {
+	syncWork = on;
+}
+bool emu_sync_work(void) {
+	if (syncWork < 0) {
+		const char* e = getenv("GBADS_SYNC");
+		syncWork = e && atoi(e);
+	}
+	return syncWork;
 }
 
 /* Does the cartridge have a sun sensor (Boktai 1, 2 and 3)? mGBA sets the flag from its
@@ -471,6 +511,25 @@ static void gpio_store16(struct ARMCore* cpu, uint32_t address, int16_t value, i
 
 static struct GBALuminanceSource luxSource ={ .sample = lux_sample, .readLuminance = lux_read };
 
+/* The cartridge's gyro (WarioWare: Twisted!; mGBA knows it by game code). Every GBA core has a
+ * source that reads what emu_set_gyro last gave it, 0 (the sensor's resting value) until then, so
+ * the hidden copies' games sit still. The value is mGBA's own: the cartridge reads its top
+ * bits (a 12-bit sample, 0x700 at rest, 2^21 to a count). Only the game being played is given
+ * anything (src/ww_twisted.inc). */
+typedef struct { struct mRotationSource d; int32_t value; } EmuGyro;
+static int32_t gyro_read_z(struct mRotationSource* s) {
+	return ((EmuGyro*) s)->value;
+}
+static int32_t gyro_read_tilt(struct mRotationSource* s) {
+	(void) s;
+	return 0;
+}
+void emu_set_gyro(Emu* e, int32_t value) {
+	if (e->gyro) ((EmuGyro*) e->gyro)->value = value;
+}
+
+static void gb_border_snapshot(Emu* e);
+
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	memset(e, 0, sizeof(*e));
 	mLogSetDefaultLogger(&quietLogger);
@@ -485,9 +544,16 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	}
 	e->platform = (int) e->core->platform(e->core);
 	e->gbKind = 0;
+	bool sgbHeader = false; /* the cartridge says it supports the Super Game Boy (0x146 = 3) */
+	char gbCode[5] = ""; /* a Game Boy game's code: the game list's (D12) */
 	if (e->platform == mPLATFORM_GB) {
 		uint8_t h[EMU_HEADER_MAX];
-		if (emu_rom_header(romPath, h, sizeof(h))) e->gbKind = h[0x143] == 0xC0 ? 2 : h[0x143] == 0x80 ? 1 : 0;
+		if (emu_rom_header(romPath, h, sizeof(h))) {
+			emu_rom_code(h, sizeof(h), gbCode);
+			e->gbKind = h[0x143] == 0xC0 ? 2 : h[0x143] == 0x80 ? 1 : 0;
+			sgbHeader = h[0x146] == 0x03 && h[0x143] != 0xC0;
+			e->gbSgbHeader = sgbHeader;
+		}
 	}
 	mCoreInitConfig(e->core, NULL);
 	/* GBADS_BIOS=<a GBA BIOS> (tests: the same BIOS on libmgba and armGBA, 3ds/test/dualrun.py) */
@@ -501,11 +567,22 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		 * gave it (mGBA's table of the colour boot ROM's palettes, no boot ROM needed). Settings
 		 * for the other models and colours come later (they are these same mGBA options). */
 		mCoreConfigSetDefaultValue(&e->core->config, "gb.model", "AGB");
-		mCoreConfigSetDefaultValue(&e->core->config, "sgb.model", "AGB");
+		/* (GB-11) a game that supports the Super Game Boy (header 0x146 = 3) runs as on one, without its
+		 * border (sgb.borders below), so it sends its own colours to it: by default (Game's own) and with
+		 * the Super Game Boy palette (GB-6); a dual-mode one only while it is kept in monochrome (GB-7).
+		 * Another palette (DMG, Pocket, Light, Grayscale) is the Game Boy Color hardware with those shades.
+		 * Otherwise the Game Boy Color hardware (GB-1). */
+		bool sgbOk = sgbHeader && (e->gbKind == 0 || (e->gbKind == 1 && gbOpt.mono));
+		/* (GB-12) with the border it is a Super Game Boy whatever the palette says (the colours are its) */
+		bool border = gbOpt.border && sgbOk;
+		bool asSgb = sgbOk && (border || gbOpt.colors == 1 || gbOpt.colors == 3);
+		e->gbSgb = asSgb;
+		e->gbBorder = border;
+		mCoreConfigSetDefaultValue(&e->core->config, "sgb.model", asSgb ? "SGB" : "AGB");
 		mCoreConfigSetDefaultValue(&e->core->config, "cgb.model", "AGB");
 		mCoreConfigSetDefaultValue(&e->core->config, "cgb.hybridModel", gbOpt.mono ? "DMG" : "AGB"); /* (GB-7) */
-		mCoreConfigSetDefaultValue(&e->core->config, "cgb.sgbModel", "AGB");
-		mCoreConfigSetDefaultIntValue(&e->core->config, "gb.colors", gbOpt.colors); /* (GB-6: 1 is GB_COLORS_CGB) */
+		mCoreConfigSetDefaultValue(&e->core->config, "cgb.sgbModel", asSgb && gbOpt.mono ? "SGB" : "AGB");
+		mCoreConfigSetDefaultIntValue(&e->core->config, "gb.colors", asSgb ? 0 : gbOpt.colors); /* (GB-6: 1 is GB_COLORS_CGB; none for a game running as an SGB: its own packets colour it, a table would override them) */
 		if (gbOpt.usePal) {
 			for (int i = 0; i < 12; ++i) {
 				char key[16];
@@ -513,7 +590,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 				mCoreConfigSetDefaultIntValue(&e->core->config, key, (int) gbOpt.rgb[i & 3]); /* background, then the two sprite palettes */
 			}
 		}
-		mCoreConfigSetDefaultIntValue(&e->core->config, "sgb.borders", 0);
+		mCoreConfigSetDefaultIntValue(&e->core->config, "sgb.borders", e->gbBorder ? 1 : 0);
 	}
 	mCoreLoadConfig(e->core);
 	if (biosFile) {
@@ -522,13 +599,35 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	}
 
 	e->fb = calloc(GBA_W * GBA_H, sizeof(uint32_t));
+	if (!e->fb) {
+		emu_close(e);
+		return false;
+	}
 	e->picX = e->picY = 0, e->picW = GBA_W, e->picH = GBA_H;
 	if (e->platform == mPLATFORM_GB) { /* (160x144: not baseVideoSize, which is the Super Game Boy border's 256x224; borders are off) */
 		e->picW = 160, e->picH = 144;
 		e->picX = (GBA_W - e->picW) / 2, e->picY = (GBA_H - e->picH) / 2;
 	}
-	e->core->setVideoBuffer(e->core, (mColor*) (e->fb + e->picY * GBA_W + e->picX), GBA_W);
+	if (e->gbBorder) { /* (GB-12) the core draws the border and the window in a 256x224 picture of its own */
+		e->sgbFb = calloc(SGB_W * SGB_H, sizeof(uint32_t));
+		if (!e->sgbFb) {
+			emu_close(e);
+			return false;
+		}
+		e->core->setVideoBuffer(e->core, (mColor*) e->sgbFb, SGB_W);
+	} else {
+		e->core->setVideoBuffer(e->core, (mColor*) (e->fb + e->picY * GBA_W + e->picX), GBA_W);
+	}
 	if (e->platform == mPLATFORM_GBA) e->core->setPeripheral(e->core, mPERIPH_GBA_LUMINANCE, &luxSource);
+	if (e->platform == mPLATFORM_GBA) {
+		EmuGyro* g = calloc(1, sizeof(*g));
+		if (g) {
+			g->d.readGyroZ = gyro_read_z;
+			g->d.readTiltX = g->d.readTiltY = gyro_read_tilt;
+			e->gyro = g;
+			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
+		}
+	}
 	if (audio || getenv("GBADS_HARNESS_RUMBLE")) { /* only the game being played has a motor; the hidden copies stay quiet (the harness asks for one with GBADS_HARNESS_RUMBLE: its `rumble` command) */
 		EmuRumble* r = calloc(1, sizeof(*r));
 		if (r) {
@@ -536,14 +635,16 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			r->integrator.setRumble = emu_rumble_set;
 			e->rumble = r;
 			e->core->setPeripheral(e->core, mPERIPH_RUMBLE, &r->integrator.d);
-			struct ARMCore* cpu = ((struct GBA*) e->core->board)->cpu;
-			if (!mgbaStore8) mgbaStore8 = cpu->memory.store8, mgbaStore16 = cpu->memory.store16;
-			cpu->memory.store8 = gpio_store8;
-			cpu->memory.store16 = gpio_store16;
+			/* (the cartridge's GPIO pins: a GBA cartridge's only. A Game Boy core's board is a struct GB,
+			 * whose CPU is mGBA's 200-byte SM83Core: an ARMCore's store hooks are past its end) */
+			if (e->platform == mPLATFORM_GBA) {
+				struct ARMCore* cpu = ((struct GBA*) e->core->board)->cpu;
+				if (!mgbaStore8) mgbaStore8 = cpu->memory.store8, mgbaStore16 = cpu->memory.store16;
+				cpu->memory.store8 = gpio_store8;
+				cpu->memory.store16 = gpio_store16;
+			}
 		}
 	}
-	/* (testing: GBADS_RTC_FIXED=<unix seconds> holds the cartridge clock still, for games
-	 * that look at the time of day: Boktai's areas change with it) */
 	rtc_pin(e);
 	e->audio = audio;
 	if (audio) {
@@ -558,10 +659,12 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		if (!vf || !e->core->loadROM(e->core, vf)) {
 			if (vf) vf->close(vf);
 			fprintf(stderr, "could not load the patched ROM %s\n", romPath);
+			emu_close(e); /* (callers don't: a game that failed went back to the list with its core open) */
 			return false;
 		}
 	} else if (!mCoreLoadFile(e->core, romPath)) {
 		fprintf(stderr, "could not load ROM %s\n", romPath);
+		emu_close(e);
 		return false;
 	}
 	if (savePath) {
@@ -596,6 +699,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 	}
 	e->core->reset(e->core);
+	if (e->gbBorder) gb_border_snapshot(e);
 
 	struct mGameInfo info;
 	memset(&info, 0, sizeof(info));
@@ -604,6 +708,13 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	e->gameCode[4] = 0;
 	e->core->checksum(e->core, &e->romCrc, mCHECKSUM_CRC32); /* (worked out by mGBA as it loaded the ROM) */
 	if (e->patch != PATCH_APPLIED && e->patch != PATCH_PARTIAL) e->fileCrc = e->romCrc;
+	const char* codeless = memcmp(info.code, "\0\0\0\0", 4) ? NULL : profile_codeless(e->fileCrc);
+	if (codeless) memcpy(e->gameCode, codeless, 5);
+	/* (D12) A Game Boy game is known by the code the game list gives it (emu_rom_code: "g" or "c" and a hash of
+	 * its header), not mGBA's (empty for most cartridges, a maker's code for some): the dump check (GB-14), the
+	 * player's logo (GEN-11), overlays and cheats are all named by it. From the ROM file as it is, as the list
+	 * reads it: a patch that fixes the header's checksums would otherwise change it. */
+	if (profile_code_is_gb(gbCode)) memcpy(e->gameCode, gbCode, 5); /* (a file without the Game Boy's header keeps mGBA's) */
 	return true;
 }
 
@@ -616,6 +727,7 @@ void emu_close(Emu* e) {
 	if (e->core) {
 		if (rewindOwner == e) emu_rewind_deinit();
 		split_release(e);
+		wide_release(e);
 		hide_release(e);
 		mCoreConfigDeinit(&e->core->config);
 		e->core->deinit(e->core);
@@ -623,12 +735,56 @@ void emu_close(Emu* e) {
 	}
 	free(e->fb);
 	e->fb = NULL;
+	free(e->sgbFb);
+	free(e->gbBorderDefault);
+	e->gbBorderDefault = NULL;
+	e->sgbFb = NULL;
 	free(e->rumble);
 	e->rumble = NULL;
+	free(e->gyro);
+	e->gyro = NULL;
 }
 
 bool emu_cancelled(const Emu* e) {
 	return e->cancel && *e->cancel;
+}
+
+/* (GB-12) mGBA starts a Super Game Boy with a frame of its own (it says "mGBA"), until the game sends its own.
+ * The border's two memories are kept as they start; the border stays black while they still are. */
+static void gb_border_mem(Emu* e, uint8_t** ch, uint8_t** mp) {
+	struct GB* gb = e->core->board;
+	*ch = gb->video.renderer ? gb->video.renderer->sgbCharRam : NULL;
+	*mp = gb->video.renderer ? gb->video.renderer->sgbMapRam : NULL;
+}
+
+static void gb_border_snapshot(Emu* e) {
+	uint8_t *ch, *mp;
+	gb_border_mem(e, &ch, &mp);
+	if (!ch || !mp) { e->gbBorderOwn = true; return; } /* nothing to compare: show whatever the core draws */
+	free(e->gbBorderDefault);
+	e->gbBorderDefault = malloc(SGB_SIZE_CHAR_RAM + SGB_SIZE_MAP_RAM);
+	if (!e->gbBorderDefault) { e->gbBorderOwn = true; return; } /* (as with nothing to compare) */
+	memcpy(e->gbBorderDefault, ch, SGB_SIZE_CHAR_RAM);
+	memcpy(e->gbBorderDefault + SGB_SIZE_CHAR_RAM, mp, SGB_SIZE_MAP_RAM);
+	e->gbBorderOwn = false;
+}
+
+static void gb_border_hide_default(Emu* e) {
+	if (e->gbBorderOwn) return;
+	uint8_t *ch, *mp;
+	gb_border_mem(e, &ch, &mp);
+	if (ch && mp && memcmp(ch, e->gbBorderDefault, SGB_SIZE_CHAR_RAM) == 0 && memcmp(mp, e->gbBorderDefault + SGB_SIZE_CHAR_RAM, SGB_SIZE_MAP_RAM) == 0) {
+		for (int y = 0; y < SGB_H; ++y) {
+			uint32_t* row = e->sgbFb + (size_t) y * SGB_W;
+			bool inY = y >= SGB_WIN_Y && y < SGB_WIN_Y + 144;
+			for (int x = 0; x < SGB_W; ++x) {
+				if (inY && x >= SGB_WIN_X && x < SGB_WIN_X + 160) { x = SGB_WIN_X + 159; continue; }
+				row[x] = 0xFF000000u;
+			}
+		}
+		return;
+	}
+	e->gbBorderOwn = true; /* the game's own: from now on as the core draws it */
 }
 
 void emu_frame(Emu* e, uint32_t keys) {
@@ -636,6 +792,12 @@ void emu_frame(Emu* e, uint32_t keys) {
 	++e->frames;
 	e->core->setKeys(e->core, keys);
 	e->core->runFrame(e->core);
+	if (e->sgbFb) gb_border_hide_default(e);
+	if (e->sgbFb && e->fb) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
+		for (int y = 0; y < e->picH; ++y) {
+			memcpy(e->fb + (size_t) (e->picY + y) * GBA_W + e->picX, e->sgbFb + (size_t) (SGB_WIN_Y + y) * SGB_W + SGB_WIN_X, (size_t) e->picW * sizeof(uint32_t));
+		}
+	}
 	if (!e->audio) {
 		struct mAudioBuffer* ab = e->core->getAudioBuffer(e->core);
 		if (ab) {
@@ -661,11 +823,25 @@ void emu_frame_blind(Emu* e, uint32_t keys) {
 
 void emu_reset(Emu* e) {
 	e->core->reset(e->core);
+	if (e->gbBorder) gb_border_snapshot(e);
 	split_resync(e);
+	wide_resync(e);
 }
 
 size_t emu_state_size(Emu* e) {
 	return e->core->stateSize(e->core);
+}
+
+bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32_t word) {
+	(void) e;
+	struct GBASerializedState* st = state;
+	uint8_t* p = addr >= 0x03000000 && addr < 0x03008000 ? st->iwram + (addr & 0x7FFC) : addr >= 0x02000000 && addr < 0x02040000 ? st->wram + (addr & 0x3FFFC) : NULL;
+	uint32_t was;
+	if (!p) return false;
+	memcpy(&was, p, 4);
+	if (was != orig) return false;
+	memcpy(p, &word, 4);
+	return true;
 }
 
 bool emu_state_save(Emu* e, void* buf) {
@@ -676,6 +852,7 @@ bool emu_state_load(Emu* e, const void* buf) {
 	bool ok = e->core->loadState(e->core, buf);
 	rtc_pin(e);
 	split_resync(e);
+	wide_resync(e);
 	return ok;
 }
 
@@ -704,6 +881,7 @@ void emu_rewind_append(Emu* e) {
 bool emu_rewind_step(Emu* e) {
 	if (rewindOwner != e || !mCoreRewindRestore(&rewindCtx, e->core, 1)) return false;
 	split_resync(e);
+	wide_resync(e);
 	return true;
 }
 
@@ -904,9 +1082,10 @@ static uint8_t* retroarch_wrap(const uint8_t* core, size_t n, bool compress, siz
 #endif
 }
 
-bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
+uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	*outN = 0;
 	struct VFile* vf = VFileMemChunk(NULL, 0);
-	if (!vf) return false;
+	if (!vf) return NULL;
 	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | SAVESTATE_METADATA);
 	if (ok && extra) {
 		/* GBA DS's own data, put in with mGBA's (other emulators skip it) */
@@ -929,6 +1108,18 @@ bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t 
 	uint8_t* core = n ? malloc(n) : NULL;
 	ok = core && vf->seek(vf, 0, SEEK_SET) == 0 && vf->read(vf, core, n) == (ssize_t) n;
 	vf->close(vf);
+	if (!ok) {
+		free(core);
+		return NULL;
+	}
+	*outN = n;
+	return core;
+}
+
+bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
+	size_t n;
+	uint8_t* core = emu_state_save_mem(e, extra, extraN, &n);
+	bool ok = core != NULL;
 	uint8_t* out = core;
 	size_t outN = n;
 	if (ok && fmt != STATE_FORMAT_MGBA) ok = (out = retroarch_wrap(core, n, fmt == STATE_FORMAT_RETROARCH_RZIP, &outN)) != NULL;
@@ -942,21 +1133,25 @@ bool emu_state_save_file(Emu* e, const char* path) {
 	return emu_state_save_file_as(e, path, NULL, 0, STATE_FORMAT_MGBA);
 }
 
+bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+	bool ok = false;
+	struct VFile* vf = VFileFromConstMemory(b, n);
+	if (vf) {
+		ok = mCoreLoadStateNamed(e->core, vf, SAVESTATE_RTC);
+		rtc_pin(e);
+		vf->close(vf);
+	}
+	split_resync(e);
+	wide_resync(e);
+	return ok;
+}
+
 bool emu_state_load_file(Emu* e, const char* path) {
 	size_t n;
 	StateFileKind kind;
 	uint8_t* b = state_file_read(path, &n, &kind);
 	if (!b) return false;
-	bool ok = false;
-	if (kind == STATE_FILE_MGBA || kind == STATE_FILE_RETROARCH) {
-		struct VFile* vf = VFileFromConstMemory(b, n);
-		if (vf) {
-			ok = mCoreLoadStateNamed(e->core, vf, SAVESTATE_RTC);
-			rtc_pin(e);
-			vf->close(vf);
-		}
-		split_resync(e);
-	}
+	bool ok = (kind == STATE_FILE_MGBA || kind == STATE_FILE_RETROARCH) && emu_state_load_mem(e, b, n);
 	free(b);
 	return ok;
 }
@@ -1016,16 +1211,10 @@ bool emu_state_file_rom_crc(const char* path, uint32_t* crc) {
 	return ok;
 }
 
-void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
+void* emu_state_mem_get_extra(Emu* e, const void* b, size_t bn, size_t* n) {
 	*n = 0;
-	size_t bn;
-	StateFileKind kind;
-	uint8_t* b = state_file_read(path, &bn, &kind);
 	struct VFile* vf = b ? VFileFromConstMemory(b, bn) : NULL;
-	if (!vf) {
-		free(b);
-		return NULL;
-	}
+	if (!vf) return NULL;
 	struct mStateExtdata ext;
 	mStateExtdataInit(&ext);
 	void* out = NULL;
@@ -1036,6 +1225,15 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
 	}
 	mStateExtdataDeinit(&ext);
 	vf->close(vf);
+	return out;
+}
+
+void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
+	*n = 0;
+	size_t bn;
+	StateFileKind kind;
+	uint8_t* b = state_file_read(path, &bn, &kind);
+	void* out = emu_state_mem_get_extra(e, b, bn, n);
 	free(b);
 	return out;
 }
@@ -1096,6 +1294,18 @@ bool emu_rom_header(const char* path, uint8_t* out, size_t n) {
 	return ok;
 }
 
+bool emu_gb_sgb_header(const Emu* e) {
+	return e && e->gbSgbHeader;
+}
+bool emu_gb_border(const Emu* e) {
+	return e && e->gbBorder;
+}
+const uint32_t* emu_gb_border_px(const Emu* e) {
+	return e ? e->sgbFb : NULL;
+}
+bool emu_gb_sgb(const Emu* e) {
+	return e && e->gbSgb;
+}
 int emu_gb_kind(const Emu* e) {
 	return e ? e->gbKind : 0;
 }
@@ -1130,6 +1340,27 @@ bool emu_rom_code(const uint8_t* h, size_t n, char code[5]) {
 	return true;
 }
 
+bool emu_rom_file_code(const char* path, char code[5]) {
+	uint8_t h[EMU_HEADER_MAX];
+	if (!emu_rom_header(path, h, sizeof(h)) || !emu_rom_code(h, sizeof(h), code)) return false;
+	if (memcmp(code, "\0\0\0\0", 4)) return true;
+	struct VDir* archive = emu_is_archive_name(path) ? VDirOpenArchive(path) : NULL;
+	struct VFile* vf = archive ? VDirFindFirst(archive, any_rom) : VFileOpen(path, O_RDONLY);
+	if (vf) {
+		/* (only a file the size of a known one is read whole) */
+		ssize_t n = vf->size(vf);
+		uint8_t* rom = n > 0 && profile_codeless_size(n) ? malloc((size_t) n) : NULL;
+		if (rom && vf->seek(vf, 0, SEEK_SET) == 0 && vf->read(vf, rom, (size_t) n) == n) {
+			const char* c = profile_codeless(doCrc32(rom, (size_t) n));
+			if (c) memcpy(code, c, 5);
+		}
+		free(rom);
+		vf->close(vf);
+	}
+	if (archive) archive->close(archive);
+	return true;
+}
+
 void emu_rom_title(const uint8_t* h, size_t n, char title[17]) {
 	title[0] = 0;
 	size_t at = 0xA0, len = 12;
@@ -1160,6 +1391,23 @@ uint8_t* emu_rom_read_all(const char* path, size_t* size) {
 	}
 	if (archive) archive->close(archive);
 	return buf;
+}
+
+bool emu_save_memory(Emu* e, void* buf, size_t size) {
+	struct VFile* vf = buf && size ? VFileFromMemory(buf, size) : NULL;
+	if (!vf) return false;
+	if (!e->core->loadSave(e->core, vf)) {
+		vf->close(vf);
+		return false;
+	}
+	return true;
+}
+
+size_t emu_save_memory_size(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (gba) return gba->memory.savedata.type == GBA_SAVEDATA_AUTODETECT ? GBA_SIZE_FLASH1M : GBASavedataSize(&gba->memory.savedata);
+	if (e->core && e->platform == mPLATFORM_GB) return ((struct GB*) e->core->board)->sramSize;
+	return 0;
 }
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
@@ -1196,6 +1444,9 @@ typedef struct {
 	bool exactKeep; /* the exact ones are kept instead (emu_hud_keep_exact) */
 	bool grouped; /* a matching sprite is hidden only as part of a group
 	               * (emu_hide_grouped) */
+	int nRetile; /* the HUD's sprites drawn with other tiles (emu_hud_retile) */
+	int8_t retileIdx[8];
+	uint16_t retileTile[8];
 } HideSlot;
 static HideSlot hideSlots[8];
 static pthread_mutex_t hideLock = PTHREAD_MUTEX_INITIALIZER;
@@ -1277,6 +1528,15 @@ static void hide_grouped(const HideSlot* s, const struct GBAVideoRendererSprite*
 	}
 }
 
+/* emu_hud_place: the HUD renderer's sprites, by their number in the sprite
+ * table: 0 as the game has them, 1 at placeAB's place (its attributes 0 and
+ * 1: place, shape and size; the picture and palette the game's), 2 left out.
+ * Only that renderer's copy of the table: the game and its own picture keep
+ * theirs. */
+static const struct GBAVideoRenderer* placeRenderer;
+static uint8_t placeHow[128];
+static uint16_t placeAB[128][2];
+
 /* Runs before the software renderer's own scanline code: when the sprite table
  * has changed, build the renderer's sprite list the way it would, minus the
  * hidden sprites, and mark it clean so the renderer uses ours. */
@@ -1284,8 +1544,18 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) renderer;
 	HideSlot* s = slot_for(renderer);
 	if (!s) return;
-	if ((s->n || s->keepOnly || s->nExact) && sw->oamDirty) {
-		int n = GBAVideoRendererCleanOAM(sw->d.oam->obj, sw->sprites, sw->objOffsetY);
+	if ((s->n || s->keepOnly || s->nExact || s->nRetile) && sw->oamDirty) {
+		struct GBAObj* table = sw->d.oam->obj;
+		static struct GBAObj placed[128];
+		if (renderer == placeRenderer) {
+			memcpy(placed, table, sizeof(placed));
+			for (int i = 0; i < 128; ++i) {
+				if (placeHow[i] == 1) placed[i].a = placeAB[i][0], placed[i].b = placeAB[i][1];
+				else if (placeHow[i] == 2) placed[i].a = (uint16_t) ((placed[i].a & ~0x0300) | 0x0200);
+			}
+			table = placed;
+		}
+		int n = GBAVideoRendererCleanOAM(table, sw->sprites, sw->objOffsetY);
 		int kept = 0;
 		if (s->grouped && !s->keepOnly) {
 			hide_grouped(s, sw->sprites, n);
@@ -1295,6 +1565,12 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 		} else {
 			for (int i = 0; i < n; ++i) {
 				if (!hidden(s, &sw->sprites[i].obj)) sw->sprites[kept++] = sw->sprites[i];
+			}
+		}
+		/* emu_hud_retile: this renderer's copy of the sprite list only (OAM itself is the game's) */
+		for (int i = 0; i < kept && s->nRetile; ++i) {
+			for (int k = 0; k < s->nRetile; ++k) {
+				if (sw->sprites[i].index == s->retileIdx[k]) sw->sprites[i].obj.c = (sw->sprites[i].obj.c & ~0x3FF) | s->retileTile[k];
 			}
 		}
 		sw->oamMax = kept;
@@ -1716,7 +1992,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		if (s) {
 			s->renderer = h;
 			s->orig = h->drawScanline;
-			s->n = 0;
+			s->n = 0, s->nRetile = 0;
 		}
 		pthread_mutex_unlock(&hideLock);
 		split.installed = true;
@@ -1775,6 +2051,39 @@ void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n) {
 	split.nKeep = hs ? n : 0;
 	if (!split.grabbing) split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
 	split.hud.oamDirty = true;
+}
+
+void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]) {
+	if (!split.installed) return;
+	pthread_mutex_lock(&hideLock);
+	bool changed;
+	if (how) {
+		changed = placeRenderer != &split.hud.d || memcmp(placeHow, how, sizeof(placeHow)) || memcmp(placeAB, ab, sizeof(placeAB));
+		memcpy(placeHow, how, sizeof(placeHow));
+		memcpy(placeAB, ab, sizeof(placeAB));
+		placeRenderer = &split.hud.d;
+	} else {
+		changed = placeRenderer != NULL;
+		placeRenderer = NULL;
+	}
+	pthread_mutex_unlock(&hideLock);
+	if (changed) split.hud.oamDirty = true;
+}
+
+void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n) {
+	if (!split.installed) return;
+	n = n > 8 ? 8 : n;
+	pthread_mutex_lock(&hideLock);
+	HideSlot* hs = slot_for(&split.hud.d);
+	bool changed = false;
+	if (hs) {
+		changed = hs->nRetile != n;
+		for (int i = 0; i < n; ++i) changed = changed || hs->retileIdx[i] != oamIndex[i] || hs->retileTile[i] != tile[i];
+		hs->nRetile = n;
+		for (int i = 0; i < n; ++i) hs->retileIdx[i] = (int8_t) oamIndex[i], hs->retileTile[i] = tile[i];
+	}
+	pthread_mutex_unlock(&hideLock);
+	if (changed) split.hud.oamDirty = true;
 }
 
 void emu_hud_copy_above(int row) {
@@ -1970,4 +2279,347 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 	set->enabled = true;
 	mCheatAddSet(device, set);
 	return added;
+}
+
+/* ------------------------------------------------------------ widescreen (docs/WIDESCREEN.md)
+ *
+ * A GBA DS widescreen patch (docs/WIDESCREEN.md) puts a 32-byte marker in the
+ * ROM: "GBADS-WIDESCREEN", a version, the aspect ratio's two numbers and the
+ * picture's size (284 x 160 for 16:9, 256 x 160 for 16:10, 240 x 180 for 4:3).
+ * The game's own picture stays mGBA's 240 x 160; the margins around it come
+ * from two more software renderers fed the same writes as the game's, each
+ * looking a margin's width to one side: text backgrounds through mGBA's own
+ * layer offsets, sprites through their own copy of OAM with the positions
+ * moved, affine backgrounds through their reference points moved, windows
+ * through their edges moved (a window to the screen's edge reaches the
+ * margin's). What the margins show is the game's own drawing past the edge;
+ * the patch makes the game draw it properly (scenery loaded that far,
+ * sprites not culled at 240). One axis at a time: a wider or a taller
+ * picture. Only the game's own core (emu_wide_on); the hidden copies, logos
+ * and captures stay 240 x 160. */
+
+#define WIDE_MAGIC "GBADS-WIDESCREEN"
+
+bool emu_wide_parse(const uint8_t* rom, size_t size, EmuWide* out) {
+	memset(out, 0, sizeof(*out));
+	if (!rom || size < 32) return false;
+	for (size_t at = 0; at + 32 <= size; at += 16) {
+		const uint8_t* p = rom + at;
+		if (p[0] != 'G' || memcmp(p, WIDE_MAGIC, 16)) continue;
+		int ver = p[16], num = p[17], den = p[18];
+		int w = p[20] | p[21] << 8, h = p[22] | p[23] << 8;
+		if (ver != 1 || !num || !den) continue;
+		if (w < GBA_W || h < GBA_H || (w - GBA_W) % 2 || (h - GBA_H) % 2) continue;
+		if (w > GBA_W + 2 * WIDE_MARGIN_MAX || h > GBA_H + 2 * WIDE_MARGIN_MAX) continue;
+		if (w > GBA_W && h > GBA_H) continue; /* (one axis at a time) */
+		out->found = true;
+		out->num = num, out->den = den, out->w = w, out->h = h;
+		out->offset = (uint32_t) at;
+		return true;
+	}
+	return false;
+}
+
+bool emu_wide_ratio(int num, int den, EmuWide* out) {
+	memset(out, 0, sizeof(*out));
+	if (num <= 0 || den <= 0 || num > 255 || den > 255) return false;
+	int w = GBA_W, h = GBA_H;
+	if (num * GBA_H >= den * GBA_W) {
+		w = (GBA_H * num * 2 + den) / (2 * den); /* (rounded) */
+		w -= (w - GBA_W) % 2;
+	} else {
+		h = (GBA_W * den * 2 + num) / (2 * num);
+		h -= (h - GBA_H) % 2;
+	}
+	if (w > GBA_W + 2 * WIDE_MARGIN_MAX || h > GBA_H + 2 * WIDE_MARGIN_MAX) return false;
+	*out = (EmuWide) { .found = true, .num = num, .den = den, .w = w, .h = h };
+	return true;
+}
+
+bool emu_wide_find(const Emu* e, EmuWide* out) {
+	struct GBA* gba = gba_of(e);
+	memset(out, 0, sizeof(*out));
+	if (!gba || !gba->memory.rom) return false;
+	return emu_wide_parse((const uint8_t*) gba->memory.rom, gba->memory.romSize, out);
+}
+
+typedef struct {
+	bool installed;
+	bool on; /* drawing the margins (installed stays: emu_wide_set off keeps the hooks, idle) */
+	struct GBA* gba;
+	struct GBAVideoRenderer* main;
+	int w, h, mx, my;
+	bool vert;                            /* a taller picture, instead of a wider one */
+	int d[2];                             /* [0] left / top, [1] right / bottom: what the game has at a column (row) of that renderer, less the column (row) */
+	struct GBAVideoSoftwareRenderer ext[2];
+	union GBAOAM oam[2];
+	uint32_t* buf[2];                     /* their pictures, GBA_W x GBA_H */
+	uint32_t* out;                        /* the whole picture, w x h */
+	int32_t ref[2][2];                    /* BG2, BG3: X, Y as the game wrote them */
+	int16_t pa[2], pb[2], pc[2], pd[2];
+	uint16_t (*writeVideoRegister)(struct GBAVideoRenderer*, uint32_t, uint16_t);
+	void (*writeVRAM)(struct GBAVideoRenderer*, uint32_t);
+	void (*writePalette)(struct GBAVideoRenderer*, uint32_t, uint16_t);
+	void (*writeOAM)(struct GBAVideoRenderer*, uint32_t);
+	void (*drawScanline)(struct GBAVideoRenderer*, int);
+	void (*finishFrame)(struct GBAVideoRenderer*);
+	void (*reset)(struct GBAVideoRenderer*);
+} Wide;
+static Wide wide;
+
+/* a window's edges (start << 8 | end, as WINxH / WINxV) moved by d: an edge at
+ * the screen's own edge stays there, so a window across the screen covers the
+ * margins too */
+static int wide_clamp(int v, int lo, int hi) {
+	return v < lo ? lo : v > hi ? hi : v;
+}
+static uint16_t wide_win(uint16_t v, int d, int lim) {
+	int s = v >> 8, e = v & 0xFF;
+	if (e > lim) e = lim;
+	if (s > e) return v; /* (wrapping round: left as it is) */
+	int s2 = s == 0 ? 0 : wide_clamp(s - d, 0, lim);
+	int e2 = e >= lim ? lim : wide_clamp(e - d, 0, lim);
+	if (s2 >= e2) s2 = e2 = lim; /* (nothing of it in this renderer's view) */
+	return (uint16_t) (s2 << 8 | e2);
+}
+
+static void wide_ref_write(int k, int bg, int axis) {
+	struct GBAVideoRenderer* x = &wide.ext[k].d;
+	int i = bg - 2, d = wide.d[k];
+	int32_t v = wide.ref[i][axis];
+	if (!wide.vert) v += d * (axis ? wide.pc[i] : wide.pa[i]);
+	else v += d * (axis ? wide.pd[i] : wide.pb[i]);
+	uint32_t a = 0x28 + (uint32_t) i * 0x10 + (uint32_t) axis * 4;
+	x->writeVideoRegister(x, a, (uint16_t) (v & 0xFFFF));
+	x->writeVideoRegister(x, a + 2, (uint16_t) ((v >> 16) & 0x0FFF));
+}
+
+static void wide_ext_reg(int k, uint32_t a, uint16_t v) {
+	struct GBAVideoRenderer* x = &wide.ext[k].d;
+	if (a >= 0x20 && a < 0x40) {
+		int i = (int) (a - 0x20) / 0x10, r = (int) (a & 0xF);
+		switch (r) {
+		case 0x0: wide.pa[i] = (int16_t) v; break;
+		case 0x2: wide.pb[i] = (int16_t) v; break;
+		case 0x4: wide.pc[i] = (int16_t) v; break;
+		case 0x6: wide.pd[i] = (int16_t) v; break;
+		default: {
+			int axis = r >= 0xC;
+			uint32_t u = (uint32_t) wide.ref[i][axis];
+			u = (r & 2) ? (u & 0xFFFF) | ((uint32_t) v << 16) : (u & 0xFFFF0000u) | v;
+			wide.ref[i][axis] = (int32_t) (u << 4) >> 4;
+			wide_ref_write(k, i + 2, axis);
+			return;
+		}
+		}
+		x->writeVideoRegister(x, a, v);
+		return;
+	}
+	if (!wide.vert && (a == 0x40 || a == 0x42)) v = wide_win(v, wide.d[k], GBA_W);
+	if (wide.vert && (a == 0x44 || a == 0x46)) v = wide_win(v, wide.d[k], GBA_H);
+	x->writeVideoRegister(x, a, v);
+}
+
+static void wide_oam_copy(int k, uint32_t i) {
+	uint16_t v = wide.gba->video.oam.raw[i];
+	if (!wide.vert && (i & 3) == 1) v = (uint16_t) ((v & ~0x1FF) | ((v - wide.d[k]) & 0x1FF));
+	if (wide.vert && (i & 3) == 0) v = (uint16_t) ((v & ~0xFF) | ((v - wide.d[k]) & 0xFF));
+	wide.oam[k].raw[i] = v;
+}
+
+static uint16_t wide_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
+	uint16_t out = wide.writeVideoRegister(r, a, v);
+	/* (the affine copies are the game's; written once, then moved for each) */
+	for (int k = 0; k < 2; ++k) {
+		if (k && a >= 0x20 && a < 0x40) {
+			int i = (int) (a - 0x20) / 0x10, rr = (int) (a & 0xF);
+			if (rr >= 0x8) wide_ref_write(1, i + 2, rr >= 0xC);
+			else wide.ext[1].d.writeVideoRegister(&wide.ext[1].d, a, v);
+			continue;
+		}
+		wide_ext_reg(k, a, v);
+	}
+	return out;
+}
+static void wide_vram(struct GBAVideoRenderer* r, uint32_t a) {
+	wide.writeVRAM(r, a);
+	for (int k = 0; k < 2; ++k) wide.ext[k].d.writeVRAM(&wide.ext[k].d, a);
+}
+static void wide_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
+	wide.writePalette(r, a, v);
+	for (int k = 0; k < 2; ++k) wide.ext[k].d.writePalette(&wide.ext[k].d, a, v);
+}
+static void wide_oam(struct GBAVideoRenderer* r, uint32_t i) {
+	wide.writeOAM(r, i);
+	for (int k = 0; k < 2; ++k) {
+		wide_oam_copy(k, i & 511);
+		wide.ext[k].d.writeOAM(&wide.ext[k].d, i);
+	}
+}
+static void wide_draw(struct GBAVideoRenderer* r, int y) {
+	wide.drawScanline(r, y);
+	for (int k = 0; wide.on && k < 2; ++k) {
+		/* the top margin's renderer is needed only for its rows; each
+		 * frame starts it again (finishFrame) */
+		if (wide.vert && k == 0 && y >= wide.my) continue;
+		struct GBAVideoRenderer* x = &wide.ext[k].d;
+		for (int i = 0; i < 4; ++i) x->disableBG[i] = r->disableBG[i]; /* (a HUD moved off the game: off the margins too) */
+		x->disableOBJ = r->disableOBJ;
+		x->drawScanline(x, y);
+	}
+}
+static void wide_finish(struct GBAVideoRenderer* r) {
+	wide.finishFrame(r);
+	for (int k = 0; k < 2; ++k) wide.ext[k].d.finishFrame(&wide.ext[k].d);
+}
+
+/* mGBA's layer offsets for text backgrounds (reset clears them) */
+static void wide_offsets(void) {
+	for (int k = 0; k < 2; ++k) {
+		for (int i = 0; i < 4; ++i) {
+			wide.ext[k].bg[i].offsetX = wide.vert ? 0 : (int16_t) -wide.d[k];
+			wide.ext[k].bg[i].offsetY = wide.vert ? (int16_t) -wide.d[k] : 0;
+		}
+	}
+}
+
+/* the margins' renderers take on the video state as it is now */
+static void wide_resync(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !wide.installed || gba != wide.gba) return;
+	for (int k = 0; k < 2; ++k) {
+		struct GBAVideoRenderer* x = &wide.ext[k].d;
+		x->reset(x);
+	}
+	wide_offsets();
+	for (uint32_t a = 0; a <= 0x56; a += 2) {
+		uint16_t v = gba->memory.io[a >> 1];
+		for (int k = 0; k < 2; ++k) {
+			if (k && a >= 0x20 && a < 0x40) {
+				int i = (int) (a - 0x20) / 0x10, rr = (int) (a & 0xF);
+				if (rr >= 0x8) wide_ref_write(1, i + 2, rr >= 0xC);
+				else wide.ext[1].d.writeVideoRegister(&wide.ext[1].d, a, v);
+				continue;
+			}
+			wide_ext_reg(k, a, v);
+		}
+	}
+	for (int k = 0; k < 2; ++k) {
+		struct GBAVideoRenderer* x = &wide.ext[k].d;
+		for (uint32_t a = 0; a < 0x400; a += 2) x->writePalette(x, a, gba->video.palette[a >> 1]);
+		for (uint32_t i = 0; i < 512; ++i) wide_oam_copy(k, i), x->writeOAM(x, i);
+		wide.ext[k].oamDirty = true;
+	}
+}
+static void wide_reset(struct GBAVideoRenderer* r) {
+	wide.reset(r);
+	for (int k = 0; k < 2; ++k) wide.ext[k].d.reset(&wide.ext[k].d);
+	wide_offsets();
+}
+
+/* the picture's size and the margins' looks (the hooks as they are) */
+static bool wide_size(const EmuWide* w) {
+	uint32_t* out = calloc((size_t) w->w * (size_t) w->h, sizeof(uint32_t));
+	if (!out) return false;
+	free(wide.out);
+	wide.out = out;
+	wide.w = w->w, wide.h = w->h;
+	wide.mx = (w->w - GBA_W) / 2, wide.my = (w->h - GBA_H) / 2;
+	wide.vert = wide.my > 0;
+	int m = wide.vert ? wide.my : wide.mx;
+	wide.d[0] = -m, wide.d[1] = m;
+	return true;
+}
+
+bool emu_wide_on(Emu* e, const EmuWide* w) {
+	struct GBA* gba = gba_of(e);
+	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
+	if (!r || wide.installed || !w || !w->found || e->gbBorder) return false;
+	memset(&wide, 0, sizeof(wide));
+	for (int k = 0; k < 2; ++k) wide.buf[k] = calloc(GBA_W * GBA_H, sizeof(uint32_t));
+	if (!wide.buf[0] || !wide.buf[1] || !wide_size(w)) {
+		free(wide.out), free(wide.buf[0]), free(wide.buf[1]);
+		memset(&wide, 0, sizeof(wide));
+		return false;
+	}
+	int m = wide.vert ? wide.my : wide.mx;
+	for (int k = 0; k < 2; ++k) {
+		GBAVideoSoftwareRendererCreate(&wide.ext[k]);
+		wide.ext[k].outputBuffer = (mColor*) wide.buf[k];
+		wide.ext[k].outputBufferStride = GBA_W;
+		struct GBAVideoRenderer* x = &wide.ext[k].d;
+		x->palette = gba->video.palette;
+		x->vram = gba->video.vram;
+		x->oam = &wide.oam[k];
+		x->cache = NULL;
+		x->init(x);
+	}
+	wide.gba = gba;
+	wide.main = r;
+	wide.writeVideoRegister = r->writeVideoRegister, r->writeVideoRegister = wide_reg;
+	wide.writeVRAM = r->writeVRAM, r->writeVRAM = wide_vram;
+	wide.writePalette = r->writePalette, r->writePalette = wide_palette;
+	wide.writeOAM = r->writeOAM, r->writeOAM = wide_oam;
+	wide.drawScanline = r->drawScanline, r->drawScanline = wide_draw;
+	wide.finishFrame = r->finishFrame, r->finishFrame = wide_finish;
+	wide.reset = r->reset, r->reset = wide_reset;
+	wide.installed = wide.on = true;
+	wide_resync(e);
+	fprintf(stderr, "widescreen: %d:%d, %d x %d (margins %d)\n", w->num, w->den, w->w, w->h, m);
+	return true;
+}
+
+bool emu_wide_set(Emu* e, const EmuWide* w) {
+	bool want = w && w->found;
+	if (!wide.installed) return want ? emu_wide_on(e, w) : true;
+	struct GBA* gba = gba_of(e);
+	if (!gba || gba != wide.gba) return false;
+	if (!want) {
+		wide.on = false;
+		fprintf(stderr, "widescreen: off\n");
+		return true;
+	}
+	if (!wide_size(w)) return false;
+	wide.on = true;
+	wide_resync(e); /* (the margins' renderers looking their new width from here) */
+	fprintf(stderr, "widescreen: %d:%d, %d x %d (margins %d)\n", w->num, w->den, w->w, w->h, wide.vert ? wide.my : wide.mx);
+	return true;
+}
+
+bool emu_wide_active(void) {
+	return wide.installed && wide.on;
+}
+int emu_wide_w(void) {
+	return emu_wide_active() ? wide.w : GBA_W;
+}
+int emu_wide_h(void) {
+	return emu_wide_active() ? wide.h : GBA_H;
+}
+
+const uint32_t* emu_wide_compose(const uint32_t* centre) {
+	if (!emu_wide_active()) return centre;
+	int W = wide.w;
+	if (!wide.vert) {
+		int m = wide.mx;
+		for (int y = 0; y < GBA_H; ++y) {
+			uint32_t* o = wide.out + (size_t) y * (size_t) W;
+			memcpy(o, wide.buf[0] + y * GBA_W, (size_t) m * 4);
+			memcpy(o + m, centre + y * GBA_W, GBA_W * 4);
+			memcpy(o + m + GBA_W, wide.buf[1] + y * GBA_W + GBA_W - m, (size_t) m * 4);
+		}
+	} else {
+		int m = wide.my;
+		memcpy(wide.out, wide.buf[0], (size_t) m * GBA_W * 4);
+		memcpy(wide.out + (size_t) m * GBA_W, centre, GBA_W * GBA_H * 4);
+		memcpy(wide.out + (size_t) (m + GBA_H) * GBA_W, wide.buf[1] + (GBA_H - m) * GBA_W, (size_t) m * GBA_W * 4);
+	}
+	return wide.out;
+}
+
+static void wide_release(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !wide.installed || gba != wide.gba) return;
+	for (int k = 0; k < 2; ++k) wide.ext[k].d.deinit(&wide.ext[k].d);
+	free(wide.out), free(wide.buf[0]), free(wide.buf[1]);
+	memset(&wide, 0, sizeof(wide));
 }

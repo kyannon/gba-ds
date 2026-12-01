@@ -42,6 +42,7 @@ static const Step steps[] = {
 	{ "start", "Start", "", false },
 	{ "guide", N_("Home"), N_("the button that opens GBA DS's menu (Home, Menu or Function)"), false },
 	{ "leftstick", "L3", N_("press the left stick in"), false },
+	{ "rightstick", "R3", N_("press the right stick in"), false },
 	{ "lefty", N_("Left stick: up"), N_("push the left stick up"), true },
 	{ "leftx", N_("Left stick: left"), N_("push the left stick left"), true },
 };

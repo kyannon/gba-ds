@@ -22,6 +22,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <signal.h>
 #ifndef __ANDROID__
 #include <spawn.h>
 #endif
@@ -47,6 +48,141 @@ static rc_client_t* client;
 static const Config* cfg;
 static char userAgent[160];
 static char cacheDir[1100]; /* <state_dir>/ra: login token, badges */
+
+/* ra_host: https anywhere, plain http (also a bare host:port, which rcheevos
+ * reads as http) only for this device itself, so a password or token never
+ * travels unencrypted off the device. (Android's network security config allows
+ * plain http only to 127.0.0.1 and localhost, so [::1] isn't offered there.) */
+static bool ra_host_allowed(const char* host) {
+	const char* rest = host;
+	const char* sep = strstr(host, "://");
+	if (sep) {
+		size_t scheme = (size_t) (sep - host);
+		if (scheme == 5 && !strncasecmp(host, "https", 5)) return true;
+		if (scheme != 4 || strncasecmp(host, "http", 4)) return false;
+		rest = sep + 3;
+	}
+	size_t len = strcspn(rest, "/?#");
+	if (memchr(rest, '@', len)) return false;
+	size_t nameLen = len;
+	if (*rest == '[') {
+		const char* close = memchr(rest, ']', len);
+		if (!close) return false;
+		nameLen = (size_t) (close - rest) + 1;
+		if (nameLen < len && rest[nameLen] != ':') return false; /* only a port may follow the address */
+	} else {
+		const char* colon = memchr(rest, ':', len);
+		if (colon) nameLen = (size_t) (colon - rest);
+	}
+#ifdef __ANDROID__
+	static const char* const local[] = { "localhost", "127.0.0.1" };
+#else
+	static const char* const local[] = { "localhost", "127.0.0.1", "[::1]" };
+#endif
+	for (size_t i = 0; i < sizeof(local) / sizeof(local[0]); ++i)
+		if (nameLen == strlen(local[i]) && !strncasecmp(rest, local[i], nameLen)) return true;
+	return false;
+}
+
+#ifdef __ANDROID__
+/* A local proxy app's server (Settings > System > RAOfflineProxy): two
+ * files in the app's private folder, which other apps can't write. ra-host-allow
+ * is the player's yes (made and removed only from GBA DS's Settings); ra-host-override
+ * the server the proxy app sent (RetroAchievementsHostOverrideReceiver, which takes
+ * it only while ra-host-allow is there). The override counts only with the yes. */
+static bool app_file(const char* name, char* path, size_t n) {
+	const char* files = getenv("GBADS_APP_FILES");
+	if (!files || !*files) return false;
+	snprintf(path, n, "%s/%s", files, name);
+	return true;
+}
+
+bool ra_proxy_allowed(void) {
+	char path[1200];
+	struct stat st;
+	return app_file("ra-host-allow", path, sizeof(path)) && stat(path, &st) == 0;
+}
+
+static bool ra_override_read(char* out, size_t n) {
+	char path[1200];
+	if (!ra_proxy_allowed() || !app_file("ra-host-override", path, sizeof(path))) return false;
+	FILE* f = fopen(path, "r");
+	if (!f) return false;
+	bool ok = fgets(out, (int) n, f) != NULL;
+	fclose(f);
+	if (!ok) return false;
+	out[strcspn(out, "\r\n")] = 0;
+	return !strncasecmp(out, "http://", 7) && ra_host_allowed(out);
+}
+
+bool ra_proxy_server(char* out, size_t n) {
+	char host[256];
+	if (!ra_override_read(host, sizeof(host))) return false;
+	snprintf(out, n, "%s", host);
+	return true;
+}
+
+bool ra_proxy_allow(bool on) {
+	char allow[1200], over[1200];
+	if (!app_file("ra-host-allow", allow, sizeof(allow)) || !app_file("ra-host-override", over, sizeof(over))) return false;
+	if (on) {
+		FILE* f = fopen(allow, "w");
+		if (!f) return false;
+		fputs("yes\n", f);
+		fclose(f);
+	} else {
+		remove(over); /* (turned off: the proxy's server goes too, and it has to ask again) */
+		remove(allow);
+	}
+	fprintf(stderr, "ra: proxy apps %s to set the server\n", on ? "allowed" : "no longer allowed");
+	return true;
+}
+#else
+static bool ra_override_read(char* out, size_t n) {
+	(void) out, (void) n;
+	return false;
+}
+#endif
+
+static char activeHost[256];
+static bool overrideActive;
+
+/* The server RetroAchievements requests go to: the override the Android app's
+ * broadcast receiver keeps in its private folder (http on this device only, and
+ * only while the player allows it in Settings), else ra_host, else NULL (retroachievements.org). Read again each time, so a
+ * change shows at the next game start or sign-in. */
+static const char* ra_host(void) {
+	static bool cfgRejectedLogged;
+	if (!cfg) return NULL;
+	char want[256] = "";
+	overrideActive = ra_override_read(want, sizeof(want));
+	if (!overrideActive && cfg->raHost[0]) {
+		if (ra_host_allowed(cfg->raHost)) {
+			snprintf(want, sizeof(want), "%s", cfg->raHost);
+		} else if (!cfgRejectedLogged) {
+			cfgRejectedLogged = true;
+			fprintf(stderr, "ra: ra_host = %s ignored: http is only allowed for 127.0.0.1, localhost and [::1] (use https for another server)\n", cfg->raHost);
+		}
+	}
+	static bool hostLogged;
+	if (!hostLogged || strcmp(want, activeHost)) {
+		hostLogged = true;
+		snprintf(activeHost, sizeof(activeHost), "%s", want);
+		if (want[0]) fprintf(stderr, "ra: using the server %s (%s)\n", want, overrideActive ? "set by the proxy app" : "ra_host");
+		else fprintf(stderr, "ra: using retroachievements.org\n");
+	}
+	return want[0] ? activeHost : NULL;
+}
+
+bool ra_host_override_active(void) {
+	ra_host();
+	return overrideActive;
+}
+
+static void apply_host(void) {
+	const char* host = ra_host();
+	rc_client_set_host(client, host ? host : "");
+}
 
 /* ------------------------------------------------------------ HTTP (curl; Android: Java's HttpURLConnection) */
 
@@ -161,6 +297,13 @@ static int run_curl(char* const* argv, const char* in, char** out, size_t* outLe
 	size_t cap = 4096, len = 0;
 	char* buf = malloc(cap + 1);
 	for (;;) {
+		if (!buf) { /* (nothing to read into: drained, so curl isn't left blocked on its output) */
+			char sink[512];
+			ssize_t r = read(po[0], sink, sizeof(sink));
+			if (r < 0 && errno == EINTR) continue;
+			if (r <= 0) break;
+			continue;
+		}
 		if (len == cap) {
 			char* nb = realloc(buf, cap * 2 + 1);
 			if (!nb) break;
@@ -172,7 +315,7 @@ static int run_curl(char* const* argv, const char* in, char** out, size_t* outLe
 		len += (size_t) r;
 	}
 	close(po[0]);
-	buf[len] = 0;
+	if (buf) buf[len] = 0;
 	int st = 0;
 	while (waitpid(pid, &st, 0) < 0 && errno == EINTR) {}
 	if (out) {
@@ -304,8 +447,8 @@ static void run_job_libcurl(Job* j) {
 	if (hdr) lc.slist_free_all(hdr);
 	lc.easy_cleanup(c);
 	if (j->outPath) {
-		fclose(sink.f);
-		if (rc == 0) rename(tmp, j->outPath);
+		bool written = fclose(sink.f) == 0; /* (a full card: no half badge kept) */
+		if (rc == 0 && written) rename(tmp, j->outPath);
 		else unlink(tmp);
 		free(sink.buf);
 		return;
@@ -383,6 +526,13 @@ static void* worker_main(void* arg) {
 	(void) arg;
 #ifdef __ANDROID__
 	android_pin_worker_thread("RetroAchievements");
+#else
+	/* A request's body goes to curl through a pipe: if curl is gone before it has read it, the write
+	 * fails (EPIPE) rather than SIGPIPE ending the app. */
+	sigset_t pipeSet;
+	sigemptyset(&pipeSet);
+	sigaddset(&pipeSet, SIGPIPE);
+	pthread_sigmask(SIG_BLOCK, &pipeSet, NULL);
 #endif
 	pthread_mutex_lock(&qLock);
 	for (;;) {
@@ -473,8 +623,10 @@ static void pending_save(void) {
 		fprintf(f, "%c %lld %s %u %d %s %u\n", p->leaderboard ? 'L' : 'A', (long long) p->queued, p->user, p->id,
 		        p->leaderboard ? (int) p->score : (int) p->hardcore, p->hash[0] ? p->hash : "-", p->since);
 	}
-	fclose(f);
-	rename(tmp, path);
+	bool ok = !ferror(f);
+	if (fclose(f)) ok = false;
+	if (ok) rename(tmp, path); /* (a full card: the file from before is kept) */
+	else unlink(tmp);
 }
 
 static void pending_key(Pending* p) {
@@ -612,7 +764,7 @@ static void replay_done(const rc_api_server_response_t* resp, void* ud) {
  * this session's token and the time it has been waiting added). */
 static void pending_replay(const char* user, const char* token) {
 	pending_read();
-	rc_api_host_t host = { cfg->raHost[0] ? cfg->raHost : NULL, NULL };
+	rc_api_host_t host = { ra_host(), NULL };
 	time_t now = time(NULL);
 	for (Pending* p = pendingList; p; p = p->next) {
 		if (p->sending || strcasecmp(p->user, user)) continue;
@@ -628,6 +780,10 @@ static void pending_replay(const char* user, const char* token) {
 		}
 		if (rc != RC_OK) continue;
 		Job* j = calloc(1, sizeof(*j));
+		if (!j) {
+			rc_api_destroy_request(&rq);
+			continue; /* (kept: sent at the next sign-in) */
+		}
 		j->url = dupstr(rq.url);
 		j->post = dupstr(rq.post_data);
 		j->ctype = dupstr(rq.content_type);
@@ -645,6 +801,11 @@ static void pending_replay(const char* user, const char* token) {
 static void server_call(const rc_api_request_t* req, rc_client_server_callback_t cb, void* cbData, rc_client_t* c) {
 	(void) c;
 	Job* j = calloc(1, sizeof(*j));
+	if (!j) { /* (rc_client is told, as if the connection failed: it tries again) */
+		rc_api_server_response_t resp = { "", 0, RC_API_SERVER_RESPONSE_RETRYABLE_CLIENT_ERROR };
+		cb(&resp, cbData);
+		return;
+	}
 	j->url = dupstr(req->url);
 	j->post = dupstr(req->post_data);
 	j->ctype = dupstr(req->content_type);
@@ -682,8 +843,13 @@ static void fetch_badge(const char* url, bool soon) {
 	badge_path(url, path, sizeof(path));
 	if (file_exists(path)) return;
 	Job* j = calloc(1, sizeof(*j));
+	if (!j) return;
 	j->url = strdup(url);
 	j->outPath = strdup(path);
+	if (!j->url || !j->outPath) {
+		job_free(j);
+		return;
+	}
 	submit(j, true, soon);
 }
 
@@ -1020,7 +1186,11 @@ static uint32_t read_memory(uint32_t addr, uint8_t* buf, uint32_t n, rc_client_t
 
 static void log_message(const char* msg, const rc_client_t* c) {
 	(void) c;
-	fprintf(stderr, "ra: %s\n", msg);
+	/* (rcheevos ends some lines with its reason, which can be empty: "Login
+	 * failed: " when no answer came; said so rather than left blank) */
+	size_t n = strlen(msg);
+	if (n >= 2 && !strcmp(msg + n - 2, ": ")) fprintf(stderr, "ra: %.*s (no reason given)\n", (int) (n - 2), msg);
+	else fprintf(stderr, "ra: %s\n", msg);
 }
 
 static void save_token(const char* user, const char* token) {
@@ -1215,7 +1385,7 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 		rc_client_get_user_game_summary(client, &sum);
 		char desc[120];
 		snprintf(desc, sizeof(desc), tr("All %u achievements unlocked"), sum.num_core_achievements);
-		popup_add(POP_DONE, "GAME COMPLETED", g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
+		popup_add(POP_DONE, tr("GAME COMPLETED"), g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
 		break;
 	}
 	case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_SHOW:
@@ -1334,7 +1504,7 @@ static bool client_setup(void) {
 	rc_client_enable_logging(client, getenv("GBADS_DEBUG") ? RC_CLIENT_LOG_LEVEL_VERBOSE : RC_CLIENT_LOG_LEVEL_WARN, log_message);
 	rc_client_set_event_handler(client, on_event);
 	rc_client_set_hardcore_enabled(client, 0); /* on from ra_start_mode, before a game starts */
-	if (cfg->raHost[0]) rc_client_set_host(client, cfg->raHost);
+	apply_host();
 	/* RetroAchievements' client identity (hardcore compliance, C): name and version
 	 * (numbers only: "1.5.8-dev" sends 1.5.8), the system, the core and its version,
 	 * then rc_client's own clause */
@@ -1413,6 +1583,7 @@ void ra_sign_in(const char* user, const char* password) {
 		loginState = LOGIN_FAILED;
 		return;
 	}
+	apply_host();
 	if (loginState == LOGIN_OK) rc_client_logout(client);
 	snprintf(raUser, sizeof(raUser), "%s", user);
 	snprintf(raPass, sizeof(raPass), "%s", password);
@@ -1470,6 +1641,10 @@ bool ra_hardcore(void) {
  * be casual; the player's choice stays for the next game. */
 void ra_start_mode(bool hardcore, bool casualOnly) {
 	if (!client) return;
+	if (hardcore && ra_host_override_active()) {
+		fprintf(stderr, "ra: starting in casual mode (the proxy app's server is in use)\n");
+		hardcore = false;
+	}
 	rc_client_set_hardcore_enabled(client, hardcore && !casualOnly);
 	resetWanted = false; /* (nothing loaded yet: no reset to ask for) */
 	if (hardcore && casualOnly) fprintf(stderr, "ra: starting in casual mode (the game starts from a saved state or an input script)\n");
@@ -1479,6 +1654,7 @@ void ra_start_mode(bool hardcore, bool casualOnly) {
  * (rc_client asks for the reset: ra_reset_wanted); off carries on as it is. */
 void ra_set_hardcore(bool on) {
 	if (!client) return;
+	if (on && ra_host_override_active()) on = false;
 	fprintf(stderr, "ra: %s mode\n", on ? "hardcore" : "casual");
 	rc_client_set_hardcore_enabled(client, on);
 }
@@ -1493,8 +1669,17 @@ bool ra_reset_wanted(void) {
 	return r;
 }
 
+static void game_off(const char* title, const char* desc, const char* why);
+
 void ra_game_start(Emu* e, const char* romPath) {
 	if (!client) return;
+	if (emu_is_gb(e)) {
+		/* rc_client would load a Game Boy game's set by its hash, but read_memory reads the GBA's memory
+		 * map: its achievements would test the wrong bytes (docs/GAME-BOY.md: not available yet) */
+		game_off(N_("Off for Game Boy games"), N_("Achievements aren't available for Game Boy games yet"), "a Game Boy game");
+		return;
+	}
+	apply_host();
 	emu = e;
 	gameLoaded = false;
 	loadFailed = false;
@@ -1533,15 +1718,20 @@ bool ra_loading(void) {
 	return client && gameWanted && !gameLoaded && !loadFailed && (loginState == LOGIN_OK || loginState == LOGIN_BUSY);
 }
 
-void ra_game_patched(void) {
-	if (!client) return;
+/* No achievements for this game: said once as it starts */
+static void game_off(const char* title, const char* desc, const char* why) {
 	emu = NULL;
 	gameLoaded = gameWanted = false;
 	nPopups = 0;
 	overlays_clear();
 	gameHash[0] = 0;
-	note("Off while a patch is on", "RetroAchievements doesn't allow patched games");
-	fprintf(stderr, "ra: off, the game is patched\n");
+	note(title, desc);
+	fprintf(stderr, "ra: off, %s\n", why);
+}
+
+void ra_game_patched(void) {
+	if (!client) return;
+	game_off(N_("Off while a patch is on"), N_("RetroAchievements doesn't allow patched games"), "the game is patched");
 }
 
 void ra_list_close(void);
@@ -1591,8 +1781,9 @@ void ra_state_saved(const char* statePath) {
 		snprintf(path, sizeof(path), "%s.ra", statePath);
 		FILE* f = fopen(path, "wb");
 		if (f) {
-			fwrite(buf, 1, n, f);
-			fclose(f);
+			bool ok = fwrite(buf, 1, n, f) == n;
+			if (fclose(f)) ok = false;
+			if (!ok) unlink(path); /* (a full card: no progress rather than half of it) */
 		}
 	}
 	free(buf);
@@ -1711,8 +1902,10 @@ void ra_list_draw(int s, SDL_Rect a) {
 	if (!sum.num_core_achievements) {
 		snprintf(line, sizeof(line), tr("This game has no achievements yet"));
 	} else {
-		snprintf(line, sizeof(line), "%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 %s", sum.num_unlocked_achievements,
-		         sum.num_core_achievements, sum.points_unlocked, sum.points_core, ra_hardcore() ? "hardcore" : "casual");
+		snprintf(line, sizeof(line),
+		         ra_hardcore() ? tr("%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 hardcore")
+		                       : tr("%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual"),
+		         sum.num_unlocked_achievements, sum.num_core_achievements, sum.points_unlocked, sum.points_core);
 	}
 	ui_font_text(s, TF_BODY, a.x + a.w / 2, a.y + px * 5, px * 4, line, P_GOLD, 0);
 	int top = a.y + px * 12;

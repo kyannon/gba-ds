@@ -29,6 +29,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -82,6 +83,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	outdir = argv[2];
+	mkdir(outdir, 0755); /* (a folder that isn't there yet: made, rather than every write failing; a dumpram crashed on it) */
 	FILE* in = argc > 3 ? fopen(argv[3], "r") : stdin;
 	if (!in) {
 		perror("script");
@@ -93,6 +95,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	fprintf(stderr, "game code %s\n", emu.gameCode);
+	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known mod's own profile, as the app has it) */
 	/* the profile's ROM patches, as the app applies them (HUD split games) */
 	if (profile_patch_rom(profile_find(emu.gameCode), &emu)) fprintf(stderr, "ROM patched\n");
 	MapCapture* mc = mapcap_create(argv[1], emu.gameCode, getenv("FULLMAP") == NULL);
@@ -106,6 +109,8 @@ int main(int argc, char** argv) {
 		sscanf(p, "%31s %255s %1399s %63s", cmd, a1, a2, a3);
 		if (!strcmp(cmd, "hold")) {
 			run(parse_keys(a1), atoi(a2));
+		} else if (!strcmp(cmd, "gyro")) { /* gyro COUNTS: the cartridge's gyro reads this many counts from rest (WarioWare: Twisted!) */
+			emu_set_gyro(&emu, (int32_t) ((int64_t) atoi(a1) * (1 << 21)));
 		} else if (!strcmp(cmd, "wait")) {
 			run(0, atoi(a1));
 		} else if (!strcmp(cmd, "tap")) {

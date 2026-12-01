@@ -9,7 +9,7 @@
 #include <strings.h>
 
 const char* const hotkeyBtnNames[B_COUNT] = { "a", "b", "x", "y", "start", "select", "home", "l", "r", "l2", "r2", "l3",
-	                                          "up", "down", "left", "right" };
+	                                          "up", "down", "left", "right", "r3" };
 /* as players know them (the device's names, as in the wiki's Buttons table;
  * Android keeps HOME for itself, and BACK stands in for it) */
 #ifdef __ANDROID__
@@ -18,7 +18,7 @@ const char* const hotkeyBtnNames[B_COUNT] = { "a", "b", "x", "y", "start", "sele
 #define HOME_TITLE "Home"
 #endif
 static const char* const btnTitles[B_COUNT] = { "A", "B", "X", "Y", "Start", "Select", HOME_TITLE, "L1", "R1", "L2", "R2", "L3",
-	                                            N_("Up"), N_("Down"), N_("Left"), N_("Right")};
+	                                            N_("Up"), N_("Down"), N_("Left"), N_("Right"), "R3"};
 static const char* const actionTitles[HK_COUNT] = { N_("Close emulator"), N_("Close game"), N_("Quick save state"), N_("Quick load state"), N_("Open quick menu"), N_("Swap screens"),
                                                     N_("Toggle selected shader"), N_("Turn second screen"), N_("Rewind on/off"), N_("Fast forward on/off")};
 static const char* const holdTitles[HOLD_COUNT] = { N_("Rewind (hold)"), N_("Fast forward (hold)")};
@@ -33,7 +33,8 @@ static int btn_by_name(const char* s) {
 static int mod_of(const char* h) {
 	return !strcasecmp(h, "back") || !strcasecmp(h, "select") ? B_SELECT :
 	       !strcasecmp(h, "start")                             ? B_START :
-	       !strcasecmp(h, "l3")                                ? B_L3 : B_HOME;
+	       !strcasecmp(h, "l3")                                ? B_L3 :
+	       !strcasecmp(h, "r3")                                ? B_R3 : B_HOME;
 }
 
 void hotkeys_resolve(const Config* cfg, int* mod, int btn[HK_COUNT], bool log) {
@@ -180,7 +181,7 @@ static void draw(int scr, const View_* v) {
 		foot = v->note, fc = C_GOLD;
 	} else if (v->listen >= 0) {
 		if (v->secondsLeft >= 0) snprintf(line, sizeof(line), tr("Kept as it was in %d s if nothing is pressed"), v->secondsLeft), foot = line;
-		else if (listOrder[v->listen] == E_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start or L3. Tap to keep it as it is"), HOME_TITLE), foot = line;
+		else if (listOrder[v->listen] == E_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start, L3 or R3. Tap to keep it as it is"), HOME_TITLE), foot = line;
 		else foot = N_("Tap to set none");
 	} else if (selE == E_MOD) {
 		foot = N_("Select or Start still reach the game when tapped on their own, L3 still opens the quick menu");
@@ -208,8 +209,8 @@ static bool all_released(void) {
 static bool assign(View_* v, int pos, int b) {
 	int e = listOrder[pos];
 	if (e == E_MOD) {
-		if (b != B_HOME && b != B_SELECT && b != B_START && b != B_L3) {
-			snprintf(v->note, sizeof(v->note), tr("The hotkey button can be %s, Select, Start or L3"), HOME_TITLE);
+		if (b != B_HOME && b != B_SELECT && b != B_START && b != B_L3 && b != B_R3) {
+			snprintf(v->note, sizeof(v->note), tr("The hotkey button can be %s, Select, Start, L3 or R3"), HOME_TITLE);
 			return false;
 		}
 		v->mod = b;

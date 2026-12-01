@@ -41,7 +41,8 @@ LIBS     := -L$(CTRULIB)/lib -L$(PORTLIBS)/lib -lcitro2d -lcitro3d -lctru -lz -l
 D3 := $(REPO)/3ds
 S  := $(REPO)/src
 APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c game.c paths.c image.c brand_data.c \
-	bezel.c bezel_logo.c logo.c cheats.c folderpick.c textfont.c pixfont.c ra.c sha256.c patch.c mapcap.c profiles.c logo_masks.c) \
+	bezel.c bezel_logo.c logo.c cheats.c folderpick.c textfont.c pixfont.c ra.c sha256.c patch.c mapcap.c profiles.c logo_masks.c \
+	workers.c twins.c toggle.c second.c hud.c rgba.c climb.c) \
 	$(D3)/emu/emu_armgba.c $(D3)/ctr/stubs.c $(D3)/ctr/fonts_ctr.c
 # WebP logos: libwebp's decoder, as ../../Makefile builds it
 WEBP_DIR := $(REPO)/third_party/libwebp
@@ -60,7 +61,7 @@ OBJ := $(APP_OBJ) $(HOST_OBJ) $(CORE_OBJ) $(WEBP_OBJ)
 # host.c's.
 APP_INC := -I$(D3)/ctr/sdl -I$(D3)/ctr/compat -I$(D3)/ctr -I$(ARMGBA)/src -I$(S) -I$(WEBP_DIR)
 $(APP_OBJ):  EXTRA := -O2 -Wall -Wno-unused-parameter $(APP_INC) -DGBADS_ARMGBA -DGBADS_VERSION='"$(VERSION)"' \
-                      -Dpthread_create=host_pthread_create -Dmain=gbads_main -D_GNU_SOURCE $(if $(TEST),-DGBADS_TEST_PROFILE)
+                      -Dpthread_create=host_pthread_create -Dmain=gbads_main -Dgetline=__getline -D_GNU_SOURCE $(if $(TEST),-DGBADS_TEST_PROFILE)
 $(HOST_OBJ): EXTRA := -O2 -Wall -Wextra $(APP_INC) -DGBADS_VERSION='"$(VERSION)"' -DGBADS_UPSTREAM='"$(UPSTREAM)"' $(if $(LOG_URL),-DGBADS_LOG_URL='"$(LOG_URL)"')
 $(CORE_OBJ): EXTRA := $(ARMGBA_CORE_FLAGS)
 $(WEBP_OBJ): EXTRA := -O2 -I$(WEBP_DIR)
