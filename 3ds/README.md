@@ -116,6 +116,17 @@ with the same heap, not the 124 MiB an emulator would give.
 
 ## What has and hasn't been tested
 
+0.0.8-dev (2026-12-01): the 32 MiB cartridges start. MOTHER 3, Kingdom Hearts:
+Chain of Memories and Yu-Gi-Oh! Ultimate Masters 2006 didn't on 0.0.7-alpha
+(cmyksoda's benchmark on a New 2DS XL: "no memory for its 32768 KiB" with 59
+MiB of the heap free). The room set aside for a ROM was given back and asked
+for again to read the file into, and a 32 MiB cartridge's room has nothing to
+spare, so the file's own small buffer, made in between, left no 32 MiB in one
+piece. The file is now read into the room itself, and a .zip's ROM is sized
+from its directory first. Seen in Azahar with the heap an installed .cia has
+(`make EMU_HEAP_KIB=75000`): the same message before, all three into their
+first screens after. Not yet on a console.
+
 Every supported game (2026-11-16), on the desktop build drawn as the 3DS draws
 (`3ds/test/dualrun.py --runs mgba,armgba-3ds`: two threads, a frame late, the
 HUD split one frame in five) against GBA DS on libmgba: each game's script in

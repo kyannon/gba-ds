@@ -62,7 +62,7 @@ OBJ := $(APP_OBJ) $(HOST_OBJ) $(CORE_OBJ) $(WEBP_OBJ)
 APP_INC := -I$(D3)/ctr/sdl -I$(D3)/ctr/compat -I$(D3)/ctr -I$(ARMGBA)/src -I$(S) -I$(WEBP_DIR)
 $(APP_OBJ):  EXTRA := -O2 -Wall -Wno-unused-parameter $(APP_INC) -DGBADS_ARMGBA -DGBADS_VERSION='"$(VERSION)"' \
                       -Dpthread_create=host_pthread_create -Dmain=gbads_main -Dgetline=__getline -D_GNU_SOURCE $(if $(TEST),-DGBADS_TEST_PROFILE)
-$(HOST_OBJ): EXTRA := -O2 -Wall -Wextra $(APP_INC) -DGBADS_VERSION='"$(VERSION)"' -DGBADS_UPSTREAM='"$(UPSTREAM)"' $(if $(LOG_URL),-DGBADS_LOG_URL='"$(LOG_URL)"')
+$(HOST_OBJ): EXTRA := -O2 -Wall -Wextra $(APP_INC) -DGBADS_VERSION='"$(VERSION)"' -DGBADS_UPSTREAM='"$(UPSTREAM)"' $(if $(LOG_URL),-DGBADS_LOG_URL='"$(LOG_URL)"') $(if $(EMU_HEAP_KIB),-DGBADS_EMU_HEAP_KIB=$(EMU_HEAP_KIB))
 $(CORE_OBJ): EXTRA := $(ARMGBA_CORE_FLAGS)
 $(WEBP_OBJ): EXTRA := -O2 -I$(WEBP_DIR)
 

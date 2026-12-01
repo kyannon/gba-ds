@@ -79,12 +79,34 @@ void emu_read_cancel(const volatile bool* flag) {
 	readCancel = flag;
 }
 
+/* Room already set aside for the next file this thread reads whole (emu_open's, for the game's ROM): the file is read
+ * into it if it fits, instead of into a new block. Giving the room back and asking for it again didn't work for a
+ * 32 MiB cartridge: its room is the cartridge's size exactly, so the first small block made in between (the file's
+ * own buffer) took its first bytes and no 32 MiB were left in one piece (MOTHER 3, Kingdom Hearts: Chain of
+ * Memories, Yu-Gi-Oh! Ultimate Masters 2006: "no memory for its 32768 KiB (59701 KiB of the heap free)"). */
+static _Thread_local void* readRoom;
+static _Thread_local size_t readRoomSize;
+/* a block of n bytes for a file: the room set aside if it holds it, which is then spoken for */
+static uint8_t* read_block(size_t n) {
+	if (readRoom && n <= readRoomSize) {
+		uint8_t* p = readRoom;
+		readRoom = NULL, readRoomSize = 0;
+		return p;
+	}
+	if (readRoom) {
+		/* (too small, a .zip's ROM larger than was guessed: given back first, the best there is to do) */
+		free(readRoom);
+		readRoom = NULL, readRoomSize = 0;
+	}
+	return malloc(n);
+}
+
 static uint8_t* read_file(const char* path, size_t* n) {
 	struct stat st;
 	*n = 0;
 	if (stat(path, &st) || st.st_size <= 0 || st.st_size > 64 * 1024 * 1024) return NULL;
 	FILE* f = fopen(path, "rb");
-	uint8_t* p = f ? malloc((size_t) st.st_size) : NULL;
+	uint8_t* p = f ? read_block((size_t) st.st_size) : NULL;
 #ifdef __3DS__
 	if (!f) fprintf(stderr, "%s: can't be opened\n", path);
 	else if (!p) fprintf(stderr, "%s: no memory for its %u KiB (%u KiB of the heap free)\n", path, (unsigned) (st.st_size >> 10), (unsigned) (host_heap_free() >> 10));
@@ -144,8 +166,9 @@ static uint16_t le16(const uint8_t* p) {
 	return (uint16_t) (p[0] | p[1] << 8);
 }
 
-/* The first .gba in a .zip: up to `want` bytes of it (0: all), malloc'd. */
-static uint8_t* zip_first_rom(const char* path, size_t want, size_t* size) {
+/* The first .gba in a .zip: up to `want` bytes of it (0: all), malloc'd. sizeOnly: nothing read of it, NULL, its
+ * whole size in *size (0: none found). */
+static uint8_t* zip_first_rom(const char* path, size_t want, size_t* size, bool sizeOnly) {
 	*size = 0;
 	FILE* f = fopen(path, "rb");
 	if (!f) return NULL;
@@ -179,11 +202,15 @@ static uint8_t* zip_first_rom(const char* path, size_t want, size_t* size) {
 		at += 46 + (uint32_t) (nameLen + extraLen + commentLen);
 		if (at > dirSize || nameLen < 4 || strncasecmp(name + nameLen - 4, ".gba", 4)) continue;
 		if ((method != 0 && method != 8) || full == 0 || full > 64 * 1024 * 1024) continue;
+		if (sizeOnly) {
+			*size = full;
+			break;
+		}
 		uint8_t lh[30];
 		if (fseek(f, (long) local, SEEK_SET) || fread(lh, 1, 30, f) != 30 || le32(lh) != 0x04034B50) break;
 		if (fseek(f, le16(lh + 26) + le16(lh + 28), SEEK_CUR)) break;
 		size_t n = want && want < full ? want : full;
-		out = malloc(n);
+		out = want ? malloc(n) : read_block(n);
 		if (!out) break;
 		bool ok = false;
 		if (method == 0) {
@@ -228,7 +255,7 @@ bool emu_rom_header(const char* path, uint8_t* out, size_t n) {
 	if (n > EMU_HEADER_MAX) n = EMU_HEADER_MAX;
 	if (emu_is_archive_name(path)) {
 		size_t got = 0;
-		uint8_t* p = zip_first_rom(path, n, &got);
+		uint8_t* p = zip_first_rom(path, n, &got, false);
 		bool ok = p && got == n;
 		if (ok) memcpy(out, p, n);
 		free(p);
@@ -246,7 +273,7 @@ bool emu_rom_header(const char* path, uint8_t* out, size_t n) {
 }
 
 uint8_t* emu_rom_read_all(const char* path, size_t* size) {
-	if (emu_is_archive_name(path)) return zip_first_rom(path, 0, size);
+	if (emu_is_archive_name(path)) return zip_first_rom(path, 0, size, false);
 	return read_file(path, size);
 }
 
@@ -850,15 +877,22 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	 * the heap had 30 MiB free but not 8 in one piece once the game's code
 	 * memory was placed, and Pokémon Pinball didn't start) */
 	void* romRoom = NULL;
+	size_t romRoomSize = 0;
 	{
 		/* (the ROM is read after the machine is made: its size, so that the
-		 * recompiler leaves it room; a .zip's isn't known, taken as 16 MiB) */
+		 * recompiler leaves it room; a .zip's from its directory, 16 MiB if
+		 * that can't be read) */
 		size_t toLoad = 0;
 		bool held = false;
 		for (int i = 0; i < SHARED_MAX; ++i) held |= sharedRoms[i].users && !strcmp(sharedRoms[i].path, romPath);
 		struct stat rst;
-		if (!held) toLoad = emu_is_archive_name(romPath) || stat(romPath, &rst) ? 16u << 20 : (size_t) rst.st_size;
-		if (toLoad) romRoom = malloc(gbaRomBufferSize(toLoad));
+		if (!held && emu_is_archive_name(romPath)) {
+			zip_first_rom(romPath, 0, &toLoad, true);
+			if (!toLoad) toLoad = 16u << 20;
+		} else if (!held) {
+			toLoad = stat(romPath, &rst) ? 16u << 20 : (size_t) rst.st_size;
+		}
+		if (toLoad) romRoom = malloc(romRoomSize = gbaRomBufferSize(toLoad));
 		/* (set aside already: the heap free doesn't count it, so nothing more
 		 * is kept for it) */
 		host_jit_main(audio, romRoom ? 0 : toLoad, emuHiddenCopy);
@@ -927,9 +961,16 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 #endif
 	if (!s) {
 #ifdef __3DS__
-		free(romRoom), romRoom = NULL;
+		/* (the ROM is read into the room set aside for it: read_block) */
+		readRoom = romRoom, readRoomSize = romRoom ? romRoomSize : 0;
+		romRoom = NULL;
 #endif
 		rom = emu_rom_read_played(romPath, &size, &e->patch, e->patchName, &e->fileCrc);
+#ifdef __3DS__
+		/* (not used: the ROM came from the patched copy, or wasn't read) */
+		free(readRoom);
+		readRoom = NULL, readRoomSize = 0;
+#endif
 		{
 			/* (the names of the ones left out, as src/emu.c reports them) */
 			int r;
