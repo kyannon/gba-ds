@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #define GBA_W 240
 #define GBA_H 160
@@ -60,7 +61,7 @@ typedef struct SpriteRule {
 
 typedef struct Emu {
 	struct mCore* core;
-	uint32_t* fb; /* GBA_W * GBA_H, mGBA native 32-bit color (XBGR8888, i.e. bytes R,G,B,X) */
+	uint32_t* fbRaw; /* the core's own: GBA_W * GBA_H, mGBA native 32-bit color (XBGR8888, i.e. bytes R,G,B,X). Everything else goes through emu_fb() and the rest below */
 	/* The core's platform (mPlatform: mPLATFORM_GBA, mPLATFORM_GB). A Game Boy / Game Boy Color game
 	 * (issue #77) draws its 160x144 picture centred in the same GBA_W x GBA_H frame, at (picX, picY),
 	 * so the rest of the app sees a GBA-sized picture; for a GBA game it is the whole frame. */
@@ -88,6 +89,47 @@ typedef struct Emu {
 	 * once; emu_cancelled says so, so it keeps nothing of that run */
 	volatile bool* cancel;
 } Emu;
+
+/* The picture is read and painted through these, never through fbRaw: a core may keep it some other way than as
+ * GBA_W x GBA_H words in a row, or want to know when it is painted over. */
+/* whether there is a picture (a core is open) */
+static inline bool emu_fb_ready(const Emu* e) {
+	return e->fbRaw != NULL;
+}
+/* the picture, GBA_W x GBA_H in rows of GBA_W: to read */
+static inline uint32_t* emu_fb(Emu* e) {
+	return e->fbRaw;
+}
+/* the picture as the core has it, and how many words apart its rows are: for handing on whole, where the rows' own
+ * spacing can be kept (the game's texture) */
+static inline const uint32_t* emu_fb_rows(Emu* e, int* pitch) {
+	*pitch = GBA_W;
+	return e->fbRaw;
+}
+/* all of it copied to dst (GBA_W * GBA_H words), and whether it is the same as px */
+static inline void emu_fb_copy(Emu* e, uint32_t* dst) {
+	memcpy(dst, e->fbRaw, GBA_W * GBA_H * sizeof(uint32_t));
+}
+static inline bool emu_fb_same(Emu* e, const uint32_t* px) {
+	return !memcmp(px, e->fbRaw, GBA_W * GBA_H * sizeof(uint32_t));
+}
+/* one pixel: at x, y, or by its number (row after row, GBA_W to a row) */
+static inline uint32_t emu_pixel(Emu* e, int x, int y) {
+	return e->fbRaw[y * GBA_W + x];
+}
+static inline uint32_t emu_pixel_n(Emu* e, int i) {
+	return e->fbRaw[i];
+}
+/* painting over it: one pixel, n pixels of a row from px, or the whole picture (GBA_W * GBA_H words) */
+static inline void emu_fb_put(Emu* e, int x, int y, uint32_t c) {
+	e->fbRaw[y * GBA_W + x] = c;
+}
+static inline void emu_fb_put_run(Emu* e, int x, int y, const uint32_t* px, int n) {
+	memcpy(&e->fbRaw[y * GBA_W + x], px, (size_t) n * sizeof(uint32_t));
+}
+static inline void emu_fb_set(Emu* e, const uint32_t* px) {
+	memcpy(e->fbRaw, px, GBA_W * GBA_H * sizeof(uint32_t));
+}
 
 /* savePath may be NULL (no battery save attached). */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);
@@ -134,7 +176,7 @@ void emu_frame(Emu* e, uint32_t keys);
  * May be read from another thread than the one running frames. */
 float emu_rumble_level(const Emu* e);
 bool emu_gbp_found(const Emu* e); /* the game found a Game Boy Player (at its boot, or in the state it was loaded from) */
-/* The same without drawing it (e->fb keeps the last picture): for waits on
+/* The same without drawing it (the picture stays the last one drawn): for waits on
  * a hidden copy. */
 void emu_frame_blind(Emu* e, uint32_t keys);
 /* the cartridge has a sun sensor (Boktai) */

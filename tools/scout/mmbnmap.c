@@ -83,7 +83,7 @@ int main(int argc, char** argv) {
 				for (int sx = 0; sx < 240; ++sx) {
 					int qx = camx - 120 + sx - cx0;
 					if (qx < 0 || qx >= W) continue;
-					pic[(size_t) py * W + qx] = e.fb[sy * 240 + sx] | 0xFF000000;
+					pic[(size_t) py * W + qx] = emu_fb(&e)[sy * 240 + sx] | 0xFF000000;
 				}
 			}
 		}

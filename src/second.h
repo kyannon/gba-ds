@@ -179,9 +179,9 @@ const uint32_t* map_px(int idx);
 /* put picture idx up (unless it is up already and nothing changed: overDirty) */
 void upload_map_frame(int idx);
 /* the frame is one colour nearly all over (a blank screen) */
-bool frame_is_flat(const uint32_t* fb);
+bool frame_is_flat(Emu* e, const uint32_t* fb); /* (fb: a picture of its own; else e's) */
 /* how many of the probes (up to 8) the frame matches, each colour within tol */
-int probes_hit(const uint32_t* fb, const Probe* p, int tol);
+int probes_hit(Emu* e, const Probe* p, int tol);
 /* the frame drawn again without these sprites (kept: ones already hidden),
  * into out; the game put back exactly as it was. _poke: a halfword written
  * into the game's memory first, for that one frame (pokeAt 0: none) */

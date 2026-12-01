@@ -4036,7 +4036,7 @@ static bool sun_tap(int s, int x, int y) {
 
 static void save_thumbs(void) {
 	/* the picture as the game screen shows it (GB-13): a Game Boy game's own size or border too */
-	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom((void*) game_tex_px(emu.fb), game_tex_w(), game_tex_h(), 32, game_tex_pitch(), SDL_PIXELFORMAT_XBGR8888);
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom((void*) game_tex_px(emu_fb(&emu)), game_tex_w(), game_tex_h(), 32, game_tex_pitch(), SDL_PIXELFORMAT_XBGR8888);
 	if (s) {
 		SDL_SaveBMP(s, gp.thumb);
 		SDL_FreeSurface(s);
@@ -4064,7 +4064,7 @@ static void state_thumbnail(const char* path) {
 	int w = game_tex_w(), h = game_tex_h(), pitch = game_tex_pitch();
 	uint8_t* px = malloc((size_t) w * h * 4);
 	if (!px) return;
-	const uint8_t* src = (const uint8_t*) game_tex_px(emu.fb);
+	const uint8_t* src = (const uint8_t*) game_tex_px(emu_fb(&emu));
 	for (int y = 0; y < h; ++y) memcpy(px + (size_t) y * w * 4, src + (size_t) y * pitch, (size_t) w * 4); /* (bytes R, G, B, X) */
 	for (size_t i = 0; i < (size_t) w * h; ++i) px[i * 4 + 3] = 255;
 	char png[1100], tmp[1110];
@@ -5244,8 +5244,8 @@ static bool gameTexAll = true; /* upload the game's frame to every view next tim
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
 	 * (frames go only where the game is shown; the menu uploads none) */
-	if (emu.fb) {
-		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu.fb), game_tex_pitch());
+	if (emu_fb_ready(&emu)) {
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu_fb(&emu)), game_tex_pitch());
 	}
 	if (nScreens < 2) {
 		singleShowsMap = !singleShowsMap;
@@ -5657,8 +5657,8 @@ static void setting_applied(const Setting* st) {
 		ghostHave = false;
 	} else if (!strcmp(k, "swap")) {
 		if (ui_one_display()) ui_layout(); /* (which end the game is at) */
-		if (emu.fb) {
-			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu.fb), game_tex_pitch());
+		if (emu_fb_ready(&emu)) {
+			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu_fb(&emu)), game_tex_pitch());
 		}
 	} else if (!strcmp(k, "single_layout") || !strcmp(k, "single_size") || !strcmp(k, "pad_cover")) {
 		ui_layout(); /* (the screens are cut again from the window) */
@@ -6073,7 +6073,7 @@ static void rebuild_textures(void) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	ss_textures();
-	if (emu.fb) for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu.fb), game_tex_pitch());
+	if (emu_fb_ready(&emu)) for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu_fb(&emu)), game_tex_pitch());
 	if (sec.mapShownIdx >= 0) {
 		int idx = sec.mapShownIdx;
 		sec.overDirty = true;
@@ -7572,11 +7572,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
 		/* frame buffer: start the next frame now; this one is drawn from a copy */
-		const uint32_t* shownFb = emu.fb;
+		const uint32_t* shownFb = emu_fb(&emu);
 		/* (Pokemon Pinball's tall view always: two copies of the game beside
 		 * it only keep full speed with the frame emulated alongside the drawing) */
 		if ((cfg->frameBuffer || tallProf || sec.climbProf) && !ff && !rewinding) {
-			memcpy(aheadFb, emu.fb, sizeof(aheadFb));
+			emu_fb_copy(&emu, aheadFb);
 			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb;
 		}
 		if (hud.mirrorOn && hud.mirrorHave) shownFb = hud.mirrorHeld; /* (hud.mirror: the picture from before) */

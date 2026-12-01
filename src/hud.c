@@ -88,7 +88,7 @@ static void hud_make_backdrop(void) {
 			luma += (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF);
 		}
 		long level = luma / S_MAX(drawn, 1) / 3;
-		bool good = drawn > GBA_W * GBA_H / 2 && level > 60 && !frame_is_flat(hud.hudGrab);
+		bool good = drawn > GBA_W * GBA_H / 2 && level > 60 && !frame_is_flat(NULL, hud.hudGrab);
 		/* after a fade, only once the brightness has stopped rising */
 		if (hud.hudSettle && good && labs(level - run.lastLevel) > 3) good = false;
 		run.lastLevel = level;
@@ -460,7 +460,7 @@ static void hud_compose(void) {
 		for (int y = h->sign.y0; y <= h->sign.y1; ++y) {
 			for (int x = h->sign.x0; x <= h->sign.x1; ++x) {
 				uint32_t c = hud.hudPx[y * GBA_W + x];
-				if ((c & 0xFFFFFF) != clear) sec.emu->fb[y * GBA_W + x] = c;
+				if ((c & 0xFFFFFF) != clear) emu_fb_put(sec.emu, x, y, c);
 			}
 		}
 	}
@@ -627,7 +627,7 @@ static void hud_compose(void) {
 			}
 			if (nx < 0 || nx >= GBA_W || ny < 0 || ny >= GBA_H) continue;
 			if (toGame) {
-				sec.emu->fb[ny * GBA_W + nx] = c; /* back onto the game picture */
+				emu_fb_put(sec.emu, nx, ny, c); /* back onto the game picture */
 				continue;
 			}
 			if (rowsNow && y >= rowsNow) continue; /* (hud.rows: the game draws the rest) */
@@ -771,10 +771,10 @@ void update_hud(void) {
 		} else if (hud.heldArmed) {
 			int n = 0;
 			while (n < 8 && (h->held.probes[n].x || h->held.probes[n].y || h->held.probes[n].rgb)) ++n;
-			if (probes_hit(sec.emu->fb, h->held.probes, h->held.tol) >= (h->held.min ? h->held.min : n)) {
+			if (probes_hit(sec.emu, h->held.probes, h->held.tol) >= (h->held.min ? h->held.min : n)) {
 				hud.heldArmed = false;
 				hud.heldN = S_MIN(h->held.y1, GBA_H - 1) - h->held.y0 + 1;
-				memcpy(hud.heldPic, sec.emu->fb + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
+				memcpy(hud.heldPic, emu_fb(sec.emu) + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
 				hud.heldNumW = 0; /* (its own number is the latest till the next capture) */
 				hud.hudLogoBelowDone = false;
 				if (sec.debug) fprintf(stderr, "frame %llu: picture kept for under the HUD\n", (unsigned long long) sec.frame);
@@ -789,7 +789,7 @@ void update_hud(void) {
 		bool mir = mirMain || (h->mirrorOr[0].addr && memprobes_match(h->mirrorOr, 2, sec.emu));
 		if (mir) {
 			/* here, the picture from before (none after loading a state in
-			 * the middle of it: left as it is; shown instead of emu.fb,
+			 * the middle of it: left as it is; shown instead of the game's picture,
 			 * which can't be written over: the renderer redraws only the
 			 * lines that change) */
 			if (!hud.mirrorOn && sec.debug) fprintf(stderr, "frame %llu: the screen mirrored\n", (unsigned long long) sec.frame);
@@ -812,7 +812,7 @@ void update_hud(void) {
 				for (int y = 0; y < GBA_H; ++y) {
 					for (int x = 0; x < GBA_W; ++x) {
 						uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
-						o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = sec.emu->fb[y * GBA_W + x] | 0xFF000000;
+						o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = emu_fb(sec.emu)[y * GBA_W + x] | 0xFF000000;
 					}
 				}
 				hud.hooks.presentHud(hud.hudCanvas);
@@ -821,7 +821,7 @@ void update_hud(void) {
 				return;
 			}
 		} else {
-			memcpy(hud.mirrorHeld, sec.emu->fb, sizeof(hud.mirrorHeld));
+			emu_fb_copy(sec.emu, hud.mirrorHeld);
 			hud.mirrorHave = true;
 			if (hud.mirrorOn) {
 				hud.mirrorOn = hud.hudShown = false;
@@ -909,7 +909,7 @@ void update_hud(void) {
 				 * band on black without the HUD and the characters) */
 				int nh = rule_count(h->card.hide, 6);
 				if (nh || h->card.poke.addr) snapshot_hiding_sprites_poke(h->card.hide, nh, NULL, 0, hud.cardBest, h->card.poke.addr, h->card.poke.value);
-				else memcpy(hud.cardBest, sec.emu->fb, sizeof(hud.cardBest));
+				else emu_fb_copy(sec.emu, hud.cardBest);
 				hud.cardScore = 0;
 				card_backdrop();
 				hud.cardTaken = h->card.hideTillTake; /* (the HUD over it from the next frame) */
@@ -993,7 +993,7 @@ void update_hud(void) {
 			 * SA3-3) */
 			static uint32_t noHud[GBA_W * GBA_H];
 			snapshot_hiding_sprites(hud.hudObjs, rule_count(hud.hudObjs, 12), NULL, 0, noHud);
-			memcpy(sec.emu->fb, noHud, sizeof(noHud));
+			emu_fb_set(sec.emu, noHud);
 		}
 		else if (hud.cardScore >= 0 && !hud.hudBackValid) card_backdrop();
 		if (sec.debug) fprintf(stderr, "frame %llu: title card %s\n", (unsigned long long) sec.frame, card ? "up" : "gone");
@@ -1075,7 +1075,7 @@ void update_hud(void) {
 				emu_hud_grab(sec.emu, m, hud.hudGrab);
 			} else {
 				if (nh) snapshot_hiding_sprites(h->backdropHide, nh, hud.hudObjs, rule_count(hud.hudObjs, 12), hud.hudGrab);
-				else memcpy(hud.hudGrab, sec.emu->fb, sizeof(hud.hudGrab));
+				else emu_fb_copy(sec.emu, hud.hudGrab);
 				hud_make_backdrop();
 			}
 		}
@@ -1084,7 +1084,7 @@ void update_hud(void) {
 	 * another map, or the same one elsewhere); once the picture's back,
 	 * take the scene again (retried until its brightness settles) */
 	if (h->mapCnt) {
-		bool dark = frame_is_flat(sec.emu->fb);
+		bool dark = frame_is_flat(sec.emu, NULL);
 		if (dark) {
 			++run.darkRun;
 		} else {
@@ -1102,7 +1102,7 @@ void update_hud(void) {
 	/* (not while the game screen is blank between scenes: the second
 	 * screen stays as dark, or as white, as the fade left it) */
 	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
-	            !(h->mapCnt && frame_is_flat(sec.emu->fb));
+	            !(h->mapCnt && frame_is_flat(sec.emu, NULL));
 	run.goneFor = gone ? run.goneFor + 1 : 0;
 	if (run.goneFor >= 20) {
 		hud.hudShown = false;
