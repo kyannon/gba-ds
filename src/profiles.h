@@ -139,6 +139,8 @@ typedef struct {
 	int shadowReach;
 	int minY, minX, maxX; /* with maxY: only this box (maxX 0: the whole width); a frame
 	                       * round the logo left out (Super Mario World's) */
+	/* boxes (inclusive) left out of the logo: a TM close beside its lettering */
+	struct { int x0, y0, x1, y1; } holes[2];
 	MacroStep steps[24]; /* instead of wait/pressStart: button steps from power-on */
 	/* sprites left out of the logo's render (Duel Masters: Kaijudo
 	 * Showdown's translucent light rays, black on their own, cross the
