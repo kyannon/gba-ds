@@ -7,7 +7,11 @@
 
 static double thread_cpu(void) { /* (this thread's CPU time, ms) */
 	struct timespec ts;
+#ifdef __wasi__ /* (WASI has no thread CPU clock: the web build runs no worker threads anyway) */
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+#else
 	clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+#endif
 	return (double) ts.tv_sec * 1000.0 + (double) ts.tv_nsec / 1e6;
 }
 
