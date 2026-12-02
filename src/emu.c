@@ -785,7 +785,7 @@ static Emu* rewindOwner;
  * mmap there; elsewhere they're calloc, which this would not match). */
 #if defined(__linux__) && !defined(__wasi__) && !defined(__SANITIZE_ADDRESS__)
 #include <sys/mman.h>
-static void rom_small(Emu* e) {
+static void rom_small(Emu* e) { /* HW-5 (and every system) */
 	struct GBA* gba = gba_of(e);
 	if (!gba || !gba->isPristine || !gba->memory.rom || !gba->memory.romSize || gba->memory.romSize > GBA_SIZE_ROM0) return;
 	size_t size = toPow2(gba->memory.romSize);

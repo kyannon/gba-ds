@@ -3705,7 +3705,7 @@ void library_language_ask(Config* cfg) {
 /* GammaOS without Dual-Stack Display for GBA DS: its Control Center takes the
  * second screen. Said once (issue #36), with how to turn it on; a file in the
  * states folder says it was. */
-static void gammaos_note(Config* cfg) {
+static void gammaos_note(Config* cfg) { /* HW-5 */
 	char mark[1100];
 	snprintf(mark, sizeof(mark), "%s/gammaos-dualstack-noted", cfg->stateDir);
 	int ds = android_gammaos_dualstack();

@@ -357,7 +357,7 @@ static void ds_read(void* cookie, const char* name, const char* value, uint32_t 
 	(void) cookie, (void) name, (void) serial;
 	snprintf(dsPkgs, sizeof(dsPkgs), "%s", value);
 }
-int android_gammaos_dualstack(void) {
+int android_gammaos_dualstack(void) { /* HW-5 */
 	char model[PROP_VALUE_MAX] = "";
 	__system_property_get("ro.product.model", model);
 	const prop_info* pi = __system_property_find("persist.gammaos.dualstack.pkgs");

@@ -76,8 +76,26 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   "Launching from GammaOS"; `wiki/Launching-from-Android-frontends.md`).
 - Swap interval 1 is never used on the Presentation surface (the BLAST buffer
   hang, `docs/ANDROID.md`); `pin_cores` off by default (no gain measured).
+- Dual-Stack Display (issue #36): with it off (GammaOS's default for every
+  app but its own list, `persist.gammaos.dualstack.pkgs`, which an app can't
+  set) GammaOS gives the second display to its Control Center and the app one
+  1024x1536 window over both screens. GBA DS logs which (`android.c`
+  `android_gammaos_dualstack`) and says once how to switch it on (`library.c`
+  `gammaos_note`, marker `states/gammaos-dualstack-noted`).
+- GammaOS rearranges the screens as the app starts: `LauncherActivity` takes
+  those configuration changes itself and starts the game once (two started
+  it twice, and quitting hung on the hidden one: issue #36).
+- Memory (issue #36): 950 MB, `ro.config.low_ram`, swappiness 100, zram and
+  a 2 GB swap partition on the eMMC, and a 160 MB soft limit per app. GBA DS
+  keeps under it: a core's ROM copy for writing is the ROM's size, not
+  mGBA's 32 MB (`emu.c` `rom_small`); rewind holds ~2 MB a second. The
+  system still swaps the app out when it's short overall: hitches it can't
+  remove (the trace's `memory` and `pressure` lines show them).
+- The diagnostic trace is on by default on Android (`trace.c`; `GBA DS/trace-off`
+  turns it off; `docs/ANDROID.md`, "Diagnostic trace").
 - *Tested:* now and then, by the owner (not every build): v1.7.1's release
-  build (planned, Nov 30, 2026; pencilled in on the wiki).
+  build (planned, Nov 30, 2026; pencilled in on the wiki); issue #36's test
+  APKs, Dec 1, 2026 (Pokemon Pinball's live view, the game list, quitting).
 
 ## Other systems on the RG DS family
 
