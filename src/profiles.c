@@ -2557,6 +2557,36 @@ static const char* khc_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- The card games: shared
+ *
+ * The Yu-Gi-Oh! games, Duel Masters and 7 Trials to Glory below open a card's
+ * own page on the hidden copy and take it once it has faded in. */
+
+/* One frame of a wait for a card's page: true once it has been up (`up`) and
+ * unchanged for 3 frames, its fade-in done. *still counts those frames: 0 at
+ * the wait's start, so the last picture (one buffer for every game: captures
+ * run one at a time) is compared only after this wait has written it. */
+static bool card_held(Emu* s, bool up, int* still) {
+	static uint32_t prev[GBA_W * GBA_H];
+	if (!up) {
+		*still = 0;
+		return false;
+	}
+	*still = *still && !memcmp(prev, s->fb, sizeof(prev)) ? *still + 1 : 1;
+	if (*still >= 3) return true;
+	memcpy(prev, s->fb, sizeof(prev));
+	return false;
+}
+/* The duel field's info bar names a card: white pixels in its text (its bottom
+ * rows, the left half). The Eternal Duelist Soul (USA), World Championship
+ * Tournament 2004 and 7 Trials to Glory draw it alike. */
+static bool ygo_bar_named(Emu* e) {
+	int white = 0;
+	for (int y = 151; y < 159; ++y)
+		for (int x = 2; x < 120; ++x) white += (e->fb[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
+	return white >= 12;
+}
+
 /* ---------------------------------------------------------- Yu-Gi-Oh! The Eternal Duelist Soul
  *
  * The second screen (EDS-1 to EDS-4, EDS-10): the Card View of the card
@@ -2650,12 +2680,8 @@ static bool eds_view(const EdsRelease* r, Emu* s) {
 }
 /* the field's info bar names a card (see above) */
 static bool eds_named(const EdsRelease* r, Emu* e) {
+	if (!r->jp) return ygo_bar_named(e);
 	int white = 0, green = 0;
-	if (!r->jp) {
-		for (int y = 151; y < 159; ++y)
-			for (int x = 2; x < 120; ++x) white += (e->fb[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
-		return white >= 12;
-	}
 	for (int y = 152; y < 160; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t c = e->fb[y * GBA_W + x] & 0xFFFFFF;
@@ -2754,17 +2780,10 @@ static bool eds_wait_commands(const EdsRelease* r, Emu* s, int max) {
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool eds_wait_view(const EdsRelease* r, Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!eds_view(r, s)) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		if (card_held(s, eds_view(r, s), &still)) return true;
 	}
 	return false;
 }
@@ -2793,8 +2812,9 @@ static void eds_settle(Emu* s) {
  * opponent's monster above (the opponent's columns run the other way:
  * 4 - col), LEFT and RIGHT to the one that was chosen (the same name in
  * the info bar, or nothing: the choice's cursor stops only on monsters it
- * can attack, the free one on every place); then A, its commands. True with them up, Card View chosen. Anything else (a card
- * effect's choice: B doesn't back out to a monster of the player's): false */
+ * can attack, the free one on every place); then A, its commands. True with
+ * them up, Card View chosen. Anything else (a card effect's choice: B doesn't
+ * back out to a monster of the player's): false */
 static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) {
 	if (r->jp || !emu_state_load(s, state)) return false;
 	emu_frame(s, 0);
@@ -2926,13 +2946,6 @@ static int wct_screen(Emu* e) {
 static bool wct_view(Emu* s) {
 	return wct_screen(s) == WCT_VIEW && som_probes(s, wctView, 8, 8, 8);
 }
-/* the field's info bar names a card: white pixels along its bottom rows */
-static bool wct_named(Emu* e) {
-	int white = 0;
-	for (int y = 151; y < 159; ++y)
-		for (int x = 2; x < 120; ++x) white += (e->fb[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
-	return white >= 12;
-}
 /* in a duel: both players' life points (0 out of a duel for the one that
  * lost, and for both before the first duel) */
 static bool wct_in_duel(Emu* e) {
@@ -2949,7 +2962,7 @@ static uint32_t wct_virt(Emu* e, uint32_t addr) {
 	int sc = wct_screen(e);
 	if (addr == WCT_V_LIVE) {
 		if (sc != WCT_FIELD) return sc != WCT_NONE;
-		if (!wct_in_duel(e) || !(emu_read8(e, 0x03006578) & 0x08) || !wct_named(e)) return 0;
+		if (!wct_in_duel(e) || !(emu_read8(e, 0x03006578) & 0x08) || !ygo_bar_named(e)) return 0;
 		/* a monster, a Magic or Trap card or a card in the hand (not the
 		 * opponent's hand); not a pile (A opens its list, or draws) */
 		uint8_t side = emu_read8(e, 0x03006594), zone = emu_read8(e, 0x03006598);
@@ -2991,17 +3004,10 @@ static bool wct_wait_commands(Emu* s, int max) {
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool wct_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!wct_view(s)) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		if (card_held(s, wct_view(s), &still)) return true;
 	}
 	return false;
 }
@@ -3030,7 +3036,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			/* the info bar names the cursor's card once it's there: none, an
 			 * empty zone, a pile or a face-down card of the opponent's;
 			 * nothing taken, and no slowing down of the next tries */
-			if (!wct_named(s)) return "map button did nothing";
+			if (!ygo_bar_named(s)) return "map button did nothing";
 			/* A: the card's commands, Card View first and chosen, told by
 			 * their sprites. Where none come, A chose a target (an attack's,
 			 * a card effect's) or it isn't a card (a pile's list): nothing
@@ -3175,17 +3181,10 @@ static bool um6_wait_commands(Emu* s, int max) {
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool um6_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (um6_screen(s) != UM6_VIEW) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		if (card_held(s, um6_screen(s) == UM6_VIEW, &still)) return true;
 	}
 	return false;
 }
@@ -3291,7 +3290,6 @@ static uint32_t dmk_virt(Emu* e, uint32_t addr) {
 /* runs frames until Card Details is up and has held still for 3 (its
  * fade-in done); false if the screen stays as it was (nothing opened) */
 static bool dmk_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	static uint32_t first[GBA_W * GBA_H];
 	int still = 0;
 	bool moved = false;
@@ -3299,14 +3297,9 @@ static bool dmk_wait_view(Emu* s, int max) {
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
 		if (!moved && f == 24 && !memcmp(first, s->fb, sizeof(first))) return false;
-		if (!dmk_view(s)) {
-			still = 0;
-			continue;
-		}
-		moved = true;
-		still = still && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		bool up = dmk_view(s);
+		moved |= up;
+		if (card_held(s, up, &still)) return true;
 	}
 	return false;
 }
@@ -3332,7 +3325,7 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* ---------------------------------------------------------- Yu-Gi-Oh! 7 Trials to Glory
  *
- * The second screen (YWC-1 to YWC-3): the Card View (Detail) of the card
+ * The second screen (YWC-1 to YWC-3; the logo YWC-4, YWC-8): the Card View (Detail) of the card
  * under the player's cursor, opened on the hidden copy as Eternal Duelist
  * Soul's is (eds_compose_for), from BG0CNT / BG1CNT alone: the duel
  * field 0x4007 0x4206, Card View 0x0087 0x4104, the lists (Deck select,
@@ -3340,9 +3333,9 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * while the field is up (free, or a card's commands open) and 0x20 with
  * "End your turn?"; the info bar (its bottom rows) names the card in
  * white. Where the hidden copy's A does something else, nothing is taken. */
-#define YW_V_LIVE 0xF0000050
-#define YW_V_IDLE 0xF0000051
-#define YW_V_ROOM 0xF0000052
+#define YW_V_LIVE 0xF0000050 /* a card's under a cursor (or in Card View): taken */
+#define YW_V_IDLE 0xF0000051 /* out of the duels and the lists, or the opponent's turn: the logo */
+#define YW_V_ROOM 0xF0000052 /* the screen and where its cursor is */
 enum { YW_NONE, YW_FIELD, YW_VIEW, YW_LIST };
 /* the two releases' addresses (the same engine, 0x10 apart: tools/romxref.py) */
 typedef struct {
@@ -3365,13 +3358,6 @@ static const Probe ywView[8] = {
 static bool yw_view(Emu* s) {
 	return yw_screen(s) == YW_VIEW && som_probes(s, ywView, 8, 8, 8);
 }
-/* the info bar names a card: white pixels in its text */
-static bool yw_named(Emu* e) {
-	int white = 0;
-	for (int y = 151; y < 159; ++y)
-		for (int x = 2; x < 120; ++x) white += (e->fb[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
-	return white >= 12;
-}
 /* the duel's state byte: 8 through the opponent's whole turn (YWC-8) */
 static bool yw_opp_turn(const YwRelease* r, Emu* e) {
 	return emu_read8(e, r->state) == 8;
@@ -3388,7 +3374,7 @@ static bool yw_field_up(Emu* e) {
 static uint32_t yw_virt_for(const YwRelease* r, Emu* e, uint32_t addr) {
 	int sc = yw_screen(e);
 	if (addr == YW_V_LIVE) {
-		if (sc == YW_FIELD) return !yw_busy(r, e) && yw_field_up(e) && yw_named(e);
+		if (sc == YW_FIELD) return !yw_busy(r, e) && yw_field_up(e) && ygo_bar_named(e);
 		return sc != YW_NONE;
 	}
 	if (addr == YW_V_IDLE) return sc == YW_NONE || (sc == YW_FIELD && yw_opp_turn(r, e));
@@ -3406,17 +3392,10 @@ static uint32_t yw_virt_for(const YwRelease* r, Emu* e, uint32_t addr) {
 	return 0;
 }
 static bool yw_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!yw_view(s)) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		if (card_held(s, yw_view(s), &still)) return true;
 	}
 	return false;
 }
@@ -3427,7 +3406,7 @@ static const char* yw_compose_for(const YwRelease* r, Emu* s, const void* state,
 	if (sc == YW_NONE) return "not a card screen";
 	if (sc != YW_VIEW) {
 		aw_run(s, 0, sc == YW_LIST ? 30 : 12); /* the cursor glides to its place (a list scrolls) */
-		if (sc == YW_FIELD && (yw_busy(r, s) || !yw_field_up(s) || !yw_named(s))) return "map button did nothing";
+		if (sc == YW_FIELD && (yw_busy(r, s) || !yw_field_up(s) || !ygo_bar_named(s))) return "map button did nothing";
 		/* A: the card's commands (Card View chosen), or the list's command
 		 * bar (Detail chosen); with them already up, A opens the page. The
 		 * field's first A can be lost to a banner (the turn's "Main Phase"),
