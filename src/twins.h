@@ -68,5 +68,9 @@ void update_tall(const TallEnv* env);
 bool twins_before(uint32_t keys);
 void twins_second_start(uint32_t keys);
 void twins_after(bool live);
+/* the game jumped (a state loaded, a rewind, a restart; second_jump): the
+ * game's states kept for the copies, their pictures and what they carried are
+ * another moment's, dropped */
+void twins_jump(void);
 
 #endif
