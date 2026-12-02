@@ -176,13 +176,18 @@ enum { SHOWN_OFF, SHOWN_COMBAT, SHOWN_HUD, SHOWN_MAP, SHOWN_LOGO };
 int second_shown(bool* dim);
 /* the idle second screen's picture (the logo on grey, or plain grey for a
  * Game Boy game): IDLE_PIC with *px (malloc'd, *w x *h, *sub pixels per GBA
- * pixel); IDLE_NOPIC a logo but no picture (too big: *sub set); IDLE_NONE no logo */
-enum { IDLE_NONE, IDLE_NOPIC, IDLE_PIC };
+ * pixel); IDLE_PIC_2X the same at 2x as the HUD's picture is (HUD_CW x HUD_CH,
+ * *sub 2: hud.logoScale), to be drawn as that is; IDLE_NOPIC a logo but no
+ * picture (too big: *sub set); IDLE_NONE no logo */
+enum { IDLE_NONE, IDLE_NOPIC, IDLE_PIC, IDLE_PIC_2X };
 int second_idle_picture(uint32_t** px, int* w, int* h, int* sub);
 /* the game's logo onto a cw x ch canvas, k canvas pixels to a logo pixel,
  * blended at alpha (LOGO_IDLE: idle), centred below `top` rows; false if
  * there's no logo (or no room) */
 bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha);
+/* logo_draw at num/den of the logo's own size, each pixel the average of the
+ * area it covers (hud.logoScale) */
+bool logo_draw_scaled(uint32_t* px, int cw, int ch, int k, int top, int alpha, int num, int den);
 
 /* ---- Used by the app's other parts (and hud.c, twins.c) */
 /* the map's frames animate (Map Animations, not a still map) */

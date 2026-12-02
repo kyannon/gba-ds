@@ -194,7 +194,8 @@ static void hud_make_logo_below(void) {
 	if (hud.hudProf->hud.rows) top = hud.hudProf->hud.rows * 2;
 	if (hud.hudProf->hud.logoTop) top = hud.hudProf->hud.logoTop * 2;
 	if (hud.hudProf->hud.mapTitleRows && hud.mapTitleN) top += (hud.mapTitleN + 2) * 2; /* (and the level's name above it) */
-	logo_draw(hud.hudLogoBelow, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255);
+	const typeof(hud.hudProf->hud.logoScale)* sc = &hud.hudProf->hud.logoScale;
+	logo_draw_scaled(hud.hudLogoBelow, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1, sc->den ? sc->den : 1);
 }
 
 static int rule_count(const SpriteRule* r, int max) {

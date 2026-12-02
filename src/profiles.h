@@ -664,6 +664,9 @@ typedef struct MapProfile {
 		 * instead of below `rows` (0: none), for a HUD that moves its
 		 * lower pieces up under its top ones (Ninja Five-O) */
 		int logoTop;
+		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
+		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
+		struct { int num, den; } logoScale;
 		/* With logoBelow: a picture the game shows on its own screen
 		 * elsewhere, kept from the game screen and shown below the HUD
 		 * instead of the logo (Super Mario Advance's course board, shown
