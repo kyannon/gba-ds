@@ -37,6 +37,7 @@
 ### Known issues
 - Android: on some devices (seen on the Retroid Pocket Duo), symbols such as `$` or `@` can't be typed or pasted into the RetroAchievements sign-in box, so a password with symbols doesn't work there. Until it's fixed, put `ra_username` and `ra_password` in `gba-ds.cfg`: GBA DS keeps a sign-in token after the first sign-in, so you can take the password out afterwards (issue #126).
 - RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Sonic Pinball Party: after loading a saved state of one table over a game on another (the NiGHTS table, then the Sonic table), pieces of the first table can show in the two-screen view as the ball moves (issue #127).
 - Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
 
 ## v1.7 (2026-11-29)
