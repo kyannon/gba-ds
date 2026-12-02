@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.7.1 (not yet released)
+## v1.7.1 (2026-12-02)
 
 ### RetroArch
 - **A libretro core for RetroArch.** `gba_ds_libretro.so` plays GBA and Game Boy games in RetroArch with GBA DS's second screen: the game's map, HUD or logo, as in the app. Where RetroArch can show a game's screens apart (its newest builds), each screen is a view of its own: a window or display each, or arranged side by side or one above the other. Elsewhere both screens come in one frame, one above the other. The Separate Screens core option turns the views off. Battery saves, save states (they load in RetroArch's mGBA core too), run-ahead, rewind and netplay work. It comes as a download of its own for each platform in the release (ROCKNIX and other ARM Linux, desktop Linux on a PC, and Android); the wiki's RetroArch core page says how to install it. On ROCKNIX, start games from EmulationStation (the zip has a script that adds the core to its Game Boy Advance list), and both screens show on the top screen, because ROCKNIX's RetroArch can't put a game screen on the bottom one. Not in the core yet: Pokémon Pinball's and DK: King of Swing's two-screen views, the contextual toggle, your own logos, and RetroAchievements. Thanks to Davey-Hughes (pull request #120).
