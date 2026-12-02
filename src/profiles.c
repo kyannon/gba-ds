@@ -2562,20 +2562,24 @@ static const char* khc_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * The Yu-Gi-Oh! games, Duel Masters and 7 Trials to Glory below open a card's
  * own page on the hidden copy and take it once it has faded in. */
 
-/* One frame of a wait for a card's page: true once it has been up (`up`) and
- * unchanged for 3 frames, its fade-in done. *still counts those frames: 0 at
- * the wait's start, so the last picture (one buffer for every game: captures
- * run one at a time) is compared only after this wait has written it. */
-static bool card_held(Emu* s, bool up, int* still) {
+/* One frame of a wait for a screen to settle: true once it has been up (`up`)
+ * and unchanged for `frames` frames. *still counts those frames: 0 at the
+ * wait's start, so the last picture (one buffer for every game: captures run
+ * one at a time) is compared only after this wait has written it. */
+static bool held_still(Emu* s, bool up, int* still, int frames) {
 	static uint32_t prev[GBA_W * GBA_H];
 	if (!up) {
 		*still = 0;
 		return false;
 	}
 	*still = *still && !memcmp(prev, s->fb, sizeof(prev)) ? *still + 1 : 1;
-	if (*still >= 3) return true;
+	if (*still >= frames) return true;
 	memcpy(prev, s->fb, sizeof(prev));
 	return false;
+}
+/* A card's page up and unchanged for 3 frames: its fade-in done. */
+static bool card_held(Emu* s, bool up, int* still) {
+	return held_still(s, up, still, 3);
 }
 /* The duel field's info bar names a card: white pixels in its text (its bottom
  * rows, the left half). The Eternal Duelist Soul (USA), World Championship
@@ -3762,11 +3766,10 @@ static const char* hm_farm(Emu* s, uint32_t* out, int w, int h) {
 	for (int i = 0; i < 20; ++i) emu_frame_blind(s, 0);
 	/* to the top left corner, then the extent: how far it goes right and down */
 	for (int i = 0; i < 80; ++i) emu_frame_blind(s, K_LEFT | K_UP);
-	int maxX = 0, maxY = 0;
 	for (int i = 0; i < 90; ++i) emu_frame_blind(s, K_RIGHT);
-	maxX = emu_io16(s, 0x14) & 0x1FF;
+	int maxX = emu_io16(s, 0x14) & 0x1FF;
 	for (int i = 0; i < 90; ++i) emu_frame_blind(s, K_DOWN);
-	maxY = emu_io16(s, 0x16) & 0x1FF;
+	int maxY = emu_io16(s, 0x16) & 0x1FF;
 	int cw = maxX + GBA_W, ch = maxY + GBA_H;
 	if (emu_cancelled(s)) {
 		emu_hide_sprites(s, NULL, 0);
@@ -4014,8 +4017,49 @@ static void gs_no_prompt_box(uint32_t* px, int w) {
 	}
 }
 
+/* Walking about (GS-1, GS2-1): back to it first (from the menu or one of its
+ * screens, the Status too), then SELECT, LEFT to Status (the last icon), A,
+ * and a page per party member into gsPage (RIGHT), until the first comes round
+ * again: the stats panel (below the party row, whose walking figures move) as
+ * on the first page, but for a few pixels (once it didn't quite match, and the
+ * pages ran on to the most there can be; another member's differs by
+ * thousands). Golden Sun's and The Lost Age's, by their own tests; `hide`:
+ * sprites left out once the Status is up (or NULL). */
+static uint32_t gsPage[GS_PAGES][GBA_W * GBA_H];
+static const char* gs_status_pages(Emu* s, bool (*walking)(Emu*), bool (*menu)(Emu*), bool (*status)(Emu*),
+                                   const SpriteRule* hide, int max, int* nOut) {
+	for (int i = 0; i < 4 && !walking(s); ++i) {
+		aw_run(s, K_B, 8);
+		gs_wait(s, walking, 60);
+	}
+	if (!walking(s)) return "not walking about";
+	aw_run(s, K_SELECT, 8);
+	if (!gs_wait(s, menu, 60)) return "the menu didn't open";
+	aw_run(s, 0, 12);
+	aw_run(s, K_LEFT, 6); /* (to the last icon: Status) */
+	aw_run(s, 0, 16);
+	aw_run(s, K_A, 6);
+	if (!gs_wait(s, status, 60)) return "the Status didn't open";
+	if (hide) emu_hide_sprites(s, hide, 1);
+	aw_run(s, 0, 20);
+	int n = 0;
+	for (; n < max; ++n) {
+		if (n) {
+			aw_run(s, K_RIGHT, 6);
+			aw_run(s, 0, 16);
+			if (!status(s)) return "the Status closed";
+			int diff = 0;
+			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (s->fb[i] & 0xFFFFFF) != (gsPage[0][i] & 0xFFFFFF);
+			if (diff < 100) break;
+		}
+		if (emu_cancelled(s)) return "called off";
+		memcpy(gsPage[n], s->fb, sizeof(gsPage[n]));
+	}
+	*nOut = n;
+	return NULL;
+}
+
 static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[GS_PAGES][GBA_W * GBA_H];
 	int max = *nOut < GS_PAGES ? *nOut : GS_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a party member */
@@ -4044,42 +4088,10 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 		return NULL;
 	}
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
-	/* back to walking about first (from the menu or one of its screens,
-	 * the Status too), then SELECT, LEFT to Status, A */
-	for (int i = 0; i < 4 && !gs_walking(s); ++i) {
-		aw_run(s, K_B, 8);
-		gs_wait(s, gs_walking, 60);
-	}
-	if (!gs_walking(s)) return "not walking about";
-	aw_run(s, K_SELECT, 8);
-	if (!gs_wait(s, gs_menu, 60)) return "the menu didn't open";
-	aw_run(s, 0, 12);
-	aw_run(s, K_LEFT, 6); /* (to the last icon: Status) */
-	aw_run(s, 0, 16);
-	aw_run(s, K_A, 6);
-	if (!gs_wait(s, gs_status, 60)) return "the Status didn't open";
-	aw_run(s, 0, 20);
-	int n = 0;
-	for (; n < max; ++n) {
-		if (n) {
-			aw_run(s, K_RIGHT, 6);
-			aw_run(s, 0, 16);
-			if (!gs_status(s)) return "the Status closed";
-			/* round to the first again: the stats panel (below the party
-			 * row, whose walking figures move) as on the first page, but
-			 * for a few pixels (once it didn't quite match, and the pages
-			 * ran on to the most there can be; another member's differs
-			 * by thousands) */
-			int diff = 0;
-			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (s->fb[i] & 0xFFFFFF) != (page[0][i] & 0xFFFFFF);
-			if (diff < 100) break;
-		}
-		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], s->fb, sizeof(page[n]));
-	}
-	*nOut = n;
-	for (int k = 0; k < n; ++k) {
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &page[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, NULL, max, nOut);
+	if (err) return err;
+	for (int k = 0; k < *nOut; ++k) {
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		gs_no_prompt_box(out[k], w);
 	}
 	return NULL;
@@ -4091,22 +4103,21 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
  * the Status screen, a page per party member (up to eight); in a battle,
  * while the player chooses, the battle's Status of the one choosing; the
  * logo while a battle plays out and on the title. The menus work as in
- * Golden Sun, the addresses are the game's own:
- *   GS2_MAP    (half) the map: 0 on the title, the naming screens, the
- *              opening's text and the credits; 510 in a battle
- *   GS2_FMENU  1 while SELECT's menu or one of its screens is up
- *   GS2_SCREEN 1 while one of its screens (Psynergy, Djinn, Item, Status)
- *   GS2_INPUT  5 while the player chooses in a battle
- *   GS2_WHO    the character choosing (a character number; 0xFF in the
- *              party menu and on its Status)
- *   GS2_HILITE x of the party menu's highlight (the first sprite in the
- *              game's copy of the sprite table; Fight, Switch, Flee, Status
- *              a row of icons ending at GS2_PSTATUS, Switch left out with
- *              one in the party): the menu's cursor moves round a window
- *              whose memory isn't at a fixed place
- *   GS2_BSTAT  1 while the battle's Status is up
- *   GS2_ORDER  the party's order (8 character numbers; four fight)
- * The other releases: the same layout, their addresses in gs2Addr. */
+ * Golden Sun, the addresses are the game's own (gs2Addr, per release):
+ *   map    (half) the map: 0 on the title, the naming screens, the
+ *          opening's text and the credits; 510 (GS2_BATTLE) in a battle
+ *   fmenu  1 while SELECT's menu or one of its screens is up
+ *   screen 1 while one of its screens (Psynergy, Djinn, Item, Status)
+ *   input  5 while the player chooses in a battle
+ *   who    the character choosing (a character number; 0xFF in the
+ *          party menu and on its Status)
+ *   hilite x of the party menu's highlight (the first sprite in the
+ *          game's copy of the sprite table; Fight, Switch, Flee, Status
+ *          a row of icons ending at GS2_PSTATUS, Switch left out with
+ *          one in the party): the menu's cursor moves round a window
+ *          whose memory isn't at a fixed place
+ *   bstat  1 while the battle's Status is up
+ *   order  the party's order (8 character numbers; four fight) */
 typedef struct {
 	char region;
 	uint32_t map, fmenu, screen, input, who, hilite, bstat, order;
@@ -4147,7 +4158,7 @@ static void gs2_black_corners(uint32_t* px, int w, bool walking) {
 static const uint8_t gs2SaveCheck[4] = { 0x00, 0x4C, 0x20, 0x47 };
 static const uint8_t gs2SaveOne[4] = { 0x01, 0x20, 0x70, 0x47 };
 static const Gs2Addr* gs2_addr(Emu* e) {
-	for (size_t i = 0; i < sizeof(gs2Addr) / sizeof(gs2Addr[0]); ++i) {
+	for (size_t i = 0; i < COUNT(gs2Addr); ++i) {
 		if (gs2Addr[i].region == e->gameCode[3]) return &gs2Addr[i];
 	}
 	return &gs2Addr[0];
@@ -4186,7 +4197,6 @@ static bool gs2_party_menu(Emu* s) {
 }
 
 static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[GS_PAGES][GBA_W * GBA_H];
 	const Gs2Addr* a = gs2_addr(s);
 	int max = *nOut < GS_PAGES ? *nOut : GS_PAGES;
 	*nOut = 1;
@@ -4227,40 +4237,10 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		*nOut = 1;
 		return NULL;
 	}
-	/* back to walking about first (from the menu or one of its screens,
-	 * the Status too), then SELECT, LEFT to Status, A */
-	for (int i = 0; i < 4 && !gs2_walking(s); ++i) {
-		aw_run(s, K_B, 8);
-		gs_wait(s, gs2_walking, 60);
-	}
-	if (!gs2_walking(s)) return "not walking about";
-	aw_run(s, K_SELECT, 8);
-	if (!gs_wait(s, gs2_menu, 60)) return "the menu didn't open";
-	aw_run(s, 0, 12);
-	aw_run(s, K_LEFT, 6); /* (to the last icon: Status) */
-	aw_run(s, 0, 16);
-	aw_run(s, K_A, 6);
-	if (!gs_wait(s, gs2_status, 60)) return "the Status didn't open";
-	emu_hide_sprites(s, &gs2Arrows, 1); /* (GS2-1) */
-	aw_run(s, 0, 20);
-	int n = 0;
-	for (; n < max; ++n) {
-		if (n) {
-			aw_run(s, K_RIGHT, 6);
-			aw_run(s, 0, 16);
-			if (!gs2_status(s)) return "the Status closed";
-			/* round to the first again: the stats panel as on the first
-			 * page, but for a few pixels (as in Golden Sun) */
-			int diff = 0;
-			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (s->fb[i] & 0xFFFFFF) != (page[0][i] & 0xFFFFFF);
-			if (diff < 100) break;
-		}
-		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], s->fb, sizeof(page[n]));
-	}
-	*nOut = n;
-	for (int k = 0; k < n; ++k) {
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &page[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, &gs2Arrows, max, nOut); /* (GS2-1) */
+	if (err) return err;
+	for (int k = 0; k < *nOut; ++k) {
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		gs_no_prompt_box(out[k], w);
 		gs2_black_corners(out[k], w, true);
 	}
@@ -4326,7 +4306,10 @@ static bool to_on_unit(Emu* s) {
 
 /* the title's lettering (TACTICS OGRE; the Japanese release's too) */
 #define TO_V_TITLE 0xF0000030
-/* 1: Training's empty square, as its last capture found it (the logo, TO-9) */
+/* 1: Training's empty square, as its last capture found it (the logo, TO-9).
+ * Training has no conditions: the capture that finds that notes the field
+ * cursor's square (toNoAimsAt, 0x10000 | x | y << 8), and this reads 1 while
+ * the cursor stays there on no unit. */
 #define TO_V_NOAIMS 0xF0000031
 static volatile uint32_t toNoAimsAt;
 /* 1: the logo: out of battle with nothing to take any more (until a
@@ -4354,20 +4337,18 @@ static const Probe toTitle[8] = { { 169, 13, 0xF7C600 }, { 140, 19, 0xDEAD00 }, 
 static bool to_world(Emu* s);
 static uint32_t to_virt(Emu* e, uint32_t addr) {
 	if (addr == TO_V_STALE) {
-		if (!to_world(e) && (emu_read8(e, TO_PHASE(e)) & 0x80)) toAfterEnemy = 1;
-		/* (the battle won: the logo, TO-14; the next battle's first
-		 * picture ends it, as after the enemy's phase) */
-		{
-			/* (and lost: 1, from the leader's fall through Game Over;
-			 * Training's end, one team out: 4, from as the last blow's
-			 * EXP box clears through Team A (B) Wins!) */
+		/* the enemy's phase, or the battle over (the logo, TO-14; the next
+		 * battle's first picture ends it, as after the enemy's phase): TO_WON
+		 * 3 won; 1 lost, from the leader's fall through Game Over; 4
+		 * Training's end, one team out, from as the last blow's EXP box
+		 * clears through Team A (B) Wins! */
+		if (!to_world(e)) {
 			int over = emu_read8(e, TO_WON(e));
-			if (!to_world(e) && (over == 3 || over == 1 || over == 4)) toAfterEnemy = 1;
+			if ((emu_read8(e, TO_PHASE(e)) & 0x80) || over == 3 || over == 1 || over == 4) toAfterEnemy = 1;
 		}
 		return toStale || toAfterEnemy;
 	}
-	if (addr == TO_V_KEY)
-	{
+	if (addr == TO_V_KEY) {
 		uint32_t j = e->gameCode[3] == 'J' ? 0x4D4u : 0u; /* (Japan's list 0x4D4 lower) */
 		/* (and Organize's roster on screen, so it's taken again at once
 		 * when it's back from Organize's own menu, TO-11) */
@@ -4462,10 +4443,6 @@ static bool to_cut_boxes(Emu* s, uint32_t* out, int r[2][4]) {
 	emu_frame(s, 0);
 	return ok;
 }
-
-/* Training's empty squares: no conditions, the logo (TO-9). The capture
- * that finds it notes the field cursor's square; the live game's
- * TO_V_NOAIMS reads 1 while the cursor stays there on no unit. */
 
 /* The hidden copy back at the live game's moment and `extra` frames on,
  * where R's menu opens on the field (TO-5): 0, or (just after the enemy's
@@ -4716,8 +4693,7 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 		int n = 0;
 		/* (the roster between two of its pages, or a screen on its way:
 		 * a moment for it, rather than the logo, TO-12) */
-		for (int f = 0; f < 30 && !to_list_up(s) && !to_details_up(s->fb) &&
-		                som_probes(s, toWorldMap, 12, 10, 8) == false; ++f)
+		for (int f = 0; f < 30 && !to_list_up(s) && !to_details_up(s->fb) && !som_probes(s, toWorldMap, 12, 10, 8); ++f)
 			emu_frame(s, 0);
 		const char* err = to_list_up(s) || to_details_up(s->fb) ? to_organize(s, page, max, &n) : to_world_map(s, page[0], &n);
 		if (err) return err;
@@ -4763,7 +4739,9 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
-/* Lady Sia: the level the game is in or loading, the byte at 0x03000B50
+/* ---------------------------------------------------------- Lady Sia
+ *
+ * The level the game is in or loading, the byte at 0x03000B50
  * (tcrf.net/Lady_Sia: held before a stage loads, it picks the stage):
  * 0x10-0x33 the levels (0x2E and 0x33 unused), below the title, the
  * menus and story scenes, from 0x34 the maps between levels and the
@@ -4856,18 +4834,16 @@ static bool bk_paused(Emu* s) {
 }
 
 /* frames (the level's layers off: only the pause screen's sprites, on
- * black) until the picture has held still for 3 with the pause screen up;
- * false if not within limit */
+ * black) until the picture has held still for 13 with the pause screen up
+ * (the counts come in with pauses of a few frames); false if the pause
+ * screen goes or it doesn't settle within limit */
 static bool bk_settle(Emu* s, int limit) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < limit; ++f) {
 		emu_write16(s, 0x05000000, 0);
 		emu_frame(s, 0);
 		if (!bk_paused(s)) return false;
-		still = f && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 0;
-		if (still >= 12) return true; /* (the counts come in with pauses of a few frames) */
-		memcpy(prev, s->fb, sizeof(prev));
+		if (held_still(s, true, &still, 13)) return true;
 	}
 	return false;
 }
@@ -4930,7 +4906,9 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	return NULL;
 }
 
-/* Wario Land 4 (both releases): the screen the game is on, 0x03000C3A
+/* ---------------------------------------------------------- Wario Land 4
+ *
+ * Both releases: the screen the game is on, 0x03000C3A
  * (0 scenes, 1 the hub, a passage's level select, the vortex and tally,
  * 2 in a level, 4 the pause screen up, 9 the file screen), what it's
  * doing there, 0x03000C3C (2 playing), and the level, 0x03000003 (0-3;
@@ -15730,6 +15708,8 @@ static void composers_forget(void) {
 	ftWw[0] = ftWw[1] = ftWh[0] = ftWh[1] = 0;
 	ftTurnRec = ftTurnSig = 0, ftTurnTaken = false, ftTurnN = 0;
 	ftPages = ftAge = 0, ftKey = 0;
+	/* Tactics Ogre */
+	toNoAimsAt = 0, toStale = 0, toLastWorld = 0, toWasWorld = 0, toAfterEnemy = 0;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
