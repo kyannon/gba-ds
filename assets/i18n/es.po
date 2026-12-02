@@ -2750,3 +2750,12 @@ msgstr "Los juegos funcionan como en un Game Boy Player, así que los hechos par
 
 msgid "Game Boy Player counts when the game starts again."
 msgstr "Game Boy Player cuenta cuando el juego vuelve a empezar."
+
+msgid "Turn on Dual-Stack Display"
+msgstr "Activa Dual-Stack Display"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "GammaOS muestra su Control Center en la segunda pantalla a menos que Dual-Stack Display esté activado para GBA DS. Actívalo para GBA DS en GammaOS y vuelve a iniciar GBA DS para usar las dos pantallas."
+
+msgid "A: OK"
+msgstr "A: Aceptar"
