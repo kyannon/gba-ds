@@ -98,6 +98,14 @@ views and no lent frame buffer; the `.gbc` ROM; and the clock ROM, whose
 cartridge clock (`--rtc`) must reach the game and come back. The runs' folders
 are in `build/host/core-check/`.
 
+Releases carry the core for each platform (from v1.7.1): `scripts/package-libretro.sh
+linux-aarch64|linux-x86_64` builds and zips it, `android-arm64 SO` zips the Android
+workflow's build (that workflow builds it after the APK and attaches the zip as its own
+artifact), each as `dist/gba_ds_libretro-vVERSION-PLATFORM.zip` with
+`dist/libretro/README.txt` (and, for ROCKNIX, `dist/libretro/add-gba-ds-core.sh`, which
+adds `gba_ds` to EmulationStation's GBA RetroArch cores). Players' guide:
+`wiki/RetroArch-core.md`.
+
 ## The calls
 
 Everything the module keeps is in two structs, `SecondState sec` (second.h) and
@@ -597,6 +605,13 @@ check runs it on the driver cases (docs/TESTING.md).
   (`emu_rumble_level`, which a core could hand to the rumble interface), the
   Super Game Boy border, Game Boy palettes (`emu_gb_colours`, GB-6 and GB-7), and
   GBA DS's own run-ahead-like frame worker.
+- **The RG DS Plus on GammaOS** (tried Dec 1, 2026, the Android core from the
+  Android workflow): the core runs. With GammaOS's Dual-Stack Display RetroArch
+  spans both panels, but stretches the stacked screens over them as one tall
+  picture, so part of the second screen lands on the top panel: the split
+  doesn't fall at the hinge. Good enough for now (the owner, Dec 1); a fix would
+  be RetroArch putting each view on its own display ("Game Screens on Other
+  Displays", on in Android builds) where GammaOS offers the two panels apart.
 - **The RG DS Plus on ROCKNIX** (tried Dec 1, 2026, ROCKNIX nightly): the core
   runs, started the way EmulationStation starts a game (`runemu.sh ...
   --core=gba_ds`; picking a game from RetroArch's own Load Content menu crashed

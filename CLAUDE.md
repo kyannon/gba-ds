@@ -107,13 +107,24 @@ it lives here:
   (Android work included) is merged into `dev`, and that `docs/ANDROID.md`'s
   "For the next release" list is in the changelog. Set
   VERSION to `X.Y.Z` and date the changelog section, commit
-  "Release vX.Y.Z", push `dev`, push that commit to `main`. Two files:
+  "Release vX.Y.Z", push `dev`, push that commit to `main`. Five files:
   - the Linux zip, `gba-ds-vX.Y.Z-linux-aarch64.zip` (ROCKNIX and BananaOS),
     built from a fresh clone of the release commit (`scripts/build-rocknix.sh`);
   - the APK, `gba-ds-vX.Y.Z-android.apk`: the artifact of the Android
     workflow run for the release commit on `dev` (built and signed with the
     release key by CI; the owner downloads it from the run page, the zip
     holds the APK). Check that run shows no "debug-signed" warning.
+  - the libretro core (PR #120; the owner's decision, Dec 1, 2026: a download
+    of its own per platform; players' page `wiki/RetroArch-core.md`), three
+    zips made by `scripts/package-libretro.sh` (the core, `dist/libretro/README.txt`,
+    and for ROCKNIX `dist/libretro/add-gba-ds-core.sh`):
+    `gba_ds_libretro-vX.Y.Z-linux-aarch64.zip` and `-linux-x86_64.zip`, built
+    from the same fresh clone as the Linux zip (`package-libretro.sh
+    linux-aarch64` / `linux-x86_64`; the x86_64 core needs the glibc of the
+    machine it's built on, 2.38 in a session: the wiki page says so), and
+    `-android-arm64.zip`, the Android run's second artifact (the owner
+    downloads it with the APK; its SHA-256s are the run's "Android core"
+    annotations).
   Cocoon's player entry (`android/cocoon/gba-ds-player.json`, for its
   Daijisho-format Game Boy Advance platform file, inssekt/CocoonFE
   platforms/GameBoyAdvance.json) is no longer a release file: it went to
@@ -121,7 +132,7 @@ it lives here:
   gamenative, Oct 28, 2026). Keep its launch arguments in step with
   LauncherActivity; if they change, Cocoon needs a new pull request.
   Write release notes (What's new / Fixes / Install / upgrade, for both
-  platforms, with the SHA-256 of both files; the APK's is the run's "APK
+  platforms and the RetroArch core, with the SHA-256 of every file; the APK's is the run's "APK
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
   Then bump `dev` to the next `-dev` version with an empty changelog
