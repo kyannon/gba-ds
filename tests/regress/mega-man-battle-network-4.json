@@ -535,12 +535,12 @@
    "id": "mmbn4-us-net-acdc2-pad",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-net-acdc2-pad.ss",
-   "desc": "the same area's other part (sub-area 1), just arrived on its pad: the map once he steps off it (the camera not following him at first)",
+   "desc": "the same area's other part (sub-area 1), just arrived on its pad: the map while his arrival plays out (the camera stays put till it's over: the copy plays it out first)",
    "rules": [
     "MMBN4-6"
    ],
    "shots": {
-    "map": 120
+    "map_arrived": 120
    },
    "checks": [
     {
@@ -553,7 +553,7 @@
      "rule": "MMBN4-6",
      "what": "the map, not MegaMan's status",
      "type": "not_pixels",
-     "shot": "map",
+     "shot": "map_arrived",
      "screen": "second",
      "probes": [
       [
@@ -579,7 +579,7 @@
     "MMBN4-6"
    ],
    "shots": {
-    "map": 120
+    "map_arrived": 120
    },
    "checks": [
     {
@@ -592,7 +592,7 @@
      "rule": "MMBN4-6",
      "what": "the map, not MegaMan's status",
      "type": "not_pixels",
-     "shot": "map",
+     "shot": "map_arrived",
      "screen": "second",
      "probes": [
       [
@@ -682,6 +682,239 @@
        426,
        182,
        "4A637B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-blue-acdc-back",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-acdc-near-pad.ss",
+   "desc": "Blue Moon (USA): ACDC Area mapped, home to Lan's homepage over the house pad and straight back (the owner's device test of issue #122): ACDC's map whole again, no paths cut off (before, a third of it black), and his head as it should be (before, the cyan shape he arrives as)",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN+RIGHT"
+    ],
+    [
+     131,
+     "DOWN+LEFT"
+    ],
+    [
+     133,
+     "UP+RIGHT"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "back_arrived": 600
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "ACDC Area mapped, then again on the way back",
+     "type": "log",
+     "match": "area 0090 mapped[\\s\\S]*area 0088 [\\s\\S]*area 0090 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the paths the half-made map cut off (black before the fix)",
+     "type": "pixels",
+     "shot": "back_arrived",
+     "screen": "second",
+     "probes": [
+      [
+       640,
+       280,
+       "F7FFF7"
+      ],
+      [
+       616,
+       424,
+       "F7FFF7"
+      ],
+      [
+       424,
+       496,
+       "B5F7EF"
+      ],
+      [
+       400,
+       520,
+       "B5F7EF"
+      ],
+      [
+       160,
+       544,
+       "F7FFF7"
+      ],
+      [
+       472,
+       544,
+       "B5F7EF"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "his head facing the camera (its blue helmet), not the cyan shape he arrives as",
+     "type": "pixels",
+     "shot": "back_arrived",
+     "screen": "second",
+     "probes": [
+      [
+       864,
+       376,
+       "10399C"
+      ],
+      [
+       868,
+       376,
+       "10399C"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-blue-home-head",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-home-arrived.ss",
+   "desc": "Blue Moon (USA): just arrived back on Lan's homepage from ACDC Area (the owner's second device test of issue #122), at a moment where the copy's head is taken on the frame the homepage's colour animation puts its own backdrop back: his head, not a block of the backdrop's blue",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "shots": {
+    "map": 200
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the homepage mapped",
+     "type": "log",
+     "match": "area 0088 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "no block of the backdrop's blue where his head goes",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       736,
+       172,
+       "31008C"
+      ],
+      [
+       780,
+       180,
+       "31008C"
+      ],
+      [
+       812,
+       186,
+       "31008C"
+      ],
+      [
+       758,
+       198,
+       "31008C"
+      ],
+      [
+       806,
+       220,
+       "31008C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "his helmet",
+     "type": "pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       756,
+       210,
+       "3163DE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-blue-home-arrival",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-acdc-near-pad.ss",
+   "desc": "Blue Moon (USA): from ACDC Area over the house pad to Lan's homepage: the homepage's map while he's still arriving on its pad, at the first try (before, the copy's camera stayed put through his arrival: \"the camera isn't following him yet\" twice or more, MegaMan's status for seconds on the device)",
+   "rules": [
+    "MMBN4-6"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN+RIGHT"
+    ],
+    [
+     121,
+     "-"
+    ]
+   ],
+   "shots": {
+    "home": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-6",
+     "what": "the homepage mapped",
+     "type": "log",
+     "match": "area 0088 mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "at the first try",
+     "type": "no_log",
+     "match": "area 0088 not mapped"
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "home",
+     "screen": "second",
+     "probes": [
+      [
+       122,
+       138,
+       "4A637B"
+      ],
+      [
+       426,
+       182,
+       "4A637B"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN4-6",
+     "what": "the homepage's map (its other pad's orange middle)",
+     "type": "pixels",
+     "shot": "home",
+     "screen": "second",
+     "probes": [
+      [
+       210,
+       522,
+       "FF3900"
       ]
      ]
     }

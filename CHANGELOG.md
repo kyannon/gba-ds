@@ -18,6 +18,7 @@
 - **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
 
 ### Fixes
+- **Mega Man Battle Network 4: the net's map is whole and comes on time.** Going back to an area straight after leaving it could leave its map with paths missing, and MegaMan's head on the map could be a cyan blob or a blue block. Arriving on a link pad (Lan's homepage after a quick jump, most often), MegaMan's status could stay up for seconds, sometimes for good, instead of the map: the map now comes while he's still arriving. Rarely, a map could show half made, or the area just left, for a moment (issue #122).
 - **A game's logo could come out wrong if a patched game was started while it was still being made.** A logo still being made in the background (Pokémon Pinball: Ruby & Sapphire PLUS's, say) could be made with the settings of a colour-patched or romhacked game started meanwhile (Metroid: Zero Mission with its colour improvement), and kept under the first game's name. Each logo is now made from its own game's settings (issue #123).
 
 ## v1.7 (2026-11-29)

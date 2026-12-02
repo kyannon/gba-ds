@@ -766,6 +766,40 @@
    ]
   },
   {
+   "id": "mmbn3-us-endgame-back",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-endgame-net.ss",
+   "desc": "running into the next area and straight back before it's mapped (issue #122's edge case, tried on all four games): the first area mapped again, whole, his head on the map, nothing of the other",
+   "rules": [
+    "MMBN3-6"
+   ],
+   "input": [
+    [
+     1,
+     "B+DOWN+LEFT"
+    ],
+    [
+     441,
+     "B+UP+RIGHT"
+    ],
+    [
+     496,
+     "-"
+    ]
+   ],
+   "shots": {
+    "back": 800
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-6",
+     "what": "the first area mapped again",
+     "type": "log",
+     "match": "area 0694 mapped[\\s\\S]*area 0694 mapped"
+    }
+   ]
+  },
+  {
    "id": "mmbn3-us-one-screen",
    "rom": "A3XE",
    "state": "mega-man-battle-network-3/us-battle-custom.ss",
