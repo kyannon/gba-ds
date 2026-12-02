@@ -24,11 +24,24 @@ msgstr " 毫秒"
 msgid " s"
 msgstr " 秒"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "已設定 %d 個按鍵，儲存在 GBA DS 即時存檔旁的 keys.txt 中。gba-ds.log 裡也有記錄：傳給我們即可為此裝置內建到 GBA DS 中。"
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS 無法使用那個資料夾。請在 RetroArch 裡把 Settings > Directory > Save States 設為儲存空間裡的一個資料夾（不要在 Android/data 裡），再在這裡選擇它。"
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "按返回鍵結束，保留已設定的按鍵"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "請推動搖桿：此項不能用按鍵。"
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "沒找到 RetroArch 的即時存檔。請在 RetroArch 裡把 Settings > Directory > Save States 設為儲存空間裡的一個資料夾（不要在 Android/data 裡），再在這裡選擇它。"
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "這是鍵盤按鍵，而這裡設定的是控制器的按鈕。輕觸略過。"
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "遊戲開始時顯示“上滑開啟快捷選單”。"
@@ -414,9 +427,6 @@ msgstr "按 Game Boy Advance 螢幕顯示的顏色。"
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "在 Android 的安裝程式裡確認更新到 v%s。安裝時 Android 會關閉 GBA DS，裝完再開啟它。如果 Android 先詢問，請允許 GBA DS 安裝應用。"
-
-msgid "Connect a controller and try again."
-msgstr "請連線控制器再試。"
 
 msgid "Controls"
 msgstr "控制"
@@ -1002,9 +1012,6 @@ msgstr "這個 ROM 沒有成就（MD5 %s）"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "沒有找到金手指（見 wiki 的金手指頁）"
-
-msgid "No controller found"
-msgstr "沒有找到控制器"
 
 msgid "No es_systems.cfg found."
 msgstr "沒有找到 es_systems.cfg。"
@@ -1754,9 +1761,6 @@ msgstr "青"
 
 msgid "Tested romhack: %s"
 msgstr "測試過的改版：%s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "這個按鍵在此是鍵盤按鍵，無法對應。點按可跳過。"
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "那個已經是 %s 了。請按另一個，或點選跳過。"

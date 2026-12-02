@@ -71,6 +71,9 @@ prints each changed file and what it picked:
   dozen games, `fe_compose` the two Fire Emblems). Regional variants count
   for their base profile's games. A line in shared machinery (variants,
   `profile_find`...) runs every game;
+- the libretro core's own files (`src/libretro.c`, `tools/libretro_host.c`,
+  `scripts/build-libretro.sh`, `tests/libretro/`...): the games whose driver
+  cases check the core (below);
 - docs, the wiki, the README, the changelog, VERSION, Android-only code,
   State Saver: nothing;
 - the app's other sources (`src/*.c`, `*.h`): the games that run the
@@ -110,8 +113,8 @@ A change to the fixtures alone isn't seen: name the game, or run them all.
 
 ### On GitHub
 
-`.github/workflows/regress.yml` runs the suite on every push to `dev`,
-`android` and `game/*`: the games `--changed` picks since the push's
+`.github/workflows/regress.yml` runs the suite on every push to `dev` and
+`game/*` (on any other branch, dispatch it): the games `--changed` picks since the push's
 previous commit, split over up to six runners (`--shard I/N`), each
 fetching only the fixtures its cases use (`--fixture-paths`, a sparse
 checkout). Only "Run workflow" with "full"
@@ -182,6 +185,12 @@ pictures before they're compared; any case can use it). A fifth item, a shot's n
 leaves out the Updates row's note ("This is v<version>...") in that shot only, so a version
 change doesn't touch the case's other pictures (`aw-retroarch-settings`).
 
+A case that draws the ROM's path on screen (Show ROM Path, GEN-21) runs in a folder whose
+name is the same every run, `<temp>/gbads-regress-fixed/<case id>`, so the path, and where
+its letters fall against a mask's edge, doesn't change between runs: any case with a
+`show_rom_path` in its `config`, or `"fixed_dir": true` (one that switches it on in Settings:
+`aw-rom-path-list`). The folder is emptied before the case and removed after the run.
+
 A case with `"state_files": {"NAME": "FIXTURE"}` puts the fixture `states/FIXTURE` in the app's state
 folder as NAME (`"text:..."` as the value writes that text instead): what an earlier play left
 there, as the automatic state `CODE.auto.state` and its note `CODE.auto.state.colours` (GB-6's
@@ -214,13 +223,34 @@ byte: a difference means the app changes the module's state outside its calls, w
 core couldn't. Left out by design (the host's choices, not the module's): ROM patches (the
 driver opens the plain ROM), the player's own or a scraped logo (the driver's is the extracted
 one), Game Boy palettes and the restart prompt (it starts the game again in the same run).
-Two settings in a case's `env` (or the shell's) make the driver work as a libretro core
+Settings in a case's `env` (or the shell's) make the driver work as a libretro core
 would: `GBADS_DRIVER_SAVE_MEM=1` gives the game its battery save in memory
-(`emu_save_memory`, a core's `RETRO_MEMORY_SAVE_RAM`) instead of a file, and
+(`emu_save_memory`, a core's `RETRO_MEMORY_SAVE_RAM`) instead of a file;
 `GBADS_DRIVER_SERIALIZE=1` saves the game's state and loads it back in memory after every
 frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
-`retro_unserialize`); the app ignores both, so the pictures must still be the app's.
-`to-us-resume` (a battery save, no state) runs with both.
+`retro_unserialize`), and `=2` also loads it again padded with zeros to the largest size
+(`emu_state_max_size`, `second_state_max_size`: a frontend that sizes its buffer once) and
+at the close checks that two states made a second apart without metadata
+(`emu_state_save_mem_no_metadata`) are the same bytes; `GBADS_DRIVER_LOAD_MEM=1` loads the
+trace's states in mGBA's format from their bytes (`emu_state_load_mem`, `retro_unserialize`;
+RetroArch's from the file still); `GBADS_DRIVER_PENDING_CHECK=1` saves right after each load,
+before the next frame puts the block back (as RetroArch's run-ahead and rewind can), and checks
+that `second_state_save` gives the loaded block. The app ignores them, so the pictures must
+still be the app's. `to-us-resume` (a battery save, no state) runs with `SAVE_MEM=1` and
+`SERIALIZE=1`.
+
+With the libretro core and its test host built (`scripts/build-libretro.sh host`:
+`build/host/gba_ds_libretro.so` and `build/host/libretro-host`, or `--core-bin` and
+`--host-bin`), a `"driver": true` case also checks the core ("CORE"): `libretro-host` plays
+the app's trace through it as a frontend would (docs/LIBRETRO.md, "Building the core"), in the
+case's folder, with `--option gbads_background_captures=disabled` (as `GBADS_SYNC=1`), and
+the core's trace and every picture must be the app's, as second-driver's are. `--driver`
+doesn't add it to other cases. A case's `"core"`: `false` leaves it out, for a case the core
+can't play as the app does (the two-screen views and the toggle, which the core leaves off;
+`LOAD:` lines, which the core makes as the quick bar's loads, with `second_new_subject`);
+`"pictures"` compares the pictures but not the trace (the pause menu's restart, which the
+core hasn't). Without the two files the check isn't made; the regression workflow builds both.
+`make core-check` checks the core on its own, with no fixtures.
 
 ## Writing a case
 
@@ -250,10 +280,11 @@ frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
   `saves/`, put beside the ROM.
 - `input` is `[frame, buttons]` pairs as in the app's input scripts (`A`,
   `B+UP`, `-` to release); `config` passes `--key=value` settings.
-  `"LOAD:<game>/<state>.ss"` loads another state at that frame, as a quick
-  load would, with the second screen kept: the way to test a rule about
-  keeping an earlier picture (show it from one state, then load the moment
-  where it must stay).
+  `"LOAD:<game>/<state>.ss"` loads another state at that frame, with the
+  second screen kept: the way to test a rule about keeping an earlier picture
+  (show it from one state, then load the moment where it must stay). Unlike
+  the quick bar's load it isn't a new subject (no `second_new_subject`): the
+  map isn't asked for again at once, and the toggle's pages don't start again.
 - `bios` (GEN-15): a fixture under `bios/` (the official GBA BIOS, `gba_bios.bin`, from the owner) put as `<asset_dir>/bios/gba_bios.bin`; the case's `config` `gba_bios: 1` switches it on. Its states are made with the harness (`HARNESS_BIOS=FILE harness ROM OUT SCRIPT`, which runs with that BIOS; Sonic Advance 2 waits inside the BIOS every frame, Advance Wars never does) and wrapped with `tools/retroarch_state.py wrap`: `sonic-advance-2/us-retroarch-bios-real.state` (real BIOS, inside it), `us-retroarch-hle-in-bios.state` (built-in BIOS, inside it).
 - `cheat_files` (GEN-17): `{name there: fixture under cheats/}`, copied into `<asset_dir>/cheats/`. A `.cht` file is matched to its ROM by name, and a case's ROM is named by its code, so name it `BFZE (USA) (Code Breaker).cht` (the code, then the tags).
 - `libretro_cheats` (GEN-17): a list of file names under the fixtures' `cheats/libretro/` (so GitHub fetches them); the case gets its own asset folder, and the repo's `cheats-index/gba.txt` and those files are served on 127.0.0.1 (`GBADS_CHEATS_INDEX_URL` / `GBADS_CHEATS_URL`) for the Cheats list's download; every other case gets an address nothing answers, so no case reaches GitHub or libretro.
@@ -349,16 +380,33 @@ Cackletta scene the state is 2 and the level 1.00; back to state 0 it is 0.00 wi
 of 0xC0-0xCA: a branch at 0xC0 makes mGBA take it for a multiboot image, and the GPIO registers read
 back pins).
 
-Game Boy Player rumble (Mario & Luigi, Pokemon Pinball R&S, SMA4) is not supported. Correction
-of Nov 22's note: with mGBA's `gba.forceGbp` on the live game, the *unpatched* Pokemon Pinball
-does rumble over the link port once its own Rumble option is on (cold boot, the option forced
-on, rumble at frame 1205; traced Nov 23, 2026): the earlier 2500-frame trace never reached a
-table with the option on. That is how v1.6.1's side build rumbled with the patch on (the
-patch leaves the pins alone while the game's Game Boy Player flag is set), and removing
-forceGbp for the release is why the patch stopped. Not brought back: the Game Boy Player is
-only found at the boot logo, so a resumed state never has it (and a state saved with it holds
-the game's flag set, which also turns the patch's cartridge route off), and forcing it on a
-copy that extracts logos changed the logos. A future feature.
+Game Boy Player rumble (issue #85, Nov 30, 2026): Settings > Controls > Game Boy Player
+(`game_boy_player`, off by default; `emu_gbp`). With it on, the game being played, and only it,
+gets mGBA's `gba.forceGbp` at `emu_open` and at every `emu_reset` (the core reads it at reset), so
+the game finds the Game Boy Player at its boot ("rumble: the game found a Game Boy Player (frame
+N)" in the log: Pinball at frame 5). The hidden copies never get it: forcing it there changed
+the extracted logos (74 of 123 ml-/sm4- cases, Nov 22). They load the game's states, which carry
+mGBA's device list (`HW_GB_PLAYER`) and the game's own flag, so a copy taken from a game that
+found it runs as it does, link transfers answered by mGBA's driver, without a motor. A state
+keeps how the game was when it was saved: one saved without it needs Restart Game with the setting
+on; one saved with it stays so with the setting off, until Restart Game. Found at boot, Mario &
+Luigi and SMA4 change their palettes to their darker Game Boy Player ones (their title screens
+differ in every pixel; the owner's decision: an opt-in setting that says so); Pinball's
+picture is unchanged; all three show the Game Boy Player logo at their boot a little longer.
+The motor commands (after the 12-word handshake: 0x22 start, 0x00 stop, 0x11 hard stop) are read
+by emu.c `gbp_sio_start` (in place of mGBA's `_gbpSioStart` on the live core) into a motor of
+their own, apart from the cartridge pin's integrator; `emu_rumble_level` gives the stronger, and a
+game that sends nothing for 30 frames is taken as stopped. So a rumble patch on a game that also
+finds the Game Boy Player can't have one route turn the other's motor off (Pinball's patch leaves
+the pins alone then; others may not). Checked with the harness (`HARNESS_GBP=1
+GBADS_HARNESS_RUMBLE=1`, `rumble`), cold boots of the USA ROMs: Pinball, the Rumble option forced
+(`poke 0x0200B201 1 1`) and A / START pressed into a table: rumble 1.00 then 0.00 in turn, never
+with the setting off (its flag `gGameBoyPlayerEnabled`, 0x02019C0C, is 1 only with it); Mario &
+Luigi, its rumble setting forced (`poke 0x3000bd7 1 1`, bit 0; 0x03000BD4 = 2 when it found the
+Game Boy Player), A pressed through the intro: 1.00 while 0x03000D28 is 2, back to 0.00 with it;
+never with the setting off. SMA4 (flags at 0x03000030 / 0x03000034 = 1 when found) was not
+steered into a level; on the device (owner, Nov 30) the unpatched Pinball and SMA4 rumble with it on. `RUMBLE_TEST_GBP=1 tools/rumble_test.py` runs
+the cartridge cases with the setting on: the same results (the cartridge's route is untouched).
 
 ## Rules checked by hand
 

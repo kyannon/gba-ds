@@ -5,17 +5,28 @@
 # Set by android/app/build.gradle from Gradle properties:
 #   GBADS_SDL_SRC     SDL2 source tree (same branch as the ROCKNIX build)
 #   GBADS_MGBA_SRC    mGBA source tree (headers)
-#   GBADS_MGBA_BUILD  mGBA build dir for this ABI (libmgba.a, zlib/libz.a)
+#   GBADS_MGBA_BUILD_ROOT  holds mGBA's build dir for each ABI, build-android-<ABI>
+#                     (libmgba.a, zlib/libz.a)
 #   GBADS_VERSION     version string
 cmake_minimum_required(VERSION 3.18)
 project(gbads C CXX)
 
 get_filename_component(GBADS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
-foreach(v GBADS_SDL_SRC GBADS_MGBA_SRC GBADS_MGBA_BUILD)
+foreach(v GBADS_SDL_SRC GBADS_MGBA_SRC GBADS_MGBA_BUILD_ROOT)
 	if(NOT ${v})
 		message(FATAL_ERROR "${v} is not set (build with scripts/build-android.sh)")
 	endif()
 endforeach()
+set(GBADS_MGBA_BUILD "${GBADS_MGBA_BUILD_ROOT}/build-android-${ANDROID_ABI}")
+
+# The CPU flags for this ABI, for SDL and the app (as scripts/build-android.sh
+# builds libmgba): arm64 any ARMv8.0 (issue #4), armeabi-v7a ARMv7-A with NEON
+# (issue #87: 32-bit Android phones)
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+	string(APPEND CMAKE_C_FLAGS " -march=armv8-a -mtune=cortex-a55")
+elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
+	string(APPEND CMAKE_C_FLAGS " -march=armv7-a -mfpu=neon -mfloat-abi=softfp -mtune=cortex-a53")
+endif()
 
 # --- SDL2 (shared: SDLActivity loads libSDL2.so, then libmain.so) ---
 set(SDL_SHARED ON CACHE BOOL "" FORCE)
@@ -63,7 +74,7 @@ set(S "${GBADS_ROOT}/src")
 add_library(main SHARED
 	${S}/main.c ${S}/config.c ${S}/font.c ${S}/ui.c ${S}/upscale.c ${S}/upscale_shaders.c ${S}/library.c ${S}/game.c ${S}/paths.c ${S}/image.c ${S}/mapper.c ${S}/hotkeys.c ${S}/folderpick.c
 	${S}/brand_data.c ${S}/bezel.c ${S}/bezel_logo.c ${S}/logo.c ${S}/cheats.c ${S}/esinteg.c ${S}/esde.c ${S}/textfont.c ${S}/pixfont.c ${S}/fonts_data.c ${S}/i18n.c ${S}/i18n_data.c
-	${S}/emu.c ${S}/patch.c ${S}/mapcap.c ${S}/climb.c ${S}/profiles.c ${S}/logo_masks.c ${S}/ra.c ${S}/update.c ${S}/http.c ${S}/sha256.c ${S}/widedl.c ${S}/chtdl.c
+	${S}/emu.c ${S}/patch.c ${S}/mapcap.c ${S}/climb.c ${S}/profiles.c ${S}/logo_masks.c ${S}/ra.c ${S}/update.c ${S}/http.c ${S}/sha256.c ${S}/widedl.c ${S}/chtdl.c ${S}/trace.c
 	${S}/workers.c ${S}/twins.c ${S}/toggle.c ${S}/second.c ${S}/hud.c ${S}/rgba.c ${S}/android.c)
 set_target_properties(main PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_compile_options(main PRIVATE ${MGBA_DEFINES} -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)

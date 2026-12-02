@@ -78,6 +78,7 @@ uint64_t ui_ticks(void);
 bool ui_screens_differ(void);
 enum UiFace { UI_FACE_GAME, UI_FACE_LIST, UI_FACE_MENU };
 void ui_face(enum UiFace f); /* what is up, for how one display is cut (GEN-19): the game as One display says, a menu over the whole display, the game list as One display says when its part fits (else the list alone); nothing on two displays */
+void ui_set_game_alone(bool alone); /* HW-14: the game has only its logo for the second screen (a small display gives it all of it) */
 enum UiFace ui_face_now(void);
 #define UI_STRIP_UNITS 76 /* the game list strip's height in its layout units (GEN-19) */
 bool ui_list_strip_extra(int px); /* the strip needs px more than its own height (a larger ROM path): cuts the display again if that changed; true then */
@@ -104,6 +105,7 @@ void ui_on_background(void (*fn)(void));
 void ui_on_foreground(void (*fn)(void));
 bool ui_next_pointer(Pointer* p);
 void ui_read_buttons(void);
+void ui_peek_buttons(bool* now); /* (another thread: the buttons now, nothing consumed) */
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
@@ -289,7 +291,7 @@ const char* ui_osd_text(void); /* NULL when expired */
 /* Raw controller input for the button mapper (mapper.c): queued from
  * ui_events while capturing. kind: 'b' button down, 'h' hat (value: the
  * SDL_HAT_* direction), 'a' axis motion (value), 'k' a key (index: its
- * scancode; keys can't be mapped). */
+ * scancode; which: -1). */
 typedef struct {
 	int kind;
 	SDL_JoystickID which;
@@ -304,6 +306,13 @@ void ui_reopen_pads(void);
 /* The controller with this GUID has a mapping made with the button mapper
  * (by position, so Android's label-based A/B swap doesn't apply to it). */
 void ui_mapped_by_user(const char* guid);
+/* Keyboard keys set with the button mapper (issue #87), kept in keys.txt:
+ * where; the button a mapping name stands for (-1: none a key can be);
+ * (re)load them; any key held now. */
+void ui_key_file(char* out, size_t n);
+int ui_key_button(const char* name);
+void ui_load_keys(void);
+bool ui_keys_held(void);
 
 extern volatile int uiQuit; /* set by signals */
 

@@ -92,6 +92,10 @@ public class GbaDsActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle state) {
         running = this;
+        Trace.start(this, "GbaDsActivity");
+        final long tCreate = Trace.ms();
+        Trace.log(this, "GbaDsActivity.onCreate begins (task " + getTaskId() + ", " + getClass().getSimpleName() + ", display "
+                + getWindowManager().getDefaultDisplay().getDisplayId() + ")");
         /* before SDL starts the native thread: where config, states and the log go */
         File home = dataFolder();
         try {
@@ -111,13 +115,16 @@ public class GbaDsActivity extends SDLActivity {
         /* before the window is laid out: on a Surface Duo a landscape lock
          * here takes a spanned app back to one screen (issue #48) */
         setRequestedOrientation(orientationWanted());
+        long tSuper = Trace.since(this, "GbaDsActivity.onCreate: data folder, orientation", tCreate);
         super.onCreate(state);
+        tSuper = Trace.since(this, "SDLActivity.onCreate (loads libSDL2.so and libmain.so, makes the surface; the native thread starts when the surface is ready)", tSuper);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         LauncherActivity.launchLog(this, mBrokenLibraries ? "native libraries didn't load (SDL shows why)" : "native libraries loaded");
         if (!mBrokenLibraries) {
             openSecondScreen();
             watchDisplays();
         }
+        Trace.since(this, "GbaDsActivity.onCreate: the second screen opened", tSuper);
         IntentFilter f = new IntentFilter(INSTALL_STATUS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(installStatus, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(installStatus, f);
@@ -189,6 +196,7 @@ public class GbaDsActivity extends SDLActivity {
         String rom = getIntent() != null ? getIntent().getStringExtra("rom") : null;
         if (rom != null && !rom.isEmpty()) {
             Log.i(TAG, "rom from intent: " + rom);
+            Trace.log(this, "GbaDsActivity: the game to start is " + rom);
             currentRom = rom;
             return new String[] { rom };
         }
@@ -213,7 +221,7 @@ public class GbaDsActivity extends SDLActivity {
     private boolean hasSecondDisplay() {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         int mine = getWindowManager().getDefaultDisplay().getDisplayId();
-        for (Display d : dm.getDisplays()) if (d.getDisplayId() != mine) return true;
+        for (Display d : dm.getDisplays()) if (d.getDisplayId() != mine && LauncherActivity.bigEnough(d)) return true;
         return false;
     }
 
@@ -311,13 +319,10 @@ public class GbaDsActivity extends SDLActivity {
     private void watchDisplays() {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         layoutTwo = hasSecondDisplay();
-        int mine = getWindowManager().getDefaultDisplay().getDisplayId();
-        for (Display d : dm.getDisplays()) {
-            if (d.getDisplayId() != mine) {
-                layoutSecondId = d.getDisplayId();
-                d.getRealSize(layoutSecondSize);
-                break;
-            }
+        Display chosen = chooseSecondDisplay(false);
+        if (chosen != null) {
+            layoutSecondId = chosen.getDisplayId();
+            chosen.getRealSize(layoutSecondSize);
         }
         displayListener = new DisplayManager.DisplayListener() {
             @Override
@@ -354,8 +359,9 @@ public class GbaDsActivity extends SDLActivity {
         if (two && layoutTwo && layoutSecondId >= 0) {
             DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
             Display d = dm.getDisplay(layoutSecondId);
-            if (d == null) {
-                sizeChanged = true; /* (the one it was using went, another is there) */
+            Display chosen = chooseSecondDisplay(false);
+            if (d == null || (chosen != null && chosen.getDisplayId() != layoutSecondId)) {
+                sizeChanged = true; /* (the one it was using went, or a better one came: issue #124) */
             } else {
                 Point size = new Point();
                 d.getRealSize(size);
@@ -382,31 +388,112 @@ public class GbaDsActivity extends SDLActivity {
         SDLActivity.nativeSendQuit();
     }
 
-    private void openSecondScreen() {
+    /* Display.getType()'s values (hidden API; read by reflection, issue #124) */
+    private static final int DISPLAY_TYPE_INTERNAL = 1, DISPLAY_TYPE_EXTERNAL = 2;
+
+    /** The display's type (1 built-in, 2 external: HDMI / USB-C DisplayPort...), or -1 when Android won't say. */
+    private static int displayType(Display d) {
+        try {
+            Object t = Display.class.getMethod("getType").invoke(d);
+            return t instanceof Integer ? (Integer) t : -1;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * How the display is connected (Android 12+, public): 1 built in, 2 plugged
+     * straight in, 3 through something (a dock or hub); 0 unknown or not said.
+     */
+    private static int displayConnection(Display d) {
+        if (Build.VERSION.SDK_INT < 31) return 0;
+        try {
+            android.hardware.display.DeviceProductInfo info = d.getDeviceProductInfo();
+            return info != null ? info.getConnectionToSinkType() : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** Plugged in from outside (a USB-C or HDMI screen) rather than built in. */
+    private static boolean displayExternal(Display d) {
+        int type = displayType(d);
+        if (type == DISPLAY_TYPE_EXTERNAL) return true;
+        if (type == DISPLAY_TYPE_INTERNAL) return false;
+        int c = displayConnection(d);
+        return c == 2 || c == 3; /* DeviceProductInfo.CONNECTION_TO_SINK_DIRECT / _TRANSITIVE */
+    }
+
+    /**
+     * gba-ds.cfg's second_display (issue #124): the display to use for the
+     * second screen, by its number (as launch.log lists them) or by a part of
+     * its name ("DP Screen"). Empty or "auto": GBA DS chooses.
+     */
+    private String secondDisplaySetting() {
+        File f = new File(LauncherActivity.dataDir(this), "gba-ds.cfg");
+        String value = null;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+            for (String line; (line = r.readLine()) != null; ) {
+                String t = line.trim();
+                if (t.startsWith("#")) continue;
+                int eq = t.indexOf('=');
+                if (eq > 0 && t.substring(0, eq).trim().equals("second_display")) value = t.substring(eq + 1).trim();
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        if (value != null && value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) value = value.substring(1, value.length() - 1).trim();
+        return value == null || value.isEmpty() || value.equalsIgnoreCase("auto") ? null : value;
+    }
+
+    /**
+     * The display for the second screen: not this activity's; gba-ds.cfg's
+     * second_display if it names one that is there; else, of the others, one
+     * plugged in from outside first (the Retroid Dual Screen Add-on on an AYN
+     * Odin 2, which also lists a built-in presentation display with no panel
+     * behind it: issue #124), then one Android marks for presentations
+     * (issue #65), then one that is on, then the first. With log, every
+     * display and the choice go to launch.log.
+     */
+    private Display chooseSecondDisplay(boolean log) {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         int mine = getWindowManager().getDefaultDisplay().getDisplayId();
-        Display other = null;
-        /* Every display goes to launch.log (a USB-C screen such as the Retroid
-         * Dual Screen Add-on on an AYN Odin 2 may be listed with other flags
-         * or states than a built-in one, issue #65), then the one to use is
-         * chosen: not this activity's, and of those the one Android marks for
-         * presentations first, then one that is on, then the first. */
+        String want = secondDisplaySetting();
+        Display best = null, named = null;
         int bestScore = -1;
         for (Display d : dm.getDisplays()) {
             Point size = new Point();
             d.getRealSize(size);
             int flags = d.getFlags();
-            LauncherActivity.launchLog(this, "display " + d.getDisplayId() + " \"" + d.getName() + "\" " + size.x + "x" + size.y
+            int type = displayType(d), conn = displayConnection(d);
+            boolean external = displayExternal(d);
+            if (log) LauncherActivity.launchLog(this, "display " + d.getDisplayId() + " \"" + d.getName() + "\" " + size.x + "x" + size.y
                     + " rotation " + d.getRotation() + " flags 0x" + Integer.toHexString(flags)
                     + ((flags & Display.FLAG_PRESENTATION) != 0 ? " (presentation)" : "") + " state " + d.getState()
+                    + " type " + (type == DISPLAY_TYPE_INTERNAL ? "internal" : type == DISPLAY_TYPE_EXTERNAL ? "external" : type < 0 ? "?" : String.valueOf(type))
+                    + " connection " + conn + (external ? " (external)" : "")
                     + (d.getDisplayId() == mine ? " (game activity)" : ""));
             if (d.getDisplayId() == mine) continue;
-            int score = ((flags & Display.FLAG_PRESENTATION) != 0 ? 2 : 0) + (d.getState() == Display.STATE_ON ? 1 : 0);
+            if (!LauncherActivity.bigEnough(d)) {
+                if (log) LauncherActivity.launchLog(this, "display " + d.getDisplayId() + " is smaller than a GBA screen: not used");
+                continue;
+            }
+            if (want != null && named == null
+                    && (want.equals(String.valueOf(d.getDisplayId())) || d.getName().toLowerCase(java.util.Locale.ROOT).contains(want.toLowerCase(java.util.Locale.ROOT))))
+                named = d;
+            int score = (external ? 4 : 0) + ((flags & Display.FLAG_PRESENTATION) != 0 ? 2 : 0) + (d.getState() == Display.STATE_ON ? 1 : 0);
             if (score > bestScore) {
                 bestScore = score;
-                other = d;
+                best = d;
             }
         }
+        if (log && want != null)
+            LauncherActivity.launchLog(this, "second_display = " + want + (named != null ? ": display " + named.getDisplayId() : ": no such display, choosing as usual"));
+        return named != null ? named : best;
+    }
+
+    private void openSecondScreen() {
+        Display other = chooseSecondDisplay(true);
         if (other == null) {
             LauncherActivity.launchLog(this, "only one display: no second screen");
             return;
@@ -421,9 +508,12 @@ public class GbaDsActivity extends SDLActivity {
         other.getRealMetrics(otherDm);
         Log.i(TAG, "display ppi: " + mineDm.xdpi + " x " + mineDm.ydpi + " (game activity), " + otherDm.xdpi + " x " + otherDm.ydpi + " (second)");
         SecondScreen.nativeSetPpi((mineDm.xdpi + mineDm.ydpi) / 2, (otherDm.xdpi + otherDm.ydpi) / 2);
+        Trace.displayFacts(this, other);
+        final long tShow = Trace.ms();
         second = new SecondScreen(this, other);
         try {
             second.show();
+            Trace.since(this, "second screen: Presentation.show() returned (its surface comes later: see 'second screen surface')", tShow);
             LauncherActivity.launchLog(this, "second screen on display " + other.getDisplayId() + " (" + size.x + "x" + size.y + ")");
         } catch (WindowManager.InvalidDisplayException e) {
             Log.e(TAG, "second screen: " + e);
@@ -634,6 +724,7 @@ public class GbaDsActivity extends SDLActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        Trace.log(this, "GbaDsActivity.onStart");
         inBackground = false;
         if (displayListener != null) displayChanged();
         if (second != null && secondHidden) {
@@ -650,6 +741,7 @@ public class GbaDsActivity extends SDLActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        Trace.log(this, "GbaDsActivity.onStop (finishing " + isFinishing() + ")");
         inBackground = true;
         if (second != null && !secondHidden && !isFinishing()) {
             second.hide();
@@ -659,7 +751,46 @@ public class GbaDsActivity extends SDLActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        Trace.log(this, "GbaDsActivity.onResume");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Trace.log(this, "GbaDsActivity.onPause (finishing " + isFinishing() + ")");
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        Trace.log(this, "GbaDsActivity window focus " + (hasFocus ? "gained" : "lost"));
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        Trace.trim(this, level);
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        Trace.log(this, "onLowMemory: the system is critically short of memory");
+    }
+
+    /** Who finishes the activity (SDL when the native main returns, a frontend switch, the system...). */
+    @Override
+    public void finish() {
+        Trace.log(this, "GbaDsActivity.finish() called from " + Trace.caller());
+        super.finish();
+    }
+
+    @Override
     protected void onDestroy() {
+        final long tDestroy = Trace.ms();
+        Trace.log(this, "GbaDsActivity.onDestroy begins (finishing " + isFinishing() + ")");
         try {
             unregisterReceiver(installStatus);
         } catch (IllegalArgumentException ignored) {
@@ -672,14 +803,18 @@ public class GbaDsActivity extends SDLActivity {
         if (second != null) {
             second.dismiss();
             second = null;
+            Trace.since(this, "GbaDsActivity.onDestroy: second screen dismissed", tDestroy);
         }
         boolean finishing = isFinishing();
         if (running == this) running = null;
+        long tSuper = Trace.ms();
         super.onDestroy();
+        Trace.since(this, "SDLActivity.onDestroy (tells the native side to quit and waits for its thread)", tSuper);
         /* the native side keeps its state in statics: start fresh next time
          * (with the game a frontend asked for, if that's why we closed) */
         if (finishing) {
             if (switchTo != null) startActivity(switchTo);
+            Trace.log(this, "GbaDsActivity.onDestroy: calling System.exit(0) (the process ends; its exit time shows in 'previous exits' at the next start)");
             System.exit(0);
         }
     }

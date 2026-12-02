@@ -88,6 +88,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	/* HARNESS_SAVE=path: a battery save to run with (the file is written to as the game saves) */
+	emu_gbp = getenv("HARNESS_GBP") != NULL; /* as Settings > Controls > Game Boy Player (issue #85; with GBADS_HARNESS_RUMBLE, which makes this copy the live one) */
 	if (getenv("HARNESS_BIOS")) snprintf(emu_bios_path, sizeof(emu_bios_path), "%s", getenv("HARNESS_BIOS")); /* a BIOS file, as Settings > GBA BIOS (issue #78) */
 	if (!emu_open(&emu, argv[1], getenv("HARNESS_SAVE"), false)) {
 		return 1;

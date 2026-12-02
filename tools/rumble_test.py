@@ -78,7 +78,7 @@ def main():
             env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy",
                        GBADS_WINDOW="1024x1536", GBADS_SYNC="1", GBADS_NOPACE="1")
             out = subprocess.run([a.bin, "--state-dir=" + os.path.join(d, "st%s%s%s%d" % (code.decode(), store, off, strength)), "--quick_bar_hint=0",
-                                  "--rumble_strength=%d" % strength, "--input-script=" + script, rom],
+                                  "--rumble_strength=%d" % strength, *(["--game_boy_player=1"] if os.environ.get("RUMBLE_TEST_GBP") else []), "--input-script=" + script, rom],
                                  env=env, capture_output=True, text=True, timeout=120).stderr
             asked = [l for l in out.splitlines() if l.startswith("rumble: the game asked for rumble")]
             # the log says what the game asked and what the motor is asked for (the game's level times the strength)

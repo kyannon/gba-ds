@@ -11487,6 +11487,30 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	placing = true;
 }
 
+void profiles_shutdown(void) {
+	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&bgdWork);
+	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+	if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
+	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
+	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
+	if (mmbn4EmuOpen) emu_close(&mmbn4Emu), mmbn4EmuOpen = false;
+	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
+	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
+	free(mmbnMap.px);
+	memset(&mmbnMap, 0, sizeof(mmbnMap));
+	free(mmbnJob), mmbnJob = NULL, mmbnJobSize = 0;
+	free(mmbn4Map.px);
+	memset(&mmbn4Map, 0, sizeof(mmbn4Map));
+	free(mmbn4Job), mmbn4Job = NULL, mmbn4JobSize = 0;
+	free(bgdMap.px);
+	memset(&bgdMap, 0, sizeof(bgdMap));
+	free(bgdJob), bgdJob = NULL, bgdJobSize = 0;
+	free(mplJob), mplJob = NULL, mplJobSize = 0;
+	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&bgdWork), work_reset(&mplWork);
+	mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
+}
+
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
  * lettering runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it
  * (PP-16). A recipe of its own, so the game list makes it as the game does. */
@@ -15710,7 +15734,6 @@ static void swap_colour(uint32_t* c) {
 	}
 }
 
-static const MapProfile* find_unswapped(const char* gameCode);
 
 /* What the composers keep from one capture to the next (the last pictures,
  * where a menu's row was, how far a game got), forgotten as a game starts
@@ -15737,7 +15760,7 @@ void profile_set_rom(const char* gameCode, uint32_t crc) {
 		if (!strncmp(romVariants[i].code, gameCode, 4) && romVariants[i].crc == crc) romVar = &romVariants[i];
 	for (size_t i = 0; gameCode && i < COUNT(colorSwaps); ++i)
 		if (!strncmp(colorSwaps[i].code, gameCode, 4) && colorSwaps[i].crc == crc) romSwap = &colorSwaps[i];
-	const MapProfile* p = romSwap || romVar ? find_unswapped(gameCode) : NULL;
+	const MapProfile* p = romSwap || romVar ? profile_find_stable(gameCode) : NULL;
 	if (!p) {
 		romSwap = NULL, romVar = NULL;
 		return;
@@ -15762,10 +15785,10 @@ void profile_set_rom(const char* gameCode, uint32_t crc) {
 const MapProfile* profile_find(const char* gameCode) {
 	if (romSwap && !strncmp(romSwap->code, gameCode, 4)) return &swapped;
 	if (romVar && !strncmp(romVar->code, gameCode, 4)) return &swapped;
-	return find_unswapped(gameCode);
+	return profile_find_stable(gameCode);
 }
 
-static const MapProfile* find_unswapped(const char* gameCode) {
+const MapProfile* profile_find_stable(const char* gameCode) {
 	const MapProfile* p = base_find(gameCode);
 	if (p) return p;
 	pthread_once(&variantsOnce, build_variants);
@@ -15781,7 +15804,7 @@ bool profile_patch_rom(const MapProfile* p, Emu* e) {
 		for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
 			for (int i = 0; i < r->len; ++i) {
 				if (pass == 0 && emu_read8(e, r->addr + i) != (r->orig ? r->orig[i] : 0xFF)) return false;
-				if (pass == 1) e->core->rawWrite8(e->core, r->addr + i, -1, r->bytes[i]);
+				if (pass == 1) emu_write8(e, r->addr + i, r->bytes[i]);
 			}
 		}
 	}

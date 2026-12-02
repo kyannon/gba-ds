@@ -3,11 +3,13 @@
 #include <mgba/flags.h>
 #include <mgba/internal/gba/gba.h>
 #include <mgba/internal/gb/gb.h>
+#include <mgba/internal/gb/mbc.h>
 #include <mgba/internal/gba/renderers/video-software.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
 #include <mgba/internal/gba/serialize.h>
 #include <mgba/internal/gba/cart/gpio.h>
+#include <mgba/internal/gba/io.h>
 #undef GBA_H
 #include "emu.h"
 
@@ -18,8 +20,10 @@
 #include <mgba/core/config.h>
 #include <mgba-util/audio-buffer.h>
 #include <mgba-util/vfs.h>
+#include <mgba-util/math.h>
 #include <mgba/core/log.h>
 #include "patch.h"
+#include "trace.h"
 #include "profiles.h"
 #include <stdarg.h>
 #include <stddef.h>
@@ -53,7 +57,7 @@ static struct mLogger quietLogger = { .log = quiet_log };
  * Linux too since v1.5.3 (issue #50): on ROCKNIX an SD card, or the merged
  * /storage/roms folder, can hold an fsync just as long. */
 #include <unistd.h>
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 #include "android.h"
 #endif
 
@@ -69,7 +73,8 @@ typedef struct {
 
 static void* async_save_worker(void* arg) {
 	AsyncSave* a = arg;
-#ifdef __ANDROID__
+	trace_thread("gbads-save");
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 	android_pin_worker_thread("save writer"); /* threads start on their creator's cores: not the game's */
 #endif
 	pthread_mutex_lock(&a->lock);
@@ -80,8 +85,11 @@ static void* async_save_worker(void* arg) {
 		pthread_mutex_unlock(&a->lock);
 		int fd = open(a->path, O_RDWR); /* fsync flushes the file, whichever descriptor */
 		if (fd >= 0) {
+			double tSync = trace_ms();
 			futimens(fd, NULL);
-			if (fsync(fd) != 0) fprintf(stderr, "save: couldn't flush %s\n", a->path);
+			int syncRes = fsync(fd);
+			if (traceOn && trace_ms() - tSync > 30) trace("save: flushing %s to storage took %.0f ms (on its own thread)", a->path, trace_ms() - tSync);
+			if (syncRes != 0) fprintf(stderr, "save: couldn't flush %s\n", a->path);
 			else if (getenv("GBADS_DEBUG")) fprintf(stderr, "save: flushed %s\n", a->path);
 			close(fd);
 		}
@@ -443,14 +451,52 @@ BiosFile emu_bios_check(const char* path) {
 typedef struct {
 	struct mRumbleIntegrator integrator;
 	volatile float level;
+	/* (issue #85) the Game Boy Player's motor, apart from the cartridge's: the last command the game
+	 * sent it over the link port, and the frames since */
+	volatile bool gbpOn;
+	volatile unsigned gbpAge;
 } EmuRumble;
 
 static void emu_rumble_set(struct mRumbleIntegrator* i, float v) {
 	((EmuRumble*) i)->level = v;
 }
 
+/* (issue #85) A game that sends the Game Boy Player nothing for half a second has stopped
+ * rumbling, whatever its last command was (paused, a state loaded, a reset). */
+#define GBP_RUMBLE_FRAMES 30
+
 float emu_rumble_level(const Emu* e) {
-	return e->rumble ? ((EmuRumble*) e->rumble)->level : 0.0f;
+	if (!e->rumble) return 0.0f;
+	const EmuRumble* r = (const EmuRumble*) e->rumble;
+	float gbp = r->gbpOn && r->gbpAge < GBP_RUMBLE_FRAMES ? 1.0f : 0.0f;
+	return r->level > gbp ? r->level : gbp;
+}
+
+bool emu_gbp;
+
+bool emu_gbp_found(const Emu* e) {
+	return e->core && e->platform == mPLATFORM_GBA && (((struct GBA*) e->core->board)->memory.hw.devices & HW_GB_PLAYER);
+}
+
+/* The Game Boy Player's rumble (issue #85). mGBA's emulated Game Boy Player (gba.forceGbp, given
+ * to the game being played only: emu_open, emu_reset) answers the game's check at its boot and
+ * then the link port's transfers, and passes their motor commands to the same integrator as the
+ * cartridge's motor pin. Two games that do both (a cartridge rumble patch on a game found on a Game
+ * Boy Player: Pokemon Pinball's leaves the pins alone then, others may not) would have each route
+ * turn the other's motor off. So the live game's transfers are read here instead, as mGBA reads
+ * them (gbp.c _gbpSioStart: after the 12 words of the handshake, 0x22 start, 0x00 stop, 0x11 hard
+ * stop), into a motor of their own; emu_rumble_level takes the stronger of the two. The hidden
+ * copies keep mGBA's own (they have no integrator, so it does nothing). */
+static bool gbp_sio_start(struct GBASIODriver* driver) {
+	struct GBASIOPlayer* gbp = (struct GBASIOPlayer*) driver;
+	struct GBA* gba = gbp->p;
+	if (gbp->txPosition >= 12 && gba->rumble) {
+		uint32_t rx = gba->memory.io[GBA_REG(SIODATA32_LO)] | (gba->memory.io[GBA_REG(SIODATA32_HI)] << 16);
+		EmuRumble* r = (EmuRumble*) gba->rumble; /* (the integrator's mRumble is EmuRumble's first member) */
+		r->gbpOn = (rx & 0x33) == 0x22;
+		r->gbpAge = 0;
+	}
+	return true;
 }
 
 /* Cartridge rumble for games mGBA doesn't know (issue #83). A romhack's rumble patch drives the
@@ -528,7 +574,9 @@ void emu_set_gyro(Emu* e, int32_t value) {
 
 static void gb_border_snapshot(Emu* e);
 
+static void rom_small_gpio(Emu* e); /* (issue #36: below) */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
+	double tOpen = trace_ms();
 	memset(e, 0, sizeof(*e));
 	mLogSetDefaultLogger(&quietLogger);
 	e->core = mCoreFind(romPath);
@@ -588,6 +636,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 		mCoreConfigSetDefaultIntValue(&e->core->config, "sgb.borders", e->gbBorder ? 1 : 0);
 	}
+	if (e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp && (audio || getenv("GBADS_HARNESS_RUMBLE")) ? 1 : 0); /* (issue #85: the game being played only, see emu_gbp) */
 	mCoreLoadConfig(e->core);
 
 	e->fb = calloc(GBA_W * GBA_H, sizeof(uint32_t));
@@ -634,6 +683,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 				if (!mgbaStore8) mgbaStore8 = cpu->memory.store8, mgbaStore16 = cpu->memory.store16;
 				cpu->memory.store8 = gpio_store8;
 				cpu->memory.store16 = gpio_store16;
+				((struct GBA*) e->core->board)->sio.gbp.d.start = gbp_sio_start; /* (issue #85; set once at the core's creation, kept through resets) */
 			}
 		}
 	}
@@ -690,6 +740,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			e->core->loadBIOS(e->core, bvf, 0);
 		}
 	}
+	rom_small_gpio(e); /* (issue #36) */
 	e->core->reset(e->core);
 	if (e->gbBorder) gb_border_snapshot(e);
 
@@ -700,6 +751,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	e->gameCode[4] = 0;
 	e->core->checksum(e->core, &e->romCrc, mCHECKSUM_CRC32); /* (worked out by mGBA as it loaded the ROM) */
 	if (e->patch != PATCH_APPLIED && e->patch != PATCH_PARTIAL) e->fileCrc = e->romCrc;
+	if (audio) trace("emu_open: %s opened in %.0f ms (%s)", e->gameCode, trace_ms() - tOpen, savePath ? "with a battery save" : "no save");
 	const char* codeless = memcmp(info.code, "\0\0\0\0", 4) ? NULL : profile_codeless(e->fileCrc);
 	if (codeless) memcpy(e->gameCode, codeless, 5);
 	/* (D12) A Game Boy game is known by the code the game list gives it (emu_rom_code: "g" or "c" and a hash of
@@ -714,6 +766,61 @@ static void hide_release(Emu* e);
 
 static struct mCoreRewindContext rewindCtx;
 static Emu* rewindOwner;
+
+/* ---------------------------------------------------------------- a small ROM copy (issue #36)
+ * The first write to a GBA core's ROM (a copy's camera code NOPed, a logo's or
+ * profile's patch) or a cartridge with GPIO (rumble, RTC, sensors) at reset
+ * makes mGBA copy the ROM into a 32 MB buffer and fill all of it past the ROM
+ * with 0xFF (memory.c _pristineCow): every page touched, 24 MB of padding for
+ * an 8 MB game, per copy. On GammaOS (160 MB per app before the system takes
+ * memory back) Pokemon Pinball's two live-view copies alone were 64 MB, most
+ * of it swapped out and read back from storage mid-game.
+ * rom_small does the copy first, as mGBA would but touching only the ROM's
+ * power-of-two size: the buffer is still 32 MB of address space (mGBA frees it
+ * as that) but the rest is never written, so it costs no memory. Reads past the
+ * ROM's size are open bus in mGBA (the size is checked first), and the 0xFF up
+ * to the power of two keeps what code fetched there sees; only a write beyond
+ * that, growing the ROM, would read zeros between where mGBA had 0xFF (nothing
+ * in GBA DS writes there). Linux and Android only (mGBA's anonymous maps are
+ * mmap there; elsewhere they're calloc, which this would not match). */
+#if defined(__linux__) && !defined(__wasi__) && !defined(__SANITIZE_ADDRESS__)
+#include <sys/mman.h>
+static void rom_small(Emu* e) { /* HW-5 (and every system) */
+	struct GBA* gba = gba_of(e);
+	if (!gba || !gba->isPristine || !gba->memory.rom || !gba->memory.romSize || gba->memory.romSize > GBA_SIZE_ROM0) return;
+	size_t size = toPow2(gba->memory.romSize);
+	if (size > GBA_SIZE_ROM0) size = GBA_SIZE_ROM0;
+	void* rom = mmap(NULL, GBA_SIZE_ROM0, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+	if (rom == MAP_FAILED) return; /* (mGBA makes its own) */
+	memcpy(rom, gba->memory.rom, gba->memory.romSize);
+	memset((uint8_t*) rom + gba->memory.romSize, 0xFF, size - gba->memory.romSize);
+	if (gba->cpu->memory.activeRegion == gba->memory.rom) gba->cpu->memory.activeRegion = rom;
+	if (gba->romVf) gba->romVf->unmap(gba->romVf, gba->memory.rom, gba->memory.romSize);
+	gba->memory.rom = rom;
+	gba->memory.hw.gpioBase = &((uint16_t*) rom)[GPIO_REG_DATA >> 1];
+	gba->isPristine = false;
+	trace("rom: %.4s's ROM copied for writing: %zu KB instead of %d KB", (const char*) rom + 0xAC, size / 1024, GBA_SIZE_ROM0 / 1024);
+}
+/* before a reset: mGBA's own table says the cartridge has GPIO (_pristineCow at
+ * GBAMemoryReset). Games it finds GPIO in another way still get mGBA's copy. */
+static void rom_small_gpio(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !gba->isPristine || !gba->memory.rom) return;
+	struct GBACartridgeOverride o = { .idleLoop = GBA_IDLE_LOOP_NONE };
+	memcpy(o.id, &((const struct GBACartridge*) gba->memory.rom)->id, sizeof(o.id));
+	if (GBAOverrideFind(NULL, &o) && o.hardware != HW_NO_OVERRIDE && (o.hardware & HW_GPIO)) rom_small(e);
+}
+#else
+static void rom_small(Emu* e) {
+	(void) e;
+}
+static void rom_small_gpio(Emu* e) {
+	(void) e;
+}
+#endif
+static inline void rom_write_check(Emu* e, uint32_t a) {
+	if (a >= 0x08000000 && a < 0x0E000000 && e->platform == mPLATFORM_GBA) rom_small(e);
+}
 
 void emu_close(Emu* e) {
 	if (e->core) {
@@ -784,6 +891,10 @@ void emu_frame(Emu* e, uint32_t keys) {
 	++e->frames;
 	e->core->setKeys(e->core, keys);
 	e->core->runFrame(e->core);
+	if (e->rumble) {
+		EmuRumble* r = (EmuRumble*) e->rumble;
+		if (r->gbpAge < GBP_RUMBLE_FRAMES) ++r->gbpAge;
+	}
 	if (e->sgbFb) gb_border_hide_default(e);
 	if (e->sgbFb && e->fb) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
 		for (int y = 0; y < e->picH; ++y) {
@@ -814,6 +925,7 @@ void emu_frame_blind(Emu* e, uint32_t keys) {
 }
 
 void emu_reset(Emu* e) {
+	if (e->rumble && e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp ? 1 : 0); /* (issue #85: read by the core's reset) */
 	e->core->reset(e->core);
 	if (e->gbBorder) gb_border_snapshot(e);
 	split_resync(e);
@@ -1074,11 +1186,11 @@ static uint8_t* retroarch_wrap(const uint8_t* core, size_t n, bool compress, siz
 #endif
 }
 
-uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+static uint8_t* state_save_mem(Emu* e, const void* extra, size_t extraN, bool metadata, size_t* outN) {
 	*outN = 0;
 	struct VFile* vf = VFileMemChunk(NULL, 0);
 	if (!vf) return NULL;
-	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | SAVESTATE_METADATA);
+	bool ok = mCoreSaveStateNamed(e->core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC | (metadata ? SAVESTATE_METADATA : 0));
 	if (ok && extra) {
 		/* GBA DS's own data, put in with mGBA's (other emulators skip it) */
 		struct mStateExtdata ext;
@@ -1108,6 +1220,30 @@ uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* ou
 	return core;
 }
 
+uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	return state_save_mem(e, extra, extraN, true, outN);
+}
+
+uint8_t* emu_state_save_mem_no_metadata(Emu* e, const void* extra, size_t extraN, size_t* outN) {
+	return state_save_mem(e, extra, extraN, false, outN);
+}
+
+/* What mCoreSaveStateNamed puts in (mGBA src/core/serialize.c): the state,
+ * a 16-byte header for each extra data tag (and one to end them), the
+ * battery save, the clock, when it was made and what made it (at most 256
+ * bytes); then GBA DS's own item. (Nothing of the renderer's: mGBA's
+ * software renderer keeps none; nor a link cable's: there is none.) */
+size_t emu_state_max_size(Emu* e, size_t extraMax) {
+	void* sram = NULL;
+	size_t save = e->core->savedataClone(e->core, &sram);
+	free(sram);
+	/* (what it can grow to: a GBA game's save type is found as the game uses
+	 * it, Flash 1M the largest; a Game Boy game's clock goes after its RAM) */
+	size_t most = gba_of(e) ? GBA_SIZE_FLASH1M : e->platform == mPLATFORM_GB ? ((struct GB*) e->core->board)->sramSize + 0x100 : 0;
+	if (save < most) save = most;
+	return e->core->stateSize(e->core) + (size_t) EXTDATA_MAX * 16 + save + sizeof(struct mRTCGenericState) + sizeof(uint64_t) + 256 + extraMax;
+}
+
 bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
 	size_t n;
 	uint8_t* core = emu_state_save_mem(e, extra, extraN, &n);
@@ -1125,17 +1261,25 @@ bool emu_state_save_file(Emu* e, const char* path) {
 	return emu_state_save_file_as(e, path, NULL, 0, STATE_FORMAT_MGBA);
 }
 
-bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+static bool state_load_mem(Emu* e, const void* b, size_t n, int flags) {
 	bool ok = false;
 	struct VFile* vf = VFileFromConstMemory(b, n);
 	if (vf) {
-		ok = mCoreLoadStateNamed(e->core, vf, SAVESTATE_RTC);
+		ok = mCoreLoadStateNamed(e->core, vf, flags);
 		rtc_pin(e);
 		vf->close(vf);
 	}
 	split_resync(e);
 	wide_resync(e);
 	return ok;
+}
+
+bool emu_state_load_mem(Emu* e, const void* b, size_t n) {
+	return state_load_mem(e, b, n, SAVESTATE_RTC);
+}
+
+bool emu_state_load_mem_through(Emu* e, const void* b, size_t n) {
+	return state_load_mem(e, b, n, SAVESTATE_RTC | SAVESTATE_SAVEDATA);
 }
 
 bool emu_state_load_file(Emu* e, const char* path) {
@@ -1234,12 +1378,15 @@ uint8_t emu_read8(Emu* e, uint32_t a) {
 	return e->core->rawRead8(e->core, a, -1);
 }
 void emu_write8(Emu* e, uint32_t a, uint8_t v) {
+	rom_write_check(e, a);
 	e->core->rawWrite8(e->core, a, -1, v);
 }
 void emu_write16(Emu* e, uint32_t a, uint16_t v) {
+	rom_write_check(e, a);
 	e->core->rawWrite16(e->core, a, -1, v);
 }
 void emu_write32(Emu* e, uint32_t a, uint32_t v) {
+	rom_write_check(e, a);
 	e->core->rawWrite32(e->core, a, -1, v);
 }
 uint16_t emu_read16(Emu* e, uint32_t a) {
@@ -1402,6 +1549,10 @@ size_t emu_save_memory_size(Emu* e) {
 	return 0;
 }
 
+size_t emu_save_clock_size(Emu* e) {
+	return e->core && e->platform == mPLATFORM_GB && ((struct GB*) e->core->board)->memory.mbcType == GB_MBC3_RTC ? sizeof(struct GBMBCRTCSaveBuffer) : 0;
+}
+
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
 	size_t n = 0;
 	uint8_t* p = e->core ? e->core->getMemoryBlock(e->core, (size_t) region, &n) : NULL;
@@ -1451,7 +1602,7 @@ static HideSlot* slot_for(struct GBAVideoRenderer* r) {
 }
 
 static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
-	int x = (int) (GBAObjAttributesBGetX(obj->b) << 23) >> 23;
+	int x = (int) ((uint32_t) GBAObjAttributesBGetX(obj->b) << 23) >> 23;
 	int y = GBAObjAttributesAGetY(obj->a);
 	if (y >= 160) y -= 256;
 	int tile = GBAObjAttributesCGetTile(obj->c);
@@ -1486,7 +1637,7 @@ static void hide_grouped(const HideSlot* s, const struct GBAVideoRendererSprite*
 	if (n > 128) n = 128;
 	for (int i = 0; i < n; ++i) {
 		const struct GBAObj* o = &sp[i].obj;
-		int x = (int) (GBAObjAttributesBGetX(o->b) << 23) >> 23;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(o->b) << 23) >> 23;
 		int w = GBAVideoObjSizes[GBAObjAttributesAGetShape(o->a) * 4 + GBAObjAttributesBGetSize(o->b)][0];
 		if (GBAObjAttributesAIsTransformed(o->a)) w <<= GBAObjAttributesAGetDoubleSize(o->a);
 		shown[i] = x < GBA_W && x + w > 0;
@@ -2180,6 +2331,27 @@ bool emu_hud_grabbed(void) {
 	bool g = split.grabbed;
 	split.grabbed = false;
 	return g;
+}
+
+void emu_frame_aside(Emu* e, uint32_t keys) {
+	static uint32_t asideGrab[GBA_W * GBA_H];
+	unsigned long frames = e->frames;
+	uint32_t* grabBuf = split.grabBuf;
+	unsigned grabMask = split.grabMask;
+	uint16_t grabCnt = split.grabCnt;
+	bool grabbed = split.grabbed;
+	int bandY0 = lastBandY0, bandY1 = lastBandY1;
+	uint16_t normal[4];
+	memcpy(normal, bandNormal, sizeof(normal));
+	if (grabBuf) split.grabBuf = asideGrab; /* (done here as the next frame will do it, into a buffer of its own) */
+	emu_frame(e, keys);
+	e->frames = frames;
+	/* (the HUD renderer draws only the lines that changed: those it drew
+	 * into that buffer are drawn again into the real one) */
+	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed;
+	lastBandY0 = bandY0, lastBandY1 = bandY1;
+	memcpy(bandNormal, normal, sizeof(normal));
 }
 
 /* ---------------------------------------------------------------- cheats */
