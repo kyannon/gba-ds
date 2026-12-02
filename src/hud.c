@@ -1153,7 +1153,7 @@ void update_hud(void) {
 	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
 	            !(h->mapCnt && frame_is_flat(sec.emu->fb));
 	run.goneFor = gone ? run.goneFor + 1 : 0;
-	if (run.goneFor >= 20) {
+	if (run.goneFor >= (h->goneAfter ? h->goneAfter : 20)) {
 		hud.hudShown = false;
 		hud.hudHeldOk = false;
 		run.goneFor = 0;

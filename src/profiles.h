@@ -519,6 +519,7 @@ typedef struct MapProfile {
 			MemProbe heldWhen[2];
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
+		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
 		/* `on` turns it on only while a sprite like onWith shows (its box, tiles, priority, palettes
 		 * and shapes); then `on` alone keeps it on, till onLost frames without one (counted again
 		 * from a state load) (Mario Pinball Land: a room, by its item slot's frame; Densetsu no
