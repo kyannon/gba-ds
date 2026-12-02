@@ -96,7 +96,10 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   `Trace.java`; `docs/ANDROID.md`, "Diagnostic trace".
 - *Tested:* now and then, by the owner (not every build): v1.7.1's release
   build (planned, Nov 30, 2026; pencilled in on the wiki); issue #36's test
-  APKs, Dec 1, 2026 (Pokemon Pinball's live view, the game list, quitting).
+  APKs, Dec 1, 2026 (Pokemon Pinball's live view, the game list, quitting);
+  dev's APK at 76cff72 (Android run 46799841208), Dec 2, 2026: Pokemon
+  Pinball's Pokemart and other screens that hold the table, no notable
+  slowdown (the logo above them drawn once).
 
 ## Other systems on the RG DS family
 
