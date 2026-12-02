@@ -2746,3 +2746,12 @@ msgstr "ゲームをゲームボーイプレーヤーで遊ぶように動かす
 
 msgid "Game Boy Player counts when the game starts again."
 msgstr "ゲームボーイプレーヤーはゲームを再起動したときに有効になります。"
+
+msgid "Turn on Dual-Stack Display"
+msgstr "Dual-Stack Display をオンに"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "GBA DS で Dual-Stack Display がオンになっていないと、GammaOS は 2 つ目の画面に Control Center を表示します。GammaOS で GBA DS の Dual-Stack Display をオンにしてから GBA DS を起動し直すと、両方の画面を使えます。"
+
+msgid "A: OK"
+msgstr "A: OK"
