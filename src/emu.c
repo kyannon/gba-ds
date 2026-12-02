@@ -1863,6 +1863,7 @@ typedef struct {
 	bool stillHold; /* emu_hud_bg_still_hold */
 	bool stillLoaded; /* a state was loaded since the last frame (bg_still_forget) */
 	uint16_t stillBlk[256]; /* its tile entries, row by row */
+	StillPick stillPick; /* emu_hud_bg_still_pick (blk NULL: none) */
 	uint16_t* stillVram; /* the VRAM, BG palette and backdrop the held picture is drawn from (still_take) */
 	uint16_t stillPal[256];
 	uint32_t stillBack;
@@ -2009,6 +2010,16 @@ static bool still_period(const uint16_t* ent, uint16_t* blk) {
 	return true;
 }
 
+/* The area's block as given, wherever the camera is: every one of its tiles must draw (the level's, loaded) */
+static bool still_given(int bg, const StillPick* pk) {
+	if (pk->w * pk->h > 256) return false;
+	for (int k = 0; k < pk->w * pk->h; ++k) {
+		if (!bg_tile_id(bg, pk->blk[k])) return false;
+	}
+	memcpy(split.stillBlk, pk->blk, pk->w * pk->h * sizeof(uint16_t));
+	return true;
+}
+
 #define STILL_LOST 60 /* frames without the block's tiles before it is picked again */
 
 /* Front to back, as the front layer is the one the player sees; held once the level has faded in, so the course
@@ -2016,17 +2027,20 @@ static bool still_period(const uint16_t* ent, uint16_t* blk) {
 static int bg_still(void) {
 	static uint16_t ent[STILL_W * STILL_H];
 	static uint32_t id[STILL_W * STILL_H];
+	const StillPick* pk = &split.stillPick;
+	unsigned cand = pk->layers ? pk->layers : split.bgCand;
 	int order[4], n = 0;
 	for (int p = 0; p < 4; ++p) {
 		for (int i = 0; i < 4; ++i) {
-			if (((split.bgCand >> i) & 1) && (split.gba->memory.io[(0x08 >> 1) + i] & 3) == p) order[n++] = i;
+			if (((cand >> i) & 1) && (split.gba->memory.io[(0x08 >> 1) + i] & 3) == p) order[n++] = i;
 		}
 	}
 	if (split.stillLoaded) split.stillState = STILL_NONE, split.stillKey = 0, split.stillLoaded = false;
 	if (!split.stillHold) split.stillState = STILL_NONE;
 	if (split.stillState == STILL_BLOCK) {
-		/* (by entry, not picture: tiles the game animates stay the block's) */
-		bool there = false;
+		/* (by entry, not picture: tiles the game animates stay the block's; an area's own block, often the floor's
+		 * pattern, which is only where the course is, stays from its held tiles) */
+		bool there = pk->blk != NULL;
 		if (!there && still_cells(split.stillBg, ent, id) > 0) {
 			for (int i = 0; i < STILL_W * STILL_H && !there; ++i) {
 				for (int k = 0; k < split.stillW * split.stillH && !there; ++k) there = id[i] && ent[i] == split.stillBlk[k];
@@ -2035,14 +2049,20 @@ static int bg_still(void) {
 		split.stillGone = there ? 0 : split.stillGone + 1;
 		if (split.stillGone > STILL_LOST) split.stillState = STILL_NONE;
 	}
+	for (int k = 0; k < n && split.stillState == STILL_NONE && pk->blk; ++k) {
+		if (!still_given(order[k], pk)) continue;
+		split.stillState = STILL_BLOCK, split.stillBg = order[k], split.stillW = pk->w, split.stillH = pk->h, split.stillGone = 0;
+	}
 	int some = -1; /* (the frontmost layer with any scenery: the backdrop if none repeats so) */
-	for (int k = 0; k < n && split.stillState == STILL_NONE; ++k) {
+	for (int k = 0; k < n && split.stillState == STILL_NONE && !pk->blk; ++k) {
 		int drawn = still_cells(order[k], ent, id);
 		if (drawn > 0 && some < 0) some = order[k];
 		if (drawn == STILL_W * STILL_H && still_period(ent, split.stillBlk))
 			split.stillState = STILL_BLOCK, split.stillBg = order[k], split.stillW = split.stillH = STILL_P, split.stillGone = 0;
 	}
 	if (split.stillState == STILL_NONE && some >= 0) split.stillState = STILL_FLAT, split.stillBg = some;
+	/* (a given block whose tiles aren't loaded: the backdrop, as no picture at all keeps the HUD off both screens) */
+	if (split.stillState == STILL_NONE && pk->blk) split.stillState = STILL_FLAT, split.stillBg = 0;
 	return split.stillState != STILL_BLOCK || split.stillGone ? -1 : split.stillBg;
 }
 
@@ -2421,6 +2441,16 @@ int emu_hud_bg_still(void) {
 
 void emu_hud_bg_still_hold(bool hold) {
 	split.stillHold = hold;
+}
+
+void emu_hud_bg_still_pick(const StillPick* pick) {
+	static const StillPick none;
+	const StillPick *a = pick ? pick : &none, *b = &split.stillPick;
+	/* (another area's block, as when a state from another level is loaded: not the old area's picture held) */
+	if (a->layers != b->layers || a->w != b->w || a->h != b->h || a->blk != b->blk) {
+		split.stillState = STILL_NONE;
+	}
+	split.stillPick = *a;
 }
 
 uint32_t emu_backdrop(void) {

@@ -909,7 +909,14 @@ static bool hud_take_pieces(const typeof(hud.hudProf->hud)* h) {
 void update_hud(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	hud.composed = false;
-	if (h->bgLive.layers) emu_hud_bg_still_hold(hud.kbgT >= KBG_FULL); /* (picked as the level's picture fades in, then kept) */
+	if (h->bgLive.layers) {
+		emu_hud_bg_still_hold(hud.kbgT >= KBG_FULL); /* (picked as the level's picture fades in, then kept) */
+		const StillPick* pick = NULL;
+		for (const StillArea* a = h->bgLive.picks; a && a->when.addr && !pick; ++a) {
+			if (memprobes_match(&a->when, 1, sec.emu)) pick = &a->pick;
+		}
+		emu_hud_bg_still_pick(pick);
+	}
 	/* hud.held: taken from the game screen the first frame it's shown in place */
 	if (h->held.y1) {
 		if (!memprobes_match(h->held.when, 3, sec.emu)) {

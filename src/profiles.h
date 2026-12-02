@@ -35,6 +35,12 @@ typedef struct {
 	bool range; /* with hasAlt: anything from value to alt */
 } MemProbe;
 
+/* An area's own block for hud.bgLive's still picture, while its probe holds */
+typedef struct {
+	MemProbe when;
+	StillPick pick;
+} StillArea;
+
 /* How many pieces a split-off HUD can move (hud.moves, alt.moves,
  * scene.moves). hud.overMap's pieces are the first 4 only. (6 since F-Zero:
  * Maximum Velocity: BOOST under POW as well as GP Legend's four.) */
@@ -672,10 +678,12 @@ typedef struct MapProfile {
 		 * instead of black (Kurukuru Kururin): one block of the scenery's tiles laid still across the
 		 * screen (emu_hud_bg), from the BG layers `layers` (bit n: BGn), dimmed to dim per
 		 * cent. The idle picture fades into it over fadeIn frames as the HUD comes on, and back
-		 * over fadeOut as it goes. */
+		 * over fadeOut as it goes. picks: the areas' own blocks (emu_hud_bg_still_pick), the
+		 * first whose probe holds; the list ends with one with no probe. */
 		struct {
 			unsigned layers;
 			int dim, fadeIn, fadeOut;
+			const StillArea* picks;
 		} bgLive;
 		/* With logoBelow: a picture the game shows on its own screen
 		 * elsewhere, kept from the game screen and shown below the HUD

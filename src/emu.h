@@ -342,6 +342,15 @@ bool emu_hud_bg_drawn(void);
 int emu_hud_bg_still(void);
 /* false: the still picture is picked afresh each frame (as a level opens); true: the one picked is kept */
 void emu_hud_bg_still_hold(bool hold);
+/* An area's own block for the still picture: the layers to take it from (0: emu_hud_bg's) and the block, w x h
+ * tiles given by blk (its entries, row by row), taken once the layer draws all of its tiles */
+typedef struct {
+	unsigned layers;
+	uint8_t w, h;
+	const uint16_t* blk;
+} StillPick;
+/* the area's own block, as each frame starts (NULL: none) */
+void emu_hud_bg_still_pick(const StillPick* pick);
 /* the game's own backdrop colour (palette entry 0), as the pictures have it, low 24 bits; while split */
 uint32_t emu_backdrop(void);
 /* The HUD picture's 'no pixel here' colour (the parts of the screen the
