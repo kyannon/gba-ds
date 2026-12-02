@@ -1,5 +1,7 @@
 # Changelog
 
+## v1.7.2 (not yet released)
+
 ## v1.7.1 (2026-12-02)
 
 ### RetroArch
