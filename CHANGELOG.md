@@ -1,6 +1,27 @@
 # Changelog
 
-## v1.7 (not yet released)
+## v1.7.1 (not yet released)
+
+### RetroArch
+- **A libretro core for RetroArch.** `gba_ds_libretro.so` plays GBA and Game Boy games in RetroArch with GBA DS's second screen: the game's map, HUD or logo, as in the app. Where RetroArch can show a game's screens apart (its newest builds), each screen is a view of its own: a window or display each, or arranged side by side or one above the other. Elsewhere both screens come in one frame, one above the other. The Separate Screens core option turns the views off. Battery saves, save states (they load in RetroArch's mGBA core too), run-ahead, rewind and netplay work. It comes as a download of its own for each platform in the release (ROCKNIX and other ARM Linux, desktop Linux on a PC, and Android); the wiki's RetroArch core page says how to install it. On ROCKNIX, start games from EmulationStation (the zip has a script that adds the core to its Game Boy Advance list), and both screens show on the top screen, because ROCKNIX's RetroArch can't put a game screen on the bottom one. Not in the core yet: Pokémon Pinball's and DK: King of Swing's two-screen views, the contextual toggle, your own logos, and RetroAchievements. Thanks to Davey-Hughes (pull request #120).
+
+### Controls
+- **Game Boy Player rumble.** Settings > Controls has a new setting, **Game Boy Player** (off unless you turn it on, for all games or one). On, games run as on a Game Boy Player, so the ones made to rumble on it do: Mario & Luigi: Superstar Saga, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4, without a rumble patch (turn on the game's own rumble option too, where it has one). Mario & Luigi and Super Mario Advance 4 then use their darker Game Boy Player colors, as they did on a TV. A game looks for the Game Boy Player only as it starts: after changing the setting, use Restart Game; a saved state stays as the game was when it was saved. Rumble patches keep working either way. (Issue #85)
+
+### Display
+- **Scaling filter: no "not yet tried" note on the Adreno 840.** The heavier filters (MMPX, xBR and OmniScale) run at full speed on the Snapdragon 8 Elite Gen 5's graphics chip (tried on a Lenovo Legion Y700 Gen 5, issue #84), so they're offered there without the note.
+
+### Documentation
+- **A Supported hardware page in the wiki.** It lists the devices and systems GBA DS does something specific for, what that is, and the last version someone tried on each. GBA DS is tested on every build on the RG DS Plus with BananaOS; ROCKNIX and Android (GammaOS) on the same device are tried now and then.
+
+### Menus
+- **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
+
+### Fixes
+- **Mega Man Battle Network 4: the net's map is whole and comes on time.** Going back to an area straight after leaving it could leave its map with paths missing, and MegaMan's head on the map could be a cyan blob or a blue block. Arriving on a link pad (Lan's homepage after a quick jump, most often), MegaMan's status could stay up for seconds, sometimes for good, instead of the map: the map now comes while he's still arriving. Rarely, a map could show half made, or the area just left, for a moment (issue #122).
+- **A game's logo could come out wrong if a patched game was started while it was still being made.** A logo still being made in the background (Pokémon Pinball: Ruby & Sapphire PLUS's, say) could be made with the settings of a colour-patched or romhacked game started meanwhile (Metroid: Zero Mission with its colour improvement), and kept under the first game's name. Each logo is now made from its own game's settings (issue #123).
+
+## v1.7 (2026-11-29)
 
 ### New games
 - **Car Battler Joe** (USA, and Gekitou! Car Battler Go!! in Japan): walking about, the second screen shows the car's Machine window (its parts, weapons and MaxHP) and Joe's Player window (licence rank, gems, level and EXP) from the START menu's Status, in turn every 5 seconds, with the money box above the Player window. In battles and driving practices, the HP and SP meters move there from the arena's corner, with the radar twice as big below them; the arrows pointing at enemies off screen stay on the game screen. Conversations, shops and scenes keep the last picture; the title, the opening and naming show the logo. Not yet tried: the map between towns, the driving stages and later battles.

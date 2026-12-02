@@ -24,11 +24,24 @@ msgstr " 毫秒"
 msgid " s"
 msgstr " 秒"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "已設定 %d 個按鍵，儲存在 GBA DS 即時存檔旁的 keys.txt 中。gba-ds.log 裡也有記錄：傳給我們即可為此裝置內建到 GBA DS 中。"
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS 無法使用那個資料夾。請在 RetroArch 裡把 Settings > Directory > Save States 設為儲存空間裡的一個資料夾（不要在 Android/data 裡），再在這裡選擇它。"
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "按返回鍵結束，保留已設定的按鍵"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "請推動搖桿：此項不能用按鍵。"
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "沒找到 RetroArch 的即時存檔。請在 RetroArch 裡把 Settings > Directory > Save States 設為儲存空間裡的一個資料夾（不要在 Android/data 裡），再在這裡選擇它。"
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "這是鍵盤按鍵，而這裡設定的是控制器的按鈕。輕觸略過。"
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "遊戲開始時顯示“上滑開啟快捷選單”。"
@@ -414,9 +427,6 @@ msgstr "按 Game Boy Advance 螢幕顯示的顏色。"
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "在 Android 的安裝程式裡確認更新到 v%s。安裝時 Android 會關閉 GBA DS，裝完再開啟它。如果 Android 先詢問，請允許 GBA DS 安裝應用。"
-
-msgid "Connect a controller and try again."
-msgstr "請連線控制器再試。"
 
 msgid "Controls"
 msgstr "控制"
@@ -1002,9 +1012,6 @@ msgstr "這個 ROM 沒有成就（MD5 %s）"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "沒有找到金手指（見 wiki 的金手指頁）"
-
-msgid "No controller found"
-msgstr "沒有找到控制器"
 
 msgid "No es_systems.cfg found."
 msgstr "沒有找到 es_systems.cfg。"
@@ -1754,9 +1761,6 @@ msgstr "青"
 
 msgid "Tested romhack: %s"
 msgstr "測試過的改版：%s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "這個按鍵在此是鍵盤按鍵，無法對應。點按可跳過。"
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "那個已經是 %s 了。請按另一個，或點選跳過。"
@@ -2699,3 +2703,37 @@ msgstr "正在準備遊戲..."
 
 msgid "Loading achievements..."
 msgstr "正在載入成就..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy：關"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy：已允許"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy：使用中"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "確定嗎？允許 RAOfflineProxy"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy 正在接收 GBA DS 的 RetroAchievements 請求（%s）。選擇即可停止使用。"
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "RAOfflineProxy 現在可以請求 GBA DS 使用它，但還沒有請求。選擇即可關閉。"
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "讓 RAOfflineProxy 在離線時處理 RetroAchievements。它會拿到你的登入資訊，允許期間其他應用程式也可以：只在你信任自己的應用程式時開啟。"
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "已停止：從下一個遊戲起，RetroAchievements 將連線到 retroachievements.org。"
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "已關閉：RAOfflineProxy 無法設定伺服器。"
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "已允許：RAOfflineProxy 現在可以設定伺服器。隨時可以在這裡關閉。"
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "使用 RetroAchievements 代理應用程式時，硬核模式關閉"

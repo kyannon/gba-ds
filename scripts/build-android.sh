@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds the Android APK (arm64-v8a): dist/gba-ds-vX.Y.Z-android.apk.
+# Builds the Android APK (arm64-v8a and armeabi-v7a): dist/gba-ds-vX.Y.Z-android.apk.
+# GBADS_ANDROID_ABIS="arm64-v8a" builds only those (quicker, for trying a change).
 #
 # Needs: the Android SDK (ANDROID_HOME or ANDROID_SDK_ROOT) with an NDK
 # (ANDROID_NDK_HOME, or ANDROID_NDK_LATEST_HOME as on GitHub's runners),
@@ -22,12 +23,22 @@ if [ -z "$NDK" ] || [ ! -f "$NDK/build/cmake/android.toolchain.cmake" ]; then
 	exit 1
 fi
 export ANDROID_NDK_HOME="$NDK"
-ABI=arm64-v8a
+ABIS="${GBADS_ANDROID_ABIS:-arm64-v8a armeabi-v7a}"
 API=26
-# Any arm64 (ARMv8.0), tuned for the RG DS's Cortex-A55 cores. Not
-# -mcpu=cortex-a55: that allows ARMv8.2 instructions, and the app died at
-# once on ARMv8.0 chips (Cortex-A73 / A53: Retroid Pocket Duo Lite, issue #4).
-CPU_FLAGS="-march=armv8-a -mtune=cortex-a55"
+# The CPU flags for each ABI. arm64: any ARMv8.0, tuned for the RG DS's
+# Cortex-A55 cores. Not -mcpu=cortex-a55: that allows ARMv8.2 instructions,
+# and the app died at once on ARMv8.0 chips (Cortex-A73 / A53: Retroid
+# Pocket Duo Lite, issue #4). armeabi-v7a (issue #87: phones with 32-bit
+# Android only, such as the CAT S22 Flip, Android 11 on a Snapdragon 215's
+# Cortex-A53): ARMv7-A with NEON, as the NDK builds it, tuned for the A53.
+# android/app/src/main/cpp/CMakeLists.txt has the same for the app and SDL.
+cpu_flags() {
+	case "$1" in
+	arm64-v8a) echo "-march=armv8-a -mtune=cortex-a55" ;;
+	armeabi-v7a) echo "-march=armv7-a -mfpu=neon -mfloat-abi=softfp -mtune=cortex-a53" ;;
+	*) echo "unknown ABI $1" >&2; exit 1 ;;
+	esac
+}
 
 # --- sources ---------------------------------------------------------------
 if [ ! -d "$DEPS/mgba" ]; then
@@ -38,12 +49,14 @@ if [ ! -d "$DEPS/SDL2" ]; then
 	git clone --depth 1 -b "$SDL_BRANCH" https://github.com/libsdl-org/SDL.git "$DEPS/SDL2"
 fi
 
-# --- libmgba for Android ----------------------------------------------------
-MGBA_BUILD="$DEPS/mgba/build-android-$ABI"
-cmake -S "$DEPS/mgba" -B "$MGBA_BUILD" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-	-DANDROID_ABI=$ABI -DANDROID_PLATFORM=android-$API "${MGBA_OPTS[@]}" \
-	-DCMAKE_C_FLAGS="$CPU_FLAGS"
-cmake --build "$MGBA_BUILD" -j"$(nproc)" --target mgba zlibstatic
+# --- libmgba for Android, for each ABI (build-android-<ABI>) ----------------
+for ABI in $ABIS; do
+	MGBA_BUILD="$DEPS/mgba/build-android-$ABI"
+	cmake -S "$DEPS/mgba" -B "$MGBA_BUILD" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+		-DANDROID_ABI=$ABI -DANDROID_PLATFORM=android-$API "${MGBA_OPTS[@]}" \
+		-DCMAKE_C_FLAGS="$(cpu_flags $ABI)"
+	cmake --build "$MGBA_BUILD" -j"$(nproc)" --target mgba zlibstatic
+done
 
 # --- APK ---------------------------------------------------------------------
 # licences, inside the APK (assets/licenses): mGBA is statically linked (MPL-2.0), SDL2 is zlib-licensed
@@ -66,7 +79,7 @@ printf "GBA DS %s is free software under the GNU General Public License, version
 rm -rf android/app/src/main/assets/overlays
 
 gradle -p android --no-daemon assembleRelease \
-	-PsdlDir="$DEPS/SDL2" -PmgbaSrc="$DEPS/mgba" -PmgbaBuild="$MGBA_BUILD" -PcpuFlags="$CPU_FLAGS"
+	-PsdlDir="$DEPS/SDL2" -PmgbaSrc="$DEPS/mgba" -PmgbaBuildRoot="$DEPS/mgba" -Pabis="$(echo $ABIS | tr ' ' ',')"
 
 APK="dist/gba-ds-v$VERSION-android.apk"
 rm -f dist/gba-ds-*-android.apk

@@ -921,6 +921,11 @@ typedef struct MapProfile {
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);
+/* The game's own profile (its release's, or its regional variant's), never the
+ * one profile_set_rom rewrites for the game being played (a romhack's own
+ * addresses, a colour patch's colours): safe on another thread, and for a game
+ * other than the one being played (logo extraction, issue #123) */
+const MapProfile* profile_find_stable(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
@@ -957,6 +962,11 @@ bool profile_codeless_size(long long size);
 /* The ROM being played (its code and CRC32; NULL: none): a known colour
  * patch's result gets its profile with the colours it changes swapped */
 void profile_set_rom(const char* gameCode, uint32_t crc);
+/* The profiles' own workers (Mega Man Battle Network's and Baldur's Gate's
+ * maps, Mario Pinball Land's HUD layout) called off and joined, their copies
+ * closed and their jobs and maps freed: as the game ends (second_close), and
+ * again at any time */
+void profiles_shutdown(void);
 /* A patch GBA DS knows (docs/patches.md, src/dumps_data.h), by its file's
  * checksum: the CRC32 of the file without its last four bytes, and its size */
 typedef struct {
