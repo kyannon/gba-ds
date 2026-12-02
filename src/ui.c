@@ -1,5 +1,6 @@
 #include <limits.h>
 #include "ui.h"
+#include "trace.h"
 
 #include "android.h"
 #include "brand.h"
@@ -78,6 +79,10 @@ static bool padUserMapped[8]; /* its mapping came from the button mapper (contro
 static char userGuids[16][40]; /* the controllers.txt GUIDs */
 static int nUserGuids;
 static SDL_Joystick* rawJoys[8];
+/* Controller buttons pressed since the last read (ui_read_buttons): a press let
+ * go of before the next frame still counts for one frame (issue #36: taps lost
+ * while the screen was held up) */
+static bool padTap[8][SDL_CONTROLLER_BUTTON_MAX];
 #ifdef __ANDROID__
 /* the sticks' presses seen as raw buttons 7 / 8 (L3 / R3): pressed since the
  * last read, and when (ui_read_buttons, the SDL_JOYBUTTON events) */
@@ -705,6 +710,7 @@ static void open_pads(void) {
 }
 
 bool ui_init(Config* c, bool wantDual) {
+	double tUi = trace_ms();
 	cfg = c;
 	debug = getenv("GBADS_DEBUG") != NULL;
 	SDL_SetHint(SDL_HINT_APP_NAME, "GBA DS");
@@ -726,6 +732,7 @@ bool ui_init(Config* c, bool wantDual) {
 		fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
 		return false;
 	}
+	tUi = trace_since("ui_init: SDL_Init (video, audio, controllers)", tUi);
 	SDL_ShowCursor(SDL_DISABLE);
 	SDL_GameControllerAddMappingsFromFile("gamecontrollerdb.txt");
 	if (getenv("SDL_GAMECONTROLLERCONFIG_FILE")) {
@@ -738,6 +745,7 @@ bool ui_init(Config* c, bool wantDual) {
 	load_user_guids(mapFile);
 	ui_load_keys();
 	open_pads();
+	tUi = trace_since("ui_init: controllers opened", tUi);
 
 #ifdef __ANDROID__
 	/* SDL only has the display the activity is on. The other one is a
@@ -748,6 +756,7 @@ bool ui_init(Config* c, bool wantDual) {
 	 * offscreen driver makes a full-screen one 1024x768) */
 	if (!create_view(&views[0], 0, "GBA DS", !getenv("GBADS_WINDOW"), 1024, 768)) return false;
 	nViews = 1;
+	tUi = trace_since("ui_init: game screen's window and renderer made", tUi);
 	int sw, sh, w0, h0;
 	SDL_RendererInfo ri;
 	SDL_GetRendererOutputSize(views[0].ren, &w0, &h0);
@@ -766,7 +775,9 @@ bool ui_init(Config* c, bool wantDual) {
 	}
 	views[0].retained = true; /* drawn only when it changes, like the second screen */
 	fprintf(stderr, "android: %s\n", nViews == 2 ? "two screens" : "one screen (no second display)");
+	tUi = trace_since("ui_init: second screen set up", tUi);
 	ui_layout();
+	trace_since("ui_init: layout", tUi);
 	return true;
 #endif
 	int displays = SDL_GetNumVideoDisplays();
@@ -855,9 +866,11 @@ void ui_textures_reset(void) {
 }
 
 void ui_shutdown(void) {
+	double tSd = trace_ms();
 	ui_rumble(0);
 	if (rumbleHaptic) SDL_HapticClose(rumbleHaptic), rumbleHaptic = NULL;
 	pipe_drop();
+	tSd = trace_since("ui_shutdown: scaling textures destroyed", tSd);
 #ifdef GBADS_DRM_LEASE
 	drmlease_close();
 #endif
@@ -867,7 +880,9 @@ void ui_shutdown(void) {
 		if (views[i].surf) SDL_FreeSurface(views[i].surf);
 		views[i] = (View) { 0 };
 	}
+	tSd = trace_since("ui_shutdown: renderers and windows destroyed", tSd);
 	SDL_Quit();
+	trace_since("ui_shutdown: SDL_Quit", tSd);
 }
 
 static void layout_screens(void);
@@ -1249,6 +1264,9 @@ static int view_of_window(Uint32 id) {
 }
 
 static void queue_pointer(int kind, int view, float px, float py, bool normalized) {
+#ifdef __ANDROID__
+	if (kind == 1) android_perf_input();
+#endif
 	Pointer p = { kind, 0, 0, 0 };
 	int ts = ui_touch_screen();
 	if (normalized && !strcmp(cfg->touchMap, "screen")) {
@@ -1517,10 +1535,19 @@ bool ui_events(void) {
 	while (SDL_PollEvent(&ev)) {
 		switch (ev.type) {
 		case SDL_QUIT:
+			trace("sdl: quit requested");
 			uiQuit = 1;
+			break;
+		case SDL_APP_TERMINATING:
+		case SDL_APP_LOWMEMORY:
+		case SDL_APP_DIDENTERBACKGROUND:
+		case SDL_APP_WILLENTERFOREGROUND:
+			trace("sdl: %s", ev.type == SDL_APP_TERMINATING ? "app terminating" : ev.type == SDL_APP_LOWMEMORY ? "LOW MEMORY"
+			                 : ev.type == SDL_APP_DIDENTERBACKGROUND ? "did enter background" : "will enter foreground");
 			break;
 		case SDL_APP_WILLENTERBACKGROUND:
 			/* now: SDL stops this thread at its next event pump (Android) */
+			trace("sdl: will enter background");
 			fprintf(stderr, "going to the background\n");
 			if (backgroundFn) backgroundFn();
 #ifdef __ANDROID__
@@ -1533,6 +1560,7 @@ bool ui_events(void) {
 			renderReset = true;
 			break;
 		case SDL_APP_DIDENTERFOREGROUND:
+			trace("sdl: did enter foreground");
 			fprintf(stderr, "back in the foreground\n");
 #ifdef __ANDROID__
 			retained_invalidate(); /* SDL's window surface is a new one: redraw both screens */
@@ -1546,7 +1574,13 @@ bool ui_events(void) {
 		case SDL_JOYDEVICEREMOVED:
 			check_flip_pad();
 			break;
-		case SDL_WINDOWEVENT:
+		case SDL_WINDOWEVENT: {
+			static const char* const wnames[] = { "none", "shown", "hidden", "exposed", "moved", "resized", "size changed", "minimized", "maximized",
+				                                  "restored", "mouse enter", "mouse leave", "focus gained", "focus lost", "close", "take focus", "hit test" };
+			if (ev.window.event >= SDL_WINDOWEVENT_SHOWN && ev.window.event != SDL_WINDOWEVENT_MOVED && ev.window.event != SDL_WINDOWEVENT_ENTER &&
+			    ev.window.event != SDL_WINDOWEVENT_LEAVE)
+				trace("sdl: window %u %s %d,%d", (unsigned) ev.window.windowID, ev.window.event < 17 ? wnames[ev.window.event] : "?", ev.window.data1, ev.window.data2);
+		}
 			if (ev.window.event == SDL_WINDOWEVENT_SIZE_CHANGED || ev.window.event == SDL_WINDOWEVENT_RESIZED) {
 				ui_layout();
 			}
@@ -1591,6 +1625,10 @@ bool ui_events(void) {
 			{
 				static int padLogged;
 				if (debug || padLogged++ < 8) fprintf(stderr, "controller button %s\n", SDL_GameControllerGetStringForButton(ev.cbutton.button));
+			}
+			for (int p = 0; p < 8; ++p) {
+				if (pads[p] && ev.cbutton.button < SDL_CONTROLLER_BUTTON_MAX &&
+				    SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pads[p])) == ev.cbutton.which) padTap[p][ev.cbutton.button] = true;
 			}
 			break;
 		case SDL_KEYDOWN: {
@@ -1641,16 +1679,22 @@ bool ui_events(void) {
 	return !uiQuit;
 }
 
-void ui_read_buttons(void) {
-	memcpy(btnPrev, btnNow, sizeof(btnNow));
-	memset(btnNow, 0, sizeof(btnNow));
+/* The buttons as they are now, into now[] (B_COUNT). consume: a real read (the
+ * loop's), which takes the taps latched since the last one; a peek (another
+ * thread, while the loop is held up in a present) leaves them and the loop's
+ * own state alone. */
+static void read_buttons_into(bool* btnNow, bool consume) {
+	memset(btnNow, 0, sizeof(bool) * B_COUNT);
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
 		bool pb[SDL_CONTROLLER_BUTTON_MAX];
-		for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; ++b) pb[b] = SDL_GameControllerGetButton(gc, b);
+		for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; ++b) {
+			pb[b] = SDL_GameControllerGetButton(gc, b) || (consume && padTap[p][b]);
+			if (consume) padTap[p][b] = false;
+		}
 #ifdef __ANDROID__
 		if (!padUserMapped[p]) {
 			/* GammaOS reports the face buttons by their printed (Nintendo)
@@ -1710,7 +1754,7 @@ void ui_read_buttons(void) {
 		else phys[keyMap[i].btn] = true;
 	}
 #ifdef __ANDROID__
-	rawStickTap[0] = rawStickTap[1] = false;
+	if (consume) rawStickTap[0] = rawStickTap[1] = false;
 #endif
 	bool rawHome = false;
 	if (cfg->homeButton >= 0) {
@@ -1767,6 +1811,26 @@ void ui_read_buttons(void) {
 		if (webBtns & (1u << i)) btnNow[i] = true;
 #endif
 	}
+}
+
+void ui_read_buttons(void) {
+	memcpy(btnPrev, btnNow, sizeof(btnNow));
+	read_buttons_into(btnNow, true);
+#ifdef __ANDROID__
+	for (int b = 0; b < B_COUNT; ++b)
+		if (btnNow[b] && !btnPrev[b]) android_perf_input();
+	android_perf_tick();
+#endif
+}
+
+/* For a thread other than the loop's, while the loop is held up in a present
+ * (game.c's keeper): the controllers' buttons as they are this moment.
+ * SDL updates them as the system hands them over (Android: from its input
+ * thread), so they're current though the loop pumps no events meanwhile. */
+void ui_peek_buttons(bool* now) {
+	SDL_LockJoysticks();
+	read_buttons_into(now, false);
+	SDL_UnlockJoysticks();
 }
 
 /* ------------------------------------------------------------- drawing */
@@ -3144,6 +3208,7 @@ static volatile unsigned fileCrcGen;
 
 static void* file_crc_worker(void* arg) {
 	(void) arg;
+	trace_thread("gbads-filecrc");
 #ifndef __wasi__
 	setpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid), 10); /* (below the list, above the logo extraction's 19) */
 #endif
@@ -3563,6 +3628,7 @@ void ui_notice(const char* title, const char* line) {
  * frames it froze the game for seconds (the whole file read and summed from the SD
  * card), so it's done here, with a screen saying so, before the game starts. */
 void ui_game_prepare(const Config* c, const char* rom) {
+	double tPrep = trace_ms();
 	uint8_t h[EMU_HEADER_MAX];
 	char code[5];
 	if (!rom || !emu_rom_header(rom, h, sizeof(h)) || !emu_rom_code(h, sizeof(h), code)) return;
@@ -3576,6 +3642,7 @@ void ui_game_prepare(const Config* c, const char* rom) {
 	bool needLogo = false;
 	if (!needCrc && ui_logo_source(c, rom, code, 0, logoFile, sizeof(logoFile)) == LOGO_EXTRACTED) needLogo = !file_there(logoFile) && !logo_failed(logoFile);
 	if (!needCrc && !needLogo) return;
+	trace("game prepare: first start of this ROM file (checksum %s, logo %s)", needCrc ? "needed" : "known", needLogo ? "needed" : "there");
 	ui_notice("Initializing game...", tr("Only the first time for each game"));
 	if (needCrc) {
 		fprintf(stderr, "initializing %s: reading the ROM for its checksum\n", rom);
@@ -3589,6 +3656,7 @@ void ui_game_prepare(const Config* c, const char* rom) {
 		fprintf(stderr, "initializing %s: extracting its logo\n", rom);
 		logo_extract(rom, code, logoFile);
 	}
+	trace_since("game prepare: first-time work done", tPrep);
 }
 
 void ui_logo_queue(const Config* c, const char* rom, const char* code, uint32_t crc) {

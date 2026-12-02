@@ -15669,7 +15669,7 @@ bool profile_patch_rom(const MapProfile* p, Emu* e) {
 		for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
 			for (int i = 0; i < r->len; ++i) {
 				if (pass == 0 && emu_read8(e, r->addr + i) != (r->orig ? r->orig[i] : 0xFF)) return false;
-				if (pass == 1) e->core->rawWrite8(e->core, r->addr + i, -1, r->bytes[i]);
+				if (pass == 1) emu_write8(e, r->addr + i, r->bytes[i]);
 			}
 		}
 	}

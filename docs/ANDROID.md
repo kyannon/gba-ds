@@ -850,6 +850,16 @@ Notes for sessions (issue #87): the S22 Flip's keypad comes through SDL as keys 
 
 Issue #124 (notes for sessions): `chooseSecondDisplay` scores external +4 (hidden `Display.getType()` by reflection, 2 = external; else Android 12+'s public `DeviceProductInfo.getConnectionToSinkType()`, 2 direct / 3 transitive), FLAG_PRESENTATION +2, STATE_ON +1; gba-ds.cfg's `second_display` (id or a part of the name, read from `LauncherActivity.dataDir`) wins when it matches. launch.log's display lines now carry `type` and `connection`. The Odin 2 lists display 4 "Built-in Screen" (INTERNAL, presentation, no panel) before display 9 "DP Screen" (EXTERNAL, the add-on), which the old scoring tied and took first. The hot-plug check (#90) uses the same chooser, so a better display arriving restarts onto it. Tried by the reporter on the Odin 2 (Android 13, 1.7.1-dev, Nov 30, 2026): the second screen on display 9, 59.7 fps. launch.log there: display 4 `type internal connection 0`, display 9 `type external connection 0 (external)`, so the hidden `getType()` is what works on that device; `getConnectionToSinkType()` said nothing for either. If a later Android blocks the reflection, `second_display` is the way left. Trade-off: a device with a built-in second screen (Thor, RP Duo) with a TV plugged in now sends the second screen to the TV; `second_display` sets it back.
 
+Issue #36 (GammaOS on the RG DS / RG DS Plus; branch `issue-36-gammaos-trace`, not merged yet), for the changelog:
+- Fixes: when the system holds up the screen for a moment (GammaOS short of memory), the game now reads the buttons as they are instead of as they were when it began, every press reaches the game even if let go of within a frame, and the game waits after a quarter of a second instead of playing on unseen.
+- Fixes: a sound delay raised because the sound broke up comes back down a step after 15 seconds without dropouts, instead of staying raised for the rest of the game.
+- Fixes: Pokémon Pinball's two-screen view (and Sonic Pinball Party's, and DK: King of Swing's climb view) no longer slows down for a few seconds at a time when the system's graphics are busy (GammaOS): the second screen's picture goes to the graphics chip while the screens are drawn, not before the next frame can start.
+- Fixes: Pokémon Pinball no longer slows down while the Pokémart, a message or the pause screen is up near the top of the table (the logo above it was drawn again every frame).
+- Fixes: the game list and menus answer faster on systems that lower the CPU clock when little is happening (GammaOS): a button press or touch there asks for full speed for half a second.
+- Fixes: Pokémon Pinball's two-screen view (and other games that run extra copies of the game, such as Sonic Pinball Party and DK: King of Swing) uses about 48 MB less memory, so systems short of memory (GammaOS) no longer push the game out of RAM mid-game, which caused stutters.
+- Fixes: on GammaOS, closing GBA DS could leave a black screen for a long time: the game had been started twice as the system rearranged the screens, and the hidden copy came up when you quit.
+- New: on GammaOS, if Dual-Stack Display isn't on for GBA DS (so the Control Center takes the second screen), the game list says once how to turn it on.
+
 Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6.1.1 Changes. Notes for sessions: `openSecondScreen` logs every display to launch.log and picks the display with FLAG_PRESENTATION, then one that is STATE_ON, then the first that isn't the activity's. Displays were read once at start; a display added or taken away later is picked up since issue #90 (a restart with the new layout: see "Notes for sessions: second display hot-plug" below; its line is in CHANGELOG.md's v1.6.2 Fixes).
 
 ## Rotation, and Performance (issue #60, Nov 2026; in v1.5.5)
@@ -960,3 +970,98 @@ such as RAOfflineProxy (github.com/misantronic/RAOfflineProxy).
   Android classes; the Settings row and the override with
   `tools/androidtest` and `tools/ra_mock.py`. To try on a device:
   `adb shell am broadcast -a io.github.kyannon.gbads.action.SET_RETROACHIEVEMENTS_HOST_OVERRIDE -n io.github.kyannon.gbads/.RetroAchievementsHostOverrideReceiver --es host http://127.0.0.1:8080`.
+
+## Diagnostic trace (issue #36, GammaOS performance; branch `issue-36-gammaos-trace`)
+
+A test build that logs far more than the usual log, to find where the RG DS
+Plus on GammaOS loses time: the start (long black screens), choosing a game,
+leaving, and heavy games (the pinball games). Not player-facing: no changelog
+line. On by default on Android; off when a file `GBA DS/trace-off` exists
+(Java and native both look), on other systems `GBADS_TRACE=1`.
+
+**Where it goes (all in the GBA DS folder):**
+
+- `gba-ds.log`: the native side. Every trace line starts `[+12345.6]`, the
+  milliseconds since the process started (`trace.c`, from `/proc/self/stat`,
+  CLOCK_BOOTTIME).
+- `launch.log`: the Java side, the same `[+ms]` clock (`Trace.java`), so the
+  two files line up. Now 512 KB before it rolls to `launch.log.old`.
+- `logcat.log` (and `logcat.prev.log`, the run before): the app's own logcat
+  (what the system says about the process: BufferQueue, Choreographer frame
+  skips, GC, EGL), copied by a `logcat --pid` child, 8 MB at most. No adb
+  needed.
+
+**What the Java side logs** (`Trace.java`, hooks in `LauncherActivity`,
+`GbaDsActivity`, `SecondScreen`): why the *previous* process ended
+(`getHistoricalProcessExitReasons`, Android 11+: crash, low memory, killed,
+normal exit, and when; the gap between the last log line and that time is
+the shutdown tail); device, memory, power, standby bucket, displays and their
+refresh modes; every lifecycle step with its time (`onCreate`, how long
+`SDLActivity.onCreate` took, `Presentation.show`, surface created / changed /
+destroyed, `onPause` / `onStop` / `onDestroy`, `finish()` with who called it,
+`System.exit`, the VM's exit hooks); `onTrimMemory` / `onLowMemory`; thermal
+status changes; a watchdog (UI thread not answering within 100 ms, memory
+every 2 s then 5 s).
+
+**What the native side logs** (`trace.c`):
+
+- Phase lines with durations: `main:` (settings, frontend check, `ui_init`
+  and its steps), `library:` (scan, first list frame, waiting for logo
+  extraction after choosing a game), `game load:` (patch plan, `emu_open`,
+  achievements, cheats, second-screen set-up with the live-view copies,
+  textures, logo, resume state, rewind buffer, audio), `game:` first frame /
+  frame 60 / 300 / 1800 since loading began, `game exit:` (each step of
+  leaving: keeper, frame-buffer worker, resume state, audio, map thread, live
+  view, battery save flush) and `exit:` / `ui_shutdown:`.
+- `sdl:` events: quit, background / foreground, low memory, every window event.
+- **A sampler thread** (`gbads-trace`, nice 10): `sys:` once a second (every
+  250 ms in the first 30 s and for 15 s after each phase change): each core's
+  busy %, clock (if readable), runnable threads, context switches, load,
+  this process's CPU, memory available / RSS, I/O KB/s, pressure (PSI),
+  temperatures, battery; `threads:` the app's threads over 2% (or in
+  uninterruptible I/O wait, with the kernel function it waits in); `devfreq:`
+  GPU / bus clocks where readable. At start `readable:` says which of those
+  sources the app may read on this device (GammaOS may hide some).
+- **Stats** (`TRACE_ADD`), once a second as `stats[group]: name avg/min/max xN`:
+  - `loop`: `interval` (top to top, should be 16.7), `over20ms` / `over33ms`
+    (count = x), `work`, `input`, `emu`, `emu_sound`, `map_etc`, `draw`
+    (split into `tex_upload`, `draw_calls`, `present_call`), `present_top` /
+    `present_bottom` (the swaps), `wait_ahead`, `sleep`, `fps`.
+  - `audio.queue_ms`: the sound queue (min near 0 = underruns coming).
+  - `emu`: `run_frame` (the game's frame incl. the live view's work),
+    `ahead_lag` (asked for -> the worker started: scheduling delay),
+    `ahead_run`, `ahead_wait`.
+  - `pinball` (Pok&eacute;mon Pinball and Sonic Pinball Party's tall view):
+    per frame, `first_main` / `first_wait` (the copies' first frame, on this
+    thread and waited for), `hide_hud`, `state_save`, `game_frame`,
+    `second_wait` (waiting for the copies after the game's frame: how much
+    slower they are), `state_load`, `copy_blind_frame`, `copy_rerun`,
+    `copyN.lag|run|cpu` (per copy worker, first and second frame together:
+    asked -> started, wall time, CPU time: run >> cpu means the copy was kept
+    off the CPU),
+    `copies_running` / `copies_idle` (counts).
+  - `mapcap` (capture ms, frames, called off), `logo.extract_ms`.
+- `memory setup:` at start and at the first game: the kernel's swap settings
+  (`/proc/sys/vm`, `/proc/swaps`, zram0), lmkd's properties, `RLIMIT_MEMLOCK`,
+  and this process's memory cgroup, its parent and the root (limits, soft
+  limit, swappiness, usage). (Pinning memory with `mlock` was tried and taken
+  out: GammaOS allows an app 64 KB.) `rom:` lines say when a core's ROM was
+  copied to be written (emu.c `rom_small`: the ROM's power-of-two size, not
+  mGBA's 32 MB buffer filled to the end). A second
+  `memory (WHY): unnamed anonymous regions by size` line splits the unnamed
+  anonymous memory by region size, with the five holding the most.
+- `memory (WHY):` at a game's start and every 10 s (`trace_memory`,
+  `/proc/self/smaps` summed): resident (anonymous, files, own share) and
+  swapped MB, then the biggest pieces by resident+swapped (a file by its base
+  name: the ROM, `libmain.so`, the GPU's `mali0`; `[anon:scudo]` the C heap,
+  `[anon:dalvik]` Java's, `[thread stacks]`). Added after GammaOS's logs showed
+  more of GBA DS in swap than in memory, with the freezes coming as the system
+  pushed more out.
+- Reading it: a frame that is slow with `cpu` ~ `run` is work; `run` >> `cpu`
+  or a big `lag` is a thread kept off the CPU (look at `runnable`, the core
+  busy %, and the clocks in `sys:`); `IN I/O WAIT` on the game thread is
+  storage; `present_*` large is the display / compositor.
+- Cost: the sampler reads `/proc` and `/sys` files (a few hundred microseconds
+  a second, at nice 10), the stats take one uncontended mutex a few dozen
+  times a frame, the logcat copy is a separate process. Compare a heavy game
+  with `GBA DS/trace-off` present if the trace itself is suspected.

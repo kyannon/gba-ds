@@ -113,6 +113,7 @@ typedef struct {
 	int snapShow, snapRevert;
 	uint32_t snapShown[GBA_W * GBA_H];
 	SecondHooks hooks;
+	unsigned logoGen; /* counted up by second_logo_changed: pictures with the logo kept from before are made again (issue #36) */
 } SecondState;
 extern SecondState sec;
 

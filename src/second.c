@@ -879,6 +879,7 @@ void second_restarted(void) {
  * logo_refresh, after the app's own logo textures.) */
 void second_logo_changed(void) {
 	trace("logo_changed");
+	++sec.logoGen;
 	hud.hudLogoBelowDone = hud.hudLogoDone = false; /* the HUD's pictures with it */
 	hud.cardLogoMade = false;
 	if (hud.combatMade) {
