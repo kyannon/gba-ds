@@ -1452,7 +1452,9 @@
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA)": {
     "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
-    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."]
+    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."],
+    "3": ["us-blue-acdc-near-pad.ss", "MMBN4-6 (issue #122): ACDC Area beside the pad to Lan's homepage. Walk onto the pad (down-right): the homepage's map comes while MegaMan is still arriving, not his status for seconds. Then walk straight back to ACDC Area: its map whole (no paths missing) and his head, not a cyan shape."],
+    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."]
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
     "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
@@ -1580,6 +1582,17 @@
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+   }
+  },
+  "sonic-pinball-party": {
+   "Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-sonic-table.ss", "Arcade, the Sonic table: the table over both screens, at full speed, with no spells of a few seconds' slowdown (v1.7.1's GammaOS fixes, shared code)."],
+    "2": ["us-nights-table.ss", "Arcade, the NiGHTS table: the table over both screens, smooth."],
+    "3": ["us-story-table.ss", "Story, the first table: the table over both screens, smooth."],
+    "4": ["us-title.ss", "The title: the logo."]
+   },
+   "Sonic Pinball Party (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-sonic-table.ss", "Europe, Arcade, the Sonic table in play: the table over both screens."]
    }
   }
  }
