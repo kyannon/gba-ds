@@ -46,7 +46,8 @@ import java.util.Locale;
  * buffers, frame skips, GC) into logcat.log, the last run's kept as
  * logcat.prev.log.
  * </ul>
- * Off when GBA DS/trace-off exists.
+ * In -dev builds on unless GBA DS/trace-off exists; in releases off unless
+ * GBA DS/trace-on exists (as trace.c decides for the native side).
  */
 final class Trace {
     private static final String TAG = "GBADS";
@@ -58,6 +59,16 @@ final class Trace {
     private Trace() {
     }
 
+    /** A -dev version (a test APK), not a release. */
+    private static boolean devBuild(Context c) {
+        try {
+            String v = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+            return v != null && v.contains("-dev");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** Milliseconds since this process was started. */
     static long ms() {
         return SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime();
@@ -66,9 +77,11 @@ final class Trace {
     static boolean on(Context c) {
         if (enabled == null) {
             try {
-                enabled = !new File(LauncherActivity.dataDir(c), "trace-off").exists();
+                boolean dev = devBuild(c);
+                File dir = LauncherActivity.dataDir(c);
+                enabled = dev ? !new File(dir, "trace-off").exists() : new File(dir, "trace-on").exists();
             } catch (RuntimeException e) {
-                enabled = true;
+                enabled = false;
             }
         }
         return enabled;

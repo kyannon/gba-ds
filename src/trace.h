@@ -13,7 +13,8 @@
  *     our threads ran, memory, I/O, pressure, temperatures: whatever the
  *     device lets an app read. What isn't readable is said once, at start.
  *
- * Android: on unless GBA DS/trace-off exists. Elsewhere: GBADS_TRACE=1. */
+ * Android: in -dev builds on unless GBA DS/trace-off exists; in releases off
+ * unless GBA DS/trace-on exists. Elsewhere: GBADS_TRACE=1. */
 #ifndef GBADS_TRACE_H
 #define GBADS_TRACE_H
 #include <stdbool.h>

@@ -82,12 +82,19 @@ void trace_init(void) {
 	else procStartMs = boot_ms();
 	const char* e = getenv("GBADS_TRACE");
 #ifdef __ANDROID__
-	traceOn = e ? atoi(e) != 0 : true;
+	/* on in -dev builds (test APKs) unless GBA DS/trace-off exists; off in
+	 * releases unless GBA DS/trace-on exists (the owner's choice, Dec 1, 2026) */
+#ifdef GBADS_VERSION
+	bool devBuild = strstr(GBADS_VERSION, "-dev") != NULL;
+#else
+	bool devBuild = false;
+#endif
+	traceOn = e ? atoi(e) != 0 : devBuild;
 	const char* home = getenv("GBADS_HOME");
-	if (traceOn && home && *home && !e) {
+	if (home && *home && !e) {
 		char path[1100];
-		snprintf(path, sizeof(path), "%s/trace-off", home);
-		if (access(path, F_OK) == 0) traceOn = false;
+		snprintf(path, sizeof(path), "%s/%s", home, devBuild ? "trace-off" : "trace-on");
+		if (access(path, F_OK) == 0) traceOn = !devBuild;
 	}
 #else
 	traceOn = e && atoi(e) != 0;
