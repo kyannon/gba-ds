@@ -11497,6 +11497,41 @@ static const LogoFor ppLogos[] = {
 	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
 };
 
+/* Kurukuru Kururin's still backgrounds (hud.bgLive): each world's own block, the pattern that covers most of what is
+ * seen of its scenery over the whole course. Most are tile sheets: w x h tiles from f, rows 0x20 apart, as the game
+ * keeps them */
+#define SHEET_ROW4(f) (f), (f) + 1, (f) + 2, (f) + 3
+#define SHEET_ROW8(f) SHEET_ROW4(f), SHEET_ROW4((f) + 4)
+#define SHEET4X4(f) SHEET_ROW4(f), SHEET_ROW4((f) + 0x20), SHEET_ROW4((f) + 0x40), SHEET_ROW4((f) + 0x60)
+#define SHEET8X8(f)                                                                                                            \
+	SHEET_ROW8(f), SHEET_ROW8((f) + 0x20), SHEET_ROW8((f) + 0x40), SHEET_ROW8((f) + 0x60), SHEET_ROW8((f) + 0x80),           \
+	    SHEET_ROW8((f) + 0xA0), SHEET_ROW8((f) + 0xC0), SHEET_ROW8((f) + 0xE0)
+static const uint16_t sheet8x8_1008[] = { SHEET8X8(0x1008) }, sheet4x4_1380[] = { SHEET4X4(0x1380) },
+                      sheet4x4_A19C[] = { SHEET4X4(0xA19C) }, sheet8x8_A118[] = { SHEET8X8(0xA118) };
+static const uint16_t kkkSparkles[] = { 0x10AD, 0x10AE, 0x10CD, 0x10CE };
+/* their colours, which the game twinkles, as the level first shows them */
+static const uint16_t kkkSparkleColours[] = { 0x3806, 0x1887, 0x154D, 0x0E33, 0x0719, 0x03FF, 0x240A, 0x3092,
+	                                          0x3D1A, 0x51BC, 0x667F, 0x3085, 0x38E5, 0x4165, 0x5226, 0x66E7 };
+/* by world, 0x03004420 (1-10; 0x03004421 the level, 0-2); Training and Challenge: the block found as the level opens */
+static const StillArea kkkStill[] = {
+	/* Ghost Castle: the red lattice, the floor's, seen over BG3's bricks */
+	{ { 0x03004420, 0xFF, 10, 1 }, { .layers = 1u << 2, .w = 4, .h = 4, .blk = sheet4x4_A19C } },
+	/* Cloud Land: the floor's cloud scales (its clouds are objects) */
+	{ { 0x03004420, 0xFF, 6, 1 }, { .layers = 1u << 2, .w = 8, .h = 8, .blk = sheet8x8_A118 } },
+	{ { 0x03004420, 0xFFFF, 0x0007, 2 }, { .layers = 1u << 2, .w = 8, .h = 8, .blk = sheet8x8_A118 } }, /* Star Land 1: the floor's lattice */
+	/* Star Land 2 and 3: their sparkles */
+	{ { 0x03004420, 0xFFFF, 0x0107, 2, true, 0x0207 },
+	  { .layers = 1u << 3, .w = 2, .h = 2, .blk = kkkSparkles, .colourBank = 1, .colours = kkkSparkleColours } },
+	{ { 0x03004420, 0xFF, 2, 1 }, { .layers = 1u << 3, .w = 4, .h = 4, .blk = sheet4x4_1380 } }, /* Ocean */
+	{ { 0x03004420, 0xFF, 1, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Grasslands */
+	{ { 0x03004420, 0xFF, 3, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Jungle */
+	{ { 0x03004420, 0xFF, 4, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Cake Land */
+	{ { 0x03004420, 0xFF, 5, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Cave */
+	{ { 0x03004420, 0xFF, 8, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Ice Land */
+	{ { 0x03004420, 0xFF, 9, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Machine Land */
+	{ { 0 } },
+};
+
 static const MapProfile profiles[] = {
 	/* PRELIMINARY (pokemon-preliminary): see docs/pokemon-ideas.md. One entry per engine (the USA and Europe releases) */
 #define PK_PROFILE(ENGINE_LOGO, TITLE, ...) \
@@ -14818,6 +14853,38 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, painted into one picture with its gradient: a mask */
 		.logo = { .wait = 900, .mask = &logoMaskSAR },
 	},
+	{
+		/* Kurukuru Kururin (docs/games/kurukuru-kururin.md) */
+		.codes = { "AKRP" },
+		.title = "Kurukuru Kururin",
+		.logoOnly = true,
+		/* BG1 and the stick (a sprite, level 196 frames after START), without the TM */
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 196 } }, .layers = 0x12, .maxY = 125,
+		          .holes = { { 218, 98, 235, 110 } } },
+		.hud = {
+			/* 0x02000000 holds the course's size (height << 16 | width, in tiles: 0x00400080, up to 0x01000080 in
+			 * Machine Land 3 and Ghost Castle 2) in any level, a pointer outside; DISPCNT changes when a heart is lost */
+			.on = { { 0x02000000, 0xFFFFFFFF, 0x00010000, 4, true, 0x01FFFFFF, true },
+			        /* the scene: 0x18 playing (also paused, in See Map), 0x24 the results, which keep the course loaded */
+			        { 0x0203E000, 0xFF, 0x18, 1 } },
+			/* the record, the time, the hearts and the face, and the burst behind the face as a heart is lost; not the
+			 * pause menu's or See Map's (tiles 909 up) */
+			.objs = { { 0, 8, 80, 24, 0, 200, 0, 1u << 14 },
+			          { 0, 0, 80, 44, 0, 200, -1, 1u << 7 },
+			          { 0, 60, 44, 112, 0, 200, -1, 1u << 7 },
+			          { 0, 112, 20, 136, 90, 90, -1, 1u << 2 },
+			          { -8, 104, 24, 136, 110, 110, 1, 1u << 3, 0, 1u << 2 } },
+			/* the time block at the top right, 8 pixels in as at the left */
+			.moves = { { 0, 0, 100, 50, 'R', 231 } },
+			.logoBelow = true,
+			.logoScale = { 3, 4 },
+			/* BG3, the scenery of every world, dimmed behind the HUD: one block of its pattern laid still, each world's
+			 * own (kkkStill); Training and Challenge: the block found as the level opens */
+			.bgLive = { .layers = 1u << 3, .dim = 22, .fadeIn = 12, .fadeOut = 12, .picks = kkkStill },
+			/* the flag is exact: the logo is back as the exit's iris starts, not 20 frames on */
+			.goneAfter = 4,
+		},
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -15475,6 +15542,14 @@ static void dkks_jpn(MapProfile* p) {
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	dkks_moved(p, -0x400C, -0x2C60, 0x087B3000);
 }
+/* Kurukuru Kururin in Japan: Europe's RAM, sprites and courses; its lettering is one line of hiragana, the TM higher
+ * and further left */
+static void kkk_jpn(MapProfile* p) {
+	p->logo.holes[0].x0 = 214;
+	p->logo.holes[0].y0 = 93;
+	p->logo.holes[0].x1 = 230;
+	p->logo.holes[0].y1 = 105;
+}
 
 static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
@@ -15622,6 +15697,7 @@ static const Variant variants[] = {
 	{ "BPPP", "BPPE", 0x120, pp_eur },
 	{ "BBKP", "BBKE", 0, dkks_eur },
 	{ "BBKJ", "BBKE", 0, dkks_jpn },
+	{ "AKRJ", "AKRP", 0, kkk_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
