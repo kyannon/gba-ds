@@ -440,8 +440,17 @@ static void gb_colours_setup(void) {
 static bool gb_colours_changed(void) {
 	return emu_is_gb(&emu) && (strcmp(cfg->gbPalette, gbPaletteAtStart) || strcmp(cfg->gbDual, gbDualAtStart) || strcmp(cfg->gbBorder, gbBorderAtStart));
 }
+/* Game Boy Player changed since this game started (GEN-26: it counts from a start) */
+static bool gbp_changed(void) {
+	return !emu_is_gb(&emu) && cfg->gbp != emu_gbp;
+}
+/* a setting changed that counts only once the game starts again (GB-6, GB-7, GEN-26) */
+static bool restart_wanted(void) {
+	return gb_colours_changed() || gbp_changed();
+}
 static void draw_gb_ask(int scr);
-static bool gbAskOpen; /* leaving the menu with Game Boy colours that need a start: Restart now / Discard changes (GB-6, GB-7) */
+static bool gbAskOpen; /* leaving the menu with Game Boy colours or Game Boy Player that need a start: Restart now / Discard changes (GB-6, GB-7, GEN-26) */
+static bool gbpHadGameKey; /* this game's own file had game_boy_player as the game started */
 static int gbAskSel;
 static bool gbHadGameKey[3]; /* this game's own file had gb_palette / gb_dual as the game started */
 static bool tallLiveAtStart; /* pinball_live as this game started with it: a change counts only after a new start */
@@ -3493,7 +3502,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			rowTagOn[i] = true;
 		}
 		if ((!strcmp(key, "pinball_live") && cfg->tallLive != tallLiveAtStart) ||
-		    (!strcmp(key, "game_boy_player") && cfg->gbp != emu_gbp && !emu_is_gb(&emu)) ||
+		    (!strcmp(key, "game_boy_player") && gbp_changed()) ||
 		    ((!strcmp(key, "gb_palette") || !strcmp(key, "gb_dual") || !strcmp(key, "gb_border")) && gb_colours_changed())) {
 			/* changed since GBA DS started: it only counts once GBA DS is closed and started again */
 			int tc = SDL_max(6, cap * 5 / 8), gp2 = mg->pad / 2;
@@ -5886,6 +5895,7 @@ static void gb_keys_at_start(void) {
 	gbHadGameKey[0] = game_has(config_setting("gb_palette"));
 	gbHadGameKey[1] = game_has(config_setting("gb_dual"));
 	gbHadGameKey[2] = game_has(config_setting("gb_border"));
+	gbpHadGameKey = game_has(config_setting("game_boy_player"));
 }
 static void gb_discard(void) {
 	static const char* const keys[3] = { "gb_palette", "gb_dual", "gb_border" };
@@ -5898,6 +5908,14 @@ static void gb_discard(void) {
 		if (game_has(st) && !gbHadGameKey[i]) row_reset(keys[i]);
 		snprintf(field[i], 8, "%s", start[i]);
 		commit_current(keys[i]); /* (in the layer in force: this game's file if it has the key, else all games') */
+	}
+	if (gbp_changed()) { /* (GEN-26: back to what this game started with, the same way) */
+		const Setting* st = config_setting("game_boy_player");
+		if (st) {
+			if (game_has(st) && !gbpHadGameKey) row_reset("game_boy_player");
+			cfg->gbp = emu_gbp;
+			commit_current("game_boy_player");
+		}
 	}
 	menuNote[0] = 0;
 }
@@ -5913,7 +5931,7 @@ static void draw_gb_ask(int scr) {
 	SDL_Rect r = screens[scr].rect;
 	int cy = r.h * 3 / 10;
 	ui_label(scr, r.w / 2, cy, g.cap * 5 / 4, tr("Restart required"), C_TEXT);
-	ui_font_text(scr, TF_BODY, r.w / 2, cy + g.cap * 3, g.cap * 4 / 5, tr("The new colors count when the game starts again."), C_DIS, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, cy + g.cap * 3, g.cap * 4 / 5, gbp_changed() ? tr("Game Boy Player counts when the game starts again.") : tr("The new colors count when the game starts again."), C_DIS, 0);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + g.cap * 5, g.cap * 4 / 5, tr("Restarting starts it from the top."), C_DIS, 0);
 	const char* label[2] = { tr("Restart now"), tr("Discard changes") };
 	for (int i = 0; i < 2; ++i) {
@@ -5926,7 +5944,7 @@ static void draw_gb_ask(int scr) {
 static bool gb_ask_pick(int i, enum GameExit* exitTo) {
 	gbAskOpen = false;
 	if (i == 0) {
-		patchReloadNext = true; /* (no resume point: it has the old colours in it) */
+		patchReloadNext = true; /* (no resume point: it has the old colours, or the old Game Boy Player, in it) */
 		*exitTo = GAME_RELOAD;
 		return true;
 	}
@@ -6068,7 +6086,8 @@ static bool activate(int item, enum GameExit* exitTo) {
 		break;
 	}
 	case M_RESTART:
-		if (gb_colours_changed()) { /* (GB-6, GB-7: the game opens again with its new colours) */
+		if (restart_wanted()) { /* (GB-6, GB-7, GEN-26: the game opens again with its new colours or Game Boy Player) */
+			if (gbp_changed()) patchReloadNext = true; /* (from the top: the resume point has the game as it started) */
 			*exitTo = GAME_RELOAD;
 			return true;
 		}
@@ -7472,8 +7491,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				SDL_ClearQueuedAudio(audio);
 			}
 		}
-		if (wasMenu && !menuOpen && gb_colours_changed()) {
-			menuOpen = true, gbAskOpen = true, gbAskSel = 0; /* (GB-6, GB-7: restart now, or discard the changes) */
+		if (wasMenu && !menuOpen && restart_wanted()) {
+			menuOpen = true, gbAskOpen = true, gbAskSel = 0; /* (GB-6, GB-7, GEN-26: restart now, or discard the changes) */
 		}
 		if (wasMenu && !menuOpen) {
 			if (noteOpen) note_done(true); /* (closed some other way: saved with what's typed) */

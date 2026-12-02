@@ -2741,3 +2741,12 @@ msgstr "Erlaubt: RAOfflineProxy kann jetzt den Server festlegen. Du kannst es hi
 
 msgid "Hardcore is off while a RetroAchievements proxy app is used"
 msgstr "Hardcore ist aus, solange eine RetroAchievements-Proxy-App verwendet wird"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
+msgstr "Spiele laufen wie auf einem Game Boy Player, sodass die dafür gemachten vibrieren: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi und Super Mario Advance 4 verwenden dann auch ihre dunkleren Game-Boy-Player-Farben. Gilt ab dem nächsten Start des Spiels."
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "Game Boy Player gilt, wenn das Spiel neu startet."
