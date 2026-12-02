@@ -78,7 +78,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy GBADS_WINDOW=640x960 \
   build/host/gba-ds --rom-dir=roms --state-dir=/tmp/st --input-script=test.txt
 ```
 
-The libretro core, `gba_ds_libretro.so` (discussion #75), plays a game with its second screen in RetroArch: in RetroArch's views where it has them (stacked, side by side, a window or a display each), else under the game in one frame. It builds with an mGBA of its own (on Android, the APK's), for the desktop (`build/host/`, with its test host; `make core-check` tests it), ROCKNIX (`build/aarch64-linux-gnu/`, with the toolchain `scripts/build-rocknix.sh` fetches) or Android (`build/android-arm64-v8a/`, with an NDK in `ANDROID_NDK_HOME`); [docs/LIBRETRO.md](docs/LIBRETRO.md#building-the-core) has the rest.
+The libretro core, `gba_ds_libretro.so` (discussion #75), plays a game with its second screen in RetroArch: in RetroArch's views where it has them (stacked, side by side, a window or a display each), else under the game in one frame. It builds with an mGBA of its own (on Android, the APK's), for the desktop (`build/host/`, with its test host; `make core-check` tests it), ROCKNIX (`build/aarch64-linux-gnu/`, with the toolchain `scripts/build-rocknix.sh` fetches) or Android (`build/android-arm64-v8a/`, with an NDK in `ANDROID_NDK_HOME`); [docs/LIBRETRO.md](docs/LIBRETRO.md#building-the-core) has the rest. Releases carry it ready-built for each platform (`scripts/package-libretro.sh`; players' guide: [RetroArch core](https://github.com/kyannon/gba-ds/wiki/RetroArch-core)).
 
 ```sh
 scripts/build-libretro.sh host|aarch64|android

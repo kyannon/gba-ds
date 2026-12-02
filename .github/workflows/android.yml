@@ -1,5 +1,9 @@
 # Builds the Android APK on every push to android / dev (and by hand from
-# the Actions tab). The APK is attached to the run as an artifact.
+# the Actions tab). The APK is attached to the run as an artifact, and so is
+# the libretro core for RetroArch on Android (scripts/build-libretro.sh android,
+# gba_ds_libretro_android.so, arm64; docs/LIBRETRO.md), built after the APK
+# with the same NDK and mGBA, so a core that fails to build never holds back
+# the APK.
 #
 # Signing: the repository secrets ANDROID_KEYSTORE_B64 (the keystore,
 # base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
@@ -91,4 +95,25 @@ jobs:
         with:
           name: gba-ds-v${{ steps.v.outputs.version }}-android
           path: dist/gba-ds-*-android.apk
+          if-no-files-found: error
+
+      # The libretro core for RetroArch on Android (arm64-v8a), from the APK's
+      # mGBA build, zipped as the release's gba_ds_libretro-vX.Y.Z-android-arm64.zip
+      # (scripts/package-libretro.sh; CLAUDE.md, Release): its own artifact,
+      # holding that zip as the APK's holds the APK.
+      - name: libretro core
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME}"
+          scripts/build-libretro.sh android 2>&1 | tail -n 20
+          core=build/android-arm64-v8a/gba_ds_libretro_android.so
+          [ -f "$core" ] || { echo "::error title=libretro core::$core wasn't built"; exit 1; }
+          out=$(scripts/package-libretro.sh android-arm64 "$core")
+          echo "$out"
+          echo "::notice title=Android core SHA-256::$(echo "$out" | grep gba_ds_libretro_android.so)"
+          echo "::notice title=Android core zip SHA-256::$(echo "$out" | grep -E '^[0-9a-f]{64}  .*-android-arm64\.zip$')"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gba_ds_libretro-v${{ steps.v.outputs.version }}-android-arm64
+          path: dist/gba_ds_libretro-*-android-arm64.zip
           if-no-files-found: error
