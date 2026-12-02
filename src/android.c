@@ -15,6 +15,7 @@
 
 #include <EGL/egl.h>
 #include <android/log.h>
+#include <ctype.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <sys/resource.h>
@@ -623,6 +624,17 @@ JNIEXPORT void JNICALL Java_io_github_kyannon_gbads_GbaDsActivity_nativeRaCreden
                                                                                      jstring pass) {
 	const char* u = user ? (*env)->GetStringUTFChars(env, user, NULL) : NULL;
 	const char* p = pass ? (*env)->GetStringUTFChars(env, pass, NULL) : NULL;
+	if (u && p) {
+		/* issue #126: whether symbols reached the box (counts only, never the characters;
+		 * no "password" in the line, so bug reports keep it) */
+		int all = 0, other = 0;
+		for (const unsigned char* c = (const unsigned char*) p; *c; ++c) {
+			if ((*c & 0xC0) == 0x80) continue; /* (a UTF-8 continuation byte) */
+			++all;
+			if (!isalnum(*c)) ++other;
+		}
+		fprintf(stderr, "ra: sign-in box answered: %d characters, %d of them not letters or digits\n", all, other);
+	}
 	pthread_mutex_lock(&raLock);
 	if (u && p) {
 		snprintf(raUser, sizeof(raUser), "%s", u);

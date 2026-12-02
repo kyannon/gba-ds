@@ -20,6 +20,7 @@ import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -29,6 +30,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
@@ -549,16 +551,34 @@ public class GbaDsActivity extends SDLActivity {
             name.setSingleLine(true);
             name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+            name.setFilters(new InputFilter[0]); /* issue #126: nothing may drop characters */
             if (user != null) name.setText(user);
             EditText pass = new EditText(this);
             pass.setHint("Password");
             pass.setSingleLine(true);
-            pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            final int hidden = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
+            final int shown = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
+            pass.setInputType(hidden);
             pass.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            pass.setFilters(new InputFilter[0]);
+            /* issue #126: on Retroid's Android, symbols never reached the box (typed
+             * on any keyboard, or pasted): the player can see what's in it */
+            CheckBox show = new CheckBox(this);
+            show.setText("Show password");
+            show.setOnCheckedChangeListener((b, on) -> {
+                int at = pass.getSelectionEnd();
+                pass.setInputType(on ? shown : hidden);
+                pass.setFilters(new InputFilter[0]);
+                pass.setSelection(Math.max(0, Math.min(at, pass.length())));
+            });
             box.addView(name);
             box.addView(pass);
+            box.addView(show);
+            Log.i(TAG, "RetroAchievements sign-in box: key listener "
+                    + (pass.getKeyListener() != null ? pass.getKeyListener().getClass().getName() : "none"));
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            /* Material, not DeviceDefault: a device's own dialog style can change its text boxes (issue #126) */
+            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                     .setTitle("RetroAchievements")
                     .setMessage("Sign in with your retroachievements.org account. GBA DS keeps a sign-in token, not your password.")
                     .setView(box)
