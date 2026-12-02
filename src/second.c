@@ -861,7 +861,7 @@ int second_shown(bool* dim) {
 	bool logoBack = hud.combatProf && hud.combatProf->hud.logoUnder && sec.mapShownIdx < 0 && (hud.combatInGame || hud.combatProf->hud.logoAlways);
 	if (hud.overAlone && sec.mapShownIdx >= 0) logoBack = false; /* (the phase banner, on the other armies' turn too) */
 	if (((hud.combatOn && !(hud.overAlone && sec.mapShownIdx >= 0)) || logoBack) && hud.hooks.hasCombat && hud.hooks.hasCombat()) return SHOWN_COMBAT;
-	if (hud.hudShown && !sec.logoForced) return SHOWN_HUD;
+	if ((hud.hudShown || hud.kbgT > 0) && !sec.logoForced) return SHOWN_HUD; /* (hud.bgLive: its fade out too) */
 	if (sec.mapShownIdx >= 0 && !sec.logoForced) return SHOWN_MAP;
 	return SHOWN_LOGO;
 }
@@ -880,7 +880,7 @@ void second_restarted(void) {
 void second_logo_changed(void) {
 	trace("logo_changed");
 	++sec.logoGen;
-	hud.hudLogoBelowDone = hud.hudLogoDone = false; /* the HUD's pictures with it */
+	hud.hudLogoBelowDone = hud.hudLogoDone = hud.kbgLogoDone = false; /* the HUD's pictures with it */
 	hud.cardLogoMade = false;
 	if (hud.combatMade) {
 		/* and the fight picture (and the map picture's logo behind) */

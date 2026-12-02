@@ -668,6 +668,15 @@ typedef struct MapProfile {
 		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
 		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
 		struct { int num, den; } logoScale;
+		/* With logoBelow and logoScale: the level's own background behind the HUD and the logo
+		 * instead of black (Kurukuru Kururin): one block of the scenery's tiles laid still across the
+		 * screen (emu_hud_bg), from the BG layers `layers` (bit n: BGn), dimmed to dim per
+		 * cent. The idle picture fades into it over fadeIn frames as the HUD comes on, and back
+		 * over fadeOut as it goes. */
+		struct {
+			unsigned layers;
+			int dim, fadeIn, fadeOut;
+		} bgLive;
 		/* With logoBelow: a picture the game shows on its own screen
 		 * elsewhere, kept from the game screen and shown below the HUD
 		 * instead of the logo (Super Mario Advance's course board, shown
