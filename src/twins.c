@@ -72,6 +72,10 @@ static bool tallTrace; /* GBADS_TALL_TRACE: a line a frame about the live view *
 static int twinShakeNow, twinShakeNext; /* the game's screen shake in this frame's picture / the next's */
 static bool tallMsg, tallGameTop; /* (for the log: PP-11's screen, the top screen's picture) */
 static bool tallTopLogo; /* PP-11's screen up with no table rows above it: the logo on the top screen */
+static uint32_t tallLogo[GBA_W * GBA_H]; /* that logo picture, kept */
+static bool tallLogoMade;
+static unsigned tallLogoGen;
+static uint32_t tallLogoBack;
 static bool tallFixedBot; /* PP-10: the game's banners on the bottom screen (the ball's there) */
 static int tallFixedHold; /* frames the banners stay where they went with none shown */
 static uint32_t lastTop[GBA_W * GBA_H]; /* the top screen before PP-11's screen came up */
@@ -631,6 +635,7 @@ void update_tall(const TallEnv* env) {
 		tallOn = on;
 		copied = false;
 		tallMsg = haveLastTop = false;
+		tallLogoMade = false; /* (another game, another logo) */
 		tallTopLogo = tallFixedBot = false, tallFixedHold = 0;
 		tallLive = false;
 		(*env->mapShownIdx) = -1;
@@ -732,8 +737,14 @@ void update_tall(const TallEnv* env) {
 		 * are the game's own again. Until the copy is there, what the top
 		 * screen showed last) */
 		if (s - k - GBA_H < top) {
-			for (int i = 0; i < GBA_W * GBA_H; ++i) tallTop[i] = second_idle_back();
-			logo_draw(tallTop, GBA_W, GBA_H, 1, 0, LOGO_IDLE);
+			/* (drawn once and kept: loading and drawing the logo every frame
+			 * took ~7 ms a frame on GammaOS while the Mart was up, issue #36) */
+			if (!tallLogoMade || tallLogoGen != sec.logoGen || tallLogoBack != second_idle_back()) {
+				for (int i = 0; i < GBA_W * GBA_H; ++i) tallLogo[i] = second_idle_back();
+				logo_draw(tallLogo, GBA_W, GBA_H, 1, 0, LOGO_IDLE);
+				tallLogoMade = true, tallLogoGen = sec.logoGen, tallLogoBack = second_idle_back();
+			}
+			memcpy(tallTop, tallLogo, sizeof(tallTop));
 			tallTopLogo = true;
 		} else {
 			int off = 0;
