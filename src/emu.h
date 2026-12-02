@@ -343,11 +343,15 @@ int emu_hud_bg_still(void);
 /* false: the still picture is picked afresh each frame (as a level opens); true: the one picked is kept */
 void emu_hud_bg_still_hold(bool hold);
 /* An area's own block for the still picture: the layers to take it from (0: emu_hud_bg's) and the block, w x h
- * tiles given by blk (its entries, row by row), taken once the layer draws all of its tiles */
+ * tiles given by blk (its entries, row by row), taken once the layer draws all of its tiles; with colours, the
+ * block's palette bank colourBank always those 16 colours (one set of a bank the game cycles: the same picture
+ * whenever it is taken) */
 typedef struct {
 	unsigned layers;
 	uint8_t w, h;
 	const uint16_t* blk;
+	uint8_t colourBank;
+	const uint16_t* colours;
 } StillPick;
 /* the area's own block, as each frame starts (NULL: none) */
 void emu_hud_bg_still_pick(const StillPick* pick);

@@ -2088,6 +2088,7 @@ static void still_take(int bg) {
 		memcpy(split.stillVram, split.gba->video.vram, 0x10000);
 		memcpy(split.stillPal, split.gba->video.palette, sizeof(split.stillPal));
 		split.stillBack = ((struct GBAVideoSoftwareRenderer*) split.main)->normalPalette[0];
+		if (split.stillPick.colours) memcpy(split.stillPal + split.stillPick.colourBank * 16, split.stillPick.colours, 16 * sizeof(uint16_t));
 	}
 	memcpy(split.bgVram, split.stillVram, 0x10000);
 	struct GBAVideoRenderer* h = &split.bg.d;
@@ -2447,7 +2448,8 @@ void emu_hud_bg_still_pick(const StillPick* pick) {
 	static const StillPick none;
 	const StillPick *a = pick ? pick : &none, *b = &split.stillPick;
 	/* (another area's block, as when a state from another level is loaded: not the old area's picture held) */
-	if (a->layers != b->layers || a->w != b->w || a->h != b->h || a->blk != b->blk) {
+	if (a->layers != b->layers || a->w != b->w || a->h != b->h || a->blk != b->blk || a->colourBank != b->colourBank ||
+	    a->colours != b->colours) {
 		split.stillState = STILL_NONE;
 	}
 	split.stillPick = *a;
