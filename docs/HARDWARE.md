@@ -91,8 +91,9 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   mGBA's 32 MB (`emu.c` `rom_small`); rewind holds ~2 MB a second. The
   system still swaps the app out when it's short overall: hitches it can't
   remove (the trace's `memory` and `pressure` lines show them).
-- The diagnostic trace is on by default on Android (`trace.c`; `GBA DS/trace-off`
-  turns it off; `docs/ANDROID.md`, "Diagnostic trace").
+- The diagnostic trace on Android is on in `-dev` builds (`GBA DS/trace-off`
+  turns it off) and off in releases (`GBA DS/trace-on` turns it on): `trace.c`,
+  `Trace.java`; `docs/ANDROID.md`, "Diagnostic trace".
 - *Tested:* now and then, by the owner (not every build): v1.7.1's release
   build (planned, Nov 30, 2026; pencilled in on the wiki); issue #36's test
   APKs, Dec 1, 2026 (Pokemon Pinball's live view, the game list, quitting).

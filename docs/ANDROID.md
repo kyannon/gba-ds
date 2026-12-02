@@ -976,8 +976,12 @@ such as RAOfflineProxy (github.com/misantronic/RAOfflineProxy).
 A test build that logs far more than the usual log, to find where the RG DS
 Plus on GammaOS loses time: the start (long black screens), choosing a game,
 leaving, and heavy games (the pinball games). Not player-facing: no changelog
-line. On by default on Android; off when a file `GBA DS/trace-off` exists
-(Java and native both look), on other systems `GBADS_TRACE=1`.
+line. On Android it follows the build (the owner's choice, Dec 1, 2026): a
+`-dev` version (test APKs, `dev`'s builds) has it on, off when a file
+`GBA DS/trace-off` exists; a release has it off, on when a file
+`GBA DS/trace-on` exists (for a player's bug hunt). Java (`Trace.java`, the
+package's versionName) and native (`trace.c`, `GBADS_VERSION`) decide alike.
+On other systems `GBADS_TRACE=1` (which also overrides the files).
 
 **Where it goes (all in the GBA DS folder):**
 
@@ -1064,4 +1068,4 @@ every 2 s then 5 s).
 - Cost: the sampler reads `/proc` and `/sys` files (a few hundred microseconds
   a second, at nice 10), the stats take one uncontended mutex a few dozen
   times a frame, the logcat copy is a separate process. Compare a heavy game
-  with `GBA DS/trace-off` present if the trace itself is suspected.
+  with `GBA DS/trace-off` present (a release: without `trace-on`) if the trace itself is suspected.
