@@ -178,6 +178,8 @@ FIXES = {
 	"a32158a1": ("metroid-zero-mission", "TIM", "RACE"),
 	"9c37125d": ("zelda-a-link-to-the-past", "PIX", "OVERLOAD"),
 	"6d5a98a7": ("zelda-a-link-to-the-past", "TIM", "RACE"),
+	"0d770d0b": ("sonic-pinball-party", "COPY", "RACE"),  # issue #127 (device): copies run from the state kept from before a load
+	"0d770d0b/2": ("sonic-pinball-party", "OAM", "INCOMPLETE"),  # issue #127: no sprites placed in the intro / sweep
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
