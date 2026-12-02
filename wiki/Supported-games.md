@@ -43,6 +43,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
+| Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
@@ -477,6 +478,16 @@ The USA, European and Japanese releases, tried in Traverse Town.
 - The game screen is untouched: the HUD (lives, health, score and the ability's card) stays where the game draws it.
 - Before the first page, and wherever Kirby isn't in a level (the title, the file and game select, a level's title card and the hubs of doors), the second screen shows the logo, at half strength. While the game's own pause page is open the logo shows as well, so the same page is never on both screens; the second screen doesn't fade with the game's own fade.
 - The USA release has been played in Vegetable Valley. The Europe and Japan releases have been tried on saved states only (the pause pages in Japanese there).
+
+## Kurukuru Kururin
+
+The European and Japanese releases. Every level of the adventure has been started in both.
+
+- **In a level** (Training and Challenge too), the HUD leaves the game screen and is drawn on the second screen: the hearts and the pilot's face down the left side, with the burst behind the face as a heart is lost, and the record and time box at the top right. The game screen shows the course alone. The pause menu and See Map stay on the game screen, and the HUD stays on the second screen while they're up.
+- **Behind the HUD is the level's own scenery,** dimmed and standing still: one block of each world's pattern (Grasslands' lattice, Jungle's leaves, Ocean's waves, Ghost Castle's red lattice, Star Land's sparkles and so on) laid evenly across the screen, the same whether the level is entered or a state of it is loaded. Training's room has no repeating pattern, so it shows the game's plain backdrop colour. This, and the fade below, are exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page: the HUD's black outlines would be lost on black.
+- As a level opens, the idle logo fades into the level's picture over a fifth of a second, as the game's iris opens; as it ends, the picture fades back. A quick restart (Play Again) doesn't fade it.
+- **The logo** (the title's lettering, the star and the stick) is drawn at three-quarter size between the HUD's pieces, and at the same size on the idle second screen, so it doesn't change size as a level starts. Everywhere outside a level (the title, the file and mode select, the world map, the Training room, a level's results) the second screen shows the logo at half strength.
+- Known: Challenge past its first course, Make Up, and Japan's Challenge and results haven't been tried yet.
 
 ## Lady Sia
 
