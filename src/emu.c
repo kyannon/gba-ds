@@ -1856,6 +1856,10 @@ typedef struct {
 	/* emu_hud_bg: a third renderer with nothing taken off the game, drawing one BG layer alone from its own copy of VRAM */
 	struct GBAVideoSoftwareRenderer bg;
 	bool bgOn, bgAny; /* bgAny: it has drawn a frame since it was turned on */
+	/* what it drew last frame: the held choice's key (0: none held), its layer, the mode and the layer's BGxCNT;
+	 * bgSkip: this frame's is the same picture, so it keeps it rather than drawing it again */
+	uint32_t bgDrawn[4];
+	bool bgSkip;
 	unsigned bgCand; /* the layers the scenery may be on */
 	uint16_t* bgVram; /* the bg renderer's VRAM: its tile map one block repeated */
 	int stillState, stillBg, stillW, stillH; /* the held choice (STILL_*), its layer, its block's size in tiles */
@@ -2102,6 +2106,7 @@ static void still_take(int bg) {
 
 /* emu_hud_bg's renderer takes on the video state as it is now */
 static void bg_sync(struct GBA* gba) {
+	split.bgDrawn[0] = 0;
 	if (!split.bgOn) return;
 	struct GBAVideoRenderer* h = &split.bg.d;
 	h->reset(h);
@@ -2115,12 +2120,17 @@ static void bg_draw_scanline(int y) {
 		memcpy(split.bgVram, split.gba->video.vram, 0x18000);
 		int best = bg_still();
 		still_take(best);
+		/* (a held picture comes out the same as last frame's: the renderer keeps it rather than drawing it again) */
+		uint32_t drawn[4] = { split.stillHold ? split.stillKey : 0, (uint32_t) best, split.gba->memory.io[0] & 7u,
+			                  best >= 0 ? split.gba->memory.io[(0x08 >> 1) + best] : 0 };
+		split.bgSkip = drawn[0] && !memcmp(drawn, split.bgDrawn, sizeof(drawn));
+		memcpy(split.bgDrawn, drawn, sizeof(drawn));
 		split.bgAny = true;
 		memset(split.bg.scanlineDirty, 0xFF, sizeof(split.bg.scanlineDirty)); /* (its picture may differ from last frame's with nothing written) */
 		for (int i = 0; i < 4; ++i) split.bg.d.disableBG[i] = i != best;
 		split.bg.d.disableOBJ = true;
 	}
-	split.bg.d.drawScanline(&split.bg.d, y);
+	if (!split.bgSkip) split.bg.d.drawScanline(&split.bg.d, y);
 }
 
 /* a byte, halfword or word of EWRAM, IWRAM or the I/O registers, as the
@@ -2434,6 +2444,7 @@ static void bg_still_forget(Emu* e) {
 	struct GBA* gba = gba_of(e);
 	if (!gba || !split.installed || gba->video.renderer != split.main) return; /* another core (logo, map capture) */
 	split.stillLoaded = true;
+	split.bgDrawn[0] = 0;
 }
 
 int emu_hud_bg_still(void) {
@@ -2647,6 +2658,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	split.stillBack = stillBack, split.stillKey = stillKey, split.bgAny = bgAny, split.stillLoaded = stillLoaded;
 	memcpy(split.stillBlk, asideBlk, sizeof(asideBlk));
 	memcpy(split.stillPal, asidePal, sizeof(asidePal));
+	split.bgDrawn[0] = 0; /* (its picture drawn again into the real one) */
 }
 
 /* ---------------------------------------------------------------- cheats */

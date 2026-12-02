@@ -166,10 +166,13 @@ static struct {
 	bool keepOk;
 	int up; /* how much of the scenery shows, eased in and out as the game loses and regains it */
 	int gone; /* frames the HUD has been off while the picture is held */
-} kbg = { .up = KBG_FULL };
+	uint32_t cacheLayer[GBA_W * GBA_H], cache[HUD_CW * HUD_CH]; /* kbg_base's last picture, and what it drew */
+	int cacheGain; /* its dimming (-1: none kept) */
+} kbg = { .up = KBG_FULL, .cacheGain = -1 };
 
 static void kbg_make_logo(void) {
 	hud.kbgLogoDone = true;
+	kbg.cacheGain = -1;
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	int top = h->logoTop ? h->logoTop * 2 : h->rows * 2;
 	static uint32_t white[HUD_CW * HUD_CH];
@@ -198,6 +201,11 @@ static void kbg_base(uint32_t* out) {
 		else kbg.up = S_MAX(0, kbg.up - (KBG_FULL + bl->fadeOut - 1) / bl->fadeOut);
 	}
 	int gain = bl->dim * (kbg.up * kbg.up * (768 - 2 * kbg.up) >> 16); /* smoothstep, 0..256 */
+	/* (a still picture is dimmed and put under the logo once, then copied until it or its ease changes) */
+	if (gain == kbg.cacheGain && !memcmp(layer, kbg.cacheLayer, sizeof(kbg.cacheLayer))) {
+		memcpy(out, kbg.cache, sizeof(kbg.cache));
+		return;
+	}
 	for (int y = 0; y < GBA_H; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t c = layer[y * GBA_W + x], d = 0xFF000000;
@@ -213,6 +221,9 @@ static void kbg_base(uint32_t* out) {
 		for (int k = 0; k < 24; k += 8) o |= (uint32_t) S_MIN(255, (int) ((out[i] >> k) & 0xFF) * (255 - a) / 255 + (int) ((kbg.logoP[i] >> k) & 0xFF)) << k;
 		out[i] = o;
 	}
+	memcpy(kbg.cacheLayer, layer, sizeof(kbg.cacheLayer));
+	memcpy(kbg.cache, out, sizeof(kbg.cache));
+	kbg.cacheGain = gain;
 }
 
 /* Whether the game has begun to bring the HUD in. As a level opens its layers
