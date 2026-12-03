@@ -1146,6 +1146,468 @@
      "-"
     ]
    ]
+  },
+  {
+   "id": "eon-us-moscow",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-moscow.ss",
+   "desc": "Moscow, the tank chase (driving): the driving HUD's bars on the second screen over the objectives (Defeat Diavolo, Find Hidden Data Disc [0 of 2]); START: both kept from the pause's first frame (the player's state still 1 there); Continue: driving again (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-3",
+    "EON-5",
+    "EON-6"
+   ],
+   "shots": {
+    "drive": 150,
+    "paused": 320,
+    "back": 460
+   },
+   "checks": [
+    {
+     "rule": "EON-3",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "EON-5",
+     "what": "the HUD kept in the pause",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "b": {
+      "shot": "drive",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "frac": 0.03
+    }
+   ],
+   "input": [
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     334,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-moscow-start",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-moscow-map.ss",
+   "desc": "The world map with Moscow chosen, its Briefing, card and film, into the tank chase: the logo, then the driving HUD and its objectives (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-7",
+    "EON-3"
+   ],
+   "shots": {
+    "map": 30,
+    "drive": 1500
+   },
+   "checks": [
+    {
+     "rule": "EON-3",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "EON-7",
+     "what": "the logo on the map",
+     "type": "uniform",
+     "shot": "map",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     780,
+     "A"
+    ],
+    [
+     784,
+     "-"
+    ],
+    [
+     840,
+     "A"
+    ],
+    [
+     844,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     960,
+     "A"
+    ],
+    [
+     964,
+     "-"
+    ],
+    [
+     1020,
+     "A"
+    ],
+    [
+     1024,
+     "-"
+    ],
+    [
+     1080,
+     "A"
+    ],
+    [
+     1084,
+     "-"
+    ],
+    [
+     1140,
+     "A"
+    ],
+    [
+     1144,
+     "-"
+    ],
+    [
+     1200,
+     "A"
+    ],
+    [
+     1204,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-trainyard",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-trainyard.ss",
+   "desc": "Cairo Trainyard on foot: the HUD over the mission's objectives (up to six lines, inside the frame) (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-2",
+    "EON-6"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-new-orleans",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-new-orleans.ss",
+   "desc": "New Orleans on foot: the HUD over the mission's objectives (up to six lines, inside the frame) (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-2",
+    "EON-6"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-peru-facility",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-peru-facility.ss",
+   "desc": "Peru Facility on foot: the HUD over the mission's objectives (up to six lines, inside the frame) (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-2",
+    "EON-6"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-peru-ruins",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-peru-ruins.ss",
+   "desc": "Peru Ruins on foot: the HUD over the mission's objectives (up to six lines, inside the frame) (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-2",
+    "EON-6"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-jungle",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-jungle.ss",
+   "desc": "Peruvian Jungle's opening conversation (003): the logo, no HUD drawn yet (EON-4) (reached from a battery save edited to unlock the later missions: its missions-done counter; the mission itself played as is)",
+   "rules": [
+    "EON-4"
+   ],
+   "shots": {
+    "talk": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-4",
+     "what": "the logo (nothing to hold yet)",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
   }
  ]
 }

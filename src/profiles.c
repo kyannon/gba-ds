@@ -9205,6 +9205,7 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 #define EON_CURSOR 0x03003918u /* START's menu: 0 Continue, 1 Inventory, 2 Objectives... */
 #define EON_LEVEL 0x03003498u
 #define EON_WHO 0x0300334Au
+#define EON_DRIVE 0x030037F8u /* a driving mission's data (a pointer), from its choice to its end */
 #define EON_J(e) ((e)->gameCode[3] == 'J' ? 0x30u : 0u)
 #define EON_PLAY 0x05
 #define EON_PAUSE 0x06
@@ -9213,7 +9214,7 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 #define EON_V_HUD 0xF00000E1u     /* playing (fading in too), talking: the HUD split (EON-2, EON-3, EON-4) */
 #define EON_V_KEEP 0xF00000E2u    /* START's menu and its pages: the HUD kept (EON-5) */
 #define EON_V_TALK 0xF00000E5u    /* a conversation, a prompt: the HUD held as it was (EON-4) */
-#define EON_V_OUT 0xF00000E3u     /* no level loaded: the logo, the page forgotten (EON-7) */
+#define EON_V_OUT 0xF00000E3u     /* between missions: the logo, the page forgotten (EON-7) */
 #define EON_V_IDLE 0xF00000E4u    /* a level loaded, but not played, paused or talking: the logo (EON-7) */
 /* the page's frame, top edge to bottom edge, where the game draws it (EON-2) */
 #define EON_PAGE_Y0 31
@@ -9230,33 +9231,47 @@ static bool eon_loaded(Emu* e) {
 /* What the game is showing, with a level loaded, from its screen value (bit
  * 7 off) and who plays; every value seen is listed, and anything else counts
  * as idle: the logo (EON-7) */
-enum { EON_C_IDLE, EON_C_PLAY, EON_C_PAUSED, EON_C_TALK };
-static int eon_class(int s7, int who) {
+enum { EON_C_OUT, EON_C_IDLE, EON_C_PLAY, EON_C_PAUSED, EON_C_TALK };
+/* What the game shows, from its screen value (bit 7 off), who plays, and
+ * whether a mission's data is loaded (the level, on foot; the vehicle data,
+ * driving); every value seen is listed, anything else is idle: the logo */
+static int eon_class(int s7, int who, bool loaded) {
 	switch (s7) {
-	case EON_PLAY: return EON_C_PLAY;          /* playing (EON-2, EON-3; who 0 as a mission starts) */
+	case 0x0B: case 0x0C:                      /* the main menu, a file's slots */
+	case 0x0D:                                 /* Load Game's slots */
+	case 0x10:                                 /* the world map */
+	case 0x12:                                 /* Q-Lab */
+	case 0x19:                                 /* a mission's card */
+		return EON_C_OUT;                      /* between missions (EON-7) */
+	}
+	if (!loaded) return EON_C_OUT;
+	switch (s7) {
+	case EON_PLAY: return EON_C_PLAY;          /* on foot or driving (EON-2, EON-3; who 0 as a level starts, 1 driving) */
 	case 0x07: return EON_C_TALK;              /* a conversation, a prompt, Objective Complete (EON-4) */
 	case EON_PAUSE:                            /* START's menu, the Quit question */
-	case EON_OBJ:                              /* Objectives (who 2; with who 0 the fade to Mission Complete!) */
 	case 0x1A:                                 /* Inventory */
-	case 0x1D:                                 /* Controls */
-	case 0x0E:                                 /* Options (EON-5) */
-		return who == 2 ? EON_C_PAUSED : EON_C_IDLE;
+		return EON_C_PAUSED;                   /* (driving: who still 1 for its first 30 frames) */
+	case EON_OBJ:                              /* Objectives; Mission Complete!, Briefing (who 0, 1) */
+	case 0x1D:                                 /* Controls (the main menu's: who 1) */
+	case 0x0E:                                 /* Options (EON-5; the main menu's: who 1) */
+		return who == 2 ? EON_C_PAUSED : EON_C_OUT;
 	}
-	/* 0x17 Mission Failed, 0x19 a card, 0x1C a film (EON-7) */
+	/* 0x17 Mission Failed, 0x1C a film (EON-7) */
 	return EON_C_IDLE;
 }
 
 static uint32_t eon_virt(Emu* e, uint32_t addr) {
 	int sc = eon_screen(e), who = emu_read8(e, EON_WHO - EON_J(e));
-	bool loaded = eon_loaded(e), fading = (sc & 0x80) != 0;
-	int cls = loaded ? eon_class(sc & 0x7F, who) : EON_C_IDLE;
+	bool fading = (sc & 0x80) != 0;
+	bool loaded = eon_loaded(e) || emu_read32(e, EON_DRIVE - EON_J(e)) != 0;
+	int cls = eon_class(sc & 0x7F, who, loaded);
 	switch (addr) {
-	case EON_V_PLAY: return cls == EON_C_PLAY && !fading && who == 2;
+	case EON_V_PLAY: return cls == EON_C_PLAY && !fading && who != 0;
 	case EON_V_HUD: return cls == EON_C_PLAY || cls == EON_C_TALK;
 	case EON_V_TALK: return cls == EON_C_TALK;
 	case EON_V_KEEP: return cls == EON_C_PAUSED;
-	case EON_V_OUT: return !loaded;
-	case EON_V_IDLE: return loaded && cls == EON_C_IDLE;
+	case EON_V_OUT: return cls == EON_C_OUT;
+	case EON_V_IDLE: return cls == EON_C_IDLE;
 	}
 	return 0;
 }
