@@ -1,0 +1,106 @@
+# The 3DS port's desktop builds (pull request #52): the app and the harness on armGBA's
+# x86-64 recompiler instead of libmgba (3ds/sim, the third_party/armgba submodule), so a
+# change to shared code that leaves 3ds/emu/emu_armgba.c behind (a new emu.h function
+# it lacks: emu_io_write16 at the merge, Dec 3, 2026) fails here on the push, not at the
+# next 3DS build. Then the app on armGBA plays the widescreen test ROM (tools/widetest,
+# built here: the fixtures repo is private) for a second and must draw its picture.
+# Nothing here needs mGBA: SDL2 only, from the regression workflow's cache when it's there.
+name: 3DS desktop build
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - '3ds/**'
+      - 'third_party/armgba'
+      - 'third_party/libwebp/**'
+      - 'third_party/wayland/**'
+      - 'tools/harness.c'
+      - 'tools/widetest/**'
+      - 'VERSION'
+      - 'scripts/mgba-options.sh'
+      - '.github/workflows/3ds-sim.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - '3ds/**'
+      - 'third_party/armgba'
+      - 'third_party/libwebp/**'
+      - 'third_party/wayland/**'
+      - 'tools/harness.c'
+      - 'tools/widetest/**'
+      - 'VERSION'
+      - 'scripts/mgba-options.sh'
+      - '.github/workflows/3ds-sim.yml'
+  workflow_dispatch:
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: armGBA
+        run: git submodule update --init --depth 1 third_party/armgba
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake zlib1g-dev clang lld llvm > /dev/null
+
+      # The regression workflow's SDL2, when it's cached (only read here; the paths are that
+      # workflow's, or nothing is restored)
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            deps/mgba/*
+            !deps/mgba/build-host-pic
+            deps/SDL2
+            deps/sdl-host
+          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh') }}
+
+      - name: SDL2
+        run: |
+          . scripts/mgba-options.sh
+          if [ ! -f deps/sdl-host/lib/libSDL2.so ]; then
+            [ -d deps/SDL2 ] || git clone -q --depth 1 -b "$SDL_BRANCH" https://github.com/libsdl-org/SDL.git deps/SDL2
+            cmake -S deps/SDL2 -B deps/SDL2/build-host -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_INSTALL_PREFIX="$PWD/deps/sdl-host" -DSDL_TEST=OFF -DSDL_STATIC=OFF > sdl.log 2>&1 || { tail -n 40 sdl.log; exit 1; }
+            make -C deps/SDL2/build-host -j"$(nproc)" install >> sdl.log 2>&1 || { tail -n 40 sdl.log; exit 1; }
+          fi
+
+      - name: The harness on armGBA
+        run: make -C 3ds/sim -j"$(nproc)"
+
+      - name: The app on armGBA
+        run: make -C 3ds/sim -f app.mk OUT=build/sim-perf -j"$(nproc)"
+
+      - name: The app plays the test ROM
+        run: |
+          mkdir -p smoke
+          python3 tools/widetest/build.py smoke > /dev/null
+          printf '60 SHOT:smoke/shot.bmp\n61 QUIT\n' > smoke/script.txt
+          SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy GBADS_WINDOW=1024x1536 GBADS_NOPACE=1 \
+            timeout 120 3ds/sim/build/sim-perf/gba-ds --state-dir=smoke/states --quick_bar_hint=0 --update_check=0 \
+            --input-script=smoke/script.txt "smoke/GBA DS Widescreen Test.gba" > smoke/log.txt 2>&1 || { tail -n 40 smoke/log.txt; exit 1; }
+          # (the game picture on the top screen holds the test card: its grid and circle on
+          # blue, several colours and mostly not black; the bottom screen's interface text
+          # is left out, since it has colours of its own whatever the game draws)
+          python3 - <<'EOF'
+          import struct, sys
+          b = open("smoke/shot.bmp", "rb").read()
+          off, = struct.unpack_from("<I", b, 10)
+          w, h, _, bpp = struct.unpack_from("<iiHH", b, 18)
+          step, stride = bpp // 8, (w * (bpp // 8) + 3) & ~3
+          colours, dark, n = set(), 0, 0
+          for y in range(60, 708, 4):  # (top-down rows of the 1024x768 top screen's picture)
+              row = (h - 1 - y) if h > 0 else y
+              for x in range(80, 944, 4):
+                  p = b[off + row * stride + x * step: off + row * stride + x * step + 3]
+                  colours.add(p)
+                  dark += max(p) < 24
+                  n += 1
+          print("game picture: %d colours, %d%% black" % (len(colours), 100 * dark // n))
+          sys.exit(0 if len(colours) >= 4 and dark * 4 < n * 3 else "the game screen looks blank")
+          EOF

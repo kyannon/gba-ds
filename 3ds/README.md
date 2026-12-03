@@ -24,6 +24,18 @@ No devkitPro needed on the machine: the builds run in the
     make -C 3ds 3ds      # 3ds/ctr/gba-ds.3dsx
     make -C 3ds cia      # 3ds/ctr/gba-ds.cia (makerom and bannertool in ~/3ds-tools/bin)
 
+The desktop builds on armGBA (no devkitPro: SDL2 from `scripts/setup-host.sh`'s
+`deps/sdl-host`):
+
+    make -C 3ds/sim                                  # the harness, build/sim/harness
+    make -C 3ds/sim -f app.mk OUT=build/sim-perf     # the app, 3ds/sim/build/sim-perf/gba-ds
+
+GitHub builds both on every push and pull request that touches `src/`, `3ds/`
+or the armGBA submodule (`.github/workflows/3ds-sim.yml`, "3DS desktop build"),
+then plays the widescreen test ROM (`tools/widetest`) for a second on the app
+and checks its picture isn't blank. A change to shared code that leaves
+`3ds/emu/emu_armgba.c` behind (an `emu.h` function it doesn't have) fails there.
+
 ## On the console
 
 - `gba-ds.3dsx` in `sdmc:/3ds/`, or install `gba-ds.cia`. A New 3DS or New
