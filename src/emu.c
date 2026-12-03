@@ -2582,6 +2582,11 @@ uint16_t emu_io16(Emu* e, uint32_t offset) {
 	return gba ? gba->memory.io[(offset & 0x3FE) >> 1] : 0;
 }
 
+void emu_io_write16(Emu* e, uint32_t offset, uint16_t value) {
+	struct GBA* gba = gba_of(e);
+	if (gba) GBAIOWrite(gba, offset & 0x3FE, value);
+}
+
 void emu_vram_write(Emu* e, uint32_t off, const void* src, size_t n) {
 	struct GBA* gba = gba_of(e);
 	if (!gba || off >= 0x18000 || n > 0x18000 - off) return;

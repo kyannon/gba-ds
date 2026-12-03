@@ -819,6 +819,7 @@ void second_run_frame(uint32_t keys) {
 void second_jump(void) {
 	trace("jump");
 	twinSeq += 2;
+	twins_jump();
 	climb_reset();
 }
 

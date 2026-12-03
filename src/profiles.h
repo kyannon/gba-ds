@@ -322,12 +322,20 @@ typedef struct MapProfile {
 				uint32_t shakeAt;
 				uint32_t ringLo, ringHi;
 				struct { uint32_t addr; int n; } vars[4];
+				/* the view's sideways scroll shadows (16-bit): the game's, read
+				 * before its frame, are put into each copy before the frame it
+				 * shows, with BG0's and BG1's HOFS registers, so a copy never
+				 * pans sideways on its own (none in vars: the copy's own last
+				 * ones aren't carried) */
+				uint32_t hofs[4];
 				uint32_t qCount, qEntries;
-				/* while this matches (in the game), the copies draw no sprites:
-				 * the game moves its sprites with the view then instead of
-				 * placing them afresh, so a copy's are the game's (Sonic
-				 * Pinball Party's opening sweep) */
-				MemProbe noObj;
+				/* while this matches (in the game: Sonic Pinball Party's
+				 * stage intro and opening sweep), the game moves its sprites
+				 * with the view instead of placing them afresh, so its own
+				 * picture lacks those coming into view: the copies' pictures
+				 * (whose `patch` places their own sprites then) are used
+				 * before the game's, until two frames after */
+				MemProbe sweep;
 				/* halfwords written over the copies' code (with nop) */
 				struct { uint32_t addr; uint16_t v; } patch[16];
 				/* (Muppet Pinball Mayhem) viewOff: `view` holds the view's
@@ -362,6 +370,11 @@ typedef struct MapProfile {
 				 * from the game's tiles (Muppet Pinball Mayhem's table being
 				 * set up, its tiles not loaded yet) */
 				MemProbe ready;
+				/* a byte the game sets once its frame's logic is done (0 while
+				 * it's still running: a long frame), so a copy taken from the
+				 * game mid-frame keeps its own last complete shadow sprite
+				 * table (Sonic Pinball Party's 0x03002050) */
+				uint32_t frameDone;
 				uint32_t qIndex;
 				int qSlots, qStride, qDst, qSize;
 				int qReload; /* (an entry into the ring bigger than this, in bytes, is the table loaded afresh; default 0x400) */

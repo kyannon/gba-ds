@@ -12290,10 +12290,15 @@ static const MapProfile profiles[] = {
 			          .oam = 0x03000E50, .view = 0x03000784, .viewBg = 0,
 			          .carry = { .cam = 0x02031AE4, .camOff = 80, .rowsAt = 0x030040E0, .top = 8, .bottomLess = 8,
 			                     .shakeAt = 0x0203524E, .ringLo = 0x0000, .ringHi = 0x8000,
-			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002990, 4 } },
+			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002992, 2 } },
+			                     /* (HOFS: BG0's and BG1's next frame's, and 0x03002990's) */
+			                     .hofs = { 0x0300077C, 0x0300077E, 0x03002990 },
+			                     /* (0xFF once a frame's logic is done, 0x08000DB0; the vblank
+			                      * handler copies the shadow sprites only then, and clears it) */
+			                     .frameDone = 0x03002050,
 			                     .qCount = 0x030004F8, .qEntries = 0x030020B0,
-			                     /* (the opening sweep: 0x020319AC is 1) */
-			                     .noObj = { 0x020319AC, 0xFF, 1, 1 },
+			                     /* (the stage intro and the opening sweep: 0x020319AC is 1) */
+			                     .sweep = { 0x020319AC, 0xFF, 1, 1 },
 			                     /* the ball's sprite (0x08029D38) is placed by the camera's
 			                      * own clamp of the ball's row (0x50 in the middle: the camera
 			                      * follows it); in a copy, its row less the copy's view:
@@ -12301,7 +12306,13 @@ static const MapProfile profiles[] = {
 			                      * subs r5,r5,r0; adds r5,#0x50; r5 &= 0xFFFF; b 0x08029D62 */
 			                     .patch = { { 0x08029D3A, 0x4808 }, { 0x08029D3C, 0x8800 }, { 0x08029D3E, 0x1A2D },
 			                                { 0x08029D40, 0x3550 }, { 0x08029D42, 0x0428 }, { 0x08029D44, 0x0C05 },
-			                                { 0x08029D46, 0xE00C }, { 0x08029D5C, 0x1AE4 }, { 0x08029D5E, 0x0203 } } } },
+			                                { 0x08029D46, 0xE00C }, { 0x08029D5C, 0x1AE4 }, { 0x08029D5E, 0x0203 },
+			                                /* in the intro and the opening sweep, the game skips its
+			                                 * objects' update (0x0800A45C: beq 0x0800A4C0) and moves
+			                                 * the sprites it had with the view; a copy goes to
+			                                 * 0x0800A4A4 instead, its sprites placed for its own view
+			                                 * (0x08029C7C) and nothing else run: beq 0x0800A4A4 */
+			                                { 0x0800A45C, 0xD022 } } } },
 		},
 		/* the title (A for English at the language menu of a game with no
 		 * save; with one, A only skips some of the intro): the name (BG1)
