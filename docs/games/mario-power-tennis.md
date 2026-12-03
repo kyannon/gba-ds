@@ -1,0 +1,66 @@
+# Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan)
+
+| | |
+|---|---|
+| Releases | `BTME` USA, Australia, `BTMP` Europe, `BTMJ` Japan |
+| Dumps | `BTME` cartridge `da192d29` (tested), Virtual Console `f763eecc` (tested) · `BTMP` cartridge `c8db4f60` (tested), Virtual Console `851a44cb` · `BTMJ` cartridge `975e8d98` (tested), Virtual Console `7244b105` |
+| Profile | `src/profiles.c`: the `BTME` entry (logo-only, with `tall` and `tall.live.fixed`: the court over both screens, twins.c `update_tall_fixed`); `BTMP` and `BTMJ` are variants of it |
+| Tests | `tests/regress/mario-power-tennis.json` (`tools/regress.py mario-power-tennis`) |
+| Toggle | `none` (one picture: the court) |
+| Status | work in progress (first test builds) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mario-power-tennis`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules).
+
+## What the second screen is for
+
+The owner's request: a match "handled like a pinball game": instead of scrolling up and down, the court shown in full across both screens, moved up so all the space left over is at the bottom, and the score of the set in that space. The game's own camera follows the ball up and down (and sideways) over a court taller than its screen; with two screens the whole of it fits, so it stands still and you see both players at once. If it doesn't work out in practice, the fallback is the game screen as it is with the set score on the second screen.
+
+## Rules
+
+**MPT-1. Logo.** Outside a match (the language choice, the health screen, the title, the menus, Exhibition's setup, the Power Tour's school and its talk, the mini-games and training, the results and the credits) the second screen shows the logo: the title's "Mario Tennis Power Tour" (Europe's "Mario Power Tennis", Japan's "Mario Tennis Advance"), without the characters, the sky behind it or the copyright line.
+
+**MPT-2. The court over both screens.** In a match, once play has started (after the "Vs." card and the camera's sweep over the stands), the two screens show the court as one tall picture: the top screen from the top of the fence behind the far end down to a little past the net, the bottom screen the rest, down past the near baseline. It stands still up and down whatever the ball does, so both players are always in view; sideways it follows the game's own camera, both screens together. Two copies of your game, taken from it every frame and held one screen apart, draw the two screens, players, ball and shadows included; your game itself is never changed and plays exactly as on one screen. The rows of the game's own view are on whichever screen they fall: the game's picture never shows anything the tall picture doesn't (only the top rows of the fence, which the game's camera reaches at its very highest, are left out). The game screen is the top screen (with swapped screens, the bottom one), as for the pinball games.
+
+**MPT-3. Messages and boards on the top screen.** What the game puts on its screen rather than on the court (the serve and point messages such as "1st Serve", "15 - 30", "Game", "Change Court", "Break Point", "Match Point", the stat boards such as "Return Winners", and the point counter in the corner at a serve) is shown whole on the top screen where it is on the game's screen, over the court there; it's left out of the court the copies draw, so it's never on both screens or split between them.
+
+**MPT-4. The set score.** Under the court, in the 40 rows left at the bottom of the bottom screen, the second screen shows the score of the set as the game last showed it: the game's own games score with the players' heads ("0 - 1", in green: the points scores, in orange, aren't taken), the picture it shows over the court for a moment after each game. It's taken once it has held still, and shown in the band as soon as it has gone from the top screen (never on both screens at once), until the next game's. It goes (the band black) when the games go back to 0 - 0 (a new set or match), or when a game is won and its score doesn't come within 5 seconds; so until the first game of a set is won, and after loading a state, the band is black until the game next shows the score. It's the game's own picture, as it drew it (principle 4: a block of the game's own screen moved, not drawn by GBA DS).
+
+**MPT-5. Not in play.** Before play starts (the "Vs." card, the sweep over the stands) and whenever the game dims its screen or shows a full-screen menu or result over the match, the game is as it is on its own screen and the second screen shows the logo; the court over both screens comes back once play has gone on for two thirds of a second (the game is in play's camera mode for a moment between the sweep and the card), so after loading a state in the middle of play the second screen shows the logo for that long.
+
+**MPT-6. One screen, and the way back.** With one screen the game plays as it is. `pinball_live = 0` ("Pinball two-screen view: Off") turns the copies off for this game too: the game on one screen as it is, the logo on the other. *By hand: speed on the device (two copies of the game, two frames each, every frame, as for the pinball games).*
+
+**MPT-7. Releases.** The USA, European and Japanese releases behave alike (their own addresses; the profile tells them apart by the ROM's header). The USA's Wii U Virtual Console dump is the USA release.
+
+## Exceptions
+
+MPT-2 (the court over both screens, from copies of the game) is an exception to the philosophy's GBA screen and cost rules, and to "nothing split across the screens", as the pinball games' tables are: the owner's request, with `pinball_live = 0` as the way back. MPT-4 moves a picture the game shows over the court for a moment into the space under it and keeps it there (as Super Mario Advance's course board is kept): a block of the game's own screen.
+
+## Addresses
+
+(USA, `BTME`; the other releases' in the profile.)
+
+| What | Where |
+|---|---|
+| In a match | `0x03000098` (word) points at the match's data `0x03001DE8` |
+| The camera's mode | `0x03003AD8` (signed byte): 3 the opening sweep, 0 and 1 in play (the switch at `0x081D5C3C`) |
+| The "Vs." card | `0x02001838` (word): the routine drawing it (`0x081E0D25` USA), 0 once it's gone and through play (every release) |
+| Shadow sprites | `0x030034F0` |
+| The camera | x `0x03003ADC`, y `0x03003AE0` (24.8; y grows upward), eased toward its target (`0x03003AE4`, `0x03003AE8`) by `0x081D5CE8` (x) and `0x081D5D10` (y), the only stores in play |
+| Its scroll | BG0 VOFS = `0x130` - y, BG1's `0x80` less; HOFS `0x88` - x; shadows (the next frame's) `0x03001210`-`0x03001216` |
+| Its limits | the target clamped to VOFS 216 to 352 (`0x081D5B04`, `0x081D5AD8`); the game's view in play seen from 244 to 342 |
+| Court layers | BG0 (net, umpire) and BG1 (court) 512x512, both loaded whole for the match (nothing streams as the camera moves); BG2 and BG3 empty in play |
+| Messages and boards | sprites, fixed to the screen |
+| Points | `0x020002BC` P1, `0x020002BD` P2 (0, 15, 30, 40, Ad) |
+| Games this set | `0x020002BE` P1, `0x020002BF` P2 |
+
+## Not covered yet
+
+Doubles, the other courts (Clay, Grass, Composition, Peach Dome and the Power Tour's), Power Shots' close-ups, the pause menu, the end of a set and of a match, the Power Tour's matches, the mini-games: no states of them yet. Speed on the device.
+
+## For the merge
+
+Changelog (New games): "Mario Power Tennis (Mario Tennis: Power Tour, Mario Tennis Advance): in a match the court is shown over both screens, standing still so you always see both players, with the score of the set under it; the logo everywhere else."
+
+Wiki (Supported games), its section: "**Mario Power Tennis** (Mario Tennis: Power Tour; Mario Tennis Advance): in a match, the whole court over both screens, as the pinball tables are: it no longer scrolls up and down, so both players are always in view, and the game's messages stay on the top screen. Under the court, the set's games score, as the game showed it after the last game. Everywhere else, the logo. Turn the two-screen view off with Pinball two-screen view: Off."

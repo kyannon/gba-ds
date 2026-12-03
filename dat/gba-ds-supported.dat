@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 406 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 412 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1270,6 +1270,46 @@ game (
 	region "USA / Australia"
 	serial "BMVE"
 	rom ( name "Mario Pinball Land (USA, Australia).gba" size 8388608 crc 70A6D2C1 md5 08C41541EB69A1D652937ED3F88824BE sha1 3FDCD3BB30D61B4DD6829DBDC1A0AC116618B87D serial "BMVE" )
+)
+game (
+	name "Mario Power Tennis (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BTMP"
+	rom ( name "Mario Power Tennis (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc C8DB4F60 md5 F6C0A645317D6ED90ABC4E04F7B33B46 sha1 D61990974040D405B5BF8436AC8E1E0BEB0F7964 serial "BTMP" )
+)
+game (
+	name "Mario Power Tennis (Europe) (En,Fr,De,Es,It) (Virtual Console)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BTMP"
+	rom ( name "Mario Power Tennis (Europe) (En,Fr,De,Es,It) (Virtual Console).gba" size 16777216 crc 851A44CB md5 C414D73F6E76645AA202B5F5E516E494 sha1 24087080476CE04853455FD82F09C4D8C65604D1 serial "BTMP" )
+)
+game (
+	name "Mario Tennis - Power Tour (USA) (En,Fr,De,Es,It) (Virtual Console)"
+	region "USA"
+	language "English / French / German / Spanish / Italian"
+	serial "BTME"
+	rom ( name "Mario Tennis - Power Tour (USA) (En,Fr,De,Es,It) (Virtual Console).gba" size 16777216 crc F763EECC md5 D9ADC18E11C3FEA39B49A99ABCDC41FC sha1 A7CCB4DDDB6A1D9008FCCD799C6CEE027CC1013F serial "BTME" )
+)
+game (
+	name "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)"
+	region "USA / Australia"
+	language "English / French / German / Spanish / Italian"
+	serial "BTME"
+	rom ( name "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It).gba" size 16777216 crc DA192D29 md5 928C0BD4CF82B3FD6F34B53D4FD02E69 sha1 794584ACBD15A69FB9AC760C0A6F48095805BD59 serial "BTME" )
+)
+game (
+	name "Mario Tennis Advance (Japan)"
+	region "Japan"
+	serial "BTMJ"
+	rom ( name "Mario Tennis Advance (Japan).gba" size 16777216 crc 975E8D98 md5 A3658157B02A6F5618866AF93C9B771D sha1 434CDE6974421CD75977692882BA40A6539D3E8E serial "BTMJ" )
+)
+game (
+	name "Mario Tennis Advance (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BTMJ"
+	rom ( name "Mario Tennis Advance (Japan) (Virtual Console).gba" size 16777216 crc 7244B105 md5 CA701C70D4E637F127421123A74615ED sha1 7824950870F419AD2A4B1B7B838A463D41D4059C serial "BTMJ" )
 )
 game (
 	name "Mario vs. Donkey Kong (Europe) (En,Fr,De,Es,It)"

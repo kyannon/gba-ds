@@ -11791,6 +11791,69 @@ static const StillArea kkkStill[] = {
 	{ { 0 } },
 };
 
+/* Mario Power Tennis's set score under the court (MPT-4): the games score the
+ * game shows over the court after each game ("0 - 1", big green digits
+ * between the players' heads: sprites fixed to its screen, so in the HUD
+ * split's picture), taken once its box has held still for 4 frames, and kept. The
+ * points scores ("15 - 30") look the same but in orange: a games score has
+ * hundreds of green pixels. Kept until a game is won after it and its own
+ * score doesn't follow within 5 seconds, or the games go down (a new set or
+ * match): then the band is black until the next one. */
+#define MPT_GAMES 0x020002BE /* P1's games this set, P2's the byte after */
+static struct {
+	bool have;
+	uint8_t games[2]; /* the score kept: the games bytes when it was taken */
+	int still, stale, w, h, x0;
+	uint32_t pic[GBA_W * GBA_H], last[GBA_W * GBA_H];
+	int lw, lh, lx0;
+} mptBand;
+static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows) {
+	uint8_t a = emu_read8(g, MPT_GAMES), b = emu_read8(g, MPT_GAMES + 1);
+	if (mptBand.have && (a < mptBand.games[0] || b < mptBand.games[1])) mptBand.have = false;
+	mptBand.stale = mptBand.have && (a != mptBand.games[0] || b != mptBand.games[1]) ? mptBand.stale + 1 : 0;
+	if (mptBand.stale > 300) mptBand.have = false;
+	/* (the score's rows: from 60 down, below a stat board (rows 0-56); with
+	 * something at both edges, the players' heads) */
+	int y0 = -1, y1 = -1, x0 = GBA_W, x1 = -1, green = 0;
+	bool left = false, right = false;
+	for (int y = 60; y < GBA_H; ++y)
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t v = hud[y * GBA_W + x];
+			if ((v & 0xFFFFFF) == clear) continue;
+			if (y0 < 0) y0 = y;
+			y1 = y;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+			if (x < 48) left = true;
+			if (x >= GBA_W - 48) right = true;
+			int r = v & 0xFF, gr = (v >> 8) & 0xFF, bl = (v >> 16) & 0xFF;
+			if (gr > r + 40 && gr > bl + 40) ++green;
+		}
+	int w = x1 - x0 + 1, h = y1 - y0 + 1;
+	bool up = left && right && green > 400 && h > 16 && h <= rows;
+	if (up) {
+		/* (its box held still: the digits are, but something in it changes
+		 * from frame to frame now and then) */
+		bool same = w == mptBand.lw && h == mptBand.lh && x0 == mptBand.lx0;
+		for (int y = 0; y < h; ++y) memcpy(&mptBand.last[y * w], &hud[(y0 + y) * GBA_W + x0], sizeof(uint32_t) * w);
+		mptBand.lw = w, mptBand.lh = h, mptBand.lx0 = x0;
+		mptBand.still = same ? mptBand.still + 1 : 0;
+		if (mptBand.still >= 4) {
+			for (int i = 0; i < w * h; ++i)
+				mptBand.pic[i] = (mptBand.last[i] & 0xFFFFFF) == clear ? 0xFF000000u : mptBand.last[i] | 0xFF000000u;
+			mptBand.w = w, mptBand.h = h, mptBand.x0 = x0;
+			mptBand.have = true, mptBand.games[0] = a, mptBand.games[1] = b, mptBand.stale = 0;
+		}
+	} else {
+		mptBand.still = 0, mptBand.lw = 0;
+	}
+	/* (not while the game's own is up on the top screen: never on both) */
+	if (!mptBand.have || up) return;
+	int top = (rows - mptBand.h) / 2;
+	for (int y = 0; y < mptBand.h; ++y)
+		memcpy(&px[(top + y) * GBA_W + mptBand.x0], &mptBand.pic[y * mptBand.w], sizeof(uint32_t) * mptBand.w);
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -12320,6 +12383,48 @@ static const MapProfile profiles[] = {
 		 * (sprites) or the copyright lines (BG1 from row 137: from row 122
 		 * down, the badge alone) */
 		.logo = { .steps = { { 0, 300 }, { K_A, 6 }, { 0, 1000 } }, .layers = 0x06, .maxY = 142, .lowFrom = 122, .lowLayers = 0x04, .rev = 1 },
+	},
+	{
+		/* Mario Power Tennis (Mario Tennis: Power Tour, Mario Tennis Advance):
+		 * a match's court over both screens, standing still (see profiles.h
+		 * tall.live.fixed; docs/games/mario-power-tennis.md). Europe's and
+		 * Japan's RAM is the USA's; Japan's camera code sits elsewhere
+		 * (mpt_jpn). */
+		.codes = { "BTME" },
+		.title = "Mario Power Tennis",
+		.logoOnly = true,
+		.tall = {
+			/* in a match: 0x03000098 points at the match's data */
+			.on = { { 0x03000098, 0xFFFFFFFF, 0x03001DE8, 4 } },
+			.rows = 512, /* (BG0 is 512 rows: VOFS & 0x1FF) */
+			.hudRow = GBA_H,
+			/* the camera: x 0x03003ADC, y 0x03003AE0 (24.8, y up), eased
+			 * toward its target by 0x081D5CE8 / 0x081D5D10 (the only stores in
+			 * play); 0x081D5D60 makes the scroll from it: BG0 VOFS = 0x130 - y
+			 * (BG1 0x80 less), its shadows at 0x03001210 (the next frame's).
+			 * Its target is clamped to VOFS 216-352; the view is held from
+			 * 232 (the top of the fence's top 16 rows left out) so that the
+			 * band (MPT-4) has the 40 rows of the games score: 232 + 320 - 40
+			 * = 512, the court's last row. Shadow sprites at 0x030034F0 */
+			.live = { .nop = { 0x081D5D10 },
+			          .oam = 0x030034F0, .view = 0x03001212, .viewBg = 0,
+			          /* in play: the camera's mode (0x03003AD8: 3 the opening
+			           * sweep) 0 or 1, and no "Vs." card (0x02001838: the routine
+			           * drawing it, 0 once it's gone; the same in every release) */
+			          .idle = { { 0x03003AD8, 0xFF, 0, 1, true, 1, true }, { 0x02001838, 0xFFFFFFFF, 0, 4 } },
+			          /* (the players' heads, 16x16, tiles 480-511: a
+			           * player off the game's screen is marked by one at its edge) */
+			          .fixed = { .cam = 0x03003AE0, .camK = 0x130, .top = 232, .band = 280, .edgeLo = 480, .edgeHi = 511 } },
+			.band = mpt_band,
+		},
+		/* the title's lettering, painted into the whole title picture (BG2)
+		 * where the sky (BG1) leaves a hole: a mask (tools/make_logo_masks.py,
+		 * mpt). No save: the language list (English, Yes), the health screen,
+		 * the intro skipped */
+		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
+		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
+		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
+		          .mask = &logoMaskMPTE },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -15837,6 +15942,19 @@ static void kkk_jpn(MapProfile* p) {
 	p->logo.holes[0].y1 = 105;
 }
 
+/* Mario Tennis Advance: the USA's RAM; its camera code (and all around it) 0x8A12C lower */
+static void mpt_eur(MapProfile* p) {
+	p->logo.mask = &logoMaskMPTP;
+}
+/* (Japan: no language list; A at the title would start the game) */
+static void mpt_jpn(MapProfile* p) {
+	p->tall.live.nop[0] = 0x0814BBE4;
+	static const MacroStep steps[] = { { 0, 300 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
+	                                   { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskMPTJ;
+}
+
 static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
@@ -15984,6 +16102,8 @@ static const Variant variants[] = {
 	{ "BBKP", "BBKE", 0, dkks_eur },
 	{ "BBKJ", "BBKE", 0, dkks_jpn },
 	{ "AKRJ", "AKRP", 0, kkk_jpn },
+	{ "BTMP", "BTME", 0, mpt_eur },
+	{ "BTMJ", "BTME", 0, mpt_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

@@ -1614,6 +1614,23 @@
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
+  },
+  "mario-power-tennis": {
+   "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
+    "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
+    "2": ["us-rally.ss", "A rally: both players always in view, the court moving only sideways, both screens together; the ball and the players crossing the gap between the screens in one piece (MPT-2). Check the speed: 60 fps with two copies of the game."],
+    "3": ["us-game-end.ss", "Both players at 40 (set with a cheat): play the point out. When a game is won, Game and the green 0 - 1 (or 1 - 0) score show on the top screen, then the score stays in the black band at the bottom of the bottom screen until the next game (MPT-4). Wrong: the score in the band while it's still on the top screen, an orange points score (15 - 30) in the band."],
+    "4": ["us-sweep.ss", "The camera's sweep over the stands before a match: the game as it is, the logo on the second screen until play starts (MPT-5)."],
+    "5": ["us-main-menu.ss", "The main menu: the logo, Mario Tennis Power Tour, at half strength on dark grey (MPT-1). Start an exhibition match on another court (Clay, Grass, Composition, Peach Dome) or doubles and look at the court over both screens (not covered by the tests yet)."]
+   },
+   "Mario Power Tennis (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-serve.ss", "Europe: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
+    "2": ["eu-main-menu.ss", "Europe's main menu: the logo, Mario Power Tennis (MPT-1)."]
+   },
+   "Mario Tennis Advance (Japan)": {
+    "1": ["jp-serve.ss", "Japan: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
+    "2": ["jp-main-menu.ss", "Japan's main menu: the logo, Mario Tennis Advance (MPT-1)."]
+   }
   }
  }
 }

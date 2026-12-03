@@ -5,6 +5,7 @@ full-screen title picture rather than drawn on a layer of their own.
     GBADS_LOGO_DEBUG=1 build/host/harness THPS2.gba out logo.txt   # 'logo logo'
     (writes out/logo.png.fg.png: the exact title frame GBA DS renders)
     tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
+    tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -685,6 +686,22 @@ def mmbn4_jpn(a):
     return _from_edges(bg)
 
 
+def mpt(a):
+    """Mario Power Tennis (all three releases: MPTE, MPTP, MPTJ): the title's
+    lettering is painted into its whole picture (BG2), the sky (BG1) laid
+    over it with a hole where the lettering is. Its frame is BG1 alone (the
+    harness's `layershot`: T_L1.png, magenta where BG1 has nothing): the
+    lettering is the magenta in the rows the sky covers, its specks dropped
+    (the TM is BG1's own)."""
+    hole = (a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255)
+    rows = np.nonzero((~hole).any(axis=1))[0]
+    m = np.zeros(hole.shape, bool)
+    m[:rows.max() + 1] = hole[:rows.max() + 1]
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 20])
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -694,7 +711,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
-         ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn))
+         ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
+         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt))
 
 
 def runs(mask):
