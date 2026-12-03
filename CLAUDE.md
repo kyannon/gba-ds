@@ -372,6 +372,17 @@ release zip, which replaces the main install.
 - libmgba options live in `scripts/mgba-options.sh` (shared by all builds). It's
   a full mGBA configuration with everything optional off, not
   `LIBMGBA_ONLY` (that forces zlib off; .zip ROMs need it), and LTO off.
+- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the eight
+  patches in `third_party/mgba-patches/` (cmyksoda's, from the 3DS port; MPL-2.0;
+  its README says what each does), applied in `series` order by `mgba_patch` in
+  `scripts/mgba-options.sh` after every build script's clone, and by module.yml.
+  They mean the same results with fewer instructions: checked by the full
+  suite and by sound, state and picture byte comparisons against stock mGBA
+  (project doc `claude/features/mgba-patches-progress.md`). `MGBA_PATCHES=0`
+  builds stock mGBA (the stamp `deps/mgba/gbads-patches.txt` says which set an
+  existing `deps/mgba` has; a changed set starts again from `MGBA_COMMIT`'s
+  files). The CI caches' keys hash the patches. A new `MGBA_COMMIT` means
+  trying the patches on it again.
 - **UI text is drawn in Jost** (OFL, `assets/fonts/`, embedded into
   `src/fonts_data.c` by `tools/embed_fonts.py`) with stb_truetype
   (`src/textfont.c`): `ui_label` (bold, centred), `ui_font_text` /

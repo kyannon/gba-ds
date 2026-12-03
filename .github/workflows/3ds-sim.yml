@@ -58,7 +58,7 @@ jobs:
             !deps/mgba/build-host-pic
             deps/SDL2
             deps/sdl-host
-          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh') }}
+          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'third_party/mgba-patches/*') }}
 
       - name: SDL2
         run: |
