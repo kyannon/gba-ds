@@ -1992,15 +1992,20 @@ static const SomRegion* som_r(Emu* e) {
 #define SOM_V_TITLE 0xF0000001 /* 1 on the title screen */
 
 /* n of the probes are on screen (each channel within tol) */
-static bool som_probes(Emu* e, const Probe* p, int n, int need, int tol) {
+/* at least `need` of the n probes within `tol` of their colour in a GBA-sized
+ * picture (px_probes) or the emulator's frame (som_probes) */
+static bool px_probes(const uint32_t* px, const Probe* p, int n, int need, int tol) {
 	int hit = 0;
 	for (int i = 0; i < n; ++i) {
-		uint32_t c = e->fb[p[i].y * GBA_W + p[i].x];
+		uint32_t c = px[p[i].y * GBA_W + p[i].x];
 		int d[3] = { (int) (c & 0xFF) - (int) (p[i].rgb >> 16), (int) ((c >> 8) & 0xFF) - (int) ((p[i].rgb >> 8) & 0xFF),
 		             (int) ((c >> 16) & 0xFF) - (int) (p[i].rgb & 0xFF) };
 		hit += abs(d[0]) <= tol && abs(d[1]) <= tol && abs(d[2]) <= tol;
 	}
 	return hit >= need;
+}
+static bool som_probes(Emu* e, const Probe* p, int n, int need, int tol) {
+	return px_probes(e->fb, p, n, need, tol);
 }
 
 /* the Status screen's panels and stat icons (not the portrait) */
@@ -5099,6 +5104,71 @@ static bool mmbn_area_net(uint16_t area) {
 	return (area & 0xFF) >= 0x80;
 }
 
+/* (the worker) the area's edges: its last paths and panels, seen; the whole
+ * picture if nothing was */
+static void mmbn_map_edges(MmbnMap* m) {
+	m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
+	for (int y = 0; y < m->h; ++y)
+		for (int x = 0; x < m->w; ++x)
+			if (m->px[(size_t) y * m->w + x] >> 24 == 0xFF) {
+				if (x < m->ex0) m->ex0 = x;
+				if (x >= m->ex1) m->ex1 = x + 1;
+				if (y < m->ey0) m->ey0 = y;
+				if (y >= m->ey1) m->ey1 = y + 1;
+			}
+	if (m->ex1 <= m->ex0) m->ex0 = 0, m->ey0 = 0, m->ex1 = m->w, m->ey1 = m->h;
+}
+
+/* (the frame thread) an area's finished map on the second screen (MMBN-6,
+ * MMBN2-6, MMBN3-6, MMBN4-6): at a third of its size, each pixel the mean of
+ * 3x3 of the picture's, centred on MegaMan (his screen position: x + y,
+ * (y - x) / 2 - z) but kept within the area's edges, an area smaller than
+ * the screen in its middle; his head where he stands at the game's size.
+ * `cam` is the game's camera (its player position pointer at +0x10) */
+static void mmbn_map_draw(Emu* live, uint32_t cam, const MmbnMap* m, uint32_t* out) {
+	enum { Z = 3 };
+	int camx = (int16_t) emu_read16(live, cam + 4), camy = (int16_t) emu_read16(live, cam + 6);
+	uint32_t pos = emu_read32(live, cam + 0x10);
+	if (pos >= 0x02000000 && pos < 0x02040000) {
+		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
+		int z = (int32_t) emu_read32(live, pos + 8) >> 16; /* (his height: on a raised floor, higher up) */
+		camx = x + y, camy = (y - x) / 2 - z;
+	}
+	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
+	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
+	else if (left < m->ex0) left = m->ex0;
+	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
+	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
+	else if (top < m->ey0) top = m->ey0;
+	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
+	for (int oy = 0; oy < GBA_H; ++oy) {
+		int py = top + oy * Z;
+		for (int ox = 0; ox < GBA_W; ++ox) {
+			int qx = left + ox * Z;
+			unsigned r = 0, g = 0, b = 0;
+			for (int dy = 0; dy < Z; ++dy) {
+				if (py + dy < 0 || py + dy >= m->h) continue;
+				for (int dx = 0; dx < Z; ++dx) {
+					if (qx + dx < 0 || qx + dx >= m->w) continue;
+					uint32_t c = m->px[(size_t) (py + dy) * m->w + qx + dx];
+					r += c & 0xFF, g += (c >> 8) & 0xFF, b += (c >> 16) & 0xFF;
+				}
+			}
+			out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
+		}
+	}
+	/* his head where he stands, at the game's size: centred on where his
+	 * sprite, at a third, would be */
+	if (m->headH) {
+		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
+		for (int r = 0; r < m->headH; ++r) {
+			if (hy + r < 0 || hy + r >= GBA_H) continue;
+			for (int c = 0; c < m->headW; ++c)
+				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
+		}
+	}
+}
+
 /* the copy's camera brought to (cx, cy), as near as the game takes it, and
  * a frame of `layers` drawn there; false if the game stopped walking about */
 static bool mmbn_look(Emu* e, uint16_t area, uint32_t pos, int cx, int cy, unsigned layers, int* camx, int* camy) {
@@ -5248,17 +5318,7 @@ static void* mmbn_worker(void* arg) {
 			}
 	emu_layers(e, 0x1F);
 	if (!work_stopping(&mmbnWork)) {
-		/* the area's edges: its last paths and panels */
-		m->ex0 = W, m->ey0 = H, m->ex1 = m->ey1 = 0;
-		for (int y = 0; y < H; ++y)
-			for (int x = 0; x < W; ++x)
-				if (m->px[(size_t) y * W + x] >> 24 == 0xFF) {
-					if (x < m->ex0) m->ex0 = x;
-					if (x >= m->ex1) m->ex1 = x + 1;
-					if (y < m->ey0) m->ey0 = y;
-					if (y >= m->ey1) m->ey1 = y + 1;
-				}
-		if (m->ex1 <= m->ex0) m->ex0 = 0, m->ey0 = 0, m->ex1 = W, m->ey1 = H;
+		mmbn_map_edges(m);
 		mmbn_head(e, area, pos, m, magenta);
 		m->done = true;
 		struct timespec t1;
@@ -5276,6 +5336,13 @@ out:
 	return NULL;
 }
 
+/* the area MegaMan is in and how many frames he's walked about there (a new
+ * map waits for half a second of it); the area that failed as "the camera
+ * isn't following him yet" and how often (again in a second, ten times at
+ * most). The frame thread's, reset by profiles_shutdown */
+static uint16_t mmbnSettledArea, mmbnEarlyArea;
+static int mmbnSettledFor, mmbnEarly;
+
 /* the live game's map of its area on the net, at a third of its size around its
  * camera (MMBN-6); a new area's map made beside the game */
 static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
@@ -5286,11 +5353,9 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 	if ((st != 4 && st != 0x18) || !mmbn_area_net(area)) return NULL;
 	/* a warp: the area's number changes before its layout is in; a new map
 	 * waits for half a second of the same area, walking, no fade */
-	static uint16_t settledArea;
-	static int settledFor;
-	if (area != settledArea) settledArea = area, settledFor = 0;
-	else if (st == 4 && !emu_read8(live, N->fading)) ++settledFor;
-	else settledFor = 0;
+	if (area != mmbnSettledArea) mmbnSettledArea = area, mmbnSettledFor = 0;
+	else if (st == 4 && !emu_read8(live, N->fading)) ++mmbnSettledFor;
+	else mmbnSettledFor = 0;
 	MmbnMap* m = &mmbnMap;
 	/* (m's area, size and px are this thread's; its pixels, edges and flags the
 	 * worker's until it has published) */
@@ -5307,7 +5372,7 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
-		if (st != 4 || settledFor < 30 || busy) return NULL;
+		if (st != 4 || mmbnSettledFor < 30 || busy) return NULL;
 		if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 		work_reset(&mmbnWork);
 		int tw = emu_read8(live, N->bgdm), th = emu_read8(live, N->bgdm + 1);
@@ -5335,64 +5400,18 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 	if (work_busy(&mmbnWork)) return NULL;
 	if (m->failed && m->early) {
 		/* again in a second, for at most ten seconds */
-		static uint16_t earlyArea;
-		static int early;
-		if (earlyArea != area) earlyArea = area, early = 0;
-		if (++early <= 10) {
+		if (mmbnEarlyArea != area) mmbnEarlyArea = area, mmbnEarly = 0;
+		if (++mmbnEarly <= 10) {
 			if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 			work_reset(&mmbnWork);
 			free(m->px);
 			memset(m, 0, sizeof(*m));
-			settledFor = -30;
+			mmbnSettledFor = -30;
 		}
 		return NULL;
 	}
 	if (m->failed || !m->done) return NULL; /* (the logo meanwhile: it's quick) */
-	/* a third of the size: each pixel the mean of 3x3 of the picture's,
-	 * centred on MegaMan (his screen position: x + y, (y - x) / 2 - z), but
-	 * kept within the area's edges; an area smaller than the screen in
-	 * its middle */
-	enum { Z = 3 };
-	int camx = (int16_t) emu_read16(live, N->cam + 4), camy = (int16_t) emu_read16(live, N->cam + 6);
-	uint32_t pos = emu_read32(live, N->cam + 0x10);
-	if (pos >= 0x02000000 && pos < 0x02040000) {
-		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
-		int z = (int32_t) emu_read32(live, pos + 8) >> 16; /* (his height: on a raised floor, higher up) */
-		camx = x + y, camy = (y - x) / 2 - z;
-	}
-	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
-	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
-	else if (left < m->ex0) left = m->ex0;
-	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
-	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
-	else if (top < m->ey0) top = m->ey0;
-	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
-	for (int oy = 0; oy < GBA_H; ++oy) {
-		int py = top + oy * Z;
-		for (int ox = 0; ox < GBA_W; ++ox) {
-			int qx = left + ox * Z;
-			unsigned r = 0, g = 0, b = 0;
-			for (int dy = 0; dy < Z; ++dy) {
-				if (py + dy < 0 || py + dy >= m->h) continue;
-				for (int dx = 0; dx < Z; ++dx) {
-					if (qx + dx < 0 || qx + dx >= m->w) continue;
-					uint32_t c = m->px[(size_t) (py + dy) * m->w + qx + dx];
-					r += c & 0xFF, g += (c >> 8) & 0xFF, b += (c >> 16) & 0xFF;
-				}
-			}
-			out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
-		}
-	}
-	/* his head where he stands, at the game's size: centred on where his
-	 * sprite, at a third, would be */
-	if (m->headH) {
-		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
-		for (int r = 0; r < m->headH; ++r) {
-			if (hy + r < 0 || hy + r >= GBA_H) continue;
-			for (int c = 0; c < m->headW; ++c)
-				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
-		}
-	}
+	mmbn_map_draw(live, N->cam, m, out);
 	return out;
 }
 
@@ -5546,31 +5565,34 @@ out:
 	return NULL;
 }
 
+/* the description view's own (the frame thread's, reset by profiles_shutdown,
+ * so a game starting on its custom screen doesn't show the last game's) */
+static bool mmbnDescHave;       /* mmbn_desc_view's picture holds this custom screen's last description */
+static uint8_t mmbnDescKey[12]; /* what it was taken for: the cursor (the chips picked) */
+static bool mmbnDescKeyed;
+static int mmbnDescTries;       /* failed tries for this key: again after half a second, three at most */
+static int mmbnDescWait;
+
 /* the chip's description while choosing chips (the games' rule 7); NULL otherwise */
 static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc* D) {
 	static uint32_t out[GBA_W * GBA_H];
-	static bool have;       /* out holds this custom screen's last description */
-	static uint8_t key[12]; /* what it was taken for: the cursor (the chips picked) */
-	static bool keyed;
-	static int tries;       /* failed tries for this key: again after half a second, three at most */
-	static int wait;
 	bool up = mmbn_desc_up(live, D);
 	/* a finished job: its picture taken */
 	int ws = work_state(&mmbnDescWork);
 	if (ws != WORK_IDLE && ws != WORK_BUSY) {
 		if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
-		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, sizeof(out)), have = true, tries = 0;
-		else if (ws == WORK_FAILED) ++tries, wait = 30;
+		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, sizeof(out)), mmbnDescHave = true, mmbnDescTries = 0;
+		else if (ws == WORK_FAILED) ++mmbnDescTries, mmbnDescWait = 30;
 		work_reset(&mmbnDescWork);
 	}
 	if (!up) {
 		/* the fighting, or no battle: MegaMan's status; the next custom
 		 * screen starts again */
 		if (work_busy(&mmbnDescWork)) work_stop(&mmbnDescWork);
-		have = false, keyed = false, tries = 0, wait = 0;
+		mmbnDescHave = false, mmbnDescKeyed = false, mmbnDescTries = 0, mmbnDescWait = 0;
 		return NULL;
 	}
-	if (wait > 0) --wait;
+	if (mmbnDescWait > 0) --mmbnDescWait;
 	/* a chip under the cursor (not OK or ADD): its description taken when
 	 * the cursor (or the chips picked) has changed */
 	uint8_t k[12] = { 0 };
@@ -5579,13 +5601,14 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 		k[i] = D->key[i] == D->step && v == D->desc ? D->chips : v; /* (R's box up or not: the same chip) */
 	}
 	uint8_t s = emu_read8(live, D->custom + D->step);
-	bool newKey = !keyed || memcmp(k, key, sizeof(k));
-	if (newKey) tries = 0, wait = 0;
-	if ((s == D->chips || s == D->desc) && !work_busy(&mmbnDescWork) && (newKey || (!have && tries && tries < 3 && !wait))) {
+	bool newKey = !mmbnDescKeyed || memcmp(k, mmbnDescKey, sizeof(k));
+	if (newKey) mmbnDescTries = 0, mmbnDescWait = 0;
+	bool retry = !mmbnDescHave && mmbnDescTries && mmbnDescTries < 3 && !mmbnDescWait;
+	if ((s == D->chips || s == D->desc) && !work_busy(&mmbnDescWork) && (newKey || retry)) {
 		size_t sz = emu_state_size(live);
 		if (sz > mmbnDescJobSize) free(mmbnDescJob), mmbnDescJob = malloc(sz), mmbnDescJobSize = mmbnDescJob ? sz : 0;
 		if (mmbnDescJob && emu_state_save(live, mmbnDescJob)) {
-			memcpy(key, k, sizeof(key)), keyed = true;
+			memcpy(mmbnDescKey, k, sizeof(mmbnDescKey)), mmbnDescKeyed = true;
 			snprintf(mmbnDescRom, sizeof(mmbnDescRom), "%s", rom);
 			mmbnD = D;
 			work_begin(&mmbnDescWork);
@@ -5593,15 +5616,15 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 			if (emu_sync_work() || pthread_create(&mmbnDescThread, NULL, mmbn_desc_worker, NULL))
 				mmbnDescThread = 0, mmbn_desc_worker(NULL);
 			if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_READY) {
-				memcpy(out, mmbnDescPx, sizeof(out)), have = true, tries = 0;
+				memcpy(out, mmbnDescPx, sizeof(out)), mmbnDescHave = true, mmbnDescTries = 0;
 				work_reset(&mmbnDescWork);
 			} else if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_FAILED) {
-				++tries, wait = 30;
+				++mmbnDescTries, mmbnDescWait = 30;
 				work_reset(&mmbnDescWork);
 			}
 		}
 	}
-	return have ? out : NULL;
+	return mmbnDescHave ? out : NULL;
 }
 
 /* the games' live pictures: the chip's description while choosing chips
@@ -5646,12 +5669,7 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	if (emu_cancelled(s)) return "called off";
-	for (int i = 0; i < 8; ++i) {
-		uint32_t c = money[mmbnMoney[i].y * GBA_W + mmbnMoney[i].x], want = mmbnMoney[i].rgb;
-		if (abs((int) (c & 0xFF) - (int) (want >> 16)) > 8 || abs((int) ((c >> 8) & 0xFF) - (int) ((want >> 8) & 0xFF)) > 8 ||
-		    abs((int) ((c >> 16) & 0xFF) - (int) (want & 0xFF)) > 8)
-			return "no money counter";
-	}
+	if (!px_probes(money, mmbnMoney, 8, 8, 8)) return "no money counter";
 	for (int i = 0; i < 8 && emu_read8(s, MMBN_SMENU + 6) != 2; ++i)
 		mmbn_tap(s, emu_read8(s, MMBN_SMENU + 6) < 2 ? K_DOWN : K_UP);
 	if (emu_read8(s, MMBN_SMENU + 6) != 2) return "MegaMan not reached in the menu";
@@ -5771,12 +5789,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	if (emu_cancelled(s)) return "called off";
-	for (int i = 0; i < 8; ++i) {
-		uint32_t c = box[mmbn2Money[i].y * GBA_W + mmbn2Money[i].x], want = mmbn2Money[i].rgb;
-		if (abs((int) (c & 0xFF) - (int) (want >> 16)) > 8 || abs((int) ((c >> 8) & 0xFF) - (int) ((want >> 8) & 0xFF)) > 8 ||
-		    abs((int) ((c >> 16) & 0xFF) - (int) (want & 0xFF)) > 8)
-			return "no money box";
-	}
+	if (!px_probes(box, mmbn2Money, 8, 8, 8)) return "no money box";
 	for (int i = 0; i < 10 && emu_read8(s, MMBN2_SMENU + 6) != 3; ++i)
 		mmbn_tap(s, emu_read8(s, MMBN2_SMENU + 6) < 3 ? K_DOWN : K_UP);
 	if (emu_read8(s, MMBN2_SMENU + 6) != 3) return "MegaMan not reached in the menu";
@@ -6273,16 +6286,7 @@ static void* mmbn4_worker(void* arg) {
 			}
 	emu_layers(e, 0x1F);
 	if (!work_stopping(&mmbn4Work)) {
-		m->ex0 = W, m->ey0 = H, m->ex1 = m->ey1 = 0;
-		for (int y = 0; y < H; ++y)
-			for (int x = 0; x < W; ++x)
-				if (m->px[(size_t) y * W + x] >> 24 == 0xFF) {
-					if (x < m->ex0) m->ex0 = x;
-					if (x >= m->ex1) m->ex1 = x + 1;
-					if (y < m->ey0) m->ey0 = y;
-					if (y >= m->ey1) m->ey1 = y + 1;
-				}
-		if (m->ex1 <= m->ex0) m->ex0 = 0, m->ey0 = 0, m->ex1 = W, m->ey1 = H;
+		mmbn_map_edges(m);
 		mmbn4_head(e, area, pos, m);
 		m->done = true;
 		struct timespec t1;
@@ -6298,17 +6302,19 @@ out:
 	work_publish(&mmbn4Work, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
+/* as mmbnSettledArea... (the frame thread's, reset by profiles_shutdown) */
+static uint16_t mmbn4SettledArea, mmbn4EarlyArea;
+static int mmbn4SettledFor, mmbn4Early;
+
 /* the live game's map of its area on the net (MMBN4-6), as mmbn_live_view */
 static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 	static uint32_t out[GBA_W * GBA_H];
 	uint8_t st = emu_read8(live, MMBN4_MODE);
 	uint16_t area = mmbn4_area(live);
 	if ((st != 4 && st != 0x1C) || (area & 0xFF) < 0x80) return NULL;
-	static uint16_t settledArea;
-	static int settledFor;
-	if (area != settledArea) settledArea = area, settledFor = 0;
-	else if (st == 4) ++settledFor;
-	else settledFor = 0;
+	if (area != mmbn4SettledArea) mmbn4SettledArea = area, mmbn4SettledFor = 0;
+	else if (st == 4) ++mmbn4SettledFor;
+	else mmbn4SettledFor = 0;
 	MmbnMap* m = &mmbn4Map;
 	/* (as mmbn_live_view: the pixels, edges and flags read only once published) */
 	bool busy = work_busy(&mmbn4Work);
@@ -6323,7 +6329,7 @@ static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
-		if (st != 4 || settledFor < 30 || busy) return NULL;
+		if (st != 4 || mmbn4SettledFor < 30 || busy) return NULL;
 		if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
 		work_reset(&mmbn4Work);
 		/* the area: the camera's bounds, and half a screen round them */
@@ -6350,59 +6356,18 @@ static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 	}
 	if (work_busy(&mmbn4Work)) return NULL;
 	if (m->failed && m->early) {
-		static uint16_t earlyArea;
-		static int early;
-		if (earlyArea != area) earlyArea = area, early = 0;
-		if (++early <= 10) {
+		if (mmbn4EarlyArea != area) mmbn4EarlyArea = area, mmbn4Early = 0;
+		if (++mmbn4Early <= 10) {
 			if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
 			work_reset(&mmbn4Work);
 			free(m->px);
 			memset(m, 0, sizeof(*m));
-			settledFor = -30;
+			mmbn4SettledFor = -30;
 		}
 		return NULL;
 	}
 	if (m->failed || !m->done) return NULL;
-	/* a third of the size, centred on MegaMan, kept within the area's edges */
-	enum { Z = 3 };
-	int camx = (int16_t) emu_read16(live, MMBN4_CAM + 4), camy = (int16_t) emu_read16(live, MMBN4_CAM + 6);
-	uint32_t pos = emu_read32(live, MMBN4_CAM + 0x10);
-	if (pos >= 0x02000000 && pos < 0x02040000) {
-		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
-		int z = (int32_t) emu_read32(live, pos + 8) >> 16;
-		camx = x + y, camy = (y - x) / 2 - z;
-	}
-	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
-	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
-	else if (left < m->ex0) left = m->ex0;
-	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
-	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
-	else if (top < m->ey0) top = m->ey0;
-	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
-	for (int oy = 0; oy < GBA_H; ++oy) {
-		int py = top + oy * Z;
-		for (int ox = 0; ox < GBA_W; ++ox) {
-			int qx = left + ox * Z;
-			unsigned r = 0, g = 0, b = 0;
-			for (int dy = 0; dy < Z; ++dy) {
-				if (py + dy < 0 || py + dy >= m->h) continue;
-				for (int dx = 0; dx < Z; ++dx) {
-					if (qx + dx < 0 || qx + dx >= m->w) continue;
-					uint32_t c = m->px[(size_t) (py + dy) * m->w + qx + dx];
-					r += c & 0xFF, g += (c >> 8) & 0xFF, b += (c >> 16) & 0xFF;
-				}
-			}
-			out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
-		}
-	}
-	if (m->headH) {
-		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
-		for (int r = 0; r < m->headH; ++r) {
-			if (hy + r < 0 || hy + r >= GBA_H) continue;
-			for (int c = 0; c < m->headW; ++c)
-				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
-		}
-	}
+	mmbn_map_draw(live, MMBN4_CAM, m, out);
 	return out;
 }
 /* the fourth game's live pictures: the chip's description while choosing
@@ -11656,6 +11621,10 @@ void profiles_shutdown(void) {
 	free(mplJob), mplJob = NULL, mplJobSize = 0;
 	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&bgdWork), work_reset(&mplWork), work_reset(&mmbnDescWork);
 	mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
+	/* the Battle Network views' own counts and the last chip description */
+	mmbnSettledArea = mmbnEarlyArea = 0, mmbnSettledFor = mmbnEarly = 0;
+	mmbn4SettledArea = mmbn4EarlyArea = 0, mmbn4SettledFor = mmbn4Early = 0;
+	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 }
 
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
