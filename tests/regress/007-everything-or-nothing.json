@@ -158,7 +158,7 @@
    "id": "eon-us-opening",
    "rom": "BJBE",
    "state": "007-everything-or-nothing/us-opening.ss",
-   "desc": "the opening film's end, the fade into the mission, a few frames of play (the HUD on black, no page yet) and the radio conversation that follows (the logo: no page to keep yet)",
+   "desc": "the opening film's end, the fade into the mission, a few frames of play (the HUD on black, no page yet) and the radio conversation that follows: the HUD of those frames held (EON-4)",
    "rules": [
     "EON-7",
     "EON-2",
@@ -178,8 +178,8 @@
     },
     {
      "rule": "EON-4",
-     "what": "the HUD's band not drawn during the conversation",
-     "type": "uniform",
+     "what": "a HUD held during the conversation (the play shot is mid-fade, so no pixel match)",
+     "type": "not_uniform",
      "shot": "talk",
      "rect": [
       32,
@@ -187,8 +187,7 @@
       991,
       187
      ],
-     "color": "303030",
-     "frac": 0.5
+     "color": "000000"
     }
    ]
   },
@@ -314,7 +313,7 @@
    "id": "eon-us-talk-after-play",
    "rom": "BJBE",
    "state": "007-everything-or-nothing/us-play.ss",
-   "desc": "on foot with the page taken, then the mission's radio conversation (its state loaded over play, the same mission): the objectives stay, the HUD's band black",
+   "desc": "on foot with the page taken, then the mission's radio conversation (its state loaded over play, the same mission): the HUD held as it was, the objectives below it (EON-4)",
    "rules": [
     "EON-4"
    ],
@@ -323,19 +322,6 @@
     "talk": 200
    },
    "checks": [
-    {
-     "rule": "EON-4",
-     "what": "the HUD's band black",
-     "type": "uniform",
-     "shot": "talk",
-     "rect": [
-      32,
-      64,
-      991,
-      187
-     ],
-     "color": "000000"
-    },
     {
      "rule": "EON-4",
      "what": "the page kept",
@@ -359,6 +345,30 @@
       ]
      },
      "frac": 0.01
+    },
+    {
+     "rule": "EON-4",
+     "what": "the HUD held",
+     "type": "same",
+     "a": {
+      "shot": "talk",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "frac": 0.03
     }
    ],
    "input": [
@@ -676,6 +686,465 @@
      "type": "no_log",
      "match": "map updated"
     }
+   ]
+  },
+  {
+   "id": "eon-us-l2-prompts",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-l2-prompts.ss",
+   "desc": "From the device (Dec 3, 2026, 'HUD on top screen'): the Cairo Casino, M's tutorial prompts between stretches of play (the owner's keys): the HUD on the second screen from the first frame of play and held through each prompt (off the game screen), the objectives once play lets the hidden copy pause",
+   "rules": [
+    "EON-2",
+    "EON-4",
+    "EON-6"
+   ],
+   "shots": {
+    "prompt": 120,
+    "play": 300,
+    "prompt2": 360,
+    "page": 540
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "EON-4",
+     "what": "the HUD held during the prompt",
+     "type": "same",
+     "a": {
+      "shot": "prompt",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "frac": 0.03
+    },
+    {
+     "rule": "EON-4",
+     "what": "no logo during the prompt",
+     "type": "not_uniform",
+     "shot": "prompt2",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "000000"
+    }
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     103,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     132,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     173,
+     "A"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     186,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     208,
+     "A"
+    ],
+    [
+     216,
+     "-"
+    ],
+    [
+     355,
+     "A"
+    ],
+    [
+     362,
+     "-"
+    ],
+    [
+     378,
+     "A"
+    ],
+    [
+     383,
+     "-"
+    ],
+    [
+     388,
+     "A"
+    ],
+    [
+     395,
+     "-"
+    ],
+    [
+     407,
+     "A"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     512,
+     "RIGHT+UP"
+    ],
+    [
+     564,
+     "RIGHT"
+    ],
+    [
+     566,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-l2-start",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-l2-start.ss",
+   "desc": "From the device (Dec 3, 2026, 'HUD should move'): the Cairo Casino's first seconds: the fade in, play, M's first prompt: the HUD on the second screen and held through the prompt (build 1 left it on the game screen: its mission flag was a level-1 object)",
+   "rules": [
+    "EON-2",
+    "EON-4"
+   ],
+   "shots": {
+    "play": 60,
+    "prompt": 125
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-4",
+     "what": "the HUD held during the prompt",
+     "type": "same",
+     "a": {
+      "shot": "prompt",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       991,
+       187
+      ]
+     },
+     "frac": 0.03
+    }
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-l1-mission-end",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-l1-mission-end.ss",
+   "desc": "From the device (Dec 3, 2026, 'Mission end'): the last of the rappel, Objective Complete (the HUD held, the box ticked), the fade and Mission Complete!: the logo, not the HUD",
+   "rules": [
+    "EON-2",
+    "EON-4",
+    "EON-7"
+   ],
+   "shots": {
+    "play": 60,
+    "complete-objective": 240,
+    "mission-complete": 480
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "the logo on Mission Complete! (no HUD band)",
+     "type": "uniform",
+     "shot": "mission-complete",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT+DOWN"
+    ],
+    [
+     9,
+     "DOWN"
+    ],
+    [
+     62,
+     "LEFT+DOWN"
+    ],
+    [
+     83,
+     "DOWN"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-qlab",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-qlab.ss",
+   "desc": "From the device (Dec 3, 2026): after the first mission: the save in Q-Lab, the world map (Cairo Casino) and the Briefing: the logo throughout",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "qlab": 60,
+    "map": 240,
+    "briefing": 540
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     212,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     253,
+     "UP"
+    ],
+    [
+     262,
+     "-"
+    ],
+    [
+     275,
+     "DOWN"
+    ],
+    [
+     284,
+     "-"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     367,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-briefing-after-play",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-play.ss",
+   "desc": "From the device (Dec 3, 2026, 'Dialogue pre mission, should show logo only'): the objectives on the second screen from play, then the next mission's Briefing (its state loaded over it): the logo, the objectives forgotten (build 1 kept them: the Briefing is screen 0x11, as the pause menu's Objectives)",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "play": 150,
+    "briefing": 220
+   },
+   "checks": [
+    {
+     "rule": "EON-6",
+     "what": "the page taken first",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "EON-7",
+     "what": "the logo on the Briefing (no HUD band, no page)",
+     "type": "uniform",
+     "shot": "briefing",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ],
+   "input": [
+    [
+     160,
+     "LOAD:007-everything-or-nothing/us-briefing.ss"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-l1-rappel",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-l1-rappel.ss",
+   "desc": "From the device (Dec 3, 2026): the escape across the bridge and down the building on the rope (the owner's keys): the HUD and the objectives throughout",
+   "rules": [
+    "EON-2",
+    "EON-6"
+   ],
+   "shots": {
+    "bridge": 60,
+    "rope": 420
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT+DOWN"
+    ],
+    [
+     265,
+     "DOWN"
+    ],
+    [
+     351,
+     "LEFT+DOWN"
+    ],
+    [
+     371,
+     "DOWN"
+    ],
+    [
+     421,
+     "-"
+    ],
+    [
+     519,
+     "UP"
+    ],
+    [
+     555,
+     "RIGHT+UP"
+    ],
+    [
+     557,
+     "RIGHT"
+    ],
+    [
+     582,
+     "-"
+    ]
    ]
   }
  ]
