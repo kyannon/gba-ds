@@ -14,7 +14,7 @@ every other system. What differs is underneath:
 
 | | other systems | 3DS |
 |---|---|---|
-| emulator | libmgba (`src/emu.c`) | ratherDashing's armGBA with its ARM recompiler (`emu/emu_armgba.c`), the default; `CORE=mgba` builds on libmgba instead (`mgba/build-libmgba.sh`) |
+| emulator | libmgba (`src/emu.c`) | ratherDashing's armGBA with its ARM recompiler (`emu/emu_armgba.c`), no libmgba on the 3DS |
 | screens, input, sound | SDL2 | `ctr/sdl_ctr.c`: the part of SDL2 the app uses, on the GPU (citro2d), hid and ndsp |
 | threads | pthreads | `ctr/host.c`: map captures and logos on the New 3DS's fourth core, the Frame Buffer option's emulation thread on its third |
 
@@ -22,41 +22,27 @@ every other system. What differs is underneath:
 
 No devkitPro needed on the machine: the builds run in the `devkitpro/devkitarm` Docker image.
 
-    make -C 3ds 3ds      # 3ds/ctr/gba-ds.3dsx (the first time, libmgba into deps/mgba-3ds)
+    make -C 3ds 3ds      # 3ds/ctr/gba-ds.3dsx
     make -C 3ds cia      # 3ds/ctr/gba-ds.cia (makerom and bannertool in ~/3ds-tools/bin)
-    make -C 3ds libmgba  # libmgba again, after scripts/mgba-options.sh changes
 
 makerom comes from [3DSGuy/Project_CTR](https://github.com/3DSGuy/Project_CTR/releases) (its Ubuntu
 build runs in an `ubuntu:24.04` container), bannertool from
 [diasurgical/bannertool](https://github.com/diasurgical/bannertool/releases).
 
-libmgba is the commit and options in `scripts/mgba-options.sh`, built with mGBA's own 3DS toolchain
-file and these changes (`mgba/build-libmgba.sh`):
-
-- 32-bit pixels, as on every other system (mGBA's own 3DS port uses 16-bit color).
-- No fixed ROM buffer (several copies of a game run at once), and not the start-up code that
-  allocates it (`ctru-heap.c`, 32 MiB).
-- `mgba/rom-copy-size.patch`: a copy of the game that writes to its ROM (a profile's patch, a
-  cartridge's clock or rumble) gets a copy the ROM's size, not 32 MiB.
-- `mgba/memory-map-hook.patch`: mGBA's large blocks come from GBA DS's allocator (`ctr/emu_ctr.c`,
-  see Memory).
-- `mgba/gba-fast-memory.patch`, `gba-ldm-stm.patch`, `gba-dma-batch.patch`, `color-mix.patch`: fewer
-  instructions for the same result (short paths for loads, stores and jumps, LDM/STM over the set
-  bits, a DMA's units without the event list, a cheaper alpha blend). Pictures, RAM and states are
-  bit-identical to unpatched mGBA's.
-- `mgba/gba-stall-closed-form.patch`, `gba-jump-inline.patch`, `gba-audio-fast.patch`,
-  `gba-audio-silent.patch`: the same kind of change again (the ROM prefetch model's loop as arithmetic,
-  the usual jump checked inside the jumping instruction, no memset, division or table copy per sound
-  event, the PSG's output made once per run of equal samples). Same pictures, RAM, states
-  and sound samples as before.
-- `mgba/video-wake.patch`: `video_wake` in `gba-ds.cfg` (0, 1, 3, 7, 15, 31 or 63; 15 as before)
-  is how often mGBA's drawing thread is woken, once per N+1 lines.
-- `MINIMAL_CORE` taken out of the `flags.h` it writes: the library is built without it, and the
-  app's view of mGBA's structs has to match.
-- No `.7z` support (`USE_LZMA=OFF`).
-
 The CIA takes armGBA-3DS's `.rsf` (the 80 MB mode, among others), so `make cia` needs
-`git submodule update --init third_party/armgba`, as `CORE=armgba` does.
+`git submodule update --init third_party/armgba`, as every 3DS build does.
+
+The desktop builds on armGBA (no devkitPro: SDL2 from `scripts/setup-host.sh`'s
+`deps/sdl-host`):
+
+    make -C 3ds/sim                                  # the harness, build/sim/harness
+    make -C 3ds/sim -f app.mk OUT=build/sim-perf     # the app, 3ds/sim/build/sim-perf/gba-ds
+
+GitHub builds both on every push and pull request that touches `src/`, `3ds/`
+or the armGBA submodule (`.github/workflows/3ds-sim.yml`, "3DS desktop build"),
+then plays the widescreen test ROM (`tools/widetest`) for a second on the app
+and checks its picture isn't blank. A change to shared code that leaves
+`3ds/emu/emu_armgba.c` behind (an `emu.h` function it doesn't have) fails there.
 
 ## On the console
 
@@ -190,7 +176,7 @@ break above the room the next 32 MiB ROM needs (a bench session of 54 games left
 this). The hidden copy's scratch states go back with the game for the same reason, and so do the scaling pipeline's
 textures (made again when next needed) and Baldur's Gate: Dark Alliance's copy of the game for its live map: kept,
 they held the break up after the game, and no 32 MiB game could start after Baldur's Gate in the same run. mGBA's own
-large blocks (a ROM copy for a copy of the game that writes to it) come from there too (`mgba/memory-map-hook.patch`).
+large blocks (a ROM copy for a copy of the game that writes to it) come from there too.
 The 32 MiB games need more than the 64 MB mode's heap (tried in Azahar with it, before GBA DS 1.6 and since); the CIA
 asks for the 80 MB mode. The Azahar emulator gives 124 MiB; `host.c` keeps the heap to the console's size there, so
 that what is tested is what the console has.
@@ -434,8 +420,7 @@ frame in armGBA itself. What cut it, with the same pictures, RAM and sound
   about 7% less to emulate in Azahar (4.8 to 8.5% in nine stretches, 2026-11-25, with the profile made on armGBA 2.0
   and patches 0001-0020). A function whose code or line number
   changed since the profile was made loses its profile (`PGO_QUIET=` lists
-  them): redo it after armGBA changes. `HOTCOLD=1` also keeps the profile's
-  hot code together.
+  them): redo it after armGBA changes.
 
 ## Speed (Yoshi's Island)
 
@@ -497,8 +482,7 @@ Every build that compiles it copies its `src/` into the build folder and applies
 
 ## Files
 
-    mgba/              libmgba for the 3DS: build-libmgba.sh and its two patches
-    ctr/               the 3DS host: SDL's part (sdl/SDL.h, sdl_ctr.c), host.c, emu_ctr.c (shared ROMs), the CIA's parts
-    emu/emu_armgba.c   src/emu.h on armGBA (CORE=armgba), with ctr/jitmem.c
+    ctr/               the 3DS host: SDL's part (sdl/SDL.h, sdl_ctr.c), host.c, the CIA's parts
+    emu/emu_armgba.c   src/emu.h on armGBA, with ctr/jitmem.c
     sim/               the desktop test build of the armGBA core
     test/              the Azahar test's script and SD card files

@@ -609,7 +609,9 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	mCoreInitConfig(e->core, NULL);
 	/* GBADS_BIOS=<a GBA BIOS> (tests: the same BIOS on libmgba and armGBA, 3ds/test/dualrun.py) */
 	const char* biosFile = getenv("GBADS_BIOS");
-	struct mCoreOptions opts = { .useBios = biosFile != NULL, .skipBios = true, .volume = 0x100, .audioBuffers = 1024 };
+	/* (skipBios only with GBADS_BIOS: without a BIOS file, mGBA's own stand-in
+	 * starts the game, as it always did for players) */
+	struct mCoreOptions opts = { .useBios = biosFile != NULL, .skipBios = biosFile != NULL, .volume = 0x100, .audioBuffers = 1024 };
 	mCoreConfigLoadDefaults(&e->core->config, &opts);
 	if (e->platform == mPLATFORM_GB) {
 		/* A Game Boy or Game Boy Color game as the GBA itself played it (issue #77): on the GBA's
@@ -2580,6 +2582,11 @@ void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const ui
 uint16_t emu_io16(Emu* e, uint32_t offset) {
 	struct GBA* gba = gba_of(e);
 	return gba ? gba->memory.io[(offset & 0x3FE) >> 1] : 0;
+}
+
+void emu_io_write16(Emu* e, uint32_t offset, uint16_t value) {
+	struct GBA* gba = gba_of(e);
+	if (gba) GBAIOWrite(gba, offset & 0x3FE, value);
 }
 
 void emu_vram_write(Emu* e, uint32_t off, const void* src, size_t n) {

@@ -4997,9 +4997,9 @@ static uint32_t wl4_virt(Emu* e, uint32_t addr) {
  * panel (rows 0-95) taken with the cursor arrow left out. Put together:
  * the counter's top edge across the screen, the counter at its place across
  * (top right), the panel right below it, the counter's bottom edge, the
- * whole centred top to bottom on black. In a battle the custom screen (BG3
- * and its cursor) moves to the second screen while it's up (MMBN-4: the
- * profile's hud). Addresses from the Silenthal/bn1 disassembly (USA;
+ * whole centred top to bottom on black. In a battle the status stays
+ * (MMBN-4), but for the chip's description while chips are chosen
+ * (MMBN-7: mmbn_desc_view). Addresses from the Silenthal/bn1 disassembly (USA;
  * Europe and Japan the same). */
 #define MMBN_STATE 0x02006CB8   /* gManager.gameState: 4 walking about, 8 battle, 0x18 a PET menu */
 #define MMBN_AREA 0x02000214    /* gWorld.currentArea (halfword) */
@@ -5523,6 +5523,229 @@ void profile_live_end(void) {
  * capture's thread. */
 static uint8_t* compose_state(Emu* s, int slot) {
 	return scratch_state(s, SCRATCH_COMPOSE + slot);
+}
+
+/* ---- choosing chips: the chip's description (MMBN-7, MMBN2-7, MMBN3-7,
+ * MMBN4-7; issue #125)
+ *
+ * While the custom screen is up, a copy of the game beside it is given the
+ * live game's state whenever the cursor (or, in the first game, the chips
+ * picked) changes, R pressed on it (unless the description is up already: R
+ * turns it off), and three frames after the description is up (its box
+ * drawn) the picture taken. The first game (an exception, see its rules
+ * file): the whole custom screen as R draws it (its own bottom panel holds
+ * the description): BG3 alone, against a frame of the backdrop alone (what
+ * differs is the custom screen; it ends at x 114-119 by row, the field
+ * beyond), x 0-119, in the middle of the second screen. The later games: R
+ * opens a box across the bottom of the screen (BG0, its text sprites in the
+ * fourth), taken alone (BG0 alone against the backdrop alone says where it
+ * is, below row 80: the enemies' names at the top are BG0 too), from the
+ * whole frame, its green arrow (the "press A" mark: every description is one
+ * page) put back to the box under it, and centred on black. In the
+ * tutorials R does nothing: no picture, the status stays. With the cursor on
+ * OK or ADD, the last chip's picture stays. */
+typedef struct {
+	uint32_t mode;      /* the game's mode byte: 8 a battle */
+	uint32_t custom;    /* the custom screen's state */
+	uint8_t step;       /* its byte that says chips, description, OK... */
+	uint8_t chips, desc, ok; /* its values: the chips to choose from, R's description up, the cursor on OK or ADD */
+	uint8_t key[12];    /* the bytes a new picture is taken for (0 ends; the step's own normalised) */
+	bool whole;         /* the whole custom screen (the first game), else the box alone */
+	uint8_t arrow[4];   /* the box's arrow, x0, y0, x1, y1 (inclusive) */
+	bool arrowBg;       /* the arrow on BG0 (the second game), else a sprite */
+} MmbnDesc;
+static const MmbnDesc mmbnDesc[4] = {
+	/* the first game: gCustomScreen +1 4 the chips, 0x14 R's, 8 OK or ADD (0 sliding in, 0x10 going); the
+	 * cursor +4, +5, the chips picked +6..+0xB, ADD +0xF */
+	{ 0x02006CB8, 0x0200C270, 1, 4, 0x14, 8, { 1, 4, 5, 6, 7, 8, 9, 10, 11, 15 }, true, { 0 }, false },
+	/* the second: 0x0C OK or ADD (8 going); +0xC, +0xD count by themselves */
+	{ 0x02009078, 0x0200EEF0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 144, 237, 157 }, true },
+	/* the third: as the second, its arrow a sprite */
+	{ 0x020097F8, 0x0200F7F0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 145, 238, 156 }, false },
+	/* the fourth: +0 and +1 4 while it's up, +2 4 the chips, 0x18 R's, 8 OK or ADD; the cursor +0xA, +0xB */
+	{ 0x0200A7E0, 0x02036440, 2, 4, 0x18, 8, { 2, 10, 11 }, false, { 228, 142, 239, 156 }, false },
+};
+#define MMBN_CUSTOM_W 120       /* the first game's custom screen's width: the field from x 114-120 */
+static const MmbnDesc* mmbnD = &mmbnDesc[0]; /* the live game's, set as a job starts (read by the worker) */
+static pthread_t mmbnDescThread;
+static WorkHandoff mmbnDescWork;
+static uint8_t* mmbnDescJob;
+static size_t mmbnDescJobSize;
+static Emu mmbnDescEmu;
+static bool mmbnDescEmuOpen;
+static uint32_t mmbnDescPx[GBA_W * GBA_H]; /* the worker's picture, read once it's published */
+static char mmbnDescRom[1024];
+static char mmbnDescOpened[1024]; /* the ROM the copy has open */
+
+static bool mmbn_desc_up(Emu* e, const MmbnDesc* D) {
+	if (emu_read8(e, D->mode) != 8 || emu_read8(e, D->custom) != 4) return false;
+	if (D->step == 2 && emu_read8(e, D->custom + 1) != 4) return false;
+	uint8_t s = emu_read8(e, D->custom + D->step);
+	return s == D->chips || s == D->desc || s == D->ok;
+}
+
+static void* mmbn_desc_worker(void* arg) {
+	(void) arg;
+	const MmbnDesc* D = mmbnD;
+	Emu* e = &mmbnDescEmu;
+	const char* why = NULL;
+	static uint8_t tmp[0x80000];
+	static uint32_t full[GBA_W * GBA_H], part[GBA_W * GBA_H], bgs[GBA_W * GBA_H];
+	if (mmbnDescEmuOpen && strcmp(mmbnDescOpened, mmbnDescRom)) emu_close(e), mmbnDescEmuOpen = false; /* (another game) */
+	if (!mmbnDescEmuOpen) mmbnDescEmuOpen = emu_open(e, mmbnDescRom, NULL, false);
+	if (!mmbnDescEmuOpen && (why = "the ROM didn't open")) goto out;
+	snprintf(mmbnDescOpened, sizeof(mmbnDescOpened), "%s", mmbnDescRom);
+	if (!emu_state_load(e, mmbnDescJob) && (why = "the game's moment didn't load")) goto out;
+	uint32_t at = D->custom + D->step;
+	if (emu_read8(e, at) != D->desc) {
+		emu_frame_blind(e, 0); /* (R let go first: a press held in the game wouldn't count) */
+		emu_frame_blind(e, K_R);
+		for (int f = 0; f < 10 && emu_read8(e, at) != D->desc; ++f) emu_frame_blind(e, 0);
+		if (emu_read8(e, at) != D->desc && (why = "R showed no description")) goto out;
+	}
+	for (int f = 0; f < (D->whole ? 3 : 10); ++f) emu_frame_blind(e, 0); /* (its box drawn, its text printed) */
+	if (work_stopping(&mmbnDescWork) && (why = "called off")) goto out;
+	if ((emu_state_size(e) > sizeof(tmp) || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
+	/* (the layers take effect as the display registers are loaded) */
+	if (!D->whole) {
+		emu_state_load(e, tmp);
+		emu_frame(e, 0);
+		memcpy(full, emu_fb(e), sizeof(full));
+		emu_layers(e, 0x0F); /* the backgrounds alone: under a sprite arrow, the box */
+		emu_state_load(e, tmp);
+		emu_frame(e, 0);
+		memcpy(bgs, emu_fb(e), sizeof(bgs));
+	}
+	emu_layers(e, D->whole ? 0x08 : 0x01); /* the custom screen (BG3), or the box (BG0) */
+	emu_state_load(e, tmp);
+	emu_frame(e, 0);
+	memcpy(part, emu_fb(e), sizeof(part));
+	emu_layers(e, 0x00); /* the backdrop alone */
+	emu_state_load(e, tmp);
+	emu_frame(e, 0);
+	emu_layers(e, 0x1F);
+	emu_state_load(e, tmp);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) mmbnDescPx[i] = 0xFF000000;
+	if (D->whole) {
+		enum { X0 = (GBA_W - MMBN_CUSTOM_W) / 2 }; /* (in the middle) */
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int x = 0; x < MMBN_CUSTOM_W; ++x) {
+				uint32_t c = part[y * GBA_W + x];
+				if (c != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[y * GBA_W + X0 + x] = c;
+			}
+		}
+	} else {
+		/* the box: where BG0 draws below row 80 */
+		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
+		for (int y = 80; y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				if (part[y * GBA_W + x] == emu_fb(e)[y * GBA_W + x]) continue;
+				if (x < x0) x0 = x;
+				if (x > x1) x1 = x;
+				if (y < y0) y0 = y;
+				if (y > y1) y1 = y;
+			}
+		}
+		if ((x1 - x0 < 160 || y1 - y0 < 40) && (why = "no description box")) goto out;
+		/* its arrow put back to the box under it: a sprite's from the frame
+		 * without sprites; one on BG0 (and its shadow) from the box's
+		 * columns just above it (its inside, light edge and frame carried
+		 * down), the box's light bottom rows from left of it */
+		for (int y = D->arrow[1]; y <= D->arrow[3]; ++y) {
+			for (int x = D->arrow[0]; x <= D->arrow[2]; ++x) {
+				uint32_t* p = &full[y * GBA_W + x];
+				if (!D->arrowBg) *p = bgs[y * GBA_W + x];
+				else if (y <= y1 - 4) *p = full[(D->arrow[1] - 1) * GBA_W + x];
+				else if (y <= y1 - 2 && x <= x1 - 2) *p = full[y * GBA_W + D->arrow[0] - 4];
+			}
+		}
+		int ox = (GBA_W - (x1 - x0 + 1)) / 2 - x0, oy = (GBA_H - (y1 - y0 + 1)) / 2 - y0;
+		for (int y = y0; y <= y1; ++y) {
+			for (int x = x0; x <= x1; ++x) {
+				/* (inside the box's rows and columns: where BG0 draws, or the
+				 * sprites on it, the text; outside its shape, black) */
+				if (part[y * GBA_W + x] != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[(y + oy) * GBA_W + x + ox] = full[y * GBA_W + x];
+			}
+		}
+	}
+out:
+	/* (always logged: the tests look for it) */
+	fprintf(stderr, "Mega Man Battle Network: chip description %s%s\n", why ? "not taken: " : "taken", why ? why : "");
+	work_publish(&mmbnDescWork, why ? WORK_FAILED : WORK_READY);
+	return NULL;
+}
+
+/* the chip's description while choosing chips (the games' rule 7); NULL otherwise */
+static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc* D) {
+	static uint32_t out[GBA_W * GBA_H];
+	static bool have;       /* out holds this custom screen's last description */
+	static uint8_t key[12]; /* what it was taken for: the cursor (the chips picked) */
+	static bool keyed;
+	static int tries;       /* failed tries for this key: again after half a second, three at most */
+	static int wait;
+	bool up = mmbn_desc_up(live, D);
+	/* a finished job: its picture taken */
+	int ws = work_state(&mmbnDescWork);
+	if (ws != WORK_IDLE && ws != WORK_BUSY) {
+		if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
+		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, sizeof(out)), have = true, tries = 0;
+		else if (ws == WORK_FAILED) ++tries, wait = 30;
+		work_reset(&mmbnDescWork);
+	}
+	if (!up) {
+		/* the fighting, or no battle: MegaMan's status; the next custom
+		 * screen starts again */
+		if (work_busy(&mmbnDescWork)) work_stop(&mmbnDescWork);
+		have = false, keyed = false, tries = 0, wait = 0;
+		return NULL;
+	}
+	if (wait > 0) --wait;
+	/* a chip under the cursor (not OK or ADD): its description taken when
+	 * the cursor (or the chips picked) has changed */
+	uint8_t k[12] = { 0 };
+	for (int i = 0; i < 12 && D->key[i]; ++i) {
+		uint8_t v = emu_read8(live, D->custom + D->key[i]);
+		k[i] = D->key[i] == D->step && v == D->desc ? D->chips : v; /* (R's box up or not: the same chip) */
+	}
+	uint8_t s = emu_read8(live, D->custom + D->step);
+	bool newKey = !keyed || memcmp(k, key, sizeof(k));
+	if (newKey) tries = 0, wait = 0;
+	if ((s == D->chips || s == D->desc) && !work_busy(&mmbnDescWork) && (newKey || (!have && tries && tries < 3 && !wait))) {
+		size_t sz = emu_state_size(live);
+		if (sz > mmbnDescJobSize) free(mmbnDescJob), mmbnDescJob = malloc(sz), mmbnDescJobSize = mmbnDescJob ? sz : 0;
+		if (mmbnDescJob && emu_state_save(live, mmbnDescJob)) {
+			memcpy(key, k, sizeof(key)), keyed = true;
+			snprintf(mmbnDescRom, sizeof(mmbnDescRom), "%s", rom);
+			mmbnD = D;
+			work_begin(&mmbnDescWork);
+			/* in exact runs (the tests), and with no threads, taken here */
+			if (emu_sync_work() || pthread_create(&mmbnDescThread, NULL, mmbn_desc_worker, NULL))
+				mmbnDescThread = 0, mmbn_desc_worker(NULL);
+			if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_READY) {
+				memcpy(out, mmbnDescPx, sizeof(out)), have = true, tries = 0;
+				work_reset(&mmbnDescWork);
+			} else if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_FAILED) {
+				++tries, wait = 30;
+				work_reset(&mmbnDescWork);
+			}
+		}
+	}
+	return have ? out : NULL;
+}
+
+/* the games' live pictures: the chip's description while choosing chips
+ * (rule 7), the net's maps walking about (rule 6) */
+static const uint32_t* mmbn1_live_view(Emu* live, const char* rom) {
+	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[0]);
+	return d ? d : mmbn_live_view(live, rom);
+}
+static const uint32_t* mmbn2_live_view(Emu* live, const char* rom) {
+	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[1]);
+	return d ? d : mmbn_live_view(live, rom);
+}
+static const uint32_t* mmbn3_live_view(Emu* live, const char* rom) {
+	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[2]);
+	return d ? d : mmbn_live_view(live, rom);
 }
 
 static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -6310,6 +6533,12 @@ static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 		}
 	}
 	return out;
+}
+/* the fourth game's live pictures: the chip's description while choosing
+ * chips (MMBN4-7), the net's maps walking about (MMBN4-6) */
+static const uint32_t* mmbn4_desc_live_view(Emu* live, const char* rom) {
+	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[3]);
+	return d ? d : mmbn4_live_view(live, rom);
 }
 
 static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -11635,18 +11864,21 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 }
 
 void profiles_shutdown(void) {
-	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&bgdWork);
+	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&bgdWork), work_stop(&mmbnDescWork);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+	if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
 	if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
 	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
+	if (mmbnDescEmuOpen) emu_close(&mmbnDescEmu), mmbnDescEmuOpen = false;
 	if (mmbn4EmuOpen) emu_close(&mmbn4Emu), mmbn4EmuOpen = false;
 	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
 	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
 	free(mmbnMap.px);
 	memset(&mmbnMap, 0, sizeof(mmbnMap));
 	free(mmbnJob), mmbnJob = NULL, mmbnJobSize = 0;
+	free(mmbnDescJob), mmbnDescJob = NULL, mmbnDescJobSize = 0;
 	free(mmbn4Map.px);
 	memset(&mmbn4Map, 0, sizeof(mmbn4Map));
 	free(mmbn4Job), mmbn4Job = NULL, mmbn4JobSize = 0;
@@ -11654,7 +11886,7 @@ void profiles_shutdown(void) {
 	memset(&bgdMap, 0, sizeof(bgdMap));
 	free(bgdJob), bgdJob = NULL, bgdJobSize = 0;
 	free(mplJob), mplJob = NULL, mplJobSize = 0;
-	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&bgdWork), work_reset(&mplWork);
+	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&bgdWork), work_reset(&mplWork), work_reset(&mmbnDescWork);
 	mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
 }
 
@@ -12199,10 +12431,15 @@ static const MapProfile profiles[] = {
 			          .oam = 0x03000E50, .view = 0x03000784, .viewBg = 0,
 			          .carry = { .cam = 0x02031AE4, .camOff = 80, .rowsAt = 0x030040E0, .top = 8, .bottomLess = 8,
 			                     .shakeAt = 0x0203524E, .ringLo = 0x0000, .ringHi = 0x8000,
-			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002990, 4 } },
+			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002992, 2 } },
+			                     /* (HOFS: BG0's and BG1's next frame's, and 0x03002990's) */
+			                     .hofs = { 0x0300077C, 0x0300077E, 0x03002990 },
+			                     /* (0xFF once a frame's logic is done, 0x08000DB0; the vblank
+			                      * handler copies the shadow sprites only then, and clears it) */
+			                     .frameDone = 0x03002050,
 			                     .qCount = 0x030004F8, .qEntries = 0x030020B0,
-			                     /* (the opening sweep: 0x020319AC is 1) */
-			                     .noObj = { 0x020319AC, 0xFF, 1, 1 },
+			                     /* (the stage intro and the opening sweep: 0x020319AC is 1) */
+			                     .sweep = { 0x020319AC, 0xFF, 1, 1 },
 			                     /* the ball's sprite (0x08029D38) is placed by the camera's
 			                      * own clamp of the ball's row (0x50 in the middle: the camera
 			                      * follows it); in a copy, its row less the copy's view:
@@ -12210,7 +12447,13 @@ static const MapProfile profiles[] = {
 			                      * subs r5,r5,r0; adds r5,#0x50; r5 &= 0xFFFF; b 0x08029D62 */
 			                     .patch = { { 0x08029D3A, 0x4808 }, { 0x08029D3C, 0x8800 }, { 0x08029D3E, 0x1A2D },
 			                                { 0x08029D40, 0x3550 }, { 0x08029D42, 0x0428 }, { 0x08029D44, 0x0C05 },
-			                                { 0x08029D46, 0xE00C }, { 0x08029D5C, 0x1AE4 }, { 0x08029D5E, 0x0203 } } } },
+			                                { 0x08029D46, 0xE00C }, { 0x08029D5C, 0x1AE4 }, { 0x08029D5E, 0x0203 },
+			                                /* in the intro and the opening sweep, the game skips its
+			                                 * objects' update (0x0800A45C: beq 0x0800A4C0) and moves
+			                                 * the sprites it had with the view; a copy goes to
+			                                 * 0x0800A4A4 instead, its sprites placed for its own view
+			                                 * (0x08029C7C) and nothing else run: beq 0x0800A4A4 */
+			                                { 0x0800A45C, 0xD022 } } } },
 		},
 		/* the title (A for English at the language menu of a game with no
 		 * save; with one, A only skips some of the intro): the name (BG1)
@@ -14222,12 +14465,14 @@ static const MapProfile profiles[] = {
 		/* Mega Man Battle Network (USA; Europe and Japan, Battle Network
 		 * Rockman EXE: variants). Walking about, the PET's MegaMan
 		 * screen: see mmbn_compose (MMBN-2), kept through battles
-		 * (MMBN-4); on the net the area's map (MMBN-6) */
+		 * (MMBN-4); on the net the area's map (MMBN-6); choosing chips,
+		 * the chip's description (MMBN-7) */
 		.codes = { "AREE" },
 		.title = "Mega Man Battle Network",
 		.compose = mmbn_compose,
-		/* on the net, the area's map (MMBN-6) */
-		.liveView = mmbn_live_view,
+		/* choosing chips, the chip's description (MMBN-7); on the net,
+		 * the area's map (MMBN-6) */
+		.liveView = mmbn1_live_view,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		/* walking about (scenes too: START opens nothing there, the last
@@ -14251,7 +14496,7 @@ static const MapProfile profiles[] = {
 		.codes = { "AE2E" },
 		.title = "Mega Man Battle Network 2",
 		.compose = mmbn2_compose,
-		.liveView = mmbn_live_view,
+		.liveView = mmbn2_live_view, /* (and the chip's description, MMBN2-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		/* walking about (scenes too: START opens nothing there, the last
@@ -14276,7 +14521,7 @@ static const MapProfile profiles[] = {
 		.codes = { "A3XE" },
 		.title = "Mega Man Battle Network 3",
 		.compose = mmbn3_compose,
-		.liveView = mmbn_live_view,
+		.liveView = mmbn3_live_view, /* (and the chip's description, MMBN3-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		/* walking about (scenes too: START opens nothing there, the last
@@ -14304,7 +14549,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn4_compose,
 		.virt = mmbn4_virt,
 		/* on the net, the area's map (MMBN4-6) */
-		.liveView = mmbn4_live_view,
+		.liveView = mmbn4_desc_live_view, /* (and the chip's description, MMBN4-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		/* walking about (scenes too: START opens nothing there, the last

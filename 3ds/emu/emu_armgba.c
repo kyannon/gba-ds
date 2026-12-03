@@ -2246,6 +2246,13 @@ uint16_t emu_io16(Emu* e, uint32_t offset) {
 	return AC(e)->gba->io[(offset & 0x3FE) >> 1];
 }
 
+/* As mGBA's GBAIOWrite (src/emu.c): through the bus's I/O store, so the
+ * register's side effects happen (a background's offset reaches the renderer). */
+void emu_io_write16(Emu* e, uint32_t offset, uint16_t value) {
+	int cycles = 0;
+	memoryStore16(AC(e)->gba, 0x04000000u | (offset & 0x3FE), value, &cycles);
+}
+
 const uint16_t* emu_vram(Emu* e) {
 	return (const uint16_t*) AC(e)->gba->vram;
 }
