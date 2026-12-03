@@ -133,6 +133,8 @@ static const KnownDump knownDumps[] = {
 	{ "AGSI", 0xf3128812, true, false, "Golden Sun (Italy)" },
 	{ "AGSJ", 0xfb96d9de, true, false, "Ougon no Taiyou - Hirakareshi Fuuin (Japan)" },
 	{ "AGSS", 0xc63008d6, true, false, "Golden Sun (Spain)" },
+	{ "AKRJ", 0x8a6a900b, true, false, "Kurukuru Kururin (Japan)" },
+	{ "AKRP", 0xc4dab956, true, false, "Kurukuru Kururin (Europe)" },
 	{ "ALDE", 0x139e95bd, true, false, "Lady Sia (USA) (En,Fr,De,Es,It,Nl)" },
 	{ "ALDP", 0x958097d2, true, false, "Lady Sia (Europe) (En,Fr,De,Es,It,Nl)" },
 	{ "ALFE", 0x204142e1, true, false, "Dragon Ball Z - The Legacy of Goku II (USA)" },

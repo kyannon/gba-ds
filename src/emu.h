@@ -142,8 +142,9 @@ void emu_frame_blind(Emu* e, uint32_t keys);
  * emu_frame, with what the HUD split carries from one frame to the next as
  * it was before it (a one-frame grab asked for, done into a buffer of its
  * own and still asked for; whether one was done; the band's last rows and
- * the layers' settings outside it), and Emu.frames too, so the next frame
- * run with emu_frame sees what it would have without this one. */
+ * the layers' settings outside it; emu_hud_bg's still choice and what it
+ * holds), and Emu.frames too, so the next frame run with emu_frame sees what
+ * it would have without this one. */
 void emu_frame_aside(Emu* e, uint32_t keys);
 /* the cartridge has a sun sensor (Boktai) */
 /* background work on the caller's thread (map captures, logo extraction, the
@@ -328,6 +329,34 @@ const uint32_t* emu_wide_compose(const uint32_t* centre);
  * open; emu_hud_clear where there's nothing). Can be called again while on
  * to change what moves. Renders nothing extra while off. */
 bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int nObjs, uint32_t* hud);
+/* While split (call after emu_hud_split): one block of the scenery, a BG
+ * layer among `layers` (bit n: BGn), laid still across buf (GBA_W x GBA_H,
+ * emu_hud_clear where it's see-through) by a third renderer, which leaves the
+ * game's picture as it is. The block is the whole 16 x 16 square of a
+ * pattern the layer repeats every 16 tiles (front to back); none: the
+ * backdrop colour alone. layers 0: off. Text BGs of 32 x 32 tiles. */
+void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf);
+/* emu_hud_bg has drawn a frame since it was turned on */
+bool emu_hud_bg_drawn(void);
+/* 1 a block, 0 the backdrop (none repeats), -1 no scenery on screen (a level restarting) */
+int emu_hud_bg_still(void);
+/* false: the still picture is picked afresh each frame (as a level opens); true: the one picked is kept */
+void emu_hud_bg_still_hold(bool hold);
+/* An area's own block for the still picture: the layers to take it from (0: emu_hud_bg's) and the block, w x h
+ * tiles given by blk (its entries, row by row), taken once the layer draws all of its tiles; with colours, the
+ * block's palette bank colourBank always those 16 colours (one set of a bank the game cycles: the same picture
+ * whenever it is taken) */
+typedef struct {
+	unsigned layers;
+	uint8_t w, h;
+	const uint16_t* blk;
+	uint8_t colourBank;
+	const uint16_t* colours;
+} StillPick;
+/* the area's own block, as each frame starts (NULL: none) */
+void emu_hud_bg_still_pick(const StillPick* pick);
+/* the game's own backdrop colour (palette entry 0), as the pictures have it, low 24 bits; while split */
+uint32_t emu_backdrop(void);
 /* The HUD picture's 'no pixel here' colour (the parts of the screen the
  * HUD doesn't cover), low 24 bits: compare with (pixel & 0xFFFFFF). */
 uint32_t emu_hud_clear(void);
