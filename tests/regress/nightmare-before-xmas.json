@@ -1068,6 +1068,476 @@
    ]
   },
   {
+   "id": "nbc-us-lab",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-lab.ss",
+   "desc": "Dr. Finkelstein's Lab: its map, its own banner and backdrop (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-graveyard",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-graveyard.ss",
+   "desc": "the Graveyard: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-patch",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-patch.ss",
+   "desc": "the Pumpkin Patch: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-oogie",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-oogie.ss",
+   "desc": "Oogie's Lair, its purple hills: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-lab",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-lab.ss",
+   "desc": "Japan, Dr. Finkelstein's Lab: its map with the Japanese name (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-graveyard",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-graveyard.ss",
+   "desc": "Japan, the Graveyard: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-patch",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-patch.ss",
+   "desc": "Japan, the Pumpkin Patch: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-treehouse",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-treehouse.ss",
+   "desc": "Japan, the Tree House (Oogie's Lair): its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-oogie-talk",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-oogie.ss",
+   "desc": "Oogie's Lair's map, then a conversation there: the map stays (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/us-oogie-talk.ss"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "talk": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the map from before the conversation stays",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-tunnel",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-tunnel.ss",
+   "desc": "the Graveyard's tunnel stage, loaded straight: the logo (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-into-tunnel",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-graveyard.ss",
+   "desc": "the Graveyard's map, the talk at the coffin, then the tunnel stage: the map through the talk, the logo in the tunnel (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-4",
+    "NBC-6"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/us-coffin-talk.ss"
+    ],
+    [
+     301,
+     "B+RIGHT"
+    ],
+    [
+     331,
+     "LEFT"
+    ],
+    [
+     361,
+     "B+RIGHT"
+    ],
+    [
+     391,
+     "B"
+    ],
+    [
+     421,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "talk": 310,
+    "tunnel": 800
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the map stays through the talk",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo in the tunnel",
+     "type": "uniform",
+     "shot": "tunnel",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
    "id": "nbc-logo-bnce",
    "kind": "logo",
    "rom": "BNCE",
