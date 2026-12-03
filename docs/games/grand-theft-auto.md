@@ -21,7 +21,8 @@ Asked what the game would have put on a second GBA screen: Grand Theft Auto Adva
 
 - **The HUD moves over, the minimap twice as big (Philosophy 1 and 2; the 2x an exception, 6).** The owner asked for the minimap at twice its size at the top left, and the rest of the top right at the bottom right (Dec 2, 2026). The minimap is a map, read at a glance, with room to grow on a screen of its own, as Car Battler Joe's radar, Final Fantasy VI Advance's minimap and Mario Kart's course map are. Its arrow is "a map's own marker of where you are", and stays.
 - **The cluster moved to the bottom right (Philosophy 4: a block of the game's own HUD moved into a free spot)**, at its own size, so it sits clear of the bigger map.
-- **What you react to stays on the game screen (Philosophy 2).** The game's messages (a mission's instructions, a character's lines with their portrait) and the area's name as you enter it are on the same layer as the HUD, but they stay where the action is: nothing is split across the screens or shown on both.
+- **What you react to stays on the game screen (Philosophy 2).** The game's messages (a mission's instructions, a character's lines with their portrait) are on the same layer as the HUD, but they stay where the action is: nothing is split across the screens or shown on both.
+- **The area's name goes to the second screen's top right** (the owner's request, Dec 3, 2026). The name of the district you've just entered ("PORTLAND BEACH") is a status line, like the money, not something to react to; on the second screen it sits in the free corner beside the bigger minimap, at its own size (Philosophy 4: a piece of the game's own HUD moved into a free spot).
 - **No logo under the live HUD**, as Car Battler Joe's battles (the owner's choice there; asked again for this game in the plan of Dec 3, 2026).
 - **Anywhere the HUD isn't drawn, the logo (Philosophy 2: "when there's nothing useful, say so plainly").** The owner asked for logo-only there.
 
@@ -35,9 +36,11 @@ Asked what the game would have put on a second GBA screen: Grand Theft Auto Adva
 
 **GTA-4. The city: the cluster at the bottom right.** With it, the rest of the top-right HUD (the mission's timer or, in a car, the speed; the money; the armor, when you have some, and the health; the six wanted stars; the weapon box) leaves the game screen and is on the second screen at its own size, its right edge and bottom 8 pixels from the screen's (its right edge where the game has it). It grows to the left as the game's does (the armor before the health).
 
-**GTA-5. Messages and the area's name stay on the game screen.** The game's messages (a mission's instructions; a character's line with their portrait at the bottom left) and the area's name at the bottom right ("CHINATOWN") stay on the game screen as drawn, never on the second screen. Everything below the HUD's top 60 rows on its layer stays.
+**GTA-5. Messages stay on the game screen.** The game's messages (a mission's instructions; a character's line with their portrait at the bottom left) stay on the game screen as drawn, never on the second screen: everything on the HUD's layer from row 60 to row 143 stays.
 
-**GTA-6. The game screen.** In the city only the minimap with its markers, the cluster and the weapon box leave the game screen; the street, the cars, the people, the blue arrow over a mission's car, messages and the area's name are as the game draws them. Elsewhere the game screen is untouched.
+**GTA-6. The game screen.** In the city only the minimap with its markers, the cluster, the weapon box and the area's name leave the game screen; the street, the cars, the people, the blue arrow over a mission's car and messages are as the game draws them. Elsewhere the game screen is untouched.
+
+**GTA-7. The area's name at the top right of the second screen.** The name of the area you enter ("CHINATOWN", "PORTLAND BEACH"), which the game writes at the bottom right (rows 144-151, its right edge at 230), leaves the game screen and is on the second screen at its own size for as long as the game shows it, its right edge with the cluster's (231) and its top 8 pixels down (the minimap's top). *Changed Dec 3, 2026 (the owner's request): it stayed on the game screen before.*
 
 ## Addresses
 
@@ -53,17 +56,17 @@ Both releases (the same layout; checked on each):
 
 - **Driving at speed**: the speed's figures at the timer's place are the same piece (GTA-4); the cases have a car standing still ("0 MPH") with a message up. A moving car hasn't been reached (the first mission's pursuer keeps pulling Mike out).
 - **Later missions, side missions (vigilante and the rest), Busted, a mission passed, saving at a safehouse and the credits**: not reached. A side mission's extra counter in the top right would move with the cluster; one elsewhere on BG1 below row 60 would stay on the game screen.
-- **A message long enough to reach above row 60** would have its top lines on the second screen with the cluster; none seen.
+- **A message long enough to reach above row 60, or down to row 144** would have its top lines on the second screen with the cluster, or its last line at the top right where the area's names go; none seen (messages seen: rows 112-143, at most four lines).
 
 ## For the merge
 
 Changelog line (New games):
 
-- **Grand Theft Auto Advance** (USA and Europe): in the city, the round minimap moves to the second screen at twice its size, at the top left, and the timer or speed, money, armor, health, wanted stars and weapon move to its bottom right; the game's messages and the area's name stay on the game screen. Everywhere else (the title, conversations, the pause menu, Wasted) the logo. Not yet tried: later missions, side missions, Busted and saving.
+- **Grand Theft Auto Advance** (USA and Europe): in the city, the round minimap moves to the second screen at twice its size, at the top left, and the timer or speed, money, armor, health, wanted stars and weapon move to its bottom right; the name of the area you're in shows at the top right; the game's messages stay on the game screen. Everywhere else (the title, conversations, the pause menu, Wasted) the logo. Not yet tried: later missions, side missions, Busted and saving.
 
 Wiki (`wiki/Supported-games.md`), table row:
 
-| Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon and the timer or speed | |
+| Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 
 Section:
 
@@ -72,7 +75,8 @@ Section:
 The USA and European releases.
 
 - **In the city**, on foot or in a car, the HUD moves to the second screen: the round minimap at twice its size at the top left, with the arrow that is you and the mission's targets (one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page), and the rest of the HUD at the bottom right at its own size: the mission's timer or the car's speed, the money, armor and health, the wanted stars and the weapon. The street on the game screen is clear of them.
-- The game's messages, the characters' portraits and the area's name stay on the game screen.
+- The name of the area you've just entered shows at the second screen's top right.
+- The game's messages and the characters' portraits stay on the game screen.
 - Everywhere else (the title, its menus, a mission's conversations, the pause menu, Wasted) the second screen shows the logo: the title's lettering.
 - Known: later missions, side missions, Busted, saving and the credits haven't been tried yet.
 

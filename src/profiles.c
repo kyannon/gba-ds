@@ -11734,8 +11734,9 @@ static const LogoFor ppLogos[] = {
  * docs/games/grand-theft-auto.md. Logo-only but for the city: while the game draws its HUD, BG1
  * (the minimap, the cluster at the top right, the area's name, the game's messages) and the HUD's
  * sprites (the minimap's markers, the weapon box) are split off (hud): the minimap goes to the
- * second screen twice as big at the top left (GTA-3), the cluster to its bottom right (GTA-4), and
- * everything on BG1 below row 60 back onto the game screen (GTA-5). USA and Europe share it all.
+ * second screen twice as big at the top left (GTA-3), the cluster to its bottom right (GTA-4), the
+ * area's name (rows 144-151) to the top right (GTA-7), and the messages (BG1's rows 60-143) back onto
+ * the game screen (GTA-5). USA and Europe share it all.
  *   DISPCNT     0x1741 in the city (mode 1, BG1 on); the pause menu and the Wasted / Busted cards
  *               0x0101 (BG0 alone), the title 0x0B00 and conversations 0x0F00 (mode 0)
  *   BG1CNT      0x1308 in the city: map at 0x06009800 (screen 0x13), tiles at 0x06008000
@@ -15187,8 +15188,11 @@ static const MapProfile profiles[] = {
 				/* the cluster (timer or speed, money, armor and health, stars, weapon box) to the
 				 * bottom right, 8 pixels in (GTA-4) */
 				{ 64, 0, 239, 59, 'R', 231, 'B', 151 },
-				/* messages, portraits' lines and the area's name back onto the game screen (GTA-5) */
-				{ 0, 60, 239, 159, 0, 0, 0, 0, true },
+				/* the area's name (rows 144-151, right-aligned at 230) to the top right, 8 pixels down
+				 * (GTA-7); before the messages' move below, which would take it back */
+				{ 0, 144, 239, 159, 'R', 231, 'T', 8 },
+				/* messages and portraits' lines (rows 60-143) back onto the game screen (GTA-5) */
+				{ 0, 60, 239, 143, 0, 0, 0, 0, true },
 			},
 			.black = true,
 		},
