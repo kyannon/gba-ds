@@ -1085,7 +1085,7 @@
    "id": "eon-us-l1-rappel",
    "rom": "BJBE",
    "state": "007-everything-or-nothing/us-l1-rappel.ss",
-   "desc": "From the device (Dec 3, 2026): the escape across the bridge and down the building on the rope (the owner's keys): the HUD and the objectives throughout",
+   "desc": "From the device (Dec 3, 2026, the rope on both screens): the escape across the bridge and down the building on the rope (the owner's keys): the HUD and the objectives throughout, the rope whole on the game screen and none of it on the second (its 16x16 palette-3 pieces aren't the HUD's)",
    "rules": [
     "EON-2",
     "EON-6"

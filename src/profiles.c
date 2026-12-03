@@ -14659,8 +14659,12 @@ static const MapProfile profiles[] = {
 			/* START's menu and its pages: the last HUD picture (EON-5) */
 			.keep = { { EON_V_KEEP, 0xFF, 1, 4 } },
 			/* the HUD: the priority-0 sprites, all with their tops in rows
-			 * -8 to 36 (Bond, enemies, shots: priority 1 and below) */
-			.objs = { { -64, -32, 239, 48, 0, 1023, 0 } },
+			 * -8 to 36 (Bond, enemies, shots: priority 1 and below); but
+			 * not the rope Bond rappels on, priority 0 too: 16x16 pieces in
+			 * palette 3, where the HUD's are all 8x8 (its tile number
+			 * changes: 96, 37) (EON-2, from the device) */
+			.objs = { { -64, -32, 239, 48, 0, 1023, 0, 0xFFFFu & ~(1u << 3) },
+			          { -64, -32, 239, 48, 0, 1023, 0, 1u << 3, 0, 1u << 0 } },
 			/* the page (the map picture) behind it; black without one */
 			.mapBelow = true,
 			.black = true,
