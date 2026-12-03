@@ -44,6 +44,8 @@ The SHA-256 code (`src/sha256.c`) is GBA DS's own.
 |---|---|---|
 | **libretro-database's cheat files** (`.cht`), fetched unchanged into `cheats/libretro/` only when you choose **Download cheats from libretro** in a game's Cheats list; GBA DS's list of which file is for which game (`cheats-index/gba.txt`) is made from them and from No-Intro's Game Boy Advance list in the same database. The cheats were gathered by libretro's contributors | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [libretro/libretro-database](https://github.com/libretro/libretro-database) (`cht/Nintendo - Game Boy Advance`) |
 
+The list of official dumps on the Supported games page (`dat/gba-ds-supported.dat`), and the one GBA DS checks a ROM against, are No-Intro's data ([datomatic.no-intro.org](https://datomatic.no-intro.org)), taken from [libretro-database](https://github.com/libretro/libretro-database)'s copy (`metadat/no-intro`).
+
 GBA DS's widescreen patches, also downloaded on request, are GBA DS's own.
 
 ## Linux on the AYN Thor (Armada)
