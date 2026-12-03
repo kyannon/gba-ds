@@ -1049,10 +1049,11 @@
    "id": "mmbn4-us-into-battle",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-acdc-primed.ss",
-   "desc": "ACDC Area with the steps toward a random battle set high (by memory): walking, the area's map; then the battle's custom screen, with the status taken while he walked on the second screen",
+   "desc": "ACDC Area with the steps toward a random battle set high (by memory): walking, the area's map; then the battle's custom screen, with the status taken while he walked on the second screen (its custom screen: the chip's description; OK picked to fight, the status)",
    "rules": [
     "MMBN4-4",
-    "MMBN4-6"
+    "MMBN4-6",
+    "MMBN4-7"
    ],
    "input": [
     [
@@ -1218,11 +1219,28 @@
     [
      610,
      "-"
+    ],
+    [
+     710,
+     "START"
+    ],
+    [
+     714,
+     "-"
+    ],
+    [
+     730,
+     "A"
+    ],
+    [
+     734,
+     "-"
     ]
    ],
    "shots": {
     "walking": 90,
-    "battle": 700
+    "custom": 700,
+    "battle": 850
    },
    "checks": [
     {
@@ -1336,6 +1354,54 @@
      "what": "ACDC Area mapped",
      "type": "log",
      "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -1343,19 +1409,22 @@
    "id": "mmbn4-us-battle-custom",
    "rom": "B4WE",
    "state": "mega-man-battle-network-4/us-battle-custom.ss",
-   "desc": "a state loaded in a battle (the custom screen): no status taken before it, the logo",
+   "desc": "a state loaded in a battle's custom screen: the chip's description, the next chip's after RIGHT; OK, and the logo while fighting (no status taken before it)",
    "rules": [
-    "MMBN4-4"
+    "MMBN4-4",
+    "MMBN4-7"
    ],
    "shots": {
-    "custom": 60
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
    },
    "checks": [
     {
      "rule": "MMBN4-4",
-     "what": "the logo",
+     "what": "fighting: the logo",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "fighting",
      "screen": "second",
      "rect": [
       48,
@@ -1370,7 +1439,106 @@
      "what": "nothing taken",
      "type": "no_log",
      "match": "map updated"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
     }
+   ],
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
    ]
   },
   {

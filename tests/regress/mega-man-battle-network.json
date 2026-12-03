@@ -1734,6 +1734,54 @@
     "MMBN-1"
    ],
    "checks": []
+  },
+  {
+   "id": "mmbn-jp-chip-description",
+   "rom": "AREJ",
+   "state": "mega-man-battle-network/jp-battle-custom.ss",
+   "desc": "Japan, a random battle's custom screen (walked into from the net): the custom screen with the chip's description, in the middle",
+   "rules": [
+    "MMBN-7"
+   ],
+   "shots": {
+    "custom": 30
+   },
+   "checks": [
+    {
+     "rule": "MMBN-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "black to its left",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      268,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "black to its right",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      756,
+      64,
+      991,
+      703
+     ],
+     "color": "000000"
+    }
+   ]
   }
  ]
 }
