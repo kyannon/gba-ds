@@ -186,6 +186,7 @@ FIXES = {
 	"6f84e216": ("007-everything-or-nothing", "RAM", "WRONGVAR"),  # device, Dec 3: the "mission loaded" bit was a level-1 object in EWRAM (other values in the Cairo Casino)
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
+	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
