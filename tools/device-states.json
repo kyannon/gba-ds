@@ -1614,6 +1614,25 @@
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
+  },
+  "nightmare-before-xmas": {
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-first-room.ss", "The first room of Halloween Town Square: within a second, the area's map, \"Halloween Town Square\" on its banner, Jack's head (full size) on the bottom-left room (NBC-2)"],
+    "2": ["us-square.ss", "The square with the fountain: the map, the head on the room Jack is in (NBC-2)"],
+    "3": ["us-before-door.ss", "By a green door: walk right through the room's edge: the map follows, the head on the next room, about a second after (NBC-2)"],
+    "4": ["us-talk.ss", "A conversation, loaded straight: the logo until it ends. Load slot 2 first, wait for the map, then this: the map stays (NBC-4)"],
+    "5": ["us-steps.ss", "Press SELECT: the logo while the game shows its map; B: the map back as it closes. The same with START (NBC-5)"],
+    "6": ["us-last-blow.ss", "Jack's last blow (health set to 1, then hit): the logo, through the Game Over screen; Continue: the map again in the first room (NBC-6)"],
+    "7": ["us-minigame.ss", "Bone Breaker (minigames unlocked with the cheat byte): the logo (NBC-6)"],
+    "8": ["us-title-menu.ss", "The title's menu: the logo, the orange lettering with THE PUMPKIN KING bar, no moon or Press Start (NBC-1, NBC-6)"],
+    "9": ["us-story.ss", "The story's pictures: the logo; press START: the first room, then the map (NBC-6, NBC-2)"]
+   },
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)": {
+    "1": ["jp-first-room.ss", "The first room: the map with its Japanese name on the banner, the head on the bottom-left room (NBC-2)"],
+    "2": ["jp-square.ss", "The next room: the map; press SELECT: the logo while the game's map is up, the map back after B (NBC-2, NBC-5)"],
+    "3": ["jp-talk.ss", "A conversation, loaded straight: the logo. Load slot 2 first, then this: the map stays (NBC-4)"],
+    "4": ["jp-title.ss", "The title: the logo, the white lettering with the katakana under it (NBC-1, NBC-6)"]
+   }
   }
  }
 }

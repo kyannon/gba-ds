@@ -84,6 +84,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Mega Man Battle Network 4: Red Sun and Blue Moon (Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan)](mega-man-battle-network-4.md) | MMBN4 | `B4WE` + 5 |
 | [Car Battler Joe (Gekitou! Car Battler Go!! in Japan)](car-battler-joe.md) | CBJ | `ACBE` + 1 |
 | [Kurukuru Kururin](kurukuru-kururin.md) | KKK | `AKRP` + 1 |
+| [The Nightmare Before Christmas: The Pumpkin King](nightmare-before-xmas.md) | NBC | `BNCE` + 1 |
 
 ## General rules
 

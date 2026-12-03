@@ -348,6 +348,8 @@ static const KnownDump knownDumps[] = {
 	{ "BMXJ", 0x44b79e2b, true, false, "Metroid - Zero Mission (Japan)" },
 	{ "BMXP", 0x3ab66d36, false, false, "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It) (Virtual Console)" },
 	{ "BMXP", 0xf1d92e63, true, false, "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)" },
+	{ "BNCE", 0x3c247c14, true, false, "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)" },
+	{ "BNCJ", 0x9f16857d, true, false, "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)" },
 	{ "BPED", 0x34c9df89, true, false, "Pokemon - Smaragd-Edition (Germany)" },
 	{ "BPEE", 0x1f1c08fb, true, false, "Pokemon - Emerald Version (USA, Europe)" },
 	{ "BPEF", 0xa3fdccb1, true, false, "Pokemon - Version Emeraude (France)" },
