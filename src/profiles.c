@@ -6606,18 +6606,19 @@ static const char* sm3_status_page(Emu* s, uint32_t* out, int w, int h) {
  * (the 100-point cards blink red and green), drawn again with the BG
  * layers alone (the panel, cards, bar and the map's scenery; Yoshi, the
  * levels' markers and the hand are sprites), the #1 box painted over. The
- * same world and scores as last time: the same picture, without the 5
- * seconds of turning cards. */
+ * same world and scores as last time in this game: the same picture,
+ * without the 5 seconds of turning cards (sm3Have, reset by
+ * composers_forget: another release's page differs). */
+static uint8_t sm3LastKey[SM3_SCORES_LEN + 1];
+static uint32_t sm3LastPage[GBA_W * GBA_H];
+static bool sm3Have;
 static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
-	static uint8_t lastKey[SM3_SCORES_LEN + 1];
-	static uint32_t lastPage[GBA_W * GBA_H];
-	static bool have;
 	uint8_t key[SM3_SCORES_LEN + 1];
 	key[0] = emu_read8(s, SM3_WORLD);
 	for (int i = 0; i < SM3_SCORES_LEN; ++i) key[i + 1] = emu_read8(s, SM3_SCORES + i);
 	bool cw = w == GBA_W && h == GBA_H;
-	if (have && cw && !memcmp(key, lastKey, sizeof(key))) {
-		memcpy(out, lastPage, sizeof(lastPage));
+	if (sm3Have && cw && !memcmp(key, sm3LastKey, sizeof(key))) {
+		memcpy(out, sm3LastPage, sizeof(sm3LastPage));
 		return NULL;
 	}
 	if (!sm3_bar(s->fb)) {
@@ -6643,7 +6644,7 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 	}
 	int bestGreen = -1;
 	for (int f = 0; f < 64; ++f) {
-		emu_state_save(s, st);
+		if (!emu_state_save(s, st)) break;
 		emu_frame(s, 0);
 		if (!sm3_bar(s->fb)) break;
 		int g = sm3_green(s->fb);
@@ -6669,9 +6670,9 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 		}
 	}
 	if (cw && !emu_cancelled(s)) {
-		memcpy(lastPage, out, sizeof(lastPage));
-		memcpy(lastKey, key, sizeof(key));
-		have = true;
+		memcpy(sm3LastPage, out, sizeof(sm3LastPage));
+		memcpy(sm3LastKey, key, sizeof(key));
+		sm3Have = true;
 	}
 	return NULL;
 }
@@ -6748,19 +6749,16 @@ static bool er_wait(Emu* s, int screen, int max) {
 	return er_on(s, screen);
 }
 
-/* runs frames until the picture has held still for `need` (past a slide
- * or a fade): 12 for the Party screen (its cards come in two steps, ~8
- * frames apart), 4 for the map (Eragon's figure steps in place every 6),
- * and not dark (the black between the field and the map); false if it
- * hasn't within max */
+/* runs frames until the picture, not dark (the black between the field and
+ * the map), has stayed the same for `need` frames after the first (past a
+ * slide or a fade): 12 for the Party screen (its cards come in two steps,
+ * ~8 frames apart), 4 for the map (Eragon's figure steps in place every 6);
+ * false if it hasn't within max */
 static bool er_settle(Emu* s, int need, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
-		still = f && !memcmp(prev, s->fb, sizeof(prev)) && !sn_dark(s->fb) ? still + 1 : 0;
-		if (still >= need) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		if (held_still(s, !sn_dark(s->fb), &still, need + 1)) return true;
 	}
 	return false;
 }
@@ -6849,9 +6847,9 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * Japanese release and the English translations:
  *   M3_MODE   0 walking about, 1 a text box (and scenes, and the story's own
  *             battles), 6 / 7 between rooms, 8 an enemy met (the swirl), 9 a
- *             battle (to the end of its results), 0x0A one
- *             of START's screens (Goods, Equip, PSI, Status), 0x0D the area
- *             map (R), 0x0E START's menu, 0x0F the unused debug menu
+ *             battle (to the end of its results), 0x0A one of START's
+ *             screens (Goods, Equip, PSI, Status), 0x0D the area map (R),
+ *             0x0E START's menu, 0x0F the unused debug menu
  *   M3_MAP    (half) the area (the debug menu's map number); 0 on the title,
  *             the file screens and before, and on START's screens
  *   M3_ICON   START's menu: its icon (0 Goods, 1 Equip, 2 PSI, 3 Status,
@@ -6936,18 +6934,15 @@ static int m3_marks(Emu* s) {
 	return n;
 }
 
-/* the Status faded in (its window's white left edge, x 3) and still */
+/* the Status faded in (its window's white left edge, x 3) and the same in
+ * 4 looks, 4 frames apart */
 static bool m3_settle(Emu* s) {
-	static uint32_t last[GBA_W * GBA_H];
 	int still = 0;
-	memset(last, 0, sizeof(last));
-	for (int f = 0; f < 120 && still < 3; ++f) {
+	for (int f = 0; f < 120; ++f) {
 		aw_run(s, 0, 4);
-		bool lit = (s->fb[140 * GBA_W + 3] & 0xFFFFFF) == 0xFFFFFF;
-		still = lit && !memcmp(last, s->fb, sizeof(last)) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		if (held_still(s, (s->fb[140 * GBA_W + 3] & 0xFFFFFF) == 0xFFFFFF, &still, 4)) return true;
 	}
-	return still >= 3;
+	return false;
 }
 
 static void m3_put(const uint32_t* src, uint32_t* dst, int w, int h) {
@@ -6967,14 +6962,17 @@ static void m3_no_help(uint32_t* px, int w) {
 	}
 }
 
-/* the last first view found a map: the Status is then the toggle's other view (GEN-14) */
+/* the last first view found a map: the Status is then the toggle's other
+ * view (GEN-14); reset by composers_forget */
 static volatile bool m3HasMap;
+/* the pages MOTHER 3's and MOTHER's composers take (one game at a time) */
+static uint32_t m3Page[M3_PAGES][GBA_W * GBA_H];
 static bool m3_alt_here(Emu* live) {
 	(void) live;
 	return m3HasMap;
 }
 static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[M3_PAGES][GBA_W * GBA_H];
+	uint32_t (*page)[GBA_W * GBA_H] = m3Page;
 	int max = *nOut < M3_PAGES ? *nOut : M3_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a party member (M3-3) */
@@ -7085,6 +7083,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 #define M1_AREA 0x030007F8
 #define M1_MUSIC 0x03000798
 #define M1_PAGES 8
+_Static_assert(M1_PAGES <= M3_PAGES, "MOTHER's pages go in MOTHER 3's buffer");
 #define M1_V_LOGO 0xF00000E0 /* not in the game yet (the title, its file screen), or a battle */
 #define M1_TILE_CORNER 0xF0DB
 #define M1_TILE_EDGE 0xF0DC
@@ -7223,7 +7222,7 @@ static bool m1_still(Emu* s, int n) {
 }
 
 static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[M1_PAGES][GBA_W * GBA_H];
+	uint32_t (*page)[GBA_W * GBA_H] = m3Page; /* (MOTHER 3's: M1_PAGES fits) */
 	int max = *nOut < M1_PAGES ? *nOut : M1_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a party member (M12-5) */
@@ -15786,6 +15785,9 @@ static void composers_forget(void) {
 	ftPages = ftAge = 0, ftKey = 0;
 	/* Tactics Ogre */
 	toNoAimsAt = 0, toStale = 0, toLastWorld = 0, toWasWorld = 0, toAfterEnemy = 0;
+	/* Super Mario Advance 3's last score page; MOTHER 3's map found */
+	sm3Have = false;
+	m3HasMap = false;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
