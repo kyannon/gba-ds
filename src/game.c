@@ -4089,7 +4089,7 @@ static bool sun_tap(int s, int x, int y) {
 
 static void save_thumbs(void) {
 	/* the picture as the game screen shows it (GB-13): a Game Boy game's own size or border too */
-	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom((void*) game_tex_px(emu.fb), game_tex_w(), game_tex_h(), 32, game_tex_pitch(), SDL_PIXELFORMAT_XBGR8888);
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom((void*) game_tex_px(emu_fb(&emu)), game_tex_w(), game_tex_h(), 32, game_tex_pitch(), SDL_PIXELFORMAT_XBGR8888);
 	if (s) {
 		SDL_SaveBMP(s, gp.thumb);
 		SDL_FreeSurface(s);
@@ -4117,7 +4117,7 @@ static void state_thumbnail(const char* path) {
 	int w = game_tex_w(), h = game_tex_h(), pitch = game_tex_pitch();
 	uint8_t* px = malloc((size_t) w * h * 4);
 	if (!px) return;
-	const uint8_t* src = (const uint8_t*) game_tex_px(emu.fb);
+	const uint8_t* src = (const uint8_t*) game_tex_px(emu_fb(&emu));
 	for (int y = 0; y < h; ++y) memcpy(px + (size_t) y * w * 4, src + (size_t) y * pitch, (size_t) w * 4); /* (bytes R, G, B, X) */
 	for (size_t i = 0; i < (size_t) w * h; ++i) px[i * 4 + 3] = 255;
 	char png[1100], tmp[1110];
@@ -5389,7 +5389,7 @@ static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
 	 * (frames go only where the game is shown; the menu uploads none) */
 	if (emu.fb) {
-		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu.fb), game_tex_pitch());
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu_fb(&emu)), game_tex_pitch());
 	}
 	if (nScreens < 2) {
 		singleShowsMap = !singleShowsMap;
@@ -5806,7 +5806,7 @@ static void setting_applied(const Setting* st) {
 	} else if (!strcmp(k, "swap")) {
 		if (ui_one_display()) ui_layout(); /* (which end the game is at) */
 		if (emu.fb) {
-			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu.fb), game_tex_pitch());
+			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu_fb(&emu)), game_tex_pitch());
 		}
 	} else if (!strcmp(k, "single_layout") || !strcmp(k, "single_size") || !strcmp(k, "pad_cover")) {
 		ui_layout(); /* (the screens are cut again from the window) */
@@ -6233,7 +6233,7 @@ static void rebuild_textures(void) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	ss_textures();
-	if (emu.fb) for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu.fb), game_tex_pitch());
+	if (emu.fb) for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], game_tex_px(emu_fb(&emu)), game_tex_pitch());
 	if (sec.mapShownIdx >= 0) {
 		int idx = sec.mapShownIdx;
 		sec.overDirty = true;
@@ -7786,22 +7786,35 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		double drawCpu0 = thread_cpu_ms();
 		/* frame buffer: start the next frame now; this one is drawn from a copy */
 		const uint32_t* shownFb = emu.fb;
+		/* (the 3DS's raw_picture has rows 256 words apart: every picture made from it has rows of GBA_W) */
+		int shownPitch = emu_pitch(&emu);
+		if (shownPitch != GBA_W && (emu_wide_active() || emu_gb_border(&emu) || gb_native())) shownFb = emu_fb(&emu), shownPitch = GBA_W;
 		/* (Pokemon Pinball's tall view always: two copies of the game beside
 		 * it only keep full speed with the frame emulated alongside the drawing) */
 		if ((cfg->frameBuffer || tallProf || sec.climbProf) && !ff && !rewinding) {
-			memcpy(aheadFb, emu.fb, sizeof(aheadFb));
-			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb;
+			emu_fb_copy(&emu, aheadFb);
+			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb, shownPitch = GBA_W;
 		}
-		if (hud.mirrorOn && hud.mirrorHave) shownFb = hud.mirrorHeld; /* (hud.mirror: the picture from before) */
-		if (tallLive) shownFb = cfg->swap ? tallBot : tallTop; /* (profile.tall: the table's upper half on the top screen) */
-		if (ghost_mode() != GH_OFF) shownFb = ghost_frame(shownFb, ghost_mode());
-		if (dots_on()) shownFb = dots_filter(shownFb);
+		if (hud.mirrorOn && hud.mirrorHave) shownFb = hud.mirrorHeld, shownPitch = GBA_W; /* (hud.mirror: the picture from before) */
+		if (tallLive) shownFb = cfg->swap ? tallBot : tallTop, shownPitch = GBA_W; /* (profile.tall: the table's upper half on the top screen) */
+		if (ghost_mode() != GH_OFF) shownFb = ghost_frame(shownPitch == GBA_W ? shownFb : emu_fb(&emu), ghost_mode()), shownPitch = GBA_W;
+		if (dots_on()) shownFb = dots_filter(shownPitch == GBA_W ? shownFb : emu_fb(&emu)), shownPitch = GBA_W;
+#ifdef __3DS__
+		/* (the twin's rows the HUD's pieces were put on: written back before the GPU reads it) */
+		for (unsigned bands = emu.fbGpu ? emu.fbGpuDirty : 0; bands; bands &= bands - 1) {
+			host_flush_data(emu.fbGpu + __builtin_ctz(bands) * 8 * emu.fbGpuStride, 8 * emu.fbGpuStride * sizeof(uint32_t));
+		}
+		emu.fbGpuDirty = 0;
+		const bool picRaw = emu.fbGpu && emu.fbGpu == emu.fb;
+		host_picture_twin(emu.fb, ff || rewinding || picRaw ? NULL : emu.fbGpu); /* (fast forward: frames come faster than a copy is sure to be read) */
+		host_picture_raw(picRaw && !ff && !rewinding ? emu.fb : NULL);
+#endif
 		/* only the view the game is on needs it (all of them right after a swap,
 		 * since the menu draws the game without uploading) */
 		double trU0 = trace_ms();
 		tall_flush(); /* (issue #36: the live view's picture, kept by tall_show) */
 		for (int i = 0; i < nViews; ++i) {
-			if (gameTexAll || i == screens[game_screen()].view) ui_update_texture(gameTex[i], game_tex_px(shownFb), game_tex_pitch());
+			if (gameTexAll || i == screens[game_screen()].view) ui_update_texture(gameTex[i], game_tex_px(shownFb), shownPitch == GBA_W ? game_tex_pitch() : shownPitch * 4);
 		}
 		TRACE_ADD("loop.tex_upload", trace_ms() - trU0);
 		gameTexAll = false;

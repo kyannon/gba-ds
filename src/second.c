@@ -312,7 +312,7 @@ static void map_refresh_step(void) {
 			emu_hide_sprites(sec.emu, sec.hideWhenOn ? sec.hideWhenProf->hideSprites : NULL, sec.hideWhenOn ? sec.hideWhenN : 0);
 			if (sec.debug) fprintf(stderr, "frame %llu: sprite hiding %s\n", (unsigned long long) sec.frame, sec.hideWhenOn ? "on" : "off");
 		}
-		bool dark = frame_is_dark(sec.emu->fb);
+		bool dark = frame_is_dark(emu_fb(sec.emu));
 		if (sec.refresh.wasDark && !dark) sec.refresh.refreshAt = (long) sec.frame + 6;
 		sec.refresh.wasDark = dark;
 		if (sec.refresh.refreshAt >= 0 && (long) sec.frame >= sec.refresh.refreshAt) {
@@ -444,10 +444,10 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
 		snapStateN = snapState ? sz : 0;
 	}
 	if (!snapState || !emu_state_save(sec.emu, snapState)) {
-		memcpy(out, sec.emu->fb, sizeof(raw));
+		emu_fb_copy(sec.emu, out);
 		return;
 	}
-	memcpy(raw, sec.emu->fb, sizeof(raw));
+	emu_fb_copy(sec.emu, raw);
 	SpriteRule all[12];
 	int na = 0;
 	for (int i = 0; i < nKept && na < 12; ++i) all[na++] = kept[i];
@@ -458,12 +458,12 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
 	/* (a core whose picture is a frame late (armGBA on the 3DS) runs another
 	 * for the first one's picture: the state is put back after either way) */
 	for (int i = 0, n = 1 + emu_frame_lag(sec.emu); i < n; ++i) emu_frame(sec.emu, 0);
-	memcpy(out, sec.emu->fb, sizeof(raw));
+	emu_fb_copy(sec.emu, out);
 	emu_hide_sprites(sec.emu, nKept ? kept : NULL, nKept);
 	emu_state_load(sec.emu, snapState);
 	int16_t drop[2048];
 	while (emu_audio_read(sec.emu, drop, 1024) > 0) {}
-	memcpy(sec.emu->fb, raw, sizeof(raw));
+	emu_fb_set(sec.emu, raw);
 }
 
 /* The second screen kept with save states (inside the state file: emu.c
@@ -633,15 +633,15 @@ void second_state_load(const uint8_t* b, size_t n) {
 static void update_snapshot(void) {
 	const typeof(sec.snapProf->snap)* sn = &sec.snapProf->snap;
 	int tol = sn->tol ? sn->tol : 12;
-	if (probes_hit(sec.emu->fb, sn->show, tol) >= sn->showMin) {
+	if (probes_hit(emu_fb(sec.emu), sn->show, tol) >= sn->showMin) {
 		sec.snapRevert = 0;
 		if (++sec.snapShow >= S_MAX(1, sn->stable)) {
-			const uint32_t* px = sec.emu->fb;
+			const uint32_t* px = emu_fb(sec.emu);
 			if (sn->hide[0].x1) {
 				/* only when the picture changes (the sheets are still) */
 				static uint32_t last[GBA_W * GBA_H], clean[GBA_W * GBA_H];
-				if (sec.mapShownIdx < 0 || memcmp(last, sec.emu->fb, sizeof(last))) {
-					memcpy(last, sec.emu->fb, sizeof(last));
+				if (sec.mapShownIdx < 0 || !emu_fb_same(sec.emu, last)) {
+					emu_fb_copy(sec.emu, last);
 					int n = 0;
 					while (n < 4 && sn->hide[n].x1) ++n;
 					snapshot_hiding_sprites(sn->hide, n, NULL, 0, clean);
@@ -663,7 +663,7 @@ static void update_snapshot(void) {
 	if (sec.mapShownIdx < 0) return;
 	bool menu = false;
 	for (int k = 0; k < 2; ++k) {
-		if (sn->revertMin[k] && probes_hit(sec.emu->fb, sn->revert[k], tol) >= sn->revertMin[k]) menu = true;
+		if (sn->revertMin[k] && probes_hit(emu_fb(sec.emu), sn->revert[k], tol) >= sn->revertMin[k]) menu = true;
 	}
 	if (!menu) {
 		sec.snapRevert = 0;
@@ -1058,11 +1058,11 @@ static void update_climb(void) {
 		memcpy(tallTop, top, sizeof(tallTop));
 		climbMissing = climbBetween = 0;
 		climbBlackTop = false;
-	} else if (on && (++climbMissing <= 4 || (climbMissing <= 90 && (screen_under(sec.emu->fb, 100) || climb_waiting())))) {
+	} else if (on && (++climbMissing <= 4 || (climbMissing <= 90 && (screen_under(emu_fb(sec.emu), 100) || climb_waiting())))) {
 		/* (a level starting or a state loaded: the copy has none for a frame or two, longer while the camera
 		 * settles in a room's fade-in; black meanwhile, the view kept) */
 		if (!tallLive || climbBlackTop) memset(tallTop, 0, sizeof(tallTop));
-	} else if (!on && tallLive && ++climbBetween <= 120 && screen_under(sec.emu->fb, 6)) {
+	} else if (!on && tallLive && ++climbBetween <= 120 && screen_under(emu_fb(sec.emu), 6)) {
 		/* (the game is black between two rooms: the view stays, not the layout flipping to the logo and back) */
 		memset(tallTop, 0, sizeof(tallTop));
 		climbBlackTop = true;
@@ -1072,7 +1072,7 @@ static void update_climb(void) {
 		climbBlackTop = false;
 		return;
 	}
-	memcpy(tallBot, sec.emu->fb, sizeof(tallBot));
+	emu_fb_copy(sec.emu, tallBot);
 	uint32_t* second = sec.cfg->swap ? tallTop : tallBot;
 	sec.hooks.presentGba(second);
 	if (!tallLive) fprintf(stderr, "frame %llu: level over both screens\n", (unsigned long long) sec.frame);
@@ -1330,7 +1330,7 @@ static void trace_loaded(const uint8_t* block, size_t n) {
 }
 
 static void trace_step_end(void) {
-	if (traceF && sec.emu && sec.emu->fb) memcpy(traceGame, sec.emu->fb, sizeof(traceGame));
+	if (traceF && sec.emu && sec.emu->fb) emu_fb_copy(sec.emu, traceGame);
 }
 
 /* What the screens show now (as of the last second_step), into dir/name.second

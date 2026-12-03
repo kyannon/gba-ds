@@ -192,7 +192,7 @@ static bool aw_back(Emu* s) {
 
 /* pixel (x, y) of the screen is about this colour (0xRRGGBB) */
 static bool aw_px(Emu* s, int x, int y, uint32_t rgb) {
-	uint32_t c = s->fb[y * GBA_W + x];
+	uint32_t c = emu_fb(s)[y * GBA_W + x];
 	int d[3] = { (int) (c & 0xFF) - (int) (rgb >> 16), (int) ((c >> 8) & 0xFF) - (int) ((rgb >> 8) & 0xFF),
 	             (int) ((c >> 16) & 0xFF) - (int) (rgb & 0xFF) };
 	for (int i = 0; i < 3; ++i) {
@@ -228,11 +228,11 @@ static bool aw_settle(Emu* s, bool (*up)(Emu*), int limit) {
 		}
 		if (have) {
 			int d = 0;
-			for (int i = 0; i < GBA_W * GBA_H && d <= 64; ++i) d += prev[i] != s->fb[i];
+			for (int i = 0; i < GBA_W * GBA_H && d <= 64; ++i) d += prev[i] != emu_fb(s)[i];
 			stable = d <= 64 ? stable + 1 : 0;
 			if (stable >= 3) return true;
 		}
-		memcpy(prev, s->fb, sizeof(prev));
+		memcpy(prev, emu_fb(s), sizeof(prev));
 		have = true;
 	}
 	return false;
@@ -262,14 +262,14 @@ static bool aw_minimap(Emu* s, const void* state, void* tmp, uint32_t* mm, int* 
 	emu_layers(s, 0);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(none, s->fb, sizeof(none));
+	memcpy(none, emu_fb(s), sizeof(none));
 	emu_layers(s, 0x01);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
 	int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
 	for (int y = 0; y < GBA_H; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
-			if (s->fb[y * GBA_W + x] == none[y * GBA_W + x]) continue;
+			if (emu_fb(s)[y * GBA_W + x] == none[y * GBA_W + x]) continue;
 			if (x < x0) x0 = x;
 			if (x > x1) x1 = x;
 			if (y < y0) y0 = y;
@@ -282,14 +282,14 @@ static bool aw_minimap(Emu* s, const void* state, void* tmp, uint32_t* mm, int* 
 	if (ok) {
 		int filled = 0;
 		for (int y = y0; y <= y1; ++y) {
-			for (int x = x0; x <= x1; ++x) filled += s->fb[y * GBA_W + x] != none[y * GBA_W + x];
+			for (int x = x0; x <= x1; ++x) filled += emu_fb(s)[y * GBA_W + x] != none[y * GBA_W + x];
 		}
 		ok = filled * 100 >= (x1 - x0 + 1) * (y1 - y0 + 1) * 97;
 	}
 	if (ok) {
 		*mw = x1 - x0 + 1;
 		*mh = y1 - y0 + 1;
-		for (int y = 0; y < *mh; ++y) memcpy(&mm[y * *mw], &s->fb[(y0 + y) * GBA_W + x0], *mw * sizeof(uint32_t));
+		for (int y = 0; y < *mh; ++y) memcpy(&mm[y * *mw], &emu_fb(s)[(y0 + y) * GBA_W + x0], *mw * sizeof(uint32_t));
 	}
 	emu_mark_backdrop(s, false);
 	emu_layers(s, 0x1F);
@@ -331,7 +331,7 @@ static void aw_clean(Emu* s, void* tmp, uint32_t* pan, uint32_t* bg2) {
 	 * panel's own icons in palette 1 are 960 and up) */
 	const SpriteRule rules[3] = { { -512, -256, 511, 255, 0, 1023, 3, 0, 0 }, AW_WEATHER, { -512, -256, 511, 255, ct, ct + 60, 0, 1u << 1, 0 } };
 	if (!emu_state_save(s, tmp)) {
-		memcpy(pan, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+		memcpy(pan, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
 		/* (and no boxes: not the last capture's, so no unit intel is found) */
 		for (int i = 0; bg2 && i < GBA_W * GBA_H; ++i) bg2[i] = AW_BG;
 		return;
@@ -340,12 +340,12 @@ static void aw_clean(Emu* s, void* tmp, uint32_t* pan, uint32_t* bg2) {
 	emu_layers(s, 0);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(none, s->fb, sizeof(none));
+	memcpy(none, emu_fb(s), sizeof(none));
 	if (bg2) {
 		emu_layers(s, 0x04);
 		emu_state_load(s, tmp);
 		emu_frame(s, 0);
-		for (int i = 0; i < GBA_W * GBA_H; ++i) bg2[i] = s->fb[i] == none[i] ? AW_BG : s->fb[i];
+		for (int i = 0; i < GBA_W * GBA_H; ++i) bg2[i] = emu_fb(s)[i] == none[i] ? AW_BG : emu_fb(s)[i];
 	}
 	emu_layers(s, 0x15);
 	/* (and the unit intel's label, INTEL / SPEC, over its panel: AW-1's
@@ -355,7 +355,7 @@ static void aw_clean(Emu* s, void* tmp, uint32_t* pan, uint32_t* bg2) {
 	emu_hide_sprites(s, hide, lt ? 4 : 3);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) pan[i] = s->fb[i] == none[i] ? AW_BG : s->fb[i];
+	for (int i = 0; i < GBA_W * GBA_H; ++i) pan[i] = emu_fb(s)[i] == none[i] ? AW_BG : emu_fb(s)[i];
 	emu_mark_backdrop(s, false);
 	emu_hide_sprites(s, &rules[1], 2);
 	emu_layers(s, 0x1F);
@@ -762,9 +762,9 @@ static bool sn_settle(Emu* s, int max) {
 	int still = 0;
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
-		still = f && !memcmp(prev, s->fb, sizeof(prev)) && !sn_dark(s->fb) ? still + 1 : 0;
+		still = f && !memcmp(prev, emu_fb(s), sizeof(prev)) && !sn_dark(emu_fb(s)) ? still + 1 : 0;
 		if (still >= 3) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		memcpy(prev, emu_fb(s), sizeof(prev));
 	}
 	return false;
 }
@@ -790,13 +790,13 @@ static const char* sn_compose(Emu* s, const void* state, uint32_t* const* out, i
 		if (!sn_wait(s, 0, 60)) return "map button did nothing";
 	}
 	aw_run(s, 0, 20); /* (past its fade-in) */
-	memcpy(place, &s->fb[SN_PLACE_Y * GBA_W], sizeof(place));
+	memcpy(place, &emu_fb(s)[SN_PLACE_Y * GBA_W], sizeof(place));
 	for (int i = 0; i < 10 && emu_read8(s, SN_MENU_ROW) != 5; ++i) aw_tap(s, K_DOWN, 1);
 	if (emu_read8(s, SN_MENU_ROW) != 5) return "Status not reached in the menu";
 	aw_tap(s, K_A, 1);
 	if (!sn_wait(s, 4, 90)) return "the Status didn't open";
 	aw_run(s, 0, 40); /* (past its fade-in) */
-	memcpy(first, s->fb, sizeof(first));
+	memcpy(first, emu_fb(s), sizeof(first));
 	sn_page(first, place, out[0], w, h);
 	/* the next characters: R, until the first is back (one character: R
 	 * changes nothing) */
@@ -807,15 +807,15 @@ static const char* sn_compose(Emu* s, const void* state, uint32_t* const* out, i
 		aw_tap(s, K_R, 1);
 		aw_run(s, 0, 30); /* (the page sliding out, the dark between: not drawn) */
 		if (!sn_settle(s, 90)) break;
-		if (!memcmp(first, s->fb, sizeof(first))) break; /* round to the first again */
-		if (!memcmp(last, s->fb, sizeof(last))) {
+		if (!memcmp(first, emu_fb(s), sizeof(first))) break; /* round to the first again */
+		if (!memcmp(last, emu_fb(s), sizeof(last))) {
 			/* (R not taken yet, just after a page slid in: again; one
 			 * character, R never changes anything) */
 			++tries;
 			continue;
 		}
-		memcpy(last, s->fb, sizeof(last));
-		sn_page(s->fb, place, out[n], w, h);
+		memcpy(last, emu_fb(s), sizeof(last));
+		sn_page(emu_fb(s), place, out[n], w, h);
 		++n, tries = 0;
 	}
 	*nOut = n;
@@ -894,19 +894,19 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	if (!sn2_status(s)) return "the Status didn't open";
 	if (!sn_settle(s, 120)) return "the Status didn't settle";
 	int cw = w < GBA_W ? w : GBA_W;
-	memcpy(last, s->fb, sizeof(last));
+	memcpy(last, emu_fb(s), sizeof(last));
 	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &last[y * GBA_W], (size_t) cw * 4);
 	int n = 1;
 	for (int tries = 0; n < max && tries < 3;) {
 		aw_tap(s, K_R, 1);
 		aw_run(s, 0, 10);
 		if (!sn_settle(s, 120)) break;
-		if (!memcmp(last, s->fb, sizeof(last))) {
+		if (!memcmp(last, emu_fb(s), sizeof(last))) {
 			/* (R not taken yet, or the last character) */
 			++tries;
 			continue;
 		}
-		memcpy(last, s->fb, sizeof(last));
+		memcpy(last, emu_fb(s), sizeof(last));
 		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[n][y * w], &last[y * GBA_W], (size_t) cw * 4);
 		++n, tries = 0;
 	}
@@ -1089,7 +1089,7 @@ static void ft_menu_row(Emu* s, int* orange, int* white) {
 	*orange = *white = 0;
 	for (int y = 128; y < 144; ++y) {
 		for (int x = 180; x < 236; ++x) {
-			uint32_t c = s->fb[y * GBA_W + x];
+			uint32_t c = emu_fb(s)[y * GBA_W + x];
 			int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
 			if (r > 200 && g > 60 && g < 170 && b < 90) ++*orange;
 			else if (r > 220 && g > 220 && b > 220) ++*white;
@@ -1126,7 +1126,7 @@ static void ft_take_checker(Emu* s) {
 		emu_layers(s, 0x01);
 		emu_state_load(s, t);
 		emu_frame(s, 0);
-		memcpy(ftChecker, s->fb, sizeof(ftChecker));
+		memcpy(ftChecker, emu_fb(s), sizeof(ftChecker));
 		int other = 0;
 		for (int i = 1; i < GBA_W * GBA_H; ++i) other += ftChecker[i] != ftChecker[0];
 		ftCheckerOk = other > GBA_W * GBA_H / 8; /* (a pattern, not a blank) */
@@ -1181,11 +1181,11 @@ static bool ft_status(Emu* s, const void* state, uint32_t page[2][GBA_W * GBA_H]
 		if (!ft_bg0(s, FT_STATUS_CNT)) return false;
 	}
 	aw_run(s, 0, 40); /* (past its fade-in) */
-	memcpy(page[0], s->fb, sizeof(page[0]));
+	memcpy(page[0], emu_fb(s), sizeof(page[0]));
 	ft_take_checker(s);
 	aw_tap(s, K_RIGHT, 1);
 	aw_run(s, 0, 30);
-	memcpy(page[1], s->fb, sizeof(page[1]));
+	memcpy(page[1], emu_fb(s), sizeof(page[1]));
 	return ft_bg0(s, FT_STATUS_CNT);
 }
 
@@ -1202,12 +1202,12 @@ static bool ft_cut(Emu* s, void* tmp, uint32_t* out, uint32_t* bg3, int* ow, int
 	emu_layers(s, 0);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(none, s->fb, sizeof(none));
+	memcpy(none, emu_fb(s), sizeof(none));
 	if (bg3) {
 		emu_layers(s, 0x08);
 		emu_state_load(s, tmp);
 		emu_frame(s, 0);
-		memcpy(only3, s->fb, sizeof(only3));
+		memcpy(only3, emu_fb(s), sizeof(only3));
 	}
 	emu_layers(s, bg3 ? 0x04 : 0x0C);
 	emu_state_load(s, tmp);
@@ -1216,7 +1216,7 @@ static bool ft_cut(Emu* s, void* tmp, uint32_t* out, uint32_t* bg3, int* ow, int
 	for (int y = 0; y < GBA_H; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			int i = y * GBA_W + x;
-			if (s->fb[i] == none[i] && (!bg3 || only3[i] == none[i])) continue;
+			if (emu_fb(s)[i] == none[i] && (!bg3 || only3[i] == none[i])) continue;
 			x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1, y0 = y < y0 ? y : y0, y1 = y > y1 ? y : y1;
 		}
 	}
@@ -1227,7 +1227,7 @@ static bool ft_cut(Emu* s, void* tmp, uint32_t* out, uint32_t* bg3, int* ow, int
 		for (int y = 0; y < h; ++y) {
 			for (int x = 0; x < w; ++x) {
 				int i = (y0 + y) * GBA_W + x0 + x;
-				uint32_t c = s->fb[i];
+				uint32_t c = emu_fb(s)[i];
 				out[y * w + x] = c == none[i] ? FT_HOLE : c | 0xFF000000;
 				if (bg3) bg3[y * w + x] = only3[i] == none[i] ? FT_HOLE : only3[i] | 0xFF000000;
 			}
@@ -1287,7 +1287,7 @@ static bool ft_system(Emu* s, const void* state, void* tmp, int row, uint32_t* o
 		int orange = 0;
 		for (int y = 48 + row * 16; y < 64 + row * 16; ++y) {
 			for (int x = 170; x < 236; ++x) {
-				uint32_t c = s->fb[y * GBA_W + x];
+				uint32_t c = emu_fb(s)[y * GBA_W + x];
 				int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
 				if (r > 200 && g > 60 && g < 170 && b < 90) ++orange;
 			}
@@ -1935,7 +1935,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 						aw_tap(s, K_RIGHT, 1);
 						aw_run(s, 0, 24);
 					}
-					memcpy(fresh[pages], s->fb, sizeof(fresh[pages]));
+					memcpy(fresh[pages], emu_fb(s), sizeof(fresh[pages]));
 				}
 			}
 			/* kept for this cursor and these units only when R opened a
@@ -2003,7 +2003,7 @@ static const SomRegion* som_r(Emu* e) {
 static bool som_probes(Emu* e, const Probe* p, int n, int need, int tol) {
 	int hit = 0;
 	for (int i = 0; i < n; ++i) {
-		uint32_t c = e->fb[p[i].y * GBA_W + p[i].x];
+		uint32_t c = emu_fb(e)[p[i].y * GBA_W + p[i].x];
 		int d[3] = { (int) (c & 0xFF) - (int) (p[i].rgb >> 16), (int) ((c >> 8) & 0xFF) - (int) ((p[i].rgb >> 8) & 0xFF),
 		             (int) ((c >> 16) & 0xFF) - (int) (p[i].rgb & 0xFF) };
 		hit += abs(d[0]) <= tol && abs(d[1]) <= tol && abs(d[2]) <= tol;
@@ -2056,7 +2056,7 @@ static const char* som_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		up = aw_settle(s, som_status_up, 90);
 	}
 	if (!up) return "the Status screen did not open";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 
@@ -2097,14 +2097,14 @@ static const char* dbz_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_frame(s, 0);
 	aw_run(s, K_START, 3);
 	if (!aw_settle(s, dbz_pause_up, 90)) return "the pause menu did not open";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	/* the options panel again without its text and cursor */
 	if (!emu_state_save(s, st)) return "state save failed";
 	emu_layers(s, 0x0C);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
 	for (int y = DBZ_PANEL_Y0; y <= DBZ_PANEL_Y1 && y < h; ++y)
-		for (int x = DBZ_PANEL_X0; x <= DBZ_PANEL_X1 && x < w; ++x) out[y * w + x] = s->fb[y * GBA_W + x];
+		for (int x = DBZ_PANEL_X0; x <= DBZ_PANEL_X1 && x < w; ++x) out[y * w + x] = emu_fb(s)[y * GBA_W + x];
 	emu_layers(s, 0x1F);
 	emu_state_load(s, st);
 	return NULL;
@@ -2186,7 +2186,7 @@ static const char* dbz2_status_prompts(Emu* s, uint32_t* out, int w, int h) {
 	emu_layers(s, 0x0C);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	memcpy(noBg1, s->fb, sizeof(noBg1));
+	memcpy(noBg1, emu_fb(s), sizeof(noBg1));
 	emu_layers(s, 0x08);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
@@ -2202,10 +2202,10 @@ static const char* dbz2_status_prompts(Emu* s, uint32_t* out, int w, int h) {
 			int cut = 140;
 			for (int y = 124; y < GBA_H && y < h; ++y)
 				if (dbz2_line(out[y * w + x])) cut = y + 2; /* (its dark edge below) */
-			for (int y = cut; y < GBA_H && y < h; ++y) out[y * w + x] = s->fb[y * GBA_W + x];
+			for (int y = cut; y < GBA_H && y < h; ++y) out[y * w + x] = emu_fb(s)[y * GBA_W + x];
 			/* (the icons' tops, over the line's ends: their greys) */
 			for (int y = 124; y < cut && y < h; ++y)
-				if (dbz2_grey(out[y * w + x])) out[y * w + x] = s->fb[y * GBA_W + x];
+				if (dbz2_grey(out[y * w + x])) out[y * w + x] = emu_fb(s)[y * GBA_W + x];
 		}
 	}
 	/* the orange line where the L and R icons covered it: its four rows
@@ -2255,7 +2255,7 @@ static const char* dbz2_compose(Emu* s, const void* state, uint32_t* out, int w,
 		aw_run(s, K_START, 3);
 		if (!aw_settle(s, dbz2_pause_up, 90)) return "neither the map nor the pause menu opened";
 	}
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	/* without the prompts that don't apply here (DBZ2-8) */
 	if (map) dbz2_map_prompts(out, w, h);
 	else return dbz2_status_prompts(s, out, w, h);
@@ -2314,11 +2314,11 @@ static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	 * the last map dimmed (BF-8, dimWhenUnavailable) */
 	bool any = false;
 	for (int i = 0; i < GBA_W * GBA_H && !any; ++i) {
-		uint32_t c = s->fb[i];
+		uint32_t c = emu_fb(s)[i];
 		any = (c & 0xFF) > 100 || ((c >> 16) & 0xFF) > 100;
 	}
 	if (!any) return "map button did nothing";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	bf_map_prompts(out, w, h);
 	return NULL;
 }
@@ -2386,10 +2386,10 @@ static bool ml_settle(Emu* s, int max) {
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
 		int d = 0;
-		for (int i = 0; i < GBA_W * GBA_H && d <= 200; ++i) d += prev[i] != s->fb[i];
+		for (int i = 0; i < GBA_W * GBA_H && d <= 200; ++i) d += prev[i] != emu_fb(s)[i];
 		still = f && d <= 200 ? still + 1 : 0;
 		if (still >= 8) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		memcpy(prev, emu_fb(s), sizeof(prev));
 	}
 	return false;
 }
@@ -2452,7 +2452,7 @@ static void ml_no_prompts(Emu* s, uint32_t* out, int w, int h) {
 	static uint16_t saved[32 * 32];
 	for (int i = 0; i < 32 * 32; ++i) saved[i] = emu_read16(s, map + i * 2), emu_write16(s, map + i * 2, 0);
 	emu_frame(s, 0);
-	memcpy(bare, s->fb, sizeof(bare));
+	memcpy(bare, emu_fb(s), sizeof(bare));
 	for (int i = 0; i < 32 * 32; ++i) emu_write16(s, map + i * 2, saved[i]);
 	/* the glass's colours, from its left edge (dark, -, highlight, light,
 	 * medium; b a step in from row 52's) */
@@ -2495,19 +2495,19 @@ static const char* ml_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (!ml_settle(s, 150)) return "Bros. Info didn't settle";
 	if (!ml_bros_info(s)) return "not Bros. Info";
 	if (!luigi) {
-		ml_page(s->fb, out[0], w, h);
+		ml_page(emu_fb(s), out[0], w, h);
 		ml_no_prompts(s, out[0], w, h);
 		return NULL;
 	}
 	/* Luigi in front: R (the portrait turns round), until the page changes */
 	static uint32_t first[GBA_W * GBA_H];
-	memcpy(first, s->fb, sizeof(first));
+	memcpy(first, emu_fb(s), sizeof(first));
 	for (int tries = 0; tries < 3; ++tries) {
 		aw_tap(s, K_R, 1);
 		aw_run(s, 0, 20); /* (the turn: 12 frames) */
 		if (!ml_settle(s, 150) || !ml_bros_info(s)) break;
-		if (memcmp(first, s->fb, sizeof(first))) {
-			ml_page(s->fb, out[0], w, h);
+		if (memcmp(first, emu_fb(s), sizeof(first))) {
+			ml_page(emu_fb(s), out[0], w, h);
 			ml_no_prompts(s, out[0], w, h);
 			return NULL;
 		}
@@ -2561,7 +2561,7 @@ static const char* khc_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	aw_run(s, 0, 90); /* (its rooms all in) */
 	if (emu_cancelled(s)) return "called off";
 	if (!khc_map_up(s)) return "the World Map closed";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 
@@ -2580,9 +2580,9 @@ static bool card_held(Emu* s, bool up, int* still) {
 		*still = 0;
 		return false;
 	}
-	*still = *still && !memcmp(prev, s->fb, sizeof(prev)) ? *still + 1 : 1;
+	*still = *still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? *still + 1 : 1;
 	if (*still >= 3) return true;
-	memcpy(prev, s->fb, sizeof(prev));
+	memcpy(prev, emu_fb(s), sizeof(prev));
 	return false;
 }
 /* The duel field's info bar names a card: white pixels in its text (its bottom
@@ -2591,7 +2591,7 @@ static bool card_held(Emu* s, bool up, int* still) {
 static bool ygo_bar_named(Emu* e) {
 	int white = 0;
 	for (int y = 151; y < 159; ++y)
-		for (int x = 2; x < 120; ++x) white += (e->fb[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
+		for (int x = 2; x < 120; ++x) white += (emu_fb(e)[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
 	return white >= 12;
 }
 
@@ -2692,7 +2692,7 @@ static bool eds_named(const EdsRelease* r, Emu* e) {
 	int white = 0, green = 0;
 	for (int y = 152; y < 160; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
-			uint32_t c = e->fb[y * GBA_W + x] & 0xFFFFFF;
+			uint32_t c = emu_fb(e)[y * GBA_W + x] & 0xFFFFFF;
 			white += c == 0xFFFFFF;
 			green += c == 0x00FF00;
 		}
@@ -2831,7 +2831,7 @@ static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) 
 	if (side != 1 || zone != 0 || col > 4) return false;
 	/* the name in the info bar, to check the same card's reached */
 	static uint32_t bar[8 * 118];
-	for (int y = 0; y < 8; ++y) memcpy(&bar[y * 118], &s->fb[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t));
+	for (int y = 0; y < 8; ++y) memcpy(&bar[y * 118], &emu_fb(s)[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t));
 	aw_tap(s, K_B, 1);
 	eds_settle(s);
 	if (!(emu_read8(s, 0x0201D7B8) & 0x08) || emu_read8(s, 0x0201D7D4) != 0 || emu_read8(s, 0x0201D7D8) != 0) return false;
@@ -2846,7 +2846,7 @@ static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) 
 	}
 	if (emu_read8(s, 0x0201D7DC) != col || emu_read8(s, 0x0201D7D4) != 1 || !eds_named(r, s)) return false;
 	for (int y = 0; y < 8; ++y)
-		if (memcmp(&bar[y * 118], &s->fb[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t))) return false;
+		if (memcmp(&bar[y * 118], &emu_fb(s)[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t))) return false;
 	aw_tap(s, K_A, 1);
 	return eds_wait_commands(r, s, 20);
 }
@@ -2897,7 +2897,7 @@ static const char* eds_compose_for(const EdsRelease* r, Emu* s, const void* stat
 	}
 	if (!eds_view(r, s) && !eds_wait_view(r, s, 60)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 static const char* eds_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -3069,7 +3069,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	if (!wct_view(s) && !wct_wait_view(s, 60)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 
@@ -3123,7 +3123,7 @@ static bool um6_named(Emu* e) {
 	int n = 0;
 	for (int y = 146; y < 160; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
-			uint32_t c = e->fb[y * GBA_W + x] & 0xFFFFFF;
+			uint32_t c = emu_fb(e)[y * GBA_W + x] & 0xFFFFFF;
 			n += c == 0xFF0000 || c == 0x0000FF; /* (the fb is ABGR: red and blue swap, both are counted) */
 		}
 	return n >= 20;
@@ -3229,7 +3229,7 @@ static const char* um6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	if (um6_screen(s) != UM6_VIEW && !um6_wait_view(s, 120)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 
@@ -3273,7 +3273,7 @@ static bool dmk_view(Emu* s) {
 	/* not the black of a fade (the probes are black panels): the page's
 	 * background and card fill much of the rest */
 	int lit = 0;
-	for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (s->fb[i] & 0xFFFFFF) != 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
 	return lit >= 5000;
 }
 static uint32_t dmk_virt(Emu* e, uint32_t addr) {
@@ -3288,7 +3288,7 @@ static uint32_t dmk_virt(Emu* e, uint32_t addr) {
 			/* the cursor's slot and the name bar's pixels (the card under it) */
 			uint32_t h = 2166136261u;
 			for (int y = 128; y < 140; ++y)
-				for (int x = 8; x < 232; x += 2) h = (h ^ (e->fb[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
+				for (int x = 8; x < 232; x += 2) h = (h ^ (emu_fb(e)[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
 			k |= (emu_read8(e, 0x0300145A) << 16) | (h & 0xFFFF);
 		}
 		return k;
@@ -3301,10 +3301,10 @@ static bool dmk_wait_view(Emu* s, int max) {
 	static uint32_t first[GBA_W * GBA_H];
 	int still = 0;
 	bool moved = false;
-	memcpy(first, s->fb, sizeof(first));
+	memcpy(first, emu_fb(s), sizeof(first));
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!moved && f == 24 && !memcmp(first, s->fb, sizeof(first))) return false;
+		if (!moved && f == 24 && !memcmp(first, emu_fb(s), sizeof(first))) return false;
 		bool up = dmk_view(s);
 		moved |= up;
 		if (card_held(s, up, &still)) return true;
@@ -3327,7 +3327,7 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_frame(s, 0);
 	emu_hide_sprites(s, NULL, 0);
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 
@@ -3391,7 +3391,7 @@ static uint32_t yw_virt_for(const YwRelease* r, Emu* e, uint32_t addr) {
 		if (sc == YW_FIELD) {
 			uint32_t h = 2166136261u;
 			for (int y = 151; y < 159; ++y)
-				for (int x = 2; x < 120; ++x) h = (h ^ (e->fb[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
+				for (int x = 2; x < 120; ++x) h = (h ^ (emu_fb(e)[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
 			h = (h ^ emu_read8(e, r->state)) * 16777619u; /* a capture again once the state settles */
 			k |= (h & 0x0FFFFFFF);
 		} else if (sc == YW_LIST) k |= emu_read8(e, r->list);
@@ -3430,7 +3430,7 @@ static const char* yw_compose_for(const YwRelease* r, Emu* s, const void* state,
 	}
 	if (!yw_view(s) && !yw_wait_view(s, 60)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 static uint32_t yw_virt_us(Emu* e, uint32_t addr) {
@@ -3549,7 +3549,7 @@ static bool zl_map_up(Emu* s) {
 	return som_probes(s, zlMap, 8, 7, 8);
 }
 static void zl_copy(Emu* s, uint32_t* out, int w, int h) {
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 }
 /* (0xRRGGBB to the frame buffer's bytes R, G, B) */
 static uint32_t zl_px(uint32_t rgb) {
@@ -3617,7 +3617,7 @@ static const char* zl_message(Emu* s, uint32_t* out, int w, int h) {
 	for (int y = 0; ok && y < ZL_MSG_H; ++y) {
 		if (y0 + y < 0 || y0 + y >= h) continue;
 		for (int x = 0; x < GBA_W; ++x)
-			if (x0 + x >= 0 && x0 + x < w) out[(y0 + y) * w + x0 + x] = s->fb[(ZL_MSG_Y + y) * GBA_W + x] | 0xFF000000;
+			if (x0 + x >= 0 && x0 + x < w) out[(y0 + y) * w + x0 + x] = emu_fb(s)[(ZL_MSG_Y + y) * GBA_W + x] | 0xFF000000;
 	}
 	emu_layers(s, 0x1F);
 	emu_state_load(s, st);
@@ -3801,7 +3801,7 @@ static const char* hm_farm(Emu* s, uint32_t* out, int w, int h) {
 			for (int i = 0; i < 2; ++i) emu_frame(s, 0);
 			int x = emu_io16(s, 0x14) & 0x1FF, y = emu_io16(s, 0x16) & 0x1FF;
 			for (int r = 0; r < GBA_H && y + r < ch; ++r)
-				for (int c = 0; c < GBA_W && x + c < cw; ++c) canvas[(size_t) (y + r) * cw + x + c] = s->fb[r * GBA_W + c];
+				for (int c = 0; c < GBA_W && x + c < cw; ++c) canvas[(size_t) (y + r) * cw + x + c] = emu_fb(s)[r * GBA_W + c];
 			if (emu_cancelled(s) || (down ? y >= maxY : y <= 0)) break;
 			int want = down ? (y + 100 < maxY ? y + 100 : maxY) : (y > 100 ? y - 100 : 0);
 			g = 0;
@@ -3899,7 +3899,7 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	bool up = hm_map_up(s);
 	emu_hide_sprites(s, NULL, 0);
 	if (!up) return "the map went away";
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	return NULL;
 }
 
@@ -4046,7 +4046,7 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 		for (int i = 0; i < who && i < 8; ++i) aw_run(s, K_R, 6), aw_run(s, 0, 16);
 		aw_run(s, 0, 10);
 		if (emu_cancelled(s)) return "called off";
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		gs_no_help(out[0], w);
 		*nOut = 1;
 		return NULL;
@@ -4079,11 +4079,11 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 			 * ran on to the most there can be; another member's differs
 			 * by thousands) */
 			int diff = 0;
-			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (s->fb[i] & 0xFFFFFF) != (page[0][i] & 0xFFFFFF);
+			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (emu_fb(s)[i] & 0xFFFFFF) != (page[0][i] & 0xFFFFFF);
 			if (diff < 100) break;
 		}
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], s->fb, sizeof(page[n]));
+		memcpy(page[n], emu_fb(s), sizeof(page[n]));
 	}
 	*nOut = n;
 	for (int k = 0; k < n; ++k) {
@@ -4229,7 +4229,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		aw_run(s, 0, 10);
 		if (emu_cancelled(s)) return "called off";
 		if (emu_read8(s, a->bstat) != 1) return "the battle's Status closed";
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		gs_no_help(out[0], w);
 		gs2_black_corners(out[0], w, false);
 		*nOut = 1;
@@ -4260,11 +4260,11 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 			/* round to the first again: the stats panel as on the first
 			 * page, but for a few pixels (as in Golden Sun) */
 			int diff = 0;
-			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (s->fb[i] & 0xFFFFFF) != (page[0][i] & 0xFFFFFF);
+			for (int i = 40 * GBA_W; i < GBA_W * GBA_H; ++i) diff += (emu_fb(s)[i] & 0xFFFFFF) != (page[0][i] & 0xFFFFFF);
 			if (diff < 100) break;
 		}
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], s->fb, sizeof(page[n]));
+		memcpy(page[n], emu_fb(s), sizeof(page[n]));
 	}
 	*nOut = n;
 	for (int k = 0; k < n; ++k) {
@@ -4460,11 +4460,11 @@ static bool to_cut_boxes(Emu* s, uint32_t* out, int r[2][4]) {
 	emu_layers(s, 0x08);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	bool ok = to_bbox(s->fb, 0x181810, 0, 0, GBA_W - 1, 79, r[0]) && to_bbox(s->fb, 0x181810, 0, 100, 119, GBA_H - 1, r[1]); /* (XBGR) */
+	bool ok = to_bbox(emu_fb(s), 0x181810, 0, 0, GBA_W - 1, 79, r[0]) && to_bbox(emu_fb(s), 0x181810, 0, 100, 119, GBA_H - 1, r[1]); /* (XBGR) */
 	emu_layers(s, 0x0C);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	if (ok) memcpy(out, s->fb, GBA_W * GBA_H * 4);
+	if (ok) memcpy(out, emu_fb(s), GBA_W * GBA_H * 4);
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
@@ -4613,7 +4613,7 @@ static const char* to_world_map(Emu* s, uint32_t* page, int* nOut) {
 	/* (the world map itself under the HELP box too: the opening's
 	 * birthdate question, before the world map, has a box of its shape) */
 	if (!som_probes(s, toWorldMap, 12, 10, 8)) return "not the world map";
-	if (!to_help_up(s->fb)) {
+	if (!to_help_up(emu_fb(s))) {
 		if (emu_read8(s, TO_WM_HOVER) == 0xFF) {
 			uint16_t oam[512];
 			emu_oam_read(s, oam);
@@ -4634,15 +4634,15 @@ static const char* to_world_map(Emu* s, uint32_t* page, int* nOut) {
 			if (emu_read8(s, TO_WM_HOVER) == 0xFF) return "the flag's location wasn't found";
 		}
 		aw_run(s, K_SELECT, 6);
-		for (int f = 0; f < 60 && !to_help_up(s->fb); ++f) emu_frame(s, 0);
+		for (int f = 0; f < 60 && !to_help_up(emu_fb(s)); ++f) emu_frame(s, 0);
 		aw_run(s, 0, 10);
-		if (!to_help_up(s->fb)) return "no HELP box";
+		if (!to_help_up(emu_fb(s))) return "no HELP box";
 	}
 	if (emu_cancelled(s)) return "called off";
 	memset(page, 0, GBA_W * GBA_H * 4);
 	int h = TO_HELP_Y1 - TO_HELP_Y0 + 1, y0 = (GBA_H - h) / 2;
 	for (int y = 0; y < h; ++y)
-		memcpy(&page[(y0 + y) * GBA_W + TO_HELP_X0], &s->fb[(TO_HELP_Y0 + y) * GBA_W + TO_HELP_X0], (TO_HELP_X1 - TO_HELP_X0 + 1) * 4);
+		memcpy(&page[(y0 + y) * GBA_W + TO_HELP_X0], &emu_fb(s)[(TO_HELP_Y0 + y) * GBA_W + TO_HELP_X0], (TO_HELP_X1 - TO_HELP_X0 + 1) * 4);
 	*nOut = 1;
 	return NULL;
 }
@@ -4660,9 +4660,9 @@ static const char* to_detail_pages(Emu* s, uint32_t (*page)[GBA_W * GBA_H], int 
 			aw_run(s, keys[n], 4);
 			aw_run(s, 0, n == 2 ? 50 : 20);
 		}
-		if (!to_details_up(s->fb) && n < 2) return "the details closed";
+		if (!to_details_up(emu_fb(s)) && n < 2) return "the details closed";
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], s->fb, sizeof(page[n]));
+		memcpy(page[n], emu_fb(s), sizeof(page[n]));
 	}
 	*nOut = n;
 	return NULL;
@@ -4672,17 +4672,17 @@ static const char* to_detail_pages(Emu* s, uint32_t (*page)[GBA_W * GBA_H], int 
  * then a fade of 6 */
 static bool to_wait_details(Emu* s) {
 	bool up = false;
-	for (int f = 0; f < 90 && !(up = to_details_up(s->fb)); ++f) emu_frame(s, 0);
+	for (int f = 0; f < 90 && !(up = to_details_up(emu_fb(s))); ++f) emu_frame(s, 0);
 	if (!up) return false;
 	aw_run(s, 0, 16);
-	return to_details_up(s->fb);
+	return to_details_up(emu_fb(s));
 }
 
 /* Organize (TO-11): the details of the unit the roster's cursor is on (A).
  * Opened in the game: back (B) to the roster and in again, so they start
  * on the first page. */
 static const char* to_organize(Emu* s, uint32_t (*page)[GBA_W * GBA_H], int max, int* nOut) {
-	if (to_details_up(s->fb)) {
+	if (to_details_up(emu_fb(s))) {
 		aw_run(s, K_B, 6);
 		if (!to_wait_list(s, 90)) return "the roster didn't come back";
 		aw_run(s, 0, 10);
@@ -4724,10 +4724,10 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 		int n = 0;
 		/* (the roster between two of its pages, or a screen on its way:
 		 * a moment for it, rather than the logo, TO-12) */
-		for (int f = 0; f < 30 && !to_list_up(s) && !to_details_up(s->fb) &&
+		for (int f = 0; f < 30 && !to_list_up(s) && !to_details_up(emu_fb(s)) &&
 		                som_probes(s, toWorldMap, 12, 10, 8) == false; ++f)
 			emu_frame(s, 0);
-		const char* err = to_list_up(s) || to_details_up(s->fb) ? to_organize(s, page, max, &n) : to_world_map(s, page[0], &n);
+		const char* err = to_list_up(s) || to_details_up(emu_fb(s)) ? to_organize(s, page, max, &n) : to_world_map(s, page[0], &n);
 		if (err) return err;
 		*nOut = n;
 		for (int k = 0; k < n; ++k) {
@@ -4873,16 +4873,16 @@ static bool bk_settle(Emu* s, int limit) {
 		emu_write16(s, 0x05000000, 0);
 		emu_frame(s, 0);
 		if (!bk_paused(s)) return false;
-		still = f && !memcmp(prev, s->fb, sizeof(prev)) ? still + 1 : 0;
+		still = f && !memcmp(prev, emu_fb(s), sizeof(prev)) ? still + 1 : 0;
 		if (still >= 12) return true; /* (the counts come in with pauses of a few frames) */
-		memcpy(prev, s->fb, sizeof(prev));
+		memcpy(prev, emu_fb(s), sizeof(prev));
 	}
 	return false;
 }
 
 static void bk_copy(Emu* s, uint32_t* out, int w, int h) {
 	int cw = w < GBA_W ? w : GBA_W;
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (size_t) cw * 4);
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
 }
 
 /* Two pages, 5 seconds each (BK-2): the pause screen without its menu,
@@ -4905,28 +4905,28 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (!bk_paused(s)) return "map button did nothing";
 	if (!bk_settle(s, 200)) return "the pause screen didn't settle";
 	/* (the menu's first row selected: the pause screen as it opens) */
-	if (bk_white(s->fb, 36) < 40 || bk_white(s->fb, 60) > 0) return "not the pause screen";
+	if (bk_white(emu_fb(s), 36) < 40 || bk_white(emu_fb(s), 60) > 0) return "not the pause screen";
 	bk_copy(s, out[0], w, h);
 	/* the menu taken out: its Jiggies and words, the backdrop's black */
-	uint32_t black = s->fb[(GBA_H - 1) * GBA_W];
+	uint32_t black = emu_fb(s)[(GBA_H - 1) * GBA_W];
 	for (int y = BK_MENU_Y0; y <= BK_MENU_Y1; ++y) {
 		for (int x = BK_MENU_X0; x <= BK_MENU_X1; ++x) out[0][y * w + x] = black;
 	}
 	if (max < 2) return NULL;
 	/* TOTALS: down a row, then A */
-	for (int tries = 0; tries < 3 && bk_white(s->fb, 60) < 40; ++tries) {
+	for (int tries = 0; tries < 3 && bk_white(emu_fb(s), 60) < 40; ++tries) {
 		aw_run(s, K_DOWN, 4);
 		aw_run(s, 0, 8);
 	}
-	if (bk_white(s->fb, 60) < 40) return NULL; /* (the first page alone) */
+	if (bk_white(emu_fb(s), 60) < 40) return NULL; /* (the first page alone) */
 	aw_run(s, K_A, 4);
-	for (f = 0; f < 60 && bk_paused(s) && (bk_white(s->fb, 36) >= 40 || bk_white(s->fb, 60) >= 40); ++f) {
+	for (f = 0; f < 60 && bk_paused(s) && (bk_white(emu_fb(s), 36) >= 40 || bk_white(emu_fb(s), 60) >= 40); ++f) {
 		emu_write16(s, 0x05000000, 0);
 		emu_frame(s, 0);
 	}
 	if (!bk_settle(s, 240)) return NULL;
 	/* (not the pause screen again: its menu's first row, gone) */
-	if (bk_white(s->fb, 36) >= 40 || bk_white(s->fb, 60) >= 40) return NULL;
+	if (bk_white(emu_fb(s), 36) >= 40 || bk_white(emu_fb(s), 60) >= 40) return NULL;
 	bk_copy(s, out[1], w, h);
 	/* the world's name out, the health bar from the first page in its
 	 * place, where it is there */
@@ -5181,16 +5181,16 @@ static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m, uint32_t 
 	int top = -1, wid[16] = { 0 };
 	for (int r = fy - 48; r < fy && top < 0; ++r)
 		for (int c = fx - 12; c < fx + 12; ++c)
-			if ((e->fb[r * GBA_W + c] & 0xFFFFFF) != magenta) top = r;
+			if ((emu_fb(e)[r * GBA_W + c] & 0xFFFFFF) != magenta) top = r;
 	if (top < 0) return;
 	int h = 0, widest = 0;
 	for (; h < 16 && top + h < fy; ++h) {
-		for (int c = fx - 12; c < fx + 12; ++c) wid[h] += (e->fb[(top + h) * GBA_W + c] & 0xFFFFFF) != magenta;
+		for (int c = fx - 12; c < fx + 12; ++c) wid[h] += (emu_fb(e)[(top + h) * GBA_W + c] & 0xFFFFFF) != magenta;
 		if (wid[h] > widest) widest = wid[h];
 		/* (the chin: narrower than the widest, and the next row wider) */
 		if (h > 4 && wid[h] < widest && h + 1 < 16) {
 			int next = 0;
-			for (int c = fx - 12; c < fx + 12; ++c) next += (e->fb[(top + h + 1) * GBA_W + c] & 0xFFFFFF) != magenta;
+			for (int c = fx - 12; c < fx + 12; ++c) next += (emu_fb(e)[(top + h + 1) * GBA_W + c] & 0xFFFFFF) != magenta;
 			if (next > wid[h]) {
 				++h;
 				break;
@@ -5199,7 +5199,7 @@ static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m, uint32_t 
 	}
 	for (int r = 0; r < h; ++r)
 		for (int c = 0; c < 24; ++c) {
-			uint32_t px = e->fb[(top + r) * GBA_W + fx - 12 + c] & 0xFFFFFF;
+			uint32_t px = emu_fb(e)[(top + r) * GBA_W + fx - 12 + c] & 0xFFFFFF;
 			m->head[r * 24 + c] = px == magenta ? 0 : px | 0xFF000000;
 		}
 	m->headW = 24, m->headH = h, m->headDown = fy - top;
@@ -5222,7 +5222,7 @@ static void* mmbn_worker(void* arg) {
 	int W = m->w, H = m->h, X0 = m->x0, Y0 = m->y0, cx, cy;
 	/* the copy's magenta, as its renderer puts it out */
 	if (!mmbn_look(e, area, pos, X0 + W / 2, Y0 + H / 2, 0, &cx, &cy) && (why = "he can't be set down")) goto out;
-	uint32_t magenta = e->fb[0] & 0xFFFFFF;
+	uint32_t magenta = emu_fb(e)[0] & 0xFFFFFF;
 	/* (arriving on a warp pad, he steps off it by himself, the camera
 	 * following that, not where he's set down: tried again later) */
 	int hz = (int32_t) emu_read32(e, pos + 8) >> 16; /* (his height, if the floor there lifts him) */
@@ -5237,7 +5237,7 @@ static void* mmbn_worker(void* arg) {
 		for (int k = 0; k < 9 && !work_stopping(&mmbnWork); ++k) {
 			if (!mmbn_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
-				if ((e->fb[i] & 0xFFFFFF) == magenta) ++clear;
+				if ((emu_fb(e)[i] & 0xFFFFFF) == magenta) ++clear;
 				else ++drawn;
 			}
 		}
@@ -5270,7 +5270,7 @@ static void* mmbn_worker(void* arg) {
 					for (int sx = 0; sx < GBA_W; ++sx) {
 						int qx = cx - GBA_W / 2 + sx - X0;
 						if (qx < 0 || qx >= W) continue;
-						uint32_t c = e->fb[sy * GBA_W + sx] & 0xFFFFFF;
+						uint32_t c = emu_fb(e)[sy * GBA_W + sx] & 0xFFFFFF;
 						/* (transparent: black, but marked seen) */
 						m->px[(size_t) py * W + qx] = c == magenta ? 0xFE000000 : c | 0xFF000000;
 					}
@@ -5528,16 +5528,16 @@ static void* mmbn_desc_worker(void* arg) {
 	if (!D->whole) {
 		emu_state_load(e, tmp);
 		emu_frame(e, 0);
-		memcpy(full, e->fb, sizeof(full));
+		memcpy(full, emu_fb(e), sizeof(full));
 		emu_layers(e, 0x0F); /* the backgrounds alone: under a sprite arrow, the box */
 		emu_state_load(e, tmp);
 		emu_frame(e, 0);
-		memcpy(bgs, e->fb, sizeof(bgs));
+		memcpy(bgs, emu_fb(e), sizeof(bgs));
 	}
 	emu_layers(e, D->whole ? 0x08 : 0x01); /* the custom screen (BG3), or the box (BG0) */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
-	memcpy(part, e->fb, sizeof(part));
+	memcpy(part, emu_fb(e), sizeof(part));
 	emu_layers(e, 0x00); /* the backdrop alone */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
@@ -5549,7 +5549,7 @@ static void* mmbn_desc_worker(void* arg) {
 		for (int y = 0; y < GBA_H; ++y) {
 			for (int x = 0; x < MMBN_CUSTOM_W; ++x) {
 				uint32_t c = part[y * GBA_W + x];
-				if (c != e->fb[y * GBA_W + x]) mmbnDescPx[y * GBA_W + X0 + x] = c;
+				if (c != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[y * GBA_W + X0 + x] = c;
 			}
 		}
 	} else {
@@ -5557,7 +5557,7 @@ static void* mmbn_desc_worker(void* arg) {
 		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
 		for (int y = 80; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
-				if (part[y * GBA_W + x] == e->fb[y * GBA_W + x]) continue;
+				if (part[y * GBA_W + x] == emu_fb(e)[y * GBA_W + x]) continue;
 				if (x < x0) x0 = x;
 				if (x > x1) x1 = x;
 				if (y < y0) y0 = y;
@@ -5582,7 +5582,7 @@ static void* mmbn_desc_worker(void* arg) {
 			for (int x = x0; x <= x1; ++x) {
 				/* (inside the box's rows and columns: where BG0 draws, or the
 				 * sprites on it, the text; outside its shape, black) */
-				if (part[y * GBA_W + x] != e->fb[y * GBA_W + x]) mmbnDescPx[(y + oy) * GBA_W + x + ox] = full[y * GBA_W + x];
+				if (part[y * GBA_W + x] != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[(y + oy) * GBA_W + x + ox] = full[y * GBA_W + x];
 			}
 		}
 	}
@@ -5689,7 +5689,7 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
 	static uint32_t money[32 * GBA_W];
-	memcpy(money, s->fb, sizeof(money));
+	memcpy(money, emu_fb(s), sizeof(money));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	if (emu_cancelled(s)) return "called off";
@@ -5713,13 +5713,13 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	/* the panel, then the cursor arrow (BG2, left of the armor and the
 	 * stats) from a frame drawn without BG2 there: the panel's grid (BG1) */
 	static uint32_t panel[MMBN_PANEL_ROWS * GBA_W];
-	memcpy(panel, s->fb, sizeof(panel));
+	memcpy(panel, emu_fb(s), sizeof(panel));
 	if (!emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x1B);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
 	for (int y = 20; y < MMBN_PANEL_ROWS; ++y) {
-		for (int x = 112; x <= 139; ++x) panel[y * GBA_W + x] = s->fb[y * GBA_W + x];
+		for (int x = 112; x <= 139; ++x) panel[y * GBA_W + x] = emu_fb(s)[y * GBA_W + x];
 	}
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
@@ -5814,7 +5814,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
 	static uint32_t box[MMBN2_BOX_H * GBA_W];
-	memcpy(box, s->fb, sizeof(box));
+	memcpy(box, emu_fb(s), sizeof(box));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	if (emu_cancelled(s)) return "called off";
@@ -5842,15 +5842,15 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	 * without sprites there (MegaMan's are left of it) */
 	static uint32_t panel[MMBN_PANEL_ROWS * GBA_W];
 	uint8_t* tmp2 = compose_state(s, 1);
-	memcpy(panel, s->fb, sizeof(panel));
+	memcpy(panel, emu_fb(s), sizeof(panel));
 	if (!emu_state_save(s, tmp)) return "state save failed";
 	int dark[2] = { 0, 0 };
 	for (int i = 0; i < MMBN_PANEL_ROWS * GBA_W; ++i) dark[0] += (panel[i] & 0xFFFFFF) == MMBN2_LIGHT;
 	aw_run(s, 0, 8);
 	if (emu_cancelled(s)) return "called off";
-	for (int i = 0; i < MMBN_PANEL_ROWS * GBA_W; ++i) dark[1] += (s->fb[i] & 0xFFFFFF) == MMBN2_LIGHT;
+	for (int i = 0; i < MMBN_PANEL_ROWS * GBA_W; ++i) dark[1] += (emu_fb(s)[i] & 0xFFFFFF) == MMBN2_LIGHT;
 	if (dark[1] > dark[0] && mmbn2_megaman_up(s) && som_probes(s, mmbn2Panel, 8, 8, 8)) {
-		memcpy(panel, s->fb, sizeof(panel));
+		memcpy(panel, emu_fb(s), sizeof(panel));
 		if (!tmp2 || !emu_state_save(s, tmp2)) return "state save failed";
 		memcpy(tmp, tmp2, emu_state_size(s));
 	}
@@ -5858,7 +5858,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
 	for (int y = MMBN2_CURSOR_Y0; y < MMBN_PANEL_ROWS; ++y)
-		for (int x = MMBN2_CURSOR_X0; x <= MMBN2_CURSOR_X1; ++x) panel[y * GBA_W + x] = s->fb[y * GBA_W + x];
+		for (int x = MMBN2_CURSOR_X0; x <= MMBN2_CURSOR_X1; ++x) panel[y * GBA_W + x] = emu_fb(s)[y * GBA_W + x];
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	/* the frame: edge, money, panel, edge, centred top to bottom */
@@ -5962,7 +5962,7 @@ static const char* mmbn3_compose(Emu* s, const void* state, uint32_t* out, int w
 	static uint32_t box[2][MMBN3_BOX_H * MMBN3_BOX_W];
 	for (int b = 0; b < 2; ++b)
 		for (int r = 0; r < MMBN3_BOX_H; ++r)
-			memcpy(&box[b][r * MMBN3_BOX_W], &s->fb[((b ? MMBN3_BUGS_Y : MMBN3_ZENNY_Y) + r) * GBA_W + MMBN3_BOX_X],
+			memcpy(&box[b][r * MMBN3_BOX_W], &emu_fb(s)[((b ? MMBN3_BUGS_Y : MMBN3_ZENNY_Y) + r) * GBA_W + MMBN3_BOX_X],
 			       MMBN3_BOX_W * sizeof(uint32_t));
 	for (int i = 0; i < 10 && emu_read8(s, MMBN3_SMENU + 6) != 3; ++i)
 		mmbn_tap(s, emu_read8(s, MMBN3_SMENU + 6) < 3 ? K_DOWN : K_UP);
@@ -5983,12 +5983,12 @@ static const char* mmbn3_compose(Emu* s, const void* state, uint32_t* out, int w
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
 	bool ok = som_probes(s, panel, 8, 8, 8);
-	memcpy(out, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+	memcpy(out, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
 	emu_layers(s, 0x16);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
 	for (int y = 0; y < MMBN3_NAV_Y; ++y)
-		memcpy(&out[y * GBA_W], &s->fb[y * GBA_W], MMBN3_SPRITES_X * sizeof(uint32_t));
+		memcpy(&out[y * GBA_W], &emu_fb(s)[y * GBA_W], MMBN3_SPRITES_X * sizeof(uint32_t));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	if (!ok) return "not the MegaMan screen";
@@ -6113,7 +6113,7 @@ static bool mmbn4_frame_magenta(Emu* e) {
 		if (!g && r == b) return true; /* (magenta, or it faded) */
 		uint32_t own = (r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16;
 		bool theirs = false;
-		for (int i = 0; i < GBA_W * GBA_H && !theirs; ++i) theirs = (e->fb[i] & 0xFFFFFF) == own;
+		for (int i = 0; i < GBA_W * GBA_H && !theirs; ++i) theirs = (emu_fb(e)[i] & 0xFFFFFF) == own;
 		if (!theirs) return true;
 	}
 	return false;
@@ -6180,15 +6180,15 @@ static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	int top = -1, wid[16] = { 0 };
 	for (int r = fy - 48; r < fy && top < 0; ++r)
 		for (int c = fx - 12; c < fx + 12; ++c)
-			if (!mmbn4_is_magenta(e->fb[r * GBA_W + c])) top = r;
+			if (!mmbn4_is_magenta(emu_fb(e)[r * GBA_W + c])) top = r;
 	if (top < 0) return;
 	int h = 0, widest = 0;
 	for (; h < 16 && top + h < fy; ++h) {
-		for (int c = fx - 12; c < fx + 12; ++c) wid[h] += !mmbn4_is_magenta(e->fb[(top + h) * GBA_W + c]);
+		for (int c = fx - 12; c < fx + 12; ++c) wid[h] += !mmbn4_is_magenta(emu_fb(e)[(top + h) * GBA_W + c]);
 		if (wid[h] > widest) widest = wid[h];
 		if (h > 4 && wid[h] < widest && h + 1 < 16) { /* (the chin) */
 			int next = 0;
-			for (int c = fx - 12; c < fx + 12; ++c) next += !mmbn4_is_magenta(e->fb[(top + h + 1) * GBA_W + c]);
+			for (int c = fx - 12; c < fx + 12; ++c) next += !mmbn4_is_magenta(emu_fb(e)[(top + h + 1) * GBA_W + c]);
 			if (next > wid[h]) {
 				++h;
 				break;
@@ -6197,7 +6197,7 @@ static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	}
 	for (int r = 0; r < h; ++r)
 		for (int c = 0; c < 24; ++c) {
-			uint32_t px = e->fb[(top + r) * GBA_W + fx - 12 + c] & 0xFFFFFF;
+			uint32_t px = emu_fb(e)[(top + r) * GBA_W + fx - 12 + c] & 0xFFFFFF;
 			m->head[r * 24 + c] = mmbn4_is_magenta(px) ? 0 : px | 0xFF000000;
 		}
 	m->headW = 24, m->headH = h, m->headDown = fy - top;
@@ -6273,7 +6273,7 @@ static void* mmbn4_worker(void* arg) {
 		for (int k = 0; k < 9 && !work_stopping(&mmbn4Work); ++k) {
 			if (!mmbn4_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
-				if (mmbn4_is_magenta(e->fb[i])) ++clear;
+				if (mmbn4_is_magenta(emu_fb(e)[i])) ++clear;
 				else ++drawn;
 			}
 		}
@@ -6312,7 +6312,7 @@ static void* mmbn4_worker(void* arg) {
 							for (int sx = 0; sx < GBA_W; ++sx) {
 								int qx = cx - GBA_W / 2 + sx - X0;
 								if (qx < 0 || qx >= W) continue;
-								uint32_t c = e->fb[sy * GBA_W + sx] & 0xFFFFFF;
+								uint32_t c = emu_fb(e)[sy * GBA_W + sx] & 0xFFFFFF;
 								m->px[(size_t) py * W + qx] = mmbn4_is_magenta(c) ? 0xFE000000 : c | 0xFF000000;
 							}
 						}
@@ -6477,7 +6477,7 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 	}
 	if (!som_probes(s, mmbn4Boxes, 8, 8, 8)) return "no money box";
 	static uint32_t menu[GBA_W * GBA_H];
-	memcpy(menu, s->fb, sizeof(menu));
+	memcpy(menu, emu_fb(s), sizeof(menu));
 	for (int i = 0; i < 10 && emu_read8(s, MMBN4_SMENU + 4) != 3; ++i)
 		mmbn_tap(s, emu_read8(s, MMBN4_SMENU + 4) < 3 ? K_DOWN : K_UP);
 	if (emu_read8(s, MMBN4_SMENU + 4) != 3) return "MegaMan not reached in the menu";
@@ -6502,12 +6502,12 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(out, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+	memcpy(out, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
 	emu_layers(s, 0x16);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
 	for (int y = 0; y < MMBN4_TOP; ++y)
-		for (int x = 0; x < MMBN4_OBJ_X; ++x) out[y * GBA_W + x] = s->fb[y * GBA_W + x];
+		for (int x = 0; x < MMBN4_OBJ_X; ++x) out[y * GBA_W + x] = emu_fb(s)[y * GBA_W + x];
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000;
@@ -6593,7 +6593,7 @@ static const char* hpa_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (emu_cancelled(s)) return "called off";
 	if (!som_probes(s, hpaTask, 6, 6, 8)) return "no task box";
 	static uint32_t task[HPA_TASK_H * GBA_W];
-	memcpy(task, &s->fb[HPA_TASK_Y * GBA_W], sizeof(task));
+	memcpy(task, &emu_fb(s)[HPA_TASK_Y * GBA_W], sizeof(task));
 	/* Status/Equip, the menu's first line */
 	for (int i = 0; i < 8 && emu_read8(s, HPA_CURSOR + HPA_J(s)) != 0; ++i) hpa_tap(s, K_UP);
 	if (emu_read8(s, HPA_CURSOR + HPA_J(s)) != 0) return "Status/Equip not reached in the menu";
@@ -6608,7 +6608,7 @@ static const char* hpa_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_layers(s, 0x0F);
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
-	memcpy(out, &s->fb[HPA_SUM_Y * GBA_W], HPA_SUM_H * GBA_W * sizeof(uint32_t));
+	memcpy(out, &emu_fb(s)[HPA_SUM_Y * GBA_W], HPA_SUM_H * GBA_W * sizeof(uint32_t));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	memcpy(&out[HPA_SUM_H * GBA_W], task, sizeof(task));
@@ -6770,12 +6770,12 @@ static const char* sm3_status_page(Emu* s, uint32_t* out, int w, int h) {
 	 * moment) */
 	static uint32_t bg3[GBA_W * GBA_H], whole[GBA_W * GBA_H], moved[GBA_W * GBA_H];
 	emu_frame(s, 0);
-	memcpy(whole, s->fb, sizeof(whole));
+	memcpy(whole, emu_fb(s), sizeof(whole));
 	uint16_t cc = emu_read16(s, SM3_CURSOR_PAL);
 	emu_layers(s, 0x08);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	memcpy(bg3, s->fb, sizeof(bg3));
+	memcpy(bg3, emu_fb(s), sizeof(bg3));
 	emu_layers(s, 0x1F);
 	uint32_t r = cc & 31, g = (cc >> 5) & 31, b = (cc >> 10) & 31;
 	uint32_t rgb = ((r << 3 | r >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (b << 3 | b >> 2);
@@ -6821,7 +6821,7 @@ static const char* sm3_status_page(Emu* s, uint32_t* out, int w, int h) {
 		emu_layers(s, 0x08);
 		emu_state_load(s, st2);
 		emu_frame(s, 0);
-		memcpy(moved, s->fb, sizeof(moved));
+		memcpy(moved, emu_fb(s), sizeof(moved));
 		emu_layers(s, 0x1F);
 		free(st2);
 		/* where it went: the other slot whose ring differs (its colour
@@ -6896,7 +6896,7 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 		memcpy(out, lastPage, sizeof(lastPage));
 		return NULL;
 	}
-	if (!sm3_bar(s->fb)) {
+	if (!sm3_bar(emu_fb(s))) {
 		sm3_tap(s, K_UP, 2);
 		for (int i = 0; i < 8 && emu_read8(s, SM3_TAB) != SM3_TAB_SCORE; ++i) sm3_tap(s, K_RIGHT, 1);
 		if (emu_read8(s, SM3_TAB) != SM3_TAB_SCORE) return "map button did nothing";
@@ -6905,7 +6905,7 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 		while (f < 480 && still < 3) {
 			aw_run(s, 0, 4);
 			f += 4;
-			still = sm3_bar(s->fb) ? still + 1 : 0;
+			still = sm3_bar(emu_fb(s)) ? still + 1 : 0;
 		}
 		if (still < 3) return "the score page never came up";
 	}
@@ -6921,8 +6921,8 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 	for (int f = 0; f < 64; ++f) {
 		emu_state_save(s, st);
 		emu_frame(s, 0);
-		if (!sm3_bar(s->fb)) break;
-		int g = sm3_green(s->fb);
+		if (!sm3_bar(emu_fb(s))) break;
+		int g = sm3_green(emu_fb(s));
 		if (g > bestGreen) bestGreen = g, memcpy(best, st, n);
 	}
 	if (bestGreen < 0) {
@@ -6937,11 +6937,11 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 	emu_layers(s, 0x1F);
 	free(st);
 	free(best);
-	uint32_t panel = s->fb[SM3_PANEL_AT_Y * GBA_W + SM3_PANEL_AT_X];
+	uint32_t panel = emu_fb(s)[SM3_PANEL_AT_Y * GBA_W + SM3_PANEL_AT_X];
 	for (int y = 0; y < h && y < GBA_H; ++y) {
 		for (int x = 0; x < w && x < GBA_W; ++x) {
 			bool box = x >= SM3_BOX_X0 && x <= SM3_BOX_X1 && y >= SM3_BOX_Y0 && y <= SM3_BOX_Y1;
-			out[y * w + x] = box ? panel : s->fb[y * GBA_W + x];
+			out[y * w + x] = box ? panel : emu_fb(s)[y * GBA_W + x];
 		}
 	}
 	if (cw && !emu_cancelled(s)) {
@@ -7034,9 +7034,9 @@ static bool er_settle(Emu* s, int need, int max) {
 	int still = 0;
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
-		still = f && !memcmp(prev, s->fb, sizeof(prev)) && !sn_dark(s->fb) ? still + 1 : 0;
+		still = f && !memcmp(prev, emu_fb(s), sizeof(prev)) && !sn_dark(emu_fb(s)) ? still + 1 : 0;
 		if (still >= need) return true;
-		memcpy(prev, s->fb, sizeof(prev));
+		memcpy(prev, emu_fb(s), sizeof(prev));
 	}
 	return false;
 }
@@ -7081,7 +7081,7 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	if (map) {
 		if (!er_settle(s, 4, 120)) return "the map didn't settle";
 		if (emu_cancelled(s)) return "called off";
-		er_put(s->fb, out, w, h, 0, GBA_H);
+		er_put(emu_fb(s), out, w, h, 0, GBA_H);
 		return NULL;
 	}
 	/* no map here: the Party screen (ER-1), opened afresh so the first
@@ -7103,15 +7103,15 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	 * until DOWN changes nothing (fewer in the party: the empty slot stays
 	 * as drawn) */
 	static uint32_t last[GBA_W * GBA_H];
-	memcpy(last, s->fb, sizeof(last));
-	er_put(s->fb, out, w, h, 0, GBA_H);
+	memcpy(last, emu_fb(s), sizeof(last));
+	er_put(emu_fb(s), out, w, h, 0, GBA_H);
 	for (int k = 1; k * ER_CARD < GBA_H; ++k) {
 		er_press(s, K_DOWN);
 		if (!er_settle(s, 12, 60)) return "the Party screen didn't settle";
 		if (!er_on(s, ER_PARTY)) return "the Party screen closed";
-		if (!memcmp(last, s->fb, sizeof(last))) break;
-		memcpy(last, s->fb, sizeof(last));
-		er_put(s->fb, out, w, h, k * ER_CARD, (k + 1) * ER_CARD);
+		if (!memcmp(last, emu_fb(s), sizeof(last))) break;
+		memcpy(last, emu_fb(s), sizeof(last));
+		er_put(emu_fb(s), out, w, h, k * ER_CARD, (k + 1) * ER_CARD);
 	}
 	if (emu_cancelled(s)) return "called off";
 	return NULL;
@@ -7219,9 +7219,9 @@ static bool m3_settle(Emu* s) {
 	memset(last, 0, sizeof(last));
 	for (int f = 0; f < 120 && still < 3; ++f) {
 		aw_run(s, 0, 4);
-		bool lit = (s->fb[140 * GBA_W + 3] & 0xFFFFFF) == 0xFFFFFF;
-		still = lit && !memcmp(last, s->fb, sizeof(last)) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		bool lit = (emu_fb(s)[140 * GBA_W + 3] & 0xFFFFFF) == 0xFFFFFF;
+		still = lit && !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	return still >= 3;
 }
@@ -7282,7 +7282,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			emu_frame(s, 0);
 			if (n > best) {
 				best = n;
-				memcpy(page[0], s->fb, sizeof(page[0]));
+				memcpy(page[0], emu_fb(s), sizeof(page[0]));
 			}
 		}
 		if (emu_cancelled(s)) return "called off";
@@ -7317,7 +7317,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			if (emu_read8(s, M3_WHO) == first) break; /* (round to the first again) */
 		}
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], s->fb, sizeof(page[n]));
+		memcpy(page[n], emu_fb(s), sizeof(page[n]));
 	}
 	*nOut = n;
 	for (int k = 0; k < n; ++k) {
@@ -7531,7 +7531,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 			int n = m1_sprites(s);
 			if (n > best) {
 				best = n;
-				memcpy(page[0], s->fb, sizeof(page[0]));
+				memcpy(page[0], emu_fb(s), sizeof(page[0]));
 			}
 		}
 		if (emu_cancelled(s)) return "called off";
@@ -7572,7 +7572,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 			emu_layers(s, 0x1F);
 			return "called off";
 		}
-		memcpy(page[n], s->fb, sizeof(page[n]));
+		memcpy(page[n], emu_fb(s), sizeof(page[n]));
 		m1_no_prompts(s, page[n]);
 		/* (a member the Status doesn't turn to, Pippi following: the same page again) */
 		if (n && !memcmp(page[n], page[n - 1], sizeof(page[n]))) break;
@@ -7766,7 +7766,7 @@ static bool ff_is(uint32_t px, int rgb) {
 
 static bool ff_probes(Emu* s, const int (*p)[3], int n) {
 	for (int i = 0; i < n; ++i) {
-		if (!ff_is(s->fb[p[i][1] * GBA_W + p[i][0]], p[i][2])) return false;
+		if (!ff_is(emu_fb(s)[p[i][1] * GBA_W + p[i][0]], p[i][2])) return false;
 	}
 	return true;
 }
@@ -7780,7 +7780,7 @@ static bool ff_menu_up(Emu* s, int game) {
 	const int (*p)[3] = game == 2 ? ffMenu2 : ffMenu1;
 	int n = game == 2 ? (int) (sizeof(ffMenu2) / sizeof(*ffMenu2)) : (int) (sizeof(ffMenu1) / sizeof(*ffMenu1));
 	for (int i = 0; i < n; ++i) {
-		if (!ff_is(s->fb[p[i][1] * GBA_W + p[i][0]], p[i][2])) return false;
+		if (!ff_is(emu_fb(s)[p[i][1] * GBA_W + p[i][0]], p[i][2])) return false;
 	}
 	return true;
 }
@@ -7793,8 +7793,8 @@ static bool ff_settle(Emu* s, int n) {
 	memset(last, 0, sizeof(last));
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
-		still = !memcmp(last, s->fb, sizeof(last)) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		still = !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	return still >= 3;
 }
@@ -7807,9 +7807,9 @@ static bool ff_settle_right(Emu* s, int n) {
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
 		bool same = true;
-		for (int y = 0; y < GBA_H && same; ++y) same = !memcmp(&last[y * GBA_W + FF_MAP_W], &s->fb[y * GBA_W + FF_MAP_W], (GBA_W - FF_MAP_W) * 4);
+		for (int y = 0; y < GBA_H && same; ++y) same = !memcmp(&last[y * GBA_W + FF_MAP_W], &emu_fb(s)[y * GBA_W + FF_MAP_W], (GBA_W - FF_MAP_W) * 4);
 		still = same ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	return still >= 3;
 }
@@ -7833,7 +7833,7 @@ static void ff_draw_layers(Emu* s, const uint8_t* tmp, unsigned layers, uint32_t
 	emu_layers(s, layers);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(to, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+	memcpy(to, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp);
 }
@@ -7890,7 +7890,7 @@ static bool ff_keep_party(Emu* s, int game) {
 	static uint32_t keep[GBA_W * GBA_H], bg0[GBA_W * GBA_H];
 	uint8_t* tmp = ff_tmp(s);
 	if (!tmp || !emu_state_save(s, tmp)) return false;
-	memcpy(keep, s->fb, sizeof(keep));
+	memcpy(keep, emu_fb(s), sizeof(keep));
 	ff_draw_layers(s, tmp, 0x11, bg0);
 	memcpy(keep, bg0, (game == 2 ? FF2_CMD_ROWS : FF_CMD_ROWS) * GBA_W * sizeof(uint32_t));
 	if (emu_cancelled(s)) return false;
@@ -8023,10 +8023,10 @@ static void ff_snap(Emu* s, int game, uint8_t* tmp, const uint32_t* bare, bool f
 		emu_frame(s, 0);
 		int n = 0;
 		if (game == 2) n = found && ff_mark_tile(s, mx, my) == FF2_MARK_TILE;
-		else for (int i = 0; i < GBA_W * GBA_H; ++i) n += s->fb[i] != bare[i];
+		else for (int i = 0; i < GBA_W * GBA_H; ++i) n += emu_fb(s)[i] != bare[i];
 		if (n > best) {
 			best = n;
-			memcpy(pic, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
+			memcpy(pic, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
 		}
 		if (game == 2 && n) break;
 	}
@@ -8242,7 +8242,7 @@ static uint32_t ff4_virt(Emu* e, uint32_t addr) {
 
 static bool ff4_menu_up(Emu* s) {
 	if (!ff_probes(s, ff4Menu, sizeof(ff4Menu) / sizeof(*ff4Menu))) return false;
-	return !ff_is(s->fb[ff4LoadFrame[1] * GBA_W + ff4LoadFrame[0]], 0xFFFFFF);
+	return !ff_is(emu_fb(s)[ff4LoadFrame[1] * GBA_W + ff4LoadFrame[0]], 0xFFFFFF);
 }
 
 /* START's menu brought up on the hidden copy (B first, as often as it
@@ -8467,7 +8467,7 @@ static uint32_t ffv_virt(Emu* e, uint32_t addr) {
 
 static bool ffv_menu_up(Emu* s) {
 	for (size_t i = 0; i < sizeof(ffvMenu) / sizeof(*ffvMenu); ++i) {
-		if (!ff_is(s->fb[ffvMenu[i][1] * GBA_W + ffvMenu[i][0]], ffvMenu[i][2])) return false;
+		if (!ff_is(emu_fb(s)[ffvMenu[i][1] * GBA_W + ffvMenu[i][0]], ffvMenu[i][2])) return false;
 	}
 	return true;
 }
@@ -8515,11 +8515,11 @@ static uint8_t ffv_screen(Emu* s) { return emu_read8(s, ffv_r(s)->screen); }
 static void ffv_party_take(Emu* s) {
 	for (int y = 0; y < GBA_H; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
-			uint32_t c = s->fb[y * GBA_W + x];
+			uint32_t c = emu_fb(s)[y * GBA_W + x];
 			if (x >= FFV_WIN_X0 && x <= FFV_WIN_X1 && y < FFV_CMD_ROWS) {
 				bool corner = x > FFV_WIN_X1 - 4; /* the right edge: the game's own, straight down below its corner */
-				if (y < 4) c = corner ? c : s->fb[y * GBA_W + FFV_WIN_X0 - 2];
-				else c = corner ? s->fb[8 * GBA_W + x] : s->fb[y * GBA_W + 4];
+				if (y < 4) c = corner ? c : emu_fb(s)[y * GBA_W + FFV_WIN_X0 - 2];
+				else c = corner ? emu_fb(s)[8 * GBA_W + x] : emu_fb(s)[y * GBA_W + 4];
 			}
 			ffvParty[y * GBA_W + x] = c | 0xFF000000;
 		}
@@ -8564,7 +8564,7 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (ffv_screen(s) == FFV_SCREEN_MAP) {
 		aw_run(s, 0, 90);
 		if (ffv_screen(s) == FFV_SCREEN_MAP) {
-			for (int i = 0; i < GBA_W * GBA_H; ++i) ffvMap[i] = s->fb[i] | 0xFF000000;
+			for (int i = 0; i < GBA_W * GBA_H; ++i) ffvMap[i] = emu_fb(s)[i] | 0xFF000000;
 			map = true;
 		}
 		for (int i = 0; i < 3 && ffv_screen(s) == FFV_SCREEN_MAP; ++i) {
@@ -8740,8 +8740,8 @@ static const char* ff6_party_take(Emu* s, const void* state) {
 	memset(last, 0, sizeof(last));
 	for (int f = 0; f < 120 && still < 3; f += 4) {
 		aw_run(s, 0, 4);
-		still = !memcmp(last, s->fb, sizeof(last)) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		still = !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	if (still < 3) return "the menu didn't settle";
 	if (!ff6_menu_up(s)) return "the menu closed";
@@ -8754,7 +8754,7 @@ static const char* ff6_party_take(Emu* s, const void* state) {
 	emu_frame(s, 0);
 	if (emu_cancelled(s)) return "called off";
 	for (int y = 0; y < GBA_H; ++y) {
-		for (int x = 0; x < GBA_W; ++x) ff6Party[y * GBA_W + x] = s->fb[y * GBA_W + x];
+		for (int x = 0; x < GBA_W; ++x) ff6Party[y * GBA_W + x] = emu_fb(s)[y * GBA_W + x];
 	}
 	ff6PartyId = ff6_party_id(s);
 	ff6PartyOk = true;
@@ -8794,7 +8794,7 @@ static const char* ff6_minimap_take(Emu* s, const void* state, uint32_t* out, in
 		for (int x = 0; x < w; ++x) {
 			int sx = (x - ox) / 2 + FF6_MM_X, sy = (y - oy) / 2 + FF6_MM_Y;
 			bool in = x >= ox && y >= oy && x < ox + 2 * FF6_MM_SIZE && y < oy + 2 * FF6_MM_SIZE;
-			out[y * w + x] = in ? s->fb[sy * GBA_W + sx] : 0xFF000000;
+			out[y * w + x] = in ? emu_fb(s)[sy * GBA_W + sx] : 0xFF000000;
 		}
 	}
 	return NULL;
@@ -9035,7 +9035,7 @@ static void* bgd_worker(void* arg) {
 				if (py < 0 || py >= m->h) continue;
 				for (int c = 0; c < GBA_W; ++c) {
 					int qx = cx - m->x0 + c;
-					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = e->fb[r * GBA_W + c] & 0xFFFFFF;
+					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + c] & 0xFFFFFF;
 				}
 			}
 			emu_layers(e, 0x1F);
@@ -9306,11 +9306,11 @@ static const char* mvdk_compose(Emu* s, const void* state, uint32_t* out, int w,
 	emu_layers(s, 0x10);
 	emu_state_load(s, paused);
 	emu_frame(s, 0);
-	memcpy(spr, s->fb, GBA_W * GBA_H * 4);
+	memcpy(spr, emu_fb(s), GBA_W * GBA_H * 4);
 	emu_layers(s, 0);
 	emu_state_load(s, paused);
 	emu_frame(s, 0);
-	memcpy(back, s->fb, GBA_W * GBA_H * 4);
+	memcpy(back, emu_fb(s), GBA_W * GBA_H * 4);
 	emu_mark_backdrop(s, false);
 	emu_layers(s, 0x1F);
 	emu_hide_sprites(s, NULL, 0);
@@ -9464,7 +9464,7 @@ static bool pk_panel(Emu* s, const uint32_t* before) {
 	int white = 0, changed = 0;
 	for (int y = 4; y < 100; ++y) {
 		for (int x = 172; x < 236; ++x) {
-			uint32_t c = s->fb[y * GBA_W + x];
+			uint32_t c = emu_fb(s)[y * GBA_W + x];
 			white += (c & 0xFF) >= 0xF0 && ((c >> 8) & 0xFF) >= 0xF0 && ((c >> 16) & 0xFF) >= 0xF0;
 			changed += c != before[y * GBA_W + x];
 		}
@@ -9478,7 +9478,7 @@ static int pk_moved(Emu* s, const uint32_t* before, int bottom) {
 	int first = -1, last = -1, gap = 0, run = 0;
 	for (int y = 0; y < bottom; ++y) {
 		bool ch = false;
-		for (int x = 172; x < 236 && !ch; ++x) ch = s->fb[y * GBA_W + x] != before[y * GBA_W + x];
+		for (int x = 172; x < 236 && !ch; ++x) ch = emu_fb(s)[y * GBA_W + x] != before[y * GBA_W + x];
 		if (ch) {
 			if (first < 0) first = y;
 			else if (run > gap) gap = run;
@@ -9499,7 +9499,7 @@ static int pk_moved_h(Emu* s, const uint32_t* before) {
 	int first = -1, gap = 0, run = 0;
 	for (int x = 0; x < GBA_W; ++x) {
 		bool ch = false;
-		for (int y = 112; y < GBA_H && !ch; ++y) ch = s->fb[y * GBA_W + x] != before[y * GBA_W + x];
+		for (int y = 112; y < GBA_H && !ch; ++y) ch = emu_fb(s)[y * GBA_W + x] != before[y * GBA_W + x];
 		if (ch) {
 			if (first < 0) first = x;
 			else if (run > gap) gap = run;
@@ -9517,7 +9517,7 @@ static void pk_tap(Emu* s, uint32_t key) {
 	aw_run(s, key, 3);
 	aw_run(s, 0, 9);
 }
-static void pk_keep(Emu* s, uint32_t* to) { memcpy(to, s->fb, GBA_W * GBA_H * sizeof(uint32_t)); }
+static void pk_keep(Emu* s, uint32_t* to) { memcpy(to, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t)); }
 /* START pressed on the hidden copy, the menu up, its cursor on the first entry */
 static const char* pk_menu_try(Emu* s, const PkFam* f) {
 	static uint32_t before[GBA_W * GBA_H];
@@ -9525,7 +9525,7 @@ static const char* pk_menu_try(Emu* s, const PkFam* f) {
 		int white = 0;
 		for (int y = 4; y < 100; ++y)
 			for (int x = 172; x < 236; ++x) {
-				uint32_t c = s->fb[y * GBA_W + x];
+				uint32_t c = emu_fb(s)[y * GBA_W + x];
 				white += (c & 0xFF) >= 0xF0 && ((c >> 8) & 0xFF) >= 0xF0 && ((c >> 16) & 0xFF) >= 0xF0;
 			}
 		if (white >= 1200) {
@@ -9541,7 +9541,7 @@ static const char* pk_menu_try(Emu* s, const PkFam* f) {
 	if (!up) { /* a bar of icons along the bottom instead of a panel? */
 		int changed = 0;
 		for (int y = 112; y < GBA_H; ++y)
-			for (int x = 0; x < GBA_W; ++x) changed += s->fb[y * GBA_W + x] != before[y * GBA_W + x];
+			for (int x = 0; x < GBA_W; ++x) changed += emu_fb(s)[y * GBA_W + x] != before[y * GBA_W + x];
 		bar = changed >= 3000;
 	}
 	pkNext = bar ? K_RIGHT : K_DOWN;
@@ -9609,13 +9609,13 @@ static const char* pk_party(Emu* s, const PkFam* f, const void* state, uint32_t*
 		 * no Pokémon is lit */
 		pk_tap(s, K_UP);
 		aw_run(s, 0, 8);
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		if (f->partySide) {
-			for (int x = 0; x < 80 && x < w; ++x) out[f->partySide * w + x] = s->fb[f->partySide * GBA_W + 40];
+			for (int x = 0; x < 80 && x < w; ++x) out[f->partySide * w + x] = emu_fb(s)[f->partySide * GBA_W + 40];
 		}
 		/* the message box and CANCEL: the background's, taken from beside them */
 		for (int y = f->partyClean; y < h && y < GBA_H; ++y) {
-			for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = s->fb[y * GBA_W + f->partyFrom];
+			for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = emu_fb(s)[y * GBA_W + f->partyFrom];
 		}
 		return NULL;
 	}
@@ -9649,12 +9649,12 @@ static void pk_map_clean(Emu* s, const PkFam* f, uint32_t* out, int w, int h) {
 	for (int k = 0; k < 4; ++k) {
 		const int* c = f->mapClean[k];
 		for (int y = c[2]; y <= c[3] && y < h; ++y) {
-			for (int x = c[0]; x <= c[1] && x < w; ++x) out[y * w + x] = s->fb[y * GBA_W + c[4]];
+			for (int x = c[0]; x <= c[1] && x < w; ++x) out[y * w + x] = emu_fb(s)[y * GBA_W + c[4]];
 		}
 	}
 }
 static void pk_map_copy(Emu* s, const PkFam* f, uint32_t* out, int w, int h) {
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	pk_map_clean(s, f, out, w, h);
 }
 /* Ruby / Sapphire / Emerald: POKéNAV, whose first entry is the region map */
@@ -9693,7 +9693,7 @@ static int pk_hold_page(Emu* live) {
 static uint32_t pk_list_hash(Emu* s) {
 	uint32_t h = 2166136261u;
 	for (int y = 0; y < 120; ++y)
-		for (int x = 96; x < 232; ++x) h = (h ^ (s->fb[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
+		for (int x = 96; x < 232; ++x) h = (h ^ (emu_fb(s)[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
 	return h;
 }
 #define PK_KEY_ROWS 30 /* the Key Items pocket's most (FireRed, LeafGreen) */
@@ -9703,7 +9703,7 @@ static uint32_t pk_list_hash(Emu* s) {
 static uint32_t pk_desc_hash(Emu* s) {
 	uint32_t h = 2166136261u;
 	for (int y = 118; y < GBA_H; ++y)
-		for (int x = 0; x < GBA_W; ++x) h = (h ^ (s->fb[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
+		for (int x = 0; x < GBA_W; ++x) h = (h ^ (emu_fb(s)[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
 	return h;
 }
 /* how many rows the Key Items list has: the cursor's moved down until the
@@ -9758,7 +9758,7 @@ static int pk_key_hint(Emu* s) {
 static uint32_t pk_tab_hash(Emu* s) {
 	uint32_t h = 2166136261u;
 	for (int y = 0; y < 16; ++y)
-		for (int x = 0; x < 76; ++x) h = (h ^ (s->fb[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
+		for (int x = 0; x < 76; ++x) h = (h ^ (emu_fb(s)[y * GBA_W + x] & 0xFFFFFF)) * 16777619u;
 	return h;
 }
 #define PK_POCKETS 8 /* the most pockets looked at when a Bag wraps round */
@@ -10064,7 +10064,7 @@ static bool bt_cut(const Emu* s, BtCut* o, int minPix, int minW) {
 	int x0 = GBA_W, x1 = -1, y0 = GBA_H, y1 = -1, n = 0;
 	for (int y = BT_BAND_Y0; y <= BT_BAND_Y1; ++y) {
 		for (int x = BT_BAND_X0; x <= BT_BAND_X1; ++x) {
-			uint32_t c = s->fb[y * GBA_W + x] & 0xFFFFFF; /* (the fourth byte is unused) */
+			uint32_t c = emu_fb(s)[y * GBA_W + x] & 0xFFFFFF; /* (the fourth byte is unused) */
 			if (c != brown && c != edge) continue;
 			++n;
 			if (x < x0) x0 = x;
@@ -10079,7 +10079,7 @@ static bool bt_cut(const Emu* s, BtCut* o, int minPix, int minW) {
 	memset(o->on, 0, sizeof(o->on));
 	for (int y = y0; y <= y1; ++y) {
 		for (int x = x0; x <= x1; ++x) {
-			uint32_t c = s->fb[y * GBA_W + x], k = c & 0xFFFFFF;
+			uint32_t c = emu_fb(s)[y * GBA_W + x], k = c & 0xFFFFFF;
 			if (k == brown || k == edge) {
 				o->c[(y - y0) * o->w + (x - x0)] = c;
 				o->on[(y - y0) * o->w + (x - x0)] = 1;
@@ -10154,7 +10154,7 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		emu_hide_sprites(s, NULL, 0);
 		return err;
 	}
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 	/* BT-8: the lines from the ITEM page beside the Map, now and then (the
 	 * prompts' rules off for it) */
 	emu_hide_sprites(s, NULL, 0);
@@ -10299,9 +10299,9 @@ static bool rs_settle(Emu* s, int n) {
 	int still = 0;
 	emu_frame(s, 0);
 	for (int f = 0; f < n && still < 3; ++f) {
-		memcpy(prev, s->fb, sizeof(prev));
+		memcpy(prev, emu_fb(s), sizeof(prev));
 		emu_frame(s, 0);
-		still = memcmp(prev, s->fb, sizeof(prev)) ? 0 : still + 1;
+		still = memcmp(prev, emu_fb(s), sizeof(prev)) ? 0 : still + 1;
 	}
 	return still >= 3;
 }
@@ -10315,7 +10315,7 @@ static bool rs_menu_to(Emu* s, uint32_t m, int want) {
 }
 static void rs_copy(Emu* s, uint32_t* out, int w, int h) {
 	for (int y = 0; y < h && y < GBA_H; ++y)
-		for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = s->fb[y * GBA_W + x] | 0xFF000000;
+		for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = emu_fb(s)[y * GBA_W + x] | 0xFF000000;
 }
 /* the page as drawn, without BG1: the D-pad marks in its top corners that
  * turn the pages (RS-3), BG1's only tiles there. */
@@ -10522,7 +10522,7 @@ static const char* smt_open(Emu* s, const SmtGame* g, const void* state, void* s
 	if (emu_read8(s, g->mode) != 0x10) return "map button did nothing";
 	if (!smt_settle(s, st, a, b, 36, 4)) return "map did not finish drawing";
 	emu_frame(s, 0);
-	if (!smt_px(s->fb, 216, 98, 0x73738C)) return "map screen did not appear";
+	if (!smt_px(emu_fb(s), 216, 98, 0x73738C)) return "map screen did not appear";
 	return NULL;
 }
 
@@ -10546,7 +10546,7 @@ static void smt_layers(Emu* s, void* st, unsigned mask, uint32_t* dst) {
 	emu_layers(s, mask);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	memcpy(dst, s->fb, (size_t)GBA_W * GBA_H * sizeof(uint32_t));
+	memcpy(dst, emu_fb(s), (size_t)GBA_W * GBA_H * sizeof(uint32_t));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, st);
 }
@@ -10701,7 +10701,7 @@ static uint32_t bof_virt(Emu* e, uint32_t addr) {
 
 static bool bof_bright(Emu* s) {
 	for (int i = 0; i < GBA_W * GBA_H; ++i) {
-		uint32_t c = s->fb[i];
+		uint32_t c = emu_fb(s)[i];
 		if ((c & 0xFF) > 0xC0 || ((c >> 8) & 0xFF) > 0xC0 || ((c >> 16) & 0xFF) > 0xC0) return true;
 	}
 	return false;
@@ -10722,8 +10722,8 @@ static bool bof_settled(Emu* s, bool map, int n) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
 		bool up = map ? emu_io16(s, 0x00) == BOF_DISP_MAP : bof_party_up(s);
-		still = up && !memcmp(last, s->fb, sizeof(last)) && bof_bright(s) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		still = up && !memcmp(last, emu_fb(s), sizeof(last)) && bof_bright(s) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	return still >= 3;
 }
@@ -10753,7 +10753,7 @@ static const char* bof_party(Emu* s, bool menuOpen, uint32_t* out, int w, int h)
 	int cw = GBA_W - BOF_PARTY_X, left = (w - cw) / 2;
 	for (int y = 0; y < h; ++y) {
 		for (int x = 0; x < w; ++x) {
-			out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? s->fb[y * GBA_W + BOF_PARTY_X + x - left] : 0xFF000000;
+			out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? emu_fb(s)[y * GBA_W + BOF_PARTY_X + x - left] : 0xFF000000;
 		}
 	}
 	bof_keep(out, w, h);
@@ -10793,7 +10793,7 @@ static const char* bof_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		for (int f = 0; f < 90 && emu_io16(s, 0x00) != BOF_DISP_MAP; f += 2) aw_run(s, 0, 2);
 		if (emu_io16(s, 0x00) == BOF_DISP_MAP) {
 			if (!bof_settled(s, true, 300)) return "the map didn't settle";
-			for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+			for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 			/* and the overview, for a battle that starts while the map is up
 			 * (BOF-5): B, then SELECT; the map stays as it is if it fails */
 			static uint32_t* scratch;
@@ -10900,9 +10900,9 @@ static bool bof2_settled(Emu* s, int n) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
 		bool same = true;
-		for (int y = 0; y < GBA_H && same; ++y) same = !memcmp(last + y * GBA_W + BOF2_PARTY_X, s->fb + y * GBA_W + BOF2_PARTY_X, (GBA_W - BOF2_PARTY_X) * sizeof(uint32_t));
+		for (int y = 0; y < GBA_H && same; ++y) same = !memcmp(last + y * GBA_W + BOF2_PARTY_X, emu_fb(s) + y * GBA_W + BOF2_PARTY_X, (GBA_W - BOF2_PARTY_X) * sizeof(uint32_t));
 		still = bof2_party_up(s) && same && bof_bright(s) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	return still >= 3;
 }
@@ -10937,16 +10937,16 @@ static bool bof2_map_take(Emu* s, uint32_t* out, int w, int h) {
 	for (int f = 0; f < 300 && still < 3; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
-		still = bof2_map_up(s) && s->fb[0] == corner && corner != 0xFF000000 ? still + 1 : 0;
-		corner = s->fb[0];
+		still = bof2_map_up(s) && emu_fb(s)[0] == corner && corner != 0xFF000000 ? still + 1 : 0;
+		corner = emu_fb(s)[0];
 	}
 	if (still < 3) return false;
 	int bestDark = -1;
 	for (int f = 0; f < 40; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s) || !bof2_map_up(s)) return false;
-		int d = bof2_dark(s->fb);
-		if (d > bestDark) bestDark = d, memcpy(best, s->fb, sizeof(best));
+		int d = bof2_dark(emu_fb(s));
+		if (d > bestDark) bestDark = d, memcpy(best, emu_fb(s), sizeof(best));
 	}
 	for (int y = 0; y < h; ++y) {
 		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? best[y * GBA_W + x] : 0xFF000000;
@@ -10979,7 +10979,7 @@ static const char* bof2_party(Emu* s, bool menuOpen, uint32_t* out, int w, int h
 	int cw = GBA_W - BOF2_PARTY_X, left = (w - cw) / 2;
 	for (int y = 0; y < h; ++y) {
 		for (int x = 0; x < w; ++x) {
-			out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? s->fb[y * GBA_W + BOF2_PARTY_X + x - left] : 0xFF000000;
+			out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? emu_fb(s)[y * GBA_W + BOF2_PARTY_X + x - left] : 0xFF000000;
 		}
 	}
 	bof2_keep(out, w, h);
@@ -11200,12 +11200,12 @@ static const char* tmc_compose(Emu* s, const void* state, uint32_t* const* out, 
 	}
 	tmc_run(s, 4, !quest, &head);
 	int cw = w < GBA_W ? w : GBA_W, ch = h < GBA_H ? h : GBA_H;
-	for (int y = 0; y < ch; ++y) memcpy(&out[0][y * w], &s->fb[y * GBA_W], (size_t) cw * 4);
+	for (int y = 0; y < ch; ++y) memcpy(&out[0][y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
 	bool animated = false;
 	for (int i = 1; i < max; ++i) {
 		tmc_run(s, TMC_FRAME_STEP, !quest, &head);
 		if (!tmc_tab_up(s, quest)) break;
-		for (int y = 0; y < ch; ++y) memcpy(&out[i][y * w], &s->fb[y * GBA_W], (size_t) cw * 4);
+		for (int y = 0; y < ch; ++y) memcpy(&out[i][y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
 		if (memcmp(out[i], out[0], (size_t) w * h * 4)) animated = true;
 		*nOut = i + 1;
 	}
@@ -11294,7 +11294,7 @@ static const char* mpa_page(Emu* s, const void* state, bool quest, uint32_t* out
 		aw_run(s, 0, 3);
 		if (emu_cancelled(s)) err = "called off";
 		else if (w >= GBA_W && h >= GBA_H) {
-			for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &s->fb[y * GBA_W], GBA_W * sizeof(uint32_t));
+			for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * sizeof(uint32_t));
 		}
 	}
 	emu_layers(s, 0x1F);
@@ -11427,8 +11427,8 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 		cbj_bg1(s);
 		if (emu_cancelled(s)) return "called off";
 		/* (the windows' rows: G-COM's message types out below them) */
-		still = !memcmp(last, s->fb, 104 * GBA_W * sizeof(uint32_t));
-		memcpy(last, s->fb, sizeof(last));
+		still = !memcmp(last, emu_fb(s), 104 * GBA_W * sizeof(uint32_t));
+		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	if (!still || cbj_screen(s) != which) return "the window didn't settle";
 	/* the window: from its top-left corner to its top-right one (row 0) and its bottom-left one

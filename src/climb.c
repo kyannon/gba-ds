@@ -193,7 +193,7 @@ static bool climb_frames(void) {
 	int32_t off = (int32_t) emu_read32(&C.e, p->climb.shift[0]) + ((int32_t) GBA_H << 16) - C.gameCam;
 	if (abs(off) > (24 << 16)) return false;
 #endif
-	memcpy(C.async ? C.pics[C.wr].px : C.pic, C.e.fb, sizeof(C.pic));
+	memcpy(C.async ? C.pics[C.wr].px : C.pic, emu_fb(&C.e), sizeof(C.pic));
 	return true;
 }
 
