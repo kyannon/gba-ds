@@ -61,6 +61,7 @@ typedef struct {
 	const MapProfile* hudProf;
 	uint32_t hudPx[GBA_W * GBA_H];
 	bool hudOn; /* the frame being emulated is split */
+	bool composed; /* the last update_hud made the HUD's picture (hud_compose), its pieces on the game picture too */
 	unsigned long long onWithAt; /* hud.onWith: when a sprite like it last showed */
 	uint32_t hudCanvas[HUD_CW * HUD_CH], hudBack[HUD_CW * HUD_CH], hudGrab[GBA_W * GBA_H];
 	uint32_t hudHeld[HUD_CW * HUD_CH]; /* hud.alt.rows: the picture from before the other layer came on */
@@ -100,6 +101,10 @@ typedef struct {
 	uint32_t mapTitle[GBA_W * 32];
 	int mapTitleN;
 	bool hudLogoBelowDone;
+	/* profile hud.bgLive: how far the idle picture has faded into the level's (0 idle, 256 the level's; the
+	 * second screen shows the HUD picture while it's above 0), and its logo pictures made */
+	int kbgT;
+	bool kbgLogoDone;
 	int hudRegrab; /* hudFrames at which to grab the map layer again (0: kept) */
 	bool hudSettle; /* after a fade: wait for the brightness to settle */
 	uint32_t hudMapSum; /* the grabbed map's tiles (map_tiles_sum) */
@@ -129,12 +134,17 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+/* what update_hud put onto the game picture, onto this frame's: a frame the
+ * module doesn't step (second_game_pieces) */
+void hud_game_pieces(void);
 /* the map picture with the HUD's pieces in it (upload_map_frame) */
 const uint32_t* hud_over_map(const uint32_t* px);
 /* a new map picture is in: what the HUD keeps of it (map_show_new) */
 void hud_new_map(bool fresh);
 /* profile.combat's picture: the logo as on any other second screen */
 void make_combat_canvas(void);
+/* the fights' picture and hud_over_map's freed as the game ends (second_close) */
+void hud_close(void);
 /* hud.card: the best take as the backdrop */
 void card_backdrop(void);
 /* the HUD split's and the fights' picture's set-up for a game (second.h) */

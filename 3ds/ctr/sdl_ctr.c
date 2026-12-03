@@ -1226,6 +1226,19 @@ const char* SDL_GameControllerGetStringForButton(SDL_GameControllerButton b) {
 	return b >= 0 && b < SDL_CONTROLLER_BUTTON_MAX ? padNames[b] : "?";
 }
 
+/* (issue #87: a button by its name in a device's built-in keys, and a keyboard key's name for the mapper's file) */
+SDL_GameControllerButton SDL_GameControllerGetButtonFromString(const char* name) {
+	for (int b = 0; name && b < SDL_CONTROLLER_BUTTON_MAX; ++b) {
+		if (padNames[b] && !strcmp(padNames[b], name)) return (SDL_GameControllerButton) b;
+	}
+	return SDL_CONTROLLER_BUTTON_INVALID;
+}
+
+const char* SDL_GetScancodeName(SDL_Scancode sc) {
+	(void) sc;
+	return ""; /* (the 3DS has no keyboard) */
+}
+
 int SDL_GameControllerAddMapping(const char* mapping) {
 	(void) mapping;
 	return 0;
@@ -1267,6 +1280,11 @@ void SDL_JoystickGetGUIDString(SDL_JoystickGUID guid, char* out, int n) {
 
 SDL_JoystickID SDL_JoystickGetDeviceInstanceID(int index) {
 	return index == 0 ? 0 : -1;
+}
+
+/* (the one pad there is: instance 0, as the events' `which` has it) */
+SDL_JoystickID SDL_JoystickInstanceID(SDL_Joystick* j) {
+	return j ? 0 : -1;
 }
 
 int SDL_JoystickNumButtons(SDL_Joystick* j) {

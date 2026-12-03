@@ -24,11 +24,25 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "%d tasto impostato, salvato in keys.txt accanto agli stati salvati di GBA DS. È anche in gba-ds.log: invialo per farlo integrare in GBA DS per questo dispositivo."
+msgstr[1] "%d tasti impostati, salvati in keys.txt accanto agli stati salvati di GBA DS. Sono anche in gba-ds.log: inviali per farli integrare in GBA DS per questo dispositivo."
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS non può usare quella cartella. In RetroArch, imposta Settings > Directory > Save States su una cartella della memoria (non in Android/data), poi sceglila qui."
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "Premi Indietro per finire, mantenendo i tasti impostati finora"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "Muovi lo stick: i tasti non valgono per questo."
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "Stati di RetroArch non trovati. In RetroArch, imposta Settings > Directory > Save States su una cartella della memoria (non in Android/data), poi sceglila qui."
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "Questo è un tasto della tastiera, e qui si impostano i pulsanti di un controller. Tocca per saltare."
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "«Scorri verso l'alto per il menu rapido» all'avvio di un gioco."
@@ -418,9 +432,6 @@ msgstr "I colori come li mostrava lo schermo di un Game Boy Advance."
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "Conferma l'aggiornamento a v%s nel programma di installazione di Android. Android chiude GBA DS durante l'installazione; riaprilo dopo. Se Android chiede prima il permesso, consenti a GBA DS di installare app."
-
-msgid "Connect a controller and try again."
-msgstr "Collega un controller e riprova."
 
 msgid "Controls"
 msgstr "Comandi"
@@ -1009,9 +1020,6 @@ msgstr "Nessun obiettivo per questa ROM (MD5 %s)"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "Nessun trucco trovato (vedi Cheats nel wiki)"
-
-msgid "No controller found"
-msgstr "Nessun controller trovato"
 
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg non trovato."
@@ -1761,9 +1769,6 @@ msgstr "Verde acqua"
 
 msgid "Tested romhack: %s"
 msgstr "Romhack testato: %s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "Questo qui arriva come tasto della tastiera: non può essere assegnato. Tocca per saltare."
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "Questo è già %s. Premine un altro, oppure tocca per saltare."
@@ -2703,3 +2708,55 @@ msgstr "Preparazione del gioco..."
 
 msgid "Loading achievements..."
 msgstr "Caricamento degli obiettivi..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: No"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: consentito"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy: in uso"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "Sei sicuro? Consenti RAOfflineProxy"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy riceve le richieste RetroAchievements di GBA DS (%s). Sceglilo per smettere di usarlo."
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "RAOfflineProxy ora può chiedere a GBA DS di usarlo. Non l'ha ancora fatto. Sceglilo per disattivarlo."
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "Permette a RAOfflineProxy di gestire RetroAchievements offline. Riceve il tuo accesso e, finché è consentito, potrebbe farlo anche un'altra app: solo se ti fidi delle tue app."
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "Interrotto: RetroAchievements va a retroachievements.org dal prossimo gioco."
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "Disattivato: RAOfflineProxy non può impostare il server."
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "Consentito: RAOfflineProxy ora può impostare il server. Disattivalo qui in qualsiasi momento."
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "Hardcore è disattivato mentre si usa un'app proxy di RetroAchievements"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
+msgstr "I giochi girano come su un Game Boy Player, quindi quelli fatti per esso vibrano: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi e Super Mario Advance 4 usano anche i loro colori più scuri da Game Boy Player. Vale dal prossimo avvio del gioco."
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "Game Boy Player vale quando il gioco si riavvia."
+
+msgid "Turn on Dual-Stack Display"
+msgstr "Attiva Dual-Stack Display"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "GammaOS mostra il suo Control Center sul secondo schermo se Dual-Stack Display non è attivo per GBA DS. Attivalo per GBA DS in GammaOS, poi riavvia GBA DS per usare entrambi gli schermi."
+
+msgid "A: OK"
+msgstr "A: OK"

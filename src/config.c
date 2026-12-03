@@ -273,6 +273,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	if (!strcmp(key, "watch_system")) return true; /* (read by launch.sh on ROCKNIX: kernel, journal and sway events in the log) */
 	if (!strcmp(key, "cpu_performance")) return true; /* (v1.5.3, launch.sh's: always on unless 0; now performance, off by default) */
 	if (!strcmp(key, "data_dir_now")) return true; /* (data-folder.cfg: where the data is, written by the app) */
+	if (!strcmp(key, "second_display")) return true; /* (Android: read by GbaDsActivity before the game starts, issue #124) */
 	STR("touch_screen", touchScreen)
 	STR("top_screen", topScreen)
 	STR("screen_match", screenMatch)
@@ -311,6 +312,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	}
 	INT("turbo_rate", turboRate)
 	INT("rumble_strength", rumbleStrength)
+	BOOL("game_boy_player", gbp)
 	INT("brightness_top", brightTop)
 	INT("brightness_bottom", brightBottom)
 	if (!strncmp(key, "button_", 7)) {
@@ -362,7 +364,7 @@ static const char* const perGameKeys[] = {
 	"bezel_outer", "shader", "lcd_strength", "color_correction", "lcd_ghosting", "frame_buffer", "match_display", "map",
 	"map_interval", "logo_background", "custom_logos", "pinball_live", "toggle", "auto_rotate", "toggle_button", "rewind", "rewind_seconds",
 	"fast_forward", "ff_speed", "ff_mute", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
-	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
+	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
 };
 
@@ -625,6 +627,7 @@ static const Setting settingsTable[] = {
 	{ "button_dpad_right", "D-pad right", SF_STR, OFFB(faceBtn[9]), ARR(chFace), 0, 0, 0, NULL, "What D-pad right gives the game." },
 	{ "turbo_rate", "Turbo speed", SF_INT, OFFB(turboRate), ARR(chTurbo), 0, 0, 0, NULL, "How fast Turbo A and Turbo B press." },
 	{ "rumble_strength", "Rumble strength", SF_INT, OFFB(rumbleStrength), NULL, 0, 0, 100, 10, "%", "How hard the device's motor runs in games that rumble. Off at 0%." },
+	{ "game_boy_player", "Game Boy Player", SF_BOOL, OFFB(gbp), ARR(chOnOff), 0, 0, 0, NULL, "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game." },
 
 	{ "match_display", "Match display rate", SF_BOOL, OFFB(matchDisplay), ARR(chOnOff), 0, 0, 0, NULL, "Run at the display's rate: no small regular stutter." },
 	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother, one frame more input delay." },

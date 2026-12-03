@@ -1,6 +1,7 @@
 /* The Pinball copies: see twins.h. */
 #include "twins.h"
 #include "second.h"
+#include "trace.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,6 +72,10 @@ static bool tallTrace; /* GBADS_TALL_TRACE: a line a frame about the live view *
 static int twinShakeNow, twinShakeNext; /* the game's screen shake in this frame's picture / the next's */
 static bool tallMsg, tallGameTop; /* (for the log: PP-11's screen, the top screen's picture) */
 static bool tallTopLogo; /* PP-11's screen up with no table rows above it: the logo on the top screen */
+static uint32_t tallLogo[GBA_W * GBA_H]; /* that logo picture, kept */
+static bool tallLogoMade;
+static unsigned tallLogoGen;
+static uint32_t tallLogoBack;
 static bool tallFixedBot; /* PP-10: the game's banners on the bottom screen (the ball's there) */
 static int tallFixedHold; /* frames the banners stay where they went with none shown */
 static uint32_t lastTop[GBA_W * GBA_H]; /* the top screen before PP-11's screen came up */
@@ -388,20 +393,25 @@ static void twin_first(void* arg) {
 	 * between the screens wrong: then the frame is run again with the step
 	 * it really took) */
 	for (int again = 0; again < 2; ++again) {
+		double tq = trace_ms();
 		if (!emu_state_load(&tw->e, twinStates[twinCur])) return;
+		TRACE_ADD("pinball.state_load", trace_ms() - tq);
 		uint32_t T = twin_hold(tw, tw->row, tw->panStep);
 		if (!T) return;
 		twin_jump(&tw->e, T, tw->row + (int8_t) emu_read8(&tw->e, T + L->shake));
 		/* not drawn: its picture is never shown (twin_second's is), and
 		 * drawing is about half of a frame's work, on the frame's critical
 		 * path (twins[1]'s runs before the game's frame, on its thread) */
+		tq = trace_ms();
 		emu_frame_blind(&tw->e, twinKeys[twinCur] & 0x3FF);
+		TRACE_ADD("pinball.copy_blind_frame", trace_ms() - tq);
 		/* (how far its pans moved it: put right) */
 		int at = (int16_t) emu_read16(&tw->e, L->view) - (int8_t) emu_read8(&tw->e, T + L->shake);
 		int miss = at - tw->row;
 		tw->panStep += miss;
 		if (tw->panStep > 8 || tw->panStep < -8) tw->panStep = 0;
 		if (!miss) break;
+		TRACE_ADD("pinball.copy_rerun", miss);
 		if (tallTrace || sec.debug) fprintf(stderr, "copy %d: %d row(s) off, run again\n", (int) (tw - twins), miss);
 	}
 	tw->up = true;
@@ -506,6 +516,7 @@ void twin_close(void) {
 }
 
 void twin_open(const char* rom, const MapProfile* p) {
+	double tTwin = trace_ms();
 	twin_close();
 	/* (what the last table game left: its banners, shake, sprites fixed to the screen, the copies' readiness
 	 * and the live view's log, which a bug report in this game would carry) */
@@ -550,6 +561,7 @@ void twin_open(const char* rom, const MapProfile* p) {
 	twinOpen = true;
 	tallTrace = getenv("GBADS_TALL_TRACE") != NULL;
 	fprintf(stderr, "live view: two more copies of the game for the table's other rows\n");
+	trace("live view: copies opened in %.0f ms (a state is %zu KB; two copies run two frames each beside the game's)", trace_ms() - tTwin, sz / 1024);
 }
 
 /* ---- the tall view's composer (was game.c's update_tall) ---- */
@@ -623,6 +635,7 @@ void update_tall(const TallEnv* env) {
 		tallOn = on;
 		copied = false;
 		tallMsg = haveLastTop = false;
+		tallLogoMade = false; /* (another game, another logo) */
 		tallTopLogo = tallFixedBot = false, tallFixedHold = 0;
 		tallLive = false;
 		(*env->mapShownIdx) = -1;
@@ -724,8 +737,14 @@ void update_tall(const TallEnv* env) {
 		 * are the game's own again. Until the copy is there, what the top
 		 * screen showed last) */
 		if (s - k - GBA_H < top) {
-			for (int i = 0; i < GBA_W * GBA_H; ++i) tallTop[i] = second_idle_back();
-			logo_draw(tallTop, GBA_W, GBA_H, 1, 0, LOGO_IDLE);
+			/* (drawn once and kept: loading and drawing the logo every frame
+			 * took ~7 ms a frame on GammaOS while the Mart was up, issue #36) */
+			if (!tallLogoMade || tallLogoGen != sec.logoGen || tallLogoBack != second_idle_back()) {
+				for (int i = 0; i < GBA_W * GBA_H; ++i) tallLogo[i] = second_idle_back();
+				logo_draw(tallLogo, GBA_W, GBA_H, 1, 0, LOGO_IDLE);
+				tallLogoMade = true, tallLogoGen = sec.logoGen, tallLogoBack = second_idle_back();
+			}
+			memcpy(tallTop, tallLogo, sizeof(tallTop));
 			tallTopLogo = true;
 		} else {
 			int off = 0;
@@ -899,12 +918,17 @@ void update_tall(const TallEnv* env) {
  * state kept for the next frame's copies; returns whether the live view is
  * on. twins_second_start: their second frame (this one) alongside the game's.
  * twins_after: once the game's frame has run, wait for them and step. */
+static double trP0, trP2, trE0;
+static bool trRun; /* (this frame's marks, for the stats) */
 bool twins_before(uint32_t keys) {
 	bool live = twinOpen && tallOn;
 	bool run = live && twinRun && twinHave > 0;
 	++twinSeq;
 	if (!run) for (int i = 0; i < TWINS; ++i) twins[i].up = false;
 	nTallFixed = 0;
+	trP0 = live ? trace_ms() : 0;
+	trP2 = trP0;
+	trRun = run;
 	if (run) {
 		/* the copies' first frame (the game's frame before again, at their
 		 * own cameras), then which of their sprites to leave out, and the
@@ -913,7 +937,11 @@ bool twins_before(uint32_t keys) {
 		for (int i = 0; i < TWINS; ++i) twins[i].up = false;
 		if (twins[0].need) worker_start(0, twin_first, &twins[0]);
 		twin_first(&twins[1]);
+		double tP1 = trace_ms();
+		TRACE_ADD("pinball.first_main", tP1 - trP0); /* the copy on this thread (and starting the other) */
 		if (twins[0].need) worker_wait(0);
+		trP2 = trace_ms();
+		TRACE_ADD("pinball.first_wait", trP2 - tP1); /* waiting for the other copy's first frame */
 		if (!twinProf->tall.live.carry.keepObj)
 			for (int i = 0; i < TWINS; ++i) if (twins[i].up) twin_hide(&twins[i]);
 		/* (only while a copy's rows are on the top screen this frame) */
@@ -939,11 +967,15 @@ bool twins_before(uint32_t keys) {
 		if (tall_carry(twinProf)) emu_hide_exact(sec.emu, tallFixed, 0);
 	}
 	if (live) {
+		double tS0 = trace_ms();
+		if (run) TRACE_ADD("pinball.hide_hud", tS0 - trP2); /* sprites to hide, the HUD split's fixed ones */
 		/* the game's state from before this frame, for next frame's copies */
 		twinCur ^= 1;
 		if (emu_state_save(sec.emu, twinStates[twinCur])) twinKeys[twinCur] = keys, twinHave = 1;
 		else twinHave = 0;
+		TRACE_ADD("pinball.state_save", trace_ms() - tS0);
 	}
+	trE0 = live ? trace_ms() : 0;
 	return live;
 }
 
@@ -953,6 +985,16 @@ void twins_second_start(uint32_t keys) {
 }
 
 void twins_after(bool live) {
+	double tE1 = live ? trace_ms() : 0;
 	for (int i = 0; i < TWINS; ++i) if (twins[i].up) worker_wait(i);
+	double tE2 = live ? trace_ms() : 0;
 	if (live) twin_step();
+	if (live) {
+		TRACE_ADD("pinball.game_frame", tE1 - trE0); /* the game's own emu_frame (with starting the copies) */
+		TRACE_ADD("pinball.second_wait", tE2 - tE1); /* waiting for the copies after the game's frame: the cost of their being slower */
+		TRACE_ADD("pinball.step", trace_ms() - tE2);
+		TRACE_ADD("pinball.run_frame_total", trace_ms() - trP0);
+		if (trRun) TRACE_ADD("pinball.copies_running", 1); /* (two call sites: TRACE_ADD keeps its stat's id per site) */
+		else TRACE_ADD("pinball.copies_idle", 1);
+	}
 }

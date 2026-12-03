@@ -666,6 +666,41 @@ static void close_core(ArmCore* c) {
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
 
+/* ---- what dev's emu.h has that armGBA doesn't do yet. Each says "not here", and the app goes on as without it. */
+
+/* (issue #85, the Game Boy Player's rumble: armGBA doesn't play the part of one, so no game finds it) */
+bool emu_gbp;
+bool emu_gbp_found(const Emu* e) {
+	(void) e;
+	return false;
+}
+
+/* (hud.bgLive, the level's own scenery laid still behind the HUD (Kurukuru Kururin): it takes a third renderer,
+ * which armGBA's HUD split doesn't have. Nothing is ever drawn or picked, so hud.c keeps the HUD's plain backdrop) */
+void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf) {
+	(void) e, (void) layers, (void) buf;
+}
+bool emu_hud_bg_drawn(void) {
+	return false;
+}
+int emu_hud_bg_still(void) {
+	return -1;
+}
+void emu_hud_bg_still_hold(bool hold) {
+	(void) hold;
+}
+void emu_hud_bg_still_pick(const StillPick* pick) {
+	(void) pick;
+}
+uint32_t emu_backdrop(void) {
+	return 0; /* (asked only for that picture) */
+}
+
+/* (a libretro frontend's speculative frame: the app never asks for one) */
+void emu_frame_aside(Emu* e, uint32_t keys) {
+	emu_frame(e, keys);
+}
+
 /* What src/emu.c has for libmgba's Game Boy core, the cartridge's motor and the BIOS's states (GBA DS 1.6): armGBA
  * here runs GBA games only (emu_is_rom_name takes no .gb), drives no motor, and its states don't depend on which
  * BIOS made them. */

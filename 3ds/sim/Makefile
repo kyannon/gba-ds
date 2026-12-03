@@ -9,7 +9,7 @@ include $(REPO)/3ds/emu/armgba.mk
 
 CC ?= cc
 APP_SRC := $(REPO)/tools/harness.c $(REPO)/3ds/sim/png.c $(REPO)/src/patch.c $(REPO)/src/mapcap.c $(REPO)/src/profiles.c \
-	$(REPO)/src/logo_masks.c $(REPO)/src/logo.c $(REPO)/3ds/emu/emu_armgba.c
+	$(REPO)/src/logo_masks.c $(REPO)/src/logo.c $(REPO)/src/trace.c $(REPO)/3ds/emu/emu_armgba.c
 obj = $(patsubst $(REPO)/%,$(OUT)/obj/%.o,$(1))
 APP_OBJ := $(call obj,$(APP_SRC))
 CORE_OBJ := $(call obj,$(ARMGBA_CORE_SRC))

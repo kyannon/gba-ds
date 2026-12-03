@@ -31,6 +31,13 @@ extern int emu_solar_level;
 /* The player's own GBA BIOS (issue #78; off unless Settings > System turns it on): the file's
  * path, or "" to run games with mGBA's built-in one, as always. emu_open gives it to every core. */
 extern char emu_bios_path[512];
+/* The Game Boy Player (issue #85; Settings > Controls, game_boy_player, off by default): the game
+ * being played (only it: the copy emu_open gives sound) runs as on a Game Boy Player, so a game that
+ * looks for one at its boot finds it and rumbles through it (Mario & Luigi: Superstar Saga, Pokemon
+ * Pinball: Ruby & Sapphire, Super Mario Advance 4; the first and last also take their Game Boy
+ * Player colours). Read by emu_open and emu_reset: it counts from the game's next start. A state
+ * keeps how the game was when it was saved. */
+extern bool emu_gbp;
 typedef enum { BIOS_FILE_OK, BIOS_FILE_MISSING, BIOS_FILE_SIZE, BIOS_FILE_NOT_BIOS, BIOS_FILE_BROKEN } BiosFile;
 BiosFile emu_bios_check(const char* path);
 
@@ -132,9 +139,19 @@ void emu_frame(Emu* e, uint32_t keys);
  * docs/TESTING.md. Only the live game (emu_open with audio) has it, 0 otherwise.
  * May be read from another thread than the one running frames. */
 float emu_rumble_level(const Emu* e);
+bool emu_gbp_found(const Emu* e); /* the game found a Game Boy Player (at its boot, or in the state it was loaded from) */
 /* The same without drawing it (e->fb keeps the last picture): for waits on
  * a hidden copy. */
 void emu_frame_blind(Emu* e, uint32_t keys);
+/* A frame the second-screen module won't step (a libretro frontend's
+ * speculative frame or replay, whose state is thrown away or run again):
+ * emu_frame, with what the HUD split carries from one frame to the next as
+ * it was before it (a one-frame grab asked for, done into a buffer of its
+ * own and still asked for; whether one was done; the band's last rows and
+ * the layers' settings outside it; emu_hud_bg's still choice and what it
+ * holds), and Emu.frames too, so the next frame run with emu_frame sees what
+ * it would have without this one. */
+void emu_frame_aside(Emu* e, uint32_t keys);
 /* the cartridge has a sun sensor (Boktai) */
 /* background work on the caller's thread (map captures, logo extraction, the
  * profiles' workers, the climb copy's pictures waited for): exact runs.
@@ -209,6 +226,24 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n);
 uint8_t* emu_state_save_mem(Emu* e, const void* extra, size_t extraN, size_t* n);
 bool emu_state_load_mem(Emu* e, const void* b, size_t n);
 void* emu_state_mem_get_extra(Emu* e, const void* b, size_t bn, size_t* n);
+/* The same bytes without mGBA's metadata (when the state was made, and what
+ * made it), as mGBA's own libretro core makes its states: the same moment
+ * gives the same bytes (run-ahead; netplay compares states' CRCs between
+ * players). emu_state_max_size: the most bytes either makes for this game
+ * from now until it closes, with extraN up to extraMax: a frontend sizes its
+ * state buffer once (emu_state_load_mem and emu_state_mem_get_extra ignore
+ * the zeros after a state's bytes). */
+uint8_t* emu_state_save_mem_no_metadata(Emu* e, const void* extra, size_t extraN, size_t* n);
+size_t emu_state_max_size(Emu* e, size_t extraMax);
+/* Loading such bytes with their battery save written into the game's at
+ * once. emu_state_load_mem, as mGBA loads a player's state, masks the game's
+ * save with the state's copy instead (the save chip set up again, the game's
+ * save written only once the game's next write to the copy has settled, or
+ * at a reset). A frontend's own states (run-ahead, netplay) load every
+ * frame: through this, the chip's state (a Flash write under way) and the
+ * battery save the frontend writes out follow the state. A player's load
+ * keeps emu_state_load_mem. */
+bool emu_state_load_mem_through(Emu* e, const void* b, size_t n);
 
 /* The whole ROM file (inside a .zip / .7z too), malloc'd; NULL on failure. */
 uint8_t* emu_rom_read_all(const char* path, size_t* size);
@@ -234,9 +269,12 @@ uint8_t* emu_rom_read_patched(const char* path, char files[][1024], int n, size_
  * before its first frame given buf (size bytes: 128 KB, GBA_SIZE_FLASH1M, set
  * to 0xFF and filled from the frontend's save), which the game reads and
  * writes in place. emu_save_memory_size: how much of it is the save (all of
- * it until the game's save type is known), as that core reports it. */
+ * it until the game's save type is known), as that core reports it.
+ * emu_save_clock_size: the bytes after it that hold a Game Boy cartridge's
+ * clock (MBC3's: mGBA keeps it there, that core's RETRO_MEMORY_RTC), else 0. */
 bool emu_save_memory(Emu* e, void* buf, size_t size);
 size_t emu_save_memory_size(Emu* e);
+size_t emu_save_clock_size(Emu* e);
 /* A memory region of the running game (GBA address >> 24: 2 EWRAM, 3 IWRAM,
  * 0xE save RAM), or NULL. */
 uint8_t* emu_memory(Emu* e, int region, size_t* size);
@@ -309,6 +347,34 @@ const uint32_t* emu_wide_compose(const uint32_t* centre);
  * open; emu_hud_clear where there's nothing). Can be called again while on
  * to change what moves. Renders nothing extra while off. */
 bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int nObjs, uint32_t* hud);
+/* While split (call after emu_hud_split): one block of the scenery, a BG
+ * layer among `layers` (bit n: BGn), laid still across buf (GBA_W x GBA_H,
+ * emu_hud_clear where it's see-through) by a third renderer, which leaves the
+ * game's picture as it is. The block is the whole 16 x 16 square of a
+ * pattern the layer repeats every 16 tiles (front to back); none: the
+ * backdrop colour alone. layers 0: off. Text BGs of 32 x 32 tiles. */
+void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf);
+/* emu_hud_bg has drawn a frame since it was turned on */
+bool emu_hud_bg_drawn(void);
+/* 1 a block, 0 the backdrop (none repeats), -1 no scenery on screen (a level restarting) */
+int emu_hud_bg_still(void);
+/* false: the still picture is picked afresh each frame (as a level opens); true: the one picked is kept */
+void emu_hud_bg_still_hold(bool hold);
+/* An area's own block for the still picture: the layers to take it from (0: emu_hud_bg's) and the block, w x h
+ * tiles given by blk (its entries, row by row), taken once the layer draws all of its tiles; with colours, the
+ * block's palette bank colourBank always those 16 colours (one set of a bank the game cycles: the same picture
+ * whenever it is taken) */
+typedef struct {
+	unsigned layers;
+	uint8_t w, h;
+	const uint16_t* blk;
+	uint8_t colourBank;
+	const uint16_t* colours;
+} StillPick;
+/* the area's own block, as each frame starts (NULL: none) */
+void emu_hud_bg_still_pick(const StillPick* pick);
+/* the game's own backdrop colour (palette entry 0), as the pictures have it, low 24 bits; while split */
+uint32_t emu_backdrop(void);
 /* The HUD picture's 'no pixel here' colour (the parts of the screen the
  * HUD doesn't cover), low 24 bits: compare with (pixel & 0xFFFFFF). */
 uint32_t emu_hud_clear(void);

@@ -16,7 +16,7 @@ S := $(REPO)/src
 APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c game.c paths.c image.c brand_data.c \
 	bezel.c bezel_logo.c logo.c cheats.c folderpick.c esinteg.c clocks.c textfont.c pixfont.c fonts_data.c ra.c sha256.c patch.c mapcap.c \
 	profiles.c logo_masks.c workers.c twins.c toggle.c second.c hud.c rgba.c climb.c http.c chtdl.c widedl.c drmlease.c \
-	upscale.c upscale_shaders.c) $(REPO)/3ds/emu/emu_armgba.c $(REPO)/third_party/wayland/drm-lease-v1-protocol.c
+	upscale.c upscale_shaders.c trace.c) $(REPO)/3ds/emu/emu_armgba.c $(REPO)/third_party/wayland/drm-lease-v1-protocol.c
 # WebP logos: libwebp's decoder, as ../../Makefile builds it
 WEBP_DIR := $(REPO)/third_party/libwebp
 WEBP_SRC := $(wildcard $(WEBP_DIR)/src/dec/*.c $(WEBP_DIR)/src/dsp/*.c $(WEBP_DIR)/src/utils/*.c)

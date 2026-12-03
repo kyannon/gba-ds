@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Point;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build;
@@ -46,8 +47,40 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Trace.start(this, "LauncherActivity");
+        Trace.log(this, "LauncherActivity.onCreate (task " + getTaskId() + ", root " + isTaskRoot() + ", on display " + getWindowManager().getDefaultDisplay().getDisplayId() + ")");
         if (state != null) askedForFiles = state.getBoolean("askedForFiles");
         installCrashLog(getApplicationContext());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Trace.log(this, "LauncherActivity.onStart");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Trace.log(this, "LauncherActivity.onPause (finishing " + isFinishing() + ")");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Trace.log(this, "LauncherActivity.onStop");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Trace.log(this, "LauncherActivity.onDestroy (finishing " + isFinishing() + ")");
+    }
+
+    @Override
+    public void finish() {
+        Trace.log(this, "LauncherActivity.finish() called from " + Trace.caller());
+        super.finish();
     }
 
     /* ------------------------------------------------------------ launch.log
@@ -92,7 +125,7 @@ public class LauncherActivity extends Activity {
         Log.i(TAG, line);
         try {
             File f = new File(dataDir(c), "launch.log");
-            if (f.length() > 64 * 1024) f.delete(); /* keep it short */
+            if (f.length() > 512 * 1024) f.renameTo(new File(f.getParentFile(), "launch.log.old")); /* keep it short (the trace's lines make it longer than it was) */
             try (FileOutputStream os = new FileOutputStream(f, true)) {
                 String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
                 os.write((stamp + "  " + line + "\n").getBytes("UTF-8"));
@@ -124,6 +157,7 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Trace.log(this, "LauncherActivity.onResume");
         if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
             if (!askedForFiles && !getPreferences(MODE_PRIVATE).getBoolean("filesNotNow", false)) {
                 askedForFiles = true;
@@ -172,6 +206,8 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    private boolean launched; /* (launchGame ran: once per launcher) */
+
     private void startGame() {
         if (starting) return;
         starting = true;
@@ -179,6 +215,8 @@ public class LauncherActivity extends Activity {
         final Context app = getApplicationContext();
         /* off the UI thread: a game from another app's provider may have to be
          * copied, which takes a while for a big ROM */
+        final long tStart = Trace.ms();
+        Trace.log(this, "launcher: working out the game from the launch request");
         new Thread(() -> {
             String rom = null;
             try {
@@ -187,11 +225,25 @@ public class LauncherActivity extends Activity {
                 launchLog(app, "couldn't get the game from the launch request: " + t);
             }
             final String found = rom;
+            Trace.since(app, "launcher: the game's path worked out (" + (found != null ? "copying a ROM from another app's provider shows here" : "no game: the list") + ")", tStart);
             runOnUiThread(() -> launchGame(found));
         }, "gbads-launch").start();
     }
 
     private void launchGame(String rom) {
+        /* (issue #36: GammaOS rearranged the screens as the launcher started, Android
+         * made the launcher again, and both copies started the game, one in each
+         * kind of task; the unseen one came up when the player quit, started the
+         * game list again and hung there. A launcher that is gone starts nothing.) */
+        if (isDestroyed()) {
+            Trace.log(this, "launcher: this launcher was closed before the game's path was worked out: the one after it starts the game");
+            return;
+        }
+        if (launched) {
+            Trace.log(this, "launcher: the game was already started by this launcher");
+            return;
+        }
+        launched = true;
         GbaDsActivity now = GbaDsActivity.running;
         /* One display (a phone, a Surface Duo; issue #48): the game in this
          * task, which keeps this window: a Duo opens a new task on one screen,
@@ -201,6 +253,7 @@ public class LauncherActivity extends Activity {
          * task the game would become part of the frontend's. A game already
          * running gets the request where it is. */
         boolean here = now != null ? now instanceof GbaDsHereActivity : !hasSecondDisplay() && isTaskRoot();
+        Trace.log(this, "launcher: starting " + (here ? "GbaDsHereActivity (the launcher's own task)" : "GbaDsActivity (a task of its own)") + (now != null ? ", one is already running" : ""));
         Intent game = new Intent(this, here ? GbaDsHereActivity.class : GbaDsActivity.class);
         if (rom != null) {
             launchLog(this, "game from the launch request: " + rom);
@@ -246,8 +299,18 @@ public class LauncherActivity extends Activity {
      * screens are one display. */
     private boolean hasSecondDisplay() {
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-        for (Display d : dm.getDisplays()) if (d.getDisplayId() != Display.DEFAULT_DISPLAY) return true;
+        for (Display d : dm.getDisplays()) if (d.getDisplayId() != Display.DEFAULT_DISPLAY && bigEnough(d)) return true;
         return false;
+    }
+
+    /** A display that can hold a GBA screen (240x160, either way round).
+     * Smaller ones aren't a second screen: a flip phone's cover display
+     * (the CAT S22 Flip's is 128x128, issue #87), which nobody sees while
+     * the phone is open; the game then has both screens on its own display. */
+    static boolean bigEnough(Display d) {
+        Point size = new Point();
+        d.getRealSize(size);
+        return Math.max(size.x, size.y) >= 240 && Math.min(size.x, size.y) >= 160;
     }
 
     /* ------------------------------------------------------------ the ROM from an intent */

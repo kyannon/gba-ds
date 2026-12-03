@@ -1,6 +1,7 @@
 // Built by scripts/build-android.sh, which fetches SDL2 and mGBA, builds
 // libmgba with the NDK and passes their paths as Gradle properties:
-//   -PsdlDir=...  -PmgbaSrc=...  -PmgbaBuild=...
+//   -PsdlDir=...  -PmgbaSrc=...  -PmgbaBuildRoot=... (holding build-android-<ABI>)
+//   -Pabis=arm64-v8a,armeabi-v7a  (the ABIs built; the CPU flags for each are in CMakeLists.txt)
 // Release signing (optional; debug-signed otherwise) from the environment:
 //   GBADS_KEYSTORE, GBADS_KEYSTORE_PASSWORD, GBADS_KEY_ALIAS, GBADS_KEY_PASSWORD
 plugins {
@@ -13,8 +14,8 @@ def need = { String name ->
 }
 def sdlDir = need("sdlDir")
 def mgbaSrc = need("mgbaSrc")
-def mgbaBuild = need("mgbaBuild")
-def cpuFlags = project.hasProperty("cpuFlags") ? project.property("cpuFlags") : ""
+def mgbaBuildRoot = need("mgbaBuildRoot")
+def abis = (project.hasProperty("abis") ? project.property("abis") : "arm64-v8a,armeabi-v7a").split(",")
 def appVersion = rootProject.file("../VERSION").text.trim()
 def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
 def keystore = System.getenv("GBADS_KEYSTORE")
@@ -38,14 +39,14 @@ android {
         versionCode runNumber
         versionName appVersion
         ndk {
-            abiFilters "arm64-v8a"
+            abiFilters(*abis)
         }
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_static",
                         "-DGBADS_SDL_SRC=${sdlDir}",
                         "-DGBADS_MGBA_SRC=${mgbaSrc}",
-                        "-DGBADS_MGBA_BUILD=${mgbaBuild}",
+                        "-DGBADS_MGBA_BUILD_ROOT=${mgbaBuildRoot}",
                         "-DGBADS_VERSION=${appVersion}"
             }
         }
@@ -69,7 +70,7 @@ android {
             externalNativeBuild {
                 cmake {
                     arguments "-DCMAKE_BUILD_TYPE=Release"
-                    cFlags "-O2", *(cpuFlags ? [cpuFlags] : [])
+                    cFlags "-O2"
                 }
             }
         }

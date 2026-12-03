@@ -42,7 +42,7 @@ D3 := $(REPO)/3ds
 S  := $(REPO)/src
 APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c game.c paths.c image.c brand_data.c \
 	bezel.c bezel_logo.c logo.c cheats.c folderpick.c textfont.c pixfont.c ra.c sha256.c patch.c mapcap.c profiles.c logo_masks.c \
-	workers.c twins.c toggle.c second.c hud.c rgba.c climb.c) \
+	workers.c twins.c toggle.c second.c hud.c rgba.c climb.c trace.c) \
 	$(D3)/emu/emu_armgba.c $(D3)/ctr/stubs.c $(D3)/ctr/fonts_ctr.c
 # WebP logos: libwebp's decoder, as ../../Makefile builds it
 WEBP_DIR := $(REPO)/third_party/libwebp

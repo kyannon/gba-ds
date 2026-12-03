@@ -24,11 +24,24 @@ msgstr " 毫秒"
 msgid " s"
 msgstr " 秒"
 
+msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "已设置 %d 个按键，保存在 GBA DS 即时存档旁的 keys.txt 中。gba-ds.log 里也有记录：发给我们即可为此设备内置到 GBA DS 中。"
+
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS 无法使用那个文件夹。请在 RetroArch 里把 Settings > Directory > Save States 设为存储空间里的一个文件夹（不要在 Android/data 里），再在这里选择它。"
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "按返回键结束，保留已设置的按键"
+
+msgid "Push the stick: keys don't count for this one."
+msgstr "请推动摇杆：此项不能用按键。"
+
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "没找到 RetroArch 的即时存档。请在 RetroArch 里把 Settings > Directory > Save States 设为存储空间里的一个文件夹（不要在 Android/data 里），再在这里选择它。"
+
+msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
+msgstr "这是键盘按键，而这里设置的是手柄的按钮。轻触跳过。"
 
 msgid "\"Swipe up for quick menu\" at a game's start."
 msgstr "游戏开始时显示“上滑打开快捷菜单”。"
@@ -414,9 +427,6 @@ msgstr "按 Game Boy Advance 屏幕显示的颜色。"
 
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr "在 Android 的安装程序里确认更新到 v%s。安装时 Android 会关闭 GBA DS，装完再打开它。如果 Android 先询问，请允许 GBA DS 安装应用。"
-
-msgid "Connect a controller and try again."
-msgstr "请连接控制器再试。"
 
 msgid "Controls"
 msgstr "控制"
@@ -1002,9 +1012,6 @@ msgstr "这个 ROM 没有成就（MD5 %s）"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "没有找到金手指（见 wiki 的金手指页）"
-
-msgid "No controller found"
-msgstr "没有找到控制器"
 
 msgid "No es_systems.cfg found."
 msgstr "没有找到 es_systems.cfg。"
@@ -1754,9 +1761,6 @@ msgstr "青"
 
 msgid "Tested romhack: %s"
 msgstr "测试过的改版：%s"
-
-msgid "That one comes as a keyboard key here: it can't be mapped. Tap to skip."
-msgstr "这个按键在此是键盘按键，无法映射。点按可跳过。"
 
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "那个已经是 %s 了。请按另一个，或点击跳过。"
@@ -2699,3 +2703,55 @@ msgstr "正在准备游戏..."
 
 msgid "Loading achievements..."
 msgstr "正在载入成就..."
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy：关"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy：已允许"
+
+msgid "RAOfflineProxy: In Use"
+msgstr "RAOfflineProxy：使用中"
+
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "确定吗？允许 RAOfflineProxy"
+
+#, c-format
+msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
+msgstr "RAOfflineProxy 正在接收 GBA DS 的 RetroAchievements 请求（%s）。选择即可停止使用。"
+
+msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
+msgstr "RAOfflineProxy 现在可以请求 GBA DS 使用它，但还没有请求。选择即可关闭。"
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
+msgstr "让 RAOfflineProxy 在离线时处理 RetroAchievements。它会拿到你的登录信息，允许期间其他应用也可以：只在你信任自己的应用时开启。"
+
+msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
+msgstr "已停止：从下一个游戏起，RetroAchievements 将连接 retroachievements.org。"
+
+msgid "Off: RAOfflineProxy can't set the server."
+msgstr "已关闭：RAOfflineProxy 无法设置服务器。"
+
+msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
+msgstr "已允许：RAOfflineProxy 现在可以设置服务器。随时可以在这里关闭。"
+
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "使用 RetroAchievements 代理应用时，硬核模式关闭"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
+msgstr "游戏像在 Game Boy Player 上一样运行，为它而做的游戏会震动：Mario & Luigi、Pokémon Pinball: Ruby & Sapphire、Super Mario Advance 4。Mario & Luigi 和 Super Mario Advance 4 还会用它们较暗的 Game Boy Player 颜色。从下次启动游戏时生效。"
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "Game Boy Player 在游戏重新开始时生效。"
+
+msgid "Turn on Dual-Stack Display"
+msgstr "请打开 Dual-Stack Display"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "除非为 GBA DS 打开 Dual-Stack Display，否则 GammaOS 会在第二块屏幕上显示它的 Control Center。请在 GammaOS 里为 GBA DS 打开它，然后重新启动 GBA DS，就能使用两块屏幕。"
+
+msgid "A: OK"
+msgstr "A：确定"
