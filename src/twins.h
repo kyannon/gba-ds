@@ -21,6 +21,8 @@ typedef struct {
 	int panStep;  /* how far its own pans moved its view in its last first frame */
 	int hidden;   /* sprites left out this frame */
 	bool havePic;
+	uint16_t vofsLast[2]; /* (carry) BG0's and BG1's VOFS as its last shown frame drew them */
+	bool ownLogic; /* (carry) this frame's logic is its own: not one it took from the game's state mid-frame */
 	int picRow;   /* the table row on pic's first line */
 	uint32_t pic[GBA_W * GBA_H];
 	/* (profile tall.live.carry) its camera's row, walked to where it's held;
@@ -68,5 +70,9 @@ void update_tall(const TallEnv* env);
 bool twins_before(uint32_t keys);
 void twins_second_start(uint32_t keys);
 void twins_after(bool live);
+/* the game jumped (a state loaded, a rewind, a restart; second_jump): the
+ * game's states kept for the copies, their pictures and what they carried are
+ * another moment's, dropped */
+void twins_jump(void);
 
 #endif
