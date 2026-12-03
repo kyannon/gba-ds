@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
 			for (int x = 0; x < GBA_W; ++x) {
 				uint32_t v = 0xFF303030;
 				if (y < GBA_H) v = top ? top[y * GBA_W + x] : 0xFF000000;
-				else if (y >= GBA_H + 16) v = e.fb[(y - GBA_H - 16) * GBA_W + x];
+				else if (y >= GBA_H + 16) v = emu_fb(&e)[(y - GBA_H - 16) * GBA_W + x];
 				sheet[y * GBA_W + x] = v | 0xFF000000;
 			}
 		char name[512]; snprintf(name, sizeof name, "%s-%04d.png", argv[3], f);

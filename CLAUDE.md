@@ -396,7 +396,9 @@ release zip, which replaces the main install.
   list in libretro-database (fetched with git, see the tool), the fixtures'
   marked tested; re-run it when a Releases row changes or a game is added,
   including at a game branch's merge; a rules file's hand-written Mods row,
-  romhacks known to work, goes into the table too). At start the app logs
+  romhacks known to work, goes into the table too; it also writes
+  `dat/gba-ds-supported.dat`, No-Intro's entries for those official dumps, for
+  players' ROM managers: issue #129, the wiki's "Checking your ROMs"). At start the app logs
   `ROM: CRC32 ...` (the tested dump, another official one, a known mod, or
   modified), and bug reports' info.txt has it as `ROM dump:`
   (`profile_dump`). Romhack support (issue #17; branch `patch-support`, merged into
