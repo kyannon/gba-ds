@@ -394,11 +394,12 @@
    "id": "mmbn2-us-endgame-battle",
    "rom": "AE2E",
    "state": "mega-man-battle-network-2/us-endgame-net.ss",
-   "desc": "the same, running into a random battle (Swordy3, Spooky3) in HeatGuts V3: the map while walking, the status as he went in (900/1000, the V3 by HeatGuts, Attack past five) in the battle",
+   "desc": "the same, running into a random battle (Swordy3, Spooky3) in HeatGuts V3: the map while walking, the status as he went in (900/1000, the V3 by HeatGuts, Attack past five) in the battle (its custom screen: the chip's description; OK picked to fight, the status)",
    "rules": [
     "MMBN2-2",
     "MMBN2-4",
-    "MMBN2-6"
+    "MMBN2-6",
+    "MMBN2-7"
    ],
    "input": [
     [
@@ -600,11 +601,28 @@
     [
      491,
      "-"
+    ],
+    [
+     650,
+     "START"
+    ],
+    [
+     654,
+     "-"
+    ],
+    [
+     670,
+     "A"
+    ],
+    [
+     674,
+     "-"
     ]
    ],
    "shots": {
     "walking": 200,
-    "battle": 640
+    "custom": 640,
+    "battle": 790
    },
    "checks": [
     {
@@ -648,6 +666,54 @@
       236
      ],
      "color": "5A6B6B"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -785,10 +851,11 @@
    "id": "mmbn2-us-into-battle",
    "rom": "AE2E",
    "state": "mega-man-battle-network-2/us-net.ss",
-   "desc": "running about the net into a random battle (Spikey): the map while walking, MegaMan's status (taken on the net) in the battle",
+   "desc": "running about the net into a random battle (Spikey): the map while walking, MegaMan's status (taken on the net) in the battle (its custom screen: the chip's description; OK picked to fight, the status)",
    "rules": [
     "MMBN2-4",
-    "MMBN2-6"
+    "MMBN2-6",
+    "MMBN2-7"
    ],
    "input": [
     [
@@ -958,11 +1025,28 @@
     [
      411,
      "-"
+    ],
+    [
+     530,
+     "START"
+    ],
+    [
+     534,
+     "-"
+    ],
+    [
+     550,
+     "A"
+    ],
+    [
+     554,
+     "-"
     ]
    ],
    "shots": {
     "walking": 200,
-    "battle": 520
+    "custom": 520,
+    "battle": 670
    },
    "checks": [
     {
@@ -1012,6 +1096,54 @@
       236
      ],
      "color": "5A6B6B"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -1156,19 +1288,22 @@
    "id": "mmbn2-us-battle-custom",
    "rom": "AE2E",
    "state": "mega-man-battle-network-2/us-battle-custom.ss",
-   "desc": "a state loaded in a battle's custom screen: the battle as the game draws it, the logo on the second screen (no status taken before it)",
+   "desc": "a state loaded in a battle's custom screen: the chip's description, another chip's after RIGHT twice; OK, and the logo while fighting (no status taken before it)",
    "rules": [
-    "MMBN2-4"
+    "MMBN2-4",
+    "MMBN2-7"
    ],
    "shots": {
-    "custom": 60
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
    },
    "checks": [
     {
      "rule": "MMBN2-4",
-     "what": "the logo (idle)",
+     "what": "fighting: no status from before this battle (the state starts in it), the logo",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "fighting",
      "screen": "second",
      "rect": [
       100,
@@ -1183,16 +1318,124 @@
      "what": "nothing taken",
      "type": "no_log",
      "match": "map updated"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
     }
+   ],
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     50,
+     "RIGHT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
    ]
   },
   {
    "id": "mmbn2-us-battle-status",
    "rom": "AE2E",
    "state": "mega-man-battle-network-2/us-town.ss",
-   "desc": "MegaMan's status taken in town, then a battle loaded (its custom screen, then fighting): the status stays through the battle",
+   "desc": "MegaMan's status taken in town, then a battle loaded (its custom screen, then fighting): the status stays through the battle (the custom screen: the chip's description, MMBN2-7)",
    "rules": [
-    "MMBN2-4"
+    "MMBN2-4",
+    "MMBN2-7"
    ],
    "input": [
     [
@@ -1221,48 +1464,6 @@
     "fighting": 300
    },
    "checks": [
-    {
-     "rule": "MMBN2-4",
-     "what": "black above the frame (centred top to bottom)",
-     "type": "uniform",
-     "screen": "second",
-     "rect": [
-      32,
-      70,
-      991,
-      124
-     ],
-     "color": "000000",
-     "shot": "custom"
-    },
-    {
-     "rule": "MMBN2-4",
-     "what": "the money's row left of it in the panel's top row's colour",
-     "type": "uniform",
-     "shot": "custom",
-     "screen": "second",
-     "rect": [
-      40,
-      164,
-      620,
-      236
-     ],
-     "color": "5A6B6B"
-    },
-    {
-     "rule": "MMBN2-4",
-     "what": "the amount at the top right",
-     "type": "not_uniform",
-     "shot": "custom",
-     "screen": "second",
-     "rect": [
-      760,
-      164,
-      991,
-      236
-     ],
-     "color": "5A6B6B"
-    },
     {
      "rule": "MMBN2-4",
      "what": "black above the frame (centred top to bottom)",
@@ -1304,6 +1505,54 @@
       236
      ],
      "color": "5A6B6B"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the custom screen: the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the custom screen: black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the custom screen: the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -1765,6 +2014,68 @@
     "MMBN2-1"
    ],
    "checks": []
+  },
+  {
+   "id": "mmbn2-jp-chip-description",
+   "rom": "AE2J",
+   "state": "mega-man-battle-network-2/jp-battle-custom.ss",
+   "desc": "Japan, a random battle's custom screen (walked into from the net): the chip's description, the box alone, centred",
+   "rules": [
+    "MMBN2-7"
+   ],
+   "shots": {
+    "custom": 30
+   },
+   "checks": [
+    {
+     "rule": "MMBN2-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN2-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    }
+   ]
   }
  ]
 }
