@@ -8,6 +8,9 @@
 ### Second screen
 - **Mega Man Battle Network 1-4: each chip's description while you choose chips.** While the custom screen is up in a battle, the second screen shows the description of the chip under the cursor, as R shows it in the game, and follows the cursor: in the first game the whole chip-select screen with its description, in the second, third and fourth the description box on its own, both in the middle of the screen. With the cursor on OK or ADD the last description stays; once the fighting starts, MegaMan's status is back. In the first game's tutorial battles, where R shows nothing, the status stays. (Issue #125)
 
+### Fixes
+- **Sonic Pinball Party's two-screen view is steadier.** Loading a save state while a table is up no longer leaves pieces of the previous table (another table's arch, lettering or colours) on the screens. When a table starts, the whole table is on both screens with its flippers, enemies and lights already in place, instead of sprites appearing as the view sweeps down. The NiGHTS table no longer jitters as it pans to the ball. The one-frame flashes of the wrong picture are gone: the zone card split between the screens, a SHOOT BONUS banner and its character at the bottom of the bottom screen, the top screen's table bare just before SHOOT BONUS, and the logo after pressing A on it. (Issue #127)
+
 ## v1.7.1 (2026-12-02)
 
 ### RetroArch
