@@ -43,6 +43,9 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include <time.h>
 #include <limits.h>
 #include <sys/stat.h>
+#ifdef __3DS__
+#include "host.h"
+#endif
 #include <sys/utsname.h>
 #ifdef __ANDROID__
 #include <sys/system_properties.h>
@@ -276,6 +279,10 @@ static bool ahead_start(uint32_t keys) {
 	pthread_mutex_lock(&ahead.lock);
 	if (!ahead.started) {
 		ahead.quit = false;
+#ifdef __3DS__
+		host_next_thread_core(host_ahead_core(false)); /* (the New 3DS's third core) */
+		host_next_thread_name("frame buffer");
+#endif
 		ahead.started = pthread_create(&ahead.thread, NULL, ahead_worker, NULL) == 0;
 	}
 	bool ok = ahead.started;
@@ -4595,7 +4602,11 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	char lp[1024];
 	log_path(lp, sizeof(lp));
 	text_add(t, "\n== The end of the log%s%s\n", lp[0] ? ", " : " (not found)", lp);
+#ifdef __3DS__
+	host_log_flush();
+#else
 	fflush(stderr);
+#endif
 	FILE* lf = lp[0] ? fopen(lp, "rb") : NULL;
 	if (!lf) return;
 	fseek(lf, 0, SEEK_END);
@@ -6567,6 +6578,20 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	trace_phase("game-load");
 	trace("game: loading %s", rom);
 	cfg = c;
+	config_apply_core_env(c);
+#ifdef __3DS__
+	/* (again for each game: the bench's per-job options) */
+	host_set_cores(cfg->sideCore, cfg->captureCore, cfg->aheadCore, -1, cfg->core1Limit, false);
+	host_set_lines_first(cfg->linesFirst);
+	host_set_capture_priority(cfg->capturePriority);
+	host_set_cpu_tile(cfg->cpuTile);
+	host_set_async_upload(cfg->asyncUpload);
+	host_set_gpu_twin(cfg->gpuTwin);
+	host_set_twin_check(cfg->twinCheck);
+	host_set_raw_picture(cfg->rawPicture);
+	host_set_raw_check(cfg->rawCheck);
+	host_set_tex_check(cfg->texCheck);
+#endif
 	tallLiveAtStart = cfg->tallLive;
 	debug = getenv("GBADS_DEBUG") != NULL;
 	romPath = rom, lastLoop = 0;
@@ -7980,6 +8005,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #endif
 	ui_rumble(0);
 	tX = trace_since("game exit: live view copies closed", tX);
+#ifdef __3DS__
+	host_checks_report();
+#endif
 	emu_close(&emu); /* flushes the battery save */
 	tX = trace_since("game exit: game closed (battery save flushed)", tX);
 	profile_set_rom(NULL, 0); /* (the game list's profiles are every ROM's, not this one's) */
@@ -7998,6 +8026,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ui_free_image(bezelTex[0]);
 	ui_free_image(bezelTex[1]);
 	bezelKey[0][0] = bezelKey[1][0] = 0;
+#ifdef __3DS__
+	/* (the scaling pipeline's targets first made mid-game sat at the heap's peak, and let-go textures waited for the next
+	 * frame: they held malloc's break up, and no 32 MiB game could start after Baldur's Gate's live map, 2026-11-25) */
+	ui_textures_reset();
+	host_textures_free_now();
+#endif
 	trace_since("game exit: pictures freed", tX);
 	trace("game exit: done, %s", exitTo == GAME_QUIT_APP ? "closing the app" : "back to the game list");
 	return exitTo;

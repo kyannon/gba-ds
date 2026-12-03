@@ -66,6 +66,8 @@ void config_defaults(Config* c) {
 #else
 	c->mapInterval = 60;
 #endif
+	c->captureCore = c->aheadCore = c->sideCore = -1;
+	c->core1Limit = 50;
 	c->solarLevel = 6;
 	c->sway = true;
 	c->audioLatency = 64;
@@ -73,7 +75,16 @@ void config_defaults(Config* c) {
 	c->keepSound = true;
 	c->ffSpeed = 3;
 #ifdef __3DS__
-	c->renderWorkers = 2; /* (timed on a New 3DS: Mario Kart's races faster on two) */
+	strcpy(c->armgba[6], "auto"); /* (armgba_copy_code_mib: 8, as at 4 the hidden copy keeps filling its code memory and starting over; 4 beside a 32 MiB ROM: jitmem.c) */
+	c->overlayMode = OVM_OFF; /* (black beside the picture, as most emulators show it) */
+	c->gpuTwin = false; /* (off: on the console its extra pass on the render worker slowed the game thread more than it saved, 2026-11-19) */
+	/* (one worker that also widens the picture beat two without it in 46 of 53 games' slowest stretches on a New 2DS XL) */
+	c->renderWorkers = 1;
+	strcpy(c->armgba[9], "1"); /* armgba_picture_thread */
+	/* (the racers' emulating knobs: timed on a New 2DS XL and exact in the sim and Azahar, 2026-11-20) */
+	strcpy(c->armgba[13], "1"); /* armgba_lazy_carry */
+	strcpy(c->armgba[14], "3"); /* armgba_mid_careful */
+	strcpy(c->armgba[15], "31"); /* armgba_cside */
 #else
 	c->renderWorkers = 1;
 #endif
@@ -107,6 +118,28 @@ void config_defaults(Config* c) {
 	c->languageAsked = true;
 }
 
+/* The armGBA core's switches (3ds/emu/emu_armgba.c, 3ds/ctr/jitmem.c), in Config.armgba in this order; the core reads them
+ * from the environment (GBADS_ARMGBA_SAVE...). */
+enum { ARMGBA_KEYS = sizeof(((Config*) 0)->armgba) / sizeof(((Config*) 0)->armgba[0]) };
+static const char* const armgbaKeys[ARMGBA_KEYS] = { "save", "stats", "code_mib", "render_workers", "later_mib", "icache", "copy_code_mib", "mid_after", "lean_logs", "picture_thread", "compile_after", "defer", "compile_budget", "lazy_carry", "mid_careful", "cside" };
+
+void config_apply_core_env(const Config* c) {
+	static bool set[ARMGBA_KEYS]; /* (only what this put there is taken back: the environment may have its own) */
+	for (int i = 0; i < ARMGBA_KEYS; ++i) {
+		char name[32] = "GBADS_ARMGBA_";
+		size_t n = strlen(name);
+		for (const char* k = armgbaKeys[i]; *k && n < sizeof(name) - 1; ++k) name[n++] = (char) toupper((unsigned char) *k);
+		name[n] = 0;
+		if (c->armgba[i][0]) {
+			setenv(name, c->armgba[i], 1);
+			set[i] = true;
+		} else if (set[i]) {
+			unsetenv(name);
+			set[i] = false;
+		}
+	}
+}
+
 static bool parse_bool(const char* v) {
 	return !strcmp(v, "1") || !strcasecmp(v, "true") || !strcasecmp(v, "yes") || !strcasecmp(v, "on");
 }
@@ -120,6 +153,11 @@ static bool set_option(Config* c, const char* key, const char* val) {
 #define BOOL(name, field) \
 	if (!strcmp(key, name)) { \
 		c->field = parse_bool(val); \
+		return true; \
+	}
+#define CORE(name, field) /* auto, or the core's number */ \
+	if (!strcmp(key, name)) { \
+		c->field = val[0] >= '0' && val[0] <= '3' ? val[0] - '0' : -1; \
 		return true; \
 	}
 #define INT(name, field) \
@@ -199,6 +237,15 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("vsync", vsync)
 	BOOL("pin_cores", pinCores)
 	BOOL("frame_buffer", frameBuffer)
+	if (!strncmp(key, "armgba_", 7)) {
+		for (int i = 0; i < ARMGBA_KEYS; ++i) {
+			if (!strcmp(key + 7, armgbaKeys[i])) {
+				snprintf(c->armgba[i], sizeof(c->armgba[i]), "%s", val);
+				return true;
+			}
+		}
+		return false;
+	}
 	BOOL("map", map)
 	BOOL("pinball_live", tallLive)
 	BOOL("toggle", toggle)
@@ -219,6 +266,26 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("audio_auto", audioAuto)
 	INT("rewind_seconds", rewindSeconds)
 	INT("map_interval", mapInterval)
+	BOOL("hud_layers", hudLayers)
+	INT("capture_throttle", captureThrottle)
+	INT("capture_priority", capturePriority)
+	INT("capture_duty", captureDuty)
+	CORE("capture_core", captureCore)
+	CORE("ahead_core", aheadCore)
+	CORE("side_core", sideCore)
+	INT("core1_limit", core1Limit)
+	BOOL("async_upload", asyncUpload)
+	if (!strcmp(key, "raw_picture")) {
+		c->rawPicture = atoi(val) == 2 ? 2 : parse_bool(val);
+		return true;
+	}
+	BOOL("raw_check", rawCheck)
+	BOOL("gpu_twin", gpuTwin)
+	BOOL("twin_check", twinCheck)
+	BOOL("tex_check", texCheck)
+	BOOL("cpu_tile", cpuTile)
+	BOOL("core_probe", coreProbe)
+	BOOL("lines_first", linesFirst)
 	INT("solar_level", solarLevel)
 	BOOL("ab_swap", abSwap)
 	STR("hotkey", hotkey)
@@ -351,6 +418,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 #undef STR
 #undef BOOL
 #undef INT
+#undef CORE
 }
 
 /* the keys given on the command line: they win over a game's own file too */

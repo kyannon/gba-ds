@@ -184,8 +184,10 @@ static inline int emu_bright_samples(Emu* e) {
 }
 #endif
 
-/* The time emu_frame has waited for armGBA's render worker, in microseconds (a sum that wraps; 0 on libmgba). */
+#ifdef GBADS_ARMGBA
+/* The time emu_frame has waited for armGBA's render worker, in microseconds (a sum that wraps). */
 uint32_t emu_video_wait_us(void);
+#endif
 /* savePath may be NULL (no battery save attached). */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);
 /* armGBA (the 3DS): how many threads draw the game opened with sound next, 1 or 2

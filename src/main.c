@@ -28,6 +28,9 @@
 #endif
 #include "emu.h"
 #include "profiles.h"
+#ifdef __3DS__
+#include "host.h"
+#endif
 
 #include <dirent.h>
 #include <libgen.h>
@@ -241,6 +244,11 @@ int main(int argc, char** argv) {
 	i18n_init(cfg.language);
 
 	tMain = trace_since("main: language set up", tMain);
+#ifdef __3DS__
+	host_set_cores(cfg.sideCore, cfg.captureCore, cfg.aheadCore, -1, cfg.core1Limit, cfg.coreProbe);
+	host_set_lines_first(cfg.linesFirst);
+	host_set_capture_priority(cfg.capturePriority);
+#endif
 	if (!ui_init(&cfg, true)) return 1;
 	tMain = trace_since("main: screens made (ui_init)", tMain);
 	ui_language_changed(); /* (the fonts the language's script needs) */

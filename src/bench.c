@@ -52,7 +52,9 @@ static Sums base;
 static char threadsShown[512];
 
 static void sums_read(Sums* s) {
+#ifdef GBADS_ARMGBA
 	s->video = emu_video_wait_us();
+#endif
 	mapcap_work_totals(&s->hiddenUs, &s->hiddenFrames);
 #ifdef __3DS__
 	s->gpu = host_gpu_wait_ticks();
