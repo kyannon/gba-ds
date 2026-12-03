@@ -61,9 +61,11 @@ jobs:
           }
           m=$(get 3DSGuy/Project_CTR '(linux|ubuntu).*(x86_64|x64|amd64)|(x86_64|x64|amd64).*(linux|ubuntu)')
           b=$(get Epicpkmn11/bannertool '^bannertool.*\\.(zip|tar\\.gz)$')
-          mk=$(find "$T/dl" -type f \( -name makerom -o -name 'makerom*' \) ! -name '*.zip' ! -name '*.tar*' ! -name '*.exe' | grep -iE 'linux|ubuntu|/makerom$' | head -1)
-          bt=$(find "$T/dl" -type f -name bannertool | grep -i linux | head -1)
-          [ -n "$bt" ] || bt=$(find "$T/dl" -type f -name bannertool | head -1)
+          mk=$(find "$T/dl" -type f \( -name makerom -o -name 'makerom*' \) ! -name '*.zip' ! -name '*.tar*' ! -name '*.exe' | grep -iE 'linux|ubuntu|/makerom$' | sort | head -1)
+          # (bannertool.zip has a build per system and machine: the x86-64 Linux one, named so it doesn't depend on the
+          # order find lists them in; the zip's files are listed in the log)
+          find "$T/dl" -type f -name 'bannertool*' | sed "s#^$T/dl/#  #" | sort >&2
+          bt=$(find "$T/dl" -type f -name bannertool | grep -iE 'linux' | grep -iE 'x86_64|x64|amd64' | sort | head -1)
           [ -n "$mk" ] && [ -n "$bt" ] || { echo "makerom: '$mk' bannertool: '$bt'"; find "$T/dl" -type f; exit 1; }
           cp "$mk" "$T/makerom"
           cp "$bt" "$T/bannertool"
