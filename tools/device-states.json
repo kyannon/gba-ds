@@ -1614,6 +1614,26 @@
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
+  },
+  "007-everything-or-nothing": {
+   "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
+    "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],
+    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the logo (no objectives yet). Press A through the call: the HUD comes back with the objectives below it within a second (EON-7, EON-2, EON-4, EON-6)"],
+    "3": ["us-play.ss", "On foot: the HUD at the top of the other screen, Primary 100 pts and 'Escape facility before detonator explodes.' with its box below it; the game screen shows no HUD. Walk about, shoot: Bond, enemies and explosions stay on the game screen even at its top (EON-2, EON-6)"],
+    "4": ["us-pause.ss", "START's menu open (loaded there): the logo (no HUD seen yet). Continue: the HUD and the objectives (EON-5, EON-2)"],
+    "5": ["us-objectives.ss", "The game's own Objectives page open (loaded there): the logo. B, then Continue: the HUD and the objectives. Pause again and open Objectives: the other screen keeps the HUD and the list, the same list on both screens (EON-5, EON-6)"],
+    "6": ["us-talk.ss", "M's radio call at the mission's start: the logo (no objectives yet). Press A through it: the HUD and the objectives (EON-4, EON-2)"],
+    "7": ["us-timer-low.ss", "On foot with the timer almost out: the HUD and objectives, then Mission Failed: the logo. Retry: the card and film (logo), then the HUD and objectives again (EON-2, EON-7)"],
+    "8": ["us-menu-options.ss", "The main menu's Options: the logo, never a HUD or objectives (EON-7)"],
+    "9": ["us-card.ss", "The mission's card (Sahara Desert) and its film: the logo (EON-7)"]
+   },
+   "007 - Everything or Nothing (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the lettering with エブリシング オア ナッシング, at half strength; no スタート bar (EON-1, EON-8)"],
+    "2": ["jp-play.ss", "Japan, on foot: the HUD at the top of the other screen, 任務 100 pts and the objective in kana below it (EON-2, EON-8)"],
+    "3": ["jp-talk.ss", "Japan, M's radio call at the mission's start: the logo; press A through it: the HUD and objectives (EON-4, EON-8)"],
+    "4": ["jp-objectives.ss", "Japan, the game's own Objectives page open (loaded there): the logo; B, then Continue: the HUD and objectives (EON-5, EON-8)"],
+    "5": ["jp-failed.ss", "Japan, Mission Failed: the logo (EON-7, EON-8)"]
+   }
   }
  }
 }

@@ -9192,6 +9192,115 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 	return out;
 }
 
+/* James Bond 007: Everything or Nothing (docs/games/007-everything-or-nothing.md).
+ * The game's screen (EON_SCREEN; Japan's IWRAM 0x30 lower, EON_J): 0x05
+ * playing, 0x06 START's menu, 0x07 a radio conversation, 0x11 Objectives, 0x1A
+ * Inventory, 0x1D Controls, 0x0E Options (the main menu's too), 0x17 Mission
+ * Failed, 0x19 the mission's card, 0x1C a film, 0x0B / 0x0C the main menu;
+ * bit 7 while it fades in. A mission is loaded while bit 7 of EON_LOADED is
+ * set (zero in menus, cards and films; the same address in both releases). */
+#define EON_SCREEN 0x03005360u
+#define EON_CURSOR 0x03003918u /* START's menu: 0 Continue, 1 Inventory, 2 Objectives... */
+#define EON_LOADED 0x0200DC73u
+#define EON_J(e) ((e)->gameCode[3] == 'J' ? 0x30u : 0u)
+#define EON_PLAY 0x05
+#define EON_PAUSE 0x06
+#define EON_OBJ 0x11
+#define EON_V_PLAY 0xF00000E0u    /* playing, faded in: the page can be taken (EON-6) */
+#define EON_V_HUD 0xF00000E1u     /* playing, fading in too: the HUD split (EON-2, EON-3) */
+#define EON_V_PAUSED 0xF00000E2u  /* START's menu or one of its pages: the HUD kept (EON-5) */
+#define EON_V_OUT 0xF00000E3u     /* no mission loaded: the logo, the page forgotten (EON-7) */
+#define EON_V_IDLE 0xF00000E4u    /* a mission loaded, but not played, paused or talking: the logo (EON-7) */
+/* the page's frame, top edge to bottom edge, where the game draws it (EON-2) */
+#define EON_PAGE_Y0 31
+#define EON_PAGE_Y1 152
+
+static int eon_screen(Emu* e) {
+	return emu_read8(e, EON_SCREEN - EON_J(e));
+}
+
+static bool eon_loaded(Emu* e) {
+	return (emu_read8(e, EON_LOADED) & 0x80) != 0;
+}
+
+/* What each value of the game's screen (bit 7 off) is, with a mission
+ * loaded; every value seen is listed, and one not seen (or none loaded)
+ * counts as idle: the logo (EON-7) */
+enum { EON_C_IDLE, EON_C_PLAY, EON_C_PAUSED, EON_C_TALK };
+static int eon_class(int s7) {
+	switch (s7) {
+	case EON_PLAY: return EON_C_PLAY;          /* playing (EON-2, EON-3) */
+	case 0x07: return EON_C_TALK;              /* a radio conversation (EON-4) */
+	case EON_PAUSE:                            /* START's menu, the Quit question */
+	case EON_OBJ:                              /* Objectives */
+	case 0x1A:                                 /* Inventory */
+	case 0x1D:                                 /* Controls */
+	case 0x0E: return EON_C_PAUSED;            /* Options (EON-5) */
+	case 0x17:                                 /* Mission Failed */
+	case 0x19:                                 /* a mission's card */
+	case 0x1C:                                 /* a film */
+	default: return EON_C_IDLE;
+	}
+}
+
+static uint32_t eon_virt(Emu* e, uint32_t addr) {
+	int sc = eon_screen(e);
+	bool loaded = eon_loaded(e), fading = (sc & 0x80) != 0;
+	int cls = loaded ? eon_class(sc & 0x7F) : EON_C_IDLE;
+	switch (addr) {
+	case EON_V_PLAY: return cls == EON_C_PLAY && !fading;
+	case EON_V_HUD: return cls == EON_C_PLAY;
+	case EON_V_PAUSED: return cls == EON_C_PAUSED;
+	case EON_V_OUT: return !loaded;
+	case EON_V_IDLE: return loaded && cls == EON_C_IDLE;
+	}
+	return 0;
+}
+
+/* The Objectives page (EON-2, EON-6): START on the hidden copy, the cursor
+ * moved to Objectives by reading it (the menu takes no input while it fades
+ * in), A, and the page once its screen value is set and two frames in a row
+ * are the same (it fades in after); its frame's rows on black. Checked
+ * (GEN-3): the frame's black edges at its top and bottom, the grid between. */
+static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	uint32_t scr = EON_SCREEN - EON_J(s), cur = EON_CURSOR - EON_J(s);
+	emu_frame(s, 0);
+	if (!eon_loaded(s) || emu_read8(s, scr) != EON_PLAY) return "not playing";
+	aw_run(s, K_START, 4);
+	int f = 0;
+	for (; f < 90 && emu_read8(s, scr) != EON_PAUSE && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if (emu_read8(s, scr) != EON_PAUSE) return "START didn't pause";
+	for (f = 0; f < 40 && emu_read8(s, cur) != 2 && !emu_cancelled(s); ++f) {
+		aw_run(s, emu_read8(s, cur) < 2 ? K_DOWN : K_UP, 4);
+		aw_run(s, 0, 4);
+	}
+	if (emu_read8(s, cur) != 2 || emu_read8(s, scr) != EON_PAUSE) return "cursor not on Objectives";
+	aw_run(s, K_A, 4);
+	for (f = 0; f < 90 && emu_read8(s, scr) != EON_OBJ && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if (emu_read8(s, scr) != EON_OBJ) return "Objectives didn't open";
+	/* its fade in: the brightness (BLDCNT 0x00FF, darkening every layer)
+	 * steps BLDY down from 16 once the screen is set; taken at 0, a frame
+	 * after (the frame drawn with it) */
+	for (f = 0; f < 60 && (emu_io16(s, 0x54) & 0x1F) && !emu_cancelled(s); ++f) emu_frame(s, 0);
+	if (emu_io16(s, 0x54) & 0x1F) return "page still fading";
+	emu_frame(s, 0);
+	if (emu_read8(s, scr) != EON_OBJ) return "page closed";
+	const uint32_t* fb = s->fb;
+#define EON_BLACK(x, y) ((fb[(y) * GBA_W + (x)] & 0xFFFFFF) == 0)
+	for (int i = 0; i < 3; ++i) {
+		int x = i == 0 ? 3 : i == 1 ? 120 : 236;
+		if (!EON_BLACK(x, EON_PAGE_Y0) || !EON_BLACK(x, EON_PAGE_Y0 + 1) || !EON_BLACK(x, EON_PAGE_Y1 - 1) ||
+		    !EON_BLACK(x, EON_PAGE_Y1) || EON_BLACK(x, EON_PAGE_Y0 + 2) || EON_BLACK(x, EON_PAGE_Y1 + 1))
+			return "no page frame";
+	}
+#undef EON_BLACK
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
+	for (int i = EON_PAGE_Y0 * GBA_W; i < (EON_PAGE_Y1 + 1) * GBA_W; ++i) out[i] = fb[i] | 0xFF000000;
+	return NULL;
+}
+
 /* Mario vs. Donkey Kong: the game's state (decomp camthesaxman/mariovsdk,
  * gMainState; Europe's 0x40 lower: mvdk_eur): 0x0D a level (its opening pan
  * too), 0x0E a life lost, 0x0F the mute after, 0x10 paused, 0x11 a help
@@ -14505,6 +14614,41 @@ static const MapProfile profiles[] = {
 		          .layer = 2, .maxY = 120 },
 	},
 	{
+		/* James Bond 007: Everything or Nothing (USA and Europe; Japan:
+		 * eon_jpn). In a mission the HUD moves to the second screen, over the
+		 * Objectives page from START's menu: see eon_compose (EON-2, EON-6) */
+		.codes = { "BJBE" },
+		.title = "James Bond 007: Everything or Nothing",
+		.compose = eon_compose,
+		.virt = eon_virt,
+		.crop_w = GBA_W, /* a GBA screen: the page's frame, black above and below */
+		.crop_h = GBA_H,
+		/* taken while playing, about every two seconds (EON-6) */
+		.live = { { EON_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 120,
+		/* and at once when play starts or comes back */
+		.room = { { EON_V_PLAY, 0, 0, 4 } },
+		/* no mission loaded: the logo, the page forgotten (EON-7) */
+		.menu = { { EON_V_OUT, 0xFF, 1, 4 } },
+		/* Mission Failed, a film inside a mission: the logo, the page kept */
+		.logoIf = { { EON_V_IDLE, 0xFF, 1, 4 } },
+		/* the title's lettering, sprites above the START bar (EON-1): A on
+		 * the language list (English), then the opening plays out */
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 2000 } }, .layer = 4, .maxY = 127 },
+		.hud = {
+			/* playing (fading in too) (EON-2, EON-3) */
+			.on = { { EON_V_HUD, 0xFF, 1, 4 } },
+			/* START's menu and its pages: the last HUD picture (EON-5) */
+			.keep = { { EON_V_PAUSED, 0xFF, 1, 4 } },
+			/* the HUD: the priority-0 sprites, all with their tops in rows
+			 * -8 to 36 (Bond, enemies, shots: priority 1 and below) */
+			.objs = { { -64, -32, 239, 48, 0, 1023, 0 } },
+			/* the page (the map picture) behind it; black without one */
+			.mapBelow = true,
+			.black = true,
+		},
+	},
+	{
 		/* Mario vs. Donkey Kong (USA and Australia; Europe and Japan:
 		 * the BM5P and BM5J variants). The game has no status screen, so
 		 * the HUD moves, as Ninja Five-O's, under the pause box's LEVEL
@@ -15629,6 +15773,14 @@ static void hpa_jpn(MapProfile* p) {
 	                              .layer = 2, .maxY = 120 };
 }
 
+/* James Bond 007: Everything or Nothing in Japan: no language list, so the
+ * title comes sooner (EON-1, EON-8; its addresses: EON_J) */
+static void eon_jpn(MapProfile* p) {
+	p->logo.steps[0] = (MacroStep) { 0, 2000 };
+	p->logo.steps[1] = (MacroStep) { 0, 0 };
+	p->logo.steps[2] = (MacroStep) { 0, 0 };
+}
+
 /* Mario vs. Donkey Kong in Europe: its state 0x40 lower (romxref), its
  * language list first (START: English), then START skips the film
  * (MVDK-1, MVDK-8) */
@@ -15909,6 +16061,7 @@ static const Variant variants[] = {
 	/* (Mega Man Battle Network's RAM: the same in every release) */
 	{ "AREP", "AREE", 0, NULL },
 	{ "BHTJ", "BHTE", 0, hpa_jpn },
+	{ "BJBJ", "BJBE", 0, eon_jpn }, /* (its IWRAM 0x30 lower: eon_virt, eon_compose) */
 	{ "AREJ", "AREE", 0, mmbn_jpn },
 	/* (Final Fantasy I & II's addresses: FfRegion) */
 	{ "BFFP", "BFFE", 0, ff_eur },

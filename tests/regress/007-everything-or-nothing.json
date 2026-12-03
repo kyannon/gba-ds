@@ -1,0 +1,682 @@
+{
+ "game": "James Bond 007: Everything or Nothing",
+ "rules": "docs/games/007-everything-or-nothing.md",
+ "cases": [
+  {
+   "id": "eon-logo-bjbe",
+   "kind": "logo",
+   "rom": "BJBE",
+   "desc": "BJBE logo extraction",
+   "rules": [
+    "GEN-1",
+    "EON-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "eon-logo-bjbj",
+   "kind": "logo",
+   "rom": "BJBJ",
+   "desc": "BJBJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "EON-1",
+    "EON-8"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "eon-us-language",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-language.ss",
+   "desc": "the language list: the logo at half strength",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-us-title",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-title.ss",
+   "desc": "the title: the logo",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-us-main-menu",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-main-menu.ss",
+   "desc": "the main menu: the logo",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "eon-us-menu-options",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-menu-options.ss",
+   "desc": "the main menu's Options (the same screen value as the pause menu's Options, no mission loaded): the logo",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-us-card",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-card.ss",
+   "desc": "the mission's card (Sahara Desert) and the film after it: the logo",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "card": 20,
+    "film": 300
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-us-opening",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-opening.ss",
+   "desc": "the opening film's end, the fade into the mission, a few frames of play (the HUD on black, no page yet) and the radio conversation that follows (the logo: no page to keep yet)",
+   "rules": [
+    "EON-7",
+    "EON-2",
+    "EON-4"
+   ],
+   "shots": {
+    "film": 20,
+    "play": 80,
+    "talk": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-4",
+     "what": "the HUD's band not drawn during the conversation",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "eon-us-play",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-play.ss",
+   "desc": "on foot: the HUD over the objectives; START: both kept; the game's own Objectives page: kept (on both screens); B and Continue (the cursor back on it): play, the page taken again",
+   "rules": [
+    "EON-2",
+    "EON-5",
+    "EON-6"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 300,
+    "game-objectives": 480,
+    "back": 820
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken from the hidden copy",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "EON-2",
+     "what": "the HUD's band drawn over black",
+     "type": "not_uniform",
+     "shot": "play",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "EON-5",
+     "what": "the same picture while paused",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       991,
+       703
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       991,
+       703
+      ]
+     },
+     "frac": 0.02
+    }
+   ],
+   "input": [
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     330,
+     "DOWN"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     360,
+     "DOWN"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     390,
+     "A"
+    ],
+    [
+     394,
+     "-"
+    ],
+    [
+     500,
+     "B"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     640,
+     "A"
+    ],
+    [
+     644,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-talk-after-play",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-play.ss",
+   "desc": "on foot with the page taken, then the mission's radio conversation (its state loaded over play, the same mission): the objectives stay, the HUD's band black",
+   "rules": [
+    "EON-4"
+   ],
+   "shots": {
+    "play": 150,
+    "talk": 200
+   },
+   "checks": [
+    {
+     "rule": "EON-4",
+     "what": "the HUD's band black",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      32,
+      64,
+      991,
+      187
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "EON-4",
+     "what": "the page kept",
+     "type": "same",
+     "a": {
+      "shot": "talk",
+      "rect": [
+       32,
+       188,
+       991,
+       703
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       188,
+       991,
+       703
+      ]
+     },
+     "frac": 0.01
+    }
+   ],
+   "input": [
+    [
+     160,
+     "LOAD:007-everything-or-nothing/us-talk.ss"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-pause-loaded",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-pause.ss",
+   "desc": "a state loaded with START's menu open (no HUD seen yet: the logo); Continue: the HUD and the page",
+   "rules": [
+    "EON-5",
+    "EON-2"
+   ],
+   "shots": {
+    "paused": 40,
+    "play": 250
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-objectives-loaded",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-objectives.ss",
+   "desc": "a state loaded on the game's own Objectives page: the logo (no HUD seen yet); B and Continue: the HUD and the page",
+   "rules": [
+    "EON-5",
+    "EON-6"
+   ],
+   "shots": {
+    "page": 40,
+    "play": 330
+   },
+   "checks": [
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "B"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-us-timer-out",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-timer-low.ss",
+   "desc": "on foot as the timer runs out: the HUD and the page, then Mission Failed: the logo",
+   "rules": [
+    "EON-2",
+    "EON-7"
+   ],
+   "shots": {
+    "play": 60,
+    "failed": 800
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "eon-us-failed",
+   "rom": "BJBE",
+   "state": "007-everything-or-nothing/us-failed.ss",
+   "desc": "Mission Failed (a mission loaded, not played): the logo",
+   "rules": [
+    "EON-7"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-jp-title",
+   "rom": "BJBJ",
+   "state": "007-everything-or-nothing/jp-title.ss",
+   "desc": "Japan: the title: the logo",
+   "rules": [
+    "EON-7",
+    "EON-8"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "eon-jp-play",
+   "rom": "BJBJ",
+   "state": "007-everything-or-nothing/jp-play.ss",
+   "desc": "Japan: on foot, the HUD over the objectives (任務, in kana)",
+   "rules": [
+    "EON-2",
+    "EON-6",
+    "EON-8"
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken from the hidden copy",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-jp-talk",
+   "rom": "BJBJ",
+   "state": "007-everything-or-nothing/jp-talk.ss",
+   "desc": "Japan: the mission's opening conversation (no page yet: the logo), then play: the HUD and the page",
+   "rules": [
+    "EON-4",
+    "EON-2",
+    "EON-8"
+   ],
+   "shots": {
+    "talk": 30,
+    "play": 900
+   },
+   "checks": [
+    {
+     "rule": "EON-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-6",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     160,
+     "A"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     460,
+     "A"
+    ],
+    [
+     464,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ],
+    [
+     564,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "eon-jp-objectives-loaded",
+   "rom": "BJBJ",
+   "state": "007-everything-or-nothing/jp-objectives.ss",
+   "desc": "Japan: a state loaded on the game's own Objectives page: the logo",
+   "rules": [
+    "EON-5",
+    "EON-8"
+   ],
+   "shots": {
+    "page": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no capture while paused",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "eon-jp-failed",
+   "rom": "BJBJ",
+   "state": "007-everything-or-nothing/jp-failed.ss",
+   "desc": "Japan: Mission Failed: the logo",
+   "rules": [
+    "EON-7",
+    "EON-8"
+   ],
+   "shots": {
+    "screen": 40
+   },
+   "checks": [
+    {
+     "rule": "EON-7",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "EON-7",
+     "what": "no capture",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}
