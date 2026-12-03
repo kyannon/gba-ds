@@ -13,6 +13,7 @@
 #include "clamp.h"
 
 static unsigned backGen, logoBackGen, logoBelowGen, cardLogoGen, heldGen; /* (hud_layers) a count of each backdrop's remakes */
+static uint32_t picSerial; /* goes up with each new HUD picture, so what was found in hudPx is kept till then */
 
 
 HudState hud = { .cardScore = -1, .cardAway = 1000, .sideScore = -1, .heldArmed = true };
@@ -675,6 +676,34 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 	}
 }
 
+/* hud_moves, found again only for a new HUD picture or when what it reads changes (the core makes a picture one frame
+ * in five, and the pieces go back onto the game picture every frame) */
+static const HudMoves* hud_moves_kept(const typeof(hud.hudProf->hud)* h, bool racing, uint32_t clear) {
+	static HudMoves ms;
+	static struct {
+		bool ok, racing, scene, alt;
+		uint32_t pic, clear, tiles;
+		int mosV;
+		const void* h;
+	} k;
+	uint32_t tiles = 0; /* (the moves' ifTile, as the sprites stand this frame) */
+	const HudMove* lists[3] = { h->moves, h->alt.moves, h->scene.moves };
+	for (int l = 0; l < 3; ++l) {
+		for (int m = 0; m < HUD_MOVES; ++m) {
+			if (lists[l][m].ifTile && oam_has_tile(lists[l][m].ifTile)) tiles |= 1u << (l * HUD_MOVES + m);
+		}
+	}
+	int mosV = ((emu_io16(sec.emu, 0x4C) >> 4) & 15) + 1;
+	if (k.ok && k.pic == picSerial && k.clear == clear && k.tiles == tiles && k.mosV == mosV && k.h == h && k.racing == racing &&
+	    k.scene == hud.hudScene && k.alt == hud.hudAlt) {
+		return &ms;
+	}
+	hud_moves(&ms, h, racing, clear);
+	k.ok = true, k.pic = picSerial, k.clear = clear, k.tiles = tiles, k.mosV = mosV, k.h = h, k.racing = racing;
+	k.scene = hud.hudScene, k.alt = hud.hudAlt;
+	return &ms;
+}
+
 /* the moving piece's move whose box (x, y) is in; -1: none */
 static int hud_move_at(const HudMoves* ms, int x, int y) {
 	for (int m = 0; ms->moves && m < HUD_MOVES; ++m) {
@@ -693,7 +722,6 @@ static int16_t overSpan[GBA_H][2], buildSpan[GBA_H][2]; /* the first and last pi
 static uint32_t mapBuild[GBA_W * GBA_H];
 static uint64_t baseKey; /* which backdrop hudCanvas holds as it is (0: none, or changed since) */
 static unsigned baseSerial, titleSerial, titleGen; /* a count of remakes of hudCanvas, and as of the level's name on it */
-static uint32_t picSerial; /* goes up with each new HUD picture, so what was found in hudPx is kept till then */
 static uint32_t* flat;
 static unsigned flatGen;
 
@@ -989,8 +1017,7 @@ static void hud_compose(int band) {
 		hud_base_changed(HUD_KEY(5, plain));
 	}
 	/* moved pieces (the scene's, or racing's): how far each goes this frame */
-	HudMoves ms;
-	hud_moves(&ms, h, racing, clear);
+	HudMoves ms = *hud_moves_kept(h, racing, clear);
 	/* hud.mapTitleRows: the level's name from the map picture on top, the
 	 * HUD that far down */
 	int titleDy = h->mapTitleRows && hud.mapTitleN ? hud.mapTitleN + 2 : 0; /* (2 rows apart) */
@@ -1009,9 +1036,17 @@ static void hud_compose(int band) {
 	}
 	int rowsNow = hud.hudAlt && h->alt.rows ? h->alt.rows : h->rows;
 	/* the pieces that go back onto the game picture: every frame (it's a
-	 * new picture each frame), whichever of the canvas's rows are made */
-	for (int y = 0; ms.moves && y < GBA_H; ++y) {
-		for (int x = 0; x < GBA_W; ++x) {
+	 * new picture each frame), whichever of the canvas's rows are made;
+	 * only within the moving boxes that go there, as no other pixel can */
+	int gx0 = GBA_W, gx1 = -1, gy0 = GBA_H, gy1 = -1;
+	for (int m = 0; ms.moves && m < HUD_MOVES; ++m) {
+		const HudMove* mv = &ms.moves[m];
+		if (!ms.moving[m] || !mv->toGame) continue;
+		gx0 = S_MIN(gx0, S_MAX(mv->x0, 0)), gx1 = S_MAX(gx1, S_MIN(mv->x1, GBA_W - 1));
+		gy0 = S_MIN(gy0, S_MAX(mv->y0, 0)), gy1 = S_MAX(gy1, S_MIN(mv->y1, GBA_H - 1));
+	}
+	for (int y = gy0; y <= gy1; ++y) {
+		for (int x = gx0; x <= gx1; ++x) {
 			uint32_t c = hud.hudPx[y * GBA_W + x];
 			int m = (c & 0xFFFFFF) == clear ? -1 : hud_move_at(&ms, x, y);
 			if (m < 0 || !ms.moves[m].toGame) continue;
@@ -1834,6 +1869,7 @@ void hud_close(void) {
  * only when there's another screen to put it on (screens > 1). (Was inline
  * in game.c's ss_setup.) */
 void hud_setup(const MapProfile* lp, int screens) {
+	++picSerial; /* (what hud_moves_kept found was another game's) */
 	/* the HUD moves only when there's another screen to put it on */
 	hud.hudProf = lp && lp->hud.on[0].addr && screens > 1 ? lp : NULL;
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
