@@ -1614,6 +1614,27 @@
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
+  },
+  "nightmare-before-xmas": {
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-first-room.ss", "The first room of Halloween Town Square: within a second, the area's map, \"Halloween Town Square\" on its banner, Jack's head (full size) on the bottom-left room (NBC-2)"],
+    "2": ["us-oogie.ss", "Oogie's Lair, its purple hills (reached through memory): its own map, the bathtub banner, the head on Jack's room. Walk about: it follows (NBC-2)"],
+    "3": ["us-before-door.ss", "By a green door: walk right through the room's edge: the map follows, the head on the next room, about a second after (NBC-2)"],
+    "4": ["us-talk.ss", "A conversation, loaded straight: the logo until it ends. Load slot 2 first, wait for the map, then this: the map stays (NBC-4)"],
+    "5": ["us-steps.ss", "Press SELECT: the logo while the game shows its map; B: the map back as it closes. The same with START (NBC-5)"],
+    "6": ["us-last-blow.ss", "Jack's last blow (health set to 1, then hit): the logo, through the Game Over screen; Continue: the map again in the first room (NBC-6)"],
+    "7": ["us-coffin-talk.ss", "The Graveyard, the talk at the coffin, after loading slot 1 and waiting for its map: the map stays through the talk; the tunnel stage after it: the logo (NBC-4, NBC-6)"],
+    "8": ["us-title-menu.ss", "The title's menu: the logo, the orange lettering with THE PUMPKIN KING bar, no moon or Press Start (NBC-1, NBC-6)"],
+    "9": ["us-story.ss", "The story's pictures: the logo; press START: the first room, then the map (NBC-6, NBC-2)"]
+   },
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)": {
+    "1": ["jp-first-room.ss", "The first room: the map with its Japanese name on the banner, the head on the bottom-left room (NBC-2)"],
+    "2": ["jp-square.ss", "The next room: the map; press SELECT: the logo while the game's map is up, the map back after B (NBC-2, NBC-5)"],
+    "3": ["jp-talk.ss", "A conversation, loaded straight: the logo. Load slot 2 first, then this: the map stays (NBC-4)"],
+    "4": ["jp-title.ss", "The title: the logo, the white lettering with the katakana under it (NBC-1, NBC-6)"],
+    "5": ["jp-graveyard.ss", "The Graveyard (墓地, reached through memory): its map (NBC-2)"],
+    "6": ["jp-treehouse.ss", "The Tree House (ツリーハウス, Oogie's Lair; reached through memory): its map (NBC-2)"]
+   }
   }
  }
 }
