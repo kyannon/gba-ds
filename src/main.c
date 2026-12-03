@@ -11,6 +11,7 @@
 #include "config.h"
 #include "esde.h"
 #include "esinteg.h"
+#include "bench.h"
 #include "game.h"
 #include "library.h"
 #include "logo.h"
@@ -256,7 +257,9 @@ int main(int argc, char** argv) {
 	if (cfg.inputScript[0]) ui_load_script(cfg.inputScript);
 
 	trace("main: ready (everything up to here took %.0f ms of the process's life)", trace_ms());
-	if (cfg.rom[0]) {
+	if (cfg.bench[0]) {
+		bench_run(&cfg);
+	} else if (cfg.rom[0]) {
 		trace_phase("game-prepare");
 		ui_game_prepare(&cfg, cfg.rom);
 		while (game_run(&cfg, cfg.rom, false) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);

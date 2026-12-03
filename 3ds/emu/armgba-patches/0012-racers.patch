@@ -1,0 +1,263 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: armGBA speedups <none@example.invalid>
+Date: Wed, 18 Nov 2026 10:00:00 -0500
+Subject: [PATCH] armGBA: events run after more of the instructions they fall
+ in: a sound timer's overflow that asks its FIFO for nothing, and any event
+ after an instruction that only fetches
+
+---
+ src/cpu/a32/backend.c  |  2 +-
+ src/cpu/a64/backend.c  |  2 +-
+ src/cpu/jit-compile.h  | 14 +++++++++----
+ src/cpu/jit-internal.h |  2 ++
+ src/cpu/jit.c          | 11 +++++++++-
+ src/cpu/jit.h          |  2 ++
+ src/cpu/x64/backend.c  |  2 +-
+ src/gba.h              | 16 ++++++++++----
+ src/io/timer.c         | 47 +++++++++++++++++++++++++-----------------
+ src/timing.c           |  7 ++++---
+ 10 files changed, 71 insertions(+), 34 deletions(-)
+
+diff --git a/src/cpu/a32/backend.c b/src/cpu/a32/backend.c
+index 0bfb879..46c8b8b 100644
+--- a/src/cpu/a32/backend.c
++++ b/src/cpu/a32/backend.c
+@@ -1070,7 +1070,7 @@ struct Stub {
+ 	// check, and whether events inside it can run after it.
+ 	int cost;
+ 	uint8_t* resume;
+-	bool deferrable;
++	uint8_t deferrable;
+ 	// The cycles its check compares, and where its cold code starts.
+ 	int checked;
+ 	uint8_t* code;
+diff --git a/src/cpu/a64/backend.c b/src/cpu/a64/backend.c
+index 581c37c..f72a8cb 100644
+--- a/src/cpu/a64/backend.c
++++ b/src/cpu/a64/backend.c
+@@ -922,7 +922,7 @@ struct Stub {
+ 	// check, and whether events inside it can run after it.
+ 	int cost;
+ 	uint8_t* resume;
+-	bool deferrable;
++	uint8_t deferrable;
+ };
+ 
+ struct Compiler {
+diff --git a/src/cpu/jit-compile.h b/src/cpu/jit-compile.h
+index 0630cb0..ff45a9d 100644
+--- a/src/cpu/jit-compile.h
++++ b/src/cpu/jit-compile.h
+@@ -470,13 +470,19 @@ static int ownCost(struct Compiler* c, int index) {
+ 	return cycles + highest;
+ }
+ 
+-// Whether events inside an instruction can run once it is done: after it in the copy, or where it
+-// goes, at the check there (or in the run loop) before anything else runs.
+-static bool deferrable(const struct Compiler* c, int index) {
++// Which events inside an instruction can run once it is done (the DEFER_ kinds in gba.h): after it in
++// the copy, or where it goes, at the check there (or in the run loop) before anything else runs.
++static int deferrable(const struct Compiler* c, int index) {
+ 	const struct Inst* in = &c->insts[index];
+ 	// Not past a CPSR write: an IRQ an event asks for would then see the mask from after it, not
+ 	// before.
+-	return !in->poly && !jitStepOnly(in) && (!jitSystem(in) || (in->kind == I_MSR && in->spsr)) && in->cond != 0xF;
++	if (in->poly || jitStepOnly(in) || (jitSystem(in) && !(in->kind == I_MSR && in->spsr)) || in->cond == 0xF) {
++		return DEFER_NO;
++	}
++	if (in->kind == I_ALU && in->rd != 15 && (in->op2.isImm || !in->op2.byReg)) {
++		return DEFER_FETCH_ONLY;
++	}
++	return in->kind == I_BLOCK ? DEFER_YES : DEFER_ONE_STORE;
+ }
+ 
+ // Whether a deferral is taken up straight after the instruction, in the copy.
+diff --git a/src/cpu/jit-internal.h b/src/cpu/jit-internal.h
+index aebb1d0..2f3f8f1 100644
+--- a/src/cpu/jit-internal.h
++++ b/src/cpu/jit-internal.h
+@@ -549,6 +549,8 @@ struct Jit {
+ 	// Returns to the same place inside a block (by lookup slot, in seenCount) before a block is compiled there
+ 	// instead of stepping the rest of this one (0: never), and how many such blocks since the last flush.
+ 	uint8_t midAfter;
++	// jitSetDeferMore(false): which events may run after an instruction as before (DEFER_YES for every instruction).
++	bool deferOld;
+ 	uint32_t midCompiled;
+ 	bool coldThumb;
+ 	int coldLeft;
+diff --git a/src/cpu/jit.c b/src/cpu/jit.c
+index e96f4f9..affab27 100644
+--- a/src/cpu/jit.c
++++ b/src/cpu/jit.c
+@@ -910,6 +910,12 @@ void jitSetMidAfter(struct GBA* gba, int times) {
+ 	}
+ }
+ 
++void jitSetDeferMore(struct GBA* gba, bool on) {
++	if (gba->jit) {
++		gba->jit->deferOld = !on;
++	}
++}
++
+ size_t jitCodeUsed(struct GBA* gba, size_t* size) {
+ 	struct Jit* jit = gba->jit;
+ 	if (size) {
+@@ -3060,7 +3066,10 @@ int jitHelperCareful(struct GBA* gba, int32_t cost, int deferrable, const struct
+ 	if (cpu->cycles + cost < cpu->nextEvent) {
+ 		return CAREFUL_RUN;
+ 	}
+-	if (deferrable && timingDeferrable(gba, cpu->cycles + cost)) {
++	if (gba->jit->deferOld && deferrable > DEFER_YES) {
++		deferrable = DEFER_YES;
++	}
++	if (deferrable && timingDeferrable(gba, cpu->cycles + cost, deferrable)) {
+ 		gba->jitDeferred = true;
+ 		return CAREFUL_RUN;
+ 	}
+diff --git a/src/cpu/jit.h b/src/cpu/jit.h
+index dda3dd5..47de2a3 100644
+--- a/src/cpu/jit.h
++++ b/src/cpu/jit.h
+@@ -36,6 +36,8 @@ void jitFlush(struct GBA*);
+ void jitSetMidAfter(struct GBA*, int times);
+ // How many visits to a new block are stepped through before it is compiled (1 to 250, for every machine; 0 or less: 2, as built).
+ void jitSetCompileAfter(int times);
++// false: a careful copy lets only events that start no DMA run after an instruction, as it did before it let more.
++void jitSetDeferMore(struct GBA*, bool on);
+ // The code memory compiled code takes so far, and (size) all there is: for a frontend that empties it
+ // (jitFlush) at a moment of its choosing, before it fills at one of the game's.
+ size_t jitCodeUsed(struct GBA*, size_t* size);
+diff --git a/src/cpu/x64/backend.c b/src/cpu/x64/backend.c
+index 04aeccf..e121622 100644
+--- a/src/cpu/x64/backend.c
++++ b/src/cpu/x64/backend.c
+@@ -923,7 +923,7 @@ struct Stub {
+ 	// check, and whether events inside it can run after it.
+ 	int cost;
+ 	uint8_t* resume;
+-	bool deferrable;
++	uint8_t deferrable;
+ };
+ 
+ struct Compiler {
+diff --git a/src/gba.h b/src/gba.h
+index 44f1c6f..51e861e 100644
+--- a/src/gba.h
++++ b/src/gba.h
+@@ -1000,9 +1000,17 @@ uint32_t timingCpuAt(struct GBA*, uint32_t time);
+ int32_t timingUntil(struct GBA*, struct Event*);
+ void timingInterrupt(struct GBA*);
+ void timingResetNextEvent(struct GBA*);
+-// Whether the events due by time can run late, at the next instruction boundary: none of them
+-// starts DMA or ends a run.
+-bool timingDeferrable(struct GBA*, int32_t time);
++// What jitHelperCareful is told of an instruction's events: none may run after it, those that start
++// no DMA may, the same and it makes at most one store (its last access), or all may (but one that
++// ends the run) because its fetch is its only access.
++enum {
++	DEFER_NO,
++	DEFER_YES,
++	DEFER_ONE_STORE,
++	DEFER_FETCH_ONLY,
++};
++// Whether the events due by time can run late, at the next instruction boundary: for the kinds above.
++bool timingDeferrable(struct GBA*, int32_t time, int kind);
+ void processEvents(struct GBA*);
+ 
+ // step.c: the exact CPU, used for the instructions around events.
+@@ -1075,7 +1083,7 @@ void timerReplan(struct GBA*, uint32_t time);
+ bool timerIrqSettled(struct GBA*, int id);
+ // Whether a timer event can run at the end of the instruction it falls in, because it starts no
+ // DMA.
+-bool timerDeferrable(struct GBA*, const struct Event*);
++bool timerDeferrable(struct GBA*, const struct Event*, int32_t window, bool oneStore);
+ 
+ // dma.c
+ void dmaInit(struct GBA*);
+diff --git a/src/io/timer.c b/src/io/timer.c
+index da43d12..68f46f3 100644
+--- a/src/io/timer.c
++++ b/src/io/timer.c
+@@ -138,33 +138,42 @@ static void catchUp(struct GBA* gba, int id, uint32_t time, bool inclusive) {
+ 	}
+ }
+ 
++static void overflowEvent(struct GBA* gba, void* context, uint32_t late);
++
++// Whether a FIFO's channel is short enough of data that an overflow asks its DMA for more.
++static bool fifoRoom(const struct Fifo* channel) {
++	int size = channel->fifoWrite - channel->fifoRead;
++	size = size < 0 ? size + AUDIO_FIFO_SIZE : size;
++	return AUDIO_FIFO_SIZE - size > 4;
++}
++
+ // Whether a timer event can run after the instruction it falls in instead of inside it: not if it
+-// can start DMA, which an overflow asking for more FIFO data does.
+-bool timerDeferrable(struct GBA* gba, const struct Event* event) {
++// can start DMA, which an overflow asking for more FIFO data does. window is how long after the
++// event the instruction's check reaches, and oneStore says the instruction makes at most one store,
++// the last of its accesses.
++bool timerDeferrable(struct GBA* gba, const struct Event* event, int32_t window, bool oneStore) {
+ 	// Only a timer's own events, which lie in the timers, can ask for FIFO data; the list hands this
+ 	// every event in a window.
+ 	if ((uintptr_t) event - (uintptr_t) gba->timers >= sizeof(gba->timers)) {
+ 		return true;
+ 	}
+-	for (int id = 0; id < 4; ++id) {
+-		struct Timer* timer = &gba->timers[id];
+-		if (event != &timer->event && event != &timer->controlWrite && event != &timer->reloadWrite) {
+-			continue;
+-		}
+-		// An overflow can ask a FIFO's channel for more data.
+-		for (int fifo = 0; fifo < 2; ++fifo) {
+-			struct Fifo* channel = fifo ? &gba->audio.chB : &gba->audio.chA;
+-			for (int t = id; t < 4; ++t) {
+-				if (feeds(gba, fifo, t) && channel->dmaSource > 0 && dmaFifoArmed(gba, channel->dmaSource)) {
+-					return false;
+-				}
+-				// When cascaded, it ticks the timers after it.
+-				if (t + 1 < 4 && !(gba->timers[t + 1].enable && gba->timers[t + 1].countUp)) {
+-					break;
+-				}
++	int const id = (int) (intptr_t) event->context;
++	struct Timer* timer = &gba->timers[id];
++	// A lone overflow of a timer with none caught up late asks only if the FIFO has room, which
++	// nothing in the instruction before it can change (a store to the sound control could).
++	bool lone = oneStore && event->callback == overflowEvent && !timer->quiet && !cascades(gba, id) && !gba->cpu.overclock && period(timer) > window;
++	// An overflow can ask a FIFO's channel for more data.
++	for (int fifo = 0; fifo < 2; ++fifo) {
++		struct Fifo* channel = fifo ? &gba->audio.chB : &gba->audio.chA;
++		for (int t = id; t < 4; ++t) {
++			if (feeds(gba, fifo, t) && channel->dmaSource > 0 && dmaFifoArmed(gba, channel->dmaSource) && (!lone || fifoRoom(channel))) {
++				return false;
++			}
++			// When cascaded, it ticks the timers after it.
++			if (t + 1 < 4 && !(gba->timers[t + 1].enable && gba->timers[t + 1].countUp)) {
++				break;
+ 			}
+ 		}
+-		return true;
+ 	}
+ 	return true;
+ }
+diff --git a/src/timing.c b/src/timing.c
+index 758cabc..b3ab650 100644
+--- a/src/timing.c
++++ b/src/timing.c
+@@ -232,12 +232,13 @@ int32_t timingTick(struct GBA* gba, int32_t cycles) {
+ 	return gba->cpu.nextEvent;
+ }
+ 
+-bool timingDeferrable(struct GBA* gba, int32_t time) {
++bool timingDeferrable(struct GBA* gba, int32_t time, int kind) {
+ 	for (struct Event* event = gba->timing.root; event; event = event->next) {
+-		if (untilEvent(gba, event) > time) {
++		int32_t until = untilEvent(gba, event);
++		if (until > time) {
+ 			break;
+ 		}
+-		if (event->endsRun || dmaStartEvent(event) || !videoDeferrable(gba, event) || !timerDeferrable(gba, event)) {
++		if (event->endsRun || (kind != DEFER_FETCH_ONLY && (dmaStartEvent(event) || !videoDeferrable(gba, event) || !timerDeferrable(gba, event, time - until, kind != DEFER_YES)))) {
+ 			return false;
+ 		}
+ 	}

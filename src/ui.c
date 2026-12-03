@@ -164,6 +164,16 @@ static uint32_t parse_btns(const char* s) {
 	return m;
 }
 
+/* A new script from tick 0 (the test bench's next job). */
+void ui_script_restart(const char* path) {
+	free(script);
+	script = NULL;
+	scriptLen = scriptPos = 0;
+	scriptBtns = 0;
+	ticks = 0;
+	ui_load_script(path);
+}
+
 void ui_load_script(const char* path) {
 	FILE* f = fopen(path, "r");
 	if (!f) {
@@ -3751,6 +3761,13 @@ SDL_Surface* ui_logo_surface(const Config* c, const char* rom, const char* code,
 		s = image_load(path);
 	}
 	return s;
+}
+
+/* The game's first-start work (its checksum and logo) done now, before the bench's timing. */
+void ui_logo_prepare(const Config* c, const char* rom) {
+	Uint32 t0 = SDL_GetTicks();
+	ui_game_prepare(c, rom);
+	fprintf(stderr, "logo: first-start work in %u ms (before the bench's timing)\n", (unsigned) (SDL_GetTicks() - t0));
 }
 
 bool ui_load_logo(const Config* c, const char* rom, const char* code, uint32_t crc, SDL_Texture* tex[2], int* w,

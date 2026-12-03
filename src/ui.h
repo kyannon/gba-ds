@@ -123,6 +123,8 @@ double ui_last_present_ms(int view);
  * (the one the game is on: each frame is shown, none dropped when one comes
  * a little late); -1 for none. Elsewhere: nothing. */
 void ui_sync_view(int view);
+void ui_script_restart(const char* path);
+void ui_logo_prepare(const Config* c, const char* rom);
 bool ui_script_quiet(void);
 /* an input script is running (tests: frame-exact, so nothing may run frames on its own) */
 bool ui_scripted(void);

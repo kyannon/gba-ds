@@ -500,6 +500,11 @@ static long frame_luma(const uint32_t* px, size_t n) {
 static void place_rate(MapCapture* mc);
 
 static const char* do_capture_(MapCapture* mc, const void* state);
+static uint32_t captureUs, captureFrames;
+void mapcap_work_totals(uint32_t* us, uint32_t* frames) {
+	*us = __atomic_load_n(&captureUs, __ATOMIC_RELAXED);
+	*frames = __atomic_load_n(&captureFrames, __ATOMIC_RELAXED);
+}
 /* A capture, timed for GBADS_DEBUG: how long, how many of the shadow
  * core's frames */
 static const char* do_capture(MapCapture* mc, const void* state) {
@@ -517,6 +522,8 @@ static const char* do_capture(MapCapture* mc, const void* state) {
 		if (mc->cancel) TRACE_ADD("mapcap.called_off", 1);
 		if (ms > 400) trace("mapcap: a capture took %.0f ms (%lu frames of the hidden copy)%s", ms, mc->shadow.frames - f0, mc->cancel ? ", called off" : "");
 	}
+	__atomic_fetch_add(&captureUs, (uint32_t) ((t1.tv_sec - t0.tv_sec) * 1000000 + (t1.tv_nsec - t0.tv_nsec) / 1000), __ATOMIC_RELAXED);
+	__atomic_fetch_add(&captureFrames, (uint32_t) (mc->shadow.frames - f0), __ATOMIC_RELAXED);
 	if (dbg) fprintf(stderr, "capture: %.0f ms, %lu frames%s%s\n", (t1.tv_sec - t0.tv_sec) * 1e3 + (t1.tv_nsec - t0.tv_nsec) / 1e6, mc->shadow.frames - f0,
 	                 mc->cancel ? ", called off" : err ? ": " : "", mc->cancel ? "" : err ? err : "");
 	return err;

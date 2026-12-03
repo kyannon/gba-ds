@@ -165,6 +165,8 @@ typedef struct Config {
 	char loadState[512];
 	int quitAfter;     /* UI ticks */
 	char inputScript[512];
+	char bench[512];     /* bench: a test bench's jobs file (bench.c) */
+	int benchCheck;      /* bench_check: a bench job logs checksums of the picture and memory every N frames (0: off) */
 } Config;
 
 void config_defaults(Config* c);
@@ -221,6 +223,8 @@ int config_load_game_file(Config* c, const char* path);
 bool config_key_per_game(const char* key);
 /* Parses --key=value / --flag arguments and an optional ROM path. Returns false on error. */
 bool config_parse_args(Config* c, int argc, char** argv);
+/* One gba-ds.cfg option by its name (the bench's per-job options); false if there's no such option. */
+bool config_set(Config* c, const char* key, const char* val);
 void config_usage(const char* argv0);
 
 #endif

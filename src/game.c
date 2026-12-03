@@ -3,6 +3,7 @@
 #include "library.h"
 #include "i18n.h"
 #include "trace.h"
+#include "bench.h"
 #ifdef __wasi__
 extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_name("web_sleep")));
 #endif
@@ -7714,6 +7715,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		double emuCpu1 = thread_cpu_ms();
 		emuTicks += emuT1 - emuT0;
 		++sec.frame;
+		double benchEmuMs = (emuT1 - emuT0) * 1000.0 / SDL_GetPerformanceFrequency();
 		/* the game's motor, at the player's strength (issue #83); not while rewinding or fast-forwarding
 		 * (a frame in the loop isn't a frame of the game's time), and a paused game stops by itself:
 		 * each request to the motor runs out after 120 ms */
@@ -7824,6 +7826,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		Uint64 drawT1 = SDL_GetPerformanceCounter();
 		drawTicks += drawT1 - drawT0;
+		bench_frame(sec.frame, benchEmuMs, (drawT1 - drawT0) * 1000.0 / SDL_GetPerformanceFrequency(),
+		            (drawT0 - emuT1) * 1000.0 / SDL_GetPerformanceFrequency(), sec.mc && mapcap_busy(sec.mc),
+		            (emuT0 - workT0) * 1000.0 / SDL_GetPerformanceFrequency(), (drawT1 - workT0) * 1000.0 / SDL_GetPerformanceFrequency());
+		bench_check(&emu, sec.frame);
 		{
 			const double msPer = 1000.0 / (double) SDL_GetPerformanceFrequency();
 			int vTop = screens[0].view, vBot = nScreens > 1 ? screens[1].view : vTop;

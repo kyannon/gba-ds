@@ -345,6 +345,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("library_view", libraryView)
 	STR("library_sort", librarySort)
 	STR("input_script", inputScript)
+	STR("bench", bench)
+	INT("bench_check", benchCheck)
 	return false;
 #undef STR
 #undef BOOL
@@ -457,6 +459,10 @@ bool config_parse_args(Config* c, int argc, char** argv) {
 		}
 	}
 	return true;
+}
+
+bool config_set(Config* c, const char* key, const char* val) {
+	return set_option(c, key, val);
 }
 
 void config_usage(const char* argv0) {
