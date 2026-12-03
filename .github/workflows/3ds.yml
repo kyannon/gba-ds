@@ -1,0 +1,81 @@
+# The New Nintendo 3DS build (3ds/README.md): gba-ds.3dsx for the Homebrew Launcher and
+# gba-ds.cia for the HOME Menu, made as `make -C 3ds cia` makes them on a desktop (in the
+# devkitpro/devkitarm image, then makerom in ubuntu:24.04), on every push to dev or a
+# 3ds/* branch that touches what the 3DS program is built from, and by hand from the
+# Actions tab. Both files are the run's artifact, named with the port's own version
+# (3ds/VERSION), and their SHA-256s are the run's "3DS SHA-256" annotations: the release
+# notes take them from there, as the APK's.
+#
+# makerom (3DSGuy/Project_CTR) and bannertool (Epicpkmn11/bannertool) aren't in the
+# devkitARM image: each run takes their latest releases' Linux binaries (the run's
+# "3DS tools" annotation says which).
+name: 3DS
+
+on:
+  push:
+    branches: [dev, "3ds/**"]
+    paths:
+      - 'src/**'
+      - '3ds/**'
+      - 'third_party/armgba'
+      - 'third_party/libwebp/**'
+      - 'third_party/rzstd/**'
+      - 'third_party/rcheevos/**'
+      - 'VERSION'
+      - '.github/workflows/3ds.yml'
+  workflow_dispatch:
+
+jobs:
+  ctr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: armGBA
+        run: git submodule update --init --depth 1 third_party/armgba
+
+      - name: makerom and bannertool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="$RUNNER_TEMP/3ds-tools"
+          mkdir -p "$T/dl"
+          # (the newest release's asset whose name matches: a Linux x86-64 build)
+          get() {
+            local repo=$1 pattern=$2 tag url
+            tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+            url=$(gh api "repos/$repo/releases/latest" --jq ".assets[] | select(.name | test(\"$pattern\"; \"i\")) | .browser_download_url" | head -1)
+            [ -n "$url" ] || { echo "no asset matching $pattern in $repo $tag" >&2; exit 1; }
+            curl -fsSL -o "$T/dl/$(basename "$url")" "$url"
+            echo "$repo $tag ($(basename "$url"))"
+          }
+          m=$(get 3DSGuy/Project_CTR 'makerom.*(ubuntu|linux).*x86_64.*\.zip$')
+          b=$(get Epicpkmn11/bannertool '^bannertool.*\.zip$')
+          (cd "$T/dl" && for z in *.zip; do unzip -q -o "$z" -d "${z%.zip}"; done)
+          cp "$(find "$T/dl" -type f -name makerom | head -1)" "$T/makerom"
+          cp "$(find "$T/dl" -type f -path '*linux*' -name bannertool | head -1)" "$T/bannertool" 2>/dev/null \
+            || cp "$(find "$T/dl" -type f -name bannertool | head -1)" "$T/bannertool"
+          chmod +x "$T/makerom" "$T/bannertool"
+          echo "::notice title=3DS tools::$m; $b"
+          echo "TOOLS=$T" >> "$GITHUB_ENV"
+
+      - name: gba-ds.3dsx and gba-ds.cia
+        run: make -C 3ds cia TOOLS="$TOOLS"
+
+      - name: Name and checksums
+        id: v
+        run: |
+          v=$(cat 3ds/VERSION)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          cp 3ds/ctr/gba-ds.3dsx "dist/gba-ds-3ds-v$v.3dsx"
+          cp 3ds/ctr/gba-ds.cia "dist/gba-ds-3ds-v$v.cia"
+          ls -l dist
+          echo "::notice title=3DS SHA-256::$(cd dist && sha256sum gba-ds-3ds-v$v.3dsx)"
+          echo "::notice title=3DS SHA-256::$(cd dist && sha256sum gba-ds-3ds-v$v.cia)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gba-ds-3ds-v${{ steps.v.outputs.version }}
+          path: dist/gba-ds-3ds-v*
