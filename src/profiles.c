@@ -7407,7 +7407,7 @@ static int ffWorldCaptures;
 static uint32_t ffMapParty;
 
 static const FfRegion* ff_r(Emu* e) {
-	for (size_t i = 0; i < sizeof(ffRegions) / sizeof(*ffRegions); ++i) {
+	for (size_t i = 0; i < COUNT(ffRegions); ++i) {
 		if (!strncmp(e->gameCode, ffRegions[i].code, 4)) return &ffRegions[i];
 	}
 	return &ffRegions[0];
@@ -7495,17 +7495,12 @@ static bool ff_probes(Emu* s, const int (*p)[3], int n) {
 }
 
 static bool ff_map_up(Emu* s) {
-	return ff_probes(s, ffMap, sizeof(ffMap) / sizeof(*ffMap));
+	return ff_probes(s, ffMap, COUNT(ffMap));
 }
 
 /* START's menu up: its windows' frames where they are */
 static bool ff_menu_up(Emu* s, int game) {
-	const int (*p)[3] = game == 2 ? ffMenu2 : ffMenu1;
-	int n = game == 2 ? (int) (sizeof(ffMenu2) / sizeof(*ffMenu2)) : (int) (sizeof(ffMenu1) / sizeof(*ffMenu1));
-	for (int i = 0; i < n; ++i) {
-		if (!ff_is(s->fb[p[i][1] * GBA_W + p[i][0]], p[i][2])) return false;
-	}
-	return true;
+	return game == 2 ? ff_probes(s, ffMenu2, COUNT(ffMenu2)) : ff_probes(s, ffMenu1, COUNT(ffMenu1));
 }
 
 /* runs until the picture has been still for 3 looks 4 frames apart (at most
@@ -7559,6 +7554,14 @@ static void ff_draw_layers(Emu* s, const uint8_t* tmp, unsigned layers, uint32_t
 	memcpy(to, s->fb, GBA_W * GBA_H * sizeof(uint32_t));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp);
+}
+
+/* a GBA-sized picture into a crop-sized one, black round it (every Final
+ * Fantasy's pictures) */
+static void views_put(uint32_t* out, int w, int h, const uint32_t* pic) {
+	for (int y = 0; y < h; ++y) {
+		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? pic[y * GBA_W + x] : 0xFF000000;
+	}
 }
 
 /* START's menu brought up (from one of its screens, B first, as often as it
@@ -7799,9 +7802,7 @@ static const char* ff_world(Emu* s, int game, uint32_t* out, int w, int h) {
 	ff_draw_layers(s, tmp, 0x04, bare);
 	ff_snap(s, game, tmp, bare, found, mx, my, pic);
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? pic[y * GBA_W + x] : 0xFF000000;
-	}
+	views_put(out, w, h, pic);
 	/* where the game leaves BG2 empty under its windows (Japan's Final
 	 * Fantasy II: right of x 128, above y 24), the map scrolled there and
 	 * taken again, up to three times, each placed by how far the party's
@@ -7850,12 +7851,7 @@ static const char* ff_world(Emu* s, int game, uint32_t* out, int w, int h) {
 
 /* HELD views (GEN-14): a game's picture is the map when it has one, and the
  * party screen it keeps for battles is the other view, handed over beside it
- * for the toggle. views_put: a GBA-sized picture into a crop-sized one */
-static void views_put(uint32_t* out, int w, int h, const uint32_t* pic) {
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? pic[y * GBA_W + x] : 0xFF000000;
-	}
-}
+ * for the toggle (Final Fantasy I & II, V and VI) */
 static bool ffMapShown;
 static const char* ff_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ffMapShown = false;
@@ -7869,9 +7865,7 @@ static const char* ff_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		/* the party kept, if it's this party (FF-8, FF-12); else the
 		 * last picture */
 		if (!ffPartyOk || ffPartyId != ff_party_id(s, game)) return "a battle: no picture of this party kept";
-		for (int y = 0; y < h; ++y) {
-			for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? ffParty[y * GBA_W + x] : 0xFF000000;
-		}
+		views_put(out, w, h, ffParty);
 		return NULL;
 	}
 	/* back to walking about from the menu or the map (FF-6) */
@@ -7919,9 +7913,7 @@ static const char* ff_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	if (err) return err;
 	/* the party screen, without the command window (FF-5, FF-10, FF-12) */
 	if (!ff_keep_party(s, game)) return "called off";
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? ffParty[y * GBA_W + x] : 0xFF000000;
-	}
+	views_put(out, w, h, ffParty);
 	return NULL;
 }
 
@@ -7936,9 +7928,9 @@ static const char* ff_pages(Emu* s, const void* state, uint32_t* const* out, int
  *
  * docs/games/final-fantasy-iv-advance.md. The overworld's map is the one
  * Sight opens, made on the hidden copy with Rosa put in the party (FF4-8,
- * ff4_map); elsewhere the second screen is START's menu as a party screen (the party, the place,
- * the play time and gil), taken on the hidden copy without its command
- * list (FF4-3); in a battle, scenes and conversations the last one stays
+ * ff4_map); elsewhere the second screen is START's menu as a party screen
+ * (the party, the place, the play time and gil), taken on the hidden copy
+ * without its command list (FF4-3); in a battle, scenes and conversations the last one stays
  * (FF4-4, FF4-5); the logo on the title (FF4-2). All three releases (BZ4E,
  * BZ4P, BZ4J in both revisions) draw the same windows in the same places.
  *   FF4_V_LOGO  1 while the title is up: the title is video mode 1, the
@@ -7964,7 +7956,7 @@ static uint32_t ff4_virt(Emu* e, uint32_t addr) {
 }
 
 static bool ff4_menu_up(Emu* s) {
-	if (!ff_probes(s, ff4Menu, sizeof(ff4Menu) / sizeof(*ff4Menu))) return false;
+	if (!ff_probes(s, ff4Menu, COUNT(ff4Menu))) return false;
 	return !ff_is(s->fb[ff4LoadFrame[1] * GBA_W + ff4LoadFrame[0]], 0xFFFFFF);
 }
 
@@ -8036,19 +8028,19 @@ static const char* ff4_map(Emu* s, uint32_t* pic) {
 	emu_hide_sprites(s, &ff4MapUi, 1);
 	static const struct { int key, wait; } path[] = { { K_DOWN, 16 }, { K_A, 26 }, { K_A, 26 }, { K_A, 26 }, { K_DOWN, 12 },
 	                                                 { K_RIGHT, 12 }, { K_A, 26 }, { K_A, 0 } };
-	for (size_t i = 0; i < sizeof(path) / sizeof(*path); ++i) {
+	for (size_t i = 0; i < COUNT(path); ++i) {
 		aw_run(s, path[i].key, 8);
 		if (path[i].wait) aw_run(s, 0, path[i].wait);
 	}
 	bool up = false;
 	for (int f = 0; f < 150 && !up; f += 5) {
 		aw_run(s, 0, 5);
-		up = ff_probes(s, ff4MapUp, sizeof(ff4MapUp) / sizeof(*ff4MapUp));
+		up = ff_probes(s, ff4MapUp, COUNT(ff4MapUp));
 	}
 	if (emu_cancelled(s)) return "called off";
 	if (!up) return "no map"; /* Sight can't be cast here */
 	aw_run(s, 0, 20);
-	if (!ff_probes(s, ff4MapUp, sizeof(ff4MapUp) / sizeof(*ff4MapUp))) return "the map closed";
+	if (!ff_probes(s, ff4MapUp, COUNT(ff4MapUp))) return "the map closed";
 	uint8_t* tmp = ff_tmp(s);
 	if (!tmp || !emu_state_save(s, tmp)) return "called off";
 	static uint32_t lay[GBA_W * GBA_H];
@@ -8062,12 +8054,6 @@ static const char* ff4_map(Emu* s, uint32_t* pic) {
 static uint32_t ff4Party[GBA_W * GBA_H];
 static bool ff4HaveParty;
 
-static void ff4_put_party(uint32_t* out, int w, int h, const uint32_t* pic) {
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? pic[y * GBA_W + x] : 0xFF000000;
-	}
-}
-
 /* the pictures (GEN-14, HELD views): the world map first when the overworld
  * gives it (FF4-8), the party screen (FF4-3) beside it for the toggle; else
  * the party screen alone */
@@ -8079,9 +8065,9 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	/* a battle: the party from before it (FF4-4) */
-	if (ff_probes(s, ff4Battle, sizeof(ff4Battle) / sizeof(*ff4Battle))) {
+	if (ff_probes(s, ff4Battle, COUNT(ff4Battle))) {
 		if (!ff4HaveParty) return "a battle";
-		ff4_put_party(out[0], w, h, ff4Party);
+		views_put(out[0], w, h, ff4Party);
 		*n = 1;
 		return NULL;
 	}
@@ -8105,12 +8091,12 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 			}
 		}
 		/* the party screen beside it, for the toggle */
-		ff4_put_party(out[1], w, h, pic);
+		views_put(out[1], w, h, pic);
 		*n = 2;
 		return NULL;
 	}
 	if (emu_cancelled(s)) return "called off";
-	ff4_put_party(out[0], w, h, pic);
+	views_put(out[0], w, h, pic);
 	*n = 1;
 	return NULL;
 }
@@ -8127,11 +8113,11 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
  *               is loaded or started (title, Load Game screen)
  *   FFV_BATTLE  0x02000EC0: non-zero from a battle's first frame to the end
  *               of its results
- *   FFV_SCREEN  (per release) what the game shows: 5 walking about, 7 START's
- *               menu, 0x0C the world map (R opens it), 0x0A a battle
- * Per release (FfvRegion): the party's records (character id, job at +8, +9,
- * one every 0x64 bytes) and the battle's block of HP (HP, maximum HP, MP,
- * maximum MP, 8 bytes a character). */
+ * Per release (FfvRegion): `screen`, what the game shows (5 walking about,
+ * 7 START's menu, 0x0C the world map R opens, 0x0A a battle); the party's
+ * records (character id, job at +8, +9, one every 0x64 bytes); the battle's
+ * block of HP (HP, maximum HP, MP, maximum MP, 8 bytes a character); and
+ * `room`, the place (a capture for each). */
 typedef struct {
 	const char* code;
 	uint32_t party, hp, screen, room;
@@ -8165,7 +8151,7 @@ static bool ffvPartyOk;
 static uint32_t ffvPartyId;
 
 static const FfvRegion* ffv_r(Emu* e) {
-	for (size_t i = 0; i < sizeof(ffvRegions) / sizeof(*ffvRegions); ++i) {
+	for (size_t i = 0; i < COUNT(ffvRegions); ++i) {
 		if (!strncmp(e->gameCode, ffvRegions[i].code, 4)) return &ffvRegions[i];
 	}
 	return &ffvRegions[0];
@@ -8189,10 +8175,7 @@ static uint32_t ffv_virt(Emu* e, uint32_t addr) {
 }
 
 static bool ffv_menu_up(Emu* s) {
-	for (size_t i = 0; i < sizeof(ffvMenu) / sizeof(*ffvMenu); ++i) {
-		if (!ff_is(s->fb[ffvMenu[i][1] * GBA_W + ffvMenu[i][0]], ffvMenu[i][2])) return false;
-	}
-	return true;
+	return ff_probes(s, ffvMenu, COUNT(ffvMenu));
 }
 
 /* which party: the characters' ids and jobs (FV-7) */
@@ -8251,12 +8234,6 @@ static void ffv_party_take(Emu* s) {
 	ffvPartyOk = true;
 }
 
-static void ffv_show(uint32_t* out, int w, int h, const uint32_t* pic) {
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? pic[y * GBA_W + x] : 0xFF000000;
-	}
-}
-
 static bool ffvMapShown;
 static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ffvMapShown = false;
@@ -8268,7 +8245,7 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (emu_read32(s, FFV_BATTLE)) {
 		/* the party kept, if it's this party (FV-6, FV-7); else the last picture */
 		if (!ffvPartyOk || ffvPartyId != ffv_party_id(s)) return "a battle: no picture of this party kept";
-		ffv_show(out, w, h, ffvParty);
+		views_put(out, w, h, ffvParty);
 		return NULL;
 	}
 	/* back to walking about from the menu or the map (FV-4) */
@@ -8307,14 +8284,14 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		}
 	}
 	++ffvTakes;
-	ffv_show(out, w, h, map ? ffvMap : ffvParty);
+	views_put(out, w, h, map ? ffvMap : ffvParty);
 	ffvMapShown = map;
 	return NULL;
 }
 static const char* ffv_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = ffv_compose(s, state, out[0], w, h);
-	if (!err && ffvMapShown && ffvPartyOk) ffv_show(out[1], w, h, ffvParty), *n = 2; /* (HELD view: the party kept for battles) */
+	if (!err && ffvMapShown && ffvPartyOk) views_put(out[1], w, h, ffvParty), *n = 2; /* (HELD view: the party kept for battles) */
 	return err;
 }
 
@@ -8457,16 +8434,7 @@ static const char* ff6_party_take(Emu* s, const void* state) {
 		}
 	}
 	if (!up) return "the menu didn't open"; /* (FF6-6) */
-	/* settled: still for 3 looks 4 frames apart */
-	static uint32_t last[GBA_W * GBA_H];
-	int still = 0;
-	memset(last, 0, sizeof(last));
-	for (int f = 0; f < 120 && still < 3; f += 4) {
-		aw_run(s, 0, 4);
-		still = !memcmp(last, s->fb, sizeof(last)) ? still + 1 : 0;
-		memcpy(last, s->fb, sizeof(last));
-	}
-	if (still < 3) return "the menu didn't settle";
+	if (!ff_settle(s, 120)) return "the menu didn't settle";
 	if (!ff6_menu_up(s)) return "the menu closed";
 	if (emu_cancelled(s)) return "called off";
 	/* the command list's tiles cleared on the hidden copy (FF6-4) */
@@ -8476,15 +8444,11 @@ static const char* ff6_party_take(Emu* s, const void* state) {
 	}
 	emu_frame(s, 0);
 	if (emu_cancelled(s)) return "called off";
-	for (int y = 0; y < GBA_H; ++y) {
-		for (int x = 0; x < GBA_W; ++x) ff6Party[y * GBA_W + x] = s->fb[y * GBA_W + x];
-	}
+	memcpy(ff6Party, s->fb, sizeof(ff6Party));
 	ff6PartyId = ff6_party_id(s);
 	ff6PartyOk = true;
 	return NULL;
 }
-
-
 
 /* the world map's minimap, twice as big, in the middle of the second screen
  * on black (FF6-10): the game's sprites alone, with START's menu or a screen
@@ -8523,12 +8487,6 @@ static const char* ff6_minimap_take(Emu* s, const void* state, uint32_t* out, in
 	return NULL;
 }
 
-static void ff6_party_out(uint32_t* out, int w, int h) {
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? ff6Party[y * GBA_W + x] : 0xFF000000;
-	}
-}
-
 static bool ff6MapShown;
 static const char* ff6_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ff6MapShown = false;
@@ -8543,7 +8501,7 @@ static const char* ff6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (ff6_battle(s)) {
 		/* the party kept, if it's this party (FF6-7); else the last picture */
 		if (!ff6PartyOk || ff6PartyId != ff6_party_id(s)) return "a battle: no picture of this party kept";
-		ff6_party_out(out, w, h);
+		views_put(out, w, h, ff6Party);
 		return NULL;
 	}
 	if (ff6_world(s)) {
@@ -8563,15 +8521,16 @@ static const char* ff6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	const char* perr = ff6_party_take(s, state);
 	if (perr) return perr;
-	ff6_party_out(out, w, h);
+	views_put(out, w, h, ff6Party);
 	return NULL;
 }
 static const char* ff6_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = ff6_compose(s, state, out[0], w, h);
-	if (!err && ff6MapShown && ff6PartyOk) ff6_party_out(out[1], w, h), *n = 2; /* (HELD view: the party kept for battles) */
+	if (!err && ff6MapShown && ff6PartyOk) views_put(out[1], w, h, ff6Party), *n = 2; /* (HELD view: the party kept for battles) */
 	return err;
 }
+
 /* ---------------------------------------------------------------- Baldur's Gate: Dark Alliance
  *
  * docs/games/baldurs-gate-dark-alliance.md. The game has no map: GBA DS
@@ -15788,6 +15747,12 @@ static void composers_forget(void) {
 	/* Super Mario Advance 3's last score page; MOTHER 3's map found */
 	sm3Have = false;
 	m3HasMap = false;
+	/* the Final Fantasies' parties kept for battles (and I & II's map found
+	 * for a party) */
+	ffPartyOk = false, ffPartyId = 0, ffWorldCaptures = 0, ffMapParty = 0;
+	ff4HaveParty = false;
+	ffvPartyOk = false, ffvPartyId = 0, ffvTakes = 0;
+	ff6PartyOk = false, ff6PartyId = 0, ff6WorldTakes = 0;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
