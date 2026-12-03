@@ -5428,7 +5428,8 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
  * on it (unless the description is up already: R turns it off), and three
  * frames later (R's box drawn) the custom screen taken: BG3 alone, against a
  * frame of the backdrop alone (what differs is the custom screen; it ends at
- * x 114-119 by row, the field beyond), at x 0-119, black elsewhere. In the
+ * x 114-119 by row, the field beyond), x 0-119, put in the middle of the
+ * second screen (x 60-179), black either side. In the
  * tutorials R does nothing (+1 stays 4): no picture, the status stays. With
  * the cursor on OK or ADD, the last chip's picture stays. */
 #define MMBN_CUSTOM 0x0200C270  /* gCustomScreen: state (+0, +1), the cursor (+4 x, +5 y), the chips picked (+6..+0xA), their count (+0xB), ADD (+0xF) */
@@ -5469,10 +5470,12 @@ static void* mmbn_desc_worker(void* arg) {
 	emu_frame(e, 0);
 	emu_layers(e, 0x1F);
 	emu_state_load(e, tmp);
+	enum { X0 = (GBA_W - MMBN_CUSTOM_W) / 2 }; /* (in the middle) */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) mmbnDescPx[i] = 0xFF000000;
 	for (int y = 0; y < GBA_H; ++y) {
-		for (int x = 0; x < GBA_W; ++x) {
+		for (int x = 0; x < MMBN_CUSTOM_W; ++x) {
 			uint32_t c = bg3[y * GBA_W + x];
-			mmbnDescPx[y * GBA_W + x] = x < MMBN_CUSTOM_W && c != e->fb[y * GBA_W + x] ? c : 0xFF000000;
+			if (c != e->fb[y * GBA_W + x]) mmbnDescPx[y * GBA_W + X0 + x] = c;
 		}
 	}
 out:

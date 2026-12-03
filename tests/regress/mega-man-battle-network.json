@@ -620,14 +620,28 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen: the chip's description at the left, black to its right",
+     "what": "the custom screen: the chip's description in the middle, black to its right",
      "type": "uniform",
      "shot": "custom",
      "screen": "second",
      "rect": [
-      520,
+      756,
       64,
       991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen: the chip's description in the middle, black to its left",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      268,
       703
      ],
      "color": "000000"
@@ -639,9 +653,9 @@
      "a": {
       "shot": "custom",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -649,9 +663,9 @@
      "b": {
       "shot": "battle",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -819,14 +833,28 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen: the chip's description at the left, black to its right",
+     "what": "the custom screen: the chip's description in the middle, black to its right",
      "type": "uniform",
      "shot": "custom",
      "screen": "second",
      "rect": [
-      520,
+      756,
       64,
       991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen: the chip's description in the middle, black to its left",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      268,
       703
      ],
      "color": "000000"
@@ -838,9 +866,9 @@
      "a": {
       "shot": "custom",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -848,9 +876,9 @@
      "b": {
       "shot": "battle",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -932,14 +960,28 @@
    "checks": [
     {
      "rule": "MMBN-7",
-     "what": "the custom screen in the battle: the chip's description, black to its right (not the logo)",
+     "what": "the custom screen in the battle: the chip's description, in the middle, black to its right (not the logo)",
      "type": "uniform",
      "shot": "battle",
      "screen": "second",
      "rect": [
-      520,
+      756,
       64,
       991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen in the battle: the chip's description, in the middle, black to its left (not the logo)",
+     "type": "uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      268,
       703
      ],
      "color": "000000"
@@ -1059,14 +1101,28 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen open: the chip's description at the left, black to its right",
+     "what": "the custom screen open: the chip's description in the middle, black to its right",
      "type": "uniform",
      "shot": "open",
      "screen": "second",
      "rect": [
-      520,
+      756,
       64,
       991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen open: the chip's description in the middle, black to its left",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      268,
       703
      ],
      "color": "000000"
@@ -1078,9 +1134,9 @@
      "a": {
       "shot": "fighting",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -1088,9 +1144,9 @@
      "b": {
       "shot": "open",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -1103,9 +1159,9 @@
      "a": {
       "shot": "open",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -1113,9 +1169,9 @@
      "b": {
       "shot": "picked",
       "rect": [
-       32,
+       272,
        64,
-       500,
+       752,
        703
       ],
       "screen": "second"
@@ -1194,14 +1250,28 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the chip's description at the left, black to its right",
+     "what": "the chip's description in the middle, black to its right",
      "type": "uniform",
      "shot": "open",
      "screen": "second",
      "rect": [
-      520,
+      756,
       64,
       991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the chip's description in the middle, black to its left",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      268,
       703
      ],
      "color": "000000"
