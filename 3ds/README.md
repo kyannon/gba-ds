@@ -183,6 +183,15 @@ that what is tested is what the console has.
 
 ## What has and hasn't been tested
 
+0.0.9-dev (2026-12-03, pull request #130, cmyksoda's speed work): not yet run on a console at
+this version. The desktop armGBA app drawn as the 3DS draws (`dualrun.py --runs armgba-3ds`):
+253 of 255 shots the same as before; the `.3dsx` and `.cia` build on GitHub. **Known issue:**
+with `hud_layers` (on by default here), Kurukuru Kururin's second screen is wrong: the HUD's
+pieces don't fade with the picture, vanish while it's held at a level's end, and the moving
+background behind them is out of date (the desktop app with `--hud_layers=1` shows the same;
+the other HUD games tried there, ten of them, match the HUD drawn as one picture).
+`hud_layers = 0` in `sdmc:/3ds/gba-ds/gba-ds.cfg` draws it as before.
+
 0.0.8-dev (2026-12-01): the 32 MiB cartridges start. MOTHER 3, Kingdom Hearts:
 Chain of Memories and Yu-Gi-Oh! Ultimate Masters 2006 didn't on 0.0.7-alpha
 (cmyksoda's benchmark on a New 2DS XL: "no memory for its 32768 KiB" with 59
@@ -414,12 +423,13 @@ frame in armGBA itself. What cut it, with the same pictures, RAM and sound
   and out of its first battle. armGBA's render workers now count the bright ones as
   they widen each row, and the check uses that count when the picture is the one they
   made.
-- `make PGO=use` builds armGBA's files from a profile (`3ds/emu/pgo/`, made
-  with `PGO=gen` and `3ds/emu/pgo-train.py`; both builds need `BUILD=build/gen`,
+- `make PGO=use` builds armGBA's files from a profile (`3ds/emu/pgo/*.gcda`, made
+  with `PGO=gen` and `3ds/emu/pgo-train.py` from `pgo/training.txt`; both builds need `BUILD=build/gen`,
   emptied first: GCC names a static function's profile by its object's path):
   about 7% less to emulate in Azahar (4.8 to 8.5% in nine stretches, 2026-11-25, with the profile made on armGBA 2.0
-  and patches 0001-0020). A function whose code or line number
-  changed since the profile was made loses its profile (`PGO_QUIET=` lists
+  and patches 0001-0020). **The repo carries no profile** (the owner's decision, Dec 3, 2026: the one made on
+  armGBA 2.0 didn't fit 2.1.1): make one before a `PGO=use` build. The default build doesn't use one. A function
+  whose code or line number changed since the profile was made loses its profile (`PGO_QUIET=` lists
   them): redo it after armGBA changes.
 
 ## Speed (Yoshi's Island)
