@@ -2759,3 +2759,12 @@ msgstr "GammaOS muestra su Control Center en la segunda pantalla a menos que Dua
 
 msgid "A: OK"
 msgstr "A: Aceptar"
+
+msgid "Faster CPU"
+msgstr "CPU más rápida"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "Para un juego que iba lento en una GBA: su CPU va más rápido, así que funciona tan fluido como se hizo para funcionar."
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "No disponible en este juego: solo lo tienen los juegos probados con una CPU más rápida"

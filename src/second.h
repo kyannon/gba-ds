@@ -130,6 +130,8 @@ void second_game_start(void);
 void second_loop_start(void);
 bool second_logo_only_game(const char* code); /* only ever the logo on the second screen (HW-14) */
 void second_open(const char* rom, const char* code, int screens);
+/* the game's CPU speed: its profile's cpuSpeed while cpu_boost is on (GTA-8); again when the setting changes */
+void second_cpu_speed_apply(void);
 /* In-ROM profile switch: only a pending block for the destination survives. */
 void second_switch(const char* rom, const char* code, int screens);
 void second_drop(void);

@@ -420,6 +420,7 @@ static bool logoProvisional; /* a scraped logo sized before the extracted one ex
 /* The map button did nothing at the last attempt (A Link to the Past indoors
  * without a map): keep showing the last map, dimmed. */
 static bool tallSupported; /* the game has the table over both screens, whether or not pinball_live has it on */
+static bool cpuBoostSupported; /* the game's profile has a faster CPU (cpuSpeed) for cpu_boost to turn on (GTA-8) */
 static char gbPaletteAtStart[8], gbDualAtStart[8], gbBorderAtStart[8]; /* GB-6, GB-7 as this game started: a change counts from the next start */
 /* a Game Boy game's colours (GB-6, GB-7), from the settings, for emu_open */
 static void gb_colours_setup(void) {
@@ -3429,6 +3430,7 @@ static bool toggle_supported(void) {
 /* why a row can't be changed here, or NULL */
 static const char* row_disabled(const char* key) {
 	if (!strcmp(key, "pinball_live") && !tallSupported) return N_("Not available in this game: only the pinball games have a table to show on both screens");
+	if (!strcmp(key, "cpu_boost") && !cpuBoostSupported) return N_("Not available in this game: only games tested with a faster CPU have it");
 	if ((!strcmp(key, "toggle") || !strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !toggle_supported())
 		return N_("Not available in this game: its second screen has nothing to turn");
 	if (!strcmp(key, "gb_dual") && emu_gb_kind(&emu) != 1) return N_("Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both");
@@ -3485,6 +3487,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		if (off && (!strcmp(key, "toggle") || !strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !toggle_supported())
 			snprintf(val, sizeof(val), tr("Not available"));
 		if (off && !strcmp(key, "pinball_live") && !tallSupported) snprintf(val, sizeof(val), tr("Not available"));
+		if (off && !strcmp(key, "cpu_boost") && !cpuBoostSupported) snprintf(val, sizeof(val), tr("Not available"));
 		if (off && (!strcmp(key, "shader") || !strcmp(key, "gb_shader")) && ui_upscaling()) snprintf(val, sizeof(val), tr("Off"));
 		bool has = game_has(st);
 		bool fGrey = false;
@@ -5819,6 +5822,8 @@ static void setting_applied(const Setting* st) {
 		fb_default();
 	} else if (!strcmp(k, "pinball_live")) {
 		snprintf(menuNote, sizeof(menuNote), tr("Takes effect after you close and restart GBA DS"));
+	} else if (!strcmp(k, "cpu_boost")) {
+		second_cpu_speed_apply(); /* (at once: GTA-8) */
 	}
 }
 
@@ -6173,6 +6178,7 @@ static void ss_setup(const char* rom, const char* code) {
 		const MapProfile* cp = profile_find(code);
 		ctlProf = cp && (cp->controls.fourFace || cp->controls.snes.bottom) ? cp : NULL;
 		tallSupported = cp && cp->logoOnly && (cp->tall.on[0].addr || cp->climb.on[0].addr);
+		cpuBoostSupported = cp && cp->cpuSpeed > 0 && cp->cpuSpeed != 100;
 		snesHere = false;
 		fb_load(); /* GEN-10 */
 		if (ctlProf) {
@@ -6753,6 +6759,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_SPEED, "rewind_seconds");
 	ROW(PG_SPEED, "fast_forward");
 	ROW(PG_SPEED, "ff_mute");
+	ROW(PG_SPEED, "cpu_boost");
 	ROW(PG_SPEED, "save_on_quit");
 	ROW(PG_SPEED, "auto_load");
 	ROW(PG_MAP, "map");

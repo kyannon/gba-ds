@@ -201,6 +201,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("frame_buffer", frameBuffer)
 	BOOL("map", map)
 	BOOL("pinball_live", tallLive)
+	BOOL("cpu_boost", cpuBoost)
 	BOOL("toggle", toggle)
 	BOOL("auto_rotate", autoRotate)
 	STR("toggle_button", toggleButton)
@@ -363,7 +364,7 @@ static const char* const perGameKeys[] = {
 	"swap", "scale", "map_scale", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "smooth", "border_color", "overlays", "overlay_screens", "bezel_logo", "bezel_inner",
 	"bezel_outer", "shader", "lcd_strength", "color_correction", "lcd_ghosting", "frame_buffer", "match_display", "map",
 	"map_interval", "logo_background", "custom_logos", "pinball_live", "toggle", "auto_rotate", "toggle_button", "rewind", "rewind_seconds",
-	"fast_forward", "ff_speed", "ff_mute", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
+	"fast_forward", "ff_speed", "ff_mute", "cpu_boost", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
 	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
 };
@@ -646,6 +647,7 @@ static const Setting settingsTable[] = {
 	{ "ff_mute", "Mute while fast forwarding", SF_BOOL, OFFB(ffMute), ARR(chOnOff), 0, 0, 0, NULL, "No sound while the game is fast-forwarded." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },
+	{ "cpu_boost", "Faster CPU", SF_BOOL, OFFB(cpuBoost), ARR(chOnOff), 0, 0, 0, NULL, "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to." },
 
 	{ "map", "Second screen", SF_BOOL, OFFB(map), ARR(chOnOff), 0, 0, 0, NULL, "Off: every game plays like an ordinary GBA game." },
 	{ "logo_background", "Logo background", SF_BOOL, OFFB(logoBlack), ARR(chLogoBg), 0, 0, 0, NULL, "Behind the logo when it's all the second screen shows. Black blends into OLED screens." },

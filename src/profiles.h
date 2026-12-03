@@ -209,9 +209,11 @@ typedef struct MapProfile {
 	 * but nothing is captured. */
 	bool logoOnly;
 	/* The emulated CPU's speed in percent (0 or 100: a GBA's own), for a game held back by its
-	 * CPU: each instruction counts 100 / cpuSpeed of its cycles, so more of them fit in a frame
-	 * (cpu-speed.patch in third_party/mgba-patches; emu.c emu_set_cpu_speed, from second_open).
-	 * Grand Theft Auto Advance: 150 (GTA-8). */
+	 * CPU, used while the player's cpu_boost setting (Speed and sound > Faster CPU, per game, off
+	 * by default) is on: each instruction counts 100 / cpuSpeed of its cycles, so more of them fit
+	 * in a frame (cpu-speed.patch in third_party/mgba-patches; emu.c emu_set_cpu_speed, from
+	 * second.c second_cpu_speed_apply). Only for games tested with it; the row is greyed out in the
+	 * others. Grand Theft Auto Advance: 150 (GTA-8). */
 	int cpuSpeed;
 	/* The game is played by turning the console (a cartridge gyro: WarioWare: Twisted!): the
 	 * device's gyro goes to the game, and the touchscreen can stand in for it as a dial, the
