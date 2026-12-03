@@ -89,10 +89,12 @@ What this means in practice:
   - Final Fantasy Tactics Advance's Laws on the world map, on the Status screen's checkerboard, so they look as they do in a battle;
   - Mega Man Battle Network's status screen and money counter, from two of the PET's screens, in one frame edged with the counter's own orange border;
   - Mega Man Battle Network's maps of the net, which the game doesn't have, drawn from each area's own layout in the game's own tiles, with MegaMan's head marking where he is;
+  - Mega Man Battle Network's custom screen, shown on the second screen as the game draws it with R pressed while you choose chips, so each chip's description is always up, though the chip's name and picture are then on both screens;
   - Mega Man Battle Network 2's status screen and money, and its maps of the net, as the first game's (the money box's HP line left out, the status below showing it);
   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
   - Car Battler Joe's battle radar, the game's own corner radar taken off the game screen and drawn twice as big on the second, under its HP and SP meters;
   - Car Battler Joe's money box kept above the Player status window on the second screen even while the START menu shows it on the game screen;
+  - Kurukuru Kururin's levels: the HUD on the second screen over one block of the level's own scenery laid evenly across it, standing still and dimmed rather than black (the game's own tiles and colours, each world's own block, Star Land's twinkling sparkles held at one set of their colours; Training's plain backdrop colour), fading in from the idle logo as the level opens and back as it ends; and its logo at three-quarter size, idle too, so it sits between the HUD's pieces;
   - Baldur's Gate: Dark Alliance's maps, made from the game's own screens by a copy of the game, and the red X from its quick slots marking where you are;
   - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.

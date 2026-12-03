@@ -317,6 +317,10 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			uint32_t c = fg[y * GBA_W + x];
 			bool clear = inMask ? !inMask[y * GBA_W + x] : c == back[y * GBA_W + x];
 			if (L->blackIsClear && (c & 0xFF) < 24 && ((c >> 8) & 0xFF) < 24 && ((c >> 16) & 0xFF) < 24) clear = true;
+			for (int h = 0; h < 2; ++h) {
+				const typeof(L->holes[0])* hb = &L->holes[h];
+				if (hb->x1 > hb->x0 && x >= hb->x0 && x <= hb->x1 && y >= hb->y0 && y <= hb->y1) clear = true;
+			}
 			if (!clear) opaque[y * GBA_W + x] = 1;
 		}
 	}

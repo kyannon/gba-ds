@@ -152,6 +152,105 @@ static void hud_make_logo_back(void) {
 	for (int i = 0; i < HUD_CW * HUD_CH; ++i) hud.hudLogoBack[i] = SCREEN_LIVE;
 }
 
+/* hud.bgLive: the level's own background behind the HUD, and the idle picture
+ * fading into it (hud.kbgT, hud.kbgLogoDone) */
+#define KBG_FULL 256
+#define KBG_GRACE 8 /* the game drops the HUD for a few frames between one course and the next: no fade for that */
+static struct {
+	uint32_t px[GBA_W * GBA_H]; /* emu_hud_bg's layer as drawn */
+	uint32_t logoP[HUD_CW * HUD_CH]; /* the logo over black (its colour times its alpha) */
+	uint8_t logoA[HUD_CW * HUD_CH];
+	uint32_t idle[HUD_CW * HUD_CH]; /* the idle picture: the logo at half strength on the idle grey */
+	uint32_t live[HUD_CW * HUD_CH]; /* the last live picture, held while it fades out */
+	uint32_t keep[GBA_W * GBA_H]; /* the last scenery drawn, held while the game has none (a level restarting) */
+	bool keepOk;
+	int up; /* how much of the scenery shows, eased in and out as the game loses and regains it */
+	int gone; /* frames the HUD has been off while the picture is held */
+	uint32_t cacheLayer[GBA_W * GBA_H], cache[HUD_CW * HUD_CH]; /* kbg_base's last picture, and what it drew */
+	int cacheGain; /* its dimming (-1: none kept) */
+} kbg = { .up = KBG_FULL, .cacheGain = -1 };
+
+static void kbg_make_logo(void) {
+	hud.kbgLogoDone = true;
+	kbg.cacheGain = -1;
+	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
+	int top = h->logoTop ? h->logoTop * 2 : h->rows * 2;
+	static uint32_t white[HUD_CW * HUD_CH];
+	for (int i = 0; i < HUD_CW * HUD_CH; ++i) kbg.logoP[i] = 0xFF000000, white[i] = 0xFFFFFFFF, kbg.idle[i] = second_idle_back();
+	int num = h->logoScale.den ? h->logoScale.num : 1, den = h->logoScale.den ? h->logoScale.den : 1;
+	logo_draw_scaled(kbg.logoP, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255, num, den);
+	logo_draw_scaled(white, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255, num, den);
+	logo_draw_scaled(kbg.idle, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, LOGO_IDLE, num, den);
+	/* (over white a pixel is 255 less its alpha lighter than over black) */
+	for (int i = 0; i < HUD_CW * HUD_CH; ++i) kbg.logoA[i] = (uint8_t) (255 - (((white[i] >> 8) & 0xFF) - ((kbg.logoP[i] >> 8) & 0xFF)));
+}
+
+/* The live picture's base: the still scenery dimmed, 2x, with the logo at full strength over it */
+static void kbg_base(uint32_t* out) {
+	const typeof(hud.hudProf->hud.bgLive)* bl = &hud.hudProf->hud.bgLive;
+	static uint32_t layer[GBA_W * GBA_H];
+	uint32_t clear = emu_hud_clear(), backdrop = emu_backdrop();
+	/* (its see-through pixels the game's backdrop) */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) layer[i] = (kbg.px[i] & 0xFFFFFF) == clear ? backdrop | 0xFF000000 : kbg.px[i];
+	/* (else nothing is picked: the layer is empty, cut or still being loaded, a level restarting) */
+	bool up = emu_hud_bg_still() >= 0;
+	if (up) memcpy(kbg.keep, layer, sizeof(kbg.keep)), kbg.keepOk = true;
+	else if (kbg.keepOk) memcpy(layer, kbg.keep, sizeof(layer));
+	if (hud.kbgT >= KBG_FULL) { /* (while it fades in or out, that is the only ease) */
+		if (up) kbg.up = S_MIN(KBG_FULL, kbg.up + (KBG_FULL + bl->fadeIn - 1) / bl->fadeIn);
+		else kbg.up = S_MAX(0, kbg.up - (KBG_FULL + bl->fadeOut - 1) / bl->fadeOut);
+	}
+	int gain = bl->dim * (kbg.up * kbg.up * (768 - 2 * kbg.up) >> 16); /* smoothstep, 0..256 */
+	/* (a still picture is dimmed and put under the logo once, then copied until it or its ease changes) */
+	if (gain == kbg.cacheGain && !memcmp(layer, kbg.cacheLayer, sizeof(kbg.cacheLayer))) {
+		memcpy(out, kbg.cache, sizeof(kbg.cache));
+		return;
+	}
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t c = layer[y * GBA_W + x], d = 0xFF000000;
+			for (int k = 0; k < 24; k += 8) d |= (uint32_t) (((c >> k) & 0xFF) * gain + 12800) / 25600 << k;
+			uint32_t* o = &out[y * 2 * HUD_CW + x * 2];
+			o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = d;
+		}
+	}
+	for (int i = 0; i < HUD_CW * HUD_CH; ++i) {
+		int a = kbg.logoA[i];
+		if (!a) continue;
+		uint32_t o = 0xFF000000;
+		for (int k = 0; k < 24; k += 8) o |= (uint32_t) S_MIN(255, (int) ((out[i] >> k) & 0xFF) * (255 - a) / 255 + (int) ((kbg.logoP[i] >> k) & 0xFF)) << k;
+		out[i] = o;
+	}
+	memcpy(kbg.cacheLayer, layer, sizeof(kbg.cacheLayer));
+	memcpy(kbg.cache, out, sizeof(kbg.cache));
+	kbg.cacheGain = gain;
+}
+
+/* Whether the game has begun to bring the HUD in. As a level opens its layers
+ * still hold the starfield or nothing for a few frames, so the fade waits for
+ * the HUD's first pieces, which come as the game's own picture opens. */
+static bool kbg_ready(void) {
+	if (emu_hud_bg_still() < 0) return false; /* (nothing picked yet: no flat picture first) */
+	uint32_t clear = emu_hud_clear();
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		if ((hud.hudPx[i] & 0xFFFFFF) != clear) return true;
+	}
+	return false;
+}
+
+/* dst = the idle picture and live crossfaded, t of KBG_FULL in (eased) */
+static void kbg_blend(uint32_t* dst, int t) {
+	int w = t * t * (768 - 2 * t) >> 16; /* smoothstep, 0..256 */
+	for (int i = 0; i < HUD_CW * HUD_CH; ++i) {
+		uint32_t o = 0xFF000000;
+		for (int k = 0; k < 24; k += 8) {
+			int a = (kbg.idle[i] >> k) & 0xFF, b = (kbg.live[i] >> k) & 0xFF;
+			o |= (uint32_t) (a + (((b - a) * w + 128) >> 8)) << k;
+		}
+		dst[i] = o;
+	}
+}
+
 /* Profile hud.logoBelow: the logo as on any other second screen (GEN-1),
  * centred, kept below the HUD's rows. */
 static void hud_make_logo_below(void) {
@@ -194,7 +293,8 @@ static void hud_make_logo_below(void) {
 	if (hud.hudProf->hud.rows) top = hud.hudProf->hud.rows * 2;
 	if (hud.hudProf->hud.logoTop) top = hud.hudProf->hud.logoTop * 2;
 	if (hud.hudProf->hud.mapTitleRows && hud.mapTitleN) top += (hud.mapTitleN + 2) * 2; /* (and the level's name above it) */
-	logo_draw(hud.hudLogoBelow, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255);
+	const typeof(hud.hudProf->hud.logoScale)* sc = &hud.hudProf->hud.logoScale;
+	logo_draw_scaled(hud.hudLogoBelow, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1, sc->den ? sc->den : 1);
 }
 
 static int rule_count(const SpriteRule* r, int max) {
@@ -577,6 +677,10 @@ static void hud_compose(void) {
 				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = mp[y * GBA_W + x] | 0xFF000000;
 			}
 		}
+	} else if (h->logoBelow && h->bgLive.layers) {
+		if (!hud.kbgLogoDone) kbg_make_logo();
+		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
+		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 	} else if (h->logoBelow || h->logoBehind) {
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		memcpy(hud.hudCanvas, hud.hudLogoBelow, sizeof(hud.hudCanvas));
@@ -683,6 +787,11 @@ static void hud_compose(void) {
 				}
 			}
 		}
+	}
+	if (h->logoBelow && h->bgLive.layers) {
+		/* the picture held for the fade out, and the fade in from idle */
+		memcpy(kbg.live, hud.hudCanvas, sizeof(kbg.live));
+		if (hud.kbgT < KBG_FULL) kbg_blend(hud.hudCanvas, hud.kbgT);
 	}
 }
 
@@ -811,6 +920,14 @@ static bool hud_take_pieces(const typeof(hud.hudProf->hud)* h) {
 void update_hud(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	hud.composed = false;
+	if (h->bgLive.layers) {
+		emu_hud_bg_still_hold(hud.kbgT >= KBG_FULL); /* (picked as the level's picture fades in, then kept) */
+		const StillPick* pick = NULL;
+		for (const StillArea* a = h->bgLive.picks; a && a->when.addr && !pick; ++a) {
+			if (memprobes_match(&a->when, 1, sec.emu)) pick = &a->pick;
+		}
+		emu_hud_bg_still_pick(pick);
+	}
 	/* hud.held: taken from the game screen the first frame it's shown in place */
 	if (h->held.y1) {
 		if (!memprobes_match(h->held.when, 3, sec.emu)) {
@@ -997,6 +1114,8 @@ void update_hud(void) {
 			 * sliding away as the inventory opens, and back, SM4-8) */
 		} else if (!(empty && !hud.hudShown)) {
 			if (emu_hud_grabbed()) hud_make_backdrop(); /* (that frame drew no HUD: the last one is reused) */
+			if (h->bgLive.layers && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
+				hud.kbgT = S_MIN(KBG_FULL, hud.kbgT + (KBG_FULL + h->bgLive.fadeIn - 1) / h->bgLive.fadeIn);
 			hud_compose();
 			hud.composed = true;
 			hud.hooks.presentHud(hud.hudCanvas);
@@ -1059,6 +1178,7 @@ void update_hud(void) {
 		bool some = mask || nObjs || h->band;
 		if (alt != hud.hudAlt && h->alt.rows) emu_hud_rows(alt ? h->alt.rows : h->rows);
 		if (some || run.splitting) emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);
+		if (h->bgLive.layers) emu_hud_bg(sec.emu, race && some ? h->bgLive.layers : 0, kbg.px);
 		run.splitting = race && some;
 		if (race && some) emu_hud_copy(sec.emu, cardObjs); /* (the card stays on the game screen too) */
 		hud.hudCard = card;
@@ -1152,11 +1272,22 @@ void update_hud(void) {
 	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
 	            !(h->mapCnt && frame_is_flat(sec.emu->fb));
 	run.goneFor = gone ? run.goneFor + 1 : 0;
-	if (run.goneFor >= 20) {
+	if (run.goneFor >= (h->goneAfter ? h->goneAfter : 20)) {
 		hud.hudShown = false;
 		hud.hudHeldOk = false;
 		run.goneFor = 0;
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
+	}
+	/* hud.bgLive: the live picture held and faded back to the idle grey, as the game's own exit goes on */
+	if (h->bgLive.layers && !hud.hudShown && hud.kbgT > 0) {
+		if (++kbg.gone > KBG_GRACE) hud.kbgT = S_MAX(0, hud.kbgT - (KBG_FULL + h->bgLive.fadeOut - 1) / h->bgLive.fadeOut);
+		if (hud.kbgT == 0) kbg.keepOk = false, kbg.up = KBG_FULL;
+		if (hud.kbgT > 0) {
+			kbg_blend(hud.hudCanvas, hud.kbgT);
+			hud.hooks.presentHud(hud.hudCanvas);
+		}
+	} else {
+		kbg.gone = 0;
 	}
 }
 
@@ -1359,6 +1490,8 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hudOffLatch = false;
 	hud.hudLogoDone = false;
 	hud.hudLogoBelowDone = false;
+	hud.kbgT = 0, hud.kbgLogoDone = false;
+	kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
 	hud.mapTitleN = 0;
 	hud.hudBackValid = false;
 	hud.hudRegrab = 0;

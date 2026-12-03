@@ -90,6 +90,10 @@ typedef struct {
 	uint32_t mapTitle[GBA_W * 32];
 	int mapTitleN;
 	bool hudLogoBelowDone;
+	/* profile hud.bgLive: how far the idle picture has faded into the level's (0 idle, 256 the level's; the
+	 * second screen shows the HUD picture while it's above 0), and its logo pictures made */
+	int kbgT;
+	bool kbgLogoDone;
 	int hudRegrab; /* hudFrames at which to grab the map layer again (0: kept) */
 	bool hudSettle; /* after a fade: wait for the brightness to settle */
 	uint32_t hudMapSum; /* the grabbed map's tiles (map_tiles_sum) */

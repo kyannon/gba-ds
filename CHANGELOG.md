@@ -2,6 +2,12 @@
 
 ## v1.7.2 (not yet released)
 
+### New games
+- **Kurukuru Kururin** (Europe and Japan): in a level (Training and Challenge too, the pause menu and See Map), the record and time box and the hearts with the pilot's face move to the second screen, so the game screen shows the course alone. Behind them is the level's own scenery: one block of each world's pattern, laid evenly, standing still and dimmed, fading in as a level opens and back out as it ends. The logo sits between the HUD's pieces at three-quarter size, and at that size on the idle second screen too. Elsewhere the second screen shows the logo. Not tried yet: Challenge past its first course, Make Up, and Japan's Challenge and results. Thanks to cmyksoda (pull request #128).
+
+### Second screen
+- **Mega Man Battle Network 1-4: each chip's description while you choose chips.** While the custom screen is up in a battle, the second screen shows the description of the chip under the cursor, as R shows it in the game, and follows the cursor: in the first game the whole chip-select screen with its description, in the second, third and fourth the description box on its own, both in the middle of the screen. With the cursor on OK or ADD the last description stays; once the fighting starts, MegaMan's status is back. In the first game's tutorial battles, where R shows nothing, the status stays. (Issue #125)
+
 ## v1.7.1 (2026-12-02)
 
 ### RetroArch

@@ -411,6 +411,7 @@ static char bezelKey[2][96];
 static int logoW, logoH;
 static bool logoPixel;
 static int logoSub = 1; /* logoTex's pixels per GBA pixel (LOGO_SUB: a scraped logo at full resolution) */
+static bool logoCanvas2x; /* logoCanvasTex is HUD_CW x HUD_CH, the logo at hud.logoScale (IDLE_PIC_2X) */
 static bool logoProvisional; /* a scraped logo sized before the extracted one existed (GEN-11) */
 /* "Map Animations: Off" shows this composed still instead of mapRes.frames[] */
 /* The map button did nothing at the last attempt (A Link to the Past indoors
@@ -5592,13 +5593,14 @@ static void make_logo_canvas(void) {
 	int w = 0, h = 0, sub = 1;
 	int kind = second_idle_picture(&pic, &w, &h, &sub);
 	if (kind == IDLE_NONE) return;
-	logoSub = sub;
+	logoCanvas2x = kind == IDLE_PIC_2X;
+	logoSub = logoCanvas2x ? 1 : sub;
 	if (kind == IDLE_NOPIC) return;
 	for (int i = 0; i < nViews; ++i) {
 		logoCanvasTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
 		if (!logoCanvasTex[i]) continue;
 		SDL_SetTextureBlendMode(logoCanvasTex[i], SDL_BLENDMODE_NONE);
-		if (sub > 1) SDL_SetTextureScaleMode(logoCanvasTex[i], SDL_ScaleModeLinear);
+		if (logoSub > 1) SDL_SetTextureScaleMode(logoCanvasTex[i], SDL_ScaleModeLinear);
 		ui_update_texture(logoCanvasTex[i], pic, w * 4);
 	}
 	free(pic);
@@ -5665,6 +5667,9 @@ static void draw_game(void) {
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoCanvas2x) {
+			/* hud.logoScale: the logo made at 2x like the HUD picture, a grid cell per GBA pixel */
+			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 			/* a scraped logo at full resolution (GEN-11): its picture made at
 			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */

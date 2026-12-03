@@ -43,6 +43,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
+| Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
@@ -51,10 +52,10 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario Party Advance | `B8ME` `B8MP` `B8MJ` | on the board: the Map and Quest Data in turn | |
 | Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
-| Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; on the net, a map of the area | |
-| Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; on the net, a map of the area | |
-| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
-| Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
+| Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
@@ -478,6 +479,16 @@ The USA, European and Japanese releases, tried in Traverse Town.
 - Before the first page, and wherever Kirby isn't in a level (the title, the file and game select, a level's title card and the hubs of doors), the second screen shows the logo, at half strength. While the game's own pause page is open the logo shows as well, so the same page is never on both screens; the second screen doesn't fade with the game's own fade.
 - The USA release has been played in Vegetable Valley. The Europe and Japan releases have been tried on saved states only (the pause pages in Japanese there).
 
+## Kurukuru Kururin
+
+The European and Japanese releases. Every level of the adventure has been started in both.
+
+- **In a level** (Training and Challenge too), the HUD leaves the game screen and is drawn on the second screen: the hearts and the pilot's face down the left side, with the burst behind the face as a heart is lost, and the record and time box at the top right. The game screen shows the course alone. The pause menu and See Map stay on the game screen, and the HUD stays on the second screen while they're up.
+- **Behind the HUD is the level's own scenery,** dimmed and standing still: one block of each world's pattern (Grasslands' lattice, Jungle's leaves, Ocean's waves, Ghost Castle's red lattice, Star Land's sparkles and so on) laid evenly across the screen, the same whether the level is entered or a state of it is loaded. Training's room has no repeating pattern, so it shows the game's plain backdrop colour. This, and the fade below, are exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page: the HUD's black outlines would be lost on black.
+- As a level opens, the idle logo fades into the level's picture over a fifth of a second, as the game's iris opens; as it ends, the picture fades back. A quick restart (Play Again) doesn't fade it.
+- **The logo** (the title's lettering, the star and the stick) is drawn at three-quarter size between the HUD's pieces, and at the same size on the idle second screen, so it doesn't change size as a level starts. Everywhere outside a level (the title, the file and mode select, the world map, the Training room, a level's results) the second screen shows the logo at half strength.
+- Known: Challenge past its first course, Make Up, and Japan's Challenge and results haven't been tried yet.
+
 ## Lady Sia
 
 The USA and European releases (one each, in English, French, German, Spanish, Italian and Dutch). Every level has been tried; the spells (water, fire and air) and the bonus levels haven't been yet.
@@ -572,6 +583,8 @@ On the net, the second screen shows a map of the area you're in, at a third of t
 
 Battles play on the game screen as the game draws them: the field, the custom screen with its chips and cursor, the tutorials' messages and arrows, and the results. The second screen shows MegaMan's status and money as they were when the battle began (his HP there is the one he went in with; his HP in the battle is on the game screen), taken again as the battle ends. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
+While you choose chips in a battle, the second screen shows the chip-select screen as the game draws it with R pressed, with the description of the chip under the cursor, in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts. In the tutorial battles, where R shows nothing, the status stays.
+
 Known issues: the later tutorial battles, boss battles and link-cable net battles haven't been tried.
 
 ## Mega Man Battle Network 2
@@ -581,6 +594,8 @@ The USA, European and Japanese (Battle Network Rockman EXE 2) releases, and the 
 Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his style once he has one (with its V2 or V3) and his buster's Attack, Rapid and Charge, with the money from the PET's menu. They're put together in one frame edged with the money box's own orange border; the MegaMan screen's question box and cursor are left out, and lights the game flashes while you have a PowerUP to use are shown steady.
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it; on a homepage, its patterned floor is part of the sky, so only the floor's outline is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status and money as they were when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss battles, Hard mode and link-cable net battles haven't been tried. On the Japanese release's logo, a few pixels of the title's grid stay above ロ.
 
@@ -604,6 +619,8 @@ Walking about in the real world, the second screen shows the PET's MegaMan scree
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
+
 Known issues: boss battles and link-cable net battles haven't been tried.
 
 ## Mega Man Battle Network 4
@@ -613,6 +630,8 @@ Red Sun and Blue Moon, the USA and European releases, and Rockman EXE 4: Tournam
 Walking about in the real world, the second screen shows the PET's MegaMan screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan with the souls he has won around him, and his Mega Buster's Attack, Speed, Charge and charged shot. The screen's own menu (My status, NaviCust, records) and its arrow to the next page are left out, and in their place, on the screen's grid, are the ZENNY and BUG FRAG boxes from START's menu. Red Sun's PET is red, Blue Moon's purple, as in the game.
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data, a homepage's link mats and the net's backdrop aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss and tournament battles and link-cable net battles haven't been tried, nor the net in Blue Moon's European and Japanese releases. Japan's Tournament Blue Moon Rev 1 (Wii U Virtual Console) is shown as a modified ROM in the game list (the dump list GBA DS uses doesn't give its game code); it plays the same.
 

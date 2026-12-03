@@ -410,29 +410,146 @@
    "id": "mmbn3-us-battle-custom",
    "rom": "A3XE",
    "state": "mega-man-battle-network-3/us-battle-custom.ss",
-   "desc": "a random battle's custom screen loaded with no status taken before it: the logo",
+   "desc": "a state loaded in a battle's custom screen: the chip's description, the next chip's after RIGHT; OK, and the logo while fighting (no status taken before it)",
    "rules": [
-    "MMBN3-4"
+    "MMBN3-4",
+    "MMBN3-7"
    ],
    "shots": {
-    "custom": 60
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
    },
    "checks": [
+    {
+     "rule": "MMBN3-4",
+     "what": "fighting: no status from before this battle (the state starts in it), the logo",
+     "type": "uniform",
+     "shot": "fighting",
+     "screen": "second",
+     "rect": [
+      100,
+      110,
+      260,
+      170
+     ],
+     "color": "303030"
+    },
     {
      "rule": "MMBN3-4",
      "what": "nothing taken in a battle",
      "type": "no_log",
      "match": "map updated"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
     }
+   ],
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
    ]
   },
   {
    "id": "mmbn3-us-battle-status",
    "rom": "A3XE",
    "state": "mega-man-battle-network-3/us-newgame.ss",
-   "desc": "MegaMan's status taken, then a battle loaded (its custom screen, then fighting): the status stays through the battle",
+   "desc": "MegaMan's status taken, then a battle loaded (its custom screen, then fighting): the status stays through the battle (the custom screen: the chip's description, MMBN3-7)",
    "rules": [
-    "MMBN3-4"
+    "MMBN3-4",
+    "MMBN3-7"
    ],
    "input": [
     [
@@ -466,7 +583,7 @@
      "rule": "MMBN3-4",
      "what": "the MegaMan screen's MEGAMAN bar and the ZENNY and BUG FRAG boxes' headings",
      "type": "pixels",
-     "shot": "custom",
+     "shot": "fighting",
      "screen": "second",
      "probes": [
       [
@@ -490,7 +607,7 @@
      "rule": "MMBN3-4",
      "what": "inside the two boxes (on the grid where the NAVIGATOR box was)",
      "type": "pixels",
-     "shot": "custom",
+     "shot": "fighting",
      "screen": "second",
      "probes": [
       [
@@ -514,7 +631,7 @@
      "rule": "MMBN3-4",
      "what": "no green arrow by the MEGA BUSTER box",
      "type": "not_pixels",
-     "shot": "custom",
+     "shot": "fighting",
      "screen": "second",
      "probes": [
       [
@@ -538,7 +655,7 @@
      "rule": "MMBN3-4",
      "what": "the amounts drawn (the boxes not empty)",
      "type": "not_uniform",
-     "shot": "custom",
+     "shot": "fighting",
      "screen": "second",
      "rect": [
       272,
@@ -570,6 +687,54 @@
        1536
       ]
      }
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the custom screen: the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the custom screen: black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the custom screen: the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -1861,6 +2026,192 @@
     "MMBN3-1"
    ],
    "checks": []
+  },
+  {
+   "id": "mmbn3-eu-chip-description",
+   "rom": "A3XP",
+   "state": "mega-man-battle-network-3/eu-battle-custom.ss",
+   "desc": "Europe (Blue), a random battle's custom screen (walked into from the net): the chip's description, the box alone, centred",
+   "rules": [
+    "MMBN3-7"
+   ],
+   "shots": {
+    "custom": 30
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-wh-chip-description",
+   "rom": "A6BE",
+   "state": "mega-man-battle-network-3/wh-battle-custom.ss",
+   "desc": "White (USA), a random battle's custom screen (walked into from the net): the chip's description, the box alone, centred",
+   "rules": [
+    "MMBN3-7"
+   ],
+   "shots": {
+    "custom": 30
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn3-euw-chip-description",
+   "rom": "A6BP",
+   "state": "mega-man-battle-network-3/euw-battle-custom.ss",
+   "desc": "White (Europe), a random battle's custom screen (walked into from the net): the chip's description, the box alone, centred",
+   "rules": [
+    "MMBN3-7"
+   ],
+   "shots": {
+    "custom": 30
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      220
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      548,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    }
+   ]
   }
  ]
 }
