@@ -63,6 +63,10 @@ bool twinOpen;
 uint64_t twinSeq; /* counts run_frame calls; jumps on a load or rewind (bug_reset) */
 static bool twinSweep; /* (carry) the game's intro and opening sweep (profile carry.sweep): the copies' pictures before the game's */
 static bool twinSweepRan; /* (what this frame's copies ran with: update_tall prefers their pictures) */
+/* (carry) the game's sideways scroll for this frame, read before it runs
+ * (twins_before): the view's shadows (profile carry.hofs) and BG0/BG1's
+ * registers, put into each copy before its second frame (twin_second) */
+static uint16_t twinHofs[4], twinHofsReg[2];
 static bool twinRun;       /* the copies are to run (a table they know, its sweep over, a ball) */
 static int twinArmed;      /* frames on a table they know, with no sweep of the table going on */
 static void* twinStates[2]; /* the game's state from before each of the last two frames */
@@ -429,6 +433,17 @@ static void twin_second(void* arg) {
 	 * last ones a copy has (from the game's state) are the game's, placed
 	 * for the game's view) */
 	if (tall_carry(twinProf) && tw->carried) emu_oam_write(&tw->e, tw->oam);
+	/* (carry: and the game's sideways scroll. A copy runs the game's camera
+	 * code, whose sideways pan follows the ball as it sees it from its own
+	 * row: held below the game's view at a table's start (NiGHTS', which is
+	 * wider than the screen), it panned on its own and its picture jumped
+	 * back when the registers were written again. Both screens are one
+	 * view: the game's, sideways) */
+	if (tall_carry(twinProf)) {
+		const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
+		for (int k = 0; k < 4 && C->hofs[k]; ++k) emu_write16(&tw->e, C->hofs[k], twinHofs[k]);
+		for (int b = 0; b < 2; ++b) emu_io_write16(&tw->e, 0x10 + 4 * b, twinHofsReg[b]);
+	}
 	emu_frame(&tw->e, twinFrameKeys & 0x3FF);
 	memcpy(tw->pic, tw->e.fb, sizeof(tw->pic));
 	if (tall_carry(twinProf)) {
@@ -966,6 +981,11 @@ bool twins_before(uint32_t keys) {
 		 * own cameras), then which of their sprites to leave out, and the
 		 * game's fixed to the screen, for the HUD split to draw */
 		game_oam_take();
+		if (tall_carry(twinProf)) {
+			const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
+			for (int k = 0; k < 4 && C->hofs[k]; ++k) twinHofs[k] = emu_read16(sec.emu, C->hofs[k]);
+			for (int b = 0; b < 2; ++b) twinHofsReg[b] = emu_io16(sec.emu, 0x10 + 4 * b);
+		}
 		for (int i = 0; i < TWINS; ++i) twins[i].up = false;
 		if (twins[0].need) worker_start(0, twin_first, &twins[0]);
 		twin_first(&twins[1]);

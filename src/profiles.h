@@ -314,6 +314,12 @@ typedef struct MapProfile {
 				uint32_t shakeAt;
 				uint32_t ringLo, ringHi;
 				struct { uint32_t addr; int n; } vars[4];
+				/* the view's sideways scroll shadows (16-bit): the game's, read
+				 * before its frame, are put into each copy before the frame it
+				 * shows, with BG0's and BG1's HOFS registers, so a copy never
+				 * pans sideways on its own (none in vars: the copy's own last
+				 * ones aren't carried) */
+				uint32_t hofs[4];
 				uint32_t qCount, qEntries;
 				/* while this matches (in the game: Sonic Pinball Party's
 				 * stage intro and opening sweep), the game moves its sprites

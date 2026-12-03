@@ -393,7 +393,7 @@
    "id": "spp-us-nights-intro",
    "rom": "A3VE",
    "state": "sonic-pinball-party/us-nights-intro.ss",
-   "desc": "NiGHTS: a ball lost, the stage intro (Spring Valley), the table loaded afresh and its opening sweep down (a player's bug report, its keys played back, then nothing pressed): both screens' tiles right after it, and during the intro and the sweep the whole table with its sprites in place (the Nightopians, the flippers), none appearing as the view reaches them, no seam between the copies (issue #127)",
+   "desc": "NiGHTS: a ball lost, the stage intro (Spring Valley), the table loaded afresh and its opening sweep down (a player's bug report, its keys played back, then nothing pressed): both screens' tiles right after it, and during the intro and the sweep the whole table with its sprites in place (the Nightopians, the flippers), none appearing as the view reaches them, no seam between the copies, and both screens one view sideways: the bottom screen's copy never pans on its own while the top doesn't (issue #127)",
    "rules": [
     "SPP-2"
    ],

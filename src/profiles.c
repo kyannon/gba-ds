@@ -11982,7 +11982,9 @@ static const MapProfile profiles[] = {
 			          .oam = 0x03000E50, .view = 0x03000784, .viewBg = 0,
 			          .carry = { .cam = 0x02031AE4, .camOff = 80, .rowsAt = 0x030040E0, .top = 8, .bottomLess = 8,
 			                     .shakeAt = 0x0203524E, .ringLo = 0x0000, .ringHi = 0x8000,
-			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002990, 4 } },
+			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002992, 2 } },
+			                     /* (HOFS: BG0's and BG1's next frame's, and 0x03002990's) */
+			                     .hofs = { 0x0300077C, 0x0300077E, 0x03002990 },
 			                     .qCount = 0x030004F8, .qEntries = 0x030020B0,
 			                     /* (the stage intro and the opening sweep: 0x020319AC is 1) */
 			                     .sweep = { 0x020319AC, 0xFF, 1, 1 },

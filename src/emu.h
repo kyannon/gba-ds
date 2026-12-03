@@ -391,6 +391,9 @@ void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n);
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */
 uint16_t emu_io16(Emu* e, uint32_t offset);
+/* writes an I/O register as the game would (the renderer told: a scroll
+ * register takes effect from the next line drawn) */
+void emu_io_write16(Emu* e, uint32_t offset, uint16_t value);
 /* VRAM (96 KB), for reading tile maps. */
 const uint16_t* emu_vram(Emu* e);
 /* n bytes into VRAM at offset off at once (the renderer told once) */
