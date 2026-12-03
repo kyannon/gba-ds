@@ -97,6 +97,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
 
+## Checking your ROMs
+
+GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
+
+Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
+
 ## Romhacks and patched ROMs
 
 GBA DS knows a game by its code, which romhacks and patches of a supported game usually keep, so they start with the game's second screen. Whether it works depends on what the mod changes: new text, items, stats and colours are usually fine, while a mod that changes the screens GBA DS shows (a redrawn menu or map) can leave the second screen wrong or blank.
