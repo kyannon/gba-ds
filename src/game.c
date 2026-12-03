@@ -6217,6 +6217,7 @@ static void ss_textures(void) {
 #ifdef __ANDROID__
 	hud.lay.on = false; /* (its screens are drawn from recorded calls: see ui.c) */
 #endif
+	hud_layers_textures(); /* (first: it may turn the layers off, with no memory for them) */
 	for (int i = 0; i < nViews; ++i) {
 		if (mapTex[i]) SDL_DestroyTexture(mapTex[i]);
 		if (combatTex[i]) SDL_DestroyTexture(combatTex[i]);
@@ -6230,7 +6231,6 @@ static void ss_textures(void) {
 		if (hudTex[i]) SDL_SetTextureBlendMode(hudTex[i], SDL_BLENDMODE_NONE);
 		SDL_SetTextureBlendMode(mapTex[i], SDL_BLENDMODE_NONE);
 	}
-	hud_layers_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of

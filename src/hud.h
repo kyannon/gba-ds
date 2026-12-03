@@ -48,9 +48,9 @@ typedef struct {
 } HudRect;
 typedef struct {
 	bool on; /* (set by the app before hud_layers_reset: hud_layers, and a renderer that can) */
-	uint32_t over[GBA_W * GBA_H]; /* the pieces: alpha 0 where none */
+	uint32_t* over; /* the pieces: alpha 0 where none (GBA_W x GBA_H; NULL while off) */
 	bool overRow[GBA_H];
-	uint32_t mapPx[GBA_W * GBA_H]; /* the big map's box, rows mapTexW apart */
+	uint32_t* mapPx; /* the big map's box, rows mapTexW apart (GBA_W x GBA_H) */
 	int mapTexW, mapTexH;
 	HudRect mapSrc, mapDst; /* the map's part of mapPx, and its place on the canvas (w 0: no big map) */
 	unsigned gen; /* goes up with every change to the layers */

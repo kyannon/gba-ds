@@ -207,7 +207,7 @@ static void hud_make_logo_back(void) {
  * fading into it (hud.kbgT, hud.kbgLogoDone) */
 #define KBG_FULL 256
 #define KBG_GRACE 8 /* the game drops the HUD for a few frames between one course and the next: no fade for that */
-static struct {
+typedef struct {
 	uint32_t px[GBA_W * GBA_H]; /* emu_hud_bg's layer as drawn */
 	uint32_t logoP[HUD_CW * HUD_CH]; /* the logo over black (its colour times its alpha) */
 	uint8_t logoA[HUD_CW * HUD_CH];
@@ -219,7 +219,9 @@ static struct {
 	int gone; /* frames the HUD has been off while the picture is held */
 	uint32_t cacheLayer[GBA_W * GBA_H], cache[HUD_CW * HUD_CH]; /* kbg_base's last picture, and what it drew */
 	int cacheGain; /* its dimming (-1: none kept) */
-} kbg = { .up = KBG_FULL, .cacheGain = -1 };
+} Kbg;
+static Kbg* kbgp; /* (3 MB: made by hud_setup only for a profile with hud.bgLive) */
+#define kbg (*kbgp)
 
 static void kbg_make_logo(void) {
 	hud.kbgLogoDone = true;
@@ -716,10 +718,10 @@ static int hud_move_at(const HudMoves* ms, int x, int y) {
 /* ---- hud_layers (HudLayers, hud.h) */
 
 #define HUD_KEY(kind, gen) ((uint64_t) (kind) << 32 | (uint32_t) (gen))
-static uint32_t overBuild[GBA_W * GBA_H]; /* this frame's pieces */
+static uint32_t* overBuild; /* this frame's pieces (GBA_W x GBA_H, made with lay.over) */
 static bool overUse[GBA_H]; /* rows of overBuild with a piece in them */
 static int16_t overSpan[GBA_H][2], buildSpan[GBA_H][2]; /* the first and last pixel of a piece in those rows */
-static uint32_t mapBuild[GBA_W * GBA_H];
+static uint32_t* mapBuild;
 static uint64_t baseKey; /* which backdrop hudCanvas holds as it is (0: none, or changed since) */
 static unsigned baseSerial, titleSerial, titleGen; /* a count of remakes of hudCanvas, and as of the level's name on it */
 static uint32_t* flat;
@@ -735,11 +737,19 @@ void hud_layers_stale(void) {
 }
 
 void hud_layers_reset(void) {
-	memset(hud.lay.over, 0, sizeof(hud.lay.over));
-	memset(overBuild, 0, sizeof(overBuild));
+	/* (four GBA-sized pictures, made only while the layers are on) */
+	const size_t px = (size_t) GBA_W * GBA_H;
+	if (hud.lay.on && !hud.lay.over) {
+		hud.lay.over = calloc(4 * px, sizeof(uint32_t));
+		if (!hud.lay.over) fprintf(stderr, "HUD: no memory for hud_layers (%u KiB): off\n", (unsigned) (4 * px * 4 >> 10)), hud.lay.on = false;
+	}
+	if (!hud.lay.on) free(hud.lay.over), hud.lay.over = NULL;
+	hud.lay.mapPx = hud.lay.over ? hud.lay.over + px : NULL;
+	overBuild = hud.lay.over ? hud.lay.over + 2 * px : NULL;
+	mapBuild = hud.lay.over ? hud.lay.over + 3 * px : NULL;
+	if (hud.lay.over) memset(hud.lay.over, 0, 4 * px * sizeof(uint32_t));
 	memset(hud.lay.overRow, 0, sizeof(hud.lay.overRow));
 	memset(overUse, 0, sizeof(overUse));
-	memset(hud.lay.mapPx, 0, sizeof(hud.lay.mapPx));
 	hud.lay.mapSrc.w = 0;
 	baseKey = 0;
 	hud_layers_stale();
@@ -952,7 +962,7 @@ static void hud_compose(int band) {
 			}
 		}
 		hud_base_changed(0);
-	} else if (h->logoBelow && h->bgLive.layers) {
+	} else if (h->logoBelow && h->bgLive.layers && kbgp) {
 		if (!hud.kbgLogoDone) kbg_make_logo();
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
@@ -1145,7 +1155,7 @@ static void hud_compose(int band) {
 		}
 	}
 	if (lay && hud.lay.mapSrc.w) hud.lay.mapSrc.w = 0, hud_layers_changed(); /* (no big map this frame) */
-	if (h->logoBelow && h->bgLive.layers) {
+	if (h->logoBelow && h->bgLive.layers && kbgp) {
 		/* the picture held for the fade out, and the fade in from idle */
 		memcpy(kbg.live, hud.hudCanvas, sizeof(kbg.live));
 		if (hud.kbgT < KBG_FULL) kbg_blend(hud.hudCanvas, hud.kbgT);
@@ -1487,7 +1497,7 @@ void update_hud(void) {
 		} else if (!(empty && !hud.hudShown)) {
 			bool grabbed = emu_hud_grabbed();
 			if (grabbed) hud_make_backdrop(); /* (that frame drew no HUD: the last one is reused) */
-			if (h->bgLive.layers && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
+			if (h->bgLive.layers && kbgp && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
 				hud.kbgT = S_MIN(KBG_FULL, hud.kbgT + (KBG_FULL + h->bgLive.fadeIn - 1) / h->bgLive.fadeIn);
 			/* (the picture made again only when there's a new one to make it
 			 * from: armGBA on the 3DS draws the HUD one frame in five) */
@@ -1587,7 +1597,7 @@ void update_hud(void) {
 			emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);
 			++picSerial; /* (it clears hud.hudPx when the split goes on or its layers change, with no new picture) */
 		}
-		if (h->bgLive.layers) emu_hud_bg(sec.emu, race && some ? h->bgLive.layers : 0, kbg.px);
+		if (h->bgLive.layers && kbgp) emu_hud_bg(sec.emu, race && some ? h->bgLive.layers : 0, kbg.px);
 		run.splitting = race && some;
 		if (race && some) emu_hud_copy(sec.emu, cardObjs); /* (the card stays on the game screen too) */
 		hud.hudCard = card;
@@ -1688,14 +1698,14 @@ void update_hud(void) {
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
 	}
 	/* hud.bgLive: the live picture held and faded back to the idle grey, as the game's own exit goes on */
-	if (h->bgLive.layers && !hud.hudShown && hud.kbgT > 0) {
+	if (h->bgLive.layers && kbgp && !hud.hudShown && hud.kbgT > 0) {
 		if (++kbg.gone > KBG_GRACE) hud.kbgT = S_MAX(0, hud.kbgT - (KBG_FULL + h->bgLive.fadeOut - 1) / h->bgLive.fadeOut);
 		if (hud.kbgT == 0) kbg.keepOk = false, kbg.up = KBG_FULL;
 		if (hud.kbgT > 0) {
 			kbg_blend(hud.hudCanvas, hud.kbgT);
 			hud.hooks.presentHud(hud.hudCanvas);
 		}
-	} else {
+	} else if (kbgp) {
 		kbg.gone = 0;
 	}
 }
@@ -1902,7 +1912,14 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hudLogoDone = false;
 	hud.hudLogoBelowDone = false;
 	hud.kbgT = 0, hud.kbgLogoDone = false;
-	kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
+	bool wantKbg = lp && lp->hud.bgLive.layers;
+	if (wantKbg && !kbgp) {
+		kbgp = malloc(sizeof(*kbgp));
+		if (kbgp) memset(kbgp, 0, sizeof(*kbgp)), kbg.cacheGain = -1;
+		else fprintf(stderr, "HUD: no memory for the live background (%u KiB): the logo instead\n", (unsigned) (sizeof(Kbg) >> 10));
+	}
+	if (!wantKbg) free(kbgp), kbgp = NULL;
+	if (kbgp) kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
 	hud.mapTitleN = 0;
 	++hud.lay.titleGen;
 	hud.hudBackValid = false;
