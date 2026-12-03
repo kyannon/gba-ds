@@ -79,10 +79,10 @@ int main(int argc, char** argv) {
 			if (!magenta) {
 				/* (magenta as the renderer puts it out) */
 				look(X0 + W / 2, Y0 + H / 2, 0, &cx, &cy);
-				magenta = e.fb[0] & 0xFFFFFF;
+				magenta = emu_fb(&e)[0] & 0xFFFFFF;
 				look(X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy);
 			}
-			for (int i = 0; i < GBA_W * GBA_H; ++i) if ((e.fb[i] & 0xFFFFFF) == magenta) ++clear; else ++drawn;
+			for (int i = 0; i < GBA_W * GBA_H; ++i) if ((emu_fb(&e)[i] & 0xFFFFFF) == magenta) ++clear; else ++drawn;
 		}
 		if (getenv("LOG")) fprintf(stderr, "BG%d: %ld drawn, %ld clear\n", L, drawn, clear);
 		if (drawn && clear) layers |= 1u << L;
@@ -116,7 +116,7 @@ int main(int argc, char** argv) {
 					for (int sx = 0; sx < GBA_W; ++sx) {
 						int px = camx - 120 + sx - X0;
 						if (px < 0 || px >= W) continue;
-						uint32_t c = e.fb[sy * GBA_W + sx] & 0xFFFFFF;
+						uint32_t c = emu_fb(&e)[sy * GBA_W + sx] & 0xFFFFFF;
 						pic[(size_t) py * W + px] = c == magenta ? 0 : c | 0xFF000000;
 						seen[(size_t) py * W + px] = 1;
 					}

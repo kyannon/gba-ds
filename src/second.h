@@ -99,6 +99,8 @@ typedef struct {
 	 * the settings, GBADS_DEBUG's logging */
 	Emu* emu;
 	const Config* cfg;
+	double lateness; /* capture_throttle: frames' work over their budget, averaged (1: on time; the app keeps it) */
+	int captureFrames, lastCaptureFrames; /* capture_duty: frames the capture under way has taken so far, and the last one took */
 	bool debug;
 	const char* romPath; /* the game's ROM (a profile's liveView reads it) */
 	char subCode[5];      /* the profile in use: the game's code, or what pickProf picked */
@@ -197,9 +199,9 @@ const uint32_t* map_px(int idx);
 /* put picture idx up (unless it is up already and nothing changed: overDirty) */
 void upload_map_frame(int idx);
 /* the frame is one colour nearly all over (a blank screen) */
-bool frame_is_flat(const uint32_t* fb);
+bool frame_is_flat(Emu* e, const uint32_t* fb); /* (fb: a picture of its own; else e's) */
 /* how many of the probes (up to 8) the frame matches, each colour within tol */
-int probes_hit(const uint32_t* fb, const Probe* p, int tol);
+int probes_hit(Emu* e, const Probe* p, int tol);
 /* the frame drawn again without these sprites (kept: ones already hidden),
  * into out; the game put back exactly as it was. _poke: a halfword written
  * into the game's memory first, for that one frame (pokeAt 0: none) */

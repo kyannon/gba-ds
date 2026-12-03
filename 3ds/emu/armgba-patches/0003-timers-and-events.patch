@@ -1,0 +1,16 @@
+diff --git a/src/io/timer.c b/src/io/timer.c
+index 027a1ad..167f01d 100644
+--- a/src/io/timer.c
++++ b/src/io/timer.c
+@@ -155,6 +155,11 @@ static void catchUp(struct GBA* gba, int id, uint32_t time, bool inclusive) {
+ // Whether a timer event can run after the instruction it falls in instead of inside it: not if it
+ // can start DMA, which an overflow asking for more FIFO data does.
+ bool timerDeferrable(struct GBA* gba, const struct Event* event) {
++	// Only a timer's own events, which lie in the timers, can ask for FIFO data; the list hands this
++	// every event in a window.
++	if ((uintptr_t) event - (uintptr_t) gba->timers >= sizeof(gba->timers)) {
++		return true;
++	}
+ 	for (int id = 0; id < 4; ++id) {
+ 		struct Timer* timer = &gba->timers[id];
+ 		if (event != &timer->event && event != &timer->controlWrite && event != &timer->reloadWrite) {

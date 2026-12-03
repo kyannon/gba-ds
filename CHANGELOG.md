@@ -7,12 +7,16 @@
 
 ### New Nintendo 3DS
 - **GBA DS on the New Nintendo 3DS.** A version of GBA DS for the New Nintendo 3DS and New 3DS XL, built on the armGBA emulator instead of mGBA, with the same games, menus and second screen. Left out there, because the console can't run them alongside the game: the pinball games' tables across both screens, DK: King of Swing's level above, and rewind. This version has been tried on the desktop and in the Azahar emulator, not yet on a console. Thanks to ratherDashing (pull request #52).
+- **The New Nintendo 3DS version is faster.** armGBA itself does much of its work more quickly, the game's picture goes to the screen without an extra copy, and the second screen's HUD sends only what changed each frame instead of the whole picture. Big games such as MOTHER 3 and Kingdom Hearts: Chain of Memories fit in the console's memory. The 3DS version is now 0.0.9. Tried on the desktop and in the Azahar emulator, not yet on a console at this version. Thanks to cmyksoda for the speed work and ratherDashing for bringing it over (pull request #130).
 
 ### Second screen
 - **Mega Man Battle Network 1-4: each chip's description while you choose chips.** While the custom screen is up in a battle, the second screen shows the description of the chip under the cursor, as R shows it in the game, and follows the cursor: in the first game the whole chip-select screen with its description, in the second, third and fourth the description box on its own, both in the middle of the screen. With the cursor on OK or ADD the last description stays; once the fighting starts, MegaMan's status is back. In the first game's tutorial battles, where R shows nothing, the status stays. (Issue #125)
 
 ### Fixes
 - **Sonic Pinball Party's two-screen view is steadier.** Loading a save state while a table is up no longer leaves pieces of the previous table (another table's arch, lettering or colours) on the screens. When a table starts, the whole table is on both screens with its flippers, enemies and lights already in place, instead of sprites appearing as the view sweeps down. The NiGHTS table no longer jitters as it pans to the ball. The one-frame flashes of the wrong picture are gone: the zone card split between the screens, a SHOOT BONUS banner and its character at the bottom of the bottom screen, the top screen's table bare just before SHOOT BONUS, and the logo after pressing A on it. (Issue #127)
+
+### Known issues
+- New Nintendo 3DS: in Kurukuru Kururin, the second screen's HUD doesn't fade with the picture as a level opens, disappears while the picture is held at a level's end, and the moving scenery behind it can lag. Setting `hud_layers = 0` in `gba-ds.cfg` (in `sdmc:/3ds/gba-ds/`) draws it as before. Other systems aren't affected.
 
 ## v1.7.1 (2026-12-02)
 
