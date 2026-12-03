@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 406 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 408 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2356,6 +2356,19 @@ game (
 	region "Japan"
 	serial "ATOJ"
 	rom ( name "Tactics Ogre Gaiden - The Knight of Lodis (Japan).gba" size 8388608 crc 0167A878 md5 FEEC4136348094034B648677EA0B82AB sha1 EC257D645C601E439F1AB34D9B598C0443AEC3DA serial "ATOJ" )
+)
+game (
+	name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)"
+	region "Japan"
+	serial "BNCJ"
+	rom ( name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan).gba" size 8388608 crc 9F16857D md5 19237FA5628F80A4239D817EBA82FAA6 sha1 43F6D6E7FBBAE7A930A494AA43CED54FCAA4D594 serial "BNCJ" )
+)
+game (
+	name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BNCE"
+	rom ( name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 3C247C14 md5 2DE53BF040953AD79CC8135C37B47AA0 sha1 8E713FA3E3CC5AA8C1836FBA9D81BBF80DE20638 serial "BNCE" )
 )
 game (
 	name "Tony Hawk's Pro Skater 2 (France)"

@@ -7199,6 +7199,164 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	return NULL;
 }
 
+/* ---------------------------------------------------------------- The Nightmare Before Christmas: The Pumpkin King
+ *
+ * docs/games/nightmare-before-xmas.md. In play, the area map (SELECT);
+ * where the map doesn't come up, START's screen (Pick-ups / Extras, the
+ * Mayor's hint, the pick-up count) without its cursor (NBC-2, NBC-3); the
+ * logo off-game and once Jack's health is gone (NBC-6). The game's own objects (the same offsets in both
+ * releases; the Japanese release's IWRAM words 4 lower):
+ *   scene  (word) the play scene's object, 0 on the title, the file
+ *          screen and the story's pictures; its byte +0x18 is 0 in play
+ *          and counts up to 0x1F as the game fades out to the map or
+ *          START's screen (back to 0 as it fades back)
+ *   mode   (word, right after it; the game's manager object's +0x30B8)
+ *          1 in play (and with the map or START's screen up), 5 a
+ *          conversation, 8 a room change fading out, 0 between rooms
+ *   jack   (word) Jack's object (0x0200062C), its state at +0x58; his
+ *          health the byte at 0x0200062E (5 at the start), 0 from the
+ *          blow that ends him through the Game Over screen, back as
+ *          Continue puts him in the room again
+ * The game's set-mode code (0x080B1814 in BNCE, 0x080B1908 in BNCJ)
+ * refuses the map (mode 4) and START's screen (mode 3) alike when the mode
+ * is 5 or Jack's state is 0x0E or 0x10, so where one opens the other does
+ * too. The map is mode 0, every BG layer and sprites in 2D mapping (DISPCNT
+ * 0x1F00); START's screen BG0, BG2, BG3 and sprites in 1D (0x1D40); play
+ * always has 1D mapping on. */
+#define NBC_SCENE_U 0x03006EC8
+#define NBC_SCENE_J 0x03006EC4
+#define NBC_JACK_U 0x03007118
+#define NBC_JACK_J 0x03007114
+#define NBC_FADE 0x18
+#define NBC_JACK_STATE 0x58
+#define NBC_HEALTH 0x0200062E
+#define NBC_DISP_MASK 0x1F47
+#define NBC_DISP_MAP 0x1F00
+#define NBC_DISP_START 0x1D40
+#define NBC_V_OFF 0xF00000A0  /* off-game (the title, file screen, story pictures, minigames) or Jack's health gone (NBC-6) */
+#define NBC_V_PLAY 0xF00000A1 /* in play, nothing in the way of SELECT (NBC-2) */
+#define NBC_V_OWN 0xF00000A2  /* the map or START's screen open in the game (NBC-5) */
+
+static bool nbc_jp(Emu* e) {
+	return emu_read8(e, 0x080000AF) == 'J';
+}
+
+static uint32_t nbc_scene(Emu* e) {
+	uint32_t p = emu_read32(e, nbc_jp(e) ? NBC_SCENE_J : NBC_SCENE_U);
+	return p >= 0x02000000 && p < 0x02040000 ? p : 0;
+}
+
+static uint32_t nbc_mode(Emu* e) {
+	return emu_read32(e, (nbc_jp(e) ? NBC_SCENE_J : NBC_SCENE_U) + 4);
+}
+
+static int nbc_fade(Emu* e) {
+	uint32_t p = nbc_scene(e);
+	return p ? emu_read8(e, p + NBC_FADE) : 0;
+}
+
+/* Jack's state lets the game take SELECT and START */
+static bool nbc_jack_free(Emu* e) {
+	uint32_t j = emu_read32(e, nbc_jp(e) ? NBC_JACK_J : NBC_JACK_U);
+	if (j < 0x02000000 || j >= 0x02040000) return false;
+	uint32_t st = emu_read32(e, j + NBC_JACK_STATE);
+	return st != 0x0E && st != 0x10;
+}
+
+static uint32_t nbc_virt(Emu* e, uint32_t addr) {
+	uint32_t scene = nbc_scene(e);
+	if (addr == NBC_V_OFF) return scene == 0 || emu_read8(e, NBC_HEALTH) == 0;
+	if (!scene || nbc_mode(e) != 1) return 0;
+	if (addr == NBC_V_PLAY) return nbc_fade(e) == 0 && nbc_jack_free(e);
+	if (addr == NBC_V_OWN) return nbc_fade(e) != 0;
+	return 0;
+}
+
+/* the map's marker, Jack's head (16x16, palette 1), wherever it is: left
+ * out while the map settles, as it cycles its tiles (1, 3, 5) and goes out for a third of a
+ * second every second or so */
+static const SpriteRule nbcMarker[1] = { { -64, -64, 240, 160, 0, 7, -1, 1u << 1, 0, 1u << 1 } };
+/* START's screen's cursor (8x8, palette 1, bobbing at x 10, y 18-19; the
+ * box has room round it) */
+static const SpriteRule nbcCursor[1] = { { 0, 8, 24, 30, 0, 1023, -1, 1u << 1, 0, 1u << 0 } };
+
+/* frames until the screen (`disp` in the display's layers, the play
+ * scene faded out) has held still for `need`; false if not within max */
+static bool nbc_settle(Emu* s, unsigned disp, int need, int max) {
+	static uint32_t prev[GBA_W * GBA_H];
+	int still = 0;
+	for (int f = 0; f < max; ++f) {
+		emu_frame(s, 0);
+		if (emu_cancelled(s)) return false;
+		bool up = (emu_read16(s, 0x04000000) & NBC_DISP_MASK) == disp && nbc_fade(s) == 0x1F;
+		still = up && f && emu_fb_same(s, prev) ? still + 1 : 0;
+		if (still >= need) return true;
+		emu_fb_copy(s, prev);
+	}
+	return false;
+}
+
+/* the marker at its full size (tile 1) in the sprite table the next frame
+ * draws */
+static bool nbc_marker_full(Emu* s) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8);
+		uint16_t a1 = emu_read16(s, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(s, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		if ((a2 & 0x3FF) == 1 && (a2 >> 12) == 1 && (a0 >> 14) == 0 && (a1 >> 14) == 1) return true;
+	}
+	return false;
+}
+
+static bool nbc_display_is(Emu* s, unsigned disp) {
+	return (emu_read16(s, 0x04000000) & NBC_DISP_MASK) == disp;
+}
+
+static const char* nbc_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	emu_hide_sprites(s, NULL, 0);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	/* a conversation, a room change, Jack busy: neither opens (NBC-4) */
+	if (!nbc_virt(s, NBC_V_PLAY)) return "map button did nothing";
+	/* the map (NBC-2): its display comes some 27 frames after SELECT, then
+	 * fades in over 30; taken once still (the marker left out while it
+	 * settles), then with the marker at its full size */
+	aw_run(s, K_SELECT, 4);
+	bool map = false;
+	for (int f = 0; f < 60 && !map; ++f) {
+		emu_frame_blind(s, 0);
+		map = nbc_display_is(s, NBC_DISP_MAP) && nbc_fade(s) == 0x1F;
+	}
+	if (map) {
+		emu_hide_sprites(s, nbcMarker, 1);
+		bool still = nbc_settle(s, NBC_DISP_MAP, 4, 120);
+		emu_hide_sprites(s, NULL, 0);
+		if (!still) return emu_cancelled(s) ? "called off" : "the map didn't settle";
+		for (int f = 0; f < 90; ++f) {
+			bool full = nbc_marker_full(s);
+			emu_frame(s, 0);
+			if (full && nbc_marker_full(s)) break;
+		}
+		if (!nbc_display_is(s, NBC_DISP_MAP)) return "the map closed";
+		if (emu_cancelled(s)) return "called off";
+		er_put(emu_fb(s), out, w, h, 0, GBA_H);
+		return NULL;
+	}
+	/* no map came up: START's screen instead (NBC-3), from the moment
+	 * again, its cursor left out */
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	aw_run(s, K_START, 4);
+	emu_hide_sprites(s, nbcCursor, 1);
+	bool up = nbc_settle(s, NBC_DISP_START, 4, 150);
+	if (up && !emu_cancelled(s)) er_put(emu_fb(s), out, w, h, 0, GBA_H);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	return up ? NULL : "map button did nothing";
+}
+
 /* ---------------------------------------------------------------- MOTHER 3
  *
  * docs/games/mother-3.md. Walking about, the area's map where R opens one
@@ -14595,6 +14753,34 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 1000, .mask = &logoMaskER, .rev = 1 },
 	},
 	{
+		/* The Nightmare Before Christmas: The Pumpkin King (USA and Europe
+		 * in one ROM; Japan: the BNCJ variant). The area map in play, else
+		 * START's screen: see nbc_compose
+		 * (docs/games/nightmare-before-xmas.md) */
+		.codes = { "BNCE" },
+		.title = "The Nightmare Before Christmas: The Pumpkin King",
+		.compose = nbc_compose,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.virt = nbc_virt,
+		/* in play: the map (about once a second) (NBC-2, NBC-3); a
+		 * conversation, a room change: the last picture stays (NBC-4) */
+		.live = { { NBC_V_PLAY, 0xFF, 1, 4 } },
+		/* the title, the menus, the file screen, the story's pictures,
+		 * the minigames, Jack's death and the Game Over screen: the logo
+		 * (NBC-6) */
+		.menu = { { NBC_V_OFF, 0xFF, 1, 4 } },
+		/* the map or START's screen open in the game: the logo, not the
+		 * same screen on both; the last picture back as it closes (NBC-5) */
+		.logoIf = { { NBC_V_OWN, 0xFF, 1, 4 } },
+		.logoIfLast = true,
+		/* the title's lettering, sprites: from the first row to the bottom
+		 * of THE PUMPKIN KING's bar, right of the moon (a sprite too, at x
+		 * 23-57); PRESS START and the copyright line below it. The
+		 * language list first (A: English) (NBC-1) */
+		.logo = { .steps = { { 0, 660 }, { K_A, 4 }, { 0, 240 } }, .layers = 0x10, .minX = 62, .maxY = 104 },
+	},
+	{
 		/* Final Fantasy VI Advance: walking about, START's menu as the party
 		 * screen: see ff6_compose (docs/games/final-fantasy-vi-advance.md) */
 		.codes = { "BZ6E" },
@@ -15381,6 +15567,14 @@ static void ww_jpn(MapProfile* p) {
 static void lang_menu(MapProfile* p) {
 	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, LANGUAGE_A, 2);
 }
+/* The Nightmare Before Christmas in Japan: no language list, the title up
+ * by ~600; its lettering down to the katakana under it (rows to 119)
+ * (NBC-1). The RAM it reads is found by the game code: nbc_virt */
+static void nbc_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 760 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.maxY = 120;
+}
 /* Metroid Fusion in Japan: the pause page byte is 4 higher, not 0x34 like the rest (MF-6) */
 static void mf_jpn(MapProfile* p) {
 	p->pageA[1].addr = p->pageB[1].addr = p->room[0].addr = 0x030000D3;
@@ -16038,6 +16232,7 @@ static const Variant variants[] = {
 	{ "AT3D", "AT3E", 0, thps3_ger },
 	{ "ASEJ", "ASEE", 0, smm_jpn },
 	{ "ALDP", "ALDE", 0, NULL },
+	{ "BNCJ", "BNCE", 0, nbc_jpn },
 	/* Banjo-Kazooie: Grunty's Revenge: the same RAM but the pause byte
 	 * (bk_eu); Europe's English, French and German release asks for a
 	 * language first (BK-1) */
