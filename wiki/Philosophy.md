@@ -94,6 +94,7 @@ What this means in practice:
   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
   - Car Battler Joe's battle radar, the game's own corner radar taken off the game screen and drawn twice as big on the second, under its HP and SP meters;
   - Grand Theft Auto Advance's minimap, the game's own corner map taken off the game screen and drawn twice as big on the second, with the rest of its HUD at the bottom right;
+  - Grand Theft Auto Advance's CPU run at one and a half times a GBA's, because on a GBA the game can't reach the speed it was written for: it runs smoother and its clock keeps real time;
   - Car Battler Joe's money box kept above the Player status window on the second screen even while the START menu shows it on the game screen;
   - Kurukuru Kururin's levels: the HUD on the second screen over one block of the level's own scenery laid evenly across it, standing still and dimmed rather than black (the game's own tiles and colours, each world's own block, Star Land's twinkling sparkles held at one set of their colours; Training's plain backdrop colour), fading in from the idle logo as the level opens and back as it ends; and its logo at three-quarter size, idle too, so it sits between the HUD's pieces;
   - Baldur's Gate: Dark Alliance's maps, made from the game's own screens by a copy of the game, and the red X from its quick slots marking where you are;

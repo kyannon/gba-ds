@@ -15207,6 +15207,9 @@ static const MapProfile profiles[] = {
 		.codes = { "BGTE" },
 		.title = "Grand Theft Auto Advance",
 		.logoOnly = true,
+		/* its CPU at one and a half times a GBA's: the game reaches the 15 frames a second it is
+		 * written for (12 on a GBA), its clock back to real time (GTA-8) */
+		.cpuSpeed = 150,
 		.virt = gta_virt,
 		.hud = {
 			/* the city's HUD drawn: mode 1 with BG1 on, BG1 at the HUD's screen and tile bases, the

@@ -726,6 +726,11 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	if (code != sec.subCode) snprintf(sec.subCode, sizeof(sec.subCode), "%.4s", code); /* (the app's callers set it already) */
 	trace_open(screens);
 	second_reset();
+	/* the CPU's speed the game's profile asks for (cpuSpeed: GTA-8), whatever the second screen does */
+	{
+		const MapProfile* sp = profile_find(code);
+		emu_set_cpu_speed(sec.emu, sp ? sp->cpuSpeed : 0);
+	}
 	sec.logoOnly = false;
 	tallProf = NULL;
 	tallOn = false;

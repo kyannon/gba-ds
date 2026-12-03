@@ -42,6 +42,8 @@ Asked what the game would have put on a second GBA screen: Grand Theft Auto Adva
 
 **GTA-7. The area's name at the top right of the second screen.** The name of the area you enter ("CHINATOWN", "PORTLAND BEACH"), which the game writes at the bottom right (rows 144-151, its right edge at 230), leaves the game screen and is on the second screen at its own size for as long as the game shows it, its right edge with the cluster's (231) and its top 8 pixels down (the minimap's top). *Changed Dec 3, 2026 (the owner's request): it stayed on the game screen before.*
 
+**GTA-8. A faster CPU, so the game runs as written.** The game draws a new picture at most every fourth frame (15 a second) and counts its time in its own frames, but on a GBA its CPU can't keep up: about 12 pictures a second, the game itself (the mission timer, the traffic) running at about four-fifths speed. GBA DS runs its CPU at one and a half times a GBA's for the whole game, which brings it to its 15 a second and its clock back to real time. The screen, the sound and the timers keep a GBA's own speed. *An exception (Philosophy, 6): a GBA's CPU made faster. Trial (branch `gta-overclock`, Dec 3, 2026): 1.5x reaches 14.9 a second on foot in Chinatown; 2.5x and above freeze the game.*
+
 ## Addresses
 
 Both releases (the same layout; checked on each):

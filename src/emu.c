@@ -369,6 +369,22 @@ static struct GBA* gba_of(const Emu* e) {
 	return e->core && e->platform == mPLATFORM_GBA ? e->core->board : NULL;
 }
 
+/* The CPU at percent of a GBA's speed (0 or 100: its own), for the game's whole run: a profile's
+ * cpuSpeed. Needs cpu-speed.patch (third_party/mgba-patches); without it (ARM_CYCLE_SCALE
+ * undefined: MGBA_PATCHES=0, the 3DS's own mGBA) it does nothing. Not kept in states. */
+void emu_set_cpu_speed(Emu* e, int percent) {
+	struct GBA* gba = gba_of(e);
+	if (!gba) return;
+#ifdef ARM_CYCLE_SCALE
+	uint32_t scale = percent > 0 && percent != 100 ? (uint32_t) ((25600 + percent / 2) / percent) : 0;
+	if (gba->cpu->cycleScale != scale) fprintf(stderr, "cpu speed: %d%%\n", scale ? percent : 100);
+	gba->cpu->cycleScale = scale;
+	gba->cpu->cycleFrac = 0;
+#else
+	if (percent > 0 && percent != 100) fprintf(stderr, "cpu speed: %d%% asked, but this mGBA has no cpu-speed.patch\n", percent);
+#endif
+}
+
 /* (testing: GBADS_RTC_FIXED=<unix seconds> holds the cartridge clock still, for games
  * that look at the time of day: Boktai's areas change with it. A state carries its
  * clock's setting, so this is applied again after each load.) */
