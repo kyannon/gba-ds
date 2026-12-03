@@ -8883,7 +8883,7 @@ static void* bgd_worker(void* arg) {
 	emu_layers(e, 0x1F);
 	if (!emu_state_load(e, bgdJob) && (why = "the game's moment didn't load")) goto out;
 	/* the camera held still: the follow routine's stores blanked (mov r8, r8) */
-	for (size_t i = 0; i < sizeof(bgdFollow) / sizeof(bgdFollow[0]); ++i) emu_write16(e, bgdFollow[i], 0x46C0);
+	for (size_t i = 0; i < COUNT(bgdFollow); ++i) emu_write16(e, bgdFollow[i], 0x46C0);
 	uint16_t hp = emu_read16(e, BGD_HP);
 	for (int i = 0; i < 2; ++i) emu_frame_blind(e, 0);
 	int X1 = m->x0 + m->w - GBA_W - 1, Y1 = m->y0 + m->h - GBA_H - 1;
@@ -8965,11 +8965,14 @@ static bool bgd_drop(void) {
 
 /* the marker (BGD-11): the empty quick slot's picture as the cartridge holds
  * it, its X (the entry-2 pixels joined to its middle) and the pixels of its
- * dark face touching the X; the rest transparent (0). Read once */
+ * dark face touching the X; the rest transparent (0). Read once a game
+ * (bgdXMade, reset by profiles_shutdown) */
+static uint32_t bgdX[16 * 16];
+static bool bgdXMade;
 static const uint32_t* bgd_x(Emu* e) {
-	static uint32_t x[16 * 16];
-	static bool made;
-	if (made) return x;
+	uint32_t* x = bgdX;
+	if (bgdXMade) return x;
+	memset(bgdX, 0, sizeof(bgdX));
 	uint8_t px[16 * 16];
 	for (int t = 0; t < 4; ++t)
 		for (int r = 0; r < 8; ++r)
@@ -9001,9 +9004,14 @@ static const uint32_t* bgd_x(Emu* e) {
 		uint32_t R = v & 31, G = (v >> 5) & 31, B = (v >> 10) & 31;
 		x[i] = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
 	}
-	made = true;
+	bgdXMade = true;
 	return x;
 }
+
+/* the area the game shows and for how many frames (a new area is mapped
+ * after half a second of it): the frame thread's, reset by profiles_shutdown */
+static uint32_t bgdSettledKey;
+static int bgdSettledFor;
 
 /* the area's map, at a quarter of its size around the hero, a red X where he
  * is (BGD-10, BGD-11); a new area's map made beside the game */
@@ -9016,18 +9024,16 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 	/* a new area is mapped once the game has shown it for half a second,
 	 * from a moment it shows it (in START's menu, BG0-BG2 hold the menu's
 	 * pictures; a conversation's words are sprites) */
-	static uint32_t settledKey;
-	static int settledFor;
 	uint32_t key = bgd_area_key(live);
 	bool shown = bgd_area_shown(live);
-	if (key != settledKey) settledKey = key, settledFor = 0;
-	else if (shown) ++settledFor;
+	if (key != bgdSettledKey) bgdSettledKey = key, bgdSettledFor = 0;
+	else if (shown) ++bgdSettledFor;
 	bool busy = work_busy(&bgdWork);
 	if ((m->px || busy) && m->key != key && key) {
 		if (!bgd_drop()) return NULL;
 	}
 	if (!m->px) {
-		if (!key || settledFor < BGD_SETTLE || !shown || busy) return NULL;
+		if (!key || bgdSettledFor < BGD_SETTLE || !shown || busy) return NULL;
 		if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
 		work_reset(&bgdWork);
 		uint32_t h;
@@ -9093,7 +9099,9 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 	return out;
 }
 
-/* Mario vs. Donkey Kong: the game's state (decomp camthesaxman/mariovsdk,
+/* ---------------------------------------------------------- Mario vs. Donkey Kong
+ *
+ * The game's state (decomp camthesaxman/mariovsdk,
  * gMainState; Europe's 0x40 lower: mvdk_eur): 0x0D a level (its opening pan
  * too), 0x0E a life lost, 0x0F the mute after, 0x10 paused, 0x11 a help
  * screen, 0x21 the level viewer (MVDK-2 to MVDK-7) */
@@ -9332,38 +9340,44 @@ static bool pk_wait(Emu* s, const PkSig* g, int frames) {
 	}
 	return false;
 }
-/* the START menu's white panel (right side) is up: lots of white there and
- * the picture differs from before */
-static bool pk_panel(Emu* s, const uint32_t* before) {
-	int white = 0, changed = 0;
+/* the white where the START menu's panel goes (right side): 1200 or more
+ * pixels of it when the panel is up */
+static int pk_white(Emu* s) {
+	int white = 0;
 	for (int y = 4; y < 100; ++y) {
 		for (int x = 172; x < 236; ++x) {
 			uint32_t c = s->fb[y * GBA_W + x];
 			white += (c & 0xFF) >= 0xF0 && ((c >> 8) & 0xFF) >= 0xF0 && ((c >> 16) & 0xFF) >= 0xF0;
-			changed += c != before[y * GBA_W + x];
 		}
 	}
-	return white >= 1200 && changed >= 400;
+	return white;
+}
+/* the START menu's white panel is up: lots of white there and the picture
+ * differs from before */
+static bool pk_panel(Emu* s, const uint32_t* before) {
+	int changed = 0;
+	for (int y = 4; y < 100; ++y) {
+		for (int x = 172; x < 236; ++x) changed += s->fb[y * GBA_W + x] != before[y * GBA_W + x];
+	}
+	return pk_white(s) >= 1200 && changed >= 400;
 }
 /* After a DOWN on the menu: 0 nothing moved in the panel, 1 the cursor went
  * down a row (its old and new places are bands side by side), 2 it went from
  * the last entry to the first (bands far apart) */
 static int pk_moved(Emu* s, const uint32_t* before, int bottom) {
-	int first = -1, last = -1, gap = 0, run = 0;
+	int first = -1, gap = 0, run = 0;
 	for (int y = 0; y < bottom; ++y) {
 		bool ch = false;
 		for (int x = 172; x < 236 && !ch; ++x) ch = s->fb[y * GBA_W + x] != before[y * GBA_W + x];
 		if (ch) {
 			if (first < 0) first = y;
 			else if (run > gap) gap = run;
-			last = y;
 			run = 0;
 		} else if (first >= 0) {
 			++run;
 		}
 	}
 	if (first < 0) return 0;
-	(void) last;
 	return gap >= 18 ? 2 : 1;
 }
 /* The same for a bar of icons along the bottom (Unbound's START menu): RIGHT
@@ -9395,17 +9409,10 @@ static void pk_keep(Emu* s, uint32_t* to) { memcpy(to, s->fb, GBA_W * GBA_H * si
 /* START pressed on the hidden copy, the menu up, its cursor on the first entry */
 static const char* pk_menu_try(Emu* s, const PkFam* f) {
 	static uint32_t before[GBA_W * GBA_H];
-	{ /* the player's START menu already up (its panel's white): B puts it away */
-		int white = 0;
-		for (int y = 4; y < 100; ++y)
-			for (int x = 172; x < 236; ++x) {
-				uint32_t c = s->fb[y * GBA_W + x];
-				white += (c & 0xFF) >= 0xF0 && ((c >> 8) & 0xFF) >= 0xF0 && ((c >> 16) & 0xFF) >= 0xF0;
-			}
-		if (white >= 1200) {
-			pk_tap(s, K_B);
-			aw_run(s, 0, 24);
-		}
+	/* the player's START menu already up (its panel's white): B puts it away */
+	if (pk_white(s) >= 1200) {
+		pk_tap(s, K_B);
+		aw_run(s, 0, 24);
 	}
 	pk_keep(s, before);
 	pk_tap(s, K_START);
@@ -9458,9 +9465,10 @@ static void pk_go(Emu* s, int n) {
 }
 /* What the capture has learned about the game it is running (the START menu's
  * rows, where the Town Map is, the last map taken). All of it belongs to one
- * ROM: pk_pages starts it again when another game's capture arrives, or a
- * map from the game played before would be shown (and a search that found no
- * Town Map there would be believed here). */
+ * game: pk_pages starts it again when another ROM's capture arrives, and
+ * composers_forget at every game's start and end, or a map from the game
+ * played before (another ROM, or the same one from another save) would be
+ * shown (and a search that found no Town Map there would be believed here). */
 static struct {
 	uint32_t rom;
 	bool known;
@@ -9873,7 +9881,6 @@ static const LogoFor pkLogos[] = {
 	{ 0x41D07817, "Pokemon Light Platinum", { .steps = PK_S4, .wait = 100, .layers = 0x14, .maxY = 118, .rev = 1 } },
 };
 
-
 /* ---------------------------------------------- Boktai: The Sun Is in Your Hand
  *
  * Boktai's second screen (docs/games/boktai-the-sun-is-in-your-hand.md): the
@@ -9923,7 +9930,8 @@ typedef struct BtCut {
 	uint8_t on[(BT_BAND_X1 - BT_BAND_X0 + 1) * (BT_BAND_Y1 - BT_BAND_Y0 + 1)];
 } BtCut;
 /* (kept from capture to capture: they change by the minute, so the hidden
- * copy visits the ITEM page every BT_REFRESH_MS, not with every Map) */
+ * copy visits the ITEM page every BT_REFRESH_MS, not with every Map; reset
+ * by composers_forget, so another save's sunrise isn't shown for 30 s) */
 static BtCut btClock, btRise, btSet;
 static long btCutAt = -1;
 static long bt_ms(void) {
@@ -10010,7 +10018,7 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	if (emu_read8(s, BT_MENU) != 0) return "not playing";
-	emu_hide_sprites(s, btPrompts, sizeof(btPrompts) / sizeof(btPrompts[0]));
+	emu_hide_sprites(s, btPrompts, COUNT(btPrompts));
 	const char* err = NULL;
 	aw_run(s, K_SELECT, 3);
 	for (int f = 0; f < 60 && emu_read8(s, BT_MENU) != 1; ++f) emu_frame_blind(s, 0);
@@ -11625,6 +11633,8 @@ void profiles_shutdown(void) {
 	mmbnSettledArea = mmbnEarlyArea = 0, mmbnSettledFor = mmbnEarly = 0;
 	mmbn4SettledArea = mmbn4EarlyArea = 0, mmbn4SettledFor = mmbn4Early = 0;
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
+	/* Baldur's Gate's settle count and its X, read from the cartridge again */
+	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
 }
 
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
@@ -15967,6 +15977,12 @@ static void composers_forget(void) {
 	ff4HaveParty = false;
 	ffvPartyOk = false, ffvPartyId = 0, ffvTakes = 0;
 	ff6PartyOk = false, ff6PartyId = 0, ff6WorldTakes = 0;
+	/* the Pokémon games' learned menu rows and map; where the party is */
+	memset(&pkMem, 0, sizeof(pkMem));
+	memset(&pkLoc, 0, sizeof(pkLoc));
+	/* Boktai's clock and sun lines */
+	memset(&btClock, 0, sizeof(btClock)), memset(&btRise, 0, sizeof(btRise)), memset(&btSet, 0, sizeof(btSet));
+	btCutAt = -1;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
