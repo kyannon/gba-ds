@@ -12,6 +12,14 @@
 
 #define HUD_CW (GBA_W * 2)
 #define HUD_CH (GBA_H * 2)
+/* (the 3DS: one texture for both screens, its textures being the GPU's and
+ * not a renderer's: a 480x320 picture uploaded once a frame, not twice; and a
+ * new HUD picture made and put up a third at a time) */
+#ifdef __3DS__
+#define HUD_TEX_SHARED 1
+#else
+#define HUD_TEX_SHARED 0
+#endif
 
 /* the HUD's pieces as last seen (hud.overMap): the pixels inside each
  * move's box, cut to what's there (0: nothing); latched pieces wait for
@@ -38,6 +46,8 @@ typedef struct {
 	void (*presentCombat)(const uint32_t* px);
 	bool (*hasCombat)(void);
 	void (*saveBmp)(const uint32_t* px, int w, int hgt, const char* path);
+	/* (HUD_TEX_SHARED, the 3DS: only these rows of the canvas; last, so that those who set the four above leave it NULL) */
+	void (*presentHudRows)(const uint32_t* canvas, int y0, int rows);
 } HudHooks;
 
 typedef struct {
@@ -60,6 +70,7 @@ typedef struct {
 	int hudFrames; /* split frames since the race (re)started */
 	int mapX0, mapY0, mapX1, mapY1; /* the map's box on the HUD, measured over the first frames */
 	bool mapFound;
+	int mapFoundAt; /* (hudFrames it was first seen, if after the first 8) */
 	SpriteRule hudWorldObjs[4]; /* hud.world.objs, the same way */
 	SpriteRule hudObjs[12]; /* hudProf's hud.objs, as used (see romPatch) */
 	int hudFadeEff, hudFadeIn; /* the last full fade (2: white, 3: black); frames to fade the next backdrop in */
@@ -110,6 +121,7 @@ typedef struct {
 	uint32_t mapHeld[GBA_W * GBA_H];
 	bool mapHeldOk;
 	int mapUndrawn; /* frames since the map was last drawn */
+	bool hudPicOld; /* (this frame's HUD picture isn't a new one: emu_hud_fresh) */
 	uint16_t mapDots[32][3];
 	int nMapDots;
 	/* hud.mirror: the game screen's last picture from before */

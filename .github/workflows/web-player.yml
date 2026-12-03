@@ -37,13 +37,13 @@ jobs:
             deps/mgba
             deps/SDL2
             deps/sdl-host
-          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh') }}
+          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'third_party/mgba-patches/*') }}
 
       # the WASI toolchain and the web build's libraries
       - uses: actions/cache@v4
         with:
           path: wasm-work
-          key: wasm-work-${{ runner.os }}-${{ hashFiles('scripts/wasi-toolchain.sh', 'scripts/build-web.sh', 'scripts/mgba-options.sh', 'web/SDL_config_wasi.h', 'web/sdl_*.c') }}
+          key: wasm-work-${{ runner.os }}-${{ hashFiles('scripts/wasi-toolchain.sh', 'scripts/build-web.sh', 'scripts/mgba-options.sh', 'third_party/mgba-patches/*', 'web/SDL_config_wasi.h', 'web/sdl_*.c') }}
 
       - name: Host deps
         run: scripts/setup-host.sh > build.log 2>&1 || { tail -n 60 build.log; exit 1; }

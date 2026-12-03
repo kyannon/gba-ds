@@ -101,7 +101,11 @@ static void hud_make_backdrop(void) {
 	if (!hud.hudBackValid && hud.hudFadeEff) hud.hudFadeIn = 16; /* (after a fade out) */
 	hud.hudBackValid = true;
 	bg_pal_levels(hud.hudPalRef);
+#ifdef __3DS__
+	if (0) { /* (a picture written to the SD card: most of a second there) */
+#else
 	if (sec.debug) {
+#endif
 		char path[1200];
 		snprintf(path, sizeof(path), "%s/hud-backdrop.bmp", sec.cfg->stateDir);
 		hud.hooks.saveBmp(hud.hudGrab, GBA_W, GBA_H, path);
@@ -115,6 +119,48 @@ static void hud_make_backdrop(void) {
 	bool grey = hud.hudProf->hud.backdropGrey;
 	float sc = S_MAX((float) HUD_CW / GBA_W, (float) HUD_CH / h);
 	float ox = (GBA_W - HUD_CW / sc) / 2, oy = (h - HUD_CH / sc) / 2;
+#ifdef __3DS__
+	/* the same scaling in whole numbers, two channels at a time (weights in
+	 * 256ths, dimmed by 82/256): the source rows blended once per output
+	 * row, then across. Floats took the 3DS 76 ms, a hitch as each race
+	 * starts */
+	{
+		static int xs0[HUD_CW], xs1[HUD_CW], xw[HUD_CW];
+		static uint32_t rowv[GBA_W];
+		for (int x = 0; x < HUD_CW; ++x) {
+			float fx = ox + (x + 0.5f) / sc - 0.5f;
+			xs0[x] = S_CLAMP((int) fx, 0, GBA_W - 1), xs1[x] = S_MIN(xs0[x] + 1, GBA_W - 1);
+			xw[x] = (int) (S_CLAMP(fx - xs0[x], 0.0f, 1.0f) * 256);
+		}
+#define LERP2(p, q, w) (((((p) & 0xFF00FFu) * (256u - (w)) + ((q) & 0xFF00FFu) * (w)) >> 8) & 0xFF00FFu) | \
+	(((((p) & 0x00FF00u) * (256u - (w)) + ((q) & 0x00FF00u) * (w)) >> 8) & 0x00FF00u)
+		int lastY0 = -1, lastWy = -1;
+		for (int y = 0; y < HUD_CH; ++y) {
+			float fy = oy + (y + 0.5f) / sc - 0.5f;
+			int y0 = S_CLAMP((int) fy, 0, h - 1), y1 = S_MIN(y0 + 1, h - 1);
+			unsigned wy = (unsigned) (S_CLAMP(fy - y0, 0.0f, 1.0f) * 256);
+			if (y0 != lastY0 || (int) wy != lastWy) {
+				const uint32_t* r0 = &hud.hudGrab[y0 * GBA_W];
+				const uint32_t* r1 = &hud.hudGrab[y1 * GBA_W];
+				for (int x = 0; x < GBA_W; ++x) rowv[x] = LERP2(r0[x], r1[x], wy);
+				lastY0 = y0, lastWy = (int) wy;
+			}
+			uint32_t* o = &hud.hudBack[y * HUD_CW];
+			for (int x = 0; x < HUD_CW; ++x) {
+				uint32_t v = LERP2(rowv[xs0[x]], rowv[xs1[x]], (unsigned) xw[x]);
+				v = ((((v & 0xFF00FFu) * 82) >> 8) & 0xFF00FFu) | ((((v & 0x00FF00u) * 82) >> 8) & 0x00FF00u);
+				if (grey) {
+					unsigned rr = v & 0xFF, g = (v >> 8) & 0xFF, bb = (v >> 16) & 0xFF;
+					unsigned l = (rr * 77 + g * 150 + bb * 29) >> 8;
+					v = l << 16 | l << 8 | l;
+				}
+				o[x] = 0xFF000000u | v;
+			}
+		}
+#undef LERP2
+		return;
+	}
+#endif
 	for (int y = 0; y < HUD_CH; ++y) {
 		float fy = oy + (y + 0.5f) / sc - 0.5f;
 		int y0 = S_CLAMP((int) fy, 0, h - 1), y1 = S_MIN(y0 + 1, h - 1);
@@ -499,7 +545,11 @@ static void map_hold_update(const typeof(hud.hudProf->hud)* h, uint32_t clear) {
 			if (!mask[y * bw + x] && (hud.hudPx[(y + y0) * GBA_W + x + x0] & 0xFFFFFF) != clear) ++other;
 		}
 	}
-	if (other < 16) { /* (the dots alone: the map isn't drawn this frame) */
+	/* (the dots alone: the map isn't drawn this frame. Where the HUD
+	 * picture is from a few frames back (armGBA on the 3DS: emu_hud_fresh
+	 * isn't every frame), its dots aren't where the sprites read now are:
+	 * a course's outline is thousands of pixels, a few dots tens) */
+	if (other < (emu_hud_every() > 1 ? 256 : 16)) {
 		++hud.mapUndrawn;
 		return;
 	}
@@ -629,18 +679,35 @@ static int hud_move_at(const HudMoves* ms, int x, int y) {
 
 /* The second screen from this frame's HUD (hudPx). While racing, the turn
  * sign goes back onto the game picture and the map is drawn larger. */
-static void hud_compose(void) {
+/* hud_compose's band: the whole picture, none of it (only what goes on the
+ * game screen: the sign, the pieces moved back there), or a third of its
+ * rows (whole bands of 8 rows, the last one taking the rest) */
+#define HB_NONE (-1)
+#define HB_ALL 3
+#define HUD_BAND_ROWS (HUD_CH / 3 / 8 * 8)
+static int hud_band_y0(int band) { return band * HUD_BAND_ROWS; }
+static int hud_band_n(int band) { return band == 2 ? HUD_CH - 2 * HUD_BAND_ROWS : HUD_BAND_ROWS; }
+static void hud_compose(int band) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	uint32_t clear = emu_hud_clear();
+	/* (what's done once a picture: with its first band, or the whole) */
+	bool first = band == HB_ALL || band == 0;
+	bool canvas = band != HB_NONE;
+	/* the canvas rows made this time */
+	int cr0 = band == HB_ALL ? 0 : canvas ? hud_band_y0(band) : 0;
+	int cr1 = band == HB_ALL ? HUD_CH : canvas ? cr0 + hud_band_n(band) : 0;
+	size_t c0 = (size_t) cr0 * HUD_CW, cn = (size_t) (cr1 - cr0) * HUD_CW;
 	bool racing = !hud.hudScene && memprobes_match(h->layout, 4, sec.emu);
 	if (sec.debug && racing != run.lastRacing) fprintf(stderr, "frame %llu: HUD layout %s\n", (unsigned long long) sec.frame, racing ? "racing" : "plain");
 	run.lastRacing = racing;
-	/* the map's box: grown over the race's first frames, then kept */
-	if (racing && h->map.x1 && (hud.hudFrames <= 8 || h->mapAt.scale)) {
+	/* the map's box: grown over the race's first frames, then kept (or
+	 * over 8 frames from the first picture with it: the 3DS's first HUD
+	 * picture of a race can come 12 frames in) */
+	if (first && racing && h->map.x1 && (hud.hudFrames <= 8 || !hud.mapFound || hud.hudFrames <= hud.mapFoundAt + 8 || h->mapAt.scale)) {
 		for (int y = h->map.y0; y <= h->map.y1; ++y) {
 			for (int x = h->map.x0; x <= h->map.x1; ++x) {
 				if ((hud.hudPx[y * GBA_W + x] & 0xFFFFFF) == clear) continue;
-				if (!hud.mapFound) hud.mapX0 = hud.mapX1 = x, hud.mapY0 = hud.mapY1 = y, hud.mapFound = true;
+				if (!hud.mapFound) hud.mapX0 = hud.mapX1 = x, hud.mapY0 = hud.mapY1 = y, hud.mapFound = true, hud.mapFoundAt = hud.hudFrames > 8 ? hud.hudFrames : 0;
 				hud.mapX0 = S_MIN(hud.mapX0, x), hud.mapX1 = S_MAX(hud.mapX1, x);
 				hud.mapY0 = S_MIN(hud.mapY0, y), hud.mapY1 = S_MAX(hud.mapY1, y);
 			}
@@ -658,20 +725,25 @@ static void hud_compose(void) {
 	}
 	/* (hud.mapAt.holdTile: the map held between the frames it's drawn in) */
 	bool hold = bigMap && h->mapAt.holdTile;
-	if (hold) map_hold_update(h, clear);
+	/* (once a HUD picture: mapUndrawn counts pictures, and armGBA on the 3DS
+	 * draws one every few frames) */
+	if (hold && first && !hud.hudPicOld) map_hold_update(h, clear);
 	bool sign = hud_sign(h, racing, clear);
 	uint32_t plain = h->mapCnt ? (hud.hudFadeEff == 2 ? 0xFFFFFFFF : 0xFF000000) : h->black ? SCREEN_LIVE : 0xFF1A1010;
-	if (hud.hudScene) {
+	if (!canvas) {
+		/* (the picture kept as it is: only the pieces that go back onto the
+		 * game screen, below, which the game picture needs every frame) */
+	} else if (hud.hudScene) {
 		if (!hud.hudLogoDone) hud_make_logo_back();
-		memcpy(hud.hudCanvas, hud.hudLogoBack, sizeof(hud.hudCanvas));
+		memcpy(hud.hudCanvas + c0, hud.hudLogoBack + c0, cn * 4);
 	} else if (hud.hudAlt && h->alt.rows && hud.hudHeldOk) {
 		/* (hud.alt.rows: the last picture below the live rows) */
-		memcpy(hud.hudCanvas, hud.hudHeld, sizeof(hud.hudCanvas));
-		for (int i = 0; i < h->alt.rows * 2 * HUD_CW; ++i) hud.hudCanvas[i] = plain;
+		memcpy(hud.hudCanvas + c0, hud.hudHeld + c0, cn * 4);
+		for (size_t i = c0; i < c0 + cn && i < (size_t) h->alt.rows * 2 * HUD_CW; ++i) hud.hudCanvas[i] = plain;
 	} else if ((hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)) {
 		/* (hud.mapBelow, hud.alt.mapBelow: the map picture behind, at the game's size) */
 		const uint32_t* mp = map_px(sec.mapShownIdx);
-		for (int y = 0; y < GBA_H; ++y) {
+		for (int y = cr0 / 2; y < cr1 / 2; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
 				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = mp[y * GBA_W + x] | 0xFF000000;
@@ -683,9 +755,9 @@ static void hud_compose(void) {
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 	} else if (h->logoBelow || h->logoBehind) {
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
-		memcpy(hud.hudCanvas, hud.hudLogoBelow, sizeof(hud.hudCanvas));
+		memcpy(hud.hudCanvas + c0, hud.hudLogoBelow + c0, cn * 4);
 	} else if (hud.hudBackValid) {
-		memcpy(hud.hudCanvas, hud.hudBack, sizeof(hud.hudCanvas));
+		memcpy(hud.hudCanvas + c0, hud.hudBack + c0, cn * 4);
 		/* the game fading the whole screen to black or white: the
 		 * backdrop too. By BLDCNT (every BG layer, darken or brighten, by
 		 * BLDY, in 16ths) */
@@ -708,16 +780,16 @@ static void hud_compose(void) {
 		if (fade >= 62 && h->mapCnt) {
 			hud.hudBackValid = false;
 			hud.hudFadeEff = eff;
-			for (int i = 0; i < HUD_CW * HUD_CH; ++i) hud.hudCanvas[i] = eff == 2 ? 0xFFFFFFFF : 0xFF000000;
+			for (size_t i = c0; i < c0 + cn; ++i) hud.hudCanvas[i] = eff == 2 ? 0xFFFFFFFF : 0xFF000000;
 			fade = 0;
 		} else if (hud.hudFadeIn > 0) {
 			/* a new backdrop, faded in over 16 frames from how the last
 			 * scene faded out, or less if the game's own fade is less */
-			int in = hud.hudFadeIn-- * 4;
+			int in = (first ? hud.hudFadeIn-- : hud.hudFadeIn) * 4;
 			if (in > fade || eff != hud.hudFadeEff) eff = hud.hudFadeEff, fade = in;
 		}
 		if (fade) {
-			for (int i = 0; i < HUD_CW * HUD_CH; ++i) {
+			for (size_t i = c0; i < c0 + cn; ++i) {
 				uint32_t c = hud.hudCanvas[i], o = 0xFF000000;
 				for (int k = 0; k < 24; k += 8) {
 					int v = (c >> k) & 0xFF;
@@ -728,9 +800,9 @@ static void hud_compose(void) {
 			}
 		}
 	} else if (h->card.tile) {
-		memcpy(hud.hudCanvas, card_logo(), sizeof(hud.hudCanvas));
+		memcpy(hud.hudCanvas + c0, card_logo() + c0, cn * 4);
 	} else {
-		for (int i = 0; i < HUD_CW * HUD_CH; ++i) hud.hudCanvas[i] = plain;
+		for (size_t i = c0; i < c0 + cn; ++i) hud.hudCanvas[i] = plain;
 	}
 	/* moved pieces (the scene's, or racing's): how far each goes this frame */
 	HudMoves ms;
@@ -738,14 +810,40 @@ static void hud_compose(void) {
 	/* hud.mapTitleRows: the level's name from the map picture on top, the
 	 * HUD that far down */
 	int titleDy = h->mapTitleRows && hud.mapTitleN ? hud.mapTitleN + 2 : 0; /* (2 rows apart) */
-	for (int y = 0; y < titleDy; ++y) {
+	for (int y = 0; canvas && y < titleDy; ++y) {
+		if (y * 2 < cr0 || y * 2 >= cr1) continue;
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
 			o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = hud.mapTitle[y * GBA_W + x];
 		}
 	}
 	int rowsNow = hud.hudAlt && h->alt.rows ? h->alt.rows : h->rows;
+	/* the pieces that go back onto the game picture: every frame (it's a
+	 * new picture each frame), whichever of the canvas's rows are made */
+	for (int y = 0; ms.moves && y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t c = hud.hudPx[y * GBA_W + x];
+			int m = (c & 0xFFFFFF) == clear ? -1 : hud_move_at(&ms, x, y);
+			if (m < 0 || !ms.moves[m].toGame) continue;
+			int nx = x + ms.dx[m], ny = y + ms.dy[m];
+			if (nx >= 0 && nx < GBA_W && ny >= 0 && ny < GBA_H) sec.emu->fb[ny * GBA_W + nx] = c; /* back onto the game picture */
+		}
+	}
+	if (!canvas) return;
 	for (int y = 0; y < GBA_H; ++y) {
+		if (band != HB_ALL) {
+			/* (a row whose pixels can't land in these canvas rows, as they
+			 * are or moved: passed by) */
+			int r = (y + titleDy) * 2;
+			bool may = r + 1 >= cr0 && r < cr1;
+			for (int m = 0; !may && ms.moves && m < HUD_MOVES; ++m) {
+				const HudMove* mv = &ms.moves[m];
+				if (!ms.moving[m] || mv->toGame || y < mv->y0 || y > mv->y1) continue;
+				int rr = (y + ms.dy[m] + titleDy) * 2;
+				may = rr + 1 >= cr0 && rr < cr1;
+			}
+			if (!may) continue;
+		}
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t c = hud.hudPx[y * GBA_W + x];
 			if ((c & 0xFFFFFF) == clear) continue;
@@ -753,15 +851,13 @@ static void hud_compose(void) {
 			int nx = m >= 0 ? x + ms.dx[m] : x, ny = m >= 0 ? y + ms.dy[m] : y;
 			bool toGame = m >= 0 && ms.moves[m].toGame;
 			if (nx < 0 || nx >= GBA_W || ny < 0 || ny >= GBA_H) continue;
-			if (toGame) {
-				sec.emu->fb[ny * GBA_W + nx] = c; /* back onto the game picture */
-				continue;
-			}
+			if (toGame) continue; /* (on the game picture, above) */
 			if (rowsNow && y >= rowsNow) continue; /* (hud.rows: the game draws the rest) */
 			if (sign && x >= h->sign.x0 && x <= h->sign.x1 && y >= h->sign.y0 && y <= h->sign.y1) continue;
 			if (bigMap && x >= bx0 && x <= bx1 && y >= by0 && y <= by1) continue;
 			ny += titleDy;
 			if (ny >= GBA_H) continue;
+			if (ny * 2 < cr0 || ny * 2 >= cr1) continue;
 			uint32_t* o = &hud.hudCanvas[ny * 2 * HUD_CW + nx * 2];
 			o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
 		}
@@ -782,7 +878,9 @@ static void hud_compose(void) {
 				if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
 				if ((c & 0xFFFFFF) == clear) continue;
 				for (int j = 0; j < q; ++j) {
-					uint32_t* o = &hud.hudCanvas[(ty + (y - by0) * q + j) * HUD_CW + tx + (x - bx0) * q];
+					int row = ty + (y - by0) * q + j;
+					if (row < cr0 || row >= cr1) continue;
+					uint32_t* o = &hud.hudCanvas[row * HUD_CW + tx + (x - bx0) * q];
 					for (int i = 0; i < q; ++i) o[i] = c;
 				}
 			}
@@ -1029,6 +1127,13 @@ void update_hud(void) {
 	}
 	if (h->mapCnt && mapBg < 0) race = false;
 	if (race && h->offTile && oam_has_tile(h->offTile)) race = false;
+	{
+		/* off the race for half a second: the core may tidy up now rather
+		 * than in the next race */
+		static int offFor;
+		offFor = race ? 0 : offFor + 1;
+		if (offFor >= 30 && offFor % 60 == 30) emu_tidy(sec.emu);
+	}
 	if (h->drop) {
 		/* (only left out of the game screen: the second screen keeps
 		 * its map picture or logo) */
@@ -1113,12 +1218,40 @@ void update_hud(void) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8) */
 		} else if (!(empty && !hud.hudShown)) {
-			if (emu_hud_grabbed()) hud_make_backdrop(); /* (that frame drew no HUD: the last one is reused) */
+			bool grabbed = emu_hud_grabbed();
+			if (grabbed) hud_make_backdrop(); /* (that frame drew no HUD: the last one is reused) */
 			if (h->bgLive.layers && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
 				hud.kbgT = S_MIN(KBG_FULL, hud.kbgT + (KBG_FULL + h->bgLive.fadeIn - 1) / h->bgLive.fadeIn);
-			hud_compose();
+			/* (the picture made again only when there's a new one to make it
+			 * from: armGBA on the 3DS draws the HUD one frame in five) */
+			bool fresh = emu_hud_fresh();
+			hud.hudPicOld = !fresh;
 			hud.composed = true;
+#if HUD_TEX_SHARED
+			/* (the 3DS: a new HUD picture made and uploaded a third at a time
+			 * over the next three frames, as making it (4.4 ms) and moving
+			 * its 600 KB (35 ns a pixel) took longer than a frame has; in
+			 * between, only the pieces that go on the game screen) */
+			static int bandNext = 3;
+			if (grabbed || !hud.hudShown || hud.hudFrames <= 3 || !hud.hooks.presentHudRows) {
+				hud_compose(HB_ALL);
+				hud.hooks.presentHud(hud.hudCanvas);
+				bandNext = 3;
+			} else {
+				if (fresh) bandNext = 0;
+				if (bandNext < 3) {
+					hud_compose(bandNext);
+					hud.hooks.presentHudRows(hud.hudCanvas, hud_band_y0(bandNext), hud_band_n(bandNext));
+					++bandNext;
+				} else {
+					hud_compose(HB_NONE);
+				}
+			}
+#else
+			(void) fresh;
+			hud_compose(HB_ALL);
 			hud.hooks.presentHud(hud.hudCanvas);
+#endif
 			if (sec.logoForced && !(hud.hudProf->logoIf[0].addr && memprobes_match(hud.hudProf->logoIf, 2, sec.emu)) &&
 			    !(hud.hudProf->logoIfOr[0].addr && memprobes_match(hud.hudProf->logoIfOr, 2, sec.emu))) {
 				/* (a new HUD picture: the logo's hold is over) */

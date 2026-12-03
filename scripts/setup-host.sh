@@ -22,6 +22,7 @@ if [ ! -d "$DEPS/mgba" ]; then
 	git clone https://github.com/mgba-emu/mgba.git "$DEPS/mgba"
 	git -C "$DEPS/mgba" checkout "$MGBA_COMMIT"
 fi
+mgba_patch "$DEPS/mgba"
 cmake -S "$DEPS/mgba" -B "$DEPS/mgba/build-host" "${MGBA_OPTS[@]}"
 make -C "$DEPS/mgba/build-host" -j"$(nproc)" mgba zlibstatic
 

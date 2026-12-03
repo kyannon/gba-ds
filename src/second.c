@@ -455,7 +455,9 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
 	emu_hide_sprites(sec.emu, all, na);
 	emu_state_load(sec.emu, snapState);
 	if (pokeAt) emu_write16(sec.emu, pokeAt, pokeV);
-	emu_frame(sec.emu, 0);
+	/* (a core whose picture is a frame late (armGBA on the 3DS) runs another
+	 * for the first one's picture: the state is put back after either way) */
+	for (int i = 0, n = 1 + emu_frame_lag(sec.emu); i < n; ++i) emu_frame(sec.emu, 0);
 	memcpy(out, sec.emu->fb, sizeof(raw));
 	emu_hide_sprites(sec.emu, nKept ? kept : NULL, nKept);
 	emu_state_load(sec.emu, snapState);
@@ -747,9 +749,16 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.logoOnly = lp && lp->logoOnly;
 	sec.snapProf = sec.logoOnly && lp->snap.showMin ? lp : NULL;
 	tallProf = sec.logoOnly && lp->tall.on[0].addr && sec.cfg->tallLive ? lp : NULL;
+#ifdef __3DS__
+	/* (never on the 3DS, whatever pinball_live says: up to three copies of
+	 * the game a frame are far beyond a New 3DS; PP-9) */
+	tallProf = NULL;
+#endif
 	if (tallProf && screens > 1) twin_open(rom, tallProf);
 	else twin_close();
+#ifndef __3DS__ /* (another copy of the game, as the tall view's: not on a New 3DS) */
 	sec.climbProf = sec.logoOnly && lp->climb.on[0].addr && sec.cfg->tallLive && screens > 1 && climb_open(rom, lp, sec.emu, !getenv("GBADS_CLIMB_INSTEP")) ? lp : NULL;
+#endif
 	sec.overOn = false;
 	hud_setup(lp, screens); /* (hud.c) */
 	sec.snapShow = sec.snapRevert = 0;
