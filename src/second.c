@@ -366,7 +366,10 @@ static void map_refresh_step(void) {
 		int interval = cheapFail ? every : every << S_MIN(fails, 3);
 		/* capture_throttle: further apart while the frames run late (squared: 87% speed, 1.3 times); not after
 		 * failures, whose backoff above already spaces them out */
-		if (sec.cfg->captureThrottle > 0 && !fails) interval = (int) (interval * S_MIN(sec.lateness * sec.lateness, (double) sec.cfg->captureThrottle));
+		if (sec.cfg->captureThrottle > 0 && !fails) {
+			double late = S_MAX(sec.lateness, 1.0); /* (never set, by a frontend that doesn't time its frames: on time) */
+			interval = (int) (interval * S_MIN(late * late, (double) sec.cfg->captureThrottle));
+		}
 		/* capture_duty: the next periodic capture waits N times as long as the last one took, so one runs at most 1/N
 		 * of the time (a room change still asks for one at once) */
 		if (sec.cfg->captureDuty > 0 && !fails) interval = S_MAX(interval, sec.lastCaptureFrames * sec.cfg->captureDuty);

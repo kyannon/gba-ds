@@ -10205,7 +10205,7 @@ static bool bt_cut(const Emu* s, BtCut* o, int minPix, int minW) {
 	int x0 = GBA_W, x1 = -1, y0 = GBA_H, y1 = -1, n = 0;
 	for (int y = BT_BAND_Y0; y <= BT_BAND_Y1; ++y) {
 		for (int x = BT_BAND_X0; x <= BT_BAND_X1; ++x) {
-			uint32_t c = emu_fb(s)[y * GBA_W + x] & 0xFFFFFF; /* (the fourth byte is unused) */
+			uint32_t c = emu_fb((Emu*) s)[y * GBA_W + x] & 0xFFFFFF; /* (the fourth byte is unused) */
 			if (c != brown && c != edge) continue;
 			++n;
 			if (x < x0) x0 = x;
@@ -10220,7 +10220,7 @@ static bool bt_cut(const Emu* s, BtCut* o, int minPix, int minW) {
 	memset(o->on, 0, sizeof(o->on));
 	for (int y = y0; y <= y1; ++y) {
 		for (int x = x0; x <= x1; ++x) {
-			uint32_t c = emu_fb(s)[y * GBA_W + x], k = c & 0xFFFFFF;
+			uint32_t c = emu_fb((Emu*) s)[y * GBA_W + x], k = c & 0xFFFFFF;
 			if (k == brown || k == edge) {
 				o->c[(y - y0) * o->w + (x - x0)] = c;
 				o->on[(y - y0) * o->w + (x - x0)] = 1;
