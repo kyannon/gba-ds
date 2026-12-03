@@ -41,21 +41,32 @@ jobs:
         run: |
           T="$RUNNER_TEMP/3ds-tools"
           mkdir -p "$T/dl"
-          # (the newest release's asset whose name matches: a Linux x86-64 build)
+          # (the newest release's asset whose name matches: a Linux x86-64 build, as a zip, a
+          # tarball or the program itself; the release's file names are listed in the log)
           get() {
-            local repo=$1 pattern=$2 tag url
+            local repo=$1 pattern=$2 tag names url f
             tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+            names=$(gh api "repos/$repo/releases/latest" --jq '.assets[].name')
+            echo "$repo $tag assets:" >&2; echo "$names" | sed 's/^/  /' >&2
             url=$(gh api "repos/$repo/releases/latest" --jq ".assets[] | select(.name | test(\"$pattern\"; \"i\")) | .browser_download_url" | head -1)
             [ -n "$url" ] || { echo "no asset matching $pattern in $repo $tag" >&2; exit 1; }
-            curl -fsSL -o "$T/dl/$(basename "$url")" "$url"
+            f="$T/dl/$(basename "$url")"
+            curl -fsSL -o "$f" "$url"
+            case "$f" in
+              *.zip) unzip -q -o "$f" -d "${f%.zip}" ;;
+              *.tar.gz|*.tgz) mkdir -p "$f.d" && tar xzf "$f" -C "$f.d" ;;
+              *.tar.xz) mkdir -p "$f.d" && tar xJf "$f" -C "$f.d" ;;
+            esac
             echo "$repo $tag ($(basename "$url"))"
           }
-          m=$(get 3DSGuy/Project_CTR 'makerom.*(ubuntu|linux).*x86_64.*\.zip$')
-          b=$(get Epicpkmn11/bannertool '^bannertool.*\.zip$')
-          (cd "$T/dl" && for z in *.zip; do unzip -q -o "$z" -d "${z%.zip}"; done)
-          cp "$(find "$T/dl" -type f -name makerom | head -1)" "$T/makerom"
-          cp "$(find "$T/dl" -type f -path '*linux*' -name bannertool | head -1)" "$T/bannertool" 2>/dev/null \
-            || cp "$(find "$T/dl" -type f -name bannertool | head -1)" "$T/bannertool"
+          m=$(get 3DSGuy/Project_CTR '(linux|ubuntu).*(x86_64|x64|amd64)|(x86_64|x64|amd64).*(linux|ubuntu)')
+          b=$(get Epicpkmn11/bannertool '^bannertool.*\\.(zip|tar\\.gz)$')
+          mk=$(find "$T/dl" -type f \( -name makerom -o -name 'makerom*' \) ! -name '*.zip' ! -name '*.tar*' ! -name '*.exe' | grep -iE 'linux|ubuntu|/makerom$' | head -1)
+          bt=$(find "$T/dl" -type f -name bannertool | grep -i linux | head -1)
+          [ -n "$bt" ] || bt=$(find "$T/dl" -type f -name bannertool | head -1)
+          [ -n "$mk" ] && [ -n "$bt" ] || { echo "makerom: '$mk' bannertool: '$bt'"; find "$T/dl" -type f; exit 1; }
+          cp "$mk" "$T/makerom"
+          cp "$bt" "$T/bannertool"
           chmod +x "$T/makerom" "$T/bannertool"
           echo "::notice title=3DS tools::$m; $b"
           echo "TOOLS=$T" >> "$GITHUB_ENV"
