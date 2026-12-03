@@ -362,6 +362,11 @@ typedef struct MapProfile {
 				 * from the game's tiles (Muppet Pinball Mayhem's table being
 				 * set up, its tiles not loaded yet) */
 				MemProbe ready;
+				/* a byte the game sets once its frame's logic is done (0 while
+				 * it's still running: a long frame), so a copy taken from the
+				 * game mid-frame keeps its own last complete shadow sprite
+				 * table (Sonic Pinball Party's 0x03002050) */
+				uint32_t frameDone;
 				uint32_t qIndex;
 				int qSlots, qStride, qDst, qSize;
 				int qReload; /* (an entry into the ring bigger than this, in bytes, is the table loaded afresh; default 0x400) */

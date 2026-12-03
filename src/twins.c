@@ -372,7 +372,15 @@ static void twin_first_carry(Twin* tw) {
 	emu_write16(&tw->e, C->cam, (uint16_t) tw->cam);
 	bool fresh = !tw->carried;
 	/* (not drawn: only its second frame's picture is shown) */
+	/* (the game's state taken mid-frame: a frame whose logic ran long,
+	 * still placing its sprites, for the game's view worked out before:
+	 * what the copy places for the rest of it is the game's sprites, so
+	 * its whole table looked fixed to the screen and was left out, the top
+	 * screen's table bare for a frame before SHOOT BONUS. Its own last
+	 * complete table again, for the vblank to copy) */
+	bool mid = C->frameDone && emu_read8(&tw->e, C->frameDone) == 0;
 	emu_frame_blind(&tw->e, twinKeys[twinCur] & 0x3FF);
+	if (mid && tw->carried) for (int i = 0; i < 1024; i += 4) emu_write32(&tw->e, twinProf->tall.live.oam + i, (uint32_t) tw->shadow[i] | tw->shadow[i + 1] << 8 | tw->shadow[i + 2] << 16 | (uint32_t) tw->shadow[i + 3] << 24);
 	carry_take(tw);
 	/* (starting again: its own sprites are the ones it just drew, not
 	 * what it kept from when it last ran, on another table or before a
@@ -448,7 +456,11 @@ static void twin_second(void* arg) {
 	memcpy(tw->pic, tw->e.fb, sizeof(tw->pic));
 	if (tall_carry(twinProf)) {
 		emu_oam_read(&tw->e, tw->oam);
-		for (int i = 0; i < 1024; ++i) tw->shadow[i] = emu_read8(&tw->e, twinProf->tall.live.oam + i);
+		/* (its last complete table: not one its frame's logic is still
+		 * placing) */
+		const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
+		if (!C->frameDone || emu_read8(&tw->e, C->frameDone) != 0)
+			for (int i = 0; i < 1024; ++i) tw->shadow[i] = emu_read8(&tw->e, twinProf->tall.live.oam + i);
 	}
 	tw->picRow = emu_io16(&tw->e, 0x10 + 4 * L->viewBg + 2) & 0x1FF;
 	if (tw->picRow >= tall_rows_of(twinProf, &tw->e)) tw->picRow -= 512;

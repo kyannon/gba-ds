@@ -11985,6 +11985,9 @@ static const MapProfile profiles[] = {
 			                     .vars = { { 0x02031AD4, 16 }, { 0x03000784, 4 }, { 0x03002992, 2 } },
 			                     /* (HOFS: BG0's and BG1's next frame's, and 0x03002990's) */
 			                     .hofs = { 0x0300077C, 0x0300077E, 0x03002990 },
+			                     /* (0xFF once a frame's logic is done, 0x08000DB0; the vblank
+			                      * handler copies the shadow sprites only then, and clears it) */
+			                     .frameDone = 0x03002050,
 			                     .qCount = 0x030004F8, .qEntries = 0x030020B0,
 			                     /* (the stage intro and the opening sweep: 0x020319AC is 1) */
 			                     .sweep = { 0x020319AC, 0xFF, 1, 1 },
