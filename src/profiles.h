@@ -35,6 +35,12 @@ typedef struct {
 	bool range; /* with hasAlt: anything from value to alt */
 } MemProbe;
 
+/* An area's own block for hud.bgLive's still picture, while its probe holds */
+typedef struct {
+	MemProbe when;
+	StillPick pick;
+} StillArea;
+
 /* How many pieces a split-off HUD can move (hud.moves, alt.moves,
  * scene.moves). hud.overMap's pieces are the first 4 only. (6 since F-Zero:
  * Maximum Velocity: BOOST under POW as well as GP Legend's four.) */
@@ -139,6 +145,8 @@ typedef struct {
 	int shadowReach;
 	int minY, minX, maxX; /* with maxY: only this box (maxX 0: the whole width); a frame
 	                       * round the logo left out (Super Mario World's) */
+	/* boxes (inclusive) left out of the logo: a TM close beside its lettering */
+	struct { int x0, y0, x1, y1; } holes[2];
 	MacroStep steps[24]; /* instead of wait/pressStart: button steps from power-on */
 	/* sprites left out of the logo's render (Duel Masters: Kaijudo
 	 * Showdown's translucent light rays, black on their own, cross the
@@ -517,6 +525,7 @@ typedef struct MapProfile {
 			MemProbe heldWhen[2];
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
+		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
 		/* `on` turns it on only while a sprite like onWith shows (its box, tiles, priority, palettes
 		 * and shapes); then `on` alone keeps it on, till onLost frames without one (counted again
 		 * from a state load) (Mario Pinball Land: a room, by its item slot's frame; Densetsu no
@@ -662,6 +671,20 @@ typedef struct MapProfile {
 		 * instead of below `rows` (0: none), for a HUD that moves its
 		 * lower pieces up under its top ones (Ninja Five-O) */
 		int logoTop;
+		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
+		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
+		struct { int num, den; } logoScale;
+		/* With logoBelow and logoScale: the level's own background behind the HUD and the logo
+		 * instead of black (Kurukuru Kururin): one block of the scenery's tiles laid still across the
+		 * screen (emu_hud_bg), from the BG layers `layers` (bit n: BGn), dimmed to dim per
+		 * cent. The idle picture fades into it over fadeIn frames as the HUD comes on, and back
+		 * over fadeOut as it goes. picks: the areas' own blocks (emu_hud_bg_still_pick), the
+		 * first whose probe holds; the list ends with one with no probe. */
+		struct {
+			unsigned layers;
+			int dim, fadeIn, fadeOut;
+			const StillArea* picks;
+		} bgLive;
 		/* With logoBelow: a picture the game shows on its own screen
 		 * elsewhere, kept from the game screen and shown below the HUD
 		 * instead of the logo (Super Mario Advance's course board, shown

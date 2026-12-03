@@ -861,7 +861,7 @@ int second_shown(bool* dim) {
 	bool logoBack = hud.combatProf && hud.combatProf->hud.logoUnder && sec.mapShownIdx < 0 && (hud.combatInGame || hud.combatProf->hud.logoAlways);
 	if (hud.overAlone && sec.mapShownIdx >= 0) logoBack = false; /* (the phase banner, on the other armies' turn too) */
 	if (((hud.combatOn && !(hud.overAlone && sec.mapShownIdx >= 0)) || logoBack) && hud.hooks.hasCombat && hud.hooks.hasCombat()) return SHOWN_COMBAT;
-	if (hud.hudShown && !sec.logoForced) return SHOWN_HUD;
+	if ((hud.hudShown || hud.kbgT > 0) && !sec.logoForced) return SHOWN_HUD; /* (hud.bgLive: its fade out too) */
 	if (sec.mapShownIdx >= 0 && !sec.logoForced) return SHOWN_MAP;
 	return SHOWN_LOGO;
 }
@@ -880,7 +880,7 @@ void second_restarted(void) {
 void second_logo_changed(void) {
 	trace("logo_changed");
 	++sec.logoGen;
-	hud.hudLogoBelowDone = hud.hudLogoDone = false; /* the HUD's pictures with it */
+	hud.hudLogoBelowDone = hud.hudLogoDone = hud.kbgLogoDone = false; /* the HUD's pictures with it */
 	hud.cardLogoMade = false;
 	if (hud.combatMade) {
 		/* and the fight picture (and the map picture's logo behind) */
@@ -938,6 +938,38 @@ void second_close(void) {
  * for that is shrunk to fit. False if there's no logo. (Was game.c's; the
  * picture comes from the app: sec.hooks.logoLoad.) */
 bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
+	return logo_draw_scaled(px, cw, ch, k, top, alpha, 1, 1);
+}
+
+/* px (w x h, pitch bytes a row) as an ow x oh picture into out, each pixel the
+ * average of the area it covers (partial source pixels by their share,
+ * weighted by alpha so the edges don't darken) */
+static void area_scaled(const uint8_t* px, int w, int h, int pitch, uint8_t* out, int ow, int oh) {
+	for (int y = 0; y < oh; ++y) {
+		int64_t ya = (int64_t) y * h, yb = ya + h;
+		uint8_t* o = out + (size_t) y * ow * 4;
+		for (int x = 0; x < ow; ++x) {
+			int64_t xa = (int64_t) x * w, xb = xa + w;
+			int64_t r = 0, g = 0, b = 0, a = 0;
+			for (int sy = (int) (ya / oh); sy < h && (int64_t) sy * oh < yb; ++sy) {
+				int64_t wy = S_MIN(yb, (int64_t) (sy + 1) * oh) - S_MAX(ya, (int64_t) sy * oh);
+				const uint8_t* p = px + (size_t) sy * pitch;
+				for (int sx = (int) (xa / ow); sx < w && (int64_t) sx * ow < xb; ++sx) {
+					int64_t wt = wy * (S_MIN(xb, (int64_t) (sx + 1) * ow) - S_MAX(xa, (int64_t) sx * ow)) * p[sx * 4 + 3];
+					r += wt * p[sx * 4], g += wt * p[sx * 4 + 1], b += wt * p[sx * 4 + 2], a += wt;
+				}
+			}
+			uint8_t* q = o + x * 4;
+			q[0] = a ? (uint8_t) ((r + a / 2) / a) : 0, q[1] = a ? (uint8_t) ((g + a / 2) / a) : 0, q[2] = a ? (uint8_t) ((b + a / 2) / a) : 0;
+			int64_t area = (int64_t) w * h;
+			q[3] = (uint8_t) ((a + area / 2) / area);
+		}
+	}
+}
+
+/* logo_draw at num/den of the logo's size (hud.logoScale), area-averaged so
+ * no line comes out wider than its neighbours */
+bool logo_draw_scaled(uint32_t* px, int cw, int ch, int k, int top, int alpha, int num, int den) {
 	int sub = 1;
 	LogoPic lg;
 	if (!sec.hooks.logoLoad(&lg, &sub)) return false;
@@ -953,7 +985,11 @@ bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
 	int lw = lg.w, lh = lg.h, lpitch = lg.pitch;
 	uint8_t* sm = NULL;
 	int w = S_MAX(1, lw * k / sub), h = S_MAX(1, lh * k / sub);
-	if (sub > k) {
+	if (num != den) {
+		w = S_MAX(1, lw * k * num / (sub * den)), h = S_MAX(1, lh * k * num / (sub * den));
+		sm = malloc((size_t) w * h * 4);
+		if (sm) area_scaled(lpx, lw, lh, lpitch, sm, w, h), lpx = sm, lw = w, lh = h, lpitch = w * 4;
+	} else if (sub > k) {
 		/* a scraped logo at full resolution, onto a canvas with fewer
 		 * pixels per GBA pixel: averaged down to them (GEN-11) */
 		sm = malloc((size_t) w * h * 4);
@@ -1066,9 +1102,11 @@ void second_game_pieces(void) {
  * logo at full resolution (GEN-11): the same picture at sub pixels per GBA
  * pixel (GBA_W * sub x GBA_H * sub), to be scaled smoothly to the GBA
  * picture's place. A user's own logo bigger than that: no picture (the app
- * shows it as a high-resolution image). *px is malloc'd, the caller's to
+ * shows it as a high-resolution image). A game whose logo is smaller under its
+ * HUD (hud.logoScale): the logo at that size here too, and an extracted one's
+ * picture at 2x, as the HUD's (IDLE_PIC_2X). *px is malloc'd, the caller's to
  * free. IDLE_NONE: no logo (*sub as it was); IDLE_NOPIC: a logo, *sub set, no
- * picture; IDLE_PIC: the picture. (Was the pixel part of game.c's
+ * picture; IDLE_PIC (IDLE_PIC_2X): the picture. (Was the pixel part of game.c's
  * make_logo_canvas.) */
 uint32_t second_idle_back(void) {
 	return sec.cfg && sec.cfg->logoBlack ? SCREEN_LIVE : SCREEN_GREY;
@@ -1091,13 +1129,18 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	bool big = lg.w > GBA_W * s || lg.h > GBA_H * s;
 	sec.hooks.logoFree(&lg);
 	if (big) return IDLE_NOPIC;
+	/* (hud.logoScale: the logo keeps its size as a level starts; at 2x a logo pixel of 1.5 is whole pixels) */
+	const MapProfile* lp = profile_find(sec.emu->gameCode);
+	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den ? &lp->hud.logoScale : NULL;
+	bool twice = sc && s == 1;
+	if (twice) s = *sub = HUD_CW / GBA_W;
 	int cw = GBA_W * s, ch = GBA_H * s;
 	uint32_t* pic = malloc((size_t) cw * ch * 4);
 	if (!pic) return IDLE_NOPIC;
 	for (int i = 0; i < cw * ch; ++i) pic[i] = second_idle_back();
-	logo_draw(pic, cw, ch, s, 0, LOGO_IDLE);
+	logo_draw_scaled(pic, cw, ch, s, 0, LOGO_IDLE, sc ? sc->num : 1, sc ? sc->den : 1);
 	*px = pic, *w = cw, *h = ch;
-	return IDLE_PIC;
+	return twice ? IDLE_PIC_2X : IDLE_PIC;
 }
 
 /* ---- A game's start, as the app's game_run_inner does it (and a core's
@@ -1300,7 +1343,7 @@ void second_trace_shot(const char* name) {
 	else if (kind == SHOWN_MAP) px = traceMap, w = traceMapW, h = traceMapH;
 	else if (kind == SHOWN_LOGO) {
 		int sub = 1;
-		if (second_idle_picture(&idle, &w, &h, &sub) == IDLE_PIC) px = idle;
+		if (second_idle_picture(&idle, &w, &h, &sub) >= IDLE_PIC) px = idle;
 		else w = h = 0;
 	}
 	if (!px) w = h = 0;
