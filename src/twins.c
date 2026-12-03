@@ -381,6 +381,12 @@ static void twin_first_carry(Twin* tw) {
 	bool mid = C->frameDone && emu_read8(&tw->e, C->frameDone) == 0;
 	emu_frame_blind(&tw->e, twinKeys[twinCur] & 0x3FF);
 	if (mid && tw->carried) for (int i = 0; i < 1024; i += 4) emu_write32(&tw->e, twinProf->tall.live.oam + i, (uint32_t) tw->shadow[i] | tw->shadow[i + 1] << 8 | tw->shadow[i + 2] << 16 | (uint32_t) tw->shadow[i + 3] << 24);
+	/* (and the logic its shown frame ends: its own only if it began in the
+	 * copy. One taken mid-frame and still running (the game's ran long for
+	 * several frames as it reloaded the table's tiles after SHOOT BONUS)
+	 * ends placing the game's sprites, and kept as its last table, showed
+	 * them the frame after) */
+	tw->ownLogic = !mid || (C->frameDone && emu_read8(&tw->e, C->frameDone) != 0);
 	carry_take(tw);
 	/* (starting again: its own sprites are the ones it just drew, not
 	 * what it kept from when it last ran, on another table or before a
@@ -451,17 +457,25 @@ static void twin_second(void* arg) {
 		const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
 		for (int k = 0; k < 4 && C->hofs[k]; ++k) emu_write16(&tw->e, C->hofs[k], twinHofs[k]);
 		for (int b = 0; b < 2; ++b) emu_io_write16(&tw->e, 0x10 + 4 * b, twinHofsReg[b]);
+		/* (and on a frame the vblank won't write its scroll (its logic not
+		 * done: the game's ran long, as it reloads the table's tiles once
+		 * SHOOT BONUS has gone), its own rows as it last showed them, not
+		 * the game's from the state it was taken from: those dropped the
+		 * live view for a few frames) */
+		if (tw->carried && C->frameDone && emu_read8(&tw->e, C->frameDone) == 0)
+			for (int b = 0; b < 2; ++b) emu_io_write16(&tw->e, 0x12 + 4 * b, tw->vofsLast[b]);
 	}
 	emu_frame(&tw->e, twinFrameKeys & 0x3FF);
 	memcpy(tw->pic, tw->e.fb, sizeof(tw->pic));
 	if (tall_carry(twinProf)) {
 		emu_oam_read(&tw->e, tw->oam);
 		/* (its last complete table: not one its frame's logic is still
-		 * placing) */
+		 * placing, nor one the game's logic began) */
 		const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
-		if (!C->frameDone || emu_read8(&tw->e, C->frameDone) != 0)
+		if (!C->frameDone || (tw->ownLogic && emu_read8(&tw->e, C->frameDone) != 0))
 			for (int i = 0; i < 1024; ++i) tw->shadow[i] = emu_read8(&tw->e, twinProf->tall.live.oam + i);
 	}
+	if (tall_carry(twinProf)) for (int b = 0; b < 2; ++b) tw->vofsLast[b] = emu_io16(&tw->e, 0x12 + 4 * b);
 	tw->picRow = emu_io16(&tw->e, 0x10 + 4 * L->viewBg + 2) & 0x1FF;
 	if (tw->picRow >= tall_rows_of(twinProf, &tw->e)) tw->picRow -= 512;
 	/* (carry: a copy still walking to its row isn't shown) */

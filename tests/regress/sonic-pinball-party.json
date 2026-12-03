@@ -544,6 +544,39 @@
    ]
   },
   {
+   "id": "spp-us-shoot-bonus-gone",
+   "rom": "A3VE",
+   "state": "sonic-pinball-party/us-sonic-start.ss",
+   "desc": "issue #127: the Sonic table started, A pressed on SHOOT BONUS: as the banner goes and the game reloads the table's tiles (its logic running long for several frames), both screens stay the table, the top screen's copy at its own rows with its own sprites (eggs, star bumper, lights): never the logo, never a bare table",
+   "rules": [
+    "SPP-2"
+   ],
+   "input": [
+    [
+     340,
+     "A"
+    ],
+    [
+     346,
+     "-"
+    ]
+   ],
+   "shots": {
+    "banner_gone": 414,
+    "reload": 418,
+    "reload_end": 421,
+    "after": 430
+   },
+   "checks": [
+    {
+     "rule": "SPP-2",
+     "what": "the live view not dropped",
+     "type": "no_log",
+     "match": "frame 4[12][0-9]: live view off"
+    }
+   ]
+  },
+  {
    "id": "spp-eu-title",
    "rom": "A3VP",
    "state": "sonic-pinball-party/eu-title.ss",
