@@ -9012,6 +9012,11 @@ static const uint32_t* bgd_x(Emu* e) {
  * after half a second of it): the frame thread's, reset by profiles_shutdown */
 static uint32_t bgdSettledKey;
 static int bgdSettledFor;
+/* the last picture drawn and where from: drawn again only when the hero
+ * has moved or a new map is begun (bgdOutOk cleared then, and by
+ * profiles_shutdown) */
+static bool bgdOutOk;
+static int bgdOutLeft, bgdOutTop, bgdOutHx, bgdOutHy;
 
 /* the area's map, at a quarter of its size around the hero, a red X where he
  * is (BGD-10, BGD-11); a new area's map made beside the game */
@@ -9039,6 +9044,7 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 		uint32_t h;
 		int x0, y0, x1, y1;
 		if (!bgd_level(live, &h, &x0, &y0, &x1, &y1)) return NULL;
+		bgdOutOk = false;
 		m->key = key;
 		m->x0 = x0, m->y0 = y0, m->w = x1 - x0, m->h = y1 - y0;
 		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
@@ -9071,31 +9077,51 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
 	else if (top < m->ey0) top = m->ey0;
 	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
-	for (int oy = 0; oy < GBA_H; ++oy) {
-		int py = top + oy * Z;
-		for (int ox = 0; ox < GBA_W; ++ox) {
-			int qx = left + ox * Z;
-			unsigned r = 0, g = 0, b = 0;
-			for (int dy = 0; dy < Z; ++dy) {
-				if (py + dy < 0 || py + dy >= m->h) continue;
-				for (int dx = 0; dx < Z; ++dx) {
-					if (qx + dx < 0 || qx + dx >= m->w) continue;
-					uint32_t px = m->px[(size_t) (py + dy) * m->w + qx + dx];
-					r += px & 0xFF, g += (px >> 8) & 0xFF, b += (px >> 16) & 0xFF;
+	int hx = (camx - left) / Z - 8, hy = (camy - top) / Z - 8;
+	/* standing still: the same picture */
+	if (bgdOutOk && left == bgdOutLeft && top == bgdOutTop && hx == bgdOutHx && hy == bgdOutHy) return out;
+	if (left >= 0 && top >= 0 && left + GBA_W * Z <= m->w && top + GBA_H * Z <= m->h) {
+		/* all of it inside the map (most of the time): no edges to check,
+		 * red and blue added in one word and green in another (16 values
+		 * of at most 255 fit in each half) */
+		for (int oy = 0; oy < GBA_H; ++oy) {
+			const uint32_t* row = m->px + (size_t) (top + oy * Z) * m->w + left;
+			for (int ox = 0; ox < GBA_W; ++ox, row += Z) {
+				uint32_t rb = 0, g = 0;
+				for (int dy = 0; dy < Z; ++dy) {
+					const uint32_t* p = row + (size_t) dy * m->w;
+					for (int dx = 0; dx < Z; ++dx) rb += p[dx] & 0x00FF00FF, g += (p[dx] >> 8) & 0xFF;
 				}
+				out[oy * GBA_W + ox] = 0xFF000000 | ((rb >> 16) / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | (rb & 0xFFFF) / (Z * Z);
 			}
-			out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
+		}
+	} else {
+		for (int oy = 0; oy < GBA_H; ++oy) {
+			int py = top + oy * Z;
+			for (int ox = 0; ox < GBA_W; ++ox) {
+				int qx = left + ox * Z;
+				unsigned r = 0, g = 0, b = 0;
+				for (int dy = 0; dy < Z; ++dy) {
+					if (py + dy < 0 || py + dy >= m->h) continue;
+					for (int dx = 0; dx < Z; ++dx) {
+						if (qx + dx < 0 || qx + dx >= m->w) continue;
+						uint32_t px = m->px[(size_t) (py + dy) * m->w + qx + dx];
+						r += px & 0xFF, g += (px >> 8) & 0xFF, b += (px >> 16) & 0xFF;
+					}
+				}
+				out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
+			}
 		}
 	}
 	/* X marks the spot: the red X of an unusable quick slot, at the game's
 	 * size, its middle where his feet are (BGD-11) */
 	const uint32_t* x = bgd_x(live);
-	int hx = (camx - left) / Z - 8, hy = (camy - top) / Z - 8;
 	for (int r = 0; r < 16; ++r) {
 		if (hy + r < 0 || hy + r >= GBA_H) continue;
 		for (int c = 0; c < 16; ++c)
 			if (x[r * 16 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = x[r * 16 + c];
 	}
+	bgdOutOk = true, bgdOutLeft = left, bgdOutTop = top, bgdOutHx = hx, bgdOutHy = hy;
 	return out;
 }
 
@@ -11634,7 +11660,7 @@ void profiles_shutdown(void) {
 	mmbn4SettledArea = mmbn4EarlyArea = 0, mmbn4SettledFor = mmbn4Early = 0;
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	/* Baldur's Gate's settle count and its X, read from the cartridge again */
-	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
+	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false, bgdOutOk = false;
 }
 
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
