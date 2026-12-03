@@ -89,6 +89,7 @@ What this means in practice:
   - Final Fantasy Tactics Advance's Laws on the world map, on the Status screen's checkerboard, so they look as they do in a battle;
   - Mega Man Battle Network's status screen and money counter, from two of the PET's screens, in one frame edged with the counter's own orange border;
   - Mega Man Battle Network's maps of the net, which the game doesn't have, drawn from each area's own layout in the game's own tiles, with MegaMan's head marking where he is;
+  - Mega Man Battle Network's custom screen, shown on the second screen as the game draws it with R pressed while you choose chips, so each chip's description is always up, though the chip's name and picture are then on both screens;
   - Mega Man Battle Network 2's status screen and money, and its maps of the net, as the first game's (the money box's HP line left out, the status below showing it);
   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
   - Car Battler Joe's battle radar, the game's own corner radar taken off the game screen and drawn twice as big on the second, under its HP and SP meters;

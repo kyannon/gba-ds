@@ -416,11 +416,12 @@
    "id": "mmbn-jp-into-battle",
    "rom": "AREJ",
    "state": "mega-man-battle-network/jp-before-battle.ss",
-   "desc": "Japan, walking up and down on the net (area 0388, warped there from a new game) into a random battle: the area's map while walking, MegaMan's status and money through the battle",
+   "desc": "Japan, walking up and down on the net (area 0388, warped there from a new game) into a random battle: the area's map while walking, MegaMan's status and money through the battle (its custom screen: the chip's description, OK picked to fight)",
    "rules": [
     "MMBN-2",
     "MMBN-4",
-    "MMBN-6"
+    "MMBN-6",
+    "MMBN-7"
    ],
    "input": [
     [
@@ -522,11 +523,28 @@
     [
      720,
      "-"
+    ],
+    [
+     910,
+     "START"
+    ],
+    [
+     914,
+     "-"
+    ],
+    [
+     930,
+     "A"
+    ],
+    [
+     934,
+     "-"
     ]
    ],
    "shots": {
     "walking": 60,
-    "battle": 900
+    "custom": 900,
+    "battle": 1050
    },
    "checks": [
     {
@@ -593,6 +611,51 @@
       ],
       "screen": "second"
      }
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen: the chip's description at the left, black to its right",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      520,
+      64,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the description while choosing chips, the status once fighting",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "battle",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     }
     }
    ]
   },
@@ -600,11 +663,12 @@
    "id": "mmbn-us-into-battle",
    "rom": "AREE",
    "state": "mega-man-battle-network/us-before-battle.ss",
-   "desc": "walking up and down on the net (area 0388) into a random battle: the area's map while walking, MegaMan's status and money (taken on the net beforehand) through the battle, its custom screen on the game screen",
+   "desc": "walking up and down on the net (area 0388) into a random battle: the area's map while walking, MegaMan's status and money (taken on the net beforehand) through the battle (its custom screen: the chip's description, OK picked to fight), its custom screen on the game screen",
    "rules": [
     "MMBN-2",
     "MMBN-4",
-    "MMBN-6"
+    "MMBN-6",
+    "MMBN-7"
    ],
    "input": [
     [
@@ -658,11 +722,28 @@
     [
      360,
      "-"
+    ],
+    [
+     410,
+     "START"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     430,
+     "A"
+    ],
+    [
+     434,
+     "-"
     ]
    ],
    "shots": {
     "walking": 60,
-    "battle": 400
+    "custom": 400,
+    "battle": 550
    },
    "checks": [
     {
@@ -729,6 +810,51 @@
       ],
       "screen": "second"
      }
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen: the chip's description at the left, black to its right",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      520,
+      64,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the description while choosing chips, the status once fighting",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "battle",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     }
     }
    ]
   },
@@ -736,9 +862,10 @@
    "id": "mmbn-us-game-over",
    "rom": "AREE",
    "state": "mega-man-battle-network/us-before-battle.ss",
-   "desc": "into a battle with MegaMan's status on the second screen, then the game over screen (the owner's bug report, replayed to where it begins, loaded in): the logo at once",
+   "desc": "into a battle (its custom screen: the chip's description on the second screen), then the game over screen (the owner's bug report, replayed to where it begins, loaded in): the logo at once",
    "rules": [
-    "MMBN-1"
+    "MMBN-1",
+    "MMBN-7"
    ],
    "input": [
     [
@@ -804,18 +931,18 @@
    },
    "checks": [
     {
-     "rule": "MMBN-1",
-     "what": "the status in the battle",
+     "rule": "MMBN-7",
+     "what": "the custom screen in the battle: the chip's description, black to its right (not the logo)",
      "type": "uniform",
      "shot": "battle",
      "screen": "second",
      "rect": [
-      40,
-      148,
-      720,
-      236
+      520,
+      64,
+      991,
+      703
      ],
-     "color": "4A5A63"
+     "color": "000000"
     },
     {
      "rule": "MMBN-1",
@@ -837,10 +964,11 @@
    "id": "mmbn-eu-custom",
    "rom": "AREP",
    "state": "mega-man-battle-network/eu-battle-gauge-full.ss",
-   "desc": "R opens the custom screen, a chip picked, OK: all of it on the game screen as the game draws it; the second screen unchanged (the logo: no status from before this battle)",
+   "desc": "R opens the custom screen, a chip picked, OK: all of it on the game screen as the game draws it; on the second the chip's description while choosing (MMBN-7), the logo while fighting (no status from before this battle)",
    "rules": [
     "MMBN-1",
-    "MMBN-4"
+    "MMBN-4",
+    "MMBN-7"
    ],
    "input": [
     [
@@ -878,7 +1006,6 @@
    ],
    "shots": {
     "fighting": 50,
-    "sliding": 100,
     "open": 120,
     "picked": 150,
     "closing": 182,
@@ -887,9 +1014,9 @@
    "checks": [
     {
      "rule": "MMBN-4",
-     "what": "no status from before this battle (the state starts in it): the logo",
+     "what": "no status from before this battle (the state starts in it): the logo while fighting",
      "type": "uniform",
-     "shot": "open",
+     "shot": "fighting",
      "screen": "second",
      "rect": [
       100,
@@ -925,8 +1052,78 @@
      }
     },
     {
-     "rule": "MMBN-4",
-     "what": "the second screen the same throughout",
+     "rule": "MMBN-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the custom screen open: the chip's description at the left, black to its right",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      520,
+      64,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the description while choosing chips",
+     "type": "differs",
+     "a": {
+      "shot": "fighting",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "open",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the chip picked down its right side",
+     "type": "differs",
+     "a": {
+      "shot": "open",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       32,
+       64,
+       500,
+       703
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "OK: the logo again as the custom screen slides out",
      "type": "same",
      "a": {
       "shot": "fighting",
@@ -939,7 +1136,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "open",
+      "shot": "closing",
       "rect": [
        0,
        0,
@@ -980,27 +1177,34 @@
    "id": "mmbn-eu-battle-start",
    "rom": "AREP",
    "state": "mega-man-battle-network/eu-battle-start.ss",
-   "desc": "a battle's start, the custom screen sliding in on the game screen; the logo on the second (no status from before this battle)",
+   "desc": "a battle's start, the custom screen sliding in: once it's in, the chip's description on the second screen",
    "rules": [
-    "MMBN-4"
+    "MMBN-4",
+    "MMBN-7"
    ],
    "shots": {
     "open": 30
    },
    "checks": [
     {
-     "rule": "MMBN-4",
-     "what": "no status from before this battle (the state starts in it): the logo",
+     "rule": "MMBN-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN-7",
+     "what": "the chip's description at the left, black to its right",
      "type": "uniform",
      "shot": "open",
      "screen": "second",
      "rect": [
-      100,
-      110,
-      260,
-      170
+      520,
+      64,
+      991,
+      703
      ],
-     "color": "303030"
+     "color": "000000"
     }
    ]
   },
