@@ -41,6 +41,27 @@ typedef struct {
  * canvas (HUD_CW x HUD_CH) or the fights' picture (sec.mapW x sec.mapH) on the
  * second screen, whether it has somewhere to put the fights' picture, and the
  * debug dump of the backdrop taken (GBADS_DEBUG) */
+/* hud_layers (the 3DS): hudCanvas holds only the backdrop, sent when it changes; the pieces (a pixel to a GBA pixel)
+ * and the big map are layers the app's GPU puts over it, so a frame sends only what moved */
+typedef struct {
+	int x, y, w, h;
+} HudRect;
+typedef struct {
+	bool on; /* (set by the app before hud_layers_reset: hud_layers, and a renderer that can) */
+	uint32_t over[GBA_W * GBA_H]; /* the pieces: alpha 0 where none */
+	bool overRow[GBA_H];
+	uint32_t mapPx[GBA_W * GBA_H]; /* the big map's box, rows mapTexW apart */
+	int mapTexW, mapTexH;
+	HudRect mapSrc, mapDst; /* the map's part of mapPx, and its place on the canvas (w 0: no big map) */
+	unsigned gen; /* goes up with every change to the layers */
+	unsigned titleGen; /* goes up with every change to mapTitle */
+	/* what each view's textures don't have yet (the app clears them as it sends) */
+	struct {
+		bool base, map;
+		unsigned overStrips; /* bit i: rows 8i to 8i + 7 of over */
+	} old[2];
+} HudLayers;
+
 typedef struct {
 	void (*presentHud)(const uint32_t* canvas);
 	void (*presentCombat)(const uint32_t* px);
@@ -127,9 +148,14 @@ typedef struct {
 	/* hud.mirror: the game screen's last picture from before */
 	uint32_t mirrorHeld[GBA_W * GBA_H];
 	bool mirrorHave, mirrorOn;
+	HudLayers lay;
 	HudHooks hooks;
 } HudState;
 extern HudState hud;
+
+void hud_layers_reset(void); /* (after setting lay.on, with the HUD profile in hud.hudProf) */
+void hud_layers_stale(void); /* every view's textures lost: all of it sent again */
+const uint32_t* hud_layers_flat(void); /* the layers as one picture, as hudCanvas would be without them */
 
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */

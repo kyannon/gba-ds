@@ -406,6 +406,12 @@ static const char* game_scale(void) {
 static SDL_Texture* mapTex[2];
 static SDL_Texture* combatTex[2];
 static SDL_Texture* hudTex[2]; /* the HUD's second screen (HUD_CW x HUD_CH) */
+/* hud_layers (hud.lay): the pieces' and the big map's textures over hudTex, and the layers as one picture where the
+ * renderer can't draw them so */
+static SDL_Texture* hudOverTex[2], * hudMapTex[2], * hudFlatTex[2];
+static unsigned hudFlatSent[2]; /* (the layers' gen each view's hudFlatTex has) */
+static void hud_draw(int s, int lcd);
+static void hud_layers_textures(void);
 static SDL_Texture* logoTex[2];
 /* the logo centred in a GBA-sized picture, so it's scaled (and gridded)
  * like the game; NULL for a user's high-resolution logo */
@@ -5683,7 +5689,7 @@ static void draw_game(void) {
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			hud_draw(s, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
@@ -6206,18 +6212,25 @@ static void ss_setup(const char* rom, const char* code) {
 
 /* the textures the second screen's set-up needs (again after a switch) */
 static void ss_textures(void) {
+	/* (not with the live BG layer: its blend and held picture are of the whole picture) */
+	hud.lay.on = hud.hudProf && cfg->hudLayers && !hud.hudProf->hud.bgLive.layers;
+#ifdef __ANDROID__
+	hud.lay.on = false; /* (its screens are drawn from recorded calls: see ui.c) */
+#endif
 	for (int i = 0; i < nViews; ++i) {
 		if (mapTex[i]) SDL_DestroyTexture(mapTex[i]);
 		if (combatTex[i]) SDL_DestroyTexture(combatTex[i]);
-		if (hudTex[i] && !(HUD_TEX_SHARED && i > 0)) SDL_DestroyTexture(hudTex[i]);
+		if (hudTex[i] && (i == 0 || hudTex[i] != hudTex[0])) SDL_DestroyTexture(hudTex[i]);
 		mapTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sec.mapW, sec.mapH);
 		combatTex[i] = hud.combatProf ? SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sec.mapW, sec.mapH) : NULL;
 		if (combatTex[i]) SDL_SetTextureBlendMode(combatTex[i], SDL_BLENDMODE_NONE);
-		hudTex[i] = HUD_TEX_SHARED && i > 0 ? hudTex[0]
+		hudTex[i] = hud.lay.on ? NULL /* (each view's made as it first shows the HUD: hud_view_textures) */
+		          : HUD_TEX_SHARED && i > 0 ? hudTex[0]
 		          : hud.hudProf ? SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH) : NULL;
 		if (hudTex[i]) SDL_SetTextureBlendMode(hudTex[i], SDL_BLENDMODE_NONE);
 		SDL_SetTextureBlendMode(mapTex[i], SDL_BLENDMODE_NONE);
 	}
+	hud_layers_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -6514,12 +6527,109 @@ static void show_picture(const uint32_t* px) {
  * screen, whether there's a texture for the fights' picture, and the
  * backdrop's debug dump */
 static void show_hud(const uint32_t* canvas) {
+	if (hud.lay.on) {
+		hud_layers_stale(); /* (sent as each view next draws it: hud_sync) */
+		return;
+	}
 	for (int i = 0; i < nViews; ++i) {
 		if (!(HUD_TEX_SHARED && i > 0 && hudTex[i] == hudTex[0])) ui_update_texture(hudTex[i], canvas, HUD_CW * 4);
 	}
 }
+/* ---- hud_layers' textures (hud.lay) */
+
+/* hud.lay's state for the HUD profile; the textures are made as each view shows it (hud_view_textures) */
+static void hud_layers_textures(void) {
+	for (int i = 0; i < 2; ++i) {
+		if (hudOverTex[i]) SDL_DestroyTexture(hudOverTex[i]);
+		if (hudMapTex[i]) SDL_DestroyTexture(hudMapTex[i]);
+		if (hudFlatTex[i]) SDL_DestroyTexture(hudFlatTex[i]);
+		hudOverTex[i] = hudMapTex[i] = hudFlatTex[i] = NULL;
+	}
+	hud_layers_reset();
+}
+
+static void hud_view_textures(int v) {
+	static Uint32 tried[2];
+	if (hudTex[v] && hudOverTex[v] && (hudMapTex[v] || !hud.lay.mapTexW)) return;
+	if (tried[v] && SDL_GetTicks() - tried[v] < 1000) return; /* (no room: not tried again every frame) */
+	tried[v] = SDL_GetTicks() | 1;
+	if (!hudTex[v]) {
+		hudTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH);
+		if (hudTex[v]) SDL_SetTextureBlendMode(hudTex[v], SDL_BLENDMODE_NONE), hud.lay.old[v].base = true;
+	}
+	if (!hudOverTex[v]) {
+		hudOverTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GBA_W, GBA_H);
+		if (hudOverTex[v]) SDL_SetTextureBlendMode(hudOverTex[v], SDL_BLENDMODE_BLEND), hud.lay.old[v].overStrips = (1u << (GBA_H / 8)) - 1;
+	}
+	if (!hudMapTex[v] && hud.lay.mapTexW) {
+		hudMapTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, hud.lay.mapTexW, hud.lay.mapTexH);
+		if (hudMapTex[v]) SDL_SetTextureBlendMode(hudMapTex[v], SDL_BLENDMODE_BLEND), hud.lay.old[v].map = true;
+	}
+}
+
+/* The picture's layers on one view's textures, what they lack sent */
+static void hud_sync(int v) {
+	hud_view_textures(v);
+	if (hud.lay.old[v].base && hudTex[v]) {
+		ui_update_texture(hudTex[v], hud.hudCanvas, HUD_CW * 4);
+		hud.lay.old[v].base = false;
+	}
+	while (hud.lay.old[v].overStrips && hudOverTex[v]) {
+		unsigned m = hud.lay.old[v].overStrips;
+		int a = __builtin_ctz(m), b = a;
+		/* (a run of strips, over gaps of one: a send has its own cost) */
+		while (b + 1 < GBA_H / 8 && (m >> (b + 1) & 1 || (b + 2 < GBA_H / 8 && m >> (b + 2) & 1))) ++b;
+		for (int i = a; i <= b; ++i) hud.lay.old[v].overStrips &= ~(1u << i);
+		ui_update_texture_rows(hudOverTex[v], hud.lay.over, GBA_W * 4, a * 8, SDL_min(b * 8 + 8, GBA_H) - a * 8);
+	}
+	if (hud.lay.old[v].map && hudMapTex[v]) {
+		ui_update_texture(hudMapTex[v], hud.lay.mapPx, hud.lay.mapTexW * 4);
+		hud.lay.old[v].map = false;
+	}
+}
+
+/* The HUD's second screen on screen s */
+static void hud_draw(int s, int lcd) {
+	int v = screens[s].view;
+	if (!hud.lay.on) {
+		ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, lcd);
+		return;
+	}
+	if (!ui_pixels_over_ok(s, HUD_CW, HUD_CH, cfg->mapScale, lcd)) {
+		const uint32_t* flat = hud_layers_flat();
+		if (!hudFlatTex[v]) {
+			hudFlatTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, HUD_CW, HUD_CH);
+			if (hudFlatTex[v]) SDL_SetTextureBlendMode(hudFlatTex[v], SDL_BLENDMODE_NONE);
+			hudFlatSent[v] = hud.lay.gen - 1;
+		}
+		if (hudFlatTex[v] && hudFlatSent[v] != hud.lay.gen) ui_update_texture(hudFlatTex[v], flat, HUD_CW * 4), hudFlatSent[v] = hud.lay.gen;
+		ui_image_pixels(s, hudFlatTex, HUD_CW, HUD_CH, cfg->mapScale, lcd);
+		return;
+	}
+	hud_sync(v);
+	/* the pieces' rows, a layer for each stretch of them (the GPU draws no more than there is) */
+	UiLayer layers[8];
+	int n = 0, last = -1;
+	for (int y = 0; y < GBA_H; ++y) last = hud.lay.overRow[y] ? y : last;
+	for (int y = 0; y <= last; ++y) {
+		if (!hud.lay.overRow[y]) continue;
+		int y1 = y;
+		for (int k = y + 1; k <= last && k <= y1 + 8; ++k) y1 = hud.lay.overRow[k] ? k : y1;
+		if (n == 6) y1 = last;
+		layers[n++] = (UiLayer) { hudOverTex, { 0, y, GBA_W, y1 - y + 1 }, { 0, y * 2, HUD_CW, (y1 - y + 1) * 2 } };
+		y = y1;
+	}
+	const HudRect* ms = &hud.lay.mapSrc, * md = &hud.lay.mapDst;
+	if (ms->w) layers[n++] = (UiLayer) { hudMapTex, { ms->x, ms->y, ms->w, ms->h }, { md->x, md->y, md->w, md->h } };
+	ui_image_pixels_over(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, lcd, layers, n);
+}
+
 #if HUD_TEX_SHARED
 static void show_hud_rows(const uint32_t* canvas, int y0, int rows) {
+	if (hud.lay.on) {
+		hud_layers_stale();
+		return;
+	}
 	ui_update_texture_rows(hudTex[0], canvas, HUD_CW * 4, y0, rows);
 }
 #else
@@ -8027,9 +8137,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	for (int i = 0; i < nViews; ++i) {
 		SDL_DestroyTexture(gameTex[i]);
 		SDL_DestroyTexture(mapTex[i]);
-		if (hudTex[i] && !(HUD_TEX_SHARED && i > 0)) SDL_DestroyTexture(hudTex[i]);
+		if (hudTex[i] && (i == 0 || hudTex[i] != hudTex[0])) SDL_DestroyTexture(hudTex[i]);
 		gameTex[i] = mapTex[i] = hudTex[i] = NULL;
 	}
+	hud.lay.on = false;
+	hud_layers_textures();
 	ui_free_image(logoTex);
 	ui_free_image(combatTex);
 	ui_free_image(logoCanvasTex);

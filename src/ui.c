@@ -2695,7 +2695,10 @@ static SDL_Texture* shader_mask(int v, int dw, int dh, int gw, int gh, int kc) {
 	return pipe_pattern(v, dw, dh, gw, gh, sh, cfg->lcdStrength);
 }
 
-static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd);
+static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd, const UiLayer* layers,
+                        int nLayers);
+static void image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, const UiLayer* layers,
+                         int nLayers);
 
 /* Scale "edges", Edge stretch (a non-linear stretch, as TVs had for 4:3 on
  * 16:9): the picture fills its area as with Stretch, but the stretch is
@@ -2916,6 +2919,39 @@ static bool curve_sw(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, c
 }
 
 void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd) {
+	image_pixels(screen, texPerView, w, h, mode, lcd, NULL, 0);
+}
+
+/* Whether the picture can be drawn from layers (ui_image_pixels_over): not
+ * where it gets filtered before the layers go on (it'd blur into their
+ * edges), so not for Smooth, nor on Android's recorded screens. */
+bool ui_pixels_over_ok(int screen, int w, int h, const char* mode, int lcd) {
+#ifdef __ANDROID__
+	(void) screen, (void) w, (void) h, (void) mode, (void) lcd;
+	return false;
+#else
+	/* (where draw_pixels draws the picture without its layers: Smooth, an upscaler, the Edge stretch's curve) */
+	if (cfg->filter == FILTER_SMOOTH || ((lcd & UI_PIX_UPSCALE) && upscale_factor(cfg->filter)) || !strcmp(mode, "edges")) return false;
+	Screen* s = &screens[screen];
+	SDL_Rect pic = { s->rect.x + s->pic.x, s->rect.y + s->pic.y, s->pic.w, s->pic.h }, dst;
+	fit_rect(&pic, w, h, mode, &dst);
+	int k = SDL_max(1, SDL_min(dst.w / w, dst.h / h));
+	return (dst.w == w * k && dst.h == h * k) || SDL_RenderTargetSupported(views[s->view].ren);
+#endif
+}
+
+void ui_image_pixels_over(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, const UiLayer* layers,
+                          int nLayers) {
+#ifdef __ANDROID__
+	(void) layers, (void) nLayers;
+	ui_image_pixels(screen, texPerView, w, h, mode, lcd);
+#else
+	image_pixels(screen, texPerView, w, h, mode, lcd, layers, nLayers);
+#endif
+}
+
+static void image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, const UiLayer* layers,
+                         int nLayers) {
 	RECORD(screen, OP_PIXELS) {
 		rec_tex(o, texPerView);
 		o->a = w, o->b = h, o->d = lcd;
@@ -2941,13 +2977,26 @@ void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, c
 	}
 	if (!strcmp(mode, "edges")) curve_setup(&pic, w, h);
 	upSlot = screen > 0 ? 1 : 0;
-	draw_pixels(ren, v, src, w, h, &dst, lcd);
+	draw_pixels(ren, v, src, w, h, &dst, lcd, layers, nLayers);
 	curveAxis = 0;
 	if (clip) SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
 }
 
+/* The layers over a picture drawn at (x, y), k screen pixels to each of its own. */
+static void draw_layers(SDL_Renderer* ren, int v, const UiLayer* layers, int n, int x, int y, int k) {
+	for (int i = 0; i < n; ++i) {
+		SDL_Texture* t = layers[i].tex[v];
+		if (!t) continue;
+		SDL_Rect to = { x + layers[i].dst.x * k, y + layers[i].dst.y * k, layers[i].dst.w * k, layers[i].dst.h * k };
+		SDL_SetTextureScaleMode(t, SDL_ScaleModeNearest);
+		SDL_RenderCopy(ren, t, &layers[i].src, &to);
+	}
+}
+
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */
-static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd) {
+static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd, const UiLayer* layers,
+                        int nLayers) {
+	if (!src) return; /* (no texture could be made: not the cached target's last picture, which is another game's) */
 	SDL_Rect dst = *dstp;
 	bool game = lcd & UI_PIX_UPSCALE;
 	lcd &= ~UI_PIX_UPSCALE;
@@ -2974,6 +3023,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	if (!lcd && (exact || smooth)) {
 		SDL_SetTextureScaleMode(src, smooth ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
 		put_pic(ren, src, &dst);
+		if (exact) draw_layers(ren, v, layers, nLayers, dst.x, dst.y, k);
 		return;
 	}
 	if (lcd && exact && k * c >= 3) {
@@ -2982,6 +3032,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 		 * reload the whole framebuffer. */
 		SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 		put_pic(ren, src, &dst);
+		draw_layers(ren, v, layers, nLayers, dst.x, dst.y, k);
 		SDL_Texture* grid = shader_mask(v, dst.w, dst.h, gw, gh, k * c);
 		if (grid) put_pic(ren, grid, &dst);
 		return;
@@ -2989,7 +3040,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	if (lcd && (dst.w < gw * 3 || dst.h < gh * 3)) {
 		/* small cells (a 640x480 screen): the picture as without the grid,
 		 * then a grid made at the screen's resolution on top */
-		draw_pixels(ren, v, src, w, h, &dst, 0);
+		draw_pixels(ren, v, src, w, h, &dst, 0, layers, nLayers);
 		SDL_Texture* grid = shader_mask(v, dst.w, dst.h, gw, gh, 0);
 		if (grid) put_pic(ren, grid, &dst);
 		return;
@@ -3012,6 +3063,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	SDL_SetRenderTarget(ren, target);
 	SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 	SDL_RenderCopy(ren, src, NULL, NULL);
+	draw_layers(ren, v, layers, nLayers, 0, 0, k);
 	if (lcd) {
 		SDL_Texture* grid = shader_mask(v, w * k, h * k, gw, gh, k * c);
 		if (grid) SDL_RenderCopy(ren, grid, NULL, NULL);

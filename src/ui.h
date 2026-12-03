@@ -158,6 +158,15 @@ bool ui_upscaling(void);
 int ui_filter_fit(int filter);
 const char* ui_filter_note(int filter, bool* grey);
 void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd);
+/* A part (src, in its pixels) of a per-view texture laid over a picture at dst (the picture's pixels), nearest and
+ * alpha blended: ui_image_pixels_over's pictures made of a backdrop and pieces the GPU puts on it. */
+typedef struct {
+	SDL_Texture* const* tex;
+	SDL_Rect src, dst;
+} UiLayer;
+bool ui_pixels_over_ok(int screen, int w, int h, const char* mode, int lcd);
+void ui_image_pixels_over(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, const UiLayer* layers,
+                          int nLayers);
 /* Where ui_image_pixels puts a w x h image on a screen (screen-local coords). */
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
 void ui_fill(int screen, SDL_Rect local, SDL_Color c);

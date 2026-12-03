@@ -79,6 +79,7 @@ void config_defaults(Config* c) {
 	c->overlayMode = OVM_OFF; /* (black beside the picture, as most emulators show it) */
 	c->asyncUpload = true;
 	c->rawPicture = 1; /* (on: 0.5 to 0.8 ms a frame off Crash, GT3 and Tactics Ogre on a New 2DS XL, 2026-11-20) */
+	c->hudLayers = true; /* (on: the HUD games' second screen took 2.4-2.8 ms a frame without it, 0.1-0.4 with it, a New 2DS XL) */
 	c->gpuTwin = false; /* (off: on the console its extra pass on the render worker slowed the game thread more than it saved, 2026-11-19) */
 	/* (one worker that also widens the picture beat two without it in 46 of 53 games' slowest stretches on a New 2DS XL) */
 	c->renderWorkers = 1;
