@@ -1614,6 +1614,23 @@
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
+  },
+  "grand-theft-auto": {
+   "Grand Theft Auto (USA)": {
+    "1": ["us-city.ss", "On foot in Chinatown, the mission's timer running: the second screen has the round minimap twice as big at the top left (arrow, green target dot) and the timer, money, health, stars and weapon box at the bottom right, on black. The game screen has neither; CHINATOWN stays at its bottom right (GTA-3 to GTA-6)."],
+    "2": ["us-car-message.ss", "In the car, a message with Vinnie's portrait: 0 MPH where the timer was, at the bottom right of the second screen; the message and portrait stay on the game screen (GTA-4, GTA-5). Press A to clear it and drive: the speed changes there."],
+    "3": ["us-armor.ss", "Armor poked to 100: a green shield and 100 before the health, the cluster's right edge where it was (GTA-4)."],
+    "4": ["us-pause.ss", "The pause menu: the logo on dark grey (GTA-2). Resume game: the HUD comes back on the second screen."],
+    "5": ["us-conversation.ss", "The first mission's conversation: the logo (GTA-2). Press A through it: the HUD appears on the second screen as play starts."],
+    "6": ["us-portrait.ss", "Health poked to 0, Vinnie's 'Not a good way to start' line: portrait and line on the game screen; then Mission failed / Wasted: the logo (GTA-2, GTA-5)."],
+    "7": ["us-title.ss", "The title: the logo, the title's lettering without the badges or PRESS START (GTA-1, GTA-2)."]
+   },
+   "Grand Theft Auto (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-city.ss", "Europe, on foot in Chinatown: as USA slot 1 (GTA-3 to GTA-6)."],
+    "2": ["eu-pause.ss", "Europe, the pause menu: the logo (GTA-2)."],
+    "3": ["eu-conversation.ss", "Europe, the first conversation: the logo; A through it into the city: the HUD (GTA-2, GTA-3)."],
+    "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."]
+   }
   }
  }
 }

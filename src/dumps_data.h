@@ -325,6 +325,8 @@ static const KnownDump knownDumps[] = {
 	{ "BG3E", 0x01c1707f, true, false, "Dragon Ball Z - Buu's Fury (USA)" },
 	{ "BGDE", 0xdeedd7d9, true, false, "Baldur's Gate - Dark Alliance (USA)" },
 	{ "BGDP", 0x494492dc, true, false, "Baldur's Gate - Dark Alliance (Europe) (En,Fr,De,Es,It)" },
+	{ "BGTE", 0x1fa131e8, true, false, "Grand Theft Auto (USA)" },
+	{ "BGTP", 0x4189e07f, true, false, "Grand Theft Auto (Europe) (En,Fr,De,Es,It)" },
 	{ "BGWJ", 0x49ee1fdd, true, false, "Game Boy Wars Advance 1+2 (Japan)" },
 	{ "BGWJ", 0xf8d3b3c6, false, false, "Game Boy Wars Advance 1+2 (Japan) (Virtual Console)" },
 	{ "BHTE", 0xc0bccaad, true, false, "Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da)" },

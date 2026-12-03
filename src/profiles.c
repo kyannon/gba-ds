@@ -11729,6 +11729,34 @@ static const LogoFor ppLogos[] = {
 	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
 };
 
+/* ---------------------------------------- Grand Theft Auto Advance
+ *
+ * docs/games/grand-theft-auto.md. Logo-only but for the city: while the game draws its HUD, BG1
+ * (the minimap, the cluster at the top right, the area's name, the game's messages) and the HUD's
+ * sprites (the minimap's markers, the weapon box) are split off (hud): the minimap goes to the
+ * second screen twice as big at the top left (GTA-3), the cluster to its bottom right (GTA-4), and
+ * everything on BG1 below row 60 back onto the game screen (GTA-5). USA and Europe share it all.
+ *   DISPCNT     0x1741 in the city (mode 1, BG1 on); the pause menu and the Wasted / Busted cards
+ *               0x0101 (BG0 alone), the title 0x0B00 and conversations 0x0F00 (mode 0)
+ *   BG1CNT      0x1308 in the city: map at 0x06009800 (screen 0x13), tiles at 0x06008000
+ *   GTA_BG1MAP  the minimap is BG1's 6 x 6 tile block at rows 1-6, columns 1-6, always the same
+ *               tiles (drawn into): 0x0B0-0x0B5 down column 1, 0x0B6-0x0BB column 2, 0x168-0x17F
+ *               columns 3-6; blank BG1 is tile 0x0E8
+ */
+#define GTA_BG1MAP 0x06009800
+/* 1 while BG1's map holds the minimap's tile block (its four corners) */
+#define GTA_V_MINIMAP 0xF0000001
+
+static int gta_tile(Emu* e, int row, int col) {
+	return emu_read16(e, GTA_BG1MAP + (row * 32 + col) * 2) & 0x3FF;
+}
+
+static uint32_t gta_virt(Emu* e, uint32_t addr) {
+	if (addr == GTA_V_MINIMAP)
+		return gta_tile(e, 1, 1) == 0x0B0 && gta_tile(e, 6, 1) == 0x0B5 && gta_tile(e, 1, 6) == 0x17A && gta_tile(e, 6, 6) == 0x17F;
+	return 0;
+}
+
 /* Kurukuru Kururin's still backgrounds (hud.bgLive): each world's own block, the pattern that covers most of what is
  * seen of its scenery over the whole course. Most are tile sheets: w x h tiles from f, rows 0x20 apart, as the game
  * keeps them */
@@ -15130,6 +15158,43 @@ static const MapProfile profiles[] = {
 			.goneAfter = 4,
 		},
 	},
+	{
+		/* Grand Theft Auto Advance (USA; Europe: a variant, its logo after the language screen): the
+		 * logo, and in the city the HUD on the second screen, the minimap twice as big
+		 * (docs/games/grand-theft-auto.md) */
+		.codes = { "BGTE" },
+		.title = "Grand Theft Auto Advance",
+		.logoOnly = true,
+		.virt = gta_virt,
+		.hud = {
+			/* the city's HUD drawn: mode 1 with BG1 on, BG1 at the HUD's screen and tile bases, the
+			 * minimap's block on it (GTA-3); anywhere else the logo (GTA-2) */
+			.on = { { 0x04000000, 0x0207, 0x0201, 2 }, { 0x0400000A, 0x1F0C, 0x1308, 2 }, { GTA_V_MINIMAP, 0xFF, 1, 4 } },
+			.bgMask = 0x2,
+			.objs = {
+				/* the minimap's markers: 8x8, priority 0, on it (not a portrait's 64x64 at the bottom
+				 * left, the same priority: GTA-5) */
+				{ 0, 0, 63, 59, 0, 1023, 0, 0, 0, 1u << 0 },
+				/* the weapon box: 32x32, priority 0, at the top right */
+				{ 160, 0, 239, 40, 0, 1023, 0, 0, 0, 1u << 2 },
+			},
+			.layout = { { GTA_V_MINIMAP, 0xFF, 1, 4 } },
+			/* the minimap (pixels 10-53 x 8-54, its markers on it) twice as big, its top left where the
+			 * game has it: centre 8 + 44, bottom 8 + 94 - 1 (GTA-3: an exception) */
+			.map = { 0, 0, 63, 59 },
+			.mapAt = { 2, 52, 101 },
+			.moves = {
+				/* the cluster (timer or speed, money, armor and health, stars, weapon box) to the
+				 * bottom right, 8 pixels in (GTA-4) */
+				{ 64, 0, 239, 59, 'R', 231, 'B', 151 },
+				/* messages, portraits' lines and the area's name back onto the game screen (GTA-5) */
+				{ 0, 60, 239, 159, 0, 0, 0, 0, true },
+			},
+			.black = true,
+		},
+		/* the title's lettering, alone on BG1; PRESS START (blinking, BG1 too) below row 120 (GTA-1) */
+		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -15796,6 +15861,13 @@ static void kkk_jpn(MapProfile* p) {
 	p->logo.holes[0].y1 = 105;
 }
 
+/* Grand Theft Auto Advance in Europe: the same game, with a language screen first (A: English) */
+static void gta_eur(MapProfile* p) {
+	p->logo.wait = 0;
+	const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 800 } };
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
+
 static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
@@ -15943,6 +16015,7 @@ static const Variant variants[] = {
 	{ "BBKP", "BBKE", 0, dkks_eur },
 	{ "BBKJ", "BBKE", 0, dkks_jpn },
 	{ "AKRJ", "AKRP", 0, kkk_jpn },
+	{ "BGTP", "BGTE", 0, gta_eur },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
