@@ -1617,10 +1617,10 @@
   },
   "grand-theft-auto": {
    "Grand Theft Auto (USA)": {
-    "1": ["us-city.ss", "On foot in Chinatown, the mission's timer running: the second screen has the round minimap twice as big at the top left (arrow, green target dot) and the timer, money, health, stars and weapon box at the bottom right, on black. The game screen has neither; CHINATOWN is at the second screen's top right, not on the game screen (GTA-3 to GTA-7). Walk or drive into another area: its name shows there instead."],
+    "1": ["us-city.ss", "On foot in Chinatown, the mission's timer running: the second screen has the round minimap twice as big at the top left (arrow, green target dot) and the timer, money, health, stars and weapon box at the bottom right, on black. The game screen has neither; CHINATOWN is at the second screen's top right, not on the game screen (GTA-3 to GTA-7). Behind the HUD, within a second or so, the pause menu's blue city at half brightness: the six empty stars under the health now show (GTA-9). Walk or drive into another area: its name shows at the top right instead."],
     "2": ["us-car-message.ss", "In the car, a message with Vinnie's portrait: 0 MPH where the timer was, at the bottom right of the second screen; the message and portrait stay on the game screen (GTA-4, GTA-5). Press A to clear it and drive: the speed changes there."],
     "3": ["us-armor.ss", "Armor poked to 100: a green shield and 100 before the health, the cluster's right edge where it was (GTA-4)."],
-    "4": ["us-pause.ss", "The pause menu: the logo on dark grey (GTA-2). Resume game: the HUD comes back on the second screen."],
+    "4": ["us-pause.ss", "The pause menu: the logo on dark grey (GTA-2). Resume game: the logo for up to a second, then the HUD over the dimmed city."],
     "5": ["us-conversation.ss", "The first mission's conversation: the logo (GTA-2). Press A through it: the HUD appears on the second screen as play starts."],
     "6": ["us-portrait.ss", "Health poked to 0, Vinnie's 'Not a good way to start' line: portrait and line on the game screen; then Mission failed / Wasted: the logo (GTA-2, GTA-5)."],
     "7": ["us-title.ss", "The title: the logo, the title's lettering without the badges or PRESS START (GTA-1, GTA-2)."]

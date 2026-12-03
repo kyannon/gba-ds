@@ -11758,7 +11758,7 @@ static const LogoFor ppLogos[] = {
 
 /* ---------------------------------------- Grand Theft Auto Advance
  *
- * docs/games/grand-theft-auto.md. Logo-only but for the city: while the game draws its HUD, BG1
+ * docs/games/grand-theft-auto.md. The logo but in the city: while the game draws its HUD, BG1
  * (the minimap, the cluster at the top right, the area's name, the game's messages) and the HUD's
  * sprites (the minimap's markers, the weapon box) are split off (hud): the minimap goes to the
  * second screen twice as big at the top left (GTA-3), the cluster to its bottom right (GTA-4), the
@@ -11774,15 +11774,94 @@ static const LogoFor ppLogos[] = {
 #define GTA_BG1MAP 0x06009800
 /* 1 while BG1's map holds the minimap's tile block (its four corners) */
 #define GTA_V_MINIMAP 0xF0000001
+/* 1 in the city: the HUD's registers (as hud.on's) and the minimap's block (GTA-3, GTA-9) */
+#define GTA_V_CITY 0xF0000002
 
 static int gta_tile(Emu* e, int row, int col) {
 	return emu_read16(e, GTA_BG1MAP + (row * 32 + col) * 2) & 0x3FF;
 }
 
+static bool gta_minimap(Emu* e) {
+	return gta_tile(e, 1, 1) == 0x0B0 && gta_tile(e, 6, 1) == 0x0B5 && gta_tile(e, 1, 6) == 0x17A && gta_tile(e, 6, 6) == 0x17F;
+}
+
+static bool gta_city(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x0207) == 0x0201 && (emu_read16(e, 0x0400000A) & 0x1F0C) == 0x1308 && gta_minimap(e);
+}
+
 static uint32_t gta_virt(Emu* e, uint32_t addr) {
-	if (addr == GTA_V_MINIMAP)
-		return gta_tile(e, 1, 1) == 0x0B0 && gta_tile(e, 6, 1) == 0x0B5 && gta_tile(e, 1, 6) == 0x17A && gta_tile(e, 6, 6) == 0x17F;
+	if (addr == GTA_V_MINIMAP) return gta_minimap(e);
+	if (addr == GTA_V_CITY) return gta_city(e);
 	return 0;
+}
+
+/* The pause menu's city behind the HUD (GTA-9): on the hidden copy START (once it has faded in), down
+ * three to Stats, A;
+ * its art is BG1 alone (with the backdrop colour, near-black) until the figures scroll in on BG0,
+ * once the fade-in has ended (BLDCNT 0). Checked: mostly blue and near-black. Every colour halved.
+ * The picture never changes, so it's kept (per game code) and later captures reuse it without
+ * running the copy. */
+static uint32_t gtaBack[GBA_W * GBA_H];
+static char gtaBackCode[4];
+static bool gtaBackOk;
+static pthread_mutex_t gtaBackLock = PTHREAD_MUTEX_INITIALIZER;
+
+static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	char code[4];
+	for (int i = 0; i < 4; ++i) code[i] = (char) emu_read8(s, 0x080000AC + i);
+	pthread_mutex_lock(&gtaBackLock);
+	bool have = gtaBackOk && !memcmp(code, gtaBackCode, 4);
+	if (have) memcpy(out, gtaBack, sizeof(gtaBack));
+	pthread_mutex_unlock(&gtaBackLock);
+	if (have) return NULL;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!gta_city(s)) return "not in the city";
+	aw_run(s, K_START, 4);
+	int f = 0;
+	for (; f < 60 && (emu_read16(s, 0x04000000) & 0x0F07) != 0x0101 && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if (f >= 60) return "START didn't open the pause menu";
+	/* (it fades in from black over about 60 frames, and takes no presses till then) */
+	for (f = 0; f < 120 && emu_read16(s, 0x04000050) && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if (f >= 120) return "the pause menu didn't finish fading in";
+	aw_run(s, 0, 10);
+	for (int i = 0; i < 3; ++i) aw_run(s, K_DOWN, 4), aw_run(s, 0, 12);
+	aw_run(s, K_A, 4);
+	for (f = 0; f < 60 && (emu_read16(s, 0x04000000) & 0x0707) != 0x0700 && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if (f >= 60) return "the Stats page didn't open";
+	for (f = 0; f < 120 && emu_read16(s, 0x04000050) && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if (f >= 120) return "the Stats page didn't finish fading in";
+	size_t sz = emu_state_size(s);
+	void* st = malloc(sz);
+	if (!st || !emu_state_save(s, st)) {
+		free(st);
+		return "out of memory";
+	}
+	/* (layer switches take effect as the registers are written: the state loaded again) */
+	emu_layers(s, 0x02);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	emu_layers(s, 0x1F);
+	free(st);
+	/* (the art: 58% blue, 38% near-black, no yellow; the menu's words are yellow) */
+	int blue = 0, dark = 0, yellow = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		uint32_t c = s->fb[i];
+		int r = c & 0xFF, g = c >> 8 & 0xFF, b = c >> 16 & 0xFF;
+		if (b >= 100 && r < 60 && g < 100) ++blue;
+		else if (r < 40 && g < 40 && b < 70) ++dark;
+		else if (r > 200 && g > 150 && b < 80) ++yellow;
+	}
+	if (blue < GBA_W * GBA_H * 2 / 5 || dark < GBA_W * GBA_H / 4 || blue + dark < GBA_W * GBA_H * 19 / 20 || yellow > 20)
+		return "not the pause menu's city";
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = (s->fb[i] & 0xFF000000) | (s->fb[i] >> 1 & 0x7F7F7F);
+	pthread_mutex_lock(&gtaBackLock);
+	memcpy(gtaBack, out, sizeof(gtaBack));
+	memcpy(gtaBackCode, code, 4);
+	gtaBackOk = true;
+	pthread_mutex_unlock(&gtaBackLock);
+	return NULL;
 }
 
 /* Kurukuru Kururin's still backgrounds (hud.bgLive): each world's own block, the pattern that covers most of what is
@@ -15206,11 +15285,18 @@ static const MapProfile profiles[] = {
 		 * (docs/games/grand-theft-auto.md) */
 		.codes = { "BGTE" },
 		.title = "Grand Theft Auto Advance",
-		.logoOnly = true,
 		/* its CPU at one and a half times a GBA's: the game reaches the 15 frames a second it is
 		 * written for (12 on a GBA), its clock back to real time (GTA-8) */
 		.cpuSpeed = 150,
 		.virt = gta_virt,
+		/* the pause menu's city, dimmed, taken once in the city and kept, behind the HUD (GTA-9) */
+		.compose = gta_compose,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.mapStill = true,
+		.live = { { GTA_V_CITY, 0xFF, 1, 4 } },
+		/* anywhere but the city, the logo; the picture kept for its HUD (GTA-2) */
+		.logoIf = { { GTA_V_CITY, 0xFF, 0, 4 } },
 		.hud = {
 			/* the city's HUD drawn: mode 1 with BG1 on, BG1 at the HUD's screen and tile bases, the
 			 * minimap's block on it (GTA-3); anywhere else the logo (GTA-2) */
@@ -15238,6 +15324,8 @@ static const MapProfile profiles[] = {
 				/* messages and portraits' lines (rows 60-143) back onto the game screen (GTA-5) */
 				{ 0, 60, 239, 143, 0, 0, 0, 0, true },
 			},
+			/* the city of GTA-9 behind it; black till it's taken */
+			.mapBelow = true,
 			.black = true,
 		},
 		/* the title's lettering, alone on BG1; PRESS START (blinking, BG1 too) below row 120 (GTA-1) */
