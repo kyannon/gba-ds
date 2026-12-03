@@ -41,7 +41,7 @@ static void update_snapshot(void);
 static void second_reset(void);
 static void second_map_setup(const char* code, bool logoOnly);
 /* the frame is mostly dark (a fade) */
-static bool frame_is_dark(const uint32_t* fb);
+static bool frame_is_dark(Emu* e);
 /* a loaded state's block, not yet put back, dropped (second_open) */
 static void second_restore_drop(void);
 /* the climb view's counters (update_climb), started again by second_open */
@@ -207,15 +207,17 @@ bool frame_is_flat(const uint32_t* fb) {
 	return off * 20 < n; /* 95% within 12 a channel of the average */
 }
 
-static bool frame_is_dark(const uint32_t* fb) {
-	int bright = 0, total = 0;
-	for (int i = 0; i < GBA_W * GBA_H; i += 7) {
-		uint32_t c = fb[i];
-		int lum = ((c & 0xFF) + ((c >> 8) & 0xFF) * 2 + ((c >> 16) & 0xFF)) >> 2;
-		bright += lum > 40;
-		++total;
+static bool frame_is_dark(Emu* e) {
+	/* dark: under 1 bright pixel in 40 of the ones sampled; a lit picture says no after the first few hundred */
+	const int total = (GBA_W * GBA_H + EMU_DARK_STEP - 1) / EMU_DARK_STEP, most = (total - 1) / 40;
+	/* (the 3DS's render workers count them as they make the picture: read here, each sample of a dark one costs a cache miss) */
+	const int counted = emu_bright_samples(e);
+	if (counted >= 0) return counted <= most;
+	int bright = 0;
+	for (int i = 0; i < GBA_W * GBA_H; i += EMU_DARK_STEP) {
+		if (emu_bright(emu_pixel_n(e, i)) && ++bright > most) return false;
 	}
-	return bright * 40 < total;
+	return true;
 }
 
 /* put picture idx up: the HUD's pieces over it, faded during a turn that
@@ -312,7 +314,7 @@ static void map_refresh_step(void) {
 			emu_hide_sprites(sec.emu, sec.hideWhenOn ? sec.hideWhenProf->hideSprites : NULL, sec.hideWhenOn ? sec.hideWhenN : 0);
 			if (sec.debug) fprintf(stderr, "frame %llu: sprite hiding %s\n", (unsigned long long) sec.frame, sec.hideWhenOn ? "on" : "off");
 		}
-		bool dark = frame_is_dark(emu_fb(sec.emu));
+		bool dark = frame_is_dark(sec.emu);
 		if (sec.refresh.wasDark && !dark) sec.refresh.refreshAt = (long) sec.frame + 6;
 		sec.refresh.wasDark = dark;
 		if (sec.refresh.refreshAt >= 0 && (long) sec.frame >= sec.refresh.refreshAt) {
