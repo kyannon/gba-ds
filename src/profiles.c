@@ -9216,7 +9216,7 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 #define EON_V_TALK 0xF00000E5u    /* a conversation, a prompt: the HUD held as it was (EON-4) */
 #define EON_V_OUT 0xF00000E3u     /* between missions: the logo, the page forgotten (EON-7) */
 #define EON_V_IDLE 0xF00000E4u    /* a level loaded, but not played, paused or talking: the logo (EON-7) */
-/* the page's frame, top edge to bottom edge, where the game draws it (EON-2) */
+/* the page's frame, top edge to bottom edge (its black lines: 31-32, 151-152), where the game draws it (EON-2) */
 #define EON_PAGE_Y0 31
 #define EON_PAGE_Y1 152
 
@@ -9322,8 +9322,34 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			return "no page frame";
 	}
 #undef EON_BLACK
-	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
-	for (int i = EON_PAGE_Y0 * GBA_W; i < (EON_PAGE_Y1 + 1) * GBA_W; ++i) out[i] = fb[i] | 0xFF000000;
+	/* the list inside the frame (rows 33-150), and the page's own grid
+	 * carried on over the rest of the screen, behind the HUD and below
+	 * (EON-2, the owner's request): the grid is BG2 alone (the heading, the
+	 * list and its boxes are sprites), so a frame drawn with BG2 alone gives
+	 * it without the text; its first row of 8 x 8 squares inside the frame
+	 * repeated upwards and its last downwards keeps the lines in step and
+	 * the shading going from each edge */
+	int in0 = EON_PAGE_Y0 + 2, in1 = EON_PAGE_Y1 - 2;
+	for (int y = in0; y <= in1; ++y)
+		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = fb[y * GBA_W + x] | 0xFF000000;
+	size_t n = emu_state_size(s);
+	void* tmp = malloc(n);
+	if (!tmp || !emu_state_save(s, tmp)) {
+		free(tmp);
+		return "state save failed";
+	}
+	emu_layers(s, 0x04);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	const uint32_t* grid = s->fb;
+	for (int y = 0; y < GBA_H; ++y) {
+		if (y >= in0 && y <= in1) continue;
+		int src = y < in0 ? in0 + ((y - in0) % 8 + 8) % 8 : in1 - ((in1 - y) % 8 + 8) % 8;
+		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = grid[src * GBA_W + x] | 0xFF000000;
+	}
+	emu_layers(s, 0x1F);
+	emu_state_load(s, tmp); /* every layer back on */
+	free(tmp);
 	return NULL;
 }
 
