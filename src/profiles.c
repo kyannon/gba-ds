@@ -2578,6 +2578,36 @@ static const char* khc_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- The card games: shared
+ *
+ * The Yu-Gi-Oh! games, Duel Masters and 7 Trials to Glory below open a card's
+ * own page on the hidden copy and take it once it has faded in. */
+
+/* One frame of a wait for a card's page: true once it has been up (`up`) and
+ * unchanged for 3 frames, its fade-in done. *still counts those frames: 0 at
+ * the wait's start, so the last picture (one buffer for every game: captures
+ * run one at a time) is compared only after this wait has written it. */
+static bool card_held(Emu* s, bool up, int* still) {
+	static uint32_t prev[GBA_W * GBA_H];
+	if (!up) {
+		*still = 0;
+		return false;
+	}
+	*still = *still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? *still + 1 : 1;
+	if (*still >= 3) return true;
+	memcpy(prev, emu_fb(s), sizeof(prev));
+	return false;
+}
+/* The duel field's info bar names a card: white pixels in its text (its bottom
+ * rows, the left half). The Eternal Duelist Soul (USA), World Championship
+ * Tournament 2004 and 7 Trials to Glory draw it alike. */
+static bool ygo_bar_named(Emu* e) {
+	int white = 0;
+	for (int y = 151; y < 159; ++y)
+		for (int x = 2; x < 120; ++x) white += (emu_fb(e)[y * GBA_W + x] & 0xFFFFFF) == 0xFFFFFF;
+	return white >= 12;
+}
+
 /* ---------------------------------------------------------- Yu-Gi-Oh! The Eternal Duelist Soul
  *
  * The second screen (EDS-1 to EDS-4, EDS-10): the Card View of the card
@@ -2671,12 +2701,8 @@ static bool eds_view(const EdsRelease* r, Emu* s) {
 }
 /* the field's info bar names a card (see above) */
 static bool eds_named(const EdsRelease* r, Emu* e) {
+	if (!r->jp) return ygo_bar_named(e);
 	int white = 0, green = 0;
-	if (!r->jp) {
-		for (int y = 151; y < 159; ++y)
-			for (int x = 2; x < 120; ++x) white += (emu_pixel(e, x, y) & 0xFFFFFF) == 0xFFFFFF;
-		return white >= 12;
-	}
 	for (int y = 152; y < 160; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t c = emu_pixel(e, x, y) & 0xFFFFFF;
@@ -2775,17 +2801,10 @@ static bool eds_wait_commands(const EdsRelease* r, Emu* s, int max) {
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool eds_wait_view(const EdsRelease* r, Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!eds_view(r, s)) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		if (card_held(s, eds_view(r, s), &still)) return true;
 	}
 	return false;
 }
@@ -2814,8 +2833,9 @@ static void eds_settle(Emu* s) {
  * opponent's monster above (the opponent's columns run the other way:
  * 4 - col), LEFT and RIGHT to the one that was chosen (the same name in
  * the info bar, or nothing: the choice's cursor stops only on monsters it
- * can attack, the free one on every place); then A, its commands. True with them up, Card View chosen. Anything else (a card
- * effect's choice: B doesn't back out to a monster of the player's): false */
+ * can attack, the free one on every place); then A, its commands. True with
+ * them up, Card View chosen. Anything else (a card effect's choice: B doesn't
+ * back out to a monster of the player's): false */
 static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) {
 	if (r->jp || !emu_state_load(s, state)) return false;
 	emu_frame(s, 0);
@@ -2947,13 +2967,6 @@ static int wct_screen(Emu* e) {
 static bool wct_view(Emu* s) {
 	return wct_screen(s) == WCT_VIEW && som_probes(s, wctView, 8, 8, 8);
 }
-/* the field's info bar names a card: white pixels along its bottom rows */
-static bool wct_named(Emu* e) {
-	int white = 0;
-	for (int y = 151; y < 159; ++y)
-		for (int x = 2; x < 120; ++x) white += (emu_pixel(e, x, y) & 0xFFFFFF) == 0xFFFFFF;
-	return white >= 12;
-}
 /* in a duel: both players' life points (0 out of a duel for the one that
  * lost, and for both before the first duel) */
 static bool wct_in_duel(Emu* e) {
@@ -2970,7 +2983,7 @@ static uint32_t wct_virt(Emu* e, uint32_t addr) {
 	int sc = wct_screen(e);
 	if (addr == WCT_V_LIVE) {
 		if (sc != WCT_FIELD) return sc != WCT_NONE;
-		if (!wct_in_duel(e) || !(emu_read8(e, 0x03006578) & 0x08) || !wct_named(e)) return 0;
+		if (!wct_in_duel(e) || !(emu_read8(e, 0x03006578) & 0x08) || !ygo_bar_named(e)) return 0;
 		/* a monster, a Magic or Trap card or a card in the hand (not the
 		 * opponent's hand); not a pile (A opens its list, or draws) */
 		uint8_t side = emu_read8(e, 0x03006594), zone = emu_read8(e, 0x03006598);
@@ -3012,17 +3025,10 @@ static bool wct_wait_commands(Emu* s, int max) {
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool wct_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!wct_view(s)) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		if (card_held(s, wct_view(s), &still)) return true;
 	}
 	return false;
 }
@@ -3051,7 +3057,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			/* the info bar names the cursor's card once it's there: none, an
 			 * empty zone, a pile or a face-down card of the opponent's;
 			 * nothing taken, and no slowing down of the next tries */
-			if (!wct_named(s)) return "map button did nothing";
+			if (!ygo_bar_named(s)) return "map button did nothing";
 			/* A: the card's commands, Card View first and chosen, told by
 			 * their sprites. Where none come, A chose a target (an attack's,
 			 * a card effect's) or it isn't a card (a pile's list): nothing
@@ -3196,17 +3202,10 @@ static bool um6_wait_commands(Emu* s, int max) {
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool um6_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (um6_screen(s) != UM6_VIEW) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		if (card_held(s, um6_screen(s) == UM6_VIEW, &still)) return true;
 	}
 	return false;
 }
@@ -3312,7 +3311,6 @@ static uint32_t dmk_virt(Emu* e, uint32_t addr) {
 /* runs frames until Card Details is up and has held still for 3 (its
  * fade-in done); false if the screen stays as it was (nothing opened) */
 static bool dmk_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	static uint32_t first[GBA_W * GBA_H];
 	int still = 0;
 	bool moved = false;
@@ -3320,14 +3318,9 @@ static bool dmk_wait_view(Emu* s, int max) {
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
 		if (!moved && f == 24 && !memcmp(first, emu_fb(s), sizeof(first))) return false;
-		if (!dmk_view(s)) {
-			still = 0;
-			continue;
-		}
-		moved = true;
-		still = still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		bool up = dmk_view(s);
+		moved |= up;
+		if (card_held(s, up, &still)) return true;
 	}
 	return false;
 }
@@ -3353,7 +3346,7 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* ---------------------------------------------------------- Yu-Gi-Oh! 7 Trials to Glory
  *
- * The second screen (YWC-1 to YWC-3): the Card View (Detail) of the card
+ * The second screen (YWC-1 to YWC-3; the logo YWC-4, YWC-8): the Card View (Detail) of the card
  * under the player's cursor, opened on the hidden copy as Eternal Duelist
  * Soul's is (eds_compose_for), from BG0CNT / BG1CNT alone: the duel
  * field 0x4007 0x4206, Card View 0x0087 0x4104, the lists (Deck select,
@@ -3361,9 +3354,9 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * while the field is up (free, or a card's commands open) and 0x20 with
  * "End your turn?"; the info bar (its bottom rows) names the card in
  * white. Where the hidden copy's A does something else, nothing is taken. */
-#define YW_V_LIVE 0xF0000050
-#define YW_V_IDLE 0xF0000051
-#define YW_V_ROOM 0xF0000052
+#define YW_V_LIVE 0xF0000050 /* a card's under a cursor (or in Card View): taken */
+#define YW_V_IDLE 0xF0000051 /* out of the duels and the lists, or the opponent's turn: the logo */
+#define YW_V_ROOM 0xF0000052 /* the screen and where its cursor is */
 enum { YW_NONE, YW_FIELD, YW_VIEW, YW_LIST };
 /* the two releases' addresses (the same engine, 0x10 apart: tools/romxref.py) */
 typedef struct {
@@ -3386,13 +3379,6 @@ static const Probe ywView[8] = {
 static bool yw_view(Emu* s) {
 	return yw_screen(s) == YW_VIEW && som_probes(s, ywView, 8, 8, 8);
 }
-/* the info bar names a card: white pixels in its text */
-static bool yw_named(Emu* e) {
-	int white = 0;
-	for (int y = 151; y < 159; ++y)
-		for (int x = 2; x < 120; ++x) white += (emu_pixel(e, x, y) & 0xFFFFFF) == 0xFFFFFF;
-	return white >= 12;
-}
 /* the duel's state byte: 8 through the opponent's whole turn (YWC-8) */
 static bool yw_opp_turn(const YwRelease* r, Emu* e) {
 	return emu_read8(e, r->state) == 8;
@@ -3409,7 +3395,7 @@ static bool yw_field_up(Emu* e) {
 static uint32_t yw_virt_for(const YwRelease* r, Emu* e, uint32_t addr) {
 	int sc = yw_screen(e);
 	if (addr == YW_V_LIVE) {
-		if (sc == YW_FIELD) return !yw_busy(r, e) && yw_field_up(e) && yw_named(e);
+		if (sc == YW_FIELD) return !yw_busy(r, e) && yw_field_up(e) && ygo_bar_named(e);
 		return sc != YW_NONE;
 	}
 	if (addr == YW_V_IDLE) return sc == YW_NONE || (sc == YW_FIELD && yw_opp_turn(r, e));
@@ -3427,17 +3413,10 @@ static uint32_t yw_virt_for(const YwRelease* r, Emu* e, uint32_t addr) {
 	return 0;
 }
 static bool yw_wait_view(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!yw_view(s)) {
-			still = 0;
-			continue;
-		}
-		still = still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? still + 1 : 1;
-		if (still >= 3) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		if (card_held(s, yw_view(s), &still)) return true;
 	}
 	return false;
 }
@@ -3448,7 +3427,7 @@ static const char* yw_compose_for(const YwRelease* r, Emu* s, const void* state,
 	if (sc == YW_NONE) return "not a card screen";
 	if (sc != YW_VIEW) {
 		aw_run(s, 0, sc == YW_LIST ? 30 : 12); /* the cursor glides to its place (a list scrolls) */
-		if (sc == YW_FIELD && (yw_busy(r, s) || !yw_field_up(s) || !yw_named(s))) return "map button did nothing";
+		if (sc == YW_FIELD && (yw_busy(r, s) || !yw_field_up(s) || !ygo_bar_named(s))) return "map button did nothing";
 		/* A: the card's commands (Card View chosen), or the list's command
 		 * bar (Detail chosen); with them already up, A opens the page. The
 		 * field's first A can be lost to a banner (the turn's "Main Phase"),
@@ -5096,7 +5075,46 @@ static const MmbnNet* mmbn_net(const Emu* e) {
 	if (e->gameCode[1] == '3' || e->gameCode[1] == '6') return &mmbnNet[2]; /* (A3Xx Blue, A6Bx White) */
 	return &mmbnNet[e->gameCode[2] == '2']; /* (AE2E, AM2P, AE2J; the first game AREx) */
 }
-static const MmbnNet* mmbnN = &mmbnNet[0]; /* the live game's, set as a map is asked for */
+/* A worker's result handed to the frame thread (issue #122). The worker writes
+ * its result (a map's pixels and edges, its flags), then publishes how it
+ * ended, last, with release ordering; the frame thread loads that with acquire
+ * ordering and reads the result only once it isn't WORK_BUSY any more
+ * (`volatile` orders nothing between threads: the frame thread could see the
+ * flag before the pixels it guards). The stop request is relaxed: only a hint
+ * to finish early, the state says when the worker has. Run inline
+ * (emu_sync_work), it's the same calls in the same order. */
+enum { WORK_IDLE, WORK_BUSY, WORK_READY, WORK_FAILED, WORK_CANCELLED };
+typedef struct {
+	int state, stop;
+} WorkHandoff;
+/* (frame thread) a job handed over: before the worker starts */
+static void work_begin(WorkHandoff* w) {
+	__atomic_store_n(&w->stop, 0, __ATOMIC_RELAXED);
+	__atomic_store_n(&w->state, WORK_BUSY, __ATOMIC_RELEASE);
+}
+/* (worker) how it ended, its last write */
+static void work_publish(WorkHandoff* w, int outcome) {
+	__atomic_store_n(&w->state, outcome, __ATOMIC_RELEASE);
+}
+/* (frame thread) what the worker's result can be read as */
+static int work_state(WorkHandoff* w) {
+	return __atomic_load_n(&w->state, __ATOMIC_ACQUIRE);
+}
+static bool work_busy(WorkHandoff* w) {
+	return work_state(w) == WORK_BUSY;
+}
+/* (frame thread) the result taken or dropped, the worker joined */
+static void work_reset(WorkHandoff* w) {
+	__atomic_store_n(&w->state, WORK_IDLE, __ATOMIC_RELAXED);
+}
+static void work_stop(WorkHandoff* w) {
+	__atomic_store_n(&w->stop, 1, __ATOMIC_RELAXED);
+}
+static bool work_stopping(WorkHandoff* w) {
+	return __atomic_load_n(&w->stop, __ATOMIC_RELAXED);
+}
+
+static const MmbnNet* mmbnN = &mmbnNet[0]; /* the live game's, set as a map is asked for (read by the worker) */
 #define MMBN_SETTLE 4           /* frames from setting him down to the screen drawn */
 #define MMBN_Z 3                /* the view's pixel: the mean of MMBN_Z x MMBN_Z of the map's */
 #define MMBN_PAD (MMBN_Z - 1)   /* the map has this many blank pixels before its first row and column: where the first windows start */
@@ -5113,7 +5131,7 @@ typedef struct {
 } MmbnMap;
 static MmbnMap mmbnMap;
 static pthread_t mmbnThread;
-static volatile bool mmbnBusy, mmbnStop;
+static WorkHandoff mmbnWork;
 static uint8_t* mmbnJob; /* the state it starts from */
 static size_t mmbnJobSize;
 static char mmbnRom[1024];
@@ -5298,9 +5316,9 @@ static void* mmbn_worker(void* arg) {
 	if (why) goto out;
 	/* the backdrop: a layer with nothing transparent */
 	unsigned layers = 0;
-	for (int L = 2; L <= 3 && !mmbnStop; ++L) {
+	for (int L = 2; L <= 3 && !work_stopping(&mmbnWork); ++L) {
 		long clear = 0, drawn = 0;
-		for (int k = 0; k < 9 && !mmbnStop; ++k) {
+		for (int k = 0; k < 9 && !work_stopping(&mmbnWork); ++k) {
 			if (!mmbn_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
 				if ((emu_fb(e)[i] & 0xFFFFFF) == magenta) ++clear;
@@ -5309,12 +5327,12 @@ static void* mmbn_worker(void* arg) {
 		}
 		if (drawn && clear) layers |= 1u << L;
 	}
-	if (!layers && !mmbnStop && (why = "nothing drawn")) goto out;
+	if (!layers && !work_stopping(&mmbnWork) && (why = "nothing drawn")) goto out;
 	/* the screens, 8 pixels overlapping; the second pass a little way off
 	 * from where the first left something out */
-	for (int pass = 0; pass < 2 && !mmbnStop; ++pass)
-		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !mmbnStop; ty0 += GBA_H - 8)
-			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !mmbnStop; tx0 += GBA_W - 8) {
+	for (int pass = 0; pass < 2 && !work_stopping(&mmbnWork); ++pass)
+		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !work_stopping(&mmbnWork); ty0 += GBA_H - 8)
+			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !work_stopping(&mmbnWork); tx0 += GBA_W - 8) {
 				int tx = tx0 < X0 + W - GBA_W / 2 ? tx0 : X0 + W - GBA_W / 2, ty = ty0 < Y0 + H - GBA_H / 2 ? ty0 : Y0 + H - GBA_H / 2;
 				if (pass) {
 					bool need = false;
@@ -5343,7 +5361,7 @@ static void* mmbn_worker(void* arg) {
 				}
 			}
 	emu_layers(e, 0x1F);
-	if (!mmbnStop) {
+	if (!work_stopping(&mmbnWork)) {
 		/* the area's edges: its last paths and panels */
 		m->ex0 = W, m->ey0 = H, m->ex1 = m->ey1 = 0;
 		for (int y = 0; y < H; ++y)
@@ -5370,7 +5388,7 @@ out:
 		/* (always logged: why the second screen keeps the logo on the net) */
 		fprintf(stderr, "%s: area %04X not mapped: %s\n", N->title, m->area, why);
 	}
-	mmbnBusy = false;
+	work_publish(&mmbnWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
 
@@ -5378,7 +5396,7 @@ out:
  * camera (MMBN-6); a new area's map made beside the game */
 static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 	static uint32_t out[GBA_W * GBA_H];
-	const MmbnNet* N = mmbnN = mmbn_net(live);
+	const MmbnNet* N = mmbn_net(live); /* (mmbnN, the worker's, set as it starts) */
 	uint8_t st = emu_read8(live, N->state);
 	uint16_t area = emu_read16(live, N->area);
 	if ((st != 4 && st != 0x18) || !mmbn_area_net(area)) return NULL;
@@ -5390,19 +5408,24 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 	else if (st == 4 && !emu_read8(live, N->fading)) ++settledFor;
 	else settledFor = 0;
 	MmbnMap* m = &mmbnMap;
+	/* (m's area, size and px are this thread's; its pixels, edges and flags the
+	 * worker's until it has published) */
+	bool busy = work_busy(&mmbnWork);
 	if (m->px && m->area != area) {
 		/* another area: its map dropped (called off first if still being made) */
-		if (mmbnBusy) {
-			mmbnStop = true;
+		if (busy) {
+			work_stop(&mmbnWork);
 			return NULL;
 		}
 		if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+		work_reset(&mmbnWork);
 		free(m->px);
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
-		if (st != 4 || settledFor < 30 || mmbnBusy) return NULL;
+		if (st != 4 || settledFor < 30 || busy) return NULL;
 		if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+		work_reset(&mmbnWork);
 		int tw = emu_read8(live, N->bgdm), th = emu_read8(live, N->bgdm + 1);
 		if (tw < 30 || th < 20) return NULL;
 		m->area = area;
@@ -5419,18 +5442,21 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 			return NULL;
 		}
 		snprintf(mmbnRom, sizeof(mmbnRom), "%s", rom);
-		mmbnStop = false;
-		mmbnBusy = true;
+		mmbnN = N;
+		work_begin(&mmbnWork);
 		/* in exact runs (the tests), and with no threads, made here */
 		if (emu_sync_work() || pthread_create(&mmbnThread, NULL, mmbn_worker, NULL)) mmbnThread = 0, mmbn_worker(NULL);
 	}
+	/* (the logo meanwhile: it's quick) */
+	if (work_busy(&mmbnWork)) return NULL;
 	if (m->failed && m->early) {
 		/* again in a second, for at most ten seconds */
 		static uint16_t earlyArea;
 		static int early;
 		if (earlyArea != area) earlyArea = area, early = 0;
-		if (!mmbnBusy && ++early <= 10) {
+		if (++early <= 10) {
 			if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+			work_reset(&mmbnWork);
 			free(m->px);
 			memset(m, 0, sizeof(*m));
 			settledFor = -30;
@@ -5476,7 +5502,7 @@ static void bgd_live_end(void);
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
 void profile_live_end(void) {
-	mmbnStop = true;
+	work_stop(&mmbnWork);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
 	free(mmbnJob);
@@ -5484,7 +5510,7 @@ void profile_live_end(void) {
 	mmbnJobSize = 0;
 	free(mmbnMap.px);
 	memset(&mmbnMap, 0, sizeof(mmbnMap));
-	mmbnBusy = false;
+	work_reset(&mmbnWork);
 	for (int i = 0; i < SCRATCH_N; ++i) free(scratch[i].p);
 	memset(scratch, 0, sizeof(scratch));
 	bgd_live_end();
@@ -5930,9 +5956,31 @@ static void mmbn4_magenta(Emu* e) {
 static bool mmbn4_is_magenta(uint32_t c) {
 	return (c & 0xFF) >= 0xF0 && ((c >> 8) & 0xFF) < 0x10 && ((c >> 16) & 0xFF) >= 0xF0;
 }
+/* a frame drawn with the backdrop magenta: Lan's homepage animates its
+ * colours, and on one frame in 30 (Blue Moon's) the game puts its own back
+ * before the frame is drawn (MegaMan's head came out as a block of its blue).
+ * Told by the palette after the frame holding the game's own colour (not our
+ * magenta, nor it faded by a fade) and the frame showing that colour; the
+ * palette alone can't tell, as Red Sun's homepage puts its colour back after
+ * every frame is drawn. Then again, a few times at most */
+static bool mmbn4_frame_magenta(Emu* e) {
+	for (int k = 0; k < 4; ++k) {
+		mmbn4_magenta(e);
+		emu_frame(e, 0);
+		uint16_t v = emu_read16(e, 0x05000000);
+		uint32_t r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+		if (!g && r == b) return true; /* (magenta, or it faded) */
+		uint32_t own = (r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16;
+		bool theirs = false;
+		for (int i = 0; i < GBA_W * GBA_H && !theirs; ++i) theirs = (emu_fb(e)[i] & 0xFFFFFF) == own;
+		if (!theirs) return true;
+	}
+	return false;
+}
+
 static MmbnMap mmbn4Map;
 static pthread_t mmbn4Thread;
-static volatile bool mmbn4Busy, mmbn4Stop;
+static WorkHandoff mmbn4Work;
 static uint8_t* mmbn4Job;
 static size_t mmbn4JobSize;
 static char mmbn4Rom[1024];
@@ -5965,21 +6013,24 @@ static bool mmbn4_look(Emu* e, uint16_t area, uint32_t pos, int cx, int cy, unsi
 	emu_layers(e, layers); /* (layers take effect as a state's registers load) */
 	mmbn4_set_down(e, pos, cx, cy);
 	for (int f = 0; f < MMBN_SETTLE; ++f) emu_frame_blind(e, 0);
-	mmbn4_magenta(e);
-	emu_frame(e, 0);
+	bool clear = mmbn4_frame_magenta(e);
 	*camx = (int16_t) emu_read16(e, MMBN4_CAM + 4), *camy = (int16_t) emu_read16(e, MMBN4_CAM + 6);
-	return mmbn4_walking(e, area);
+	return clear && mmbn4_walking(e, area);
 }
 /* his head, facing the camera, set down in a corner of the area (as mmbn_head) */
 static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	m->headW = m->headH = 0;
 	emu_layers(e, 0x10);
 	mmbn4_set_down(e, pos, m->x0 + 40, m->y0 + 60); /* (a corner: nothing else there) */
+	/* (first the end of his arrival: just after a warp he's still the cyan
+	 * shape he arrives as, and doesn't turn; about 90 frames. His state, 27
+	 * bytes before his position, is 0x14 till then) */
+	for (int f = 0; f < 150 && emu_read8(e, pos - 0x1B) == 0x14; ++f) emu_frame_blind(e, 0);
 	for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
 	for (int f = 0; f < 20; ++f) emu_frame_blind(e, 0);
-	mmbn4_magenta(e);
-	emu_frame(e, 0);
+	bool clear = mmbn4_frame_magenta(e);
 	emu_layers(e, 0x1F);
+	if (!clear) return;
 	if (!mmbn4_walking(e, area)) return;
 	int x = (int32_t) emu_read32(e, pos) >> 16, y = (int32_t) emu_read32(e, pos + 4) >> 16;
 	int camx = (int16_t) emu_read16(e, MMBN4_CAM + 4), camy = (int16_t) emu_read16(e, MMBN4_CAM + 6);
@@ -6010,6 +6061,31 @@ static void mmbn4_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 		}
 	m->headW = 24, m->headH = h, m->headDown = fy - top;
 }
+/* a screen's worth of the map around (tx, ty) with something never seen in it.
+ * spots: also where to stand to see the parts cut off, that is drawn pixels
+ * (a path) beside never-seen ones, up to n of them a little apart (the empty
+ * backdrop round the area's edges gives none); their number */
+static int mmbn4_unseen(const MmbnMap* m, int tx, int ty, int (*spots)[2], int n) {
+	int found = 0;
+	bool any = false;
+	for (int y = ty - GBA_H / 2; y < ty + GBA_H / 2; y += 4)
+		for (int x = tx - GBA_W / 2; x < tx + GBA_W / 2; x += 4) {
+			int px = x - m->x0, py = y - m->y0;
+			if (px < 0 || py < 0 || px >= m->w || py >= m->h || m->px[(size_t) py * m->w + px]) continue;
+			any = true;
+			for (int d = 0; d < 4 && found < n; ++d) {
+				int nx = px + (d == 0 ? 4 : d == 1 ? -4 : 0), ny = py + (d == 2 ? 4 : d == 3 ? -4 : 0);
+				if (nx < 0 || ny < 0 || nx >= m->w || ny >= m->h || m->px[(size_t) ny * m->w + nx] >> 24 != 0xFF) continue;
+				/* (further onto the path where it goes on: its edge may not be walkable) */
+				int fx = px + (nx - px) * 6, fy = py + (ny - py) * 6;
+				if (fx >= 0 && fy >= 0 && fx < m->w && fy < m->h && m->px[(size_t) fy * m->w + fx] >> 24 == 0xFF) nx = fx, ny = fy;
+				bool near = false;
+				for (int k = 0; k < found && !near; ++k) near = abs(spots[k][0] - (nx + m->x0)) < 48 && abs(spots[k][1] - (ny + m->y0)) < 32;
+				if (!near) spots[found][0] = nx + m->x0, spots[found][1] = ny + m->y0, ++found;
+			}
+		}
+	return n ? found : any;
+}
 static void* mmbn4_worker(void* arg) {
 	(void) arg;
 	Emu* e = &mmbn4Emu;
@@ -6027,6 +6103,21 @@ static void* mmbn4_worker(void* arg) {
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, MMBN4_CAM + 0x10);
 	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	/* (arriving on a link pad, the camera stays put till his arrival is over,
+	 * about 70 frames: his state, 27 bytes before his position, 0x14 till
+	 * then (4 walking, 0 standing), and the camera free a few frames after.
+	 * The copy plays it out first and starts every look from there, rather
+	 * than failing "the camera isn't following him yet" and trying again a
+	 * second later, twice or more: MegaMan's status, not the map, for
+	 * seconds on the device. 0x14 is also stepping onto a pad to leave: then
+	 * the area changes, and the moment is kept as it was) */
+	if (emu_read8(e, pos - 0x1B) == 0x14) {
+		for (int f = 0; f < 150 && emu_read8(e, pos - 0x1B) == 0x14; ++f) emu_frame_blind(e, 0);
+		for (int f = 0; f < 10; ++f) emu_frame_blind(e, 0);
+		if (mmbn4_walking(e, area) && emu_read32(e, MMBN4_CAM + 0x10) == pos) {
+			if (!emu_state_save(e, mmbn4Job) && (why = "the game's moment didn't save")) goto out;
+		} else if (!emu_state_load(e, mmbn4Job) && (why = "the game's moment didn't load")) goto out;
+	}
 	int W = m->w, H = m->h, X0 = m->x0, Y0 = m->y0, cx, cy;
 	if (!mmbn4_look(e, area, pos, X0 + W / 2, Y0 + H / 2, 0, &cx, &cy) && (why = "he can't be set down")) goto out;
 	if ((cx < X0 + W / 2 - 16 || cx > X0 + W / 2 + 16 || cy < Y0 + H / 2 - 16 || cy > Y0 + H / 2 + 16) &&
@@ -6036,9 +6127,9 @@ static void* mmbn4_worker(void* arg) {
 	/* the paths (BG1) and raised floors (BG2): a layer drawn somewhere and
 	 * not everywhere (a layer with nothing transparent is a backdrop) */
 	unsigned layers = 0;
-	for (int L = 1; L <= 2 && !mmbn4Stop; ++L) {
+	for (int L = 1; L <= 2 && !work_stopping(&mmbn4Work); ++L) {
 		long clear = 0, drawn = 0;
-		for (int k = 0; k < 9 && !mmbn4Stop; ++k) {
+		for (int k = 0; k < 9 && !work_stopping(&mmbn4Work); ++k) {
 			if (!mmbn4_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
 				if (mmbn4_is_magenta(emu_fb(e)[i])) ++clear;
@@ -6047,33 +6138,47 @@ static void* mmbn4_worker(void* arg) {
 		}
 		if (drawn && clear) layers |= 1u << L;
 	}
-	if (!layers && !mmbn4Stop && (why = "nothing drawn")) goto out;
-	for (int pass = 0; pass < 2 && !mmbn4Stop; ++pass)
-		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !mmbn4Stop; ty0 += GBA_H - 8)
-			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !mmbn4Stop; tx0 += GBA_W - 8) {
+	if (!layers && !work_stopping(&mmbn4Work) && (why = "nothing drawn")) goto out;
+	/* a second pass over the screens with something never seen: set down a
+	 * little way off. The game puts him back where he stood when a spot isn't
+	 * free (off the paths, or a Navi there: it varies with the moment), so a
+	 * screen can be missed from both (arriving back in ACDC Area from Lan's
+	 * homepage left paths cut off, a third of it black); then on the path
+	 * beside each part still cut off, a few at most */
+	enum { MMBN4_SPOTS = 6 };
+	for (int pass = 0; pass < 2 && !work_stopping(&mmbn4Work); ++pass)
+		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !work_stopping(&mmbn4Work); ty0 += GBA_H - 8)
+			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !work_stopping(&mmbn4Work); tx0 += GBA_W - 8) {
 				int tx = tx0 < X0 + W - GBA_W / 2 ? tx0 : X0 + W - GBA_W / 2, ty = ty0 < Y0 + H - GBA_H / 2 ? ty0 : Y0 + H - GBA_H / 2;
-				if (pass) {
-					bool need = false;
-					for (int y = ty - GBA_H / 2; y < ty + GBA_H / 2 && !need; y += 4)
-						for (int x = tx - GBA_W / 2; x < tx + GBA_W / 2 && !need; x += 4)
-							need = x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H && !m->px[(size_t) (y - Y0) * W + x - X0];
-					if (!need) continue;
-					tx += 24, ty += 16;
-				}
-				if (!mmbn4_look(e, area, pos, tx, ty, layers, &cx, &cy)) continue;
-				for (int sy = 0; sy < GBA_H; ++sy) {
-					int py = cy - GBA_H / 2 + sy - Y0;
-					if (py < 0 || py >= H) continue;
-					for (int sx = 0; sx < GBA_W; ++sx) {
-						int qx = cx - GBA_W / 2 + sx - X0;
-						if (qx < 0 || qx >= W) continue;
-						uint32_t c = emu_fb(e)[sy * GBA_W + sx] & 0xFFFFFF;
-						m->px[(size_t) py * W + qx] = mmbn4_is_magenta(c) ? 0xFE000000 : c | 0xFF000000;
-					}
+				int spots[MMBN4_SPOTS][2], nSpots = 0, next = 0, rounds = 0;
+				for (int t = 0; !work_stopping(&mmbn4Work); ++t) {
+					int lx = tx, ly = ty;
+					if (pass && t == 0) {
+						if (!mmbn4_unseen(m, tx, ty, NULL, 0)) break;
+						lx += 24, ly += 16;
+					} else if (pass) {
+						if (next == nSpots) {
+							/* (again from what's still cut off: two rounds at most) */
+							if (++rounds > 2 || !(nSpots = mmbn4_unseen(m, tx, ty, spots, MMBN4_SPOTS))) break;
+							next = 0;
+						}
+						lx = spots[next][0], ly = spots[next][1], ++next;
+					} else if (t) break;
+					if (mmbn4_look(e, area, pos, lx, ly, layers, &cx, &cy))
+						for (int sy = 0; sy < GBA_H; ++sy) {
+							int py = cy - GBA_H / 2 + sy - Y0;
+							if (py < 0 || py >= H) continue;
+							for (int sx = 0; sx < GBA_W; ++sx) {
+								int qx = cx - GBA_W / 2 + sx - X0;
+								if (qx < 0 || qx >= W) continue;
+								uint32_t c = emu_fb(e)[sy * GBA_W + sx] & 0xFFFFFF;
+								m->px[(size_t) py * W + qx] = mmbn4_is_magenta(c) ? 0xFE000000 : c | 0xFF000000;
+							}
+						}
 				}
 			}
 	emu_layers(e, 0x1F);
-	if (!mmbn4Stop) {
+	if (!work_stopping(&mmbn4Work)) {
 		m->ex0 = W, m->ey0 = H, m->ex1 = m->ey1 = 0;
 		for (int y = 0; y < H; ++y)
 			for (int x = 0; x < W; ++x)
@@ -6096,7 +6201,7 @@ out:
 		m->done = m->failed = true;
 		fprintf(stderr, "Mega Man Battle Network 4: area %04X not mapped: %s\n", m->area, why);
 	}
-	mmbn4Busy = false;
+	work_publish(&mmbn4Work, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
 /* the live game's map of its area on the net (MMBN4-6), as mmbn_live_view */
@@ -6111,18 +6216,22 @@ static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 	else if (st == 4) ++settledFor;
 	else settledFor = 0;
 	MmbnMap* m = &mmbn4Map;
+	/* (as mmbn_live_view: the pixels, edges and flags read only once published) */
+	bool busy = work_busy(&mmbn4Work);
 	if (m->px && m->area != area) {
-		if (mmbn4Busy) {
-			mmbn4Stop = true;
+		if (busy) {
+			work_stop(&mmbn4Work);
 			return NULL;
 		}
 		if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+		work_reset(&mmbn4Work);
 		free(m->px);
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
-		if (st != 4 || settledFor < 30 || mmbn4Busy) return NULL;
+		if (st != 4 || settledFor < 30 || busy) return NULL;
 		if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+		work_reset(&mmbn4Work);
 		/* the area: the camera's bounds, and half a screen round them */
 		int bx0 = (int32_t) emu_read32(live, MMBN4_CAM + 0x14) >> 16, bx1 = (int32_t) emu_read32(live, MMBN4_CAM + 0x18) >> 16;
 		int by1 = (int32_t) emu_read32(live, MMBN4_CAM + 0x1C) >> 16, by0 = (int32_t) emu_read32(live, MMBN4_CAM + 0x20) >> 16;
@@ -6142,16 +6251,17 @@ static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 			return NULL;
 		}
 		snprintf(mmbn4Rom, sizeof(mmbn4Rom), "%s", rom);
-		mmbn4Stop = false;
-		mmbn4Busy = true;
+		work_begin(&mmbn4Work);
 		if (emu_sync_work() || pthread_create(&mmbn4Thread, NULL, mmbn4_worker, NULL)) mmbn4Thread = 0, mmbn4_worker(NULL);
 	}
+	if (work_busy(&mmbn4Work)) return NULL;
 	if (m->failed && m->early) {
 		static uint16_t earlyArea;
 		static int early;
 		if (earlyArea != area) earlyArea = area, early = 0;
-		if (!mmbn4Busy && ++early <= 10) {
+		if (++early <= 10) {
 			if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+			work_reset(&mmbn4Work);
 			free(m->px);
 			memset(m, 0, sizeof(*m));
 			settledFor = -30;
@@ -8708,7 +8818,7 @@ typedef struct {
 } BgdMap;
 static BgdMap bgdMap;
 static pthread_t bgdThread;
-static volatile bool bgdBusy, bgdStop;
+static WorkHandoff bgdWork;
 static uint8_t* bgdJob;
 static size_t bgdJobSize;
 static char bgdRom[1024];
@@ -8719,7 +8829,7 @@ static bool bgdEmuOpen;
  * hero's health kept at hp); false if it stops short */
 static bool bgd_go(Emu* e, int x, int y, uint16_t hp) {
 	int stuck = 0, lx = (int32_t) emu_read32(e, BGD_CAMX), ly = (int32_t) emu_read32(e, BGD_CAMY);
-	for (int f = 0; f < 4000 && !bgdStop; ++f) {
+	for (int f = 0; f < 4000 && !work_stopping(&bgdWork); ++f) {
 		int cx = (int32_t) emu_read32(e, BGD_CAMX), cy = (int32_t) emu_read32(e, BGD_CAMY);
 		if (cx == x && cy == y) return true;
 		if (cx != lx || cy != ly) stuck = 0;
@@ -8803,10 +8913,10 @@ static void* bgd_worker(void* arg) {
 	st = malloc(emu_state_size(e));
 	if (!st && (why = "out of memory")) goto out;
 	/* a screen at a time, row by row, each row the other way */
-	for (int y = m->y0, row = 0; !bgdStop; y += GBA_H, ++row) {
+	for (int y = m->y0, row = 0; !work_stopping(&bgdWork); y += GBA_H, ++row) {
 		if (y > Y1) y = Y1;
 		int n = (X1 - m->x0 + GBA_W - 1) / GBA_W + 1;
-		for (int k = 0; k < n && !bgdStop; ++k) {
+		for (int k = 0; k < n && !work_stopping(&bgdWork); ++k) {
 			int x = m->x0 + (row & 1 ? n - 1 - k : k) * GBA_W;
 			if (x > X1) x = X1;
 			if (!bgd_go(e, x, y, hp)) {
@@ -8833,8 +8943,8 @@ static void* bgd_worker(void* arg) {
 		}
 		if (y == Y1) break;
 	}
-	if (!stops && !bgdStop && (why = "the camera wouldn't move")) goto out;
-	if (!bgdStop) {
+	if (!stops && !work_stopping(&bgdWork) && (why = "the camera wouldn't move")) goto out;
+	if (!work_stopping(&bgdWork)) {
 		/* the area's edges: its last drawn pixels (the rest is black) */
 		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
 		for (int y = 0; y < m->h; ++y)
@@ -8860,14 +8970,14 @@ out:
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
 		fprintf(stderr, "Baldur's Gate: Dark Alliance: area not mapped: %s\n", why);
 	}
-	bgdBusy = false;
+	work_publish(&bgdWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
 
 /* The game's over: as MMBN's (profile_live_end). Kept, the copy held about 19 MiB of the heap and the ROM, and no
  * 32 MiB game could start after Baldur's Gate in the same run (2026-11-25). */
 static void bgd_live_end(void) {
-	bgdStop = true;
+	work_stop(&bgdWork);
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
 	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
 	free(bgdJob);
@@ -8875,17 +8985,18 @@ static void bgd_live_end(void) {
 	bgdJobSize = 0;
 	free(bgdMap.px);
 	memset(&bgdMap, 0, sizeof(bgdMap));
-	bgdBusy = false;
+	work_reset(&bgdWork);
 }
 
 /* the map dropped (called off first if it's still being made: false until it's stopped) */
 static bool bgd_drop(void) {
 	BgdMap* m = &bgdMap;
-	if (bgdBusy) {
-		bgdStop = true;
+	if (work_busy(&bgdWork)) {
+		work_stop(&bgdWork);
 		return false;
 	}
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
+	work_reset(&bgdWork);
 	free(m->px);
 	memset(m, 0, sizeof(*m));
 	return true;
@@ -8978,12 +9089,14 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 	bool shown = bgd_area_shown(live);
 	if (key != settledKey) settledKey = key, settledFor = 0;
 	else if (shown) ++settledFor;
-	if ((m->px || bgdBusy) && m->key != key && key) {
+	bool busy = work_busy(&bgdWork);
+	if ((m->px || busy) && m->key != key && key) {
 		if (!bgd_drop()) return NULL;
 	}
 	if (!m->px) {
-		if (!key || settledFor < BGD_SETTLE || !shown || bgdBusy) return NULL;
+		if (!key || settledFor < BGD_SETTLE || !shown || busy) return NULL;
 		if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
+		work_reset(&bgdWork);
 		uint32_t h;
 		int x0, y0, x1, y1;
 		if (!bgd_level(live, &h, &x0, &y0, &x1, &y1)) return NULL;
@@ -9001,12 +9114,16 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 			return NULL;
 		}
 		snprintf(bgdRom, sizeof(bgdRom), "%s", rom);
-		bgdStop = false;
-		bgdBusy = true;
+		work_begin(&bgdWork);
 		/* in exact runs (the tests), and with no threads, made here */
 		if (emu_sync_work() || pthread_create(&bgdThread, NULL, bgd_worker, NULL)) bgdThread = 0, bgd_worker(NULL);
 	}
-	if (!__atomic_load_n(&m->done, __ATOMIC_ACQUIRE) || m->failed) return NULL; /* (the logo meanwhile) */
+	/* (the logo meanwhile; the map's pixels and flags read once published) */
+	if (work_busy(&bgdWork) || m->failed || !m->done) return NULL;
+	/* a quarter of the size: each pixel the mean of 4x4 of the picture's,
+	 * centred on his feet, kept within the area's edges; an area smaller
+	 * than the screen in its middle */
+	enum { Z = BGD_Z };
 	int camx = (int32_t) emu_read32(live, BGD_HEROX) / 256 - m->x0, camy = (int32_t) emu_read32(live, BGD_HEROY) / 256 - m->y0;
 	bgd_compose(m, camx, camy, bgd_x(live), out);
 	return out;
@@ -11406,7 +11523,8 @@ static char mplRom[1024];
 static uint8_t* mplJob;
 static size_t mplJobSize;
 static pthread_t mplThread;
-static volatile bool mplBusy, mplDone, mplPaused;
+static WorkHandoff mplWork; /* WORK_READY: mplPaused and mplOam are the copy's */
+static bool mplPaused;
 static uint16_t mplOam[512];
 
 /* the pause's words: 16x16 priority-1 sprites in the middle of the screen */
@@ -11436,8 +11554,7 @@ static void* mpl_worker(void* arg) {
 		paused = mpl_middle(mplOam) >= mpl_middle(before) + 4;
 	}
 	mplPaused = paused;
-	mplDone = true;
-	mplBusy = false;
+	work_publish(&mplWork, WORK_READY);
 	return NULL;
 }
 
@@ -11462,9 +11579,9 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	static bool have, placing;
 	static uint32_t key, retry;
 	static uint16_t pause[512];
-	if (mplDone && !mplBusy) {
+	if (work_state(&mplWork) == WORK_READY) {
 		if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
-		mplDone = false;
+		work_reset(&mplWork);
 		if (mplPaused && on) memcpy(pause, mplOam, sizeof(pause)), have = true;
 		else retry = 60; /* (START ignored then: a ball being launched) */
 	}
@@ -11481,18 +11598,18 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	k = k * 31 + (uint32_t) mpl_digits(emu_read32(live, 0x0300000C));
 	k = k * 31 + emu_read32(live, 0x03000014);
 	if (retry && --retry == 0) key = 0;
-	if (k != key && !mplBusy && !mplDone) {
+	if (k != key && work_state(&mplWork) == WORK_IDLE) {
 		size_t sz = emu_state_size(live);
 		if (sz > mplJobSize) free(mplJob), mplJob = malloc(sz), mplJobSize = mplJob ? sz : 0;
 		if (mplJob && emu_state_save(live, mplJob)) {
 			key = k;
 			snprintf(mplRom, sizeof(mplRom), "%s", rom);
-			mplBusy = true;
+			work_begin(&mplWork);
 			/* in exact runs (the tests), and with no threads, done here */
 			if (emu_sync_work() || pthread_create(&mplThread, NULL, mpl_worker, NULL)) {
 				mplThread = 0, mpl_worker(NULL);
-				if (mplDone) {
-					mplDone = false;
+				if (work_state(&mplWork) == WORK_READY) {
+					work_reset(&mplWork);
 					if (mplPaused) memcpy(pause, mplOam, sizeof(pause)), have = true;
 					else retry = 60;
 				}
@@ -11517,11 +11634,70 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	placing = true;
 }
 
+void profiles_shutdown(void) {
+	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&bgdWork);
+	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+	if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
+	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
+	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
+	if (mmbn4EmuOpen) emu_close(&mmbn4Emu), mmbn4EmuOpen = false;
+	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
+	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
+	free(mmbnMap.px);
+	memset(&mmbnMap, 0, sizeof(mmbnMap));
+	free(mmbnJob), mmbnJob = NULL, mmbnJobSize = 0;
+	free(mmbn4Map.px);
+	memset(&mmbn4Map, 0, sizeof(mmbn4Map));
+	free(mmbn4Job), mmbn4Job = NULL, mmbn4JobSize = 0;
+	free(bgdMap.px);
+	memset(&bgdMap, 0, sizeof(bgdMap));
+	free(bgdJob), bgdJob = NULL, bgdJobSize = 0;
+	free(mplJob), mplJob = NULL, mplJobSize = 0;
+	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&bgdWork), work_reset(&mplWork);
+	mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
+}
+
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
  * lettering runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it
  * (PP-16). A recipe of its own, so the game list makes it as the game does. */
 static const LogoFor ppLogos[] = {
 	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
+};
+
+/* Kurukuru Kururin's still backgrounds (hud.bgLive): each world's own block, the pattern that covers most of what is
+ * seen of its scenery over the whole course. Most are tile sheets: w x h tiles from f, rows 0x20 apart, as the game
+ * keeps them */
+#define SHEET_ROW4(f) (f), (f) + 1, (f) + 2, (f) + 3
+#define SHEET_ROW8(f) SHEET_ROW4(f), SHEET_ROW4((f) + 4)
+#define SHEET4X4(f) SHEET_ROW4(f), SHEET_ROW4((f) + 0x20), SHEET_ROW4((f) + 0x40), SHEET_ROW4((f) + 0x60)
+#define SHEET8X8(f)                                                                                                            \
+	SHEET_ROW8(f), SHEET_ROW8((f) + 0x20), SHEET_ROW8((f) + 0x40), SHEET_ROW8((f) + 0x60), SHEET_ROW8((f) + 0x80),           \
+	    SHEET_ROW8((f) + 0xA0), SHEET_ROW8((f) + 0xC0), SHEET_ROW8((f) + 0xE0)
+static const uint16_t sheet8x8_1008[] = { SHEET8X8(0x1008) }, sheet4x4_1380[] = { SHEET4X4(0x1380) },
+                      sheet4x4_A19C[] = { SHEET4X4(0xA19C) }, sheet8x8_A118[] = { SHEET8X8(0xA118) };
+static const uint16_t kkkSparkles[] = { 0x10AD, 0x10AE, 0x10CD, 0x10CE };
+/* their colours, which the game twinkles, as the level first shows them */
+static const uint16_t kkkSparkleColours[] = { 0x3806, 0x1887, 0x154D, 0x0E33, 0x0719, 0x03FF, 0x240A, 0x3092,
+	                                          0x3D1A, 0x51BC, 0x667F, 0x3085, 0x38E5, 0x4165, 0x5226, 0x66E7 };
+/* by world, 0x03004420 (1-10; 0x03004421 the level, 0-2); Training and Challenge: the block found as the level opens */
+static const StillArea kkkStill[] = {
+	/* Ghost Castle: the red lattice, the floor's, seen over BG3's bricks */
+	{ { 0x03004420, 0xFF, 10, 1 }, { .layers = 1u << 2, .w = 4, .h = 4, .blk = sheet4x4_A19C } },
+	/* Cloud Land: the floor's cloud scales (its clouds are objects) */
+	{ { 0x03004420, 0xFF, 6, 1 }, { .layers = 1u << 2, .w = 8, .h = 8, .blk = sheet8x8_A118 } },
+	{ { 0x03004420, 0xFFFF, 0x0007, 2 }, { .layers = 1u << 2, .w = 8, .h = 8, .blk = sheet8x8_A118 } }, /* Star Land 1: the floor's lattice */
+	/* Star Land 2 and 3: their sparkles */
+	{ { 0x03004420, 0xFFFF, 0x0107, 2, true, 0x0207 },
+	  { .layers = 1u << 3, .w = 2, .h = 2, .blk = kkkSparkles, .colourBank = 1, .colours = kkkSparkleColours } },
+	{ { 0x03004420, 0xFF, 2, 1 }, { .layers = 1u << 3, .w = 4, .h = 4, .blk = sheet4x4_1380 } }, /* Ocean */
+	{ { 0x03004420, 0xFF, 1, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Grasslands */
+	{ { 0x03004420, 0xFF, 3, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Jungle */
+	{ { 0x03004420, 0xFF, 4, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Cake Land */
+	{ { 0x03004420, 0xFF, 5, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Cave */
+	{ { 0x03004420, 0xFF, 8, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Ice Land */
+	{ { 0x03004420, 0xFF, 9, 1 }, { .layers = 1u << 3, .w = 8, .h = 8, .blk = sheet8x8_1008 } }, /* Machine Land */
+	{ { 0 } },
 };
 
 static const MapProfile profiles[] = {
@@ -14859,6 +15035,38 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, painted into one picture with its gradient: a mask */
 		.logo = { .wait = 900, .mask = &logoMaskSAR },
 	},
+	{
+		/* Kurukuru Kururin (docs/games/kurukuru-kururin.md) */
+		.codes = { "AKRP" },
+		.title = "Kurukuru Kururin",
+		.logoOnly = true,
+		/* BG1 and the stick (a sprite, level 196 frames after START), without the TM */
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 196 } }, .layers = 0x12, .maxY = 125,
+		          .holes = { { 218, 98, 235, 110 } } },
+		.hud = {
+			/* 0x02000000 holds the course's size (height << 16 | width, in tiles: 0x00400080, up to 0x01000080 in
+			 * Machine Land 3 and Ghost Castle 2) in any level, a pointer outside; DISPCNT changes when a heart is lost */
+			.on = { { 0x02000000, 0xFFFFFFFF, 0x00010000, 4, true, 0x01FFFFFF, true },
+			        /* the scene: 0x18 playing (also paused, in See Map), 0x24 the results, which keep the course loaded */
+			        { 0x0203E000, 0xFF, 0x18, 1 } },
+			/* the record, the time, the hearts and the face, and the burst behind the face as a heart is lost; not the
+			 * pause menu's or See Map's (tiles 909 up) */
+			.objs = { { 0, 8, 80, 24, 0, 200, 0, 1u << 14 },
+			          { 0, 0, 80, 44, 0, 200, -1, 1u << 7 },
+			          { 0, 60, 44, 112, 0, 200, -1, 1u << 7 },
+			          { 0, 112, 20, 136, 90, 90, -1, 1u << 2 },
+			          { -8, 104, 24, 136, 110, 110, 1, 1u << 3, 0, 1u << 2 } },
+			/* the time block at the top right, 8 pixels in as at the left */
+			.moves = { { 0, 0, 100, 50, 'R', 231 } },
+			.logoBelow = true,
+			.logoScale = { 3, 4 },
+			/* BG3, the scenery of every world, dimmed behind the HUD: one block of its pattern laid still, each world's
+			 * own (kkkStill); Training and Challenge: the block found as the level opens */
+			.bgLive = { .layers = 1u << 3, .dim = 22, .fadeIn = 12, .fadeOut = 12, .picks = kkkStill },
+			/* the flag is exact: the logo is back as the exit's iris starts, not 20 frames on */
+			.goneAfter = 4,
+		},
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -15516,6 +15724,14 @@ static void dkks_jpn(MapProfile* p) {
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	dkks_moved(p, -0x400C, -0x2C60, 0x087B3000);
 }
+/* Kurukuru Kururin in Japan: Europe's RAM, sprites and courses; its lettering is one line of hiragana, the TM higher
+ * and further left */
+static void kkk_jpn(MapProfile* p) {
+	p->logo.holes[0].x0 = 214;
+	p->logo.holes[0].y0 = 93;
+	p->logo.holes[0].x1 = 230;
+	p->logo.holes[0].y1 = 105;
+}
 
 static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
@@ -15663,6 +15879,7 @@ static const Variant variants[] = {
 	{ "BPPP", "BPPE", 0x120, pp_eur },
 	{ "BBKP", "BBKE", 0, dkks_eur },
 	{ "BBKJ", "BBKE", 0, dkks_jpn },
+	{ "AKRJ", "AKRP", 0, kkk_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

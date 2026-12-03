@@ -2737,3 +2737,21 @@ msgstr "已允許：RAOfflineProxy 現在可以設定伺服器。隨時可以在
 
 msgid "Hardcore is off while a RetroAchievements proxy app is used"
 msgstr "使用 RetroAchievements 代理應用程式時，硬核模式關閉"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
+msgstr "遊戲像在 Game Boy Player 上一樣執行，為它而做的遊戲會震動：Mario & Luigi、Pokémon Pinball: Ruby & Sapphire、Super Mario Advance 4。Mario & Luigi 和 Super Mario Advance 4 也會用它們較暗的 Game Boy Player 顏色。從下次啟動遊戲時生效。"
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "Game Boy Player 在遊戲重新開始時生效。"
+
+msgid "Turn on Dual-Stack Display"
+msgstr "請開啟 Dual-Stack Display"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "除非為 GBA DS 開啟 Dual-Stack Display，否則 GammaOS 會在第二個螢幕上顯示它的 Control Center。請在 GammaOS 裡為 GBA DS 開啟它，然後重新啟動 GBA DS，就能使用兩個螢幕。"
+
+msgid "A: OK"
+msgstr "A：確定"

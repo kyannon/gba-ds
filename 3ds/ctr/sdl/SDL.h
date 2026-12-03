@@ -277,6 +277,10 @@ static inline Uint16 SDL_JoystickGetDeviceProduct(int index) { (void) index; ret
 SDL_JoystickGUID SDL_JoystickGetGUID(SDL_Joystick* j);
 void SDL_JoystickGetGUIDString(SDL_JoystickGUID guid, char* out, int n);
 SDL_JoystickID SDL_JoystickGetDeviceInstanceID(int index);
+SDL_JoystickID SDL_JoystickInstanceID(SDL_Joystick* j);
+/* (one thread reads the 3DS's buttons) */
+#define SDL_LockJoysticks() ((void) 0)
+#define SDL_UnlockJoysticks() ((void) 0)
 int SDL_JoystickNumButtons(SDL_Joystick* j);
 int SDL_JoystickNumAxes(SDL_Joystick* j);
 int SDL_JoystickNumHats(SDL_Joystick* j);
@@ -303,7 +307,9 @@ enum {
 	SDL_FINGERDOWN = 0x700, SDL_FINGERUP, SDL_FINGERMOTION,
 	SDL_RENDER_TARGETS_RESET = 0x2000, SDL_RENDER_DEVICE_RESET
 };
-enum { SDL_WINDOWEVENT_RESIZED = 5, SDL_WINDOWEVENT_SIZE_CHANGED = 6 };
+enum { SDL_WINDOWEVENT_SHOWN = 1, SDL_WINDOWEVENT_MOVED = 4, SDL_WINDOWEVENT_RESIZED = 5, SDL_WINDOWEVENT_SIZE_CHANGED = 6, SDL_WINDOWEVENT_ENTER = 10, SDL_WINDOWEVENT_LEAVE = 11 };
+/* (SDL's own numbers; the 3DS sends none of these) */
+enum { SDL_APP_TERMINATING = 0x101, SDL_APP_LOWMEMORY = 0x102, SDL_APP_DIDENTERBACKGROUND = 0x104, SDL_APP_WILLENTERFOREGROUND = 0x105 };
 typedef struct { SDL_Scancode scancode; SDL_Keycode sym; Uint16 mod; } SDL_Keysym;
 typedef union SDL_Event {
 	Uint32 type;

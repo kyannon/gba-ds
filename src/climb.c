@@ -1,6 +1,6 @@
 #include "climb.h"
 #include "emu.h"
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 #include "android.h"
 #endif
 
@@ -199,7 +199,7 @@ static bool climb_frames(void) {
 
 static void* worker(void* arg) {
 	(void) arg;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 	android_pin_worker_thread("climb copy");
 #endif
 	pthread_mutex_lock(&C.lock);
@@ -229,7 +229,7 @@ static int free_pic(void) {
 
 static void* worker_async(void* arg) {
 	(void) arg;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 	android_pin_worker_thread("climb copy");
 #endif
 	pthread_mutex_lock(&C.lock);

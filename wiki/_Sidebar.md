@@ -7,6 +7,7 @@
 - [[Install on Armada OS]]
 - [[Install on Android]]
 - [[Launching from Android frontends]]
+- [[RetroArch core]]
 - [Play in your browser](https://kyannon.github.io/gba-ds/)
 
 **Use**

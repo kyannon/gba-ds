@@ -1,7 +1,8 @@
 #include "logo.h"
+#include "trace.h"
 #include "emu.h"
 #include "profiles.h"
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 #include "android.h"
 #endif
 
@@ -335,6 +336,10 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			uint32_t c = fg[y * GBA_W + x];
 			bool clear = inMask ? !inMask[y * GBA_W + x] : c == back[y * GBA_W + x];
 			if (L->blackIsClear && (c & 0xFF) < 24 && ((c >> 8) & 0xFF) < 24 && ((c >> 16) & 0xFF) < 24) clear = true;
+			for (int h = 0; h < 2; ++h) {
+				const typeof(L->holes[0])* hb = &L->holes[h];
+				if (hb->x1 > hb->x0 && x >= hb->x0 && x <= hb->x1 && y >= hb->y0 && y <= hb->y1) clear = true;
+			}
 			if (!clear) opaque[y * GBA_W + x] = 1;
 		}
 	}
@@ -518,9 +523,17 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			free(inMask);
 			return false;
 		}
+		/* (the temporary file is this process's and this copy of the code's
+		 * own: two copies of a libretro core, RetroArch's run-ahead one, can
+		 * make the same logo at once; outPng only ever appears whole) */
 		char tmp[1100];
-		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
+#ifdef __wasi__
+		snprintf(tmp, sizeof(tmp), "%s.%lx.tmp", outPng, (unsigned long) (uintptr_t) &cancelAll);
+#else
+		snprintf(tmp, sizeof(tmp), "%s.%ld-%lx.tmp", outPng, (long) getpid(), (unsigned long) (uintptr_t) &cancelAll);
+#endif
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
+		if (!ok) unlink(tmp);
 		free(rgba);
 		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : "write failed");
 		if (ok) failed_mark(outPng, false);
@@ -537,6 +550,26 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 
 bool logo_extract(const char* romPath, const char* gameCode, const char* outPng) {
 	return extract(romPath, gameCode, outPng, NULL);
+}
+
+uint32_t logo_mod_crc(const char* code, uint32_t romCrc) {
+	const MapProfile* prof = profile_find(code);
+	return prof && !prof->logoPerRom && profile_known_mod(code, romCrc) ? romCrc : 0;
+}
+
+void logo_cache_path(const char* stateDir, const char* code, uint32_t romCrc, uint32_t fileCrc, char* out, size_t n) {
+	const MapProfile* prof = profile_find(code);
+	if (prof && prof->logoPerRom && fileCrc) {
+		snprintf(out, n, "%s/logos/%.4s-%08X.png", stateDir, code, fileCrc);
+		return;
+	}
+	uint32_t mod = logo_mod_crc(code, romCrc);
+	char key[16];
+	if (mod) snprintf(key, sizeof(key), "%.4s-%08X", code, mod);
+	else snprintf(key, sizeof(key), "%.4s", code);
+	const LogoSpec* spec = profile_logo_spec(prof, mod); /* (a known mod's own recipe, if it has one) */
+	if (spec && spec->rev) snprintf(out, n, "%s/logos/%s-r%d.png", stateDir, key, spec->rev);
+	else snprintf(out, n, "%s/logos/%s.png", stateDir, key);
 }
 
 /* ------------------------------------------------------------ queue */
@@ -611,7 +644,15 @@ static void run_job(Job* j) {
 	snprintf(current, sizeof(current), "%s", j->code);
 	cancelJob = false;
 	pthread_mutex_unlock(&qlock);
+	double tJob = trace_ms();
+	char jobCode[8];
+	snprintf(jobCode, sizeof(jobCode), "%.4s", j->code); /* (do_job frees the job when it is done) */
+	const bool jobUrgent = j->urgent;
 	bool done = do_job(j);
+	if (traceOn && done) {
+		trace("logo: %s extraction took %.0f ms%s", jobCode, trace_ms() - tJob, jobUrgent ? " (asked for by the game being played)" : "");
+		TRACE_ADD("logo.extract_ms", trace_ms() - tJob);
+	}
 	pthread_mutex_lock(&qlock);
 	current[0] = 0;
 	cancelJob = false;
@@ -630,11 +671,12 @@ static void run_job(Job* j) {
 
 static void* worker(void* arg) {
 	(void) arg;
+	trace_thread("gbads-logo");
 	/* background work: let the game (and its audio) have the CPU first */
 #ifndef __wasi__
 	setpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid), 19);
 #endif
-#ifdef __ANDROID__
+#if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
 	android_pin_worker_thread("logo extraction");
 #endif
 	onWorker = true;
@@ -843,5 +885,14 @@ void logo_shutdown(void) {
 	pthread_cond_signal(&qcond);
 	pthread_mutex_unlock(&qlock);
 	if (running) pthread_join(thread, NULL);
+	/* (as at the start: a libretro core's retro_init can follow, in the same
+	 * process, and ask again) */
+	pthread_mutex_lock(&qlock);
 	running = false;
+	stopping = false;
+	free(tried);
+	tried = NULL;
+	nTried = capTried = 0;
+	pthread_mutex_unlock(&qlock);
+	cancelAll = false;
 }

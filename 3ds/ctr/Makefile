@@ -70,7 +70,7 @@ D3 := $(REPO)/3ds
 S  := $(REPO)/src
 APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c folderpick.c game.c hud_layers.c paths.c image.c brand_data.c \
 	bezel.c bezel_logo.c logo.c cheats.c textfont.c pixfont.c ra.c sha256.c patch.c mapcap.c profiles.c logo_masks.c \
-	workers.c twins.c toggle.c second.c hud.c rgba.c climb.c) \
+	workers.c twins.c toggle.c second.c hud.c rgba.c climb.c trace.c) \
 	$(D3)/ctr/stubs.c $(D3)/ctr/fonts_ctr.c $(D3)/bench/bench.c
 # WebP logos: libwebp's decoder, vendored as for the other builds.
 WEBP_SRC := $(wildcard $(REPO)/third_party/libwebp/src/dec/*.c $(REPO)/third_party/libwebp/src/dsp/*.c $(REPO)/third_party/libwebp/src/utils/*.c)

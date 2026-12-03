@@ -59,6 +59,13 @@ int android_take_ra_credentials(char* user, size_t userSize, char* pass, size_t 
  * frame's work time (excluding the wait for the next frame). */
 void android_perf_init(int64_t targetNs);
 void android_perf_report(int64_t workNs);
+/* the menus and the game list: a press there asks for full speed for a moment (issue #36) */
+#define PERF_UI_TARGET_NS 8372000 /* (the game's: half a GBA frame) */
+void android_perf_ui(bool on);
+void android_perf_input(void); /* a button press or touch */
+void android_perf_tick(void);  /* once per read of the buttons */
+/* GammaOS's Dual-Stack Display for GBA DS: 1 on, 0 off, -1 not GammaOS */
+int android_gammaos_dualstack(void);
 
 /* Cores: the game thread alone on the fastest core (the highest-numbered of
  * equals, away from cpu0's interrupts), the map capture thread on the

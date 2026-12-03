@@ -71,6 +71,9 @@ prints each changed file and what it picked:
   dozen games, `fe_compose` the two Fire Emblems). Regional variants count
   for their base profile's games. A line in shared machinery (variants,
   `profile_find`...) runs every game;
+- the libretro core's own files (`src/libretro.c`, `tools/libretro_host.c`,
+  `scripts/build-libretro.sh`, `tests/libretro/`...): the games whose driver
+  cases check the core (below);
 - docs, the wiki, the README, the changelog, VERSION, Android-only code,
   State Saver: nothing;
 - the app's other sources (`src/*.c`, `*.h`): the games that run the
@@ -220,13 +223,34 @@ byte: a difference means the app changes the module's state outside its calls, w
 core couldn't. Left out by design (the host's choices, not the module's): ROM patches (the
 driver opens the plain ROM), the player's own or a scraped logo (the driver's is the extracted
 one), Game Boy palettes and the restart prompt (it starts the game again in the same run).
-Two settings in a case's `env` (or the shell's) make the driver work as a libretro core
+Settings in a case's `env` (or the shell's) make the driver work as a libretro core
 would: `GBADS_DRIVER_SAVE_MEM=1` gives the game its battery save in memory
-(`emu_save_memory`, a core's `RETRO_MEMORY_SAVE_RAM`) instead of a file, and
+(`emu_save_memory`, a core's `RETRO_MEMORY_SAVE_RAM`) instead of a file;
 `GBADS_DRIVER_SERIALIZE=1` saves the game's state and loads it back in memory after every
 frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
-`retro_unserialize`); the app ignores both, so the pictures must still be the app's.
-`to-us-resume` (a battery save, no state) runs with both.
+`retro_unserialize`), and `=2` also loads it again padded with zeros to the largest size
+(`emu_state_max_size`, `second_state_max_size`: a frontend that sizes its buffer once) and
+at the close checks that two states made a second apart without metadata
+(`emu_state_save_mem_no_metadata`) are the same bytes; `GBADS_DRIVER_LOAD_MEM=1` loads the
+trace's states in mGBA's format from their bytes (`emu_state_load_mem`, `retro_unserialize`;
+RetroArch's from the file still); `GBADS_DRIVER_PENDING_CHECK=1` saves right after each load,
+before the next frame puts the block back (as RetroArch's run-ahead and rewind can), and checks
+that `second_state_save` gives the loaded block. The app ignores them, so the pictures must
+still be the app's. `to-us-resume` (a battery save, no state) runs with `SAVE_MEM=1` and
+`SERIALIZE=1`.
+
+With the libretro core and its test host built (`scripts/build-libretro.sh host`:
+`build/host/gba_ds_libretro.so` and `build/host/libretro-host`, or `--core-bin` and
+`--host-bin`), a `"driver": true` case also checks the core ("CORE"): `libretro-host` plays
+the app's trace through it as a frontend would (docs/LIBRETRO.md, "Building the core"), in the
+case's folder, with `--option gbads_background_captures=disabled` (as `GBADS_SYNC=1`), and
+the core's trace and every picture must be the app's, as second-driver's are. `--driver`
+doesn't add it to other cases. A case's `"core"`: `false` leaves it out, for a case the core
+can't play as the app does (the two-screen views and the toggle, which the core leaves off;
+`LOAD:` lines, which the core makes as the quick bar's loads, with `second_new_subject`);
+`"pictures"` compares the pictures but not the trace (the pause menu's restart, which the
+core hasn't). Without the two files the check isn't made; the regression workflow builds both.
+`make core-check` checks the core on its own, with no fixtures.
 
 ## Writing a case
 
@@ -256,10 +280,11 @@ frame (`emu_state_save_mem` / `emu_state_load_mem`, `retro_serialize` /
   `saves/`, put beside the ROM.
 - `input` is `[frame, buttons]` pairs as in the app's input scripts (`A`,
   `B+UP`, `-` to release); `config` passes `--key=value` settings.
-  `"LOAD:<game>/<state>.ss"` loads another state at that frame, as a quick
-  load would, with the second screen kept: the way to test a rule about
-  keeping an earlier picture (show it from one state, then load the moment
-  where it must stay).
+  `"LOAD:<game>/<state>.ss"` loads another state at that frame, with the
+  second screen kept: the way to test a rule about keeping an earlier picture
+  (show it from one state, then load the moment where it must stay). Unlike
+  the quick bar's load it isn't a new subject (no `second_new_subject`): the
+  map isn't asked for again at once, and the toggle's pages don't start again.
 - `bios` (GEN-15): a fixture under `bios/` (the official GBA BIOS, `gba_bios.bin`, from the owner) put as `<asset_dir>/bios/gba_bios.bin`; the case's `config` `gba_bios: 1` switches it on. Its states are made with the harness (`HARNESS_BIOS=FILE harness ROM OUT SCRIPT`, which runs with that BIOS; Sonic Advance 2 waits inside the BIOS every frame, Advance Wars never does) and wrapped with `tools/retroarch_state.py wrap`: `sonic-advance-2/us-retroarch-bios-real.state` (real BIOS, inside it), `us-retroarch-hle-in-bios.state` (built-in BIOS, inside it).
 - `cheat_files` (GEN-17): `{name there: fixture under cheats/}`, copied into `<asset_dir>/cheats/`. A `.cht` file is matched to its ROM by name, and a case's ROM is named by its code, so name it `BFZE (USA) (Code Breaker).cht` (the code, then the tags).
 - `libretro_cheats` (GEN-17): a list of file names under the fixtures' `cheats/libretro/` (so GitHub fetches them); the case gets its own asset folder, and the repo's `cheats-index/gba.txt` and those files are served on 127.0.0.1 (`GBADS_CHEATS_INDEX_URL` / `GBADS_CHEATS_URL`) for the Cheats list's download; every other case gets an address nothing answers, so no case reaches GitHub or libretro.

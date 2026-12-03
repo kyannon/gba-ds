@@ -1452,7 +1452,9 @@
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA)": {
     "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
-    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."]
+    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."],
+    "3": ["us-blue-acdc-near-pad.ss", "MMBN4-6 (issue #122): ACDC Area beside the pad to Lan's homepage. Walk onto the pad (down-right): the homepage's map comes while MegaMan is still arriving, not his status for seconds. Then walk straight back to ACDC Area: its map whole (no paths missing) and his head, not a cyan shape."],
+    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."]
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
     "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
@@ -1580,6 +1582,37 @@
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+   }
+  },
+  "sonic-pinball-party": {
+   "Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-sonic-table.ss", "Arcade, the Sonic table: the table over both screens, at full speed, with no spells of a few seconds' slowdown (v1.7.1's GammaOS fixes, shared code)."],
+    "2": ["us-nights-table.ss", "Arcade, the NiGHTS table: the table over both screens, smooth."],
+    "3": ["us-story-table.ss", "Story, the first table: the table over both screens, smooth."],
+    "4": ["us-title.ss", "The title: the logo."]
+   },
+   "Sonic Pinball Party (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-sonic-table.ss", "Europe, Arcade, the Sonic table in play: the table over both screens."]
+   }
+  },
+  "kurukuru-kururin": {
+   "Kurukuru Kururin (Europe)": {
+    "1": ["grasslands1-play.ss", "Grasslands 1: the hearts and face down the left and the record and time box at the top right of the second screen, the logo at three-quarter size between them, over Grasslands' lattice laid still and dimmed (KKK-2, KKK-3, KKK-6). The game screen shows the course alone. START, See Map: the HUD stays (KKK-4); Quit: fades back to the grey logo (KKK-7)."],
+    "2": ["world-map-grasslands.ss", "The world map: the logo at three-quarter size, half strength on dark grey (KKK-5). Press A on Grasslands 1: the grey fades into the level's picture as the iris opens, no flash (KKK-7)."],
+    "3": ["ocean1-play.ss", "Ocean 1: the sea's waves, a smaller block, still as the course scrolls (KKK-6)."],
+    "4": ["ghostcastle2-play.ss", "Ghost Castle 2, a 256-tile-tall course: the floor's red lattice behind the HUD (KKK-6)."],
+    "5": ["starland2-play.ss", "Star Land 2: the sparkles on purple stand still in one set of colours while the game's own twinkle (KKK-6)."],
+    "6": ["challenge1-play.ss", "Challenge, the first course: its coloured pieces behind the HUD. Pause, Play Again: the second screen stays as it is through the restart, no flicker to grey (KKK-7)."],
+    "7": ["training1-play.ss", "Training 1: the HUD over the game's plain backdrop colour (its planks repeat no block) (KKK-6)."],
+    "8": ["jungle1-hit.ss", "Jungle 1, just after a wall hit: the burst behind the pilot's face on the second screen as the heart goes (KKK-2)."],
+    "9": ["grasslands1-goal.ss", "Grasslands 1 at the goal: the HUD stays through the Goal banner, then the picture fades back to the grey logo as the results come (KKK-5, KKK-7)."]
+   },
+   "Kurukuru Kururin (Japan)": {
+    "1": ["jp-grasslands1-play.ss", "Japan, Grasslands 1: as Europe's slot 1, with the hiragana logo a little wider between the HUD's pieces (KKK-3)."],
+    "2": ["jp-world-map-grasslands.ss", "Japan, the world map: the logo at three-quarter size on grey; A on Grasslands 1 fades into the level (KKK-7)."],
+    "3": ["jp-ghostcastle2-play.ss", "Japan, Ghost Castle 2: the red lattice behind the HUD (KKK-6)."],
+    "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
+    "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   }
  }

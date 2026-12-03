@@ -1,21 +1,49 @@
 # Changelog
 
-## v1.7.1 (not yet released)
+## v1.7.2 (not yet released)
+
+### New games
+- **Kurukuru Kururin** (Europe and Japan): in a level (Training and Challenge too, the pause menu and See Map), the record and time box and the hearts with the pilot's face move to the second screen, so the game screen shows the course alone. Behind them is the level's own scenery: one block of each world's pattern, laid evenly, standing still and dimmed, fading in as a level opens and back out as it ends. The logo sits between the HUD's pieces at three-quarter size, and at that size on the idle second screen too. Elsewhere the second screen shows the logo. Not tried yet: Challenge past its first course, Make Up, and Japan's Challenge and results. Thanks to cmyksoda (pull request #128).
+
+## v1.7.1 (2026-12-02)
+
+### RetroArch
+- **A libretro core for RetroArch.** `gba_ds_libretro.so` plays GBA and Game Boy games in RetroArch with GBA DS's second screen: the game's map, HUD or logo, as in the app. Where RetroArch can show a game's screens apart (its newest builds), each screen is a view of its own: a window or display each, or arranged side by side or one above the other. Elsewhere both screens come in one frame, one above the other. The Separate Screens core option turns the views off. Battery saves, save states (they load in RetroArch's mGBA core too), run-ahead, rewind and netplay work. It comes as a download of its own for each platform in the release (ROCKNIX and other ARM Linux, desktop Linux on a PC, and Android); the wiki's RetroArch core page says how to install it. On ROCKNIX, start games from EmulationStation (the zip has a script that adds the core to its Game Boy Advance list), and both screens show on the top screen, because ROCKNIX's RetroArch can't put a game screen on the bottom one. Not in the core yet: Pokémon Pinball's and DK: King of Swing's two-screen views, the contextual toggle, your own logos, and RetroAchievements. Thanks to Davey-Hughes (pull request #120).
 
 ### Controls
-- **Game Boy Player rumble.** Settings > Controls has a new setting, **Game Boy Player** (off unless you turn it on, for all games or one). On, games run as on a Game Boy Player, so the ones made to rumble on it do: Mario & Luigi: Superstar Saga, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4, without a rumble patch (turn on the game's own rumble option too, where it has one). Mario & Luigi and Super Mario Advance 4 then use their darker Game Boy Player colors, as they did on a TV. A game looks for the Game Boy Player only as it starts: after changing the setting, use Restart Game; a saved state stays as the game was when it was saved. Rumble patches keep working either way. (Issue #85)
+- **Game Boy Player rumble.** Settings > Controls has a new setting, **Game Boy Player** (off unless you turn it on, for all games or one). On, games run as on a Game Boy Player, so the ones made to rumble on it do: Mario & Luigi: Superstar Saga, Pokémon Pinball: Ruby & Sapphire and Super Mario Advance 4, without a rumble patch (turn on the game's own rumble option too, where it has one). Mario & Luigi and Super Mario Advance 4 then use their darker Game Boy Player colors, as they did on a TV. A game looks for the Game Boy Player only as it starts, so changing the setting in the pause menu asks, as you leave the menu, whether to restart the game now (from the top) or discard the change; a saved state stays as the game was when it was saved. Rumble patches keep working either way. (Issue #85)
 
 ### Display
 - **Scaling filter: no "not yet tried" note on the Adreno 840.** The heavier filters (MMPX, xBR and OmniScale) run at full speed on the Snapdragon 8 Elite Gen 5's graphics chip (tried on a Lenovo Legion Y700 Gen 5, issue #84), so they're offered there without the note.
 
-### Documentation
-- **A Supported hardware page in the wiki.** It lists the devices and systems GBA DS does something specific for, what that is, and the last version someone tried on each. GBA DS is tested on every build on the RG DS Plus with BananaOS; ROCKNIX and Android (GammaOS) on the same device are tried now and then.
-
 ### Menus
 - **Android: the RAOfflineProxy row is translated.** The row in Settings > System (Off, Are you sure?, Allowed, In Use), its notes and its messages now read in your language instead of English (machine translations, as before).
 
+### Android
+- **GBA DS runs on phones with 32-bit Android.** The APK now has a 32-bit ARM version beside the 64-bit one, for phones such as the CAT S22 Flip (issue #87).
+- **Keypads and keyboards in Map Buttons.** Settings > Controls > Map Buttons now takes a keypad's or a keyboard's keys, such as a flip phone's number keys. Back finishes and keeps the keys set so far. The CAT S22 Flip's keypad works with no setting up: A 3, B 1, X 2, Y 5, L 4, R 6, L2 7, R2 9, Select 8, Start 0 (Map Buttons can change them).
+- **Small phone screens.** On a small screen (480x640, as on the CAT S22 Flip), the game list and menus use the whole screen. A game with something on its second screen shows both screens one above the other; any other game gets the whole screen (Game screen scale > Stretch fills it). A display too small for a GBA screen, such as a flip phone's cover display, is no longer used as the second screen.
+- **A screen plugged in over USB-C or HDMI comes first for the second screen.** The AYN Odin 2 with the Retroid Dual Screen Add-on now shows the second screen on the add-on, not on a hidden built-in display, at full speed (issue #124). To choose another display, set `second_display` in `gba-ds.cfg` to its number or name, as `launch.log` lists them. On a device with two screens of its own (AYN Thor, Retroid Pocket Duo), a TV plugged in now gets the second screen unless `second_display` says otherwise.
+- **GammaOS: a note about Dual-Stack Display.** If Dual-Stack Display isn't on for GBA DS (so GammaOS's Control Center takes the second screen), the game list says once how to turn it on.
+
+### Documentation
+- **A Supported hardware page in the wiki.** It lists the devices and systems GBA DS does something specific for, what that is, and the last version someone tried on each. GBA DS is tested on every build on the RG DS Plus with BananaOS; ROCKNIX and Android (GammaOS) on the same device are tried now and then.
+
 ### Fixes
+- **Pokémon Pinball's two-screen view uses about 48 MB less memory** (and so do other games that run extra copies of the game, such as Sonic Pinball Party and DK: King of Swing). On systems short of memory (GammaOS), the game was pushed out of memory mid-game, which caused stutters.
+- **Pokémon Pinball's two-screen view no longer slows down for a few seconds at a time** when the system's graphics are busy (GammaOS, most of all), and the same goes for Sonic Pinball Party and DK: King of Swing's climb view. It also no longer slows down while the Pokémart, a message or the pause screen is up near the top of the table.
+- **The sound catches up sooner after it breaks up.** When dropouts make GBA DS raise the sound delay, the delay now comes back down a step after 15 seconds without dropouts, instead of a minute.
+- **Android: buttons when the system holds the screen up.** When the system holds the screen up for a moment (GammaOS short of memory), the game now reads the buttons as they are, every press reaches the game even if let go of within a frame, and the game waits after a quarter of a second instead of playing on unseen.
+- **Android: faster menus on GammaOS.** On systems that lower the processor's speed when little is happening, the game list and menus answer faster: a button press or touch there asks for full speed for half a second.
+- **Android: no long black screen after closing GBA DS on GammaOS.** The game could be started twice as GammaOS rearranged the screens, and the hidden copy came up when you quit.
+- **Mega Man Battle Network 4: the net's map is whole and comes on time.** Going back to an area straight after leaving it could leave its map with paths missing, and MegaMan's head on the map could be a cyan blob or a blue block. Arriving on a link pad (Lan's homepage after a quick jump, most often), MegaMan's status could stay up for seconds, sometimes for good, instead of the map: the map now comes while he's still arriving. Rarely, a map could show half made, or the area just left, for a moment (issue #122).
 - **A game's logo could come out wrong if a patched game was started while it was still being made.** A logo still being made in the background (Pokémon Pinball: Ruby & Sapphire PLUS's, say) could be made with the settings of a colour-patched or romhacked game started meanwhile (Metroid: Zero Mission with its colour improvement), and kept under the first game's name. Each logo is now made from its own game's settings (issue #123).
+
+### Known issues
+- Android: on some devices (seen on the Retroid Pocket Duo), symbols such as `$` or `@` can't be typed or pasted into the RetroAchievements sign-in box, so a password with symbols doesn't work there. Until it's fixed, put `ra_username` and `ra_password` in `gba-ds.cfg`: GBA DS keeps a sign-in token after the first sign-in, so you can take the password out afterwards (issue #126).
+- RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Sonic Pinball Party: after loading a saved state of one table over a game on another (the NiGHTS table, then the Sonic table), pieces of the first table can show in the two-screen view as the ball moves (issue #127).
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
 
 ## v1.7 (2026-11-29)
 
