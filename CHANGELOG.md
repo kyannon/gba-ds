@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.7.2 (not yet released)
+## v1.8 (not yet released)
 
 ### New games
 - **Kurukuru Kururin** (Europe and Japan): in a level (Training and Challenge too, the pause menu and See Map), the record and time box and the hearts with the pilot's face move to the second screen, so the game screen shows the course alone. Behind them is the level's own scenery: one block of each world's pattern, laid evenly, standing still and dimmed, fading in as a level opens and back out as it ends. The logo sits between the HUD's pieces at three-quarter size, and at that size on the idle second screen too. Elsewhere the second screen shows the logo. Not tried yet: Challenge past its first course, Make Up, and Japan's Challenge and results. Thanks to cmyksoda (pull request #128).
@@ -14,6 +14,9 @@
 
 ### Second screen
 - **Mega Man Battle Network 1-4: each chip's description while you choose chips.** While the custom screen is up in a battle, the second screen shows the description of the chip under the cursor, as R shows it in the game, and follows the cursor: in the first game the whole chip-select screen with its description, in the second, third and fourth the description box on its own, both in the middle of the screen. With the cursor on OK or ADD the last description stays; once the fighting starts, MegaMan's status is back. In the first game's tutorial battles, where R shows nothing, the status stays. (Issue #125)
+
+### Documentation
+- **A list of the ROMs GBA DS supports, for ROM managers.** `dat/gba-ds-supported.dat` lists every official dump of the supported games (each release's cartridge, its later revisions, and its Virtual Console and collection dumps), as No-Intro has them. Load it into a ROM manager such as RomVault, clrmamepro or igir to check your copies or pick the supported games out of a collection. The wiki's Supported games page, "Checking your ROMs", has the link (issue #129).
 
 ### Fixes
 - **Sonic Pinball Party's two-screen view is steadier.** Loading a save state while a table is up no longer leaves pieces of the previous table (another table's arch, lettering or colours) on the screens. When a table starts, the whole table is on both screens with its flippers, enemies and lights already in place, instead of sprites appearing as the view sweeps down. The NiGHTS table no longer jitters as it pans to the ball. The one-frame flashes of the wrong picture are gone: the zone card split between the screens, a SHOOT BONUS banner and its character at the bottom of the bottom screen, the top screen's table bare just before SHOOT BONUS, and the logo after pressing A on it. (Issue #127)
