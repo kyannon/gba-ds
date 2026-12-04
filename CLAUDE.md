@@ -106,8 +106,10 @@ it lives here:
 - **Release:** check that every branch the owner means for this release
   (Android work included) is merged into `dev`, and that `docs/ANDROID.md`'s
   "For the next release" list is in the changelog. Set
-  VERSION to `X.Y.Z` and date the changelog section, commit
-  "Release vX.Y.Z", push `dev`, push that commit to `main`. Five files:
+  VERSION to `X.Y.Z` (and `3ds/VERSION` to the 3DS build's own number without
+  `-dev`, `A.B.C`: it keeps its own numbering, the owner's rule, Dec 3, 2026)
+  and date the changelog section, commit
+  "Release vX.Y.Z", push `dev`, push that commit to `main`. Seven files:
   - the Linux zip, `gba-ds-vX.Y.Z-linux-aarch64.zip` (ROCKNIX and BananaOS),
     built from a fresh clone of the release commit (`scripts/build-rocknix.sh`);
   - the APK, `gba-ds-vX.Y.Z-android.apk`: the artifact of the Android
@@ -125,6 +127,12 @@ it lives here:
     `-android-arm64.zip`, the Android run's second artifact (the owner
     downloads it with the APK; its SHA-256s are the run's "Android core"
     annotations).
+  - the New Nintendo 3DS build, `gba-ds-3ds-vA.B.C.3dsx` (Homebrew Launcher)
+    and `gba-ds-3ds-vA.B.C.cia` (HOME Menu): the artifact of the 3DS workflow
+    run for the release commit (`.github/workflows/3ds.yml`, `make -C 3ds cia`
+    in the devkitARM image; it runs when `VERSION` or `3ds/` changes, or
+    dispatch it); their SHA-256s are the run's "3DS SHA-256" annotations.
+    Players' page `wiki/Install-on-Nintendo-3DS.md`; rule HW-18.
   Cocoon's player entry (`android/cocoon/gba-ds-player.json`, for its
   Daijisho-format Game Boy Advance platform file, inssekt/CocoonFE
   platforms/GameBoyAdvance.json) is no longer a release file: it went to
@@ -132,10 +140,10 @@ it lives here:
   gamenative, Oct 28, 2026). Keep its launch arguments in step with
   LauncherActivity; if they change, Cocoon needs a new pull request.
   Write release notes (What's new / Fixes / Install / upgrade, for both
-  platforms and the RetroArch core, with the SHA-256 of every file; the APK's is the run's "APK
+  platforms, the RetroArch core and the 3DS, with the SHA-256 of every file; the APK's is the run's "APK
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
-  Then bump `dev` to the next `-dev` version with an empty changelog
+  Then bump `dev` to the next `-dev` version (`3ds/VERSION` too) with an empty changelog
   section. (Both are direct commits on `dev`: see Branches.)
   **The full regression suite runs once per release, when the owner asks to
   cut it,** and nowhere else (see "Regression tests" below). Dispatch it on
@@ -144,8 +152,9 @@ it lives here:
   for it to finish green before pushing the release commit: a push to `dev`
   cancels the run still going there (regress.yml's concurrency), as
   happened to v1.4.11's and v1.4.12's. The release commit changes only
-  VERSION and the changelog's date line (check it with `git show --stat`),
-  so it needs no run of its own and CI starts none. If anything else has to
+  VERSION (and `3ds/VERSION`) and the changelog's date line (check it with `git show --stat`),
+  so it needs no regression run of its own and CI starts none (only the Android
+  and 3DS builds, which make the release's files). If anything else has to
   change after the full run, run the full suite again on the new last
   commit.
 - Test builds for the device, sent to the owner after each change (not

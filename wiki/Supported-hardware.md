@@ -22,6 +22,7 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 | Retroid Pocket Duo Lite | Android | Confirmed by a player | v1.4.1 | The second screen is drawn at the bottom screen's own size and shape (4:3 under a 16:9 top screen). Built to run on its older processor. |
 | Retroid Pocket Duo | Android | Should work | | As the Duo Lite: the same screens' resolutions. |
 | AYANEO Pocket DS, Anbernic RG DDS | Android | Should work | | GBA DS knows their screens' sizes, so Screen shapes can match the picture's real size on both. Nothing else is specific to them yet. |
+| New Nintendo 3DS, New 2DS XL | Custom firmware (Homebrew Launcher, or `.cia`) | Confirmed by a player | 3DS 0.0.7-alpha | A version of its own, on the armGBA emulator, with its own version number. The game on the top screen, its map or logo on the bottom one. Without Game Boy games, rewind or the pinball games' two-screen tables. See [[Install on Nintendo 3DS]]. |
 
 ## Phones, tablets and one-screen devices
 

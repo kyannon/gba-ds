@@ -311,6 +311,22 @@ One Android display spanned over two screens with a hinge.
   tests it.
 - *Tested:* a player, Lenovo Legion Y700 Gen 5.
 
+### HW-18: New Nintendo 3DS, New 2DS XL (a build of its own)
+
+- A separate program (`3ds/`, PR #52 by ratherDashing, merged Dec 3, 2026): the
+  same `src/` with `#ifdef __3DS__` parts, on the armGBA recompiler
+  (`3ds/emu/emu_armgba.c`, the `third_party/armgba` submodule) instead of
+  libmgba, and a shim of the SDL calls the app makes (`3ds/ctr/sdl_ctr.c`). Its own
+  version, `3ds/VERSION`. What it leaves out and why: `3ds/README.md`, "What isn't
+  there"; players' page `wiki/Install-on-Nintendo-3DS.md`.
+- Built by `.github/workflows/3ds.yml` (`.3dsx` and `.cia`, the run's artifact
+  and "3DS SHA-256" annotations) and, without a console, as a desktop program on
+  armGBA by `.github/workflows/3ds-sim.yml` (`3ds/sim`), which also plays a test
+  ROM; `3ds/test/dualrun.py` compares it with the libmgba app.
+- *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
+  player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
+  (PR #52, Nov 26, 2026). Not on a console by the owner.
+
 ## Adding a device
 
 1. The issue gets the `hardware-support` label.
