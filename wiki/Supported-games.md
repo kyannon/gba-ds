@@ -40,6 +40,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
+| Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
 | James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
@@ -463,6 +464,15 @@ The USA, European, German and Japanese releases, tried on the farm and in town.
 
 - **Walking about,** the second screen is the **town map** (the one L+START opens), as the game draws it: your head where you are, your dog's head where your dog is, the clock with the season, day, time and weather, and the text under the map describing the part of the valley you're in. It's opened in the background in a silent copy of the game twice a second, so it follows you without you opening it; your game is never paused. The map's pointing glove is left out.
 - In conversations, events and the game's own menus, and overnight, it keeps its last picture; on the title and the naming screens, the logo.
+
+## Harvest Moon: More Friends of Mineral Town
+
+The USA and Japanese releases, tried on the farm, in the house and in town. The same as Friends of Mineral Town:
+
+- **Walking about,** the second screen is the **town map** (the one L+START opens), as the game draws it: your head where you are, your dog's head where your dog is, the clock with the season, day, time and weather, and the text under the map describing the part of the valley you're in. It's opened in the background in a silent copy of the game twice a second, so it follows you without you opening it; your game is never paused. The map's pointing glove is left out.
+- With the **Contextual toggle** on, a press shows the whole Farm Map instead, and another press brings the town map back.
+- In conversations, events and the game's own menus, and overnight, it keeps its last picture; on the title and the naming screens, the logo.
+- Not tried yet: the mine, festivals and the ending.
 
 ## James Bond 007: Everything or Nothing
 

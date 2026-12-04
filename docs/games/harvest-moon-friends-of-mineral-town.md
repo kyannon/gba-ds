@@ -35,7 +35,7 @@ Why the town map: the game has three screens of its own that a second screen cou
 
 - The mine, the Goddess spring, the beach and the other places beyond the farm, the road and the town's north side: the test states don't reach them. If L+START opens the town map there, HM-1 holds; if not, HM-3.
 - Festivals (the first, the Spring Thanksgiving Festival, on Spring 14) and the horse once owned (its head on the map). The other seasons' town maps and clocks, rain and snow are checked on the farm with the date and weather set by memory (hm-us-farm-summer-rain, -autumn, -winter-snow: winter's valley is drawn snow-covered); the rain and snow falling on the game screen, which only comes with a new day, weren't seen.
-- *Harvest Moon: More Friends of Mineral Town* (`BFGE`, the girl's version) is another game, not handled.
+- *Harvest Moon: More Friends of Mineral Town* (`BFGE`, `BFGJ`, the girl's version) is another game, with its own rules: [harvest-moon-more-friends-of-mineral-town.md](harvest-moon-more-friends-of-mineral-town.md) (the same profile code, rule for rule).
 
 ## Facts about the game
 

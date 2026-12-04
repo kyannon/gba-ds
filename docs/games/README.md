@@ -85,6 +85,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Car Battler Joe (Gekitou! Car Battler Go!! in Japan)](car-battler-joe.md) | CBJ | `ACBE` + 1 |
 | [Kurukuru Kururin](kurukuru-kururin.md) | KKK | `AKRP` + 1 |
 | [The Nightmare Before Christmas: The Pumpkin King](nightmare-before-xmas.md) | NBC | `BNCE` + 1 |
+| [Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan)](harvest-moon-more-friends-of-mineral-town.md) | MFM | `BFGE` + 1 |
 
 ## General rules
 

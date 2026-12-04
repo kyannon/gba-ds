@@ -314,6 +314,8 @@ static const KnownDump knownDumps[] = {
 	{ "BFFJ", 0x0f3bd723, true, false, "Final Fantasy I, II Advance (Japan) (Rev 1)" },
 	{ "BFFJ", 0x2c58c9c1, false, false, "Final Fantasy I, II Advance (Japan) (Rev 1) (Virtual Console)" },
 	{ "BFFP", 0x7c9854c6, true, false, "Final Fantasy I & II - Dawn of Souls (Europe) (En,Fr,De,Es,It)" },
+	{ "BFGE", 0x1736b957, true, false, "Harvest Moon - More Friends of Mineral Town (USA)" },
+	{ "BFGJ", 0x7c26672f, true, false, "Bokujou Monogatari - Mineral Town no Nakama-tachi for Girl (Japan)" },
 	{ "BFTJ", 0x13e65eb4, false, false, "F-Zero - Climax (Japan) (Virtual Console)" },
 	{ "BFTJ", 0xdbdc71e3, true, false, "F-Zero - Climax (Japan)" },
 	{ "BFZE", 0x781aab58, true, false, "F-Zero - GP Legend (USA)" },

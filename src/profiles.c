@@ -14684,6 +14684,31 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 1000, .layer = 4, .minX = 46, .maxY = 96 },
 	},
 	{
+		/* Harvest Moon: More Friends of Mineral Town (USA; Japan, Mineral
+		 * Town no Nakama-tachi for Girl: mfm_jpn). The same engine as
+		 * Friends of Mineral Town: its mode byte, the town map's display and
+		 * sprites, the Farm Map, so its code (MFM-1 to MFM-7) */
+		.codes = { "BFGE" },
+		.title = "Harvest Moon: More Friends of Mineral Town",
+		.compose = hm_compose,
+		.onPress = true, /* the Farm Map, captured on a press (MFM-7) */
+		.altHere = hm_alt_here,
+		.virt = hm_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* not on the title: taken twice a second (MFM-1); where L+START opens nothing, nothing (MFM-3) */
+		.live = { { HM_V_TITLE, 0xFF, 0, 4 } },
+		.interval = 30,
+		/* the title: the logo, the map forgotten (MFM-4) */
+		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
+		/* the title's sign (sprites, palette 0 from x 41), whole, and what's below it left out; the farmer on his
+		 * horse at its left (tiles 784-799 in palette 7, the two beside him 848 in palette 3) hidden, rather
+		 * than cut off at a column, as he and the sign share x 41-52; the girl over the start prompt (768-783,
+		 * palette 8, from row 116) too, which Japan's lower sign reaches (MFM-5) */
+		.logo = { .wait = 1000, .layer = 4, .maxY = 104,
+		          .hide = { { 0, 40, 64, 110, 784, 851, -1, 1u << 7 | 1u << 3 }, { 90, 100, 130, 130, 768, 783, -1, 1u << 8 } } },
+	},
+	{
 		/* Super Mario Advance (USA and Europe; Japan, Super Mario USA +
 		 * Mario Brothers, the same: its levels use the same display
 		 * settings). Super Mario Bros. 2 has no map and its pause box only
@@ -16116,6 +16141,13 @@ static void hm_jpn(MapProfile* p) {
 	p->logo.maxY = 113;
 }
 
+/* Harvest Moon: More Friends of Mineral Town in Japan (Bokujou Monogatari:
+ * Mineral Town no Nakama-tachi for Girl): its own title sign, as Friends of
+ * Mineral Town's Japanese one (MFM-5) */
+static void mfm_jpn(MapProfile* p) {
+	p->logo.maxY = 126; /* (its "for ガール" badge reaches row 125; はじめから starts at 127) */
+}
+
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
 /* Mega Man Battle Network 4's other releases: their own logos */
@@ -16472,6 +16504,7 @@ static const Variant variants[] = {
 	/* (Zoids Saga II's addresses: ZlRegion) */
 	{ "AZ2J", "AZ2E", 0, NULL },
 	{ "A4NJ", "A4NE", 0, hm_jpn },
+	{ "BFGJ", "BFGE", 0, mfm_jpn },
 	/* (Mega Man Battle Network's RAM: the same in every release) */
 	{ "AREP", "AREE", 0, NULL },
 	{ "BHTJ", "BHTE", 0, hpa_jpn },
