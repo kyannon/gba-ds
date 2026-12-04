@@ -1655,6 +1655,24 @@
     "5": ["jp-graveyard.ss", "The Graveyard (墓地, reached through memory): its map (NBC-2)"],
     "6": ["jp-treehouse.ss", "The Tree House (ツリーハウス, Oogie's Lair; reached through memory): its map (NBC-2)"]
    }
+  },
+  "harvest-moon-more-friends-of-mineral-town": {
+   "Harvest Moon - More Friends of Mineral Town (USA)": {
+    "1": ["us-house.ss", "In the house (Spring 11, 2:00 PM): the town map, your head on the farm, the text box saying Nameless Farm: This is your house, no glove; it updates twice a second (MFM-1, MFM-2)"],
+    "2": ["us-farm.ss", "On the farm: walk about, the head and the clock follow; walk right then up onto the road and the map is the road's within half a second (MFM-1). With Contextual toggle on, HOME + A: dark a few seconds, then the whole Farm Map; again, the town map (MFM-7)"],
+    "3": ["us-town.ss", "On the road into town: the town map, the text box saying North Side of Mineral Town (MFM-1, MFM-2)"],
+    "4": ["us-autumn-house.ss", "A later year's save, Autumn 9, in the extended house: the town map in autumn colours, AU 9 Fri, Avalon Farm (MFM-1)"],
+    "5": ["us-map-open.ss", "The town map open in the game with its glove moved up: the second screen's map has no glove and says Nameless Farm (MFM-1, MFM-2)"],
+    "6": ["us-bed-ask.ss", "\"Turn in for the day?\": after slot 1, the map stays; on its own, the logo (MFM-3). Answer Yes: the map stays through the black night, the morning's (Spring 12) comes within half a second of the morning (MFM-1, MFM-3)"],
+    "7": ["us-toolbar.ss", "The START toolbar open: after slot 2, the map stays (MFM-3)"],
+    "8": ["us-naming.ss", "A new game's naming screen: the logo, the whole wooden sign without the farmer on his horse (MFM-4, MFM-5)"],
+    "9": ["us-title.ss", "The title: the logo (MFM-4, MFM-5)"]
+   },
+   "Bokujou Monogatari - Mineral Town no Nakama-tachi for Girl (Japan)": {
+    "1": ["jp-house.ss", "In the house (the USA save, はる11日): the town map, its Japanese text box (自分の家), no glove (MFM-1, MFM-2). With Contextual toggle on, HOME + A: the Farm Map (MFM-7)"],
+    "2": ["jp-bed-ask.ss", "今日はもう寝る？: after slot 1, the map stays (MFM-3)"],
+    "3": ["jp-title.ss", "The title: the logo, 牧場物語 with its ribbon and the \"for ガール\" badge (MFM-4, MFM-5)"]
+   }
   }
  }
 }
