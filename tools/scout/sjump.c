@@ -126,13 +126,13 @@ int main(int argc, char** argv) {
 		emu_frame(&r, keys); emu_frame(&g, keys);
 		have = true;
 		int diff = 0;
-		for (int i = 0; i < 240 * 160; ++i) diff += (x.fb[i] & 0xFFFFFF) != (r.fb[i] & 0xFFFFFF);
+		for (int i = 0; i < 240 * 160; ++i) diff += (emu_fb(&x)[i] & 0xFFFFFF) != (emu_fb(&r)[i] & 0xFFFFFF);
 		printf("f%04d game %3d r %3d x %3d diff %d\n", f, emu_io16(&g, 0x12), emu_io16(&r, 0x12), emu_io16(&x, 0x12), diff);
 		if (f % 60 == 59) {
 			char p[512];
-			snprintf(p, sizeof p, "%s/r%04d.png", out, f); write_png(p, r.fb, 240, 160, 240);
-			snprintf(p, sizeof p, "%s/x%04d.png", out, f); write_png(p, x.fb, 240, 160, 240);
-			snprintf(p, sizeof p, "%s/g%04d.png", out, f); write_png(p, g.fb, 240, 160, 240);
+			snprintf(p, sizeof p, "%s/r%04d.png", out, f); write_png(p, emu_fb(&r), 240, 160, 240);
+			snprintf(p, sizeof p, "%s/x%04d.png", out, f); write_png(p, emu_fb(&x), 240, 160, 240);
+			snprintf(p, sizeof p, "%s/g%04d.png", out, f); write_png(p, emu_fb(&g), 240, 160, 240);
 		}
 	}
 	return 0;

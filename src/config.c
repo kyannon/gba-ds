@@ -66,6 +66,9 @@ void config_defaults(Config* c) {
 #else
 	c->mapInterval = 60;
 #endif
+	c->captureCore = c->aheadCore = c->sideCore = c->videoCore = -1;
+	c->core1Limit = 50;
+	c->videoWake = 15;
 	c->solarLevel = 6;
 	c->sway = true;
 	c->audioLatency = 64;
@@ -73,7 +76,21 @@ void config_defaults(Config* c) {
 	c->keepSound = true;
 	c->ffSpeed = 3;
 #ifdef __3DS__
-	c->renderWorkers = 2; /* (timed on a New 3DS: Mario Kart's races faster on two) */
+	strcpy(c->armgba[6], "auto"); /* (armgba_copy_code_mib: 8, as at 4 the hidden copy keeps filling its code memory and starting over; 4 beside a 32 MiB ROM: jitmem.c) */
+	c->overlayMode = OVM_OFF; /* (black beside the picture, as most emulators show it) */
+	c->ffMute = 1;
+	c->tallLive = false; /* (Pinball's live view runs two more copies of the game, two frames each, every frame) */
+	c->asyncUpload = true;
+	c->rawPicture = 1; /* (on: 0.5 to 0.8 ms a frame off Crash, GT3 and Tactics Ogre on a New 2DS XL, 2026-11-20) */
+	c->gpuTwin = false; /* (off: on the console its extra pass on the render worker slowed the game thread more than it saved, 2026-11-19) */
+	c->hudLayers = true;
+	/* (one worker that also widens the picture beat two without it in 46 of 53 games' slowest stretches on a New 2DS XL) */
+	c->renderWorkers = 1;
+	strcpy(c->armgba[9], "1"); /* armgba_picture_thread */
+	/* (the racers' emulating knobs: timed on a New 2DS XL and exact in the sim and Azahar, 2026-11-20) */
+	strcpy(c->armgba[13], "1"); /* armgba_lazy_carry */
+	strcpy(c->armgba[14], "3"); /* armgba_mid_careful */
+	strcpy(c->armgba[15], "31"); /* armgba_cside */
 #else
 	c->renderWorkers = 1;
 #endif
@@ -107,6 +124,28 @@ void config_defaults(Config* c) {
 	c->languageAsked = true;
 }
 
+/* The armGBA core's switches (3ds/emu/emu_armgba.c, 3ds/ctr/jitmem.c), in Config.armgba in this order; the core reads them
+ * from the environment (GBADS_ARMGBA_SAVE...). */
+enum { ARMGBA_KEYS = sizeof(((Config*) 0)->armgba) / sizeof(((Config*) 0)->armgba[0]) };
+static const char* const armgbaKeys[ARMGBA_KEYS] = { "save", "stats", "code_mib", "render_workers", "later_mib", "icache", "copy_code_mib", "mid_after", "lean_logs", "picture_thread", "compile_after", "defer", "compile_budget", "lazy_carry", "mid_careful", "cside" };
+
+void config_apply_core_env(const Config* c) {
+	static bool set[ARMGBA_KEYS]; /* (only what this put there is taken back: the environment may have its own) */
+	for (int i = 0; i < ARMGBA_KEYS; ++i) {
+		char name[32] = "GBADS_ARMGBA_";
+		size_t n = strlen(name);
+		for (const char* k = armgbaKeys[i]; *k && n < sizeof(name) - 1; ++k) name[n++] = (char) toupper((unsigned char) *k);
+		name[n] = 0;
+		if (c->armgba[i][0]) {
+			setenv(name, c->armgba[i], 1);
+			set[i] = true;
+		} else if (set[i]) {
+			unsetenv(name);
+			set[i] = false;
+		}
+	}
+}
+
 static bool parse_bool(const char* v) {
 	return !strcmp(v, "1") || !strcasecmp(v, "true") || !strcasecmp(v, "yes") || !strcasecmp(v, "on");
 }
@@ -120,6 +159,11 @@ static bool set_option(Config* c, const char* key, const char* val) {
 #define BOOL(name, field) \
 	if (!strcmp(key, name)) { \
 		c->field = parse_bool(val); \
+		return true; \
+	}
+#define CORE(name, field) /* auto, or the core's number */ \
+	if (!strcmp(key, name)) { \
+		c->field = val[0] >= '0' && val[0] <= '3' ? val[0] - '0' : -1; \
 		return true; \
 	}
 #define INT(name, field) \
@@ -199,8 +243,18 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("vsync", vsync)
 	BOOL("pin_cores", pinCores)
 	BOOL("frame_buffer", frameBuffer)
+	if (!strncmp(key, "armgba_", 7)) {
+		for (int i = 0; i < ARMGBA_KEYS; ++i) {
+			if (!strcmp(key + 7, armgbaKeys[i])) {
+				snprintf(c->armgba[i], sizeof(c->armgba[i]), "%s", val);
+				return true;
+			}
+		}
+		return false;
+	}
 	BOOL("map", map)
 	BOOL("pinball_live", tallLive)
+	BOOL("cpu_boost", cpuBoost)
 	BOOL("toggle", toggle)
 	BOOL("auto_rotate", autoRotate)
 	STR("toggle_button", toggleButton)
@@ -214,11 +268,34 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		return true;
 	}
 	BOOL("match_display", matchDisplay)
+	BOOL("hud_layers", hudLayers)
 	BOOL("rewind", rewind)
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
 	INT("rewind_seconds", rewindSeconds)
 	INT("map_interval", mapInterval)
+	INT("capture_throttle", captureThrottle)
+	INT("capture_priority", capturePriority)
+	INT("capture_duty", captureDuty)
+	CORE("capture_core", captureCore)
+	CORE("ahead_core", aheadCore)
+	CORE("side_core", sideCore)
+	CORE("video_core", videoCore)
+	INT("core1_limit", core1Limit)
+	INT("video_wake", videoWake)
+	BOOL("async_upload", asyncUpload)
+	if (!strcmp(key, "raw_picture")) {
+		c->rawPicture = atoi(val) == 2 ? 2 : parse_bool(val);
+		return true;
+	}
+	BOOL("raw_check", rawCheck)
+	BOOL("gpu_twin", gpuTwin)
+	BOOL("twin_check", twinCheck)
+	BOOL("tex_check", texCheck)
+	BOOL("cpu_tile", cpuTile)
+	INT("bench_check", benchCheck)
+	BOOL("core_probe", coreProbe)
+	BOOL("lines_first", linesFirst)
 	INT("solar_level", solarLevel)
 	BOOL("ab_swap", abSwap)
 	STR("hotkey", hotkey)
@@ -345,10 +422,12 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("library_view", libraryView)
 	STR("library_sort", librarySort)
 	STR("input_script", inputScript)
+	STR("bench", bench)
 	return false;
 #undef STR
 #undef BOOL
 #undef INT
+#undef CORE
 }
 
 /* the keys given on the command line: they win over a game's own file too */
@@ -363,7 +442,7 @@ static const char* const perGameKeys[] = {
 	"swap", "scale", "map_scale", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "smooth", "border_color", "overlays", "overlay_screens", "bezel_logo", "bezel_inner",
 	"bezel_outer", "shader", "lcd_strength", "color_correction", "lcd_ghosting", "frame_buffer", "match_display", "map",
 	"map_interval", "logo_background", "custom_logos", "pinball_live", "toggle", "auto_rotate", "toggle_button", "rewind", "rewind_seconds",
-	"fast_forward", "ff_speed", "ff_mute", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
+	"fast_forward", "ff_speed", "ff_mute", "cpu_boost", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
 	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
 };
@@ -457,6 +536,10 @@ bool config_parse_args(Config* c, int argc, char** argv) {
 		}
 	}
 	return true;
+}
+
+bool config_set(Config* c, const char* key, const char* val) {
+	return set_option(c, key, val);
 }
 
 void config_usage(const char* argv0) {
@@ -646,6 +729,7 @@ static const Setting settingsTable[] = {
 	{ "ff_mute", "Mute while fast forwarding", SF_BOOL, OFFB(ffMute), ARR(chOnOff), 0, 0, 0, NULL, "No sound while the game is fast-forwarded." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },
+	{ "cpu_boost", "Faster CPU", SF_BOOL, OFFB(cpuBoost), ARR(chOnOff), 0, 0, 0, NULL, "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to." },
 
 	{ "map", "Second screen", SF_BOOL, OFFB(map), ARR(chOnOff), 0, 0, 0, NULL, "Off: every game plays like an ordinary GBA game." },
 	{ "logo_background", "Logo background", SF_BOOL, OFFB(logoBlack), ARR(chLogoBg), 0, 0, 0, NULL, "Behind the logo when it's all the second screen shows. Black blends into OLED screens." },

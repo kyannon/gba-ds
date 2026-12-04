@@ -157,7 +157,9 @@ it lives here:
   and 3DS builds, which make the release's files). If anything else has to
   change after the full run, run the full suite again on the new last
   commit.
-- Test builds for the device, sent to the owner after each change: a build
+- Test builds for the device, sent to the owner after each change (not
+  after a game branch's merge into `dev`: see "New games on their own
+  branches"): a build
   of `dev` itself (the final dev build, a release's preparation) is the plain
   `dist/gba-ds-vX.Y.Z-dev-linux-aarch64.zip`; **a build of any other branch
   is a side build** (see "Side builds" below): a test build for an issue, a
@@ -309,8 +311,11 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
   against the merge's first parent), never the full suite (that runs once,
-  at release). Build a normal test zip from `dev` and send it. Tell the
-  owner the branch can be deleted.
+  at release). Don't build a test zip from `dev` after the merge (the
+  owner's rule, Dec 3, 2026): the game was already tried on the device in
+  its side build, and `dev` as a whole is tried in the final dev build and
+  at release. Tell the owner the branch can be deleted, and that the side
+  build can be removed.
 
 ### Side builds: every build of a branch other than `dev`
 
@@ -381,6 +386,17 @@ release zip, which replaces the main install.
 - libmgba options live in `scripts/mgba-options.sh` (shared by all builds). It's
   a full mGBA configuration with everything optional off, not
   `LIBMGBA_ONLY` (that forces zlib off; .zip ROMs need it), and LTO off.
+- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the eight
+  patches in `third_party/mgba-patches/` (cmyksoda's, from the 3DS port; MPL-2.0;
+  its README says what each does), applied in `series` order by `mgba_patch` in
+  `scripts/mgba-options.sh` after every build script's clone, and by module.yml.
+  They mean the same results with fewer instructions: checked by the full
+  suite and by sound, state and picture byte comparisons against stock mGBA
+  (project doc `claude/features/mgba-patches-progress.md`). `MGBA_PATCHES=0`
+  builds stock mGBA (the stamp `deps/mgba/gbads-patches.txt` says which set an
+  existing `deps/mgba` has; a changed set starts again from `MGBA_COMMIT`'s
+  files). The CI caches' keys hash the patches. A new `MGBA_COMMIT` means
+  trying the patches on it again.
 - **UI text is drawn in Jost** (OFL, `assets/fonts/`, embedded into
   `src/fonts_data.c` by `tools/embed_fonts.py`) with stb_truetype
   (`src/textfont.c`): `ui_label` (bold, centred), `ui_font_text` /
@@ -405,7 +421,9 @@ release zip, which replaces the main install.
   list in libretro-database (fetched with git, see the tool), the fixtures'
   marked tested; re-run it when a Releases row changes or a game is added,
   including at a game branch's merge; a rules file's hand-written Mods row,
-  romhacks known to work, goes into the table too). At start the app logs
+  romhacks known to work, goes into the table too; it also writes
+  `dat/gba-ds-supported.dat`, No-Intro's entries for those official dumps, for
+  players' ROM managers: issue #129, the wiki's "Checking your ROMs"). At start the app logs
   `ROM: CRC32 ...` (the tested dump, another official one, a known mod, or
   modified), and bug reports' info.txt has it as `ROM dump:`
   (`profile_dump`). Romhack support (issue #17; branch `patch-support`, merged into

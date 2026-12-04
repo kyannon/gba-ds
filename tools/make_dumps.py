@@ -35,6 +35,11 @@ docs/patches.md, the known patches (for supported games and others, by
 hand: its own page says how), goes in as knownPatches[], each patch known by
 its file's checksum (tools/patch_id.py), and each patched result it lists
 as a mod in knownDumps[] (unless a Mods row has it).
+
+With --dat it also writes dat/gba-ds-supported.dat (issue #129): No-Intro's own
+entries (clrmamepro format, as in the list given) for every official dump in
+knownDumps[], so players can check their ROMs with a ROM manager. Mods and
+patches aren't in it.
 """
 import argparse, glob, os, re, sys, zipfile
 
@@ -172,6 +177,31 @@ def gb_table(paths):
     return "".join(out)
 
 
+SUPPORTED_DAT = os.path.join("dat", "gba-ds-supported.dat")
+
+
+def supported_dat(path, crcs):
+    """No-Intro's game blocks from the list at path whose ROM is one of crcs, in its order, under a header of ours."""
+    text = open(path, encoding="utf-8").read()
+    head = re.search(r'^clrmamepro \((.*?)^\)', text, re.S | re.M)
+    version = re.search(r'version "([^"]*)"', head.group(1)) if head else None
+    games = []
+    for m in re.finditer(r'^game \(\n.*?^\)\n', text, re.S | re.M):
+        rom = re.search(r'rom \( name "[^"]*" size \d+ crc ([0-9A-Fa-f]{8})', m.group(0))
+        if rom and rom.group(1).lower() in crcs:
+            games.append(m.group(0))
+    out = ["clrmamepro (\n",
+           '\tname "Nintendo - Game Boy Advance (GBA DS supported)"\n',
+           '\tdescription "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games '
+           'GBA DS supports, %d entries"\n' % len(games),
+           '\tversion "%s"\n' % (version.group(1) if version else "unknown"),
+           '\tcomment "Made by tools/make_dumps.py from No-Intro\'s list as libretro-database keeps it: '
+           'don\'t edit, re-run it."\n',
+           '\thomepage "https://github.com/kyannon/gba-ds"\n',
+           ")\n\n"]
+    return "".join(out) + "".join(games), len(games)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dat")
@@ -280,6 +310,17 @@ def main():
         changed.append(hdr)
         if not a.check:
             open(hdr, "w", encoding="utf-8").write("".join(out))
+    dat = os.path.join(ROOT, SUPPORTED_DAT)
+    newDat, n = supported_dat(a.dat, {e[1] for e in table if not e[3]})
+    if n != len({e[1] for e in table if not e[3]}):
+        print("%s: %d entries for %d dumps (a CRC32 in the table that isn't in the list?)" % (
+            SUPPORTED_DAT, n, len({e[1] for e in table if not e[3]})), file=sys.stderr)
+    oldDat = open(dat, encoding="utf-8").read() if os.path.exists(dat) else ""
+    if oldDat != newDat:
+        changed.append(dat)
+        if not a.check:
+            os.makedirs(os.path.dirname(dat), exist_ok=True)
+            open(dat, "w", encoding="utf-8").write(newDat)
     for p in changed:
         print(("would change " if a.check else "wrote ") + os.path.relpath(p, ROOT))
     if a.check and changed:

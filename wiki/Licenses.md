@@ -10,11 +10,11 @@ What the release zip and the APK are made of, with each part's license and where
 
 | Part | Version | License | Source |
 |---|---|---|---|
-| **libmgba**, the Game Boy Advance emulator (statically linked, not modified, built from the pinned commit in `scripts/mgba-options.sh`) | master, commit `143adf5` (October 2026) | [MPL-2.0](https://www.mozilla.org/MPL/2.0/) | [mgba-emu/mgba](https://github.com/mgba-emu/mgba) |
+| **libmgba**, the Game Boy Advance emulator (statically linked, built from the pinned commit in `scripts/mgba-options.sh` with eight speed patches applied, `third_party/mgba-patches`) | master, commit `143adf5` (October 2026) | [MPL-2.0](https://www.mozilla.org/MPL/2.0/) | [mgba-emu/mgba](https://github.com/mgba-emu/mgba) |
 | zlib, the LZMA SDK and inih, bundled with mGBA | as in that commit | zlib license; public domain; BSD-3-Clause | inside mGBA's `src/third-party` |
 | **SDL2**, windows, input and sound (built from source for each build) | `release-2.30.x` branch | [zlib license](https://www.libsdl.org/license.php) | [libsdl-org/SDL](https://github.com/libsdl-org/SDL) |
 
-mGBA's source for the version GBA DS uses is public at the link above; GBA DS's own code is in this repository, so the MPL's requirement to make the source available is met for both.
+mGBA's source for the version GBA DS uses is public at the link above, and the changes GBA DS makes to it are in this repository (`third_party/mgba-patches`, under mGBA's own MPL-2.0; written by cmyksoda for the 3DS port); GBA DS's own code is here too, so the MPL's requirement to make the source available is met for all of it.
 
 ## RetroAchievements
 
@@ -43,6 +43,8 @@ The SHA-256 code (`src/sha256.c`) is GBA DS's own.
 | Part | License | Source |
 |---|---|---|
 | **libretro-database's cheat files** (`.cht`), fetched unchanged into `cheats/libretro/` only when you choose **Download cheats from libretro** in a game's Cheats list; GBA DS's list of which file is for which game (`cheats-index/gba.txt`) is made from them and from No-Intro's Game Boy Advance list in the same database. The cheats were gathered by libretro's contributors | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [libretro/libretro-database](https://github.com/libretro/libretro-database) (`cht/Nintendo - Game Boy Advance`) |
+
+The list of official dumps on the Supported games page (`dat/gba-ds-supported.dat`), and the one GBA DS checks a ROM against, are No-Intro's data ([datomatic.no-intro.org](https://datomatic.no-intro.org)), taken from [libretro-database](https://github.com/libretro/libretro-database)'s copy (`metadat/no-intro`).
 
 GBA DS's widescreen patches, also downloaded on request, are GBA DS's own.
 

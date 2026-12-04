@@ -2755,3 +2755,12 @@ msgstr "GBA DS에 Dual-Stack Display가 켜져 있지 않으면 GammaOS는 두 �
 
 msgid "A: OK"
 msgstr "A: 확인"
+
+msgid "Faster CPU"
+msgstr "CPU 가속"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "GBA에서 느리게 돌던 게임용: CPU를 더 빠르게 돌려 원래 의도대로 부드럽게 실행합니다."
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "이 게임에서는 사용할 수 없음: CPU 가속으로 테스트한 게임에서만 사용할 수 있습니다"
