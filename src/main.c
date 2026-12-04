@@ -11,6 +11,7 @@
 #include "config.h"
 #include "esde.h"
 #include "esinteg.h"
+#include "bench.h"
 #include "game.h"
 #include "library.h"
 #include "logo.h"
@@ -36,6 +37,9 @@
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+#ifdef __3DS__
+#include "host.h"
+#endif
 
 /* true if the folder has a .png in it */
 static bool dir_has_png(const char* path) {
@@ -239,6 +243,11 @@ int main(int argc, char** argv) {
 	/* the interface's language (Settings > System > Language): before anything is drawn */
 	i18n_init(cfg.language);
 
+#ifdef __3DS__
+	host_set_cores(cfg.sideCore, cfg.captureCore, cfg.aheadCore, cfg.videoCore, cfg.core1Limit, cfg.coreProbe);
+	host_set_lines_first(cfg.linesFirst);
+	host_set_capture_priority(cfg.capturePriority);
+#endif
 	tMain = trace_since("main: language set up", tMain);
 	if (!ui_init(&cfg, true)) return 1;
 	tMain = trace_since("main: screens made (ui_init)", tMain);
@@ -256,7 +265,9 @@ int main(int argc, char** argv) {
 	if (cfg.inputScript[0]) ui_load_script(cfg.inputScript);
 
 	trace("main: ready (everything up to here took %.0f ms of the process's life)", trace_ms());
-	if (cfg.rom[0]) {
+	if (cfg.bench[0]) {
+		bench_run(&cfg);
+	} else if (cfg.rom[0]) {
 		trace_phase("game-prepare");
 		ui_game_prepare(&cfg, cfg.rom);
 		while (game_run(&cfg, cfg.rom, false) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);

@@ -346,6 +346,8 @@ uint8_t* emu_rom_read_played(const char* path, size_t* size, int* patch, char* p
 	return rom;
 }
 
+int emuRenderWorkers = 1;
+bool emuHiddenCopy;
 /* The game cartridge's sun sensor (Boktai): there's none on the device, so
  * the sunlight the games are given is a setting (solar_level, 0-10, as
  * mGBA's own levels). Every core reads it: the game, the hidden copies, the
@@ -605,7 +607,11 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 	}
 	mCoreInitConfig(e->core, NULL);
-	struct mCoreOptions opts = { .useBios = false, .volume = 0x100, .audioBuffers = 1024 };
+	/* GBADS_BIOS=<a GBA BIOS> (tests: the same BIOS on libmgba and armGBA, 3ds/test/dualrun.py) */
+	const char* biosFile = getenv("GBADS_BIOS");
+	/* (skipBios only with GBADS_BIOS: without a BIOS file, mGBA's own stand-in
+	 * starts the game, as it always did for players) */
+	struct mCoreOptions opts = { .useBios = biosFile != NULL, .skipBios = biosFile != NULL, .volume = 0x100, .audioBuffers = 1024 };
 	mCoreConfigLoadDefaults(&e->core->config, &opts);
 	if (e->platform == mPLATFORM_GB) {
 		/* A Game Boy or Game Boy Color game as the GBA itself played it (issue #77): on the GBA's
@@ -641,9 +647,13 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	}
 	if (e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp && (audio || getenv("GBADS_HARNESS_RUMBLE")) ? 1 : 0); /* (issue #85: the game being played only, see emu_gbp) */
 	mCoreLoadConfig(e->core);
+	if (biosFile) {
+		struct VFile* bf = VFileOpen(biosFile, O_RDONLY);
+		if (!bf || !e->core->loadBIOS(e->core, bf, 0)) fprintf(stderr, "GBADS_BIOS: can't load %s\n", biosFile);
+	}
 
-	e->fb = calloc(GBA_W * GBA_H, sizeof(uint32_t));
-	if (!e->fb) {
+	e->fbRaw = calloc(GBA_W * GBA_H, sizeof(uint32_t));
+	if (!e->fbRaw) {
 		emu_close(e);
 		return false;
 	}
@@ -660,7 +670,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 		e->core->setVideoBuffer(e->core, (mColor*) e->sgbFb, SGB_W);
 	} else {
-		e->core->setVideoBuffer(e->core, (mColor*) (e->fb + e->picY * GBA_W + e->picX), GBA_W);
+		e->core->setVideoBuffer(e->core, (mColor*) (e->fbRaw + e->picY * GBA_W + e->picX), GBA_W);
 	}
 	if (e->platform == mPLATFORM_GBA) e->core->setPeripheral(e->core, mPERIPH_GBA_LUMINANCE, &luxSource);
 	if (e->platform == mPLATFORM_GBA) {
@@ -835,8 +845,8 @@ void emu_close(Emu* e) {
 		e->core->deinit(e->core);
 		e->core = NULL;
 	}
-	free(e->fb);
-	e->fb = NULL;
+	free(e->fbRaw);
+	e->fbRaw = NULL;
 	free(e->sgbFb);
 	free(e->gbBorderDefault);
 	e->gbBorderDefault = NULL;
@@ -899,9 +909,9 @@ void emu_frame(Emu* e, uint32_t keys) {
 		if (r->gbpAge < GBP_RUMBLE_FRAMES) ++r->gbpAge;
 	}
 	if (e->sgbFb) gb_border_hide_default(e);
-	if (e->sgbFb && e->fb) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
+	if (e->sgbFb && e->fbRaw) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
 		for (int y = 0; y < e->picH; ++y) {
-			memcpy(e->fb + (size_t) (e->picY + y) * GBA_W + e->picX, e->sgbFb + (size_t) (SGB_WIN_Y + y) * SGB_W + SGB_WIN_X, (size_t) e->picW * sizeof(uint32_t));
+			memcpy(e->fbRaw + (size_t) (e->picY + y) * GBA_W + e->picX, e->sgbFb + (size_t) (SGB_WIN_Y + y) * SGB_W + SGB_WIN_X, (size_t) e->picW * sizeof(uint32_t));
 		}
 	}
 	if (!e->audio) {
@@ -915,7 +925,7 @@ void emu_frame(Emu* e, uint32_t keys) {
 /* A frame run without drawing it (the renderer still gets every write to
  * VRAM, the palettes, OAM and the registers): for the hidden copies'
  * waits, whose pictures nobody looks at; about half a frame's work saved.
- * e->fb keeps the last picture drawn. */
+ * e->fbRaw keeps the last picture drawn. */
 void emu_frame_blind(Emu* e, uint32_t keys) {
 	struct GBA* gba = gba_of(e);
 	if (!gba) {
@@ -2628,6 +2638,28 @@ bool emu_hud_grabbed(void) {
 	bool g = split.grabbed;
 	split.grabbed = false;
 	return g;
+}
+
+void emu_tidy(Emu* e) {
+	(void) e;
+}
+
+bool emu_idle_step(Emu* e) {
+	(void) e;
+	return false;
+}
+
+int emu_frame_lag(Emu* e) {
+	(void) e;
+	return 0;
+}
+
+int emu_hud_every(void) {
+	return 1;
+}
+
+bool emu_hud_fresh(void) {
+	return true; /* (libmgba draws the HUD picture every frame) */
 }
 
 void emu_frame_aside(Emu* e, uint32_t keys) {

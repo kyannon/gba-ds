@@ -1,0 +1,1565 @@
+{
+ "game": "nightmare-before-xmas",
+ "rules": "docs/games/nightmare-before-xmas.md",
+ "cases": [
+  {
+   "id": "nbc-us-language",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-language.ss",
+   "desc": "the language list: the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-title",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-title.ss",
+   "desc": "the title (Press Start): the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-title-menu",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-title-menu.ss",
+   "desc": "the title's menu (Start Game, Mini Game, Option): the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-file",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-file.ss",
+   "desc": "the file screen: the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-story",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-story.ss",
+   "desc": "the story's pictures as a new game starts: the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-minigame-menu",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-minigame-menu.ss",
+   "desc": "a minigame's difficulty menu (minigames unlocked with the cheat file's byte): the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-minigame",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-minigame.ss",
+   "desc": "Bone Breaker being played (minigames unlocked with the cheat file's byte): the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-title",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-title.ss",
+   "desc": "the Japanese title: the logo",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-into-play",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-story.ss",
+   "desc": "START skips the story into the first room: the logo, then the map once Jack is free",
+   "rules": [
+    "NBC-2",
+    "NBC-6"
+   ],
+   "input": [
+    [
+     10,
+     "START"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "story": 8,
+    "play": 600
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "story",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-first-room",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-first-room.ss",
+   "desc": "the first room of Halloween Town Square: the area's map, Jack's head on the room",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-square",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-square.ss",
+   "desc": "the square with the fountain: the map, the head on that room",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-steps",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-steps.ss",
+   "desc": "the steps past the green door: the map, the head on that room",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-first-room",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-first-room.ss",
+   "desc": "Japan, the first room: the area's map with its Japanese name",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-room-change",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-before-door.ss",
+   "desc": "through the room's edge into the next: the map follows, the head on the new room",
+   "rules": [
+    "NBC-2",
+    "NBC-4"
+   ],
+   "input": [
+    [
+     0,
+     "RIGHT"
+    ],
+    [
+     30,
+     "A+UP"
+    ],
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 28,
+    "after": 400
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "before",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "after",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "the head on another room",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-talk",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-square.ss",
+   "desc": "the map, then a conversation (its text box over the level): the map stays",
+   "rules": [
+    "NBC-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "talk": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the map from before the conversation stays",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-talk",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-square.ss",
+   "desc": "Japan: the map, then a conversation: the map stays",
+   "rules": [
+    "NBC-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/jp-talk.ss"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "talk": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the map from before the conversation stays",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-talk-first",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-talk.ss",
+   "desc": "a state loaded in a conversation: the logo until Jack is free",
+   "rules": [
+    "NBC-4"
+   ],
+   "shots": {
+    "talk": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-4",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "talk",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-own-map",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-square.ss",
+   "desc": "the map opened in the game: the logo, then the map back",
+   "rules": [
+    "NBC-5"
+   ],
+   "input": [
+    [
+     300,
+     "SELECT"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     600,
+     "B"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "open": 500,
+    "closed": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "before",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-5",
+     "what": "the logo while the game shows its own screen",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-5",
+     "what": "the map back at once as it closes",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "closed",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-own-start",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-square.ss",
+   "desc": "START's screen opened in the game: the logo, then the map back",
+   "rules": [
+    "NBC-5"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     600,
+     "B"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "open": 500,
+    "closed": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "before",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-5",
+     "what": "the logo while the game shows its own screen",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-5",
+     "what": "the map back at once as it closes",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "closed",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-own-map",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-square.ss",
+   "desc": "Japan: the map opened in the game: the logo, then the map back",
+   "rules": [
+    "NBC-5"
+   ],
+   "input": [
+    [
+     300,
+     "SELECT"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     600,
+     "B"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "open": 500,
+    "closed": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "before",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-5",
+     "what": "the logo while the game shows its own screen",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-5",
+     "what": "the map back at once as it closes",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "closed",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-game-over",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-square.ss",
+   "desc": "the map, then Jack's last blow (his health set to 1 in memory, then hit in play): the logo through the Game Over screen; Continue: the map again",
+   "rules": [
+    "NBC-6",
+    "NBC-2"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/us-last-blow.ss"
+    ],
+    [
+     1100,
+     "A"
+    ],
+    [
+     1104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "blow": 400,
+    "game_over": 1000,
+    "continued": 1700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "blow",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "game_over",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "continued",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-lab",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-lab.ss",
+   "desc": "Dr. Finkelstein's Lab: its map, its own banner and backdrop (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-graveyard",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-graveyard.ss",
+   "desc": "the Graveyard: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-patch",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-patch.ss",
+   "desc": "the Pumpkin Patch: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-oogie",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-oogie.ss",
+   "desc": "Oogie's Lair, its purple hills: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-lab",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-lab.ss",
+   "desc": "Japan, Dr. Finkelstein's Lab: its map with the Japanese name (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-graveyard",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-graveyard.ss",
+   "desc": "Japan, the Graveyard: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-patch",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-patch.ss",
+   "desc": "Japan, the Pumpkin Patch: its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-jp-treehouse",
+   "rom": "BNCJ",
+   "state": "nightmare-before-xmas/jp-treehouse.ss",
+   "desc": "Japan, the Tree House (Oogie's Lair): its map (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-2",
+    "NBC-7"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-oogie-talk",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-oogie.ss",
+   "desc": "Oogie's Lair's map, then a conversation there: the map stays (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/us-oogie-talk.ss"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "talk": 700
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the map from before the conversation stays",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-tunnel",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-tunnel.ss",
+   "desc": "the Graveyard's tunnel stage, loaded straight: the logo (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-6"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "NBC-6",
+     "what": "no capture tried or shown",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo alone (the idle grey round it)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-into-tunnel",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-graveyard.ss",
+   "desc": "the Graveyard's map, the talk at the coffin, then the tunnel stage: the map through the talk, the logo in the tunnel (reached by setting the area in memory as a room change started, then played)",
+   "rules": [
+    "NBC-4",
+    "NBC-6"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:nightmare-before-xmas/us-coffin-talk.ss"
+    ],
+    [
+     301,
+     "B+RIGHT"
+    ],
+    [
+     331,
+     "LEFT"
+    ],
+    [
+     361,
+     "B+RIGHT"
+    ],
+    [
+     391,
+     "B"
+    ],
+    [
+     421,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walking": 290,
+    "talk": 310,
+    "tunnel": 800
+   },
+   "checks": [
+    {
+     "rule": "NBC-2",
+     "what": "a map, not the idle grey",
+     "type": "not_uniform",
+     "shot": "walking",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NBC-4",
+     "what": "the map stays through the talk",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "NBC-6",
+     "what": "the logo in the tunnel",
+     "type": "uniform",
+     "shot": "tunnel",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "nbc-logo-bnce",
+   "kind": "logo",
+   "rom": "BNCE",
+   "golden": [
+    "logo"
+   ],
+   "rules": [
+    "GEN-1",
+    "NBC-1"
+   ]
+  },
+  {
+   "id": "nbc-logo-bncj",
+   "kind": "logo",
+   "rom": "BNCJ",
+   "golden": [
+    "logo"
+   ],
+   "rules": [
+    "GEN-1",
+    "NBC-1"
+   ]
+  }
+ ]
+}

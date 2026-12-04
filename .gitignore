@@ -18,6 +18,12 @@ android/app/src/main/assets/
 tools/statesaver/ss.wasm
 tools/statesaver/mds.wasm
 __pycache__/
+3ds/ctr/build-test/
+3ds/ctr/*.3dsx
+3ds/ctr/*.cia
 
 # the Chinese fonts' variable sources (tools/make_zh_font.py): only the subsets are kept
 assets/fonts/NotoSans*[[]wght[]].ttf
+
+# 3DS: armGBA profiles (make PGO=gen, 3ds/emu/pgo-train.py): made where needed, not kept in the repo
+3ds/emu/pgo/*.gcda

@@ -12,7 +12,19 @@
 
 #define HUD_CW (GBA_W * 2)
 #define HUD_CH (GBA_H * 2)
+/* (the 3DS: one texture for both screens, its textures being the GPU's and
+ * not a renderer's: a 480x320 picture uploaded once a frame, not twice; and a
+ * new HUD picture made and put up a third at a time) */
+#ifdef __3DS__
+#define HUD_TEX_SHARED 1
+#else
+#define HUD_TEX_SHARED 0
+#endif
 
+/* (a box, as SDL_Rect has it: the module is built without SDL) */
+typedef struct {
+	int x, y, w, h;
+} HudRect;
 /* the HUD's pieces as last seen (hud.overMap): the pixels inside each
  * move's box, cut to what's there (0: nothing); latched pieces wait for
  * a new value at their latch address, then for the piece to hold still */
@@ -29,6 +41,22 @@ typedef struct {
 	bool atBottom; /* it reached the game screen's bottom edge */
 } Piece;
 
+/* An app that draws the HUD's picture from layers gives these (hud_layers.c): hud.hudCanvas is then the backdrop
+ * alone, made again only when it changes, and the HUD's pieces and the big map go to the app's own pictures, which
+ * it lays over the backdrop as it draws. presentHud isn't called for a composed picture then. */
+typedef struct {
+	void (*baseChanged)(void); /* hud.hudCanvas has changed */
+	/* this frame's pieces: a clear sheet, GBA_W x GBA_H, a pixel to a HUD pixel (alpha 0: nothing there), then each
+	 * stretch of a row written (x0 to x1), then the end */
+	uint32_t* (*overBegin)(void);
+	void (*overSpan)(int y, int x0, int x1);
+	void (*overEnd)(void);
+	/* the big map: room for w x h pixels (rows *stride apart; NULL: none that large), then where the picture
+	 * written there goes on the canvas (its pixels as many times as dst is larger); or no big map this frame */
+	uint32_t* (*mapBox)(int w, int h, int* stride);
+	void (*mapEnd)(int w, int h, HudRect dst);
+	void (*mapOff)(void);
+} HudLayerHooks;
 /* What the app does for the HUD split (set once per game): put the HUD's
  * canvas (HUD_CW x HUD_CH) or the fights' picture (sec.mapW x sec.mapH) on the
  * second screen, whether it has somewhere to put the fights' picture, and the
@@ -38,6 +66,10 @@ typedef struct {
 	void (*presentCombat)(const uint32_t* px);
 	bool (*hasCombat)(void);
 	void (*saveBmp)(const uint32_t* px, int w, int hgt, const char* path);
+	/* (HUD_TEX_SHARED, the 3DS: only these rows of the canvas; after the four above, so that those who set them leave it NULL) */
+	void (*presentHudRows)(const uint32_t* canvas, int y0, int rows);
+	/* (NULL: the HUD as one canvas, through presentHud) */
+	const HudLayerHooks* layers;
 } HudHooks;
 
 typedef struct {
@@ -60,6 +92,7 @@ typedef struct {
 	int hudFrames; /* split frames since the race (re)started */
 	int mapX0, mapY0, mapX1, mapY1; /* the map's box on the HUD, measured over the first frames */
 	bool mapFound;
+	int mapFoundAt; /* (hudFrames it was first seen, if after the first 8) */
 	SpriteRule hudWorldObjs[4]; /* hud.world.objs, the same way */
 	SpriteRule hudObjs[12]; /* hudProf's hud.objs, as used (see romPatch) */
 	int hudFadeEff, hudFadeIn; /* the last full fade (2: white, 3: black); frames to fade the next backdrop in */
@@ -110,13 +143,22 @@ typedef struct {
 	uint32_t mapHeld[GBA_W * GBA_H];
 	bool mapHeldOk;
 	int mapUndrawn; /* frames since the map was last drawn */
+	bool hudPicOld; /* (this frame's HUD picture isn't a new one: emu_hud_fresh) */
 	uint16_t mapDots[32][3];
 	int nMapDots;
 	/* hud.mirror: the game screen's last picture from before */
 	uint32_t mirrorHeld[GBA_W * GBA_H];
 	bool mirrorHave, mirrorOn;
+	/* with hooks.layers (the app draws the HUD from layers): which backdrop hudCanvas, then the backdrop alone,
+	 * holds as it is (0: none, or changed since), so that it is made and sent again only when it changes */
+	uint64_t hudBaseKey;
+	unsigned hudBaseSerial, hudTitleSerial, hudTitleGen; /* a count of remakes of hudCanvas, and as of the level's name on it */
+	unsigned hudBackGen, hudLogoBackGen, hudLogoBelowGen, cardLogoGen; /* a count of each backdrop's remakes */
+	unsigned mapTitleGen; /* a count of changes to mapTitle */
+	uint32_t hudPicSerial; /* (goes up with each new HUD picture, so what was found in hudPx is kept till then) */
 	HudHooks hooks;
 } HudState;
+#define HUD_KEY(kind, gen) ((uint64_t) (kind) << 32 | (uint32_t) (gen))
 extern HudState hud;
 
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
@@ -139,5 +181,8 @@ void card_backdrop(void);
 void hud_setup(const MapProfile* lp, int screens);
 /* fights on or off, once a frame (hud.combatProf) */
 void hud_combat_step(void);
+/* the HUD's logo pictures that depend on the logo alone, drawn where the frame has no hurry (a held picture or the
+ * level's name decides the one under the HUD: that one waits for its use) */
+void hud_logo_pictures(void);
 
 #endif

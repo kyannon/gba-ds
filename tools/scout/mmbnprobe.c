@@ -145,7 +145,7 @@ int main(int argc, char** argv) {
 			for (int px = 0; px < 240; ++px) {
 				int qx = camx - 120 + px - cx0;
 				if (qx < 0 || qx >= W) continue;
-				pic[(size_t) qy * W + qx] = e.fb[py * 240 + px] | 0xFF000000;
+				pic[(size_t) qy * W + qx] = emu_fb(&e)[py * 240 + px] | 0xFF000000;
 				seen[(size_t) qy * W + qx] = 1;
 			}
 		}

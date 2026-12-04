@@ -98,7 +98,7 @@ int main(int argc, char** argv) {
 				if (py < 0 || py >= H) continue;
 				for (int c = 0; c < 240; ++c) {
 					int px = cx - x0 + c;
-					if (px >= 0 && px < W) pic[py * W + px] = e.fb[r * 240 + c];
+					if (px >= 0 && px < W) pic[py * W + px] = emu_fb(&e)[r * 240 + c];
 				}
 			}
 			emu_layers(&e, 0x1F);
