@@ -31,6 +31,12 @@ msgstr[0] "키 %d개를 지정했습니다. GBA DS 상태 저장 파일 옆의 k
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS가 그 폴더를 사용할 수 없습니다. RetroArch에서 Settings > Directory > Save States를 저장소의 폴더(Android/data 밖)로 설정한 다음 여기서 선택하세요."
 
+msgid "Hold ZR to play faster."
+msgstr "ZR을 누르고 있으면 더 빠르게 플레이합니다."
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "3DS에서는 사용할 수 없음: 메모리가 부족합니다."
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "뒤로를 누르면 지금까지 지정한 키를 저장하고 끝냅니다"
 

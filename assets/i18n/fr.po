@@ -32,6 +32,12 @@ msgstr[1] "%d touches définies, gardées dans keys.txt à côté des sauvegarde
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS ne peut pas utiliser ce dossier. Dans RetroArch, réglez Settings > Directory > Save States sur un dossier de votre stockage (pas dans Android/data), puis choisissez-le ici."
 
+msgid "Hold ZR to play faster."
+msgstr "Maintenez ZR pour jouer plus vite."
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "Pas sur la 3DS : il n'y a pas assez de mémoire."
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "Appuyez sur Retour pour terminer en gardant les touches déjà définies"
 
