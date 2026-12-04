@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 412 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 414 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -987,6 +987,19 @@ game (
 	region "USA / Europe"
 	serial "AGFE"
 	rom ( name "Golden Sun - The Lost Age (USA, Europe) (Virtual Console).gba" size 16777216 crc 726BB764 md5 3730141D2551BEA28FFEEDED3996A62E sha1 3C15317369ECAFCD3C018D13C297D9107790F14F serial "AGFE" )
+)
+game (
+	name "Grand Theft Auto (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BGTP"
+	rom ( name "Grand Theft Auto (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 4189E07F md5 B4D933095F1BE113F2B64F61E21B4055 sha1 06230842626DA504F92396074F7C655E100F5D44 serial "BGTP" )
+)
+game (
+	name "Grand Theft Auto (USA)"
+	region "USA"
+	serial "BGTE"
+	rom ( name "Grand Theft Auto (USA).gba" size 16777216 crc 1FA131E8 md5 2C8EF9CCE9F46B55247468EA449AEADE sha1 742FC0062AD930253FFEA449953061381577649E serial "BGTE" )
 )
 game (
 	name "Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da)"

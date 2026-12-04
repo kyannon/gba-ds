@@ -45,6 +45,7 @@ if [ ! -d "$DEPS/mgba" ]; then
 	git clone https://github.com/mgba-emu/mgba.git "$DEPS/mgba"
 	git -C "$DEPS/mgba" checkout "$MGBA_COMMIT"
 fi
+mgba_patch "$DEPS/mgba"
 if [ ! -d "$DEPS/SDL2" ]; then
 	git clone --depth 1 -b "$SDL_BRANCH" https://github.com/libsdl-org/SDL.git "$DEPS/SDL2"
 fi
