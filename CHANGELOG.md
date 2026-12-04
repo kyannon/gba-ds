@@ -1,5 +1,7 @@
 # Changelog
 
+## v1.8.1 (not yet released)
+
 ## v1.8 (2026-12-04)
 
 ### New games
