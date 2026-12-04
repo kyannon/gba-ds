@@ -51,6 +51,7 @@ extern const LogoMask logoMaskSAR;
 extern const LogoMask logoMaskCRV;
 /* Car Battler Joe (USA), Gekitou! Car Battler Go!! (Japan) */
 extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
+extern const LogoMask logoMaskMPTE, logoMaskMPTP, logoMaskMPTJ; /* Mario Power Tennis: the lettering, by BG1's hole over the title picture */
 /* Mega Man Battle Network 4: Red Sun and Blue Moon, each release's */
 extern const LogoMask logoMaskMMBN4WE, logoMaskMMBN4BE, logoMaskMMBN4WP, logoMaskMMBN4BP, logoMaskMMBN4WJ, logoMaskMMBN4BJ;
 

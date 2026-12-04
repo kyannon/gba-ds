@@ -1635,6 +1635,27 @@
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   },
+  "mario-power-tennis": {
+   "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
+    "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
+    "2": ["us-rally.ss", "A rally: both players always in view, the court moving only sideways, both screens together; the ball and the players crossing the gap between the screens in one piece (MPT-2). Check the speed: 60 fps with two copies of the game."],
+    "3": ["us-game-end.ss", "Both players at 40 (set with a cheat): play the point out. Game and the green 0 - 1 (or 1 - 0) score show on the top screen, then the score stays in the black band at the bottom of the bottom screen; after the next point that point's orange score replaces it (MPT-4). Wrong: a score in the band while the game still shows one on the top screen."],
+    "4": ["us-sweep.ss", "The camera's sweep over the stands before a match: the game as it is, the logo on the second screen until play starts (MPT-5)."],
+    "6": ["us-pause.ss", "The pause menu in a match (found on the device: both screens black): the game's own menu on the game screen, the logo on the other (MPT-5). START: the court over both screens again at once."],
+    "7": ["us-device-flicker.ss", "Your Flicker report, 10 s before: play it out the same way; the screens never go black for a frame (MPT-2)."],
+    "8": ["us-device-wrap.ss", "Your ball-wrap report, 10 s before: the ball and its glow deep behind the near baseline on the bottom screen only, nothing at the top of the top screen's fence (MPT-2); the last score (30 - 40) in the band once it has left the top screen (MPT-4)."],
+    "9": ["us-device-change-court.ss", "Your Change court report, 10 s before: Change Court on the top screen only, nothing of it in the band under the court (MPT-4)."],
+    "5": ["us-main-menu.ss", "The main menu: the logo, Mario Tennis Power Tour, at half strength on dark grey (MPT-1). Start an exhibition match on another court (Clay, Grass, Composition, Peach Dome) or doubles and look at the court over both screens (not covered by the tests yet)."]
+   },
+   "Mario Power Tennis (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-serve.ss", "Europe: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
+    "2": ["eu-main-menu.ss", "Europe's main menu: the logo, Mario Power Tennis (MPT-1)."]
+   },
+   "Mario Tennis Advance (Japan)": {
+    "1": ["jp-serve.ss", "Japan: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
+    "2": ["jp-main-menu.ss", "Japan's main menu: the logo, Mario Tennis Advance (MPT-1)."]
+   }
+  },
   "007-everything-or-nothing": {
    "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
     "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],

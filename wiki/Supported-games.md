@@ -54,6 +54,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
 | Mario Party Advance | `B8ME` `B8MP` `B8MJ` | on the board: the Map and Quest Data in turn | |
 | Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
+| Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan) | `BTME` (USA and Australia) `BTMP` `BTMJ` | in a match: the court over both screens, standing still, with the last score under it | |
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
 | Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
@@ -598,6 +599,21 @@ Mario Pinball Land in the USA and Australia, Super Mario Ball in Europe and Japa
 - Toad running round the table, the item roulette, the pause menu, a shop's price and the target game's counter stay on the game screen.
 - **Elsewhere** (the title, the world select, the ball falling through the drain, the bonus screens, Time Attack's level select and best times), the second screen shows the logo.
 - Not tried yet: a boss played through, a Time Attack run won, Time Attack and an item falling into the slot in the European and Japanese releases, and their Virtual Console dumps.
+
+## Mario Power Tennis
+
+Mario Tennis: Power Tour in North America and Australia, Mario Power Tennis in Europe, Mario Tennis Advance in Japan; the USA's Wii U Virtual Console dump too.
+
+- **In a match**, once play has started, the two screens together show the whole court as one tall picture, **live**, as the pinball tables are: GBA DS runs two more copies of the game alongside yours, drawing the parts of the court your game's view doesn't, players and ball included. Your game itself is never changed.
+- The court **stands still** up and down whatever the ball does, so both players are always in view: the top screen from the fence behind the far end to just past the net, the bottom screen the near half. Sideways it follows the game's own camera, both screens together.
+- The game's **messages and boards** (1st Serve, the points and games scores, Game, Change Court, Break Point, the stat boards, the point counter at a serve) stay on the top screen, where the game puts them.
+- **Under the court**, at the bottom of the bottom screen, the **last score** the game showed (15 - 0, or the games score after a game), as the game drew it, once it has gone from the top screen.
+- The camera's sweep over the stands, the Vs. card and the **pause menu** play on one screen, with the logo on the other.
+- After you load a state, the game plays on one screen for a moment, and the space under the court stays empty until the game next shows a score.
+- `pinball_live = 0` in `gba-ds.cfg` (Pinball two-screen view: Off) turns the copies off: the game then plays on one screen, with the logo on the other.
+- Everywhere else (the title, the menus, the Power Tour's school, training and the mini-games) the second screen shows the logo.
+
+Known issues: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet. A very high lob disappears for a moment at the top of the top screen.
 
 ## Mario vs. Donkey Kong
 
