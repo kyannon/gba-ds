@@ -1,0 +1,252 @@
+diff --git a/src/cpu/a32/backend.c b/src/cpu/a32/backend.c
+index f1874f4..0bfb879 100644
+--- a/src/cpu/a32/backend.c
++++ b/src/cpu/a32/backend.c
+@@ -1477,11 +1477,8 @@ static void emitCheck(struct Compiler* c, int index, int ahead) {
+ 	}
+ 	cmnCycles(e, c->pending + ahead);
+ 	struct Stub* stub = &c->stubs[c->stubCount++];
+-	stub->checked = c->pending + ahead;
++	*stub = (struct Stub) { .pc = c->insts[0].address + index * c->width, .pending = c->pending, .index = index, .checked = c->pending + ahead };
+ 	stub->site = aB(e, C_GE, NULL);
+-	stub->pc = c->insts[0].address + index * c->width;
+-	stub->pending = c->pending;
+-	stub->index = index;
+ }
+ 
+ // Calls a runtime helper with the guest state in memory, its arguments after the first in r1 and
+@@ -1510,6 +1507,7 @@ static void spill(struct Compiler* c) {
+ static void emitLinkTo(struct Compiler* c, uint32_t pc, bool thumb) {
+ 	struct Link* link = &c->links[c->linkCount];
+ 	c->linkSites[c->linkCount++] = aB(&c->e, C_AL, NULL);
++	memset(link, 0, sizeof(*link));
+ 	link->targetKey = blockKey(pc, thumb);
+ 	link->from = c->block;
+ }
+@@ -1895,9 +1893,7 @@ static void emitMulLong(struct Compiler* c, const struct Inst* in) {
+ static void emitStackAccess(struct Compiler* c, const struct Inst* in) {
+ 	struct Emitter* e = &c->e;
+ 	struct SlowAccess* slow = &c->slow[c->slowCount++];
+-	slow->in = in;
+-	slow->index = c->cur;
+-	slow->sites[1] = NULL;
++	*slow = (struct SlowAccess) { .in = in, .index = c->cur };
+ 	aDpR(e, C_AL, D_MOV, false, R0, 0, R1, S_LSR, 24);
+ 	aDpI(e, C_AL, D_CMP, true, 0, R0, REGION_IWRAM);
+ 	aDpI(e, C_EQ, D_TST, true, 0, R1, 3);
+@@ -2038,6 +2034,7 @@ static void emitMem(struct Compiler* c, const struct Inst* in) {
+ 		// the cycles changes the flags.
+ 		flushPending(c);
+ 		struct Miss* miss = &c->misses[c->missCount++];
++		*miss = (struct Miss) { 0 };
+ 		miss->site = aB(e, missIsMinus(memKind(in)) ? C_MI : C_PL, NULL);
+ 		c->missOpen = miss;
+ 		return;
+@@ -2323,12 +2320,7 @@ static void emitBlockTransfer(struct Compiler* c, const struct Inst* in) {
+ 			// The inline path stays here; the rest is emitted with the cold code by
+ 			// emitSlowTransfer, from the state it would have had here and to the state this leaves.
+ 			struct SlowTransfer* t = &c->transfers[c->transferCount++];
+-			t->in = in;
+-			t->index = c->cur;
+-			t->wrapCount = 0;
+-			t->siteCount = 0;
+-			t->ewramSite = NULL;
+-			t->videoSite = NULL;
++			*t = (struct SlowTransfer) { .in = in, .index = c->cur };
+ 			c->transfer = t;
+ 			emitFastTransfer(c, in, t->sites, &t->siteCount);
+ 			c->transfer = NULL;
+@@ -2675,6 +2667,7 @@ static void emitOne(struct Compiler* c, const struct Inst* in, int index) {
+ 			// next block.
+ 			struct Link* link = &c->links[c->linkCount];
+ 			c->linkSites[c->linkCount++] = skip;
++			memset(link, 0, sizeof(*link));
+ 			link->targetKey = blockKey(in->address + c->width, c->thumb);
+ 			link->from = c->block;
+ 			return;
+@@ -2889,17 +2882,23 @@ static void emitIdleHead(struct Compiler* c) {
+ // nothing outside the free space there, if its code didn't fit.
+ static bool compileInStretch(struct Jit* jit, struct Block* block, struct Inst* insts, int count, const uint32_t* nextOps) {
+ 	struct GBA* gba = jit->gba;
+-	struct Compiler c = {
+-		.jit = jit,
+-		.gba = gba,
+-		.block = block,
+-		.insts = insts,
+-		.count = count,
+-		.nextOps = nextOps,
+-		.thumb = block->thumb,
+-		.width = block->thumb ? 2 : 4,
+-		.region = block->pc >> 24,
+-	};
++	// The arrays are cleared where an entry is taken: zeroing all of them cost a third of every compile.
++	struct Compiler c;
++	memset(&c, 0, offsetof(struct Compiler, transfers));
++	memset(&c.transferCount, 0, offsetof(struct Compiler, stubs) - offsetof(struct Compiler, transferCount));
++	c.stubCount = c.deferredCount = c.linkCount = c.slowCount = 0;
++	c.newTinyCount = c.missCount = 0;
++	c.missOpen = NULL;
++	c.stillRunning = false;
++	c.jit = jit;
++	c.gba = gba;
++	c.block = block;
++	c.insts = insts;
++	c.count = count;
++	c.nextOps = nextOps;
++	c.thumb = block->thumb;
++	c.width = block->thumb ? 2 : 4;
++	c.region = block->pc >> 24;
+ 	if (block->careful) {
+ 		c.e = (struct Emitter) { .start = jit->coldNext, .p = jit->coldNext, .end = jit->coldEnd };
+ 	} else {
+@@ -2991,6 +2990,7 @@ static bool compileInStretch(struct Jit* jit, struct Block* block, struct Inst*
+ 			// Continues in the careful copy from the same instruction, once there is one.
+ 			struct Link* link = &c.links[c.linkCount];
+ 			c.linkSites[c.linkCount++] = aB(e, C_AL, NULL);
++			memset(link, 0, sizeof(*link));
+ 			link->targetKey = blockKey(stub->pc, c.thumb);
+ 			link->careful = true;
+ 			link->index = stub->index;
+diff --git a/src/cpu/jit.c b/src/cpu/jit.c
+index 217bfff..e96f4f9 100644
+--- a/src/cpu/jit.c
++++ b/src/cpu/jit.c
+@@ -1721,6 +1721,9 @@ void jitNameCode(const void* start, const void* end, const char* name) {
+ 
+ // A block's two pieces: its body and its cold part.
+ void jitNameBlock(const struct Block* block, const void* bodyEnd, const void* cold, const void* end) {
++	if (!debug.perfMap) {
++		return;
++	}
+ 	char name[32];
+ 	snprintf(name, sizeof(name), "b%08X%s%s%s", block->pc, block->thumb ? "t" : "a", block->careful ? "c" : "", block->polymorphic ? "p" : "");
+ 	jitNameCode(block->entry, bodyEnd, name);
+@@ -1756,9 +1759,17 @@ static bool compileBusy(void) {
+ #endif
+ }
+ 
++static int compileAfterSetting = COMPILE_AFTER;
++
++// The frontend's own count of first visits stepped before a block compiles (1 to 250; 0 or less: as built).
++void jitSetCompileAfter(int times) {
++	compileAfterSetting = times <= 0 ? COMPILE_AFTER : times > 250 ? 250 : times;
++}
++
+ // Times a block's start is stepped through before it's compiled, as things are.
+ static int compileAfter(void) {
+-	return compileBusy() ? COMPILE_AFTER_BUSY : COMPILE_AFTER;
++	int const busy = compileAfterSetting + 2 > COMPILE_AFTER_BUSY ? compileAfterSetting + 2 : COMPILE_AFTER_BUSY;
++	return compileBusy() ? busy : compileAfterSetting;
+ }
+ 
+ // Returns the block for a PC: an existing one, one brought back unchanged from before a rewrite, or
+@@ -1783,7 +1794,7 @@ static struct Block* getBlock(struct GBA* gba, uint32_t pc, bool thumb) {
+ 	uint8_t* seen = &jit->seenCount[lookupHash(key)];
+ 	if (*seen < compileAfter() && !gba->traceFile) {
+ #if defined(__3DS__)
+-		jitBudgetPutOff += *seen >= COMPILE_AFTER;
++		jitBudgetPutOff += *seen >= compileAfterSetting;
+ #endif
+ 		++*seen;
+ 		++jit->deferred;
+diff --git a/src/cpu/jit.h b/src/cpu/jit.h
+index 88cd9b4..dda3dd5 100644
+--- a/src/cpu/jit.h
++++ b/src/cpu/jit.h
+@@ -34,6 +34,8 @@ void jitFlush(struct GBA*);
+ // How many times the CPU returns to the same place inside a block (from an interrupt, or an event
+ // stepped up to) before a block is compiled there, instead of stepping the rest of this block; 0: never.
+ void jitSetMidAfter(struct GBA*, int times);
++// How many visits to a new block are stepped through before it is compiled (1 to 250, for every machine; 0 or less: 2, as built).
++void jitSetCompileAfter(int times);
+ // The code memory compiled code takes so far, and (size) all there is: for a frontend that empties it
+ // (jitFlush) at a moment of its choosing, before it fills at one of the game's.
+ size_t jitCodeUsed(struct GBA*, size_t* size);
+diff --git a/src/cpu/x64/backend.c b/src/cpu/x64/backend.c
+index 3cf7fb3..04aeccf 100644
+--- a/src/cpu/x64/backend.c
++++ b/src/cpu/x64/backend.c
+@@ -1406,10 +1406,8 @@ static void emitCheck(struct Compiler* c, int index, int ahead) {
+ 	}
+ 	xAluI(e, X_CMP, 4, R(R14), -(c->pending + ahead));
+ 	struct Stub* stub = &c->stubs[c->stubCount++];
++	*stub = (struct Stub) { .pc = c->insts[0].address + index * c->width, .pending = c->pending, .index = index };
+ 	stub->site = xJcc(e, CC_GE, NULL);
+-	stub->pc = c->insts[0].address + index * c->width;
+-	stub->pending = c->pending;
+-	stub->index = index;
+ }
+ 
+ // Calls a runtime helper with the guest state in memory; the helper's result stays in eax.
+@@ -1436,6 +1434,7 @@ static void spill(struct Compiler* c) {
+ static void emitLinkTo(struct Compiler* c, uint32_t pc, bool thumb) {
+ 	struct Link* link = &c->links[c->linkCount];
+ 	c->linkSites[c->linkCount++] = xJmp(&c->e, NULL);
++	memset(link, 0, sizeof(*link));
+ 	link->targetKey = blockKey(pc, thumb);
+ 	link->from = c->block;
+ }
+@@ -1835,9 +1834,7 @@ static void emitMulLong(struct Compiler* c, const struct Inst* in) {
+ static void emitStackAccess(struct Compiler* c, const struct Inst* in) {
+ 	struct Emitter* e = &c->e;
+ 	struct SlowAccess* slow = &c->slow[c->slowCount++];
+-	slow->in = in;
+-	slow->index = c->cur;
+-	slow->sites[1] = NULL;
++	*slow = (struct SlowAccess) { .in = in, .index = c->cur };
+ 	xMovRR(e, 4, RAX, RCX);
+ 	xAluI(e, X_AND, 4, R(RAX), 0xFF000003);
+ 	xAluI(e, X_CMP, 4, R(RAX), REGION_IWRAM << 24);
+@@ -2103,11 +2100,7 @@ static void emitBlockTransfer(struct Compiler* c, const struct Inst* in) {
+ 			// The inline path stays here; the rest is emitted with the cold code by
+ 			// emitSlowTransfer, from the state it would have had here and to the state this leaves.
+ 			struct SlowTransfer* t = &c->transfers[c->transferCount++];
+-			t->in = in;
+-			t->index = c->cur;
+-			t->siteCount = 0;
+-			t->ewramSite = NULL;
+-			t->videoSite = NULL;
++			*t = (struct SlowTransfer) { .in = in, .index = c->cur };
+ 			c->transfer = t;
+ 			emitFastTransfer(c, in, t->sites, &t->siteCount);
+ 			c->transfer = NULL;
+@@ -2689,17 +2682,20 @@ static void emitIdleHead(struct Compiler* c) {
+ // with the cold code. Fails if the block doesn't fit, writing nothing past either part.
+ static bool compileInStretch(struct Jit* jit, struct Block* block, struct Inst* insts, int count, const uint32_t* nextOps) {
+ 	struct GBA* gba = jit->gba;
+-	struct Compiler c = {
+-		.jit = jit,
+-		.gba = gba,
+-		.block = block,
+-		.insts = insts,
+-		.count = count,
+-		.nextOps = nextOps,
+-		.thumb = block->thumb,
+-		.width = block->thumb ? 2 : 4,
+-		.region = block->pc >> 24,
+-	};
++	// The arrays are cleared where an entry is taken: zeroing all of them cost a third of every compile.
++	struct Compiler c;
++	memset(&c, 0, offsetof(struct Compiler, stubs));
++	c.stubCount = c.deferredCount = c.linkCount = c.slowCount = c.transferCount = 0;
++	c.transfer = NULL;
++	c.jit = jit;
++	c.gba = gba;
++	c.block = block;
++	c.insts = insts;
++	c.count = count;
++	c.nextOps = nextOps;
++	c.thumb = block->thumb;
++	c.width = block->thumb ? 2 : 4;
++	c.region = block->pc >> 24;
+ 	if (block->careful) {
+ 		c.e = (struct Emitter) { .start = jit->coldNext, .p = jit->coldNext, .end = jit->coldEnd };
+ 	} else {
+@@ -2791,6 +2787,7 @@ static bool compileInStretch(struct Jit* jit, struct Block* block, struct Inst*
+ 			// Continues in the careful copy from the same instruction, once there is one.
+ 			struct Link* link = &c.links[c.linkCount];
+ 			c.linkSites[c.linkCount++] = xJmp(e, NULL);
++			memset(link, 0, sizeof(*link));
+ 			link->targetKey = blockKey(stub->pc, c.thumb);
+ 			link->careful = true;
+ 			link->index = stub->index;
