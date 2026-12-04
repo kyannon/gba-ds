@@ -1002,6 +1002,8 @@ bool profile_release_name(const char* gameCode, char* out, size_t size);
  * CRC32 is a known one (NULL if not); _size: a file that size might be one */
 const char* profile_codeless(uint32_t crc);
 bool profile_codeless_size(long long size);
+/* A game ends: what a profile's live view kept for it (a worker, a copy of the game) given back */
+void profile_live_end(void);
 /* The ROM being played (its code and CRC32; NULL: none): a known colour
  * patch's result gets its profile with the colours it changes swapped */
 void profile_set_rom(const char* gameCode, uint32_t crc);
