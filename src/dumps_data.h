@@ -329,6 +329,8 @@ static const KnownDump knownDumps[] = {
 	{ "BGWJ", 0xf8d3b3c6, false, false, "Game Boy Wars Advance 1+2 (Japan) (Virtual Console)" },
 	{ "BHTE", 0xc0bccaad, true, false, "Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da)" },
 	{ "BHTJ", 0x42e590d6, true, false, "Harry Potter to Azkaban no Shuujin (Japan)" },
+	{ "BJBE", 0x9d4f1e18, true, false, "007 - Everything or Nothing (USA, Europe) (En,Fr,De)" },
+	{ "BJBJ", 0xcaf2e99f, true, false, "007 - Everything or Nothing (Japan)" },
 	{ "BKZE", 0xdfb5aba3, true, false, "Banjo-Kazooie - Grunty's Revenge (USA, Europe)" },
 	{ "BKZI", 0x67ad698f, true, false, "Banjo-Kazooie - La Vendetta di Grunty (Italy)" },
 	{ "BKZS", 0x32544634, true, false, "Banjo-Kazooie - La Venganza de Grunty (Spain)" },

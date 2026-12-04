@@ -1489,7 +1489,7 @@
     "3": ["us-menu.ss", "The START menu open in the game: the two windows turn as in slot 2, the money box still above the Player window though the menu shows it too (CBJ-7)"],
     "4": ["us-status-player.ss", "The game's own Player window open: only the Machine window on the other screen, not turning. Press B until the menu is closed: both windows again at once (CBJ-7)"],
     "5": ["us-status-machine.ss", "The game's own Machine window open: only the Player window on the other screen, with the money box above it (CBJ-7)"],
-    "6": ["us-talk.ss", "A conversation with G-COM: load slot 2 first and wait for the windows, then this slot: the windows stay and keep turning. Loaded straight after starting the game, the logo (CBJ-6)"],
+    "6": ["us-l2-prompts.ss", "Your report 'HUD on top screen': the Cairo Casino, M's first prompt. Press A through the prompts and play between them: the HUD on the other screen from the first frame of play and held as it was through each prompt, never on the game screen; the three objectives (Retrieve Invitation, Card Game, Disable 5 Guards [0 of 5]) under it once play goes on a few seconds (EON-2, EON-4, EON-6)"],
     "7": ["us-battle.ss", "The opening battle: no logo; HP and SP centred at the top of the other screen, the radar twice as big in the middle below them, clear of the bars. The green arrow pointing at the enemy off screen stays on the game screen, also when it's in the radar's corner, and never shows on the radar; the radar's own dots for enemies in range do (CBJ-5, CBJ-8)"],
     "8": ["us-battle-message.ss", "The opening battle with a message up: load slot 7 first, then this one: the last radar and meters picture stays while the message is on the game screen (here with the enemy's two dots on the radar) (CBJ-5)"],
     "9": ["us-practice.ss", "The first driving practice (A to drive, the D-pad to steer): HP (full) and SP at the top of the other screen, the radar 2x below; the white guide arrows and the flag boxes stay on the game screen, and where the radar used to be on the game screen the flag boxes now show whole (in the game they pass under the radar). If anything still looks drawn in the wrong order, a photo or a State Saver state please (CBJ-5)"]
@@ -1613,6 +1613,26 @@
     "3": ["jp-ghostcastle2-play.ss", "Japan, Ghost Castle 2: the red lattice behind the HUD (KKK-6)."],
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
+   }
+  },
+  "007-everything-or-nothing": {
+   "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
+    "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],
+    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the logo (no objectives yet). Press A through the call: the HUD comes back with the objectives below it within a second (EON-7, EON-2, EON-4, EON-6)"],
+    "3": ["us-play.ss", "On foot: the HUD at the top of the other screen, Primary 100 pts and 'Escape facility before detonator explodes.' with its box below it; the game screen shows no HUD. Walk about, shoot: Bond, enemies and explosions stay on the game screen even at its top (EON-2, EON-6)"],
+    "4": ["us-moscow.ss", "Moscow, the tank chase (driving; a save edited to unlock it): the driving HUD's bars at the top of the other screen, off the game screen, over Defeat Diavolo and Find Hidden Data Disc [0 of 2]; START: both kept; Continue: driving again (EON-3, EON-5)"],
+    "5": ["us-objectives.ss", "The game's own Objectives page open (loaded there): the logo. B, then Continue: the HUD and the objectives. Pause again and open Objectives: the other screen keeps the HUD and the list, the same list on both screens (EON-5, EON-6)"],
+    "6": ["us-l2-prompts.ss", "Your report 'HUD on top screen': the Cairo Casino, M's first prompt. Press A through the prompts and play between them: the HUD on the other screen from the first frame of play and held as it was through each prompt, never on the game screen; the three objectives (Retrieve Invitation, Card Game, Disable 5 Guards [0 of 5]) under it once play goes on a few seconds (EON-2, EON-4, EON-6)"],
+    "7": ["us-moscow-map.ss", "The world map with Moscow chosen (all missions done before it): A through the Briefing, card and film: the logo, then the tank chase with its HUD and objectives (EON-7, EON-3)"],
+    "8": ["us-l1-mission-end.ss", "Your report 'Mission end': rope down the building to the bottom: Objective Complete with the HUD held on the other screen (off the game screen) and the box ticked below it; then Mission Complete!: the logo, never the HUD (EON-4, EON-7)"],
+    "9": ["us-qlab.ss", "Your report 'Dialogue pre mission': Q-Lab after the first mission (A to go on), the world map (Cairo Casino) and its Briefing: the logo throughout, no objectives (EON-7)"]
+   },
+   "007 - Everything or Nothing (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the lettering with エブリシング オア ナッシング, at half strength; no スタート bar (EON-1, EON-8)"],
+    "2": ["jp-play.ss", "Japan, on foot: the HUD at the top of the other screen, 任務 100 pts and the objective in kana below it (EON-2, EON-8)"],
+    "3": ["jp-talk.ss", "Japan, M's radio call at the mission's start: the logo; press A through it: the HUD and objectives (EON-4, EON-8)"],
+    "4": ["jp-objectives.ss", "Japan, the game's own Objectives page open (loaded there): the logo; B, then Continue: the HUD and objectives (EON-5, EON-8)"],
+    "5": ["jp-failed.ss", "Japan, Mission Failed: the logo (EON-7, EON-8)"]
    }
   },
   "nightmare-before-xmas": {
