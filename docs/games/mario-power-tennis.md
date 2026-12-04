@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BTME` entry (logo-only, with `tall` and `tall.live.fixed`: the court over both screens, twins.c `update_tall_fixed`); `BTMP` and `BTMJ` are variants of it |
 | Tests | `tests/regress/mario-power-tennis.json` (`tools/regress.py mario-power-tennis`) |
 | Toggle | `none` (one picture: the court) |
-| Status | supported (new in v1.7.2; tested on the device) |
+| Status | supported (new in v1.8; tested on the device) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mario-power-tennis`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

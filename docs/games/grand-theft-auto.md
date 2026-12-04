@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BGTE` entry (`gta_virt`, `gta_compose`); `BGTP` is a variant of it (`gta_eur`: its logo after the language screen), the same code |
 | Tests | `tests/regress/grand-theft-auto.json` (`tools/regress.py grand-theft-auto`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | supported (new; the first mission, on foot, in a car, its messages, the pause menu and Wasted checked) |
+| Status | supported (new in v1.8; the first mission, on foot, in a car, its messages, the pause menu and Wasted checked) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list grand-theft-auto`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

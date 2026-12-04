@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BFGE` entry (Friends of Mineral Town's hm_compose, the same engine); variant `BFGJ` (its own logo, mfm_jpn) |
 | Tests | `tests/regress/harvest-moon-more-friends-of-mineral-town.json` (`tools/regress.py harvest-moon-more-friends-of-mineral-town`) |
 | Toggle | `views`, `ONPRESS`: the town map (MFM-1) and the Farm Map (MFM-7) · GEN-14 |
-| Status | supported (new in v1.7.2) |
+| Status | supported (new in v1.8) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list harvest-moon-more-friends-of-mineral-town`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -29,7 +29,7 @@ This is Friends of Mineral Town played as the girl, on the same engine: the same
 
 **MFM-6. Game screen untouched.** Nothing leaves the game screen.
 
-**MFM-7. Farm Map (the toggle's other view, GEN-14).** With **Contextual toggle** on, a press turns the second screen from the town map to the Farm Map, and the next press back: the whole farm at once, as the game draws it, shrunk to fit the screen, with black above and below or at the sides. It's the game's own Farm Map (START, its icon bar's fourth icon) opened on the hidden copy and scrolled over its whole extent, the pieces put together; the arrows at its edges and the little heads (the player's, the dog's) are left out, as are all sprites: a picture of the farm, nothing to follow. The picture fades out while it's taken (a few seconds) and the town map comes back if it can't be (a conversation, an event, a menu open in the game). *By hand: how the stitched Farm Map looks and how long it takes on the device. (checked on the device for v1.7.2, Dec 3, 2026)*
+**MFM-7. Farm Map (the toggle's other view, GEN-14).** With **Contextual toggle** on, a press turns the second screen from the town map to the Farm Map, and the next press back: the whole farm at once, as the game draws it, shrunk to fit the screen, with black above and below or at the sides. It's the game's own Farm Map (START, its icon bar's fourth icon) opened on the hidden copy and scrolled over its whole extent, the pieces put together; the arrows at its edges and the little heads (the player's, the dog's) are left out, as are all sprites: a picture of the farm, nothing to follow. The picture fades out while it's taken (a few seconds) and the town map comes back if it can't be (a conversation, an event, a menu open in the game). *By hand: how the stitched Farm Map looks and how long it takes on the device. (checked on the device for v1.8, Dec 3, 2026)*
 
 ## Not covered yet
 
