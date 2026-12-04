@@ -1,11 +1,13 @@
 # Speed patches on mGBA
 
-Eight patches to mGBA's own sources (commit `MGBA_COMMIT` in `scripts/mgba-options.sh`),
+Nine patches to mGBA's own sources (commit `MGBA_COMMIT` in `scripts/mgba-options.sh`),
 applied in `series` order by `mgba_patch` in that file after each build script clones mGBA:
 the desktop build (`scripts/setup-host.sh`), the Linux zip (`build-rocknix.sh`), Android
 (`build-android.sh`), the libretro core (`build-libretro.sh`) and the web build (`build-web.sh`).
 `MGBA_PATCHES=0` builds stock mGBA instead. Each one makes mGBA do the same work with fewer
-instructions: the game's results, pictures and sound are meant to be exactly mGBA's.
+instructions: the game's results, pictures and sound are meant to be exactly mGBA's. The ninth,
+`cpu-speed.patch`, is GBA DS's own and changes nothing unless a game's profile asks for a
+faster CPU (below).
 
 Written by cmyksoda for the 3DS port (cmyksoda/gba-ds, branch `3ds`, `3ds/mgba/`, commit
 3bd31a3, Nov 26, 2026), where they go with four more that only make sense on the 3DS
@@ -22,6 +24,7 @@ so they are under mGBA's licence, MPL-2.0.
 | `gba-jump-inline.patch` | the usual jump (same region, no idle loop) checked inside the jumping instruction, with no call |
 | `gba-audio-fast.patch` | the sound path without the noise channel's tables copied onto the stack each call, or a memset and a division per event; the same samples |
 | `gba-audio-silent.patch` | the PSG's output made once per run of equal channel samples, and its run skipped when no channel plays |
+| `cpu-speed.patch` | GBA DS's own (Dec 3, 2026): `ARMCore.cycleScale`, each instruction counted at that many 256ths of its cycles (0, the default: as mGBA), so the CPU runs faster against the screen, sound and timers. emu.c `emu_set_cpu_speed`, from a profile's `cpuSpeed` (Grand Theft Auto Advance: 150%). The cores' states don't keep it. |
 
 The order matters: `gba-jump-inline` and `gba-stall-closed-form` apply only on top of
 `gba-fast-memory`.

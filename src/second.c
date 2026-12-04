@@ -740,6 +740,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	if (code != sec.subCode) snprintf(sec.subCode, sizeof(sec.subCode), "%.4s", code); /* (the app's callers set it already) */
 	trace_open(screens);
 	second_reset();
+	second_cpu_speed_apply(); /* (whatever the second screen does) */
 	sec.logoOnly = false;
 	tallProf = NULL;
 	hud.combatProf = NULL; /* (not the last game's, for a game started with the live map off) */
@@ -780,6 +781,13 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	if (sec.mc) mapcap_set_still(sec.mc, !map_anim());
 	if (sec.logoOnly) fprintf(stderr, "logo only: %s\n", lp->title);
 	second_map_setup(code, sec.logoOnly);
+}
+
+/* The game's CPU at the speed its profile asks for (cpuSpeed) while the cpu_boost setting is on,
+ * else a GBA's own (GTA-8). At the game's start and when the setting changes. */
+void second_cpu_speed_apply(void) {
+	const MapProfile* sp = profile_find(sec.subCode);
+	emu_set_cpu_speed(sec.emu, sp && sec.cfg->cpuBoost ? sp->cpuSpeed : 0);
 }
 
 void second_open(const char* rom, const char* code, int screens) {

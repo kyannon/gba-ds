@@ -71,6 +71,7 @@ typedef struct Config {
 	bool map;          /* enable the second-screen map */
 	bool logoBlack;    /* the idle logo on black instead of dark grey (logo_background = black; issue #113: OLED screens) */
 	bool tallLive;     /* Pokemon Pinball: a second copy of the game draws the bottom screen live */
+	bool cpuBoost;     /* GTA-8: a game's profile cpuSpeed used (its CPU faster: games that ran slowly on a GBA); per game, off by default */
 	bool toggle;       /* the contextual toggle (GEN-14, issue #37): the second screen's pages or view turned by hand; off */
 	bool autoRotate;   /* with the toggle on: timed pages keep turning by themselves (a press moves them on); on */
 	char toggleButton[8]; /* where the toggle's button sits on the second screen: left | center | right | off */

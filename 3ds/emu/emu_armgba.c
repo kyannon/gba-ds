@@ -990,6 +990,16 @@ const uint32_t* emu_gb_border_px(const Emu* e) {
 
 /* Background work on the caller's thread (exact runs: tests), as src/emu.c has it. */
 static int syncWork = -1;
+/* Faster CPU (a profile's cpuSpeed, GTA-8): mGBA's cpu-speed.patch; armGBA has none, so the row is greyed out */
+bool emu_cpu_speed_supported(void) {
+	return false;
+}
+
+void emu_set_cpu_speed(Emu* e, int percent) {
+	(void) e;
+	(void) percent;
+}
+
 void emu_set_sync_work(bool on) {
 	syncWork = on;
 }

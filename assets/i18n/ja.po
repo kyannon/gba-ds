@@ -2755,3 +2755,12 @@ msgstr "GBA DS で Dual-Stack Display がオンになっていないと、GammaO
 
 msgid "A: OK"
 msgstr "A: OK"
+
+msgid "Faster CPU"
+msgstr "CPU 高速化"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "GBA で重かったゲーム向け: CPU を速く動かし、本来の滑らかさで動かします。"
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "このゲームでは使えません: CPU 高速化で動作を確かめたゲームだけです"

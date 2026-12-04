@@ -442,6 +442,7 @@ The USA and European releases.
 - The name of the area you've just entered shows at the second screen's top right.
 - Behind the HUD on the second screen, the city the game draws behind its pause menu, at half brightness.
 - The game's messages and the characters' portraits stay on the game screen.
+- **Faster CPU** (Settings > Speed and sound, off unless you turn it on): on a GBA the game only manages about 12 pictures a second, so it runs slower than it was made to. With Faster CPU on, its processor runs one and a half times as fast and it plays at the 15 a second it was made for (one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page).
 - Everywhere else (the title, its menus, a mission's conversations, the pause menu, Wasted) the second screen shows the logo: the title's lettering.
 - Known: later missions, side missions, Busted, saving and the credits haven't been tried yet.
 

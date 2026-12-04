@@ -6,3 +6,4 @@ gba-stall-closed-form.patch
 gba-jump-inline.patch
 gba-audio-fast.patch
 gba-audio-silent.patch
+cpu-speed.patch

@@ -15819,6 +15819,9 @@ static const MapProfile profiles[] = {
 		 * (docs/games/grand-theft-auto.md) */
 		.codes = { "BGTE" },
 		.title = "Grand Theft Auto Advance",
+		/* its CPU at one and a half times a GBA's: the game reaches the 15 frames a second it is
+		 * written for (12 on a GBA), its clock back to real time (GTA-8) */
+		.cpuSpeed = 150,
 		.virt = gta_virt,
 		/* the pause menu's city, dimmed, taken once in the city and kept, behind the HUD (GTA-9) */
 		.compose = gta_compose,

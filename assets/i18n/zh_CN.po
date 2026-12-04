@@ -2755,3 +2755,12 @@ msgstr "除非为 GBA DS 打开 Dual-Stack Display，否则 GammaOS 会在第二
 
 msgid "A: OK"
 msgstr "A：确定"
+
+msgid "Faster CPU"
+msgstr "CPU 加速"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "适用于在 GBA 上运行缓慢的游戏：让它的 CPU 跑得更快，使游戏像设计时那样流畅。"
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "此游戏不可用：只有用 CPU 加速测试过的游戏才有"

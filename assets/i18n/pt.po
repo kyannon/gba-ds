@@ -2760,3 +2760,12 @@ msgstr "O GammaOS mostra o Control Center na segunda tela, a menos que o Dual-St
 
 msgid "A: OK"
 msgstr "A: OK"
+
+msgid "Faster CPU"
+msgstr "CPU mais rápida"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "Para um jogo que rodava lento num GBA: a CPU dele roda mais rápido, então ele roda tão suave quanto foi feito para rodar."
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "Não disponível neste jogo: só os jogos testados com uma CPU mais rápida têm"
