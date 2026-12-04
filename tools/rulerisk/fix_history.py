@@ -32,6 +32,10 @@ Failure modes:
 """
 
 FIXES = {
+	"ccc0336b": ("mario-power-tennis", "PIX", "OVERLOAD"),  # device: Change Court taken for a score in the band
+	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
+	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
+	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
 	"3368f45c": ("mother-1-2", "MAC", "RACE"),

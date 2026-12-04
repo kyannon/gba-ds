@@ -1,0 +1,1571 @@
+{
+ "game": "Mario Power Tennis",
+ "rules": "docs/games/mario-power-tennis.md",
+ "cases": [
+  {
+   "id": "mpt-logo-btme",
+   "kind": "logo",
+   "rom": "BTME",
+   "desc": "BTME logo extraction: the title's lettering, by its mask",
+   "rules": [
+    "GEN-1",
+    "MPT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mpt-logo-btmp",
+   "kind": "logo",
+   "rom": "BTMP",
+   "desc": "BTMP logo extraction: the title's lettering, by its mask",
+   "rules": [
+    "GEN-1",
+    "MPT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mpt-logo-btmj",
+   "kind": "logo",
+   "rom": "BTMJ",
+   "desc": "BTMJ logo extraction: the title's lettering, by its mask",
+   "rules": [
+    "GEN-1",
+    "MPT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mpt-us-title",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-title.ss",
+   "desc": "the title (no save): the logo",
+   "rules": [
+    "MPT-1"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "MPT-1",
+     "what": "no court over both screens",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view$"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-main-menu",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-main-menu.ss",
+   "desc": "the main menu (Europe's save on the USA release): the logo",
+   "rules": [
+    "MPT-1"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "MPT-1",
+     "what": "no court over both screens",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view$"
+    }
+   ]
+  },
+  {
+   "id": "mpt-eu-main-menu",
+   "rom": "BTMP",
+   "state": "mario-power-tennis/eu-main-menu.ss",
+   "desc": "Europe's main menu: Europe's logo",
+   "rules": [
+    "MPT-1",
+    "MPT-7"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "MPT-1",
+     "what": "no court over both screens",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view$"
+    }
+   ]
+  },
+  {
+   "id": "mpt-jp-main-menu",
+   "rom": "BTMJ",
+   "state": "mario-power-tennis/jp-main-menu.ss",
+   "desc": "Japan's main menu: Japan's logo",
+   "rules": [
+    "MPT-1",
+    "MPT-7"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "MPT-1",
+     "what": "no court over both screens",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view$"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-sweep",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-sweep.ss",
+   "desc": "the camera's sweep over the stands before a match: the game as it is, the logo",
+   "rules": [
+    "MPT-5"
+   ],
+   "shots": {
+    "start": 30,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "MPT-5",
+     "what": "no court over both screens",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view$"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-vs-card",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-vs-card.ss",
+   "desc": "the Vs. card: the logo; A puts it away and play starts: the court over both screens",
+   "rules": [
+    "MPT-5",
+    "MPT-2"
+   ],
+   "input": [
+    [
+     120,
+     "A"
+    ],
+    [
+     126,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 60,
+    "play": 240
+   },
+   "checks": [
+    {
+     "rule": "MPT-5",
+     "what": "the court over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-serve",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-serve.ss",
+   "desc": "a first serve: the court standing still over both screens, 1st Serve and the point counter on the top screen",
+   "rules": [
+    "MPT-2",
+    "MPT-3"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "serve": 60,
+    "waiting": 200
+   },
+   "checks": [
+    {
+     "rule": "MPT-2",
+     "what": "the court over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-rally",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-serve.ss",
+   "desc": "a rally: both players in view, the camera following the ball sideways only, no player markers at the screens' edges",
+   "rules": [
+    "MPT-2",
+    "MPT-3"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     16,
+     "A+RIGHT"
+    ],
+    [
+     22,
+     "A+LEFT"
+    ],
+    [
+     28,
+     "A+LEFT"
+    ],
+    [
+     34,
+     "A+RIGHT"
+    ],
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     46,
+     "LEFT"
+    ],
+    [
+     52,
+     "A+RIGHT"
+    ],
+    [
+     58,
+     "A+LEFT"
+    ],
+    [
+     64,
+     "LEFT"
+    ],
+    [
+     70,
+     "B"
+    ],
+    [
+     76,
+     "A+LEFT"
+    ],
+    [
+     82,
+     "-"
+    ],
+    [
+     88,
+     "LEFT"
+    ],
+    [
+     94,
+     "B"
+    ],
+    [
+     100,
+     "A+RIGHT"
+    ],
+    [
+     106,
+     "A"
+    ],
+    [
+     112,
+     "B+DOWN"
+    ],
+    [
+     118,
+     "A+LEFT"
+    ],
+    [
+     124,
+     "LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     136,
+     "A+RIGHT"
+    ],
+    [
+     142,
+     "B"
+    ],
+    [
+     148,
+     "A"
+    ],
+    [
+     154,
+     "A"
+    ],
+    [
+     160,
+     "RIGHT"
+    ],
+    [
+     166,
+     "RIGHT"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     178,
+     "A+LEFT"
+    ],
+    [
+     184,
+     "A+UP"
+    ],
+    [
+     190,
+     "A+LEFT"
+    ],
+    [
+     196,
+     "RIGHT"
+    ],
+    [
+     202,
+     "A+RIGHT"
+    ],
+    [
+     208,
+     "RIGHT"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     220,
+     "A+LEFT"
+    ],
+    [
+     226,
+     "A"
+    ],
+    [
+     232,
+     "B"
+    ],
+    [
+     238,
+     "A+LEFT"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     250,
+     "B+DOWN"
+    ],
+    [
+     256,
+     "A+RIGHT"
+    ],
+    [
+     262,
+     "B"
+    ],
+    [
+     268,
+     "-"
+    ],
+    [
+     274,
+     "A+UP"
+    ],
+    [
+     280,
+     "RIGHT"
+    ],
+    [
+     286,
+     "A+RIGHT"
+    ],
+    [
+     292,
+     "-"
+    ],
+    [
+     298,
+     "A"
+    ],
+    [
+     304,
+     "B"
+    ],
+    [
+     310,
+     "B"
+    ],
+    [
+     316,
+     "B+DOWN"
+    ],
+    [
+     322,
+     "B"
+    ],
+    [
+     328,
+     "-"
+    ],
+    [
+     334,
+     "B+DOWN"
+    ],
+    [
+     340,
+     "B"
+    ],
+    [
+     346,
+     "A"
+    ],
+    [
+     352,
+     "A"
+    ],
+    [
+     358,
+     "RIGHT"
+    ],
+    [
+     364,
+     "RIGHT"
+    ],
+    [
+     370,
+     "A"
+    ],
+    [
+     376,
+     "A+LEFT"
+    ],
+    [
+     382,
+     "B+DOWN"
+    ],
+    [
+     388,
+     "B+DOWN"
+    ],
+    [
+     394,
+     "B+DOWN"
+    ],
+    [
+     400,
+     "B"
+    ],
+    [
+     406,
+     "RIGHT"
+    ],
+    [
+     412,
+     "-"
+    ],
+    [
+     418,
+     "A+UP"
+    ],
+    [
+     424,
+     "B"
+    ],
+    [
+     430,
+     "-"
+    ],
+    [
+     436,
+     "A+UP"
+    ],
+    [
+     442,
+     "A"
+    ],
+    [
+     448,
+     "B+DOWN"
+    ],
+    [
+     454,
+     "B"
+    ],
+    [
+     460,
+     "LEFT"
+    ],
+    [
+     466,
+     "RIGHT"
+    ],
+    [
+     472,
+     "B"
+    ],
+    [
+     478,
+     "A"
+    ],
+    [
+     484,
+     "A"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     496,
+     "A+LEFT"
+    ],
+    [
+     502,
+     "LEFT"
+    ],
+    [
+     508,
+     "A+RIGHT"
+    ],
+    [
+     514,
+     "RIGHT"
+    ],
+    [
+     520,
+     "A+LEFT"
+    ],
+    [
+     526,
+     "A+RIGHT"
+    ],
+    [
+     532,
+     "RIGHT"
+    ],
+    [
+     538,
+     "LEFT"
+    ],
+    [
+     544,
+     "B+DOWN"
+    ],
+    [
+     550,
+     "B+DOWN"
+    ],
+    [
+     556,
+     "B"
+    ],
+    [
+     562,
+     "B+DOWN"
+    ],
+    [
+     568,
+     "B+DOWN"
+    ],
+    [
+     574,
+     "RIGHT"
+    ],
+    [
+     580,
+     "A"
+    ],
+    [
+     586,
+     "-"
+    ],
+    [
+     592,
+     "-"
+    ],
+    [
+     598,
+     "A"
+    ],
+    [
+     604,
+     "RIGHT"
+    ],
+    [
+     610,
+     "LEFT"
+    ],
+    [
+     616,
+     "B+DOWN"
+    ],
+    [
+     622,
+     "B"
+    ],
+    [
+     628,
+     "A"
+    ],
+    [
+     634,
+     "LEFT"
+    ],
+    [
+     640,
+     "RIGHT"
+    ],
+    [
+     646,
+     "A+LEFT"
+    ],
+    [
+     652,
+     "-"
+    ],
+    [
+     658,
+     "A"
+    ],
+    [
+     664,
+     "A+UP"
+    ],
+    [
+     670,
+     "-"
+    ],
+    [
+     676,
+     "B+DOWN"
+    ],
+    [
+     682,
+     "B"
+    ],
+    [
+     688,
+     "B"
+    ],
+    [
+     694,
+     "B"
+    ],
+    [
+     700,
+     "RIGHT"
+    ],
+    [
+     706,
+     "RIGHT"
+    ],
+    [
+     712,
+     "A"
+    ],
+    [
+     718,
+     "A+UP"
+    ],
+    [
+     724,
+     "A+UP"
+    ]
+   ],
+   "shots": {
+    "r100": 100,
+    "r250": 250,
+    "r400": 400,
+    "r550": 550,
+    "r700": 700
+   },
+   "checks": [
+    {
+     "rule": "MPT-2",
+     "what": "the court over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-game-end",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-game-end.ss",
+   "desc": "a game won: Game and the 0 - 1 games score on the top screen (the band still empty), then the score kept in the band under the court (the state: both players' points set to 40 with the .cht's addresses, then the point played out by the harness)",
+   "rules": [
+    "MPT-3",
+    "MPT-4"
+   ],
+   "input": [
+    [
+     3,
+     "A+UP"
+    ],
+    [
+     9,
+     "B"
+    ],
+    [
+     15,
+     "-"
+    ],
+    [
+     21,
+     "B"
+    ],
+    [
+     27,
+     "A"
+    ],
+    [
+     33,
+     "B"
+    ],
+    [
+     39,
+     "RIGHT"
+    ],
+    [
+     45,
+     "LEFT"
+    ],
+    [
+     51,
+     "-"
+    ],
+    [
+     57,
+     "LEFT"
+    ],
+    [
+     63,
+     "-"
+    ],
+    [
+     69,
+     "LEFT"
+    ],
+    [
+     75,
+     "RIGHT"
+    ],
+    [
+     81,
+     "A"
+    ],
+    [
+     87,
+     "-"
+    ],
+    [
+     93,
+     "A+UP"
+    ],
+    [
+     99,
+     "LEFT"
+    ],
+    [
+     105,
+     "LEFT"
+    ],
+    [
+     111,
+     "A"
+    ],
+    [
+     117,
+     "RIGHT"
+    ],
+    [
+     123,
+     "A"
+    ],
+    [
+     129,
+     "B"
+    ],
+    [
+     135,
+     "LEFT"
+    ],
+    [
+     141,
+     "-"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     153,
+     "LEFT"
+    ],
+    [
+     159,
+     "B"
+    ],
+    [
+     165,
+     "LEFT"
+    ],
+    [
+     171,
+     "LEFT"
+    ],
+    [
+     177,
+     "A+UP"
+    ],
+    [
+     183,
+     "-"
+    ],
+    [
+     189,
+     "A"
+    ],
+    [
+     195,
+     "LEFT"
+    ],
+    [
+     201,
+     "A+UP"
+    ],
+    [
+     207,
+     "LEFT"
+    ],
+    [
+     213,
+     "LEFT"
+    ],
+    [
+     219,
+     "B"
+    ],
+    [
+     225,
+     "A"
+    ],
+    [
+     231,
+     "A+UP"
+    ],
+    [
+     237,
+     "B"
+    ],
+    [
+     243,
+     "A+UP"
+    ],
+    [
+     249,
+     "A+UP"
+    ],
+    [
+     255,
+     "LEFT"
+    ],
+    [
+     261,
+     "RIGHT"
+    ],
+    [
+     267,
+     "B"
+    ],
+    [
+     273,
+     "A+UP"
+    ],
+    [
+     279,
+     "A"
+    ],
+    [
+     285,
+     "A"
+    ],
+    [
+     291,
+     "-"
+    ],
+    [
+     297,
+     "-"
+    ],
+    [
+     303,
+     "RIGHT"
+    ],
+    [
+     309,
+     "A"
+    ],
+    [
+     315,
+     "B"
+    ],
+    [
+     321,
+     "A+UP"
+    ],
+    [
+     327,
+     "-"
+    ],
+    [
+     333,
+     "LEFT"
+    ],
+    [
+     339,
+     "LEFT"
+    ],
+    [
+     345,
+     "RIGHT"
+    ],
+    [
+     351,
+     "A+UP"
+    ],
+    [
+     357,
+     "RIGHT"
+    ],
+    [
+     363,
+     "B"
+    ]
+   ],
+   "shots": {
+    "score": 70,
+    "kept": 130,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "MPT-4",
+     "what": "the band under the court empty",
+     "type": "uniform",
+     "shot": "score",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MPT-4",
+     "what": "the games score in the band",
+     "type": "not_uniform",
+     "shot": "kept",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MPT-4",
+     "what": "the games score in the band",
+     "type": "not_uniform",
+     "shot": "later",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mpt-eu-serve",
+   "rom": "BTMP",
+   "state": "mario-power-tennis/eu-serve.ss",
+   "desc": "Europe: a first serve, the court over both screens",
+   "rules": [
+    "MPT-2",
+    "MPT-7"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "serve": 60,
+    "waiting": 200
+   },
+   "checks": [
+    {
+     "rule": "MPT-7",
+     "what": "the court over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "mpt-jp-serve",
+   "rom": "BTMJ",
+   "state": "mario-power-tennis/jp-serve.ss",
+   "desc": "Japan: a first serve, the court over both screens (its camera code elsewhere)",
+   "rules": [
+    "MPT-2",
+    "MPT-7"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "serve": 60,
+    "waiting": 200
+   },
+   "checks": [
+    {
+     "rule": "MPT-7",
+     "what": "the court over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-swapped",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-serve.ss",
+   "desc": "swapped screens: the court's upper rows still on the top screen",
+   "rules": [
+    "MPT-2"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 120
+   },
+   "checks": []
+  },
+  {
+   "id": "mpt-us-live-off",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-serve.ss",
+   "desc": "pinball_live = 0: the game as it is, the logo on the other screen",
+   "rules": [
+    "MPT-6"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 120
+   },
+   "checks": [
+    {
+     "rule": "MPT-6",
+     "what": "no court over both screens",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view$"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-pause",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-pause.ss",
+   "desc": "the pause menu in a match: the game's menu on one screen, the logo on the other, not black (found on the device); START again: the court over both screens comes back at once",
+   "rules": [
+    "MPT-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 40,
+    "back": 200
+   },
+   "checks": [
+    {
+     "rule": "MPT-5",
+     "what": "the top screen not black",
+     "type": "not_uniform",
+     "shot": "menu",
+     "screen": "game",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-device-flicker",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-device-flicker.ss",
+   "desc": "the owner's bug report (Flicker): at frame 513 the game's logic runs long and the copies show the game's rows; both screens keep their last picture instead of going black",
+   "rules": [
+    "MPT-2"
+   ],
+   "env": {
+    "GBADS_TALL_TRACE": "1"
+   },
+   "input": [
+    [
+     2,
+     "UP"
+    ],
+    [
+     5,
+     "RIGHT+UP"
+    ],
+    [
+     8,
+     "RIGHT"
+    ],
+    [
+     11,
+     "A+RIGHT"
+    ],
+    [
+     18,
+     "RIGHT"
+    ],
+    [
+     22,
+     "A+RIGHT"
+    ],
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     33,
+     "-"
+    ],
+    [
+     42,
+     "RIGHT"
+    ],
+    [
+     45,
+     "RIGHT+DOWN"
+    ],
+    [
+     64,
+     "RIGHT"
+    ],
+    [
+     77,
+     "RIGHT+UP"
+    ],
+    [
+     85,
+     "RIGHT"
+    ],
+    [
+     88,
+     "-"
+    ],
+    [
+     363,
+     "DOWN"
+    ],
+    [
+     397,
+     "-"
+    ],
+    [
+     401,
+     "RIGHT"
+    ],
+    [
+     431,
+     "-"
+    ],
+    [
+     435,
+     "A"
+    ],
+    [
+     443,
+     "-"
+    ],
+    [
+     459,
+     "LEFT"
+    ],
+    [
+     463,
+     "A+LEFT"
+    ],
+    [
+     480,
+     "LEFT"
+    ],
+    [
+     481,
+     "-"
+    ],
+    [
+     486,
+     "UP"
+    ],
+    [
+     491,
+     "LEFT+UP"
+    ],
+    [
+     536,
+     "UP"
+    ],
+    [
+     538,
+     "RIGHT"
+    ],
+    [
+     549,
+     "RIGHT+UP"
+    ],
+    [
+     557,
+     "UP"
+    ],
+    [
+     564,
+     "RIGHT+UP"
+    ],
+    [
+     570,
+     "A+RIGHT+UP"
+    ],
+    [
+     573,
+     "A+UP"
+    ],
+    [
+     577,
+     "UP"
+    ],
+    [
+     578,
+     "LEFT+UP"
+    ],
+    [
+     583,
+     "A+LEFT+UP"
+    ],
+    [
+     588,
+     "A+LEFT"
+    ],
+    [
+     592,
+     "LEFT"
+    ],
+    [
+     597,
+     "-"
+    ],
+    [
+     602,
+     "DOWN"
+    ],
+    [
+     612,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 511,
+    "held": 513,
+    "after": 515
+   },
+   "checks": [
+    {
+     "rule": "MPT-2",
+     "what": "the last picture kept on the long frame",
+     "type": "log",
+     "match": "off their rows, last picture kept"
+    },
+    {
+     "rule": "MPT-2",
+     "what": "the top screen not black",
+     "type": "not_uniform",
+     "shot": "held",
+     "screen": "game",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-device-wrap",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-device-wrap.ss",
+   "desc": "the owner's bug report (Ball wraps to top of screen): the ball and its sparks deep behind the near baseline on the bottom screen only, not at the top of the top screen; the 30 - 40 score in the band only once it has gone from the top screen",
+   "rules": [
+    "MPT-2",
+    "MPT-4"
+   ],
+   "input": [
+    [
+     2,
+     "-"
+    ],
+    [
+     202,
+     "DOWN"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     222,
+     "A"
+    ],
+    [
+     235,
+     "-"
+    ],
+    [
+     249,
+     "LEFT"
+    ],
+    [
+     254,
+     "A+LEFT"
+    ],
+    [
+     265,
+     "LEFT"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     324,
+     "LEFT"
+    ],
+    [
+     330,
+     "LEFT+UP"
+    ],
+    [
+     331,
+     "UP"
+    ],
+    [
+     352,
+     "A+UP"
+    ],
+    [
+     359,
+     "UP"
+    ],
+    [
+     368,
+     "A+UP"
+    ],
+    [
+     378,
+     "UP"
+    ],
+    [
+     383,
+     "-"
+    ],
+    [
+     401,
+     "UP"
+    ],
+    [
+     447,
+     "SELECT+UP"
+    ],
+    [
+     456,
+     "UP"
+    ],
+    [
+     457,
+     "LEFT"
+    ],
+    [
+     465,
+     "A+B+LEFT"
+    ],
+    [
+     470,
+     "A+LEFT"
+    ],
+    [
+     471,
+     "LEFT"
+    ],
+    [
+     474,
+     "A+LEFT"
+    ],
+    [
+     479,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ]
+   ],
+   "shots": {
+    "deep": 586,
+    "score": 600,
+    "gone": 624
+   },
+   "checks": []
+  },
+  {
+   "id": "mpt-us-device-change-court",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-device-change-court.ss",
+   "desc": "the owner's bug report (Change court): Change Court on the top screen only, never in the band under the court",
+   "rules": [
+    "MPT-3",
+    "MPT-4"
+   ],
+   "input": [
+    [
+     2,
+     "-"
+    ]
+   ],
+   "shots": {
+    "up": 101,
+    "gone": 143
+   },
+   "checks": [
+    {
+     "rule": "MPT-4",
+     "what": "nothing in the band (Change Court isn't a score)",
+     "type": "uniform",
+     "shot": "up",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MPT-4",
+     "what": "nothing in the band (Change Court isn't a score)",
+     "type": "uniform",
+     "shot": "gone",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    }
+   ]
+  }
+ ]
+}
