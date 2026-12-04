@@ -133,7 +133,7 @@ jobs:
             !deps/mgba/build-host-pic
             deps/SDL2
             deps/sdl-host
-          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh') }}
+          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'third_party/mgba-patches/*') }}
 
       - name: Build
         run: scripts/setup-host.sh > build.log 2>&1 || { tail -n 60 build.log; exit 1; }
@@ -145,7 +145,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: deps/mgba/build-host-pic
-          key: host-pic-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'scripts/build-libretro.sh') }}
+          key: host-pic-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'scripts/build-libretro.sh', 'third_party/mgba-patches/*') }}
 
       # (the libretro core and its host, in a share with cases the core is checked on)
       - name: The libretro core

@@ -157,6 +157,8 @@ static inline bool emu_bright(uint32_t c) {
 
 /* savePath may be NULL (no battery save attached). */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);
+void emu_set_cpu_speed(Emu* e, int percent); /* a profile's cpuSpeed (cpu-speed.patch) */
+bool emu_cpu_speed_supported(void);           /* false where the core can't (no cpu-speed.patch; the 3DS's armGBA) */
 /* armGBA (the 3DS): how many threads draw the game opened with sound next, 1 or 2
  * (render_workers); libmgba draws on the emulator's thread and leaves it be. */
 extern int emuRenderWorkers;
