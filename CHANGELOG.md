@@ -32,6 +32,9 @@
 ### Known issues
 - Mario Power Tennis: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet with the two-screen court. A very high lob disappears for a moment at the top of the top screen. After loading a state mid-match the second screen shows the logo for a moment, and the score under the court is empty until the game next shows one.
 - New Nintendo 3DS: in Kurukuru Kururin, the second screen's HUD doesn't fade with the picture as a level opens, disappears while the picture is held at a level's end, and the moving scenery behind it can lag. Setting `hud_layers = 0` in `gba-ds.cfg` (in `sdmc:/3ds/gba-ds/`) draws it as before. Other systems aren't affected.
+- Android: on some devices (seen on the Retroid Pocket Duo), symbols such as `$` or `@` can't be typed or pasted into the RetroAchievements sign-in box, so a password with symbols doesn't work there. Until it's fixed, put `ra_username` and `ra_password` in `gba-ds.cfg`: GBA DS keeps a sign-in token after the first sign-in, so you can take the password out afterwards (issue #126).
+- RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
 
 ## v1.7.1 (2026-12-02)
 
