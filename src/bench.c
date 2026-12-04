@@ -356,7 +356,18 @@ bool bench_run(Config* cfg) {
 			snprintf(sav, sizeof(sav), "%s/%s.srm", saves, base);
 			remove(sav);
 		}
-		if (warmCold) forget_warm_lists();
+		if (warmCold) {
+			forget_warm_lists();
+			/* and no logos made yet, as on a first install: the logo is made beside the game again */
+			char logos[sizeof(states) + 8];
+			snprintf(logos, sizeof(logos), "%s/logos", states);
+			DIR* d = opendir(logos);
+			for (struct dirent* e; d && (e = readdir(d));) {
+				char path[sizeof(logos) + 300];
+				if (e->d_name[0] != '.' && snprintf(path, sizeof(path), "%s/%s", logos, e->d_name) < (int) sizeof(path)) remove(path);
+			}
+			if (d) closedir(d);
+		}
 		static Config before; /* (the config as the job found it: back when it has had options) */
 		char options[256] = "", bad[64];
 		if (f[4]) snprintf(options, sizeof(options), "%s", f[4]);
