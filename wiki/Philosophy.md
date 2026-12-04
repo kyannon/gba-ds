@@ -71,7 +71,7 @@ What this means in practice:
 - **Every exception is deliberate.** It's written down with the game's other rules and tested like everything else, so it isn't "fixed" later by mistake. Current exceptions include:
   - the four-button and SNES layouts;
   - Pokémon Pinball's, Sonic Pinball Party's and Muppet Pinball Mayhem's tables spread over both screens as one tall view;
-  - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the set's games score, as the game shows it after each game, kept in the space under the court;
+  - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the last score the game showed over the court kept in the space under it;
   - DK: King of Swing's levels over both screens as one tall view, the game on the bottom screen and the level above it on the top, with DK climbing across the gap between them;
   - Mario Kart's, the F-Zero games', Crash Nitro Kart's, V-Rally 3's and GT Advance 3's race screen course maps, drawn larger than the game's;
   - Dragon Ball Z: The Legacy of Goku II's and Buu's Fury's small world maps, shown while flying, drawn twice as big;

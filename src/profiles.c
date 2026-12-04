@@ -11791,32 +11791,27 @@ static const StillArea kkkStill[] = {
 	{ { 0 } },
 };
 
-/* Mario Power Tennis's set score under the court (MPT-4): the games score the
- * game shows over the court after each game ("0 - 1", big green digits
- * between the players' heads: sprites fixed to its screen, so in the HUD
- * split's picture), taken once its box has held still for 4 frames, and kept. The
- * points scores ("15 - 30") look the same but in orange: a games score has
- * hundreds of green pixels. Kept until a game is won after it and its own
- * score doesn't follow within 5 seconds, or the games go down (a new set or
- * match): then the band is black until the next one. */
-#define MPT_GAMES 0x020002BE /* P1's games this set, P2's the byte after */
+/* Mario Power Tennis's last score under the court (MPT-4): the score the
+ * game shows over the court after each point ("15 - 0", orange digits) and
+ * each game ("0 - 1", green), between the players' heads: sprites fixed to
+ * its screen, so in the HUD split's picture. Taken once its box has held
+ * still for 4 frames, shown once it has gone from the top screen, kept until
+ * the next; emptied when the points and games are all 0 (a new set or match). */
+#define MPT_SCORE 0x020002BC /* points P1, P2, then games P1, P2 */
 static struct {
 	bool have;
-	uint8_t games[2]; /* the score kept: the games bytes when it was taken */
-	int still, stale, w, h, x0;
+	int still, w, h, x0;
 	uint32_t pic[GBA_W * GBA_H], last[GBA_W * GBA_H];
 	int lw, lh, lx0;
 } mptBand;
 static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows) {
-	uint8_t a = emu_read8(g, MPT_GAMES), b = emu_read8(g, MPT_GAMES + 1);
-	if (mptBand.have && (a < mptBand.games[0] || b < mptBand.games[1])) mptBand.have = false;
-	mptBand.stale = mptBand.have && (a != mptBand.games[0] || b != mptBand.games[1]) ? mptBand.stale + 1 : 0;
-	if (mptBand.stale > 300) mptBand.have = false;
-	/* (the score's rows: from 60 down, below a stat board (rows 0-56); with
-	 * something at both edges, the players' heads) */
-	int y0 = -1, y1 = -1, x0 = GBA_W, x1 = -1, green = 0;
+	if (!emu_read32(g, MPT_SCORE)) mptBand.have = false;
+	/* (the score's rows, about 70-110: from 60, below a stat board (rows
+	 * 0-56), to 120, above the point counter (rows 128-159); with something at
+	 * both edges, the players' heads, and big digits between) */
+	int y0 = -1, y1 = -1, x0 = GBA_W, x1 = -1, digits = 0;
 	bool left = false, right = false;
-	for (int y = 60; y < GBA_H; ++y)
+	for (int y = 60; y < 120; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t v = hud[y * GBA_W + x];
 			if ((v & 0xFFFFFF) == clear) continue;
@@ -11827,10 +11822,13 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 			if (x < 48) left = true;
 			if (x >= GBA_W - 48) right = true;
 			int r = v & 0xFF, gr = (v >> 8) & 0xFF, bl = (v >> 16) & 0xFF;
-			if (gr > r + 40 && gr > bl + 40) ++green;
+			if ((gr > r + 40 && gr > bl + 40) || (r > bl + 80 && gr > bl + 40)) ++digits; /* (green, or orange) */
 		}
+	/* (it's 39 rows; a stray sprite's row above it now and then: kept to the
+	 * band's rows, from its bottom) */
+	if (y0 >= 0 && y1 - y0 + 1 > rows) y0 = y1 - rows + 1;
 	int w = x1 - x0 + 1, h = y1 - y0 + 1;
-	bool up = left && right && green > 400 && h > 16 && h <= rows;
+	bool up = left && right && digits > 400 && h > 16;
 	if (up) {
 		/* (its box held still: the digits are, but something in it changes
 		 * from frame to frame now and then) */
@@ -11842,7 +11840,7 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 			for (int i = 0; i < w * h; ++i)
 				mptBand.pic[i] = (mptBand.last[i] & 0xFFFFFF) == clear ? 0xFF000000u : mptBand.last[i] | 0xFF000000u;
 			mptBand.w = w, mptBand.h = h, mptBand.x0 = x0;
-			mptBand.have = true, mptBand.games[0] = a, mptBand.games[1] = b, mptBand.stale = 0;
+			mptBand.have = true;
 		}
 	} else {
 		mptBand.still = 0, mptBand.lw = 0;
@@ -12395,7 +12393,10 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.tall = {
 			/* in a match: 0x03000098 points at the match's data */
-			.on = { { 0x03000098, 0xFFFFFFFF, 0x03001DE8, 4 } },
+			.on = { { 0x03000098, 0xFFFFFFFF, 0x03001DE8, 4 },
+			        /* and the court's layer on screen (BG1CNT: 0x1C0F in the
+			         * pause menu, which goes back to one screen) */
+			        { 0x0400000A, 0xFFFF, 0xC207, 2 } },
 			.rows = 512, /* (BG0 is 512 rows: VOFS & 0x1FF) */
 			.hudRow = GBA_H,
 			/* the camera: x 0x03003ADC, y 0x03003AE0 (24.8, y up), eased
@@ -12414,7 +12415,10 @@ static const MapProfile profiles[] = {
 			          .idle = { { 0x03003AD8, 0xFF, 0, 1, true, 1, true }, { 0x02001838, 0xFFFFFFFF, 0, 4 } },
 			          /* (the players' heads, 16x16, tiles 480-511: a
 			           * player off the game's screen is marked by one at its edge) */
-			          .fixed = { .cam = 0x03003AE0, .camK = 0x130, .top = 232, .band = 280, .edgeLo = 480, .edgeHi = 511 } },
+			          .fixed = { .cam = 0x03003AE0, .camK = 0x130, .top = 232, .band = 280, .edgeLo = 480, .edgeHi = 511,
+			                     /* (rows 232-279, the fence's; WIN0V's copy at the
+			                      * match's data + 0x13F2, written by 0x081CB836) */
+			                     .wrapRows = 48, .win0v = 0x030031DA } },
 			.band = mpt_band,
 		},
 		/* the title's lettering, painted into the whole title picture (BG2)

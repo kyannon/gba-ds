@@ -1146,6 +1146,376 @@
      "match": "frame [0-9]+: live view$"
     }
    ]
+  },
+  {
+   "id": "mpt-us-pause",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-pause.ss",
+   "desc": "the pause menu in a match: the game's menu on one screen, the logo on the other, not black (found on the device); START again: the court over both screens comes back at once",
+   "rules": [
+    "MPT-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 40,
+    "back": 200
+   },
+   "checks": [
+    {
+     "rule": "MPT-5",
+     "what": "the top screen not black",
+     "type": "not_uniform",
+     "shot": "menu",
+     "screen": "game",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-device-flicker",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-device-flicker.ss",
+   "desc": "the owner's bug report (Flicker): at frame 513 the game's logic runs long and the copies show the game's rows; both screens keep their last picture instead of going black",
+   "rules": [
+    "MPT-2"
+   ],
+   "env": {
+    "GBADS_TALL_TRACE": "1"
+   },
+   "input": [
+    [
+     2,
+     "UP"
+    ],
+    [
+     5,
+     "RIGHT+UP"
+    ],
+    [
+     8,
+     "RIGHT"
+    ],
+    [
+     11,
+     "A+RIGHT"
+    ],
+    [
+     18,
+     "RIGHT"
+    ],
+    [
+     22,
+     "A+RIGHT"
+    ],
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     33,
+     "-"
+    ],
+    [
+     42,
+     "RIGHT"
+    ],
+    [
+     45,
+     "RIGHT+DOWN"
+    ],
+    [
+     64,
+     "RIGHT"
+    ],
+    [
+     77,
+     "RIGHT+UP"
+    ],
+    [
+     85,
+     "RIGHT"
+    ],
+    [
+     88,
+     "-"
+    ],
+    [
+     363,
+     "DOWN"
+    ],
+    [
+     397,
+     "-"
+    ],
+    [
+     401,
+     "RIGHT"
+    ],
+    [
+     431,
+     "-"
+    ],
+    [
+     435,
+     "A"
+    ],
+    [
+     443,
+     "-"
+    ],
+    [
+     459,
+     "LEFT"
+    ],
+    [
+     463,
+     "A+LEFT"
+    ],
+    [
+     480,
+     "LEFT"
+    ],
+    [
+     481,
+     "-"
+    ],
+    [
+     486,
+     "UP"
+    ],
+    [
+     491,
+     "LEFT+UP"
+    ],
+    [
+     536,
+     "UP"
+    ],
+    [
+     538,
+     "RIGHT"
+    ],
+    [
+     549,
+     "RIGHT+UP"
+    ],
+    [
+     557,
+     "UP"
+    ],
+    [
+     564,
+     "RIGHT+UP"
+    ],
+    [
+     570,
+     "A+RIGHT+UP"
+    ],
+    [
+     573,
+     "A+UP"
+    ],
+    [
+     577,
+     "UP"
+    ],
+    [
+     578,
+     "LEFT+UP"
+    ],
+    [
+     583,
+     "A+LEFT+UP"
+    ],
+    [
+     588,
+     "A+LEFT"
+    ],
+    [
+     592,
+     "LEFT"
+    ],
+    [
+     597,
+     "-"
+    ],
+    [
+     602,
+     "DOWN"
+    ],
+    [
+     612,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 511,
+    "held": 513,
+    "after": 515
+   },
+   "checks": [
+    {
+     "rule": "MPT-2",
+     "what": "the last picture kept on the long frame",
+     "type": "log",
+     "match": "off their rows, last picture kept"
+    },
+    {
+     "rule": "MPT-2",
+     "what": "the top screen not black",
+     "type": "not_uniform",
+     "shot": "held",
+     "screen": "game",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mpt-us-device-wrap",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-device-wrap.ss",
+   "desc": "the owner's bug report (Ball wraps to top of screen): the ball and its sparks deep behind the near baseline on the bottom screen only, not at the top of the top screen; the 30 - 40 score in the band only once it has gone from the top screen",
+   "rules": [
+    "MPT-2",
+    "MPT-4"
+   ],
+   "input": [
+    [
+     2,
+     "-"
+    ],
+    [
+     202,
+     "DOWN"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     222,
+     "A"
+    ],
+    [
+     235,
+     "-"
+    ],
+    [
+     249,
+     "LEFT"
+    ],
+    [
+     254,
+     "A+LEFT"
+    ],
+    [
+     265,
+     "LEFT"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     324,
+     "LEFT"
+    ],
+    [
+     330,
+     "LEFT+UP"
+    ],
+    [
+     331,
+     "UP"
+    ],
+    [
+     352,
+     "A+UP"
+    ],
+    [
+     359,
+     "UP"
+    ],
+    [
+     368,
+     "A+UP"
+    ],
+    [
+     378,
+     "UP"
+    ],
+    [
+     383,
+     "-"
+    ],
+    [
+     401,
+     "UP"
+    ],
+    [
+     447,
+     "SELECT+UP"
+    ],
+    [
+     456,
+     "UP"
+    ],
+    [
+     457,
+     "LEFT"
+    ],
+    [
+     465,
+     "A+B+LEFT"
+    ],
+    [
+     470,
+     "A+LEFT"
+    ],
+    [
+     471,
+     "LEFT"
+    ],
+    [
+     474,
+     "A+LEFT"
+    ],
+    [
+     479,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ]
+   ],
+   "shots": {
+    "deep": 586,
+    "score": 600,
+    "gone": 624
+   },
+   "checks": []
   }
  ]
 }

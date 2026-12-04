@@ -398,6 +398,13 @@ typedef struct MapProfile {
 				 * game's marker of a player off its screen, which on the tall
 				 * view is in sight) left out of the copies */
 				uint16_t edgeLo, edgeHi;
+				/* the top copy's first rows, where the game puts nothing in
+				 * play: a sprite drawn starting there, or wrapping round into
+				 * them from below, is a thing that far below its view (the
+				 * hardware wraps sprite rows at 256), shown by the bottom copy:
+				 * left out of the top copy (its window 0 cut: win0v) */
+				int wrapRows;
+				uint32_t win0v; /* (with wrapRows) the game's copy of WIN0V, which it writes at the vblank: window 0 covering its whole screen with every layer, cut in the top copy to below wrapRows, BG2 (effects) and sprites left out above it */
 			} fixed;
 		} live;
 		/* (with live.fixed) the band under the view, rows `rows` tall: px is
