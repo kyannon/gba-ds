@@ -24,3 +24,6 @@ __pycache__/
 
 # the Chinese fonts' variable sources (tools/make_zh_font.py): only the subsets are kept
 assets/fonts/NotoSans*[[]wght[]].ttf
+
+# 3DS: armGBA profiles (make PGO=gen, 3ds/emu/pgo-train.py): made where needed, not kept in the repo
+3ds/emu/pgo/*.gcda

@@ -470,7 +470,7 @@ static bool ww_wheel_capture(const char* rom, WwWheel* W, volatile bool* cancel)
 				emu_layers(&e, pass ? 1u << pass : 0);
 				emu_state_load(&e, st);
 				emu_frame(&e, 0);
-				memcpy(img + (size_t) pass * GBA_W * GBA_H, e.fb, (size_t) GBA_W * GBA_H * 4);
+				emu_fb_copy(&e, img + (size_t) pass * GBA_W * GBA_H);
 			}
 			emu_layers(&e, 0x1F);
 			ok = ww_wheel_build(back, img + GBA_W * GBA_H, img + 2 * GBA_W * GBA_H, img + 3 * GBA_W * GBA_H, W);

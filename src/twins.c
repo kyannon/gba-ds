@@ -466,7 +466,7 @@ static void twin_second(void* arg) {
 			for (int b = 0; b < 2; ++b) emu_io_write16(&tw->e, 0x12 + 4 * b, tw->vofsLast[b]);
 	}
 	emu_frame(&tw->e, twinFrameKeys & 0x3FF);
-	memcpy(tw->pic, tw->e.fb, sizeof(tw->pic));
+	emu_fb_copy(&tw->e, tw->pic);
 	if (tall_carry(twinProf)) {
 		emu_oam_read(&tw->e, tw->oam);
 		/* (its last complete table: not one its frame's logic is still
@@ -735,7 +735,7 @@ void update_tall(const TallEnv* env) {
 	int k = twinShakeNow;
 	int v = S_MAX(S_MIN(s - k, vmax), top) + k;
 	int safe = carry && L->carry.gameFrom ? L->carry.gameFrom - 1 : 0;
-	TallSrc game = { sec.emu->fb, s, carry ? L->carry.gameFrom : 0, 0 };
+	TallSrc game = { emu_fb(sec.emu), s, carry ? L->carry.gameFrom : 0, 0 };
 	TallSrc a = { twins[0].up && twins[0].havePic ? twins[0].pic : NULL, twins[0].picRow, 0, safe }; /* (this frame's only) */
 	TallSrc b = { twins[1].pic, twins[1].picRow, 0, safe };
 	TallSrc topSrc[3] = { game, a, b }, botSrc[3] = { b, a, game };
@@ -768,7 +768,7 @@ void update_tall(const TallEnv* env) {
 	bool havePrevTop = tallLive && !firstLive;
 	int topMissing = 0;
 	for (int y = 0; y < GBA_H; ++y) {
-		if (y < gf) memcpy(&tallTop[y * GBA_W], &sec.emu->fb[y * GBA_W], sizeof(uint32_t) * GBA_W);
+		if (y < gf) memcpy(&tallTop[y * GBA_W], &emu_fb(sec.emu)[y * GBA_W], sizeof(uint32_t) * GBA_W);
 		else if (gf && y == gf) for (int x = 0; x < GBA_W; ++x) tallTop[y * GBA_W + x] = 0xFF000000u;
 		else topMissing += !tall_line(&tallTop[y * GBA_W], v + y, topSrc, 3);
 		missing += !tall_line(&tallBot[y * GBA_W], v + GBA_H + y, botSrc, 3);
@@ -818,7 +818,7 @@ void update_tall(const TallEnv* env) {
 		if (!msg && topMissing && havePrevTop) memcpy(tallTop, prevTop, sizeof(tallTop));
 		else if (!msg) tallTopLogo = false;
 	}
-	if (msg) memcpy(tallBot, sec.emu->fb, sizeof(tallBot)); /* (and its score bar, below) */
+	if (msg) emu_fb_copy(sec.emu, tallBot); /* (and its score bar, below) */
 	if (msg != tallMsg && sec.debug) fprintf(stderr, "frame %llu: %s\n", (unsigned long long) env->frame, msg ? "the game's screen on the bottom one (dimmed or a message)" : "the table on both screens again");
 	tallMsg = msg;
 	if (gameOnTop != tallGameTop && sec.debug) fprintf(stderr, "frame %llu: top screen: %s\n", (unsigned long long) env->frame, gameOnTop ? "the game" : "a copy (the lower view)");
@@ -875,7 +875,7 @@ void update_tall(const TallEnv* env) {
 		bool sameRows = s == v + GBA_H;
 		for (int i = 0; i < GBA_W * t->hudRow; ++i) {
 			if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
-			if (!carry && box[i] && tallFixedBot) tallBot[i] = (sameRows ? sec.emu->fb[i] : env->hudPx[i]) | 0xFF000000;
+			if (!carry && box[i] && tallFixedBot) tallBot[i] = (sameRows ? emu_fb(sec.emu)[i] : env->hudPx[i]) | 0xFF000000;
 			else tallTop[i] = env->hudPx[i] | 0xFF000000;
 			++laid;
 		}
@@ -935,7 +935,7 @@ void update_tall(const TallEnv* env) {
 	int same = -1; /* (trace: where a copy shows the game's own rows, how many pixels differ) */
 	if (tallTrace && twins[1].picRow == s) {
 		same = 0;
-		for (int i = GBA_W * 24; i < GBA_W * t->hudRow; ++i) same += (twins[1].pic[i] & 0xFFFFFF) != (sec.emu->fb[i] & 0xFFFFFF);
+		for (int i = GBA_W * 24; i < GBA_W * t->hudRow; ++i) same += (twins[1].pic[i] & 0xFFFFFF) != (emu_fb(sec.emu)[i] & 0xFFFFFF);
 	}
 	if (tallTrace && carry) {
 		/* (trace: the game's picture against the copies' at the same table
@@ -949,7 +949,7 @@ void update_tall(const TallEnv* env) {
 				if (cy < 0 || cy >= GBA_H) continue;
 				int r = y < 24 ? 0 : y < 150 ? 1 : 2;
 				++n[r];
-				for (int x = 0; x < GBA_W; ++x) d[r] += (tw->pic[cy * GBA_W + x] & 0xFFFFFF) != (sec.emu->fb[y * GBA_W + x] & 0xFFFFFF);
+				for (int x = 0; x < GBA_W; ++x) d[r] += (tw->pic[cy * GBA_W + x] & 0xFFFFFF) != (emu_fb(sec.emu)[y * GBA_W + x] & 0xFFFFFF);
 			}
 		}
 		if (n[0] + n[1] + n[2]) fprintf(stderr, "cmp %d/%d %d/%d %d/%d\n", d[0], n[0], d[1], n[1], d[2], n[2]);
@@ -957,7 +957,7 @@ void update_tall(const TallEnv* env) {
 	if (getenv("GBADS_TALL_AT") && env->frame == (unsigned long long) atoll(getenv("GBADS_TALL_AT"))) {
 		static uint32_t sh[GBA_W * 3 * GBA_H];
 		for (int y = 0; y < GBA_H; ++y) for (int x = 0; x < GBA_W; ++x) {
-			sh[y * GBA_W * 3 + x] = sec.emu->fb[y * GBA_W + x] | 0xFF000000;
+			sh[y * GBA_W * 3 + x] = emu_fb(sec.emu)[y * GBA_W + x] | 0xFF000000;
 			sh[y * GBA_W * 3 + GBA_W + x] = twins[0].pic[y * GBA_W + x] | 0xFF000000;
 			sh[y * GBA_W * 3 + 2 * GBA_W + x] = twins[1].pic[y * GBA_W + x] | 0xFF000000;
 		}

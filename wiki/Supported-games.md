@@ -61,6 +61,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
@@ -96,6 +97,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Zoids: Legacy (Zoids Saga II in Japan) | `AZ2E` `AZ2J` (no European release) | the map screen; in battles, the Status of the Zoid choosing | |
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
+
+## Checking your ROMs
+
+GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
+
+Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
 
 ## Romhacks and patched ROMs
 
@@ -666,6 +673,16 @@ The USA release and Europe's.
 - On the title and menus, the second screen shows the logo.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
+
+## The Nightmare Before Christmas: The Pumpkin King
+
+USA and Europe (one ROM: English, French, German, Spanish and Italian) and Japan.
+
+- **In play,** the second screen is the **area's map**, as SELECT shows it: the area's name on its banner, the rooms over the area's own backdrop, and Jack's head on the room he's in. It's opened in the background in a silent copy of the game about once a second, so it follows Jack from room to room; your game is never paused. On the game's own map the head grows, shrinks and blinks; on the second screen it's always at its full size.
+- In conversations and while Jack goes from room to room, the second screen keeps its picture. While you have the map or START's screen open in the game, it shows the logo, and the map comes back as you close it.
+- The title and its menus, the file screen, the story's pictures, the minigames, the stages seen from behind Jack (the Graveyard's tunnel), and Jack's death through the Game Over screen show the logo.
+- After a room change, the map takes about a second to catch up.
+- Tried in Halloween Town Square, Dr. Finkelstein's Lab, the Graveyard, the Pumpkin Patch and Oogie's Lair (the Tree House in Japan). Not tried yet: Jack's House, the bosses, the Pumpkin King's form and the ending.
 
 ## Ninja Five-O
 

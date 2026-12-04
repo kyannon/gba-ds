@@ -1440,7 +1440,7 @@
     "3": ["us-shop.ss", "MMBN4-2, MMBN4-3: a shop (save 4429): the status (180/180, 12900z). Talk to the chip trader or the shopkeeper: the picture stays as it is."],
     "4": ["us-net.ss", "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."],
     "5": ["us-acdc-primed.ss", "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."],
-    "6": ["us-battle-custom.ss", "MMBN4-4: a battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
     "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
@@ -1510,7 +1510,7 @@
     "3": ["us-cheated.ss", "MMBN3-2: a save edited to 999999 zenny, 9999 bug frags and Charge level 25 (Lab Hall): the numbers drawn as the game draws them, nothing cut off."],
     "4": ["us-net.ss", "MMBN3-6: MegaMan on Yoka 1: the area's map at a third of its size, on black, his head marking where he is; walk about: it follows him, stopping at the edges, his head never animating or turning. The game screen untouched."],
     "5": ["us-endgame-net.ss", "MMBN3-6: Undernet 7 in an endgame save: its map, as in slot 4."],
-    "6": ["us-battle-custom.ss", "MMBN3-4: a random battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "6": ["us-battle-custom.ss", "MMBN3-7, MMBN3-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN3-4, MMBN3-1: load slot 2 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-winning.ss", "MMBN3-4, MMBN3-6: a battle on Yoka 1 about to be won (the viruses' HP at 0): press A through the results; back on the net, the area's map is made again."]
    },
@@ -1613,6 +1613,27 @@
     "3": ["jp-ghostcastle2-play.ss", "Japan, Ghost Castle 2: the red lattice behind the HUD (KKK-6)."],
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
+   }
+  },
+  "nightmare-before-xmas": {
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-first-room.ss", "The first room of Halloween Town Square: within a second, the area's map, \"Halloween Town Square\" on its banner, Jack's head (full size) on the bottom-left room (NBC-2)"],
+    "2": ["us-oogie.ss", "Oogie's Lair, its purple hills (reached through memory): its own map, the bathtub banner, the head on Jack's room. Walk about: it follows (NBC-2)"],
+    "3": ["us-before-door.ss", "By a green door: walk right through the room's edge: the map follows, the head on the next room, about a second after (NBC-2)"],
+    "4": ["us-talk.ss", "A conversation, loaded straight: the logo until it ends. Load slot 2 first, wait for the map, then this: the map stays (NBC-4)"],
+    "5": ["us-steps.ss", "Press SELECT: the logo while the game shows its map; B: the map back as it closes. The same with START (NBC-5)"],
+    "6": ["us-last-blow.ss", "Jack's last blow (health set to 1, then hit): the logo, through the Game Over screen; Continue: the map again in the first room (NBC-6)"],
+    "7": ["us-coffin-talk.ss", "The Graveyard, the talk at the coffin, after loading slot 1 and waiting for its map: the map stays through the talk; the tunnel stage after it: the logo (NBC-4, NBC-6)"],
+    "8": ["us-title-menu.ss", "The title's menu: the logo, the orange lettering with THE PUMPKIN KING bar, no moon or Press Start (NBC-1, NBC-6)"],
+    "9": ["us-story.ss", "The story's pictures: the logo; press START: the first room, then the map (NBC-6, NBC-2)"]
+   },
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)": {
+    "1": ["jp-first-room.ss", "The first room: the map with its Japanese name on the banner, the head on the bottom-left room (NBC-2)"],
+    "2": ["jp-square.ss", "The next room: the map; press SELECT: the logo while the game's map is up, the map back after B (NBC-2, NBC-5)"],
+    "3": ["jp-talk.ss", "A conversation, loaded straight: the logo. Load slot 2 first, then this: the map stays (NBC-4)"],
+    "4": ["jp-title.ss", "The title: the logo, the white lettering with the katakana under it (NBC-1, NBC-6)"],
+    "5": ["jp-graveyard.ss", "The Graveyard (墓地, reached through memory): its map (NBC-2)"],
+    "6": ["jp-treehouse.ss", "The Tree House (ツリーハウス, Oogie's Lair; reached through memory): its map (NBC-2)"]
    }
   }
  }
