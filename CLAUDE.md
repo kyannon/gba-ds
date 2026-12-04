@@ -148,7 +148,9 @@ it lives here:
   so it needs no run of its own and CI starts none. If anything else has to
   change after the full run, run the full suite again on the new last
   commit.
-- Test builds for the device, sent to the owner after each change: a build
+- Test builds for the device, sent to the owner after each change (not
+  after a game branch's merge into `dev`: see "New games on their own
+  branches"): a build
   of `dev` itself (the final dev build, a release's preparation) is the plain
   `dist/gba-ds-vX.Y.Z-dev-linux-aarch64.zip`; **a build of any other branch
   is a side build** (see "Side builds" below): a test build for an issue, a
@@ -300,8 +302,11 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
   against the merge's first parent), never the full suite (that runs once,
-  at release). Build a normal test zip from `dev` and send it. Tell the
-  owner the branch can be deleted.
+  at release). Don't build a test zip from `dev` after the merge (the
+  owner's rule, Dec 3, 2026): the game was already tried on the device in
+  its side build, and `dev` as a whole is tried in the final dev build and
+  at release. Tell the owner the branch can be deleted, and that the side
+  build can be removed.
 
 ### Side builds: every build of a branch other than `dev`
 
