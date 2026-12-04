@@ -32,6 +32,12 @@ msgstr[1] "%d teclas definidas, guardadas em keys.txt ao lado dos estados salvos
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "O GBA DS não consegue usar essa pasta. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui."
 
+msgid "Hold ZR to play faster."
+msgstr "Segure ZR para jogar mais rápido."
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "Não no 3DS: não há memória para isso."
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "Pressione Voltar para terminar, mantendo as teclas definidas até agora"
 

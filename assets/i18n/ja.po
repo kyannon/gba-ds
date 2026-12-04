@@ -31,6 +31,12 @@ msgstr[0] "%d 個のキーを設定しました。GBA DS のステートセー�
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS はそのフォルダを使えません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
 
+msgid "Hold ZR to play faster."
+msgstr "ZR を押し続けるとゲームが速くなります。"
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "3DS では使えません: メモリが足りません。"
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "戻るを押すと、ここまで設定したキーを保存して終了します"
 

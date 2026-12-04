@@ -31,6 +31,12 @@ msgstr[0] "已设置 %d 个按键，保存在 GBA DS 即时存档旁的 keys.txt
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS 无法使用那个文件夹。请在 RetroArch 里把 Settings > Directory > Save States 设为存储空间里的一个文件夹（不要在 Android/data 里），再在这里选择它。"
 
+msgid "Hold ZR to play faster."
+msgstr "按住 ZR 加快游戏。"
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "3DS 上不可用：内存不足。"
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "按返回键结束，保留已设置的按键"
 
