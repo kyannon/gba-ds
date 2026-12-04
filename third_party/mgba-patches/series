@@ -1,0 +1,8 @@
+gba-fast-memory.patch
+gba-ldm-stm.patch
+gba-dma-batch.patch
+color-mix.patch
+gba-stall-closed-form.patch
+gba-jump-inline.patch
+gba-audio-fast.patch
+gba-audio-silent.patch

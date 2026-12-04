@@ -18,6 +18,7 @@ M="$ROOT/deps/mgba"
 S="$ROOT/deps/SDL2"
 . "$ROOT/scripts/wasi-toolchain.sh"
 . "$ROOT/scripts/mgba-options.sh"
+mgba_patch "$M"   # (setup-host.sh has done it; again in case deps/mgba came from elsewhere)
 mkdir -p "$OUT"
 JOBS=$(nproc)
 CFLAGS_W="--target=wasm32-wasip1 --sysroot=$W/sysroot -resource-dir=$W/res -O2 -D_GNU_SOURCE -D_WASI_EMULATED_MMAN -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS"
