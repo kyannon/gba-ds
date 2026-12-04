@@ -83,7 +83,7 @@ int main(int argc, char** argv) {
 			emu_layers(&b, m[l]);
 			emu_frame(&b, 0);
 			char p[512]; snprintf(p, sizeof p, "%s/f%d-%s.png", argv[3], f, masks[l]);
-			write_png(p, b.fb, GBA_W, GBA_H, GBA_W);
+			write_png(p, emu_fb(&b), GBA_W, GBA_H, GBA_W);
 		}
 		emu_layers(&b, 0x1F);
 		if (getenv("STRUCT") && (f == 0 || f == nf - 1)) {

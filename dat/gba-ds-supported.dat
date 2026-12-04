@@ -1,11 +1,24 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 412 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 418 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
 )
 
+game (
+	name "007 - Everything or Nothing (Japan)"
+	region "Japan"
+	serial "BJBJ"
+	rom ( name "007 - Everything or Nothing (Japan).gba" size 8388608 crc CAF2E99F md5 55354D9E3BC9C1FA682B5110E5ED1544 sha1 6E4E9BE9A07580EF267BE9C2EA1BD0730B3BE44A serial "BJBJ" )
+)
+game (
+	name "007 - Everything or Nothing (USA, Europe) (En,Fr,De)"
+	region "USA / Europe"
+	language "English / French / German"
+	serial "BJBE"
+	rom ( name "007 - Everything or Nothing (USA, Europe) (En,Fr,De).gba" size 8388608 crc 9D4F1E18 md5 B63B2244EDC2385AE1EAB9C8EE448C6F sha1 FC6163F99B71B05C10686A0D29010B31274E1DC4 serial "BJBE" )
+)
 game (
 	name "Advance GT2 (Japan) (En)"
 	region "Japan"
@@ -218,6 +231,12 @@ game (
 	region "Japan"
 	serial "A4NJ"
 	rom ( name "Bokujou Monogatari - Mineral Town no Nakama-tachi (Japan).gba" size 8388608 crc 09185657 md5 D92308BC903F4E92587DF2CEDC89B477 sha1 A655B2789AED14A6AC78C6075FBC533D3062DBE3 serial "A4NJ" )
+)
+game (
+	name "Bokujou Monogatari - Mineral Town no Nakama-tachi for Girl (Japan)"
+	region "Japan"
+	serial "BFGJ"
+	rom ( name "Bokujou Monogatari - Mineral Town no Nakama-tachi for Girl (Japan).gba" size 16777216 crc 7C26672F md5 3A502CDB8F2D8E6E0E3B07685B50FA7E sha1 8B624AEB36A0321C094DC3EE1F64F5573509B212 serial "BFGJ" )
 )
 game (
 	name "Bokura no Taiyou - Taiyou Action RPG (Japan)"
@@ -999,6 +1018,12 @@ game (
 	region "USA"
 	serial "A4NE"
 	rom ( name "Harvest Moon - Friends of Mineral Town (USA).gba" size 8388608 crc 8E923168 md5 80355C831A7A25B0F70DC021EBD344F1 sha1 A2FC3574F0A65A4FCF7682FB274B9D7EEBDEF963 serial "A4NE" )
+)
+game (
+	name "Harvest Moon - More Friends of Mineral Town (USA)"
+	region "USA"
+	serial "BFGE"
+	rom ( name "Harvest Moon - More Friends of Mineral Town (USA).gba" size 16777216 crc 1736B957 md5 FCBF93F8859D8500319E0D80A8C02150 sha1 3AA4D46CBBF152E440942ACD5F5D37DDC7B05E1D serial "BFGE" )
 )
 game (
 	name "Hoshi no Kirby - Kagami no Daimeikyuu (Japan) (Rev 1)"
@@ -2396,6 +2421,19 @@ game (
 	region "Japan"
 	serial "ATOJ"
 	rom ( name "Tactics Ogre Gaiden - The Knight of Lodis (Japan).gba" size 8388608 crc 0167A878 md5 FEEC4136348094034B648677EA0B82AB sha1 EC257D645C601E439F1AB34D9B598C0443AEC3DA serial "ATOJ" )
+)
+game (
+	name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)"
+	region "Japan"
+	serial "BNCJ"
+	rom ( name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan).gba" size 8388608 crc 9F16857D md5 19237FA5628F80A4239D817EBA82FAA6 sha1 43F6D6E7FBBAE7A930A494AA43CED54FCAA4D594 serial "BNCJ" )
+)
+game (
+	name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BNCE"
+	rom ( name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 3C247C14 md5 2DE53BF040953AD79CC8135C37B47AA0 sha1 8E713FA3E3CC5AA8C1836FBA9D81BBF80DE20638 serial "BNCE" )
 )
 game (
 	name "Tony Hawk's Pro Skater 2 (France)"

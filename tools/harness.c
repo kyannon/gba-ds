@@ -71,7 +71,7 @@ static uint32_t* hudBuf; /* split's picture */
 static void shot(const char* name) {
 	char path[512];
 	snprintf(path, sizeof(path), "%s/%s.png", outdir, name);
-	write_png(path, emu.fb, GBA_W, GBA_H, GBA_W);
+	write_png(path, emu_fb(&emu), GBA_W, GBA_H, GBA_W);
 }
 
 static uint8_t watchBuf[0x40000];
@@ -90,7 +90,6 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	/* HARNESS_SAVE=path: a battery save to run with (the file is written to as the game saves) */
-	emu_gbp = getenv("HARNESS_GBP") != NULL; /* as Settings > Controls > Game Boy Player (issue #85; with GBADS_HARNESS_RUMBLE, which makes this copy the live one) */
 	if (getenv("HARNESS_BIOS")) snprintf(emu_bios_path, sizeof(emu_bios_path), "%s", getenv("HARNESS_BIOS")); /* a BIOS file, as Settings > GBA BIOS (issue #78) */
 	if (!emu_open(&emu, argv[1], getenv("HARNESS_SAVE"), false)) {
 		return 1;
@@ -215,12 +214,12 @@ int main(int argc, char** argv) {
 			emu_state_load(&emu, st);
 			emu_layers(&emu, 0);
 			emu_frame(&emu, 0);
-			memcpy(b, emu.fb, sizeof(b));
+			memcpy(b, emu_fb(&emu), sizeof(b));
 			for (int L = -1; L < 5; ++L) {
 				emu_state_load(&emu, st);
 				emu_layers(&emu, L < 0 ? 0x1F : 1u << L);
 				emu_frame(&emu, 0);
-				memcpy(a, emu.fb, sizeof(a));
+				memcpy(a, emu_fb(&emu), sizeof(a));
 				if (L >= 0) {
 					for (int i = 0; i < GBA_W * GBA_H; ++i) {
 						if (a[i] == b[i]) a[i] = 0xFFFF00FF;

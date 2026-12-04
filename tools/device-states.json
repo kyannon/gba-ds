@@ -1440,7 +1440,7 @@
     "3": ["us-shop.ss", "MMBN4-2, MMBN4-3: a shop (save 4429): the status (180/180, 12900z). Talk to the chip trader or the shopkeeper: the picture stays as it is."],
     "4": ["us-net.ss", "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."],
     "5": ["us-acdc-primed.ss", "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."],
-    "6": ["us-battle-custom.ss", "MMBN4-4: a battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
     "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
@@ -1489,7 +1489,7 @@
     "3": ["us-menu.ss", "The START menu open in the game: the two windows turn as in slot 2, the money box still above the Player window though the menu shows it too (CBJ-7)"],
     "4": ["us-status-player.ss", "The game's own Player window open: only the Machine window on the other screen, not turning. Press B until the menu is closed: both windows again at once (CBJ-7)"],
     "5": ["us-status-machine.ss", "The game's own Machine window open: only the Player window on the other screen, with the money box above it (CBJ-7)"],
-    "6": ["us-talk.ss", "A conversation with G-COM: load slot 2 first and wait for the windows, then this slot: the windows stay and keep turning. Loaded straight after starting the game, the logo (CBJ-6)"],
+    "6": ["us-l2-prompts.ss", "Your report 'HUD on top screen': the Cairo Casino, M's first prompt. Press A through the prompts and play between them: the HUD on the other screen from the first frame of play and held as it was through each prompt, never on the game screen; the three objectives (Retrieve Invitation, Card Game, Disable 5 Guards [0 of 5]) under it once play goes on a few seconds (EON-2, EON-4, EON-6)"],
     "7": ["us-battle.ss", "The opening battle: no logo; HP and SP centred at the top of the other screen, the radar twice as big in the middle below them, clear of the bars. The green arrow pointing at the enemy off screen stays on the game screen, also when it's in the radar's corner, and never shows on the radar; the radar's own dots for enemies in range do (CBJ-5, CBJ-8)"],
     "8": ["us-battle-message.ss", "The opening battle with a message up: load slot 7 first, then this one: the last radar and meters picture stays while the message is on the game screen (here with the enemy's two dots on the radar) (CBJ-5)"],
     "9": ["us-practice.ss", "The first driving practice (A to drive, the D-pad to steer): HP (full) and SP at the top of the other screen, the radar 2x below; the white guide arrows and the flag boxes stay on the game screen, and where the radar used to be on the game screen the flag boxes now show whole (in the game they pass under the radar). If anything still looks drawn in the wrong order, a photo or a State Saver state please (CBJ-5)"]
@@ -1510,7 +1510,7 @@
     "3": ["us-cheated.ss", "MMBN3-2: a save edited to 999999 zenny, 9999 bug frags and Charge level 25 (Lab Hall): the numbers drawn as the game draws them, nothing cut off."],
     "4": ["us-net.ss", "MMBN3-6: MegaMan on Yoka 1: the area's map at a third of its size, on black, his head marking where he is; walk about: it follows him, stopping at the edges, his head never animating or turning. The game screen untouched."],
     "5": ["us-endgame-net.ss", "MMBN3-6: Undernet 7 in an endgame save: its map, as in slot 4."],
-    "6": ["us-battle-custom.ss", "MMBN3-4: a random battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "6": ["us-battle-custom.ss", "MMBN3-7, MMBN3-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN3-4, MMBN3-1: load slot 2 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-winning.ss", "MMBN3-4, MMBN3-6: a battle on Yoka 1 about to be won (the viruses' HP at 0): press A through the results; back on the net, the area's map is made again."]
    },
@@ -1634,6 +1634,65 @@
    "Mario Tennis Advance (Japan)": {
     "1": ["jp-serve.ss", "Japan: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
     "2": ["jp-main-menu.ss", "Japan's main menu: the logo, Mario Tennis Advance (MPT-1)."]
+   }
+  },
+  "007-everything-or-nothing": {
+   "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
+    "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],
+    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the logo (no objectives yet). Press A through the call: the HUD comes back with the objectives below it within a second (EON-7, EON-2, EON-4, EON-6)"],
+    "3": ["us-play.ss", "On foot: the HUD at the top of the other screen, Primary 100 pts and 'Escape facility before detonator explodes.' with its box below it; the game screen shows no HUD. Walk about, shoot: Bond, enemies and explosions stay on the game screen even at its top (EON-2, EON-6)"],
+    "4": ["us-moscow.ss", "Moscow, the tank chase (driving; a save edited to unlock it): the driving HUD's bars at the top of the other screen, off the game screen, over Defeat Diavolo and Find Hidden Data Disc [0 of 2]; START: both kept; Continue: driving again (EON-3, EON-5)"],
+    "5": ["us-objectives.ss", "The game's own Objectives page open (loaded there): the logo. B, then Continue: the HUD and the objectives. Pause again and open Objectives: the other screen keeps the HUD and the list, the same list on both screens (EON-5, EON-6)"],
+    "6": ["us-l2-prompts.ss", "Your report 'HUD on top screen': the Cairo Casino, M's first prompt. Press A through the prompts and play between them: the HUD on the other screen from the first frame of play and held as it was through each prompt, never on the game screen; the three objectives (Retrieve Invitation, Card Game, Disable 5 Guards [0 of 5]) under it once play goes on a few seconds (EON-2, EON-4, EON-6)"],
+    "7": ["us-moscow-map.ss", "The world map with Moscow chosen (all missions done before it): A through the Briefing, card and film: the logo, then the tank chase with its HUD and objectives (EON-7, EON-3)"],
+    "8": ["us-l1-mission-end.ss", "Your report 'Mission end': rope down the building to the bottom: Objective Complete with the HUD held on the other screen (off the game screen) and the box ticked below it; then Mission Complete!: the logo, never the HUD (EON-4, EON-7)"],
+    "9": ["us-qlab.ss", "Your report 'Dialogue pre mission': Q-Lab after the first mission (A to go on), the world map (Cairo Casino) and its Briefing: the logo throughout, no objectives (EON-7)"]
+   },
+   "007 - Everything or Nothing (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the lettering with エブリシング オア ナッシング, at half strength; no スタート bar (EON-1, EON-8)"],
+    "2": ["jp-play.ss", "Japan, on foot: the HUD at the top of the other screen, 任務 100 pts and the objective in kana below it (EON-2, EON-8)"],
+    "3": ["jp-talk.ss", "Japan, M's radio call at the mission's start: the logo; press A through it: the HUD and objectives (EON-4, EON-8)"],
+    "4": ["jp-objectives.ss", "Japan, the game's own Objectives page open (loaded there): the logo; B, then Continue: the HUD and objectives (EON-5, EON-8)"],
+    "5": ["jp-failed.ss", "Japan, Mission Failed: the logo (EON-7, EON-8)"]
+   }
+  },
+  "nightmare-before-xmas": {
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-first-room.ss", "The first room of Halloween Town Square: within a second, the area's map, \"Halloween Town Square\" on its banner, Jack's head (full size) on the bottom-left room (NBC-2)"],
+    "2": ["us-oogie.ss", "Oogie's Lair, its purple hills (reached through memory): its own map, the bathtub banner, the head on Jack's room. Walk about: it follows (NBC-2)"],
+    "3": ["us-before-door.ss", "By a green door: walk right through the room's edge: the map follows, the head on the next room, about a second after (NBC-2)"],
+    "4": ["us-talk.ss", "A conversation, loaded straight: the logo until it ends. Load slot 2 first, wait for the map, then this: the map stays (NBC-4)"],
+    "5": ["us-steps.ss", "Press SELECT: the logo while the game shows its map; B: the map back as it closes. The same with START (NBC-5)"],
+    "6": ["us-last-blow.ss", "Jack's last blow (health set to 1, then hit): the logo, through the Game Over screen; Continue: the map again in the first room (NBC-6)"],
+    "7": ["us-coffin-talk.ss", "The Graveyard, the talk at the coffin, after loading slot 1 and waiting for its map: the map stays through the talk; the tunnel stage after it: the logo (NBC-4, NBC-6)"],
+    "8": ["us-title-menu.ss", "The title's menu: the logo, the orange lettering with THE PUMPKIN KING bar, no moon or Press Start (NBC-1, NBC-6)"],
+    "9": ["us-story.ss", "The story's pictures: the logo; press START: the first room, then the map (NBC-6, NBC-2)"]
+   },
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)": {
+    "1": ["jp-first-room.ss", "The first room: the map with its Japanese name on the banner, the head on the bottom-left room (NBC-2)"],
+    "2": ["jp-square.ss", "The next room: the map; press SELECT: the logo while the game's map is up, the map back after B (NBC-2, NBC-5)"],
+    "3": ["jp-talk.ss", "A conversation, loaded straight: the logo. Load slot 2 first, then this: the map stays (NBC-4)"],
+    "4": ["jp-title.ss", "The title: the logo, the white lettering with the katakana under it (NBC-1, NBC-6)"],
+    "5": ["jp-graveyard.ss", "The Graveyard (墓地, reached through memory): its map (NBC-2)"],
+    "6": ["jp-treehouse.ss", "The Tree House (ツリーハウス, Oogie's Lair; reached through memory): its map (NBC-2)"]
+   }
+  },
+  "harvest-moon-more-friends-of-mineral-town": {
+   "Harvest Moon - More Friends of Mineral Town (USA)": {
+    "1": ["us-house.ss", "In the house (Spring 11, 2:00 PM): the town map, your head on the farm, the text box saying Nameless Farm: This is your house, no glove; it updates twice a second (MFM-1, MFM-2)"],
+    "2": ["us-farm.ss", "On the farm: walk about, the head and the clock follow; walk right then up onto the road and the map is the road's within half a second (MFM-1). With Contextual toggle on, HOME + A: dark a few seconds, then the whole Farm Map; again, the town map (MFM-7)"],
+    "3": ["us-town.ss", "On the road into town: the town map, the text box saying North Side of Mineral Town (MFM-1, MFM-2)"],
+    "4": ["us-autumn-house.ss", "A later year's save, Autumn 9, in the extended house: the town map in autumn colours, AU 9 Fri, Avalon Farm (MFM-1)"],
+    "5": ["us-map-open.ss", "The town map open in the game with its glove moved up: the second screen's map has no glove and says Nameless Farm (MFM-1, MFM-2)"],
+    "6": ["us-bed-ask.ss", "\"Turn in for the day?\": after slot 1, the map stays; on its own, the logo (MFM-3). Answer Yes: the map stays through the black night, the morning's (Spring 12) comes within half a second of the morning (MFM-1, MFM-3)"],
+    "7": ["us-toolbar.ss", "The START toolbar open: after slot 2, the map stays (MFM-3)"],
+    "8": ["us-naming.ss", "A new game's naming screen: the logo, the whole wooden sign without the farmer on his horse (MFM-4, MFM-5)"],
+    "9": ["us-title.ss", "The title: the logo (MFM-4, MFM-5)"]
+   },
+   "Bokujou Monogatari - Mineral Town no Nakama-tachi for Girl (Japan)": {
+    "1": ["jp-house.ss", "In the house (the USA save, はる11日): the town map, its Japanese text box (自分の家), no glove (MFM-1, MFM-2). With Contextual toggle on, HOME + A: the Farm Map (MFM-7)"],
+    "2": ["jp-bed-ask.ss", "今日はもう寝る？: after slot 1, the map stays (MFM-3)"],
+    "3": ["jp-title.ss", "The title: the logo, 牧場物語 with its ribbon and the \"for ガール\" badge (MFM-4, MFM-5)"]
    }
   }
  }

@@ -40,6 +40,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
+| Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
+| James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
@@ -61,6 +63,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
@@ -462,6 +465,24 @@ The USA, European, German and Japanese releases, tried on the farm and in town.
 - **Walking about,** the second screen is the **town map** (the one L+START opens), as the game draws it: your head where you are, your dog's head where your dog is, the clock with the season, day, time and weather, and the text under the map describing the part of the valley you're in. It's opened in the background in a silent copy of the game twice a second, so it follows you without you opening it; your game is never paused. The map's pointing glove is left out.
 - In conversations, events and the game's own menus, and overnight, it keeps its last picture; on the title and the naming screens, the logo.
 
+## Harvest Moon: More Friends of Mineral Town
+
+The USA and Japanese releases, tried on the farm, in the house and in town. The same as Friends of Mineral Town:
+
+- **Walking about,** the second screen is the **town map** (the one L+START opens), as the game draws it: your head where you are, your dog's head where your dog is, the clock with the season, day, time and weather, and the text under the map describing the part of the valley you're in. It's opened in the background in a silent copy of the game twice a second, so it follows you without you opening it; your game is never paused. The map's pointing glove is left out.
+- With the **Contextual toggle** on, a press shows the whole Farm Map instead, and another press brings the town map back.
+- In conversations, events and the game's own menus, and overnight, it keeps its last picture; on the title and the naming screens, the logo.
+- Not tried yet: the mine, festivals and the ending.
+
+## James Bond 007: Everything or Nothing
+
+USA and Europe (one ROM: English, French and German) and Japan.
+
+- **In a mission,** the HUD (health, timer, meters, gun and ammunition) leaves the game screen for the top of the second screen, and the mission's objectives, as START's menu shows them, are always below it on the page's own grid, ticked as you complete them. Moscow's tank chase works the same with its own HUD.
+- During M's prompts and conversations the HUD and objectives stay as they were, and paused too.
+- Outside missions (menus, Q-Lab, the world map, briefings, mission cards, films, Mission Complete! and Mission Failed), the game's logo.
+- Known limitations: the objectives appear a few seconds into a mission, once the game lets it pause; a mission's opening conversation shows the logo or the HUD alone; the Japanese release is tested in its first mission only.
+
 ## Kingdom Hearts: Chain of Memories
 
 The USA, European and Japanese releases, tried in Traverse Town.
@@ -672,6 +693,16 @@ The USA release and Europe's.
 - On the title and menus, the second screen shows the logo.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
+
+## The Nightmare Before Christmas: The Pumpkin King
+
+USA and Europe (one ROM: English, French, German, Spanish and Italian) and Japan.
+
+- **In play,** the second screen is the **area's map**, as SELECT shows it: the area's name on its banner, the rooms over the area's own backdrop, and Jack's head on the room he's in. It's opened in the background in a silent copy of the game about once a second, so it follows Jack from room to room; your game is never paused. On the game's own map the head grows, shrinks and blinks; on the second screen it's always at its full size.
+- In conversations and while Jack goes from room to room, the second screen keeps its picture. While you have the map or START's screen open in the game, it shows the logo, and the map comes back as you close it.
+- The title and its menus, the file screen, the story's pictures, the minigames, the stages seen from behind Jack (the Graveyard's tunnel), and Jack's death through the Game Over screen show the logo.
+- After a room change, the map takes about a second to catch up.
+- Tried in Halloween Town Square, Dr. Finkelstein's Lab, the Graveyard, the Pumpkin Patch and Oogie's Lair (the Tree House in Japan). Not tried yet: Jack's House, the bosses, the Pumpkin King's form and the ending.
 
 ## Ninja Five-O
 
