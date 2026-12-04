@@ -11807,8 +11807,10 @@ static struct {
 static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows) {
 	if (!emu_read32(g, MPT_SCORE)) mptBand.have = false;
 	/* (the score's rows, about 70-110: from 60, below a stat board (rows
-	 * 0-56), to 120, above the point counter (rows 128-159); with something at
-	 * both edges, the players' heads, and big digits between) */
+	 * 0-56), to 120, above the point counter (rows 128-159); with the players'
+	 * heads at both edges (columns 17-35 and 205-223: Change Court, green
+	 * too, reaches 32-205 and was taken for a score, found on the device),
+	 * and big digits between) */
 	int y0 = -1, y1 = -1, x0 = GBA_W, x1 = -1, digits = 0;
 	bool left = false, right = false;
 	for (int y = 60; y < 120; ++y)
@@ -11819,8 +11821,8 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 			y1 = y;
 			if (x < x0) x0 = x;
 			if (x > x1) x1 = x;
-			if (x < 48) left = true;
-			if (x >= GBA_W - 48) right = true;
+			if (x < 24) left = true;
+			if (x >= GBA_W - 24) right = true;
 			int r = v & 0xFF, gr = (v >> 8) & 0xFF, bl = (v >> 16) & 0xFF;
 			if ((gr > r + 40 && gr > bl + 40) || (r > bl + 80 && gr > bl + 40)) ++digits; /* (green, or orange) */
 		}

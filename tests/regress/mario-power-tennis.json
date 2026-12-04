@@ -1516,6 +1516,56 @@
     "gone": 624
    },
    "checks": []
+  },
+  {
+   "id": "mpt-us-device-change-court",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-device-change-court.ss",
+   "desc": "the owner's bug report (Change court): Change Court on the top screen only, never in the band under the court",
+   "rules": [
+    "MPT-3",
+    "MPT-4"
+   ],
+   "input": [
+    [
+     2,
+     "-"
+    ]
+   ],
+   "shots": {
+    "up": 101,
+    "gone": 143
+   },
+   "checks": [
+    {
+     "rule": "MPT-4",
+     "what": "nothing in the band (Change Court isn't a score)",
+     "type": "uniform",
+     "shot": "up",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MPT-4",
+     "what": "nothing in the band (Change Court isn't a score)",
+     "type": "uniform",
+     "shot": "gone",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000"
+    }
+   ]
   }
  ]
 }
