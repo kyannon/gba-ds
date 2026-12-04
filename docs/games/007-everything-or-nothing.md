@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BJBE` entry (`eon_compose`, `eon_virt`); `BJBJ` is a variant of it (`eon_jpn`), the same code with its IWRAM 0x30 lower |
 | Tests | `tests/regress/007-everything-or-nothing.json` (`tools/regress.py 007-everything-or-nothing`) |
 | Toggle | `none`: one picture, the HUD over the mission's objectives · GEN-14 |
-| Status | in testing on its branch (`game/007-everything-or-nothing`) |
+| Status | supported (new in v1.8) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list 007-everything-or-nothing`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
