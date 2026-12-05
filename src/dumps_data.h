@@ -19,6 +19,8 @@ static const KnownDump knownDumps[] = {
 	{ "A2NJ", 0x513804ff, true, false, "Sonic Advance 2 (Japan) (En,Ja,Fr,De,Es,It)" },
 	{ "A2NJ", 0x6c6c65a3, false, false, "Sonic Advance 2 (Japan) (En,Ja,Fr,De,Es,It) (Virtual Console)" },
 	{ "A2NP", 0x89509891, true, false, "Sonic Advance 2 (Europe) (En,Ja,Fr,De,Es,It)" },
+	{ "A2TE", 0x1c4d3fdf, true, false, "Pinball Tycoon (USA)" },
+	{ "A2TP", 0x5d52be1e, true, false, "Pinball Tycoon (Europe)" },
 	{ "A2UJ", 0x0a44569c, true, false, "Mother 1+2 (Japan)" },
 	{ "A3AE", 0x3d803e41, false, false, "Super Mario Advance 3 - Yoshi's Island (USA) (Virtual Console)" },
 	{ "A3AE", 0x40a48276, true, false, "Super Mario Advance 3 - Yoshi's Island (USA)" },
