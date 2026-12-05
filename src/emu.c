@@ -2422,7 +2422,16 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 	pthread_mutex_unlock(&hideLock);
 	split.hud.oamDirty = true;
 	/* the game: without them (the rules can change while on: another scene) */
-	for (int i = 0; i < 4; ++i) r->disableBG[i] = on && ((bgMask >> i) & 1);
+	bool bgChanged = false;
+	for (int i = 0; i < 4; ++i) {
+		bool off = on && ((bgMask >> i) & 1);
+		if (r->disableBG[i] != off) bgChanged = true;
+		r->disableBG[i] = off;
+	}
+	/* (mGBA redraws a line only when something it watches changed, and disableBG isn't one: a
+	 * game that writes nothing (Godzilla: Domination! paused, the split coming on just after a
+	 * state loaded there) would keep its layers on the game screen: GZD-5) */
+	if (bgChanged) memset(((struct GBAVideoSoftwareRenderer*) r)->scanlineDirty, 0xFF, sizeof(((struct GBAVideoSoftwareRenderer*) r)->scanlineDirty));
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {

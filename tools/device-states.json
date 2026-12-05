@@ -1731,6 +1731,102 @@
     "2": ["jp-bed-ask.ss", "今日はもう寝る？: after slot 1, the map stays (MFM-3)"],
     "3": ["jp-title.ss", "The title: the logo, 牧場物語 with its ribbon and the \"for ガール\" badge (MFM-4, MFM-5)"]
    }
+  },
+  "godzilla-domination": {
+   "Godzilla - Domination! (USA)": {
+    "1": [
+     "us-title.ss",
+     "The title: the GODZILLA DOMINATION! logo with its ® on the other screen, at half strength on dark grey, without the cyan grid, Press Start or the Licensed by Nintendo line (GZD-1, GZD-2)"
+    ],
+    "2": [
+     "us-menu.ss",
+     "The main menu (Story Mode, VS Mode, Custom Mode, Options): the logo, idle (GZD-2)"
+    ],
+    "3": [
+     "us-splash.ss",
+     "The VS screen before Story Mode's first battle: the logo, idle; as the city fades in, the two health bars with GODZILLA and MEGALON and the timer at the top of the other screen, on black, the logo at full strength between (GZD-2, GZD-3)"
+    ],
+    "4": [
+     "us-battle.ss",
+     "A Story Mode battle: both bars, names and the timer on the other screen, each where the game puts it; none of them on the game screen, whose top is now city. Fight: the bars go down and the timer counts on the other screen (GZD-3, GZD-4)"
+    ],
+    "5": [
+     "us-battle-4.ss",
+     "A Custom Mode battle of four (Godzilla, King Ghidorah, Rodan, Mechagodzilla): all four bars, one in each corner of the other screen, the timer at the top, the logo in the middle (GZD-3)"
+    ],
+    "6": [
+     "us-pause.ss",
+     "A state saved while paused: PAUSE on the game screen, the bars on the other screen only, not on both (the fix in this build: they used to stay on the game screen too until the pause ended). START: the battle goes on (GZD-5)"
+    ],
+    "7": [
+     "us-winner.ss",
+     "WINNER!: the bars still on the other screen, WINNER! on the game screen; then the battle results: the logo, idle (GZD-3, GZD-2)"
+    ],
+    "8": [
+     "us-defeat.ss",
+     "DEFEAT!: Godzilla's bar is gone (the game takes it off), Megalon's bar and the timer stay on the other screen; then GAME OVER (Continue / Quit): the logo, idle (GZD-3, GZD-2)"
+    ],
+    "9": [
+     "us-news.ss",
+     "Story Mode's news (the reporter): the logo, idle (GZD-2)"
+    ]
+   },
+   "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-language.ss",
+     "The language screen: the logo, idle (GZD-2, GZD-6)"
+    ],
+    "2": [
+     "eu-title.ss",
+     "The title: the same logo as the USA release's (GZD-1, GZD-6)"
+    ],
+    "3": [
+     "eu-battle.ss",
+     "A Story Mode battle: both bars at the top of the other screen, the game screen clear of them (GZD-3, GZD-6)"
+    ],
+    "4": [
+     "eu-battle-4.ss",
+     "Four monsters: all four bars in their corners (GZD-3, GZD-6)"
+    ],
+    "5": [
+     "eu-pause.ss",
+     "Paused: the bars on the other screen only (GZD-5, GZD-6)"
+    ],
+    "6": [
+     "eu-winner.ss",
+     "WINNER!, then the results: the logo (GZD-2, GZD-3)"
+    ]
+   },
+   "Gojira - Kaijuu Dairantou Advance (Japan)": {
+    "1": [
+     "jp-title.ss",
+     "Japan's title: its own logo, ゴジラ 怪獣大乱闘 アドバンス on the silver star, without the grid or Press Start (GZD-1, GZD-6)"
+    ],
+    "2": [
+     "jp-rules.ss",
+     "The choice of rules before Story Mode: the logo, idle (GZD-2)"
+    ],
+    "3": [
+     "jp-splash.ss",
+     "The VS screen (Godzilla against Rodan), then the battle: the logo idle, then the bars with names in katakana and the taller logo between them, clear of the names (GZD-2, GZD-3, GZD-6)"
+    ],
+    "4": [
+     "jp-battle.ss",
+     "A Story Mode battle: both bars on the other screen, none on the game screen (GZD-3, GZD-4)"
+    ],
+    "5": [
+     "jp-battle-4.ss",
+     "Four monsters: all four bars in their corners; the red 1P over your monster is the game's own and stays on the game screen (GZD-3)"
+    ],
+    "6": [
+     "jp-pause.ss",
+     "Paused: the bars on the other screen only (GZD-5)"
+    ],
+    "7": [
+     "jp-winner.ss",
+     "YOU WIN!, then the results: the logo (GZD-2, GZD-3)"
+    ]
+   }
   }
  }
 }

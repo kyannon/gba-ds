@@ -12397,6 +12397,34 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 		memcpy(&px[(top + y) * GBA_W + mptBand.x0], &mptBand.pic[y * mptBand.w], sizeof(uint32_t) * mptBand.w);
 }
 
+/* ------------------------------------------------------ Godzilla: Domination!
+ *
+ * A battle's HUD is all of BG3 (screen 0x1D, tiles 3, priority 0): each monster's health bar and
+ * name in its corner (the top two always, the bottom two with three or four monsters) and the
+ * round timer at the top centre, rows 0-23 and 136-159; PAUSE is BG3 too, in the middle. */
+#define GZD_GRID 428     /* the title's first sprite tile after the lettering (the grid, Press Start) */
+#define GZD_GRID_J 538  /* the same in Japan's title */
+/* the logo is centred below this row (hud.logoTop; 0 would take the middle band's top, row 24):
+ * centred on the screen, between the bars, on whole pixels: rows 37-124 (88 rows tall), Japan's
+ * 25-136 (112), clear of the names (rows 17-23 and 137-143) */
+#define GZD_LOGO_TOP 2
+
+/* Europe (AG4P): the language screen first (A: English), then the USA title */
+static void gzd_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 800 }, { K_A, 4 }, { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* Japan (AG4J, Gojira: Kaijuu Dairantou Advance): a copyright screen first, and its own lettering,
+ * whose last tile comes later in the sprite tiles */
+static void gzd_jpn(MapProfile* p) {
+	p->listName = "Gojira: Kaijuu Dairantou Advance (Japan)";
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.hide[0].tileMin = GZD_GRID_J;
+	p->logo.maxY = 119; /* (its silver star reaches row 116; Press Start is from row 120) */
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -15976,6 +16004,34 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, alone on BG1; PRESS START (blinking, BG1 too) below row 120 (GTA-1) */
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
+	{
+		/* Godzilla: Domination! (USA; Europe: a variant, its logo after the language screen; Japan,
+		 * Gojira: Kaijuu Dairantou Advance: a variant, its own title). Logo-only but for battles,
+		 * where the monsters' health bars, names and the round timer (all of BG3) move to the
+		 * second screen (docs/games/godzilla-domination.md) */
+		.codes = { "AG4E" },
+		.title = "Godzilla: Domination!",
+		.logoOnly = true,
+		.hud = {
+			/* a battle's HUD drawn: mode 0 with BG3 on, BG3 at the HUD's screen and tile bases and
+			 * priority 0, and the HUD's own tiles loaded there: the bars' frame (tile 1, its corner,
+			 * and tile 10, its edge: their second rows), whichever bars are still drawn (a monster
+			 * knocked out loses its bar) (GZD-3); anywhere else the logo (GZD-2) */
+			.on = { { 0x04000000, 0x0807, 0x0800, 2 }, { 0x0400000E, 0x1F0F, 0x1D0C, 2 },
+			        { 0x0600C024, 0xFFFFFFFF, 0xEEE00000, 4 }, { 0x0600C144, 0xFFFFFFFF, 0xEEEEEEEE, 4 } },
+			.bgMask = 0x8,
+			/* the middle of the screen (PAUSE, READY!, FIGHT!, WINNER!) stays on the game screen: the
+			 * bars are rows 0-23 and 136-159 (GZD-3) */
+			.moves = { { 0, 24, 239, 135, 0, 0, 0, 0, true } },
+			/* the logo between the top and bottom bars (GZD-2) */
+			.logoBelow = true,
+			.logoTop = GZD_LOGO_TOP,
+		},
+		/* the title's lettering: sprites, with the grid and Press Start (sprites from tile
+		 * GZD_GRID) left out; the Licensed by Nintendo line is below maxY (GZD-1) */
+		.logo = { .steps = { { 0, 1300 } }, .layers = 0x10, .maxY = 100,
+		          .hide = { { -64, -64, 255, 255, GZD_GRID, 1023, -1 } } },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -16839,6 +16895,9 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	/* Godzilla: Domination!: Europe and Japan, the same HUD (GZD-6) */
+	{ "AG4P", "AG4E", 0, gzd_eur },
+	{ "AG4J", "AG4E", 0, gzd_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
