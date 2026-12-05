@@ -2180,13 +2180,13 @@ static void dbz2_map_prompts(uint32_t* out, int w, int h) {
 		for (int y = b[1]; y <= b[3] && y < h; ++y) {
 			for (int x = b[0]; x <= b[2] && x < w; ++x) {
 				uint32_t* c = &out[y * w + x];
-				bool near = false;
-				for (int dy = -2; dy <= 2 && !near; ++dy)
-					for (int dx = -2; dx <= 2 && !near; ++dx) {
+				bool nearby = false;
+				for (int dy = -2; dy <= 2 && !nearby; ++dy)
+					for (int dx = -2; dx <= 2 && !nearby; ++dx) {
 						int yy = y + dy - b[1], xx = x + dx - b[0];
-						near = yy >= 0 && yy < 26 && xx >= 0 && xx < 32 && mask[yy][xx] == 1;
+						nearby = yy >= 0 && yy < 26 && xx >= 0 && xx < 32 && mask[yy][xx] == 1;
 					}
-				if (mask[y - b[1]][x - b[0]] || (near && dbz2_black(*c))) *c = (*c & 0xFF000000) | DBZ2_FRAME_BG;
+				if (mask[y - b[1]][x - b[0]] || (nearby && dbz2_black(*c))) *c = (*c & 0xFF000000) | DBZ2_FRAME_BG;
 			}
 		}
 	}
@@ -6352,9 +6352,9 @@ static int mmbn4_unseen(const MmbnMap* m, int tx, int ty, int (*spots)[2], int n
 				/* (further onto the path where it goes on: its edge may not be walkable) */
 				int fx = px + (nx - px) * 6, fy = py + (ny - py) * 6;
 				if (fx >= 0 && fy >= 0 && fx < m->w && fy < m->h && m->px[(size_t) fy * m->w + fx] >> 24 == 0xFF) nx = fx, ny = fy;
-				bool near = false;
-				for (int k = 0; k < found && !near; ++k) near = abs(spots[k][0] - (nx + m->x0)) < 48 && abs(spots[k][1] - (ny + m->y0)) < 32;
-				if (!near) spots[found][0] = nx + m->x0, spots[found][1] = ny + m->y0, ++found;
+				bool nearby = false;
+				for (int k = 0; k < found && !nearby; ++k) nearby = abs(spots[k][0] - (nx + m->x0)) < 48 && abs(spots[k][1] - (ny + m->y0)) < 32;
+				if (!nearby) spots[found][0] = nx + m->x0, spots[found][1] = ny + m->y0, ++found;
 			}
 		}
 	return n ? found : any;
