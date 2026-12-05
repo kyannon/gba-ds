@@ -272,6 +272,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("rewind", rewind)
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
+	BOOL("show_all_options", showAllOptions)
 	INT("rewind_seconds", rewindSeconds)
 	INT("map_interval", mapInterval)
 	INT("capture_throttle", captureThrottle)
@@ -601,6 +602,7 @@ void config_usage(const char* argv0) {
 
 #define OFFB(f) offsetof(Config, f), sizeof(((Config*) 0)->f)
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
+static const SettingChoice chCombo[] = { { "none", "Off", 0 }, { "select+start", "On", 0 } };
 static const SettingChoice chPauseMenu[] = { { "tap", "Tap screen or HOME key", 0 }, { "home", "HOME key only", 1 } };
 static const SettingChoice chLogoBg[] = { { "grey", "Dark grey", 0 }, { "black", "Black", 1 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
@@ -659,6 +661,7 @@ static const Setting settingsTable[] = {
 	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows the system. Text that isn't translated yet stays in English." },
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
 	{ "name_tags", "Game names", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
+	{ "show_all_options", "Always show all options", SF_BOOL, OFFB(showAllOptions), ARR(chOnOff), 0, 0, 0, NULL, "Every group of Settings opens with its advanced rows showing." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it." },
 	{ "custom_logos", "Custom logos", SF_INT, OFFB(customLogos), ARR(chLogos), 0, 0, 0, NULL, "Your own and scraped logos on the second screen." },
@@ -697,6 +700,7 @@ static const Setting settingsTable[] = {
 	{ "brightness_bottom", "Bottom screen brightness", SF_INT, OFFB(brightBottom), NULL, 0, 20, 100, 10, "%", "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "pause_menu", "In-game pause menu", SF_BOOL, OFFB(menuHomeOnly), ARR(chPauseMenu), 0, 0, 0, NULL, "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game." },
+	{ "menu_combo", "SELECT + START opens the menu", SF_STR, OFFB(menuCombo), ARR(chCombo), 0, 0, 0, NULL, "Holding SELECT and START together opens this menu during a game, for controllers without a HOME button." },
 	{ "ab_swap", "A and B buttons", SF_BOOL, OFFB(abSwap), ARR(chAB), 0, 0, 0, NULL, "GBA A on the right button, or on the bottom one." },
 	{ "button_right", "A (right) button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "B (bottom) button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },
@@ -728,6 +732,7 @@ static const Setting settingsTable[] = {
 #endif
 	{ "ff_mute", "Mute while fast forwarding", SF_BOOL, OFFB(ffMute), ARR(chOnOff), 0, 0, 0, NULL, "No sound while the game is fast-forwarded." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
+	{ "audio_auto", "Raise sound delay on dropouts", SF_BOOL, OFFB(audioAuto), ARR(chOnOff), 0, 0, 0, NULL, "When the sound keeps running dry, the delay goes up a step for the rest of the game." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },
 	{ "cpu_boost", "Faster CPU", SF_BOOL, OFFB(cpuBoost), ARR(chOnOff), 0, 0, 0, NULL, "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to." },
 
