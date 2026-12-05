@@ -16023,11 +16023,12 @@ static const MapProfile profiles[] = {
 			/* behind it, the course as each shot starts: its BG layers alone (no golfer, flag, arrow
 			 * or HUD), dimmed, taken as the shot's phase (0x02030844, the same in every release)
 			 * becomes 2, aiming: 0 the swing and the landing, 1 the ball in flight, 6 the moment
-			 * between, 2 again for the next shot, from above, behind the golfer or on the green
-			 * (MGA-7, an exception). Till the first take (a state loaded mid-shot), the logo below
+			 * between, 2 again for the next shot, from above, behind the golfer or on the green),
+			 * from above or on the green (display mode 2 or 0: A turns to behind the golfer, mode 1,
+			 * and the phase flickers as it does, which isn't a new shot) (MGA-7, an exception). Till the first take (a state loaded mid-shot), the logo below
 			 * the band at full strength on black (GEN-1) */
 			.backdrop = 0xF,
-			.backdropAt = { { 0x02030844, 0xFF, 2, 1 } },
+			.backdropAt = { { 0x02030844, 0xFF, 2, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 } },
 			.logoBelow = true,
 			.logoTop = 72,
 		},

@@ -633,8 +633,10 @@ typedef struct MapProfile {
 		int backdropRows;
 		/* With backdrop: taken each time these start to match (and on the
 		 * first frame they match after a state is loaded), not as the HUD
-		 * comes on: Mario Golf: Advance Tour's start of each shot. Till the
-		 * first take, logoBelow's logo instead */
+		 * comes on, once the layers have held still for 4 frames (at most 2
+		 * seconds): Mario Golf: Advance Tour's start of each shot, its
+		 * camera panning to the aim. Till the first take, logoBelow's logo
+		 * instead */
 		MemProbe backdropAt[2];
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
