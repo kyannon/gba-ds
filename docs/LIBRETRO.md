@@ -106,6 +106,51 @@ artifact), each as `dist/gba_ds_libretro-vVERSION-PLATFORM.zip` with
 adds `gba_ds` to EmulationStation's GBA RetroArch cores). Players' guide:
 `wiki/RetroArch-core.md`.
 
+## The libretro buildbot
+
+libretro's buildbot builds a core from a mirror of its repository on
+git.libretro.com, running the repository's `.gitlab-ci.yml`: each job extends a
+template from `libretro-infrastructure/ci-templates`, which sets the compiler
+and runs `make -f Makefile.libretro` with the platform, in libretro's own build
+images. `Makefile.libretro` builds what `scripts/build-libretro.sh` does, the
+same way on every platform: it clones mGBA at `MGBA_COMMIT` into `deps/mgba`
+(unless it's there), applies the speed patches (`mgba_patch`), builds it
+position-independent with cmake and `MGBA_OPTS` for the platform
+(`deps/mgba/build-libretro-PLATFORM`), and runs `make core` with it; the core
+lands in the top folder, named as RetroArch expects:
+
+```sh
+make -f Makefile.libretro                                            # gba_ds_libretro.so (Linux: CC's architecture)
+make -f Makefile.libretro platform=win64 CC=x86_64-w64-mingw32-gcc   # gba_ds_libretro.dll (Debian, Ubuntu: -gcc-posix)
+make -f Makefile.libretro platform=osx arch=arm CC=clang             # gba_ds_libretro.dylib (arm64)
+make -f Makefile.libretro platform=android-arm64 NDK_ROOT=...        # gba_ds_libretro_android.so
+```
+
+It needs git (and the network, for the clone), cmake (3.13 or later; 4.x is
+told `CMAKE_POLICY_VERSION_MINIMUM=3.5` for mGBA's bundled zlib), make and bash.
+The jobs, and what each platform needs:
+
+| Job | Template's image | Notes |
+|---|---|---|
+| Linux x86_64 | Ubuntu 16.04, gcc 9 | the core needs glibc 2.17 |
+| Linux aarch64 | Ubuntu 24.04 | |
+| Windows x86_64 | MXE, `x86_64-w64-mingw32.static-gcc` | MXE's cmake wrapper; mGBA's CMakeLists asks Windows for libepoxy (its GL frontends), so `Makefile.libretro` lets the library build without it (`GBADS_LIBRARY`); exports from `RETRO_API`'s `dllexport`; ws2_32, shlwapi, shell32, ole32, uuid |
+| macOS arm64 | a Mac runner, clang | macOS 10.15 or later (`APPLE_MIN`); exports `_retro_*`; CoreFoundation (mGBA's `config.c`), and the system's zlib, which mGBA's cmake finds there instead of building its own |
+| Android arm64-v8a | NDK r29 | API level 24 (`API_LEVEL`): mGBA's minizip needs `fopen64` |
+
+On Windows and macOS the background threads (map captures, logo extraction)
+keep the system's default priority: lowering a thread's own is Linux's
+(`setpriority` on its thread id). Windows has no `fsync`, so the app's
+battery-save flush on its own thread (emu.c) isn't built there; the core keeps
+the save in memory (`RETRO_MEMORY_SAVE_RAM`) and doesn't use it.
+
+`.github/workflows/libretro-buildbot.yml` runs the same builds on GitHub's
+runners (Linux x86_64 and arm64, Windows with Ubuntu's MinGW-w64, macOS arm64,
+Android with the runner's NDK) whenever the core's files change, so a change that
+breaks a platform shows there before the buildbot fails. The core's information
+file, which RetroArch's core list reads, goes to libretro-super's `dist/info/`
+as `gba_ds_libretro.info`, in a pull request of its own there.
+
 ## The calls
 
 Everything the module keeps is in two structs, `SecondState sec` (second.h) and
@@ -633,5 +678,7 @@ check runs it on the driver cases (docs/TESTING.md).
   screens on their own panels needs a RetroArch built with screen windows.
 - **RetroAchievements:** hardcore with a new core needs their approval, as the
   app's does (GEN-16).
-- **Licence and the buildbot:** the repository is GPLv3, libmgba MPL-2.0; not
-  yet checked against the libretro buildbot's rules.
+- **Licence and the buildbot:** the repository is GPLv3, libmgba MPL-2.0, as
+  other cores on the buildbot are (GPLv3 cores are built there, and mGBA's own
+  core is MPL-2.0). [The libretro buildbot](#the-libretro-buildbot) has the build;
+  the buildbot's mirror of the repository is libretro's to set up.
