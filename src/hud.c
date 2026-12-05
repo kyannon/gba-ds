@@ -73,6 +73,36 @@ static uint32_t map_tiles_sum(int bg) {
 	return sum;
 }
 
+/* hud.hold: in each box, a pixel the game didn't draw this frame is the one
+ * it drew last, for up to the box's frames (a piece it blinks, steady) */
+static void hud_hold(const typeof(hud.hudProf->hud)* h) {
+	static uint32_t held[GBA_W * GBA_H];
+	static uint16_t age[GBA_W * GBA_H];
+	uint32_t clear = emu_hud_clear();
+	/* (nothing carried over from before the HUD came on: its first pictures may be a blank's) */
+	if (hud.hudFrames <= 2) {
+		memset(age, 0, sizeof(age));
+		return;
+	}
+	for (int b = 0; b < 2; ++b) {
+		const int x0 = S_MAX(h->hold[b].x0, 0), x1 = S_MIN(h->hold[b].x1, GBA_W - 1);
+		const int y0 = S_MAX(h->hold[b].y0, 0), y1 = S_MIN(h->hold[b].y1, GBA_H - 1);
+		if (h->hold[b].x1 <= h->hold[b].x0) break;
+		for (int y = y0; y <= y1; ++y) {
+			for (int x = x0; x <= x1; ++x) {
+				int i = y * GBA_W + x;
+				if ((hud.hudPx[i] & 0xFFFFFF) != clear) {
+					held[i] = hud.hudPx[i], age[i] = 1;
+				} else if (age[i] && age[i] <= h->hold[b].frames) {
+					hud.hudPx[i] = held[i], ++age[i];
+				} else {
+					age[i] = 0;
+				}
+			}
+		}
+	}
+}
+
 static void hud_make_backdrop(void) {
 	int h = S_CLAMP(hud.hudProf->hud.backdropRows ? hud.hudProf->hud.backdropRows : GBA_H, 1, GBA_H);
 	if (hud.hudProf->hud.mapCnt) {
@@ -912,7 +942,7 @@ static void hud_compose(int band) {
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 		hud_base_changed(0);
-	} else if (h->logoBelow || h->logoBehind) {
+	} else if ((h->logoBelow || h->logoBehind) && !(h->backdropAt[0].addr && hud.hudBackValid)) {
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
 	} else if (hud.hudBackValid) {
@@ -1464,6 +1494,7 @@ void update_hud(void) {
 			/* (the picture made again only when there's a new one to make it
 			 * from: armGBA on the 3DS draws the HUD one frame in five) */
 			bool fresh = emu_hud_fresh();
+			if (fresh && h->hold[0].x1 > h->hold[0].x0) hud_hold(h);
 			hud.hudPicOld = !fresh;
 			hud.composed = true;
 			hud.hudPicSerial += fresh;
@@ -1604,7 +1635,16 @@ void update_hud(void) {
 		emu_hud_retile(idx, tile, hud.hudOn ? h->retile(sec.emu, idx, tile) : 0);
 	}
 	/* the course's backdrop, as each race starts (not for the scene) */
-	if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene) emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
+	if (h->backdropAt[0].addr) {
+		/* (hud.backdropAt: at each start of it instead) */
+		bool at = memprobes_match(h->backdropAt, 2, sec.emu);
+		if (hud.hudOn) ++hud.hudFrames;
+		if (hud.hudOn && at && !hud.backAtWas && h->backdrop) {
+			emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
+			if (sec.debug) fprintf(stderr, "frame %llu: backdrop: a new take\n", (unsigned long long) sec.frame);
+		}
+		hud.backAtWas = at && hud.hudOn;
+	} else if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene) emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
 	/* the backdrop, the game screen (map, units, no HUD): once per map (its tiles' checksum),
 	 * when the HUD comes on, not again as it comes and goes in a battle */
 	if (hud.hudOn && h->mapCnt && mapBg >= 0 && (hud.hudFrames == 2 || hud.hudFrames == hud.hudRegrab)) {
@@ -1884,7 +1924,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
 	hud.mapTitleN = 0;
 	++hud.mapTitleGen;
-	hud.hudBackValid = false;
+	hud.hudBackValid = false, hud.backAtWas = false;
 	hud.hudRegrab = 0;
 	/* (and what carried over from the game played before: its card's logo, its kept picture and number,
 	 * the card's and the onWith sprite's timing, the kept effect layers, the steps' counters) */

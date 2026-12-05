@@ -577,6 +577,11 @@ typedef struct MapProfile {
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
 		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
+		/* Boxes of the HUD picture (the game's coordinates) whose pixels are
+		 * kept for up to `frames` frames after they were last drawn, so a
+		 * piece the game blinks stays steady (Mario Golf: Advance Tour's
+		 * strokes); none: x1 <= x0 */
+		struct { int x0, y0, x1, y1, frames; } hold[2];
 		/* `on` turns it on only while a sprite like onWith shows (its box, tiles, priority, palettes
 		 * and shapes); then `on` alone keeps it on, till onLost frames without one (counted again
 		 * from a state load) (Mario Pinball Land: a room, by its item slot's frame; Densetsu no
@@ -626,6 +631,11 @@ typedef struct MapProfile {
 		 * plain dark) */
 		unsigned backdrop;
 		int backdropRows;
+		/* With backdrop: taken each time these start to match (and on the
+		 * first frame they match after a state is loaded), not as the HUD
+		 * comes on: Mario Golf: Advance Tour's start of each shot. Till the
+		 * first take, logoBelow's logo instead */
+		MemProbe backdropAt[2];
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
 		 * backdrop is the game's logo, dimmed, instead of the grabbed

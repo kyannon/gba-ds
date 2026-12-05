@@ -587,6 +587,8 @@ void second_state_load(const uint8_t* b, size_t n) {
 	/* what was kept from before the load is another moment's: the title
 	 * card and the level name go (back from the state, if it has them) */
 	if (hud.hudProf && hud.hudProf->hud.card.tile) hud.hudBackValid = false, hud.cardScore = -1, hud.sideScore = -1;
+	/* (hud.backdropAt: the course as the last shot started is another moment's) */
+	if (hud.hudProf && hud.hudProf->hud.backdropAt[0].addr) hud.hudBackValid = false, hud.backAtWas = false;
 	hud.mapTitleN = 0, hud.hudLogoBelowDone = false;
 	++hud.mapTitleGen;
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;

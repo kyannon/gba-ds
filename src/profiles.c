@@ -15999,6 +15999,8 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x1000, 0x1000, 2 } },
 			.onWith = { -32, 28, 12, 44, 0, 1023, 1, 0, 0, 1u << 2 },
 			.onLost = 20,
+			/* the golfer's head and the strokes, which the game blinks: kept steady (MGA-2) */
+			.hold = { { 200, 30, 239, 54, 30 } },
 			.bgMask = 0,
 			/* (shapes: bit shape * 4 + size: 1 16x16, 2 32x32, 4 16x8, 5 32x8, 9 8x32) */
 			.objs = {
@@ -16016,8 +16018,16 @@ static const MapProfile profiles[] = {
 			},
 			/* the bottom corners' pieces up beside the top ones, so all of it is one band along the
 			 * top (the club, its lie and shot beside PAR / PIN; where the ball is struck beside the
-			 * wind), and the game's logo below it at full strength on black (GEN-1) (MGA-3) */
+			 * wind) (MGA-3) */
 			.moves = { { 0, 90, 39, 159, 'L', 44, 'T', 2 }, { 186, 90, 239, 159, 'R', 194, 'T', 2 } },
+			/* behind it, the course as each shot starts: its BG layers alone (no golfer, flag, arrow
+			 * or HUD), dimmed, taken as the shot's phase (0x02030844, the same in every release)
+			 * becomes 2, aiming: 0 the swing and the landing, 1 the ball in flight, 6 the moment
+			 * between, 2 again for the next shot, from above, behind the golfer or on the green
+			 * (MGA-7, an exception). Till the first take (a state loaded mid-shot), the logo below
+			 * the band at full strength on black (GEN-1) */
+			.backdrop = 0xF,
+			.backdropAt = { { 0x02030844, 0xFF, 2, 1 } },
 			.logoBelow = true,
 			.logoTop = 72,
 		},
