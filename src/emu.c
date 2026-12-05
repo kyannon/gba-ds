@@ -1762,6 +1762,14 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 	s->orig(renderer, y);
 }
 
+/* (a list changed: its lines drawn again too. The renderer keeps a line until
+ * something it reads is written, so a paused game's screen kept the old list) */
+static void sw_redraw(struct GBAVideoRenderer* r) {
+	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) r;
+	sw->oamDirty = true;
+	memset(sw->scanlineDirty, 0xFF, sizeof(sw->scanlineDirty));
+}
+
 void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n) {
 	struct GBA* gba = gba_of(e);
 	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
@@ -1774,13 +1782,17 @@ void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n) {
 		s->renderer = r;
 		r->drawScanline = filtered_draw_scanline;
 	}
+	bool changed = false;
 	if (s) {
-		s->nExact = n > 128 ? 128 : n;
+		int m = n > 128 ? 128 : n;
+		changed = m != s->nExact || s->exactKeep || (m && memcmp(s->exact, attrs, sizeof(*attrs) * m));
+		s->nExact = m;
 		s->exactKeep = false;
 		if (s->nExact) memcpy(s->exact, attrs, sizeof(*attrs) * s->nExact);
 	}
 	pthread_mutex_unlock(&hideLock);
-	((struct GBAVideoSoftwareRenderer*) r)->oamDirty = true;
+	if (changed) sw_redraw(r);
+	else ((struct GBAVideoSoftwareRenderer*) r)->oamDirty = true;
 }
 
 void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
@@ -2513,14 +2525,17 @@ void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n) {
 	n = n > 128 ? 128 : n;
 	pthread_mutex_lock(&hideLock);
 	HideSlot* hs = slot_for(h);
+	bool changed = false;
 	if (hs) {
+		changed = n != hs->nExact || !hs->exactKeep || (n && memcmp(hs->exact, attrs, sizeof(*attrs) * n));
 		hs->nExact = n, hs->exactKeep = true;
 		if (n) memcpy(hs->exact, attrs, sizeof(*attrs) * n);
 	}
 	pthread_mutex_unlock(&hideLock);
 	split.nKeep = hs ? n : 0;
 	if (!split.grabbing) split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
-	split.hud.oamDirty = true;
+	if (changed) sw_redraw(h);
+	else split.hud.oamDirty = true;
 }
 
 void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]) {
