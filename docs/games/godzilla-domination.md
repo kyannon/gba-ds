@@ -33,7 +33,7 @@ Asked for, and left for a second step (the owner, Dec 4, 2026): a zoomed-out pic
 
 **GZD-4. The game screen in a battle.** The game screen shows the city and everything in it without the bars: the monsters, their attacks, the buildings and vehicles, and what the game writes in the middle of the screen (READY!, FIGHT!, PAUSE, WINNER! or YOU WIN!, DEFEAT!), which stays where it is.
 
-**GZD-5. Paused.** START in a battle shows PAUSE in the middle of the game screen (GZD-4); the bars stay on the second screen as they were. START again: the battle goes on, nothing on either screen changes but PAUSE going.
+**GZD-5. Paused.** START in a battle shows PAUSE in the middle of the game screen (GZD-4); the bars stay on the second screen as they were. START again: the battle goes on, nothing on either screen changes but PAUSE going. *Known issue:* a state saved while paused and loaded as the game starts (or from the game list) has the bars on the game screen too until the pause ends: the game draws nothing new while paused, and the emulator only redraws a line of the game screen when the game changes something on it. Loaded during a battle, or paused in play, it's right. (A fix in shared code was tried on the branch: it changes two other games' pictures, so it's for `dev`, the owner's call.)
 
 **GZD-6. Every release.** Europe and Japan follow the same rules as the USA release: the same HUD, in the same place (Japan's names in katakana). Europe's language screen comes before its title and shows the logo (GZD-2). Japan's logo is its own title's (GZD-1).
 
@@ -51,6 +51,7 @@ The title's lettering is the sprites with tiles 0 to 427 (Japan 0 to 537), 256 c
 - **VS Mode** (Single Pak and Multi-Pak link): link battles can't be played without a second GBA. They're the same battles, so GZD-3 to GZD-5 should hold.
 - **Later Story Mode battles, other arenas and partners** (Story Mode's two-against-two fights), the credits: not reached. The same HUD is expected (GZD-3); the credits should show the logo (GZD-2).
 - **Europe in French, German, Italian and Spanish**: only English was tried; the HUD is the same layer.
+- **A state saved while paused** (GZD-5's known issue).
 - **Options' Timer: off** (no timer at the top centre) and **Ally DMG**: not tried.
 
 ## For the merge

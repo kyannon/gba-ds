@@ -1756,7 +1756,7 @@
     ],
     "6": [
      "us-pause.ss",
-     "A state saved while paused: PAUSE on the game screen, the bars on the other screen only, not on both (the fix in this build: they used to stay on the game screen too until the pause ended). START: the battle goes on (GZD-5)"
+     "A state saved while paused: PAUSE on the game screen and, a known issue, the bars on both screens until the pause ends. START: the battle goes on, the bars on the other screen only. Load slot 4 first, then this one: the bars on the other screen only (GZD-5)"
     ],
     "7": [
      "us-winner.ss",
@@ -1789,8 +1789,8 @@
      "Four monsters: all four bars in their corners (GZD-3, GZD-6)"
     ],
     "5": [
-     "eu-pause.ss",
-     "Paused: the bars on the other screen only (GZD-5, GZD-6)"
+     "eu-battle.ss",
+     "Press START: PAUSE on the game screen, the bars on the other screen only; START again: on (GZD-5, GZD-6)"
     ],
     "6": [
      "eu-winner.ss",
@@ -1819,8 +1819,8 @@
      "Four monsters: all four bars in their corners; the red 1P over your monster is the game's own and stays on the game screen (GZD-3)"
     ],
     "6": [
-     "jp-pause.ss",
-     "Paused: the bars on the other screen only (GZD-5)"
+     "jp-battle.ss",
+     "Press START: PAUSE on the game screen, the bars on the other screen only; START again: on (GZD-5)"
     ],
     "7": [
      "jp-winner.ss",
