@@ -13054,6 +13054,36 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
 	},
 	{
+		/* Pinball Tycoon (USA A2TE, Europe A2TP — identical code and RAM):
+		 * all four 256x512 Mode 0 tables (376 rows, BG0VOFS/BG1VOFS 0..216 + 160)
+		 * over both screens, live (tall.live.carry, ringless snap). A scanline-143
+		 * VCount IRQ (0x08000510) switches DISPCNT to Mode 4 for the bottom 16-row
+		 * LED DMD bar; patching 0x08000510 to bx lr in the copies lets them draw
+		 * all 160 table rows while the game keeps its DMD bar on the bottom screen. */
+		.codes = { "A2TE", "A2TP" },
+		.title = "Pinball Tycoon",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000008, 0xFFFF, 0x9002, 2 }, /* BG0CNT: 256x512 playfield */
+				{ 0x0400000A, 0xFFFF, 0x920F, 2 }, /* BG1CNT: 256x512 overhead rails */
+			},
+			.hudBg = 0, .rows = 376, .hudRow = 144, /* bottom 16-row Mode 4 DMD stays on bottom screen */
+			.live = {
+				.nop = { 0x08009148 }, /* camera Y store to 0x03000368 */
+				.oam = 0x03000864, .view = 0x0300036A, .viewBg = 0,
+				.carry = {
+					.cam = 0x03000368,
+					/* wait until VBlank scroll/OAM enable bit 0 is set (0x03000364 & 1) so loading screen stays on logo */
+					.plain = { { 0x03000364, 0x01, 0x00, 1 } },
+					/* bypass scanline-143 VCount IRQ in copies so all 160 table rows draw without DMD */
+					.patch = { { 0x08000510, 0x4770 } },
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 620 } }, .layer = 2, .mask = &logoMaskA2T, .rev = 6 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's

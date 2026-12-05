@@ -245,6 +245,9 @@ typedef struct MapProfile {
 	 * hudRow). */
 	struct {
 		MemProbe on[2];
+		/* frames `on` must fail in a row before the table counts as gone (Hardcore
+		 * Pinball: its in-table flag drops for a frame or two now and then in play) */
+		int onHold;
 		unsigned hudBg;
 		int rows;   /* the table's height */
 		int hudRow; /* the score bar's first row */
@@ -323,10 +326,27 @@ typedef struct MapProfile {
 			 * destination, source, size at qEntries) */
 			struct {
 				uint32_t cam;
+				bool cam32; /* cam is a signed 32-bit word (Pinball Challenge Deluxe's 0x020029C8) */
+				uint32_t camPtr; /* if set, cam is an offset added to *(u32*)camPtr (Ottifanten Pinball's 0x0300770C) */
+				int camShift; /* left-shift applied when writing cam (Ottifanten Pinball's 8.8 fixed point) */
+				bool wholeScreens; /* never slice the game's 160-row view across the middle of both screens */
+				/* the bottom copy aimed at the view's next row by its last move, for a camera
+				 * that moves at a steady speed (Hardcore Pinball, Ottifanten Pinball); one that
+				 * eases in and out (Pac-Man Pinball Advance) overshoots */
+				bool aimAhead;
+				/* the game's sprites from row hudUpFrom down with a first tile in hudUpTiles
+				 * (its HUD at the bottom of its screen) are drawn at the top of the top screen
+				 * from row hudUpTo instead, and left out of the table: Ottifanten Pinball's
+				 * balls and score */
+				int hudUpFrom, hudUpTo;
+				int hudUpTiles[2]; /* the HUD's sprites' first tiles, lowest and highest */
 				int camOff;
 				uint32_t rowsAt;
+				int rowsAlt; /* alternate table height when rowsAltOn matches (Pac-Man Pinball Advance's Haunted Board) */
+				MemProbe rowsAltOn;
 				int top, bottomLess;
 				uint32_t shakeAt;
+				bool shakeByte; /* shakeAt is a signed byte (The Pinball of the Dead's 0x02002355) instead of a half */
 				uint32_t ringLo, ringHi;
 				struct { uint32_t addr; int n; } vars[4];
 				/* the view's sideways scroll shadows (16-bit): the game's, read
@@ -372,6 +392,13 @@ typedef struct MapProfile {
 				 * copies dimmed alike, not the game's screen on the bottom
 				 * one (PP-11's) */
 				bool keepDim;
+				/* while a plain probe matches (paused), both screens keep the table as the last live frame
+				 * showed it, the HUD split's layers (its pause menu among them) laid over it each frame:
+				 * the copies can't be held while the game's camera code is paused (Pac-Man Pinball Advance) */
+				bool pauseKeep;
+				/* its sprites fixed to the screen off the HUD (Ottifanten's !TILT!, GAME OVER) laid as PP-10's
+				 * banners, on the top screen as SPP-4's */
+				bool banners;
 				/* while it doesn't match (in the copy, as taken from the
 				 * game), the copy keeps nothing of its own: it starts again
 				 * from the game's tiles (Muppet Pinball Mayhem's table being
