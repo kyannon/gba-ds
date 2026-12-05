@@ -1744,27 +1744,27 @@
     ],
     "3": [
      "us-splash.ss",
-     "The VS screen before Story Mode's first battle: the logo, idle; as the city fades in, the two health bars with GODZILLA and MEGALON and the timer at the top of the other screen, on black, the logo at full strength between (GZD-2, GZD-3)"
+     "The VS screen before Story Mode's first battle: the logo, idle; as the city fades in, the two health bars with GODZILLA and MEGALON and the timer at the top of the other screen, with the logo between them at first, then the whole city between the bars with the 1P and 2P tags where Godzilla and Megalon stand (GZD-2, GZD-3, GZD-7, GZD-8)"
     ],
     "4": [
      "us-battle.ss",
-     "A Story Mode battle: both bars, names and the timer on the other screen, each where the game puts it; none of them on the game screen, whose top is now city. Fight: the bars go down and the timer counts on the other screen (GZD-3, GZD-4)"
+     "A Story Mode battle: both bars, names and the timer on the other screen, each where the game puts it; none of them on the game screen, whose top is now city. Between the bars, the whole city with 1P (red) and 2P (blue) where the two monsters stand; walk about: the tags follow. Fight: the bars go down and the timer counts (GZD-3, GZD-4, GZD-7, GZD-8)"
     ],
     "5": [
      "us-battle-4.ss",
-     "A Custom Mode battle of four (Godzilla, King Ghidorah, Rodan, Mechagodzilla): all four bars, one in each corner of the other screen, the timer at the top, the logo in the middle (GZD-3)"
+     "A Custom Mode battle of four (Godzilla, King Ghidorah, Rodan, Mechagodzilla): all four bars, one in each corner of the other screen, the timer at the top, the city in the middle with the 1P, 2P, 3P and 4P tags where each monster stands (GZD-3, GZD-7, GZD-8). Wreck a building and within 10 seconds it shows wrecked"
     ],
     "6": [
      "us-pause.ss",
-     "A state saved while paused: PAUSE on the game screen and, a known issue, the bars on both screens until the pause ends. START: the battle goes on, the bars on the other screen only. Load slot 4 first, then this one: the bars on the other screen only (GZD-5)"
+     "A state saved while paused: PAUSE on the game screen and, a known issue, the bars on both screens until the pause ends; the logo between the bars, not the city. START: the battle goes on, the bars on the other screen only, and the city comes within a second. Load slot 4 first, then this one: the bars on the other screen only (GZD-5)"
     ],
     "7": [
      "us-winner.ss",
-     "WINNER!: the bars still on the other screen, WINNER! on the game screen; then the battle results: the logo, idle (GZD-3, GZD-2)"
+     "WINNER!: the bars still on the other screen with the logo between them (a state loaded at a battle's end has no city: the copy's battle ends first), WINNER! on the game screen; then the battle results: the logo, idle (GZD-3, GZD-2, GZD-7)"
     ],
     "8": [
      "us-defeat.ss",
-     "DEFEAT!: Godzilla's bar is gone (the game takes it off), Megalon's bar and the timer stay on the other screen; then GAME OVER (Continue / Quit): the logo, idle (GZD-3, GZD-2)"
+     "DEFEAT!: Godzilla's bar and 1P tag are gone (the game takes the bar off), Megalon's bar, 2P tag and the timer stay on the other screen; then GAME OVER (Continue / Quit): the logo, idle (GZD-3, GZD-2)"
     ],
     "9": [
      "us-news.ss",
@@ -1782,11 +1782,11 @@
     ],
     "3": [
      "eu-battle.ss",
-     "A Story Mode battle: both bars at the top of the other screen, the game screen clear of them (GZD-3, GZD-6)"
+     "A Story Mode battle: both bars at the top of the other screen, the city below them with the 1P and 2P tags, the game screen clear of the bars (GZD-3, GZD-6, GZD-7, GZD-8)"
     ],
     "4": [
      "eu-battle-4.ss",
-     "Four monsters: all four bars in their corners (GZD-3, GZD-6)"
+     "Four monsters: all four bars in their corners, the city between them with all four tags (GZD-3, GZD-6, GZD-7, GZD-8)"
     ],
     "5": [
      "eu-battle.ss",
@@ -1794,7 +1794,7 @@
     ],
     "6": [
      "eu-winner.ss",
-     "WINNER!, then the results: the logo (GZD-2, GZD-3)"
+     "WINNER!, then the results: the bars with the logo between them (a state loaded at a battle's end), then the logo (GZD-2, GZD-3, GZD-7)"
     ]
    },
    "Gojira - Kaijuu Dairantou Advance (Japan)": {
@@ -1812,11 +1812,11 @@
     ],
     "4": [
      "jp-battle.ss",
-     "A Story Mode battle: both bars on the other screen, none on the game screen (GZD-3, GZD-4)"
+     "A Story Mode battle: both bars on the other screen, none on the game screen; the city between them with the 1P and 2P tags (GZD-3, GZD-4, GZD-7, GZD-8)"
     ],
     "5": [
      "jp-battle-4.ss",
-     "Four monsters: all four bars in their corners; the red 1P over your monster is the game's own and stays on the game screen (GZD-3)"
+     "Four monsters: all four bars in their corners, the city between them with all four tags; the red 1P over your monster on the game screen is the game's own (GZD-3, GZD-7, GZD-8)"
     ],
     "6": [
      "jp-battle.ss",
@@ -1824,7 +1824,7 @@
     ],
     "7": [
      "jp-winner.ss",
-     "YOU WIN!, then the results: the logo (GZD-2, GZD-3)"
+     "YOU WIN!, then the results: the bars with the logo between them (a state loaded at a battle's end), then the logo (GZD-2, GZD-3, GZD-7)"
     ]
    }
   }
