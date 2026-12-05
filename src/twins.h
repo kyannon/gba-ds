@@ -24,6 +24,7 @@ typedef struct {
 	uint16_t vofsLast[2]; /* (carry) BG0's and BG1's VOFS as its last shown frame drew them */
 	bool ownLogic; /* (carry) this frame's logic is its own: not one it took from the game's state mid-frame */
 	int picRow;   /* the table row on pic's first line */
+	int lateFor;  /* (carry, ringless) frames in a row its first frame ended short of its row */
 	uint32_t pic[GBA_W * GBA_H];
 	/* (profile tall.live.carry) its camera's row, walked to where it's held;
 	 * what it keeps of its own from its last first frame (carried): its BG
@@ -65,6 +66,7 @@ extern uint32_t tallTop[GBA_W * GBA_H], tallBot[GBA_W * GBA_H];
 extern char tallLog[TALL_LOG][176];
 extern unsigned tallLogN;
 void update_tall(const TallEnv* env);
+void tall_reset(uint32_t* hudPx);
 
 /* the copies' part of the app's frame (game.c run_frame), in its order */
 bool twins_before(uint32_t keys);
