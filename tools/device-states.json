@@ -1734,43 +1734,43 @@
   },
   "mario-golf-advance": {
    "Mario Golf - Advance Tour (USA)": {
-    "1": ["us-aim.ss", "Aiming from above on the first tee: the second screen has a band along the top (the emblem with PAR 4, PIN 376y; 1W, the lie and Normal beside it; the ball on its tee with ±1%; the wind, 7mph, Mario's head and 0) and the logo below it at full strength on black. The game screen has none of those corners; it keeps the arrow with 198y -2y, the dashed line, and the meter strip with L 212y R (MGA-2, MGA-3, MGA-4). Change the club with L / R: 1W and 212y change together on the two screens."],
-    "2": ["us-swing.ss", "Mid-swing behind Mario: the meter running with its A / B prompts on the game screen, the HUD's band on the second (MGA-2, MGA-4). Let it play out: the HUD stays through the black frames as the view changes to above."],
-    "3": ["us-flight.ss", "The drive in flight from above, then Fairway in the middle of the game screen with the ball's picture: Fairway stays on the game screen, the distance flown on the meter too; the band on the second (MGA-4)."],
+    "1": ["us-aim.ss", "Aiming from above on the first tee: the second screen has a band along the top (the emblem with PAR 4, PIN 376y; 1W, the lie and Normal beside it; the ball on its tee with ±1%; the wind, 7mph, Mario's head and 0) over a dimmed still of the course (no Mario, flag or arrow), the strokes 0 steady beside Mario's head. The game screen has none of those corners; it keeps the arrow with 198y -2y, the dashed line, and the meter strip with L 212y R (MGA-2, MGA-3, MGA-4). Change the club with L / R: 1W and 212y change together on the two screens."],
+    "2": ["us-swing.ss", "Mid-swing behind Mario: the meter running with its A / B prompts on the game screen, the HUD's band on the second (MGA-2, MGA-4). Loaded mid-swing, so the logo below the band (no still yet). Let it play out: when the second shot starts and the camera stops panning, a still of the course replaces the logo (MGA-7)."],
+    "3": ["us-flight.ss", "The drive in flight from above, then Fairway in the middle of the game screen with the ball's picture: Fairway stays on the game screen, the distance flown on the meter too; the band over the logo on the second (loaded mid-shot: no still yet) (MGA-4). The next shot brings the course's still (MGA-7)."],
     "4": ["us-green-bunker.ss", "By the green, the ball landing in a bunker: Bunker in the middle of the game screen; SW, Approach and PIN 9y on the second screen (MGA-2, MGA-4)."],
-    "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the band on the second (MGA-2)."],
-    "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the aim comes up: the band and the logo on black (MGA-5, MGA-2)."],
+    "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the band over the logo on the second (no still is taken behind the golfer) (MGA-2, MGA-7)."],
+    "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the camera settles on the aim: the band over a dimmed still of the course (MGA-5, MGA-2, MGA-7)."],
     "7": ["us-pause.ss", "The pause menu in a round: the logo, idle (MGA-5). Press B: the HUD's band again on the second screen within a moment."],
     "8": ["us-lobby.ss", "The story: the Marion Clubhouse. Walk about, open START's menu: the logo, idle, throughout (MGA-5)."],
     "9": ["us-mainmenu.ss", "The main menu: the logo, idle (MGA-5). Quickgame > Stroke Play > Marion Course > Yes: the logo through the setup and the fly-over, then the HUD (MGA-2)."]
    },
    "Mario Golf - Advance Tour (Australia)": {
-    "1": ["au-aim.ss", "Australia, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), the logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["au-flyover.ss", "Australia, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["au-aim.ss", "Australia, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["au-flyover.ss", "Australia, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    },
    "Mario Golf - Advance Tour (Europe)": {
-    "1": ["eu-aim.ss", "Europe, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), the logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["eu-flyover.ss", "Europe, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["eu-aim.ss", "Europe, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["eu-flyover.ss", "Europe, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    },
    "Mario Golf - Advance Tour (France)": {
-    "1": ["fr-aim.ss", "France, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), the logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["fr-flyover.ss", "France, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["fr-aim.ss", "France, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["fr-flyover.ss", "France, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    },
    "Mario Golf - Advance Tour (Germany)": {
-    "1": ["de-aim.ss", "Germany, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), the logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["de-flyover.ss", "Germany, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["de-aim.ss", "Germany, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["de-flyover.ss", "Germany, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    },
    "Mario Golf - Advance Tour (Italy)": {
-    "1": ["it-aim.ss", "Italy, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), the logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["it-flyover.ss", "Italy, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["it-aim.ss", "Italy, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["it-flyover.ss", "Italy, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    },
    "Mario Golf - Advance Tour (Spain)": {
-    "1": ["es-aim.ss", "Spain, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), the logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["es-flyover.ss", "Spain, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["es-aim.ss", "Spain, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["es-flyover.ss", "Spain, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    },
    "Mario Golf - GBA Tour (Japan)": {
-    "1": ["jp-aim.ss", "Japan, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), Japan's own logo below; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
-    "2": ["jp-flyover.ss", "Japan, the first hole's fly-over: the logo, idle; then the band as the aim comes up (MGA-5, MGA-2)."]
+    "1": ["jp-aim.ss", "Japan, aiming from above on the first tee: the band along the second screen's top (its words in the release's language), over a dimmed still of the course; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6). Press START, then B: the logo while paused, the band again after (MGA-5)."],
+    "2": ["jp-flyover.ss", "Japan, the first hole's fly-over: the logo, idle; then the band over the course's still as the aim comes up (MGA-5, MGA-2, MGA-7)."]
    }
   }
  }
