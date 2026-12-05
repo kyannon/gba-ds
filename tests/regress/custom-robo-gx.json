@@ -1,0 +1,571 @@
+{
+ "game": "Custom Robo GX",
+ "rules": "docs/games/custom-robo-gx.md",
+ "cases": [
+  {
+   "id": "crgx-logo-arjj",
+   "kind": "logo",
+   "rom": "ARJJ",
+   "desc": "ARJJ logo extraction (the title's lettering, BG0 above PUSH START)",
+   "rules": [
+    "GEN-1",
+    "CRGX-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "crgx-logo-en101",
+   "kind": "logo",
+   "rom": "ARJJ+en101",
+   "desc": "ARJJ+en101 logo extraction (the title's lettering, BG0 above PUSH START)",
+   "rules": [
+    "GEN-1",
+    "CRGX-1",
+    "CRGX-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "crgx-logo-en03",
+   "kind": "logo",
+   "rom": "ARJJ+en03",
+   "desc": "ARJJ+en03 logo extraction (the title's lettering, BG0 above PUSH START)",
+   "rules": [
+    "GEN-1",
+    "CRGX-1",
+    "CRGX-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "crgx-prebattle-to-battle",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-prebattle.ss",
+   "desc": "the pre-battle menu (cursor on Customize): the logo while the hidden copy takes Holosseum info; Start battle: the BATTLE! banner (logo), then from the cubes dropping in, the countdown and the fight, the arena map",
+   "rules": [
+    "CRGX-2",
+    "CRGX-3",
+    "CRGX-4",
+    "CRGX-6"
+   ],
+   "input": [
+    [
+     30,
+     "DOWN"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     42,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     54,
+     "DOWN"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     66,
+     "DOWN"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 20,
+    "banner": 120,
+    "cubes": 230,
+    "fight": 700
+   },
+   "golden": [
+    "menu",
+    "banner",
+    "cubes",
+    "fight"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "fight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    },
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up as the cubes drop",
+     "type": "not_uniform",
+     "shot": "cubes",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "crgx-holo-open",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-holo.ss",
+   "desc": "the game's own Holosseum info open: the logo (taken as it is); closed with A and the battle started: the arena map",
+   "rules": [
+    "CRGX-2",
+    "CRGX-3",
+    "CRGX-4"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     112,
+     "DOWN"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     134,
+     "-"
+    ]
+   ],
+   "shots": {
+    "holo": 20,
+    "fight": 700
+   },
+   "golden": [
+    "holo",
+    "fight"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "fight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "crgx-fight-loaded",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-fight.ss",
+   "desc": "a fight loaded from a state with no Holosseum info taken: the logo (CRGX-5)",
+   "rules": [
+    "CRGX-5",
+    "CRGX-6"
+   ],
+   "shots": {
+    "fight": 120
+   },
+   "golden": [
+    "fight"
+   ]
+  },
+  {
+   "id": "crgx-battle-end",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-prebattle.ss",
+   "desc": "into a battle (the map), then a moment later in it with the opponent at 0 HP (loaded, the second screen kept): the PERFECT banner keeps the map, the results bring the logo, and a fight loaded after that has no map (forgotten, CRGX-5)",
+   "rules": [
+    "CRGX-4",
+    "CRGX-5"
+   ],
+   "input": [
+    [
+     30,
+     "DOWN"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     42,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     54,
+     "DOWN"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     66,
+     "DOWN"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     600,
+     "LOAD:custom-robo-gx/jp-fight-ko.ss"
+    ],
+    [
+     1700,
+     "A"
+    ],
+    [
+     1704,
+     "-"
+    ],
+    [
+     2000,
+     "LOAD:custom-robo-gx/jp-fight.ss"
+    ]
+   ],
+   "shots": {
+    "fight": 560,
+    "perfect": 1000,
+    "results": 1900,
+    "again": 2100
+   },
+   "golden": [
+    "fight",
+    "perfect",
+    "results",
+    "again"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "fight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    },
+    {
+     "rule": "CRGX-4",
+     "what": "the map stays through the PERFECT banner",
+     "type": "not_uniform",
+     "shot": "perfect",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "crgx-town",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-town.ss",
+   "desc": "Makano City's map: the logo",
+   "rules": [
+    "CRGX-2"
+   ],
+   "shots": {
+    "town": 200
+   },
+   "golden": [
+    "town"
+   ]
+  },
+  {
+   "id": "crgx-room",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-room.ss",
+   "desc": "the player's room: the logo",
+   "rules": [
+    "CRGX-2"
+   ],
+   "shots": {
+    "room": 200
+   },
+   "golden": [
+    "room"
+   ]
+  },
+  {
+   "id": "crgx-en101-prebattle-to-battle",
+   "rom": "ARJJ+en101",
+   "state": "custom-robo-gx/en101-prebattle.ss",
+   "desc": "Full English v1.0.1: the pre-battle menu (cursor on Customize): the logo while the hidden copy takes Holosseum info; Start battle: the BATTLE! banner (logo), then from the cubes dropping in, the countdown and the fight, the arena map",
+   "rules": [
+    "CRGX-2",
+    "CRGX-3",
+    "CRGX-4",
+    "CRGX-6",
+    "CRGX-7"
+   ],
+   "input": [
+    [
+     30,
+     "DOWN"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     42,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     54,
+     "DOWN"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     66,
+     "DOWN"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 20,
+    "banner": 120,
+    "cubes": 230,
+    "fight": 700
+   },
+   "golden": [
+    "menu",
+    "banner",
+    "cubes",
+    "fight"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "fight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    },
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up as the cubes drop",
+     "type": "not_uniform",
+     "shot": "cubes",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "crgx-en03-prebattle-to-battle",
+   "rom": "ARJJ+en03",
+   "state": "custom-robo-gx/en03-prebattle.ss",
+   "desc": "English v0.3: the pre-battle menu (cursor on Customize): the logo while the hidden copy takes Holosseum info; Start battle: the BATTLE! banner (logo), then from the cubes dropping in, the countdown and the fight, the arena map",
+   "rules": [
+    "CRGX-2",
+    "CRGX-3",
+    "CRGX-4",
+    "CRGX-6",
+    "CRGX-7"
+   ],
+   "input": [
+    [
+     30,
+     "DOWN"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     42,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     54,
+     "DOWN"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     66,
+     "DOWN"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 20,
+    "banner": 120,
+    "cubes": 230,
+    "fight": 700
+   },
+   "golden": [
+    "menu",
+    "banner",
+    "cubes",
+    "fight"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "fight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    },
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up as the cubes drop",
+     "type": "not_uniform",
+     "shot": "cubes",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  }
+ ]
+}

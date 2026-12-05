@@ -11959,6 +11959,104 @@ static void cbj_jpn_logo(MapProfile* p) {
 	p->logo.mask = &logoMaskCBJJ;
 }
 
+/* ---------------------------------------- Custom Robo GX
+ *
+ * docs/games/custom-robo-gx.md. In a battle the second screen shows the arena from above: the
+ * game's own Holosseum info screen (the third choice of the menu before every battle), opened
+ * on the hidden copy while that menu is up and kept through the battle (CRGX-3, CRGX-4); the
+ * logo everywhere else (CRGX-2). The Japanese release and both English translations draw these
+ * screens in the same places with the same frames, so the probes below are their frames and
+ * the dimmed screen round the menu, never their text.
+ *   display (DISPCNT)  mode 1 with BG2 only in a battle (0x1741); the title is mode 1 without
+ *                      BG2 (0x1141), the opening mode 2, everything else mode 0
+ *   CRGX_CURSOR        0x0200FCB8: the pre-battle menu's cursor (0 Customize .. 4 Start battle)
+ *   0x02000068         the scene the game runs (a pointer): the capture's room key only
+ */
+#define CRGX_CURSOR 0x0200FCB8
+#define CRGX_HOLO_ITEM 2
+/* 1 in a battle (CRGX-4); the logo while 0 (CRGX-2) */
+#define CRGX_V_BATTLE 0xF00000C0
+/* 1 while the pre-battle menu or the game's own Holosseum info is up: captures (CRGX-3) */
+#define CRGX_V_MENU 0xF00000C1
+/* 1 from a battle's end until the next Holosseum info is taken: the map forgotten (CRGX-5) */
+#define CRGX_V_FORGET 0xF00000C2
+/* Holosseum info up: its stone frame either side of the arena and the frame's white rim
+ * (x, y, 0xRRGGBB; the same in the three versions, whatever the arena) */
+static const int crgxHolo[][3] = { { 54, 40, 0x946B5A }, { 186, 40, 0x4A3929 }, { 70, 30, 0xD6DEDE },
+                                   { 174, 60, 0xD6DEDE }, { 54, 100, 0x946B5A }, { 180, 116, 0x946B5A } };
+/* the pre-battle menu up: the message box dimmed under it, the menu window's white and its edge */
+static const int crgxMenu[][3] = { { 6, 126, 0xBDBDBD }, { 219, 135, 0xBDBDBD }, { 120, 156, 0xBDBDBD },
+                                   { 98, 24, 0xFFFFFF }, { 146, 36, 0xFFFFFF }, { 83, 57, 0x5AA5BD } };
+
+static volatile bool crgxForgot; /* (CRGX-5) */
+static bool crgxWasBattle;
+
+static bool crgx_battle(Emu* e) {
+	uint16_t d = emu_io16(e, 0x00);
+	return (d & 7) == 1 && (d & 0x0400);
+}
+static bool crgx_holo_up(Emu* e) {
+	return (emu_io16(e, 0x00) & 7) == 0 && ff_probes(e, crgxHolo, COUNT(crgxHolo));
+}
+static bool crgx_menu_up(Emu* e) {
+	return (emu_io16(e, 0x00) & 7) == 0 && emu_read8(e, CRGX_CURSOR) <= 4 && ff_probes(e, crgxMenu, COUNT(crgxMenu));
+}
+
+/* (only the live game's probes use these: they're never asked of the hidden copy) */
+static uint32_t crgx_virt(Emu* e, uint32_t addr) {
+	if (addr == CRGX_V_BATTLE) {
+		bool b = crgx_battle(e);
+		/* a battle over: its map forgotten (CRGX-5) */
+		if (crgxWasBattle && !b) crgxForgot = true;
+		crgxWasBattle = b;
+		return b;
+	}
+	if (addr == CRGX_V_MENU) return crgx_menu_up(e) || crgx_holo_up(e);
+	if (addr == CRGX_V_FORGET) return crgxForgot && !crgx_battle(e);
+	return 0;
+}
+
+/* runs until the picture has been still for 3 looks 4 frames apart with Holosseum info up */
+static bool crgx_settled(Emu* s, int n) {
+	static uint32_t last[GBA_W * GBA_H];
+	int still = 0;
+	memset(last, 0, sizeof(last));
+	for (int f = 0; f < n && still < 3; f += 4) {
+		aw_run(s, 0, 4);
+		if (emu_cancelled(s)) return false;
+		still = crgx_holo_up(s) && !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), sizeof(last));
+	}
+	return still >= 3;
+}
+
+static const char* crgx_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!crgx_holo_up(s)) {
+		if (!crgx_menu_up(s)) return "not the pre-battle menu";
+		/* the cursor to Holosseum info, then A (CRGX-3) */
+		for (int i = 0; i < 6 && emu_read8(s, CRGX_CURSOR) != CRGX_HOLO_ITEM; ++i) {
+			aw_tap(s, emu_read8(s, CRGX_CURSOR) < CRGX_HOLO_ITEM ? K_DOWN : K_UP, 1);
+			aw_run(s, 0, 4);
+			if (emu_cancelled(s)) return "called off";
+		}
+		if (emu_read8(s, CRGX_CURSOR) != CRGX_HOLO_ITEM || !crgx_menu_up(s)) return "the cursor didn't reach Holosseum info";
+		aw_tap(s, K_A, 1);
+		for (int f = 0; f < 120 && !crgx_holo_up(s); f += 2) aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+		if (!crgx_holo_up(s)) return "Holosseum info didn't open";
+	}
+	if (!crgx_settled(s, 120)) return "Holosseum info didn't settle";
+	/* the whole screen, as the game draws it (CRGX-3) */
+	for (int y = 0; y < h; ++y)
+		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? emu_fb(s)[y * GBA_W + x] | 0xFF000000 : 0xFF000000;
+	crgxForgot = false;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Cruis'n Velocity
  *
  * After the last line the game's time box reads 0 and its results page adds up the laps' times
@@ -15825,6 +15923,29 @@ static const MapProfile profiles[] = {
 		.logoIfOr = { { 0x04000000, 0x1F07, 0x1F00, 2 }, { 0x04000008, 0xFFFF, 0x1A08, 2 } },
 		/* the title's lettering and copyright line (BG0): START cuts the Toad intro short */
 		.logo = { .steps = { { 0, 300 }, { K_A, 30 }, { 0, 900 }, { K_START, 4 }, { 0, 100 } }, .layer = 0, .maxY = 100 },
+	},
+	{
+		/* Custom Robo GX (Japan; played in English with its Full English v1.0.1 or v0.3
+		 * translation): in a battle the arena from above, the game's Holosseum info taken in the
+		 * menu before it; the logo elsewhere: see crgx_compose (docs/games/custom-robo-gx.md) */
+		.codes = { "ARJJ" },
+		.title = "Custom Robo GX",
+		.compose = crgx_compose,
+		.virt = crgx_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* the pre-battle menu or Holosseum info up: taken (CRGX-3) */
+		.live = { { CRGX_V_MENU, 0xFF, 1, 4 } },
+		/* outside a battle the logo, the map kept for the battle (CRGX-2, CRGX-4); shown at
+		 * once as the battle starts */
+		.logoIf = { { CRGX_V_BATTLE, 0xFF, 0, 4 } },
+		.logoIfLast = true,
+		/* a battle over: the map forgotten until the next is taken (CRGX-5) */
+		.menu = { { CRGX_V_FORGET, 0xFF, 1, 4 } },
+		/* another scene (a new round's menu, back from Customize): taken again at once */
+		.room = { { 0x02000068, 0, 0, 4 } },
+		/* the title's lettering, BG0 above PRESS START and the copyright line (CRGX-1) */
+		.logo = { .wait = 1100, .layer = 0, .maxY = 118 },
 	},
 	{
 		/* Car Battler Joe (USA; Japan, Gekitou! Car Battler Go!!: a variant): on foot the game's
