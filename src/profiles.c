@@ -15976,6 +15976,56 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, alone on BG1; PRESS START (blinking, BG1 too) below row 120 (GTA-1) */
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
+	{
+		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
+		 * variants). Logo-only; on the course its HUD moves to the second screen. The HUD is all
+		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
+		 * mode 2; behind the golfer, mode 1; the green, mode 0) and in every release: in the corners,
+		 * priority 0 and 1. Their tiles aren't fixed (they're handed out again after the pause menu),
+		 * so they're told by place, priority and size. What stays on the game screen is elsewhere,
+		 * another priority or another size: the swing strip along the bottom (the power meter,
+		 * palette 9, its marks, its A / B prompts, AUTO, the club's carry with L / R, the distance
+		 * flown: rows 128-159 between x 16 and 186), the landing arrow and the dashed aim line
+		 * (priority 2), the distance and height at the landing spot (32x16, priority 1, anywhere:
+		 * that size is left out of the corners' priority-1 rules), the golfer, the flag and the
+		 * centre's messages ("Fairway", "Bunker": palette 10, 64x32, round y 40) */
+		.codes = { "BMGE", "BMGP", "BMGU" },
+		.title = "Mario Golf: Advance Tour",
+		.logoOnly = true,
+		.hud = {
+			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and PAR / PIN, the 32x32
+			 * at 4, 36 (priority 1), which every view of the course has and nothing else does (not the
+			 * hole's fly-over: its Par and yardage are other sprites; not the pause menu) (MGA-2) */
+			.on = { { 0x04000000, 0x1000, 0x1000, 2 } },
+			.onWith = { -32, 28, 12, 44, 0, 1023, 1, 0, 0, 1u << 2 },
+			.onLost = 20,
+			.bgMask = 0,
+			/* (shapes: bit shape * 4 + size: 1 16x16, 2 32x32, 4 16x8, 5 32x8, 9 8x32) */
+			.objs = {
+				/* top left: the course's emblem (four 8x32, x 0-24 round y -12) and PAR / PIN (32x32) */
+				{ -32, -32, 40, 60, 0, 1023, 1, 0, 0, 1u << 9 | 1u << 2 },
+				/* top right: the wind's arrow (32x32, priority 0); its speed (32x8), the golfer's head
+				 * (16x16) and the strokes (16x8), priority 1 */
+				{ 190, -32, 239, 60, 0, 1023, 0 },
+				{ 190, -32, 239, 60, 0, 1023, 1, 0, 0, 1u << 5 | 1u << 1 | 1u << 4 },
+				/* bottom left: the club, the lie and the shot (Normal, Approach...), priority 0 */
+				{ -32, 90, 12, 159, 0, 1023, 0 },
+				/* bottom right: the ball, where it's struck (priority 0), and the ± (32x8, priority 1) */
+				{ 186, 90, 239, 159, 0, 1023, 0 },
+				{ 186, 90, 239, 159, 0, 1023, 1, 0, 0, 1u << 5 },
+			},
+			/* the bottom corners' pieces up beside the top ones, so all of it is one band along the
+			 * top (the club, its lie and shot beside PAR / PIN; where the ball is struck beside the
+			 * wind), and the game's logo below it at full strength on black (GEN-1) (MGA-3) */
+			.moves = { { 0, 90, 39, 159, 'L', 44, 'T', 2 }, { 186, 90, 239, 159, 'R', 194, 'T', 2 } },
+			.logoBelow = true,
+			.logoTop = 72,
+		},
+		/* the title's lettering, painted into the whole title picture (BG2) where the sky (BG1)
+		 * leaves a hole: a mask (tools/make_logo_masks.py, mpt, as Mario Power Tennis's). No save:
+		 * the intro, START, the first golfer's card, A: the title (MGA-1) */
+		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -16686,6 +16736,11 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Mario Golf: GBA Tour: its own title's lettering */
+static void mga_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskMGAJ;
+}
+
 static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
@@ -16839,6 +16894,13 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
+	 * Japan its own title (MGA-7) */
+	{ "BMGF", "BMGE", 0, NULL },
+	{ "BMGD", "BMGE", 0, NULL },
+	{ "BMGI", "BMGE", 0, NULL },
+	{ "BMGS", "BMGE", 0, NULL },
+	{ "BMGJ", "BMGE", 0, mga_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
