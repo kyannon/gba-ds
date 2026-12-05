@@ -6,6 +6,7 @@
 - [[Install on Stock Linux OS]]
 - [[Install on Armada OS]]
 - [[Install on Android]]
+- [[Install on Nintendo 3DS]]
 - [[Launching from Android frontends]]
 - [[RetroArch core]]
 - [Play in your browser](https://kyannon.github.io/gba-ds/)

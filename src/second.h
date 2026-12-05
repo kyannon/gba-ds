@@ -99,6 +99,8 @@ typedef struct {
 	 * the settings, GBADS_DEBUG's logging */
 	Emu* emu;
 	const Config* cfg;
+	double lateness; /* capture_throttle: frames' work over their budget, averaged (1: on time; the app keeps it) */
+	int captureFrames, lastCaptureFrames; /* capture_duty: frames the capture under way has taken so far, and the last one took */
 	bool debug;
 	const char* romPath; /* the game's ROM (a profile's liveView reads it) */
 	char subCode[5];      /* the profile in use: the game's code, or what pickProf picked */
@@ -130,6 +132,8 @@ void second_game_start(void);
 void second_loop_start(void);
 bool second_logo_only_game(const char* code); /* only ever the logo on the second screen (HW-14) */
 void second_open(const char* rom, const char* code, int screens);
+/* the game's CPU speed: its profile's cpuSpeed while cpu_boost is on (GTA-8); again when the setting changes */
+void second_cpu_speed_apply(void);
 /* In-ROM profile switch: only a pending block for the destination survives. */
 void second_switch(const char* rom, const char* code, int screens);
 void second_drop(void);
@@ -176,13 +180,18 @@ enum { SHOWN_OFF, SHOWN_COMBAT, SHOWN_HUD, SHOWN_MAP, SHOWN_LOGO };
 int second_shown(bool* dim);
 /* the idle second screen's picture (the logo on grey, or plain grey for a
  * Game Boy game): IDLE_PIC with *px (malloc'd, *w x *h, *sub pixels per GBA
- * pixel); IDLE_NOPIC a logo but no picture (too big: *sub set); IDLE_NONE no logo */
-enum { IDLE_NONE, IDLE_NOPIC, IDLE_PIC };
+ * pixel); IDLE_PIC_2X the same at 2x as the HUD's picture is (HUD_CW x HUD_CH,
+ * *sub 2: hud.logoScale), to be drawn as that is; IDLE_NOPIC a logo but no
+ * picture (too big: *sub set); IDLE_NONE no logo */
+enum { IDLE_NONE, IDLE_NOPIC, IDLE_PIC, IDLE_PIC_2X };
 int second_idle_picture(uint32_t** px, int* w, int* h, int* sub);
 /* the game's logo onto a cw x ch canvas, k canvas pixels to a logo pixel,
  * blended at alpha (LOGO_IDLE: idle), centred below `top` rows; false if
  * there's no logo (or no room) */
 bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha);
+/* logo_draw at num/den of the logo's own size, each pixel the average of the
+ * area it covers (hud.logoScale) */
+bool logo_draw_scaled(uint32_t* px, int cw, int ch, int k, int top, int alpha, int num, int den);
 
 /* ---- Used by the app's other parts (and hud.c, twins.c) */
 /* the map's frames animate (Map Animations, not a still map) */
@@ -192,9 +201,9 @@ const uint32_t* map_px(int idx);
 /* put picture idx up (unless it is up already and nothing changed: overDirty) */
 void upload_map_frame(int idx);
 /* the frame is one colour nearly all over (a blank screen) */
-bool frame_is_flat(const uint32_t* fb);
+bool frame_is_flat(Emu* e, const uint32_t* fb); /* (fb: a picture of its own; else e's) */
 /* how many of the probes (up to 8) the frame matches, each colour within tol */
-int probes_hit(const uint32_t* fb, const Probe* p, int tol);
+int probes_hit(Emu* e, const Probe* p, int tol);
 /* the frame drawn again without these sprites (kept: ones already hidden),
  * into out; the game put back exactly as it was. _poke: a halfword written
  * into the game's memory first, for that one frame (pokeAt 0: none) */

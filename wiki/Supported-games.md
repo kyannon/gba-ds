@@ -37,12 +37,16 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, the one choosing | |
+| Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
+| Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
+| James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
+| Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
@@ -50,16 +54,18 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
 | Mario Party Advance | `B8ME` `B8MP` `B8MJ` | on the board: the Map and Quest Data in turn | |
 | Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
+| Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan) | `BTME` (USA and Australia) `BTMP` `BTMJ` | in a match: the court over both screens, standing still, with the last score under it | |
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
-| Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; on the net, a map of the area | |
-| Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; on the net, a map of the area | |
-| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
-| Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; on the net, a map of the area | |
+| Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
@@ -95,6 +101,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Zoids: Legacy (Zoids Saga II in Japan) | `AZ2E` `AZ2J` (no European release) | the map screen; in battles, the Status of the Zoid choosing | |
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
+
+## Checking your ROMs
+
+GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
+
+Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
 
 ## Romhacks and patched ROMs
 
@@ -423,6 +435,18 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
 - On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
 
+## Grand Theft Auto Advance
+
+The USA and European releases.
+
+- **In the city**, on foot or in a car, the HUD moves to the second screen: the round minimap at twice its size at the top left, with the arrow that is you and the mission's targets (one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page), and the rest of the HUD at the bottom right at its own size: the mission's timer or the car's speed, the money, armor and health, the wanted stars and the weapon. The street on the game screen is clear of them.
+- The name of the area you've just entered shows at the second screen's top right.
+- Behind the HUD on the second screen, the city the game draws behind its pause menu, at half brightness.
+- The game's messages and the characters' portraits stay on the game screen.
+- **Faster CPU** (Settings > Speed and sound, off unless you turn it on): on a GBA the game only manages about 12 pictures a second, so it runs slower than it was made to. With Faster CPU on, its processor runs one and a half times as fast and it plays at the 15 a second it was made for (one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page).
+- Everywhere else (the title, its menus, a mission's conversations, the pause menu, Wasted) the second screen shows the logo: the title's lettering.
+- Known: later missions, side missions, Busted, saving and the credits haven't been tried yet.
+
 ## GT Advance 3: Pro Concept Racing
 
 The USA and European releases, and Japan's Advance GT2.
@@ -455,6 +479,24 @@ The USA, European, German and Japanese releases, tried on the farm and in town.
 - **Walking about,** the second screen is the **town map** (the one L+START opens), as the game draws it: your head where you are, your dog's head where your dog is, the clock with the season, day, time and weather, and the text under the map describing the part of the valley you're in. It's opened in the background in a silent copy of the game twice a second, so it follows you without you opening it; your game is never paused. The map's pointing glove is left out.
 - In conversations, events and the game's own menus, and overnight, it keeps its last picture; on the title and the naming screens, the logo.
 
+## Harvest Moon: More Friends of Mineral Town
+
+The USA and Japanese releases, tried on the farm, in the house and in town. The same as Friends of Mineral Town:
+
+- **Walking about,** the second screen is the **town map** (the one L+START opens), as the game draws it: your head where you are, your dog's head where your dog is, the clock with the season, day, time and weather, and the text under the map describing the part of the valley you're in. It's opened in the background in a silent copy of the game twice a second, so it follows you without you opening it; your game is never paused. The map's pointing glove is left out.
+- With the **Contextual toggle** on, a press shows the whole Farm Map instead, and another press brings the town map back.
+- In conversations, events and the game's own menus, and overnight, it keeps its last picture; on the title and the naming screens, the logo.
+- Not tried yet: the mine, festivals and the ending.
+
+## James Bond 007: Everything or Nothing
+
+USA and Europe (one ROM: English, French and German) and Japan.
+
+- **In a mission,** the HUD (health, timer, meters, gun and ammunition) leaves the game screen for the top of the second screen, and the mission's objectives, as START's menu shows them, are always below it on the page's own grid, ticked as you complete them. Moscow's tank chase works the same with its own HUD.
+- During M's prompts and conversations the HUD and objectives stay as they were, and paused too.
+- Outside missions (menus, Q-Lab, the world map, briefings, mission cards, films, Mission Complete! and Mission Failed), the game's logo.
+- Known limitations: the objectives appear a few seconds into a mission, once the game lets it pause; a mission's opening conversation shows the logo or the HUD alone; the Japanese release is tested in its first mission only.
+
 ## Kingdom Hearts: Chain of Memories
 
 The USA, European and Japanese releases, tried in Traverse Town.
@@ -477,6 +519,16 @@ The USA, European and Japanese releases, tried in Traverse Town.
 - The game screen is untouched: the HUD (lives, health, score and the ability's card) stays where the game draws it.
 - Before the first page, and wherever Kirby isn't in a level (the title, the file and game select, a level's title card and the hubs of doors), the second screen shows the logo, at half strength. While the game's own pause page is open the logo shows as well, so the same page is never on both screens; the second screen doesn't fade with the game's own fade.
 - The USA release has been played in Vegetable Valley. The Europe and Japan releases have been tried on saved states only (the pause pages in Japanese there).
+
+## Kurukuru Kururin
+
+The European and Japanese releases. Every level of the adventure has been started in both.
+
+- **In a level** (Training and Challenge too), the HUD leaves the game screen and is drawn on the second screen: the hearts and the pilot's face down the left side, with the burst behind the face as a heart is lost, and the record and time box at the top right. The game screen shows the course alone. The pause menu and See Map stay on the game screen, and the HUD stays on the second screen while they're up.
+- **Behind the HUD is the level's own scenery,** dimmed and standing still: one block of each world's pattern (Grasslands' lattice, Jungle's leaves, Ocean's waves, Ghost Castle's red lattice, Star Land's sparkles and so on) laid evenly across the screen, the same whether the level is entered or a state of it is loaded. Training's room has no repeating pattern, so it shows the game's plain backdrop colour. This, and the fade below, are exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page: the HUD's black outlines would be lost on black.
+- As a level opens, the idle logo fades into the level's picture over a fifth of a second, as the game's iris opens; as it ends, the picture fades back. A quick restart (Play Again) doesn't fade it.
+- **The logo** (the title's lettering, the star and the stick) is drawn at three-quarter size between the HUD's pieces, and at the same size on the idle second screen, so it doesn't change size as a level starts. Everywhere outside a level (the title, the file and mode select, the world map, the Training room, a level's results) the second screen shows the logo at half strength.
+- Known: Challenge past its first course, Make Up, and Japan's Challenge and results haven't been tried yet.
 
 ## Lady Sia
 
@@ -548,6 +600,21 @@ Mario Pinball Land in the USA and Australia, Super Mario Ball in Europe and Japa
 - **Elsewhere** (the title, the world select, the ball falling through the drain, the bonus screens, Time Attack's level select and best times), the second screen shows the logo.
 - Not tried yet: a boss played through, a Time Attack run won, Time Attack and an item falling into the slot in the European and Japanese releases, and their Virtual Console dumps.
 
+## Mario Power Tennis
+
+Mario Tennis: Power Tour in North America and Australia, Mario Power Tennis in Europe, Mario Tennis Advance in Japan; the USA's Wii U Virtual Console dump too.
+
+- **In a match**, once play has started, the two screens together show the whole court as one tall picture, **live**, as the pinball tables are: GBA DS runs two more copies of the game alongside yours, drawing the parts of the court your game's view doesn't, players and ball included. Your game itself is never changed.
+- The court **stands still** up and down whatever the ball does, so both players are always in view: the top screen from the fence behind the far end to just past the net, the bottom screen the near half. Sideways it follows the game's own camera, both screens together.
+- The game's **messages and boards** (1st Serve, the points and games scores, Game, Change Court, Break Point, the stat boards, the point counter at a serve) stay on the top screen, where the game puts them.
+- **Under the court**, at the bottom of the bottom screen, the **last score** the game showed (15 - 0, or the games score after a game), as the game drew it, once it has gone from the top screen.
+- The camera's sweep over the stands, the Vs. card and the **pause menu** play on one screen, with the logo on the other.
+- After you load a state, the game plays on one screen for a moment, and the space under the court stays empty until the game next shows a score.
+- `pinball_live = 0` in `gba-ds.cfg` (Pinball two-screen view: Off) turns the copies off: the game then plays on one screen, with the logo on the other.
+- Everywhere else (the title, the menus, the Power Tour's school, training and the mini-games) the second screen shows the logo.
+
+Known issues: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet. A very high lob disappears for a moment at the top of the top screen.
+
 ## Mario vs. Donkey Kong
 
 The USA, European and Japanese releases.
@@ -572,6 +639,8 @@ On the net, the second screen shows a map of the area you're in, at a third of t
 
 Battles play on the game screen as the game draws them: the field, the custom screen with its chips and cursor, the tutorials' messages and arrows, and the results. The second screen shows MegaMan's status and money as they were when the battle began (his HP there is the one he went in with; his HP in the battle is on the game screen), taken again as the battle ends. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
+While you choose chips in a battle, the second screen shows the chip-select screen as the game draws it with R pressed, with the description of the chip under the cursor, in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts. In the tutorial battles, where R shows nothing, the status stays.
+
 Known issues: the later tutorial battles, boss battles and link-cable net battles haven't been tried.
 
 ## Mega Man Battle Network 2
@@ -581,6 +650,8 @@ The USA, European and Japanese (Battle Network Rockman EXE 2) releases, and the 
 Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his style once he has one (with its V2 or V3) and his buster's Attack, Rapid and Charge, with the money from the PET's menu. They're put together in one frame edged with the money box's own orange border; the MegaMan screen's question box and cursor are left out, and lights the game flashes while you have a PowerUP to use are shown steady.
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it; on a homepage, its patterned floor is part of the sky, so only the floor's outline is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status and money as they were when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss battles, Hard mode and link-cable net battles haven't been tried. On the Japanese release's logo, a few pixels of the title's grid stay above ロ.
 
@@ -604,6 +675,8 @@ Walking about in the real world, the second screen shows the PET's MegaMan scree
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
+
 Known issues: boss battles and link-cable net battles haven't been tried.
 
 ## Mega Man Battle Network 4
@@ -613,6 +686,8 @@ Red Sun and Blue Moon, the USA and European releases, and Rockman EXE 4: Tournam
 Walking about in the real world, the second screen shows the PET's MegaMan screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan with the souls he has won around him, and his Mega Buster's Attack, Speed, Charge and charged shot. The screen's own menu (My status, NaviCust, records) and its arrow to the next page are left out, and in their place, on the screen's grid, are the ZENNY and BUG FRAG boxes from START's menu. Red Sun's PET is red, Blue Moon's purple, as in the game.
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data, a homepage's link mats and the net's backdrop aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss and tournament battles and link-cable net battles haven't been tried, nor the net in Blue Moon's European and Japanese releases. Japan's Tournament Blue Moon Rev 1 (Wii U Virtual Console) is shown as a modified ROM in the game list (the dump list GBA DS uses doesn't give its game code); it plays the same.
 
@@ -647,6 +722,16 @@ The USA release and Europe's.
 - On the title and menus, the second screen shows the logo.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
+
+## The Nightmare Before Christmas: The Pumpkin King
+
+USA and Europe (one ROM: English, French, German, Spanish and Italian) and Japan.
+
+- **In play,** the second screen is the **area's map**, as SELECT shows it: the area's name on its banner, the rooms over the area's own backdrop, and Jack's head on the room he's in. It's opened in the background in a silent copy of the game about once a second, so it follows Jack from room to room; your game is never paused. On the game's own map the head grows, shrinks and blinks; on the second screen it's always at its full size.
+- In conversations and while Jack goes from room to room, the second screen keeps its picture. While you have the map or START's screen open in the game, it shows the logo, and the map comes back as you close it.
+- The title and its menus, the file screen, the story's pictures, the minigames, the stages seen from behind Jack (the Graveyard's tunnel), and Jack's death through the Game Over screen show the logo.
+- After a room change, the map takes about a second to catch up.
+- Tried in Halloween Town Square, Dr. Finkelstein's Lab, the Graveyard, the Pumpkin Patch and Oogie's Lair (the Tree House in Japan). Not tried yet: Jack's House, the bosses, the Pumpkin King's form and the ending.
 
 ## Ninja Five-O
 

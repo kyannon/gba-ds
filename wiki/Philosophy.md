@@ -71,6 +71,7 @@ What this means in practice:
 - **Every exception is deliberate.** It's written down with the game's other rules and tested like everything else, so it isn't "fixed" later by mistake. Current exceptions include:
   - the four-button and SNES layouts;
   - Pokémon Pinball's, Sonic Pinball Party's and Muppet Pinball Mayhem's tables spread over both screens as one tall view;
+  - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the last score the game showed over the court kept in the space under it;
   - DK: King of Swing's levels over both screens as one tall view, the game on the bottom screen and the level above it on the top, with DK climbing across the gap between them;
   - Mario Kart's, the F-Zero games', Crash Nitro Kart's, V-Rally 3's and GT Advance 3's race screen course maps, drawn larger than the game's;
   - Dragon Ball Z: The Legacy of Goku II's and Buu's Fury's small world maps, shown while flying, drawn twice as big;
@@ -89,15 +90,20 @@ What this means in practice:
   - Final Fantasy Tactics Advance's Laws on the world map, on the Status screen's checkerboard, so they look as they do in a battle;
   - Mega Man Battle Network's status screen and money counter, from two of the PET's screens, in one frame edged with the counter's own orange border;
   - Mega Man Battle Network's maps of the net, which the game doesn't have, drawn from each area's own layout in the game's own tiles, with MegaMan's head marking where he is;
+  - Mega Man Battle Network's custom screen, shown on the second screen as the game draws it with R pressed while you choose chips, so each chip's description is always up, though the chip's name and picture are then on both screens;
   - Mega Man Battle Network 2's status screen and money, and its maps of the net, as the first game's (the money box's HP line left out, the status below showing it);
   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
   - Car Battler Joe's battle radar, the game's own corner radar taken off the game screen and drawn twice as big on the second, under its HP and SP meters;
+  - Grand Theft Auto Advance's minimap, the game's own corner map taken off the game screen and drawn twice as big on the second, with the rest of its HUD at the bottom right;
+  - Grand Theft Auto Advance's Faster CPU setting (off unless you turn it on), its CPU at one and a half times a GBA's, because on a GBA the game can't reach the speed it was written for: it runs smoother and its clock keeps real time;
   - Car Battler Joe's money box kept above the Player status window on the second screen even while the START menu shows it on the game screen;
+  - James Bond 007: Everything or Nothing's objectives kept on the second screen under its HUD while the game is paused, even with the game's own Objectives page open on the game screen;
+  - Kurukuru Kururin's levels: the HUD on the second screen over one block of the level's own scenery laid evenly across it, standing still and dimmed rather than black (the game's own tiles and colours, each world's own block, Star Land's twinkling sparkles held at one set of their colours; Training's plain backdrop colour), fading in from the idle logo as the level opens and back as it ends; and its logo at three-quarter size, idle too, so it sits between the HUD's pieces;
   - Baldur's Gate: Dark Alliance's maps, made from the game's own screens by a copy of the game, and the red X from its quick slots marking where you are;
   - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.
   - Breath of Fire's and Breath of Fire II's party overview kept on the second screen through a battle, taken from before it, though the battle's own boxes on the game screen have the live numbers.
   - widescreen patches: for a game that has one, the game screen shown wider (16:9, 16:10) or taller (4:3) to fit your screen's shape, the margins drawn from the game's own graphics past its screen's edges (the patch makes the game draw them properly). It's off unless you switch the patch on, game by game, and the second screen stays a 240×160 GBA screen;
   - an optional toggle (off by default) that turns a second screen's pages, or swaps its view (the map or the party screen), by hand: a hotkey, and a small partly see-through button in the console's own look, that goes dim when there's nothing to turn and isn't there in games with nothing to turn. It fades the picture to black only while the game is finding the next one, so you can see it working. It touches nothing in the game, and with it off every game shows what it always did.
-- **Optional where it can be.** Where an exception changes how the game plays or looks, there's a way back to the original: GBA is the default control layout, and `pinball_live = 0` turns off the pinball games' tall view and DK: King of Swing's.
+- **Optional where it can be.** Where an exception changes how the game plays or looks, there's a way back to the original: GBA is the default control layout, and `pinball_live = 0` turns off the pinball games' tall view, Mario Power Tennis's and DK: King of Swing's.
 - **Scope is a feature.** Every change has to be built, tested on the real device and maintained by one person. A smaller, solid feature beats a bigger, fragile one, and that's often the honest answer to a feature request: not "never", but "not at the cost of everything else working".

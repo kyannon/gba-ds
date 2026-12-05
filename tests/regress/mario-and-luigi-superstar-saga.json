@@ -4111,6 +4111,385 @@
     "intro": 560,
     "title": 760
    }
+  },
+  {
+   "id": "ml-us-gbp-restart-now",
+   "rom": "A88E",
+   "desc": "Game Boy Player switched on in the pause menu (Controls): leaving the menu asks Restart now or Discard changes; Restart now starts the game again from the top, and it finds the Game Boy Player as it boots (owner's device test, Dec 2, 2026: Restart Game alone didn't take it)",
+   "rules": [
+    "GEN-26"
+   ],
+   "config": {},
+   "input": [
+    [
+     30,
+     "-"
+    ],
+    [
+     40,
+     "TAP:0.5,0.75"
+    ],
+    [
+     60,
+     "TAP:0.57,0.527"
+    ],
+    [
+     80,
+     "DOWN"
+    ],
+    [
+     83,
+     "-"
+    ],
+    [
+     88,
+     "DOWN"
+    ],
+    [
+     91,
+     "-"
+    ],
+    [
+     96,
+     "DOWN"
+    ],
+    [
+     99,
+     "-"
+    ],
+    [
+     104,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     112,
+     "DOWN"
+    ],
+    [
+     115,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     128,
+     "DOWN"
+    ],
+    [
+     131,
+     "-"
+    ],
+    [
+     136,
+     "DOWN"
+    ],
+    [
+     139,
+     "-"
+    ],
+    [
+     144,
+     "DOWN"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     152,
+     "DOWN"
+    ],
+    [
+     155,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     163,
+     "-"
+    ],
+    [
+     168,
+     "DOWN"
+    ],
+    [
+     171,
+     "-"
+    ],
+    [
+     176,
+     "DOWN"
+    ],
+    [
+     179,
+     "-"
+    ],
+    [
+     184,
+     "DOWN"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     192,
+     "RIGHT"
+    ],
+    [
+     195,
+     "-"
+    ],
+    [
+     212,
+     "B"
+    ],
+    [
+     215,
+     "-"
+    ],
+    [
+     252,
+     "A"
+    ],
+    [
+     255,
+     "-"
+    ]
+   ],
+   "shots": {
+    "prompt": 232,
+    "restarted": 552
+   },
+   "golden": [
+    "prompt"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     130,
+     60
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-26",
+     "what": "switched on for this game",
+     "match": "setting: game_boy_player = 1"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-26",
+     "what": "the game started again",
+     "match": "restarting "
+    },
+    {
+     "type": "log",
+     "rule": "GEN-26",
+     "what": "found as it booted again",
+     "match": "rumble: the game found a Game Boy Player"
+    }
+   ]
+  },
+  {
+   "id": "ml-us-gbp-restart-discard",
+   "rom": "A88E",
+   "desc": "Game Boy Player switched on in the pause menu, then Discard changes: the game goes on, not started again, and doesn't find a Game Boy Player",
+   "rules": [
+    "GEN-26"
+   ],
+   "config": {},
+   "input": [
+    [
+     30,
+     "-"
+    ],
+    [
+     40,
+     "TAP:0.5,0.75"
+    ],
+    [
+     60,
+     "TAP:0.57,0.527"
+    ],
+    [
+     80,
+     "DOWN"
+    ],
+    [
+     83,
+     "-"
+    ],
+    [
+     88,
+     "DOWN"
+    ],
+    [
+     91,
+     "-"
+    ],
+    [
+     96,
+     "DOWN"
+    ],
+    [
+     99,
+     "-"
+    ],
+    [
+     104,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     112,
+     "DOWN"
+    ],
+    [
+     115,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     128,
+     "DOWN"
+    ],
+    [
+     131,
+     "-"
+    ],
+    [
+     136,
+     "DOWN"
+    ],
+    [
+     139,
+     "-"
+    ],
+    [
+     144,
+     "DOWN"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     152,
+     "DOWN"
+    ],
+    [
+     155,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     163,
+     "-"
+    ],
+    [
+     168,
+     "DOWN"
+    ],
+    [
+     171,
+     "-"
+    ],
+    [
+     176,
+     "DOWN"
+    ],
+    [
+     179,
+     "-"
+    ],
+    [
+     184,
+     "DOWN"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     192,
+     "RIGHT"
+    ],
+    [
+     195,
+     "-"
+    ],
+    [
+     212,
+     "B"
+    ],
+    [
+     215,
+     "-"
+    ],
+    [
+     252,
+     "DOWN"
+    ],
+    [
+     255,
+     "-"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     265,
+     "-"
+    ]
+   ],
+   "shots": {
+    "after": 312
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "no_log",
+     "rule": "GEN-26",
+     "what": "not started again",
+     "match": "restarting "
+    },
+    {
+     "type": "no_log",
+     "rule": "GEN-26",
+     "what": "no Game Boy Player",
+     "match": "rumble: the game found a Game Boy Player"
+    }
+   ]
   }
  ]
 }

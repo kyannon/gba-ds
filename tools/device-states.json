@@ -1440,7 +1440,7 @@
     "3": ["us-shop.ss", "MMBN4-2, MMBN4-3: a shop (save 4429): the status (180/180, 12900z). Talk to the chip trader or the shopkeeper: the picture stays as it is."],
     "4": ["us-net.ss", "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."],
     "5": ["us-acdc-primed.ss", "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."],
-    "6": ["us-battle-custom.ss", "MMBN4-4: a battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
     "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
@@ -1452,7 +1452,9 @@
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA)": {
     "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
-    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."]
+    "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."],
+    "3": ["us-blue-acdc-near-pad.ss", "MMBN4-6 (issue #122): ACDC Area beside the pad to Lan's homepage. Walk onto the pad (down-right): the homepage's map comes while MegaMan is still arriving, not his status for seconds. Then walk straight back to ACDC Area: its map whole (no paths missing) and his head, not a cyan shape."],
+    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."]
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
     "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
@@ -1508,7 +1510,7 @@
     "3": ["us-cheated.ss", "MMBN3-2: a save edited to 999999 zenny, 9999 bug frags and Charge level 25 (Lab Hall): the numbers drawn as the game draws them, nothing cut off."],
     "4": ["us-net.ss", "MMBN3-6: MegaMan on Yoka 1: the area's map at a third of its size, on black, his head marking where he is; walk about: it follows him, stopping at the edges, his head never animating or turning. The game screen untouched."],
     "5": ["us-endgame-net.ss", "MMBN3-6: Undernet 7 in an endgame save: its map, as in slot 4."],
-    "6": ["us-battle-custom.ss", "MMBN3-4: a random battle's custom screen, loaded cold: no status taken before it, so the logo (half strength on grey)."],
+    "6": ["us-battle-custom.ss", "MMBN3-7, MMBN3-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN3-4, MMBN3-1: load slot 2 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-winning.ss", "MMBN3-4, MMBN3-6: a battle on Yoka 1 about to be won (the viruses' HP at 0): press A through the results; back on the net, the area's map is made again."]
    },
@@ -1580,6 +1582,154 @@
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+   }
+  },
+  "sonic-pinball-party": {
+   "Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-sonic-table.ss", "Arcade, the Sonic table: the table over both screens, at full speed, with no spells of a few seconds' slowdown (v1.7.1's GammaOS fixes, shared code)."],
+    "2": ["us-nights-table.ss", "Arcade, the NiGHTS table: the table over both screens, smooth."],
+    "3": ["us-story-table.ss", "Story, the first table: the table over both screens, smooth."],
+    "4": ["us-title.ss", "The title: the logo."],
+    "5": ["us-sonic-start.ss", "The Sonic table just started: the zone card's ribbon whole on the top screen, the table's flippers, enemies and lights in place on both screens before and through the sweep down; press A on SHOOT BONUS: no flash of the wrong picture as the banner goes (SPP-2, SPP-3, issue #127)."],
+    "6": ["us-nights-intro.ss", "NiGHTS, a ball lost and the stage intro: the table comes back on both screens with its own tiles and sweeps down without jitter (SPP-2, issue #127). Then load slot 3 over it: the Sonic table with none of NiGHTS' pieces."]
+   },
+   "Sonic Pinball Party (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-sonic-table.ss", "Europe, Arcade, the Sonic table in play: the table over both screens."]
+   }
+  },
+  "mega-man-battle-network": {
+   "Mega Man - Battle Network (USA)": {
+    "1": ["us-before-battle.ss", "On the net: the area's map; walk up and down into a random battle: as the custom screen slides in, the whole chip-select screen with the chip's description in the middle of the second screen; LEFT / RIGHT: the description follows the cursor; OK: MegaMan's status for the fighting (MMBN-7, MMBN-4, issue #125)."],
+    "2": ["us-tutorial-talk-over-custom.ss", "The first tutorial battle, the teacher talking over the custom screen: no description (R shows nothing there); the second screen keeps what it had, the logo when loaded straight (MMBN-4, MMBN-7)."]
+   },
+   "Battle Network - Rockman EXE (Japan)": {
+    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip-select screen with the chip's description, in the middle; RIGHT: the next chip's (MMBN-7)."]
+   }
+  },
+  "mega-man-battle-network-2": {
+   "Mega Man - Battle Network 2 (USA)": {
+    "1": ["us-town.ss", "ACDC Town: MegaMan's status and money (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's description (MMBN2-4, MMBN2-7)."],
+    "2": ["us-battle-custom.ss", "A battle's custom screen, loaded cold: the description box alone, centred; RIGHT twice: another chip's; OK: the logo while fighting (no status taken before it) (MMBN2-7, MMBN2-4, issue #125)."]
+   },
+   "Battle Network - Rockman EXE 2 (Japan)": {
+    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the description box alone, centred (MMBN2-7)."]
+   }
+  },
+  "kurukuru-kururin": {
+   "Kurukuru Kururin (Europe)": {
+    "1": ["grasslands1-play.ss", "Grasslands 1: the hearts and face down the left and the record and time box at the top right of the second screen, the logo at three-quarter size between them, over Grasslands' lattice laid still and dimmed (KKK-2, KKK-3, KKK-6). The game screen shows the course alone. START, See Map: the HUD stays (KKK-4); Quit: fades back to the grey logo (KKK-7)."],
+    "2": ["world-map-grasslands.ss", "The world map: the logo at three-quarter size, half strength on dark grey (KKK-5). Press A on Grasslands 1: the grey fades into the level's picture as the iris opens, no flash (KKK-7)."],
+    "3": ["ocean1-play.ss", "Ocean 1: the sea's waves, a smaller block, still as the course scrolls (KKK-6)."],
+    "4": ["ghostcastle2-play.ss", "Ghost Castle 2, a 256-tile-tall course: the floor's red lattice behind the HUD (KKK-6)."],
+    "5": ["starland2-play.ss", "Star Land 2: the sparkles on purple stand still in one set of colours while the game's own twinkle (KKK-6)."],
+    "6": ["challenge1-play.ss", "Challenge, the first course: its coloured pieces behind the HUD. Pause, Play Again: the second screen stays as it is through the restart, no flicker to grey (KKK-7)."],
+    "7": ["training1-play.ss", "Training 1: the HUD over the game's plain backdrop colour (its planks repeat no block) (KKK-6)."],
+    "8": ["jungle1-hit.ss", "Jungle 1, just after a wall hit: the burst behind the pilot's face on the second screen as the heart goes (KKK-2)."],
+    "9": ["grasslands1-goal.ss", "Grasslands 1 at the goal: the HUD stays through the Goal banner, then the picture fades back to the grey logo as the results come (KKK-5, KKK-7)."]
+   },
+   "Kurukuru Kururin (Japan)": {
+    "1": ["jp-grasslands1-play.ss", "Japan, Grasslands 1: as Europe's slot 1, with the hiragana logo a little wider between the HUD's pieces (KKK-3)."],
+    "2": ["jp-world-map-grasslands.ss", "Japan, the world map: the logo at three-quarter size on grey; A on Grasslands 1 fades into the level (KKK-7)."],
+    "3": ["jp-ghostcastle2-play.ss", "Japan, Ghost Castle 2: the red lattice behind the HUD (KKK-6)."],
+    "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
+    "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
+   }
+  },
+  "mario-power-tennis": {
+   "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
+    "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
+    "2": ["us-rally.ss", "A rally: both players always in view, the court moving only sideways, both screens together; the ball and the players crossing the gap between the screens in one piece (MPT-2). Check the speed: 60 fps with two copies of the game."],
+    "3": ["us-game-end.ss", "Both players at 40 (set with a cheat): play the point out. Game and the green 0 - 1 (or 1 - 0) score show on the top screen, then the score stays in the black band at the bottom of the bottom screen; after the next point that point's orange score replaces it (MPT-4). Wrong: a score in the band while the game still shows one on the top screen."],
+    "4": ["us-sweep.ss", "The camera's sweep over the stands before a match: the game as it is, the logo on the second screen until play starts (MPT-5)."],
+    "6": ["us-pause.ss", "The pause menu in a match (found on the device: both screens black): the game's own menu on the game screen, the logo on the other (MPT-5). START: the court over both screens again at once."],
+    "7": ["us-device-flicker.ss", "Your Flicker report, 10 s before: play it out the same way; the screens never go black for a frame (MPT-2)."],
+    "8": ["us-device-wrap.ss", "Your ball-wrap report, 10 s before: the ball and its glow deep behind the near baseline on the bottom screen only, nothing at the top of the top screen's fence (MPT-2); the last score (30 - 40) in the band once it has left the top screen (MPT-4)."],
+    "9": ["us-device-change-court.ss", "Your Change court report, 10 s before: Change Court on the top screen only, nothing of it in the band under the court (MPT-4)."],
+    "5": ["us-main-menu.ss", "The main menu: the logo, Mario Tennis Power Tour, at half strength on dark grey (MPT-1). Start an exhibition match on another court (Clay, Grass, Composition, Peach Dome) or doubles and look at the court over both screens (not covered by the tests yet)."]
+   },
+   "Mario Power Tennis (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-serve.ss", "Europe: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
+    "2": ["eu-main-menu.ss", "Europe's main menu: the logo, Mario Power Tennis (MPT-1)."]
+   },
+   "Mario Tennis Advance (Japan)": {
+    "1": ["jp-serve.ss", "Japan: the Vs. card, then A: the court over both screens as in the USA's slot 1 (MPT-2, MPT-7)."],
+    "2": ["jp-main-menu.ss", "Japan's main menu: the logo, Mario Tennis Advance (MPT-1)."]
+   }
+  },
+  "007-everything-or-nothing": {
+   "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
+    "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],
+    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the logo (no objectives yet). Press A through the call: the HUD comes back with the objectives below it within a second (EON-7, EON-2, EON-4, EON-6)"],
+    "3": ["us-play.ss", "On foot: the HUD at the top of the other screen, Primary 100 pts and 'Escape facility before detonator explodes.' with its box below it; the game screen shows no HUD. Walk about, shoot: Bond, enemies and explosions stay on the game screen even at its top (EON-2, EON-6)"],
+    "4": ["us-moscow.ss", "Moscow, the tank chase (driving; a save edited to unlock it): the driving HUD's bars at the top of the other screen, off the game screen, over Defeat Diavolo and Find Hidden Data Disc [0 of 2]; START: both kept; Continue: driving again (EON-3, EON-5)"],
+    "5": ["us-objectives.ss", "The game's own Objectives page open (loaded there): the logo. B, then Continue: the HUD and the objectives. Pause again and open Objectives: the other screen keeps the HUD and the list, the same list on both screens (EON-5, EON-6)"],
+    "6": ["us-l2-prompts.ss", "Your report 'HUD on top screen': the Cairo Casino, M's first prompt. Press A through the prompts and play between them: the HUD on the other screen from the first frame of play and held as it was through each prompt, never on the game screen; the three objectives (Retrieve Invitation, Card Game, Disable 5 Guards [0 of 5]) under it once play goes on a few seconds (EON-2, EON-4, EON-6)"],
+    "7": ["us-moscow-map.ss", "The world map with Moscow chosen (all missions done before it): A through the Briefing, card and film: the logo, then the tank chase with its HUD and objectives (EON-7, EON-3)"],
+    "8": ["us-l1-mission-end.ss", "Your report 'Mission end': rope down the building to the bottom: Objective Complete with the HUD held on the other screen (off the game screen) and the box ticked below it; then Mission Complete!: the logo, never the HUD (EON-4, EON-7)"],
+    "9": ["us-qlab.ss", "Your report 'Dialogue pre mission': Q-Lab after the first mission (A to go on), the world map (Cairo Casino) and its Briefing: the logo throughout, no objectives (EON-7)"]
+   },
+   "007 - Everything or Nothing (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the lettering with エブリシング オア ナッシング, at half strength; no スタート bar (EON-1, EON-8)"],
+    "2": ["jp-play.ss", "Japan, on foot: the HUD at the top of the other screen, 任務 100 pts and the objective in kana below it (EON-2, EON-8)"],
+    "3": ["jp-talk.ss", "Japan, M's radio call at the mission's start: the logo; press A through it: the HUD and objectives (EON-4, EON-8)"],
+    "4": ["jp-objectives.ss", "Japan, the game's own Objectives page open (loaded there): the logo; B, then Continue: the HUD and objectives (EON-5, EON-8)"],
+    "5": ["jp-failed.ss", "Japan, Mission Failed: the logo (EON-7, EON-8)"]
+   }
+  },
+  "grand-theft-auto": {
+   "Grand Theft Auto (USA)": {
+    "1": ["us-city.ss", "On foot in Chinatown, the mission's timer running: the second screen has the round minimap twice as big at the top left (arrow, green target dot) and the timer, money, health, stars and weapon box at the bottom right, on black. The game screen has neither; CHINATOWN is at the second screen's top right, not on the game screen (GTA-3 to GTA-7). Behind the HUD, within a second or so, the pause menu's blue city at half brightness: the six empty stars under the health now show (GTA-9). Walk or drive into another area: its name shows at the top right instead."],
+    "2": ["us-car-message.ss", "In the car, a message with Vinnie's portrait: 0 MPH where the timer was, at the bottom right of the second screen; the message and portrait stay on the game screen (GTA-4, GTA-5). Press A to clear it and drive: the speed changes there."],
+    "3": ["us-armor.ss", "Armor poked to 100: a green shield and 100 before the health, the cluster's right edge where it was (GTA-4)."],
+    "4": ["us-pause.ss", "The pause menu: the logo on dark grey (GTA-2). Resume game: the logo for up to a second, then the HUD over the dimmed city."],
+    "5": ["us-conversation.ss", "The first mission's conversation: the logo (GTA-2). Press A through it: the HUD appears on the second screen as play starts."],
+    "6": ["us-portrait.ss", "Health poked to 0, Vinnie's 'Not a good way to start' line: portrait and line on the game screen; then Mission failed / Wasted: the logo (GTA-2, GTA-5)."],
+    "7": ["us-title.ss", "The title: the logo, the title's lettering without the badges or PRESS START (GTA-1, GTA-2)."]
+   },
+   "Grand Theft Auto (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-city.ss", "Europe, on foot in Chinatown: as USA slot 1, CHINATOWN at the top right (GTA-3 to GTA-7)."],
+    "2": ["eu-pause.ss", "Europe, the pause menu: the logo (GTA-2)."],
+    "3": ["eu-conversation.ss", "Europe, the first conversation: the logo; A through it into the city: the HUD (GTA-2, GTA-3)."],
+    "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."]
+   }
+  },
+  "nightmare-before-xmas": {
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-first-room.ss", "The first room of Halloween Town Square: within a second, the area's map, \"Halloween Town Square\" on its banner, Jack's head (full size) on the bottom-left room (NBC-2)"],
+    "2": ["us-oogie.ss", "Oogie's Lair, its purple hills (reached through memory): its own map, the bathtub banner, the head on Jack's room. Walk about: it follows (NBC-2)"],
+    "3": ["us-before-door.ss", "By a green door: walk right through the room's edge: the map follows, the head on the next room, about a second after (NBC-2)"],
+    "4": ["us-talk.ss", "A conversation, loaded straight: the logo until it ends. Load slot 2 first, wait for the map, then this: the map stays (NBC-4)"],
+    "5": ["us-steps.ss", "Press SELECT: the logo while the game shows its map; B: the map back as it closes. The same with START (NBC-5)"],
+    "6": ["us-last-blow.ss", "Jack's last blow (health set to 1, then hit): the logo, through the Game Over screen; Continue: the map again in the first room (NBC-6)"],
+    "7": ["us-coffin-talk.ss", "The Graveyard, the talk at the coffin, after loading slot 1 and waiting for its map: the map stays through the talk; the tunnel stage after it: the logo (NBC-4, NBC-6)"],
+    "8": ["us-title-menu.ss", "The title's menu: the logo, the orange lettering with THE PUMPKIN KING bar, no moon or Press Start (NBC-1, NBC-6)"],
+    "9": ["us-story.ss", "The story's pictures: the logo; press START: the first room, then the map (NBC-6, NBC-2)"]
+   },
+   "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)": {
+    "1": ["jp-first-room.ss", "The first room: the map with its Japanese name on the banner, the head on the bottom-left room (NBC-2)"],
+    "2": ["jp-square.ss", "The next room: the map; press SELECT: the logo while the game's map is up, the map back after B (NBC-2, NBC-5)"],
+    "3": ["jp-talk.ss", "A conversation, loaded straight: the logo. Load slot 2 first, then this: the map stays (NBC-4)"],
+    "4": ["jp-title.ss", "The title: the logo, the white lettering with the katakana under it (NBC-1, NBC-6)"],
+    "5": ["jp-graveyard.ss", "The Graveyard (墓地, reached through memory): its map (NBC-2)"],
+    "6": ["jp-treehouse.ss", "The Tree House (ツリーハウス, Oogie's Lair; reached through memory): its map (NBC-2)"]
+   }
+  },
+  "harvest-moon-more-friends-of-mineral-town": {
+   "Harvest Moon - More Friends of Mineral Town (USA)": {
+    "1": ["us-house.ss", "In the house (Spring 11, 2:00 PM): the town map, your head on the farm, the text box saying Nameless Farm: This is your house, no glove; it updates twice a second (MFM-1, MFM-2)"],
+    "2": ["us-farm.ss", "On the farm: walk about, the head and the clock follow; walk right then up onto the road and the map is the road's within half a second (MFM-1). With Contextual toggle on, HOME + A: dark a few seconds, then the whole Farm Map; again, the town map (MFM-7)"],
+    "3": ["us-town.ss", "On the road into town: the town map, the text box saying North Side of Mineral Town (MFM-1, MFM-2)"],
+    "4": ["us-autumn-house.ss", "A later year's save, Autumn 9, in the extended house: the town map in autumn colours, AU 9 Fri, Avalon Farm (MFM-1)"],
+    "5": ["us-map-open.ss", "The town map open in the game with its glove moved up: the second screen's map has no glove and says Nameless Farm (MFM-1, MFM-2)"],
+    "6": ["us-bed-ask.ss", "\"Turn in for the day?\": after slot 1, the map stays; on its own, the logo (MFM-3). Answer Yes: the map stays through the black night, the morning's (Spring 12) comes within half a second of the morning (MFM-1, MFM-3)"],
+    "7": ["us-toolbar.ss", "The START toolbar open: after slot 2, the map stays (MFM-3)"],
+    "8": ["us-naming.ss", "A new game's naming screen: the logo, the whole wooden sign without the farmer on his horse (MFM-4, MFM-5)"],
+    "9": ["us-title.ss", "The title: the logo (MFM-4, MFM-5)"]
+   },
+   "Bokujou Monogatari - Mineral Town no Nakama-tachi for Girl (Japan)": {
+    "1": ["jp-house.ss", "In the house (the USA save, はる11日): the town map, its Japanese text box (自分の家), no glove (MFM-1, MFM-2). With Contextual toggle on, HOME + A: the Farm Map (MFM-7)"],
+    "2": ["jp-bed-ask.ss", "今日はもう寝る？: after slot 1, the map stays (MFM-3)"],
+    "3": ["jp-title.ss", "The title: the logo, 牧場物語 with its ribbon and the \"for ガール\" badge (MFM-4, MFM-5)"]
    }
   }
  }

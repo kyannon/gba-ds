@@ -35,6 +35,12 @@ typedef struct {
 	bool range; /* with hasAlt: anything from value to alt */
 } MemProbe;
 
+/* An area's own block for hud.bgLive's still picture, while its probe holds */
+typedef struct {
+	MemProbe when;
+	StillPick pick;
+} StillArea;
+
 /* How many pieces a split-off HUD can move (hud.moves, alt.moves,
  * scene.moves). hud.overMap's pieces are the first 4 only. (6 since F-Zero:
  * Maximum Velocity: BOOST under POW as well as GP Legend's four.) */
@@ -139,6 +145,8 @@ typedef struct {
 	int shadowReach;
 	int minY, minX, maxX; /* with maxY: only this box (maxX 0: the whole width); a frame
 	                       * round the logo left out (Super Mario World's) */
+	/* boxes (inclusive) left out of the logo: a TM close beside its lettering */
+	struct { int x0, y0, x1, y1; } holes[2];
 	MacroStep steps[24]; /* instead of wait/pressStart: button steps from power-on */
 	/* sprites left out of the logo's render (Duel Masters: Kaijudo
 	 * Showdown's translucent light rays, black on their own, cross the
@@ -200,6 +208,13 @@ typedef struct MapProfile {
 	/* No map yet: the game is listed and the second screen shows its logo,
 	 * but nothing is captured. */
 	bool logoOnly;
+	/* The emulated CPU's speed in percent (0 or 100: a GBA's own), for a game held back by its
+	 * CPU, used while the player's cpu_boost setting (Speed and sound > Faster CPU, per game, off
+	 * by default) is on: each instruction counts 100 / cpuSpeed of its cycles, so more of them fit
+	 * in a frame (cpu-speed.patch in third_party/mgba-patches; emu.c emu_set_cpu_speed, from
+	 * second.c second_cpu_speed_apply). Only for games tested with it; the row is greyed out in the
+	 * others. Grand Theft Auto Advance: 150 (GTA-8). */
+	int cpuSpeed;
 	/* The game is played by turning the console (a cartridge gyro: WarioWare: Twisted!): the
 	 * device's gyro goes to the game, and the touchscreen can stand in for it as a dial, the
 	 * second screen showing the game's menu wheel turning with it (src/ww_twisted.inc). */
@@ -314,12 +329,20 @@ typedef struct MapProfile {
 				uint32_t shakeAt;
 				uint32_t ringLo, ringHi;
 				struct { uint32_t addr; int n; } vars[4];
+				/* the view's sideways scroll shadows (16-bit): the game's, read
+				 * before its frame, are put into each copy before the frame it
+				 * shows, with BG0's and BG1's HOFS registers, so a copy never
+				 * pans sideways on its own (none in vars: the copy's own last
+				 * ones aren't carried) */
+				uint32_t hofs[4];
 				uint32_t qCount, qEntries;
-				/* while this matches (in the game), the copies draw no sprites:
-				 * the game moves its sprites with the view then instead of
-				 * placing them afresh, so a copy's are the game's (Sonic
-				 * Pinball Party's opening sweep) */
-				MemProbe noObj;
+				/* while this matches (in the game: Sonic Pinball Party's
+				 * stage intro and opening sweep), the game moves its sprites
+				 * with the view instead of placing them afresh, so its own
+				 * picture lacks those coming into view: the copies' pictures
+				 * (whose `patch` places their own sprites then) are used
+				 * before the game's, until two frames after */
+				MemProbe sweep;
 				/* halfwords written over the copies' code (with nop) */
 				struct { uint32_t addr; uint16_t v; } patch[16];
 				/* (Muppet Pinball Mayhem) viewOff: `view` holds the view's
@@ -354,12 +377,48 @@ typedef struct MapProfile {
 				 * from the game's tiles (Muppet Pinball Mayhem's table being
 				 * set up, its tiles not loaded yet) */
 				MemProbe ready;
+				/* a byte the game sets once its frame's logic is done (0 while
+				 * it's still running: a long frame), so a copy taken from the
+				 * game mid-frame keeps its own last complete shadow sprite
+				 * table (Sonic Pinball Party's 0x03002050) */
+				uint32_t frameDone;
 				uint32_t qIndex;
 				int qSlots, qStride, qDst, qSize;
 				int qReload; /* (an entry into the ring bigger than this, in bytes, is the table loaded afresh; default 0x400) */
 				bool qWide;
 			} carry;
+			/* (Mario Power Tennis) Instead of state/cam/jump and carry: a view
+			 * that stands still. twins[0] is held with its view's top row (BG
+			 * viewBg's VOFS) at `top`, twins[1] 160 rows below, each taken from
+			 * the game every frame with its camera's vertical word `cam` (24.8,
+			 * its view = camK - (cam >> 8): a y that grows upward) set for its
+			 * row, the camera's store (nop) a no-op. The copies alone draw the
+			 * two screens (their sprites fixed to the screen left out:
+			 * twin_hide); the game's own fixed sprites are laid over the top
+			 * screen where they are on its screen (the HUD split). From row
+			 * `band` of the tall view down (on the bottom screen) is the
+			 * profile's band (tall.band). They run while `on` and `idle`
+			 * match and the game's screen isn't dimmed. */
+			struct {
+				uint32_t cam; int camK; int top; int band;
+				/* sprites of these tiles at a copy's top or bottom edge (the
+				 * game's marker of a player off its screen, which on the tall
+				 * view is in sight) left out of the copies */
+				uint16_t edgeLo, edgeHi;
+				/* the top copy's first rows, where the game puts nothing in
+				 * play: a sprite drawn starting there, or wrapping round into
+				 * them from below, is a thing that far below its view (the
+				 * hardware wraps sprite rows at 256), shown by the bottom copy:
+				 * left out of the top copy (its window 0 cut: win0v) */
+				int wrapRows;
+				uint32_t win0v; /* (with wrapRows) the game's copy of WIN0V, which it writes at the vblank: window 0 covering its whole screen with every layer, cut in the top copy to below wrapRows, BG2 (effects) and sprites left out above it */
+			} fixed;
 		} live;
+		/* (with live.fixed) the band under the view, rows `rows` tall: px is
+		 * the bottom screen's rows from live.fixed.band down (black to start
+		 * with), hud the HUD split's picture of the game's screen (its fixed
+		 * sprites only), clear its backdrop (0xRRGGBB) */
+		void (*band)(Emu* game, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows);
 	} tall;
 	/* Logo-only games whose levels are climbs (climb.c, game.c update_climb): in a
 	 * level (`on`) the game is on the bottom screen and a copy of it, its camera a
@@ -517,6 +576,7 @@ typedef struct MapProfile {
 			MemProbe heldWhen[2];
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
+		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
 		/* `on` turns it on only while a sprite like onWith shows (its box, tiles, priority, palettes
 		 * and shapes); then `on` alone keeps it on, till onLost frames without one (counted again
 		 * from a state load) (Mario Pinball Land: a room, by its item slot's frame; Densetsu no
@@ -662,6 +722,20 @@ typedef struct MapProfile {
 		 * instead of below `rows` (0: none), for a HUD that moves its
 		 * lower pieces up under its top ones (Ninja Five-O) */
 		int logoTop;
+		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
+		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
+		struct { int num, den; } logoScale;
+		/* With logoBelow and logoScale: the level's own background behind the HUD and the logo
+		 * instead of black (Kurukuru Kururin): one block of the scenery's tiles laid still across the
+		 * screen (emu_hud_bg), from the BG layers `layers` (bit n: BGn), dimmed to dim per
+		 * cent. The idle picture fades into it over fadeIn frames as the HUD comes on, and back
+		 * over fadeOut as it goes. picks: the areas' own blocks (emu_hud_bg_still_pick), the
+		 * first whose probe holds; the list ends with one with no probe. */
+		struct {
+			unsigned layers;
+			int dim, fadeIn, fadeOut;
+			const StillArea* picks;
+		} bgLive;
 		/* With logoBelow: a picture the game shows on its own screen
 		 * elsewhere, kept from the game screen and shown below the HUD
 		 * instead of the logo (Super Mario Advance's course board, shown
@@ -959,6 +1033,8 @@ bool profile_release_name(const char* gameCode, char* out, size_t size);
  * CRC32 is a known one (NULL if not); _size: a file that size might be one */
 const char* profile_codeless(uint32_t crc);
 bool profile_codeless_size(long long size);
+/* A game ends: what a profile's live view kept for it (a worker, a copy of the game) given back */
+void profile_live_end(void);
 /* The ROM being played (its code and CRC32; NULL: none): a known colour
  * patch's result gets its profile with the colours it changes swapped */
 void profile_set_rom(const char* gameCode, uint32_t crc);

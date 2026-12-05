@@ -11,7 +11,7 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 
 | Device | System | Status | Last tested | What GBA DS does for it |
 |---|---|---|---|---|
-| Anbernic RG DS Plus | BananaOS | Tested on every build | v1.7.1 | The setup GBA DS is tested on. Each panel driven directly, at full speed. Ships the controls BananaOS lacks, uses BananaOS's own GBA saves (`.srm`), lists games on the second SD card, and can take over BananaOS's GBA list. Rumble uses the built-in motor. See [[Install on BananaOS]]. |
+| Anbernic RG DS Plus | BananaOS | Tested on every build | v1.8 | The setup GBA DS is tested on. Each panel driven directly, at full speed. Ships the controls BananaOS lacks, uses BananaOS's own GBA saves (`.srm`), lists games on the second SD card, and can take over BananaOS's GBA list. Rumble uses the built-in motor. See [[Install on BananaOS]]. |
 | Anbernic RG DS Plus | Android (GammaOS) | Tested now and then | v1.7.1 | The game on the top screen and the menus on the bottom touchscreen. Reads the face buttons by position although GammaOS reports them by their printed labels. Starts from GammaOS's own launcher with the template on [[Launching from Android frontends]]. Needs GammaOS's Dual-Stack Display switched on for GBA DS, or the second screen shows GammaOS's Control Center. Short spells of slowdown can still happen when GammaOS runs low on memory. |
 | Anbernic RG DS Plus | ROCKNIX, ROCKNIXDS | Tested now and then | v1.7.1 | The system GBA DS was first made for. Turns on the bottom panel (stock ROCKNIX leaves it off), places the two screens and maps the touchscreen to both, then puts it all back on exit. Performance can hold the processor at full speed while you play. If you play on ROCKNIX, reports on current versions are welcome. |
 | Anbernic RG DS Plus | Stock Linux OS (experimental) | Confirmed by a player | v1.6.4 | Turns the touchscreen on while playing, gives the volume buttons GBA DS's own volume, and ships the controls for this system (the left stick's directions fixed in v1.6.4). Sound is silent on some runs, cause unknown. See [[Install on Stock Linux OS]]. |
@@ -22,6 +22,7 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 | Retroid Pocket Duo Lite | Android | Confirmed by a player | v1.4.1 | The second screen is drawn at the bottom screen's own size and shape (4:3 under a 16:9 top screen). Built to run on its older processor. |
 | Retroid Pocket Duo | Android | Should work | | As the Duo Lite: the same screens' resolutions. |
 | AYANEO Pocket DS, Anbernic RG DDS | Android | Should work | | GBA DS knows their screens' sizes, so Screen shapes can match the picture's real size on both. Nothing else is specific to them yet. |
+| New Nintendo 3DS, New 2DS XL | Custom firmware (Homebrew Launcher, or `.cia`) | Confirmed by a player | 3DS 0.0.7-alpha | A version of its own, on the armGBA emulator, with its own version number. The game on the top screen, its map or logo on the bottom one. Without Game Boy games, rewind or the pinball games' two-screen tables. See [[Install on Nintendo 3DS]]. |
 
 ## Phones, tablets and one-screen devices
 

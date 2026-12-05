@@ -31,6 +31,12 @@ msgstr[1] "%d Tasten belegt, gespeichert in keys.txt neben den Speicherständen 
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS kann diesen Ordner nicht verwenden. Stelle in RetroArch unter Settings > Directory > Save States einen Ordner auf deinem Speicher ein (nicht in Android/data) und wähle ihn dann hier."
 
+msgid "Hold ZR to play faster."
+msgstr "Halte ZR, um schneller zu spielen."
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "Nicht auf dem 3DS: Dafür reicht der Speicher nicht."
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "Drücke Zurück, um abzuschließen; die bisher belegten Tasten bleiben erhalten"
 
@@ -2741,3 +2747,30 @@ msgstr "Erlaubt: RAOfflineProxy kann jetzt den Server festlegen. Du kannst es hi
 
 msgid "Hardcore is off while a RetroAchievements proxy app is used"
 msgstr "Hardcore ist aus, solange eine RetroAchievements-Proxy-App verwendet wird"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
+msgstr "Spiele laufen wie auf einem Game Boy Player, sodass die dafür gemachten vibrieren: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi und Super Mario Advance 4 verwenden dann auch ihre dunkleren Game-Boy-Player-Farben. Gilt ab dem nächsten Start des Spiels."
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "Game Boy Player gilt, wenn das Spiel neu startet."
+
+msgid "Turn on Dual-Stack Display"
+msgstr "Dual-Stack Display einschalten"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "GammaOS zeigt sein Control Center auf dem zweiten Bildschirm, solange Dual-Stack Display für GBA DS nicht eingeschaltet ist. Schalte es in GammaOS für GBA DS ein und starte GBA DS dann neu, um beide Bildschirme zu nutzen."
+
+msgid "A: OK"
+msgstr "A: OK"
+
+msgid "Faster CPU"
+msgstr "Schnellere CPU"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "Für ein Spiel, das auf einem GBA langsam lief: Seine CPU läuft schneller, sodass es so flüssig läuft, wie es gedacht war."
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "In diesem Spiel nicht verfügbar: Nur mit schnellerer CPU getestete Spiele haben es"

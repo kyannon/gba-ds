@@ -106,8 +106,10 @@ it lives here:
 - **Release:** check that every branch the owner means for this release
   (Android work included) is merged into `dev`, and that `docs/ANDROID.md`'s
   "For the next release" list is in the changelog. Set
-  VERSION to `X.Y.Z` and date the changelog section, commit
-  "Release vX.Y.Z", push `dev`, push that commit to `main`. Five files:
+  VERSION to `X.Y.Z` (and `3ds/VERSION` to the 3DS build's own number without
+  `-dev`, `A.B.C`: it keeps its own numbering, the owner's rule, Dec 3, 2026)
+  and date the changelog section, commit
+  "Release vX.Y.Z", push `dev`, push that commit to `main`. Seven files:
   - the Linux zip, `gba-ds-vX.Y.Z-linux-aarch64.zip` (ROCKNIX and BananaOS),
     built from a fresh clone of the release commit (`scripts/build-rocknix.sh`);
   - the APK, `gba-ds-vX.Y.Z-android.apk`: the artifact of the Android
@@ -125,6 +127,12 @@ it lives here:
     `-android-arm64.zip`, the Android run's second artifact (the owner
     downloads it with the APK; its SHA-256s are the run's "Android core"
     annotations).
+  - the New Nintendo 3DS build, `gba-ds-3ds-vA.B.C.3dsx` (Homebrew Launcher)
+    and `gba-ds-3ds-vA.B.C.cia` (HOME Menu): the artifact of the 3DS workflow
+    run for the release commit (`.github/workflows/3ds.yml`, `make -C 3ds cia`
+    in the devkitARM image; it runs when `VERSION` or `3ds/` changes, or
+    dispatch it); their SHA-256s are the run's "3DS SHA-256" annotations.
+    Players' page `wiki/Install-on-Nintendo-3DS.md`; rule HW-18.
   Cocoon's player entry (`android/cocoon/gba-ds-player.json`, for its
   Daijisho-format Game Boy Advance platform file, inssekt/CocoonFE
   platforms/GameBoyAdvance.json) is no longer a release file: it went to
@@ -132,10 +140,10 @@ it lives here:
   gamenative, Oct 28, 2026). Keep its launch arguments in step with
   LauncherActivity; if they change, Cocoon needs a new pull request.
   Write release notes (What's new / Fixes / Install / upgrade, for both
-  platforms and the RetroArch core, with the SHA-256 of every file; the APK's is the run's "APK
+  platforms, the RetroArch core and the 3DS, with the SHA-256 of every file; the APK's is the run's "APK
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
-  Then bump `dev` to the next `-dev` version with an empty changelog
+  Then bump `dev` to the next `-dev` version (`3ds/VERSION` too) with an empty changelog
   section. (Both are direct commits on `dev`: see Branches.)
   **The full regression suite runs once per release, when the owner asks to
   cut it,** and nowhere else (see "Regression tests" below). Dispatch it on
@@ -144,11 +152,14 @@ it lives here:
   for it to finish green before pushing the release commit: a push to `dev`
   cancels the run still going there (regress.yml's concurrency), as
   happened to v1.4.11's and v1.4.12's. The release commit changes only
-  VERSION and the changelog's date line (check it with `git show --stat`),
-  so it needs no run of its own and CI starts none. If anything else has to
+  VERSION (and `3ds/VERSION`) and the changelog's date line (check it with `git show --stat`),
+  so it needs no regression run of its own and CI starts none (only the Android
+  and 3DS builds, which make the release's files). If anything else has to
   change after the full run, run the full suite again on the new last
   commit.
-- Test builds for the device, sent to the owner after each change: a build
+- Test builds for the device, sent to the owner after each change (not
+  after a game branch's merge into `dev`: see "New games on their own
+  branches"): a build
   of `dev` itself (the final dev build, a release's preparation) is the plain
   `dist/gba-ds-vX.Y.Z-dev-linux-aarch64.zip`; **a build of any other branch
   is a side build** (see "Side builds" below): a test build for an issue, a
@@ -300,8 +311,11 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
   against the merge's first parent), never the full suite (that runs once,
-  at release). Build a normal test zip from `dev` and send it. Tell the
-  owner the branch can be deleted.
+  at release). Don't build a test zip from `dev` after the merge (the
+  owner's rule, Dec 3, 2026): the game was already tried on the device in
+  its side build, and `dev` as a whole is tried in the final dev build and
+  at release. Tell the owner the branch can be deleted, and that the side
+  build can be removed.
 
 ### Side builds: every build of a branch other than `dev`
 
@@ -372,6 +386,17 @@ release zip, which replaces the main install.
 - libmgba options live in `scripts/mgba-options.sh` (shared by all builds). It's
   a full mGBA configuration with everything optional off, not
   `LIBMGBA_ONLY` (that forces zlib off; .zip ROMs need it), and LTO off.
+- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the eight
+  patches in `third_party/mgba-patches/` (cmyksoda's, from the 3DS port; MPL-2.0;
+  its README says what each does), applied in `series` order by `mgba_patch` in
+  `scripts/mgba-options.sh` after every build script's clone, and by module.yml.
+  They mean the same results with fewer instructions: checked by the full
+  suite and by sound, state and picture byte comparisons against stock mGBA
+  (project doc `claude/features/mgba-patches-progress.md`). `MGBA_PATCHES=0`
+  builds stock mGBA (the stamp `deps/mgba/gbads-patches.txt` says which set an
+  existing `deps/mgba` has; a changed set starts again from `MGBA_COMMIT`'s
+  files). The CI caches' keys hash the patches. A new `MGBA_COMMIT` means
+  trying the patches on it again.
 - **UI text is drawn in Jost** (OFL, `assets/fonts/`, embedded into
   `src/fonts_data.c` by `tools/embed_fonts.py`) with stb_truetype
   (`src/textfont.c`): `ui_label` (bold, centred), `ui_font_text` /
@@ -396,7 +421,9 @@ release zip, which replaces the main install.
   list in libretro-database (fetched with git, see the tool), the fixtures'
   marked tested; re-run it when a Releases row changes or a game is added,
   including at a game branch's merge; a rules file's hand-written Mods row,
-  romhacks known to work, goes into the table too). At start the app logs
+  romhacks known to work, goes into the table too; it also writes
+  `dat/gba-ds-supported.dat`, No-Intro's entries for those official dumps, for
+  players' ROM managers: issue #129, the wiki's "Checking your ROMs"). At start the app logs
   `ROM: CRC32 ...` (the tested dump, another official one, a known mod, or
   modified), and bug reports' info.txt has it as `ROM dump:`
   (`profile_dump`). Romhack support (issue #17; branch `patch-support`, merged into

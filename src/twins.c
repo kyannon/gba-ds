@@ -8,7 +8,7 @@
 #include "clamp.h"
 
 /* (only this file's: declared here so their order in the file doesn't matter) */
-static bool twinNoObj;
+static bool twinSweep, twinSweepRan;
 static bool twinRun;
 static void* twinStates[2];
 static uint32_t twinKeys[2];
@@ -24,6 +24,7 @@ static uint32_t lastTop[GBA_W * GBA_H];
 static bool haveLastTop;
 static bool twin_ball(Emu* e, uint32_t S, int32_t* x, int32_t* y);
 static bool tall_carry(const MapProfile* p);
+static bool tall_fixed(const MapProfile* p);
 static int tall_rows_of(const MapProfile* p, Emu* e);
 static int tall_top_of(const MapProfile* p);
 static int tall_view(const MapProfile* p, Emu* e);
@@ -61,7 +62,12 @@ static void twin_step(void);
 Twin twins[TWINS];
 bool twinOpen;
 uint64_t twinSeq; /* counts run_frame calls; jumps on a load or rewind (bug_reset) */
-static bool twinNoObj; /* (carry) the copies draw no sprites (profile carry.noObj, in the game) */
+static bool twinSweep; /* (carry) the game's intro and opening sweep (profile carry.sweep): the copies' pictures before the game's */
+static bool twinSweepRan; /* (what this frame's copies ran with: update_tall prefers their pictures) */
+/* (carry) the game's sideways scroll for this frame, read before it runs
+ * (twins_before): the view's shadows (profile carry.hofs) and BG0/BG1's
+ * registers, put into each copy before its second frame (twin_second) */
+static uint16_t twinHofs[4], twinHofsReg[2];
 static bool twinRun;       /* the copies are to run (a table they know, its sweep over, a ball) */
 static int twinArmed;      /* frames on a table they know, with no sweep of the table going on */
 static void* twinStates[2]; /* the game's state from before each of the last two frames */
@@ -80,7 +86,7 @@ static bool tallFixedBot; /* PP-10: the game's banners on the bottom screen (the
 static int tallFixedHold; /* frames the banners stay where they went with none shown */
 static uint32_t lastTop[GBA_W * GBA_H]; /* the top screen before PP-11's screen came up */
 static bool haveLastTop;
-static int noObjHold; /* (carry) frames the copies still draw no sprites after the sweep (twin_step) */
+static int sweepHold; /* (carry) frames the sweep's arrangement is kept after it (twin_step) */
 
 static bool twin_ball(Emu* e, uint32_t S, int32_t* x, int32_t* y) {
 	uint32_t b = emu_read32(e, S + twinProf->tall.live.ball);
@@ -92,6 +98,8 @@ static bool twin_ball(Emu* e, uint32_t S, int32_t* x, int32_t* y) {
 /* The table's rows: all of them, or (carry) the visible ones of the table
  * up now; the view's top row at its highest; the screen shake */
 static bool tall_carry(const MapProfile* p) { return p && p->tall.live.carry.cam; }
+/* (live.fixed: Mario Power Tennis's court, a view that stands still) */
+static bool tall_fixed(const MapProfile* p) { return p && p->tall.live.fixed.cam; }
 static int tall_rows_of(const MapProfile* p, Emu* e) {
 	const typeof(p->tall.live.carry)* C = &p->tall.live.carry;
 	if (!C->cam || !C->rowsAt) return p->tall.rows;
@@ -107,6 +115,7 @@ static int tall_view(const MapProfile* p, Emu* e) {
 static int tall_shake(const MapProfile* p, Emu* e) {
 	const typeof(p->tall.live)* L = &p->tall.live;
 	if (L->carry.cam) return L->carry.shakeAt ? (int16_t) emu_read16(e, L->carry.shakeAt) : 0;
+	if (L->fixed.cam) return 0;
 	uint32_t S = emu_read32(e, L->state);
 	return S >= 0x02000000 && S < 0x02040000 ? (int8_t) emu_read8(e, S + L->shake) : 0;
 }
@@ -176,6 +185,12 @@ static void game_oam_take(void) {
  * position round (a message's letters); or at the same place on the screen
  * whatever the camera (a banner, the Mart's items): left out, the game's
  * picture shows it. */
+/* The copy the game's sprites fixed to its screen are found against (they
+ * are where they are on the game's screen while the copy's view differs):
+ * twins[0]; live.fixed's twins[1], whose view is never the game's (twins[0]'s
+ * is now and then, and then nothing is found: the scores stayed in the top
+ * copy's picture and out of the HUD split's, on both screens at once) */
+static Twin* twin_fixer(void) { return tall_fixed(twinProf) ? &twins[1] : &twins[0]; }
 static void twin_hide(Twin* tw) {
 	const typeof(twinProf->tall.live)* L = &twinProf->tall.live;
 	uint32_t o = L->oam;
@@ -213,15 +228,21 @@ static void twin_hide(Twin* tw) {
 		}
 		/* (and those found fixed to the screen against twins[0], for one at
 		 * the game's own camera, which can't tell) */
-		for (int i = 0; i < nTallFixed && tw != &twins[0] && !fixed; ++i) {
+		for (int i = 0; i < nTallFixed && tw != twin_fixer() && !fixed; ++i) {
 			fixed = tallFixed[i][0] == b0 && tallFixed[i][1] == b1 && tallFixed[i][2] == b2;
 			if (fixed) table = false;
 		}
+		/* (live.fixed: a player's marker at its edge, the player in sight on
+		 * the other screen) */
+		const typeof(twinProf->tall.live.fixed)* F = &twinProf->tall.live.fixed;
+		int ty = b0 & 0xFF, tile = b2 & 0x3FF;
+		if (F->edgeHi && tile >= F->edgeLo && tile <= F->edgeHi && (ty <= 2 || (ty >= GBA_H - h - 2 && ty < GBA_H))) fixed = true, table = false;
+
 		if (fixed && !table) out[n][0] = b0, out[n][1] = b1, out[n][2] = b2, ++n;
 	}
 	emu_hide_exact(&tw->e, out, n);
 	tw->hidden = n;
-	if (tw == &twins[0]) {
+	if (tw == twin_fixer()) {
 		nTallFixed = 0;
 		for (int i = 0; i < ng; ++i) {
 			if (!gFixed[i]) continue;
@@ -338,7 +359,7 @@ static void twin_first_carry(Twin* tw) {
 	const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
 	/* (the layers before the state: a change takes effect as the display
 	 * registers are written, which loading a state does) */
-	emu_layers(&tw->e, (twinNoObj ? 0x0F : 0x1F) & ~twinProf->tall.hudBg);
+	emu_layers(&tw->e, 0x1F & ~twinProf->tall.hudBg);
 	if (!emu_state_load(&tw->e, twinStates[twinCur])) return;
 	if (tw->seq + 1 != twinSeq) tw->carried = false; /* (not run last frame, or a load since: its tiles are stale) */
 	if (tw->carried && carry_reload(&tw->e)) {
@@ -367,7 +388,21 @@ static void twin_first_carry(Twin* tw) {
 	emu_write16(&tw->e, C->cam, (uint16_t) tw->cam);
 	bool fresh = !tw->carried;
 	/* (not drawn: only its second frame's picture is shown) */
+	/* (the game's state taken mid-frame: a frame whose logic ran long,
+	 * still placing its sprites, for the game's view worked out before:
+	 * what the copy places for the rest of it is the game's sprites, so
+	 * its whole table looked fixed to the screen and was left out, the top
+	 * screen's table bare for a frame before SHOOT BONUS. Its own last
+	 * complete table again, for the vblank to copy) */
+	bool mid = C->frameDone && emu_read8(&tw->e, C->frameDone) == 0;
 	emu_frame_blind(&tw->e, twinKeys[twinCur] & 0x3FF);
+	if (mid && tw->carried) for (int i = 0; i < 1024; i += 4) emu_write32(&tw->e, twinProf->tall.live.oam + i, (uint32_t) tw->shadow[i] | tw->shadow[i + 1] << 8 | tw->shadow[i + 2] << 16 | (uint32_t) tw->shadow[i + 3] << 24);
+	/* (and the logic its shown frame ends: its own only if it began in the
+	 * copy. One taken mid-frame and still running (the game's ran long for
+	 * several frames as it reloaded the table's tiles after SHOOT BONUS)
+	 * ends placing the game's sprites, and kept as its last table, showed
+	 * them the frame after) */
+	tw->ownLogic = !mid || (C->frameDone && emu_read8(&tw->e, C->frameDone) != 0);
 	carry_take(tw);
 	/* (starting again: its own sprites are the ones it just drew, not
 	 * what it kept from when it last ran, on another table or before a
@@ -387,6 +422,15 @@ static void twin_first(void* arg) {
 	}
 	const typeof(twinProf->tall.live)* L = &twinProf->tall.live;
 	tw->up = false;
+	if (tall_fixed(twinProf)) {
+		/* (fixed: the camera's vertical word set for its row, its store a
+		 * no-op; nothing streams, so it's there at once) */
+		if (!emu_state_load(&tw->e, twinStates[twinCur])) return;
+		emu_write32(&tw->e, L->fixed.cam, (uint32_t) (L->fixed.camK - tw->row) << 8);
+		emu_frame_blind(&tw->e, twinKeys[twinCur] & 0x3FF);
+		tw->up = true;
+		return;
+	}
 	/* (its pans' step is guessed from last frame's; when the game's view
 	 * starts or stops moving (the ball let go from a trap) the guess is a
 	 * frame out, the copy's picture a few rows off its place and the rows
@@ -428,12 +472,48 @@ static void twin_second(void* arg) {
 	 * last ones a copy has (from the game's state) are the game's, placed
 	 * for the game's view) */
 	if (tall_carry(twinProf) && tw->carried) emu_oam_write(&tw->e, tw->oam);
+	/* (carry: and the game's sideways scroll. A copy runs the game's camera
+	 * code, whose sideways pan follows the ball as it sees it from its own
+	 * row: held below the game's view at a table's start (NiGHTS', which is
+	 * wider than the screen), it panned on its own and its picture jumped
+	 * back when the registers were written again. Both screens are one
+	 * view: the game's, sideways) */
+	if (tall_carry(twinProf)) {
+		const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
+		for (int k = 0; k < 4 && C->hofs[k]; ++k) emu_write16(&tw->e, C->hofs[k], twinHofs[k]);
+		for (int b = 0; b < 2; ++b) emu_io_write16(&tw->e, 0x10 + 4 * b, twinHofsReg[b]);
+		/* (and on a frame the vblank won't write its scroll (its logic not
+		 * done: the game's ran long, as it reloads the table's tiles once
+		 * SHOOT BONUS has gone), its own rows as it last showed them, not
+		 * the game's from the state it was taken from: those dropped the
+		 * live view for a few frames) */
+		if (tw->carried && C->frameDone && emu_read8(&tw->e, C->frameDone) == 0)
+			for (int b = 0; b < 2; ++b) emu_io_write16(&tw->e, 0x12 + 4 * b, tw->vofsLast[b]);
+	}
+	/* (live.fixed: the top copy's first rows, the fence's, show only the
+	 * court's own layers: a sprite or BG2's effects there are things far
+	 * below its view (sprite rows wrap at 256, BG2 every 256 rows), the bottom
+	 * copy's: the ball and its glow behind the near baseline showed at the top
+	 * of the top screen too, found on the device. The game's window 0 covers
+	 * its whole screen with every layer; the copy's is cut to below those
+	 * rows, and outside it only BG0, BG1, BG3 and the effects) */
+	const typeof(L->fixed)* F = &L->fixed;
+	if (F->wrapRows && F->win0v && tw == &twins[0] && (emu_io16(&tw->e, 0x00) & 0x2000) && emu_read16(&tw->e, F->win0v) == GBA_H) {
+		emu_write16(&tw->e, F->win0v, (uint16_t) (F->wrapRows << 8 | GBA_H)); /* (the game writes WIN0V from it at the vblank) */
+		emu_io_write16(&tw->e, 0x44, (uint16_t) (F->wrapRows << 8 | GBA_H));
+		emu_io_write16(&tw->e, 0x4A, (uint16_t) ((emu_io16(&tw->e, 0x4A) & 0xFF00) | 0x2B));
+	}
 	emu_frame(&tw->e, twinFrameKeys & 0x3FF);
-	memcpy(tw->pic, tw->e.fb, sizeof(tw->pic));
+	emu_fb_copy(&tw->e, tw->pic);
 	if (tall_carry(twinProf)) {
 		emu_oam_read(&tw->e, tw->oam);
-		for (int i = 0; i < 1024; ++i) tw->shadow[i] = emu_read8(&tw->e, twinProf->tall.live.oam + i);
+		/* (its last complete table: not one its frame's logic is still
+		 * placing, nor one the game's logic began) */
+		const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
+		if (!C->frameDone || (tw->ownLogic && emu_read8(&tw->e, C->frameDone) != 0))
+			for (int i = 0; i < 1024; ++i) tw->shadow[i] = emu_read8(&tw->e, twinProf->tall.live.oam + i);
 	}
+	if (tall_carry(twinProf)) for (int b = 0; b < 2; ++b) tw->vofsLast[b] = emu_io16(&tw->e, 0x12 + 4 * b);
 	tw->picRow = emu_io16(&tw->e, 0x10 + 4 * L->viewBg + 2) & 0x1FF;
 	if (tw->picRow >= tall_rows_of(twinProf, &tw->e)) tw->picRow -= 512;
 	/* (carry: a copy still walking to its row isn't shown) */
@@ -448,6 +528,19 @@ static void twin_second(void* arg) {
  * down. The game itself is never changed. */
 static void twin_step(void) {
 	const typeof(twinProf->tall.live)* L = &twinProf->tall.live;
+	if (tall_fixed(twinProf)) {
+		/* (fixed: one screen apart from its top, whatever the game's view;
+		 * while play is on (idle) and the game's screen isn't dimmed) */
+		uint16_t bld = emu_io16(sec.emu, 0x50);
+		bool dim = (bld & 0xC0) == 0xC0 && (emu_io16(sec.emu, 0x54) & 0x1F);
+		twins[0].row = L->fixed.top, twins[1].row = L->fixed.top + GBA_H;
+		twins[0].need = twins[1].need = true;
+		/* (held 40 frames: between the camera's sweep over the stands and the
+		 * "Vs." card it's in play's mode for about 20) */
+		twinArmed = !dim && memprobes_match(L->idle, 2, sec.emu) ? twinArmed + 1 : 0;
+		twinRun = twinArmed >= 40;
+		return;
+	}
 	if (tall_carry(twinProf)) {
 		/* (the same, for a game whose camera is a row and whose table's
 		 * height is known from the game) */
@@ -455,16 +548,16 @@ static void twin_step(void) {
 		twinShakeNow = twinShakeNext, twinShakeNext = k;
 		int top = tall_top_of(twinProf), vmax = tall_rows_of(twinProf, sec.emu) - 2 * GBA_H;
 		int u = tall_view(twinProf, sec.emu) - k;
+		/* (and for two frames after: the game's first frame after the sweep
+		 * still shows the sprites where the sweep moved them) */
+		if (L->carry.sweep.addr && memprobes_match(&L->carry.sweep, 1, sec.emu)) sweepHold = 3;
+		twinSweep = sweepHold > 0;
+		if (sweepHold > 0) --sweepHold;
 		twins[0].row = vmax, twins[1].row = S_MAX(S_MIN(u, vmax), top) + GBA_H;
 		/* (both always: a copy walking to its row from the game's isn't
 		 * shown for a few frames, so the top screen's copy is kept at its
 		 * row while the game itself is there too) */
 		twins[0].need = twins[1].need = true;
-		/* (and for two frames after: the game's first frame after the sweep
-		 * still shows the sprites where the sweep moved them) */
-		if (L->carry.noObj.addr && memprobes_match(&L->carry.noObj, 1, sec.emu)) noObjHold = 3;
-		twinNoObj = noObjHold > 0;
-		if (noObjHold > 0) --noObjHold;
 		twinRun = true;
 		return;
 	}
@@ -520,10 +613,10 @@ void twin_open(const char* rom, const MapProfile* p) {
 	twin_close();
 	/* (what the last table game left: its banners, shake, sprites fixed to the screen, the copies' readiness
 	 * and the live view's log, which a bug report in this game would carry) */
-	twinArmed = 0, twinShakeNow = twinShakeNext = 0, twinNoObj = false, noObjHold = 0, twinCur = 0;
+	twinArmed = 0, twinShakeNow = twinShakeNext = 0, twinSweep = twinSweepRan = false, sweepHold = 0, twinCur = 0;
 	nTallFixed = nTallBandFixed = 0, tallBandY0 = tallBandY1 = -1;
 	tallLogN = 0;
-	if (!p || (!p->tall.live.state && !tall_carry(p))) return;
+	if (!p || (!p->tall.live.state && !tall_carry(p) && !tall_fixed(p))) return;
 	if (tall_carry(p)) {
 		for (int i = 0; i < TWINS; ++i) {
 			twins[i].ring = malloc(p->tall.live.carry.ringHi - p->tall.live.carry.ringLo);
@@ -624,6 +717,63 @@ static bool tall_bg0_pixel(uint32_t map, int row0, int x, int y) {
 	return (px & 1 ? b >> 4 : b & 15) != 0;
 }
 
+/* profile tall.live.fixed (Mario Power Tennis, MPT-2 to MPT-5): the view
+ * stands still, its top row live.fixed.top: the top screen twins[0]'s
+ * picture, the bottom screen twins[1]'s down to the band (tall.band below
+ * it), the game's sprites fixed to its screen (messages, boards) laid over
+ * the top screen where they are on its own (the HUD split, keeping only
+ * those: twins_before). Until both copies are up, or while play isn't on
+ * (twin_step), the game as it is and the logo on the second screen. */
+static void update_tall_fixed(const TallEnv* env) {
+	const typeof(tallProf->tall)* t = &tallProf->tall;
+	const typeof(t->live.fixed)* F = &t->live.fixed;
+	bool up = twinOpen && twins[0].up && twins[0].havePic && twins[1].up && twins[1].havePic;
+	/* (a frame the game's logic ran long: the vblank didn't write a copy's
+	 * scroll, so it shows the game's own rows. Both screens keep their last
+	 * picture: found on the device, a frame or two black now and then) */
+	if (up && tallLive && (twins[0].picRow != F->top || twins[1].picRow != F->top + GBA_H)) {
+		char* tl = tallLog[tallLogN++ % TALL_LOG];
+		snprintf(tl, sizeof(tallLog[0]), "T %llu fixed a %d b %d: off their rows, last picture kept", (unsigned long long) env->frame,
+		         twins[0].picRow, twins[1].picRow);
+		if (tallTrace) fprintf(stderr, "%s\n", tl);
+		env->show(env->swap ? tallTop : tallBot);
+		return;
+	}
+	if (!up) {
+		if (tallLive && sec.debug) fprintf(stderr, "frame %llu: live view off\n", (unsigned long long) env->frame);
+		tallLive = false;
+		(*env->mapShownIdx) = -1;
+		return;
+	}
+	TallSrc src[2] = { { twins[0].pic, twins[0].picRow, 0, 0 }, { twins[1].pic, twins[1].picRow, 0, 0 } };
+	tallKeep = false;
+	int band = F->band > GBA_H && F->band < 2 * GBA_H ? F->band - GBA_H : GBA_H, missing = 0;
+	for (int y = 0; y < GBA_H; ++y) {
+		missing += !tall_line(&tallTop[y * GBA_W], F->top + y, src, 2);
+		if (y < band) missing += !tall_line(&tallBot[y * GBA_W], F->top + GBA_H + y, src, 2);
+		else for (int x = 0; x < GBA_W; ++x) tallBot[y * GBA_W + x] = 0xFF000000u;
+	}
+	if (getenv("GBADS_TALL_DUMP")) { char fn[256]; snprintf(fn, sizeof fn, "%s/f%llu.raw", getenv("GBADS_TALL_DUMP"), (unsigned long long) env->frame); FILE* f = fopen(fn, "wb"); if (f) { fwrite(twins[0].pic, 4, GBA_W * GBA_H, f); fwrite(env->hudPx, 4, GBA_W * GBA_H, f); for (int i = 0; i < 512; ++i) { uint16_t v = emu_read16(&twins[0].e, 0x07000000 + i * 2); fwrite(&v, 2, 1, f); } fclose(f); } }
+	uint32_t clear = emu_hud_clear();
+	int laid = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
+		tallTop[i] = env->hudPx[i] | 0xFF000000u;
+		++laid;
+	}
+	if (t->band && band < GBA_H) t->band(sec.emu, env->hudPx, clear, &tallBot[band * GBA_W], GBA_H - band);
+	uint32_t* second = env->swap ? tallTop : tallBot;
+	env->show(second);
+	char* tl = tallLog[tallLogN++ % TALL_LOG];
+	snprintf(tl, sizeof(tallLog[0]), "T %llu s %d fixed a %d b %d hid %d/%d missing %d laid %d fixed %d",
+	         (unsigned long long) env->frame, emu_io16(sec.emu, 0x10 + 4 * t->live.viewBg + 2) & 0x1FF, twins[0].picRow, twins[1].picRow,
+	         twins[0].hidden, twins[1].hidden, missing, laid, nTallFixed);
+	if (tallTrace) fprintf(stderr, "%s\n", tl);
+	if (!tallLive) fprintf(stderr, "frame %llu: live view\n", (unsigned long long) env->frame);
+	tallLive = true;
+	(*env->mapShownIdx) = 0;
+}
+
 void update_tall(const TallEnv* env) {
 	const typeof(tallProf->tall)* t = &tallProf->tall;
 	const typeof(t->live)* L = &t->live;
@@ -648,13 +798,17 @@ void update_tall(const TallEnv* env) {
 		return;
 	}
 	if (!on) return;
+	if (tall_fixed(tallProf)) {
+		update_tall_fixed(env);
+		return;
+	}
 	bool up = twinOpen && twins[1].up && twins[1].havePic;
 	/* (carry: and the top screen's copy, when its rows are on the top
 	 * screen: one still walking to its row would leave them blank) */
 	if (up && tall_carry(tallProf)) {
 		int s0 = emu_io16(sec.emu, 0x10 + 4 * L->viewBg + 2) & 0x1FF, r0 = tall_rows_of(tallProf, sec.emu);
 		if (s0 >= r0) s0 -= 512;
-		if (s0 - twinShakeNow > r0 - 2 * GBA_H && !(twins[0].up && twins[0].havePic)) up = false;
+		if ((twinSweepRan || s0 - twinShakeNow > r0 - 2 * GBA_H) && !(twins[0].up && twins[0].havePic)) up = false;
 		for (int i = 0; i < 3 && L->carry.plain[i].addr; ++i)
 			if (memprobes_match(&L->carry.plain[i], 1, sec.emu)) up = false;
 	}
@@ -672,6 +826,14 @@ void update_tall(const TallEnv* env) {
 	 * kept, the score bar not (it goes below) */
 	bool firstLive = copied; /* (the game's picture has its score bar until the next frame) */
 	if (copied) emu_hud_copy(sec.emu, false), copied = false;
+	/* (carry: not on that first frame: the boxes over the table and what
+	 * comes down into the message line's rows can't be told from the score
+	 * bar's layers yet, so the zone card's ribbon came out split between the
+	 * screens for a frame. The logo one frame more) */
+	if (firstLive && tall_carry(tallProf)) {
+		(*env->mapShownIdx) = -1;
+		return;
+	}
 	/* (carry: the game's picture has none of the score bar's layers on any
 	 * row, so it can go on either screen; they're laid over the top screen
 	 * below) */
@@ -685,7 +847,7 @@ void update_tall(const TallEnv* env) {
 	int k = twinShakeNow;
 	int v = S_MAX(S_MIN(s - k, vmax), top) + k;
 	int safe = carry && L->carry.gameFrom ? L->carry.gameFrom - 1 : 0;
-	TallSrc game = { sec.emu->fb, s, carry ? L->carry.gameFrom : 0, 0 };
+	TallSrc game = { emu_fb(sec.emu), s, carry ? L->carry.gameFrom : 0, 0 };
 	TallSrc a = { twins[0].up && twins[0].havePic ? twins[0].pic : NULL, twins[0].picRow, 0, safe }; /* (this frame's only) */
 	TallSrc b = { twins[1].pic, twins[1].picRow, 0, safe };
 	TallSrc topSrc[3] = { game, a, b }, botSrc[3] = { b, a, game };
@@ -694,6 +856,12 @@ void update_tall(const TallEnv* env) {
 	/* (carry: wherever the game's own picture has the rows, it's used: the
 	 * copies only draw the rows it doesn't) */
 	if (carry) topSrc[0] = game, topSrc[1] = a, botSrc[0] = game, botSrc[1] = b, botSrc[2] = a;
+	/* (carry, in the opening sweep: the copies' pictures first, the game's
+	 * only for the rows above twins[0]'s, which were on its screen as the
+	 * sweep began: it doesn't place the sprites coming into its view then,
+	 * where the copies place their own (the profile's patch). Every row
+	 * below those is twins[0]'s or twins[1]'s) */
+	if (carry && twinSweepRan) topSrc[0] = a, topSrc[1] = game, topSrc[2] = b, botSrc[0] = b, botSrc[1] = a, botSrc[2] = game;
 	tallKeep = carry && tallLive;
 	int missing = 0;
 	/* (carry with gameFrom: the top screen's lines above gameFrom - 1 are
@@ -712,7 +880,7 @@ void update_tall(const TallEnv* env) {
 	bool havePrevTop = tallLive && !firstLive;
 	int topMissing = 0;
 	for (int y = 0; y < GBA_H; ++y) {
-		if (y < gf) memcpy(&tallTop[y * GBA_W], &sec.emu->fb[y * GBA_W], sizeof(uint32_t) * GBA_W);
+		if (y < gf) memcpy(&tallTop[y * GBA_W], &emu_fb(sec.emu)[y * GBA_W], sizeof(uint32_t) * GBA_W);
 		else if (gf && y == gf) for (int x = 0; x < GBA_W; ++x) tallTop[y * GBA_W + x] = 0xFF000000u;
 		else topMissing += !tall_line(&tallTop[y * GBA_W], v + y, topSrc, 3);
 		missing += !tall_line(&tallBot[y * GBA_W], v + GBA_H + y, botSrc, 3);
@@ -762,7 +930,7 @@ void update_tall(const TallEnv* env) {
 		if (!msg && topMissing && havePrevTop) memcpy(tallTop, prevTop, sizeof(tallTop));
 		else if (!msg) tallTopLogo = false;
 	}
-	if (msg) memcpy(tallBot, sec.emu->fb, sizeof(tallBot)); /* (and its score bar, below) */
+	if (msg) emu_fb_copy(sec.emu, tallBot); /* (and its score bar, below) */
 	if (msg != tallMsg && sec.debug) fprintf(stderr, "frame %llu: %s\n", (unsigned long long) env->frame, msg ? "the game's screen on the bottom one (dimmed or a message)" : "the table on both screens again");
 	tallMsg = msg;
 	if (gameOnTop != tallGameTop && sec.debug) fprintf(stderr, "frame %llu: top screen: %s\n", (unsigned long long) env->frame, gameOnTop ? "the game" : "a copy (the lower view)");
@@ -819,7 +987,7 @@ void update_tall(const TallEnv* env) {
 		bool sameRows = s == v + GBA_H;
 		for (int i = 0; i < GBA_W * t->hudRow; ++i) {
 			if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
-			if (!carry && box[i] && tallFixedBot) tallBot[i] = (sameRows ? sec.emu->fb[i] : env->hudPx[i]) | 0xFF000000;
+			if (!carry && box[i] && tallFixedBot) tallBot[i] = (sameRows ? emu_fb(sec.emu)[i] : env->hudPx[i]) | 0xFF000000;
 			else tallTop[i] = env->hudPx[i] | 0xFF000000;
 			++laid;
 		}
@@ -852,10 +1020,26 @@ void update_tall(const TallEnv* env) {
 			anyDown = true;
 		}
 	}
+	/* (carry: the message line's rows on the bottom screen a frame late, so
+	 * what comes up into them from below the game's screen (a banner rising
+	 * to its place) is seen to be coming down into them from above by then,
+	 * and goes whole to the top screen; it showed at the bottom of the bottom
+	 * screen for a frame. Not for a column that was going to the top screen
+	 * last frame: what's left of it now is the message line's own) */
+	static uint32_t msgLast[GBA_W * GBA_H];
+	static bool msgHave, downLast[GBA_W];
+	bool late = carry && msgHave && !msg && !firstLive && tallLive;
 	for (int i = GBA_W * t->hudRow; i < GBA_W * GBA_H; ++i) {
-		if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
-		if (anyDown && down[i % GBA_W]) tallTop[i] = env->hudPx[i] | 0xFF000000;
-		else tallBot[i] = env->hudPx[i] | 0xFF000000;
+		int x = i % GBA_W;
+		uint32_t px = late && !downLast[x] && !(anyDown && down[x]) ? msgLast[i] : env->hudPx[i];
+		if ((px & 0xFFFFFF) == clear) continue;
+		if (anyDown && down[x]) tallTop[i] = px | 0xFF000000;
+		else tallBot[i] = px | 0xFF000000;
+	}
+	if (carry) {
+		memcpy(&msgLast[GBA_W * t->hudRow], &env->hudPx[GBA_W * t->hudRow], sizeof(uint32_t) * GBA_W * (GBA_H - t->hudRow));
+		for (int x = 0; x < GBA_W; ++x) downLast[x] = anyDown && down[x];
+		msgHave = !msg;
 	}
 	if (!msg) memcpy(lastTop, tallTop, sizeof(lastTop)), haveLastTop = true;
 	uint32_t* second = env->swap ? tallTop : tallBot;
@@ -863,7 +1047,7 @@ void update_tall(const TallEnv* env) {
 	int same = -1; /* (trace: where a copy shows the game's own rows, how many pixels differ) */
 	if (tallTrace && twins[1].picRow == s) {
 		same = 0;
-		for (int i = GBA_W * 24; i < GBA_W * t->hudRow; ++i) same += (twins[1].pic[i] & 0xFFFFFF) != (sec.emu->fb[i] & 0xFFFFFF);
+		for (int i = GBA_W * 24; i < GBA_W * t->hudRow; ++i) same += (twins[1].pic[i] & 0xFFFFFF) != (emu_fb(sec.emu)[i] & 0xFFFFFF);
 	}
 	if (tallTrace && carry) {
 		/* (trace: the game's picture against the copies' at the same table
@@ -877,7 +1061,7 @@ void update_tall(const TallEnv* env) {
 				if (cy < 0 || cy >= GBA_H) continue;
 				int r = y < 24 ? 0 : y < 150 ? 1 : 2;
 				++n[r];
-				for (int x = 0; x < GBA_W; ++x) d[r] += (tw->pic[cy * GBA_W + x] & 0xFFFFFF) != (sec.emu->fb[y * GBA_W + x] & 0xFFFFFF);
+				for (int x = 0; x < GBA_W; ++x) d[r] += (tw->pic[cy * GBA_W + x] & 0xFFFFFF) != (emu_fb(sec.emu)[y * GBA_W + x] & 0xFFFFFF);
 			}
 		}
 		if (n[0] + n[1] + n[2]) fprintf(stderr, "cmp %d/%d %d/%d %d/%d\n", d[0], n[0], d[1], n[1], d[2], n[2]);
@@ -885,7 +1069,7 @@ void update_tall(const TallEnv* env) {
 	if (getenv("GBADS_TALL_AT") && env->frame == (unsigned long long) atoll(getenv("GBADS_TALL_AT"))) {
 		static uint32_t sh[GBA_W * 3 * GBA_H];
 		for (int y = 0; y < GBA_H; ++y) for (int x = 0; x < GBA_W; ++x) {
-			sh[y * GBA_W * 3 + x] = sec.emu->fb[y * GBA_W + x] | 0xFF000000;
+			sh[y * GBA_W * 3 + x] = emu_fb(sec.emu)[y * GBA_W + x] | 0xFF000000;
 			sh[y * GBA_W * 3 + GBA_W + x] = twins[0].pic[y * GBA_W + x] | 0xFF000000;
 			sh[y * GBA_W * 3 + 2 * GBA_W + x] = twins[1].pic[y * GBA_W + x] | 0xFF000000;
 		}
@@ -902,10 +1086,10 @@ void update_tall(const TallEnv* env) {
 		}
 	}
 	char* tl = tallLog[tallLogN++ % TALL_LOG];
-	snprintf(tl, sizeof(tallLog[0]), "T %llu s %d v %d top %s a %d%s%s b %d%s%s hid %d/%d missing %d laid %d band %d-%d fixed %d/%d same %d noobj %d%s%s",
+	snprintf(tl, sizeof(tallLog[0]), "T %llu s %d v %d top %s a %d%s%s b %d%s%s hid %d/%d missing %d laid %d band %d-%d fixed %d/%d same %d sweep %d%s%s",
 	         (unsigned long long) env->frame, s, v, gameOnTop ? "game" : "copy", twins[0].picRow, twins[0].havePic ? "" : " away",
 	         twins[0].up ? "" : " down", twins[1].picRow, twins[1].havePic ? "" : " away", twins[1].up ? "" : " down", twins[0].hidden,
-	         twins[1].hidden, missing, laid, tallBandY0, tallBandY1, nTallBandFixed, nTallFixed, same, (int) twinNoObj,
+	         twins[1].hidden, missing, laid, tallBandY0, tallBandY1, nTallBandFixed, nTallFixed, same, (int) twinSweepRan,
 	         tallFixedHold && tallFixedBot ? " banners below" : "", msg && tallTopLogo ? " logo above" : "");
 	if (tallTrace) fprintf(stderr, "%s\n", tl);
 	if (!tallLive) fprintf(stderr, "frame %llu: live view\n", (unsigned long long) env->frame);
@@ -924,6 +1108,7 @@ bool twins_before(uint32_t keys) {
 	bool live = twinOpen && tallOn;
 	bool run = live && twinRun && twinHave > 0;
 	++twinSeq;
+	twinSweepRan = run && twinSweep;
 	if (!run) for (int i = 0; i < TWINS; ++i) twins[i].up = false;
 	nTallFixed = 0;
 	trP0 = live ? trace_ms() : 0;
@@ -934,6 +1119,11 @@ bool twins_before(uint32_t keys) {
 		 * own cameras), then which of their sprites to leave out, and the
 		 * game's fixed to the screen, for the HUD split to draw */
 		game_oam_take();
+		if (tall_carry(twinProf)) {
+			const typeof(twinProf->tall.live.carry)* C = &twinProf->tall.live.carry;
+			for (int k = 0; k < 4 && C->hofs[k]; ++k) twinHofs[k] = emu_read16(sec.emu, C->hofs[k]);
+			for (int b = 0; b < 2; ++b) twinHofsReg[b] = emu_io16(sec.emu, 0x10 + 4 * b);
+		}
 		for (int i = 0; i < TWINS; ++i) twins[i].up = false;
 		if (twins[0].need) worker_start(0, twin_first, &twins[0]);
 		twin_first(&twins[1]);
@@ -943,21 +1133,36 @@ bool twins_before(uint32_t keys) {
 		trP2 = trace_ms();
 		TRACE_ADD("pinball.first_wait", trP2 - tP1); /* waiting for the other copy's first frame */
 		if (!twinProf->tall.live.carry.keepObj)
-			for (int i = 0; i < TWINS; ++i) if (twins[i].up) twin_hide(&twins[i]);
+			for (int k = 0; k < TWINS; ++k) {
+				/* (the one fixed sprites are found against first) */
+				int i = tall_fixed(twinProf) ? TWINS - 1 - k : k;
+				if (twins[i].up) twin_hide(&twins[i]);
+			}
 		/* (only while a copy's rows are on the top screen this frame) */
-		bool topCopy = tall_view(twinProf, sec.emu) - tall_shake(twinProf, sec.emu) > tall_rows_of(twinProf, sec.emu) - 2 * GBA_H;
+		bool topCopy = tall_fixed(twinProf) || tall_view(twinProf, sec.emu) - tall_shake(twinProf, sec.emu) > tall_rows_of(twinProf, sec.emu) - 2 * GBA_H;
 		emu_hud_keep_exact(tallFixed, topCopy ? nTallFixed : 0);
 		/* (carry: and left out of the game's picture, which can be on the
 		 * bottom screen) */
 		if (tall_carry(twinProf)) {
 			nTallBandFixed = 0;
+			/* (in front of the score bar's and boxes' layers, as a banner's
+			 * own sprites are: the table's are behind them. On a frame whose
+			 * logic runs long the table's can look fixed to the screen too) */
+			int hudPrio = 3;
+			for (int b = 0; b < 4; ++b)
+				if (twinProf->tall.hudBg & (1 << b)) hudPrio = S_MIN(hudPrio, emu_io16(sec.emu, 0x08 + 2 * b) & 3);
 			/* (whichever is on the top screen: the game's own picture is
 			 * laid over by the boxes too, which would cover a sprite drawn
 			 * on them, such as the pause menu's arrow) */
 			for (int i = 0; i < nTallFixed; ++i) {
 				int y = tallFixed[i][0] & 0xFF, h = obj_height(tallFixed[i][0], tallFixed[i][1]);
 				if (y >= GBA_H) y -= 256;
-				if (tallBandY0 >= 0 && y < tallBandY1 + 1 && y + h > tallBandY0) memcpy(tallBandFixed[nTallBandFixed++], tallFixed[i], sizeof(tallFixed[i]));
+				/* (and those coming up into the message line's rows from below,
+				 * ahead of their box: SHOOT BONUS's Sonic, rising with it from
+				 * the bottom of the game's screen, showed on the bottom screen
+				 * for the frames before the box reached the rows above) */
+				bool rising = twinProf->tall.hudRow < GBA_H && y + h > twinProf->tall.hudRow && y < GBA_H && ((tallFixed[i][2] >> 10) & 3) <= hudPrio;
+				if ((tallBandY0 >= 0 && y < tallBandY1 + 1 && y + h > tallBandY0) || rising) memcpy(tallBandFixed[nTallBandFixed++], tallFixed[i], sizeof(tallFixed[i]));
 			}
 			emu_hud_keep_exact(tallBandFixed, nTallBandFixed);
 			emu_hide_exact(sec.emu, tallBandFixed, nTallBandFixed);
@@ -977,6 +1182,19 @@ bool twins_before(uint32_t keys) {
 	}
 	trE0 = live ? trace_ms() : 0;
 	return live;
+}
+
+void twins_jump(void) {
+	/* (issue #127: the copies' next first frame was run from the state kept
+	 * from before the jump, the other table's in Sonic Pinball Party, and
+	 * what it drew carried on into the loaded one, its tiles showing through
+	 * wherever the view didn't stream new ones. Now the next frame runs no
+	 * copies, and the one after runs them from the loaded game) */
+	twinHave = 0;
+	for (int i = 0; i < TWINS; ++i) twins[i].up = twins[i].havePic = twins[i].carried = false;
+	twinSweep = twinSweepRan = false, sweepHold = 0;
+	twinShakeNow = twinShakeNext = 0;
+	twinArmed = 0;
 }
 
 void twins_second_start(uint32_t keys) {

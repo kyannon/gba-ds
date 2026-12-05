@@ -1,0 +1,57 @@
+diff --git a/include/mgba/internal/arm/arm.h b/include/mgba/internal/arm/arm.h
+index 5ef2da965..eb40215f8 100644
+--- a/include/mgba/internal/arm/arm.h
++++ b/include/mgba/internal/arm/arm.h
+@@ -193,7 +193,14 @@ struct ARMCore {
+ 
+ 	size_t numComponents;
+ 	struct mCPUComponent** components;
++
++	/* GBA DS (cpu-speed.patch): 0 runs the CPU at its own speed; otherwise each instruction
++	 * counts cycleScale / 256 of its cycles (128: twice as fast), the remainder carried in
++	 * cycleFrac. Set by the frontend; not in save states. */
++	uint32_t cycleScale;
++	uint32_t cycleFrac;
+ };
++#define ARM_CYCLE_SCALE 1
+ #undef ARM_REGISTER_FILE
+ 
+ void ARMInit(struct ARMCore* cpu);
+diff --git a/src/arm/isa-arm.c b/src/arm/isa-arm.c
+index af697fa08..5cb2d2efc 100644
+--- a/src/arm/isa-arm.c
++++ b/src/arm/isa-arm.c
+@@ -279,7 +279,13 @@ ATTRIBUTE_NOINLINE static void _neutralS(struct ARMCore* cpu, int32_t d) {
+ 	static void _ARMInstruction ## NAME (struct ARMCore* cpu, uint32_t opcode) { \
+ 		int currentCycles = ARM_PREFETCH_CYCLES; \
+ 		BODY; \
+-		cpu->cycles += currentCycles; \
++		if (!cpu->cycleScale) { \
++			cpu->cycles += currentCycles; \
++		} else { \
++			uint32_t scaled = (uint32_t) currentCycles * cpu->cycleScale + cpu->cycleFrac; \
++			cpu->cycles += scaled >> 8; \
++			cpu->cycleFrac = scaled & 0xFF; \
++		} \
+ 	}
+ 
+ #define DEFINE_ALU_INSTRUCTION_EX_ARM(NAME, S_BODY, SHIFTER, BODY, DO_WRITE) \
+diff --git a/src/arm/isa-thumb.c b/src/arm/isa-thumb.c
+index 30fcfde9d..7b114fc3c 100644
+--- a/src/arm/isa-thumb.c
++++ b/src/arm/isa-thumb.c
+@@ -59,7 +59,13 @@
+ 	static void _ThumbInstruction ## NAME (struct ARMCore* cpu, unsigned opcode) {  \
+ 		int currentCycles = THUMB_PREFETCH_CYCLES; \
+ 		BODY; \
+-		cpu->cycles += currentCycles; \
++		if (!cpu->cycleScale) { \
++			cpu->cycles += currentCycles; \
++		} else { \
++			uint32_t scaled = (uint32_t) currentCycles * cpu->cycleScale + cpu->cycleFrac; \
++			cpu->cycles += scaled >> 8; \
++			cpu->cycleFrac = scaled & 0xFF; \
++		} \
+ 	}
+ 
+ #define DEFINE_IMMEDIATE_5_INSTRUCTION_THUMB(NAME, BODY) \

@@ -32,6 +32,10 @@ Failure modes:
 """
 
 FIXES = {
+	"ccc0336b": ("mario-power-tennis", "PIX", "OVERLOAD"),  # device: Change Court taken for a score in the band
+	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
+	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
+	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
 	"3368f45c": ("mother-1-2", "MAC", "RACE"),
@@ -178,6 +182,15 @@ FIXES = {
 	"a32158a1": ("metroid-zero-mission", "TIM", "RACE"),
 	"9c37125d": ("zelda-a-link-to-the-past", "PIX", "OVERLOAD"),
 	"6d5a98a7": ("zelda-a-link-to-the-past", "TIM", "RACE"),
+	"0d770d01": ("sonic-pinball-party", "COPY", "RACE"),  # issue #127 (device): copies run from the state kept from before a load
+	"0d770d01/2": ("sonic-pinball-party", "OAM", "INCOMPLETE"),  # issue #127: no sprites placed in the intro / sweep
+	"5b9e16b0": ("sonic-pinball-party", "COPY", "OVERLOAD"),  # issue #127 (device): a copy's own sideways pan carried
+	"b1c46146": ("sonic-pinball-party", "COPY", "RACE"),  # issue #127 (device): a copy taken mid-frame placed the game's sprites
+	"a37795d6": ("sonic-pinball-party", "COPY", "RACE"),  # issue #127 (device): long frames after SHOOT BONUS, the copy's scroll and sprites the game's
+	"6f84e216": ("007-everything-or-nothing", "RAM", "WRONGVAR"),  # device, Dec 3: the "mission loaded" bit was a level-1 object in EWRAM (other values in the Cairo Casino)
+	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
+	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
+	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):

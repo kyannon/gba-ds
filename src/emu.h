@@ -5,6 +5,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#ifdef GBADS_ARMGBA
+#include "emu_fb_armgba.h" /* (EMU_FB_ARMGBA_FIELDS) */
+#endif
 
 #define GBA_W 240
 #define GBA_H 160
@@ -60,7 +65,10 @@ typedef struct SpriteRule {
 
 typedef struct Emu {
 	struct mCore* core;
-	uint32_t* fb; /* GBA_W * GBA_H, mGBA native 32-bit color (XBGR8888, i.e. bytes R,G,B,X) */
+	uint32_t* fbRaw; /* the core's own: GBA_W * GBA_H, mGBA native 32-bit color (XBGR8888, i.e. bytes R,G,B,X). Everything else goes through emu_fb() and the rest below */
+#ifdef GBADS_ARMGBA
+	EMU_FB_ARMGBA_FIELDS
+#endif
 	/* The core's platform (mPlatform: mPLATFORM_GBA, mPLATFORM_GB). A Game Boy / Game Boy Color game
 	 * (issue #77) draws its 160x144 picture centred in the same GBA_W x GBA_H frame, at (picX, picY),
 	 * so the rest of the app sees a GBA-sized picture; for a GBA game it is the whole frame. */
@@ -83,14 +91,80 @@ typedef struct Emu {
 	void* rumble; /* the live game's rumble (emu_rumble_level), NULL for the hidden copies */
 	void* gyro; /* the cartridge's gyro source (emu_set_gyro): every GBA core has one, resting until it is given a value */
 	unsigned long frames; /* frames run (emu_frame), for timing the captures */
+	unsigned long blindFrames; /* of them, run without drawing (emu_frame_blind) */
 	/* a hidden copy's capture called off (mapcap_cancel): while it's set,
 	 * frames don't run, so whatever the capture waits for gives up at
 	 * once; emu_cancelled says so, so it keeps nothing of that run */
 	volatile bool* cancel;
 } Emu;
 
+/* The picture is read and painted through these, never through fbRaw: a core may keep it some other way than as
+ * GBA_W x GBA_H words in a row (the 3DS port's armGBA: 3ds/emu/emu_fb_armgba.h has its own). */
+#ifdef GBADS_ARMGBA
+#define EMU_FB_ARMGBA_ACCESSORS
+#include "emu_fb_armgba.h"
+#else
+/* whether there is a picture (a core is open) */
+static inline bool emu_fb_ready(const Emu* e) {
+	return e->fbRaw != NULL;
+}
+/* the picture, GBA_W x GBA_H in rows of GBA_W: to read */
+static inline uint32_t* emu_fb(Emu* e) {
+	return e->fbRaw;
+}
+/* the picture as the core has it, and how many words apart its rows are: for handing on whole, where the rows' own
+ * spacing can be kept (the game's texture) */
+static inline const uint32_t* emu_fb_rows(Emu* e, int* pitch) {
+	*pitch = GBA_W;
+	return e->fbRaw;
+}
+/* all of it copied to dst (GBA_W * GBA_H words), and whether it is the same as px */
+static inline void emu_fb_copy(Emu* e, uint32_t* dst) {
+	memcpy(dst, e->fbRaw, GBA_W * GBA_H * sizeof(uint32_t));
+}
+static inline bool emu_fb_same(Emu* e, const uint32_t* px) {
+	return !memcmp(px, e->fbRaw, GBA_W * GBA_H * sizeof(uint32_t));
+}
+/* one pixel: at x, y, or by its number (row after row, GBA_W to a row) */
+static inline uint32_t emu_pixel(Emu* e, int x, int y) {
+	return e->fbRaw[y * GBA_W + x];
+}
+static inline uint32_t emu_pixel_n(Emu* e, int i) {
+	return e->fbRaw[i];
+}
+/* painting over it: one pixel, n pixels of a row from px, or the whole picture (GBA_W * GBA_H words) */
+static inline void emu_fb_put(Emu* e, int x, int y, uint32_t c) {
+	e->fbRaw[y * GBA_W + x] = c;
+}
+static inline void emu_fb_put_run(Emu* e, int x, int y, const uint32_t* px, int n) {
+	memcpy(&e->fbRaw[y * GBA_W + x], px, (size_t) n * sizeof(uint32_t));
+}
+static inline void emu_fb_set(Emu* e, const uint32_t* px) {
+	memcpy(e->fbRaw, px, GBA_W * GBA_H * sizeof(uint32_t));
+}
+/* the bright samples of the frame just made (second.c's frame_is_dark), if the core counted them as it drew: else -1 */
+static inline int emu_bright_samples(Emu* e) {
+	(void) e;
+	return -1;
+}
+#endif
+/* game.c's frame_is_dark samples every EMU_DARK_STEP-th pixel from the first and counts the bright ones. */
+#define EMU_DARK_STEP 7
+static inline bool emu_bright(uint32_t c) {
+	return (((c & 0xFF) + ((c >> 8) & 0xFF) * 2 + ((c >> 16) & 0xFF)) >> 2) > 40;
+}
+
+
 /* savePath may be NULL (no battery save attached). */
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);
+void emu_set_cpu_speed(Emu* e, int percent); /* a profile's cpuSpeed (cpu-speed.patch) */
+bool emu_cpu_speed_supported(void);           /* false where the core can't (no cpu-speed.patch; the 3DS's armGBA) */
+/* armGBA (the 3DS): how many threads draw the game opened with sound next, 1 or 2
+ * (render_workers); libmgba draws on the emulator's thread and leaves it be. */
+extern int emuRenderWorkers;
+/* (3DS: the game will have a hidden copy (map captures): its recompiler leaves
+ * the heap more room, set before emu_open) */
+extern bool emuHiddenCopy;
 /* While on, this thread's emu_open loads the ROM file as it is: no patch
  * beside it, none planned (the logo of a game whose logos are per ROM file
  * is its unpatched file's). */
@@ -134,7 +208,7 @@ void emu_frame(Emu* e, uint32_t keys);
  * May be read from another thread than the one running frames. */
 float emu_rumble_level(const Emu* e);
 bool emu_gbp_found(const Emu* e); /* the game found a Game Boy Player (at its boot, or in the state it was loaded from) */
-/* The same without drawing it (e->fb keeps the last picture): for waits on
+/* The same without drawing it (the picture stays the last one drawn): for waits on
  * a hidden copy. */
 void emu_frame_blind(Emu* e, uint32_t keys);
 /* A frame the second-screen module won't step (a libretro frontend's
@@ -142,8 +216,9 @@ void emu_frame_blind(Emu* e, uint32_t keys);
  * emu_frame, with what the HUD split carries from one frame to the next as
  * it was before it (a one-frame grab asked for, done into a buffer of its
  * own and still asked for; whether one was done; the band's last rows and
- * the layers' settings outside it), and Emu.frames too, so the next frame
- * run with emu_frame sees what it would have without this one. */
+ * the layers' settings outside it; emu_hud_bg's still choice and what it
+ * holds), and Emu.frames too, so the next frame run with emu_frame sees what
+ * it would have without this one. */
 void emu_frame_aside(Emu* e, uint32_t keys);
 /* the cartridge has a sun sensor (Boktai) */
 /* background work on the caller's thread (map captures, logo extraction, the
@@ -296,6 +371,18 @@ void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n);
 /* Which layers are drawn: bits 0-3 BG0-3, bit 4 sprites (0x1F = all). Takes
  * effect when the display registers are next written (e.g. a state load). */
 void emu_layers(Emu* e, unsigned mask);
+/* Pictures compared pixel by pixel as a whole (a layer's picture against
+ * the backdrop's, emu_layers 0): the fourth byte of each pixel tells the
+ * backdrop's from a layer's or sprite's, so a pixel drawn the backdrop's
+ * colour still differs. mGBA's pictures always have it (its renderer's
+ * flags); armGBA's only between on and off (each frame drawn twice). */
+#ifdef GBADS_ARMGBA
+void emu_mark_backdrop(Emu* e, bool on);
+#else
+static inline void emu_mark_backdrop(Emu* e, bool on) {
+	(void) e, (void) on;
+}
+#endif
 /* Widescreen patches (docs/WIDESCREEN.md): the marker a GBA DS
  * widescreen patch puts in the ROM, and the wider (or taller) picture it asks
  * for. */
@@ -328,6 +415,34 @@ const uint32_t* emu_wide_compose(const uint32_t* centre);
  * open; emu_hud_clear where there's nothing). Can be called again while on
  * to change what moves. Renders nothing extra while off. */
 bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int nObjs, uint32_t* hud);
+/* While split (call after emu_hud_split): one block of the scenery, a BG
+ * layer among `layers` (bit n: BGn), laid still across buf (GBA_W x GBA_H,
+ * emu_hud_clear where it's see-through) by a third renderer, which leaves the
+ * game's picture as it is. The block is the whole 16 x 16 square of a
+ * pattern the layer repeats every 16 tiles (front to back); none: the
+ * backdrop colour alone. layers 0: off. Text BGs of 32 x 32 tiles. */
+void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf);
+/* emu_hud_bg has drawn a frame since it was turned on */
+bool emu_hud_bg_drawn(void);
+/* 1 a block, 0 the backdrop (none repeats), -1 no scenery on screen (a level restarting) */
+int emu_hud_bg_still(void);
+/* false: the still picture is picked afresh each frame (as a level opens); true: the one picked is kept */
+void emu_hud_bg_still_hold(bool hold);
+/* An area's own block for the still picture: the layers to take it from (0: emu_hud_bg's) and the block, w x h
+ * tiles given by blk (its entries, row by row), taken once the layer draws all of its tiles; with colours, the
+ * block's palette bank colourBank always those 16 colours (one set of a bank the game cycles: the same picture
+ * whenever it is taken) */
+typedef struct {
+	unsigned layers;
+	uint8_t w, h;
+	const uint16_t* blk;
+	uint8_t colourBank;
+	const uint16_t* colours;
+} StillPick;
+/* the area's own block, as each frame starts (NULL: none) */
+void emu_hud_bg_still_pick(const StillPick* pick);
+/* the game's own backdrop colour (palette entry 0), as the pictures have it, low 24 bits; while split */
+uint32_t emu_backdrop(void);
 /* The HUD picture's 'no pixel here' colour (the parts of the screen the
  * HUD doesn't cover), low 24 bits: compare with (pixel & 0xFFFFFF). */
 uint32_t emu_hud_clear(void);
@@ -391,6 +506,9 @@ void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n);
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */
 uint16_t emu_io16(Emu* e, uint32_t offset);
+/* writes an I/O register as the game would (the renderer told: a scroll
+ * register takes effect from the next line drawn) */
+void emu_io_write16(Emu* e, uint32_t offset, uint16_t value);
 /* VRAM (96 KB), for reading tile maps. */
 const uint16_t* emu_vram(Emu* e);
 /* n bytes into VRAM at offset off at once (the renderer told once) */
@@ -399,6 +517,22 @@ void emu_vram_write(Emu* e, uint32_t off, const void* src, size_t n);
 void emu_oam_read(Emu* e, uint16_t* out);
 void emu_oam_write(Emu* e, const uint16_t* src);
 bool emu_hud_grabbed(void);
+/* Whether a new HUD picture came in since the last ask (armGBA on the 3DS
+ * draws it one frame in five; libmgba every frame). */
+bool emu_hud_fresh(void);
+/* One frame in how many the HUD picture is drawn (1: every frame). */
+int emu_hud_every(void);
+/* How many frames behind the game the core's picture is: armGBA on
+ * the 3DS draws a frame late (1); libmgba 0. */
+int emu_frame_lag(Emu* e);
+/* Work the core can do in a frame's spare time, one piece a call (armGBA on
+ * the 3DS: compiling the code an earlier run of the game ran, before the game
+ * gets to it); false when there's none. */
+bool emu_idle_step(Emu* e);
+/* A moment where a hitch doesn't matter (Mario Kart: off the race): the core
+ * may tidy up (armGBA: its code memory emptied if it's over 40% full, rather
+ * than when it fills in a race). */
+void emu_tidy(Emu* e);
 
 /* Cheats. emu_cheats_clear removes them all; emu_cheats_add adds one set
  * (applied every frame) from codes in RetroArch's .cht form: hex words

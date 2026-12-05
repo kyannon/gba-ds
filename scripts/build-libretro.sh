@@ -30,6 +30,7 @@ if [ ! -d "$DEPS/mgba" ]; then
 	git clone https://github.com/mgba-emu/mgba.git "$DEPS/mgba"
 	git -C "$DEPS/mgba" checkout "$MGBA_COMMIT"
 fi
+mgba_patch "$DEPS/mgba"
 
 # The arm64 cores: any ARMv8.0 chip, tuned for the RG DS's Cortex-A55, as the Android
 # app (not cmake/aarch64.cmake's -mcpu=cortex-a55, ARMv8.2: the core runs on any ROCKNIX device)

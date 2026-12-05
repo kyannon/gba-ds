@@ -156,6 +156,9 @@ static struct VFile* async_save_open(const char* path) {
 
 static void split_resync(Emu* e);
 static void split_release(Emu* e);
+static void bg_sync(struct GBA* gba);
+static void bg_still_forget(Emu* e);
+static void bg_draw_scanline(int y);
 static void wide_resync(Emu* e);
 static void wide_release(Emu* e);
 
@@ -343,6 +346,8 @@ uint8_t* emu_rom_read_played(const char* path, size_t* size, int* patch, char* p
 	return rom;
 }
 
+int emuRenderWorkers = 1;
+bool emuHiddenCopy;
 /* The game cartridge's sun sensor (Boktai): there's none on the device, so
  * the sunlight the games are given is a setting (solar_level, 0-10, as
  * mGBA's own levels). Every core reads it: the game, the hidden copies, the
@@ -362,6 +367,31 @@ static uint8_t lux_read(struct GBALuminanceSource* lux) {
  * registers, VRAM, OAM) does nothing for those, which have no profiles. */
 static struct GBA* gba_of(const Emu* e) {
 	return e->core && e->platform == mPLATFORM_GBA ? e->core->board : NULL;
+}
+
+/* The CPU at percent of a GBA's speed (0 or 100: its own), for the game's whole run: a profile's
+ * cpuSpeed. Needs cpu-speed.patch (third_party/mgba-patches); without it (ARM_CYCLE_SCALE
+ * undefined: MGBA_PATCHES=0, the 3DS's own mGBA) it does nothing. Not kept in states. */
+/* whether this build can run the CPU faster at all (cpu-speed.patch in its mGBA) */
+bool emu_cpu_speed_supported(void) {
+#ifdef ARM_CYCLE_SCALE
+	return true;
+#else
+	return false;
+#endif
+}
+
+void emu_set_cpu_speed(Emu* e, int percent) {
+	struct GBA* gba = gba_of(e);
+	if (!gba) return;
+#ifdef ARM_CYCLE_SCALE
+	uint32_t scale = percent > 0 && percent != 100 ? (uint32_t) ((25600 + percent / 2) / percent) : 0;
+	if (gba->cpu->cycleScale != scale) fprintf(stderr, "cpu speed: %d%%\n", scale ? percent : 100);
+	gba->cpu->cycleScale = scale;
+	gba->cpu->cycleFrac = 0;
+#else
+	if (percent > 0 && percent != 100) fprintf(stderr, "cpu speed: %d%% asked, but this mGBA has no cpu-speed.patch\n", percent);
+#endif
 }
 
 /* (testing: GBADS_RTC_FIXED=<unix seconds> holds the cartridge clock still, for games
@@ -602,7 +632,11 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 	}
 	mCoreInitConfig(e->core, NULL);
-	struct mCoreOptions opts = { .useBios = false, .volume = 0x100, .audioBuffers = 1024 };
+	/* GBADS_BIOS=<a GBA BIOS> (tests: the same BIOS on libmgba and armGBA, 3ds/test/dualrun.py) */
+	const char* biosFile = getenv("GBADS_BIOS");
+	/* (skipBios only with GBADS_BIOS: without a BIOS file, mGBA's own stand-in
+	 * starts the game, as it always did for players) */
+	struct mCoreOptions opts = { .useBios = biosFile != NULL, .skipBios = biosFile != NULL, .volume = 0x100, .audioBuffers = 1024 };
 	mCoreConfigLoadDefaults(&e->core->config, &opts);
 	if (e->platform == mPLATFORM_GB) {
 		/* A Game Boy or Game Boy Color game as the GBA itself played it (issue #77): on the GBA's
@@ -638,9 +672,13 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	}
 	if (e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp && (audio || getenv("GBADS_HARNESS_RUMBLE")) ? 1 : 0); /* (issue #85: the game being played only, see emu_gbp) */
 	mCoreLoadConfig(e->core);
+	if (biosFile) {
+		struct VFile* bf = VFileOpen(biosFile, O_RDONLY);
+		if (!bf || !e->core->loadBIOS(e->core, bf, 0)) fprintf(stderr, "GBADS_BIOS: can't load %s\n", biosFile);
+	}
 
-	e->fb = calloc(GBA_W * GBA_H, sizeof(uint32_t));
-	if (!e->fb) {
+	e->fbRaw = calloc(GBA_W * GBA_H, sizeof(uint32_t));
+	if (!e->fbRaw) {
 		emu_close(e);
 		return false;
 	}
@@ -657,7 +695,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 		e->core->setVideoBuffer(e->core, (mColor*) e->sgbFb, SGB_W);
 	} else {
-		e->core->setVideoBuffer(e->core, (mColor*) (e->fb + e->picY * GBA_W + e->picX), GBA_W);
+		e->core->setVideoBuffer(e->core, (mColor*) (e->fbRaw + e->picY * GBA_W + e->picX), GBA_W);
 	}
 	if (e->platform == mPLATFORM_GBA) e->core->setPeripheral(e->core, mPERIPH_GBA_LUMINANCE, &luxSource);
 	if (e->platform == mPLATFORM_GBA) {
@@ -832,8 +870,8 @@ void emu_close(Emu* e) {
 		e->core->deinit(e->core);
 		e->core = NULL;
 	}
-	free(e->fb);
-	e->fb = NULL;
+	free(e->fbRaw);
+	e->fbRaw = NULL;
 	free(e->sgbFb);
 	free(e->gbBorderDefault);
 	e->gbBorderDefault = NULL;
@@ -896,9 +934,9 @@ void emu_frame(Emu* e, uint32_t keys) {
 		if (r->gbpAge < GBP_RUMBLE_FRAMES) ++r->gbpAge;
 	}
 	if (e->sgbFb) gb_border_hide_default(e);
-	if (e->sgbFb && e->fb) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
+	if (e->sgbFb && e->fbRaw) { /* (GB-12) the game's window into the frame, where it is without a border: everything else works on that */
 		for (int y = 0; y < e->picH; ++y) {
-			memcpy(e->fb + (size_t) (e->picY + y) * GBA_W + e->picX, e->sgbFb + (size_t) (SGB_WIN_Y + y) * SGB_W + SGB_WIN_X, (size_t) e->picW * sizeof(uint32_t));
+			memcpy(e->fbRaw + (size_t) (e->picY + y) * GBA_W + e->picX, e->sgbFb + (size_t) (SGB_WIN_Y + y) * SGB_W + SGB_WIN_X, (size_t) e->picW * sizeof(uint32_t));
 		}
 	}
 	if (!e->audio) {
@@ -912,7 +950,7 @@ void emu_frame(Emu* e, uint32_t keys) {
 /* A frame run without drawing it (the renderer still gets every write to
  * VRAM, the palettes, OAM and the registers): for the hidden copies'
  * waits, whose pictures nobody looks at; about half a frame's work saved.
- * e->fb keeps the last picture drawn. */
+ * e->fbRaw keeps the last picture drawn. */
 void emu_frame_blind(Emu* e, uint32_t keys) {
 	struct GBA* gba = gba_of(e);
 	if (!gba) {
@@ -954,6 +992,7 @@ bool emu_state_save(Emu* e, void* buf) {
 
 bool emu_state_load(Emu* e, const void* buf) {
 	bool ok = e->core->loadState(e->core, buf);
+	bg_still_forget(e);
 	rtc_pin(e);
 	split_resync(e);
 	wide_resync(e);
@@ -1269,6 +1308,7 @@ static bool state_load_mem(Emu* e, const void* b, size_t n, int flags) {
 		rtc_pin(e);
 		vf->close(vf);
 	}
+	bg_still_forget(e);
 	split_resync(e);
 	wide_resync(e);
 	return ok;
@@ -1818,6 +1858,8 @@ static void hide_release(Emu* e) {
  * away entirely (alpha 0) comes out as this colour, nothing. */
 #define HUD_CLEAR_555 0x0401
 
+enum { STILL_NONE, STILL_BLOCK, STILL_FLAT }; /* emu_hud_bg's still picture */
+
 typedef struct {
 	struct GBAVideoSoftwareRenderer hud;
 	struct GBAVideoRenderer* main;
@@ -1846,6 +1888,25 @@ typedef struct {
 	struct GBA* gba;
 	bool grabbing, grabbed;
 	uint32_t* hudBuf;
+	/* emu_hud_bg: a third renderer with nothing taken off the game, drawing one BG layer alone from its own copy of VRAM */
+	struct GBAVideoSoftwareRenderer bg;
+	bool bgOn, bgAny; /* bgAny: it has drawn a frame since it was turned on */
+	/* what it drew last frame: the held choice's key (0: none held), its layer, the mode and the layer's BGxCNT;
+	 * bgSkip: this frame's is the same picture, so it keeps it rather than drawing it again */
+	uint32_t bgDrawn[4];
+	bool bgSkip;
+	unsigned bgCand; /* the layers the scenery may be on */
+	uint16_t* bgVram; /* the bg renderer's VRAM: its tile map one block repeated */
+	int stillState, stillBg, stillW, stillH; /* the held choice (STILL_*), its layer, its block's size in tiles */
+	int stillGone; /* frames none of its tiles has been on the layer's screen */
+	bool stillHold; /* emu_hud_bg_still_hold */
+	bool stillLoaded; /* a state was loaded since the last frame (bg_still_forget) */
+	uint16_t stillBlk[256]; /* its tile entries, row by row */
+	StillPick stillPick; /* emu_hud_bg_still_pick (blk NULL: none) */
+	uint16_t* stillVram; /* the VRAM, BG palette and backdrop the held picture is drawn from (still_take) */
+	uint16_t stillPal[256];
+	uint32_t stillBack;
+	uint32_t stillKey; /* the choice they were taken for (0: none) */
 	uint16_t (*writeVideoRegister)(struct GBAVideoRenderer*, uint32_t, uint16_t);
 	void (*writeVRAM)(struct GBAVideoRenderer*, uint32_t);
 	void (*writePalette)(struct GBAVideoRenderer*, uint32_t, uint16_t);
@@ -1871,25 +1932,35 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y);
 static uint16_t hud_reg(uint32_t a, uint16_t v) {
 	return a == 0x50 ? v & ~0x0020 : v;
 }
+/* emu_hud_bg's renderer: the scenery laid still has no scroll, and none of
+ * the game's windows (an iris), blends, mosaic or layers switched off */
+static uint16_t bg_reg(uint32_t a, uint16_t v) {
+	if (a == 0x00) return (v & 7) | 0x0F00;
+	return (a >= 0x10 && a < 0x20) || a == 0x4C || a == 0x50 ? 0 : v;
+}
 static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
-	uint16_t out;
+	uint16_t out, hv = v;
 	if (split.active && gameRegBits && a == gameRegAddr) {
 		/* both renderers without those bits; the register keeps them */
 		out = split.writeVideoRegister(r, a, v & ~gameRegBits) | (v & gameRegBits);
-		split.hud.d.writeVideoRegister(&split.hud.d, a, hud_reg(a, v & ~gameRegBits));
+		hv = v & ~gameRegBits;
 	} else {
 		out = split.writeVideoRegister(r, a, v);
-		split.hud.d.writeVideoRegister(&split.hud.d, a, hud_reg(a, v));
 	}
+	split.hud.d.writeVideoRegister(&split.hud.d, a, hud_reg(a, hv));
+	if (split.bgOn) split.bg.d.writeVideoRegister(&split.bg.d, a, bg_reg(a, hv));
 	return out;
 }
 static void split_vram(struct GBAVideoRenderer* r, uint32_t a) {
 	split.writeVRAM(r, a);
 	split.hud.d.writeVRAM(&split.hud.d, a);
+	if (split.bgOn) split.bg.d.writeVRAM(&split.bg.d, a);
 }
 static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	split.writePalette(r, a, v);
 	split.hud.d.writePalette(&split.hud.d, a, a == 0 ? HUD_CLEAR_555 : v); /* backdrop: the 'nothing here' colour */
+	/* (the held picture's BG palette is its own: still_take) */
+	if (split.bgOn && !(split.stillKey && a < 0x200)) split.bg.d.writePalette(&split.bg.d, a, a == 0 ? HUD_CLEAR_555 : v);
 }
 static void split_oam(struct GBAVideoRenderer* r, uint32_t i) {
 	split.writeOAM(r, i);
@@ -1910,6 +1981,191 @@ static unsigned bgs_below(int p) {
 	unsigned m = 0;
 	for (int i = 0; i < 4; ++i) m |= (unsigned) ((split.gba->memory.io[(0x08 >> 1) + i] & 3) < p) << i;
 	return m;
+}
+
+/* A text BG's 32 x 32 tile map in the copy of VRAM: its entries, as halfwords */
+static uint16_t* bg_map(int bg) {
+	uint16_t cnt = split.gba->memory.io[(0x08 >> 1) + bg];
+	if (cnt >> 14) return NULL; /* (other sizes: not laid still) */
+	return split.bgVram + ((cnt >> 8) & 0x1F) * 0x400;
+}
+
+/* The picture a tile entry draws, as a number: its pixels, flips and palette; 0 for a tile with no pixel at all */
+static uint32_t bg_tile_id(int bg, uint16_t e) {
+	uint16_t cnt = split.gba->memory.io[(0x08 >> 1) + bg];
+	bool c8 = cnt & 0x80;
+	size_t size = c8 ? 64 : 32, at = (size_t) ((cnt >> 2) & 3) * 0x4000 + (size_t) (e & 0x3FF) * size;
+	if (at + size > 0x10000) return 0;
+	const uint8_t* t = (const uint8_t*) split.bgVram + at;
+	uint32_t h = 2166136261u, any = 0;
+	for (size_t i = 0; i < size; ++i) h = (h ^ t[i]) * 16777619u, any |= t[i];
+	if (!any) return 0;
+	h = (h ^ ((e >> 10) & 3)) * 16777619u;
+	if (!c8) h = (h ^ (e >> 12)) * 16777619u;
+	return h | 1;
+}
+
+#define STILL_W (GBA_W / 8 + 1)
+#define STILL_H (GBA_H / 8 + 1)
+
+/* The layer's visible cells: how many draw anything (-1: not a 32 x 32 map) */
+static int still_cells(int bg, uint16_t* ent, uint32_t* id) {
+	const uint16_t* map = bg_map(bg);
+	if (!map) return -1;
+	const uint16_t* io = split.gba->memory.io;
+	int hofs = io[(0x10 >> 1) + bg * 2] & 0x1FF, vofs = io[(0x12 >> 1) + bg * 2] & 0x1FF;
+	int drawn = 0;
+	for (int r = 0; r < STILL_H; ++r) {
+		for (int c = 0; c < STILL_W; ++c) {
+			int i = r * STILL_W + c;
+			ent[i] = map[(((vofs >> 3) + r) & 31) * 32 + (((hofs >> 3) + c) & 31)];
+			id[i] = bg_tile_id(bg, ent[i]);
+			drawn += id[i] != 0;
+		}
+	}
+	return drawn;
+}
+
+#define STILL_P 16
+
+/* The scenery's whole 16 x 16 square, where every cell on screen (all drawn) is the cell 16 across and down from it
+ * (Challenge's scenery: 256 different tiles; a pattern with a period that divides 16 is laid the same) */
+static bool still_period(const uint16_t* ent, uint16_t* blk) {
+	for (int r = 0; r < STILL_H; ++r) {
+		for (int c = 0; c < STILL_W; ++c) {
+			int i = r * STILL_W + c;
+			if (c + STILL_P < STILL_W && ent[i] != ent[i + STILL_P]) return false;
+			if (r + STILL_P < STILL_H && ent[i] != ent[i + STILL_P * STILL_W]) return false;
+		}
+	}
+	/* (begun at its smallest entry, the sheet's first tile, so the same block comes wherever the camera is) */
+	int at = 0;
+	for (int i = 1; i < STILL_P * STILL_P; ++i) {
+		if (ent[(i / STILL_P) * STILL_W + i % STILL_P] < ent[(at / STILL_P) * STILL_W + at % STILL_P]) at = i;
+	}
+	for (int j = 0; j < STILL_P; ++j) {
+		for (int i = 0; i < STILL_P; ++i) blk[j * STILL_P + i] = ent[((at / STILL_P + j) % STILL_P) * STILL_W + (at % STILL_P + i) % STILL_P];
+	}
+	return true;
+}
+
+/* The area's block as given, wherever the camera is: every one of its tiles must draw (the level's, loaded) */
+static bool still_given(int bg, const StillPick* pk) {
+	if (pk->w * pk->h > 256) return false;
+	for (int k = 0; k < pk->w * pk->h; ++k) {
+		if (!bg_tile_id(bg, pk->blk[k])) return false;
+	}
+	memcpy(split.stillBlk, pk->blk, pk->w * pk->h * sizeof(uint16_t));
+	return true;
+}
+
+#define STILL_LOST 60 /* frames without the block's tiles before it is picked again */
+
+/* Front to back, as the front layer is the one the player sees; held once the level has faded in, so the course
+ * moving never changes it. Returns the layer to draw (-1: none). */
+static int bg_still(void) {
+	static uint16_t ent[STILL_W * STILL_H];
+	static uint32_t id[STILL_W * STILL_H];
+	const StillPick* pk = &split.stillPick;
+	unsigned cand = pk->layers ? pk->layers : split.bgCand;
+	int order[4], n = 0;
+	for (int p = 0; p < 4; ++p) {
+		for (int i = 0; i < 4; ++i) {
+			if (((cand >> i) & 1) && (split.gba->memory.io[(0x08 >> 1) + i] & 3) == p) order[n++] = i;
+		}
+	}
+	if (split.stillLoaded) split.stillState = STILL_NONE, split.stillKey = 0, split.stillLoaded = false;
+	if (!split.stillHold) split.stillState = STILL_NONE;
+	if (split.stillState == STILL_BLOCK) {
+		/* (by entry, not picture: tiles the game animates stay the block's; an area's own block, often the floor's
+		 * pattern, which is only where the course is, stays from its held tiles) */
+		bool there = pk->blk != NULL;
+		if (!there && still_cells(split.stillBg, ent, id) > 0) {
+			for (int i = 0; i < STILL_W * STILL_H && !there; ++i) {
+				for (int k = 0; k < split.stillW * split.stillH && !there; ++k) there = id[i] && ent[i] == split.stillBlk[k];
+			}
+		}
+		split.stillGone = there ? 0 : split.stillGone + 1;
+		if (split.stillGone > STILL_LOST) split.stillState = STILL_NONE;
+	}
+	for (int k = 0; k < n && split.stillState == STILL_NONE && pk->blk; ++k) {
+		if (!still_given(order[k], pk)) continue;
+		split.stillState = STILL_BLOCK, split.stillBg = order[k], split.stillW = pk->w, split.stillH = pk->h, split.stillGone = 0;
+	}
+	int some = -1; /* (the frontmost layer with any scenery: the backdrop if none repeats so) */
+	for (int k = 0; k < n && split.stillState == STILL_NONE && !pk->blk; ++k) {
+		int drawn = still_cells(order[k], ent, id);
+		if (drawn > 0 && some < 0) some = order[k];
+		if (drawn == STILL_W * STILL_H && still_period(ent, split.stillBlk))
+			split.stillState = STILL_BLOCK, split.stillBg = order[k], split.stillW = split.stillH = STILL_P, split.stillGone = 0;
+	}
+	if (split.stillState == STILL_NONE && some >= 0) split.stillState = STILL_FLAT, split.stillBg = some;
+	/* (a given block whose tiles aren't loaded: the backdrop, as no picture at all keeps the HUD off both screens) */
+	if (split.stillState == STILL_NONE && pk->blk) split.stillState = STILL_FLAT, split.stillBg = 0;
+	return split.stillState != STILL_BLOCK || split.stillGone ? -1 : split.stillBg;
+}
+
+static uint32_t still_key(void) {
+	uint32_t h = 2166136261u;
+	int n = split.stillState == STILL_BLOCK ? split.stillW * split.stillH : 0;
+	int head[4] = { split.stillState, split.stillBg, split.stillW, split.stillH };
+	for (int i = 0; i < 4; ++i) h = (h ^ (uint32_t) head[i]) * 16777619u;
+	for (int i = 0; i < n; ++i) h = (h ^ split.stillBlk[i]) * 16777619u;
+	return h | 1;
+}
+
+/* Everything still, the game's animation too: the tiles, palette and backdrop of the moment a choice is made are kept
+ * for as long as it is held (taken afresh each frame until then, so the fade in starts from the level as it is) */
+static void still_take(int bg) {
+	if (split.stillState == STILL_NONE) {
+		split.stillKey = 0;
+		return;
+	}
+	uint32_t key = still_key();
+	if (!split.stillHold || key != split.stillKey) {
+		split.stillKey = key;
+		memcpy(split.stillVram, split.gba->video.vram, 0x10000);
+		memcpy(split.stillPal, split.gba->video.palette, sizeof(split.stillPal));
+		split.stillBack = ((struct GBAVideoSoftwareRenderer*) split.main)->normalPalette[0];
+		if (split.stillPick.colours) memcpy(split.stillPal + split.stillPick.colourBank * 16, split.stillPick.colours, 16 * sizeof(uint16_t));
+	}
+	memcpy(split.bgVram, split.stillVram, 0x10000);
+	struct GBAVideoRenderer* h = &split.bg.d;
+	for (int i = 0; i < 256; ++i) h->writePalette(h, i * 2, i == 0 ? HUD_CLEAR_555 : split.stillPal[i]);
+	uint16_t* map = bg >= 0 ? bg_map(bg) : NULL;
+	if (!map) return;
+	for (int y = 0; y < 32; ++y) {
+		for (int x = 0; x < 32; ++x) map[y * 32 + x] = split.stillBlk[(y % split.stillH) * split.stillW + x % split.stillW];
+	}
+}
+
+/* emu_hud_bg's renderer takes on the video state as it is now */
+static void bg_sync(struct GBA* gba) {
+	split.bgDrawn[0] = 0;
+	if (!split.bgOn) return;
+	struct GBAVideoRenderer* h = &split.bg.d;
+	h->reset(h);
+	for (uint32_t a = 0; a <= 0x56; a += 2) h->writeVideoRegister(h, a, bg_reg(a, gba->memory.io[a >> 1]));
+	for (uint32_t a = 0; a < 0x400; a += 2) h->writePalette(h, a, a == 0 ? HUD_CLEAR_555 : gba->video.palette[a >> 1]);
+}
+
+/* One line of emu_hud_bg's layer (its block picked and laid as each frame starts), nothing else */
+static void bg_draw_scanline(int y) {
+	if (y == 0) {
+		memcpy(split.bgVram, split.gba->video.vram, 0x18000);
+		int best = bg_still();
+		still_take(best);
+		/* (a held picture comes out the same as last frame's: the renderer keeps it rather than drawing it again) */
+		uint32_t drawn[4] = { split.stillHold ? split.stillKey : 0, (uint32_t) best, split.gba->memory.io[0] & 7u,
+			                  best >= 0 ? split.gba->memory.io[(0x08 >> 1) + best] : 0 };
+		split.bgSkip = drawn[0] && !memcmp(drawn, split.bgDrawn, sizeof(drawn));
+		memcpy(split.bgDrawn, drawn, sizeof(drawn));
+		split.bgAny = true;
+		memset(split.bg.scanlineDirty, 0xFF, sizeof(split.bg.scanlineDirty)); /* (its picture may differ from last frame's with nothing written) */
+		for (int i = 0; i < 4; ++i) split.bg.d.disableBG[i] = i != best;
+		split.bg.d.disableOBJ = true;
+	}
+	if (!split.bgSkip) split.bg.d.drawScanline(&split.bg.d, y);
 }
 
 /* a byte, halfword or word of EWRAM, IWRAM or the I/O registers, as the
@@ -2054,6 +2310,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			}
 		}
 		filtered_draw_scanline(&split.hud.d, y);
+		if (split.bgOn) bg_draw_scanline(y);
 	}
 	split.drawScanline(r, y);
 }
@@ -2061,6 +2318,7 @@ static void split_finish(struct GBAVideoRenderer* r) {
 	if (split.active && bandOn) lastBandY0 = split.bandY0, lastBandY1 = split.bandY1;
 	split.finishFrame(r);
 	split.hud.d.finishFrame(&split.hud.d);
+	if (split.bgOn) split.bg.d.finishFrame(&split.bg.d);
 	if (split.grabbing) {
 		split.grabbing = false;
 		split.grabBuf = NULL;
@@ -2072,6 +2330,7 @@ static void split_finish(struct GBAVideoRenderer* r) {
 static void split_reset(struct GBAVideoRenderer* r) {
 	split.reset(r);
 	split.hud.d.reset(&split.hud.d);
+	if (split.bgOn) split.bg.d.reset(&split.bg.d);
 }
 
 /* the HUD renderer takes on the video state as it is now */
@@ -2084,6 +2343,7 @@ static void split_resync(Emu* e) {
 	for (uint32_t a = 0; a < 0x400; a += 2) h->writePalette(h, a, a == 0 ? HUD_CLEAR_555 : gba->video.palette[a >> 1]);
 	for (uint32_t i = 0; i < 512; ++i) h->writeOAM(h, i);
 	split.hud.oamDirty = true;
+	bg_sync(gba);
 }
 
 static void split_release(Emu* e) {
@@ -2094,6 +2354,9 @@ static void split_release(Emu* e) {
 	if (s) memset(s, 0, sizeof(*s));
 	pthread_mutex_unlock(&hideLock);
 	split.hud.d.deinit(&split.hud.d);
+	if (split.bgOn) split.bg.d.deinit(&split.bg.d);
+	free(split.bgVram);
+	free(split.stillVram);
 	memset(&split, 0, sizeof(split));
 	/* (and what the last game set beside it: Pokemon Pinball's tall view leaves the HUD's
 	 * layers on the game (emu_hud_copy, emu_hud_copy_above), and a game started after it in
@@ -2178,6 +2441,70 @@ void emu_hud_copy(Emu* e, bool copy) {
 	splitCopying = copy;
 	for (int i = 0; i < 4; ++i) r->disableBG[i] = !copy && ((split.bgMask >> i) & 1);
 	emu_hide_sprites(e, copy ? NULL : split.objs, copy ? 0 : split.nObjs);
+}
+
+void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !split.installed || gba->video.renderer != split.main) return; /* another core, or no split yet */
+	split.bgCand = layers;
+	bool on = layers != 0;
+	if (on == split.bgOn && (!on || split.bg.outputBuffer == (mColor*) buf)) return;
+	if (split.bgOn) split.bg.d.deinit(&split.bg.d);
+	split.bgOn = false;
+	if (on && !split.bgVram) split.bgVram = malloc(0x18000), split.stillVram = malloc(0x10000);
+	if (on && split.bgVram && split.stillVram) {
+		GBAVideoSoftwareRendererCreate(&split.bg);
+		split.bg.outputBuffer = (mColor*) buf;
+		split.bg.outputBufferStride = GBA_W;
+		struct GBAVideoRenderer* h = &split.bg.d;
+		h->palette = gba->video.palette;
+		h->vram = split.bgVram;
+		memcpy(split.bgVram, gba->video.vram, 0x18000);
+		h->oam = &gba->video.oam;
+		h->cache = NULL;
+		h->init(h);
+		split.bgOn = true;
+	}
+	split.bgAny = false;
+	bg_sync(gba);
+}
+
+bool emu_hud_bg_drawn(void) {
+	return split.bgOn && split.bgAny;
+}
+
+/* a state loaded into the game: its level's scenery is picked afresh as the next frame starts (until then the
+ * picture is the one the last frame drew) */
+static void bg_still_forget(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !split.installed || gba->video.renderer != split.main) return; /* another core (logo, map capture) */
+	split.stillLoaded = true;
+	split.bgDrawn[0] = 0;
+}
+
+int emu_hud_bg_still(void) {
+	return split.stillState == STILL_BLOCK && !split.stillGone ? 1 : split.stillState == STILL_FLAT ? 0 : -1;
+}
+
+void emu_hud_bg_still_hold(bool hold) {
+	split.stillHold = hold;
+}
+
+void emu_hud_bg_still_pick(const StillPick* pick) {
+	static const StillPick none;
+	const StillPick *a = pick ? pick : &none, *b = &split.stillPick;
+	/* (another area's block, as when a state from another level is loaded: not the old area's picture held) */
+	if (a->layers != b->layers || a->w != b->w || a->h != b->h || a->blk != b->blk || a->colourBank != b->colourBank ||
+	    a->colours != b->colours) {
+		split.stillState = STILL_NONE;
+	}
+	split.stillPick = *a;
+}
+
+uint32_t emu_backdrop(void) {
+	if (!split.installed) return 0;
+	if (split.bgOn && split.stillKey) return split.stillBack & 0xFFFFFF;
+	return (uint32_t) ((struct GBAVideoSoftwareRenderer*) split.main)->normalPalette[0] & 0xFFFFFF;
 }
 
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n) {
@@ -2282,6 +2609,11 @@ uint16_t emu_io16(Emu* e, uint32_t offset) {
 	return gba ? gba->memory.io[(offset & 0x3FE) >> 1] : 0;
 }
 
+void emu_io_write16(Emu* e, uint32_t offset, uint16_t value) {
+	struct GBA* gba = gba_of(e);
+	if (gba) GBAIOWrite(gba, offset & 0x3FE, value);
+}
+
 void emu_vram_write(Emu* e, uint32_t off, const void* src, size_t n) {
 	struct GBA* gba = gba_of(e);
 	if (!gba || off >= 0x18000 || n > 0x18000 - off) return;
@@ -2333,6 +2665,28 @@ bool emu_hud_grabbed(void) {
 	return g;
 }
 
+void emu_tidy(Emu* e) {
+	(void) e;
+}
+
+bool emu_idle_step(Emu* e) {
+	(void) e;
+	return false;
+}
+
+int emu_frame_lag(Emu* e) {
+	(void) e;
+	return 0;
+}
+
+int emu_hud_every(void) {
+	return 1;
+}
+
+bool emu_hud_fresh(void) {
+	return true; /* (libmgba draws the HUD picture every frame) */
+}
+
 void emu_frame_aside(Emu* e, uint32_t keys) {
 	static uint32_t asideGrab[GBA_W * GBA_H];
 	unsigned long frames = e->frames;
@@ -2343,6 +2697,15 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	int bandY0 = lastBandY0, bandY1 = lastBandY1;
 	uint16_t normal[4];
 	memcpy(normal, bandNormal, sizeof(normal));
+	/* (emu_hud_bg's still choice, and the picture it holds) */
+	static uint16_t asideVram[0x8000];
+	static uint16_t asideBlk[256], asidePal[256];
+	int still[5] = { split.stillState, split.stillBg, split.stillW, split.stillH, split.stillGone };
+	uint32_t stillBack = split.stillBack, stillKey = split.stillKey;
+	bool bgAny = split.bgAny, stillLoaded = split.stillLoaded, held = split.bgOn && split.stillHold && split.stillKey;
+	memcpy(asideBlk, split.stillBlk, sizeof(asideBlk));
+	memcpy(asidePal, split.stillPal, sizeof(asidePal));
+	if (held) memcpy(asideVram, split.stillVram, sizeof(asideVram));
 	if (grabBuf) split.grabBuf = asideGrab; /* (done here as the next frame will do it, into a buffer of its own) */
 	emu_frame(e, keys);
 	e->frames = frames;
@@ -2352,6 +2715,12 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed;
 	lastBandY0 = bandY0, lastBandY1 = bandY1;
 	memcpy(bandNormal, normal, sizeof(normal));
+	if (held && split.stillKey != stillKey) memcpy(split.stillVram, asideVram, sizeof(asideVram));
+	split.stillState = still[0], split.stillBg = still[1], split.stillW = still[2], split.stillH = still[3], split.stillGone = still[4];
+	split.stillBack = stillBack, split.stillKey = stillKey, split.bgAny = bgAny, split.stillLoaded = stillLoaded;
+	memcpy(split.stillBlk, asideBlk, sizeof(asideBlk));
+	memcpy(split.stillPal, asidePal, sizeof(asidePal));
+	split.bgDrawn[0] = 0; /* (its picture drawn again into the real one) */
 }
 
 /* ---------------------------------------------------------------- cheats */

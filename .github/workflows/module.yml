@@ -65,12 +65,13 @@ jobs:
             !deps/mgba/build-host-pic
             deps/SDL2
             deps/sdl-host
-          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh') }}
+          key: host-deps-${{ runner.os }}-${{ hashFiles('scripts/mgba-options.sh', 'scripts/setup-host.sh', 'third_party/mgba-patches/*') }}
 
       - name: mGBA
         run: |
           . scripts/mgba-options.sh
           [ -d deps/mgba ] || { git clone -q https://github.com/mgba-emu/mgba.git deps/mgba && git -C deps/mgba checkout -q "$MGBA_COMMIT"; }
+          mgba_patch deps/mgba
           cmake -S deps/mgba -B deps/mgba/build-host "${MGBA_OPTS[@]}" > mgba.log 2>&1 || { tail -n 40 mgba.log; exit 1; }
           make -C deps/mgba/build-host -j"$(nproc)" mgba zlibstatic >> mgba.log 2>&1 || { tail -n 40 mgba.log; exit 1; }
 

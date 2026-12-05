@@ -31,6 +31,12 @@ msgstr[0] "已设置 %d 个按键，保存在 GBA DS 即时存档旁的 keys.txt
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "GBA DS 无法使用那个文件夹。请在 RetroArch 里把 Settings > Directory > Save States 设为存储空间里的一个文件夹（不要在 Android/data 里），再在这里选择它。"
 
+msgid "Hold ZR to play faster."
+msgstr "按住 ZR 加快游戏。"
+
+msgid "Not on the 3DS: there's no memory for it."
+msgstr "3DS 上不可用：内存不足。"
+
 msgid "Press Back to finish, keeping the keys set so far"
 msgstr "按返回键结束，保留已设置的按键"
 
@@ -2737,3 +2743,30 @@ msgstr "已允许：RAOfflineProxy 现在可以设置服务器。随时可以在
 
 msgid "Hardcore is off while a RetroAchievements proxy app is used"
 msgstr "使用 RetroAchievements 代理应用时，硬核模式关闭"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
+msgstr "游戏像在 Game Boy Player 上一样运行，为它而做的游戏会震动：Mario & Luigi、Pokémon Pinball: Ruby & Sapphire、Super Mario Advance 4。Mario & Luigi 和 Super Mario Advance 4 还会用它们较暗的 Game Boy Player 颜色。从下次启动游戏时生效。"
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "Game Boy Player 在游戏重新开始时生效。"
+
+msgid "Turn on Dual-Stack Display"
+msgstr "请打开 Dual-Stack Display"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "除非为 GBA DS 打开 Dual-Stack Display，否则 GammaOS 会在第二块屏幕上显示它的 Control Center。请在 GammaOS 里为 GBA DS 打开它，然后重新启动 GBA DS，就能使用两块屏幕。"
+
+msgid "A: OK"
+msgstr "A：确定"
+
+msgid "Faster CPU"
+msgstr "CPU 加速"
+
+msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
+msgstr "适用于在 GBA 上运行缓慢的游戏：让它的 CPU 跑得更快，使游戏像设计时那样流畅。"
+
+msgid "Not available in this game: only games tested with a faster CPU have it"
+msgstr "此游戏不可用：只有用 CPU 加速测试过的游戏才有"
