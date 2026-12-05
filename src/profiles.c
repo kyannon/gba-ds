@@ -13054,6 +13054,35 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
 	},
 	{
+		/* Ottifanten Pinball (Germany BOFD): both tables (Stadt and Küste;
+		 * 425 rows, BG1VOFS 0..265 + 160) over both screens, live (tall.live.carry,
+		 * ringless snap — tile streamer 0x080038F8 fills all 22 visible tile rows
+		 * into VRAM in a single frame). Camera object pointer at 0x0300770C,
+		 * +8 holds 8.8 fixed-point camera Y (BG1VOFS + 80); patching 0x08008EAC
+		 * to b 0x08008ED6 holds camera Y without overwriting it. */
+		.codes = { "BOFD" },
+		.title = "Ottifanten Pinball",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000000, 0xFFFF, 0x1E00, 2 }, /* Mode 0: BG1 + BG2 + BG3 + OBJ */
+				{ 0x0400000A, 0xFFFF, 0x1D83, 2 }, /* BG1CNT: 8bpp 256x256 playfield */
+			},
+			.hudBg = 0, .rows = 425, .hudRow = 160,
+			.live = {
+				.oam = 0x07000000, .view = 0, .viewBg = 1,
+				.carry = {
+					.cam = 8, .camPtr = 0x0300770C, .camShift = 8, .camOff = 80, .wholeScreens = true, .aimAhead = true,
+					.banners = true, /* !TILT!, GAME OVER (OP-8) */
+					/* (its balls and score: four sprites on rows 150-157, two rows above its bottom) */
+					.hudUpFrom = 150, .hudUpTo = 2, .hudUpTiles = { 132, 159 },
+					.patch = { { 0x08008EAC, 0xE013 } }, /* skip camera-follow loop in 0x08008EA6 */
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 720 } }, .layer = 1, .mask = &logoMaskBOFD, .rev = 1 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
