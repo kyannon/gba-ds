@@ -25,6 +25,8 @@ typedef struct {
 	bool ownLogic; /* (carry) this frame's logic is its own: not one it took from the game's state mid-frame */
 	int picRow;   /* the table row on pic's first line */
 	int lateFor;  /* (carry, ringless) frames in a row its first frame ended short of its row */
+	uint32_t pageSum; /* (carry, a bitmap mode) its shown page's sum as taken from the game, and */
+	int pageAt;        /* the game's row then */
 	uint32_t pic[GBA_W * GBA_H];
 	/* (profile tall.live.carry) its camera's row, walked to where it's held;
 	 * what it keeps of its own from its last first frame (carried): its BG
@@ -33,6 +35,12 @@ typedef struct {
 	bool carried;
 	uint64_t seq; /* the run_frame its first frame last ran in */
 	uint8_t* ring;
+	uint8_t* obj; /* (carry objLo-objHi) its own sprite tiles */
+	uint64_t burstSeq; /* (carry refreshAfter) the frame its still ring last took a burst of writes, */
+	int refresh;       /* frames left of its last picture after being taken again for it (walking back: 3), and */
+	int camLast;       /* its camera's row last frame, and */
+	int stillFor;      /* frames it's been there */
+	int refreshRow;    /* the row it was held at when taken again */
 	uint8_t vars[4][32];
 	uint32_t q[64][4]; /* (entries of up to 16 bytes) */
 	int nq;
