@@ -12490,6 +12490,12 @@ static uint32_t gzd_rgb(uint16_t v) {
 	return 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
 }
 
+/* a colour darkened as the game's fade darkens BG0: bright 16 as it is, 0 black (the arena and its tags together, GZD-8) */
+static uint32_t gzd_dim(uint32_t p, int bright) {
+	if (bright >= 16) return p;
+	return 0xFF000000 | (((p >> 16 & 0xFF) * bright / 16) << 16) | (((p >> 8 & 0xFF) * bright / 16) << 8) | ((p & 0xFF) * bright / 16);
+}
+
 /* the results' tags, from the cartridge: two 8x8 tiles side by side each, entry 0 transparent */
 static void gzd_tags_make(Emu* e) {
 	if (gzdTagsMade || !gzdR) return;
@@ -12727,12 +12733,8 @@ static const uint32_t* gzd_live_view(Emu* live, const char* rom) {
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
 	int ox = (GBA_W - m->mw) / 2, oy = GZD_BAND_Y + (GZD_BAND_H - m->mh) / 2;
 	for (int y = 0; y < m->mh; ++y)
-		for (int x = 0; x < m->mw; ++x) {
-			uint32_t p = m->px[y * m->mw + x];
-			if (bright < 16) p = 0xFF000000 | (((p >> 16 & 0xFF) * bright / 16) << 16) | (((p >> 8 & 0xFF) * bright / 16) << 8) | ((p & 0xFF) * bright / 16);
-			out[(oy + y) * GBA_W + ox + x] = p;
-		}
-	/* each monster still in the fight: its tag where it stands */
+		for (int x = 0; x < m->mw; ++x) out[(oy + y) * GBA_W + ox + x] = gzd_dim(m->px[y * m->mw + x], bright);
+	/* each monster still in the fight: its tag where it stands, faded with the arena */
 	for (int k = 0; k < GZD_MON_N; ++k) {
 		uint32_t a = GZD_MON + gzdR->off + k * 0xF8;
 		uint8_t hp = emu_read8(live, a + 2);
@@ -12743,7 +12745,7 @@ static const uint32_t* gzd_live_view(Emu* live, const char* rom) {
 			for (int c = 0; c < 16; ++c) {
 				uint32_t p = gzdTags[k][r * 16 + c];
 				int X = mx - 8 + c, Y = my - 4 + r;
-				if (p && X >= 0 && X < GBA_W && Y >= GZD_BAND_Y && Y < GZD_BAND_Y + GZD_BAND_H) out[Y * GBA_W + X] = p;
+				if (p && X >= 0 && X < GBA_W && Y >= GZD_BAND_Y && Y < GZD_BAND_Y + GZD_BAND_H) out[Y * GBA_W + X] = gzd_dim(p, bright);
 			}
 	}
 	return out;
