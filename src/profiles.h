@@ -244,7 +244,10 @@ typedef struct MapProfile {
 	 * hudBg (the score bar) go to the bottom screen's bottom (from row
 	 * hudRow). */
 	struct {
-		MemProbe on[2];
+		MemProbe on[3];
+		/* frames `on` must fail in a row before the table counts as gone (Hardcore
+		 * Pinball: its in-table flag drops for a frame or two now and then in play) */
+		int onHold;
 		unsigned hudBg;
 		int rows;   /* the table's height */
 		int hudRow; /* the score bar's first row */
@@ -323,11 +326,54 @@ typedef struct MapProfile {
 			 * destination, source, size at qEntries) */
 			struct {
 				uint32_t cam;
+				bool cam32; /* cam is a signed 32-bit word (Pinball Challenge Deluxe's 0x020029C8) */
+				uint32_t camPtr; /* if set, cam is an offset added to *(u32*)camPtr (Ottifanten Pinball's 0x0300770C) */
+				int camShift; /* left-shift applied when writing cam (Ottifanten Pinball's 8.8 fixed point) */
+				bool wholeScreens; /* never slice the game's 160-row view across the middle of both screens */
+				/* the bottom copy aimed at the view's next row by its last move, for a camera
+				 * that moves at a steady speed (Hardcore Pinball, Ottifanten Pinball); one that
+				 * eases in and out (Pac-Man Pinball Advance) overshoots */
+				bool aimAhead;
+				/* the game's picture shows its camera of this many frames before (a page-flipped bitmap:
+				 * Hardcore Pinball, 1; scroll registers written a frame after the camera, then a frame late
+				 * on the screen: The Pinball of the Dead, 2): the view, and the bottom copy's row, are that camera's */
+				int viewLag;
+				/* only sprites with a first tile in this range count as fixed to the screen: Hardcore
+				 * Pinball's words and score, whose paused table's flippers and ball stand still too */
+				int bannerTiles[2];
+				bool bannerAll; /* every sprite in bannerTiles is one of the screen's words, found or not (The Pinball of the Dead's flying letters) */
+				/* the bottom copy aimed gameFrom - 1 rows higher, so its rows under its own score bar (stale tiles)
+				 * fall above the bottom screen; the top copy covers the bottom screen's last rows while the game
+				 * is the top screen; a row no picture has comes from where it was last drawn (Pinball Challenge Deluxe) */
+				bool aimBelowBar;
+				/* the game's sprites from row hudUpFrom down with a first tile in hudUpTiles
+				 * (its HUD at the bottom of its screen) are drawn at the top of the top screen
+				 * from row hudUpTo instead, and left out of the table: Ottifanten Pinball's
+				 * balls and score */
+				int hudUpFrom, hudUpTo;
+				int hudUpTiles[2]; /* the HUD's sprites' first tiles, lowest and highest */
 				int camOff;
 				uint32_t rowsAt;
+				int rowsAlt; /* alternate table height when rowsAltOn matches (Pac-Man Pinball Advance's Haunted Board) */
+				MemProbe rowsAltOn;
 				int top, bottomLess;
 				uint32_t shakeAt;
+				bool shakeByte; /* shakeAt is a signed byte (The Pinball of the Dead's 0x02002355) instead of a half */
 				uint32_t ringLo, ringHi;
+				/* sprite tiles (VRAM offsets) each copy keeps from its own last frame: a game that animates
+				 * sprites by rewriting their tiles poses those near a copy's camera its own way (The Pinball
+				 * of the Dead's zombies, one a frame in turn: taken from the game, they flicked to that pose) */
+				uint32_t objLo, objHi;
+				/* a still copy whose tile ring takes a burst of writes (a fixture the game redraws in its table
+				 * layer and never wipes, its camera's rows streaming in fresh doing that: The Pinball of the
+				 * Dead's head lunging, Movement's sliding box) is taken from the game again this many frames
+				 * after the last one, and streams its rows fresh on its walk back, its last picture kept meanwhile */
+				int refreshAfter;
+				/* with pauseKeep: while a plain probe matches and no live frame has been kept yet (a table's
+				 * first skill shot), the copies' table rows are rewritten from the ROM (row R's size bytes from
+				 * the pointer at baseAt plus R * stride, into ring slot (R + slotOff) % slots) and one frame is
+				 * composed live to keep: The Pinball of the Dead's skill shot alley overwrites ring slots */
+				struct { uint32_t baseAt; int stride, size, slots, slotOff, rows; } restore;
 				struct { uint32_t addr; int n; } vars[4];
 				/* the view's sideways scroll shadows (16-bit): the game's, read
 				 * before its frame, are put into each copy before the frame it
@@ -372,6 +418,17 @@ typedef struct MapProfile {
 				 * copies dimmed alike, not the game's screen on the bottom
 				 * one (PP-11's) */
 				bool keepDim;
+				/* while a plain probe matches (paused), both screens keep the table as the last live frame
+				 * showed it, the HUD split's layers (its pause menu among them) laid over it each frame:
+				 * the copies can't be held while the game's camera code is paused (Pac-Man Pinball Advance) */
+				bool pauseKeep;
+				/* the HUD split's layers are hudAltBg while hudAltOn matches (The Pinball of the Dead's tally
+				 * as a ball ends: its numbers on BG1, the table's layer the rest of the time) */
+				MemProbe hudAltOn;
+				unsigned hudAltBg;
+				/* its sprites fixed to the screen off the HUD (Ottifanten's !TILT!, GAME OVER) laid as PP-10's
+				 * banners, on the top screen as SPP-4's */
+				bool banners;
 				/* while it doesn't match (in the copy, as taken from the
 				 * game), the copy keeps nothing of its own: it starts again
 				 * from the game's tiles (Muppet Pinball Mayhem's table being

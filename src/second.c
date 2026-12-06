@@ -904,6 +904,7 @@ int second_shown(bool* dim) {
 void second_restarted(void) {
 	trace("restarted"); /* (the host reset the game, emu_reset: a replay resets it here) */
 	sec.mapShownIdx = -1; /* back to the logo until the next map */
+	tall_reset(hud.hudPx);
 }
 
 /* The logo changed (it finished extracting, or the player's own or a scraped
