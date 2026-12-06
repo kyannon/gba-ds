@@ -37,6 +37,7 @@ FIXES = {
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
 	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
 	"9167efed": ("mario-golf-advance", "OAM", "RACE"),  # device: the strokes, which the game blinks, blinked on the second screen
+	"00242f6a": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Select course's emblem taken for PAR / PIN
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
 	"3368f45c": ("mother-1-2", "MAC", "RACE"),
