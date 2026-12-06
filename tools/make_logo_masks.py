@@ -712,7 +712,22 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
-         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt))
+         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
+         ("BOFD", bofd))
+
+
+def bofd(a):
+    """Ottifanten Pinball (Germany): the red/yellow Ottifanten Pinball
+    lettering with its black outline (rows 0-54), without the horizontal
+    blue sky gradient (any colour appearing in the left/right edge columns)."""
+    ys = np.mgrid[0:H, 0:W][0]
+    k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    cols = list(range(10)) + list(range(W - 10, W))
+    bg = np.zeros(k.shape, bool)
+    for y in range(55):
+        bg[y] = np.isin(k[y], np.unique(k[max(0, y - 1):min(55, y + 2)][:, cols]))
+    m = ~bg & (ys < 55)
+    return comps(m, 8)
 
 
 def runs(mask):
