@@ -1,0 +1,182 @@
+{
+ "game": "Pinball Challenge Deluxe",
+ "rules": "docs/games/pinball-challenge-deluxe.md",
+ "cases": [
+  {
+   "id": "pcd-eu-title",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-title.ss",
+   "desc": "the title screen: logo on the second screen, no table view",
+   "rules": [
+    "PCD-1",
+    "PCD-4"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "PCD-4",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pcd-eu-ignition-ready",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-ignition-ready.ss",
+   "desc": "Ignition table at the plunger (lower view): copy on top screen with LED DMD bar, game on bottom",
+   "rules": [
+    "PCD-2",
+    "PCD-3"
+   ],
+   "shots": {
+    "lower": 45
+   },
+   "checks": [
+    {
+     "rule": "PCD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PCD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pcd-eu-ignition-play",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-ignition-play.ss",
+   "desc": "Ignition table in the upper view (camY = -16): game on top screen, copy on bottom",
+   "rules": [
+    "PCD-2",
+    "PCD-3"
+   ],
+   "shots": {
+    "upper": 45
+   },
+   "checks": [
+    {
+     "rule": "PCD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PCD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pcd-eu-steel-wheel",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-steel-wheel.ss",
+   "desc": "Steel Wheel table: live view over both screens",
+   "rules": [
+    "PCD-2",
+    "PCD-3"
+   ],
+   "shots": {
+    "live": 45
+   },
+   "checks": [
+    {
+     "rule": "PCD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pcd-eu-party-land",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-party-land.ss",
+   "desc": "Party Land, a 576-row table, the ball at the flippers: the view reaches the table's bottom",
+   "rules": [
+    "PCD-2",
+    "PCD-3"
+   ],
+   "shots": {
+    "bottom": 20
+   },
+   "checks": [
+    {
+     "rule": "PCD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pcd-eu-swapped",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-ignition-ready.ss",
+   "desc": "swapped screens: the table's upper rows still on the top screen",
+   "rules": [
+    "PCD-5"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "shots": {
+    "lower": 45
+   },
+   "checks": [
+    {
+     "rule": "PCD-5",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pcd-eu-not-live",
+   "rom": "APLP",
+   "state": "pinball-challenge-deluxe/eu-ignition-ready.ss",
+   "desc": "pinball_live = 0: the game on one screen, the logo on the other",
+   "rules": [
+    "PCD-6"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "shots": {
+    "plain": 30
+   },
+   "checks": [
+    {
+     "rule": "PCD-6",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pcd-logo-aplp",
+   "kind": "logo",
+   "rom": "APLP",
+   "desc": "APLP logo extraction",
+   "rules": [
+    "GEN-1",
+    "PCD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}
