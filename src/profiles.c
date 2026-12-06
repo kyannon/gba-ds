@@ -15993,11 +15993,14 @@ static const MapProfile profiles[] = {
 		.title = "Mario Golf: Advance Tour",
 		.logoOnly = true,
 		.hud = {
-			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and PAR / PIN, the 32x32
-			 * at 4, 36 (priority 1), which every view of the course has and nothing else does (not the
-			 * hole's fly-over: its Par and yardage are other sprites; not the pause menu) (MGA-2) */
-			.on = { { 0x04000000, 0x1000, 0x1000, 2 } },
-			.onWith = { -32, 28, 12, 44, 0, 1023, 1, 0, 0, 1u << 2 },
+			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and no window (bits 13-15:
+			 * the menus frame their pictures with one, Select course's included; no view of the course
+			 * seen has one), and PAR / PIN, the 32x32 at 4, 36 (priority 1), which every view of the
+			 * course has (not the hole's fly-over: its Par and yardage are other sprites; not the pause
+			 * menu). Select course has a 32x32 of the same priority at 8, 40, its course's emblem: the
+			 * box takes x up to 6 and y 32-38 only (the device, Dec 5, 2026) (MGA-2, MGA-5) */
+			.on = { { 0x04000000, 0xF000, 0x1000, 2 } },
+			.onWith = { -32, 32, 6, 38, 0, 1023, 1, 0, 0, 1u << 2 },
 			.onLost = 20,
 			/* the golfer's head and the strokes, which the game blinks: kept steady (MGA-2) */
 			.hold = { { 200, 30, 239, 54, 30 } },
