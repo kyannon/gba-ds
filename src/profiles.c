@@ -41,6 +41,53 @@ static uint8_t* scratch_state(Emu* s, int slot) {
                      0xDEF7EF, 0xDEF7EF, 0xDEF7EF, 0xDEF7EF, 0x5A5A5A }
 
 #define COUNT(a) (sizeof(a) / sizeof(*(a)))
+
+/* The composers' large pictures (issue #140): blocks of the heap, made (zeroed) the first time
+ * they're wanted and given back when the game ends (profiles_shutdown), not fixed statics. As
+ * statics they were 23 MiB of every program, which the 3DS's installed app couldn't spare;
+ * only one game's are ever in use. BIG(type, name, count) in a function: `name`, a type* to
+ * count of them, NULL with no memory for it (the composer then fails as it would on any
+ * other trouble); BIG2(type, name, n, count): n rows of count; BIG_FILE / BIG_FILE2 at file
+ * scope: nameGet() gives it. What a picture holds is kept, as a static's was, until the game
+ * ends; the caches saying what that is are reset by composers_forget as each game starts. */
+static void* big_get(void** slot, size_t size);
+#define BIG(type, name, count) \
+	static type* name##Big; \
+	type* const name = big_get((void**) &name##Big, sizeof(type) * (size_t) (count))
+#define BIG2(type, name, n, count) \
+	static type (*name##Big)[count]; \
+	type (*const name)[count] = big_get((void**) &name##Big, sizeof(type) * (size_t) (n) * (size_t) (count))
+#define BIG_FILE(type, name, count) \
+	static type* name##Big; \
+	static type* name##Get(void) { return big_get((void**) &name##Big, sizeof(type) * (size_t) (count)); }
+#define BIG_FILE2(type, name, n, count) \
+	static type (*name##Big)[count]; \
+	static type (*name##Get(void))[count] { return big_get((void**) &name##Big, sizeof(type) * (size_t) (n) * (size_t) (count)); }
+/* a GBA picture's bytes, where one of these is copied whole (sizeof gives a pointer's) */
+#define PICTURE_BYTES (GBA_W * GBA_H * sizeof(uint32_t))
+static void** bigSlots[128];
+static int bigN;
+static size_t bigBytes;
+static pthread_mutex_t bigLock = PTHREAD_MUTEX_INITIALIZER;
+static void* big_get(void** slot, size_t size) {
+	void* p = __atomic_load_n(slot, __ATOMIC_ACQUIRE);
+	if (p) return p;
+	pthread_mutex_lock(&bigLock);
+	if (!(p = *slot) && bigN < (int) COUNT(bigSlots) && (p = calloc(1, size))) {
+		bigSlots[bigN++] = slot, bigBytes += size;
+		__atomic_store_n(slot, p, __ATOMIC_RELEASE);
+	}
+	pthread_mutex_unlock(&bigLock);
+	if (!p) fprintf(stderr, "profiles: no memory for a picture of %u KiB (%u KiB of them in use)\n", (unsigned) (size >> 10), (unsigned) (bigBytes >> 10));
+	return p;
+}
+/* every one given back: the game is over and its workers stopped (profiles_shutdown) */
+static void big_free_all(void) {
+	pthread_mutex_lock(&bigLock);
+	for (int i = 0; i < bigN; ++i) free(*bigSlots[i]), __atomic_store_n(bigSlots[i], NULL, __ATOMIC_RELEASE);
+	bigN = 0, bigBytes = 0;
+	pthread_mutex_unlock(&bigLock);
+}
 /* a release's own logo steps in place of its base's (a variant's patch: regions, below) */
 #define SET_LOGO_STEPS(p, steps) do { \
 		_Static_assert(sizeof(steps) <= sizeof((p)->logo.steps), "too many logo steps"); \
@@ -243,7 +290,8 @@ static bool aw_intel_up(Emu* s) {
 /* Runs until `up` holds and the picture stops changing (a few blinking
  * pixels allowed); false if it never does. */
 static bool aw_settle(Emu* s, bool (*up)(Emu*), int limit) {
-	static uint32_t prev[GBA_W * GBA_H];
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false; /* (no memory for it: issue #140) */
 	int stable = 0;
 	bool have = false;
 	for (int f = 0; f < limit; ++f) {
@@ -259,7 +307,7 @@ static bool aw_settle(Emu* s, bool (*up)(Emu*), int limit) {
 			stable = d <= 64 ? stable + 1 : 0;
 			if (stable >= 3) return true;
 		}
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		memcpy(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		have = true;
 	}
 	return false;
@@ -284,12 +332,13 @@ static bool aw_minimap(Emu* s, const void* state, void* tmp, uint32_t* mm, int* 
 	if (!open) return false;
 	aw_run(s, 0, 2);
 	if (!emu_state_save(s, tmp)) return false;
-	static uint32_t none[GBA_W * GBA_H];
+	BIG(uint32_t, none, GBA_W * GBA_H);
+	if (!none) return false; /* (no memory for it: issue #140) */
 	emu_mark_backdrop(s, true); /* (a pixel the backdrop's colour is still the box's) */
 	emu_layers(s, 0);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(none, emu_fb(s), sizeof(none));
+	memcpy(none, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	emu_layers(s, 0x01);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
@@ -350,7 +399,8 @@ static bool aw_cursor_any(Emu* s) {
  * priority-3 ones (the map's buildings); what that leaves empty is AW_BG.
  * bg2: BG2 alone too (the boxes), AW_BG where it has nothing. */
 static void aw_clean(Emu* s, void* tmp, uint32_t* pan, uint32_t* bg2) {
-	static uint32_t none[GBA_W * GBA_H];
+	BIG(uint32_t, none, GBA_W * GBA_H);
+	if (!none) return; /* (no memory for it: issue #140) */
 	int ct = aw_r(s)->cornerTile;
 	/* (palette 1 from the corners' tile on: the corners and the map's
 	 * cursors, its targeting pointer too (Advance Wars: 876-928; Advance
@@ -367,7 +417,7 @@ static void aw_clean(Emu* s, void* tmp, uint32_t* pan, uint32_t* bg2) {
 	emu_layers(s, 0);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(none, emu_fb(s), sizeof(none));
+	memcpy(none, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	if (bg2) {
 		emu_layers(s, 0x04);
 		emu_state_load(s, tmp);
@@ -518,7 +568,8 @@ static int aw_edge_depth(const uint32_t* bg2, int x, int y, int dx, int dy, cons
 
 /* the minimap as last taken (AW-1): w x h (0: none), the units' and
  * army's hash it was taken with, and how many pictures it's been kept for */
-static uint32_t awMini[GBA_W * GBA_H], awMiniKey;
+BIG_FILE(uint32_t, awMini, GBA_W * GBA_H)
+static uint32_t awMiniKey;
 static int awMiniW, awMiniH, awMiniAge;
 
 /* The second screen (AW-1): the unit intel of the unit under the cursor
@@ -526,7 +577,10 @@ static int awMiniW, awMiniH, awMiniAge;
  * the Battle Intel's panel, centred; on AW_BG. */
 static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	const AwRegion* r = aw_r(s);
-	static uint32_t pan[GBA_W * GBA_H], bg2[GBA_W * GBA_H];
+	BIG(uint32_t, pan, GBA_W * GBA_H);
+	BIG(uint32_t, bg2, GBA_W * GBA_H);
+	uint32_t* const awMini = awMiniGet();
+	if (!pan || !bg2 || !awMini) return "out of memory"; /* (no memory for it: issue #140) */
 	bool unitPanel = false;
 	/* weather (rain falling over the menus) out of every picture: the
 	 * menus settle, and it isn't kept in them */
@@ -785,13 +839,14 @@ static bool sn_dark(const uint32_t* fb) {
  * dark ~18 frames, the next slides in, ~47 frames in all); false if it
  * hasn't within max */
 static bool sn_settle(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false; /* (no memory for it: issue #140) */
 	int still = 0;
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
-		still = f && !memcmp(prev, emu_fb(s), sizeof(prev)) && !sn_dark(emu_fb(s)) ? still + 1 : 0;
+		still = f && !memcmp(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H))) && !sn_dark(emu_fb(s)) ? still + 1 : 0;
 		if (still >= 3) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		memcpy(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	return false;
 }
@@ -802,7 +857,8 @@ static bool sn_settle(Emu* s, int max) {
  * failure that doesn't hold the next capture back (SN-6). */
 static const char* sn_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	static uint32_t place[GBA_W * (GBA_H - SN_PLACE_Y)];
-	static uint32_t first[GBA_W * GBA_H];
+	BIG(uint32_t, first, GBA_W * GBA_H);
+	if (!first) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut < SN_PAGES ? *nOut : SN_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a character */
@@ -823,25 +879,26 @@ static const char* sn_compose(Emu* s, const void* state, uint32_t* const* out, i
 	aw_tap(s, K_A, 1);
 	if (!sn_wait(s, 4, 90)) return "the Status didn't open";
 	aw_run(s, 0, 40); /* (past its fade-in) */
-	memcpy(first, emu_fb(s), sizeof(first));
+	memcpy(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	sn_page(first, place, out[0], w, h);
 	/* the next characters: R, until the first is back (one character: R
 	 * changes nothing) */
-	static uint32_t last[GBA_W * GBA_H];
-	memcpy(last, first, sizeof(last));
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return "out of memory"; /* (no memory for it: issue #140) */
+	memcpy(last, first, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	int n = 1;
 	for (int tries = 0; n < max && tries < 3;) {
 		aw_tap(s, K_R, 1);
 		aw_run(s, 0, 30); /* (the page sliding out, the dark between: not drawn) */
 		if (!sn_settle(s, 90)) break;
-		if (!memcmp(first, emu_fb(s), sizeof(first))) break; /* round to the first again */
-		if (!memcmp(last, emu_fb(s), sizeof(last))) {
+		if (!memcmp(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) break; /* round to the first again */
+		if (!memcmp(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) {
 			/* (R not taken yet, just after a page slid in: again; one
 			 * character, R never changes anything) */
 			++tries;
 			continue;
 		}
-		memcpy(last, emu_fb(s), sizeof(last));
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		sn_page(emu_fb(s), place, out[n], w, h);
 		++n, tries = 0;
 	}
@@ -903,7 +960,8 @@ static void sn2_cover(uint32_t* page, int w, const uint32_t* clean, int x0, int 
 }
 
 static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t last[GBA_W * GBA_H];
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut < SN_PAGES ? *nOut : SN_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a character */
@@ -921,19 +979,19 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	if (!sn2_status(s)) return "the Status didn't open";
 	if (!sn_settle(s, 120)) return "the Status didn't settle";
 	int cw = w < GBA_W ? w : GBA_W;
-	memcpy(last, emu_fb(s), sizeof(last));
+	memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &last[y * GBA_W], (size_t) cw * 4);
 	int n = 1;
 	for (int tries = 0; n < max && tries < 3;) {
 		aw_tap(s, K_R, 1);
 		aw_run(s, 0, 10);
 		if (!sn_settle(s, 120)) break;
-		if (!memcmp(last, emu_fb(s), sizeof(last))) {
+		if (!memcmp(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) {
 			/* (R not taken yet, or the last character) */
 			++tries;
 			continue;
 		}
-		memcpy(last, emu_fb(s), sizeof(last));
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[n][y * w], &last[y * GBA_W], (size_t) cw * 4);
 		++n, tries = 0;
 	}
@@ -941,9 +999,11 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	if (n > 1 && w == GBA_W && h >= GBA_H) {
 		/* the icons covered on every page, from copies of the first and the
 		 * last as taken (rows GBA_W apart, as the profile's crop is) */
-		static uint32_t firstC[GBA_W * GBA_H], lastC[GBA_W * GBA_H];
-		memcpy(firstC, out[0], sizeof(firstC));
-		memcpy(lastC, out[n - 1], sizeof(lastC));
+		BIG(uint32_t, firstC, GBA_W * GBA_H);
+		BIG(uint32_t, lastC, GBA_W * GBA_H);
+		if (!firstC || !lastC) return "out of memory"; /* (no memory for it: issue #140) */
+		memcpy(firstC, out[0], (sizeof(uint32_t) * (GBA_W * GBA_H)));
+		memcpy(lastC, out[n - 1], (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		for (int i = 0; i < n; ++i) {
 			if (i > 0) sn2_cover(out[i], w, firstC, 0, 12, 1);         /* (L: all but the first) */
 			if (i < n - 1) sn2_cover(out[i], w, lastC, 226, 238, -1);  /* (R: all but the last) */
@@ -1143,17 +1203,18 @@ static bool ft_bg0(Emu* s, uint16_t cnt) {
 
 /* FT-9's background: the Status screen's angled checkerboard (BG0 alone),
  * from the first Status the hidden copy opens; the same in every battle. */
-static uint32_t ftChecker[GBA_W * GBA_H];
+BIG_FILE(uint32_t, ftChecker, GBA_W * GBA_H)
 static bool ftCheckerOk;
 static void ft_take_checker(Emu* s) {
-	if (ftCheckerOk) return;
+	uint32_t* const ftChecker = ftCheckerGet();
+	if (ftCheckerOk || !ftChecker) return;
 	void* t = malloc(emu_state_size(s));
 	if (!t) return;
 	if (emu_state_save(s, t)) {
 		emu_layers(s, 0x01);
 		emu_state_load(s, t);
 		emu_frame(s, 0);
-		memcpy(ftChecker, emu_fb(s), sizeof(ftChecker));
+		memcpy(ftChecker, emu_fb(s), PICTURE_BYTES);
 		int other = 0;
 		for (int i = 1; i < GBA_W * GBA_H; ++i) other += ftChecker[i] != ftChecker[0];
 		ftCheckerOk = other > GBA_W * GBA_H / 8; /* (a pattern, not a blank) */
@@ -1224,17 +1285,19 @@ static bool ft_status(Emu* s, const void* state, uint32_t page[2][GBA_W * GBA_H]
 /* (bg3 given: out gets BG2 alone and bg3 BG3 alone, over the same box) */
 static bool ft_cut(Emu* s, void* tmp, uint32_t* out, uint32_t* bg3, int* ow, int* oh, int minW, int maxW, int minH, int maxH) {
 	if (!emu_state_save(s, tmp)) return false;
-	static uint32_t none[GBA_W * GBA_H], only3[GBA_W * GBA_H];
+	BIG(uint32_t, none, GBA_W * GBA_H);
+	BIG(uint32_t, only3, GBA_W * GBA_H);
+	if (!none || !only3) return false; /* (no memory for it: issue #140) */
 	emu_mark_backdrop(s, true);
 	emu_layers(s, 0);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
-	memcpy(none, emu_fb(s), sizeof(none));
+	memcpy(none, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	if (bg3) {
 		emu_layers(s, 0x08);
 		emu_state_load(s, tmp);
 		emu_frame(s, 0);
-		memcpy(only3, emu_fb(s), sizeof(only3));
+		memcpy(only3, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	emu_layers(s, bg3 ? 0x04 : 0x0C);
 	emu_state_load(s, tmp);
@@ -1342,10 +1405,11 @@ static void ft_put(uint32_t* o, int w, int h, const uint32_t* src, int sw, int s
 /* the Status screen's checkerboard as a background (FT-9, FT-14), dark
  * grey before there's one */
 static void ft_backdrop(uint32_t* o, int w, int h) {
+	const uint32_t* const ftChecker = ftCheckerOk ? ftCheckerGet() : NULL;
 	for (int y = 0; y < h; ++y) {
 		for (int x = 0; x < w; ++x) {
 			int cx = x - (w - GBA_W) / 2, cy = y - (h - GBA_H) / 2;
-			o[y * w + x] = ftCheckerOk && cx >= 0 && cy >= 0 && cx < GBA_W && cy < GBA_H ? ftChecker[cy * GBA_W + cx] | 0xFF000000 : SCREEN_GREY;
+			o[y * w + x] = ftChecker && cx >= 0 && cy >= 0 && cx < GBA_W && cy < GBA_H ? ftChecker[cy * GBA_W + cx] | 0xFF000000 : SCREEN_GREY;
 		}
 	}
 }
@@ -1379,10 +1443,13 @@ static bool ft_party_checker(Emu* s) {
  * sprites), centred on dark grey; taken again when the clan's somewhere new (or the Laws are
  * open in the game), else the last one again; only with the cursor on the
  * clan or between places (elsewhere it shows another day's laws). */
-static uint32_t ftLaws[GBA_W * GBA_H];
+BIG_FILE(uint32_t, ftLaws, GBA_W * GBA_H)
 static int ftLawsW, ftLawsH;
 static uint32_t ftLawsAt; /* the location it was taken at + 1; 0 none */
 static const char* ft_world_laws(Emu* s, uint32_t* const* out, int w, int h) {
+	uint32_t* const ftLaws = ftLawsGet();
+	BIG(uint32_t, cut, GBA_W * GBA_H);
+	if (!ftLaws || !cut) return "out of memory"; /* (no memory for it: issue #140) */
 	uint32_t at = emu_read8(s, FT_LOC_(s)) + 1u;
 	/* (a place's menu opening on arrival passes through 4 and 6: let it
 	 * finish) */
@@ -1419,7 +1486,6 @@ static const char* ft_world_laws(Emu* s, uint32_t* const* out, int w, int h) {
 		if (emu_cancelled(s)) return "called off";
 		void* tmp = malloc(emu_state_size(s));
 		if (!tmp) return "out of memory";
-		static uint32_t cut[GBA_W * GBA_H];
 		int cw, ch;
 		bool ok = ft_cut(s, tmp, cut, NULL, &cw, &ch, 150, GBA_W, 100, GBA_H);
 		free(tmp);
@@ -1580,7 +1646,8 @@ static bool ft_turn_layout(uint32_t* o, int w, int h, const uint32_t* lb2, const
 }
 
 /* the turn order and the Laws as last taken: BG2, BG3, w x h */
-static uint32_t ftWin[2][GBA_W * GBA_H], ftWin3[2][GBA_W * GBA_H];
+BIG_FILE2(uint32_t, ftWin, 2, GBA_W * GBA_H)
+BIG_FILE2(uint32_t, ftWin3, 2, GBA_W * GBA_H)
 static int ftWw[2], ftWh[2];
 /* the active unit whose turn the turn order was last checked for, and
  * whether it's been taken in that turn (FT-13) */
@@ -1589,9 +1656,10 @@ static bool ftTurnTaken;
 static unsigned ftTurnN; /* (turns noticed since the world map, for GBADS_DEBUG) */
 /* FT-9's screen from the turn order and the Laws as last taken */
 static void ft_draw_turn(uint32_t* o, int w, int h) {
-	uint32_t (*win)[GBA_W * GBA_H] = ftWin, (*win3)[GBA_W * GBA_H] = ftWin3;
+	uint32_t (*win)[GBA_W * GBA_H] = ftWinGet(), (*win3)[GBA_W * GBA_H] = ftWin3Get();
 	int *ww = ftWw, *wh = ftWh;
 	for (int i = 0; i < w * h; ++i) o[i] = SCREEN_GREY;
+	if (!win || !win3) return; /* (no memory for them: issue #140) */
 	if (ww[0] && ft_turn_layout(o, w, h, win[0], win3[0], ww[0], wh[0], ww[1] ? win[1] : NULL, ww[1] ? win3[1] : NULL, ww[1], ww[1] ? wh[1] : 0)) return;
 	/* (else as before: the Laws above the list, its last rows off the
 	 * bottom) */
@@ -1610,12 +1678,14 @@ static void ft_draw_turn(uint32_t* o, int w, int h) {
 /* the Status as last taken (its 2 pages, or none: ftPages 0), the cursor's
  * key it was taken with and how many pictures it's been kept for; the
  * Party screen's tries for the checkerboard (FT-14) */
-static uint32_t ftPage[2][GBA_W * GBA_H];
+BIG_FILE2(uint32_t, ftPage, 2, GBA_W * GBA_H)
 static int ftPages, ftAge, ftPartyTries;
 static uint32_t ftKey;
 
 static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	uint32_t (*win)[GBA_W * GBA_H] = ftWin, (*win3)[GBA_W * GBA_H] = ftWin3;
+	uint32_t (*win)[GBA_W * GBA_H] = ftWinGet(), (*win3)[GBA_W * GBA_H] = ftWin3Get();
+	uint32_t (*const ftPage)[GBA_W * GBA_H] = ftPageGet();
+	if (!win || !win3 || !ftPage) return "out of memory"; /* (issue #140) */
 	int *ww = ftWw, *wh = ftWh;
 	int max = *nOut;
 	*nOut = 1;
@@ -1670,10 +1740,14 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 	 * with the cursor where it was; that's when its Status shows) */
 	k = (k ^ emu_read8(s, FT_JP30(s, FT_UI))) * 16777619u;
 	bool again = k != ftKey || ++ftAge >= 4 || (!ftPages && !ww[0]) || !ftTurnTaken;
+	BIG2(uint32_t, np, 2, GBA_W * GBA_H);
+	BIG2(uint32_t, nw, 2, GBA_W * GBA_H);
+	BIG2(uint32_t, nw3, 2, GBA_W * GBA_H);
+	BIG2(uint32_t, scratch, 2, GBA_W * GBA_H);
+	if (!np || !nw || !nw3 || !scratch) return "out of memory"; /* (no memory for them: issue #140) */
 	void* tmp = malloc(emu_state_size(s));
 	if (!tmp) return "out of memory";
 	if (again) {
-		static uint32_t np[2][GBA_W * GBA_H], nw[2][GBA_W * GBA_H], nw3[2][GBA_W * GBA_H];
 		/* a unit under the cursor: its Status (FT-8); else the turn order
 		 * and the Laws (FT-9, FT-12); kept only if the capture wasn't
 		 * called off on the way (the cursor moved on) */
@@ -1695,7 +1769,6 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 				aw_tap(s, K_A, 1);
 				aw_run(s, 0, 30);
 				void* at = malloc(emu_state_size(s));
-				static uint32_t scratch[2][GBA_W * GBA_H];
 				if (at && emu_state_save(s, at)) ft_status(s, at, scratch);
 				free(at);
 			}
@@ -1711,7 +1784,7 @@ static const char* ft_compose(Emu* s, const void* state, uint32_t* const* out, i
 			free(tmp);
 			return "nothing opened";
 		}
-		if (st) memcpy(ftPage, np, sizeof(ftPage)), ftPages = 2;
+		if (st) memcpy(ftPage, np, 2 * PICTURE_BYTES), ftPages = 2;
 		else ftPages = 0;
 		if (!st || turn) {
 			if (ok[0] && !ftTurnTaken && getenv("GBADS_DEBUG")) fprintf(stderr, "ft turn %u (unit %04x): turn order taken\n", ftTurnN, (unsigned) (ftTurnRec & 0xFFFF));
@@ -1927,7 +2000,9 @@ static uint32_t fePageKey;
 static int fePageN, feLastChapter = -1;
 
 static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[FE_PAGES][GBA_W * GBA_H], fresh[FE_PAGES][GBA_W * GBA_H];
+	BIG2(uint32_t, page, FE_PAGES, GBA_W * GBA_H);
+	BIG2(uint32_t, fresh, FE_PAGES, GBA_W * GBA_H);
+	if (!page || !fresh) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut;
 	fe_region(s);
 	*nOut = 1;
@@ -2200,14 +2275,15 @@ static bool dbz2_line(uint32_t c) {
 	return r > 150 && g > 60 && b < 100; /* (orange, yellow) */
 }
 static const char* dbz2_status_prompts(Emu* s, uint32_t* out, int w, int h) {
-	static uint32_t noBg1[GBA_W * GBA_H];
+	BIG(uint32_t, noBg1, GBA_W * GBA_H);
+	if (!noBg1) return "out of memory"; /* (no memory for it: issue #140) */
 	uint8_t* st = scratch_state(s, SCRATCH_DBZ2);
 	if (!st) return "no memory";
 	if (!emu_state_save(s, st)) return "state save failed";
 	emu_layers(s, 0x0C);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	memcpy(noBg1, emu_fb(s), sizeof(noBg1));
+	memcpy(noBg1, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	emu_layers(s, 0x08);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
@@ -2402,7 +2478,8 @@ static bool ml_wait(Emu* s, int v, int max) {
  * opening and the brothers' turn pause for 2 or 3 frames at a time, and a
  * sparkle blinks (66 pixels) every 4 */
 static bool ml_settle(Emu* s, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false; /* (no memory for it: issue #140) */
 	int still = 0;
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
@@ -2410,7 +2487,7 @@ static bool ml_settle(Emu* s, int max) {
 		for (int i = 0; i < GBA_W * GBA_H && d <= 200; ++i) d += prev[i] != emu_fb(s)[i];
 		still = f && d <= 200 ? still + 1 : 0;
 		if (still >= 8) return true;
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		memcpy(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	return false;
 }
@@ -2469,11 +2546,12 @@ static void ml_no_prompts(Emu* s, uint32_t* out, int w, int h) {
 	/* the page without BG2, the same frame on: BG2's whole map blank for a
 	 * frame (tile 0 is empty), then back (emu_layers doesn't reach the
 	 * app's renderer) */
-	static uint32_t bare[GBA_W * GBA_H];
+	BIG(uint32_t, bare, GBA_W * GBA_H);
+	if (!bare) return; /* (no memory for it: issue #140) */
 	static uint16_t saved[32 * 32];
 	for (int i = 0; i < 32 * 32; ++i) saved[i] = emu_read16(s, map + i * 2), emu_write16(s, map + i * 2, 0);
 	emu_frame(s, 0);
-	memcpy(bare, emu_fb(s), sizeof(bare));
+	memcpy(bare, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int i = 0; i < 32 * 32; ++i) emu_write16(s, map + i * 2, saved[i]);
 	/* the glass's colours, from its left edge (dark, -, highlight, light,
 	 * medium; b a step in from row 52's) */
@@ -2521,13 +2599,14 @@ static const char* ml_compose(Emu* s, const void* state, uint32_t* const* out, i
 		return NULL;
 	}
 	/* Luigi in front: R (the portrait turns round), until the page changes */
-	static uint32_t first[GBA_W * GBA_H];
-	memcpy(first, emu_fb(s), sizeof(first));
+	BIG(uint32_t, first, GBA_W * GBA_H);
+	if (!first) return "out of memory"; /* (no memory for it: issue #140) */
+	memcpy(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int tries = 0; tries < 3; ++tries) {
 		aw_tap(s, K_R, 1);
 		aw_run(s, 0, 20); /* (the turn: 12 frames) */
 		if (!ml_settle(s, 150) || !ml_bros_info(s)) break;
-		if (memcmp(first, emu_fb(s), sizeof(first))) {
+		if (memcmp(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) {
 			ml_page(emu_fb(s), out[0], w, h);
 			ml_no_prompts(s, out[0], w, h);
 			return NULL;
@@ -2596,14 +2675,15 @@ static const char* khc_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * wait's start, so the last picture (one buffer for every game: captures run
  * one at a time) is compared only after this wait has written it. */
 static bool held_still(Emu* s, bool up, int* still, int frames) {
-	static uint32_t prev[GBA_W * GBA_H];
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false; /* (no memory for it: issue #140) */
 	if (!up) {
 		*still = 0;
 		return false;
 	}
-	*still = *still && !memcmp(prev, emu_fb(s), sizeof(prev)) ? *still + 1 : 1;
+	*still = *still && !memcmp(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H))) ? *still + 1 : 1;
 	if (*still >= frames) return true;
-	memcpy(prev, emu_fb(s), sizeof(prev));
+	memcpy(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	return false;
 }
 /* A card's page up and unchanged for 3 frames: its fade-in done. */
@@ -3323,13 +3403,14 @@ static uint32_t dmk_virt(Emu* e, uint32_t addr) {
 /* runs frames until Card Details is up and has held still for 3 (its
  * fade-in done); false if the screen stays as it was (nothing opened) */
 static bool dmk_wait_view(Emu* s, int max) {
-	static uint32_t first[GBA_W * GBA_H];
+	BIG(uint32_t, first, GBA_W * GBA_H);
+	if (!first) return false; /* (no memory for it: issue #140) */
 	int still = 0;
 	bool moved = false;
-	memcpy(first, emu_fb(s), sizeof(first));
+	memcpy(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		if (!moved && f == 24 && !memcmp(first, emu_fb(s), sizeof(first))) return false;
+		if (!moved && f == 24 && !memcmp(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) return false;
 		bool up = dmk_view(s);
 		moved |= up;
 		if (card_held(s, up, &still)) return true;
@@ -3771,7 +3852,8 @@ static bool hm_farm_up(Emu* s) {
  * whole shrunk (area average) into the 240x160 box with black round it. No sprites (its arrows, the heads). */
 #define HM_FARM_MAX 1024
 static const char* hm_farm(Emu* s, uint32_t* out, int w, int h) {
-	static uint32_t canvas[HM_FARM_MAX * HM_FARM_MAX];
+	BIG(uint32_t, canvas, HM_FARM_MAX * HM_FARM_MAX);
+	if (!canvas) return "out of memory"; /* (no memory for it: issue #140) */
 	if (emu_io16(s, 0x4C) != 0 || !(emu_io16(s, 0x00) & 0x0F00) || hm_map_up(s) || hm_farm_up(s)) return "map button did nothing";
 	const SpriteRule all[1] = { { -512, -256, 511, 255, 0, 1023, -1, 0, 0, 0 } };
 	emu_hide_sprites(s, all, 1);
@@ -4054,9 +4136,11 @@ static void gs_no_prompt_box(uint32_t* px, int w) {
  * pages ran on to the most there can be; another member's differs by
  * thousands). Golden Sun's and The Lost Age's, by their own tests; `hide`:
  * sprites left out once the Status is up (or NULL). */
-static uint32_t gsPage[GS_PAGES][GBA_W * GBA_H];
+BIG_FILE2(uint32_t, gsPage, GS_PAGES, GBA_W * GBA_H)
 static const char* gs_status_pages(Emu* s, bool (*walking)(Emu*), bool (*menu)(Emu*), bool (*status)(Emu*),
                                    const SpriteRule* hide, int max, int* nOut) {
+	uint32_t (*const gsPage)[GBA_W * GBA_H] = gsPageGet();
+	if (!gsPage) return "out of memory"; /* (issue #140) */
 	for (int i = 0; i < 4 && !walking(s); ++i) {
 		aw_run(s, K_B, 8);
 		gs_wait(s, walking, 60);
@@ -4119,6 +4203,7 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
 	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, NULL, max, nOut);
 	if (err) return err;
+	uint32_t (*const gsPage)[GBA_W * GBA_H] = gsPageGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		gs_no_prompt_box(out[k], w);
@@ -4268,6 +4353,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	}
 	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, &gs2Arrows, max, nOut); /* (GS2-1) */
 	if (err) return err;
+	uint32_t (*const gsPage)[GBA_W * GBA_H] = gsPageGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 		gs_no_prompt_box(out[k], w);
@@ -4507,7 +4593,9 @@ static bool to_field_back(Emu* s, const void* state, int extra) {
  * the Losing Condition); in Training, which has none, it's the supply
  * list: the logo. */
 static const char* to_aims(Emu* s, const void* state, int extra, uint32_t* page, int* nOut) {
-	static uint32_t win[GBA_W * GBA_H], lose[GBA_W * GBA_H];
+	BIG(uint32_t, win, GBA_W * GBA_H);
+	BIG(uint32_t, lose, GBA_W * GBA_H);
+	if (!win || !lose) return "out of memory"; /* (no memory for it: issue #140) */
 	int rw[2][4], rl[2][4];
 	bool aims = false, supply = false;
 	if (!to_field_back(s, state, extra)) return "state load failed";
@@ -4705,7 +4793,8 @@ static const char* to_compose(Emu* s, const void* state, uint32_t* const* out, i
 	return err;
 }
 static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t page[TO_PAGES][GBA_W * GBA_H];
+	BIG2(uint32_t, page, TO_PAGES, GBA_W * GBA_H);
+	if (!page) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut < TO_PAGES ? *nOut : TO_PAGES;
 	*nOut = 1;
 	*step = 150; /* 2.5 seconds a page */
@@ -5455,7 +5544,8 @@ static int mmbnSettledFor, mmbnEarly;
 /* the live game's map of its area on the net, at a third of its size around its
  * camera (MMBN-6); a new area's map made beside the game */
 static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
-	static uint32_t out[GBA_W * GBA_H];
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL; /* (no memory for it: issue #140) */
 	const MmbnNet* N = mmbn_net(live); /* (mmbnN, the worker's, set as it starts) */
 	uint8_t st = emu_read8(live, N->state);
 	uint16_t area = emu_read16(live, N->area);
@@ -5629,7 +5719,7 @@ static uint8_t* mmbnDescJob;
 static size_t mmbnDescJobSize;
 static Emu mmbnDescEmu;
 static bool mmbnDescEmuOpen;
-static uint32_t mmbnDescPx[GBA_W * GBA_H]; /* the worker's picture, read once it's published */
+BIG_FILE(uint32_t, mmbnDescPx, GBA_W * GBA_H) /* the worker's picture, read once it's published */
 static char mmbnDescRom[1024];
 static char mmbnDescOpened[1024]; /* the ROM the copy has open */
 
@@ -5645,8 +5735,12 @@ static void* mmbn_desc_worker(void* arg) {
 	const MmbnDesc* D = mmbnD;
 	Emu* e = &mmbnDescEmu;
 	const char* why = NULL;
-	static uint8_t tmp[0x80000];
-	static uint32_t full[GBA_W * GBA_H], part[GBA_W * GBA_H], bgs[GBA_W * GBA_H];
+	BIG(uint8_t, tmp, 0x80000);
+	BIG(uint32_t, full, GBA_W * GBA_H);
+	BIG(uint32_t, part, GBA_W * GBA_H);
+	BIG(uint32_t, bgs, GBA_W * GBA_H);
+	uint32_t* const mmbnDescPx = mmbnDescPxGet();
+	if ((!tmp || !full || !part || !bgs || !mmbnDescPx) && (why = "no memory")) goto out; /* (issue #140) */
 	if (mmbnDescEmuOpen && strcmp(mmbnDescOpened, mmbnDescRom)) emu_close(e), mmbnDescEmuOpen = false; /* (another game) */
 	if (!mmbnDescEmuOpen) mmbnDescEmuOpen = emu_open(e, mmbnDescRom, NULL, false);
 	if (!mmbnDescEmuOpen && (why = "the ROM didn't open")) goto out;
@@ -5661,21 +5755,21 @@ static void* mmbn_desc_worker(void* arg) {
 	}
 	for (int f = 0; f < (D->whole ? 3 : 10); ++f) emu_frame_blind(e, 0); /* (its box drawn, its text printed) */
 	if (work_stopping(&mmbnDescWork) && (why = "called off")) goto out;
-	if ((emu_state_size(e) > sizeof(tmp) || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
+	if ((emu_state_size(e) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
 	/* (the layers take effect as the display registers are loaded) */
 	if (!D->whole) {
 		emu_state_load(e, tmp);
 		emu_frame(e, 0);
-		memcpy(full, emu_fb(e), sizeof(full));
+		memcpy(full, emu_fb(e), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		emu_layers(e, 0x0F); /* the backgrounds alone: under a sprite arrow, the box */
 		emu_state_load(e, tmp);
 		emu_frame(e, 0);
-		memcpy(bgs, emu_fb(e), sizeof(bgs));
+		memcpy(bgs, emu_fb(e), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	emu_layers(e, D->whole ? 0x08 : 0x01); /* the custom screen (BG3), or the box (BG0) */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
-	memcpy(part, emu_fb(e), sizeof(part));
+	memcpy(part, emu_fb(e), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	emu_layers(e, 0x00); /* the backdrop alone */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
@@ -5741,13 +5835,15 @@ static int mmbnDescWait;
 
 /* the chip's description while choosing chips (the games' rule 7); NULL otherwise */
 static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc* D) {
-	static uint32_t out[GBA_W * GBA_H];
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	const uint32_t* const mmbnDescPx = mmbnDescPxGet();
+	if (!out || !mmbnDescPx) return NULL; /* (no memory for them: issue #140) */
 	bool up = mmbn_desc_up(live, D);
 	/* a finished job: its picture taken */
 	int ws = work_state(&mmbnDescWork);
 	if (ws != WORK_IDLE && ws != WORK_BUSY) {
 		if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
-		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, sizeof(out)), mmbnDescHave = true, mmbnDescTries = 0;
+		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, PICTURE_BYTES), mmbnDescHave = true, mmbnDescTries = 0;
 		else if (ws == WORK_FAILED) ++mmbnDescTries, mmbnDescWait = 30;
 		work_reset(&mmbnDescWork);
 	}
@@ -5782,7 +5878,7 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 			if (emu_sync_work() || pthread_create(&mmbnDescThread, NULL, mmbn_desc_worker, NULL))
 				mmbnDescThread = 0, mmbn_desc_worker(NULL);
 			if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_READY) {
-				memcpy(out, mmbnDescPx, sizeof(out)), mmbnDescHave = true, mmbnDescTries = 0;
+				memcpy(out, mmbnDescPx, PICTURE_BYTES), mmbnDescHave = true, mmbnDescTries = 0;
 				work_reset(&mmbnDescWork);
 			} else if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_FAILED) {
 				++mmbnDescTries, mmbnDescWait = 30;
@@ -5830,8 +5926,9 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	emu_layers(s, 0x01);
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
-	static uint32_t money[32 * GBA_W];
-	memcpy(money, emu_fb(s), sizeof(money));
+	BIG(uint32_t, money, 32 * GBA_W);
+	if (!money) return "out of memory"; /* (no memory for it: issue #140) */
+	memcpy(money, emu_fb(s), (sizeof(uint32_t) * (32 * GBA_W)));
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	if (emu_cancelled(s)) return "called off";
@@ -5849,8 +5946,9 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	if (!som_probes(s, mmbnPanel, 8, 8, 8)) return "not the MegaMan screen";
 	/* the panel, then the cursor arrow (BG2, left of the armor and the
 	 * stats) from a frame drawn without BG2 there: the panel's grid (BG1) */
-	static uint32_t panel[MMBN_PANEL_ROWS * GBA_W];
-	memcpy(panel, emu_fb(s), sizeof(panel));
+	BIG(uint32_t, panel, MMBN_PANEL_ROWS * GBA_W);
+	if (!panel) return "out of memory"; /* (no memory for it: issue #140) */
+	memcpy(panel, emu_fb(s), (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
 	if (!emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x1B);
 	emu_state_load(s, tmp);
@@ -5882,7 +5980,7 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 		const uint32_t* m = &money[(MMBN_MONEY_Y + r) * GBA_W];
 		for (int x = 0; x < GBA_W; ++x) o[x] = x < MMBN_MONEY_X || m[x] == light ? head : m[x];
 	}
-	memcpy(&out[(y0 + MMBN_EDGE + MMBN_MONEY_H) * GBA_W], panel, sizeof(panel));
+	memcpy(&out[(y0 + MMBN_EDGE + MMBN_MONEY_H) * GBA_W], panel, (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
 	return NULL;
 }
 
@@ -5972,9 +6070,10 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	 * twice, 8 frames apart, the one with more of the lights' dark green
 	 * kept; then the cursor (a sprite, by the rows) from a frame drawn
 	 * without sprites there (MegaMan's are left of it) */
-	static uint32_t panel[MMBN_PANEL_ROWS * GBA_W];
+	BIG(uint32_t, panel, MMBN_PANEL_ROWS * GBA_W);
+	if (!panel) return "out of memory"; /* (no memory for it: issue #140) */
 	uint8_t* tmp2 = compose_state(s, 1);
-	memcpy(panel, emu_fb(s), sizeof(panel));
+	memcpy(panel, emu_fb(s), (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
 	if (!emu_state_save(s, tmp)) return "state save failed";
 	int dark[2] = { 0, 0 };
 	for (int i = 0; i < MMBN_PANEL_ROWS * GBA_W; ++i) dark[0] += (panel[i] & 0xFFFFFF) == MMBN2_LIGHT;
@@ -5982,7 +6081,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	if (emu_cancelled(s)) return "called off";
 	for (int i = 0; i < MMBN_PANEL_ROWS * GBA_W; ++i) dark[1] += (emu_fb(s)[i] & 0xFFFFFF) == MMBN2_LIGHT;
 	if (dark[1] > dark[0] && mmbn2_megaman_up(s) && som_probes(s, mmbn2Panel, 8, 8, 8)) {
-		memcpy(panel, emu_fb(s), sizeof(panel));
+		memcpy(panel, emu_fb(s), (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
 		if (!tmp2 || !emu_state_save(s, tmp2)) return "state save failed";
 		memcpy(tmp, tmp2, emu_state_size(s));
 	}
@@ -6020,7 +6119,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 		const uint32_t* m = &box[(MMBN2_MONEY_Y + r) * GBA_W];
 		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = x < MMBN2_BOX_X || m[x] == light ? head : m[x];
 	}
-	memcpy(&out[y * GBA_W], panel, sizeof(panel));
+	memcpy(&out[y * GBA_W], panel, (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
 	return NULL;
 }
 
@@ -6109,8 +6208,9 @@ static const char* mmbn3_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the window without the NAVIGATOR box (BG3) or sprites, then MegaMan
 	 * (sprites, under BG2's style name) from a frame with sprites, left of
 	 * the MEGA BUSTER box and above the NAVIGATOR box */
-	static uint8_t tmp[0x80000];
-	if (emu_state_size(s) > sizeof(tmp) || !emu_state_save(s, tmp)) return "state save failed";
+	BIG(uint8_t, tmp, 0x80000);
+	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
+	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
@@ -6474,7 +6574,8 @@ static int mmbn4SettledFor, mmbn4Early;
 
 /* the live game's map of its area on the net (MMBN4-6), as mmbn_live_view */
 static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
-	static uint32_t out[GBA_W * GBA_H];
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL; /* (no memory for it: issue #140) */
 	uint8_t st = emu_read8(live, MMBN4_MODE);
 	uint16_t area = mmbn4_area(live);
 	if ((st != 4 && st != 0x1C) || (area & 0xFF) < 0x80) return NULL;
@@ -6560,8 +6661,9 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 		if (som_probes(s, mmbn4Boxes, 8, 8, 8)) break;
 	}
 	if (!som_probes(s, mmbn4Boxes, 8, 8, 8)) return "no money box";
-	static uint32_t menu[GBA_W * GBA_H];
-	memcpy(menu, emu_fb(s), sizeof(menu));
+	BIG(uint32_t, menu, GBA_W * GBA_H);
+	if (!menu) return "out of memory"; /* (no memory for it: issue #140) */
+	memcpy(menu, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int i = 0; i < 10 && emu_read8(s, MMBN4_SMENU + 4) != 3; ++i)
 		mmbn_tap(s, emu_read8(s, MMBN4_SMENU + 4) < 3 ? K_DOWN : K_UP);
 	if (emu_read8(s, MMBN4_SMENU + 4) != 3) return "MegaMan not reached in the menu";
@@ -6581,8 +6683,9 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the screen without its message box (BG3) or sprites, then its top
 	 * with the sprites (the layers take effect as the display registers
 	 * are loaded) */
-	static uint8_t tmp[0x80000];
-	if (emu_state_size(s) > sizeof(tmp) || !emu_state_save(s, tmp)) return "state save failed";
+	BIG(uint8_t, tmp, 0x80000);
+	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
+	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
@@ -6852,14 +6955,17 @@ static const char* sm3_status_page(Emu* s, uint32_t* out, int w, int h) {
 	/* (the whole picture from the frame as the game runs on: drawn again
 	 * from a loaded state, its sprites can be missing, depending on the
 	 * moment) */
-	static uint32_t bg3[GBA_W * GBA_H], whole[GBA_W * GBA_H], moved[GBA_W * GBA_H];
+	BIG(uint32_t, bg3, GBA_W * GBA_H);
+	BIG(uint32_t, whole, GBA_W * GBA_H);
+	BIG(uint32_t, moved, GBA_W * GBA_H);
+	if (!bg3 || !whole || !moved) return "out of memory"; /* (no memory for it: issue #140) */
 	emu_frame(s, 0);
-	memcpy(whole, emu_fb(s), sizeof(whole));
+	memcpy(whole, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	uint16_t cc = emu_read16(s, SM3_CURSOR_PAL);
 	emu_layers(s, 0x08);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	memcpy(bg3, emu_fb(s), sizeof(bg3));
+	memcpy(bg3, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	emu_layers(s, 0x1F);
 	uint32_t r = cc & 31, g = (cc >> 5) & 31, b = (cc >> 10) & 31;
 	uint32_t rgb = ((r << 3 | r >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (b << 3 | b >> 2);
@@ -6905,7 +7011,7 @@ static const char* sm3_status_page(Emu* s, uint32_t* out, int w, int h) {
 		emu_layers(s, 0x08);
 		emu_state_load(s, st2);
 		emu_frame(s, 0);
-		memcpy(moved, emu_fb(s), sizeof(moved));
+		memcpy(moved, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		emu_layers(s, 0x1F);
 		free(st2);
 		/* where it went: the other slot whose ring differs (its colour
@@ -6970,15 +7076,17 @@ static const char* sm3_status_page(Emu* s, uint32_t* out, int w, int h) {
  * without the 5 seconds of turning cards (sm3Have, reset by
  * composers_forget: another release's page differs). */
 static uint8_t sm3LastKey[SM3_SCORES_LEN + 1];
-static uint32_t sm3LastPage[GBA_W * GBA_H];
+BIG_FILE(uint32_t, sm3LastPage, GBA_W * GBA_H)
 static bool sm3Have;
 static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
+	uint32_t* const sm3LastPage = sm3LastPageGet();
+	if (!sm3LastPage) return "out of memory"; /* (issue #140) */
 	uint8_t key[SM3_SCORES_LEN + 1];
 	key[0] = emu_read8(s, SM3_WORLD);
 	for (int i = 0; i < SM3_SCORES_LEN; ++i) key[i + 1] = emu_read8(s, SM3_SCORES + i);
 	bool cw = w == GBA_W && h == GBA_H;
 	if (sm3Have && cw && !memcmp(key, sm3LastKey, sizeof(key))) {
-		memcpy(out, sm3LastPage, sizeof(sm3LastPage));
+		memcpy(out, sm3LastPage, PICTURE_BYTES);
 		return NULL;
 	}
 	if (!sm3_bar(emu_fb(s))) {
@@ -7030,7 +7138,7 @@ static const char* sm3_score_page(Emu* s, uint32_t* out, int w, int h) {
 		}
 	}
 	if (cw && !emu_cancelled(s)) {
-		memcpy(sm3LastPage, out, sizeof(sm3LastPage));
+		memcpy(sm3LastPage, out, PICTURE_BYTES);
 		memcpy(sm3LastKey, key, sizeof(key));
 		sm3Have = true;
 	}
@@ -7184,15 +7292,16 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	/* each card from the picture with it chosen (ER-2): DOWN to the next,
 	 * until DOWN changes nothing (fewer in the party: the empty slot stays
 	 * as drawn) */
-	static uint32_t last[GBA_W * GBA_H];
-	memcpy(last, emu_fb(s), sizeof(last));
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return "out of memory"; /* (no memory for it: issue #140) */
+	memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	er_put(emu_fb(s), out, w, h, 0, GBA_H);
 	for (int k = 1; k * ER_CARD < GBA_H; ++k) {
 		er_press(s, K_DOWN);
 		if (!er_settle(s, 12, 60)) return "the Party screen didn't settle";
 		if (!er_on(s, ER_PARTY)) return "the Party screen closed";
-		if (!memcmp(last, emu_fb(s), sizeof(last))) break;
-		memcpy(last, emu_fb(s), sizeof(last));
+		if (!memcmp(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) break;
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		er_put(emu_fb(s), out, w, h, k * ER_CARD, (k + 1) * ER_CARD);
 	}
 	if (emu_cancelled(s)) return "called off";
@@ -7283,7 +7392,8 @@ static const SpriteRule nbcCursor[1] = { { 0, 8, 24, 30, 0, 1023, -1, 1u << 1, 0
 /* frames until the screen (`disp` in the display's layers, the play
  * scene faded out) has held still for `need`; false if not within max */
 static bool nbc_settle(Emu* s, unsigned disp, int need, int max) {
-	static uint32_t prev[GBA_W * GBA_H];
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false; /* (no memory for it: issue #140) */
 	int still = 0;
 	for (int f = 0; f < max; ++f) {
 		emu_frame(s, 0);
@@ -7484,13 +7594,14 @@ static void m3_no_help(uint32_t* px, int w) {
  * view (GEN-14); reset by composers_forget */
 static volatile bool m3HasMap;
 /* the pages MOTHER 3's and MOTHER's composers take (one game at a time) */
-static uint32_t m3Page[M3_PAGES][GBA_W * GBA_H];
+BIG_FILE2(uint32_t, m3Page, M3_PAGES, GBA_W * GBA_H)
 static bool m3_alt_here(Emu* live) {
 	(void) live;
 	return m3HasMap;
 }
 static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	uint32_t (*page)[GBA_W * GBA_H] = m3Page;
+	uint32_t (*page)[GBA_W * GBA_H] = m3PageGet();
+	if (!page) return "out of memory"; /* (issue #140) */
 	int max = *nOut < M3_PAGES ? *nOut : M3_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a party member (M3-3) */
@@ -7740,7 +7851,8 @@ static bool m1_still(Emu* s, int n) {
 }
 
 static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	uint32_t (*page)[GBA_W * GBA_H] = m3Page; /* (MOTHER 3's: M1_PAGES fits) */
+	uint32_t (*page)[GBA_W * GBA_H] = m3PageGet(); /* (MOTHER 3's: M1_PAGES fits) */
+	if (!page) return "out of memory"; /* (issue #140) */
 	int max = *nOut < M1_PAGES ? *nOut : M1_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a party member (M12-5) */
@@ -7917,7 +8029,7 @@ static const SpriteRule ffEnlHide[] = { { -64, -64, 511, 255, 0, 1023, -1, 0, 0,
 /* the party kept for battles (FF-12), and which party it is: the
  * composer's own (in the web player it runs apart from the game, so the
  * live side never looks at these) */
-static uint32_t ffParty[GBA_W * GBA_H];
+BIG_FILE(uint32_t, ffParty, GBA_W * GBA_H)
 static bool ffPartyOk;
 static uint32_t ffPartyId;
 static int ffWorldCaptures;
@@ -8024,28 +8136,30 @@ static bool ff_menu_up(Emu* s, int game) {
 /* runs until the picture has been still for 3 looks 4 frames apart (at most
  * n frames); false if it never was */
 static bool ff_settle(Emu* s, int n) {
-	static uint32_t last[GBA_W * GBA_H];
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return false; /* (no memory for it: issue #140) */
 	int still = 0;
-	memset(last, 0, sizeof(last));
+	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
-		still = !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
-		memcpy(last, emu_fb(s), sizeof(last));
+		still = !memcmp(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H))) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	return still >= 3;
 }
 
 /* as ff_settle, looking only right of the map's parchment */
 static bool ff_settle_right(Emu* s, int n) {
-	static uint32_t last[GBA_W * GBA_H];
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return false; /* (no memory for it: issue #140) */
 	int still = 0;
-	memset(last, 0, sizeof(last));
+	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
 		bool same = true;
 		for (int y = 0; y < GBA_H && same; ++y) same = !memcmp(&last[y * GBA_W + FF_MAP_W], &emu_fb(s)[y * GBA_W + FF_MAP_W], (GBA_W - FF_MAP_W) * 4);
 		still = same ? still + 1 : 0;
-		memcpy(last, emu_fb(s), sizeof(last));
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	return still >= 3;
 }
@@ -8131,14 +8245,17 @@ static uint32_t ff_party_id(Emu* s, int game) {
 /* the party kept for battles from START's menu, up: its top rows without
  * BG1 (the command window), the party window under it (FF-12) */
 static bool ff_keep_party(Emu* s, int game) {
-	static uint32_t keep[GBA_W * GBA_H], bg0[GBA_W * GBA_H];
+	BIG(uint32_t, keep, GBA_W * GBA_H);
+	BIG(uint32_t, bg0, GBA_W * GBA_H);
+	uint32_t* const ffParty = ffPartyGet();
+	if (!keep || !bg0 || !ffParty) return false; /* (no memory for them: issue #140) */
 	uint8_t* tmp = ff_tmp(s);
 	if (!tmp || !emu_state_save(s, tmp)) return false;
-	memcpy(keep, emu_fb(s), sizeof(keep));
+	memcpy(keep, emu_fb(s), PICTURE_BYTES);
 	ff_draw_layers(s, tmp, 0x11, bg0);
 	memcpy(keep, bg0, (game == 2 ? FF2_CMD_ROWS : FF_CMD_ROWS) * GBA_W * sizeof(uint32_t));
 	if (emu_cancelled(s)) return false;
-	memcpy(ffParty, keep, sizeof(ffParty));
+	memcpy(ffParty, keep, PICTURE_BYTES);
 	ffPartyId = ff_party_id(s, game);
 	ffPartyOk = true;
 	return true;
@@ -8200,7 +8317,8 @@ static int ff_mark_tile(Emu* s, int x, int y) {
 /* the Enlarged Map up on the hidden copy (either game): BG2 reaches right
  * of the Full Map's parchment (the Full Map leaves it empty there) */
 static bool ff_enlarged(Emu* s, int game, const uint8_t* tmp) {
-	static uint32_t bg2[GBA_W * GBA_H];
+	BIG(uint32_t, bg2, GBA_W * GBA_H);
+	if (!bg2) return false; /* (no memory for it: issue #140) */
 	ff_draw_layers(s, tmp, 0x04, bg2);
 	int differ = 0;
 	/* (Final Fantasy II's Full Map isn't on BG2 at all, and Japan's
@@ -8282,7 +8400,9 @@ static void ff_snap(Emu* s, int game, uint8_t* tmp, const uint32_t* bare, bool f
 /* the world map: the Enlarged Map over the whole screen, the party's
  * marker in the middle (FF-4, FF-11); the map is up and settled */
 static const char* ff_world(Emu* s, int game, uint32_t* out, int w, int h) {
-	static uint32_t bare[GBA_W * GBA_H], pic[GBA_W * GBA_H];
+	BIG(uint32_t, bare, GBA_W * GBA_H);
+	BIG(uint32_t, pic, GBA_W * GBA_H);
+	if (!bare || !pic) return "out of memory"; /* (no memory for it: issue #140) */
 	uint8_t* tmp = ff_tmp(s);
 	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	/* the Enlarged Map (the game opens whichever was used last) */
@@ -8328,7 +8448,8 @@ static const char* ff_world(Emu* s, int game, uint32_t* out, int w, int h) {
 	int gx, gy;
 	ff_gaps(bare, &gx, &gy);
 	if (found && (gx < GBA_W || gy > 0)) {
-		static uint32_t more[GBA_W * GBA_H];
+		BIG(uint32_t, more, GBA_W * GBA_H);
+		if (!more) return "out of memory"; /* (no memory for it: issue #140) */
 		static bool done[GBA_W * GBA_H];
 		for (int y = 0; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) done[y * GBA_W + x] = x < gx && y >= gy;
@@ -8373,6 +8494,8 @@ static const char* ff_world(Emu* s, int game, uint32_t* out, int w, int h) {
 static bool ffMapShown;
 static const char* ff_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ffMapShown = false;
+	const uint32_t* const ffParty = ffPartyGet();
+	if (!ffParty) return "out of memory"; /* (issue #140) */
 	emu_hide_sprites(s, NULL, 0);
 	emu_layers(s, 0x1F);
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -8438,7 +8561,7 @@ static const char* ff_compose(Emu* s, const void* state, uint32_t* out, int w, i
 static const char* ff_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = ff_compose(s, state, out[0], w, h);
-	if (!err && ffMapShown && ffPartyOk) views_put(out[1], w, h, ffParty), *n = 2;
+	if (!err && ffMapShown && ffPartyOk) views_put(out[1], w, h, ffPartyGet()), *n = 2; /* (ffPartyOk: it's there) */
 	return err;
 }
 
@@ -8561,7 +8684,8 @@ static const char* ff4_map(Emu* s, uint32_t* pic) {
 	if (!ff_probes(s, ff4MapUp, COUNT(ff4MapUp))) return "the map closed";
 	uint8_t* tmp = ff_tmp(s);
 	if (!tmp || !emu_state_save(s, tmp)) return "called off";
-	static uint32_t lay[GBA_W * GBA_H];
+	BIG(uint32_t, lay, GBA_W * GBA_H);
+	if (!lay) return "out of memory"; /* (no memory for it: issue #140) */
 	ff_draw_layers(s, tmp, 0x14, lay);
 	if (emu_cancelled(s)) return "called off";
 	for (int y = 0; y < 128; ++y) memcpy(&pic[y * 128], &lay[(y + FF4_MAP_Y) * GBA_W], 128 * sizeof(uint32_t));
@@ -8569,14 +8693,16 @@ static const char* ff4_map(Emu* s, uint32_t* pic) {
 }
 
 /* the party screen last taken: shown in a battle (FF4-4) */
-static uint32_t ff4Party[GBA_W * GBA_H];
+BIG_FILE(uint32_t, ff4Party, GBA_W * GBA_H)
 static bool ff4HaveParty;
 
 /* the pictures (GEN-14, HELD views): the world map first when the overworld
  * gives it (FF4-8), the party screen (FF4-3) beside it for the toggle; else
  * the party screen alone */
 static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
-	static uint32_t pic[GBA_W * GBA_H];
+	BIG(uint32_t, pic, GBA_W * GBA_H);
+	uint32_t* const ff4Party = ff4PartyGet();
+	if (!pic || !ff4Party) return "out of memory"; /* (no memory for them: issue #140) */
 	*step = 1;
 	emu_hide_sprites(s, NULL, 0);
 	emu_layers(s, 0x1F);
@@ -8597,7 +8723,7 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 	if (!tmp || !emu_state_save(s, tmp)) return "called off";
 	ff_draw_layers(s, tmp, 0x11, pic);
 	if (emu_cancelled(s)) return "called off";
-	memcpy(ff4Party, pic, sizeof(ff4Party));
+	memcpy(ff4Party, pic, PICTURE_BYTES);
 	ff4HaveParty = true;
 	/* on the overworld, the map instead (FF4-8), from this same menu */
 	static uint32_t map[128 * 128];
@@ -8662,8 +8788,8 @@ static const int ffvMenu[][3] = { { 152, 10, 0xFFFFFF }, { 153, 10, 0xCECECE }, 
                                   { 1, 80, 0xCECECE }, { 2, 80, 0x212121 } };
 /* the hand cursor: tiles 900 and up */
 static const SpriteRule ffvHand = { -16, -16, 255, 255, 900, 1023, -1, 0, 0, 0 };
-static uint32_t ffvParty[GBA_W * GBA_H];
-static uint32_t ffvMap[GBA_W * GBA_H];
+BIG_FILE(uint32_t, ffvParty, GBA_W * GBA_H)
+BIG_FILE(uint32_t, ffvMap, GBA_W * GBA_H)
 static unsigned ffvTakes;
 static bool ffvPartyOk;
 static uint32_t ffvPartyId;
@@ -8737,6 +8863,8 @@ static uint8_t ffv_screen(Emu* s) { return emu_read8(s, ffv_r(s)->screen); }
  * top edge carried across from the left, its right edge straight down, and
  * the screen's own gradient inside (no frame between the party and the right) */
 static void ffv_party_take(Emu* s) {
+	uint32_t* const ffvParty = ffvPartyGet();
+	if (!ffvParty) return; /* (no memory for it: issue #140) */
 	for (int y = 0; y < GBA_H; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t c = emu_fb(s)[y * GBA_W + x];
@@ -8755,6 +8883,9 @@ static void ffv_party_take(Emu* s) {
 static bool ffvMapShown;
 static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ffvMapShown = false;
+	const uint32_t* const ffvParty = ffvPartyGet();
+	uint32_t* const ffvMap = ffvMapGet();
+	if (!ffvParty || !ffvMap) return "out of memory"; /* (issue #140) */
 	emu_hide_sprites(s, NULL, 0);
 	emu_layers(s, 0x1F);
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -8809,7 +8940,7 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 static const char* ffv_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = ffv_compose(s, state, out[0], w, h);
-	if (!err && ffvMapShown && ffvPartyOk) views_put(out[1], w, h, ffvParty), *n = 2; /* (HELD view: the party kept for battles) */
+	if (!err && ffvMapShown && ffvPartyOk) views_put(out[1], w, h, ffvPartyGet()), *n = 2; /* (HELD view: the party kept for battles) */
 	return err;
 }
 
@@ -8854,7 +8985,7 @@ static const SpriteRule ff6MenuHand = { 136, -16, 200, 100, 0, 1023, -1, 0, 0, 0
 	{ FF6_MM_X, FF6_MM_Y, FF6_MM_X + 48, FF6_MM_Y + 48, 512, 591, 3, 1u << 5, 0, 1u << 1 }, \
 	{ FF6_MM_X, FF6_MM_Y, FF6_MM_X + 48, FF6_MM_Y + 48, 768, 783, 0, 1u << 5, 0, 1u << 1 }
 /* the party kept for battles (FF6-7), the composer's own */
-static uint32_t ff6Party[GBA_W * GBA_H];
+BIG_FILE(uint32_t, ff6Party, GBA_W * GBA_H)
 static bool ff6PartyOk;
 static uint32_t ff6PartyId;
 static int ff6WorldTakes;
@@ -8931,6 +9062,8 @@ static bool ff6_world(Emu* s) {
 /* the party kept for battles, taken on the hidden copy from the live state:
  * START's menu without its command list (FF6-4, FF6-7) */
 static const char* ff6_party_take(Emu* s, const void* state) {
+	uint32_t* const ff6Party = ff6PartyGet();
+	if (!ff6Party) return "out of memory"; /* (issue #140) */
 	emu_hide_sprites(s, NULL, 0);
 	emu_layers(s, 0x1F);
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -9008,6 +9141,8 @@ static const char* ff6_minimap_take(Emu* s, const void* state, uint32_t* out, in
 static bool ff6MapShown;
 static const char* ff6_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ff6MapShown = false;
+	const uint32_t* const ff6Party = ff6PartyGet();
+	if (!ff6Party) return "out of memory"; /* (issue #140) */
 	emu_hide_sprites(s, NULL, 0);
 	emu_layers(s, 0x1F);
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -9045,7 +9180,7 @@ static const char* ff6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 static const char* ff6_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = ff6_compose(s, state, out[0], w, h);
-	if (!err && ff6MapShown && ff6PartyOk) views_put(out[1], w, h, ff6Party), *n = 2; /* (HELD view: the party kept for battles) */
+	if (!err && ff6MapShown && ff6PartyOk) views_put(out[1], w, h, ff6PartyGet()), *n = 2; /* (HELD view: the party kept for battles) */
 	return err;
 }
 
@@ -9429,7 +9564,8 @@ static void bgd_compose(const BgdMap* m, int camx, int camy, const uint32_t* x, 
 /* the area's map, at a quarter of its size around the hero, a red X where he
  * is (BGD-10, BGD-11); a new area's map made beside the game */
 static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
-	static uint32_t out[GBA_W * GBA_H];
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL; /* (no memory for it: issue #140) */
 	BgdMap* m = &bgdMap;
 	/* the title (BGD-5; the map kept for when its area comes back), GAME
 	 * OVER (BGD-9): the logo */
@@ -9954,7 +10090,8 @@ static void pk_tap(Emu* s, uint32_t key) {
 static void pk_keep(Emu* s, uint32_t* to) { memcpy(to, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t)); }
 /* START pressed on the hidden copy, the menu up, its cursor on the first entry */
 static const char* pk_menu_try(Emu* s, const PkFam* f) {
-	static uint32_t before[GBA_W * GBA_H];
+	BIG(uint32_t, before, GBA_W * GBA_H);
+	if (!before) return "out of memory"; /* (no memory for it: issue #140) */
 	/* the player's START menu already up (its panel's white): B puts it away */
 	if (pk_white(s) >= 1200) {
 		pk_tap(s, K_B);
@@ -10723,13 +10860,14 @@ static bool rs_wait_vt(const RsRelease* r, Emu* s, uint32_t vt, int n) {
 /* up to n frames until the picture has held still for 3 frames (a screen
  * fades in over a few) */
 static bool rs_settle(Emu* s, int n) {
-	static uint32_t prev[GBA_W * GBA_H];
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false; /* (no memory for it: issue #140) */
 	int still = 0;
 	emu_frame(s, 0);
 	for (int f = 0; f < n && still < 3; ++f) {
-		memcpy(prev, emu_fb(s), sizeof(prev));
+		memcpy(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 		emu_frame(s, 0);
-		still = memcmp(prev, emu_fb(s), sizeof(prev)) ? 0 : still + 1;
+		still = memcmp(prev, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H))) ? 0 : still + 1;
 	}
 	return still >= 3;
 }
@@ -11143,15 +11281,16 @@ static bool bof_party_up(Emu* s) {
  * on the screen asked for (the map, or the party overview) and not black (the
  * map fades out and in again as it opens); false if it never was */
 static bool bof_settled(Emu* s, bool map, int n) {
-	static uint32_t last[GBA_W * GBA_H];
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return false; /* (no memory for it: issue #140) */
 	int still = 0;
-	memset(last, 0, sizeof(last));
+	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
 		bool up = map ? emu_io16(s, 0x00) == BOF_DISP_MAP : bof_party_up(s);
-		still = up && !memcmp(last, emu_fb(s), sizeof(last)) && bof_bright(s) ? still + 1 : 0;
-		memcpy(last, emu_fb(s), sizeof(last));
+		still = up && !memcmp(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H))) && bof_bright(s) ? still + 1 : 0;
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	return still >= 3;
 }
@@ -11321,16 +11460,17 @@ static bool bof2_party_up(Emu* s) {
  * and not black (the menu fades in); false if it never was */
 static bool bof2_settled(Emu* s, int n) {
 	/* only the party window is compared: the icon above the command list moves */
-	static uint32_t last[GBA_W * GBA_H];
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return false; /* (no memory for it: issue #140) */
 	int still = 0;
-	memset(last, 0, sizeof(last));
+	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
 		bool same = true;
 		for (int y = 0; y < GBA_H && same; ++y) same = !memcmp(last + y * GBA_W + BOF2_PARTY_X, emu_fb(s) + y * GBA_W + BOF2_PARTY_X, (GBA_W - BOF2_PARTY_X) * sizeof(uint32_t));
 		still = bof2_party_up(s) && same && bof_bright(s) ? still + 1 : 0;
-		memcpy(last, emu_fb(s), sizeof(last));
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	return still >= 3;
 }
@@ -11359,7 +11499,8 @@ static int bof2_dark(const uint32_t* fb) {
 /* the map once faded in, with the marker at its largest over a cycle (BOF2-3): into out
  * (w by h, the game's 240 by 160); false if it never faded in */
 static bool bof2_map_take(Emu* s, uint32_t* out, int w, int h) {
-	static uint32_t best[GBA_W * GBA_H];
+	BIG(uint32_t, best, GBA_W * GBA_H);
+	if (!best) return false; /* (no memory for it: issue #140) */
 	uint32_t corner = 0;
 	int still = 0;
 	for (int f = 0; f < 300 && still < 3; f += 4) {
@@ -11374,7 +11515,7 @@ static bool bof2_map_take(Emu* s, uint32_t* out, int w, int h) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s) || !bof2_map_up(s)) return false;
 		int d = bof2_dark(emu_fb(s));
-		if (d > bestDark) bestDark = d, memcpy(best, emu_fb(s), sizeof(best));
+		if (d > bestDark) bestDark = d, memcpy(best, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	for (int y = 0; y < h; ++y) {
 		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? best[y * GBA_W + x] : 0xFF000000;
@@ -11843,20 +11984,21 @@ static bool cbj_box(const uint32_t* fb, int r0, int c0, int r1, int c1, int extr
 /* Waits for a Status window (CBJ_PLAYER / CBJ_MACHINE) and takes it, held still, BG1 alone;
  * the money box from the same picture when money isn't NULL */
 static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_t* money, int mb[4]) {
-	static uint32_t last[GBA_W * GBA_H];
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return "out of memory"; /* (no memory for it: issue #140) */
 	int f = 0;
 	while (f < 90 && cbj_screen(s) != which) aw_run(s, 0, 2), f += 2;
 	if (emu_cancelled(s)) return "called off";
 	if (cbj_screen(s) != which) return which == CBJ_PLAYER ? "the Player window didn't open" : "the Machine window didn't open";
 	bool still = false;
-	memset(last, 0, sizeof(last));
+	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	for (f = 0; f < 60 && !still; f += 4) {
 		aw_run(s, 0, 3);
 		cbj_bg1(s);
 		if (emu_cancelled(s)) return "called off";
 		/* (the windows' rows: G-COM's message types out below them) */
 		still = !memcmp(last, emu_fb(s), 104 * GBA_W * sizeof(uint32_t));
-		memcpy(last, emu_fb(s), sizeof(last));
+		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	}
 	if (!still || cbj_screen(s) != which) return "the window didn't settle";
 	/* the window: from its top-left corner to its top-right one (row 0) and its bottom-left one
@@ -11865,7 +12007,7 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 	while (c1 < 29 && cbj_tile(s, 0, c1) != 0x111) ++c1;
 	while (r1 < 19 && cbj_tile(s, r1, 1) != 0x113) ++r1;
 	if (!cbj_box(last, 0, 1, r1, c1, 0, wb)) return "no window";
-	memcpy(win, last, sizeof(last));
+	memcpy(win, last, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	if (!money) return NULL;
 	/* the money box: its top-left corner right of the window's middle, below it */
 	mb[2] = -1;
@@ -11879,7 +12021,7 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 			break;
 		}
 	}
-	if (mb[2] >= 0) memcpy(money, last, sizeof(last));
+	if (mb[2] >= 0) memcpy(money, last, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	return NULL;
 }
 
@@ -11905,7 +12047,10 @@ static void cbj_page(uint32_t* out, int w, int h, const uint32_t* win, const int
 }
 
 static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	static uint32_t player[GBA_W * GBA_H], machine[GBA_W * GBA_H], money[GBA_W * GBA_H];
+	BIG(uint32_t, player, GBA_W * GBA_H);
+	BIG(uint32_t, machine, GBA_W * GBA_H);
+	BIG(uint32_t, money, GBA_W * GBA_H);
+	if (!player || !machine || !money) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut;
 	*nOut = 0;
 	*step = CBJ_PAGE_STEP;
@@ -12150,6 +12295,8 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	placing = true;
 }
 
+static void gta_forget(void);
+static void composers_forget(void);
 void profiles_shutdown(void) {
 	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&bgdWork), work_stop(&mmbnDescWork);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
@@ -12181,6 +12328,10 @@ void profiles_shutdown(void) {
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	/* Baldur's Gate's settle count and its X, read from the cartridge again */
 	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
+	/* the composers' pictures given back (issue #140), and what said what they held */
+	gta_forget();
+	big_free_all();
+	composers_forget();
 }
 
 /* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
@@ -12235,18 +12386,26 @@ static uint32_t gta_virt(Emu* e, uint32_t addr) {
  * once the fade-in has ended (BLDCNT 0). Checked: mostly blue and near-black. Every colour halved.
  * The picture never changes, so it's kept (per game code) and later captures reuse it without
  * running the copy. */
-static uint32_t gtaBack[GBA_W * GBA_H];
+BIG_FILE(uint32_t, gtaBack, GBA_W * GBA_H)
 static char gtaBackCode[4];
 static bool gtaBackOk;
 static pthread_mutex_t gtaBackLock = PTHREAD_MUTEX_INITIALIZER;
+/* (as the game ends: its picture is given back with the others) */
+static void gta_forget(void) {
+	pthread_mutex_lock(&gtaBackLock);
+	gtaBackOk = false;
+	pthread_mutex_unlock(&gtaBackLock);
+}
 
 static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (w != GBA_W || h != GBA_H) return "wrong size";
+	uint32_t* const gtaBack = gtaBackGet();
+	if (!gtaBack) return "out of memory"; /* (issue #140) */
 	char code[4];
 	for (int i = 0; i < 4; ++i) code[i] = (char) emu_read8(s, 0x080000AC + i);
 	pthread_mutex_lock(&gtaBackLock);
 	bool have = gtaBackOk && !memcmp(code, gtaBackCode, 4);
-	if (have) memcpy(out, gtaBack, sizeof(gtaBack));
+	if (have) memcpy(out, gtaBack, PICTURE_BYTES);
 	pthread_mutex_unlock(&gtaBackLock);
 	if (have) return NULL;
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -12292,7 +12451,7 @@ static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		return "not the pause menu's city";
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = (fb[i] & 0xFF000000) | (fb[i] >> 1 & 0x7F7F7F);
 	pthread_mutex_lock(&gtaBackLock);
-	memcpy(gtaBack, out, sizeof(gtaBack));
+	memcpy(gtaBack, out, PICTURE_BYTES);
 	memcpy(gtaBackCode, code, 4);
 	gtaBackOk = true;
 	pthread_mutex_unlock(&gtaBackLock);

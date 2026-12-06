@@ -35,6 +35,14 @@ u32 __stacksize__ = 512 * 1024;
  * linear memory: it gets 12 MiB, and the heap the rest, as far as the
  * heap's address range goes. */
 #define LINEAR_WANTED (12u << 20) /* (6.5 MiB of it in use in a game, 2026-11-12) */
+/* Issue #140: linear memory is given its LINEAR_WANTED before the heap (an
+ * even split of a small budget once asked for more linear memory, which has
+ * to be one piece, than there was), and a refused request is tried again
+ * smaller before giving up. */
+#define HEAP_STEP (2u << 20)
+#define HEAP_LEAST (8u << 20)
+#define LINEAR_LEAST (8u << 20)
+static u32 heapRemaining, heapTries; /* (for the start's log line) */
 extern char* fake_heap_start;
 extern char* fake_heap_end;
 u32 __ctru_heap;
@@ -53,9 +61,13 @@ void __system_allocateHeaps(void) {
 	svcCloseHandle(limit);
 	u32 remaining = (u32) (most - now) & ~0xFFFu;
 	u32 area = OS_HEAP_AREA_END - OS_HEAP_AREA_BEGIN;
-	u32 heap = remaining > 3 * LINEAR_WANTED ? remaining - LINEAR_WANTED : remaining / 2;
+	/* linear first, LINEAR_WANTED (less only on a very small budget: a third of it,
+	 * LINEAR_LEAST at least), and the heap the rest, as far as the heap's address
+	 * range goes */
+	u32 linear = remaining / 3 < LINEAR_WANTED ? (remaining / 3) & ~0xFFFu : LINEAR_WANTED;
+	if (linear < LINEAR_LEAST) linear = LINEAR_LEAST;
+	u32 heap = remaining > linear + HEAP_LEAST ? remaining - linear : HEAP_LEAST;
 	if (heap > area) heap = area;
-	u32 linear = remaining - heap;
 	/* An emulator gives the 124 MiB a New 3DS's own software gets; the console
 	 * gives homebrew 64 MiB (heap 41568 KiB, 2026-11-12). The same here, so
 	 * that what is tested is what the console has. */
@@ -65,12 +77,26 @@ void __system_allocateHeaps(void) {
 #else
 	if (isEmulator() && heap > (41568u << 10)) heap = (41568u << 10) + (16u << 20) - LINEAR_WANTED, linear = LINEAR_WANTED;
 #endif
+	heapRemaining = remaining;
+	/* refused: the heap HEAP_STEP smaller each time (the linear block too, when the heap
+	 * can't go lower), until both fit or neither can go lower */
+	for (;;) {
+		u32 addr = 0;
+		if (R_SUCCEEDED(svcControlMemory(&addr, OS_HEAP_AREA_BEGIN, 0, heap, MEMOP_ALLOC, MEMPERM_READ | MEMPERM_WRITE))) {
+			u32 lin = 0;
+			if (R_SUCCEEDED(svcControlMemory(&lin, 0, 0, linear, MEMOP_ALLOC_LINEAR, MEMPERM_READ | MEMPERM_WRITE))) {
+				__ctru_heap = addr, __ctru_linear_heap = lin;
+				break;
+			}
+			svcControlMemory(&addr, OS_HEAP_AREA_BEGIN, 0, heap, MEMOP_FREE, 0);
+		}
+		++heapTries;
+		if (heap >= HEAP_LEAST + HEAP_STEP) heap -= HEAP_STEP;
+		else if (linear >= LINEAR_LEAST + HEAP_STEP) linear -= HEAP_STEP;
+		else svcBreak(USERBREAK_PANIC);
+	}
 	__ctru_heap_size = heap;
 	__ctru_linear_heap_size = linear;
-	if (R_FAILED(svcControlMemory(&__ctru_heap, OS_HEAP_AREA_BEGIN, 0, __ctru_heap_size, MEMOP_ALLOC, MEMPERM_READ | MEMPERM_WRITE)))
-		svcBreak(USERBREAK_PANIC);
-	if (R_FAILED(svcControlMemory(&__ctru_linear_heap, 0, 0, __ctru_linear_heap_size, MEMOP_ALLOC_LINEAR, MEMPERM_READ | MEMPERM_WRITE)))
-		svcBreak(USERBREAK_PANIC);
 	mappableInit(OS_MAP_AREA_BEGIN, OS_MAP_AREA_END);
 	fake_heap_start = (char*) __ctru_heap;
 	fake_heap_end = fake_heap_start + __ctru_heap_size;
@@ -1146,8 +1172,9 @@ int main(void) {
 	        ""
 #endif
 	);
-	logLine("%s 3DS%s, heap %lu KiB, linear %lu KiB", isNew3ds() ? "New" : "Old", isEmulator() ? " (emulator)" : "",
-	        (unsigned long) (__ctru_heap_size >> 10), (unsigned long) (__ctru_linear_heap_size >> 10));
+	logLine("%s 3DS%s, heap %lu KiB, linear %lu KiB (of %lu KiB past the program%s)", isNew3ds() ? "New" : "Old", isEmulator() ? " (emulator)" : "",
+	        (unsigned long) (__ctru_heap_size >> 10), (unsigned long) (__ctru_linear_heap_size >> 10), (unsigned long) (heapRemaining >> 10),
+	        heapTries ? ", asked again smaller" : "");
 	char name[] = "gba-ds";
 	char* args[] = { name, NULL, NULL, NULL };
 	int nArgs = 1;

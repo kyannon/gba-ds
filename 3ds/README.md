@@ -183,6 +183,15 @@ that what is tested is what the console has.
 
 ## What has and hasn't been tested
 
+0.0.10-dev (2026-12-06, issue #140): the installed `.cia` of 0.0.9 stopped as it started
+(Luma: svcBreak in `__system_allocateHeaps`). The program had grown to 44.6 MiB, 23 MiB of it
+the game profiles' pictures as statics (every game's, though one game's are used at a time),
+which left 35 MiB of the 80 MB mode, split evenly, and the 17.6 MiB linear block wasn't found
+in one piece. The pictures are now heap blocks made when a game first needs them and given
+back as it ends (`profiles.c` `BIG`, `big_free_all`), so the program's statics are about 23 MiB
+smaller; and `host.c` gives linear memory its 12 MiB first and asks again smaller when a
+request is refused, instead of stopping. Not yet run on a console.
+
 0.0.9-dev (2026-12-03, pull request #130, cmyksoda's speed work): not yet run on a console at
 this version. The desktop armGBA app drawn as the 3DS draws (`dualrun.py --runs armgba-3ds`):
 253 of 255 shots the same as before; the `.3dsx` and `.cia` build on GitHub. **Known issue:**
