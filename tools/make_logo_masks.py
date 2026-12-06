@@ -712,7 +712,42 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
-         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt))
+         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
+         ("APL", apl))
+
+
+def apl(a):
+    """Pinball Challenge Deluxe (Europe): the PINBALL CHALLENGE DELUXE lettering
+    inside its white outline, without the fire, the frame or the characters."""
+    mx, mn = a.max(axis=2).astype(int), a.min(axis=2).astype(int)
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    white = (mn > 185) & (mx - mn < 45)
+    # (orange and brown: blue well under green; the letters' reds and pinks have them alike)
+    fire = (r - b > 50) & ((b < 0.65 * g) | ((mx < 170) & (b < 0.75 * g)))
+    lab, n = ndimage.label(white)
+    best, best_n = 0, 0
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if sl[1].start < 8 or sl[1].stop > W - 8 or sl[0].start < 16 or sl[0].stop > 120:
+            continue  # (the frame's white, round the screen's edges)
+        k = int((lab[sl] == i + 1).sum())
+        if k > best_n:
+            best, best_n = i + 1, k
+    region = ndimage.binary_closing(np.pad(lab == best, 4), iterations=2)
+    region = ndimage.binary_fill_holes(region)[4:-4, 4:-4]
+    m = region & ~fire
+    m |= ndimage.binary_fill_holes(m) & ~fire
+    m &= ~((g > r + 20) & (g > b))
+    m = (ndimage.gaussian_filter(m.astype(float), 1.0) > 0.5) & ~fire
+    for _ in range(2):
+        edge = m & ~ndimage.binary_erosion(m)
+        m &= ~(edge & (mn < 170) & (r > b))
+    holes = ndimage.binary_fill_holes(m) & ~m
+    lab, n = ndimage.label(holes)
+    sizes = ndimage.sum(holes, lab, range(1, n + 1))
+    m |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s < 60])  # (the letters' own orange shading)
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
 
 
 def runs(mask):

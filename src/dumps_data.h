@@ -163,6 +163,7 @@ static const KnownDump knownDumps[] = {
 	{ "AMWP", 0x8d5034d7, true, false, "Muppet Pinball Mayhem (Europe)" },
 	{ "ANXE", 0xeb3954c6, true, false, "Ninja Five-O (USA)" },
 	{ "ANXP", 0xc14295b1, true, false, "Ninja Cop (Europe)" },
+	{ "APLP", 0xbcb204b7, true, false, "Pinball Challenge Deluxe (Europe)" },
 	{ "AREE", 0x1d347971, true, false, "Mega Man - Battle Network (USA)" },
 	{ "AREE", 0x1d5d0cb6, false, false, "Mega Man - Battle Network (USA) (Virtual Console)" },
 	{ "AREJ", 0x109f133b, false, false, "Battle Network - Rockman EXE (Japan) (Virtual Console)" },
