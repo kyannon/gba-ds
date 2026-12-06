@@ -712,7 +712,17 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
-         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt))
+         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
+         ("AH6", ah6))
+
+
+def ah6(a):
+    """Hardcore Pinball (USA, Europe): the pink Hardcore and green Pinball
+    lettering on the intro screen (rows 0-94, before the copyright text),
+    black background removed."""
+    ys = np.mgrid[0:H, 0:W][0]
+    m = (a.max(axis=2) > 12) & (ys < 91)
+    return comps(m, 15)
 
 
 def runs(mask):

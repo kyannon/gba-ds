@@ -1,0 +1,237 @@
+{
+ "game": "Hardcore Pinball",
+ "rules": "docs/games/hardcore-pinball.md",
+ "cases": [
+  {
+   "id": "hp-table-select",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-table-select.ss",
+   "desc": "table select menu: logo on the second screen, no table view",
+   "rules": [
+    "HP-1",
+    "HP-3"
+   ],
+   "shots": {
+    "menu": 20
+   },
+   "checks": [
+    {
+     "rule": "HP-3",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "hp-station-bot",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-station-bot.ss",
+   "desc": "Station table at the flippers (lower view): both screens live",
+   "rules": [
+    "HP-2"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "HP-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "HP-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "hp-station-top",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-station-top.ss",
+   "desc": "Station table in the upper view: both screens live",
+   "rules": [
+    "HP-2"
+   ],
+   "shots": {
+    "upper": 20
+   },
+   "checks": [
+    {
+     "rule": "HP-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "hp-robomech",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-robomech.ss",
+   "desc": "Robomech table: both screens live",
+   "rules": [
+    "HP-2"
+   ],
+   "shots": {
+    "live": 20
+   },
+   "checks": [
+    {
+     "rule": "HP-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "hp-swapped",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-station-bot.ss",
+   "desc": "swapped screens: the table's upper rows still on the top screen",
+   "rules": [
+    "HP-4"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "HP-4",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "hp-not-live",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-station-bot.ss",
+   "desc": "pinball_live = 0: the game on one screen, the logo on the other",
+   "rules": [
+    "HP-5"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "shots": {
+    "plain": 20
+   },
+   "checks": [
+    {
+     "rule": "HP-5",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "hp-logo-ah6e",
+   "kind": "logo",
+   "rom": "AH6E",
+   "desc": "AH6E logo extraction",
+   "rules": [
+    "GEN-1",
+    "HP-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hp-us-pause",
+   "rom": "AH6E",
+   "state": "hardcore-pinball/us-station-bot.ss",
+   "desc": "the ball launched (A held), paused (START at 150) and resumed (START at 220): the table kept on both screens while paused, CONTINUE / QUIT on the top screen only",
+   "rules": [
+    "HP-6",
+    "HP-7"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ],
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     220,
+     "START"
+    ],
+    [
+     224,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "paused": 180,
+    "back": 260
+   },
+   "checks": [
+    {
+     "rule": "HP-6",
+     "what": "the table on the second screen again",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "HP-6",
+     "what": "the table on the second screen while paused, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      984,
+      100
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "HP-6",
+     "what": "the table on the second screen again",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  }
+ ]
+}
