@@ -13054,6 +13054,40 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
 	},
 	{
+		/* Pac-Man Pinball Advance (USA BP8E; Europe BP8P in variants[]): both
+		 * tables (Pac Village 388 rows, Haunted Board 406 rows, selected by
+		 * 0x03000CA7) over both screens, live (tall.live.carry without tile
+		 * streaming). BG2 (4bpp, 256x512, map 0xE000) and BG3 (4bpp, 256x512,
+		 * map 0xF000) hold the full table; BG0 holds top lives/score (rows
+		 * 0-15) and bottom marquee (rows 152-159); BG1 holds the Pause Menu. */
+		.codes = { "BP8E" },
+		.title = "Pac-Man Pinball Advance",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x0400000C, 0xFFFF, 0x9C41, 2 }, /* BG2CNT: 256x512 rails */
+				{ 0x0400000E, 0xFFFF, 0x9E4B, 2 }, /* BG3CNT: 256x512 playfield */
+			},
+			.hudBg = 0x03, .rows = 388, .hudRow = 152, /* BG0: top lives/score, bottom marquee; BG1: the Pause Menu (PMPA-4); Pac Village 0..228 + 160 */
+			.live = {
+				.nop = { 0x08001FCC }, /* camera Y follow store in 0x08001FB0 */
+				.oam = 0x02000400, .view = 0x03000CB4, .viewBg = 2,
+				.carry = {
+					/* (keepDim: the table fades in with the brightness down, BLDCNT 0x00FF: not a message) */
+					.cam = 0x03000CB4, .wholeScreens = true, .keepDim = true, .pauseKeep = true,
+					.plain = {
+						{ 0x03002394, 0xFF, 1, 1 }, /* Pause Menu (PMPA-4) */
+					},
+					.hofs = { 0x03000CB0 },
+					.ringLo = 0, .ringHi = 0,
+					.rowsAlt = 406, /* Haunted Board: camera Y 0..246 + 160 */
+					.rowsAltOn = { 0x03000CA7, 0xFF, 1, 1 },
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 1380 } }, .layer = 2, .mask = &logoMaskBP8, .rev = 3 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
@@ -16686,7 +16720,15 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Pac-Man Pinball Advance in Europe (BP8P): same camera/OAM RAM as BP8E,
+ * camera update shifted +0xEC (0x08001FCC -> 0x080020B8), pause flag +0x20. */
+static void pmpa_eur(MapProfile* p) {
+	p->tall.live.nop[0] = 0x080020B8;
+	p->tall.live.carry.plain[0].addr = 0x030023B4;
+}
+
 static const Variant variants[] = {
+	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
 	/* Mario Pinball Land: Super Mario Ball in Europe and Japan; the same intro, palettes and sprites, so nothing to move */

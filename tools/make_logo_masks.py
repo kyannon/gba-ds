@@ -712,7 +712,25 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
-         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt))
+         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
+         ("BP8", bp8))
+
+
+def bp8(a):
+    """Pac-Man Pinball Advance (USA, Europe): the whole emblem (red badge,
+    letters, pinball, ADVANCE) off the white title, with an even white
+    outline round it (the title's white, cut to a smoothed shape)."""
+    mx, mn = a.max(axis=2).astype(int), a.min(axis=2).astype(int)
+    white = (mn > 200) & (mx - mn < 30)
+    core = ~white
+    core[130:] = False
+    core = ndimage.binary_fill_holes(largest(core))
+    y, x = np.mgrid[-6:7, -6:7]
+    shape = ndimage.binary_closing(np.pad(core, 8), structure=x * x + y * y <= 42)
+    shape = ndimage.binary_fill_holes(shape)[8:-8, 8:-8]
+    y, x = np.mgrid[-2:3, -2:3]
+    shape = ndimage.binary_dilation(shape, structure=x * x + y * y <= 6)
+    return (ndimage.gaussian_filter(shape.astype(float), 1.5) > 0.5) | core
 
 
 def runs(mask):
