@@ -11963,43 +11963,50 @@ static void cbj_jpn_logo(MapProfile* p) {
  *
  * docs/games/custom-robo-gx.md. In a battle the second screen shows the arena from above: the
  * game's own Holosseum info screen (the third choice of the menu before every battle), opened
- * on the hidden copy while that menu is up and kept through the battle (CRGX-3, CRGX-4); the
- * logo everywhere else (CRGX-2). The Japanese release and both English translations draw these
- * screens in the same places with the same frames, so the probes below are their frames and
- * the dimmed screen round the menu, never their text.
+ * on the hidden copy while that menu is up and kept through the battle (CRGX-3, CRGX-4), with
+ * the HUD's YOU and ENEMY lettering moved to where each robo stands (CRGX-8, an exception); the
+ * logo everywhere else (CRGX-2). The Japanese release and both English translations have the
+ * same addresses.
  *   display (DISPCNT)  mode 1 with BG2 only in a battle (0x1741); the title is mode 1 without
  *                      BG2 (0x1141), the opening mode 2, everything else mode 0
+ *   CRGX_SCENE         0x02000068: the scene the game runs (a pointer); CRGX_PREBATTLE the
+ *                      menu before a battle and the battle's start, the Fort's and the story's
+ *   CRGX_STEP          0x0200CC80: the scene's step (pre-battle: 0 the menu, 1 Holosseum
+ *                      info, 2 Customize, 40 / 20 the BATTLE! banner; 88 in a battle)
  *   CRGX_CURSOR        0x0200FCB8: the pre-battle menu's cursor (0 Customize .. 4 Start battle)
- *   0x02000068         the scene the game runs (a pointer): the capture's room key only
+ *   CRGX_ROBO          0x0203928C: the first robo's (the player's) floor position, across then
+ *                      deep, 20.12 fixed point; the opponent's 0x7F0 on
  */
+#define CRGX_SCENE 0x02000068
+#define CRGX_PREBATTLE 0x082C6DFC
+#define CRGX_STEP 0x0200CC80
+#define CRGX_STEP_MENU 0
+#define CRGX_STEP_HOLO 1
 #define CRGX_CURSOR 0x0200FCB8
 #define CRGX_HOLO_ITEM 2
+#define CRGX_ROBO 0x0203928C
+#define CRGX_ROBO_NEXT 0x7F0
 /* 1 in a battle (CRGX-4); the logo while 0 (CRGX-2) */
 #define CRGX_V_BATTLE 0xF00000C0
 /* 1 while the pre-battle menu or the game's own Holosseum info is up: captures (CRGX-3) */
 #define CRGX_V_MENU 0xF00000C1
 /* 1 from a battle's end until the next Holosseum info is taken: the map forgotten (CRGX-5) */
 #define CRGX_V_FORGET 0xF00000C2
-/* Holosseum info up: its stone frame either side of the arena and the frame's white rim
- * (x, y, 0xRRGGBB; the same in the three versions, whatever the arena) */
-static const int crgxHolo[][3] = { { 54, 40, 0x946B5A }, { 186, 40, 0x4A3929 }, { 70, 30, 0xD6DEDE },
-                                   { 174, 60, 0xD6DEDE }, { 54, 100, 0x946B5A }, { 180, 116, 0x946B5A } };
-/* the pre-battle menu up: the message box dimmed under it, the menu window's white and its edge */
-static const int crgxMenu[][3] = { { 6, 126, 0xBDBDBD }, { 219, 135, 0xBDBDBD }, { 120, 156, 0xBDBDBD },
-                                   { 98, 24, 0xFFFFFF }, { 146, 36, 0xFFFFFF }, { 83, 57, 0x5AA5BD } };
 
 static volatile bool crgxForgot; /* (CRGX-5) */
 static bool crgxWasBattle;
+/* the last Holosseum info taken, for the markers (CRGX-8): written by the capture into the
+ * buffer not shown, then made the shown one */
+static uint32_t crgxMap[2][GBA_W * GBA_H];
+static volatile int crgxMapIdx = -1;
 
 static bool crgx_battle(Emu* e) {
 	uint16_t d = emu_io16(e, 0x00);
 	return (d & 7) == 1 && (d & 0x0400);
 }
-static bool crgx_holo_up(Emu* e) {
-	return (emu_io16(e, 0x00) & 7) == 0 && ff_probes(e, crgxHolo, COUNT(crgxHolo));
-}
-static bool crgx_menu_up(Emu* e) {
-	return (emu_io16(e, 0x00) & 7) == 0 && emu_read8(e, CRGX_CURSOR) <= 4 && ff_probes(e, crgxMenu, COUNT(crgxMenu));
+/* the pre-battle scene on the given step, its screen up (mode 0) */
+static bool crgx_step(Emu* e, int step) {
+	return (emu_io16(e, 0x00) & 7) == 0 && emu_read32(e, CRGX_SCENE) == CRGX_PREBATTLE && emu_read8(e, CRGX_STEP) == step;
 }
 
 /* (only the live game's probes use these: they're never asked of the hidden copy) */
@@ -12007,16 +12014,19 @@ static uint32_t crgx_virt(Emu* e, uint32_t addr) {
 	if (addr == CRGX_V_BATTLE) {
 		bool b = crgx_battle(e);
 		/* a battle over: its map forgotten (CRGX-5) */
-		if (crgxWasBattle && !b) crgxForgot = true;
+		if (crgxWasBattle && !b) {
+			crgxForgot = true;
+			crgxMapIdx = -1;
+		}
 		crgxWasBattle = b;
 		return b;
 	}
-	if (addr == CRGX_V_MENU) return crgx_menu_up(e) || crgx_holo_up(e);
+	if (addr == CRGX_V_MENU) return crgx_step(e, CRGX_STEP_MENU) || crgx_step(e, CRGX_STEP_HOLO);
 	if (addr == CRGX_V_FORGET) return crgxForgot && !crgx_battle(e);
 	return 0;
 }
 
-/* runs until the picture has been still for 3 looks 4 frames apart with Holosseum info up */
+/* runs until the picture has been still for 3 looks 4 frames apart on Holosseum info */
 static bool crgx_settled(Emu* s, int n) {
 	static uint32_t last[GBA_W * GBA_H];
 	int still = 0;
@@ -12024,7 +12034,7 @@ static bool crgx_settled(Emu* s, int n) {
 	for (int f = 0; f < n && still < 3; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
-		still = crgx_holo_up(s) && !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
+		still = crgx_step(s, CRGX_STEP_HOLO) && !memcmp(last, emu_fb(s), sizeof(last)) ? still + 1 : 0;
 		memcpy(last, emu_fb(s), sizeof(last));
 	}
 	return still >= 3;
@@ -12035,26 +12045,88 @@ static const char* crgx_compose(Emu* s, const void* state, uint32_t* out, int w,
 	emu_layers(s, 0x1F);
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
-	if (!crgx_holo_up(s)) {
-		if (!crgx_menu_up(s)) return "not the pre-battle menu";
+	if (!crgx_step(s, CRGX_STEP_HOLO)) {
+		if (!crgx_step(s, CRGX_STEP_MENU)) return "not the pre-battle menu";
 		/* the cursor to Holosseum info, then A (CRGX-3) */
 		for (int i = 0; i < 6 && emu_read8(s, CRGX_CURSOR) != CRGX_HOLO_ITEM; ++i) {
 			aw_tap(s, emu_read8(s, CRGX_CURSOR) < CRGX_HOLO_ITEM ? K_DOWN : K_UP, 1);
 			aw_run(s, 0, 4);
 			if (emu_cancelled(s)) return "called off";
 		}
-		if (emu_read8(s, CRGX_CURSOR) != CRGX_HOLO_ITEM || !crgx_menu_up(s)) return "the cursor didn't reach Holosseum info";
+		if (emu_read8(s, CRGX_CURSOR) != CRGX_HOLO_ITEM || !crgx_step(s, CRGX_STEP_MENU)) return "the cursor didn't reach Holosseum info";
 		aw_tap(s, K_A, 1);
-		for (int f = 0; f < 120 && !crgx_holo_up(s); f += 2) aw_run(s, 0, 2);
+		for (int f = 0; f < 120 && !crgx_step(s, CRGX_STEP_HOLO); f += 2) aw_run(s, 0, 2);
 		if (emu_cancelled(s)) return "called off";
-		if (!crgx_holo_up(s)) return "Holosseum info didn't open";
+		if (!crgx_step(s, CRGX_STEP_HOLO)) return "Holosseum info didn't open";
 	}
 	if (!crgx_settled(s, 120)) return "Holosseum info didn't settle";
 	/* the whole screen, as the game draws it (CRGX-3) */
 	for (int y = 0; y < h; ++y)
 		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? emu_fb(s)[y * GBA_W + x] | 0xFF000000 : 0xFF000000;
+	if (w == GBA_W && h == GBA_H) {
+		int next = crgxMapIdx == 0 ? 1 : 0;
+		memcpy(crgxMap[next], out, sizeof(crgxMap[next]));
+		crgxMapIdx = next;
+	}
 	crgxForgot = false;
 	return NULL;
+}
+
+/* One of the HUD's labels on BG0 (YOU at y 4, ENEMY at y 12: 31 x 7 from x 64), drawn as the
+ * game has it (its tiles and colours) without the sky behind it, centred on (cx, cy); false
+ * when the HUD isn't up (fewer than 120 of its pixels drawn) */
+static bool crgx_label(Emu* e, int sy0, uint32_t* out, int cx, int cy, bool draw) {
+	uint16_t cnt = emu_io16(e, 0x08), hofs = emu_io16(e, 0x10) & 0x1FF, vofs = emu_io16(e, 0x12) & 0x1FF;
+	if (cnt & 0x80) return false; /* (4-bit tiles only, as the HUD is) */
+	uint32_t chr = 0x06000000 + ((cnt >> 2) & 3) * 0x4000, scr = 0x06000000 + ((cnt >> 8) & 0x1F) * 0x800;
+	int bw = 256 << ((cnt >> 14) & 1), bh = 256 << ((cnt >> 15) & 1), n = 0;
+	for (int pass = 0; pass < (draw ? 2 : 1); ++pass) {
+		for (int y = 0; y < 7; ++y)
+			for (int x = 0; x < 31; ++x) {
+				int tx = (64 + x + hofs) & (bw - 1), ty = (sy0 + y + vofs) & (bh - 1);
+				int block = (tx >> 8) + (ty >> 8) * (bw >> 8);
+				uint16_t ent = emu_read16(e, scr + block * 0x800 + (((ty & 255) >> 3) * 32 + ((tx & 255) >> 3)) * 2);
+				int px = tx & 7, py = ty & 7;
+				if (ent & 0x400) px = 7 - px;
+				if (ent & 0x800) py = 7 - py;
+				uint8_t b = emu_read8(e, chr + (ent & 0x3FF) * 32 + py * 4 + px / 2);
+				int idx = px & 1 ? b >> 4 : b & 15;
+				if (!idx) continue;
+				if (pass == 0) {
+					++n;
+					continue;
+				}
+				int ox = cx - 15 + x, oy = cy - 3 + y;
+				if (ox < 0 || oy < 0 || ox >= GBA_W || oy >= GBA_H) continue;
+				uint16_t c = emu_read16(e, 0x05000000 + ((ent >> 12) * 16 + idx) * 2);
+				uint32_t r = c & 31, g = (c >> 5) & 31, bl = (c >> 10) & 31;
+				out[oy * GBA_W + ox] = 0xFF000000 | ((bl << 3 | bl >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (r << 3 | r >> 2);
+			}
+		if (pass == 0 && n < 120) return false;
+	}
+	return true;
+}
+
+/* where a robo stands on the Holosseum picture (CRGX-8): false outside the arena */
+static bool crgx_robo_at(Emu* e, int k, int* px, int* py) {
+	int32_t x = (int32_t) emu_read32(e, CRGX_ROBO + k * CRGX_ROBO_NEXT), z = (int32_t) emu_read32(e, CRGX_ROBO + k * CRGX_ROBO_NEXT + 4);
+	if (x < 8 * 4096 || x > 56 * 4096 || z < 8 * 4096 || z > 52 * 4096) return false;
+	*px = (int) (((int64_t) x * 21 + 539 * 4096) / 40960);
+	*py = (int) (((int64_t) z * 233 + 120 * 4096) / 409600);
+	return true;
+}
+
+/* In a battle with Holosseum info taken: that picture with the robos marked (CRGX-8) */
+static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
+	static uint32_t out[GBA_W * GBA_H];
+	(void) rom;
+	int idx = crgxMapIdx;
+	if (idx < 0 || !crgx_battle(live)) return NULL;
+	memcpy(out, crgxMap[idx], sizeof(out));
+	int px, py;
+	if (crgx_robo_at(live, 1, &px, &py)) crgx_label(live, 12, out, px, py, true);
+	if (crgx_robo_at(live, 0, &px, &py)) crgx_label(live, 4, out, px, py, true);
+	return out;
 }
 
 /* ------------------------------------------------------ Cruis'n Velocity
@@ -15932,6 +16004,8 @@ static const MapProfile profiles[] = {
 		.title = "Custom Robo GX",
 		.compose = crgx_compose,
 		.virt = crgx_virt,
+		/* in a battle, the robos marked on it (CRGX-8) */
+		.liveView = crgx_live_view,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		/* the pre-battle menu or Holosseum info up: taken (CRGX-3) */

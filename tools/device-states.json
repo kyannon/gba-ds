@@ -1737,9 +1737,13 @@
    "Custom Robo GX (Japan)": {
     "1": ["jp-room.ss", "CRGX-2: the player's room (a scene with its menu): the logo at half strength on dark grey, the CUSTOM ROBO GX lettering with its cube, no PUSH START or copyright (CRGX-1)."],
     "2": ["jp-town.ss", "CRGX-2: Makano City's map: the logo. Move about and go into places: still the logo."],
-    "3": ["jp-prebattle.ss", "CRGX-3, CRGX-4: the Ultimate Fort's pre-battle menu (No-Limit Battle Level 1): the logo. Choose Start (Down four times, A): the BATTLE! banner keeps the logo; from the cubes dropping into the arena, the other screen shows the game's Holosseum info for Basic Stage A, whole (its two title boxes, the arena from above in its stone frame, the description box), through the countdown and the fight. Win or lose: the banner keeps it; the results bring the logo back."],
+    "3": ["jp-prebattle.ss", "CRGX-3, CRGX-4: the Ultimate Fort's pre-battle menu (No-Limit Battle Level 1): the logo. Choose Start (Down four times, A): the BATTLE! banner keeps the logo; from the cubes dropping into the arena, the other screen shows the game's Holosseum info for Basic Stage A, whole (its two title boxes, the arena from above in its stone frame, the description box), through the countdown and the fight, with YOU and ENEMY marking the robos once the HP bars are up (CRGX-8). Win or lose: the banner keeps it; the results bring the logo back."],
     "4": ["jp-holo.ss", "CRGX-2, CRGX-3: the game's own Holosseum info open: the logo. A closes it; choose Start: the same arena picture as slot 3 in the battle."],
-    "5": ["jp-fight.ss", "CRGX-5: a fight loaded straight from a state, with no Holosseum info taken for it: the logo for the whole fight (expected). Wrong: any arena picture."]
+    "5": ["jp-fight.ss", "CRGX-5: a fight loaded straight from a state, with no Holosseum info taken for it: the logo for the whole fight (expected). Wrong: any arena picture."],
+    "6": ["jp-owner-lounge-prebattle.ss", "CRGX-3, CRGX-4, CRGX-8 (your state): the story's pre-battle menu in the lounge: the logo. Start (Down four times, A): from the cubes dropping, Practice Stage's Holosseum info (green grid); once the HP bars are up, YOU and ENEMY in small letters on the map where the robos stand, moving as they move. Wrong: a marker on the wrong side of the arena, or markers on the cube drop's map before the HP bars."],
+    "7": ["jp-owner-practice-holo.ss", "CRGX-2, CRGX-3, CRGX-8 (your state): Holosseum info open: the logo. A, then Start: the same map, the robos marked."],
+    "8": ["jp-owner-practice-countdown.ss", "CRGX-5 (your state): the countdown loaded straight in: the logo for the whole fight (expected: no map was taken)."],
+    "9": ["jp-owner-town.ss", "CRGX-2 (your state): Makano City early in the story: the logo."]
    }
   }
  }

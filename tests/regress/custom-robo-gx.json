@@ -52,7 +52,8 @@
     "CRGX-2",
     "CRGX-3",
     "CRGX-4",
-    "CRGX-6"
+    "CRGX-6",
+    "CRGX-8"
    ],
    "input": [
     [
@@ -149,7 +150,8 @@
    "rules": [
     "CRGX-2",
     "CRGX-3",
-    "CRGX-4"
+    "CRGX-4",
+    "CRGX-8"
    ],
    "input": [
     [
@@ -234,7 +236,8 @@
    "desc": "into a battle (the map), then a moment later in it with the opponent at 0 HP (loaded, the second screen kept): the PERFECT banner keeps the map, the results bring the logo, and a fight loaded after that has no map (forgotten, CRGX-5)",
    "rules": [
     "CRGX-4",
-    "CRGX-5"
+    "CRGX-5",
+    "CRGX-8"
    ],
    "input": [
     [
@@ -379,7 +382,8 @@
     "CRGX-3",
     "CRGX-4",
     "CRGX-6",
-    "CRGX-7"
+    "CRGX-7",
+    "CRGX-8"
    ],
    "input": [
     [
@@ -478,7 +482,8 @@
     "CRGX-3",
     "CRGX-4",
     "CRGX-6",
-    "CRGX-7"
+    "CRGX-7",
+    "CRGX-8"
    ],
    "input": [
     [
@@ -565,6 +570,208 @@
      "color": "303030",
      "frac": 0.05
     }
+   ]
+  },
+  {
+   "id": "crgx-story-prebattle",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-owner-lounge-prebattle.ss",
+   "desc": "the owner's state: a story battle's pre-battle menu in the lounge (Practice Stage): the logo; Start: the Practice Stage map from the cubes on, with YOU and ENEMY where the robos stand once the HUD is up, moving as they do",
+   "rules": [
+    "CRGX-2",
+    "CRGX-3",
+    "CRGX-4",
+    "CRGX-8"
+   ],
+   "input": [
+    [
+     30,
+     "DOWN"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     42,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     54,
+     "DOWN"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     66,
+     "DOWN"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     400,
+     "LEFT"
+    ],
+    [
+     520,
+     "-"
+    ],
+    [
+     560,
+     "UP"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 20,
+    "cubes": 230,
+    "go": 380,
+    "moved": 660
+   },
+   "golden": [
+    "menu",
+    "cubes",
+    "go",
+    "moved"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "go",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "crgx-story-holo",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-owner-practice-holo.ss",
+   "desc": "the owner's state: Holosseum info open for Practice Stage: the logo; closed and the battle started: that map, the robos marked",
+   "rules": [
+    "CRGX-2",
+    "CRGX-3",
+    "CRGX-4",
+    "CRGX-8"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     112,
+     "DOWN"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     134,
+     "-"
+    ]
+   ],
+   "shots": {
+    "holo": 20,
+    "fight": 700
+   },
+   "golden": [
+    "holo",
+    "fight"
+   ],
+   "checks": [
+    {
+     "rule": "CRGX-4",
+     "what": "the arena map is up in the fight",
+     "type": "not_uniform",
+     "shot": "fight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "crgx-story-countdown-loaded",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-owner-practice-countdown.ss",
+   "desc": "the owner's state: a story battle's countdown loaded with no Holosseum info taken: the logo through the fight (CRGX-5)",
+   "rules": [
+    "CRGX-5"
+   ],
+   "shots": {
+    "count": 20,
+    "fight": 400
+   },
+   "golden": [
+    "count",
+    "fight"
+   ]
+  },
+  {
+   "id": "crgx-story-town",
+   "rom": "ARJJ",
+   "state": "custom-robo-gx/jp-owner-town.ss",
+   "desc": "the owner's state: Makano City's map early in the story: the logo",
+   "rules": [
+    "CRGX-2"
+   ],
+   "shots": {
+    "town": 200
+   },
+   "golden": [
+    "town"
    ]
   }
  ]
