@@ -14344,6 +14344,34 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 720 } }, .layer = 1, .mask = &logoMaskBOFD, .rev = 1 },
 	},
 	{
+		/* Hardcore Pinball (USA, Europe AH6E): all four Mode 4 bitmap tables
+		 * (Station, Robomech, Soccer, Retro; 384 rows, camera Y 0..224 + 160)
+		 * over both screens, live (tall.live.carry, ringless snap). Camera Y
+		 * at 0x02002C58 (viewBg = -1 reads RAM directly since Mode 4 has no
+		 * BG VOFS); 0x02002C46 == 1 while on a table. */
+		.codes = { "AH6E" },
+		.title = "Hardcore Pinball",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000000, 0xFFEF, 0x1464, 2 }, /* Mode 4 BG2 + OBJ (ignore page-flip bit) */
+				{ 0x02002C54, 0xFFFF, 1, 2 },      /* in-table flag (0 on menus/title) */
+			},
+			.onHold = 8, /* (the flag drops for 1 to 3 frames now and then in play; 21 and more off the table) */
+			.hudBg = 0, .rows = 384, .hudRow = 160,
+			.live = {
+				.nop = { 0x0800CF52, 0x0800CEFA, 0x0800CF02, 0x0800CF32 },
+				.oam = 0x07000000, .view = 0x02002C58, .viewBg = -1,
+				.carry = {
+					.cam = 0x02002C58, .cam32 = true, .wholeScreens = true, .viewLag = 1,
+					.banners = true, .bannerTiles = { 0x300, 0x3FF }, /* the score, Balls Left, CONTINUE / QUIT on the top screen (HP-6, HP-7); the ball and flippers are 0x200-0x2FF */
+					.pauseKeep = true, .plain = { { 0x03000CB8, 0xFF, 1, 1 } }, /* paused: its sprites stand still, so the table as it was (HP-6) */
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 120 } }, .layer = 2, .mask = &logoMaskAH6, .rev = 1 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
