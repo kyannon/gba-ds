@@ -2108,7 +2108,7 @@ static const char* set_row_off(const Config* cfg, const Setting* st) {
 	if (!st) return NULL;
 	if (shader_row_off(st)) return N_("Off while an upscaling filter is on");
 	if (!strcmp(st->key, "brightness_bottom") && cfg->brightMatch) return N_("Matched to the top screen: turn off Match screen brightness to set it on its own");
-	if (!strcmp(st->key, "toggle_button") && !cfg->toggle) return N_("Only when you turn the pages: set Turning pages to Let me turn them");
+	if (!strcmp(st->key, "toggle_button") && !cfg->toggle) return N_("Only when you turn the pages: set Turning second screen pages to Let me turn them");
 	return NULL;
 }
 
@@ -2797,18 +2797,19 @@ static bool settings_poll(Config* cfg) {
  * keeps them open). Rows this device can't use aren't there at all; rows only
  * some games have (Faster CPU, Extend screen display) are in those games' own
  * settings, in the pause menu. Changes are kept for all games (prefs.cfg). */
-enum { GR_DISPLAY, GR_LAYOUT, GR_DS, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT };
-static const char* const grName[GR_COUNT + 1] = { N_("Display"), N_("Layout"), N_("DS"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout") };
-static const int grIcon[GR_COUNT + 1] = { 1, 2, 5, 3, 4, GAME_ICON_SYSTEM, 3 };
+enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT };
+static const char* const grName[GR_COUNT + 1] = { N_("Display"), N_("Layout"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout") };
+static const int grIcon[GR_COUNT + 1] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3 };
 /* a row: a setting's key; "|" ends the basic rows; "#" a heading; "@" a row that opens a screen
  * (or, @turning, sets the toggle's settings together); "!" one of System's own rows */
 #define GR_MAX 32
 static const char* const grRows[GR_COUNT + 1][GR_MAX] = {
-	[GR_DISPLAY] = { "scale", "smooth", "shader", "color_correction", "|", "map_scale", "lcd_ghosting", "lcd_strength", "#Game Boy games",
-	                 "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader" },
-	[GR_LAYOUT] = { "single_layout", "single_size", "pad_cover", "swap", "overlays", "|", "screen_placement", "screen_match", "brightness_match",
-	                "brightness_top", "brightness_bottom", "bezel_logo", "overlay_screens" },
-	[GR_DS] = { "map", "@turning", "logo_background", "|", "toggle_button", "map_interval", "custom_logos" },
+	[GR_DISPLAY] = { "scale", "smooth", "shader", "color_correction", "|", "map_scale", "lcd_ghosting", "lcd_strength", "brightness_match",
+	                 "brightness_top", "brightness_bottom", "#Game Boy games", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border",
+	                 "gb_correction", "gb_ghosting", "gb_shader" },
+	/* (Layout and DS together, Dec 7: the one-display rows stand in for Gameplay screen on one display) */
+	[GR_LAYOUT] = { "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "|", "screen_placement",
+	                "toggle_button", "screen_match", "bezel_logo", "overlay_screens", "logo_background", "map_interval", "custom_logos" },
 	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance" },
@@ -2870,11 +2871,11 @@ static bool set_hidden(const char* id) {
 /* the design's names, where they differ from the pause menu's (the two meet when it is redone) */
 static const char* set_label(const char* key, const char* label) {
 	static const char* const names[][2] = {
-		{ "swap", N_("Game screen") }, { "overlays", N_("Bezel") }, { "overlay_screens", N_("Bezel on") }, { "single_layout", N_("Layout") },
+		{ "swap", N_("Gameplay screen") }, { "overlays", N_("Bezel") }, { "overlay_screens", N_("Bezel on") }, { "single_layout", N_("Layout") },
 		{ "theme", N_("Menu look") }, { "accent", N_("Menu color") }, { "pause_menu", N_("What opens the menu") }, { "gb_size", N_("GB size") },
 		{ "gb_scale", N_("GB scale") }, { "gb_palette", N_("GB palette") }, { "gb_correction", N_("GB color correction") },
 		{ "gb_ghosting", N_("GB ghosting") }, { "gb_shader", N_("GB shader") }, { "gb_border", N_("GB border") },
-		{ "toggle", N_("Turn pages by hand") }, { "auto_rotate", N_("Pages turn on their own") }, { "toggle_button", N_("Turn button") },
+		{ "toggle", N_("Turn pages by hand") }, { "auto_rotate", N_("Pages turn on their own") }, { "toggle_button", N_("Turn button location") },
 	};
 	if (!strcmp(key, "brightness_top") && nScreens < 2) return N_("Screen brightness");
 	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
@@ -3234,7 +3235,7 @@ static void set_draw(const Config* cfg, int scr) {
 			}
 			if (!strcmp(it->st->key, "smooth")) ui_filter_note(cfg->filter, &dim);
 		} else if (it->type == IT_TURN) {
-			label = N_("Turning pages");
+			label = N_("Turning second screen pages");
 			snprintf(val, sizeof(val), "%s", tr(turning_text(cfg)));
 		} else if (it->type == IT_ACT) {
 			label = !strcmp(it->id, "@map") ? N_("Map buttons") : !strcmp(it->id, "@hotkeys") ? N_("Hotkeys") : N_("Button layout");

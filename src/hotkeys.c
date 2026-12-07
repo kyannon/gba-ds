@@ -230,13 +230,6 @@ static void draw(int scr, const View_* v) {
 	}
 }
 
-static bool all_released(void) {
-	for (int b = 0; b < B_COUNT; ++b) {
-		if (btnNow[b]) return false;
-	}
-	return true;
-}
-
 /* whether button b gives the game something, with the settings for all
  * games (Button layout, A and B buttons, Left stick as D-pad): only a
  * button that doesn't can be an action's alone */
@@ -376,8 +369,15 @@ void hotkeys_run(Config* cfg) {
 	v.ask = -1;
 	v.secondsLeft = -1;
 	v.touch = SDL_GetNumTouchDevices() > 0 || cfg->touchDevice[0];
-	bool waitRelease = true; /* the press that opened it, then each one taken */
-	Uint32 releasedAt = 0, listenAt = 0;
+	/* buttons held when something happened (the press that opened it, then
+	 * each one taken) count again once let go; every other button counts at
+	 * once (issue #112: waiting for all of them to be up for 150 ms dropped
+	 * presses that came quickly after) */
+	bool blocked[B_COUNT];
+	memcpy(blocked, btnNow, sizeof(blocked));
+#define BLOCK_HELD() memcpy(blocked, btnNow, sizeof(blocked))
+#define PRESSED(b) (btn_pressed(b) && !blocked[b])
+	Uint32 listenAt = 0;
 	int held[2] = { 0, 0 };
 	bool finished = false;
 	/* a finger on the list: where it went down, the list's top then, and
@@ -434,24 +434,18 @@ void hotkeys_run(Config* cfg) {
 				dragY = -1;
 			}
 		}
-		if (waitRelease) {
-			if (!all_released()) releasedAt = 0;
-			else if (!releasedAt) releasedAt = now;
-			if (releasedAt && now - releasedAt > 150) waitRelease = false, listenAt = now;
-		}
+		for (int b = 0; b < B_COUNT; ++b) blocked[b] = blocked[b] && btnNow[b];
 
 		if (v.ask >= 0) {
 			int pick = -1;
-			if (!waitRelease) {
-				if (btn_pressed(B_UP) || btn_pressed(B_DOWN) || btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) v.askSel = !v.askSel;
-				if (btn_pressed(B_A)) pick = v.askSel;
-				if (btn_pressed(B_B)) pick = 0;
-			}
+			if (PRESSED(B_UP) || PRESSED(B_DOWN) || PRESSED(B_LEFT) || PRESSED(B_RIGHT)) v.askSel = !v.askSel;
+			if (PRESSED(B_A)) pick = v.askSel;
+			if (PRESSED(B_B)) pick = 0;
 			if (askTap >= 0) pick = askTap;
 			if (pick >= 0) {
 				set_alone(&v, v.ask, pick == 1);
 				v.ask = -1;
-				waitRelease = true, releasedAt = 0;
+				BLOCK_HELD();
 			}
 		} else if (v.listen >= 0) {
 			bool stop = false;
@@ -462,14 +456,14 @@ void hotkeys_run(Config* cfg) {
 				else if (e != E_MOD) v.btn[e - E_ACT] = -1;
 				v.note[0] = 0;
 				stop = true;
-			} else if (!waitRelease) {
+			} else {
 				for (int b = 0; b < B_COUNT; ++b) {
-					if (!btn_pressed(b)) continue;
+					if (!PRESSED(b)) continue;
 					/* (the left stick working as the D-pad: the stick, not the D-pad) */
 					if (b >= B_UP && b <= B_RIGHT && btnNow[B_LS_UP + b - B_UP]) continue;
 					v.note[0] = 0;
 					stop = assign(&v, v.listen, b);
-					if (!stop) waitRelease = true, releasedAt = 0; /* (and ask again) */
+					if (!stop) BLOCK_HELD(), listenAt = now; /* (and ask again) */
 					else if (e >= E_ACT && e < E_HOLD && !btn_reaches_game(cfg, b)) v.ask = v.listen, v.askBtn = b, v.askSel = 0;
 					break;
 				}
@@ -480,14 +474,15 @@ void hotkeys_run(Config* cfg) {
 			}
 			if (stop) {
 				v.listen = -1, v.secondsLeft = -1;
-				waitRelease = true, releasedAt = 0;
+				BLOCK_HELD();
 			}
 		} else {
 			int act = -1;
 			if (tapped >= 0) v.sel = act = tapped;
-			if (!waitRelease) {
+			{
 				for (int k = 0; k < 2; ++k) {
-					held[k] = btnNow[k ? B_DOWN : B_UP] ? held[k] + 1 : 0;
+					int d = k ? B_DOWN : B_UP;
+					held[k] = btnNow[d] && !blocked[d] ? held[k] + 1 : 0;
 					if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) {
 						if (v.sel >= P_RESET) v.sel = k ? v.sel : N_LIST - 1;
 						else v.sel = k ? v.sel + 1 : (v.sel + N_POS - 1) % N_POS;
@@ -495,9 +490,9 @@ void hotkeys_run(Config* cfg) {
 						keep_visible(&v);
 					}
 				}
-				if (v.sel >= P_RESET && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) v.sel = v.sel == P_DONE ? P_RESET : P_DONE;
-				if (btn_pressed(B_A)) act = v.sel;
-				if (btn_pressed(B_B) || btn_pressed(B_START)) act = P_DONE;
+				if (v.sel >= P_RESET && (PRESSED(B_LEFT) || PRESSED(B_RIGHT))) v.sel = v.sel == P_DONE ? P_RESET : P_DONE;
+				if (PRESSED(B_A)) act = v.sel;
+				if (PRESSED(B_B) || PRESSED(B_START)) act = P_DONE;
 			}
 			if (act == P_DONE) {
 				finished = true;
@@ -509,7 +504,8 @@ void hotkeys_run(Config* cfg) {
 			} else if (act >= 0) {
 				v.listen = act;
 				v.note[0] = 0;
-				waitRelease = true, releasedAt = 0;
+				BLOCK_HELD();
+				listenAt = now;
 			}
 		}
 
@@ -524,4 +520,6 @@ void hotkeys_run(Config* cfg) {
 	/* the press that closed it shouldn't do anything in the game list */
 	ui_read_buttons();
 	ui_read_buttons();
+#undef BLOCK_HELD
+#undef PRESSED
 }
