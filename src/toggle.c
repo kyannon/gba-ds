@@ -107,7 +107,11 @@ void toggle_press(void) {
  * off: the pages go on turning through new captures as they always did. */
 void toggle_new_subject(void) {
 	if (sec.tgState != TG_IDLE) sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.overDirty = true;
-	if (!sec.cfg->toggle) return;
+	const MapProfile* hp = sec.mc ? mapcap_profile(sec.mc) : NULL;
+	if (!sec.cfg->toggle) {
+		if (hp && hp->pagesRestart && sec.mapRes.pages) sec.mapAnimStart = sec.frame; /* (GS-7: the one choosing first) */
+		return;
+	}
 	sec.pageOffset = 0;
 	if (sec.mapRes.pages) sec.mapAnimStart = sec.frame;
 }
