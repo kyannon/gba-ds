@@ -546,8 +546,12 @@ release zip, which replaces the main install.
   likely they are to break where no case looks (what the profile leans on, weighed by how
   often each method broke before, plus coverage and the game's own record); `--methods` ranks
   the detection methods. When a commit fixes a rule, add it to `tools/rulerisk/fix_history.py`
-  (method and failure mode) and say in its message where it was found (device, player, issue);
-  `tools/rulerisk/mine.py` lists fix-like commits not read yet.
+  (method and failure mode, and in `FIX_DETAIL` its rule and whether it was a sturdy fix or a
+  patch) and say in its message where it was found (device, player, issue);
+  `tools/rulerisk/mine.py` lists fix-like commits not read yet. After each device test of a
+  game's build, add a round to `tools/rulerisk/device_rounds.py` (date, build, faults found;
+  the owner's "tested and working", also as something moves to a release, is a clean round, 0):
+  rounds, clean ones most, lower the score; the table's Tested column shows the effort.
 - **Finding a game's addresses:** `tools/romxref.py FROM.gba TO.gba ADDR...`
   maps RAM addresses between releases or engine-sharing sequels by matching
   the code that loads them (Advance Wars 2's from Advance Wars'); harness

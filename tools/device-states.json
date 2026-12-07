@@ -886,9 +886,9 @@
     "4": ["us-menuitem.ss", "A menu page open (Item): the party overview, not the page (BOF2-6)"],
     "5": ["us-battle.ss", "A battle loaded straight in: the logo. Load slot 1 first, wait for the overview, then this one: the overview stays (BOF2-4)"],
     "6": ["us-title.ss", "The title: the logo (BOF2-1, BOF2-2)"],
-    "7": ["us-filemenu.ss", "The file menu: the logo (BOF2-2, BOF2-5)"],
+    "7": ["us-filemenu.ss", "The file menu, loaded first: the logo (BOF2-2, BOF2-5)"],
     "8": ["us-world.ss", "The overworld: the world map with the marker (BOF2-3)"],
-    "9": ["us-worldmap.ss", "START's world map open on the game screen: the second screen shows the same map as walking about (BOF2-5)"]
+    "9": ["us-worldmap.ss", "START's world map open on the game screen: the party overview, not the map a second time (BOF2-6)"]
    },
    "Breath of Fire II (Europe)": {
     "1": ["eu-field.ss", "Walking about in a town: the party overview (zenny, levels, HP, AP, experience) (BOF2-3)"],
@@ -897,9 +897,9 @@
     "4": ["eu-menuitem.ss", "A menu page open (Item): the party overview, not the page (BOF2-6)"],
     "5": ["eu-battle.ss", "A battle loaded straight in: the logo. Load slot 1 first, wait for the overview, then this one: the overview stays (BOF2-4)"],
     "6": ["eu-title.ss", "The title: the logo (BOF2-1, BOF2-2)"],
-    "7": ["eu-filemenu.ss", "The file menu: the logo (BOF2-2, BOF2-5)"],
+    "7": ["eu-filemenu.ss", "The file menu, loaded first: the logo (BOF2-2, BOF2-5)"],
     "8": ["eu-world.ss", "The overworld: the world map with the marker (BOF2-3)"],
-    "9": ["eu-worldmap.ss", "START's world map open on the game screen: the second screen shows the same map as walking about (BOF2-5)"]
+    "9": ["eu-worldmap.ss", "START's world map open on the game screen: the party overview, not the map a second time (BOF2-6)"]
    },
    "Breath of Fire II - Shimei no Ko (Japan)": {
     "1": ["jp-field.ss", "Walking about in a town: the party overview (zenny, levels, HP, AP, experience) (BOF2-3)"],
@@ -908,9 +908,9 @@
     "4": ["jp-menuitem.ss", "A menu page open (Item): the party overview, not the page (BOF2-6)"],
     "5": ["jp-battle.ss", "A battle loaded straight in: the logo. Load slot 1 first, wait for the overview, then this one: the overview stays (BOF2-4)"],
     "6": ["jp-title.ss", "The title: the logo (BOF2-1, BOF2-2)"],
-    "7": ["jp-filemenu.ss", "The file menu: the logo (BOF2-2, BOF2-5)"],
+    "7": ["jp-filemenu.ss", "The file menu, loaded first: the logo (BOF2-2, BOF2-5)"],
     "8": ["jp-world.ss", "The overworld: the world map with the marker (BOF2-3)"],
-    "9": ["jp-worldmap.ss", "START's world map open on the game screen: the second screen shows the same map as walking about (BOF2-5)"]
+    "9": ["jp-worldmap.ss", "START's world map open on the game screen: the party overview, not the map a second time (BOF2-6)"]
    }
   },
   "kirby-and-the-amazing-mirror": {
