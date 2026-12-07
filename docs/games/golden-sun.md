@@ -6,7 +6,7 @@
 | Dumps | `AGSE` cartridge `e1fb68e8` (tested) · `AGSD` cartridge `1053dce4` (tested) · `AGSF` cartridge `f6521161` (tested) · `AGSI` cartridge `f3128812` (tested) · `AGSS` cartridge `c63008d6` (tested) · `AGSJ` cartridge `fb96d9de` (tested) |
 | Profile | `src/profiles.c`: the `AGSE` entry (gs_compose); variant `AGSD` (its battle bytes 0x10 higher) |
 | Tests | `tests/regress/golden-sun.json` (`tools/regress.py golden-sun`) |
-| Toggle | `pages`: the party's members, in turn (GS-2) · GEN-14 |
+| Toggle | `pages`: the party's members, in turn, walking about (GS-2) and in a battle (GS-7) · GEN-14 |
 | Status | supported |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list golden-sun`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
@@ -15,9 +15,9 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 to G
 
 ## Rules
 
-**GS-1. Status screen.** Walking about (where SELECT opens the menu), the second screen shows the Status screen (SELECT, the last icon, Status, then A), the whole screen at the game screen's size, as the game draws it (the hand included), but for the box at the top right with its L-R: Rearrange / A: Details prompt, left out: black there, as between the game's windows. (Until v1.4.2's later test builds the prompt box showed.) It's opened on the hidden copy at every map refresh (straight after a battle too), so it stays up to date without the player opening it. With the Status screen, or another of the menu's screens (Psynergy, Item), open in the game, the same: the Status, opened afresh.
+**GS-1. Status screen.** Walking about (where SELECT opens the menu), the second screen shows the Status screen (SELECT, the last icon, Status, then A), the whole screen at the game screen's size, as the game draws it but for the hand pointing at the party member (left out: the window's own colour there, as with no cursor; until the v1.8.1 test builds it showed) and the box at the top right with its L-R: Rearrange / A: Details prompt, left out: black there, as between the game's windows. (Until v1.4.2's later test builds the prompt box showed.) It's opened on the hidden copy at every map refresh (straight after a battle too), so it stays up to date without the player opening it. With the Status screen, or another of the menu's screens (Psynergy, Item), open in the game, the same: the Status, opened afresh.
 
-**GS-2. Every party member in turn.** The Status screen turns through the party (RIGHT on the hidden copy, as many as there are, back to the first), one every 5 seconds, and keeps turning at that pace through each refresh.
+**GS-2. Every party member in turn.** The Status screen turns through the party (RIGHT on the hidden copy, as many as there are, back to the first), one every 5 seconds, and keeps turning at that pace through each refresh, starting again at the first after a battle (as the battle's pages do at each turn: GS-7).
 
 **GS-3. Last one stays.** Walking about, where the menu can't be opened (a conversation, a scene), the last Status pictures stay; before the first, the logo.
 
@@ -27,10 +27,16 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 to G
 
 **GS-6. Game screen untouched.** Nothing leaves the game screen.
 
-**GS-7. A battle, choosing.** In a battle, while the player chooses what to do (the party menu: Fight, Flee, Status; a character's menu; picking a target), the second screen shows the battle's own Status screen of the one choosing (the first in the party menu), as the game draws it but for its "Use the L & R buttons to switch between characters." line, left out (the window's own colour there; until v1.4.2's later test builds it showed): opened on the hidden copy (back to the party menu, Status, A, R to that character), and again as soon as the next character's turn to choose comes, the first turn too. With the battle's Status open in the game, the one choosing's. Until that picture is taken, the logo: never the Status from walking about.
+**GS-7. A battle, choosing.** In a battle, while the player chooses what to do (the party menu: Fight, Flee, Status; a character's menu; picking a target), the second screen shows the battle's own Status screen, a page per fighter, as on the Status walking about (GS-2): the one choosing first (the party's first in the party menu), then the others in the party's order (R on the hidden copy, until the first comes round again), one every 5 seconds, back to the one choosing. With the contextual toggle on (GEN-14) the pages turn by hand too, and with Auto-rotate off they turn only by hand. Each page as the game draws it but for its "Use the L & R buttons to switch between characters." line and the hand pointing at the character's name, left out (the window's own colour there; until v1.4.2's later test builds the line showed, until the v1.8.1 test builds the hand did, and until then only the one choosing's page was shown). Opened on the hidden copy (back to the party menu, Status, A, then R through the party), and again as soon as the next character's turn to choose comes, the first turn too: the pages start again at the new one choosing, the toggle on or off. With the battle's Status open in the game, the one choosing's. Until that picture is taken, the logo: never the Status from walking about.
 
 **GS-8. A battle playing out.** In a battle, while it plays out (from its start, with the enemies appearing, through the party's and the enemies' moves and its messages), the second screen shows the logo, and the pictures from walking about are dropped: after the battle they're taken again.
 
 ## Not covered yet
 
 - Battles in the French, Italian, Spanish and Japanese releases: their Status walking about is checked; in battles they use the USA release's addresses (Germany's, 0x10 higher, are checked: gs-de-battle). A battle state from one of them would settle it; if they differ, the battle shows the logo.
+
+## For the merge
+
+Branch `golden-sun-pages` (both games). Changelog line, under the open version:
+
+- Golden Sun and Golden Sun: The Lost Age: in a battle, the second screen's Status now turns through the whole party like the Status walking about, starting with the one choosing (and turns by hand with the contextual toggle). The pointing hand is no longer shown on the Status screens.
