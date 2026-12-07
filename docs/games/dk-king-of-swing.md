@@ -24,7 +24,7 @@ The levels are climbs: DK swings up walls of pegs, and the camera only moves up 
 
 **DKKS-4. DK crosses to the top screen.** When DK climbs past the top of the game's screen, the camera having stopped at the top of the level, both screens hold still and he climbs on across the gap between them: for a moment his body is split, the part above the game's screen on the top one and the rest on the bottom one, then he's on the top screen, climbing on, with the pegs he left on the bottom one. Nothing is moved for it: each copy draws him where he is, and the game already leaves out the sprites that are off its screen.
 
-**DKKS-5. One screen.** With one screen, the game plays as it is; `pinball_live = 0` (Pinball two-screen view: Off) turns the copy off too (the game on the top screen, the logo on the other). The setting's name is the pinball games'. `GBADS_CLIMB_INSTEP=1` runs the copy in step with the game, as with one core, to compare; `GBADS_CLIMB_PACE=1|2|3|4` (the tests' own: the copy in step every, every second, every third frame, or never) holds the pace the device's speed would pick there.
+**DKKS-5. One screen.** With one screen, the game plays as it is; `pinball_live = 0` (Extend screen display: Off) turns the copy off too (the game on the top screen, the logo on the other). The setting's name is the pinball games'. `GBADS_CLIMB_INSTEP=1` runs the copy in step with the game, as with one core, to compare; `GBADS_CLIMB_PACE=1|2|3|4` (the tests' own: the copy in step every, every second, every third frame, or never) holds the pace the device's speed would pick there.
 
 ## Exceptions
 

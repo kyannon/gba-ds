@@ -3482,7 +3482,7 @@ static const char* row_disabled(const char* key) {
 	if ((!strcmp(key, "single_layout") || !strcmp(key, "single_size")) && !ui_one_display()) return N_("Only for a single display: this device has two");
 	if (!strcmp(key, "pad_cover") && nViews == 2) return N_("Only for a single display: this device has two");
 	if (!strcmp(key, "single_size") && !strcmp(cfg->singleLayout, "off")) return N_("Choose how to show both screens first");
-	if ((!strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !cfg->toggle) return N_("Turn on the contextual toggle first");
+	if ((!strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !cfg->toggle) return N_("Turn on Turn pages by hand first");
 	if (!strcmp(key, "brightness_bottom") && cfg->brightMatch) return N_("Matched to the top screen: turn off Match screen brightness to set it on its own");
 	if (!strcmp(key, "ff_mute") && !cfg->fastForward) return N_("Turn on fast forward first");
 	return NULL;

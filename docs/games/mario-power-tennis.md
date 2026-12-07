@@ -29,7 +29,7 @@ The owner's request: a match "handled like a pinball game": instead of scrolling
 
 **MPT-5. Not in play.** Before play starts (the "Vs." card, the sweep over the stands), in the pause menu (START), and whenever the game dims its screen or shows a full-screen menu or result over the match, the game is as it is on its own screen, its menu included, and the second screen shows the logo (found on the device: the pause menu left both screens black). The court over both screens comes back once play has gone on for two thirds of a second (the game is in play's camera mode for a moment between the sweep and the card), so after loading a state in the middle of play the second screen shows the logo for that long (leaving the pause menu, the court comes back at once).
 
-**MPT-6. One screen, and the way back.** With one screen the game plays as it is. `pinball_live = 0` ("Pinball two-screen view: Off") turns the copies off for this game too: the game on one screen as it is, the logo on the other. *By hand: speed on the device (two copies of the game, two frames each, every frame, as for the pinball games).*
+**MPT-6. One screen, and the way back.** With one screen the game plays as it is. `pinball_live = 0` ("Extend screen display: Off") turns the copies off for this game too: the game on one screen as it is, the logo on the other. *By hand: speed on the device (two copies of the game, two frames each, every frame, as for the pinball games).*
 
 **MPT-7. Releases.** The USA, European and Japanese releases behave alike (their own addresses; the profile tells them apart by the ROM's header). The USA's Wii U Virtual Console dump is the USA release.
 

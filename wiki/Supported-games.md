@@ -272,7 +272,7 @@ All three releases: the USA, Europe (in each of its five languages) and Japan's 
 - **In a level** (the tutorial's rooms and the world map's levels), the two screens are one tall screen: the game, hearts and bananas included, on the bottom screen, and the 160 rows of the level above it on the top, moving with the game's camera: the pegs and bananas coming up, the sky above them. A second copy of the game, kept in step with yours every frame, draws them.
 - **At the top of a level,** where the camera stops, DK climbs on across the gap: for a moment he's split between the two screens, then he's on the top screen with the pegs he left on the bottom one.
 - **Elsewhere** (the title, the file select, the menus, the world map, the Jungle Jam scenes, King K. Rool's fights, the cutscenes), the game is on the top screen and the second screen shows the logo.
-- The in-game settings' Pinball two-screen view (Off) turns the tall view off for this game too: the game on the top screen, the logo on the other. Playing on one screen, the game plays as it is.
+- The in-game settings' Extend screen display (Off) turns the tall view off for this game too: the game on the top screen, the logo on the other. Playing on one screen, the game plays as it is.
 - While you hold rewind, the top screen holds still; after a second and a half the game goes back to the top screen and the logo to the other until you let go.
 - Not tried yet: the end of a level and its score screen, a death by damage, Time Attack and Jungle Jam played from their menus, and multiplayer.
 
@@ -631,7 +631,7 @@ Mario Tennis: Power Tour in North America and Australia, Mario Power Tennis in E
 - **Under the court**, at the bottom of the bottom screen, the **last score** the game showed (15 - 0, or the games score after a game), as the game drew it, once it has gone from the top screen.
 - The camera's sweep over the stands, the Vs. card and the **pause menu** play on one screen, with the logo on the other.
 - After you load a state, the game plays on one screen for a moment, and the space under the court stays empty until the game next shows a score.
-- `pinball_live = 0` in `gba-ds.cfg` (Pinball two-screen view: Off) turns the copies off: the game then plays on one screen, with the logo on the other.
+- `pinball_live = 0` in `gba-ds.cfg` (Extend screen display: Off) turns the copies off: the game then plays on one screen, with the logo on the other.
 - Everywhere else (the title, the menus, the Power Tour's school, training and the mini-games) the second screen shows the logo.
 
 Known issues: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet. A very high lob disappears for a moment at the top of the top screen.
