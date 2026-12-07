@@ -18298,8 +18298,6 @@ static void pmpa_eur(MapProfile* p) {
 	p->tall.live.carry.plain[0].addr = 0x030023B4;
 }
 
-static const Variant variants[] = {
-	{ "BP8P", "BP8E", 0, pmpa_eur },
 /* The Pinball of the Dead in Europe (APDP): same RAM as APDE/AZOJ, code
  * shifted (+0xC90 in camera update, +0x30 in tile streamer), and a language
  * select screen before the intro (English selected by default, A). */
@@ -18318,6 +18316,7 @@ static void potd_eur(MapProfile* p) {
 }
 
 static const Variant variants[] = {
+	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
