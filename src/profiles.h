@@ -338,6 +338,11 @@ typedef struct MapProfile {
 				 * Hardcore Pinball, 1; scroll registers written a frame after the camera, then a frame late
 				 * on the screen: The Pinball of the Dead, 2): the view, and the bottom copy's row, are that camera's */
 				int viewLag;
+				/* BG0 is the ring (rows by layout, slot (row + restore.slotOff) mod layout.slots), and on a frame its map
+				 * shows a row behind the scroll (The Pinball of the Dead launching the ball, 8 rows a frame) the game's
+				 * picture is left out while the copies cover both screens, and the bottom screen follows its table
+				 * while it's the top screen (needs the HUD split on: the map as the frame's first line drew it) */
+				bool ringBehind;
 				/* only sprites with a first tile in this range count as fixed to the screen: Hardcore
 				 * Pinball's words and score, whose paused table's flippers and ball stand still too */
 				int bannerTiles[2];
@@ -359,11 +364,16 @@ typedef struct MapProfile {
 				int top, bottomLess;
 				uint32_t shakeAt;
 				bool shakeByte; /* shakeAt is a signed byte (The Pinball of the Dead's 0x02002355) instead of a half */
+				bool viewNoShake; /* the view (tall.live.view) is the camera without the shake: The Pinball of the Dead's */
 				uint32_t ringLo, ringHi;
 				/* sprite tiles (VRAM offsets) each copy keeps from its own last frame: a game that animates
 				 * sprites by rewriting their tiles poses those near a copy's camera its own way (The Pinball
 				 * of the Dead's zombies, one a frame in turn: taken from the game, they flicked to that pose) */
 				uint32_t objLo, objHi;
+				/* a table of the ring's layout the game keeps in its camera code, which the copies skip: row r of
+				 * cols entries, entry c the tile ((slot + r) mod slots) * cols + c, slot the halfword at slotAt. Each
+				 * copy's is written from its own slot (The Pinball of the Dead's head, redrawn as it lunges, reads it) */
+				struct { uint32_t addr, slotAt; int rows, cols, slots, bg; } layout; /* (bg: the table's layer, its map) */
 				/* a still copy whose tile ring takes a burst of writes (a fixture the game redraws in its table
 				 * layer and never wipes, its camera's rows streaming in fresh doing that: The Pinball of the
 				 * Dead's head lunging, Movement's sliding box) is taken from the game again this many frames
@@ -371,8 +381,9 @@ typedef struct MapProfile {
 				int refreshAfter;
 				/* with pauseKeep: while a plain probe matches and no live frame has been kept yet (a table's
 				 * first skill shot), the copies' table rows are rewritten from the ROM (row R's size bytes from
-				 * the pointer at baseAt plus R * stride, into ring slot (R + slotOff) % slots) and one frame is
-				 * composed live to keep: The Pinball of the Dead's skill shot alley overwrites ring slots */
+				 * the pointer at baseAt plus R * stride, into ring slot (R + slotOff) % slots, the bytes past size over
+				 * its first tile) and one frame is composed live to keep: The Pinball of the Dead's skill shot alley
+				 * overwrites ring slots */
 				struct { uint32_t baseAt; int stride, size, slots, slotOff, rows; } restore;
 				struct { uint32_t addr; int n; } vars[4];
 				/* the view's sideways scroll shadows (16-bit): the game's, read
@@ -439,9 +450,14 @@ typedef struct MapProfile {
 				 * game mid-frame keeps its own last complete shadow sprite
 				 * table (Sonic Pinball Party's 0x03002050) */
 				uint32_t frameDone;
+				/* or the main loop's wait for the vblank (program counter range): a frame is done while the CPU is
+				 * in it (The Pinball of the Dead, whose sprites and scroll are put out after the wait, not in the vblank) */
+				uint32_t waitLo, waitHi;
 				uint32_t qIndex;
 				int qSlots, qStride, qDst, qSize;
+				int qSrc; /* (an entry's source address, where known: 0 not) */
 				int qReload; /* (an entry into the ring bigger than this, in bytes, is the table loaded afresh; default 0x400) */
+				bool qOverlay; /* (one that big is a picture over part of the ring instead: a copy keeps its own rows) */
 				bool qWide;
 			} carry;
 			/* (Mario Power Tennis) Instead of state/cam/jump and carry: a view
