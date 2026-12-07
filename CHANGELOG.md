@@ -9,6 +9,13 @@
 ### Second screen
 - **Golden Sun and Golden Sun: The Lost Age: the battle's Status turns through the party.** While you choose what to do in a battle, the second screen's Status now shows each party member in turn, starting with the one choosing, as it does when you're walking about; with the contextual toggle on, HOME + A or its button turns the pages yourself. In The Lost Age the members in the back have pages too, as in the game's own battle Status. The pointing hand is no longer shown on either game's Status screens.
 
+### RetroArch core
+- **The RetroArch core can now be built for Windows and macOS too**, as well as Linux and Android, ready for libretro's buildbot, which will build it for RetroArch's Online Updater. Nothing changes in the core itself. Thanks to Davey-Hughes (pull request #137).
+
+### Fixes
+- **Breath of Fire and Breath of Fire II: a battle that starts a game no longer shows another game's party.** The party overview kept for battles is forgotten as each game starts and ends, so a battle the game opens in shows the logo until the party has been seen, not the party of a game played before it.
+- **Loading a state saved on the logo no longer leaves a picture from another moment up.** A state you saved while the second screen showed the logo now brings the logo back wherever the game's own screen can't be opened there, instead of keeping the picture from before the load: Breath of Fire II's party on the file menu, a Skirmish soldier's Status in Rebelstar's Boot Camp, and the like in other games. States saved with a picture still bring it back as before.
+
 ## v1.8 (2026-12-04)
 
 ### New games
