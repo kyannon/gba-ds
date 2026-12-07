@@ -938,6 +938,9 @@ static uint32_t logoGen;
 static const SettingsHost* setHost;
 static bool setDrawer;  /* "Keep it for" open on the selected row */
 static int drawerRung;  /* its cursor: 0 default, 1 all games, 2 this game */
+static int pressRow = -1, pressX, pressY; /* in a game: the row a finger is on, until it lets go or moves */
+static Uint32 pressT0;
+static bool pressLong;  /* held long enough: the layers opened, the let-go does nothing */
 
 /* built-in images: our logo, button glyphs, "no save state yet!" */
 static SDL_Texture* brandTex[BRAND_COUNT][2];
@@ -3378,7 +3381,7 @@ static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const 
 	ui_fill_round(scr, p, C_EDGE, (int) (16 * u));
 	ui_fill_round(scr, (SDL_Rect) { p.x + 2, p.y + 2, p.w - 4, p.h - 4 }, C_HEADER, (int) (15 * u));
 	char t[160];
-	snprintf(t, sizeof(t), tr("Keep %s for"), tr(it->st->label));
+	snprintf(t, sizeof(t), tr("Change setting for all games: %s"), tr(it->st->label));
 	ui_font_text(scr, TF_BOLD, p.x + (int) (20 * u), p.y + (int) (28 * u), fit_cap(TF_BOLD, (int) (19 * u), p.w - (int) (40 * u), t), t, C_TEXT, -1);
 	static const char* const names[3] = { N_("Default"), N_("All games"), N_("This game") };
 	int inUse = setHost->layer(it->st);
@@ -3439,7 +3442,7 @@ static void set_draw(const Config* cfg, int scr) {
 		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
 		char t[200];
-		snprintf(t, sizeof(t), tr("Changes here are for %s. Y: for every game. X: a step back."), setHost->game);
+		snprintf(t, sizeof(t), tr("Changes here are for %s. A (or hold a row): change it for all games."), setHost->game);
 		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
 	} else {
 		const char* chip = "All games";
@@ -3589,7 +3592,7 @@ static void set_draw(const Config* cfg, int scr) {
 	int lh = (int) (26 * u);
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", setHost ? "Keep it for" : "Change" };
+	const char* words[] = { "Back", setHost ? "Change setting for all games" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -3740,15 +3743,6 @@ static bool set_input(Config* cfg, int ls) {
 		return true;
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) return set_back(cfg);
-	if (setHost && setSel < n && items[setSel].type == IT_SET && !set_row_off(cfg, items[setSel].st)) {
-		/* Y: this value for every game; X: a layer back (this game's own goes, then all games') */
-		const Setting* st = items[setSel].st;
-		if (btn_pressed(B_Y)) setHost->keep(st->key, 1);
-		if (btn_pressed(B_X)) {
-			int l = setHost->layer(st);
-			if (l > 0) setHost->keep(st->key, l - 1);
-		}
-	}
 	if (btn_pressed(B_R) || btn_pressed(B_L)) {
 		int cur = gr_parent(setGroup);
 		set_group(cfg, (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
@@ -3772,7 +3766,14 @@ static bool set_input(Config* cfg, int ls) {
 	Pointer pt;
 	while (ui_next_pointer(&pt)) {
 		if (pt.screen != ls) continue;
+		if (pt.kind == 2 && pressRow >= 0) {
+			/* in a game, a tap let go on a value: the left half steps it back, the right half on */
+			if (!pressLong && pressRow < n) set_choose(cfg, &items[pressRow], pressX < g.r.w / 2 ? -1 : 1);
+			pressRow = -1;
+			continue;
+		}
 		if (pt.kind == 3 && setGroup >= 0) {
+			if (pressRow >= 0 && abs(pt.y - pressY) > g.rowH / 3) pressRow = -1; /* (a drag, not a tap) */
 			/* a finger dragged up or down moves the list a row at a time */
 			if (abs(pt.y - setDragY) >= g.rowH) {
 				int k = set_fit(cfg, &g, items, n, setTop, setSel);
@@ -3815,9 +3816,9 @@ static bool set_input(Config* cfg, int ls) {
 			int h = item_h(&g, &items[i]) + (i == setSel ? note_h(&g, item_note(cfg, &items[i], line, sizeof(line), &col)) : 0);
 			if (pt.y >= y && pt.y < y + h && items[i].type != IT_HEAD) {
 				setSel = i;
-				if (setHost && items[i].type == IT_SET) {
-					/* in a game, a tap opens "Keep it for" */
-					if (!set_row_off(cfg, items[i].st)) setDrawer = true, drawerRung = setHost->layer(items[i].st);
+				if (setHost && (items[i].type == IT_SET || items[i].type == IT_TURN)) {
+					/* in a game: what it does waits for the finger (a tap steps it, held it opens the layers) */
+					pressRow = i, pressX = q.x, pressY = q.y, pressT0 = SDL_GetTicks(), pressLong = false;
 					break;
 				}
 				/* the left part of a value steps back, the rest on */
@@ -3827,6 +3828,12 @@ static bool set_input(Config* cfg, int ls) {
 			}
 			y += h + g.gap;
 		}
+	}
+	if (pressRow >= 0 && !pressLong && SDL_GetTicks() - pressT0 >= 500) {
+		/* held: "Change setting for all games" for it */
+		pressLong = true;
+		if (pressRow < n && items[pressRow].type == IT_SET && !set_row_off(cfg, items[pressRow].st))
+			setDrawer = true, drawerRung = setHost->layer(items[pressRow].st);
 	}
 	if (setSel != was) {
 		if (confirmRow >= 0) confirmRow = -1;
@@ -3838,6 +3845,7 @@ static bool set_input(Config* cfg, int ls) {
 void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	setHost = host;
 	setDrawer = false;
+	pressRow = -1;
 	set_open(cfg);
 	set_group(cfg, SDL_clamp(tab, 0, GR_SYSTEM - 1));
 	bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
