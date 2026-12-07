@@ -15,7 +15,7 @@ SDL_PREFIX ?= $(REPO)/deps/sdl-host
 CC ?= cc
 S := $(REPO)/src
 APP_SRC := $(addprefix $(S)/,main.c config.c i18n.c i18n_data.c font.c ui.c library.c mapper.c hotkeys.c game.c hud_layers.c paths.c image.c brand_data.c \
-	bezel.c bezel_logo.c logo.c cheats.c colorpick.c folderpick.c esinteg.c clocks.c textfont.c pixfont.c fonts_data.c ra.c sha256.c patch.c mapcap.c \
+	bezel.c bezel_logo.c logo.c cheats.c colorpick.c folderpick.c patchlist.c esinteg.c clocks.c textfont.c pixfont.c fonts_data.c ra.c sha256.c patch.c mapcap.c \
 	profiles.c logo_masks.c workers.c twins.c toggle.c second.c hud.c rgba.c climb.c http.c chtdl.c widedl.c drmlease.c \
 	upscale.c upscale_shaders.c trace.c) $(REPO)/3ds/emu/emu_armgba.c $(REPO)/3ds/bench/bench.c $(REPO)/third_party/wayland/drm-lease-v1-protocol.c
 # WebP logos: libwebp's decoder, as ../../Makefile builds it

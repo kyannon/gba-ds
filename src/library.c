@@ -22,6 +22,8 @@
 #include "game.h"
 #include "pixfont.h"
 #include "cheats.h"
+#include "chtdl.h"
+#include "patchlist.h"
 
 
 #include <ctype.h>
@@ -951,11 +953,22 @@ static bool optHasResume;     /* a save state to resume from */
 static int optResumeSlot;     /* its slot, or -1 for where the game was left (the automatic state) */
 static long long optResumeTime;
 static char optResumePath[1024];
-static int optCheatsOn;
+static int optCol;            /* the Resume row: 0 Resume, 1 Load from save state */
+static Cheats optCheats;      /* the game's cheats (Game options' Cheats page) */
+static char optCheatNote[300]; /* the download's outcome */
+static GamePaths optGp;
+static bool optPatchesRead;    /* the Patches page was opened: patchChoice is the game's */
+static char optPatchesFile[1100]; /* <state_dir>/<game>.patches */
+static int optWideGen;
 static Config* optLib;        /* the list's own settings (all games) */
 static int opt_own_count(void);
 static void opt_when(long long t, char* out, size_t n);
 static bool opt_choose(Config* cfg, const char* id);
+static void opt_patch_choose(int row, int d);
+static void opt_patch_shift(int row, int dir);
+static void opt_cheats_download(void);
+static void opt_patches_rebuild(int row);
+static void opt_states_scan(void);
 static Uint32 pressT0;
 static bool pressLong;  /* held long enough: the layers opened, the let-go does nothing */
 
@@ -2837,12 +2850,16 @@ static bool settings_poll(Config* cfg) {
  * some games have (Faster CPU, Extend screen display) are in those games' own
  * settings, in the pause menu. Changes are kept for all games (prefs.cfg). */
 /* the tabs, then pages opened from a row (each with the tab it belongs to: gr_parent) */
-enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_OPTIONS, GR_ALL };
+enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_OPTIONS, GR_PATCHES, GR_CHEATS, GR_ALL };
 static const char* const grName[GR_ALL] = { N_("Display"), N_("Layout"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout"),
-	                                        N_("Saves and folders"), N_("Bezel colors"), N_("This game's changes"), N_("Game options") };
-static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1, 1 };
+	                                        N_("Saves and folders"), N_("Bezel colors"), N_("This game's changes"), N_("Game options"), "Patches", "Cheats" };
+static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1, 1, 1, 1 };
+/* Game options and its pages: a heading in the tabs' place, no tabs */
+static bool opt_page(int g) {
+	return g == GR_OPTIONS || g == GR_PATCHES || g == GR_CHEATS;
+}
 static int gr_parent(int g) {
-	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g == GR_CHANGES || g == GR_OPTIONS ? -1 : g;
+	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g == GR_CHANGES || opt_page(g) ? -1 : g;
 }
 /* a row: a setting's key; "|" ends the basic rows; "#" a heading; "@" a row that opens a screen
  * (or, @turning, sets the toggle's settings together); "!" one of System's own rows */
@@ -2867,7 +2884,9 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	[GR_BEZEL] = { "@inner", "@outer", "@bezelreset" },
 	[GR_OPTIONS] = { "@resume", "@restart", "@gamesettings", "@patches", "@cheats", "@favourite", "@resetgame" },
 };
-enum { IT_SET, IT_ACT, IT_SYS, IT_HEAD, IT_MORE, IT_TURN, IT_COLOR };
+enum { IT_SET, IT_ACT, IT_SYS, IT_HEAD, IT_MORE, IT_TURN, IT_COLOR, IT_RESUME, IT_CHEAT, IT_PROW };
+/* (IT_RESUME: Game options' Resume and Load from save state side by side; IT_CHEAT: a cheat,
+ * sys its index; IT_PROW: a row of the Patches list, sys its index in patchRows) */
 typedef struct {
 	int type;
 	const Setting* st; /* IT_SET */
@@ -2875,6 +2894,8 @@ typedef struct {
 	int sys;           /* IT_SYS: its row in System's own list (rowKind) */
 	int more;          /* IT_MORE: how many rows it opens */
 } SetItem;
+#define SET_ITEMS_MAX (CHEAT_MAX_FILES * (CHEATS_PER_FILE_MAX + 1) + 8)
+static SetItem setItemsBuf[SET_ITEMS_MAX]; /* the page's rows, as set_draw and set_input list them */
 static int setGroup;        /* GR_*: a tab, or a page opened from one */
 static bool grOpen[GR_ALL]; /* More options opened, until Settings closes */
 
@@ -2974,6 +2995,22 @@ static int set_items(const Config* cfg, int group, SetItem* out, int max) {
 		if (own && n < max) out[n++] = (SetItem) { .type = IT_ACT, .id = "@resetall" };
 		return n;
 	}
+	if (group == GR_PATCHES) {
+		int n = 0;
+		for (int i = 0; i < nPatchRows && n < max; ++i)
+			out[n++] = patchRows[i].kind == PR_HEADER ? (SetItem) { .type = IT_HEAD, .id = patchRows[i].label } : (SetItem) { .type = IT_PROW, .sys = i };
+		return n;
+	}
+	if (group == GR_CHEATS) {
+		int n = 0;
+		if (chtdl_built()) out[n++] = (SetItem) { .type = IT_ACT, .id = "@cheatdl" };
+		for (int f = 0; f < optCheats.nFiles; ++f) {
+			if (optCheats.nFiles > 1 && n < max) out[n++] = (SetItem) { .type = IT_HEAD, .id = optCheats.files[f].label };
+			for (int i = 0; i < optCheats.n && n < max; ++i)
+				if (optCheats.items[i].file == f) out[n++] = (SetItem) { .type = IT_CHEAT, .sys = i };
+		}
+		return n;
+	}
 	int n = 0, nAdv = 0;
 	bool adv = false, open = cfg->showAllOptions || group >= GR_COUNT || grOpen[group];
 	SetItem advItems[GR_MAX];
@@ -2995,7 +3032,8 @@ static int set_items(const Config* cfg, int group, SetItem* out, int max) {
 			it.type = IT_SYS, it.sys = sys_row(id);
 			if (it.sys < 0) continue;
 		} else if (id[0] == '@') {
-			it.type = !strcmp(id, "@turning")                                                   ? IT_TURN
+			it.type = !strcmp(id, "@resume")                                                    ? IT_RESUME
+			          : !strcmp(id, "@turning")                                                   ? IT_TURN
 			          : !strcmp(id, "@inner") || !strcmp(id, "@outer") || !strcmp(id, "@secondbg") ? IT_COLOR
 			                                                                                        : IT_ACT;
 			it.id = id;
@@ -3059,6 +3097,7 @@ static const char* act_label(const char* id) {
 		{ "@secondbg", N_("Second screen background") }, { "@patches", "Patches" }, { "@cheats", "Cheats" },
 		{ "@resetall", N_("Use all-games values for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
 		{ "@gamesettings", N_("This game's settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset this game's settings") },
+		{ "@loadstate", N_("Load from save state") },
 	};
 	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
 		if (!strcmp(names[i][0], id)) return names[i][1];
@@ -3270,13 +3309,14 @@ static SetGeom set_geom(int scr) {
 	g.tabsH = (int) (84 * g.u), g.scopeH = (int) (42 * g.u), g.helpH = (int) (58 * g.u);
 	g.side = (int) (16 * g.u), g.gap = (int) (5 * g.u);
 	g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
-	if (setGroup == GR_OPTIONS) g.scopeH = 0; /* (its heading is in the tabs' place) */
+	if (opt_page(setGroup)) g.scopeH = 0; /* (its heading is in the tabs' place) */
 	g.listY = g.tabsH + g.scopeH;
 	g.listH = g.r.h - g.helpH - g.listY - (int) (4 * g.u);
 	return g;
 }
 static int item_h(const SetGeom* g, const SetItem* it) {
 	if (setGroup == GR_CHANGES && it->type == IT_SET) return g->rowH + (int) (20 * g->u); /* (a line for all games' value) */
+	if (it->type == IT_RESUME) return g->rowH * 2; /* (Resume and Load from save state: twice as tall) */
 	return it->type == IT_HEAD ? g->headH : it->type == IT_MORE ? g->moreH : g->rowH;
 }
 /* the selected row's note, under its name inside the row: how much taller it makes it */
@@ -3293,22 +3333,30 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 	if (it->type == IT_COLOR)
 		return !strcmp(it->id, "@secondbg") ? N_("Around the map or logo on the second screen, where the picture doesn't fill it.")
 		                                    : N_("GBA DS's generated bezel, round the picture.");
+	if (it->type == IT_RESUME) return NULL; /* (written inside it) */
+	if (it->type == IT_PROW) return patchRows[it->sys].note[0] ? patchRows[it->sys].note : NULL;
+	if (it->type == IT_CHEAT) {
+		/* (its whole description when the row cuts it) */
+		const char* d = optCheats.items[it->sys].desc;
+		return strlen(d) > 44 ? d : NULL;
+	}
 	if (it->type == IT_ACT) {
+		if (!strcmp(it->id, "@cheatdl")) {
+			if (optCheatNote[0]) {
+				*col = C_GOLD;
+				return optCheatNote;
+			}
+			return N_("Gets this game's cheats from libretro-database (CC BY-SA 4.0); the ones you have on stay on.");
+		}
 		if (!strcmp(it->id, "@logofolder")) {
 			if (!cfg->logoFolder[0]) return N_("A folder of logos, found by each ROM's file name (as scrapers name them). None chosen.");
 			snprintf(line, n, "%s", cfg->logoFolder);
 			return line;
 		}
 		if (!strcmp(it->id, "@resetall")) return N_("Every setting above goes back to the value for all games. Patches and cheats stay as they are.");
-		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))
-			return optSel >= 0 ? N_("Starts the game with its page open in the pause menu.") : N_("Opens its page in the pause menu.");
-		if (!strcmp(it->id, "@resume")) {
-			if (!optHasResume) return N_("This game has no save state yet: Restart starts it.");
-			char when[64];
-			opt_when(optResumeTime, when, sizeof(when));
-			snprintf(line, n, tr("Starts the game from its newest save state, saved %s."), when);
-			return line;
-		}
+		if (optSel >= 0 && !strcmp(it->id, "@patches")) return N_("The game's patches: which are on, and in what order. Used the next time it starts.");
+		if (optSel >= 0 && !strcmp(it->id, "@cheats")) return N_("The game's cheats: which are on when it starts.");
+		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens its page in the pause menu.");
 		if (!strcmp(it->id, "@restart")) return N_("Starts the game from the beginning, without loading a save state.");
 		if (!strcmp(it->id, "@gamesettings")) return N_("Settings only for this game, over the ones for all games. They're used the next time it starts.");
 		if (!strcmp(it->id, "@favourite")) return N_("Favorites are listed first.");
@@ -3460,11 +3508,41 @@ static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const 
 	}
 }
 
+/* Game options' first row (issue #112): Resume, two thirds wide, saying which state it starts
+ * from, and Load from save state beside it */
+static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
+	float u = g->u;
+	int gap = (int) (8 * u), lw = (r.w - gap) * 2 / 3;
+	SDL_Rect a = { r.x, r.y, lw, r.h }, b = { r.x + lw + gap, r.y, r.w - lw - gap, r.h };
+	set_key(scr, a, (int) (14 * u), sel && optCol == 0 ? KEY_SEL : KEY_PLAIN);
+	set_key(scr, b, (int) (14 * u), sel && optCol == 1 ? KEY_SEL : KEY_PLAIN);
+	int px = a.x + (int) (22 * u), ty = a.y + (int) (34 * u);
+	char which[64], line[240], when[64];
+	if (!optHasResume) snprintf(which, sizeof(which), "%s", tr("No save state"));
+	else if (optResumeSlot < 0) snprintf(which, sizeof(which), "%s", tr("Auto save"));
+	else snprintf(which, sizeof(which), tr("Slot %d"), optResumeSlot);
+	int wc = (int) (19 * u), ww = ui_font_width(TF_BOLD, wc, which);
+	ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, (int) (26 * u), a.w - ww - (int) (70 * u), tr("Resume")), "Resume", optHasResume ? C_TEXT : C_DIM, -1);
+	ui_font_text_as_is(scr, TF_BOLD, a.x + a.w - (int) (22 * u), ty, wc, which, optHasResume ? C_TEXT : C_DIM, 1);
+	if (optHasResume) {
+		opt_when(optResumeTime, when, sizeof(when));
+		if (optResumeSlot < 0) snprintf(line, sizeof(line), tr("Starts the game from the auto-saved state, saved %s."), when);
+		else snprintf(line, sizeof(line), tr("Starts the game from slot %d, saved %s."), optResumeSlot, when);
+	} else {
+		snprintf(line, sizeof(line), "%s", tr("This game has no save state yet: Restart starts it."));
+	}
+	ui_font_wrap(scr, TF_BODY, px, a.y + (int) (72 * u), a.w - (int) (44 * u), (int) (15 * u), line, C_DIM);
+	const char* lt = tr("Load from save state");
+	int lc = (int) (19 * u), lwid = b.w - (int) (36 * u);
+	int lh = ui_font_wrap_height(TF_BOLD, lwid, lc, lt);
+	ui_font_wrap(scr, TF_BOLD, b.x + (int) (18 * u), b.y + (b.h - lh) / 2, lwid, lc, lt, C_TEXT);
+}
+
 static void set_draw(const Config* cfg, int scr) {
 	SetGeom g = set_geom(scr);
 	float u = g.u;
-	SetItem items[GR_MAX + 4];
-	int n = set_items(cfg, setGroup, items, GR_MAX + 4);
+	SetItem* items = setItemsBuf; /* (a page of cheats can have thousands of rows) */
+	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
 	if (setSel >= n) setSel = SDL_max(0, n - 1);
 	set_keep_visible(cfg, &g, items, n);
 	ui_fill(scr, g.r, C_BG);
@@ -3474,22 +3552,23 @@ static void set_draw(const Config* cfg, int scr) {
 	int cur = gr_parent(setGroup);
 	SDL_Color b, rim, hi, lo, edge, ring;
 	ui_key_palette(KEY_SEL, &b, &rim, &hi, &lo, &edge, &ring);
-	if (setGroup == GR_OPTIONS) {
-		/* Game options: the game's name with the way back, "Game options" on the right (board 12) */
-		const char* chip = tr("Game options");
+	if (opt_page(setGroup)) {
+		/* Game options: the game's name with the way back, "Game options" on the right (board 12);
+		 * its Patches and Cheats: their name, the game's on the right */
+		const char* chip = setGroup == GR_OPTIONS ? tr("Game options") : setHost ? setHost->game : "";
 		int cc = (int) (14 * u), cw = ui_font_width(TF_BOLD, cc, chip) + (int) (20 * u);
 		SDL_Rect c = { g.r.w - g.side - cw, g.tabsH / 2 - (int) (15 * u), cw, (int) (30 * u) };
 		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (8 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, g.tabsH / 2, cc, chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
 		ui_font_text(scr, TF_BOLD, g.side + (int) (8 * u), g.tabsH / 2, (int) (26 * u), "‹", C_TEXT, -1);
 		int tx = g.side + (int) (34 * u), room = c.x - tx - (int) (16 * u);
-		const char* nm = setHost ? setHost->game : "";
+		const char* nm = setGroup == GR_OPTIONS ? (setHost ? setHost->game : "") : tr(grName[setGroup]);
 		ui_font_text_as_is(scr, TF_BOLD, tx, g.tabsH / 2, fit_cap(TF_BOLD, (int) (26 * u), room, nm), nm, C_TEXT, -1);
 	} else {
 	draw_brand(scr, BRAND_BTN_L1, (int) (14 * u), g.tabsH / 2 - pd / 2, pd);
 	draw_brand(scr, BRAND_BTN_R1, g.r.w - (int) (14 * u) - pd * 3 / 2, g.tabsH / 2 - pd / 2, pd);
 	}
-	for (int i = 0; i < tab_count() && setGroup != GR_OPTIONS; ++i) {
+	for (int i = 0; i < tab_count() && !opt_page(setGroup); ++i) {
 		SDL_Rect t = set_tab(&g, i);
 		bool on = i == cur;
 		if (on) {
@@ -3504,7 +3583,7 @@ static void set_draw(const Config* cfg, int scr) {
 	ui_fill(scr, (SDL_Rect) { 0, g.tabsH - SDL_max(1, (int) (2 * u)), g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
 	/* the line under the tabs: what the rows apply to, or the screen opened */
 	int sy = g.tabsH + g.scopeH / 2;
-	if (setGroup == GR_OPTIONS) {
+	if (opt_page(setGroup)) {
 		/* (no line: the heading says it) */
 	} else if (setGroup >= GR_COUNT) {
 		char t[96];
@@ -3560,6 +3639,11 @@ static void set_draw(const Config* cfg, int scr) {
 			y += r.h + g.gap;
 			continue;
 		}
+		if (it->type == IT_RESUME) {
+			opt_draw_resume(scr, &g, r, sel);
+			y += r.h + g.gap;
+			continue;
+		}
 		set_key(scr, r, (int) (14 * u), sel ? KEY_SEL : KEY_PLAIN);
 		int ly = r.y + item_h(&g, it) / 2, ax = r.x + r.w - (int) (22 * u);
 		const char* label = "";
@@ -3581,10 +3665,11 @@ static void set_draw(const Config* cfg, int scr) {
 			snprintf(val, sizeof(val), "%s", tr(turning_text(cfg)));
 		} else if (it->type == IT_ACT) {
 			label = act_label(it->id);
-			if (setGroup == GR_OPTIONS && !strcmp(it->id, "@resume")) {
-				if (!optHasResume) snprintf(val, sizeof(val), "%s", tr("No save state")), dim = true;
-				else if (optResumeSlot < 0) snprintf(val, sizeof(val), "%s", tr("Where you left off"));
-				else snprintf(val, sizeof(val), tr("Slot %d"), optResumeSlot);
+			if (!strcmp(it->id, "@cheatdl")) {
+				char dir[1100];
+				cheats_own_dir(optLib, dir, sizeof(dir));
+				label = chtdl_have(dir, games[optSel].code) > 0 ? N_("Refresh cheats from libretro") : N_("Download cheats from libretro");
+				chev = true;
 			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@gamesettings")) {
 				int k = opt_own_count();
 				if (k) snprintf(val, sizeof(val), k == 1 ? tr("1 changed") : tr("%d changed"), k);
@@ -3608,6 +3693,17 @@ static void set_draw(const Config* cfg, int scr) {
 		} else if (it->type == IT_COLOR) {
 			label = act_label(it->id);
 			snprintf(val, sizeof(val), "#%s", color_field((Config*) cfg, it->id));
+		} else if (it->type == IT_CHEAT) {
+			label = optCheats.items[it->sys].desc;
+			sw = true;
+			swOn = optCheats.items[it->sys].on;
+		} else if (it->type == IT_PROW) {
+			const PatchRow* pr = &patchRows[it->sys];
+			label = pr->label;
+			sw = pr->kind == PR_SAVE || pr->kind == PR_STATES || pr->kind == PR_BESIDE || pr->kind == PR_PATCH;
+			swOn = pr->kind == PR_SAVE ? patchChoice.sepSave : pr->kind == PR_STATES ? patchChoice.sepStates : pr->kind == PR_BESIDE || pr->order >= 0;
+			dim = pr->kind == PR_SUMMARY || pr->kind == PR_EMPTY || pr->kind == PR_BESIDE || (pr->kind == PR_PATCH && !pr->usable && pr->order < 0) || pr->chain == 2;
+			chev = pr->kind == PR_DOWNLOAD;
 		} else {
 			sys_text(cfg, it->sys, lab, sizeof(lab), val, sizeof(val));
 			label = lab;
@@ -3696,7 +3792,7 @@ static void set_draw(const Config* cfg, int scr) {
 	int lh = (int) (26 * u);
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", setGroup == GR_OPTIONS ? "Choose" : setHost ? "Change setting for all games" : "Change" };
+	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost ? "Change setting for all games" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -3726,11 +3822,23 @@ static void set_group(Config* cfg, int g) {
 /* B (or a touch on Back / the page's name) on a page opened from a row: back to
  * its tab, that row selected again; false on a tab (Settings closes) */
 static bool set_back(Config* cfg) {
+	if (setGroup == GR_PATCHES || setGroup == GR_CHEATS) {
+		/* back to Game options, on the row that opened the page (Resume again: the patches
+		 * on can change which save states the game uses) */
+		if (setGroup == GR_PATCHES) opt_states_scan();
+		const char* id = setGroup == GR_PATCHES ? "@patches" : "@cheats";
+		set_group(cfg, GR_OPTIONS);
+		SetItem items[GR_MAX + 4];
+		int n = set_items(cfg, GR_OPTIONS, items, GR_MAX + 4);
+		for (int i = 0; i < n; ++i)
+			if (items[i].type == IT_ACT && !strcmp(items[i].id, id)) setSel = i;
+		return true;
+	}
 	if (optFrom && (setGroup < GR_COUNT || setGroup == GR_CHANGES)) {
 		/* this game's settings, opened from Game options: back to it, on the row that opened them */
 		optFrom = false;
 		set_group(cfg, GR_OPTIONS);
-		setSel = 2;
+		setSel = 2; /* (This game's settings) */
 		return true;
 	}
 	if (setGroup < GR_COUNT || setGroup == GR_CHANGES || setGroup == GR_OPTIONS) return false;
@@ -3791,8 +3899,22 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 		color_choose(cfg, it->id);
 		if (setHost) setHost->applied(color_key(it->id));
 		break;
+	case IT_RESUME: opt_choose(cfg, optCol ? "@loadstate" : "@resume"); break;
+	case IT_CHEAT: {
+		Cheat* c = &optCheats.items[it->sys];
+		c->on = !c->on;
+		cheats_save(&optCheats);
+		optCheatNote[0] = 0;
+		fprintf(stderr, "cheats: %s %s (from the game list)\n", c->desc, c->on ? "on" : "off");
+		break;
+	}
+	case IT_PROW: opt_patch_choose(it->sys, d); break;
 	case IT_ACT:
 		if (setGroup == GR_OPTIONS && opt_choose(cfg, it->id)) break;
+		if (setGroup == GR_CHEATS && !strcmp(it->id, "@cheatdl")) {
+			opt_cheats_download();
+			break;
+		}
 		if (!strcmp(it->id, "@buttons")) set_group(cfg, GR_BUTTONS);
 		else if (!strcmp(it->id, "@saves")) set_group(cfg, GR_SAVES);
 		else if (!strcmp(it->id, "@bezelcolors")) set_group(cfg, GR_BEZEL);
@@ -3840,8 +3962,8 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 /* one frame of input; false when Settings should close */
 static bool set_input(Config* cfg, int ls) {
 	SetGeom g = set_geom(ls);
-	SetItem items[GR_MAX + 4];
-	int n = set_items(cfg, setGroup, items, GR_MAX + 4);
+	SetItem* items = setItemsBuf; /* (a page of cheats can have thousands of rows) */
+	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
 	int was = setSel;
 	if (setDrawer) {
 		/* "Keep it for": left / right a layer, A keeps the value for it, B (or up / down) closes */
@@ -3869,8 +3991,13 @@ static bool set_input(Config* cfg, int ls) {
 		if (close) setDrawer = false;
 		return true;
 	}
+	if (setGroup == GR_PATCHES && widedl_generation() != optWideGen) {
+		/* (WS-6: the list of GBA DS's widescreen patches arrived: the ones to download) */
+		optWideGen = widedl_generation();
+		opt_patches_rebuild(setSel);
+	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) return set_back(cfg);
-	if ((btn_pressed(B_R) || btn_pressed(B_L)) && setGroup != GR_OPTIONS) {
+	if ((btn_pressed(B_R) || btn_pressed(B_L)) && !opt_page(setGroup)) {
 		int cur = SDL_max(0, gr_parent(setGroup));
 		set_group(cfg, setGroup == GR_CHANGES ? (btn_pressed(B_R) ? 0 : tab_count() - 1) : (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
 		return true;
@@ -3887,6 +4014,8 @@ static bool set_input(Config* cfg, int ls) {
 		SetItem* it = &items[setSel];
 		bool lr = btn_pressed(B_LEFT) || btn_pressed(B_RIGHT);
 		if (lr && (it->type == IT_SET || it->type == IT_TURN)) set_choose(cfg, it, btn_pressed(B_LEFT) ? -1 : 1);
+		else if (lr && it->type == IT_RESUME) optCol = btn_pressed(B_LEFT) ? 0 : 1;
+		else if (lr && it->type == IT_PROW) opt_patch_shift(it->sys, btn_pressed(B_LEFT) ? -1 : 1);
 		else if ((btn_pressed(B_A) || btn_pressed(B_START)) && setHost && it->type == IT_SET && !set_row_off(cfg, it->st)) setDrawer = true, drawerRung = setHost->layer(it->st);
 		else if (btn_pressed(B_A) || btn_pressed(B_START)) set_choose(cfg, it, 1);
 	}
@@ -3915,7 +4044,7 @@ static bool set_input(Config* cfg, int ls) {
 		SDL_Point q = { pt.x, pt.y };
 		if (SDL_PointInRect(&q, &set_back_hit)) return set_back(cfg);
 		if (pt.y < g.tabsH) {
-			if (setGroup == GR_OPTIONS) return false; /* (the heading: back to the list) */
+			if (opt_page(setGroup)) return set_back(cfg); /* (the heading: back) */
 			for (int i = 0; i < tab_count(); ++i) {
 				SDL_Rect t = set_tab(&g, i);
 				if (SDL_PointInRect(&q, &t)) set_group(cfg, i);
@@ -3950,6 +4079,7 @@ static bool set_input(Config* cfg, int ls) {
 					pressRow = i, pressX = q.x, pressY = q.y, pressT0 = SDL_GetTicks(), pressLong = false;
 					break;
 				}
+				if (items[i].type == IT_RESUME) optCol = q.x > g.side + (g.r.w - g.side * 2) * 2 / 3 ? 1 : 0;
 				/* the left part of a value steps back, the rest on */
 				int d = items[i].type == IT_SET && q.x > g.r.w * 55 / 100 && q.x < g.r.w * 72 / 100 ? -1 : 1;
 				set_choose(cfg, &items[i], d);
@@ -4161,7 +4291,7 @@ static void lh_backdrop(void* arg) {
 	if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
 }
 static bool lh_extra(const char* id, char* out, size_t n) {
-	int k = !strcmp(id, "@patches") ? games[optSel].patchOn.nOn : optCheatsOn;
+	int k = !strcmp(id, "@patches") ? (optPatchesRead ? patchChoice.nOn : games[optSel].patchOn.nOn) : cheats_on(&optCheats);
 	if (!k) return false;
 	snprintf(out, n, tr("%d on"), k);
 	return true;
@@ -4186,12 +4316,316 @@ static void opt_when(long long t, char* out, size_t n) {
 	else strftime(out, n, "%b %-d", &a);
 }
 
+/* ---- Game options' Patches page (GEN-9): patchlist.c's rows for the game, switched here
+ * without the game running (there's nothing to restart: the change is for its next start) */
+static void opt_patches_rebuild(int row) {
+	patchSel = row;
+	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+	int sh[2][2], n = 0;
+	for (int k = 0; k < nScreens && k < 2; ++k) sh[n][0] = screens[k].rect.w, sh[n][1] = screens[k].rect.h, ++n;
+	patchlist_shapes(sh, n);
+	patchlist_rebuild();
+	setSel = SDL_max(0, patchSel);
+}
+static void opt_patches_open(Config* cfg) {
+	GameEntry* g = &games[optSel];
+	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
+	patch_choice_load(optPatchesFile, &patchChoice);
+	optPatchesRead = true;
+	patchlist_set(g->path, g->code, 0);
+	ui_notice(tr("Reading the patches..."), g->name);
+	patchlist_scan(optLib);
+	optWideGen = widedl_generation();
+	set_group(cfg, GR_PATCHES);
+	opt_patches_rebuild(-1);
+	/* (the first row that does something) */
+	for (int i = 0; i < nPatchRows; ++i)
+		if (patchRows[i].kind != PR_HEADER) {
+			setSel = i;
+			break;
+		}
+}
+static void opt_patches_save(void) {
+	patch_choice_save(optPatchesFile, &patchChoice);
+	games[optSel].patchOn = patchChoice;
+}
+static void opt_patch_choose(int row, int d) {
+	(void) d;
+	if (row < 0 || row >= nPatchRows) return;
+	PatchRow* r = &patchRows[row];
+	char note[300] = "";
+	if (r->kind == PR_SAVE || r->kind == PR_STATES) {
+		bool* v = r->kind == PR_SAVE ? &patchChoice.sepSave : &patchChoice.sepStates;
+		*v = !*v;
+		opt_patches_save();
+	} else if (r->kind == PR_PATCH) {
+		char file[256];
+		snprintf(file, sizeof(file), "%s", r->file);
+		bool on = r->order >= 0;
+		if (!on && !r->usable) return; /* (its note says why) */
+		if (!on && patchChoice.nOn >= PATCH_ON_MAX) {
+			snprintf(r->note, sizeof(r->note), tr("Up to %d patches can be on at once"), PATCH_ON_MAX);
+			return;
+		}
+		if (on) {
+			for (int k = r->order; k + 1 < patchChoice.nOn; ++k) memcpy(patchChoice.on[k], patchChoice.on[k + 1], sizeof(patchChoice.on[0]));
+			--patchChoice.nOn;
+		} else {
+			const PatchInfo* pi = patch_info(file);
+			if (pi && pi->wide.found) patch_wide_alone(file); /* (WS-1: one widescreen patch at a time) */
+			snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
+		}
+		opt_patches_save();
+		fprintf(stderr, "patches: %s %s (from the game list)\n", file, on ? "switched off" : "switched on");
+	} else if (r->kind == PR_DOWNLOAD) {
+		const WideEntry* e = NULL;
+		for (int i = 0; i < nWideOffer; ++i)
+			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
+		if (!e) return;
+		ui_notice(tr("Downloading the widescreen patch..."), e->file);
+		char err[300] = "", file[256];
+		snprintf(file, sizeof(file), "%s", e->file);
+		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+			snprintf(r->note, sizeof(r->note), "%s", tr(err));
+			return;
+		}
+		patchlist_scan(optLib); /* (the new file read like the others) */
+		PatchInfo* pi = patch_info(file);
+		if (!pi || !pi->usable || !pi->wide.found) {
+			snprintf(note, sizeof(note), "%s", tr("Downloaded, but it doesn't fit this ROM: it's left off"));
+		} else {
+			patch_wide_alone(file);
+			if (patchChoice.nOn < PATCH_ON_MAX) snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
+			opt_patches_save();
+		}
+		opt_patches_rebuild(row);
+		for (int i = 0; i < nPatchRows; ++i)
+			if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file)) setSel = i;
+		if (note[0] && setSel < nPatchRows) snprintf(patchRows[setSel].note, sizeof(patchRows[0].note), "%s", note);
+		return;
+	} else {
+		return;
+	}
+	opt_patches_rebuild(row);
+}
+/* Left / Right on a patch that's on: earlier or later in the order */
+static void opt_patch_shift(int row, int dir) {
+	if (row < 0 || row >= nPatchRows) return;
+	const PatchRow* r = &patchRows[row];
+	int i = r->order, j = i + dir;
+	if (r->kind != PR_PATCH || i < 0 || j < 0 || j >= patchChoice.nOn) return;
+	char t[256];
+	memcpy(t, patchChoice.on[i], sizeof(t));
+	memcpy(patchChoice.on[i], patchChoice.on[j], sizeof(t));
+	memcpy(patchChoice.on[j], t, sizeof(t));
+	opt_patches_save();
+	opt_patches_rebuild(row);
+}
+
+/* ---- Game options' Cheats page: the game's cheats, on or off for its next start */
+static void opt_cheats_download(void) {
+	GameEntry* g = &games[optSel];
+	ui_notice(tr("Downloading cheats from libretro..."), tr("A few seconds"));
+	char dir[1100], err[300] = "";
+	cheats_own_dir(optLib, dir, sizeof(dir));
+	int n = chtdl_fetch(dir, g->path, g->code, err, sizeof(err));
+	if (n > 0) {
+		cheats_free(&optCheats);
+		cheats_load(&optCheats, optLib, g->path, g->code, optGp.cheats);
+		if (err[0]) snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr(err));
+		else snprintf(optCheatNote, sizeof(optCheatNote), tr("Done: %d cheats for this game"), optCheats.n);
+	} else if (n == 0) {
+		snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr("libretro has no cheats for this game"));
+	} else {
+		snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr(err));
+	}
+	fprintf(stderr, "cheats: download (from the game list): %d file(s), %d cheats, %s\n", n, optCheats.n, err[0] ? err : "ok");
+}
+
+/* ---- Game options' Load from save state: the game's states as pictures (the pause menu's
+ * grid, board 21: slots 0 to 9), with the auto save and the quick save where its buttons are.
+ * A state picked: true, its path in optResumePath. */
+enum { LS_AUTO = 10, LS_QUICK = 11, LS_N = 12 };
+static const char* ls_path(int i) {
+	return i == LS_AUTO ? optGp.autoState : i == LS_QUICK ? optGp.quick : optGp.slot[i];
+}
+static bool ls_has(int i) {
+	struct stat st;
+	return stat(ls_path(i), &st) == 0 && st.st_size > 0;
+}
+typedef struct {
+	float u;
+	SDL_Rect r, head, tile[LS_N], help;
+} LsGeom;
+static LsGeom ls_geom(int scr) {
+	LsGeom g;
+	g.r = screens[scr].rect;
+	g.r.x = g.r.y = 0;
+	g.u = SDL_min(g.r.h / 768.0f, g.r.w / 600.0f);
+	float u = g.u;
+	int side = (int) (16 * u), gap = (int) (8 * u), helpH = (int) (58 * u), bh = (int) (120 * u);
+	g.help = (SDL_Rect) { 0, g.r.h - helpH, g.r.w, helpH };
+	g.head = (SDL_Rect) { side, (int) (8 * u), g.r.w - side * 2, (int) (48 * u) };
+	int by = g.help.y - gap - bh, w = g.r.w - side * 2, hw = (w - gap) / 2;
+	g.tile[LS_AUTO] = (SDL_Rect) { side, by, hw, bh };
+	g.tile[LS_QUICK] = (SDL_Rect) { side + w - hw, by, hw, bh };
+	int top = g.head.y + g.head.h + gap, th = (by - gap - top - gap) / 2, tw = (w - gap * 4) / 5;
+	for (int i = 0; i < 10; ++i) g.tile[i] = (SDL_Rect) { side + (i % 5) * (tw + gap), top + (i / 5) * (th + gap), tw, th };
+	return g;
+}
+static void ls_date(int i, char* out, size_t n) {
+	struct stat st;
+	if (stat(ls_path(i), &st) != 0 || st.st_size <= 0) {
+		snprintf(out, n, "%s", tr("Empty"));
+		return;
+	}
+	opt_when((long long) st.st_mtime, out, n);
+	if (out[0] >= 'a' && out[0] <= 'z') out[0] = (char) (out[0] - 'a' + 'A');
+}
+static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, const int* th) {
+	LsGeom g = ls_geom(scr);
+	float u = g.u;
+	int rad = (int) (12 * u);
+	ui_fill(scr, g.r, C_BG);
+	char head[200];
+	snprintf(head, sizeof(head), "‹  %s", tr("Load from save state"));
+	ui_font_text(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), head, C_TEXT, -1);
+	const char* where = optGp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's own folder");
+	ui_font_text(scr, TF_BODY, g.head.x + g.head.w, g.head.y + g.head.h / 2, (int) (13 * u), where, C_DIM, 1);
+	for (int i = 0; i < LS_N; ++i) {
+		SDL_Rect t = g.tile[i];
+		bool has = ls_has(i), wide = i >= 10;
+		set_key(scr, t, rad, sel == i ? KEY_SEL : KEY_PLAIN);
+		SDL_Rect pic;
+		if (wide) {
+			/* the auto save and the quick save: the picture on the left, the words beside it */
+			int ph = t.h - (int) (16 * u), pw = ph * 3 / 2;
+			pic = (SDL_Rect) { t.x + (int) (8 * u), t.y + (int) (8 * u), pw, ph };
+		} else {
+			int pw = t.w - (int) (12 * u), ph = SDL_min(pw * 2 / 3, t.h - (int) (44 * u));
+			pic = (SDL_Rect) { t.x + (t.w - pw) / 2, t.y + (int) (8 * u), pw, ph };
+		}
+		if (tw[i]) ui_image(scr, tex[i], tw[i], th[i], "stretch", &pic);
+		else ui_fill_round(scr, pic, (SDL_Color) { 22, 22, 38, 255 }, (int) (6 * u));
+		char d[48];
+		ls_date(i, d, sizeof(d));
+		if (wide) {
+			int x = pic.x + pic.w + (int) (14 * u), room = t.x + t.w - x - (int) (10 * u);
+			const char* name = i == LS_AUTO ? tr("Auto save") : tr("Quick save");
+			ui_font_text(scr, TF_BOLD, x, t.y + t.h / 2 - (int) (13 * u), fit_cap(TF_BOLD, (int) (19 * u), room, name), name, has ? C_TEXT : C_DIM, -1);
+			ui_font_text_as_is(scr, TF_BODY, x, t.y + t.h / 2 + (int) (15 * u), fit_cap(TF_BODY, (int) (14 * u), room, d), d, has ? C_TEXT : C_DIM, -1);
+		} else {
+			char num[4];
+			snprintf(num, sizeof(num), "%d", i);
+			int nb = (int) (24 * u);
+			ui_fill_round(scr, (SDL_Rect) { pic.x + (int) (4 * u), pic.y + (int) (4 * u), nb, nb }, (SDL_Color) { 0, 0, 0, 170 }, (int) (5 * u));
+			ui_font_text_as_is(scr, TF_BOLD, pic.x + (int) (4 * u) + nb / 2, pic.y + (int) (4 * u) + nb / 2, (int) (14 * u), num, C_TEXT, 0);
+			int ly = pic.y + pic.h + (t.y + t.h - pic.y - pic.h) / 2;
+			ui_font_text_as_is(scr, TF_BOLD, t.x + t.w / 2, ly, fit_cap(TF_BOLD, (int) (13 * u), t.w - (int) (8 * u), d), d, has ? C_TEXT : C_DIM, 0);
+		}
+	}
+	/* the bar: the logo, what the buttons do */
+	ui_fill(scr, g.help, C_HEADER);
+	ui_fill(scr, (SDL_Rect) { 0, g.help.y, g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
+	int lh = (int) (26 * u);
+	draw_brand(scr, BRAND_LOGO, (int) (20 * u), g.help.y + g.help.h / 2 - lh / 2, lh);
+	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
+	const char* words[] = { "Back", "Load" };
+	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
+	for (int i = 0; i < 2; ++i) {
+		int ww = ui_font_width(TF_BOLD, cap, words[i]);
+		ui_font_text(scr, TF_BOLD, x, g.help.y + g.help.h / 2, cap, words[i], C_TEXT, 1);
+		int bx0 = x - ww - (int) (8 * u) - d;
+		draw_brand(scr, ids[i], bx0, g.help.y + g.help.h / 2 - d / 2, d);
+		x = bx0 - (int) (22 * u);
+	}
+}
+static bool opt_states_run(Config* cfg) {
+	(void) cfg;
+	SDL_Texture* tex[LS_N][2] = { { 0 } };
+	int tw[LS_N] = { 0 }, th[LS_N] = { 0 };
+	for (int i = 0; i < LS_N; ++i) {
+		if (!ls_has(i)) continue;
+		char png[1100];
+		snprintf(png, sizeof(png), "%s.png", ls_path(i));
+		if (!ui_load_image(png, tex[i], &tw[i], &th[i], true) && i == LS_AUTO) ui_load_image(optGp.thumb, tex[i], &tw[i], &th[i], true);
+	}
+	/* on the newest state */
+	int sel = optResumeSlot < 0 ? LS_AUTO : optResumeSlot, press = -1;
+	bool picked = false;
+	ui_read_buttons();
+	ui_read_buttons();
+	while (ui_events()) {
+		ui_tick();
+		ui_read_buttons();
+		int ls = ui_touch_screen();
+		LsGeom g = ls_geom(ls);
+		bool go = false, back = btn_pressed(B_B) || btn_released(B_HOME);
+		if (sel < 10) {
+			int r = sel / 5, c = sel % 5;
+			if (btn_pressed(B_LEFT)) sel = r * 5 + (c + 4) % 5;
+			if (btn_pressed(B_RIGHT)) sel = r * 5 + (c + 1) % 5;
+			if (btn_pressed(B_UP)) sel = r ? sel - 5 : (c < 3 ? LS_AUTO : LS_QUICK);
+			if (btn_pressed(B_DOWN)) sel = r ? (c < 3 ? LS_AUTO : LS_QUICK) : sel + 5;
+		} else {
+			if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel = sel == LS_AUTO ? LS_QUICK : LS_AUTO;
+			if (btn_pressed(B_UP)) sel = 5 + (sel == LS_AUTO ? 1 : 3);
+			if (btn_pressed(B_DOWN)) sel = sel == LS_AUTO ? 1 : 3;
+		}
+		if (btn_pressed(B_A) || btn_pressed(B_START)) go = true;
+		Pointer p;
+		while (ui_next_pointer(&p)) {
+			if (p.screen != ls) continue;
+			SDL_Point q = { p.x, p.y };
+			int hit = -1;
+			for (int i = 0; i < LS_N; ++i)
+				if (SDL_PointInRect(&q, &g.tile[i])) hit = i;
+			if (p.kind == 1) {
+				press = hit;
+				if (hit < 0 && p.y < g.head.y + g.head.h) back = true; /* (the heading: back) */
+				if (hit < 0 && p.y >= g.help.y && p.x > g.r.w / 2) back = true;
+			} else if (p.kind == 2) {
+				if (hit >= 0 && hit == press) {
+					if (sel == hit) go = true; /* (a second tap: load it) */
+					sel = hit;
+				}
+				press = -1;
+			}
+		}
+		if (go && ls_has(sel)) {
+			snprintf(optResumePath, sizeof(optResumePath), "%s", ls_path(sel));
+			picked = true;
+			fprintf(stderr, "game options: load %s\n", optResumePath);
+			break;
+		}
+		if (back) break;
+		ui_clear();
+		if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+		ls_draw(ls, sel, tex, tw, th);
+		ui_present();
+		SDL_Delay(15);
+	}
+	for (int i = 0; i < LS_N; ++i) ui_free_image(tex[i]);
+	ui_read_buttons();
+	ui_read_buttons();
+	return picked;
+}
+
 /* a Game options row chosen; false for a row it doesn't have (Patches and Cheats: the host's) */
 static bool opt_choose(Config* cfg, const char* id) {
 	if (!strcmp(id, "@resume")) {
 		if (optHasResume) optChoice = OPT_RESUME, setCloseReq = true;
 	} else if (!strcmp(id, "@restart")) {
 		optChoice = OPT_RESTART, setCloseReq = true;
+	} else if (!strcmp(id, "@loadstate")) {
+		if (opt_states_run(cfg)) optChoice = OPT_RESUME, setCloseReq = true;
+	} else if (!strcmp(id, "@patches")) {
+		opt_patches_open(cfg);
+	} else if (!strcmp(id, "@cheats")) {
+		if (chtdl_built()) chtdl_refresh(optLib->stateDir); /* (libretro's list, fetched once a run, in the background) */
+		optCheatNote[0] = 0;
+		set_group(cfg, GR_CHEATS);
+		setSel = chtdl_built() && optCheats.n ? 1 : 0;
 	} else if (!strcmp(id, "@gamesettings")) {
 		optFrom = true;
 		set_group(cfg, GR_DISPLAY);
@@ -4216,6 +4650,25 @@ static bool opt_choose(Config* cfg, const char* id) {
 	return true;
 }
 
+/* the game's files (its save states those of the patches on, when they keep their own: GEN-9)
+ * and its newest save state, where the game was left or a slot */
+static void opt_states_scan(void) {
+	GameEntry* g = &games[optSel];
+	game_paths(optLib, g->path, &optGp);
+	snprintf(optPatchesFile, sizeof(optPatchesFile), "%s", optGp.patches);
+	game_paths_patched(optLib, &optGp, &g->patchOn);
+	optHasResume = false, optResumeSlot = -1, optResumeTime = 0;
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? optGp.autoState : optGp.slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (!optHasResume || (long long) st.st_mtime > optResumeTime) {
+			optHasResume = true, optResumeSlot = i, optResumeTime = (long long) st.st_mtime;
+			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
+		}
+	}
+}
+
 /* Game options for games[*sel]: what to start it with (OPT_*), or OPT_NONE; *sel follows it
  * (a favorite moves in the list) */
 static int game_options_run(Config* cfg, int* sel) {
@@ -4227,27 +4680,13 @@ static int game_options_run(Config* cfg, int* sel) {
 	GameEntry* g = &games[optSel];
 	const MapProfile* prof = profile_find(g->code);
 	snprintf(optName, sizeof(optName), "%s", prof && prof->title ? prof->title : g->name);
-	GamePaths gp;
-	game_paths(cfg, g->path, &gp);
-	game_paths_patched(cfg, &gp, &g->patchOn);
+	optPatchesRead = false;
+	optCol = 0;
+	opt_states_scan();
+	GamePaths gp = optGp;
 	snprintf(optFile, sizeof(optFile), "%s", gp.settings);
-	/* the newest save state: where the game was left, or a slot */
-	optHasResume = false, optResumeSlot = -1, optResumeTime = 0;
-	for (int i = -1; i < 10; ++i) {
-		const char* p = i < 0 ? gp.autoState : gp.slot[i];
-		struct stat st;
-		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
-		if (!optHasResume || (long long) st.st_mtime > optResumeTime) {
-			optHasResume = true, optResumeSlot = i, optResumeTime = (long long) st.st_mtime;
-			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
-		}
-	}
-	{
-		Cheats ch = { 0 };
-		cheats_load(&ch, cfg, g->path, g->code, gp.cheats);
-		optCheatsOn = cheats_on(&ch);
-		cheats_free(&ch);
-	}
+	memset(&optCheats, 0, sizeof(optCheats));
+	cheats_load(&optCheats, cfg, g->path, g->code, gp.cheats);
 	opt_load();
 	static SettingsHost host;
 	host = (SettingsHost) { .game = optName, .layer = lh_layer, .value_at = lh_value_at, .change = lh_change, .keep = lh_keep,
@@ -4257,6 +4696,14 @@ static int game_options_run(Config* cfg, int* sel) {
 	ui_face(UI_FACE_MENU); /* (GEN-19: on one display, the whole of it, as Settings) */
 	settings_in_game(&optCfg, &host, -2);
 	ui_face(UI_FACE_LIST);
+	cheats_free(&optCheats);
+	if (optPatchesRead) {
+		/* (the patches switched here: the list's entry made again, its name and checksum) */
+		struct stat st;
+		const char* file = strrchr(g->path, '/');
+		if (stat(g->path, &st) == 0) entry_patches(cfg, g, file ? file + 1 : g->path, (long long) st.st_size, (long long) st.st_mtime);
+		thumbFor = -2;
+	}
 	*sel = optSel;
 	optSel = -1;
 	optFrom = false;

@@ -16,7 +16,7 @@ GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS P
 | L1 / R1 | Page up / down |
 | A or Start, or tap a game | Play |
 | Drag | Scroll |
-| Y, or hold a game | **Game options:** Resume (from its newest save state), Restart (from the beginning), this game's own settings, Patches and Cheats (the game starts with that page open), Favorite, Reset this game's settings |
+| Y, or hold a game | **Game options:** Resume (from its newest save state: the auto save or a slot, said on the button), Load from save state (every slot, the auto save and the quick save, with their pictures), Restart (from the beginning), this game's own settings, Patches and Cheats (switched for the game's next start), Favorite, Reset this game's settings |
 | Tap a game's star | Favorite on / off (favorites are listed first) |
 | Up from the first game | The sort bar: Left / Right, A to choose, Down to go back |
 | X, or tap the button left of Settings | Next view: list, two columns, three columns |
