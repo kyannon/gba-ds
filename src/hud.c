@@ -927,9 +927,10 @@ static void hud_compose(int band) {
 		memcpy(hud.hudCanvas + c0, hud.hudHeld + c0, cn * 4);
 		for (size_t i = c0; i < c0 + cn && i < (size_t) h->alt.rows * 2 * HUD_CW; ++i) hud.hudCanvas[i] = plain;
 		hud_base_changed(0);
-	} else if ((hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)) {
-		/* (hud.mapBelow, hud.alt.mapBelow: the map picture behind, at the game's size) */
-		const uint32_t* mp = map_px(sec.mapShownIdx);
+	} else if ((hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && ((sec.liveOn && sec.livePx) || (sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)))) {
+		/* (hud.mapBelow, hud.alt.mapBelow: the map picture behind, at the game's size; the profile's live
+		 * picture when it has one: Godzilla: Domination!'s arena, GZD-7) */
+		const uint32_t* mp = sec.liveOn && sec.livePx ? sec.livePx : map_px(sec.mapShownIdx);
 		for (int y = cr0 / 2; y < cr1 / 2; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];

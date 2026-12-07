@@ -68,6 +68,7 @@ FIXES = {
 	"a2bb4e1c": ("mario-and-luigi-superstar-saga", "RAM", "OVERLOAD"),
 	"01b51355": ("mega-man-battle-network-2", "TIM", "CONTENT"),
 	"8a20bc1e": ("baldurs-gate-dark-alliance", "GEO", "CONTENT"),
+	"61630a0c": ("godzilla-domination", "COPY", "INCOMPLETE"),
 	"a3b55b30": ("final-fantasy-1-2-dawn-of-souls", "MAC", "RACE"),
 	"0cb0f5dc": ("mario-vs-donkey-kong", "OAM", "RACE"),
 	"82c49b0d": ("mega-man-battle-network-2", "PIX", "CONTENT"),
