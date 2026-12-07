@@ -3509,32 +3509,30 @@ static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const 
 	}
 }
 
-/* Game options' first row (issue #112): Resume, two thirds wide, saying which state it starts
+/* Game options' first row (issue #112): Resume, four fifths wide, saying which state it starts
  * from, and Load from save state beside it */
+#define OPT_RESUME_W(w, gap) (((w) - (gap)) * 4 / 5)
 static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
 	float u = g->u;
-	int gap = (int) (8 * u), lw = (r.w - gap) * 2 / 3;
+	int gap = (int) (8 * u), lw = OPT_RESUME_W(r.w, gap);
 	SDL_Rect a = { r.x, r.y, lw, r.h }, b = { r.x + lw + gap, r.y, r.w - lw - gap, r.h };
 	set_key(scr, a, (int) (14 * u), sel && optCol == 0 ? KEY_SEL : KEY_PLAIN);
 	set_key(scr, b, (int) (14 * u), sel && optCol == 1 && optAnyState ? KEY_SEL : KEY_PLAIN);
 	int px = a.x + (int) (22 * u), tc = (int) (26 * u);
 	if (!optHasResume) {
 		/* no state to resume from: it starts the game */
-		ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, fit_cap(TF_BOLD, tc, a.w - (int) (44 * u), tr("Start game")), "Start game", C_TEXT, 0);
+		ui_font_text(scr, TF_BOLD, px, a.y + a.h / 2, fit_cap(TF_BOLD, tc, a.w - (int) (44 * u), tr("Start game")), "Start game", C_TEXT, -1);
 	} else {
-		char which[64], line[240], when[64];
-		if (optResumeSlot < 0) snprintf(which, sizeof(which), "%s", tr("Auto save"));
-		else snprintf(which, sizeof(which), tr("Slot %d"), optResumeSlot);
+		char line[240], when[64];
 		opt_when(optResumeTime, when, sizeof(when));
 		if (optResumeSlot < 0) snprintf(line, sizeof(line), tr("Starts the game from the auto-saved state, saved %s."), when);
 		else snprintf(line, sizeof(line), tr("Starts the game from slot %d, saved %s."), optResumeSlot, when);
 		/* the name with its state, and the line under it: one block, centred top to bottom */
-		int wc = (int) (19 * u), ww = ui_font_width(TF_BOLD, wc, which), hc = (int) (15 * u), lgap = (int) (12 * u);
+		int hc = (int) (16 * u), lgap = (int) (12 * u);
 		int lwid = a.w - (int) (44 * u), hh = ui_font_wrap_height(TF_BODY, lwid, hc, line);
 		int top = a.y + (a.h - (tc + lgap + hh)) / 2, ty = top + tc / 2;
-		ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, tc, a.w - ww - (int) (70 * u), tr("Resume")), "Resume", C_TEXT, -1);
-		ui_font_text_as_is(scr, TF_BOLD, a.x + a.w - (int) (22 * u), ty, wc, which, C_TEXT, 1);
-		ui_font_wrap(scr, TF_BODY, px, top + tc + lgap, lwid, hc, line, C_DIM);
+		ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, tc, lwid, tr("Resume")), "Resume", C_TEXT, -1);
+		ui_font_wrap(scr, TF_BODY, px, top + tc + lgap, lwid, hc, line, C_TEXT); /* (the name's colour: which state it is, said here) */
 	}
 	const char* lt = optAnyState ? tr("Load from save state") : tr("No states available");
 	int lc = (int) (19 * u), lwid = b.w - (int) (36 * u);
@@ -4084,7 +4082,7 @@ static bool set_input(Config* cfg, int ls) {
 					break;
 				}
 				if (items[i].type == IT_RESUME) {
-					optCol = q.x > g.side + (g.r.w - g.side * 2) * 2 / 3 ? 1 : 0;
+					optCol = q.x > g.side + OPT_RESUME_W(g.r.w - g.side * 2, (int) (8 * g.u)) ? 1 : 0;
 					if (optCol && !optAnyState) {
 						optCol = 0; /* (greyed: nothing to load) */
 						break;
