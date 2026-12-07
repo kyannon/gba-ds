@@ -23,6 +23,11 @@ SDL_BRANCH=release-2.30.x
 # clone. MGBA_PATCHES=0 builds stock mGBA (the patched files go back to MGBA_COMMIT's).
 MGBA_PATCHES=${MGBA_PATCHES:-1}
 
+# (macOS has shasum, not sha256sum: Makefile.libretro's macOS build)
+mgba_sha256() {
+	if command -v sha256sum > /dev/null; then sha256sum; else shasum -a 256; fi
+}
+
 # mgba_patch DIR: DIR's mGBA sources as MGBA_PATCHES says. A stamp, DIR/gbads-patches.txt, says which set
 # is applied, so a run with the same set does nothing and a changed set starts again from
 # MGBA_COMMIT's files (their times change, so make rebuilds what they touch).
@@ -30,7 +35,7 @@ mgba_patch() {
 	local dir="$1" pdir want have p
 	pdir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../third_party/mgba-patches" && pwd)"
 	if [ "$MGBA_PATCHES" = 1 ]; then
-		want="$(cd "$pdir" && cat series $(cat series) | sha256sum | cut -c1-16)"
+		want="$(cd "$pdir" && cat series $(cat series) | mgba_sha256 | cut -c1-16)"
 	else
 		want=none
 	fi

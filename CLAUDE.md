@@ -377,7 +377,10 @@ release zip, which replaces the main install.
   it). `make core-check` (CI, after module-check) plays the generated Game
   Boy ROMs through it as each kind of frontend; regress.py's CORE check plays
   the driver cases' traces through it when the host core is built
-  (docs/TESTING.md). `docs/LIBRETRO.md` has the details.
+  (docs/TESTING.md). `docs/LIBRETRO.md` has the details. libretro's buildbot
+  builds it with `Makefile.libretro` (`.gitlab-ci.yml`; Linux, Windows, macOS,
+  Android), which `.github/workflows/libretro-buildbot.yml` runs on GitHub's
+  runners: keep `src/` building there (docs/LIBRETRO.md, "The libretro buildbot").
 - Device: `scripts/build-rocknix.sh` (fetches an aarch64 toolchain, mGBA
   and SDL2 into `deps/`) produces the release zip in `dist/`.
 - Android: `scripts/build-android.sh` (arm64-v8a and armeabi-v7a in one APK; needs the Android SDK/NDK, so it

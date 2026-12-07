@@ -9,8 +9,10 @@
 #endif
 
 #include <pthread.h>
+#ifndef _WIN32
 #include <sys/resource.h>
 #include <sys/syscall.h>
+#endif
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -849,7 +851,7 @@ static void* worker(void* arg) {
 	MapCapture* mc = arg;
 	trace_thread("gbads-mapcap");
 	/* the live game (and its audio) gets the CPU first */
-#ifndef __wasi__
+#if !defined(__wasi__) && !defined(_WIN32) && !defined(__APPLE__) /* (a thread of its own: Linux; macOS and Windows keep the default) */
 	setpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid), 10);
 #endif
 #if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
