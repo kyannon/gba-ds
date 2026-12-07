@@ -11575,6 +11575,12 @@ static const struct { uint8_t x0, y0, x1, y1; } tmc_regions[17] = {
 	{ 186, 0, 248, 62 }, { 186, 63, 248, 134 }, { 186, 135, 248, 197 },
 };
 
+/* Mario Golf: Advance Tour's virtual probe 0xF0000054: BLDY, which the game raises to fade its
+ * picture (the sprites too) between views; write-only, so mGBA's copy of it (MGA-2) */
+static uint32_t mga_virt(Emu* e, uint32_t addr) {
+	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
+}
+
 static uint32_t tmc_virt(Emu* e, uint32_t addr) {
 	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2;
 	if (addr != TMC_V_PLACE) return 0;
@@ -16643,6 +16649,7 @@ static const MapProfile profiles[] = {
 		.crop_x = 0, .crop_y = 0, .crop_w = GBA_W, .crop_h = GBA_H,
 		.live = { { 0x02030844, 0xFF, 2, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 } },
 		.room = { { 0x02030844, 0xFF, 0, 1 } },
+		.virt = mga_virt,
 		.hud = {
 			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and PAR / PIN, the 32x32
 			 * at 4, 36 (priority 1), which every view of the course has (not the hole's fly-over: its
@@ -16653,6 +16660,9 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x1000, 0x1000, 2 } },
 			.onWith = { -32, 32, 6, 38, 0, 1023, 1, 0, 0, 1u << 2 },
 			.onLost = 20,
+			/* the game's fade between views (BLDY 1-16: A turning to behind the golfer): the HUD as it
+			 * was before it, not faded with the game (MGA-2) */
+			.freeze = { { 0xF0000054, 0x1F, 1, 2, true, 16, true } },
 			/* the golfer's head and the strokes, which the game blinks: kept steady (MGA-2) */
 			.hold = { { 200, 30, 239, 54, 30 } },
 			.bgMask = 0,
@@ -16665,10 +16675,13 @@ static const MapProfile profiles[] = {
 				 * its speed (32x8), the golfer's head (16x16) and the strokes (16x8), priority 1 */
 				{ 190, -32, 239, 60, 0, 1023, 0, 0, 0, 1u << 2 },
 				{ 190, -32, 239, 60, 0, 1023, 1, 0, 0, 1u << 5 | 1u << 1 | 1u << 4 },
-				/* bottom left: the club, the lie and the shot (Normal, Approach...), priority 0 */
+				/* bottom left: the club, the lie and the shot (Normal, Approach...), priority 0; above them
+				 * B's count of shots left (16x8, priority 1, at 10, 132: MGA-2) */
 				{ -32, 90, 12, 159, 0, 1023, 0 },
-				/* bottom right: the ball, where it's struck (priority 0), and the ± (32x8, priority 1) */
-				{ 186, 90, 239, 159, 0, 1023, 0 },
+				{ -32, 120, 14, 140, 0, 1023, 1, 0, 0, 1u << 4 },
+				/* bottom right: the ball, where it's struck (priority 0; held B's Impact Marker Mode
+				 * draws the ball bigger at 184, 100: MGA-2), and the ± (32x8, priority 1) */
+				{ 176, 90, 239, 159, 0, 1023, 0 },
 				{ 186, 90, 239, 159, 0, 1023, 1, 0, 0, 1u << 5 },
 			},
 			/* the pieces where the game puts them, in the corners (MGA-3), over the hole's layout
