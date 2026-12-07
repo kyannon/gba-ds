@@ -28,8 +28,11 @@ typedef struct {
 	bool (*shown)(const char* key);                  /* false: a row this game can't use, left out */
 	void (*applied)(const char* key);                /* a change made another way (a colour, a folder): put it to use */
 	void (*backdrop)(void* arg);                     /* the other screens: the game, dimmed */
+	void (*drop)(const char* key);                   /* this game's own value goes (all games' again) */
+	bool (*extra)(const char* id, char* out, size_t n); /* "@patches", "@cheats": what this game has on, or false for none */
+	void (*action)(const char* id);                  /* "@patches", "@cheats": open their screen (Settings closes first) */
 } SettingsHost;
-void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0 Display, 1 Layout, 2 Controls, 3 Play */
+void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0 Display, 1 Layout, 2 Controls, 3 Play; -1 this game's changes */
 bool library_language_ask_built(void);
 void library_language_ask(Config* cfg);
 

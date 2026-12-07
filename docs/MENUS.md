@@ -146,6 +146,22 @@ row shows a gold "This game" or blue "All games" label when its value isn't
 the default. Settings no game keeps its own of (`config_key_per_game`) change
 for all games. The layers and files are as above.
 
+HOME (or a tap) opens the **quick panel** (game.c `qp_*`), the pause menu's
+front page: the game's name with "n changes" (its own settings, plus its
+patches and cheats when any are on; it opens "This game's changes"), Resume,
+Save state / Load state (the slot and when it was saved under them; L1 / R1,
+or a tap on a state's left edge, change the slot), five switches (Fast forward:
+off, 2x to 5x, Max; Rewind; Swap screens; Shader; Mute, for this session),
+Cheats, Patches, Achievements, Screenshot, Bug report, then All settings,
+Restart (chosen twice) and Close, which asks Keep playing / Close GBA DS /
+Close game (the last only when the game list started it). Hardcore has no
+place yet (it is hidden until RetroAchievements approves: GEN-16).
+
+**This game's changes** (`GR_CHANGES`) lists every setting this game has its
+own of, each with all games' value under it, then its patches and cheats when
+any are on (opening their pages) and "Use all-games values for everything"
+(chosen twice: every setting above goes back to all games').
+
 ## What each issue becomes
 
 - **#53** the per-game file and the A / Y scope, above. Screen layout (scale,

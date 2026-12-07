@@ -938,6 +938,8 @@ static uint32_t logoGen;
 static const SettingsHost* setHost;
 static bool setDrawer;  /* "Keep it for" open on the selected row */
 static int drawerRung;  /* its cursor: 0 default, 1 all games, 2 this game */
+static bool setCloseReq; /* a row asked Settings to close (Patches, Cheats: their screens are the pause menu's) */
+static bool resetArmed;  /* "Use all-games values for everything" chosen once */
 static int pressRow = -1, pressX, pressY; /* in a game: the row a finger is on, until it lets go or moves */
 static Uint32 pressT0;
 static bool pressLong;  /* held long enough: the layers opened, the let-go does nothing */
@@ -2816,12 +2818,12 @@ static bool settings_poll(Config* cfg) {
  * some games have (Faster CPU, Extend screen display) are in those games' own
  * settings, in the pause menu. Changes are kept for all games (prefs.cfg). */
 /* the tabs, then pages opened from a row (each with the tab it belongs to: gr_parent) */
-enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_ALL };
+enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_ALL };
 static const char* const grName[GR_ALL] = { N_("Display"), N_("Layout"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout"),
-	                                        N_("Saves and folders"), N_("Bezel colors") };
-static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2 };
+	                                        N_("Saves and folders"), N_("Bezel colors"), N_("This game's changes") };
+static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1 };
 static int gr_parent(int g) {
-	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g;
+	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g == GR_CHANGES ? -1 : g;
 }
 /* a row: a setting's key; "|" ends the basic rows; "#" a heading; "@" a row that opens a screen
  * (or, @turning, sets the toggle's settings together); "!" one of System's own rows */
@@ -2933,6 +2935,25 @@ static void turning_step(Config* cfg) {
 }
 
 static int set_items(const Config* cfg, int group, SetItem* out, int max) {
+	if (group == GR_CHANGES) {
+		/* in a game: every setting this game has its own of, then its patches and cheats, then the way back */
+		int n = 0;
+		for (int i = 0; i < config_setting_count() && n < max - 4; ++i) {
+			const Setting* st = config_setting_at(i);
+			if (setHost && setHost->layer(st) == 2) out[n++] = (SetItem) { .type = IT_SET, .st = st };
+		}
+		int own = n;
+		char v[96];
+		bool head = false;
+		static const char* const extras[2] = { "@patches", "@cheats" };
+		for (int i = 0; i < 2 && n < max - 2; ++i) {
+			if (!setHost || !setHost->extra(extras[i], v, sizeof(v))) continue;
+			if (!head) out[n++] = (SetItem) { .type = IT_HEAD, .id = N_("Also only for this game") }, head = true;
+			out[n++] = (SetItem) { .type = IT_ACT, .id = extras[i] };
+		}
+		if (own && n < max) out[n++] = (SetItem) { .type = IT_ACT, .id = "@resetall" };
+		return n;
+	}
 	int n = 0, nAdv = 0;
 	bool adv = false, open = cfg->showAllOptions || group >= GR_COUNT || grOpen[group];
 	SetItem advItems[GR_MAX];
@@ -3015,7 +3036,8 @@ static const char* act_label(const char* id) {
 		{ "@map", N_("Map buttons") }, { "@hotkeys", N_("Hotkeys") }, { "@buttons", N_("Button layout") }, { "@bezelcolors", N_("Bezel colors") },
 		{ "@logofolder", N_("Scraped logos folder") }, { "@saves", N_("Saves and folders") }, { "@setup", N_("Run setup again") },
 		{ "@bezelreset", N_("Reset bezel colors") }, { "@inner", N_("Inner bezel color") }, { "@outer", N_("Outer bezel color") },
-		{ "@secondbg", N_("Second screen background") },
+		{ "@secondbg", N_("Second screen background") }, { "@patches", "Patches" }, { "@cheats", "Cheats" },
+		{ "@resetall", N_("Use all-games values for everything") },
 	};
 	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
 		if (!strcmp(names[i][0], id)) return names[i][1];
@@ -3232,6 +3254,7 @@ static SetGeom set_geom(int scr) {
 	return g;
 }
 static int item_h(const SetGeom* g, const SetItem* it) {
+	if (setGroup == GR_CHANGES && it->type == IT_SET) return g->rowH + (int) (20 * g->u); /* (a line for all games' value) */
 	return it->type == IT_HEAD ? g->headH : it->type == IT_MORE ? g->moreH : g->rowH;
 }
 /* the selected row's note, under its name inside the row: how much taller it makes it */
@@ -3254,6 +3277,8 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 			snprintf(line, n, "%s", cfg->logoFolder);
 			return line;
 		}
+		if (!strcmp(it->id, "@resetall")) return N_("Every setting above goes back to the value for all games. Patches and cheats stay as they are.");
+		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens its page in the pause menu.");
 		return !strcmp(it->id, "@map")           ? N_("Sets which of this device's buttons does what.")
 		       : !strcmp(it->id, "@hotkeys")     ? N_("Sets the shortcuts: the hotkey button held with another.")
 		       : !strcmp(it->id, "@bezelcolors") ? N_("The generated bezel's inner and outer colors.")
@@ -3263,6 +3288,7 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 		                                         : N_("What each of the device's buttons and D-pad directions does in games.");
 	}
 	if (it->type != IT_SET) return NULL;
+	if (setGroup == GR_CHANGES) return set_row_off(cfg, it->st); /* (the row's second line says all games' value instead) */
 	bool fGrey = false;
 	const char* f = !strcmp(it->st->key, "smooth") ? ui_filter_note(cfg->filter, &fGrey) : NULL;
 	const char* off = set_row_off(cfg, it->st);
@@ -3508,6 +3534,10 @@ static void set_draw(const Config* cfg, int scr) {
 			label = act_label(it->id);
 			if (!strcmp(it->id, "@logofolder")) {
 				snprintf(val, sizeof(val), "%s", cfg->logoFolder[0] ? path_tail(cfg->logoFolder) : tr("None"));
+			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))) {
+				setHost->extra(it->id, val, sizeof(val));
+			} else if (!strcmp(it->id, "@resetall") && resetArmed) {
+				label = N_("Sure? Choose it again");
 			} else {
 				chev = true;
 			}
@@ -3550,6 +3580,14 @@ static void set_draw(const Config* cfg, int scr) {
 		int lroom = r.w - (int) (44 * u) - vw - (int) (16 * u);
 		int lc = fit_cap(TF_BOLD, lcap, lroom, label);
 		ui_font_text(scr, TF_BOLD, r.x + (int) (22 * u), ly, lc, label, dim ? C_DIM : C_TEXT, -1);
+		if (setGroup == GR_CHANGES && it->type == IT_SET && setHost) {
+			/* what every game has instead */
+			char v[96], line2[140];
+			setHost->value_at(it->st, 1, v, sizeof(v));
+			if (v[0]) snprintf(line2, sizeof(line2), tr("All games: %s"), v);
+			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games: %s (the default)"), v);
+			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, C_DIM, -1);
+		}
 		int layer = setHost && it->type == IT_SET ? setHost->layer(it->st) : 0;
 		if (layer > 0) {
 			/* where the value comes from, when it isn't GBA DS's default: gold this game's, blue all games' */
@@ -3578,6 +3616,8 @@ static void set_draw(const Config* cfg, int scr) {
 		if (nh) ui_font_wrap(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (10 * u), r.w - (int) (60 * u), (int) (15 * u), note, nc.r == C_GOLD.r && nc.g == C_GOLD.g ? C_GOLD : C_DIM);
 		y += r.h + g.gap;
 	}
+	if (setGroup == GR_CHANGES && n == 0)
+		ui_font_text(scr, TF_BODY, g.r.w / 2, g.listY + (int) (60 * u), (int) (16 * u), "No changes: this game uses the settings for all games.", C_DIM, 0);
 	if (n > k && setGroup != GR_BUTTONS) {
 		/* more rows than fit: a bar down the right edge */
 		int bx = g.r.w - g.side - (int) (5 * u), bw = SDL_max(2, (int) (5 * u));
@@ -3622,7 +3662,7 @@ static void set_group(Config* cfg, int g) {
 /* B (or a touch on Back / the page's name) on a page opened from a row: back to
  * its tab, that row selected again; false on a tab (Settings closes) */
 static bool set_back(Config* cfg) {
-	if (setGroup < GR_COUNT) return false;
+	if (setGroup < GR_COUNT || setGroup == GR_CHANGES) return false;
 	static const char* const opener[GR_ALL] = { [GR_BUTTONS] = "@buttons", [GR_SAVES] = "@saves", [GR_BEZEL] = "@bezelcolors" };
 	const char* id = opener[setGroup];
 	set_group(cfg, gr_parent(setGroup));
@@ -3684,6 +3724,21 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 		if (!strcmp(it->id, "@buttons")) set_group(cfg, GR_BUTTONS);
 		else if (!strcmp(it->id, "@saves")) set_group(cfg, GR_SAVES);
 		else if (!strcmp(it->id, "@bezelcolors")) set_group(cfg, GR_BEZEL);
+		else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))) {
+			setHost->action(it->id);
+			setCloseReq = true;
+		} else if (!strcmp(it->id, "@resetall")) {
+			if (!resetArmed) {
+				resetArmed = true;
+				break;
+			}
+			resetArmed = false;
+			SetItem all[GR_MAX + 4];
+			int na = set_items(cfg, GR_CHANGES, all, GR_MAX + 4);
+			for (int i = 0; i < na; ++i)
+				if (all[i].type == IT_SET) setHost->drop(all[i].st->key);
+			setSel = 0, setTop = 0;
+		}
 		else if (!strcmp(it->id, "@logofolder")) {
 			logo_folder_choose(cfg);
 			if (setHost) setHost->applied("logo_folder");
@@ -3744,8 +3799,8 @@ static bool set_input(Config* cfg, int ls) {
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) return set_back(cfg);
 	if (btn_pressed(B_R) || btn_pressed(B_L)) {
-		int cur = gr_parent(setGroup);
-		set_group(cfg, (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
+		int cur = SDL_max(0, gr_parent(setGroup));
+		set_group(cfg, setGroup == GR_CHANGES ? (btn_pressed(B_R) ? 0 : tab_count() - 1) : (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
 		return true;
 	}
 	int dy = btn_pressed(B_DOWN) ? 1 : btn_pressed(B_UP) ? -1 : 0;
@@ -3767,7 +3822,7 @@ static bool set_input(Config* cfg, int ls) {
 	while (ui_next_pointer(&pt)) {
 		if (pt.screen != ls) continue;
 		if (pt.kind == 2 && pressRow >= 0) {
-			/* in a game, a tap let go on a value: the left half steps it back, the right half on */
+			/* a tap let go on a value: the left half steps it back, the right half on */
 			if (!pressLong && pressRow < n) set_choose(cfg, &items[pressRow], pressX < g.r.w / 2 ? -1 : 1);
 			pressRow = -1;
 			continue;
@@ -3816,8 +3871,9 @@ static bool set_input(Config* cfg, int ls) {
 			int h = item_h(&g, &items[i]) + (i == setSel ? note_h(&g, item_note(cfg, &items[i], line, sizeof(line), &col)) : 0);
 			if (pt.y >= y && pt.y < y + h && items[i].type != IT_HEAD) {
 				setSel = i;
-				if (setHost && (items[i].type == IT_SET || items[i].type == IT_TURN)) {
-					/* in a game: what it does waits for the finger (a tap steps it, held it opens the layers) */
+				if (items[i].type == IT_SET || items[i].type == IT_TURN) {
+					/* what it does waits for the finger: a tap steps it (left half back, right half on);
+					 * in a game, held it opens the layers */
 					pressRow = i, pressX = q.x, pressY = q.y, pressT0 = SDL_GetTicks(), pressLong = false;
 					break;
 				}
@@ -3832,12 +3888,17 @@ static bool set_input(Config* cfg, int ls) {
 	if (pressRow >= 0 && !pressLong && SDL_GetTicks() - pressT0 >= 500) {
 		/* held: "Change setting for all games" for it */
 		pressLong = true;
-		if (pressRow < n && items[pressRow].type == IT_SET && !set_row_off(cfg, items[pressRow].st))
+		if (setHost && pressRow < n && items[pressRow].type == IT_SET && !set_row_off(cfg, items[pressRow].st))
 			setDrawer = true, drawerRung = setHost->layer(items[pressRow].st);
 	}
 	if (setSel != was) {
 		if (confirmRow >= 0) confirmRow = -1;
 		settingsMsg[0] = 0;
+		resetArmed = false;
+	}
+	if (setCloseReq) {
+		setCloseReq = false;
+		return false;
 	}
 	return true;
 }
@@ -3847,7 +3908,8 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	setDrawer = false;
 	pressRow = -1;
 	set_open(cfg);
-	set_group(cfg, SDL_clamp(tab, 0, GR_SYSTEM - 1));
+	setCloseReq = resetArmed = false;
+	set_group(cfg, tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
 	bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
 	load_brand();
 	/* the press that opened it doesn't count here */

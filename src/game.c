@@ -854,6 +854,16 @@ static bool item_enabled(int item) {
  * pill each: D-pad / A to toggle, L/R a page at a time, B (or the Back box)
  * back to the menu. Touch: tap a cheat to toggle it, drag to scroll. */
 static bool cheatsOpen;
+static bool qpMuted; /* the quick panel's Mute: this session's sound off (issue #112) */
+/* the quick panel's rows (QP_*: its own section, below) */
+enum { QP_HEAD, QP_RESUME, QP_STATES, QP_SWITCHES, QP_ACTIONS, QP_FOOT, QP_ROWS };
+static const int qpCols[QP_ROWS] = { 1, 1, 2, 5, 5, 3 };
+static int qpRow = QP_RESUME, qpCol;
+static int qpPressRow = -1, qpPressCol;
+static bool qpAsk;     /* Close asked: Keep playing / Close GBA DS / Close game */
+static int qpAskSel;
+static bool qpArmed;   /* Restart chosen once: again to restart */
+
 /* "Achievements" (RetroAchievements signed in): the list from ra.c, under
  * the same Back / title boxes. D-pad scrolls, L/R a page, B back. */
 static bool achOpen;
@@ -3684,6 +3694,7 @@ void game_page_icon(int scr, int icon, SDL_Rect box, SDL_Color fg, SDL_Color bg)
 	draw_tab_icon(scr, icon, box, fg, bg);
 }
 
+static void qp_draw(int scr);
 static void draw_menu(void) {
 	static SDL_Texture* shoulderTex[2][2]; /* L1, R1 prompts, per view */
 	static int shoulderW, shoulderH;
@@ -3747,6 +3758,12 @@ static void draw_menu(void) {
 			int o = ui_other_screen();
 			draw_paused_label(o);
 		}
+		return;
+	}
+	if (curPage == PG_GAME) {
+		/* the quick panel (issue #112): the pause menu's front page */
+		qp_draw(scr);
+		if (nScreens > 1) draw_paused_label(ui_other_screen());
 		return;
 	}
 	/* (moved off the button that asked: called off, by the D-pad or a finger) */
@@ -5249,7 +5266,7 @@ static void keeper_audio(void) {
 		SDL_AudioStreamPut(keeper.conv, in, (int) got * 4);
 		int bytes;
 		while ((bytes = SDL_AudioStreamGet(keeper.conv, out, sizeof(out))) > 0) {
-			int vol = ui_volume();
+			int vol = qpMuted ? 0 : ui_volume();
 			if (vol < 100) {
 				int gain = vol * vol * 65536 / 10000;
 				for (int k = 0; k < bytes / 2; ++k) out[k] = (int16_t) (out[k] * gain >> 16);
@@ -5826,6 +5843,7 @@ static SDL_Rect ach_area(int scr) {
 }
 
 static void open_menu(void) {
+	qpRow = QP_RESUME, qpCol = 0, qpAsk = false, qpArmed = false, qpPressRow = -1;
 	bar_close();
 	barShown = 0;
 	cheatsOpen = false;
@@ -6109,10 +6127,32 @@ static void sh_backdrop(void* arg) {
 	for (int s = 0; s < nScreens; ++s)
 		if (s != ui_touch_screen()) ui_dim(s, 170);
 }
+static bool activate(int item, enum GameExit* exitTo);
+static void sh_drop(const char* key) {
+	row_reset(key);
+	menuNote[0] = 0;
+}
+static bool sh_extra(const char* id, char* out, size_t n) {
+	int k = 0;
+	if (!strcmp(id, "@patches")) {
+		if (patchChoice.nOn <= 0) return false;
+		k = patchChoice.nOn;
+	} else {
+		for (int i = 0; i < cheats.n; ++i) k += cheats.items[i].on;
+		if (!k) return false;
+	}
+	snprintf(out, n, tr("%d on"), k);
+	return true;
+}
+static void sh_action(const char* id) {
+	enum GameExit unused;
+	activate(!strcmp(id, "@patches") ? M_PATCHES : M_CHEATS, &unused);
+}
 static void settings_open_in_game(int tab) {
 	static SettingsHost host;
 	host = (SettingsHost) { .game = gp.base[0] ? gp.base : "this game", .layer = sh_layer, .value_at = sh_value_at, .change = sh_change,
-		                    .keep = sh_keep, .disabled = sh_disabled, .shown = sh_shown, .applied = sh_applied, .backdrop = sh_backdrop };
+		                    .keep = sh_keep, .disabled = sh_disabled, .shown = sh_shown, .applied = sh_applied, .backdrop = sh_backdrop,
+		                    .drop = sh_drop, .extra = sh_extra, .action = sh_action };
 	game_keys_reload();
 	prefs_keys_reload();
 	settings_in_game(cfg, &host, tab);
@@ -6352,6 +6392,352 @@ static bool activate(int item, enum GameExit* exitTo) {
 	case M_EXIT:
 		*exitTo = GAME_QUIT_APP;
 		return true;
+	}
+	return false;
+}
+
+/* a cap height for text that has to fit maxW */
+static int fit_cap_px(int face, int cap, int maxW, const char* text) {
+	int w = ui_font_width(face, cap, tr(text));
+	return w > maxW && w > 0 ? SDL_max(cap / 2, cap * maxW / w) : cap;
+}
+
+/* ---------------------------------------------------------------- the quick panel (issue #112)
+ *
+ * What HOME opens: the game's name and how many of its settings are its own
+ * ("3 changes", opening the list of them), Resume, Save / Load state (L1 / R1
+ * the slot), five switches (Fast forward, Rewind, Swap screens, Shader, Mute),
+ * Cheats, Patches, Achievements, Screenshot, Bug report, then All settings,
+ * Restart and Close (which asks: Keep playing, Close GBA DS, Close game). */
+
+/* the shader hotkey and the quick panel's Shader: off, or back to the last one */
+static void shader_switch(bool osd) {
+	if (ui_upscaling()) { /* (every shader is off while an upscaler is the scaling filter) */
+		if (osd) ui_osd("%s", tr("Shader: Off (scaling filter)"));
+		return;
+	}
+	if (emu_is_gb(&emu) && strcmp(cfg->gbShader, "same")) { /* (this game has its own pattern: it turns that off and on) */
+		snprintf(cfg->gbShader, sizeof(cfg->gbShader), "%s", shader_now() != SH_OFF ? "off" : "dots");
+		ui_shader(shader_now());
+		commit_current("gb_shader");
+		if (osd) ui_osd("%s", shader_now() != SH_OFF ? tr("Shader: On") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
+		return;
+	}
+	set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
+	if (osd) ui_osd("%s", tr(shader_label(cfg->shader)));
+}
+
+static bool page_has(int page, int item) {
+	for (int i = 0; i < pageLen[page]; ++i)
+		if (pages[page][i] == item) return true;
+	return false;
+}
+
+/* this game's own settings, and its patches and cheats if any are on: the "n changes" */
+static int qp_changes(void) {
+	int n = 0;
+	for (int i = 0; i < config_setting_count(); ++i)
+		if (game_has(config_setting_at(i))) ++n;
+	if (patchChoice.nOn > 0) ++n;
+	for (int i = 0; i < cheats.n; ++i)
+		if (cheats.items[i].on) {
+			++n;
+			break;
+		}
+	return n;
+}
+
+typedef struct {
+	float u;
+	SDL_Rect r, help, row[QP_ROWS];
+	int gap;
+} QpGeom;
+static QpGeom qp_geom(int scr) {
+	QpGeom g;
+	g.r = screens[scr].rect;
+	g.r.x = g.r.y = 0;
+	g.u = SDL_min(g.r.h / 768.0f, g.r.w / 600.0f);
+	float u = g.u;
+	g.gap = (int) (8 * u);
+	int side = (int) (16 * u), helpH = (int) (58 * u);
+	g.help = (SDL_Rect) { 0, g.r.h - helpH, g.r.w, helpH };
+	static const int weight[QP_ROWS] = { 56, 100, 76, 92, 74, 66 };
+	int total = 0;
+	for (int i = 0; i < QP_ROWS; ++i) total += weight[i];
+	int top = (int) (10 * u), avail = g.help.y - top - g.gap * QP_ROWS;
+	int y = top;
+	for (int i = 0; i < QP_ROWS; ++i) {
+		int h = avail * weight[i] / total;
+		g.row[i] = (SDL_Rect) { side, y, g.r.w - side * 2, h };
+		y += h + g.gap;
+	}
+	return g;
+}
+static SDL_Rect qp_cell(const QpGeom* g, int row, int col) {
+	SDL_Rect r = g->row[row];
+	int n = qpCols[row];
+	if (row == QP_HEAD) return r;
+	int w = (r.w - g->gap * (n - 1)) / n;
+	return (SDL_Rect) { r.x + col * (w + g->gap), r.y, col == n - 1 ? r.x + r.w - (r.x + col * (w + g->gap)) : w, r.h };
+}
+/* the Close question's buttons: Keep playing, Close GBA DS, (Close game) */
+static int qp_ask_n(void) {
+	return page_has(PG_GAME, M_LIBRARY) ? 3 : 2;
+}
+static SDL_Rect qp_ask_box(const QpGeom* g) {
+	int h = (int) (220 * g->u);
+	return (SDL_Rect) { g->row[0].x, g->r.h / 2 - h / 2, g->row[0].w, h };
+}
+static SDL_Rect qp_ask_btn(const QpGeom* g, int i) {
+	SDL_Rect b = qp_ask_box(g);
+	int n = qp_ask_n(), m = (int) (18 * g->u), w = (b.w - m * 2 - g->gap * (n - 1)) / n;
+	return (SDL_Rect) { b.x + m + i * (w + g->gap), b.y + b.h - (int) (96 * g->u), w, (int) (70 * g->u) };
+}
+
+static void qp_text2(int scr, SDL_Rect r, float u, const char* a, const char* b, SDL_Color ca) {
+	int c1 = fit_cap_px(TF_BOLD, (int) (17 * u), r.w - (int) (12 * u), a);
+	if (b && b[0]) {
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2 - (int) (10 * u), c1, a, ca, 0);
+		ui_font_text(scr, TF_BODY, r.x + r.w / 2, r.y + r.h / 2 + (int) (14 * u), fit_cap_px(TF_BODY, (int) (13 * u), r.w - (int) (12 * u), b), b, C_DIS, 0);
+	} else {
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, c1, a, ca, 0);
+	}
+}
+
+static void qp_draw(int scr) {
+	QpGeom g = qp_geom(scr);
+	float u = g.u;
+	int rad = (int) (12 * u);
+	ui_fill(scr, g.r, (SDL_Color) { 14, 14, 26, 255 });
+	/* the head: the game, and its changes */
+	SDL_Rect h = g.row[QP_HEAD];
+	ui_fill_round(scr, h, (SDL_Color) { 30, 26, 52, 255 }, rad);
+	int nc = qp_changes();
+	char chip[48];
+	snprintf(chip, sizeof(chip), nc == 1 ? tr("1 change") : tr("%d changes"), nc);
+	int cc = (int) (13 * u), cw = ui_font_width(TF_BOLD, cc, chip) + (int) (18 * u);
+	SDL_Rect c = { h.x + h.w - cw - (int) (40 * u), h.y + h.h / 2 - (int) (14 * u), cw, (int) (28 * u) };
+	bool headSel = qpRow == QP_HEAD;
+	if (headSel) ui_key(scr, (SDL_Rect) { c.x - (int) (8 * u), h.y + (int) (4 * u), h.x + h.w - c.x + (int) (4 * u), h.h - (int) (8 * u) }, rad, KEY_SEL);
+	ui_fill_round(scr, c, nc ? (SDL_Color) { 196, 150, 40, 255 } : (SDL_Color) { 60, 56, 84, 255 }, (int) (7 * u));
+	ui_font_text(scr, TF_BOLD, c.x + c.w / 2, c.y + c.h / 2, cc, chip, nc ? (SDL_Color) { 30, 22, 6, 255 } : C_DIS, 0);
+	ui_font_text(scr, TF_BOLD, h.x + h.w - (int) (16 * u), h.y + h.h / 2, (int) (20 * u), "›", C_TEXT, 1);
+	ui_font_text(scr, TF_BOLD, h.x + (int) (18 * u), h.y + h.h / 2, fit_cap_px(TF_BOLD, (int) (19 * u), c.x - h.x - (int) (30 * u), gp.base), gp.base, C_TEXT, -1);
+	/* Resume */
+	SDL_Rect rr = qp_cell(&g, QP_RESUME, 0);
+	ui_key(scr, rr, rad, qpRow == QP_RESUME ? KEY_SEL : KEY_PLAIN);
+	char t[160];
+	snprintf(t, sizeof(t), tr("Resume %s"), gp.base);
+	ui_font_text(scr, TF_BOLD, rr.x + rr.w / 2, rr.y + rr.h / 2, fit_cap_px(TF_BOLD, (int) (26 * u), rr.w - (int) (40 * u), t), t, C_TEXT, 0);
+	/* Save / Load state, the slot under them */
+	for (int i = 0; i < 2; ++i) {
+		SDL_Rect r = qp_cell(&g, QP_STATES, i);
+		bool sel = qpRow == QP_STATES && qpCol == i;
+		bool en = i == 0 || item_enabled(M_LOAD);
+		ui_key(scr, r, rad, sel ? KEY_SEL : KEY_PLAIN);
+		qp_text2(scr, r, u, i ? N_("Load state") : N_("Save state"), slot_label(), en ? C_TEXT : C_DIS); /* (when it was saved, and by whom when shared: GEN-13) */
+	}
+	/* the switches: a light on each that's on, the name, and what it's set to under it */
+	char ffl[48];
+	if (!cfg->fastForward) snprintf(ffl, sizeof(ffl), "%s", tr("Off"));
+	else if (cfg->ffSpeed <= 0) snprintf(ffl, sizeof(ffl), "%s", tr("Max enabled"));
+	else snprintf(ffl, sizeof(ffl), tr("x%d enabled"), cfg->ffSpeed);
+	const char* names[5] = { N_("Fast forward"), N_("Rewind"), N_("Swap screens"), N_("Shader"), N_("Mute") };
+	const char* subs[5] = { ffl, cfg->rewind ? N_("Enabled") : N_("Off"), cfg->swap ? N_("Game below") : N_("Game on top"),
+		                    shader_now() != SH_OFF ? shader_label(shader_now()) : N_("Off"), qpMuted ? N_("Sound off") : N_("Sound on") };
+	{
+		/* (the shader's label without its "Shader: ") */
+		const char* full = tr(subs[3]);
+		const char* c = strstr(full, ": ");
+		if (c) subs[3] = c + 2;
+	}
+	bool lit[5] = { cfg->fastForward != 0, cfg->rewind != 0, cfg->swap != 0, shader_now() != SH_OFF, qpMuted };
+	for (int i = 0; i < 5; ++i) {
+		SDL_Rect r = qp_cell(&g, QP_SWITCHES, i);
+		ui_key(scr, r, rad, qpRow == QP_SWITCHES && qpCol == i ? KEY_SEL : KEY_PLAIN);
+		int d = (int) (10 * u);
+		ui_fill_round(scr, (SDL_Rect) { r.x + r.w / 2 - d / 2, r.y + (int) (10 * u), d, d }, lit[i] ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 70, 70, 96, 255 }, d / 2);
+		SDL_Rect t2 = { r.x, r.y + (int) (12 * u), r.w, r.h - (int) (12 * u) };
+		qp_text2(scr, t2, u, names[i], subs[i], C_TEXT);
+	}
+	/* the screens of their own */
+	const char* acts[5] = { "Cheats", "Patches", "Achievements", N_("Screenshot"), N_("Bug report") };
+	bool actEn[5] = { true, true, page_has(PG_GAME, M_ACH), true, true };
+	for (int i = 0; i < 5; ++i) {
+		SDL_Rect r = qp_cell(&g, QP_ACTIONS, i);
+		ui_key(scr, r, rad, qpRow == QP_ACTIONS && qpCol == i ? KEY_SEL : KEY_PLAIN);
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, fit_cap_px(TF_BOLD, (int) (14 * u), r.w - (int) (8 * u), acts[i]), acts[i], actEn[i] ? C_TEXT : C_DIS, 0);
+	}
+	/* All settings, Restart, Close */
+	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart: sure?") : N_("Restart"), N_("Close") };
+	for (int i = 0; i < 3; ++i) {
+		SDL_Rect r = qp_cell(&g, QP_FOOT, i);
+		ui_key(scr, r, rad, qpRow == QP_FOOT && qpCol == i ? KEY_SEL : KEY_PLAIN);
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, fit_cap_px(TF_BOLD, (int) (18 * u), r.w - (int) (12 * u), foot[i]), foot[i], C_TEXT, 0);
+	}
+	/* the help bar, and a note over it when there's one */
+	ui_fill(scr, g.help, (SDL_Color) { 30, 26, 52, 255 });
+	int hc = (int) (13 * u), x = (int) (20 * u), cy = g.help.y + g.help.h / 2;
+	x = draw_btn_hint(scr, x, cy, hc, "L1 R1", N_("slot"));
+	x = draw_btn_hint(scr, x, cy, hc, "A", N_("choose"));
+	draw_btn_hint(scr, x, cy, hc, "B", N_("resume"));
+	if (menuNote[0]) ui_font_text(scr, TF_BOLD, g.r.w - (int) (20 * u), cy, fit_cap_px(TF_BOLD, hc, g.r.w / 2, menuNote), menuNote, C_GOLD, 1);
+	if (qpAsk) {
+		ui_fill(scr, g.r, (SDL_Color) { 0, 0, 0, 150 });
+		SDL_Rect b = qp_ask_box(&g);
+		ui_fill_round(scr, b, (SDL_Color) { 150, 120, 210, 255 }, rad);
+		ui_fill_round(scr, (SDL_Rect) { b.x + 2, b.y + 2, b.w - 4, b.h - 4 }, (SDL_Color) { 30, 26, 52, 255 }, rad);
+		snprintf(t, sizeof(t), tr("Close %s?"), gp.base);
+		ui_font_text(scr, TF_BOLD, b.x + (int) (22 * u), b.y + (int) (34 * u), fit_cap_px(TF_BOLD, (int) (22 * u), b.w - (int) (44 * u), t), t, C_TEXT, -1);
+		const char* why = cfg->autoSave ? N_("Your place is saved to the resume point first (Save on quit is on).") : N_("Unsaved progress is lost.");
+		ui_font_text(scr, TF_BODY, b.x + (int) (22 * u), b.y + (int) (72 * u), fit_cap_px(TF_BODY, (int) (14 * u), b.w - (int) (44 * u), why), why, C_DIS, -1);
+		const char* opt[3] = { N_("Keep playing"), N_("Close GBA DS"), N_("Close game") };
+		for (int i = 0; i < qp_ask_n(); ++i) {
+			SDL_Rect r = qp_ask_btn(&g, i);
+			ui_key(scr, r, rad, i == qpAskSel ? KEY_SEL : KEY_PLAIN);
+			ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, fit_cap_px(TF_BOLD, (int) (18 * u), r.w - (int) (12 * u), opt[i]), opt[i], C_TEXT, 0);
+		}
+	}
+}
+
+/* Returns true if the session should end (*exitTo set). */
+static bool qp_choose(int row, int col, enum GameExit* exitTo) {
+	menuNote[0] = 0;
+	if (row != QP_FOOT || col != 1) qpArmed = false;
+	switch (row) {
+	case QP_HEAD:
+		settings_open_in_game(-1);
+		menuNote[0] = 0;
+		break;
+	case QP_RESUME: menuOpen = false; break;
+	case QP_STATES: return activate(col ? M_LOAD : M_SAVE, exitTo);
+	case QP_SWITCHES:
+		if (col == 0) {
+			if (ra_hardcore()) {
+				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (Achievements)"));
+				break;
+			}
+			/* off, 2x ... 5x, Max, off */
+			const Setting* st = config_setting("fast_forward");
+			if (st && config_setting_step(cfg, st, 1)) commit_current("fast_forward");
+		} else if (col == 1) {
+			if (ra_hardcore()) {
+				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (Achievements)"));
+				break;
+			}
+			cfg->rewind = !cfg->rewind;
+			commit_current("rewind");
+			setting_applied(config_setting("rewind"));
+		} else if (col == 2) {
+			swap_screens();
+		} else if (col == 3) {
+			shader_switch(false);
+		} else {
+			qpMuted = !qpMuted;
+		}
+		break;
+	case QP_ACTIONS: {
+		static const int items[5] = { M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_BUG };
+		if (items[col] == M_ACH && !page_has(PG_GAME, M_ACH)) {
+			snprintf(menuNote, sizeof(menuNote), "%s", tr("Sign in to RetroAchievements in Settings > System"));
+			break;
+		}
+		return activate(items[col], exitTo);
+	}
+	case QP_FOOT:
+		if (col == 0) {
+			settings_open_in_game(0);
+			menuNote[0] = 0;
+		} else if (col == 1) {
+			if (!qpArmed) {
+				qpArmed = true;
+				snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to restart: unsaved progress is lost"));
+				break;
+			}
+			qpArmed = false;
+			armedItem = M_RESTART; /* (asked already) */
+			return activate(M_RESTART, exitTo);
+		} else {
+			qpAsk = true, qpAskSel = 0;
+		}
+		break;
+	}
+	return false;
+}
+static bool qp_answer(int i, enum GameExit* exitTo) {
+	qpAsk = false;
+	if (i <= 0) return false;
+	int item = i == 1 ? M_EXIT : M_LIBRARY;
+	armedItem = item; /* (asked already) */
+	return activate(item, exitTo);
+}
+
+/* the D-pad: rows up and down (the column kept in proportion), left and right along one */
+static void qp_move(int dr, int dc) {
+	if (dr) {
+		int from = qpCols[qpRow];
+		qpRow = (qpRow + dr + QP_ROWS) % QP_ROWS;
+		qpCol = SDL_min(qpCols[qpRow] - 1, ((qpCol * 2 + 1) * qpCols[qpRow] - 1) / (from * 2)); /* (a middle on a line between two: the left one) */
+	} else {
+		qpCol = (qpCol + dc + qpCols[qpRow]) % qpCols[qpRow];
+	}
+}
+
+static bool qp_input(enum GameExit* exitTo) {
+	if (qpAsk) {
+		int n = qp_ask_n();
+		if (btn_pressed(B_LEFT)) qpAskSel = (qpAskSel + n - 1) % n;
+		if (btn_pressed(B_RIGHT)) qpAskSel = (qpAskSel + 1) % n;
+		if (btn_pressed(B_B)) qpAsk = false;
+		else if (btn_pressed(B_A)) return qp_answer(qpAskSel, exitTo);
+		return false;
+	}
+	if (btn_pressed(B_DOWN)) qp_move(1, 0);
+	if (btn_pressed(B_UP)) qp_move(-1, 0);
+	if (btn_pressed(B_LEFT)) qp_move(0, -1);
+	if (btn_pressed(B_RIGHT)) qp_move(0, 1);
+	if (btn_pressed(B_L)) slot_step(-1);
+	if (btn_pressed(B_R)) slot_step(1);
+	if (btn_pressed(B_B) || btn_pressed(B_START)) {
+		menuOpen = false;
+		return false;
+	}
+	if (btn_pressed(B_A)) return qp_choose(qpRow, qpCol, exitTo);
+	return false;
+}
+
+static bool qp_pointer(const Pointer* p, enum GameExit* exitTo) {
+	QpGeom g = qp_geom(p->screen);
+	SDL_Point q = { p->x, p->y };
+	if (qpAsk) {
+		if (p->kind != 1) return false;
+		for (int i = 0; i < qp_ask_n(); ++i) {
+			SDL_Rect r = qp_ask_btn(&g, i);
+			if (SDL_PointInRect(&q, &r)) return qp_answer(i, exitTo);
+		}
+		SDL_Rect b = qp_ask_box(&g);
+		if (!SDL_PointInRect(&q, &b)) qpAsk = false;
+		return false;
+	}
+	int row = -1, col = -1;
+	for (int i = 0; i < QP_ROWS && row < 0; ++i)
+		for (int j = 0; j < qpCols[i]; ++j) {
+			SDL_Rect r = qp_cell(&g, i, j);
+			if (SDL_PointInRect(&q, &r)) row = i, col = j;
+		}
+	if (p->kind == 1) {
+		qpPressRow = row, qpPressCol = col;
+		if (row >= 0) qpRow = row, qpCol = col;
+	} else if (p->kind == 2) {
+		bool hit = row >= 0 && row == qpPressRow && col == qpPressCol;
+		qpPressRow = -1;
+		if (hit) {
+			if (row == QP_STATES && p->x < qp_cell(&g, row, col).x + qp_cell(&g, row, col).w / 5) {
+				slot_step(-1); /* (a state's left edge: the slot before) */
+				return false;
+			}
+			return qp_choose(row, col, exitTo);
+		}
 	}
 	return false;
 }
@@ -7499,6 +7885,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 				continue;
 			}
+			if (curPage == PG_GAME) {
+				if (qp_pointer(&p, &exitTo)) done = true;
+				continue;
+			}
 			if (p.kind == 1) {
 				int t = tab_at(p.screen, p.x, p.y, N_PAGES);
 				if (t >= 0) {
@@ -7613,21 +8003,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					else if (!cfg->fastForward) ui_osd("Fast forward is off in the settings.");
 					else ffOn = !ffOn, rewindOn = false;
 					break;
-				case HK_SHADER:
-					if (ui_upscaling()) { /* (every shader is off while an upscaler is the scaling filter) */
-						ui_osd("%s", tr("Shader: Off (scaling filter)"));
-						break;
-					}
-					if (emu_is_gb(&emu) && strcmp(cfg->gbShader, "same")) { /* (this game has its own pattern: the hotkey turns that off and on) */
-						snprintf(cfg->gbShader, sizeof(cfg->gbShader), "%s", shader_now() != SH_OFF ? "off" : "dots");
-						ui_shader(shader_now());
-						commit_current("gb_shader");
-						ui_osd("%s", shader_now() != SH_OFF ? tr("Shader: On") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
-						break;
-					}
-					set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
-					ui_osd("%s", tr(shader_label(cfg->shader)));
-					break;
+				case HK_SHADER: shader_switch(true); break;
 				}
 			}
 		}
@@ -7763,6 +8139,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (btn_pressed(B_A)) toggle_cheat(cheatSel);
 			if (btn_pressed(B_B)) cheatsOpen = false;
 			if (btn_pressed(B_START)) cheatsOpen = false, menuOpen = false;
+		} else if (menuOpen && curPage == PG_GAME && !comboOpened) {
+			if (qp_input(&exitTo)) break;
 		} else if (menuOpen) {
 			if (!comboOpened) { /* (START just opened it: not also a close) */
 				if (btn_pressed(B_L) && curPage > 0) set_page(curPage - 1);
@@ -7960,7 +8338,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							bytes += 4;
 						}
 					}
-					int vol = ff && cfg->ffMute ? 0 : ui_volume(); /* (issue #109: muted, the sound still flows, as silence, so the queue keeps its level) */
+					int vol = (ff && cfg->ffMute) || qpMuted ? 0 : ui_volume(); /* (issue #109: muted, the sound still flows, as silence, so the queue keeps its level) */
 					if (vol < 100) {
 						/* (squared: closer to how loud it sounds) */
 						int gain = vol * vol * 65536 / 10000;
