@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 436 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 447 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1247,6 +1247,72 @@ game (
 	region "Japan"
 	serial "A88J"
 	rom ( name "Mario & Luigi RPG (Japan) (Virtual Console).gba" size 16777216 crc BEE3055A md5 6C3B602D9F8DB3D36AFB5C0046D01BA9 sha1 EC9F3584F4552A5E59E8FE4B5179B7A007448185 serial "A88J" )
+)
+game (
+	name "Mario Golf - Advance Tour (Australia)"
+	region "Australia"
+	serial "BMGU"
+	rom ( name "Mario Golf - Advance Tour (Australia).gba" size 16777216 crc D6AD422F md5 F30650403DC5BBF73037C1364D747DF5 sha1 0730CE80F2016AEF121775DF16EA35B4DFFAD240 serial "BMGU" )
+)
+game (
+	name "Mario Golf - Advance Tour (Europe)"
+	region "Europe"
+	serial "BMGP"
+	rom ( name "Mario Golf - Advance Tour (Europe).gba" size 16777216 crc B483127C md5 B79C5C98E01FCF89CBA5431278C9076F sha1 D66DEFF7C2D82E033F1E39B940048B4BDAADD825 serial "BMGP" )
+)
+game (
+	name "Mario Golf - Advance Tour (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BMGP"
+	rom ( name "Mario Golf - Advance Tour (Europe) (Virtual Console).gba" size 16777216 crc 41A4729F md5 1AA85DFB96E1ABBEE490420DC628B3B9 sha1 5D9DEF24CC44D9B58BDDF2B607B22E291B417B3D serial "BMGP" )
+)
+game (
+	name "Mario Golf - Advance Tour (France)"
+	region "France"
+	serial "BMGF"
+	rom ( name "Mario Golf - Advance Tour (France).gba" size 16777216 crc BD5BE463 md5 4984C5FC1E916516728521D4E5E16036 sha1 F99DD1FB1D468FC67B46920687F890F5A14036C5 serial "BMGF" )
+)
+game (
+	name "Mario Golf - Advance Tour (Germany)"
+	region "Germany"
+	serial "BMGD"
+	rom ( name "Mario Golf - Advance Tour (Germany).gba" size 16777216 crc 3E19E279 md5 9F22C000F0134489E952348213557F0D sha1 327E98D9E48B88EAA8FEB48DF54E5411F71807DB serial "BMGD" )
+)
+game (
+	name "Mario Golf - Advance Tour (Italy)"
+	region "Italy"
+	serial "BMGI"
+	rom ( name "Mario Golf - Advance Tour (Italy).gba" size 16777216 crc 05B0454A md5 B786FD9C2D48188C7BDB32F29B742187 sha1 D1524EFE0A090580251335CE3EACF6EDBCCB0A8E serial "BMGI" )
+)
+game (
+	name "Mario Golf - Advance Tour (Spain)"
+	region "Spain"
+	serial "BMGS"
+	rom ( name "Mario Golf - Advance Tour (Spain).gba" size 16777216 crc C35DD9F8 md5 9964136D79B1D6560E1E87957A845F3A sha1 AEFCB7F122B73B6678AE373243D62A02386CC4BC serial "BMGS" )
+)
+game (
+	name "Mario Golf - Advance Tour (USA)"
+	region "USA"
+	serial "BMGE"
+	rom ( name "Mario Golf - Advance Tour (USA).gba" size 16777216 crc D56C2E54 md5 2E8814E664675572A43B01900BBBB16B sha1 157058590CFB1D1CB83A3AFAC4847C2169F360A7 serial "BMGE" )
+)
+game (
+	name "Mario Golf - Advance Tour (USA) (Virtual Console)"
+	region "USA"
+	serial "BMGE"
+	rom ( name "Mario Golf - Advance Tour (USA) (Virtual Console).gba" size 16777216 crc 204B4EB7 md5 69FA9EAEC8026EDB3EAEAC72ADE14457 sha1 BF4BA4C10B24B8699CA75E6D24F4D8E26150C7C2 serial "BMGE" )
+)
+game (
+	name "Mario Golf - GBA Tour (Japan)"
+	region "Japan"
+	serial "BMGJ"
+	rom ( name "Mario Golf - GBA Tour (Japan).gba" size 16777216 crc A8342A16 md5 DE0FD2E4E4C888EED0719511095EFD22 sha1 CCD3A22C65336A65290D641C17FFD0D2A5A57BE2 serial "BMGJ" )
+)
+game (
+	name "Mario Golf - GBA Tour (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BMGJ"
+	rom ( name "Mario Golf - GBA Tour (Japan) (Virtual Console).gba" size 16777216 crc 78C8140F md5 71B728433530FD17F4A7F86E15309734 sha1 EB096694F094CA3BC6D75555C757DC98FD9A7CEA serial "BMGJ" )
 )
 game (
 	name "Mario Kart - Super Circuit (Europe)"

@@ -10,11 +10,11 @@ What the release zip and the APK are made of, with each part's license and where
 
 | Part | Version | License | Source |
 |---|---|---|---|
-| **libmgba**, the Game Boy Advance emulator (statically linked, built from the pinned commit in `scripts/mgba-options.sh` with eight speed patches applied, `third_party/mgba-patches`) | master, commit `143adf5` (October 2026) | [MPL-2.0](https://www.mozilla.org/MPL/2.0/) | [mgba-emu/mgba](https://github.com/mgba-emu/mgba) |
+| **libmgba**, the Game Boy Advance emulator (statically linked, built from the pinned commit in `scripts/mgba-options.sh` with ten patches applied, `third_party/mgba-patches`: eight for speed, a CPU speed setting and a save state fix) | master, commit `143adf5` (October 2026) | [MPL-2.0](https://www.mozilla.org/MPL/2.0/) | [mgba-emu/mgba](https://github.com/mgba-emu/mgba) |
 | zlib, the LZMA SDK and inih, bundled with mGBA | as in that commit | zlib license; public domain; BSD-3-Clause | inside mGBA's `src/third-party` |
 | **SDL2**, windows, input and sound (built from source for each build) | `release-2.30.x` branch | [zlib license](https://www.libsdl.org/license.php) | [libsdl-org/SDL](https://github.com/libsdl-org/SDL) |
 
-mGBA's source for the version GBA DS uses is public at the link above, and the changes GBA DS makes to it are in this repository (`third_party/mgba-patches`, under mGBA's own MPL-2.0; written by cmyksoda for the 3DS port); GBA DS's own code is here too, so the MPL's requirement to make the source available is met for all of it.
+mGBA's source for the version GBA DS uses is public at the link above, and the changes GBA DS makes to it are in this repository (`third_party/mgba-patches`, under mGBA's own MPL-2.0; the speed patches written by cmyksoda for the 3DS port); GBA DS's own code is here too, so the MPL's requirement to make the source available is met for all of it.
 
 ## RetroAchievements
 

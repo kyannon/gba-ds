@@ -943,7 +943,8 @@ int second_shown(bool* dim) {
 	if (hud.overAlone && sec.mapShownIdx >= 0) logoBack = false; /* (the phase banner, on the other armies' turn too) */
 	if (((hud.combatOn && !(hud.overAlone && sec.mapShownIdx >= 0)) || logoBack) && hud.hooks.hasCombat && hud.hooks.hasCombat()) return SHOWN_COMBAT;
 	if ((hud.hudShown || hud.kbgT > 0) && !sec.logoForced) return SHOWN_HUD; /* (hud.bgLive: its fade out too) */
-	if (sec.mapShownIdx >= 0 && !sec.logoForced) return SHOWN_MAP;
+	/* (hud.mapWithHud: the map only under the HUD, the logo without it) */
+	if (sec.mapShownIdx >= 0 && !sec.logoForced && !(hud.hudProf && hud.hudProf->hud.mapWithHud)) return SHOWN_MAP;
 	return SHOWN_LOGO;
 }
 
@@ -1227,7 +1228,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	if (big) return IDLE_NOPIC;
 	/* (hud.logoScale: the logo keeps its size as a level starts; at 2x a logo pixel of 1.5 is whole pixels) */
 	const MapProfile* lp = profile_find(sec.emu->gameCode);
-	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den ? &lp->hud.logoScale : NULL;
+	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den && !lp->hud.logoScaleHud ? &lp->hud.logoScale : NULL;
 	bool twice = sc && s == 1;
 	if (twice) s = *sub = HUD_CW / GBA_W;
 	int cw = GBA_W * s, ch = GBA_H * s;

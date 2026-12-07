@@ -52,6 +52,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
+| Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
 | Mario Kart: Super Circuit (Mario Kart Advance in Japan) | `AMKE` `AMKP` `AMKJ` | the race HUD, results and podium | Better colors (USA, Europe) |
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
 | Mario Party Advance | `B8ME` `B8MP` `B8MJ` | on the board: the Map and Quest Data in turn | |
@@ -576,6 +577,16 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The second screen is the game's own Map tab: the map of Hyrule with your region marked and named, in the open and under a roof; in a dungeon, the dungeon's map. It's taken from a hidden copy of the game each time you change region, room or floor and about every few seconds, so the game you play isn't touched.
 - The page arrows and the "Choose" prompt (which warps to a Wind Crest) aren't on it. The red marks round your region blink as in the game; Link's head stays on.
 - Until you have the map, it shows the game's Quest Status tab instead, without its cursor, the SLEEP and SAVE buttons or the name bar. On the title and file screens, after a game over and in the credits, it shows the logo. Where the game's menu won't open (conversations, cutscenes, boss entrances), the last picture stays.
+
+## Mario Golf: Advance Tour
+
+All eight releases: USA, Australia, Europe, France, Germany, Italy, Spain, and Japan's Mario Golf: GBA Tour.
+
+- **On the course** (aiming, swinging, the ball in flight, the green, Camera View and the layout view), most of the HUD moves to the second screen, each piece in its own corner as on the game screen: the hole's emblem with PAR and PIN, the wind with your strokes so far, the club, the ball's lie and the kind of shot (with Power's count of shots left when you change shot with B), and where the ball will be struck (bigger while you hold B for Impact Marker Mode). While the game fades from one view to another, the HUD on the second screen stays as it is.
+- **Behind them is the hole's layout**, the game's own view of the whole hole (SELECT twice while aiming), with the ball's small mark where it lies. It's opened out of sight each time you can aim, so it follows your ball from shot to shot and putt to putt; during a shot it stays as it was when the shot started.
+- Everything that points at the course stays on the game screen: the arrow at the landing spot with its distance and height, the aim's dashed line, and the arrow that marks the spot as you swing. So do Camera View's prompts, the messages in the middle of the screen ("Fairway", "Nice shot!") and the swing meter along the bottom, which you time your presses against, with the club's carry and the distance flown that the game draws on it.
+- Everywhere else (the title, the menus, the story's clubs, the hole's fly-over, the pause menu) the second screen shows the logo.
+- Known: a state loaded in the middle of a shot (or with Camera View or the layout view open) shows the logo behind the HUD until the next shot starts. What comes between holes, the end of a round, Match play, Doubles, Speed Golf, Club Slots, Training and the story's tournaments haven't been tried yet.
 
 ## Mario Kart: Super Circuit
 

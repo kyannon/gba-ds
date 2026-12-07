@@ -31,7 +31,8 @@ Failure modes:
   CONTENT    depends on what the player has (party, save, weather, animation, colour patch)
 
 FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fixed it.
-  rule   the rule ID (MGA-3...): a later fix of the same rule makes this one fragile
+  rule   the rule ID (MGA-3...), with the part of it after a slash when a rule says several
+         things (MGA-2/strokes): a later fix of the same rule (and part) makes this one fragile
   fix    "sturdy": the rule now leans on something sturdier (the game's own state for the
          thing shown, another method, look-alikes told apart by priority or shape);
          "patch": the same method widened, narrowed or extended (a box made bigger, one more
@@ -44,6 +45,14 @@ FIXES = {
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
 	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
+	"9167efed": ("mario-golf-advance", "OAM", "RACE"),  # device: the strokes, which the game blinks, blinked on the second screen
+	"00242f6a": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Select course's emblem taken for PAR / PIN
+	"51ad2202": ("mario-golf-advance", "REG", "INCOMPLETE"),  # device: the player's own layout view (window 0 on) not taken for the course: the HUD stayed on the game screen
+	"c73a70e8": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Camera View's B Button prompt (32x8, priority 0) taken with the wind's arrow: half on each screen
+	"062ee98f": ("mario-golf-advance", "OAM", "INCOMPLETE"),  # device: B's shot count (16x8, priority 1) left on the game screen
+	"062ee98f/2": ("mario-golf-advance", "OAM", "RANGE"),  # device: Impact Marker Mode's bigger ball left of the bottom-right box
+	"062ee98f/3": ("mario-golf-advance", "TIM", "RACE"),  # device: the HUD faded with the game's turn to behind the golfer
+	"fcbebb52": ("mario-golf-advance", "RAM", "INCOMPLETE"),  # owner's putting state: putts aim with the phase at 0, so no layout for them
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
 	"851bfb44": ("metroid-fusion", "TIM", "RACE"),  # device: the TARGET plate, drawn every other frame, missed on the other beat
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
@@ -232,6 +241,10 @@ REVIEWED_NOT_FIXES = {
 FIX_DETAIL = {
 	"c73a70e8": dict(rule="MGA-4", fix="sturdy"),  # the wind's rule told apart from the prompt by shape
 	"00242f6a": dict(rule="MGA-5", fix="patch"),  # the onWith box narrowed
-	"9167efed": dict(rule="MGA-2", fix="patch"),  # the blinking strokes held for half a second
+	"9167efed": dict(rule="MGA-2/strokes", fix="patch"),  # the blinking strokes held for half a second
 	"51ad2202": dict(rule="MGA-7", fix="patch"),  # the window check dropped (the HUD in the player's own layout view)
+	"062ee98f": dict(rule="MGA-2/count", fix="patch"),  # a rule of its own for the count
+	"062ee98f/2": dict(rule="MGA-2/impact", fix="patch"),  # the box made wider
+	"062ee98f/3": dict(rule="MGA-2/fade", fix="sturdy"),  # held while the game's own fade register is on
+	"fcbebb52": dict(rule="MGA-7/putt", fix="sturdy"),  # the game's own control byte instead of the phase
 }

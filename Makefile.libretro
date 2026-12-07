@@ -9,7 +9,7 @@
 #   make -f Makefile.libretro platform=android-arm64  gba_ds_libretro_android.so (NDK_ROOT: an Android NDK)
 #
 # It clones mGBA at scripts/mgba-options.sh's MGBA_COMMIT into deps/mgba if it isn't there, applies
-# the speed patches (mgba_patch), builds it position-independent with cmake and MGBA_OPTS for the
+# GBA DS's mGBA patches (mgba_patch), builds it position-independent with cmake and MGBA_OPTS for the
 # platform (deps/mgba/build-libretro-<platform>), then runs the Makefile's `make core` with it.
 # Needs git, cmake 3.13 or later (4.x too: CMAKE_POLICY_VERSION_MINIMUM lets mGBA's bundled zlib
 # configure), make and bash. `make -f Makefile.libretro clean` removes the core and its build,

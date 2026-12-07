@@ -73,6 +73,36 @@ static uint32_t map_tiles_sum(int bg) {
 	return sum;
 }
 
+/* hud.hold: in each box, a pixel the game didn't draw this frame is the one
+ * it drew last, for up to the box's frames (a piece it blinks, steady) */
+static void hud_hold(const typeof(hud.hudProf->hud)* h) {
+	static uint32_t held[GBA_W * GBA_H];
+	static uint16_t age[GBA_W * GBA_H];
+	uint32_t clear = emu_hud_clear();
+	/* (nothing carried over from before the HUD came on: its first pictures may be a blank's) */
+	if (hud.hudFrames <= 2) {
+		memset(age, 0, sizeof(age));
+		return;
+	}
+	for (int b = 0; b < 2; ++b) {
+		const int x0 = S_MAX(h->hold[b].x0, 0), x1 = S_MIN(h->hold[b].x1, GBA_W - 1);
+		const int y0 = S_MAX(h->hold[b].y0, 0), y1 = S_MIN(h->hold[b].y1, GBA_H - 1);
+		if (h->hold[b].x1 <= h->hold[b].x0) break;
+		for (int y = y0; y <= y1; ++y) {
+			for (int x = x0; x <= x1; ++x) {
+				int i = y * GBA_W + x;
+				if ((hud.hudPx[i] & 0xFFFFFF) != clear) {
+					held[i] = hud.hudPx[i], age[i] = 1;
+				} else if (age[i] && age[i] <= h->hold[b].frames) {
+					hud.hudPx[i] = held[i], ++age[i];
+				} else {
+					age[i] = 0;
+				}
+			}
+		}
+	}
+}
+
 static void hud_make_backdrop(void) {
 	int h = S_CLAMP(hud.hudProf->hud.backdropRows ? hud.hudProf->hud.backdropRows : GBA_H, 1, GBA_H);
 	if (hud.hudProf->hud.mapCnt) {
@@ -1465,6 +1495,7 @@ void update_hud(void) {
 			/* (the picture made again only when there's a new one to make it
 			 * from: armGBA on the 3DS draws the HUD one frame in five) */
 			bool fresh = emu_hud_fresh();
+			if (fresh && h->hold[0].x1 > h->hold[0].x0) hud_hold(h);
 			hud.hudPicOld = !fresh;
 			hud.composed = true;
 			hud.hudPicSerial += fresh;

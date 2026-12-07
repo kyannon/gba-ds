@@ -389,9 +389,11 @@ release zip, which replaces the main install.
 - libmgba options live in `scripts/mgba-options.sh` (shared by all builds). It's
   a full mGBA configuration with everything optional off, not
   `LIBMGBA_ONLY` (that forces zlib off; .zip ROMs need it), and LTO off.
-- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the eight
-  patches in `third_party/mgba-patches/` (cmyksoda's, from the 3DS port; MPL-2.0;
-  its README says what each does), applied in `series` order by `mgba_patch` in
+- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the
+  patches in `third_party/mgba-patches/` (eight of cmyksoda's, from the 3DS port, and
+  two of GBA DS's own: `cpu-speed.patch` and `gba-dma-fifo-state.patch`, a fix for
+  states saved mid sound-FIFO DMA, Dec 7, 2026; MPL-2.0; its README says what each
+  does), applied in `series` order by `mgba_patch` in
   `scripts/mgba-options.sh` after every build script's clone, and by module.yml.
   They mean the same results with fewer instructions: checked by the full
   suite and by sound, state and picture byte comparisons against stock mGBA

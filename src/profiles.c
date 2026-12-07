@@ -12069,6 +12069,71 @@ static const struct { uint8_t x0, y0, x1, y1; } tmc_regions[17] = {
 	{ 186, 0, 248, 62 }, { 186, 63, 248, 134 }, { 186, 135, 248, 197 },
 };
 
+/* Mario Golf: Advance Tour's virtual probe 0xF0000054: BLDY, which the game raises to fade its
+ * picture (the sprites too) between views; write-only, so mGBA's copy of it (MGA-2) */
+static uint32_t mga_virt(Emu* e, uint32_t addr) {
+	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
+}
+
+#define MGA_STILL 2000
+/* Mario Golf: Advance Tour's hole layout (MGA-7), on the hidden copy: SELECT (camera mode),
+ * SELECT again (View Hole Layout), its zoom out waited for, then the course's layers (BG2, BG3:
+ * captureLayers) with one thing of the game's over them, the ball's mark: two 8x8 sprites of
+ * priority 2 at one place, tiles t and t + 2 (the tiles move after the pause menu; the aim
+ * line's dots are single 8x8s of one tile, so a pair is the mark). No mark found: no sprites. */
+static bool mga_layout_up(Emu* s) {
+	return (emu_io16(s, 0x00) & 0x2C07) == 0x2C02;
+}
+
+static int mga_ball_tile(Emu* s) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+		if ((a0 & 0x300) == 0x200 || (a0 >> 14) || (a1 >> 14) || ((a2 >> 10) & 3) != 2) continue;
+		for (int j = i + 1; j < 128; ++j) {
+			uint16_t b0 = emu_read16(s, 0x07000000 + j * 8), b1 = emu_read16(s, 0x07000002 + j * 8), b2 = emu_read16(s, 0x07000004 + j * 8);
+			if ((b0 & 0x300) == 0x200 || (b0 >> 14) || (b1 >> 14) || ((b2 >> 10) & 3) != 2) continue;
+			if ((b0 & 0xFF) != (a0 & 0xFF) || (b1 & 0x1FF) != (a1 & 0x1FF)) continue;
+			int t = a2 & 0x3FF, u = b2 & 0x3FF;
+			if (u == t + 2) return t;
+			if (t == u + 2) return u;
+		}
+	}
+	return -1;
+}
+
+static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	aw_run(s, K_SELECT, 4);
+	aw_run(s, 0, 40);
+	aw_run(s, K_SELECT, 4);
+	/* the layout up and its zoom out over: each frame against the one two before (the game
+	 * alternates two halves of its course picture), still for 4 frames, at most 150 */
+	static uint32_t back[2][GBA_W * GBA_H];
+	int still = 0, f;
+	for (f = 0; f < 150 && still < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (!mga_layout_up(s)) {
+			still = 0;
+			continue;
+		}
+		uint32_t* prev2 = back[f & 1];
+		int d = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) d += prev2[i] != emu_fb(s)[i];
+		still = f >= 2 && d <= MGA_STILL ? still + 1 : 0;
+		memcpy(prev2, emu_fb(s), sizeof(back[0]));
+	}
+	if (emu_cancelled(s)) return "cancelled";
+	if (still < 4) return "the hole's layout did not open";
+	int t = mga_ball_tile(s);
+	SpriteRule ball = t >= 0 ? (SpriteRule) { -64, -64, 304, 224, t, t + 2, 2, 0, 0, 1u << 0 }
+	                         : (SpriteRule) { -64, -64, 304, 224, 1023, 1023, 3, 0, 0, 1u << 15 };
+	emu_keep_sprites(s, &ball, 1);
+	emu_frame(s, 0);
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+
 static uint32_t tmc_virt(Emu* e, uint32_t addr) {
 	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2;
 	if (addr != TMC_V_PLACE) return 0;
@@ -17159,6 +17224,89 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
 	{
+		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
+		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
+		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
+		 * mode 2; behind the golfer, mode 1; the green, mode 0) and in every release: in the corners,
+		 * priority 0 and 1. Their tiles aren't fixed (they're handed out again after the pause menu),
+		 * so they're told by place, priority and size. What stays on the game screen is elsewhere,
+		 * another priority or another size: the swing strip along the bottom (the power meter,
+		 * palette 9, its marks, its A / B prompts, AUTO, the club's carry with L / R, the distance
+		 * flown: rows 128-159 between x 16 and 186), the landing arrow and the dashed aim line
+		 * (priority 2), the distance and height at the landing spot (32x16, priority 1, anywhere:
+		 * that size is left out of the corners' priority-1 rules), the golfer, the flag and the
+		 * centre's messages ("Fairway", "Bunker": palette 10, 64x32, round y 40) */
+		.codes = { "BMGE", "BMGP", "BMGU" },
+		.title = "Mario Golf: Advance Tour",
+		/* The hole's layout (MGA-7): the hidden copy, from the live game as a shot starts (aiming,
+		 * the shot's phase 0x02030844 = 2: 0 the swing and the landing, the fly-over and Select
+		 * course, 1 the flight, 6 between, 2 aiming, the same in every release; from above or the
+		 * green, display mode 2 or 0, not behind the golfer, where SELECT does nothing), opens View
+		 * Hole Layout and takes its BG layers (BG2's trees and BG3's course) with the ball's mark,
+		 * the one sprite kept (mga_compose). Taken again at each shot's start (the phase's change),
+		 * and so for each new hole */
+		.compose = mga_compose,
+		.captureLayers = 0xC,
+		.crop_x = 0, .crop_y = 0, .crop_w = GBA_W, .crop_h = GBA_H,
+		/* you have control (0x02030845 = 1: aiming from above, behind the golfer, on the green; 0
+		 * through the swing, the flight, the fly-over and Select course, the same in every
+		 * release), in display mode 2 or 0 (from above or the green: behind the golfer SELECT does
+		 * nothing) with BG3 on (not the pause menu, 0x1740). The shot's phase 0x02030844 is 2 only
+		 * from above: a putt aims with it 0. A new layout each time control comes back (MGA-7) */
+		.live = { { 0x02030845, 0xFF, 1, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 }, { 0x04000000, 0x0800, 0x0800, 2 } },
+		.room = { { 0x02030845, 0xFF, 1, 1 } },
+		.virt = mga_virt,
+		.hud = {
+			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and PAR / PIN, the 32x32
+			 * at 4, 36 (priority 1), which every view of the course has (not the hole's fly-over: its
+			 * Par and yardage are other sprites; not the pause menu). Select course has a 32x32 of
+			 * the same priority at 8, 40, its course's emblem: the box takes x up to 6 and y 32-38
+			 * only (the device, Dec 5, 2026) (MGA-2, MGA-5). The layout view (window 0 on) is the
+			 * course too (the device, Dec 6, 2026) */
+			.on = { { 0x04000000, 0x1000, 0x1000, 2 } },
+			.onWith = { -32, 32, 6, 38, 0, 1023, 1, 0, 0, 1u << 2 },
+			.onLost = 20,
+			/* the game's fade between views (BLDY 1-16: A turning to behind the golfer): the HUD as it
+			 * was before it, not faded with the game (MGA-2) */
+			.freeze = { { 0xF0000054, 0x1F, 1, 2, true, 16, true } },
+			/* the golfer's head and the strokes, which the game blinks: kept steady (MGA-2) */
+			.hold = { { 200, 30, 239, 54, 30 } },
+			.bgMask = 0,
+			/* (shapes: bit shape * 4 + size: 1 16x16, 2 32x32, 4 16x8, 5 32x8, 9 8x32) */
+			.objs = {
+				/* top left: the course's emblem (four 8x32, x 0-24 round y -12) and PAR / PIN (32x32) */
+				{ -32, -32, 40, 60, 0, 1023, 1, 0, 0, 1u << 9 | 1u << 2 },
+				/* top right: the wind's arrow (32x32, priority 0; only that size: Camera View's "B Button
+				 * / Switch Cameras", 32x8s of priority 0 at x 160-255, stays on the game screen, MGA-4);
+				 * its speed (32x8), the golfer's head (16x16) and the strokes (16x8), priority 1 */
+				{ 190, -32, 239, 60, 0, 1023, 0, 0, 0, 1u << 2 },
+				{ 190, -32, 239, 60, 0, 1023, 1, 0, 0, 1u << 5 | 1u << 1 | 1u << 4 },
+				/* bottom left: the club, the lie and the shot (Normal, Approach...), priority 0; above them
+				 * B's count of shots left (16x8, priority 1, at 10, 132: MGA-2) */
+				{ -32, 90, 12, 159, 0, 1023, 0 },
+				{ -32, 120, 14, 140, 0, 1023, 1, 0, 0, 1u << 4 },
+				/* bottom right: the ball, where it's struck (priority 0; held B's Impact Marker Mode
+				 * draws the ball bigger at 184, 100: MGA-2), and the ± (32x8, priority 1) */
+				{ 176, 90, 239, 159, 0, 1023, 0 },
+				{ 186, 90, 239, 159, 0, 1023, 1, 0, 0, 1u << 5 },
+			},
+			/* the pieces where the game puts them, in the corners (MGA-3), over the hole's layout
+			 * (MGA-7); before there's one (the first shot of a game or a loaded state, for the second
+			 * or so its capture takes), the game's logo between them at full strength on black (GEN-1),
+			 * at 3/5 of its size to clear the corners, in the middle of the screen (no logoTop: the
+			 * owner, Dec 7, 2026). The layout only under the HUD: elsewhere the logo (MGA-5) */
+			.mapBelow = true,
+			.mapWithHud = true,
+			.logoBelow = true,
+			.logoScale = { 3, 5 },
+			.logoScaleHud = true,
+		},
+		/* the title's lettering, painted into the whole title picture (BG2) where the sky (BG1)
+		 * leaves a hole: a mask (tools/make_logo_masks.py, mpt, as Mario Power Tennis's). No save:
+		 * the intro, START, the first golfer's card, A: the title (MGA-1) */
+		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE },
+	},
+	{
 		/* Godzilla: Domination! (USA; Europe: a variant, its logo after the language screen; Japan,
 		 * Gojira: Kaijuu Dairantou Advance: a variant, its own title). Logo-only but for battles,
 		 * where the monsters' health bars, names and the round timer (all of BG3) move to the
@@ -17919,6 +18067,11 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Mario Golf: GBA Tour: its own title's lettering */
+static void mga_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskMGAJ;
+}
+
 static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
@@ -18077,6 +18230,13 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
+	 * Japan its own title (MGA-6) */
+	{ "BMGF", "BMGE", 0, NULL },
+	{ "BMGD", "BMGE", 0, NULL },
+	{ "BMGI", "BMGE", 0, NULL },
+	{ "BMGS", "BMGE", 0, NULL },
+	{ "BMGJ", "BMGE", 0, mga_jpn },
 	/* Godzilla: Domination!: Europe and Japan, the same HUD (GZD-6) */
 	{ "AG4P", "AG4E", 0, gzd_eur },
 	{ "AG4J", "AG4E", 0, gzd_jpn },

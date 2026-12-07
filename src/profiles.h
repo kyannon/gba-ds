@@ -585,6 +585,11 @@ typedef struct MapProfile {
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
 		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
+		/* Boxes of the HUD picture (the game's coordinates) whose pixels are
+		 * kept for up to `frames` frames after they were last drawn, so a
+		 * piece the game blinks stays steady (Mario Golf: Advance Tour's
+		 * strokes); none: x1 <= x0 */
+		struct { int x0, y0, x1, y1, frames; } hold[2];
 		/* `on` turns it on only while a sprite like onWith shows (its box, tiles, priority, palettes
 		 * and shapes); then `on` alone keeps it on, till onLost frames without one (counted again
 		 * from a state load) (Mario Pinball Land: a room, by its item slot's frame; Densetsu no
@@ -706,6 +711,10 @@ typedef struct MapProfile {
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
 		 * Donkey Kong: its pause box's top lines over the HUD) */
 		bool mapBelow;
+		/* With mapBelow: the map picture shows only under the HUD; while
+		 * the HUD is off, the logo (Mario Golf: Advance Tour's hole
+		 * layout, behind its HUD on the course, the logo in its menus) */
+		bool mapWithHud;
 		/* While every one of these matches, the HUD picture on the second
 		 * screen isn't drawn again: the last one stays (Super Mario
 		 * Advance 4: World-e's status bar sliding off and back as the
@@ -733,6 +742,9 @@ typedef struct MapProfile {
 		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
 		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
 		struct { int num, den; } logoScale;
+		/* With logoScale: that size only under the HUD; the idle logo keeps its own (Mario Golf:
+		 * Advance Tour's, between the HUD's four corners) */
+		bool logoScaleHud;
 		/* With logoBelow and logoScale: the level's own background behind the HUD and the logo
 		 * instead of black (Kurukuru Kururin): one block of the scenery's tiles laid still across the
 		 * screen (emu_hud_bg), from the BG layers `layers` (bit n: BGn), dimmed to dim per
