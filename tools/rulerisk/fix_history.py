@@ -29,6 +29,14 @@ Failure modes:
   NAV        the macro's assumption about menus, cursor or save didn't hold
   EXACT      an exact match where part of the value varies harmlessly
   CONTENT    depends on what the player has (party, save, weather, animation, colour patch)
+
+FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fixed it.
+  rule   the rule ID (MGA-3...): a later fix of the same rule makes this one fragile
+  fix    "sturdy": the rule now leans on something sturdier (the game's own state for the
+         thing shown, another method, look-alikes told apart by priority or shape);
+         "patch": the same method widened, narrowed or extended (a box made bigger, one more
+         value, a longer grace). Without it the failure mode decides: WRONGVAR, STICKY and NAV
+         fixes are sturdy, the others patches (fix_kind in rule_risk.py).
 """
 
 FIXES = {
@@ -217,4 +225,12 @@ REVIEWED_NOT_FIXES = {
 	"d2267652", "d37d57a6", "d48cff60", "d4a06a76", "d569fd63", "d5cc67c1", "d6bde394", "d6c86877",
 	"d737b31c", "d7ab7e4d", "e122c5a2", "e715b45a", "e76437fb", "e83c279e", "e9f92977", "eb1e24b4",
 	"ee6ef9bb", "ef719684", "f00145ba", "f30dbf69", "f4d6aca1", "fada9c4e", "fc63a054", "fe6b30be",
+}
+
+
+FIX_DETAIL = {
+	"c73a70e8": dict(rule="MGA-4", fix="sturdy"),  # the wind's rule told apart from the prompt by shape
+	"00242f6a": dict(rule="MGA-5", fix="patch"),  # the onWith box narrowed
+	"9167efed": dict(rule="MGA-2", fix="patch"),  # the blinking strokes held for half a second
+	"51ad2202": dict(rule="MGA-7", fix="patch"),  # the window check dropped (the HUD in the player's own layout view)
 }

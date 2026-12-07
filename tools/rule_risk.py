@@ -41,7 +41,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools", "rulerisk"))
-from fix_history import FIXES  # noqa: E402
+from fix_history import FIXES, FIX_DETAIL  # noqa: E402
+from device_rounds import ROUNDS  # noqa: E402
 
 METHODS = ["RAM", "REG", "PIX", "OAM", "GEO", "MAC", "TIM", "VIRT", "COPY", "LOGO"]
 METHOD_NAMES = {
@@ -486,6 +487,28 @@ def static_rate(g, hz):
 TAU = 5.4
 Q_MAX = 0.75
 PRIOR_SHAPE = 2.0  # how far a game's own record can move it from its static estimate
+# Where a game's device rounds are recorded (device_rounds.py), each round finds this share of what
+# play will find: a day's share by TAU, since the owner tested a new game about once a day
+# while TAU was fitted. The game's share found is the larger of its rounds' and its age's.
+ROUND_SHARE = 1 - math.exp(-1 / TAU)
+# How much a fixed fault still says about the code as it is now (the Gamma prior's update): the
+# fix changed the code it was found in. A sturdy fix (the rule leans on something sturdier now)
+# leaves less of it than a patch (the same method widened or extended); a fix whose rule broke
+# again later was fragile after all and counts whole. Judgments, checked by the back-test
+# (docs/RULE-RISK.md), not fitted.
+FIX_WEIGHT = {"sturdy": 0.3, "patch": 0.7, "fragile": 1.0}
+STURDY_MODES = {"WRONGVAR", "STICKY", "NAV"}
+
+
+def fix_kind(h, fm, later_rules):
+	"""'sturdy', 'patch' or 'fragile' for the fix h (failure mode fm); later_rules: the rules
+	fixed again after it."""
+	d = FIX_DETAIL.get(h, {})
+	if d.get("rule") and d["rule"] in later_rules:
+		return "fragile"
+	if d.get("fix") in ("sturdy", "patch"):
+		return d["fix"]
+	return "sturdy" if fm in STURDY_MODES else "patch"
 
 
 def score(games, hz, found_total):
@@ -507,12 +530,19 @@ def score(games, hz, found_total):
 		# more cases go with more fixes; going forward a tested context is one fewer blind one
 		g["static"] = static_rate(g, hz) * blind * (1.0 - 0.4 * coverage)
 		g["found_share"] = Q_MAX * (1 - math.exp(-max(0, g["age_days"] or 0) / TAU))
+		g["rounds"] = len(ROUNDS.get(g["slug"], []))
+		g["clean_rounds"] = sum(1 for r in ROUNDS.get(g["slug"], []) if not r[2])
+		if g["rounds"]:
+			g["found_share"] = max(g["found_share"], Q_MAX * (1 - (1 - ROUND_SHARE) ** g["rounds"]))
+		# how thoroughly it has been tried: half its cases' coverage, half the share of what play
+		# would find that it has been played enough to find
+		g["tested"] = round(100 * (0.5 * coverage + 0.5 * g["found_share"] / Q_MAX))
 	# scale the static estimates so what they say play should have found adds up to what it found
 	c = found_total / (sum(g["static"] * g["found_share"] for g in games.values()) or 1)
 	for g in games.values():
 		m = c * g["static"]  # latent faults expected from the profile alone
 		q = g["found_share"]
-		a = PRIOR_SHAPE + g["escaped"]
+		a = PRIOR_SHAPE + g["evidence"]
 		b = PRIOR_SHAPE / m + q
 		g["expected_total"] = a / b
 		g["remaining"] = a / b * (1 - q)
@@ -591,6 +621,17 @@ def build(report_dir=None):
 		fx = fixes.get(slug, [])
 		g["fixes"] = fx
 		g["escaped"] = sum(1 for h, _, _ in fx if disc.get(h[:8], "dev") != "dev")
+		# what the escapes still say about the code as it is: each weighed by how it was fixed
+		dates = {c["h"]: c["d"] for c in commits}
+		g["fix_kinds"] = {}
+		for h, _, fm in fx:
+			if disc.get(h[:8], "dev") == "dev":
+				continue
+			d = FIX_DETAIL.get(h, {})
+			later = {FIX_DETAIL.get(h2, {}).get("rule") for h2, _, _ in fx
+			         if h2 != h and dates.get(h2[:8], "") > dates.get(h[:8], "")} - {None}
+			g["fix_kinds"][h] = fix_kind(h, fm, later)
+		g["evidence"] = sum(FIX_WEIGHT[k] for k in g["fix_kinds"].values())
 		g["added"] = added.get(slug)
 		g["age_days"] = (dt(today) - dt(added[slug])).days if added.get(slug) else None
 		g["commits"] = sum(1 for c in commits if re.search(r"\b" + re.escape(g["title"].split(":")[0].split("(")[0].strip()), c["s"]))
@@ -673,14 +714,14 @@ def resp_table(games):
 
 def game_table(games):
 	rows = sorted(games.values(), key=lambda g: -g["score"])
-	out = ["| Game | Score | Grade | Faults the cases miss (expected) | Chance of at least one | Kind | Rules | Cases | Rules cited | Releases with few cases | Fixes (reported) | Caught by hand / rule | Responsiveness | Leans most on |",
-	       "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+	out = ["| Game | Score | Grade | Tested | Faults the cases miss (expected) | Chance of at least one | Kind | Rules | Cases | Rules cited | Releases with few cases | Fixes (reported) | Caught by hand / rule | Responsiveness | Leans most on |",
+	       "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 	for g in rows:
 		nr = max(1, len(g["rules"]))
 		top = sorted(g["features"].items(), key=lambda kv: -kv[1] * HZ_CACHE[kv[0]]["rate"])[:2]
 		lean = ", ".join("%s %d" % (k, v) for k, v in top if v)
-		out.append("| %s | %d | %s | %.2f | %d%% | %s | %d | %d | %d/%d | %d of %d | %d (%d) | %.1f | %s | %s |" % (
-			g["title"].split(" (")[0], g["score"], g["grade"], g["remaining"], round(100 * g["p_remaining"]), g["kind"], len(g["rules"]),
+		out.append("| %s | %d | %s | %d%% | %.2f | %d%% | %s | %d | %d | %d/%d | %d of %d | %d (%d) | %.1f | %s | %s |" % (
+			g["title"].split(" (")[0], g["score"], g["grade"], g["tested"], g["remaining"], round(100 * g["p_remaining"]), g["kind"], len(g["rules"]),
 			g["cases"], g["rules_cited"], nr, g["regions_thin"], len(g["codes"]), len(g["fixes"]), g["escaped"],
 			(g["smells"]["enumerated"] + g["smells"]["override_fields"] + g["edges"]) / nr, resp_cell(g), lean))
 	return "\n".join(out)
@@ -692,8 +733,9 @@ HZ_CACHE = {}
 def detail(g):
 	nr = max(1, len(g["rules"]))
 	lines = ["## %s (%s)" % (g["title"], g["slug"]), "",
-	         "Score %d (%s): %.2f rule faults expected that the cases don't catch, a %d%% chance of at least one (found so far: %d of an expected %.1f)." % (
-	             g["score"], g["grade"], g["remaining"], round(100 * g["p_remaining"]), g["escaped"], g["expected_total"]),
+	         "Score %d (%s): %.2f rule faults expected that the cases don't catch, a %d%% chance of at least one (found so far: %d of an expected %.1f). Tested %d%%: %s." % (
+	             g["score"], g["grade"], g["remaining"], round(100 * g["p_remaining"]), g["escaped"], g["expected_total"], g["tested"],
+	             "%d device rounds recorded, %d of them clean" % (g["rounds"], g["clean_rounds"]) if g["rounds"] else "no device rounds recorded (its age stands in)"),
 	         "", "| | |", "|---|---|",
 	         "| Kind | %s |" % g["kind"],
 	         "| Rules | %d live, %d retired; %d edge clauses (%.1f a rule); %d not covered yet; %d known issues |" % (
@@ -710,7 +752,7 @@ def detail(g):
 	             (g["smells"]["enumerated"] + g["smells"]["override_fields"] + g["edges"]) / nr),
 	         "| Footprint | %d lines of profile code and data over %d symbols |" % (g["smells"]["loc"], g["symbols"]),
 	         "| History | added %s; %d rule fixes, %d reported from outside the cases: %s |" % (
-	             g["added"], len(g["fixes"]), g["escaped"], ", ".join("%s %s/%s" % (h, m, fm.lower()) for h, m, fm in g["fixes"]) or "none"),
+	             g["added"], len(g["fixes"]), g["escaped"], ", ".join("%s %s/%s%s" % (h, m, fm.lower(), " (%s)" % g["fix_kinds"][h] if h in g["fix_kinds"] else "") for h, m, fm in g["fixes"]) or "none"),
 	         "| Responsiveness | %s; profile: macro %d f, settle up to %d f, stable %d f, refresh every %d f |" % (
 	             resp_cell(g), g["latency"]["macro"], g["latency"]["settle"], g["latency"]["stable"], g["latency"]["interval"]),
 	         "| Parts | exposure %.3f x smells %.2f, patchwork %.2f, coverage %.2f, regional blind spots x%.2f; found by play so far %d%% |" % (
