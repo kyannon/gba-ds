@@ -60,7 +60,7 @@ bool toggle_ready(void) {
 	if (tg_view_mode(hp)) {
 		/* the other view is captured on the press: ready when there is one here (or this is it, and the game's own is to come back), a picture is up and the hidden copy is free */
 		if (sec.mapShownIdx < 0 || sec.logoForced || sec.liveOn || sec.mapInactive || sec.pressCap || (sec.capSubject && mapcap_busy(sec.mc))) return false; /* (a refresh still running doesn't count: a press calls it off) */
-		return sec.viewAlt || !hp->altHere || hp->altHere(sec.emu);
+		return sec.viewAlt || mapcap_alt_here(sec.mc, sec.emu);
 	}
 	if (!sec.mapRes.pages || sec.mapRes.nFrames < 2 || sec.mapShownIdx < 0 || !map_anim()) return false; /* (one picture, the logo, Map Animations off) */
 	if (sec.logoForced || sec.liveOn || sec.mapInactive) return false;

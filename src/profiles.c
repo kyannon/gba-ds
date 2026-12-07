@@ -13101,7 +13101,10 @@ static const MapProfile profiles[] = {
 		            { 98, 3, 44, 8, -1, { 0xCE21D6 } },              /* area name (animates), */
 		            { 99, 3, 1, 8, -1, { 0xE742EF } },               /* with the plate's */
 		            { 140, 3, 1, 8, -1, { 0xE742EF } },              /* inner bevel */
-		            { 192, 2, 35, 7, 2, { 0xFFFF73, 0xFFBD00 }, true } },      /* STATUS */
+		            { 192, 2, 35, 7, 2, { 0xFFFF73, 0xFFBD00 }, true },        /* STATUS */
+		            /* the R key pressed in (the Status page: light letter on the dark key; on the map,
+		             * the R is already gone by then and this finds nothing to do) (MZM-6) */
+		            { 232, 3, 5, 5, 1, { 0xFFBD00 }, true } },
 		/* left out of the capture: the purple scroll arrows (tiles 512-515),
 		 * the play-time clock (916-927) and the corner minimap's own markers
 		 * (priority 1, bottom right) */
@@ -13125,6 +13128,14 @@ static const MapProfile profiles[] = {
 		         .colors = { 0x000000, 0xFFFFFF, 0xCEDECE, 0xCEDECE, 0x94A594, 0x637363, 0x637363, 0x314231, 0x000000 } },
 		.mem = { { 0x03000C70, 0xFF, 0x05, 1 } },
 		.live = { { 0x03000C70, 0xFF, 0x04, 1 } },
+		/* pause page, 0x030016C8: 0 the map (and in play), 1 the Status, 0x0A Easy Sleep, 0x0B / 0x0C turning;
+		 * paused on one, the second screen shows the other (MZM-6) */
+		.pageA = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x00, 1 } },
+		.pageB = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x01, 1 } },
+		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
+		.room = { { 0x03000C70, 0xFF, 0, 1 }, { 0x030016C8, 0xFF, 0, 1 } },
+		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MZM-7) */
+		.onPress = true,
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 200, .layer = 1, .maxY = 104 },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
 		 * and the blinking 8x8 position marker, both drawn on top (priority 0) */
@@ -13170,6 +13181,8 @@ static const MapProfile profiles[] = {
 		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
 		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
 		.room = { { 0x030000CF, 0xFF, 0, 1 } },
+		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MF-7) */
+		.onPress = true,
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125, .blackIsClear = true,
 		          .rev = 1 /* was saved with its black fill */ },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)

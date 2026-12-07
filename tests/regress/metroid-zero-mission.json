@@ -29,10 +29,10 @@
    "id": "mzm-us-paused",
    "rom": "BMXE",
    "state": "metroid-zero-mission/us-play.ss",
-   "desc": "the map up, then the game's own pause menu open (no capture can succeed)",
+   "desc": "the map up, then the game's own pause open on its map: the Status on the second screen",
    "rules": [
     "GEN-3",
-    "MZM-4"
+    "MZM-6"
    ],
    "input": [
     [
@@ -50,9 +50,9 @@
    },
    "checks": [
     {
-     "rule": "MZM-4",
-     "what": "the map from before stays",
-     "type": "same",
+     "rule": "MZM-6",
+     "what": "the Status, not the map from before",
+     "type": "differs",
      "a": {
       "shot": "before",
       "rect": [
@@ -64,6 +64,63 @@
      },
      "b": {
       "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-easy-sleep",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play.ss",
+   "desc": "paused on the map (the Status on the second screen), then L to Easy Sleep, which is neither page: the Status stays",
+   "rules": [
+    "MZM-4",
+    "MZM-6"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     420,
+     "L"
+    ],
+    [
+     424,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 400,
+    "sleep": 900
+   },
+   "checks": [
+    {
+     "rule": "MZM-4",
+     "what": "Easy Sleep: the last picture stays",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "sleep",
       "rect": [
        0,
        0,
@@ -281,6 +338,909 @@
     }
    ],
    "patch_on": "Metroid Zero Mission - Color Improvement v2.ips"
+  },
+  {
+   "id": "mzm-us-pause-pages",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play.ss",
+   "desc": "paused, the game's page turned with R to the Status and L back to the map, then the pause left",
+   "rules": [
+    "MZM-6",
+    "MZM-1"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     420,
+     "R"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     720,
+     "L"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     1020,
+     "START"
+    ],
+    [
+     1024,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "on_map": 400,
+    "on_status": 700,
+    "back_on_map": 1000,
+    "after": 1400
+   },
+   "checks": [
+    {
+     "rule": "MZM-6",
+     "what": "the game on its map: the Status on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the game on its Status: the map on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the map from the Status page is the map from play",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MZM-6",
+     "what": "back on the map: the Status again",
+     "type": "same",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back_on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MZM-1",
+     "what": "the pause left: the map again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "mzm-eu-pause-pages",
+   "rom": "BMXP",
+   "state": "metroid-zero-mission/eu-play.ss",
+   "desc": "paused, the game's page turned with R to the Status and L back to the map, then the pause left",
+   "rules": [
+    "MZM-6",
+    "MZM-1"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     420,
+     "R"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     720,
+     "L"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     1020,
+     "START"
+    ],
+    [
+     1024,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "on_map": 400,
+    "on_status": 700,
+    "back_on_map": 1000,
+    "after": 1400
+   },
+   "checks": [
+    {
+     "rule": "MZM-6",
+     "what": "the game on its map: the Status on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the game on its Status: the map on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the map from the Status page is the map from play",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MZM-6",
+     "what": "back on the map: the Status again",
+     "type": "same",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back_on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MZM-1",
+     "what": "the pause left: the map again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "mzm-jp-pause-pages",
+   "rom": "BMXJ",
+   "state": "metroid-zero-mission/jp-play.ss",
+   "desc": "paused, the game's page turned with R to the Status and L back to the map, then the pause left",
+   "rules": [
+    "MZM-6",
+    "MZM-1"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     420,
+     "R"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     720,
+     "L"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     1020,
+     "START"
+    ],
+    [
+     1024,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "on_map": 400,
+    "on_status": 700,
+    "back_on_map": 1000,
+    "after": 1400
+   },
+   "checks": [
+    {
+     "rule": "MZM-6",
+     "what": "the game on its map: the Status on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the game on its Status: the map on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the map from the Status page is the map from play",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "on_status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MZM-6",
+     "what": "back on the map: the Status again",
+     "type": "same",
+     "a": {
+      "shot": "on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back_on_map",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "MZM-1",
+     "what": "the pause left: the map again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-toggle-status",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play.ss",
+   "desc": "the toggle on, in play: HOME + A fades to black while the hidden copy opens the pause and turns to its Status, then shows it; pressed again, the map comes back",
+   "rules": [
+    "GEN-14",
+    "MZM-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "back": 1500
+   },
+   "checks": [
+    {
+     "rule": "MZM-7",
+     "what": "the other view: the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the press asks for the view",
+     "type": "log",
+     "match": "toggle: view 2 asked for"
+    },
+    {
+     "rule": "GEN-14",
+     "what": "and it came",
+     "type": "log",
+     "match": "toggle: view 2$"
+    },
+    {
+     "rule": "MZM-7",
+     "what": "pressed again: the map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mzm-eu-toggle-status",
+   "rom": "BMXP",
+   "state": "metroid-zero-mission/eu-play.ss",
+   "desc": "the toggle on, in play: HOME + A fades to black while the hidden copy opens the pause and turns to its Status, then shows it; pressed again, the map comes back",
+   "rules": [
+    "GEN-14",
+    "MZM-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "back": 1500
+   },
+   "checks": [
+    {
+     "rule": "MZM-7",
+     "what": "the other view: the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the press asks for the view",
+     "type": "log",
+     "match": "toggle: view 2 asked for"
+    },
+    {
+     "rule": "GEN-14",
+     "what": "and it came",
+     "type": "log",
+     "match": "toggle: view 2$"
+    },
+    {
+     "rule": "MZM-7",
+     "what": "pressed again: the map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mzm-jp-toggle-status",
+   "rom": "BMXJ",
+   "state": "metroid-zero-mission/jp-play.ss",
+   "desc": "the toggle on, in play: HOME + A fades to black while the hidden copy opens the pause and turns to its Status, then shows it; pressed again, the map comes back",
+   "rules": [
+    "GEN-14",
+    "MZM-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "back": 1500
+   },
+   "checks": [
+    {
+     "rule": "MZM-7",
+     "what": "the other view: the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the press asks for the view",
+     "type": "log",
+     "match": "toggle: view 2 asked for"
+    },
+    {
+     "rule": "GEN-14",
+     "what": "and it came",
+     "type": "log",
+     "match": "toggle: view 2$"
+    },
+    {
+     "rule": "MZM-7",
+     "what": "pressed again: the map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-toggle-then-pause",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play.ss",
+   "desc": "the toggle on and the Status up from it, then the game's own pause opened on its map: the second screen shows the Status (the other page), and after the pause is left, the map",
+   "rules": [
+    "GEN-14",
+    "MZM-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "START"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     1500,
+     "START"
+    ],
+    [
+     1504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "paused": 1400,
+    "after": 2100
+   },
+   "checks": [
+    {
+     "rule": "MZM-7",
+     "what": "paused on the map: the Status, as from the toggle",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "MZM-7",
+     "what": "the pause left: the map, not the Status",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
   }
  ]
 }

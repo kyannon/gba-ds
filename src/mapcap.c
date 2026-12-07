@@ -64,6 +64,7 @@ struct MapCapture {
 	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
 	void* playOld;
 	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
+	bool onPageB;    /* this capture is of the second page (the Status): the map's own tidy-ups that aren't lettering (underRect, tab) are left out */
 
 	uint32_t* published[MAP_MAX_FRAMES];
 	int pubFrames;
@@ -459,10 +460,10 @@ static void crop(MapCapture* mc, const uint32_t* fb, uint32_t* out) {
 	for (int y = 0; y < mc->ch; ++y) {
 		memcpy(&out[y * mc->cw], &fb[(mc->cy + y) * GBA_W + mc->cx], mc->cw * sizeof(uint32_t));
 	}
-	if (mc->clean && mc->underValid) patch_under(mc, out);
+	if (mc->clean && mc->underValid && !mc->onPageB) patch_under(mc, out);
 	if (mc->clean && p->glyphs[0].w) remove_glyphs(mc, out);
 	if (mc->clean && p->recolor[0].w) recolor(mc, out);
-	if (mc->clean && p->tab.n) paint_tab(mc, out);
+	if (mc->clean && p->tab.n && !mc->onPageB) paint_tab(mc, out);
 	if (!mc->tight || !p->masks[0].w) return;
 	if (!mc->tileValid) find_tile(mc, fb);
 	if (p->arrows[0].w) remove_arrows(mc, out);
@@ -498,8 +499,10 @@ static void frame_if(Emu* s, uint32_t keys, bool drawn) {
 static bool map_up(const MapProfile* p, Emu* s) {
 	return memprobes_match(p->mem, 4, s) && screen_matches(p, emu_fb(s));
 }
-/* want: a pause page's probes; its frame isn't the map's, so its RAM value says it's up */
+/* want: a pause page's probes; the second page's frame isn't the map's, so its RAM value says it's up; the first
+ * page is the map, which has to look like it too (the pause just opened says it's on the map before it's drawn: MZM-6) */
 static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
+	if (want == p->pageA) return memprobes_match(want, 2, s) && map_up(p, s);
 	return want ? memprobes_match(p->mem, 4, s) && memprobes_match(want, 2, s) : map_up(p, s);
 }
 
@@ -603,6 +606,9 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	const bool onA = p->pageA[0].addr && memprobes_match(p->pageA, 2, s);
 	const bool onB = p->pageB[0].addr && memprobes_match(p->pageB, 2, s);
 	const MemProbe* wantPage = onA ? p->pageB : onB ? p->pageA : NULL;
+	/* in play, the toggle's other view (GEN-14, ONPRESS): the second page, opened from the first (MF-7, MZM-7) */
+	const bool altPage = !wantPage && p->onPress && !p->altHere && p->pageB[0].addr && mapcap_alt_view();
+	mc->onPageB = false;
 	if (!wantPage && map_up(p, s)) {
 		return "screen already looks like the map";
 	}
@@ -615,6 +621,12 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		}
 		mc->noFlip = false;
 	}
+	if (onA && !mc->noFlip) {
+		/* the pause just opened: its map drawn and the page button taken before it's pressed (MZM-6) */
+		int g = 0;
+		while (g < 90 && !page_up(p, s, p->pageA)) emu_frame_blind(s, 0), ++g;
+		if (g < 90) for (g = 0; g < 40; ++g) emu_frame_blind(s, 0);
+	}
 	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
 	/* (openAlt: the game's other way to the map, from where it's asked for) */
 	const MacroStep* open = onA ? p->toB : onB ? p->toA :
@@ -625,7 +637,22 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 			emu_frame_blind(s, open[i].keys);
 		}
 	}
-	if (wantPage) {
+	if (altPage) {
+		/* the pause up on its first page, then its button to the second (the pause still opening takes none) */
+		int g = 0;
+		while (g < 90 && !memprobes_match(p->pageA, 2, s)) emu_frame_blind(s, 0), ++g;
+		if (g >= 90) return "pause screen did not open";
+		for (g = 0; g < 40; ++g) emu_frame_blind(s, 0);
+		for (int i = 0; i < 2 && p->toB[i].frames; ++i) {
+			for (int f = 0; f < p->toB[i].frames; ++f) emu_frame_blind(s, p->toB[i].keys);
+		}
+		g = 0;
+		while (g < 90 && !page_up(p, s, p->pageB)) emu_frame_blind(s, 0), ++g;
+		if (g >= 90) return "no other page here";
+		wantPage = p->pageB;
+	}
+	mc->onPageB = wantPage && wantPage == p->pageB;
+	if (wantPage && !altPage) {
 		/* the game turns the page, or doesn't (a briefing shows the map but takes no R): then the
 		 * page is taken from a recent state in play (the last may be from as the briefing began) */
 		int g = 0;
@@ -705,7 +732,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	if (f >= p->settleMax) {
 		return everUp ? "map screen never settled" : "map screen did not appear";
 	}
-	if (mc->clean && p->underRect[0].x1) {
+	if (mc->clean && p->underRect[0].x1 && !mc->onPageB) {
 		grab_under(mc, s);
 		if (mc->underValid) patch_under(mc, mc->work[0]);
 	}
@@ -1282,6 +1309,15 @@ int mapcap_failures(MapCapture* mc, const char** why) {
 
 bool mapcap_in_menu(MapCapture* mc, Emu* live) {
 	return mc->prof->menu[0].addr && memprobes_match(mc->prof->menu, 2, live);
+}
+
+bool mapcap_alt_here(MapCapture* mc, Emu* live) {
+	const MapProfile* p = mc ? mc->prof : NULL;
+	if (!p) return false;
+	if (p->altHere) return p->altHere(live);
+	if (!p->pageB[0].addr) return true;
+	/* two pause pages (MF-7, MZM-7): in play, not paused on either */
+	return memprobes_match(p->live, 4, live) && !memprobes_match(p->pageA, 2, live) && !memprobes_match(p->pageB, 2, live);
 }
 
 bool mapcap_live_ok(MapCapture* mc, Emu* live) {
