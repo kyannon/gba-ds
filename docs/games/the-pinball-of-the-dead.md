@@ -37,6 +37,8 @@ POTD-2 (the table over both screens, from copies of the game) is the same except
 
 Boss room transitions: tested by their BG1CNT 4bpp probe; speed on the device to be checked.
 
+Known issue: if the table starts to shake while a copy is being taken again from the game, one line at the seam can show the frame before, for one frame.
+
 ## Facts found so far (for sessions)
 
 | What | Where / value (USA `APDE` and Japan `AZOJ`; Europe `APDP` has the same RAM, code shifted) |

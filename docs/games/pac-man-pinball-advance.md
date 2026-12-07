@@ -37,6 +37,8 @@ PMPA-2 (the table over both screens, from copies of the game) is the same except
 
 Bonus / mini-game rooms (if any change BG2CNT/BG3CNT they automatically fall back to one screen + logo) and speed on the device to be checked.
 
+Known issue: the game-over menu shows the logo on the second screen. No flag for it was found (the pause flag stays 0 there, and BG1 is on all the time), so it isn't told apart from the menus.
+
 ## Facts found so far (for sessions)
 
 | What | Where / value (USA `BP8E`; Europe `BP8P` has the same camera/OAM RAM, code shifted `+0xEC` in camera update, pause flag `+0x20`) |
