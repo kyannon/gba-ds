@@ -942,7 +942,7 @@ static void hud_compose(int band) {
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 		hud_base_changed(0);
-	} else if ((h->logoBelow || h->logoBehind) && !(h->backdropAt[0].addr && hud.hudBackValid)) {
+	} else if (h->logoBelow || h->logoBehind) {
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
 	} else if (hud.hudBackValid) {
@@ -1635,37 +1635,7 @@ void update_hud(void) {
 		emu_hud_retile(idx, tile, hud.hudOn ? h->retile(sec.emu, idx, tile) : 0);
 	}
 	/* the course's backdrop, as each race starts (not for the scene) */
-	if (h->backdropAt[0].addr) {
-		/* (hud.backdropAt: at each start of it instead) */
-		bool at = memprobes_match(h->backdropAt, 2, sec.emu);
-		if (hud.hudOn) ++hud.hudFrames;
-		if (hud.hudOn && at && !hud.backAtWas && h->backdrop) hud.backSettle = 1, hud.backStill = 0;
-		if (hud.hudOn && hud.backSettle) {
-			/* taken once the game's picture has held still for 4 frames
-			 * (Mario Golf's camera panning to the aim as the shot starts),
-			 * or after 2 seconds whatever it does. Each frame is set against
-			 * the one two before: the game draws its course in two
-			 * alternating halves, a third of the picture different from one
-			 * frame to the next. Under 3% changed (its blinking pieces) is
-			 * still */
-			static uint32_t back[2][GBA_W * GBA_H], cur[GBA_W * GBA_H];
-			emu_fb_copy(sec.emu, cur);
-			uint32_t* prev2 = back[hud.backSettle & 1];
-			long diff = 0;
-			for (int i = 0; i < GBA_W * GBA_H; ++i) diff += (cur[i] & 0xFFFFFF) != (prev2[i] & 0xFFFFFF);
-			memcpy(prev2, cur, sizeof(cur));
-			hud.backStill = hud.backSettle > 2 && diff <= GBA_W * GBA_H * 3 / 100 ? hud.backStill + 1 : 0;
-			if (hud.backStill >= 4 || hud.backSettle >= 120) {
-				if (sec.debug) fprintf(stderr, "frame %llu: backdrop: a new take, still after %d frames\n", (unsigned long long) sec.frame, hud.backSettle);
-				hud.backSettle = 0, hud.backStill = 0;
-				/* (the backdrop's layers, drawn next frame) */
-				emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
-			} else {
-				++hud.backSettle;
-			}
-		}
-		hud.backAtWas = at && hud.hudOn;
-	} else if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene) emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
+	if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene) emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
 	/* the backdrop, the game screen (map, units, no HUD): once per map (its tiles' checksum),
 	 * when the HUD comes on, not again as it comes and goes in a battle */
 	if (hud.hudOn && h->mapCnt && mapBg >= 0 && (hud.hudFrames == 2 || hud.hudFrames == hud.hudRegrab)) {
@@ -1945,7 +1915,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
 	hud.mapTitleN = 0;
 	++hud.mapTitleGen;
-	hud.hudBackValid = false, hud.backAtWas = false, hud.backSettle = 0;
+	hud.hudBackValid = false;
 	hud.hudRegrab = 0;
 	/* (and what carried over from the game played before: its card's logo, its kept picture and number,
 	 * the card's and the onWith sprite's timing, the kept effect layers, the steps' counters) */

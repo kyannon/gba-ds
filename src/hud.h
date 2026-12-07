@@ -89,8 +89,6 @@ typedef struct {
 	uint32_t hudHeld[HUD_CW * HUD_CH]; /* hud.alt.rows: the picture from before the other layer came on */
 	bool hudHeldOk;
 	bool hudBackValid;
-	bool backAtWas; /* hud.backdropAt matched last frame */
-	int backSettle, backStill; /* hud.backdropAt: grabs since it matched (0: none waited for), and how many held still */
 	int hudFrames; /* split frames since the race (re)started */
 	int mapX0, mapY0, mapX1, mapY1; /* the map's box on the HUD, measured over the first frames */
 	bool mapFound;

@@ -631,13 +631,6 @@ typedef struct MapProfile {
 		 * plain dark) */
 		unsigned backdrop;
 		int backdropRows;
-		/* With backdrop: taken each time these start to match (and on the
-		 * first frame they match after a state is loaded), not as the HUD
-		 * comes on, once the layers have held still for 4 frames (at most 2
-		 * seconds): Mario Golf: Advance Tour's start of each shot, its
-		 * camera panning to the aim. Till the first take, logoBelow's logo
-		 * instead */
-		MemProbe backdropAt[2];
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
 		 * backdrop is the game's logo, dimmed, instead of the grabbed
@@ -710,6 +703,10 @@ typedef struct MapProfile {
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
 		 * Donkey Kong: its pause box's top lines over the HUD) */
 		bool mapBelow;
+		/* With mapBelow: the map picture shows only under the HUD; while
+		 * the HUD is off, the logo (Mario Golf: Advance Tour's hole
+		 * layout, behind its HUD on the course, the logo in its menus) */
+		bool mapWithHud;
 		/* While every one of these matches, the HUD picture on the second
 		 * screen isn't drawn again: the last one stays (Super Mario
 		 * Advance 4: World-e's status bar sliding off and back as the

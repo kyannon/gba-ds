@@ -587,8 +587,6 @@ void second_state_load(const uint8_t* b, size_t n) {
 	/* what was kept from before the load is another moment's: the title
 	 * card and the level name go (back from the state, if it has them) */
 	if (hud.hudProf && hud.hudProf->hud.card.tile) hud.hudBackValid = false, hud.cardScore = -1, hud.sideScore = -1;
-	/* (hud.backdropAt: the course as the last shot started is another moment's) */
-	if (hud.hudProf && hud.hudProf->hud.backdropAt[0].addr) hud.hudBackValid = false, hud.backAtWas = false, hud.backSettle = 0;
 	hud.mapTitleN = 0, hud.hudLogoBelowDone = false;
 	++hud.mapTitleGen;
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;
@@ -897,7 +895,8 @@ int second_shown(bool* dim) {
 	if (hud.overAlone && sec.mapShownIdx >= 0) logoBack = false; /* (the phase banner, on the other armies' turn too) */
 	if (((hud.combatOn && !(hud.overAlone && sec.mapShownIdx >= 0)) || logoBack) && hud.hooks.hasCombat && hud.hooks.hasCombat()) return SHOWN_COMBAT;
 	if ((hud.hudShown || hud.kbgT > 0) && !sec.logoForced) return SHOWN_HUD; /* (hud.bgLive: its fade out too) */
-	if (sec.mapShownIdx >= 0 && !sec.logoForced) return SHOWN_MAP;
+	/* (hud.mapWithHud: the map only under the HUD, the logo without it) */
+	if (sec.mapShownIdx >= 0 && !sec.logoForced && !(hud.hudProf && hud.hudProf->hud.mapWithHud)) return SHOWN_MAP;
 	return SHOWN_LOGO;
 }
 

@@ -15978,7 +15978,7 @@ static const MapProfile profiles[] = {
 	},
 	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
-		 * variants). Logo-only; on the course its HUD moves to the second screen. The HUD is all
+		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
 		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
 		 * mode 2; behind the golfer, mode 1; the green, mode 0) and in every release: in the corners,
 		 * priority 0 and 1. Their tiles aren't fixed (they're handed out again after the pause menu),
@@ -15991,15 +15991,36 @@ static const MapProfile profiles[] = {
 		 * centre's messages ("Fairway", "Bunker": palette 10, 64x32, round y 40) */
 		.codes = { "BMGE", "BMGP", "BMGU" },
 		.title = "Mario Golf: Advance Tour",
-		.logoOnly = true,
+		/* The hole's layout (MGA-7): the hidden copy, from the live game as a shot starts (aiming,
+		 * the shot's phase 0x02030844 = 2: 0 the swing and the landing, the fly-over and Select
+		 * course, 1 the flight, 6 between, 2 aiming, the same in every release; from above or the
+		 * green, display mode 2 or 0, not behind the golfer, where SELECT does nothing), presses
+		 * SELECT (camera mode) and SELECT again (View Hole Layout); once the layout is up (mode 2
+		 * with window 0 on, DISPCNT 0x3F42) and has stopped zooming out, its BG layers alone (BG2's
+		 * trees and BG3's course; no sprites: none of the HUD, the flag or the markers) are the
+		 * picture, at the game's size. Taken again at each shot's start (the phase's change), and
+		 * so for each new hole */
+		.open = { { K_SELECT, 4 }, { 0, 40 }, { K_SELECT, 4 } },
+		.settleMax = 150,
+		.mem = { { 0x04000000, 0x2C07, 0x2C02, 2 } },
+		/* (the game draws its course in two alternating halves, about 8300 pixels different from
+		 * one frame to the next even when still; zooming out to the layout changes far more) */
+		.stableFrames = 6,
+		.maxDiff = 12000,
+		.captureLayers = 0xC,
+		/* (every sprite: the aim's arrow and numbers, the swing gauge, the flag) */
+		.captureHide = { { -256, -256, 511, 511, 0, 1023, -1 } },
+		.crop_x = 0, .crop_y = 0, .crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { 0x02030844, 0xFF, 2, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 } },
+		.room = { { 0x02030844, 0xFF, 0, 1 } },
 		.hud = {
-			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and no window (bits 13-15:
-			 * the menus frame their pictures with one, Select course's included; no view of the course
-			 * seen has one), and PAR / PIN, the 32x32 at 4, 36 (priority 1), which every view of the
-			 * course has (not the hole's fly-over: its Par and yardage are other sprites; not the pause
-			 * menu). Select course has a 32x32 of the same priority at 8, 40, its course's emblem: the
-			 * box takes x up to 6 and y 32-38 only (the device, Dec 5, 2026) (MGA-2, MGA-5) */
-			.on = { { 0x04000000, 0xF000, 0x1000, 2 } },
+			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and PAR / PIN, the 32x32
+			 * at 4, 36 (priority 1), which every view of the course has (not the hole's fly-over: its
+			 * Par and yardage are other sprites; not the pause menu). Select course has a 32x32 of
+			 * the same priority at 8, 40, its course's emblem: the box takes x up to 6 and y 32-38
+			 * only (the device, Dec 5, 2026) (MGA-2, MGA-5). The layout view (window 0 on) is the
+			 * course too (the device, Dec 6, 2026) */
+			.on = { { 0x04000000, 0x1000, 0x1000, 2 } },
 			.onWith = { -32, 32, 6, 38, 0, 1023, 1, 0, 0, 1u << 2 },
 			.onLost = 20,
 			/* the golfer's head and the strokes, which the game blinks: kept steady (MGA-2) */
@@ -16019,19 +16040,12 @@ static const MapProfile profiles[] = {
 				{ 186, 90, 239, 159, 0, 1023, 0 },
 				{ 186, 90, 239, 159, 0, 1023, 1, 0, 0, 1u << 5 },
 			},
-			/* the bottom corners' pieces up beside the top ones, so all of it is one band along the
-			 * top (the club, its lie and shot beside PAR / PIN; where the ball is struck beside the
-			 * wind) (MGA-3) */
-			.moves = { { 0, 90, 39, 159, 'L', 44, 'T', 2 }, { 186, 90, 239, 159, 'R', 194, 'T', 2 } },
-			/* behind it, the course as each shot starts: its BG layers alone (no golfer, flag, arrow
-			 * or HUD), dimmed, taken as the shot's phase (0x02030844, the same in every release)
-			 * becomes 2, aiming: 0 the swing and the landing, 1 the ball in flight, 6 the moment
-			 * between, 2 again for the next shot, from above, behind the golfer or on the green),
-			 * from above or on the green (display mode 2 or 0: A turns to behind the golfer, mode 1,
-			 * and the phase flickers as it does, which isn't a new shot) (MGA-7, an exception). Till the first take (a state loaded mid-shot), the logo below
-			 * the band at full strength on black (GEN-1) */
-			.backdrop = 0xF,
-			.backdropAt = { { 0x02030844, 0xFF, 2, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 } },
+			/* the pieces where the game puts them, in the corners (MGA-3), over the hole's layout
+			 * (MGA-7); before there's one (the first shot of a game or a loaded state, for the second
+			 * or so its capture takes), the game's logo below them at full strength on black (GEN-1).
+			 * The layout only under the HUD: elsewhere the logo (MGA-5) */
+			.mapBelow = true,
+			.mapWithHud = true,
 			.logoBelow = true,
 			.logoTop = 72,
 		},
