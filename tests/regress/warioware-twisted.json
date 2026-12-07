@@ -36,7 +36,8 @@
    "rules": [
     "WWT-1",
     "WWT-2",
-    "WWT-3"
+    "WWT-3",
+    "WWT-11"
    ],
    "shots": {
     "gyro": 90
@@ -56,6 +57,12 @@
      "what": "it starts in Gyro mode",
      "type": "no_log",
      "match": "gyro: Touch mode"
+    },
+    {
+     "rule": "WWT-11",
+     "what": "the motor is off unless this game has a Rumble strength of its own",
+     "type": "log",
+     "match": "rumble: off in this game"
     }
    ],
    "config": {
@@ -432,6 +439,146 @@
      "what": "no spring back",
      "type": "no_log",
      "match": "let go at 0\\.0 degrees"
+    }
+   ],
+   "config": {
+    "audio_auto": 0
+   }
+  },
+  {
+   "id": "wwt-us-upright",
+   "rom": "RZWE",
+   "state": "warioware-twisted/us-menu.ss",
+   "desc": "a tap on the pink circle turns the dial upright again (from half a turn, back the shorter way); a tap on the white ring doesn't",
+   "rules": [
+    "WWT-5"
+   ],
+   "input": [
+    [
+     60,
+     "TAP:0.145,0.579"
+    ],
+    [
+     150,
+     "DRAG:0.5,0.72396"
+    ],
+    [
+     160,
+     "MOVE:0.66406,0.83333"
+    ],
+    [
+     170,
+     "MOVE:0.5,0.94271"
+    ],
+    [
+     180,
+     "MOVE:0.66406,0.83333"
+    ],
+    [
+     190,
+     "MOVE:0.5,0.94271"
+    ],
+    [
+     280,
+     "LIFT"
+    ],
+    [
+     300,
+     "TAP:0.5,0.72396"
+    ],
+    [
+     400,
+     "TAP:0.53,0.85"
+    ]
+   ],
+   "shots": {
+    "rest": 140,
+    "flipped": 290,
+    "ring": 390,
+    "upright": 530
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "WWT-5",
+     "what": "a tap on the white ring keeps the turn",
+     "type": "same",
+     "a": {
+      "shot": "flipped",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "ring",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "the turn was there",
+     "type": "differs",
+     "a": {
+      "shot": "rest",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "flipped",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "a tap on the pink circle: upright",
+     "type": "log",
+     "match": "tapped on the console: upright \\(1(79\\.[5-9]|80\\.[0-4]) -> (-?0\\.0|360\\.0) degrees\\)"
+    },
+    {
+     "rule": "WWT-5",
+     "what": "upright looks as at the start",
+     "type": "same",
+     "a": {
+      "shot": "rest",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "upright",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
     }
    ],
    "config": {

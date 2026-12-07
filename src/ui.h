@@ -211,6 +211,9 @@ void ui_accent(const char* id);              /* by its name in the config ("purp
 SDL_Color ui_accent_color(int role);
 void ui_rumble(float level); /* the motor's level now, 0..1 (rumble_strength already in it); called every frame, cheap */
 void ui_rumble_pulse(float level, int ms); /* a short buzz, to feel a setting's strength */
+/* One command for one pulse that runs out by itself: nothing refreshes or stops it, and ui_rumble(0) after it sends
+ * nothing (WarioWare: Twisted!, WWT-11) */
+void ui_rumble_once(float level, int ms);
 void ui_brightness(int top, int bottom); /* each screen's brightness, 20..100: dims this app's picture only */
 bool ui_theme_light(void);
 SDL_Color ui_key_ink(void);          /* text and icons on a key */
