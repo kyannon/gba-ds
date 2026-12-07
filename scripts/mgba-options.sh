@@ -45,5 +45,5 @@ mgba_patch() {
 		done
 	fi
 	echo "$want" > "$dir/gbads-patches.txt"
-	echo "mGBA: $( [ "$want" = none ] && echo stock || echo "$(wc -l < "$pdir/series") speed patches") ($MGBA_COMMIT)"
+	echo "mGBA: $( [ "$want" = none ] && echo stock || echo "$(wc -l < "$pdir/series") patches") ($MGBA_COMMIT)"
 }
