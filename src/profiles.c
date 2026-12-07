@@ -5659,6 +5659,7 @@ typedef struct {
 	bool whole;         /* the whole custom screen (the first game), else the box alone */
 	uint8_t arrow[4];   /* the box's arrow, x0, y0, x1, y1 (inclusive) */
 	bool arrowBg;       /* the arrow on BG0 (the second game), else a sprite */
+	uint8_t battle;     /* the mode byte's value in a battle (0: 8; the sixth game's game state: 0x0C) */
 } MmbnDesc;
 static const MmbnDesc mmbnDesc[4] = {
 	/* the first game: gCustomScreen +1 4 the chips, 0x14 R's, 8 OK or ADD (0 sliding in, 0x10 going); the
@@ -5684,7 +5685,7 @@ static char mmbnDescRom[1024];
 static char mmbnDescOpened[1024]; /* the ROM the copy has open */
 
 static bool mmbn_desc_up(Emu* e, const MmbnDesc* D) {
-	if (emu_read8(e, D->mode) != 8 || emu_read8(e, D->custom) != 4) return false;
+	if (emu_read8(e, D->mode) != (D->battle ? D->battle : 8) || emu_read8(e, D->custom) != 4) return false;
 	if (D->step == 2 && emu_read8(e, D->custom + 1) != 4) return false;
 	uint8_t s = emu_read8(e, D->custom + D->step);
 	return s == D->chips || s == D->desc || s == D->ok;
@@ -6647,6 +6648,505 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000;
 	mmbn4_box(out, menu, MMBN4_ZENNY_Y, MMBN4_ZENNY_TO_X, MMBN4_BOXES_TO_Y);
 	mmbn4_box(out, menu, MMBN4_BUG_Y, MMBN4_BUG_TO_X, MMBN4_BOXES_TO_Y);
+	return NULL;
+}
+
+/* ---------------------------------------------------------- Mega Man Battle Network 6
+ *
+ * Cybeast Gregar and Cybeast Falzar (docs/games/mmbn6.md): the fourth game's
+ * engine. Walking about, the PET's STATUS screen with START's box's ZENNY and
+ * BUGFRAGS parts where its NAVIGATOR box was (MMBN6-2): mmbn6_compose on the
+ * shadow core, START's menu opened and its box taken, then the STATUS
+ * screen: its top (rows 0-93) drawn with BG1-3 and the sprites left of x 230
+ * (MegaMan, not the arrow to the next page), the rest with BG1-3 alone (the
+ * green the game draws under the NAVIGATOR box, BG0), the two parts put on
+ * it. Kept through battles (MMBN6-4); on the net the area's map (MMBN6-6, as
+ * the fourth game's, its own copy for this game's camera); choosing chips,
+ * the chip's description (MMBN6-7, mmbn_desc_view). The game has two mode
+ * bytes, the main one (the title, the game, a PET screen, a shop...) and the
+ * game state's own (walking about, a battle, a warp), so they're read as one,
+ * through the toolkit: mmbn6_virt. Every release has these addresses (Japan's
+ * cutscene state and warp, which aren't read here, are elsewhere). */
+#define MMBN6_TK 0x020093B0     /* the toolkit: +0 the main mode's address, +0x34 the PET screens', +0x3C the game state's, +0x74 the Navis' stats' */
+#define MMBN6_CAM 0x02009980    /* cameraX (+4), cameraY (+6), the player's position pointer (+0x14), bounds (+0x18..0x27) */
+#define MMBN6_SMENU 0x0200DF20  /* START's menu: state (+0, 4 open), cursor (+4, 3 MegaMan) */
+#define MMBN6_GSTATE 0x02001B80 /* the game state (toolkit +0x3C, fixed): +0 its mode, 0x0C a battle */
+#define MMBN6_CUSTOM 0x020364C0 /* the custom screen: +0 4 while it's up, +1 4 the chips, 0x18 R's description; +7 the cursor */
+#define MMBN6_V_MODE 0xF0000060 /* the two modes as one: 0 title, 4 walking about, 8 battle, 0x18 game over, 0x40|x the game state's x, 0x80|x the main mode's x */
+#define MMBN6_V_HP 0xF0000061   /* HP and its maximum (a word) */
+#define MMBN6_V_AREA 0xF0000062 /* the area and sub-area */
+#define MMBN6_V_MONEY 0xF0000063
+#define MMBN6_V_BUGS 0xF0000064
+#define MMBN6_TOP 94            /* the STATUS screen's rows kept whole (its NAVIGATOR box from row 96 is BG0 and sprites) */
+#define MMBN6_OBJ_X 230         /* its sprites left of this (the arrow to the next page is at x 232-239) */
+/* START's box (sprites, opaque): x 136-223 with its shadow; its top edge rows
+ * 24-26, ZENNY rows 51-72, BUGFRAGS rows 75-96, its bottom edge rows 97-101 */
+#define MMBN6_BOX_X 136
+#define MMBN6_ZENNY_Y 51
+#define MMBN6_BUG_Y 75
+#define MMBN6_PART_H 22
+/* where they go: under MegaMan's box and under the BUSTER box, in the
+ * middle of the green's rows 94-155 */
+#define MMBN6_ZENNY_TO_X 12
+#define MMBN6_BUG_TO_X 136
+#define MMBN6_PARTS_TO_Y 110
+/* the box's shape: each row's first and last column (its corners rounded,
+ * its shadow at the right and below) */
+static const uint8_t mmbn6BoxTop[3][2] = { { 138, 220 }, { 137, 222 }, { 136, 223 } };
+static const uint8_t mmbn6BoxBottom[5][2] = { { 136, 223 }, { 136, 223 }, { 137, 223 }, { 138, 223 }, { 138, 221 } };
+/* the probes in each version's PET colours: Gregar's green, Falzar's orange
+ * (not the HP box's frame: dark early in the game, white later) */
+static const Probe mmbn6Panel[2][8] = {
+	{ { 5, 2, 0x007B31 }, { 120, 2, 0x007B31 }, { 2, 30, 0x08BD73 }, { 110, 40, 0x08BD73 },
+	  { 20, 80, 0x10526B }, { 140, 25, 0x6BDEFF }, { 2, 60, 0x08BD73 }, { 225, 90, 0x08BD73 } },
+	{ { 5, 2, 0xAD4229 }, { 120, 2, 0xAD4229 }, { 2, 30, 0xE78C39 }, { 110, 40, 0xE78C39 },
+	  { 20, 80, 0x10526B }, { 140, 25, 0xCEE7FF }, { 2, 60, 0xE78C39 }, { 225, 90, 0xE78C39 } } };
+static const Probe mmbn6Box[2][8] = {
+	{ { 150, 24, 0xC6FF8C }, { 200, 24, 0xC6FF8C }, { 136, 60, 0xC6FF8C }, { 222, 60, 0xC6FF8C },
+	  { 150, 100, 0xC6FF8C }, { 140, 50, 0x00BD4A }, { 140, 74, 0x00BD4A }, { 223, 60, 0x214A52 } },
+	{ { 150, 24, 0xF7EF8C }, { 200, 24, 0xF7EF8C }, { 136, 60, 0xF7EF8C }, { 222, 60, 0xF7EF8C },
+	  { 150, 100, 0xF7EF8C }, { 140, 50, 0xE77B29 }, { 140, 74, 0xE77B29 }, { 223, 60, 0x214A52 } } };
+static bool mmbn6_probes(Emu* s, const Probe (*p)[8], int need) {
+	return som_probes(s, p[0], 8, need, 8) || som_probes(s, p[1], 8, need, 8);
+}
+
+/* a toolkit pointer, or 0 */
+static uint32_t mmbn6_ptr(Emu* e, int off) {
+	uint32_t p = emu_read32(e, MMBN6_TK + off);
+	return p >= 0x02000000 && p < 0x0203FF00 ? p : 0;
+}
+static uint8_t mmbn6_mode(Emu* e) {
+	uint32_t m = mmbn6_ptr(e, 0), g = mmbn6_ptr(e, 0x3C);
+	if (!m) return 0xFF;
+	uint8_t main = emu_read8(e, m);
+	if (main == 0) return 0;       /* the title, its file menu */
+	if (main == 0x14) return 0x18; /* game over */
+	if (main != 4) return 0x80 | main; /* 0x28 a PET screen, 0x2C a shop, 0x34 a chip trader, 0x48 e-mail... */
+	uint8_t s = g ? emu_read8(e, g) : 0xFF;
+	if (s == 4) return 4;              /* walking about (scenes and START's menu too) */
+	if (s == 8 || s == 0x0C) return 8; /* a battle */
+	return 0x40 | (s & 0x3F);          /* arriving in a map, warping */
+}
+static uint32_t mmbn6_virt(Emu* e, uint32_t addr) {
+	if (addr == MMBN6_V_MODE) return mmbn6_mode(e);
+	if (addr == MMBN6_V_HP) {
+		uint32_t n = mmbn6_ptr(e, 0x74); /* (MegaMan's stats, the first Navi's) */
+		return n ? emu_read32(e, n + 0x40) : 0;
+	}
+	uint32_t g = mmbn6_ptr(e, 0x3C);
+	if (!g) return 0;
+	if (addr == MMBN6_V_AREA) return emu_read16(e, g + 4);
+	if (addr == MMBN6_V_MONEY) return emu_read32(e, g + 0x5C);
+	if (addr == MMBN6_V_BUGS) return emu_read32(e, g + 0x60);
+	return 0;
+}
+static uint16_t mmbn6_area(Emu* e) {
+	uint32_t g = mmbn6_ptr(e, 0x3C);
+	return g ? emu_read16(e, g + 4) : 0;
+}
+static bool mmbn6_status_up(Emu* s) {
+	uint32_t m = mmbn6_ptr(s, 0), p = mmbn6_ptr(s, 0x34);
+	return m && p && emu_read8(s, m) == 0x28 && emu_read8(s, p) == 0x0C && emu_read8(s, p + 1) == 4;
+}
+/* one of START's box's parts onto the picture: the box's top edge, the
+ * part's rows, the box's bottom edge, each row only as wide as the box is
+ * there */
+static void mmbn6_part(uint32_t* out, const uint32_t* menu, int fromY, int toX, int toY) {
+	int r = 0;
+	for (int i = 0; i < 3; ++i, ++r)
+		for (int x = mmbn6BoxTop[i][0]; x <= mmbn6BoxTop[i][1]; ++x)
+			out[(toY + r) * GBA_W + toX + x - MMBN6_BOX_X] = menu[(24 + i) * GBA_W + x] | 0xFF000000;
+	for (int i = 0; i < MMBN6_PART_H; ++i, ++r)
+		for (int x = MMBN6_BOX_X; x <= 223; ++x)
+			out[(toY + r) * GBA_W + toX + x - MMBN6_BOX_X] = menu[(fromY + i) * GBA_W + x] | 0xFF000000;
+	for (int i = 0; i < 5; ++i, ++r)
+		for (int x = mmbn6BoxBottom[i][0]; x <= mmbn6BoxBottom[i][1]; ++x)
+			out[(toY + r) * GBA_W + toX + x - MMBN6_BOX_X] = menu[(97 + i) * GBA_W + x] | 0xFF000000;
+}
+
+/* ---- the net's area maps (MMBN6-6, an exception: see the rules file)
+ *
+ * As the fourth game's (mmbn4_worker): a copy of the game given the live
+ * game's state once MegaMan has been in a new area of the net for half a
+ * second, the camera's bounds opened up and MegaMan set down a screen at a
+ * time; each frame's paths (BG2) and raised floors and walls (BG1) go into
+ * the area's picture where the camera was (BG3, the backdrop, left out: it
+ * fills the screen; on a homepage it's the patterned floor, kept). Only the camera's layout differs from the fourth
+ * game's: the player's position pointer at +0x14 and its bounds from +0x18;
+ * his arrival is his object's +9 at 0x10 (19 bytes before his position);
+ * the palette is copied every frame from IWRAM 0x03001960 and 0x03001B60. */
+static void mmbn6_magenta(Emu* e) {
+	emu_write16(e, 0x05000000, 0x7C1F);
+	emu_write16(e, 0x03001960, 0x7C1F);
+	emu_write16(e, 0x03001B60, 0x7C1F);
+}
+/* a frame drawn with the backdrop magenta (as mmbn4_frame_magenta) */
+static bool mmbn6_frame_magenta(Emu* e) {
+	for (int k = 0; k < 4; ++k) {
+		mmbn6_magenta(e);
+		emu_frame(e, 0);
+		uint16_t v = emu_read16(e, 0x05000000);
+		uint32_t r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+		if (!g && r == b) return true;
+		uint32_t own = (r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16;
+		bool theirs = false;
+		for (int i = 0; i < GBA_W * GBA_H && !theirs; ++i) theirs = (emu_fb(e)[i] & 0xFFFFFF) == own;
+		if (!theirs) return true;
+	}
+	return false;
+}
+
+static MmbnMap mmbn6Map;
+static pthread_t mmbn6Thread;
+static WorkHandoff mmbn6Work;
+static uint8_t* mmbn6Job;
+static size_t mmbn6JobSize;
+static char mmbn6Rom[1024];
+static Emu mmbn6Emu;
+static bool mmbn6EmuOpen;
+
+static bool mmbn6_walking(Emu* e, uint16_t area) {
+	return mmbn6_mode(e) == 4 && mmbn6_area(e) == area;
+}
+/* his arrival (warped in, jacked in): his object's +9 at 0x10 */
+static bool mmbn6_arriving(Emu* e, uint32_t pos) {
+	return emu_read8(e, pos - 0x1C + 9) == 0x10;
+}
+static void mmbn6_set_down(Emu* e, uint32_t pos, int cx, int cy) {
+	emu_state_load(e, mmbn6Job);
+	emu_write32(e, MMBN6_CAM + 0x18, (uint32_t) (-30000 * 65536));
+	emu_write32(e, MMBN6_CAM + 0x1C, (uint32_t) (30000 * 65536));
+	emu_write32(e, MMBN6_CAM + 0x20, (uint32_t) (30000 * 65536));
+	emu_write32(e, MMBN6_CAM + 0x24, (uint32_t) (-30000 * 65536));
+	int x = (cx - 2 * cy) / 2, y = (cx + 2 * cy) / 2;
+	for (int c = 0; c < 2; ++c) { /* (his position and its copy) */
+		emu_write32(e, pos + 0x0C * c, (uint32_t) (x * 65536));
+		emu_write32(e, pos + 0x0C * c + 4, (uint32_t) (y * 65536));
+		emu_write32(e, pos + 0x0C * c + 8, 0);
+	}
+}
+static bool mmbn6_look(Emu* e, uint16_t area, uint32_t pos, int cx, int cy, unsigned layers, int* camx, int* camy) {
+	emu_layers(e, layers); /* (layers take effect as a state's registers load) */
+	mmbn6_set_down(e, pos, cx, cy);
+	for (int f = 0; f < MMBN_SETTLE; ++f) emu_frame_blind(e, 0);
+	bool clear = mmbn6_frame_magenta(e);
+	*camx = (int16_t) emu_read16(e, MMBN6_CAM + 4), *camy = (int16_t) emu_read16(e, MMBN6_CAM + 6);
+	return clear && mmbn6_walking(e, area);
+}
+/* his head, facing the camera, set down in a corner of the area (as mmbn4_head) */
+static void mmbn6_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
+	m->headW = m->headH = 0;
+	emu_layers(e, 0x10);
+	mmbn6_set_down(e, pos, m->x0 + 40, m->y0 + 60); /* (a corner: nothing else there) */
+	for (int f = 0; f < 150 && mmbn6_arriving(e, pos); ++f) emu_frame_blind(e, 0);
+	for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
+	for (int f = 0; f < 20; ++f) emu_frame_blind(e, 0);
+	bool clear = mmbn6_frame_magenta(e);
+	emu_layers(e, 0x1F);
+	if (!clear) return;
+	if (!mmbn6_walking(e, area)) return;
+	int x = (int32_t) emu_read32(e, pos) >> 16, y = (int32_t) emu_read32(e, pos + 4) >> 16;
+	int camx = (int16_t) emu_read16(e, MMBN6_CAM + 4), camy = (int16_t) emu_read16(e, MMBN6_CAM + 6);
+	int fx = x + y - camx + GBA_W / 2, fy = (y - x) / 2 - camy + GBA_H / 2; /* his feet on the screen */
+	if (fx < 12 || fx > GBA_W - 12 || fy < 48 || fy > GBA_H) return;
+	int top = -1, wid[16] = { 0 };
+	for (int r = fy - 48; r < fy && top < 0; ++r)
+		for (int c = fx - 12; c < fx + 12; ++c)
+			if (!mmbn4_is_magenta(emu_fb(e)[r * GBA_W + c])) top = r;
+	if (top < 0) return;
+	int h = 0, widest = 0;
+	for (; h < 16 && top + h < fy; ++h) {
+		for (int c = fx - 12; c < fx + 12; ++c) wid[h] += !mmbn4_is_magenta(emu_fb(e)[(top + h) * GBA_W + c]);
+		if (wid[h] > widest) widest = wid[h];
+		if (h > 4 && wid[h] < widest && h + 1 < 16) { /* (the chin) */
+			int next = 0;
+			for (int c = fx - 12; c < fx + 12; ++c) next += !mmbn4_is_magenta(emu_fb(e)[(top + h + 1) * GBA_W + c]);
+			if (next > wid[h]) {
+				++h;
+				break;
+			}
+		}
+	}
+	for (int r = 0; r < h; ++r)
+		for (int c = 0; c < 24; ++c) {
+			uint32_t px = emu_fb(e)[(top + r) * GBA_W + fx - 12 + c] & 0xFFFFFF;
+			m->head[r * 24 + c] = mmbn4_is_magenta(px) ? 0 : px | 0xFF000000;
+		}
+	m->headW = 24, m->headH = h, m->headDown = fy - top;
+}
+static void* mmbn6_worker(void* arg) {
+	(void) arg;
+	Emu* e = &mmbn6Emu;
+	MmbnMap* m = &mmbn6Map;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	const char* why = NULL;
+	static char opened[sizeof(mmbn6Rom)];
+	if (mmbn6EmuOpen && strcmp(opened, mmbn6Rom)) emu_close(e), mmbn6EmuOpen = false; /* (another game) */
+	if (!mmbn6EmuOpen && (mmbn6EmuOpen = emu_open(e, mmbn6Rom, NULL, false))) snprintf(opened, sizeof(opened), "%s", mmbn6Rom);
+	if (!mmbn6EmuOpen && (why = "the ROM didn't open")) goto out;
+	if (!emu_state_load(e, mmbn6Job) && (why = "the game's moment didn't load")) goto out;
+	uint16_t area = m->area;
+	uint32_t pos = emu_read32(e, MMBN6_CAM + 0x14);
+	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	/* (his arrival played out first, as the fourth game's: the camera stays
+	 * put till it's over) */
+	if (mmbn6_arriving(e, pos)) {
+		for (int f = 0; f < 150 && mmbn6_arriving(e, pos); ++f) emu_frame_blind(e, 0);
+		for (int f = 0; f < 10; ++f) emu_frame_blind(e, 0);
+		if (mmbn6_walking(e, area) && emu_read32(e, MMBN6_CAM + 0x14) == pos) {
+			if (!emu_state_save(e, mmbn6Job) && (why = "the game's moment didn't save")) goto out;
+		} else if (!emu_state_load(e, mmbn6Job) && (why = "the game's moment didn't load")) goto out;
+	}
+	int W = m->w, H = m->h, X0 = m->x0, Y0 = m->y0, cx, cy;
+	if (!mmbn6_look(e, area, pos, X0 + W / 2, Y0 + H / 2, 0, &cx, &cy) && (why = "he can't be set down")) goto out;
+	if ((cx < X0 + W / 2 - 16 || cx > X0 + W / 2 + 16 || cy < Y0 + H / 2 - 16 || cy > Y0 + H / 2 + 16) &&
+	    (why = "the camera isn't following him yet"))
+		m->early = true;
+	if (why) goto out;
+	/* the paths and raised parts (BG1, BG2): a layer drawn somewhere and not
+	 * everywhere (a layer with nothing transparent is a backdrop) */
+	unsigned layers = 0;
+	for (int L = 1; L <= 2 && !work_stopping(&mmbn6Work); ++L) {
+		long clear = 0, drawn = 0;
+		for (int k = 0; k < 9 && !work_stopping(&mmbn6Work); ++k) {
+			if (!mmbn6_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
+			for (int i = 0; i < GBA_W * GBA_H; ++i) {
+				if (mmbn4_is_magenta(emu_fb(e)[i])) ++clear;
+				else ++drawn;
+			}
+		}
+		if (drawn && clear) layers |= 1u << L;
+	}
+	/* a homepage (0x88): its patterned floor is BG3, the layer the net's
+	 * backdrop is on elsewhere, and fills its screens: kept (MMBN6-6) */
+	if ((area & 0xFF) == 0x88) layers |= 1u << 3;
+	if (!layers && !work_stopping(&mmbn6Work) && (why = "nothing drawn")) goto out;
+	/* a second pass over what's still cut off (as the fourth game's) */
+	enum { MMBN6_SPOTS = 6 };
+	for (int pass = 0; pass < 2 && !work_stopping(&mmbn6Work); ++pass)
+		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !work_stopping(&mmbn6Work); ty0 += GBA_H - 8)
+			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !work_stopping(&mmbn6Work); tx0 += GBA_W - 8) {
+				int tx = tx0 < X0 + W - GBA_W / 2 ? tx0 : X0 + W - GBA_W / 2, ty = ty0 < Y0 + H - GBA_H / 2 ? ty0 : Y0 + H - GBA_H / 2;
+				int spots[MMBN6_SPOTS][2], nSpots = 0, next = 0, rounds = 0;
+				for (int t = 0; !work_stopping(&mmbn6Work); ++t) {
+					int lx = tx, ly = ty;
+					if (pass && t == 0) {
+						if (!mmbn4_unseen(m, tx, ty, NULL, 0)) break;
+						lx += 24, ly += 16;
+					} else if (pass) {
+						if (next == nSpots) {
+							if (++rounds > 2 || !(nSpots = mmbn4_unseen(m, tx, ty, spots, MMBN6_SPOTS))) break;
+							next = 0;
+						}
+						lx = spots[next][0], ly = spots[next][1], ++next;
+					} else if (t) break;
+					if (mmbn6_look(e, area, pos, lx, ly, layers, &cx, &cy))
+						for (int sy = 0; sy < GBA_H; ++sy) {
+							int py = cy - GBA_H / 2 + sy - Y0;
+							if (py < 0 || py >= H) continue;
+							for (int sx = 0; sx < GBA_W; ++sx) {
+								int qx = cx - GBA_W / 2 + sx - X0;
+								if (qx < 0 || qx >= W) continue;
+								uint32_t c = emu_fb(e)[sy * GBA_W + sx] & 0xFFFFFF;
+								m->px[(size_t) py * W + qx] = mmbn4_is_magenta(c) ? 0xFE000000 : c | 0xFF000000;
+							}
+						}
+				}
+			}
+	emu_layers(e, 0x1F);
+	if (!work_stopping(&mmbn6Work)) {
+		mmbn_map_edges(m);
+		mmbn6_head(e, area, pos, m);
+		m->done = true;
+		struct timespec t1;
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		fprintf(stderr, "Mega Man Battle Network 6: area %04X mapped (%dx%d, layers %X, %ld ms)\n", area, W, H, layers,
+		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
+	}
+out:
+	if (why) {
+		m->done = m->failed = true;
+		fprintf(stderr, "Mega Man Battle Network 6: area %04X not mapped: %s\n", m->area, why);
+	}
+	work_publish(&mmbn6Work, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
+	return NULL;
+}
+/* as mmbn4SettledArea... (the frame thread's, reset by profiles_shutdown) */
+static uint16_t mmbn6SettledArea, mmbn6EarlyArea;
+static int mmbn6SettledFor, mmbn6Early;
+
+/* the finished map on the second screen: as mmbn_map_draw, MegaMan's
+ * position read from this game's camera (its pointer at +0x14) */
+static void mmbn6_map_draw(Emu* live, const MmbnMap* m, uint32_t* out) {
+	enum { Z = 3 };
+	int camx = (int16_t) emu_read16(live, MMBN6_CAM + 4), camy = (int16_t) emu_read16(live, MMBN6_CAM + 6);
+	uint32_t pos = emu_read32(live, MMBN6_CAM + 0x14);
+	if (pos >= 0x02000000 && pos < 0x02040000) {
+		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
+		int z = (int32_t) emu_read32(live, pos + 8) >> 16; /* (his height: on a raised floor, higher up) */
+		camx = x + y, camy = (y - x) / 2 - z;
+	}
+	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
+	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
+	else if (left < m->ex0) left = m->ex0;
+	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
+	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
+	else if (top < m->ey0) top = m->ey0;
+	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
+	for (int oy = 0; oy < GBA_H; ++oy) {
+		int py = top + oy * Z;
+		for (int ox = 0; ox < GBA_W; ++ox) {
+			int qx = left + ox * Z;
+			unsigned r = 0, g = 0, b = 0;
+			for (int dy = 0; dy < Z; ++dy) {
+				if (py + dy < 0 || py + dy >= m->h) continue;
+				for (int dx = 0; dx < Z; ++dx) {
+					if (qx + dx < 0 || qx + dx >= m->w) continue;
+					uint32_t c = m->px[(size_t) (py + dy) * m->w + qx + dx];
+					r += c & 0xFF, g += (c >> 8) & 0xFF, b += (c >> 16) & 0xFF;
+				}
+			}
+			out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
+		}
+	}
+	if (m->headH) {
+		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
+		for (int r = 0; r < m->headH; ++r) {
+			if (hy + r < 0 || hy + r >= GBA_H) continue;
+			for (int c = 0; c < m->headW; ++c)
+				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
+		}
+	}
+}
+
+/* the live game's map of its area on the net (MMBN6-6), as mmbn4_live_view */
+static const uint32_t* mmbn6_live_view(Emu* live, const char* rom) {
+	static uint32_t out[GBA_W * GBA_H];
+	uint8_t st = mmbn6_mode(live);
+	uint16_t area = mmbn6_area(live);
+	if ((st != 4 && st != (0x80 | 0x28)) || (area & 0xFF) < 0x80) return NULL;
+	if (area != mmbn6SettledArea) mmbn6SettledArea = area, mmbn6SettledFor = 0;
+	else if (st == 4) ++mmbn6SettledFor;
+	else mmbn6SettledFor = 0;
+	MmbnMap* m = &mmbn6Map;
+	bool busy = work_busy(&mmbn6Work);
+	if (m->px && m->area != area) {
+		if (busy) {
+			work_stop(&mmbn6Work);
+			return NULL;
+		}
+		if (mmbn6Thread) pthread_join(mmbn6Thread, NULL), mmbn6Thread = 0;
+		work_reset(&mmbn6Work);
+		free(m->px);
+		memset(m, 0, sizeof(*m));
+	}
+	if (!m->px) {
+		if (st != 4 || mmbn6SettledFor < 30 || busy) return NULL;
+		if (mmbn6Thread) pthread_join(mmbn6Thread, NULL), mmbn6Thread = 0;
+		work_reset(&mmbn6Work);
+		/* the area: the camera's bounds, and half a screen round them */
+		int bx0 = (int32_t) emu_read32(live, MMBN6_CAM + 0x18) >> 16, bx1 = (int32_t) emu_read32(live, MMBN6_CAM + 0x1C) >> 16;
+		int by1 = (int32_t) emu_read32(live, MMBN6_CAM + 0x20) >> 16, by0 = (int32_t) emu_read32(live, MMBN6_CAM + 0x24) >> 16;
+		if (bx1 < bx0 || by1 < by0 || bx1 - bx0 > 4000 || by1 - by0 > 4000) return NULL;
+		m->area = area;
+		m->x0 = bx0 - GBA_W / 2, m->y0 = by0 - GBA_H / 2;
+		m->w = bx1 - bx0 + GBA_W, m->h = by1 - by0 + GBA_H;
+		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		size_t sz = emu_state_size(live);
+		if (sz > mmbn6JobSize) free(mmbn6Job), mmbn6Job = malloc(sz), mmbn6JobSize = mmbn6Job ? sz : 0;
+		if (!mmbn6Job || !emu_state_save(live, mmbn6Job)) {
+			free(m->px);
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		snprintf(mmbn6Rom, sizeof(mmbn6Rom), "%s", rom);
+		work_begin(&mmbn6Work);
+		if (emu_sync_work() || pthread_create(&mmbn6Thread, NULL, mmbn6_worker, NULL)) mmbn6Thread = 0, mmbn6_worker(NULL);
+	}
+	if (work_busy(&mmbn6Work)) return NULL;
+	if (m->failed && m->early) {
+		if (mmbn6EarlyArea != area) mmbn6EarlyArea = area, mmbn6Early = 0;
+		if (++mmbn6Early <= 10) {
+			if (mmbn6Thread) pthread_join(mmbn6Thread, NULL), mmbn6Thread = 0;
+			work_reset(&mmbn6Work);
+			free(m->px);
+			memset(m, 0, sizeof(*m));
+			mmbn6SettledFor = -30;
+		}
+		return NULL;
+	}
+	if (m->failed || !m->done) return NULL;
+	mmbn6_map_draw(live, m, out);
+	return out;
+}
+/* choosing chips (MMBN6-7): the custom screen as the third and fourth
+ * games' (R's box on BG0, its arrow a sprite), the battle the game state's
+ * 0x0C; the cursor (+7) is the chip described (0x0A OK: R shows nothing
+ * there, so the last description stays) */
+static const MmbnDesc mmbn6Desc = { MMBN6_GSTATE, MMBN6_CUSTOM, 1, 4, 0x18, 0xFF, { 1, 7 }, false, { 204, 138, 215, 152 }, false, 0x0C };
+static const uint32_t* mmbn6_desc_live_view(Emu* live, const char* rom) {
+	const uint32_t* d = mmbn_desc_view(live, rom, &mmbn6Desc);
+	return d ? d : mmbn6_live_view(live, rom);
+}
+
+static const char* mmbn6_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "not a GBA screen";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	if (mmbn6_mode(s) != 4) return "not walking about";
+	mmbn_tap(s, K_START);
+	int f = 0;
+	while (f < 40 && emu_read8(s, MMBN6_SMENU) != 4) emu_frame_blind(s, 0), ++f;
+	if (emu_cancelled(s)) return "called off";
+	if (emu_read8(s, MMBN6_SMENU) != 4) return "START opened nothing";
+	/* (its box slides in: until its outline is in place) */
+	for (f = 0; f < 30; ++f) {
+		aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+		if (mmbn6_probes(s, mmbn6Box, 8)) break;
+	}
+	if (!mmbn6_probes(s, mmbn6Box, 8)) return "no money box";
+	static uint32_t menu[GBA_W * GBA_H];
+	memcpy(menu, emu_fb(s), sizeof(menu));
+	for (int i = 0; i < 10 && emu_read8(s, MMBN6_SMENU + 4) != 3; ++i)
+		mmbn_tap(s, emu_read8(s, MMBN6_SMENU + 4) < 3 ? K_DOWN : K_UP);
+	if (emu_read8(s, MMBN6_SMENU + 4) != 3) return "MegaMan not reached in the menu";
+	mmbn_tap(s, K_A);
+	f = 0;
+	while (f < 90 && !mmbn6_status_up(s)) emu_frame_blind(s, 0), ++f;
+	if (emu_cancelled(s)) return "called off";
+	if (!mmbn6_status_up(s)) return "the STATUS screen didn't open";
+	for (f = 0; f < 30; ++f) {
+		aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+		if (mmbn6_probes(s, mmbn6Panel, 7)) break;
+	}
+	if (!mmbn6_probes(s, mmbn6Panel, 7)) return "not the STATUS screen";
+	aw_run(s, 0, 4); /* (its values printed) */
+	if (emu_cancelled(s)) return "called off";
+	/* the screen without its NAVIGATOR box (BG0) or sprites, then its top
+	 * with the sprites (the layers take effect as the display registers are
+	 * loaded) */
+	static uint8_t tmp[0x80000];
+	if (emu_state_size(s) > sizeof(tmp) || !emu_state_save(s, tmp)) return "state save failed";
+	emu_layers(s, 0x0E);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	memcpy(out, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
+	emu_layers(s, 0x1E);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	for (int y = 0; y < MMBN6_TOP; ++y)
+		for (int x = 0; x < MMBN6_OBJ_X; ++x) out[y * GBA_W + x] = emu_fb(s)[y * GBA_W + x];
+	emu_layers(s, 0x1F);
+	emu_state_load(s, tmp); /* every layer back on */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000;
+	mmbn6_part(out, menu, MMBN6_ZENNY_Y, MMBN6_ZENNY_TO_X, MMBN6_PARTS_TO_Y);
+	mmbn6_part(out, menu, MMBN6_BUG_Y, MMBN6_BUG_TO_X, MMBN6_PARTS_TO_Y);
 	return NULL;
 }
 
@@ -12365,15 +12865,17 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 }
 
 void profiles_shutdown(void) {
-	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&bgdWork), work_stop(&mmbnDescWork);
+	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&mmbn6Work), work_stop(&bgdWork), work_stop(&mmbnDescWork);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 	if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
 	if (mmbn4Thread) pthread_join(mmbn4Thread, NULL), mmbn4Thread = 0;
+	if (mmbn6Thread) pthread_join(mmbn6Thread, NULL), mmbn6Thread = 0;
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
 	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
 	if (mmbnDescEmuOpen) emu_close(&mmbnDescEmu), mmbnDescEmuOpen = false;
 	if (mmbn4EmuOpen) emu_close(&mmbn4Emu), mmbn4EmuOpen = false;
+	if (mmbn6EmuOpen) emu_close(&mmbn6Emu), mmbn6EmuOpen = false;
 	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
 	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
 	free(mmbnMap.px);
@@ -12383,15 +12885,19 @@ void profiles_shutdown(void) {
 	free(mmbn4Map.px);
 	memset(&mmbn4Map, 0, sizeof(mmbn4Map));
 	free(mmbn4Job), mmbn4Job = NULL, mmbn4JobSize = 0;
+	free(mmbn6Map.px);
+	memset(&mmbn6Map, 0, sizeof(mmbn6Map));
+	free(mmbn6Job), mmbn6Job = NULL, mmbn6JobSize = 0;
 	free(bgdMap.px);
 	memset(&bgdMap, 0, sizeof(bgdMap));
 	free(bgdJob), bgdJob = NULL, bgdJobSize = 0;
 	free(mplJob), mplJob = NULL, mplJobSize = 0;
-	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&bgdWork), work_reset(&mplWork), work_reset(&mmbnDescWork);
+	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&mmbn6Work), work_reset(&bgdWork), work_reset(&mplWork), work_reset(&mmbnDescWork);
 	mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
 	/* the Battle Network views' own counts and the last chip description */
 	mmbnSettledArea = mmbnEarlyArea = 0, mmbnSettledFor = mmbnEarly = 0;
 	mmbn4SettledArea = mmbn4EarlyArea = 0, mmbn4SettledFor = mmbn4Early = 0;
+	mmbn6SettledArea = mmbn6EarlyArea = 0, mmbn6SettledFor = mmbn6Early = 0;
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	/* Baldur's Gate's settle count and its X, read from the cartridge again */
 	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
@@ -15729,6 +16235,31 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE },
 	},
 	{
+		/* Mega Man Battle Network 6: Cybeast Gregar (USA; Falzar, Europe's and
+		 * Japan's Rockman EXE 6: variants). Walking about, in the real world,
+		 * the PET's STATUS screen with START's box's ZENNY and BUGFRAGS parts
+		 * (mmbn6_compose, MMBN6-2), kept through battles (MMBN6-4) */
+		.codes = { "BR5E" },
+		.title = "Mega Man Battle Network 6",
+		.compose = mmbn6_compose,
+		.virt = mmbn6_virt,
+		/* on the net, the area's map (MMBN6-6) */
+		.liveView = mmbn6_desc_live_view, /* (and the chip's description, MMBN6-7) */
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* walking about (scenes too: START opens nothing there, the last
+		 * picture stays, MMBN6-3) */
+		.live = { { MMBN6_V_MODE, 0xFF, 4, 4 } },
+		/* the title, game over: the logo, the status forgotten (MMBN6-1); in a
+		 * battle the status from before it stays (MMBN6-4) */
+		.menu = { { MMBN6_V_MODE, 0xFF, 0, 4, true, 0x18 } },
+		/* HP and its maximum, the area, the money, the bug frags: taken again at once (MMBN6-2) */
+		.room = { { MMBN6_V_HP, 0, 0, 4 }, { MMBN6_V_AREA, 0, 0, 4 }, { MMBN6_V_MONEY, 0, 0, 4 }, { MMBN6_V_BUGS, 0, 0, 4 } },
+		/* the title's lettering, cut out of its backdrop (the same layer)
+		 * along its outline: each release its own mask */
+		.logo = { .wait = 450, .mask = &logoMaskMMBN6GE },
+	},
+	{
 		/* the overworld's map, or the Party screen in towns and dungeons:
 		 * see er_compose (docs/games/eragon.md) */
 		.codes = { "BENE" },
@@ -17109,6 +17640,22 @@ static void mfm_jpn(MapProfile* p) {
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
 /* Mega Man Battle Network 4's other releases: their own logos */
+/* Mega Man Battle Network 6's other releases: their logos (MMBN6-1) */
+static void mmbn6_br6e(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN6FE;
+}
+static void mmbn6_br5p(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN6GP;
+}
+static void mmbn6_br6p(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN6FP;
+}
+static void mmbn6_br5j(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN6GJ;
+}
+static void mmbn6_br6j(MapProfile* p) {
+	p->logo.mask = &logoMaskMMBN6FJ;
+}
 static void mmbn4_b4be(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN4BE;
 }
@@ -17515,6 +18062,11 @@ static const Variant variants[] = {
 	{ "B4BP", "B4WE", 0, mmbn4_b4bp },
 	{ "B4WJ", "B4WE", 0, mmbn4_b4wj },
 	{ "B4BJ", "B4WE", 0, mmbn4_b4bj },
+	{ "BR6E", "BR5E", 0, mmbn6_br6e },
+	{ "BR5P", "BR5E", 0, mmbn6_br5p },
+	{ "BR6P", "BR5E", 0, mmbn6_br6p },
+	{ "BR5J", "BR5E", 0, mmbn6_br5j },
+	{ "BR6J", "BR5E", 0, mmbn6_br6j },
 	/* (Pokémon Pinball's cheats: its state moved, so the memory shift is only
 	 * for profile_ram_moved; the profile reads nothing at the shifted addresses) */
 	{ "BPPJ", "BPPE", -0x10A0, pp_jpn },

@@ -54,6 +54,8 @@ extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
 extern const LogoMask logoMaskMPTE, logoMaskMPTP, logoMaskMPTJ; /* Mario Power Tennis: the lettering, by BG1's hole over the title picture */
 /* Mega Man Battle Network 4: Red Sun and Blue Moon, each release's */
 extern const LogoMask logoMaskMMBN4WE, logoMaskMMBN4BE, logoMaskMMBN4WP, logoMaskMMBN4BP, logoMaskMMBN4WJ, logoMaskMMBN4BJ;
+/* Mega Man Battle Network 6: Cybeast Gregar and Falzar, each release's (BG1's palette indices 1-79) */
+extern const LogoMask logoMaskMMBN6GE, logoMaskMMBN6FE, logoMaskMMBN6GP, logoMaskMMBN6FP, logoMaskMMBN6GJ, logoMaskMMBN6FJ;
 
 /* MOTHER 1+2 (its title's lettering over its red) */
 extern const LogoMask logoMaskM12;

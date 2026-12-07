@@ -88,6 +88,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan)](harvest-moon-more-friends-of-mineral-town.md) | MFM | `BFGE` + 1 |
 | [Grand Theft Auto Advance](grand-theft-auto.md) | GTA | `BGTE` + 1 |
 | [Custom Robo GX](custom-robo-gx.md) | CRGX | `ARJJ` |
+| [Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan)](mmbn6.md) | MMBN6 | `BR5E` + 5 |
 | [Godzilla: Domination! (Gojira: Kaijuu Dairantou Advance in Japan)](godzilla-domination.md) | GZD | `AG4E` + 2 |
 
 ## General rules
