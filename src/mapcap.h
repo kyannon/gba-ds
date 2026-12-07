@@ -70,6 +70,8 @@ bool mapcap_live_ok(MapCapture* mc, Emu* live);
 /* GEN-14, ONPRESS: the live game has another view right now (the profile's altHere; with two pause pages,
  * in play and not paused; else always) */
 bool mapcap_alt_here(MapCapture* mc, Emu* live);
+/* paused on one of a profile's two pause pages (MF-6, MZM-6) */
+bool mapcap_paused_page(MapCapture* mc, Emu* live);
 /* The game is back on its title / file menus (profiles without a check: never). */
 bool mapcap_in_menu(MapCapture* mc, Emu* live);
 

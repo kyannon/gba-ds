@@ -1150,7 +1150,7 @@
    "id": "mzm-us-toggle-then-pause",
    "rom": "BMXE",
    "state": "metroid-zero-mission/us-play.ss",
-   "desc": "the toggle on and the Status up from it, then the game's own pause opened on its map: the second screen shows the Status (the other page), and after the pause is left, the map",
+   "desc": "the toggle on and the Status up from it (Auto-rotate off), then the game's own pause opened on its map: the second screen shows the Status (the other page); after the pause is left, the choice made by hand (the Status) again",
    "rules": [
     "GEN-14",
     "MZM-7"
@@ -1218,10 +1218,10 @@
     },
     {
      "rule": "MZM-7",
-     "what": "the pause left: the map, not the Status",
+     "what": "the pause left: the Status chosen by hand, not the map",
      "type": "same",
      "a": {
-      "shot": "before",
+      "shot": "status",
       "rect": [
        0,
        0,
@@ -1239,6 +1239,331 @@
       ]
      },
      "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-toggle-stays",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play.ss",
+   "desc": "the toggle on, Auto-rotate off: the Status asked for, then Samus walks about while the map is captured again and again: the Status stays",
+   "rules": [
+    "GEN-14",
+    "MZM-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "RIGHT"
+    ],
+    [
+     1300,
+     "-"
+    ],
+    [
+     1400,
+     "LEFT"
+    ],
+    [
+     1700,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "walking": 1200,
+    "later": 2400
+   },
+   "checks": [
+    {
+     "rule": "MZM-7",
+     "what": "the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MZM-7",
+     "what": "still the Status while Samus walks",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "MZM-7",
+     "what": "and long after",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-morph-ball-toggle",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play-morph-ball.ss",
+   "desc": "with the Morph Ball, the toggle on: the Status from the press, its pictures over several captures: no item help text typing along the bottom, and the top bar as the map's",
+   "rules": [
+    "MZM-6",
+    "MZM-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "status2": 871,
+    "status3": 933,
+    "status4": 1002
+   },
+   "checks": [
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "status",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "status2",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "status3",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "status4",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the top bar as the map's",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       96
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       96
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-morph-ball-paused",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play-morph-ball.ss",
+   "desc": "with the Morph Ball, paused on the map: the Status on the second screen, without the item help text, its top bar as the map's",
+   "rules": [
+    "MZM-6"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "paused": 600,
+    "paused2": 667,
+    "paused3": 731
+   },
+   "checks": [
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "paused",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "paused2",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "no help text (white letters) along the bottom",
+     "type": "not_uniform",
+     "shot": "paused3",
+     "rect": [
+      32,
+      608,
+      912,
+      672
+     ],
+     "color": "FFFFFF",
+     "frac": 0.002
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the top bar as the map's",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       96
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       96
+      ]
+     },
+     "frac": 0.01
     }
    ]
   }

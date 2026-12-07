@@ -65,6 +65,8 @@ struct MapCapture {
 	void* playOld;
 	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
 	bool onPageB;    /* this capture is of the second page (the Status): the map's own tidy-ups that aren't lettering (underRect, tab) are left out */
+	uint32_t* mapTop; /* the last map's pixels, for the second page's pageBFromMap rects (MZM-6) */
+	bool mapTopValid;
 
 	uint32_t* published[MAP_MAX_FRAMES];
 	int pubFrames;
@@ -464,6 +466,16 @@ static void crop(MapCapture* mc, const uint32_t* fb, uint32_t* out) {
 	if (mc->clean && p->glyphs[0].w) remove_glyphs(mc, out);
 	if (mc->clean && p->recolor[0].w) recolor(mc, out);
 	if (mc->clean && p->tab.n && !mc->onPageB) paint_tab(mc, out);
+	if (mc->clean && mc->onPageB && mc->mapTopValid) {
+		for (int r = 0; r < 3 && p->pageBFromMap[r].x1; ++r) {
+			for (int y = IMAX(p->pageBFromMap[r].y0, mc->cy); y <= IMIN(p->pageBFromMap[r].y1, mc->cy + mc->ch - 1); ++y) {
+				for (int x = IMAX(p->pageBFromMap[r].x0, mc->cx); x <= IMIN(p->pageBFromMap[r].x1, mc->cx + mc->cw - 1); ++x) {
+					size_t i = (size_t) (y - mc->cy) * mc->cw + (x - mc->cx);
+					out[i] = mc->mapTop[i];
+				}
+			}
+		}
+	}
 	if (!mc->tight || !p->masks[0].w) return;
 	if (!mc->tileValid) find_tile(mc, fb);
 	if (p->arrows[0].w) remove_arrows(mc, out);
@@ -507,6 +519,21 @@ static bool page_up(const MapProfile* p, Emu* s, const MemProbe* want) {
 }
 
 static bool grab_rate(MapCapture* mc, const void* state);
+
+/* sprites up in this frame's OAM (not switched off, on the screen's rows) */
+static int oam_shown(Emu* s) {
+	uint16_t oam[512];
+	emu_oam_read(s, oam);
+	int n = 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = oam[i * 4];
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		int y = a0 & 0xFF;
+		if (y >= 160 && y < 192) continue; /* (below the screen, not wrapped round) */
+		++n;
+	}
+	return n;
+}
 
 /* Summed brightness of a frame (fast, for comparing fade levels). */
 static long frame_luma(const uint32_t* px, size_t n) {
@@ -595,6 +622,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		mc->workPages = false;
 		return err;
 	}
+	if (p->pageBHideLayers) emu_layers(s, 0x1F); /* (every layer again: the page isn't known yet) */
 	if (!emu_state_load(s, state)) {
 		return "state load failed";
 	}
@@ -652,6 +680,10 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		wantPage = p->pageB;
 	}
 	mc->onPageB = wantPage && wantPage == p->pageB;
+	if (mc->onPageB && p->pageBHideLayers) {
+		emu_layers(s, 0x1F & ~p->pageBHideLayers);
+		emu_write16(s, 0x04000000, emu_read16(s, 0x04000000)); /* (the renderer takes it at DISPCNT's next write) */
+	}
 	if (wantPage && !altPage) {
 		/* the game turns the page, or doesn't (a briefing shows the map but takes no R): then the
 		 * page is taken from a recent state in play (the last may be from as the briefing began) */
@@ -732,6 +764,14 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	if (f >= p->settleMax) {
 		return everUp ? "map screen never settled" : "map screen did not appear";
 	}
+	if (p->flicker) {
+		/* (the frame with more sprites up: the next one, or the one after, back on this one's beat) */
+		int now = oam_shown(s);
+		emu_frame(s, 0);
+		if (oam_shown(s) < now) emu_frame(s, 0);
+		if (!page_up(p, s, wantPage)) return "map screen never settled";
+		crop(mc, emu_fb(s), mc->work[0]);
+	}
 	if (mc->clean && p->underRect[0].x1 && !mc->onPageB) {
 		grab_under(mc, s);
 		if (mc->underValid) patch_under(mc, mc->work[0]);
@@ -793,6 +833,7 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		}
 		if (mc->rateValid) place_rate(mc);
 	}
+	if (mc->mapTop && !mc->onPageB) memcpy(mc->mapTop, mc->work[0], n * sizeof(uint32_t)), mc->mapTopValid = true;
 	return NULL;
 }
 
@@ -973,6 +1014,7 @@ MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight)
 		mc->underState = malloc(mc->stateSize);
 	}
 	mc->rateRef = calloc(mc->cropPixels, sizeof(uint32_t));
+	if (p->pageBFromMap[0].x1) mc->mapTop = calloc(mc->cropPixels, sizeof(uint32_t));
 	bool ok = mc->snapshot && mc->prev && mc->rateRef;
 	for (int i = 0; i < MAP_MAX_FRAMES; ++i) ok &= mc->work[i] && mc->published[i];
 	if (mc->clean && p->underRect[0].x1) ok &= mc->under && mc->underState;
@@ -1028,6 +1070,7 @@ void mapcap_destroy(MapCapture* mc) {
 	free(mc->under);
 	free(mc->underState);
 	free(mc->rateRef);
+	free(mc->mapTop);
 	free(mc->snapshot);
 	free(mc->playState);
 	free(mc->playOld);
@@ -1318,6 +1361,11 @@ bool mapcap_alt_here(MapCapture* mc, Emu* live) {
 	if (!p->pageB[0].addr) return true;
 	/* two pause pages (MF-7, MZM-7): in play, not paused on either */
 	return memprobes_match(p->live, 4, live) && !memprobes_match(p->pageA, 2, live) && !memprobes_match(p->pageB, 2, live);
+}
+
+bool mapcap_paused_page(MapCapture* mc, Emu* live) {
+	const MapProfile* p = mc ? mc->prof : NULL;
+	return p && p->pageA[0].addr && (memprobes_match(p->pageA, 2, live) || memprobes_match(p->pageB, 2, live));
 }
 
 bool mapcap_live_ok(MapCapture* mc, Emu* live) {

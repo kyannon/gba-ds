@@ -13108,7 +13108,9 @@ static const MapProfile profiles[] = {
 		/* left out of the capture: the purple scroll arrows (tiles 512-515),
 		 * the play-time clock (916-927) and the corner minimap's own markers
 		 * (priority 1, bottom right) */
-		.captureHide = { { -256, -128, 255, 159, 512, 515, 3 }, { -256, 130, 255, 159, 916, 927, 3 } },
+		.captureHide = { { -256, -128, 255, 159, 512, 515, 3 }, { -256, 130, 255, 159, 916, 927, 3 },
+		                 /* the Status's "more" arrow after an item's help text (tile 548, MZM-6) */
+		                 { 200, 136, 255, 159, 548, 548, 0 } },
 		/* the corner minimap and its A button are part of the bezel layers:
 		 * there the capture shows the map layer (and sprites) on their own */
 		.underRect = { { 160, 90, 231, 151 } }, .underLayers = 0x18,
@@ -13134,8 +13136,12 @@ static const MapProfile profiles[] = {
 		.pageB = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x01, 1 } },
 		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
 		.room = { { 0x03000C70, 0xFF, 0, 1 }, { 0x030016C8, 0xFF, 0, 1 } },
+		/* the Status: without the item help text that types itself out along the bottom (BG0), and its top
+		 * bar's left plate and R key as the map's (MZM-6) */
+		.pageBHideLayers = 0x01,
+		.pageBFromMap = { { 0, 0, 47, 8 }, { 222, 1, 239, 8 } },
 		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MZM-7) */
-		.onPress = true,
+		.onPress = true, .keepView = true,
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 200, .layer = 1, .maxY = 104 },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
 		 * and the blinking 8x8 position marker, both drawn on top (priority 0) */
@@ -13181,8 +13187,10 @@ static const MapProfile profiles[] = {
 		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
 		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
 		.room = { { 0x030000CF, 0xFF, 0, 1 } },
+		/* the TARGET plate is drawn every other frame: always on the map (MF-8) */
+		.flicker = true,
 		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MF-7) */
-		.onPress = true,
+		.onPress = true, .keepView = true,
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125, .blackIsClear = true,
 		          .rev = 1 /* was saved with its black fill */ },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)

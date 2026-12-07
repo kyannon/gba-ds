@@ -381,7 +381,7 @@ static void map_refresh_step(void) {
 		           ((sec.refresh.forceMap || roomChanged) && (!fails || sec.refresh.sinceMapRequest >= every));
 		if (due && !mapcap_busy(sec.mc) && mapcap_live_ok(sec.mc, sec.emu) && !(sec.viewWait && sec.tgState == TG_FADE_OUT)) { /* (not while the old view fades out: its picture is still the one up) */
 			/* a new subject (a room, a loaded state) shows the game's own view again */
-			if (roomChanged || sec.refresh.forceMap) sec.viewAlt = false;
+			if ((roomChanged || sec.refresh.forceMap) && !(ip && ip->keepView && !sec.cfg->autoRotate)) sec.viewAlt = false;
 			mapcap_set_alt(sec.viewAlt && sec.cfg->toggle);
 			if (mapcap_request(sec.mc, sec.emu)) {
 				sec.refresh.sinceMapRequest = 0;
