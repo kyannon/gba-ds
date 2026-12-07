@@ -1,0 +1,670 @@
+{
+ "game": "The Pinball of the Dead",
+ "rules": "docs/games/the-pinball-of-the-dead.md",
+ "cases": [
+  {
+   "id": "potd-us-title",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-title.ss",
+   "desc": "the title, then START into the main menu: the logo, no table view",
+   "rules": [
+    "POTD-1"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 30,
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "POTD-1",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-1",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-wondering",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-wondering-play.ss",
+   "desc": "Wondering table, the ball in play in the lower view: a copy on the top screen with the score, the flippers and balls counter on the bottom",
+   "rules": [
+    "POTD-2",
+    "POTD-3"
+   ],
+   "shots": {
+    "lower": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "the second screen live",
+     "type": "not_uniform",
+     "shot": "lower",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-skillshot-upper",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-wondering-ready.ss",
+   "desc": "Wondering's first skill shot (the table on both screens, the alley on the top one), then the ball launched into the upper view (the game on the top screen, a copy on the bottom)",
+   "rules": [
+    "POTD-2",
+    "POTD-4"
+   ],
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     76,
+     "-"
+    ]
+   ],
+   "shots": {
+    "skill": 20,
+    "upper": 270
+   },
+   "checks": [
+    {
+     "rule": "POTD-4",
+     "what": "the table on the second screen during the table's first skill shot, not the logo",
+     "type": "not_uniform",
+     "shot": "skill",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "the table over both screens once launched",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "the second screen live in the upper view",
+     "type": "not_uniform",
+     "shot": "upper",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-pause",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-wondering-play.ss",
+   "desc": "paused (START at 60), Play Status (L at 100), back to pause (L at 140), and resumed (START at 170): the table kept on both screens while paused, PAUSE / PLAY STATUS on the top screen",
+   "rules": [
+    "POTD-4"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "L"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     140,
+     "L"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     170,
+     "START"
+    ],
+    [
+     174,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 85,
+    "status": 125,
+    "back": 210
+   },
+   "checks": [
+    {
+     "rule": "POTD-4",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-4",
+     "what": "lower table kept visible on second screen while paused",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "POTD-4",
+     "what": "lower table kept visible on Play Status",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "POTD-4",
+     "what": "the second screen live again",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-movement",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-movement-play.ss",
+   "desc": "Movement table, the ball in play: both screens live",
+   "rules": [
+    "POTD-2",
+    "POTD-3"
+   ],
+   "shots": {
+    "live": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-speculation",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-speculation-play.ss",
+   "desc": "Speculation table, the ball launched up the table (the shot at frame 60 is mid-launch, the view held at 158, the game's table a row behind its scroll): both screens live from the copies, no bands",
+   "rules": [
+    "POTD-2",
+    "POTD-3"
+   ],
+   "shots": {
+    "live": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "potd-eu-wondering",
+   "rom": "APDP",
+   "state": "the-pinball-of-the-dead/eu-wondering-play.ss",
+   "desc": "Europe: Wondering table, the ball in play: the table over both screens",
+   "rules": [
+    "POTD-2",
+    "POTD-3"
+   ],
+   "shots": {
+    "live": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "potd-jp-wondering",
+   "rom": "AZOJ",
+   "state": "the-pinball-of-the-dead/jp-wondering-play.ss",
+   "desc": "Japan: Wondering table, the ball in play: the table over both screens",
+   "rules": [
+    "POTD-2",
+    "POTD-3"
+   ],
+   "shots": {
+    "live": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-swapped",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-wondering-play.ss",
+   "desc": "swapped screens: the table's upper rows still on the top screen",
+   "rules": [
+    "POTD-5"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "shots": {
+    "lower": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-5",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-not-live",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-wondering-play.ss",
+   "desc": "pinball_live = 0: the game on one screen, the logo on the other",
+   "rules": [
+    "POTD-6"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "shots": {
+    "lower": 60
+   },
+   "checks": [
+    {
+     "rule": "POTD-6",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-6",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "lower",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-gameover-credits",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-gameover-credits.ss",
+   "desc": "after Game Over, Created by WOW Entertainment screen: one screen, logo on the second, no live table view",
+   "rules": [
+    "POTD-1",
+    "POTD-4"
+   ],
+   "shots": {
+    "credits": 20
+   },
+   "checks": [
+    {
+     "rule": "POTD-4",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-1",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "credits",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-gameover-title",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-gameover-title.ss",
+   "desc": "title screen after Game Over: full title logo on the top screen, extracted logo on the second, no live view",
+   "rules": [
+    "POTD-1"
+   ],
+   "shots": {
+    "title": 30
+   },
+   "checks": [
+    {
+     "rule": "POTD-1",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-1",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-movement-card",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-movement-card.ss",
+   "desc": "MOVEMENT table title card: one screen, logo on the second, no live table view",
+   "rules": [
+    "POTD-1",
+    "POTD-4"
+   ],
+   "shots": {
+    "card": 20
+   },
+   "checks": [
+    {
+     "rule": "POTD-4",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "POTD-1",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-us-ball-saved",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-ball-saved.ss",
+   "desc": "BALL SAVED banner on Movement table: full intact banner on top screen, lower table kept visible on bottom screen",
+   "rules": [
+    "POTD-3",
+    "POTD-4"
+   ],
+   "input": [
+    [
+     189,
+     "DOWN"
+    ],
+    [
+     193,
+     "-"
+    ],
+    [
+     205,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     296,
+     "START"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     374,
+     "RIGHT"
+    ],
+    [
+     377,
+     "RIGHT+LEFT"
+    ],
+    [
+     385,
+     "RIGHT"
+    ],
+    [
+     388,
+     "-"
+    ]
+   ],
+   "shots": {
+    "banner": 450,
+    "resumed": 595
+   },
+   "checks": [
+    {
+     "rule": "POTD-3",
+     "what": "lower table kept visible on second screen during BALL SAVED",
+     "type": "not_uniform",
+     "shot": "banner",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "POTD-4",
+     "what": "the second screen live again",
+     "type": "not_uniform",
+     "shot": "resumed",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "potd-logo-apde",
+   "kind": "logo",
+   "rom": "APDE",
+   "desc": "APDE logo extraction",
+   "rules": [
+    "GEN-1",
+    "POTD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "potd-logo-apdp",
+   "kind": "logo",
+   "rom": "APDP",
+   "desc": "APDP logo extraction",
+   "rules": [
+    "GEN-1",
+    "POTD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "potd-logo-azoj",
+   "kind": "logo",
+   "rom": "AZOJ",
+   "desc": "AZOJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "POTD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "potd-us-bonus",
+   "rom": "APDE",
+   "state": "the-pinball-of-the-dead/us-wondering-bonus.ss",
+   "desc": "a ball's end: BONUS, the tally, the fade and the next ball's skill shot keep the table on both screens",
+   "rules": [
+    "POTD-4"
+   ],
+   "shots": {
+    "bonus": 220,
+    "tally": 320,
+    "fade": 736,
+    "skill": 790
+   },
+   "checks": [
+    {
+     "rule": "POTD-4",
+     "what": "never the logo",
+     "type": "no_log",
+     "match": "live view off|table gone"
+    }
+   ]
+  }
+ ]
+}

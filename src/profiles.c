@@ -13054,6 +13054,67 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
 	},
 	{
+		/* The Pinball of the Dead (USA APDE, Japan AZOJ; Europe APDP in
+		 * variants[]): the three main tables (Wondering, Movement, Speculation;
+		 * 480 rows each) over both screens, live (tall.live.carry). BG0 (8bpp,
+		 * map 0xD800) streams into a 21-row ring at 0x06000000; BG1 (8bpp,
+		 * 256x512, map 0xE000) carries overhead rails and its VOFS is the full
+		 * view row + shake; BG2 holds top-right score (rows 0-15), bottom-left
+		 * balls left (rows 144-159) and banners; BG3 holds the skill-shot alley. */
+		.codes = { "APDE", "AZOJ" },
+		.title = "The Pinball of the Dead",
+		.logoOnly = true,
+		.tall = {
+			/* on a main table: 8bpp BG1 (0x9C82; boss rooms 4bpp 0x9C0A) and BG3 (0x1F01; credits/title/cards 0x1F08,
+			 * as the tables are after a boss: 0x0200103E tells them apart, 1 on a table, 0 on a card; BG1 4bpp 0x9C08: a ball's tally) */
+			.on = { { 0x0400000A, 0xFFFF, 0x9C82, 2, true, 0x9C08 }, { 0x0400000E, 0xFFFF, 0x1F01, 2, true, 0x1F08 }, { 0x0200103E, 0xFF, 1, 1 } },
+			.hudBg = 0x0C,
+			.rows = 478,
+			.hudRow = 144,
+			.onHold = 24, /* (BG1CNT 0x9C81 for 19 frames as the table fades out and in again for the next ball) */
+			.live = {
+				.nop = { 0x080056A6, 0x080056AC, 0x080056CE, 0x080056DC },
+				.oam = 0x030011A0, .view = 0x02000B56, .viewBg = 1,
+				.carry = {
+					.cam = 0x02000B56, /* (its picture shows BG1VOFS as the frame ends: the camera of a frame before, as the copies are placed) */
+					.shakeAt = 0x02002355, .shakeByte = true, .viewNoShake = true,
+					.ringLo = 0x0000, .ringHi = 0xE000,
+					.objLo = 0x13020, .objHi = 0x18000, /* (the zombies' and lamps' tiles, 0x181 and up: each copy's own poses) */
+					.layout = { 0x02002F50, 0x02000B68, 22, 32, 21, 0 }, /* (the ring's layout by view row: the head's lunge was drawn 8 rows off) */
+					.waitLo = 0x080002F8, .waitHi = 0x08000304, /* (its main loop's wait: a copy taken from a long frame showed the game's sprites) */
+					.ringBehind = true, /* (launching the ball its table shows a row behind its scroll: two bands where it met the copies) */
+					.refreshAfter = 30, /* (its head lunging, Movement's sliding box: left in a still copy's rows) */
+					.restore = { 0x0200A418, 0x840, 0x800, 21, 2, 60 }, /* (BG0's 21-row ring: the table's rows in the ROM) */
+					/* camera struct (cam Y, old Y, dy, ring head slot, last row) + BG0/BG1 VOFS shadows */
+					.vars = { { 0x02000B54, 24 }, { 0x02002352, 2 }, { 0x0200235A, 2 } },
+					.hofs = { 0x02002350, 0x02002358 },
+					.qCount = 0x0200677C, .qEntries = 0x0200A420,
+					.qStride = 16, .qDst = 4, .qSize = 12, .qSrc = 8, .qReload = 0x2000, /* (mid-play tile copies reach 0x1200) */
+					/* (the skill shot's picture, 0x2600 bytes into ring slots 6-10: copies starting again from the game's took it in,
+					 * the head's or the table's rows garbage for good below the picture) */
+					.qOverlay = true,
+					/* paused / Play Status (0x02002E99 == 1), a tutorial box or the skill shot (0x02000030 == 0; the game
+					 * keeps no table tiles behind the skill shot's alley), the fade to the next ball (BG1CNT 0x9C81): the table as it was,
+					 * the game's words on top (POTD-4) */
+					.plain = { { 0x02002E99, 0xFF, 1, 1 }, { 0x02000030, 0xFF, 0, 1 }, { 0x0400000A, 0xFFFF, 0x9C81, 2 } }, .pauseKeep = true,
+					/* (keepDim: a table fades in with the brightness down under its first tutorial box: not a message) */
+					.keepDim = true,
+					.hudAltOn = { 0x0400000A, 0xFFFF, 0x9C08, 2 }, .hudAltBg = 0x0E, /* (the tally's numbers on BG1, over the table as it was) */
+					/* its words' letters (BALL SAVED's, tiles 0x1B-0x5B) and the skill shot's crosshair (0x1B) on top; the ball
+					 * is 0x01, the flippers 0xBD and 0xFD, the zombies and lamps 0x181 and up (POTD-3) */
+					.banners = true, .bannerTiles = { 0x02, 0xBC }, .bannerAll = true,
+					/* tile streamer direction check (0x08001844): compare new_y (r4) vs old_y ([r1,#14])
+					 * instead of checking camera_dy < 0: ldrh r0,[r1,#14]; cmp r4,r0 */
+					.patch = { { 0x08001844, 0x89C8 }, { 0x08001848, 0x4284 }, { 0x08007CC8, 0x4770 },
+					           /* write BG0's 22-row map directly to VRAM 0x0600D800 instead of EWRAM 0x02002F50 + DMA */
+					           { 0x08001DCC, 0xD800 }, { 0x08001DCE, 0x0600 }, { 0x08001D8E, 0x46C0 }, { 0x08001D90, 0x46C0 } },
+				},
+			},
+		},
+		/* title logo: OBJ layer (layer 4) after skipping the intro with START */
+		.logo = { .steps = { { 0, 650 }, { K_START, 4 }, { 0, 120 } }, .layer = 4, .maxY = 160 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
@@ -16686,7 +16747,25 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* The Pinball of the Dead in Europe (APDP): same RAM as APDE/AZOJ, code
+ * shifted (+0xC90 in camera update, +0x30 in tile streamer), and a language
+ * select screen before the intro (English selected by default, A). */
+static void potd_eur(MapProfile* p) {
+	p->tall.live.nop[0] = 0x08006336, p->tall.live.nop[1] = 0x0800633C;
+	p->tall.live.nop[2] = 0x0800635E, p->tall.live.nop[3] = 0x0800636C;
+	p->tall.live.carry.patch[0].addr = 0x08001874;
+	p->tall.live.carry.patch[1].addr = 0x08001878;
+	p->tall.live.carry.patch[2].addr = 0x08008958;
+	p->tall.live.carry.patch[3].addr = 0x08001DFC;
+	p->tall.live.carry.patch[4].addr = 0x08001DFE;
+	p->tall.live.carry.patch[5].addr = 0x08001DBE;
+	p->tall.live.carry.patch[6].addr = 0x08001DC0;
+	static const MacroStep steps[] = { { 0, 120 }, { K_A, 4 }, { 0, 720 }, { K_START, 4 }, { 0, 120 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 static const Variant variants[] = {
+	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
 	/* Mario Pinball Land: Super Mario Ball in Europe and Japan; the same intro, palettes and sprites, so nothing to move */
