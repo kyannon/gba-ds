@@ -18,5 +18,6 @@ ROUNDS = {
 		("2026-12-07", "side build 5", 0),  # "all slots/cases are now working as expected"
 		("2026-12-07", "side build 5, every release", 3),  # B's count, Impact Marker Mode, the fade (062ee98f)
 		("2026-12-07", "side build 6, every release", 0),  # "all rules and checks pass on all regions"
+		("2026-12-07", "side builds 7 and 8, every release", 0),  # "now working as intended for all test across all regions"
 	],
 }
