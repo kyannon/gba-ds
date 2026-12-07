@@ -33,7 +33,7 @@
  * 5.5e8 to a radian a second, which is 4.58 counts to a degree a second (WWT-6) */
 #define WW_COUNTS_PER_DEG_S 4.577f
 #define WW_MAX_COUNTS 1000
-#define WW_VMAX_DEG_S 200.0f  /* the quickest the dial turns: what the cartridge's sample can carry (WWT-5) */
+#define WW_VMAX_DEG_S 200.0f  /* the quickest the game's angle turns: what the cartridge's sample can carry (WWT-6) */
 #define WW_MAX_DEG 180.0f
 #define WW_DISC_R 34.0f       /* the pink circle the console sits on: a tap within it turns the dial upright (WWT-5) */
 #define WW_TAP_MOVE 4.0f      /* a tap moves less than this many GBA pixels... */
@@ -66,6 +66,7 @@ static struct {
 	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!) */
 	bool touch;                /* Touch mode */
 	volatile bool down;        /* a finger is on the dial */
+	float gameAngle;           /* the angle the game has been given, -180..180 (it chases angle: WWT-6) */
 	float target;              /* where the finger has turned the dial to, in degrees, clockwise positive (no end stop) */
 	float lastDir;             /* the finger's direction from the wheel's centre at its last move (degrees) */
 	bool dirKnown;             /* lastDir is read (false while the finger is at the centre) */
@@ -276,17 +277,15 @@ static void ww_step(void) {
 	float prev = ww.angle, rate;
 	if (ww.touch) {
 		ww.tilt = 0;
-		/* the dial goes to where the finger turned it, held or let go (it stays where it's left), in a few frames
-		 * and no faster than the game can follow */
-		float gap = ww.target - ww.angle;
-		if (fabsf(gap) < 0.05f) ww.angle = ww.target;
-		else ww.angle += ww_clampf(gap * 0.35f, -WW_VMAX_DEG_S / WW_FPS, WW_VMAX_DEG_S / WW_FPS);
-		rate = (ww.angle - prev) * WW_FPS;
-		if (fabsf(ww.angle) > 360.0f && fabsf(ww.target) > 360.0f) {
-			/* (whole turns taken off both: the same picture, and the game was given the turn already) */
-			float k = copysignf(360.0f, ww.angle);
-			ww.angle -= k, ww.target -= k, prev -= k;
-		}
+		/* the dial is where the finger turned it, at once (WWT-5: no lag; it stops when the finger lifts) */
+		if (fabsf(ww.target) > 360.0f) ww.target -= copysignf(360.0f, ww.target); /* (whole turns: the same picture) */
+		ww.angle = ww.target;
+		/* the game's angle chases it the shorter way round, no faster than the cartridge's reading can carry
+		 * (WWT-6): after quick spins or a tap back to upright, at most half a turn behind */
+		float gap = remainderf(ww.angle - ww.gameAngle, 360.0f);
+		float step = ww_clampf(gap, -WW_VMAX_DEG_S / WW_FPS, WW_VMAX_DEG_S / WW_FPS);
+		ww.gameAngle = remainderf(ww.gameAngle + step, 360.0f);
+		rate = step * WW_FPS;
 	} else {
 		ww.angle = 0;
 		rate = ww_sensor_rate() * ww.scale / 100.0f;
@@ -299,7 +298,7 @@ static void ww_step(void) {
 	if (c || prev != ww.angle) {
 		static int logEvery = -1;
 		if (logEvery < 0) logEvery = getenv("GBADS_GYRO_LOG") != NULL;
-		if (logEvery) fprintf(stderr, "gyro: frame %llu %s counts %d angle %.2f\n", (unsigned long long) sec.frame, ww.touch ? "dial" : "sensor", c, ww.angle);
+		if (logEvery) fprintf(stderr, "gyro: frame %llu %s counts %d angle %.2f game %.2f\n", (unsigned long long) sec.frame, ww.touch ? "dial" : "sensor", c, ww.angle, ww.gameAngle);
 	}
 }
 
@@ -342,7 +341,7 @@ static float ww_rumble(float level) {
 
 /* the dial and the game's gyro back to rest (a state loaded, a mode switched) */
 static void ww_rest(void) {
-	ww.down = false, ww.target = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
+	ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
 	ww.rumOn = ww.rumOff = 0;
 	if (ww.dial) emu_set_gyro(&emu, 0);
 }
@@ -630,7 +629,7 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_wheel_stop();
 	ww.dial = lp && lp->gyroDial;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
-	ww.touch = false, ww.down = false, ww.target = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
+	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();
@@ -833,6 +832,7 @@ static bool ww_pointer(const Pointer* p) {
 				/* a tap on the pink circle: upright again, the shorter way round (WWT-5) */
 				float from = ww.target;
 				ww.target -= remainderf(ww.target, 360.0f);
+				ww.angle = ww.target; /* (at once, WWT-5; the game chases it, WWT-6) */
 				fprintf(stderr, "frame %llu: dial: tapped on the console: upright (%.1f -> %.1f degrees)\n", (unsigned long long) sec.frame, from, ww.target);
 			} else {
 				fprintf(stderr, "frame %llu: dial: let go at %.1f degrees (stays)\n", (unsigned long long) sec.frame, ww.target);

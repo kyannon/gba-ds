@@ -202,7 +202,7 @@
    "id": "wwt-us-dial",
    "rom": "RZWE",
    "state": "warioware-twisted/us-menu.ss",
-   "desc": "the dial is turned round the wheel: top of the white circle to its bottom (clockwise) is half a turn, the console upside down, and it stays there when let go; a quarter back counter-clockwise; five quarters on clockwise (no end stop) is upside down again; within the centre the dial holds",
+   "desc": "the dial is turned round the wheel: top of the white circle to its bottom (clockwise) is half a turn, the console upside down, and it stays there when let go; a quarter back counter-clockwise; five quarters on clockwise (no end stop) is upside down again; within the centre the dial holds; three quick turns in 12 frames stop the moment the finger lifts",
    "rules": [
     "WWT-5"
    ],
@@ -282,6 +282,62 @@
     [
      840,
      "LIFT"
+    ],
+    [
+     900,
+     "DRAG:0.5,0.72396"
+    ],
+    [
+     901,
+     "MOVE:0.66406,0.83333"
+    ],
+    [
+     902,
+     "MOVE:0.5,0.94271"
+    ],
+    [
+     903,
+     "MOVE:0.33594,0.83333"
+    ],
+    [
+     904,
+     "MOVE:0.5,0.72396"
+    ],
+    [
+     905,
+     "MOVE:0.66406,0.83333"
+    ],
+    [
+     906,
+     "MOVE:0.5,0.94271"
+    ],
+    [
+     907,
+     "MOVE:0.33594,0.83333"
+    ],
+    [
+     908,
+     "MOVE:0.5,0.72396"
+    ],
+    [
+     909,
+     "MOVE:0.66406,0.83333"
+    ],
+    [
+     910,
+     "MOVE:0.5,0.94271"
+    ],
+    [
+     911,
+     "MOVE:0.33594,0.83333"
+    ],
+    [
+     912,
+     "MOVE:0.5,0.72396"
+    ],
+    [
+     913,
+     "LIFT"
     ]
    ],
    "shots": {
@@ -290,7 +346,9 @@
     "stays": 390,
     "quarter": 510,
     "round": 770,
-    "centre": 880
+    "centre": 880,
+    "spun": 914,
+    "spun2": 990
    },
    "golden": [
     "flipped",
@@ -439,6 +497,31 @@
      "what": "no spring back",
      "type": "no_log",
      "match": "let go at 0\\.0 degrees"
+    },
+    {
+     "rule": "WWT-5",
+     "what": "many quick turns, then lift: it stops at once",
+     "type": "same",
+     "a": {
+      "shot": "spun",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "spun2",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
     }
    ],
    "config": {
@@ -449,7 +532,7 @@
    "id": "wwt-us-upright",
    "rom": "RZWE",
    "state": "warioware-twisted/us-menu.ss",
-   "desc": "a tap on the pink circle turns the dial upright again (from half a turn, back the shorter way); a tap on the white ring doesn't",
+   "desc": "a tap on the pink circle puts the dial upright at once (the game given the turn back after); a tap on the white ring doesn't",
    "rules": [
     "WWT-5"
    ],
@@ -463,23 +546,15 @@
      "DRAG:0.5,0.72396"
     ],
     [
-     160,
+     151,
      "MOVE:0.66406,0.83333"
     ],
     [
-     170,
+     152,
      "MOVE:0.5,0.94271"
     ],
     [
-     180,
-     "MOVE:0.66406,0.83333"
-    ],
-    [
-     190,
-     "MOVE:0.5,0.94271"
-    ],
-    [
-     280,
+     260,
      "LIFT"
     ],
     [
@@ -493,12 +568,38 @@
    ],
    "shots": {
     "rest": 140,
-    "flipped": 290,
+    "flipped": 153,
     "ring": 390,
-    "upright": 530
+    "upright": 403,
+    "later": 530
    },
    "golden": [],
    "checks": [
+    {
+     "rule": "WWT-5",
+     "what": "no lag: half a turn shown the frame after the finger's move",
+     "type": "differs",
+     "a": {
+      "shot": "rest",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "flipped",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
     {
      "rule": "WWT-5",
      "what": "a tap on the white ring keeps the turn",
@@ -526,38 +627,13 @@
     },
     {
      "rule": "WWT-5",
-     "what": "the turn was there",
-     "type": "differs",
-     "a": {
-      "shot": "rest",
-      "screen": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "b": {
-      "shot": "flipped",
-      "screen": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     }
-    },
-    {
-     "rule": "WWT-5",
      "what": "a tap on the pink circle: upright",
      "type": "log",
      "match": "tapped on the console: upright \\(1(79\\.[5-9]|80\\.[0-4]) -> (-?0\\.0|360\\.0) degrees\\)"
     },
     {
      "rule": "WWT-5",
-     "what": "upright looks as at the start",
+     "what": "upright at once",
      "type": "same",
      "a": {
       "shot": "rest",
@@ -579,10 +655,44 @@
        768
       ]
      }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "and stays upright",
+     "type": "same",
+     "a": {
+      "shot": "upright",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-6",
+     "what": "the game is given the turn back: its angle ends at 0",
+     "type": "log",
+     "match": "angle -?0\\.00 game -?0\\.00"
     }
    ],
    "config": {
     "audio_auto": 0
+   },
+   "env": {
+    "GBADS_GYRO_LOG": "1"
    }
   },
   {
