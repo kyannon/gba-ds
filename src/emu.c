@@ -47,7 +47,7 @@ static void quiet_log(struct mLogger* l, int cat, enum mLogLevel level, const ch
 }
 static struct mLogger quietLogger = { .log = quiet_log };
 
-#ifndef __wasi__ /* (the web build has no threads) */
+#if !defined(__wasi__) && !defined(_WIN32) /* (the web build has no threads; Windows, only the libretro core, has no fsync) */
 /* ------------------------------------------------- battery saves, async
  * When a game writes its save, mGBA flushes it from the emulation thread a
  * few frames later: futimens + msync + fsync. On Android's shared storage
@@ -748,7 +748,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		return false;
 	}
 	if (savePath) {
-#ifndef __wasi__
+#if !defined(__wasi__) && !defined(_WIN32)
 		struct VFile* vf = async_save_open(savePath);
 #else
 		struct VFile* vf = VFileOpen(savePath, O_CREAT | O_RDWR);

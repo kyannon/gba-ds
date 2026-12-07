@@ -979,6 +979,11 @@ typedef struct MapProfile {
 	 * capture). Set for every game whose rules file has Toggle `pages`
 	 * (GEN-14): what the toggle turns by hand. */
 	bool pages;
+	/* pages that start again at the first with each new subject (a room key's
+	 * change), the toggle on or off: Golden Sun's battle Status, whose first
+	 * page is the one choosing (GS-7, GS2-7). Without it they start again only
+	 * with the toggle on (GEN-14) and otherwise keep turning at their pace. */
+	bool pagesRestart;
 	/* composePages' pictures are views (the world map and the party screen):
 	 * the first shows, and stays, as it always did; the toggle (GEN-14) turns
 	 * to the next until the subject changes. Held: both come from the one

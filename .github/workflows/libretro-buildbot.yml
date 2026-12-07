@@ -1,0 +1,86 @@
+# The libretro buildbot's builds (.gitlab-ci.yml: `make -f Makefile.libretro`) on GitHub's
+# runners, so that a change which breaks one of its platforms shows here before the buildbot
+# fails: Linux x86_64 and arm64, Windows (MinGW-w64), macOS arm64 and Android arm64-v8a. Each
+# builds the core and checks that it exports retro_run. (module.yml runs the core's checks.)
+name: libretro buildbot
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'Makefile'
+      - 'Makefile.libretro'
+      - '.gitlab-ci.yml'
+      - 'VERSION'
+      - 'scripts/mgba-options.sh'
+      - 'third_party/mgba-patches/**'
+      - 'third_party/libretro/**'
+      - 'third_party/rzstd/**'
+      - '.github/workflows/libretro-buildbot.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'Makefile'
+      - 'Makefile.libretro'
+      - '.gitlab-ci.yml'
+      - 'VERSION'
+      - 'scripts/mgba-options.sh'
+      - 'third_party/mgba-patches/**'
+      - 'third_party/libretro/**'
+      - 'third_party/rzstd/**'
+      - '.github/workflows/libretro-buildbot.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            os: ubuntu-24.04
+            make: CC=gcc
+            core: gba_ds_libretro.so
+          - name: Linux arm64
+            os: ubuntu-24.04-arm
+            make: CC=gcc
+            core: gba_ds_libretro.so
+          # (the -posix compiler: winpthreads, as libretro's MXE toolchain has)
+          - name: Windows x86_64
+            os: ubuntu-24.04
+            apt: mingw-w64
+            make: platform=win64 CC=x86_64-w64-mingw32-gcc-posix
+            core: gba_ds_libretro.dll
+          - name: macOS arm64
+            os: macos-latest
+            make: platform=osx arch=arm CC=clang
+            core: gba_ds_libretro.dylib
+          - name: Android arm64-v8a
+            os: ubuntu-24.04
+            make: platform=android-arm64
+            core: gba_ds_libretro_android.so
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tools
+        if: matrix.apt
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ${{ matrix.apt }} > /dev/null
+
+      - name: Build
+        run: |
+          jobs=$(getconf _NPROCESSORS_ONLN)
+          make -f Makefile.libretro -j"$jobs" ${{ matrix.make }} NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-}" > build.log 2>&1 || { tail -n 60 build.log; exit 1; }
+          ls -l ${{ matrix.core }}
+
+      - name: Exports
+        run: |
+          case "${{ matrix.core }}" in
+          *.dll) x86_64-w64-mingw32-objdump -p ${{ matrix.core }} | grep -qw retro_run ;;
+          *.dylib) nm -gU ${{ matrix.core }} | grep -qw _retro_run ;;
+          *) nm -D --defined-only ${{ matrix.core }} | grep -qw retro_run ;;
+          esac || { echo "${{ matrix.core }} doesn't export retro_run"; exit 1; }

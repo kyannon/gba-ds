@@ -2180,13 +2180,13 @@ static void dbz2_map_prompts(uint32_t* out, int w, int h) {
 		for (int y = b[1]; y <= b[3] && y < h; ++y) {
 			for (int x = b[0]; x <= b[2] && x < w; ++x) {
 				uint32_t* c = &out[y * w + x];
-				bool near = false;
-				for (int dy = -2; dy <= 2 && !near; ++dy)
-					for (int dx = -2; dx <= 2 && !near; ++dx) {
+				bool nearby = false;
+				for (int dy = -2; dy <= 2 && !nearby; ++dy)
+					for (int dx = -2; dx <= 2 && !nearby; ++dx) {
 						int yy = y + dy - b[1], xx = x + dx - b[0];
-						near = yy >= 0 && yy < 26 && xx >= 0 && xx < 32 && mask[yy][xx] == 1;
+						nearby = yy >= 0 && yy < 26 && xx >= 0 && xx < 32 && mask[yy][xx] == 1;
 					}
-				if (mask[y - b[1]][x - b[0]] || (near && dbz2_black(*c))) *c = (*c & 0xFF000000) | DBZ2_FRAME_BG;
+				if (mask[y - b[1]][x - b[0]] || (nearby && dbz2_black(*c))) *c = (*c & 0xFF000000) | DBZ2_FRAME_BG;
 			}
 		}
 	}
@@ -4046,6 +4046,45 @@ static void gs_no_prompt_box(uint32_t* px, int w) {
 	}
 }
 
+/* The hand cursor, left out of the Status pictures (GS-1, GS-7, GS2-1):
+ * a 16x16 sprite by the walking Status's party row (at the member picked)
+ * or by the battle Status's name; told by its size and place, not its
+ * tile (the menus' tiles are handed out as they open) */
+#define GS_HAND_SHAPE (1u << 1) /* (shape 0, size 1: 16x16) */
+static const SpriteRule gsHandWalk = { -16, -16, 104, 40, 0, 1023, -1, 0, 0, GS_HAND_SHAPE };
+static const SpriteRule gsHandBattle = { -16, -16, 100, 40, 0, 1023, -1, 0, 0, GS_HAND_SHAPE };
+
+/* The battle's Status, open on the hidden copy at the party's first: a page
+ * per fighter (R), until the first comes round again (the left of the
+ * window, the figure at its right moving, as on the first page but for a
+ * few pixels), then turned so the one choosing (`first`, their place) is
+ * the first page (GS-7, GS2-7). `open`: whether the Status is still up. */
+static uint32_t gsPage[GS_PAGES][GBA_W * GBA_H];
+static const char* gs_battle_pages(Emu* s, bool (*open)(Emu*), int first, int max, int* nOut) {
+	static uint32_t tmp[GS_PAGES][GBA_W * GBA_H];
+	int n = 0;
+	for (; n < max; ++n) {
+		if (n) {
+			aw_run(s, K_R, 6);
+			aw_run(s, 0, 16);
+			if (!open(s)) return "the battle's Status closed";
+			int diff = 0;
+			for (int y = 0; y < GBA_H; ++y) {
+				for (int x = 0; x < 160; ++x) diff += (emu_pixel_n(s, y * GBA_W + x) & 0xFFFFFF) != (tmp[0][y * GBA_W + x] & 0xFFFFFF);
+			}
+			if (diff < 100) break;
+		} else {
+			aw_run(s, 0, 10);
+		}
+		if (emu_cancelled(s)) return "called off";
+		emu_fb_copy(s, tmp[n]);
+	}
+	if (first < 0 || first >= n) first = 0;
+	for (int k = 0; k < n; ++k) memcpy(gsPage[k], tmp[(first + k) % n], sizeof gsPage[k]);
+	*nOut = n;
+	return NULL;
+}
+
 /* Walking about (GS-1, GS2-1): back to it first (from the menu or one of its
  * screens, the Status too), then SELECT, LEFT to Status (the last icon), A,
  * and a page per party member into gsPage (RIGHT), until the first comes round
@@ -4053,10 +4092,9 @@ static void gs_no_prompt_box(uint32_t* px, int w) {
  * on the first page, but for a few pixels (once it didn't quite match, and the
  * pages ran on to the most there can be; another member's differs by
  * thousands). Golden Sun's and The Lost Age's, by their own tests; `hide`:
- * sprites left out once the Status is up (or NULL). */
-static uint32_t gsPage[GS_PAGES][GBA_W * GBA_H];
+ * the nHide sprite rules left out once the Status is up (or NULL). */
 static const char* gs_status_pages(Emu* s, bool (*walking)(Emu*), bool (*menu)(Emu*), bool (*status)(Emu*),
-                                   const SpriteRule* hide, int max, int* nOut) {
+                                   const SpriteRule* hide, int nHide, int max, int* nOut) {
 	for (int i = 0; i < 4 && !walking(s); ++i) {
 		aw_run(s, K_B, 8);
 		gs_wait(s, walking, 60);
@@ -4069,7 +4107,7 @@ static const char* gs_status_pages(Emu* s, bool (*walking)(Emu*), bool (*menu)(E
 	aw_run(s, 0, 16);
 	aw_run(s, K_A, 6);
 	if (!gs_wait(s, status, 60)) return "the Status didn't open";
-	if (hide) emu_hide_sprites(s, hide, 1);
+	if (hide) emu_hide_sprites(s, hide, nHide);
 	aw_run(s, 0, 20);
 	int n = 0;
 	for (; n < max; ++n) {
@@ -4088,10 +4126,15 @@ static const char* gs_status_pages(Emu* s, bool (*walking)(Emu*), bool (*menu)(E
 	return NULL;
 }
 
+static bool gs_battle_status(Emu* s) {
+	return emu_read8(s, GS_BMENU + GS_GER(s)) == 3;
+}
+
 static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut < GS_PAGES ? *nOut : GS_PAGES;
 	*nOut = 1;
 	*step = 300; /* 5 seconds a party member */
+	emu_hide_sprites(s, NULL, 0); /* (what the last picture left out) */
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	if (emu_read8(s, GS_INPUT) == 5) {
@@ -4107,17 +4150,19 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 		aw_run(s, K_A, 6);
 		for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
 		if (emu_read8(s, GS_BMENU + GS_GER(s)) != 3) return "the battle's Status didn't open";
+		emu_hide_sprites(s, &gsHandBattle, 1); /* (GS-7) */
 		aw_run(s, 0, 16);
-		for (int i = 0; i < who && i < 8; ++i) aw_run(s, K_R, 6), aw_run(s, 0, 16);
-		aw_run(s, 0, 10);
-		if (emu_cancelled(s)) return "called off";
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
-		gs_no_help(out[0], w);
-		*nOut = 1;
+		/* a page per fighter, the one choosing first (GS-7) */
+		const char* err = gs_battle_pages(s, gs_battle_status, who < 8 ? who : 0, max, nOut);
+		if (err) return err;
+		for (int k = 0; k < *nOut; ++k) {
+			for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+			gs_no_help(out[k], w);
+		}
 		return NULL;
 	}
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
-	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, NULL, max, nOut);
+	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, &gsHandWalk, 1, max, nOut); /* (GS-1) */
 	if (err) return err;
 	for (int k = 0; k < *nOut; ++k) {
 		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
@@ -4162,9 +4207,9 @@ static const Gs2Addr gs2Addr[] = {
 #define GS2_V_FORGET 0xF0000051 /* the title, or a battle not at the player's choice:
                                  * the pictures from before go (GS2-4, GS2-8) */
 /* Sprites left out of the pictures: the walking Status's scroll arrows (the
- * party row's right edge, up 264, down 268, bobbing), the battle Status's
- * hand (tile 20, by the name) */
-static const SpriteRule gs2Arrows = { 80, -16, 120, 40, 264, 271, -1 };
+ * party row's right edge, up 264, down 268, bobbing) and the hand (GS2-1),
+ * the battle Status's hand (tile 20, by the name) */
+static const SpriteRule gs2Walk[2] = { { 80, -16, 120, 40, 264, 271, -1 }, gsHandWalk };
 static const SpriteRule gs2Hand = { 0, -16, 100, 40, 20, 23, -1 };
 /* The windows' corner pixels, see-through in the game (the map or battle
  * behind shows there), black (GS2-1, GS2-7): the walking Status's three
@@ -4212,6 +4257,9 @@ static bool gs2_status(Emu* s) {
 	const Gs2Addr* a = gs2_addr(s);
 	return emu_read8(s, a->fmenu) == 1 && emu_read8(s, a->screen) == 1;
 }
+static bool gs2_battle_status(Emu* s) {
+	return emu_read8(s, gs2_addr(s)->bstat) == 1;
+}
 /* a battle's party menu, settled (a character's menu passes through it
  * on the way back to the one before) */
 static bool gs2_party_menu(Emu* s) {
@@ -4254,19 +4302,19 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		aw_run(s, K_A, 6);
 		for (int f = 0; f < 60 && emu_read8(s, a->bstat) != 1; ++f) emu_frame_blind(s, 0);
 		if (emu_read8(s, a->bstat) != 1) return "the battle's Status didn't open";
-		aw_run(s, 0, 16);
-		for (int i = 0; i < slot; ++i) aw_run(s, K_R, 6), aw_run(s, 0, 16);
 		emu_hide_sprites(s, &gs2Hand, 1); /* (GS2-7) */
-		aw_run(s, 0, 10);
-		if (emu_cancelled(s)) return "called off";
-		if (emu_read8(s, a->bstat) != 1) return "the battle's Status closed";
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[0][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
-		gs_no_help(out[0], w);
-		gs2_black_corners(out[0], w, false);
-		*nOut = 1;
+		aw_run(s, 0, 16);
+		/* a page per fighter, the one choosing first (GS2-7) */
+		const char* err = gs_battle_pages(s, gs2_battle_status, slot, max, nOut);
+		if (err) return err;
+		for (int k = 0; k < *nOut; ++k) {
+			for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+			gs_no_help(out[k], w);
+			gs2_black_corners(out[k], w, false);
+		}
 		return NULL;
 	}
-	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, &gs2Arrows, max, nOut); /* (GS2-1) */
+	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, gs2Walk, 2, max, nOut); /* (GS2-1) */
 	if (err) return err;
 	for (int k = 0; k < *nOut; ++k) {
 		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &gsPage[k][y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
@@ -6354,9 +6402,9 @@ static int mmbn4_unseen(const MmbnMap* m, int tx, int ty, int (*spots)[2], int n
 				/* (further onto the path where it goes on: its edge may not be walkable) */
 				int fx = px + (nx - px) * 6, fy = py + (ny - py) * 6;
 				if (fx >= 0 && fy >= 0 && fx < m->w && fy < m->h && m->px[(size_t) fy * m->w + fx] >> 24 == 0xFF) nx = fx, ny = fy;
-				bool near = false;
-				for (int k = 0; k < found && !near; ++k) near = abs(spots[k][0] - (nx + m->x0)) < 48 && abs(spots[k][1] - (ny + m->y0)) < 32;
-				if (!near) spots[found][0] = nx + m->x0, spots[found][1] = ny + m->y0, ++found;
+				bool nearby = false;
+				for (int k = 0; k < found && !nearby; ++k) nearby = abs(spots[k][0] - (nx + m->x0)) < 48 && abs(spots[k][1] - (ny + m->y0)) < 32;
+				if (!nearby) spots[found][0] = nx + m->x0, spots[found][1] = ny + m->y0, ++found;
 			}
 		}
 	return n ? found : any;
@@ -13289,6 +13337,7 @@ static const MapProfile profiles[] = {
 		.codes = { "AGSE", "AGSF", "AGSI" },
 		.title = "Golden Sun",
 		.composePages = gs_compose,
+		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST, /* (Map Animations off: the first member) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
@@ -13309,6 +13358,7 @@ static const MapProfile profiles[] = {
 		.codes = { "AGSS", "AGSJ" },
 		.title = "Golden Sun",
 		.composePages = gs_compose,
+		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W,
@@ -13326,6 +13376,7 @@ static const MapProfile profiles[] = {
 		.codes = { "AGFE" },
 		.title = "Golden Sun: The Lost Age",
 		.composePages = gs2_compose,
+		.pagesRestart = true, /* (the battle's one choosing first: GS2-7) */
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */

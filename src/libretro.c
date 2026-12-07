@@ -15,6 +15,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
 #pragma GCC diagnostic push
@@ -205,6 +208,14 @@ static void core_idle_picture(void) {
 	idleKind = second_idle_picture(&idlePx, &idleW, &idleH, &idleSub);
 }
 
+static int make_dir(const char* path) {
+#ifdef _WIN32
+	return _mkdir(path); /* (MinGW's mkdir takes no mode) */
+#else
+	return mkdir(path, 0755);
+#endif
+}
+
 /* The game's logo at load: its file in the module's folder's logos/ (made),
  * decoded if it's there, else asked for (logo.c extracts it from the ROM: at
  * once with emu_set_sync_work, else on its thread) unless this version
@@ -215,7 +226,7 @@ static void core_logo_start(void) {
 	logoPng[0] = 0;
 	logoGen = logo_generation();
 	if (!cfg.stateDir[0] || (size_t) snprintf(dir, sizeof(dir), "%s/logos", cfg.stateDir) >= sizeof(dir)) return;
-	if (mkdir(dir, 0755) && errno != EEXIST) {
+	if (make_dir(dir) && errno != EEXIST) {
 		core_log(RETRO_LOG_WARN, "GBA DS: can't make %s\n", dir);
 		return;
 	}
@@ -700,7 +711,7 @@ static void core_state_dir(void) {
 	    (!envCb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &base) || !base || !base[0]))
 		return;
 	if ((size_t) snprintf(stateDir, sizeof(stateDir), "%s/gba-ds", base) >= sizeof(stateDir)) stateDir[0] = 0;
-	else if (mkdir(stateDir, 0755) && errno != EEXIST) core_log(RETRO_LOG_WARN, "GBA DS: can't make %s\n", stateDir);
+	else if (make_dir(stateDir) && errno != EEXIST) core_log(RETRO_LOG_WARN, "GBA DS: can't make %s\n", stateDir);
 }
 
 /* the module's settings (docs/LIBRETRO.md, Settings): the test hook's, else

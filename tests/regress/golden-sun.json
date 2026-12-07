@@ -447,9 +447,9 @@
    "checks": [
     {
      "rule": "GS-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(2 frame"
     }
    ]
   },
@@ -462,14 +462,149 @@
     "GS-7"
    ],
    "shots": {
-    "start": 120
+    "start": 120,
+    "next": 420,
+    "again": 720
    },
    "checks": [
     {
      "rule": "GS-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(2 frame"
+    },
+    {
+     "rule": "GS-7",
+     "what": "the next fighter's page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.1
+    },
+    {
+     "rule": "GS-7",
+     "what": "back to the one choosing after another 5 (two in the party)",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
+  },
+  {
+   "id": "gs-us-battle-toggle-hold",
+   "rom": "AGSE",
+   "state": "golden-sun/us-battle-garet.ss",
+   "desc": "a battle, Garet choosing, the toggle on and auto-rotate off: Garet's page stays until HOME + A turns it",
+   "rules": [
+    "GEN-14",
+    "GS-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     500,
+     "HOME+A"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 120,
+    "held": 480,
+    "turned": 560
+   },
+   "checks": [
+    {
+     "rule": "GS-7",
+     "what": "the page stays without a press",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "held",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "GEN-14",
+     "what": "HOME + A turns to the next fighter",
+     "type": "differs",
+     "a": {
+      "shot": "held",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "turned",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.1
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the turn is logged",
+     "type": "log",
+     "match": "toggle: page 2 of"
     }
    ]
   },
@@ -487,9 +622,9 @@
    "checks": [
     {
      "rule": "GS-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(2 frame"
     }
    ]
   },
@@ -637,9 +772,9 @@
    "checks": [
     {
      "rule": "GS-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(2 frame"
     },
     {
      "rule": "GS-7",

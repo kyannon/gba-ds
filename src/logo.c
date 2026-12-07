@@ -18,9 +18,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/resource.h>
 #include <sys/stat.h>
+#ifndef _WIN32
+#include <sys/resource.h>
 #include <sys/syscall.h>
+#endif
 #include <unistd.h>
 
 #pragma GCC diagnostic push
@@ -673,7 +675,7 @@ static void* worker(void* arg) {
 	(void) arg;
 	trace_thread("gbads-logo");
 	/* background work: let the game (and its audio) have the CPU first */
-#ifndef __wasi__
+#if !defined(__wasi__) && !defined(_WIN32) && !defined(__APPLE__) /* (a thread of its own: Linux; macOS and Windows keep the default) */
 	setpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid), 19);
 #endif
 #if defined(__ANDROID__) && !defined(GBADS_LIBRETRO)
