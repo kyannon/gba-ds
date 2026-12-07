@@ -1797,6 +1797,116 @@
     "1": ["jp-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
     "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
    }
+  },
+  "godzilla-domination": {
+   "Godzilla - Domination! (USA)": {
+    "1": [
+     "us-title.ss",
+     "The title: the GODZILLA DOMINATION! logo with its ® on the other screen, at half strength on dark grey, without the cyan grid, Press Start or the Licensed by Nintendo line (GZD-1, GZD-2)"
+    ],
+    "2": [
+     "us-menu.ss",
+     "The main menu (Story Mode, VS Mode, Custom Mode, Options): the logo, idle (GZD-2)"
+    ],
+    "3": [
+     "us-splash.ss",
+     "The VS screen before Story Mode's first battle: the logo, idle; as the city fades in, the two health bars with GODZILLA and MEGALON and the timer at the top of the other screen, with the logo between them at first, then the whole city between the bars with the 1P and 2P tags where Godzilla and Megalon stand (GZD-2, GZD-3, GZD-7, GZD-8)"
+    ],
+    "4": [
+     "us-battle.ss",
+     "A Story Mode battle: both bars, names and the timer on the other screen, each where the game puts it; none of them on the game screen, whose top is now city. Between the bars, the whole city with 1P (red) and 2P (blue) where the two monsters stand; walk about: the tags follow. Fight: the bars go down and the timer counts (GZD-3, GZD-4, GZD-7, GZD-8)"
+    ],
+    "5": [
+     "us-battle-4.ss",
+     "A Custom Mode battle of four (Godzilla, King Ghidorah, Rodan, Mechagodzilla): all four bars, one in each corner of the other screen, the timer at the top, the city in the middle with the 1P, 2P, 3P and 4P tags where each monster stands (GZD-3, GZD-7, GZD-8). Wreck a building and within 10 seconds it shows wrecked"
+    ],
+    "6": [
+     "us-pause.ss",
+     "A state saved while paused: PAUSE on the game screen and, a known issue, the bars on both screens until the pause ends; the logo between the bars, not the city. START: the battle goes on, the bars on the other screen only, and the city comes within a second. Load slot 4 first, then this one: the bars on the other screen only (GZD-5)"
+    ],
+    "7": [
+     "us-winner.ss",
+     "WINNER!: the bars still on the other screen with the logo between them (a state loaded at a battle's end has no city: the copy's battle ends first), WINNER! on the game screen; then the battle results: the logo, idle (GZD-3, GZD-2, GZD-7)"
+    ],
+    "8": [
+     "us-defeat.ss",
+     "DEFEAT!: Godzilla's bar and 1P tag are gone (the game takes the bar off), Megalon's bar, 2P tag and the timer stay on the other screen; then GAME OVER (Continue / Quit): the logo, idle (GZD-3, GZD-2)"
+    ],
+    "9": [
+     "us-news.ss",
+     "Story Mode's news (the reporter): the logo, idle (GZD-2)"
+    ]
+   },
+   "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-language.ss",
+     "The language screen: the logo, idle (GZD-2, GZD-6)"
+    ],
+    "2": [
+     "eu-title.ss",
+     "The title: the same logo as the USA release's (GZD-1, GZD-6)"
+    ],
+    "3": [
+     "eu-battle.ss",
+     "A Story Mode battle: both bars at the top of the other screen, the city below them with the 1P and 2P tags, the game screen clear of the bars (GZD-3, GZD-6, GZD-7, GZD-8)"
+    ],
+    "4": [
+     "eu-battle-4.ss",
+     "Four monsters: all four bars in their corners, the city between them with all four tags (GZD-3, GZD-6, GZD-7, GZD-8)"
+    ],
+    "5": [
+     "eu-battle.ss",
+     "Press START: PAUSE on the game screen, the bars on the other screen only; START again: on (GZD-5, GZD-6)"
+    ],
+    "6": [
+     "eu-winner.ss",
+     "WINNER!, then the results: the bars with the logo between them (a state loaded at a battle's end), then the logo (GZD-2, GZD-3, GZD-7)"
+    ]
+   },
+   "Gojira - Kaijuu Dairantou Advance (Japan)": {
+    "1": [
+     "jp-title.ss",
+     "Japan's title: its own logo, ゴジラ 怪獣大乱闘 アドバンス on the silver star, without the grid or Press Start (GZD-1, GZD-6)"
+    ],
+    "2": [
+     "jp-rules.ss",
+     "The choice of rules before Story Mode: the logo, idle (GZD-2)"
+    ],
+    "3": [
+     "jp-splash.ss",
+     "The VS screen (Godzilla against Rodan), then the battle: the logo idle, then the bars with names in katakana and the taller logo between them, clear of the names (GZD-2, GZD-3, GZD-6)"
+    ],
+    "4": [
+     "jp-battle.ss",
+     "A Story Mode battle: both bars on the other screen, none on the game screen; the city between them with the 1P and 2P tags (GZD-3, GZD-4, GZD-7, GZD-8)"
+    ],
+    "5": [
+     "jp-battle-4.ss",
+     "Four monsters: all four bars in their corners, the city between them with all four tags; the red 1P over your monster on the game screen is the game's own (GZD-3, GZD-7, GZD-8)"
+    ],
+    "6": [
+     "jp-battle.ss",
+     "Press START: PAUSE on the game screen, the bars on the other screen only; START again: on (GZD-5)"
+    ],
+    "7": [
+     "jp-winner.ss",
+     "YOU WIN!, then the results: the bars with the logo between them (a state loaded at a battle's end), then the logo (GZD-2, GZD-3, GZD-7)"
+    ]
+   }
+  }
+,
+  "custom-robo-gx": {
+   "Custom Robo GX (Japan)": {
+    "1": ["jp-room.ss", "CRGX-2: the player's room (a scene with its menu): the logo at half strength on dark grey, the CUSTOM ROBO GX lettering with its cube, no PUSH START or copyright (CRGX-1)."],
+    "2": ["jp-town.ss", "CRGX-2: Makano City's map: the logo. Move about and go into places: still the logo."],
+    "3": ["jp-prebattle.ss", "CRGX-3, CRGX-4: the Ultimate Fort's pre-battle menu (No-Limit Battle Level 1): the logo. Choose Start (Down four times, A): the BATTLE! banner keeps the logo; from the cubes dropping into the arena, the other screen shows the game's Holosseum info for Basic Stage A, whole (its two title boxes, the arena from above in its stone frame, the description box), through the countdown and the fight, with YOU and ENEMY marking the robos once the HP bars are up (CRGX-8). Win or lose: the banner keeps it; the results bring the logo back."],
+    "4": ["jp-holo.ss", "CRGX-2, CRGX-3: the game's own Holosseum info open: the logo. A closes it; choose Start: the same arena picture as slot 3 in the battle."],
+    "5": ["jp-fight.ss", "CRGX-5: a fight loaded straight from a state, with no Holosseum info taken for it: the logo for the whole fight (expected). Wrong: any arena picture."],
+    "6": ["jp-owner-lounge-prebattle.ss", "CRGX-3, CRGX-4, CRGX-8 (your state): the story's pre-battle menu in the lounge: the logo. Start (Down four times, A): from the cubes dropping, Practice Stage's Holosseum info (green grid); once the HP bars are up, YOU and ENEMY in small letters on the map where the robos stand, moving as they move. Wrong: a marker on the wrong side of the arena, or markers on the cube drop's map before the HP bars."],
+    "7": ["jp-owner-practice-holo.ss", "CRGX-2, CRGX-3, CRGX-8 (your state): Holosseum info open: the logo. A, then Start: the same map, the robos marked."],
+    "8": ["jp-owner-practice-countdown.ss", "CRGX-5 (your state): the countdown loaded straight in: the logo for the whole fight (expected: no map was taken)."],
+    "9": ["jp-owner-town.ss", "CRGX-2 (your state): Makano City early in the story: the logo."]
+   }
   }
  }
 }
