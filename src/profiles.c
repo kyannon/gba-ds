@@ -13095,11 +13095,18 @@ static const MapProfile profiles[] = {
 		            { 98, 3, 44, 8, -1, { 0xCE21D6 } },              /* area name (animates), */
 		            { 99, 3, 1, 8, -1, { 0xE742EF } },               /* with the plate's */
 		            { 140, 3, 1, 8, -1, { 0xE742EF } },              /* inner bevel */
-		            { 192, 2, 35, 7, 2, { 0xFFFF73, 0xFFBD00 }, true } },      /* STATUS */
+		            { 192, 2, 35, 7, 2, { 0xFFFF73, 0xFFBD00 }, true },        /* STATUS */
+		            /* the R key pressed in (the Status page: light letter on the dark key; on the map,
+		             * the R is already gone by then and this finds nothing to do) (MZM-6) */
+		            { 232, 3, 5, 5, 1, { 0xFFBD00 }, true } },
 		/* left out of the capture: the purple scroll arrows (tiles 512-515),
 		 * the play-time clock (916-927) and the corner minimap's own markers
 		 * (priority 1, bottom right) */
-		.captureHide = { { -256, -128, 255, 159, 512, 515, 3 }, { -256, 130, 255, 159, 916, 927, 3 } },
+		.captureHide = { { -256, -128, 255, 159, 512, 515, 3 }, { -256, 130, 255, 159, 916, 927, 3 },
+		                 /* the Status's "more" arrow after an item's help text (tile 548, MZM-6) */
+		                 { 200, 136, 255, 159, 548, 548, 0 },
+		                 /* and its cursor on the item chosen, which pulses (tiles 697-701, then 1023: MZM-6) */
+		                 { -256, -128, 255, 159, 697, 701, 0 }, { -256, -128, 255, 159, 1023, 1023, 0 } },
 		/* the corner minimap and its A button are part of the bezel layers:
 		 * there the capture shows the map layer (and sprites) on their own */
 		.underRect = { { 160, 90, 231, 151 } }, .underLayers = 0x18,
@@ -13112,13 +13119,29 @@ static const MapProfile profiles[] = {
 		             { 97, 2, 46, 10, 3, { 0xAD18B5, 0xCE21D6, 0xE742EF }, { 0x212921, 0x314231, 0x637363 } },
 		             { 192, 2, 35, 7, 3, { 0xAD18B5, 0xCE21D6, 0xE742EF }, { 0x212921, 0x314231, 0x637363 } },
 		             { 2, 2, 8, 7, 4, { 0xFF7B00, 0xFFBD00, 0xFFFF73, 0xFFFFFF }, { 0x212921, 0x314231, 0x637363, 0x94A594 } },
-		             { 230, 2, 8, 7, 4, { 0xFF7B00, 0xFFBD00, 0xFFFF73, 0xFFFFFF }, { 0x212921, 0x314231, 0x637363, 0x94A594 } } },
+		             { 230, 2, 8, 7, 4, { 0xFF7B00, 0xFFBD00, 0xFFFF73, 0xFFFFFF }, { 0x212921, 0x314231, 0x637363, 0x94A594 } },
+		             /* the two arrow-shaped pieces beside the side plates, light above and dark below: dark
+		              * all over, as the rest of the top bar (MZM-2) */
+		             { 41, 0, 9, 8, 3, { 0xCEDECE, 0xFFFFFF, 0x94A594 }, { 0x314231, 0x637363, 0x637363 } },
+		             { 190, 0, 9, 8, 3, { 0xCEDECE, 0xFFFFFF, 0x94A594 }, { 0x314231, 0x637363, 0x637363 } } },
 		/* SELECT / CHANGE AREAS (when the map has more than one area):
 		 * covered by a raised piece of the bezel bar */
 		.tab = { .x0 = 101, .x1 = 136, .top = 146, .base = 152, .n0 = 89, .n1 = 150, .bottom = 159, .n = 9,
 		         .colors = { 0x000000, 0xFFFFFF, 0xCEDECE, 0xCEDECE, 0x94A594, 0x637363, 0x637363, 0x314231, 0x000000 } },
 		.mem = { { 0x03000C70, 0xFF, 0x05, 1 } },
 		.live = { { 0x03000C70, 0xFF, 0x04, 1 } },
+		/* pause page, 0x030016C8: 0 the map (and in play), 1 the Status, 0x0A Easy Sleep, 0x0B / 0x0C turning;
+		 * paused on one, the second screen shows the other (MZM-6) */
+		.pageA = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x00, 1 } },
+		.pageB = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x01, 1 } },
+		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
+		.room = { { 0x03000C70, 0xFF, 0, 1 }, { 0x030016C8, 0xFF, 0, 1 } },
+		/* the Status: without the item help text that types itself out along the bottom (BG0), and its top
+		 * bar's left plate and R key as the map's (MZM-6) */
+		.pageBHideLayers = 0x01, .pageBWait = 30,
+		.pageBFromMap = { { 0, 0, 47, 8 }, { 222, 1, 239, 8 } },
+		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MZM-7) */
+		.onPress = true, .keepView = true,
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 200, .layer = 1, .maxY = 104 },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
 		 * and the blinking 8x8 position marker, both drawn on top (priority 0) */
@@ -13164,6 +13187,10 @@ static const MapProfile profiles[] = {
 		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
 		.toB = { { K_R, 4 } }, .toA = { { K_L, 4 } },
 		.room = { { 0x030000CF, 0xFF, 0, 1 } },
+		/* the TARGET plate is drawn every other frame: always on the map (MF-8) */
+		.flicker = true,
+		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MF-7) */
+		.onPress = true, .keepView = true,
 		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125, .blackIsClear = true,
 		          .rev = 1 /* was saved with its black fill */ },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
