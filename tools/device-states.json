@@ -1732,6 +1732,72 @@
     "3": ["jp-title.ss", "The title: the logo, 牧場物語 with its ribbon and the \"for ガール\" badge (MFM-4, MFM-5)"]
    }
   },
+  "golden-sun": {
+   "Golden Sun (USA, Europe)": {
+    "1": ["us-field.ss", "Walking about, Isaac and Garet: the Status, Isaac then Garet every 5 s; no hand by the party figures (GS-1, GS-2)"],
+    "2": ["us-status.ss", "The Status open in the game: the same Status pages, no hand (GS-1)"],
+    "3": ["us-battle-party.ss", "A battle's party menu (Fight, Flee, Status): the battle Status, Isaac first, then Garet after 5 s, back to Isaac; no hand by the name, no 'Use the L & R buttons' line (GS-7)"],
+    "4": ["us-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then Isaac's. Press A to attack and let the turn play out: the logo, then at the next turn Isaac's page first again (GS-7, GS-8)"],
+    "5": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, Isaac first (GS-7)"],
+    "6": ["us-battle-first-turn.ss", "A battle's first turn, the party menu just up: Isaac's page first, pages turning (GS-7)"],
+    "7": ["us-battle-start.ss", "A battle starting (enemies appearing): the logo, then once you can choose, the battle Status pages (GS-8, GS-7)"],
+    "8": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back starting with Isaac, no hand (GS-1, GS-2)"],
+    "9": ["us-doorway-talk.ss", "Out of a house, then a conversation: the Status pages stay through the conversation (GS-3)"]
+   },
+   "Golden Sun (Germany)": {
+    "1": ["de-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["de-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status, Isaac then Garet, no hand (GS-7, GS-8)"]
+   },
+   "Golden Sun (France)": {
+    "1": ["fr-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["fr-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   },
+   "Golden Sun (Italy)": {
+    "1": ["it-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["it-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   },
+   "Golden Sun (Spain)": {
+    "1": ["es-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["es-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   },
+   "Ougon no Taiyou - Hirakareshi Fuuin (Japan)": {
+    "1": ["jp-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["jp-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   }
+  },
+  "golden-sun-2": {
+   "Golden Sun - The Lost Age (USA, Europe)": {
+    "1": ["us-field.ss", "Walking about, all eight in the party: the Status, eight pages (Felix's four, then Isaac's), 5 s each; no hand by the party figures, no green arrows (GS2-1, GS2-2)"],
+    "2": ["us-aerie.ss", "Top of Venus Lighthouse, Jenna alone: her one page, no hand (GS2-1)"],
+    "3": ["us-status.ss", "The Status open in the game (on Jenna): the Status pages from Felix, no hand (GS2-1)"],
+    "4": ["us-battle-party.ss", "A battle's party menu: the battle Status, Isaac first, then the other seven (the four in the back included), 5 s each, back to Isaac; no hand, no 'Use the L & R Buttons' line (GS2-7)"],
+    "5": ["us-battle-ivan.ss", "A battle, Ivan choosing: Ivan's page first, then Mia, then the others round to Garet (GS2-7)"],
+    "6": ["us-battle-jenna.ss", "A battle with Felix's party in front, Jenna choosing: Jenna's page first (GS2-7)"],
+    "7": ["us-battle-alone.ss", "A battle with Jenna alone (no Switch): her one battle Status page (GS2-7)"],
+    "8": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, the party's first first (GS2-7)"],
+    "9": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back from the first member, no hand (GS2-1, GS2-2)"]
+   },
+   "Golden Sun - Die Vergessene Epoche (Germany)": {
+    "1": ["de-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["de-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Golden Sun - L'Age Perdu (France)": {
+    "1": ["fr-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["fr-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Golden Sun - L'Era Perduta (Italy)": {
+    "1": ["it-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["it-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Golden Sun - La Edad Perdida (Spain)": {
+    "1": ["es-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["es-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Ougon no Taiyou - Ushinawareshi Toki (Japan)": {
+    "1": ["jp-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   }
+  },
   "godzilla-domination": {
    "Godzilla - Domination! (USA)": {
     "1": [
