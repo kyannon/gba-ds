@@ -621,7 +621,7 @@ static int layout_rows(const int* items, int n, int* row, int* side) {
 enum { PG_GAME, PG_DISPLAY, PG_SCREENS, PG_CONTROLS, PG_SPEED, PG_MAP };
 #define ICON_SYSTEM 100 /* a toolbox: Settings > System (not a page) */
 static int pages[N_PAGES][MENU_MAX_ITEMS], pageLen[N_PAGES], curPage;
-#define ROW_MAX 16 /* settings on a page */
+#define ROW_MAX 18 /* settings on a page */
 #define ROW_VIS 8  /* most shown at once: more scroll */
 static const char* rowKeys[N_PAGES][ROW_MAX]; /* a settings page's rows: the settings' keys, or "@name" for a button that opens something */
 static int rowN[N_PAGES];
@@ -3329,9 +3329,10 @@ static void ovl_close_all(void) {
  * (run loop, the GBA layout's branch): GBA DS's own screens keep B_A / B_B.
  * In games with a layout picker (profile `controls`), the SNES / four-button
  * layout decides the face buttons wherever it's in use. */
-enum { FB_RIGHT, FB_BOTTOM, FB_TOP, FB_LEFT, FB_FACES, FB_L = FB_FACES, FB_R, FB_UP, FB_DOWN, FB_PADLEFT, FB_PADRIGHT, FB_COUNT };
+/* (Start and Select last: fb_keys_in leaves them to build_keys, which knows the hotkey and the menu combo) */
+enum { FB_RIGHT, FB_BOTTOM, FB_TOP, FB_LEFT, FB_FACES, FB_L = FB_FACES, FB_R, FB_UP, FB_DOWN, FB_PADLEFT, FB_PADRIGHT, FB_START, FB_SELECT, FB_COUNT };
 enum { FG_A, FG_B, FG_L, FG_R, FG_UP, FG_DOWN, FG_LEFT, FG_RIGHT, FG_START, FG_SELECT, FG_TURBO_A, FG_TURBO_B, FG_NONE, FG_COUNT };
-static const char* const fbNames[FB_COUNT] = { "right", "bottom", "top", "left", "l", "r", "dpad_up", "dpad_down", "dpad_left", "dpad_right" };
+static const char* const fbNames[FB_COUNT] = { "right", "bottom", "top", "left", "l", "r", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "start", "select" };
 static const char* const fgNames[FG_COUNT] = { "a", "b", "l", "r", "up", "down", "left", "right", "start", "select", "turbo_a", "turbo_b", "none" };
 static const char* const fgLabels[FG_COUNT] = { "GBA A", "GBA B", "GBA L", "GBA R", "GBA Up", "GBA Down", "GBA Left", "GBA Right", "Start", "Select", "Turbo A", "Turbo B", "Nothing" };
 static int fbMap[FB_COUNT]; /* each face button's FG_ */
@@ -3343,6 +3344,7 @@ static void fb_default(void) {
 	fbMap[FB_BOTTOM] = cfg->abSwap ? FG_A : FG_B;
 	fbMap[FB_TOP] = fbMap[FB_LEFT] = FG_NONE;
 	fbMap[FB_L] = FG_L, fbMap[FB_R] = FG_R, fbMap[FB_UP] = FG_UP, fbMap[FB_DOWN] = FG_DOWN, fbMap[FB_PADLEFT] = FG_LEFT, fbMap[FB_PADRIGHT] = FG_RIGHT;
+	fbMap[FB_START] = FG_START, fbMap[FB_SELECT] = FG_SELECT;
 	fbSet = false;
 	for (int i = 0; i < FB_COUNT; ++i)
 		for (int j = 0; j < FG_COUNT && cfg->faceBtn[i][0]; ++j)
@@ -3391,17 +3393,21 @@ static void fb_load(void) {
 }
 
 /* the GBA keys the face buttons give the game (the GBA layout) */
-static uint32_t fb_keys_in(const bool* now, bool faces) {
+/* what button i (FB_*) gives the game while held */
+static uint32_t fb_key(int i) {
 	static const uint32_t key[FG_COUNT] = { K_A, K_B, K_L, K_R, K_UP, K_DOWN, K_LEFT, K_RIGHT, K_START, K_SELECT, K_A, K_B, 0 };
 	/* Turbo A / B (#55): the key goes down and up turbo_rate times a second (60 frames a second) */
 	int period = SDL_clamp(60 / SDL_max(1, cfg->turboRate), 2, 12);
 	bool turboOn = (sec.frame % (uint64_t) period) < (uint64_t) (period / 2);
+	return fbMap[i] != FG_TURBO_A && fbMap[i] != FG_TURBO_B ? key[fbMap[i]] : turboOn ? key[fbMap[i]] : 0;
+}
+static uint32_t fb_keys_in(const bool* now, bool faces) {
 	/* (ui.c puts the bottom button on B_A with ab_swap: by position again) */
-	int phys[FB_COUNT] = { cfg->abSwap ? B_B : B_A, cfg->abSwap ? B_A : B_B, B_X, B_Y, B_L, B_R, B_UP, B_DOWN, B_LEFT, B_RIGHT };
+	int phys[FB_COUNT] = { cfg->abSwap ? B_B : B_A, cfg->abSwap ? B_A : B_B, B_X, B_Y, B_L, B_R, B_UP, B_DOWN, B_LEFT, B_RIGHT, B_START, B_SELECT };
 	uint32_t keys = 0;
 	/* faces only, or the shoulders and the D-pad (only = false) */
-	for (int i = faces ? 0 : FB_FACES; i < (faces ? FB_FACES : FB_COUNT); ++i)
-		if (now[phys[i]] && !suppress[phys[i]] && (fbMap[i] != FG_TURBO_A && fbMap[i] != FG_TURBO_B ? true : turboOn)) keys |= key[fbMap[i]];
+	for (int i = faces ? 0 : FB_FACES; i < (faces ? FB_FACES : FB_START); ++i)
+		if (now[phys[i]] && !suppress[phys[i]]) keys |= fb_key(i);
 	return keys;
 }
 
@@ -5166,8 +5172,8 @@ static uint32_t build_keys(const bool* now, int modBtn, bool modIsGame, bool ffM
 		} else {
 			keys |= fb_keys_in(now, true); /* the player's choices (GEN-10), else ab_swap's */
 		}
-		if (HELD_IN(B_START) && modBtn != B_START && comboHold != B_START) keys |= K_START;
-		if (HELD_IN(B_SELECT) && modBtn != B_SELECT && comboHold != B_SELECT) keys |= K_SELECT;
+		if (HELD_IN(B_START) && modBtn != B_START && comboHold != B_START) keys |= fb_key(FB_START);
+		if (HELD_IN(B_SELECT) && modBtn != B_SELECT && comboHold != B_SELECT) keys |= fb_key(FB_SELECT);
 		if (snes) {
 			/* both shoulders are GBA L, panning the camera their own way */
 			if (HELD_IN(B_L)) keys |= K_L | KX_PAN_L;
@@ -6867,6 +6873,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_CONTROLS, "button_dpad_down");
 	ROW(PG_CONTROLS, "button_dpad_left");
 	ROW(PG_CONTROLS, "button_dpad_right");
+	ROW(PG_CONTROLS, "button_start");
+	ROW(PG_CONTROLS, "button_select");
 	ROW(PG_CONTROLS, "turbo_rate");
 	ROW(PG_CONTROLS, "rumble_strength");
 	ROW(PG_CONTROLS, "game_boy_player");

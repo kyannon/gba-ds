@@ -405,8 +405,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("brightness_top", brightTop)
 	INT("brightness_bottom", brightBottom)
 	if (!strncmp(key, "button_", 7)) {
-		static const char* const faces[10] = { "right", "bottom", "top", "left", "l", "r", "dpad_up", "dpad_down", "dpad_left", "dpad_right" };
-		for (int i = 0; i < 10; ++i) {
+		static const char* const faces[12] = { "right", "bottom", "top", "left", "l", "r", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "start", "select" };
+		for (int i = 0; i < 12; ++i) {
 			if (strcmp(key + 7, faces[i])) continue;
 			snprintf(c->faceBtn[i], sizeof(c->faceBtn[i]), "%s", val);
 			for (char* q = c->faceBtn[i]; *q; ++q) *q = (char) tolower((unsigned char) *q);
@@ -456,7 +456,7 @@ static const char* const perGameKeys[] = {
 	"map_interval", "logo_background", "custom_logos", "pinball_live", "toggle", "auto_rotate", "toggle_button", "rewind", "rewind_seconds",
 	"fast_forward", "ff_speed", "ff_mute", "cpu_boost", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
 	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_match", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
-	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
+	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "button_start", "button_select",
 };
 
 bool config_key_per_game(const char* key) {
@@ -725,6 +725,8 @@ static const Setting settingsTable[] = {
 	{ "button_dpad_down", "D-pad down", SF_STR, OFFB(faceBtn[7]), ARR(chFace), 0, 0, 0, NULL, "What D-pad down gives the game." },
 	{ "button_dpad_left", "D-pad left", SF_STR, OFFB(faceBtn[8]), ARR(chFace), 0, 0, 0, NULL, "What D-pad left gives the game." },
 	{ "button_dpad_right", "D-pad right", SF_STR, OFFB(faceBtn[9]), ARR(chFace), 0, 0, 0, NULL, "What D-pad right gives the game." },
+	{ "button_start", "Start button", SF_STR, OFFB(faceBtn[10]), ARR(chFace), 0, 0, 0, NULL, "What Start gives the game." },
+	{ "button_select", "Select button", SF_STR, OFFB(faceBtn[11]), ARR(chFace), 0, 0, 0, NULL, "What Select gives the game." },
 	{ "turbo_rate", "Turbo speed", SF_INT, OFFB(turboRate), ARR(chTurbo), 0, 0, 0, NULL, "How fast Turbo A and Turbo B press." },
 	{ "rumble_strength", "Rumble strength", SF_INT, OFFB(rumbleStrength), NULL, 0, 0, 100, 10, "%", "How hard the device's motor runs in games that rumble. Off at 0%." },
 	{ "game_boy_player", "Game Boy Player", SF_BOOL, OFFB(gbp), ARR(chOnOff), 0, 0, 0, NULL, "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game." },
@@ -766,7 +768,7 @@ const Setting* config_setting(const char* key) {
 
 /* what a face button gives the game with nothing chosen: ab_swap's layout */
 static const char* face_default(const Config* c, int i) {
-	static const char* const own[10] = { "a", "b", "none", "none", "l", "r", "up", "down", "left", "right" };
+	static const char* const own[12] = { "a", "b", "none", "none", "l", "r", "up", "down", "left", "right", "start", "select" };
 	return i == 0 ? (c->abSwap ? "b" : "a") : i == 1 ? (c->abSwap ? "a" : "b") : own[i];
 }
 

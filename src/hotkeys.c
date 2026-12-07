@@ -236,7 +236,6 @@ static void draw(int scr, const View_* v) {
 static bool btn_reaches_game(const Config* cfg, int b) {
 	int fb = -1; /* the Button layout row (button_right ... button_dpad_right) */
 	switch (b) {
-	case B_START: case B_SELECT: return true;
 	case B_A: fb = cfg->abSwap ? 1 : 0; break; /* (ui.c puts the bottom button on B_A with ab_swap) */
 	case B_B: fb = cfg->abSwap ? 0 : 1; break;
 	case B_X: fb = 2; break;
@@ -244,6 +243,8 @@ static bool btn_reaches_game(const Config* cfg, int b) {
 	case B_L: fb = 4; break;
 	case B_R: fb = 5; break;
 	case B_UP: case B_DOWN: case B_LEFT: case B_RIGHT: fb = 6 + b - B_UP; break;
+	case B_START: fb = 10; break;
+	case B_SELECT: fb = 11; break;
 	case B_LS_UP: case B_LS_DOWN: case B_LS_LEFT: case B_LS_RIGHT: return cfg->leftStickDpad;
 	default: return false; /* (L2, R2, L3, R3, the right stick) */
 	}

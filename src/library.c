@@ -2825,7 +2825,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	                "show_all_options", "#This device", "!banana", "!es", "!esde", "!ra", "!raproxy", "!rotation", "#Start over",
 	                "@setup", "!reset", "!delcfg" },
 	[GR_BUTTONS] = { "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_dpad_up", "button_dpad_down",
-	                 "button_dpad_left", "button_dpad_right" },
+	                 "button_dpad_left", "button_dpad_right", "button_start", "button_select" },
 	[GR_SAVES] = { "!states", "!statesdir", "!folders" },
 	[GR_BEZEL] = { "@inner", "@outer", "@bezelreset" },
 };
@@ -3056,8 +3056,9 @@ static int item_diff(const SetItem* it) {
 /* ---- Controls > Button layout, drawn as the device: the shoulders, the D-pad
  * and the four face buttons, each with what it gives the game (items 0-9:
  * right, bottom, top, left, L, R, D-pad up, down, left, right) */
-static const char* const btnPicName[10] = { "A", "B", "X", "Y", "L1", "R1", N_("Up"), N_("Down"), N_("Left"), N_("Right") };
-static void btn_pic_rects(int listY, int listH, int w, float u, SDL_Rect out[10], SDL_Rect* body) {
+#define BTN_PIC 12
+static const char* const btnPicName[BTN_PIC] = { "A", "B", "X", "Y", "L1", "R1", N_("Up"), N_("Down"), N_("Left"), N_("Right"), N_("Start"), N_("Select") };
+static void btn_pic_rects(int listY, int listH, int w, float u, SDL_Rect out[BTN_PIC], SDL_Rect* body) {
 	int top = listY + (int) (12 * u), h = listH - (int) (120 * u);
 	int s = SDL_min((int) (78 * u), h / 4), gap = s / 6;
 	int cyy = top + (int) (70 * u) + (h - (int) (70 * u)) / 2;
@@ -3077,6 +3078,10 @@ static void btn_pic_rects(int listY, int listH, int w, float u, SDL_Rect out[10]
 	out[7] = (SDL_Rect) { lx - s / 2, cyy + s / 2, s, s };
 	out[8] = (SDL_Rect) { lx - s / 2 - s, cyy - s / 2, s, s };
 	out[9] = (SDL_Rect) { lx + s / 2, cyy - s / 2, s, s };
+	/* Select and Start: two pills between the D-pad and the face buttons, low down */
+	int pw = (int) (92 * u), phh = (int) (34 * u), py = cyy + s;
+	out[11] = (SDL_Rect) { w / 2 - pw - (int) (8 * u), py, pw, phh };
+	out[10] = (SDL_Rect) { w / 2 + (int) (8 * u), py, pw, phh };
 }
 
 /* System's own rows: their label and value (the older panel's "Label: Value", split) */
@@ -3292,16 +3297,16 @@ static SDL_Rect set_back_hit; /* the help bar's "B Back", for a touch */
  * selected one's name, value and note in a panel under it */
 static void set_draw_buttons(const Config* cfg, int scr, const SetGeom* g, const SetItem* items, int n) {
 	float u = g->u;
-	SDL_Rect rc[10], body;
+	SDL_Rect rc[BTN_PIC], body;
 	btn_pic_rects(g->listY, g->listH, g->r.w, u, rc, &body);
 	ui_fill_round(scr, body, C_HEADER, (int) (40 * u));
 	ui_fill_round(scr, (SDL_Rect) { body.x + 3, body.y + 3, body.w - 6, body.h - 6 }, C_ROW, (int) (38 * u));
 	char val[64];
 	int vc = (int) (14 * u);
-	for (int i = 0; i < 10 && i < n; ++i) {
+	for (int i = 0; i < BTN_PIC && i < n; ++i) {
 		const SetItem* it = &items[i];
 		bool sel = i == setSel;
-		set_key(scr, rc[i], i >= 6 ? (int) (8 * u) : i >= 4 ? (int) (12 * u) : rc[i].w / 2, sel ? KEY_SEL : KEY_PLAIN);
+		set_key(scr, rc[i], i >= 10 ? rc[i].h / 2 : i >= 6 ? (int) (8 * u) : i >= 4 ? (int) (12 * u) : rc[i].w / 2, sel ? KEY_SEL : KEY_PLAIN);
 		ui_font_text(scr, TF_BOLD, rc[i].x + rc[i].w / 2, rc[i].y + rc[i].h / 2, i >= 6 ? (int) (13 * u) : (int) (20 * u), btnPicName[i], C_TEXT, 0);
 		config_setting_text(cfg, it->st, val, sizeof(val));
 		/* the value outside the button: above the top ones, below the bottom ones, beside the sides */
@@ -3484,7 +3489,7 @@ static void set_draw(const Config* cfg, int scr) {
 		if (nh) ui_font_wrap(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (10 * u), r.w - (int) (60 * u), (int) (15 * u), note, nc.r == C_GOLD.r && nc.g == C_GOLD.g ? C_GOLD : C_DIM);
 		y += r.h + g.gap;
 	}
-	if (n > k) {
+	if (n > k && setGroup != GR_BUTTONS) {
 		/* more rows than fit: a bar down the right edge */
 		int bx = g.r.w - g.side - (int) (5 * u), bw = SDL_max(2, (int) (5 * u));
 		ui_fill_round(scr, (SDL_Rect) { bx, g.listY, bw, g.listH }, (SDL_Color) { 60, 56, 84, 255 }, bw / 2);
@@ -3598,7 +3603,11 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 			page_action(cfg, it->id);
 		}
 		break;
-	case IT_SYS: settings_activate(cfg, it->sys); break;
+	case IT_SYS:
+		ui_set_backdrop(set_backdrop, cfg); /* (a row may open a screen of its own: the folder picker) */
+		settings_activate(cfg, it->sys);
+		ui_set_backdrop(NULL, NULL);
+		break;
 	}
 }
 
@@ -3658,9 +3667,9 @@ static bool set_input(Config* cfg, int ls) {
 		}
 		if (setGroup == GR_BUTTONS) {
 			/* the picture: a button selected, or (selected already) its value stepped */
-			SDL_Rect rc[10], body;
+			SDL_Rect rc[BTN_PIC], body;
 			btn_pic_rects(g.listY, g.listH, g.r.w, g.u, rc, &body);
-			for (int i = 0; i < 10 && i < n; ++i) {
+			for (int i = 0; i < BTN_PIC && i < n; ++i) {
 				if (!SDL_PointInRect(&q, &rc[i])) continue;
 				if (setSel == i) set_choose(cfg, &items[i], 1);
 				setSel = i;

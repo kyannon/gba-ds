@@ -324,6 +324,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 		}
 
 		ui_clear();
+		ui_draw_backdrop(); /* (the other screen: whatever opened the picker gives it) */
 		draw(ui_touch_screen(), v, title, showCount, autoLabel); /* (on the menu's screen only, as Settings is) */
 		ui_present();
 		SDL_Delay(15);
