@@ -3534,10 +3534,32 @@ static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
 		ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, tc, lwid, tr("Resume")), "Resume", C_TEXT, -1);
 		ui_font_wrap(scr, TF_BODY, px, top + tc + lgap, lwid, hc, line, C_TEXT); /* (the name's colour: which state it is, said here) */
 	}
+	/* Load from save state (or No states available): its lines close together, the block centred
+	 * top to bottom */
 	const char* lt = optAnyState ? tr("Load from save state") : tr("No states available");
-	int lc = (int) (19 * u), lwid = b.w - (int) (36 * u);
-	int lh = ui_font_wrap_height(TF_BOLD, lwid, lc, lt);
-	ui_font_wrap(scr, TF_BOLD, b.x + (int) (18 * u), b.y + (b.h - lh) / 2, lwid, lc, lt, optAnyState ? C_TEXT : C_DIM);
+	int lc = (int) (19 * u), lwid = b.w - (int) (36 * u), step = lc * 3 / 2;
+	char lines[4][96];
+	int nl = 0;
+	const char* w = lt;
+	while (*w && nl < 4) {
+		/* as many words as fit on the line (one at least) */
+		int len = 0, fit = 0;
+		while (w[len]) {
+			int e = len;
+			while (w[e] == ' ') ++e;
+			while (w[e] && w[e] != ' ') ++e;
+			char t[96];
+			snprintf(t, sizeof(t), "%.*s", e, w);
+			if (fit && ui_font_width(TF_BOLD, lc, t) > lwid) break;
+			fit = len = e;
+		}
+		snprintf(lines[nl++], sizeof(lines[0]), "%.*s", len, w);
+		w += len;
+		while (*w == ' ') ++w;
+	}
+	int y0 = b.y + b.h / 2 - (nl - 1) * step / 2;
+	for (int i = 0; i < nl; ++i)
+		ui_font_text_as_is(scr, TF_BOLD, b.x + (int) (18 * u), y0 + i * step, fit_cap(TF_BOLD, lc, lwid, lines[i]), lines[i], optAnyState ? C_TEXT : C_DIM, -1);
 }
 
 static void set_draw(const Config* cfg, int scr) {
