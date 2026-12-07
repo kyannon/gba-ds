@@ -198,6 +198,9 @@ typedef struct Config {
 } Config;
 
 void config_defaults(Config* c);
+/* the settings as they were before states/prefs.cfg (the defaults, gba-ds.cfg, the command line):
+ * Settings' "Default" layer in a game (main.c sets it) */
+extern Config configBase;
 
 /* ---- the settings the menus offer (docs/MENUS.md): the game list's Settings
  * (for all games) and, later, the pause menu (this game or all) show the same

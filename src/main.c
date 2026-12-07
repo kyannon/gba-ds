@@ -184,6 +184,7 @@ int main(int argc, char** argv) {
 		if (d) closedir(d);
 	}
 	mkdirs(cfg.stateDir);
+	configBase = cfg; /* (Settings' "Default" layer in a game) */
 	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg.stateDir);
 	/* (map_interval and show_fps were left to gba-ds.cfg until v1.5.4; the game list's Settings can change them now) */
 	config_load_file(&cfg, path);

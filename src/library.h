@@ -13,6 +13,23 @@ void library_bios_apply(const Config* cfg); /* emu_bios_path from gba_bios (issu
 bool library_run(Config* cfg, char* outPath, size_t outSize);
 /* The first-run language question (issue #92): whether this build asks it, and the screen itself,
  * shown until the player keeps a language (cfg->languageAsked false: a first install). */
+/* The pause menu's All settings (issue #112): the game list's tabbed Settings for
+ * the game being played. Each row's value comes from a layer (0 GBA DS's
+ * default, 1 all games, 2 this game); left / right step it for this game, Y keeps
+ * it for all games, X steps back a layer, A (or a tap) opens "Keep it for" with
+ * all three. game.c knows the layers and puts each change to use. */
+typedef struct {
+	const char* game;                                /* the game's name, for the scope line */
+	int (*layer)(const Setting* st);                 /* where the value in force comes from */
+	void (*value_at)(const Setting* st, int layer, char* out, size_t n); /* that layer's value ("" for none) */
+	void (*change)(const char* key, int dir);        /* stepped for this game */
+	void (*keep)(const char* key, int layer);        /* the value in force kept for that layer (0: back to the default) */
+	const char* (*disabled)(const char* key);        /* why a row can't be changed here, or NULL */
+	bool (*shown)(const char* key);                  /* false: a row this game can't use, left out */
+	void (*applied)(const char* key);                /* a change made another way (a colour, a folder): put it to use */
+	void (*backdrop)(void* arg);                     /* the other screens: the game, dimmed */
+} SettingsHost;
+void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0 Display, 1 Layout, 2 Controls, 3 Play */
 bool library_language_ask_built(void);
 void library_language_ask(Config* cfg);
 

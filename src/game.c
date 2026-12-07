@@ -2756,7 +2756,15 @@ static void page_add(int page, int item) {
 	pages[page][pageLen[page]++] = item;
 }
 
+static int settingsWant = -1; /* a settings tab asked for (set_page): the loop opens the tabbed Settings */
 static void set_page(int page) {
+	if (page > PG_GAME && page <= PG_MAP) {
+		/* the settings pages: the tabbed Settings (issue #112), opened by the loop */
+		static const int tabOf[] = { [PG_DISPLAY] = 0, [PG_SCREENS] = 1, [PG_CONTROLS] = 2, [PG_SPEED] = 3, [PG_MAP] = 1 };
+		settingsWant = tabOf[page];
+		page = PG_GAME;
+		if (curPage == PG_GAME && nMenuItems) return;
+	}
 	curPage = page;
 	nMenuItems = pageLen[page];
 	memcpy(menuItems, pages[page], sizeof(int) * nMenuItems);
@@ -6003,6 +6011,113 @@ static void row_reset(const char* key) {
 	snprintf(menuNote, sizeof(menuNote), tr("Same as all games again"));
 }
 
+/* ---- the pause menu's All settings (issue #112): library.c's tabbed Settings,
+ * for this game, with the layers here: 0 GBA DS's default (configBase), 1 all
+ * games (prefs.cfg), 2 this game (states/<game>.cfg) */
+static char prefsKeys[200][40];
+static int nPrefsKeys;
+static void prefs_keys_reload(void) {
+	char path[1100];
+	prefs_file(path, sizeof(path));
+	nPrefsKeys = config_kv_keys(path, 200, prefsKeys);
+}
+static bool all_has(const Setting* st) {
+	char lines[2][2][24];
+	int n = config_setting_lines(cfg, st, lines);
+	for (int i = 0; i < n; ++i)
+		for (int j = 0; j < nPrefsKeys; ++j)
+			if (!strcmp(prefsKeys[j], lines[i][0])) return true;
+	return false;
+}
+static int sh_layer(const Setting* st) {
+	return game_has(st) ? 2 : all_has(st) ? 1 : 0;
+}
+static void sh_value_at(const Setting* st, int layer, char* out, size_t n) {
+	out[0] = 0;
+	if (layer == 0) config_setting_text(&configBase, st, out, n);
+	else if (layer == 1 && all_has(st)) config_setting_text(&uniCfg, st, out, n);
+	else if (layer == 2 && game_has(st)) config_setting_text(cfg, st, out, n);
+}
+static void sh_change(const char* key, int dir) {
+	row_change(key, dir, !config_key_per_game(key)); /* (a setting no game has its own of: for all games) */
+}
+static void layer_remove(const char* path, const Setting* st) {
+	char lines[2][2][24];
+	const char* keys[2];
+	int n = config_setting_lines(cfg, st, lines);
+	for (int i = 0; i < n; ++i) keys[i] = lines[i][0];
+	config_kv_remove(path, n, keys);
+}
+/* the value in force kept for a layer: this game's own, all games' (this game's
+ * own goes), or back to the default (both go) */
+static void sh_keep(const char* key, int layer) {
+	const Setting* st = config_setting(key);
+	if (!st) return;
+	if (layer == 2 && !config_key_per_game(key)) layer = 1; /* (no game has its own of it) */
+	char path[1100];
+	prefs_file(path, sizeof(path));
+	if (layer == 2) {
+		if (!game_has(st)) write_setting(gp.settings, gameHeader, cfg, st);
+	} else if (layer == 1) {
+		config_setting_copy(&uniCfg, cfg, st);
+		write_setting(path, prefsHeader, &uniCfg, st);
+		if (game_has(st)) layer_remove(gp.settings, st);
+	} else {
+		if (game_has(st)) layer_remove(gp.settings, st);
+		if (all_has(st)) layer_remove(path, st);
+		config_setting_copy(&uniCfg, &configBase, st);
+		config_setting_copy(cfg, &configBase, st);
+		setting_applied(st);
+	}
+	game_keys_reload();
+	prefs_keys_reload();
+	char v[64];
+	config_setting_text(cfg, st, v, sizeof(v));
+	fprintf(stderr, "setting: %s = %s (kept for %s)\n", key, v, layer == 2 ? "this game" : layer == 1 ? "all games" : "the default");
+}
+static const char* sh_disabled(const char* key) {
+	return row_disabled(key);
+}
+/* rows this game can't use are left out (GEN-14's toggle, the pinball games' view, GTA's CPU, Game Boy rows) */
+static bool sh_shown(const char* key) {
+	if (!strcmp(key, "cpu_boost")) return cpuBoostSupported;
+	if (!strcmp(key, "pinball_live")) return tallSupported;
+	if (!strcmp(key, "@turning") || !strcmp(key, "toggle_button")) return toggle_supported();
+	if (!strncmp(key, "gb_", 3)) return emu_is_gb(&emu);
+	if (!strcmp(key, "custom_logos") || !strcmp(key, "@logofolder")) return !emu_is_gb(&emu);
+	return true;
+}
+/* a change library.c made itself (a colour, the logos' folder): all games' too, and put to use */
+static void sh_applied(const char* key) {
+	snprintf(uniCfg.borderColor, sizeof(uniCfg.borderColor), "%s", cfg->borderColor);
+	snprintf(uniCfg.bezelInner, sizeof(uniCfg.bezelInner), "%s", cfg->bezelInner);
+	snprintf(uniCfg.bezelOuter, sizeof(uniCfg.bezelOuter), "%s", cfg->bezelOuter);
+	snprintf(uniCfg.logoFolder, sizeof(uniCfg.logoFolder), "%s", cfg->logoFolder);
+	if (!strcmp(key, "border_color")) {
+		unsigned bc = (unsigned) strtoul(cfg->borderColor, NULL, 16);
+		borderColor = (SDL_Color) { (bc >> 16) & 0xFF, (bc >> 8) & 0xFF, bc & 0xFF, 255 };
+	} else if (!strcmp(key, "logo_folder")) {
+		logo_refresh();
+	} else {
+		overlayMode[0][0] = overlayMode[1][0] = 0; /* (the bezel made again in its colours) */
+		bezelKey[0][0] = bezelKey[1][0] = 0;
+	}
+}
+static void sh_backdrop(void* arg) {
+	(void) arg;
+	draw_game();
+	for (int s = 0; s < nScreens; ++s)
+		if (s != ui_touch_screen()) ui_dim(s, 170);
+}
+static void settings_open_in_game(int tab) {
+	static SettingsHost host;
+	host = (SettingsHost) { .game = gp.base[0] ? gp.base : "this game", .layer = sh_layer, .value_at = sh_value_at, .change = sh_change,
+		                    .keep = sh_keep, .disabled = sh_disabled, .shown = sh_shown, .applied = sh_applied, .backdrop = sh_backdrop };
+	game_keys_reload();
+	prefs_keys_reload();
+	settings_in_game(cfg, &host, tab);
+}
+
 /* Display > Game Boy palette / Dual-mode games: back to what the game started with, in the
  * layer they were changed in (a value this game's file got meanwhile goes away) */
 static void gb_keys_at_start(void) {
@@ -7528,6 +7643,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (done) break;
 
+		if (menuOpen && settingsWant >= 0) {
+			int t = settingsWant;
+			settingsWant = -1;
+			settings_open_in_game(t);
+			menuNote[0] = 0;
+		}
 		if (menuOpen && gbAskOpen) {
 			if (btn_pressed(B_UP) || btn_pressed(B_DOWN)) gbAskSel = !gbAskSel;
 			if (btn_pressed(B_A)) {

@@ -17,6 +17,8 @@ static const char* const hotkeyDefaults[HK_COUNT] = { "start", "b", "r", "l", "x
 const char* const holdNames[HOLD_COUNT] = { "rewind_button", "fast_forward_button" };
 static const char* const holdDefaults[HOLD_COUNT] = { "l2", "r2" };
 
+Config configBase;
+
 void config_defaults(Config* c) {
 	memset(c, 0, sizeof(*c));
 	strcpy(c->layout, "auto");

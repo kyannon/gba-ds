@@ -130,6 +130,21 @@ Six tabs (Game, Display, Screens, Controls, Speed, Map; L1 / R1 and taps); a pag
 The **This game / All games** pill sits at the right of the tab row's
 second line, always visible on the four settings tabs.
 
+## Issue #112: the tabbed Settings (work in progress, branch `issue-112`)
+
+The game list's Settings and the pause menu's settings are one screen
+(library.c `set_draw` / `set_input`): tabs Display, Layout, Controls, Play and
+(game list only) System, each with its basic rows and "More options (n)" for
+the rest. On the game list a change is for every game, and a row some games
+have their own value for says "n games differ". In a game (the pause menu's
+settings tabs open it: `settings_in_game`, game.c's `SettingsHost`) a change is
+for this game: left / right step it there, Y keeps the value for every game, X
+steps back a layer (this game's own, then all games'), A or a tap opens "Keep
+it for" with the three layers side by side (Default, All games, This game). A
+row shows a gold "This game" or blue "All games" label when its value isn't
+the default. Settings no game keeps its own of (`config_key_per_game`) change
+for all games. The layers and files are as above.
+
 ## What each issue becomes
 
 - **#53** the per-game file and the A / Y scope, above. Screen layout (scale,
