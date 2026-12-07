@@ -1,0 +1,2382 @@
+{
+ "game": "Mega Man Battle Network 6",
+ "rules": "docs/games/mmbn6.md",
+ "cases": [
+  {
+   "id": "mmbn6-us-title",
+   "rom": "BR5E",
+   "state": "mmbn6/us-title.ss",
+   "desc": "the title: the logo, nothing taken",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-1",
+     "what": "no status taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-1",
+     "what": "the logo alone (idle grey below it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "title"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-room",
+   "rom": "BR5E",
+   "state": "mmbn6/us-room.ss",
+   "desc": "Gregar, USA, Lan in his room (a GameShark save, a finished game): STATUS with START's box's ZENNY and BUGFRAGS parts",
+   "rules": [
+    "MMBN6-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "C6FF8C"
+      ],
+      [
+       424,
+       544,
+       "C6FF8C"
+      ],
+      [
+       576,
+       544,
+       "C6FF8C"
+      ],
+      [
+       920,
+       544,
+       "C6FF8C"
+      ],
+      [
+       192,
+       504,
+       "C6FF8C"
+      ],
+      [
+       712,
+       616,
+       "C6FF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-falzar-room",
+   "rom": "BR6E",
+   "state": "mmbn6/us-falzar-room.ss",
+   "desc": "Falzar, USA, Lan in his room early in a new game: STATUS in Falzar's orange",
+   "rules": [
+    "MMBN6-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "AD4229"
+      ],
+      [
+       512,
+       72,
+       "AD4229"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "F7EF8C"
+      ],
+      [
+       424,
+       544,
+       "F7EF8C"
+      ],
+      [
+       576,
+       544,
+       "F7EF8C"
+      ],
+      [
+       920,
+       544,
+       "F7EF8C"
+      ],
+      [
+       192,
+       504,
+       "F7EF8C"
+      ],
+      [
+       712,
+       616,
+       "F7EF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "E78C39"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "E78C39"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-eu-room",
+   "rom": "BR5P",
+   "state": "mmbn6/eu-room.ss",
+   "desc": "Gregar, Europe, Lan in his room early in a new game",
+   "rules": [
+    "MMBN6-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "C6FF8C"
+      ],
+      [
+       424,
+       544,
+       "C6FF8C"
+      ],
+      [
+       576,
+       544,
+       "C6FF8C"
+      ],
+      [
+       920,
+       544,
+       "C6FF8C"
+      ],
+      [
+       192,
+       504,
+       "C6FF8C"
+      ],
+      [
+       712,
+       616,
+       "C6FF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-eu-falzar-room",
+   "rom": "BR6P",
+   "state": "mmbn6/eu-falzar-room.ss",
+   "desc": "Falzar, Europe, Central Hall (a GameShark save, a finished game)",
+   "rules": [
+    "MMBN6-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "AD4229"
+      ],
+      [
+       512,
+       72,
+       "AD4229"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "F7EF8C"
+      ],
+      [
+       424,
+       544,
+       "F7EF8C"
+      ],
+      [
+       576,
+       544,
+       "F7EF8C"
+      ],
+      [
+       920,
+       544,
+       "F7EF8C"
+      ],
+      [
+       192,
+       504,
+       "F7EF8C"
+      ],
+      [
+       712,
+       616,
+       "F7EF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "E78C39"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "E78C39"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-jp-room",
+   "rom": "BR5J",
+   "state": "mmbn6/jp-room.ss",
+   "desc": "Gregar, Japan, Lan in his room early in a new game (BUGPIECE)",
+   "rules": [
+    "MMBN6-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "C6FF8C"
+      ],
+      [
+       424,
+       544,
+       "C6FF8C"
+      ],
+      [
+       576,
+       544,
+       "C6FF8C"
+      ],
+      [
+       920,
+       544,
+       "C6FF8C"
+      ],
+      [
+       192,
+       504,
+       "C6FF8C"
+      ],
+      [
+       712,
+       616,
+       "C6FF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-jp-falzar-room",
+   "rom": "BR6J",
+   "state": "mmbn6/jp-falzar-room.ss",
+   "desc": "Falzar, Japan, Lan in his room early in a new game",
+   "rules": [
+    "MMBN6-2"
+   ],
+   "shots": {
+    "status": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-2",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "AD4229"
+      ],
+      [
+       512,
+       72,
+       "AD4229"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "status",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "F7EF8C"
+      ],
+      [
+       424,
+       544,
+       "F7EF8C"
+      ],
+      [
+       576,
+       544,
+       "F7EF8C"
+      ],
+      [
+       920,
+       544,
+       "F7EF8C"
+      ],
+      [
+       192,
+       504,
+       "F7EF8C"
+      ],
+      [
+       712,
+       616,
+       "F7EF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "E78C39"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "E78C39"
+    },
+    {
+     "rule": "MMBN6-2",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "status",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-net-lanhp",
+   "rom": "BR5E",
+   "state": "mmbn6/us-net-lanhp.ss",
+   "desc": "Gregar, USA, MegaMan jacked in to Lan's homepage: its map (the homepage's floor is the backdrop, left out), his head; the game screen keeps its HP box",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0088 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-central1",
+   "rom": "BR5E",
+   "state": "mmbn6/us-central1.ss",
+   "desc": "Gregar, USA, Central Area 1 (reached by a warp from Lan's homepage, poked: the game's own warp to Central Area 1, so he arrives as by the link): its map, his head",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-falzar-central1",
+   "rom": "BR6E",
+   "state": "mmbn6/us-falzar-central1.ss",
+   "desc": "Falzar, USA, Central Area 1 (the game's own warp to it, poked from Lan's room in a new game: the story doesn't let him jack in yet)",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "AD4229"
+      ],
+      [
+       512,
+       72,
+       "AD4229"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-eu-central1",
+   "rom": "BR5P",
+   "state": "mmbn6/eu-central1.ss",
+   "desc": "Gregar, Europe, Central Area 1 (warp poked from Lan's room in a new game)",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-eu-falzar-central1",
+   "rom": "BR6P",
+   "state": "mmbn6/eu-falzar-central1.ss",
+   "desc": "Falzar, Europe, Central Area 1 (warp poked from Central Hall in the finished save)",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "AD4229"
+      ],
+      [
+       512,
+       72,
+       "AD4229"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-jp-central1",
+   "rom": "BR5J",
+   "state": "mmbn6/jp-central1.ss",
+   "desc": "Gregar, Japan, Central Area 1 (warp poked from Lan's room in a new game)",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-jp-falzar-central1",
+   "rom": "BR6J",
+   "state": "mmbn6/jp-falzar-central1.ss",
+   "desc": "Falzar, Japan, Central Area 1 (warp poked from Lan's room in a new game)",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "shots": {
+    "map": 150
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-6",
+     "what": "the map, not MegaMan's status",
+     "type": "not_pixels",
+     "shot": "map",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "AD4229"
+      ],
+      [
+       512,
+       72,
+       "AD4229"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-net-walk",
+   "rom": "BR5E",
+   "state": "mmbn6/us-central1.ss",
+   "desc": "Central Area 1's map as MegaMan walks across his platform at the area's bottom left: the map held at the area's edges, his head moving with him",
+   "rules": [
+    "MMBN6-6"
+   ],
+   "input": [
+    [
+     160,
+     "UP"
+    ],
+    [
+     280,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "walked": 300
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "his head moved with him (the map itself held at the area's edges)",
+     "type": "differs",
+     "frac": 0.003,
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       991,
+       703
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "walked",
+      "rect": [
+       32,
+       64,
+       991,
+       703
+      ],
+      "screen": "second"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-battle-custom",
+   "rom": "BR5E",
+   "state": "mmbn6/us-battle-custom.ss",
+   "desc": "Gregar, USA: a state loaded in a random battle's custom screen (Central Area 1; the step counter poked so one would start): the chip's description, the next chip's after RIGHT; OK, and the logo while fighting",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "shots": {
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "fighting: the logo (no status taken before it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "fighting"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      508,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on OK: the last description stays",
+     "type": "log",
+     "match": "R showed no description"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-falzar-battle-custom",
+   "rom": "BR6E",
+   "state": "mmbn6/us-falzar-battle-custom.ss",
+   "desc": "Falzar, USA: a random battle's custom screen (Central Area 1)",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "shots": {
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "fighting: the logo (no status taken before it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "fighting"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      508,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on OK: the last description stays",
+     "type": "log",
+     "match": "R showed no description"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-eu-battle-custom",
+   "rom": "BR5P",
+   "state": "mmbn6/eu-battle-custom.ss",
+   "desc": "Gregar, Europe: a random battle's custom screen",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "shots": {
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "fighting: the logo (no status taken before it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "fighting"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      508,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on OK: the last description stays",
+     "type": "log",
+     "match": "R showed no description"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-eu-falzar-battle-custom",
+   "rom": "BR6P",
+   "state": "mmbn6/eu-falzar-battle-custom.ss",
+   "desc": "Falzar, Europe: a random battle's custom screen, eight chips (the finished save's Custom+)",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "shots": {
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "fighting: the logo (no status taken before it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "fighting"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      508,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on OK: the last description stays",
+     "type": "log",
+     "match": "R showed no description"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-jp-battle-custom",
+   "rom": "BR5J",
+   "state": "mmbn6/jp-battle-custom.ss",
+   "desc": "Gregar, Japan: a random battle's custom screen",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "shots": {
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "fighting: the logo (no status taken before it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "fighting"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      508,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on OK: the last description stays",
+     "type": "log",
+     "match": "R showed no description"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-jp-falzar-battle-custom",
+   "rom": "BR6J",
+   "state": "mmbn6/jp-falzar-battle-custom.ss",
+   "desc": "Falzar, Japan: a random battle's custom screen",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "shots": {
+    "custom": 30,
+    "moved": 80,
+    "fighting": 240
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "fighting: the logo (no status taken before it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "fighting"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "nothing taken",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "black below it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      508,
+      991,
+      703
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box in the middle",
+     "type": "not_uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      300,
+      991,
+      460
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on another chip: its description",
+     "type": "differs",
+     "a": {
+      "shot": "custom",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the cursor on OK: the last description stays",
+     "type": "log",
+     "match": "R showed no description"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-into-battle",
+   "rom": "BR5E",
+   "state": "mmbn6/us-central1-primed.ss",
+   "desc": "Central Area 1 with the step counter poked near a check: walking, a random battle starts; MegaMan's status from before it, then the chip's description on the custom screen",
+   "rules": [
+    "MMBN6-4",
+    "MMBN6-7"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     125,
+     "DOWN"
+    ],
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     175,
+     "UP"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walking": 90,
+    "custom": 450
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-6",
+     "what": "walking on the net: the area's map",
+     "type": "log",
+     "match": "area 0090 mapped"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN6-7",
+     "what": "the box alone, centred: black above it",
+     "type": "uniform",
+     "shot": "custom",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      991,
+      260
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-scene",
+   "rom": "BR5E",
+   "state": "mmbn6/us-room.ss",
+   "desc": "the status taken, then a scene (the opening save's first conversation, loaded in): the last picture stays",
+   "rules": [
+    "MMBN6-3"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mmbn6/us-opening.ss"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "scene": 300
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-3",
+     "what": "the same picture in the scene",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "scene",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-pet-menu",
+   "rom": "BR5E",
+   "state": "mmbn6/us-room.ss",
+   "desc": "START's menu, then the STATUS screen, open in the game: the status stays as it was",
+   "rules": [
+    "MMBN6-3"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     130,
+     "DOWN"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     146,
+     "DOWN"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     162,
+     "DOWN"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "menu": 140,
+    "status": 300
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-3",
+     "what": "the same picture with START's menu open",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    },
+    {
+     "rule": "MMBN6-3",
+     "what": "the same picture with the STATUS screen open",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       768,
+       1024,
+       1536
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-game-over",
+   "rom": "BR5E",
+   "state": "mmbn6/us-room.ss",
+   "desc": "the status taken, then a battle where MegaMan's HP is 1 (poked, loaded in): the status in the battle, the logo on the game over screen",
+   "rules": [
+    "MMBN6-1",
+    "MMBN6-4"
+   ],
+   "input": [
+    [
+     120,
+     "LOAD:mmbn6/us-dying.ss"
+    ],
+    [
+     160,
+     "START"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "battle": 300,
+    "game_over": 900
+   },
+   "checks": [
+    {
+     "rule": "MMBN6-4",
+     "what": "MegaMan's status taken",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "the STATUS screen's title bar at its top",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       72,
+       "007B31"
+      ],
+      [
+       512,
+       72,
+       "007B31"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "START's box's ZENNY and BUGFRAGS parts side by side below it (their light outlines)",
+     "type": "pixels",
+     "shot": "battle",
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       544,
+       "C6FF8C"
+      ],
+      [
+       424,
+       544,
+       "C6FF8C"
+      ],
+      [
+       576,
+       544,
+       "C6FF8C"
+      ],
+      [
+       920,
+       544,
+       "C6FF8C"
+      ],
+      [
+       192,
+       504,
+       "C6FF8C"
+      ],
+      [
+       712,
+       616,
+       "C6FF8C"
+      ]
+     ]
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "no NAVIGATOR box: the screen's own green between",
+     "type": "uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      40,
+      448,
+      983,
+      495
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "no arrow to the next page at its right edge",
+     "type": "uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      956,
+      264,
+      991,
+      311
+     ],
+     "color": "08BD73"
+    },
+    {
+     "rule": "MMBN6-4",
+     "what": "the money printed in the ZENNY part",
+     "type": "not_uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      112,
+      532,
+      415,
+      591
+     ],
+     "color": "214A52"
+    },
+    {
+     "rule": "MMBN6-1",
+     "what": "the logo alone (idle grey below it)",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      48,
+      664,
+      975,
+      695
+     ],
+     "color": "303030",
+     "shot": "game_over"
+    }
+   ]
+  },
+  {
+   "id": "mmbn6-us-one-screen",
+   "rom": "BR5E",
+   "state": "mmbn6/us-room.ss",
+   "desc": "one screen: the game as it is (its golden: the game's picture alone)",
+   "rules": [
+    "MMBN6-5"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "room": 90
+   },
+   "checks": []
+  },
+  {
+   "id": "mmbn6-logo-br5e",
+   "kind": "logo",
+   "rom": "BR5E",
+   "desc": "the logo (USA, Cybeast Gregar)",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn6-logo-br6e",
+   "kind": "logo",
+   "rom": "BR6E",
+   "desc": "the logo (USA, Cybeast Falzar)",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn6-logo-br5p",
+   "kind": "logo",
+   "rom": "BR5P",
+   "desc": "the logo (Europe, Cybeast Gregar)",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn6-logo-br6p",
+   "kind": "logo",
+   "rom": "BR6P",
+   "desc": "the logo (Europe, Cybeast Falzar)",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn6-logo-br5j",
+   "kind": "logo",
+   "rom": "BR5J",
+   "desc": "the logo (Japan, Dennoujuu Gregar)",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "checks": []
+  },
+  {
+   "id": "mmbn6-logo-br6j",
+   "kind": "logo",
+   "rom": "BR6J",
+   "desc": "the logo (Japan, Dennoujuu Falzar)",
+   "rules": [
+    "MMBN6-1"
+   ],
+   "checks": []
+  }
+ ]
+}

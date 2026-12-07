@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 424 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 436 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1472,6 +1472,30 @@ game (
 	rom ( name "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console).gba" size 8388608 crc 12E7AB52 md5 C055AE4F347BF3DFE626979C06133057 sha1 07426328DBB4A3AEA763E75C8FFE6DE482FF69D0 serial "B4WE" )
 )
 game (
+	name "Mega Man - Battle Network 6 - Cybeast Falzar (USA)"
+	region "USA"
+	serial "BR6E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Falzar (USA).gba" size 8388608 crc DEE6F2A9 md5 1E8C774BA210D1C55113531C7360C737 sha1 0676ECD4D58A976AF3346CAEBB44B9B6489AD099 serial "BR6E" )
+)
+game (
+	name "Mega Man - Battle Network 6 - Cybeast Falzar (USA) (Virtual Console)"
+	region "USA"
+	serial "BR6E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Falzar (USA) (Virtual Console).gba" size 16777216 crc C2A21BE3 md5 CE943B2FC1539A9D069B6A6746616D66 sha1 C477367C5C9B81CBCA2F3BA0CF6A820D489A3B7E serial "BR6E" )
+)
+game (
+	name "Mega Man - Battle Network 6 - Cybeast Gregar (USA)"
+	region "USA"
+	serial "BR5E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Gregar (USA).gba" size 8388608 crc 79452182 md5 5ACC75848BB1FFD3D6D8705554EE333D sha1 89FE0BAC4FD3D2AB1D2CA35E87EF8B1294A84CD6 serial "BR5E" )
+)
+game (
+	name "Mega Man - Battle Network 6 - Cybeast Gregar (USA) (Virtual Console)"
+	region "USA"
+	serial "BR5E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Gregar (USA) (Virtual Console).gba" size 8388608 crc E7E546FE md5 65295E47FA2BC35407211C331D8F6B7C sha1 0A8DE8417B9939573DAA04F95CDECDEAAF58A79E serial "BR5E" )
+)
+game (
 	name "Megaman - Battle Network (Europe)"
 	region "Europe"
 	serial "AREP"
@@ -1536,6 +1560,30 @@ game (
 	region "Europe"
 	serial "B4WP"
 	rom ( name "Megaman - Battle Network 4 - Red Sun (Europe) (Virtual Console).gba" size 8388608 crc CB3BBF74 md5 5137FDF04021DC7817CB1BE34B590ADF sha1 36D83A1509D28B0C09365466CC1481C919D84CB0 serial "B4WP" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Falzar (Europe)"
+	region "Europe"
+	serial "BR6P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Falzar (Europe).gba" size 8388608 crc 13183967 md5 56D29CAD9E26F1D7465F803ED1D1426B sha1 1F3037B33878FC66B79B4E2DCF1BB83202FA1B90 serial "BR6P" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Falzar (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BR6P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Falzar (Europe) (Virtual Console).gba" size 16777216 crc 8104E85A md5 0C1A0844349B59FCA1DE85B1992ABDF5 sha1 E2DBEC1CB65065ED716FA9851237677EFE27AE1C serial "BR6P" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Gregar (Europe)"
+	region "Europe"
+	serial "BR5P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Gregar (Europe).gba" size 8388608 crc 25C29EFB md5 5383A0D8C214F3FA64E5D8F672F6C4AA sha1 4D2E441B1BCB8438C0BEF2AE61D937DE7D04AF02 serial "BR5P" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Gregar (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BR5P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Gregar (Europe) (Virtual Console).gba" size 8388608 crc BB62F987 md5 28587F7914842E2104C48DA646CA0FD8 sha1 7106DC0469898CB5768EC76C99029B24039D7605 serial "BR5P" )
 )
 game (
 	name "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)"
@@ -2077,6 +2125,30 @@ game (
 	region "Japan"
 	serial "B4WJ"
 	rom ( name "Rockman EXE 4 - Tournament Red Sun (Japan) (Rev 1) (Virtual Console).gba" size 8388608 crc BFE9AC96 md5 58EF389491AD50B30AC508319440F685 sha1 757C99DA12007977DF052BB26052429EB6285571 serial "B4WJ" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Falzar (Japan)"
+	region "Japan"
+	serial "BR6J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Falzar (Japan).gba" size 8388608 crc 2DFB603E md5 0E3ED3A6CC2F201897C58CB31D43A35F sha1 D1CE0ECC8E241A716274B9FB1B6EB07FB42DD166 serial "BR6J" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Falzar (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BR6J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Falzar (Japan) (Virtual Console).gba" size 16777216 crc 36C9DD6F md5 866719FA99283D111B0FF914A7685999 sha1 5BBE25423A3042209B16389E2D1EDDDA4A803DFD serial "BR6J" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Gregar (Japan)"
+	region "Japan"
+	serial "BR5J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan).gba" size 8388608 crc 6285918A md5 053CF73404DCC39BE7CBD77C8E833150 sha1 48472EFA4657DB47CD3B6D146D9FE9FE730C4439 serial "BR5J" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BR5J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console).gba" size 8388608 crc D0FDBEFB md5 DE2F2CA8F0D03A8A2E14258DAC2581FD sha1 678787C7D7CBEE119EB524211487FB5DCD01426B serial "BR5J" )
 )
 game (
 	name "SK8 - Tony Hawk's Pro Skater 2 (Japan)"
