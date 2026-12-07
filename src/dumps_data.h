@@ -373,6 +373,8 @@ static const KnownDump knownDumps[] = {
 	{ "BMXP", 0xf1d92e63, true, false, "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)" },
 	{ "BNCE", 0x3c247c14, true, false, "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)" },
 	{ "BNCJ", 0x9f16857d, true, false, "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)" },
+	{ "BP8E", 0xda4e1109, true, false, "Pac-Man Pinball Advance (USA)" },
+	{ "BP8P", 0x3e70bf4d, true, false, "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It)" },
 	{ "BPED", 0x34c9df89, true, false, "Pokemon - Smaragd-Edition (Germany)" },
 	{ "BPEE", 0x1f1c08fb, true, false, "Pokemon - Emerald Version (USA, Europe)" },
 	{ "BPEF", 0xa3fdccb1, true, false, "Pokemon - Version Emeraude (France)" },
