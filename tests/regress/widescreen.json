@@ -149,7 +149,8 @@
     "WS-3"
    ],
    "config": {
-    "scale": "stretch"
+    "scale": "stretch",
+    "map_scale": "integer"
    },
    "patch": "GBA DS Widescreen Test (16-9).ips",
    "shots": {
@@ -266,7 +267,8 @@
     "WS-3"
    ],
    "config": {
-    "scale": "stretch"
+    "scale": "stretch",
+    "map_scale": "integer"
    },
    "patch": "GBA DS Widescreen Test (4-3).ips",
    "shots": {

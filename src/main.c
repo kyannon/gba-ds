@@ -254,7 +254,7 @@ int main(int argc, char** argv) {
 	ui_language_changed(); /* (the fonts the language's script needs) */
 	ui_accent(cfg.accent);
 	ui_theme(cfg.lightTheme);
-	ui_brightness(cfg.brightTop, cfg.brightBottom);
+	ui_brightness(cfg.brightTop, config_bright_bottom(&cfg));
 	tMain = trace_since("main: language fonts, colours and brightness", tMain);
 	ra_init(&cfg); /* signs in to RetroAchievements in the background */
 	update_init(&cfg, exeDir, argc, argv);

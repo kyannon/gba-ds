@@ -1651,19 +1651,12 @@ static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, cons
 	ui_label(scr, cx, cy + two * 9 / 10, two, b, C_TEXT);
 }
 
-/* left of Settings: "Supported" (games with a second screen) or "All" (every GBA game) */
-static SDL_Rect games_button(int scr) {
+/* square button left of Settings: switches between list and grid (Supported / All
+ * is System's Games shown: issue #112) */
+static SDL_Rect view_button(int scr) {
 	SDL_Rect sb = settings_button(scr);
 	float px = ui_px(scr);
-	int w = px * 38;
-	return (SDL_Rect) { sb.x - px * 3 - w, sb.y, w, sb.h };
-}
-
-/* square button left of that: switches between list and grid */
-static SDL_Rect view_button(int scr) {
-	SDL_Rect gb = games_button(scr);
-	float px = ui_px(scr);
-	return (SDL_Rect) { gb.x - px * 3 - gb.h, gb.y, gb.h, gb.h };
+	return (SDL_Rect) { sb.x - px * 3 - sb.h, sb.y, sb.h, sb.h };
 }
 
 /* square button left of the list / grid one: the dark or light theme */
@@ -1695,12 +1688,6 @@ static void draw_theme_button(int scr) {
 	}
 }
 
-static void draw_games_button(const Config* cfg, int scr) {
-	SDL_Rect b = games_button(scr);
-	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 2, b.h, cfg->showAll ? tr("All") : tr("Supported"));
-}
 
 /* What the button does next: four squares (in the list: switch to two
  * columns), nine (in two columns: switch to three) or three lines (in three
@@ -1838,9 +1825,8 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		char dir[300];
 		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
 		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2, px * 5, dir, C_GOLD, 0);
-		/* (the games button reads "Supported" while only those are listed: draw_games_button) */
 		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 14, px * 4, "Only games with a map screen are listed.", C_DIM, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 22, px * 4, "Tap \"Supported\" to see every game.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 22, px * 4, "Settings > System > Games shown lists every game.", C_DIM, 0);
 	}
 	int done, total;
 	logo_progress(&done, &total);
@@ -1927,7 +1913,6 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
-	draw_games_button(cfg, scr);
 	ui_key(scr, sb, px * 3, KEY_PLAIN);
 	label_fit(scr, sb.x + sb.w / 2, sb.y + sb.h / 2, px * 5, sb.w - px * 4, sb.h, tr("Settings"));
 }
@@ -2118,6 +2103,15 @@ static bool shader_row_off(const Setting* st) {
 	return st && (!strcmp(st->key, "shader") || !strcmp(st->key, "lcd_strength") || !strcmp(st->key, "gb_shader")) && ui_upscaling();
 }
 
+/* why a Settings row can't be changed now, or NULL (greyed, its note says why) */
+static const char* set_row_off(const Config* cfg, const Setting* st) {
+	if (!st) return NULL;
+	if (shader_row_off(st)) return N_("Off while an upscaling filter is on");
+	if (!strcmp(st->key, "brightness_bottom") && cfg->brightMatch) return N_("Matched to the top screen: turn off Match screen brightness to set it on its own");
+	if (!strcmp(st->key, "toggle_button") && !cfg->toggle) return N_("Only when you turn the pages: set Turning pages to Let me turn them");
+	return NULL;
+}
+
 /* System's panel, its buttons (labels[i] on row i; sel == nRows is Back). */
 
 /* a page's helper text: beside Back (to its left, wrapped), the block centred on Back's height;
@@ -2155,9 +2149,15 @@ static bool setRescan; /* the games shown changed: list them again */
 /* the rows of a page: out[i] its setting, or NULL for a row that opens a screen
  * (ids[i] is "@map" or "@hotkeys") */
 
+static int setPreviewSel = -1; /* the game list's selection while Settings is open (the other screen's preview) */
+static void set_backdrop(void* arg) {
+	if (nScreens > 1) draw_preview((Config*) arg, ui_other_screen(), setPreviewSel);
+}
 static void page_action(Config* cfg, const char* id) {
+	ui_set_backdrop(set_backdrop, cfg); /* (the game's preview stays on the other screen) */
 	if (!strcmp(id, "@map")) mapper_run(cfg);
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg);
+	ui_set_backdrop(NULL, NULL);
 }
 
 /* the panel, as the older Settings has it */
@@ -2214,7 +2214,7 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "language")) i18n_set(cfg->language), ui_language_changed();
 	if (!strcmp(st->key, "theme")) ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
-	if (!strncmp(st->key, "brightness_", 11)) ui_brightness(cfg->brightTop, cfg->brightBottom);
+	if (!strncmp(st->key, "brightness_", 11)) ui_brightness(cfg->brightTop, config_bright_bottom(cfg));
 	if (!strcmp(st->key, "rumble_strength")) ui_rumble_pulse(cfg->rumbleStrength / 100.0f, 250); /* a buzz to feel it by */
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
 	if (!strcmp(st->key, "screen_match") || !strcmp(st->key, "screen_placement")) ui_layout_pictures();
@@ -2245,7 +2245,7 @@ static int reset_settings(Config* cfg) {
 	config_kv_remove(path, n, keys);
 	ui_accent(cfg->accent);
 	ui_theme(cfg->lightTheme);
-	ui_brightness(cfg->brightTop, cfg->brightBottom);
+	ui_brightness(cfg->brightTop, config_bright_bottom(cfg));
 	clocks_set(cfg->perfMax);
 	ui_layout_pictures();
 	setRescan = true;
@@ -2806,9 +2806,9 @@ static const int grIcon[GR_COUNT + 1] = { 1, 2, 5, 3, 4, GAME_ICON_SYSTEM, 3 };
 static const char* const grRows[GR_COUNT + 1][GR_MAX] = {
 	[GR_DISPLAY] = { "scale", "smooth", "shader", "color_correction", "|", "map_scale", "lcd_ghosting", "lcd_strength", "#Game Boy games",
 	                 "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader" },
-	[GR_LAYOUT] = { "single_layout", "single_size", "pad_cover", "swap", "overlays", "|", "screen_placement", "screen_match", "brightness_top",
-	                "brightness_bottom", "bezel_logo", "overlay_screens" },
-	[GR_DS] = { "map", "@turning", "logo_background", "|", "toggle", "auto_rotate", "toggle_button", "map_interval", "custom_logos" },
+	[GR_LAYOUT] = { "single_layout", "single_size", "pad_cover", "swap", "overlays", "|", "screen_placement", "screen_match", "brightness_match",
+	                "brightness_top", "brightness_bottom", "bezel_logo", "overlay_screens" },
+	[GR_DS] = { "map", "@turning", "logo_background", "|", "toggle_button", "map_interval", "custom_logos" },
 	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance" },
@@ -2858,7 +2858,7 @@ static bool screens_differ(void) {
 static bool set_hidden(const char* id) {
 	bool one = nScreens < 2;
 	if (!strcmp(id, "single_layout") || !strcmp(id, "single_size") || !strcmp(id, "pad_cover")) return !one;
-	if (!strcmp(id, "swap") || !strcmp(id, "screen_placement") || !strcmp(id, "brightness_bottom")) return one;
+	if (!strcmp(id, "swap") || !strcmp(id, "screen_placement") || !strcmp(id, "brightness_bottom") || !strcmp(id, "brightness_match")) return one;
 	if (!strcmp(id, "screen_match")) return !screens_differ();
 	if (!strcmp(id, "performance")) return !clocks_available();
 #ifdef __wasi__
@@ -2883,10 +2883,12 @@ static const char* set_label(const char* key, const char* label) {
 }
 
 /* Turning pages: the toggle's two presets (as first-time setup offers them), or Custom */
+/* (Turn on their own: no turning by hand, the pages on their timer;
+ * Let me turn them: by hand, no timer) */
 static int turning_preset(const Config* cfg) {
-	if (cfg->autoRotate) return 0;
-	if (cfg->toggle) return 1;
-	return -1; /* (neither: the pages stay put and can't be turned) */
+	if (!cfg->toggle && cfg->autoRotate) return 0;
+	if (cfg->toggle && !cfg->autoRotate) return 1;
+	return -1;
 }
 static const char* turning_text(const Config* cfg) {
 	int p = turning_preset(cfg);
@@ -2894,7 +2896,7 @@ static const char* turning_text(const Config* cfg) {
 }
 static void turning_step(Config* cfg) {
 	int p = turning_preset(cfg) == 0 ? 1 : 0;
-	cfg->toggle = true;
+	cfg->toggle = p == 1;
 	cfg->autoRotate = p == 0;
 	setting_changed(cfg, config_setting("toggle"));
 	setting_changed(cfg, config_setting("auto_rotate"));
@@ -3086,7 +3088,8 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 	if (it->type != IT_SET) return NULL;
 	bool fGrey = false;
 	const char* f = !strcmp(it->st->key, "smooth") ? ui_filter_note(cfg->filter, &fGrey) : NULL;
-	return f ? f : shader_row_off(it->st) ? N_("Off while an upscaling filter is on") : it->st->note;
+	const char* off = set_row_off(cfg, it->st);
+	return f ? f : off ? off : it->st->note;
 }
 
 /* rows from the top one (setTop) that fit, the selected one with its note */
@@ -3222,8 +3225,9 @@ static void set_draw(const Config* cfg, int scr) {
 		if (it->type == IT_SET) {
 			label = set_label(it->st->key, it->st->label);
 			config_setting_text(cfg, it->st, val, sizeof(val));
-			dim = shader_row_off(it->st);
-			if (dim && strcmp(it->st->key, "lcd_strength")) snprintf(val, sizeof(val), "%s", tr("Off"));
+			dim = set_row_off(cfg, it->st) != NULL;
+			if (dim && shader_row_off(it->st) && strcmp(it->st->key, "lcd_strength")) snprintf(val, sizeof(val), "%s", tr("Off"));
+			if (dim && !strcmp(it->st->key, "brightness_bottom")) snprintf(val, sizeof(val), "%d%%", cfg->brightTop); /* (matched: the top's) */
 			if (it->st->field == SF_BOOL && it->st->nChoices == 2 && it->st->choices == config_setting("show_fps")->choices) {
 				sw = true;
 				swOn = config_setting_index(cfg, it->st) == 1;
@@ -3292,7 +3296,7 @@ static void set_draw(const Config* cfg, int scr) {
 }
 
 static void set_open(Config* cfg) {
-	setGroup = GR_DISPLAY, setSel = 0, setTop = 0;
+	setGroup = GR_SYSTEM, setSel = 0, setTop = 0;
 	memset(grOpen, 0, sizeof(grOpen));
 	settings_rows(cfg);
 	confirmRow = -1;
@@ -3308,7 +3312,7 @@ static void set_group(Config* cfg, int g) {
 static void set_choose(Config* cfg, SetItem* it, int d) {
 	switch (it->type) {
 	case IT_SET:
-		if (!shader_row_off(it->st) && config_setting_step(cfg, it->st, d)) setting_changed(cfg, it->st);
+		if (!set_row_off(cfg, it->st) && config_setting_step(cfg, it->st, d)) setting_changed(cfg, it->st);
 		break;
 	case IT_TURN: turning_step(cfg); break;
 	case IT_MORE:
@@ -4210,6 +4214,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 #endif
 		if (settingsOpen) {
+			setPreviewSel = sel;
 			if (settings_poll(cfg)) {
 				/* a new ROM folder: list it */
 				free_thumbs();
@@ -4295,22 +4300,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		while (ui_next_pointer(&p)) {
 			if (p.screen != ls) continue;
 			if (p.kind == 1) {
-				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls);
+				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls);
 				SDL_Point pt = { p.x, p.y };
-				if (SDL_PointInRect(&pt, &gb)) {
-					/* Supported / All: kept for all games (show_all), the list made again */
-					cfg->showAll = !cfg->showAll;
-					setting_changed(cfg, config_setting("show_all"));
-					setRescan = false;
-					free_thumbs();
-					free_tiles();
-					scan(cfg);
-					thumbFor = -2;
-					sel = nGames ? 0 : -1;
-					scroll = 0;
-					pressed = false;
-					break;
-				}
 				if (SDL_PointInRect(&pt, &tb)) {
 					toggle_theme(cfg);
 					pressed = false;

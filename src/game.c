@@ -643,6 +643,19 @@ static bool suppress[B_COUNT];
 static int hkMod = B_HOME;
 static int hkBtn[HK_COUNT];
 static int hkHold[HOLD_COUNT]; /* the buttons held to rewind / fast-forward, or -1 (issue #88) */
+static bool hkAlone[HK_COUNT]; /* the action's button does it alone, without the hotkey button (issue #112) */
+/* an action's button pressed this frame; a D-pad direction only when the
+ * left stick (as the D-pad) isn't what gave it: the stick has hotkeys of its own */
+static bool hk_pressed(int b) {
+	if (b < 0 || !btn_pressed(b)) return false;
+	return !(b >= B_UP && b <= B_RIGHT && btnNow[B_LS_UP + b - B_UP]);
+}
+static bool hk_alone_btn(int b) {
+	for (int i = 0; i < HK_COUNT; ++i) {
+		if (b >= 0 && hkAlone[i] && hkBtn[i] == b) return true;
+	}
+	return false;
+}
 static bool hk_is_action(int b) {
 	for (int i = 0; i < HK_COUNT; ++i) {
 		if (b >= 0 && hkBtn[i] == b) return true;
@@ -2315,7 +2328,7 @@ static SDL_Rect bar_cell_g(int i) {
  * the game: then the game's picture. */
 static SDL_Rect bar_pic_full(int s) {
 	bool gameHere = nScreens == 1 || s == game_screen() || !((sec.mc || sec.logoOnly) && cfg->map);
-	return ui_image_rect(s, GBA_W, GBA_H, gameHere ? cfg->scale : cfg->mapScale);
+	return ui_image_rect(s, GBA_W, GBA_H, gameHere ? cfg->scale : config_map_scale(cfg));
 }
 static SDL_Rect bar_to_screen(int s, SDL_Rect g) {
 	SDL_Rect p = bar_pic_full(s);
@@ -3470,6 +3483,7 @@ static const char* row_disabled(const char* key) {
 	if (!strcmp(key, "pad_cover") && nViews == 2) return N_("Only for a single display: this device has two");
 	if (!strcmp(key, "single_size") && !strcmp(cfg->singleLayout, "off")) return N_("Choose how to show both screens first");
 	if ((!strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !cfg->toggle) return N_("Turn on the contextual toggle first");
+	if (!strcmp(key, "brightness_bottom") && cfg->brightMatch) return N_("Matched to the top screen: turn off Match screen brightness to set it on its own");
 	if (!strcmp(key, "ff_mute") && !cfg->fastForward) return N_("Turn on fast forward first");
 	return NULL;
 }
@@ -4603,7 +4617,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 
 	text_add(t, "\n== Settings\n");
 	text_add(t, "layout %s, swap %d, scale %s, map_scale %s, shader %s, color_correction %d, lcd_ghosting %d, smooth %d, overlays %d (screens %d, logo %d, %s / %s), border_color %s\n", cfg->layout,
-	         cfg->swap, cfg->scale, cfg->mapScale, shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->filter, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
+	         cfg->swap, cfg->scale, config_map_scale(cfg), shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->filter, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
 	text_add(t, "map %d, map_interval %d, pinball_live %d, toggle %d, auto_rotate %d, toggle_button %s\n", cfg->map, cfg->mapInterval, cfg->tallLive,
 	         cfg->toggle, cfg->autoRotate, cfg->toggleButton);
 	text_add(t, "rumble_strength %d, game_boy_player %d (this run: %d, %s)\n", cfg->rumbleStrength, cfg->gbp, emu_gbp, emu_gbp_found(&emu) ? "found by the game" : "not found by the game");
@@ -5449,10 +5463,11 @@ static void set_shader(int sh) {
 static void hotkeys_setup(void) {
 	hotkeys_resolve(cfg, &hkMod, hkBtn, true);
 	hotkeys_resolve_holds(cfg, hkMod, hkHold, true);
+	for (int i = 0; i < HK_COUNT; ++i) hkAlone[i] = cfg->hotkeyAlone[i] && hkBtn[i] >= 0;
 	char line[400];
 	int n = snprintf(line, sizeof(line), "hotkey: %s +", hotkeyBtnNames[hkMod]);
 	for (int i = 0; i < HK_COUNT && n < (int) sizeof(line); ++i)
-		n += snprintf(line + n, sizeof(line) - n, " %s %s,", hotkeyNames[i], hkBtn[i] >= 0 ? hotkeyBtnNames[hkBtn[i]] : "none");
+		n += snprintf(line + n, sizeof(line) - n, " %s %s%s,", hotkeyNames[i], hkBtn[i] >= 0 ? hotkeyBtnNames[hkBtn[i]] : "none", hkAlone[i] ? " (alone)" : "");
 	for (int i = 0; i < HOLD_COUNT && n < (int) sizeof(line); ++i)
 		n += snprintf(line + n, sizeof(line) - n, " %s %s%s", holdNames[i], hkHold[i] >= 0 ? hotkeyBtnNames[hkHold[i]] : "none", i + 1 < HOLD_COUNT ? "," : "");
 	fprintf(stderr, "%s\n", line);
@@ -5491,7 +5506,7 @@ static void menu_layout_sync(void) {
 
 /* s: the physical screen (0 top, 1 bottom); which: what's on it (0 the game, 1 the second screen) */
 static void load_overlay(int s, int which) {
-	const char* scale = which ? cfg->mapScale : cfg->scale;
+	const char* scale = which ? config_map_scale(cfg) : cfg->scale;
 	const char* match = strcmp(cfg->screenMatch, "keep") && ui_screens_differ() ? cfg->screenMatch : NULL;
 	/* Screen Placement: Closest to Gap moves the picture where it doesn't
 	 * fill the screen's height (Pixel Perfect, Full Width): an overlay made
@@ -5583,7 +5598,7 @@ static void draw_overlay(int s, int which) {
 			return;
 		}
 	}
-	if (which) draw_bezel(s, GBA_W, GBA_H, cfg->mapScale, cfg->overlayMode != OVM_GENERATED);
+	if (which) draw_bezel(s, GBA_W, GBA_H, config_map_scale(cfg), cfg->overlayMode != OVM_GENERATED);
 	else draw_bezel(s, game_tex_w(), game_tex_h(), game_scale(), cfg->overlayMode != OVM_GENERATED);
 }
 
@@ -5607,7 +5622,7 @@ static void draw_osd(void) {
 	int s = ui_touch_screen();
 	SDL_Rect r = screens[s].rect;
 	bool gameHere = nScreens == 1 || s == game_screen() || !((sec.mc || sec.logoOnly) && cfg->map);
-	SDL_Rect img = gameHere ? ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale()) : ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
+	SDL_Rect img = gameHere ? ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale()) : ui_image_rect(s, GBA_W, GBA_H, config_map_scale(cfg));
 	int gap = r.h - (img.y + img.h);
 	int fpx = small_text_px(s);
 	int fy = gap >= 7 * fpx + 2 ? img.y + img.h + (gap - 7 * fpx) / 2 : r.h - fpx * 9;
@@ -5706,7 +5721,7 @@ static void draw_game(void) {
 				/* no map: the other screen black, in its bezel if it has one (a Game Boy game's:
 				 * idle grey, the same as a logo's, with no logo: GB-3) */
 				if (emu_is_gb(&emu) && (logoCanvasTex[0] || logoCanvasTex[1]))
-					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 				if (overlay_on(s)) draw_overlay(s, 1);
 				continue;
 			}
@@ -5736,43 +5751,43 @@ static void draw_game(void) {
 			/* WarioWare: Twisted!'s Touch mode: the menu's wheel, turned with the dial (WWT-4) */
 			ww_wheel_update();
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 		} else if (ww_gyro_shown()) {
 			/* Gyro mode: the logo on white, tilting with the sensor (WWT-2) */
 			ww_gyro_update();
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			ui_image_pixels(s, ww.tex, GBA_W, GBA_H, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_COMBAT) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, combatTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			ui_image_pixels(s, combatTex, sec.mapW, sec.mapH, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			if (hud.hooks.layers) hud_layers_draw(s, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
-			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			if (hud.hooks.layers) hud_layers_draw(s, config_map_scale(cfg), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, config_map_scale(cfg), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoCanvas2x) {
 			/* hud.logoScale: the logo made at 2x like the HUD picture, a grid cell per GBA pixel */
-			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, config_map_scale(cfg), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 			/* a scraped logo at full resolution (GEN-11): its picture made at
 			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
-			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
+			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, config_map_scale(cfg));
 			ui_image(s, logoCanvasTex, GBA_W * logoSub, GBA_H * logoSub, "stretch", &area);
 		} else if (logoCanvasTex[0] || logoCanvasTex[1]) {
 			/* no map yet (title screen, intro...): the game's logo, as if the
 			 * game drew it on a second GBA screen */
-			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 		} else if (logoTex[0] || logoTex[1]) {
 			/* a user's high-resolution logo: fitted to where the picture goes */
-			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
+			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, config_map_scale(cfg));
 			ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
 		} else if (sec.logoOnly) {
 			/* no logo to show (none extracted for this game yet): its name */
 			const MapProfile* tp = profile_find(emu.gameCode);
-			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
+			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, config_map_scale(cfg));
 			int in = area.w / 10;
 			area = (SDL_Rect) { area.x + in, area.y + in, area.w - in * 2, area.h - in * 2 };
 			if (tp) ui_title_block(s, area, tp->title, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
@@ -5882,8 +5897,8 @@ static void setting_applied(const Setting* st) {
 		ui_layout_pictures();
 		overlays_reload(); /* (overlays can be made for each: overlay files) */
 		gameTexAll = true;
-	} else if (!strcmp(k, "brightness_top") || !strcmp(k, "brightness_bottom")) {
-		ui_brightness(cfg->brightTop, cfg->brightBottom);
+	} else if (!strncmp(k, "brightness_", 11)) {
+		ui_brightness(cfg->brightTop, config_bright_bottom(cfg));
 	} else if (!strcmp(k, "rumble_strength")) {
 		ui_rumble_pulse(cfg->rumbleStrength / 100.0f, 250); /* a buzz to feel it by */
 	} else if (!strcmp(k, "match_display")) {
@@ -6645,7 +6660,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 		if (config_key_per_game(st->key)) config_setting_copy(c, &uniCfg, st);
 	}
 	ui_layout_pictures();
-	ui_brightness(c->brightTop, c->brightBottom);
+	ui_brightness(c->brightTop, config_bright_bottom(c));
 	return x;
 }
 
@@ -6668,7 +6683,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	/* tests (tools/regress.py's driver cases): the module's calls traced, and what the screens show at each screenshot */
 	if (getenv("GBADS_MODULE_TRACE") && second_trace_begin(getenv("GBADS_MODULE_TRACE"))) ui_on_shot(second_trace_shot);
 	game_paths(cfg, rom, &gp);
-	ui_brightness(cfg->brightTop, cfg->brightBottom); /* (this game's own, if it has them) */
+	ui_brightness(cfg->brightTop, config_bright_bottom(cfg)); /* (this game's own, if it has them) */
 	game_keys_reload();
 	gb_colours_setup(); /* (GB-6, GB-7: for a Game Boy game) */
 	gb_keys_at_start();
@@ -6838,6 +6853,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_SCREENS, "overlay_screens");
 	ROW(PG_SCREENS, "@overlay");
 	ROW(PG_SCREENS, "brightness_top");
+	if (nScreens >= 2) ROW(PG_SCREENS, "brightness_match");
 	if (nScreens >= 2) ROW(PG_SCREENS, "brightness_bottom");
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "ab_swap");
@@ -7440,11 +7456,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		bool ffHeld = canFF && hkHold[HOLD_FF] >= 0 && btnNow[hkHold[HOLD_FF]] && !(mod && hk_is_action(hkHold[HOLD_FF]));
 		bool ffMod = mod && !menuOpen && (rewindHeld || ffHeld);
 		if (ffMod) comboUsed = ffModUsed = true;
-		if (mod && !menuOpen && !ffMod) {
+		if (!menuOpen) {
 			for (int i = 0; i < HK_COUNT; ++i) {
-				if (hkBtn[i] < 0 || !btn_pressed(hkBtn[i])) continue;
+				if (!hk_pressed(hkBtn[i])) continue;
+				if (!hkAlone[i] && !(mod && !ffMod)) continue; /* (alone: the button by itself, hotkey button or not) */
 				if (i == HK_TOGGLE && !cfg->toggle && !ww.dial) continue; /* (off: HOME + its button is as it always was) */
-				comboUsed = true;
+				if (mod) comboUsed = true;
 				if (debug) fprintf(stderr, "hotkey: %s\n", hotkeyNames[i]);
 				switch (i) {
 				case HK_QUIT: exitTo = GAME_QUIT_APP, done = true; break;
@@ -7681,7 +7698,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			continue;
 		}
 
-		if (btn_pressed(B_L3) && modBtn != B_L3 && hkHold[HOLD_REWIND] != B_L3 && hkHold[HOLD_FF] != B_L3) bar_toggle(); /* (L3: the quick menu, as a swipe up, unless it's held to rewind or fast-forward) */
+		if (btn_pressed(B_L3) && modBtn != B_L3 && hkHold[HOLD_REWIND] != B_L3 && hkHold[HOLD_FF] != B_L3 && !hk_alone_btn(B_L3)) bar_toggle(); /* (L3: the quick menu, as a swipe up, unless it's held to rewind or fast-forward) */
 
 		/* ---- emulate */
 		uint32_t keys = 0;
@@ -7692,6 +7709,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		 * from it, until released */
 		for (int i = 0; i < HOLD_COUNT; ++i) {
 			if (hkHold[i] >= 0 && btnNow[hkHold[i]] && !(btnNow[modBtn] && hk_is_action(hkHold[i]))) suppress[hkHold[i]] = true;
+		}
+		for (int i = 0; i < HK_COUNT; ++i) {
+			if (hkAlone[i] && btnNow[hkBtn[i]]) suppress[hkBtn[i]] = true; /* (an action's alone: never the game's) */
 		}
 		if (modIsGame && btnNow[modBtn]) {
 			/* the hotkey (SELECT or START) held: the actions' buttons are

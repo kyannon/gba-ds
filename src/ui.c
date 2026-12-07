@@ -53,6 +53,14 @@ int nViews;
 Screen screens[2];
 int nScreens;
 bool btnNow[B_COUNT], btnPrev[B_COUNT];
+static void (*backdropDraw)(void*);
+static void* backdropArg;
+void ui_set_backdrop(void (*draw)(void* arg), void* arg) {
+	backdropDraw = draw, backdropArg = arg;
+}
+void ui_draw_backdrop(void) {
+	if (backdropDraw) backdropDraw(backdropArg);
+}
 volatile int uiQuit;
 
 static Config* cfg;
@@ -152,7 +160,7 @@ static void script_virtual_pad(void);
 
 static uint32_t parse_btns(const char* s) {
 	static const char* names[B_COUNT] = { "A", "B", "X", "Y", "START", "SELECT", "HOME", "L", "R", "L2", "R2", "L3",
-		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3" };
+		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3", "LSUP", "LSDOWN", "LSLEFT", "LSRIGHT", "RSUP", "RSDOWN", "RSLEFT", "RSRIGHT" };
 	uint32_t m = 0;
 	char buf[128];
 	snprintf(buf, sizeof(buf), "%s", s);
@@ -1699,6 +1707,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	memset(btnNow, 0, sizeof(bool) * B_COUNT);
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
+	bool stick[8] = { 0 }; /* B_LS_UP.. B_RS_RIGHT */
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
@@ -1750,6 +1759,14 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
+		for (int sI = 0; sI < 2; ++sI) {
+			int sx = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX);
+			int sy = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTY : SDL_CONTROLLER_AXIS_LEFTY);
+			if (sy < -16000) stick[sI * 4 + 0] = true;
+			if (sy > 16000) stick[sI * 4 + 1] = true;
+			if (sx < -16000) stick[sI * 4 + 2] = true;
+			if (sx > 16000) stick[sI * 4 + 3] = true;
+		}
 		if (stickDpad) { /* (left_stick_dpad: off in a game, the stick does nothing there) */
 			if (lx < -16000) phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT] = true;
 			if (lx > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = true;
@@ -1793,6 +1810,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
 	btnNow[B_R3] = phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK];
+	for (int i = 0; i < 8; ++i) btnNow[B_LS_UP + i] = stick[i];
 
 	/* the built-in keys (desktop testing, and devices whose HOME key arrives as a key) */
 	if (builtin_key(k, SDL_SCANCODE_X)) btnNow[B_A] = true;

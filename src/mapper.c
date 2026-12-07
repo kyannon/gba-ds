@@ -504,6 +504,7 @@ void mapper_run(const Config* cfg) {
 		}
 
 		ui_clear();
+		ui_draw_backdrop();
 		draw(ui_touch_screen(), &v, touch); /* (on the menu's screen only, as Settings is) */
 		ui_present();
 		SDL_Delay(15);

@@ -44,10 +44,18 @@ extern int nScreens;
 enum {
 	B_A, B_B, B_X, B_Y, B_START, B_SELECT, B_HOME, B_L, B_R, B_L2, B_R2, B_L3,
 	B_UP, B_DOWN, B_LEFT, B_RIGHT,
-	B_R3, /* (last: the web player's bits for the others stay where they were) */
+	B_R3, /* (the web player's bits for the others stay where they were) */
+	/* the sticks pushed one way (issue #112: hotkeys of their own); the left
+	 * one is also the D-pad while left_stick_dpad has it */
+	B_LS_UP, B_LS_DOWN, B_LS_LEFT, B_LS_RIGHT, B_RS_UP, B_RS_DOWN, B_RS_LEFT, B_RS_RIGHT,
 	B_COUNT
 };
 extern bool btnNow[B_COUNT], btnPrev[B_COUNT];
+/* What a screen of its own (Hotkeys, Map buttons) draws on the other screen
+ * after ui_clear, so it isn't left black: set by whoever opens it (the game
+ * list's Settings), NULL for nothing. */
+void ui_set_backdrop(void (*draw)(void* arg), void* arg);
+void ui_draw_backdrop(void);
 static inline bool btn_pressed(int b) {
 	return btnNow[b] && !btnPrev[b];
 }
