@@ -1528,7 +1528,7 @@
    "id": "tmc-us-ezlo-talking",
    "rom": "BZME",
    "state": "zelda-the-minish-cap/us-north-field.ss",
-   "desc": "North Hyrule Field's map, then Ezlo talking in the Minish Woods, where the menu won't open: the last picture stays (the owner's device states)",
+   "desc": "North Hyrule Field's map, then Ezlo talking in the Minish Woods, where the menu won't open: the last picture stays (the owner's device state, without its second screen: GEN-7)",
    "rules": [
     "TMC-8"
    ],
@@ -1542,8 +1542,57 @@
    "input": [
     [
      400,
+     "LOAD:zelda-the-minish-cap/us-ezlo-talking-plain.ss"
+    ]
+   ]
+  },
+  {
+   "id": "tmc-us-ezlo-talking-saved-on-logo",
+   "rom": "BZME",
+   "state": "zelda-the-minish-cap/us-north-field.ss",
+   "desc": "North Hyrule Field's map, then the owner's state of Ezlo talking, saved by GBA DS on the logo: the logo, not the field's map (GEN-7)",
+   "rules": [
+    "TMC-8",
+    "GEN-7"
+   ],
+   "shots": {
+    "map": 380,
+    "talking": 640
+   },
+   "golden": [
+    "talking"
+   ],
+   "input": [
+    [
+     400,
      "LOAD:zelda-the-minish-cap/us-ezlo-talking.ss"
     ]
+   ],
+   "checks": [
+    {
+     "rule": "GEN-7",
+     "what": "the state saved on the logo: the logo",
+     "type": "pixels",
+     "shot": "talking",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GEN-7",
+     "what": "dropped as the state was saved on the logo",
+     "type": "log",
+     "match": "second screen back to the logo \\(the state loaded was saved on the logo"
+    }
    ]
   },
   {
