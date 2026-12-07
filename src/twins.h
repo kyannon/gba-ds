@@ -24,7 +24,14 @@ typedef struct {
 	uint16_t vofsLast[2]; /* (carry) BG0's and BG1's VOFS as its last shown frame drew them */
 	bool ownLogic; /* (carry) this frame's logic is its own: not one it took from the game's state mid-frame */
 	int picRow;   /* the table row on pic's first line */
+	int lateFor;  /* (carry, ringless) frames in a row its first frame ended short of its row */
+	uint32_t pageSum; /* (carry, a bitmap mode) its shown page's sum as taken from the game, and */
+	int pageAt;        /* the game's row then */
 	uint32_t pic[GBA_W * GBA_H];
+	uint32_t prev[GBA_W * GBA_H]; /* (carry) its picture the frame before, at prevRow, if prevHave */
+	int prevRow;
+	bool prevHave; /* (only when it's the picture of the frame just before) */
+	uint64_t picSeq; /* the run_frame pic was taken in */
 	/* (profile tall.live.carry) its camera's row, walked to where it's held;
 	 * what it keeps of its own from its last first frame (carried): its BG
 	 * tiles, vars and queued copies into them */
@@ -32,6 +39,20 @@ typedef struct {
 	bool carried;
 	uint64_t seq; /* the run_frame its first frame last ran in */
 	uint8_t* ring;
+	uint8_t* obj; /* (carry objLo-objHi) its own sprite tiles */
+	uint64_t burstSeq; /* (carry refreshAfter) the frame its still ring last took a burst of writes, */
+	int refresh;       /* frames left of its last picture after being taken again for it (walking back: 3), and */
+	int camLast;       /* its camera's row last frame, and */
+	int stillFor;      /* frames it's been there */
+	uint32_t remapped; /* (carry layout) its ring slots the game's redraws inside a row were passed on to this frame */
+	int headBefore;    /* (carry layout) its ring start slot before its first frame */
+	uint8_t* pre;      /* (carry restore) its ring before it was last taken again, with its top row and start slot
+	                      then, the game's top row then, and its own as its last frame left them */
+	int preTop, preHead, preGTop, lastTop, lastHead;
+	bool preHave;
+	uint32_t held[16][4]; /* (carry layout) those redraws held while the game's map lags its scroll, for their rows, */
+	int heldRow[16], nheld;
+	int refreshRow;    /* the row it was held at when taken again */
 	uint8_t vars[4][32];
 	uint32_t q[64][4]; /* (entries of up to 16 bytes) */
 	int nq;
@@ -65,6 +86,7 @@ extern uint32_t tallTop[GBA_W * GBA_H], tallBot[GBA_W * GBA_H];
 extern char tallLog[TALL_LOG][176];
 extern unsigned tallLogN;
 void update_tall(const TallEnv* env);
+void tall_reset(uint32_t* hudPx);
 
 /* the copies' part of the app's frame (game.c run_frame), in its order */
 bool twins_before(uint32_t keys);
