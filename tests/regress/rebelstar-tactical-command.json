@@ -342,6 +342,151 @@
    ]
   },
   {
+   "id": "rs-us-boot-camp-after-load",
+   "rom": "BRLE",
+   "state": "rebelstar-tactical-command/us-boot-camp-box.ss",
+   "desc": "a state saved in GBA DS in Boot Camp with a green box (the logo), Zak's Status in a Skirmish, then that state again: the logo, not Zak",
+   "rules": [
+    "RS-7",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     60,
+     "TAP:0.5,0.3"
+    ],
+    [
+     61,
+     "-"
+    ],
+    [
+     100,
+     "TAP:0.254,0.625"
+    ],
+    [
+     101,
+     "-"
+    ],
+    [
+     140,
+     "B"
+    ],
+    [
+     141,
+     "-"
+    ],
+    [
+     300,
+     "LOAD:rebelstar-tactical-command/us-skirmish-banner.ss"
+    ],
+    [
+     420,
+     "START"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     700,
+     "TAP:0.5,0.3"
+    ],
+    [
+     701,
+     "-"
+    ],
+    [
+     740,
+     "TAP:0.742,0.625"
+    ],
+    [
+     741,
+     "-"
+    ],
+    [
+     780,
+     "B"
+    ],
+    [
+     781,
+     "-"
+    ]
+   ],
+   "shots": {
+    "saved": 250,
+    "field": 690,
+    "box": 1000
+   },
+   "checks": [
+    {
+     "rule": "RS-7",
+     "what": "Boot Camp, loaded first: the logo",
+     "type": "pixels",
+     "shot": "saved",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RS-3",
+     "what": "Zak's Status in the Skirmish",
+     "type": "differs",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "box",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.5
+    },
+    {
+     "rule": "GEN-7",
+     "what": "the state saved on the logo again: the logo",
+     "type": "pixels",
+     "shot": "box",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GEN-7",
+     "what": "dropped as the state was saved on the logo",
+     "type": "log",
+     "match": "second screen back to the logo \\(the state loaded was saved on the logo"
+    }
+   ]
+  },
+  {
    "id": "rs-us-skirmish-victory",
    "rom": "BRLE",
    "state": "rebelstar-tactical-command/us-skirmish-last-banner.ss",

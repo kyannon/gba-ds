@@ -10771,19 +10771,19 @@ static bool rs_wait_vt(const RsRelease* r, Emu* s, uint32_t vt, int n) {
 	return rs_vt(r, s) == vt;
 }
 /* up to n frames until the picture has held still for 3 frames (a screen
- * fades in over a few) */
+ * fades in over a few): the same picture 4 times running */
 static bool rs_settle(Emu* s, int n) {
-	static uint32_t prev[GBA_W * GBA_H];
 	int still = 0;
 	emu_frame(s, 0);
-	for (int f = 0; f < n && still < 3; ++f) {
-		memcpy(prev, emu_fb(s), sizeof(prev));
+	held_still(s, true, &still, 4);
+	for (int f = 0; f < n; ++f) {
 		emu_frame(s, 0);
-		still = memcmp(prev, emu_fb(s), sizeof(prev)) ? 0 : still + 1;
+		if (held_still(s, true, &still, 4)) return true;
 	}
-	return still >= 3;
+	return false;
 }
-/* a menu (at the battle object's +off) moved to item `want` */
+/* a menu (`m`, read from the battle object's +0x5C or +0x60) moved to item
+ * `want` */
 static bool rs_menu_to(Emu* s, uint32_t m, int want) {
 	for (int i = 0; i < 16 && emu_read16(s, m + 0x10) != want; ++i) {
 		rs_tap(s, emu_read16(s, m + 0x10) < want ? K_DOWN : K_UP);
@@ -10890,7 +10890,13 @@ static const char* rs_compose_eur(Emu* s, const void* state, uint32_t* const* ou
 	return rs_compose_for(&rsEur, s, state, out, nOut, step, w, h);
 }
 
-/* Shin Megami Tensei (Japan, and Gymzatan's translation of it): the game's
+/* ---------------------------------------------------------- Shin Megami Tensei I and II
+ *
+ * docs/games/shin-megami-tensei.md, docs/games/shin-megami-tensei-2.md.
+ * Walking about, the second screen is the automap, taller than the game's
+ * window of it (SMT-8; below).
+ *
+ * Shin Megami Tensei (Japan, and Gymzatan's translation of it): the game's
  * mode byte (0 title and file lists, 1 walking, 0xA the command bar and START
  * menu, 0x10 the map, 0x15 a fight, 0x19 the name entry), the party's place
  * (x, y; the facing 0 N, 1 E, 2 S, 3 W) and the area's number */
@@ -11149,19 +11155,53 @@ static const int bofParty[][3] = { { 160, 2, 0xFFF9E7 }, { 160, 4, 0xFFFFE7 }, {
 /* the party window's left edge (the command list is to its left) */
 #define BOF_PARTY_X 47
 
-/* the last party overview taken (BOF-5): a battle shows it, as the overview can't
- * be opened there, and the map's capture takes one too */
-static struct { uint32_t* px; int w, h; volatile bool ok; } bofKept;
-static void bof_keep(const uint32_t* out, int w, int h) {
-	if (!bofKept.px || bofKept.w != w || bofKept.h != h) {
-		bofKept.ok = false;
-		free(bofKept.px);
-		bofKept.px = malloc((size_t)w * h * sizeof(uint32_t));
-		bofKept.w = w, bofKept.h = h;
+/* The last party overview taken (BOF-5; Breath of Fire II's, BOF2-4): a
+ * battle shows it, as the overview can't be opened there, and the map's
+ * capture takes one too. Forgotten on the title (the live side's probe) and
+ * as a game starts or ends (composers_forget). */
+typedef struct {
+	uint32_t* px;
+	int w, h;
+	volatile bool ok;
+} BofKept;
+static BofKept bofKept;
+static void bof_keep(BofKept* k, const uint32_t* out, int w, int h) {
+	if (!k->px || k->w != w || k->h != h) {
+		k->ok = false;
+		free(k->px);
+		k->px = malloc((size_t)w * h * sizeof(uint32_t));
+		k->w = w, k->h = h;
 	}
-	if (!bofKept.px) return;
-	memcpy(bofKept.px, out, (size_t)w * h * sizeof(uint32_t));
-	bofKept.ok = true;
+	if (!k->px) return;
+	memcpy(k->px, out, (size_t)w * h * sizeof(uint32_t));
+	k->ok = true;
+}
+/* the kept overview into out, if there is one of this size */
+static bool bof_kept(const BofKept* k, uint32_t* out, int w, int h) {
+	if (!k->ok || k->w != w || k->h != h) return false;
+	memcpy(out, k->px, (size_t)w * h * sizeof(uint32_t));
+	return true;
+}
+/* the party window (from x0 to the screen's right edge: the command list,
+ * left of it, left out) in the middle of out, black round it (BOF-4,
+ * BOF2-3) */
+static void bof_window(Emu* s, int x0, uint32_t* out, int w, int h) {
+	const uint32_t* fb = emu_fb(s);
+	int cw = GBA_W - x0, left = (w - cw) / 2;
+	for (int y = 0; y < h; ++y)
+		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? fb[y * GBA_W + x0 + x - left] : 0xFF000000;
+}
+/* a picture's worth of scratch, for the overview the map's capture takes
+ * after it (both games: captures run one at a time) */
+static uint32_t* bof_scratch(int w, int h) {
+	static uint32_t* scratch;
+	static int scratchN;
+	if (scratchN < w * h) {
+		free(scratch);
+		scratch = malloc((size_t)w * h * sizeof(uint32_t));
+		scratchN = scratch ? w * h : 0;
+	}
+	return scratch;
 }
 
 static uint32_t bof_virt(Emu* e, uint32_t addr) {
@@ -11178,32 +11218,31 @@ static uint32_t bof_virt(Emu* e, uint32_t addr) {
 }
 
 static bool bof_bright(Emu* s) {
+	const uint32_t* fb = emu_fb(s);
 	for (int i = 0; i < GBA_W * GBA_H; ++i) {
-		uint32_t c = emu_fb(s)[i];
+		uint32_t c = fb[i];
 		if ((c & 0xFF) > 0xC0 || ((c >> 8) & 0xFF) > 0xC0 || ((c >> 16) & 0xFF) > 0xC0) return true;
 	}
 	return false;
 }
 
 static bool bof_party_up(Emu* s) {
-	return emu_io16(s, 0x00) == BOF_DISP_FIELD && ff_probes(s, bofParty, sizeof(bofParty) / sizeof(*bofParty));
+	return emu_io16(s, 0x00) == BOF_DISP_FIELD && ff_probes(s, bofParty, COUNT(bofParty));
 }
 
-/* runs until the picture has been still for 3 looks 4 frames apart, up
- * on the screen asked for (the map, or the party overview) and not black (the
- * map fades out and in again as it opens); false if it never was */
+/* runs until the picture has been still for 3 looks 4 frames apart (the
+ * same at 4 looks running), up on the screen asked for (the map, or the
+ * party overview) and not black (the map fades out and in again as it
+ * opens); false if it never was */
 static bool bof_settled(Emu* s, bool map, int n) {
-	static uint32_t last[GBA_W * GBA_H];
 	int still = 0;
-	memset(last, 0, sizeof(last));
-	for (int f = 0; f < n && still < 3; f += 4) {
+	for (int f = 0; f < n; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
 		bool up = map ? emu_io16(s, 0x00) == BOF_DISP_MAP : bof_party_up(s);
-		still = up && !memcmp(last, emu_fb(s), sizeof(last)) && bof_bright(s) ? still + 1 : 0;
-		memcpy(last, emu_fb(s), sizeof(last));
+		if (held_still(s, up && bof_bright(s), &still, 4)) return true;
 	}
-	return still >= 3;
+	return false;
 }
 
 /* the party overview, from SELECT's menu (B first, as often as it takes to leave one
@@ -11227,14 +11266,8 @@ static const char* bof_party(Emu* s, bool menuOpen, uint32_t* out, int w, int h)
 	if (!up) return "the menu didn't open"; /* (BOF-6) */
 	if (!bof_settled(s, false, 120)) return "the menu didn't settle";
 	if (!bof_party_up(s)) return "the menu closed";
-	/* the party window alone (BOF-4), in the middle of the screen */
-	int cw = GBA_W - BOF_PARTY_X, left = (w - cw) / 2;
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) {
-			out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? emu_fb(s)[y * GBA_W + BOF_PARTY_X + x - left] : 0xFF000000;
-		}
-	}
-	bof_keep(out, w, h);
+	bof_window(s, BOF_PARTY_X, out, w, h);
+	bof_keep(&bofKept, out, w, h);
 	return NULL;
 }
 
@@ -11249,11 +11282,7 @@ static const char* bof_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	uint16_t disp = emu_io16(s, 0x00);
 	if (disp == BOF_DISP_TITLE) return "not walking about";
 	/* a battle: the overview kept from before it (BOF-5) */
-	if (disp == BOF_DISP_BATTLE) {
-		if (!bofKept.ok || bofKept.w != w || bofKept.h != h) return "no party overview yet";
-		memcpy(out, bofKept.px, (size_t)w * h * sizeof(uint32_t));
-		return NULL;
-	}
+	if (disp == BOF_DISP_BATTLE) return bof_kept(&bofKept, out, w, h) ? NULL : "no party overview yet";
 	/* the map open in the game: back to the field with B (BOF-7), which
 	 * fades out and in again */
 	bool wasMap = disp == BOF_DISP_MAP;
@@ -11274,13 +11303,7 @@ static const char* bof_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
 			/* and the overview, for a battle that starts while the map is up
 			 * (BOF-5): B, then SELECT; the map stays as it is if it fails */
-			static uint32_t* scratch;
-			static int scratchN;
-			if (scratchN < w * h) {
-				free(scratch);
-				scratch = malloc((size_t)w * h * sizeof(uint32_t));
-				scratchN = scratch ? w * h : 0;
-			}
+			uint32_t* scratch = bof_scratch(w, h);
 			aw_run(s, K_B, 4);
 			for (int f = 0; f < 240 && !(emu_io16(s, 0x00) == BOF_DISP_FIELD && emu_io16(s, 0x08) == BOF_BG0_FIELD); f += 2) aw_run(s, 0, 2);
 			if (scratch && !emu_cancelled(s) && emu_io16(s, 0x00) == BOF_DISP_FIELD) {
@@ -11297,7 +11320,7 @@ static const char* bof_compose(Emu* s, const void* state, uint32_t* out, int w, 
 static const char* bof_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = bof_compose(s, state, out[0], w, h);
-	if (!err && bofMapShown && bofKept.ok && bofKept.w == w && bofKept.h == h) memcpy(out[1], bofKept.px, (size_t) w * h * sizeof(uint32_t)), *n = 2; /* (HELD view: the overview kept for battles) */
+	if (!err && bofMapShown && bof_kept(&bofKept, out[1], w, h)) *n = 2; /* (HELD view: the overview kept for battles) */
 	return err;
 }
 
@@ -11320,9 +11343,9 @@ static const char* bof_pages(Emu* s, const void* state, uint32_t* const* out, in
 #define BOF2_BG0_WORLD 0x4205
 #define BOF2_BG0_MENU 0x0008
 #define BOF2_BG0_BATTLE 0x020C
-/* 1 on the title (BOF2-2) */
 /* BG3CNT: the world map START opens (BOF2-3); walking about has 0x4207 */
 #define BOF2_BG3_MAP 0x4204
+/* 1 on the title (BOF2-2) */
 #define BOF2_V_LOGO 0xF0000090
 /* which screen it is, for a quick refresh when it changes: 1 walking about, 2 a menu,
  * 3 a battle, 4 the title, 5 the overworld, 6 the world map
@@ -11335,20 +11358,8 @@ static const int bof2Party[][3] = { { 159, 4, 0xB7A5B9 }, { 159, 8, 0xD0B0B4 }, 
 /* the party window's left edge (the command list is to its left) */
 #define BOF2_PARTY_X 48
 
-/* the last party overview taken (BOF2-4): a battle shows it, as the overview can't be
- * opened there */
-static struct { uint32_t* px; int w, h; volatile bool ok; } bof2Kept;
-static void bof2_keep(const uint32_t* out, int w, int h) {
-	if (!bof2Kept.px || bof2Kept.w != w || bof2Kept.h != h) {
-		bof2Kept.ok = false;
-		free(bof2Kept.px);
-		bof2Kept.px = malloc((size_t)w * h * sizeof(uint32_t));
-		bof2Kept.w = w, bof2Kept.h = h;
-	}
-	if (!bof2Kept.px) return;
-	memcpy(bof2Kept.px, out, (size_t)w * h * sizeof(uint32_t));
-	bof2Kept.ok = true;
-}
+/* the last party overview taken (BOF2-4; Breath of Fire's BofKept) */
+static BofKept bof2Kept;
 
 static uint32_t bof2_virt(Emu* e, uint32_t addr) {
 	uint16_t bg0 = emu_io16(e, 0x08);
@@ -11364,7 +11375,7 @@ static uint32_t bof2_virt(Emu* e, uint32_t addr) {
 }
 
 static bool bof2_party_up(Emu* s) {
-	return emu_io16(s, 0x08) == BOF2_BG0_MENU && ff_probes(s, bof2Party, sizeof(bof2Party) / sizeof(*bof2Party));
+	return emu_io16(s, 0x08) == BOF2_BG0_MENU && ff_probes(s, bof2Party, COUNT(bof2Party));
 }
 
 /* runs until the picture has been still for 3 looks 4 frames apart, with the overview up
@@ -11453,14 +11464,8 @@ static const char* bof2_party(Emu* s, bool menuOpen, uint32_t* out, int w, int h
 	if (!up) return "the menu didn't open"; /* (BOF2-5) */
 	if (!bof2_settled(s, 120)) return "the menu didn't settle";
 	if (!bof2_party_up(s)) return "the menu closed";
-	/* the party window alone (BOF2-3), in the middle of the screen */
-	int cw = GBA_W - BOF2_PARTY_X, left = (w - cw) / 2;
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) {
-			out[y * w + x] = y < GBA_H && x >= left && x < left + cw ? emu_fb(s)[y * GBA_W + BOF2_PARTY_X + x - left] : 0xFF000000;
-		}
-	}
-	bof2_keep(out, w, h);
+	bof_window(s, BOF2_PARTY_X, out, w, h);
+	bof_keep(&bof2Kept, out, w, h);
 	return NULL;
 }
 
@@ -11473,11 +11478,7 @@ static const char* bof2_compose(Emu* s, const void* state, uint32_t* out, int w,
 	emu_frame(s, 0);
 	uint16_t bg0 = emu_io16(s, 0x08);
 	/* a battle: the overview kept from before it (BOF2-4) */
-	if (bg0 == BOF2_BG0_BATTLE) {
-		if (!bof2Kept.ok || bof2Kept.w != w || bof2Kept.h != h) return "no party overview yet";
-		memcpy(out, bof2Kept.px, (size_t)w * h * sizeof(uint32_t));
-		return NULL;
-	}
+	if (bg0 == BOF2_BG0_BATTLE) return bof_kept(&bof2Kept, out, w, h) ? NULL : "no party overview yet";
 	/* the title, the intro and the like (BOF2-2) press nothing */
 	if (bg0 != BOF2_BG0_FIELD && bg0 != BOF2_BG0_WORLD && bg0 != BOF2_BG0_MENU) return "not walking about";
 	/* the world map open in the game: back to the field with B (BOF2-6), which fades out
@@ -11488,7 +11489,6 @@ static const char* bof2_compose(Emu* s, const void* state, uint32_t* out, int w,
 		if (bof2_map_up(s)) return "the map didn't close";
 		for (int f = 0; f < 240 && emu_io16(s, 0x08) != BOF2_BG0_FIELD && emu_io16(s, 0x08) != BOF2_BG0_WORLD; f += 2) aw_run(s, 0, 2);
 		aw_run(s, 0, 10);
-		bg0 = emu_io16(s, 0x08);
 		return bof2_party(s, false, out, w, h);
 	}
 	/* the overworld: the world map, START (BOF2-3), where the game opens it; where it opens
@@ -11503,13 +11503,7 @@ static const char* bof2_compose(Emu* s, const void* state, uint32_t* out, int w,
 			if (!bof2_map_take(s, out, w, h)) return emu_cancelled(s) ? "called off" : "the map didn't settle";
 			/* and the overview, for a battle that starts while the map is up (BOF2-4): B,
 			 * then SELECT; the map stays as it is if it fails */
-			static uint32_t* scratch;
-			static int scratchN;
-			if (scratchN < w * h) {
-				free(scratch);
-				scratch = malloc((size_t)w * h * sizeof(uint32_t));
-				scratchN = scratch ? w * h : 0;
-			}
+			uint32_t* scratch = bof_scratch(w, h);
 			aw_run(s, K_B, 4);
 			for (int f = 0; f < 240 && bof2_map_up(s); f += 2) aw_run(s, 0, 2);
 			for (int f = 0; f < 240 && emu_io16(s, 0x08) != BOF2_BG0_WORLD; f += 2) aw_run(s, 0, 2);
@@ -11527,7 +11521,7 @@ static const char* bof2_compose(Emu* s, const void* state, uint32_t* out, int w,
 static const char* bof2_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	*n = 1, *step = 1;
 	const char* err = bof2_compose(s, state, out[0], w, h);
-	if (!err && bof2MapShown && bof2Kept.ok && bof2Kept.w == w && bof2Kept.h == h) memcpy(out[1], bof2Kept.px, (size_t) w * h * sizeof(uint32_t)), *n = 2; /* (HELD view: the overview kept for battles) */
+	if (!err && bof2MapShown && bof_kept(&bof2Kept, out[1], w, h)) *n = 2; /* (HELD view: the overview kept for battles) */
 	return err;
 }
 
@@ -17632,6 +17626,9 @@ static void composers_forget(void) {
 	/* Boktai's clock and sun lines */
 	memset(&btClock, 0, sizeof(btClock)), memset(&btRise, 0, sizeof(btRise)), memset(&btSet, 0, sizeof(btSet));
 	btCutAt = -1;
+	/* the Breath of Fires' party overviews kept for battles */
+	bofKept.ok = false;
+	bof2Kept.ok = false;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
