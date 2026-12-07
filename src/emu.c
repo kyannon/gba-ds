@@ -1429,6 +1429,11 @@ void emu_write32(Emu* e, uint32_t a, uint32_t v) {
 	rom_write_check(e, a);
 	e->core->rawWrite32(e->core, a, -1, v);
 }
+uint32_t emu_pc(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	return gba ? (uint32_t) gba->cpu->gprs[ARM_PC] : 0;
+}
+
 uint16_t emu_read16(Emu* e, uint32_t a) {
 	return e->core->rawRead16(e->core, a, -1);
 }
@@ -1898,6 +1903,9 @@ typedef struct {
 	unsigned lineHud, lineGame; /* this line's HUD layers / layers left out of the game */
 	int bandY0, bandY1;         /* this frame's band lines so far (y1 < y0: none) */
 	struct GBA* gba;
+	uint16_t vofs0[4]; /* the BGs' VOFS as the game's last frame drew its first line */
+	uint16_t map0[4]; /* and the tile map entry each text BG showed at its top left then */
+	bool vofs0Have;
 	bool grabbing, grabbed;
 	uint32_t* hudBuf;
 	/* emu_hud_bg: a third renderer with nothing taken off the game, drawing one BG layer alone from its own copy of VRAM */
@@ -2223,7 +2231,30 @@ static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
+/* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
+ * that writes its scroll after the frame's lines, for the next, has the register a step on from its picture */
+bool emu_hud_vofs_drawn(Emu* e, int bg, uint16_t* out) {
+	if (!split.vofs0Have || !split.gba || split.gba != gba_of(e) || bg < 0 || bg > 3) return false;
+	*out = split.vofs0[bg];
+	return true;
+}
+/* the tile map entry BG bg showed at its top left as the game's last frame drew its first line (256-pixel maps) */
+bool emu_hud_map_drawn(Emu* e, int bg, uint16_t* out) {
+	if (!split.vofs0Have || !split.gba || split.gba != gba_of(e) || bg < 0 || bg > 3) return false;
+	*out = split.map0[bg];
+	return true;
+}
+
 static void split_draw(struct GBAVideoRenderer* r, int y) {
+	if (y == 0 && split.gba) {
+		for (int i = 0; i < 4; ++i) {
+			uint16_t cnt = split.gba->memory.io[(0x08 >> 1) + i], hofs = split.gba->memory.io[(0x10 + 4 * i) >> 1];
+			split.vofs0[i] = split.gba->memory.io[(0x12 + 4 * i) >> 1];
+			uint32_t at = ((cnt >> 8) & 0x1F) * 0x800u + ((split.vofs0[i] >> 3) & 31) * 64u + ((hofs >> 3) & 31) * 2u;
+			split.map0[i] = (uint16_t) (split.gba->video.vram[at >> 1]);
+		}
+		split.vofs0Have = true;
+	}
 	if (split.active && copyAbove) {
 		bool off = y >= copyAbove;
 		for (int i = 0; i < 4; ++i) {
