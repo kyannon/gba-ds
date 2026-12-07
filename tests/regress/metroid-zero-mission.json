@@ -1471,6 +1471,78 @@
       ]
      },
      "frac": 0.01
+    },
+    {
+     "rule": "MZM-6",
+     "what": "a still picture",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status2",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.0
+    },
+    {
+     "rule": "MZM-6",
+     "what": "a still picture",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status3",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.0
+    },
+    {
+     "rule": "MZM-6",
+     "what": "a still picture",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status4",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.0
     }
    ]
   },
@@ -1478,7 +1550,7 @@
    "id": "mzm-us-morph-ball-paused",
    "rom": "BMXE",
    "state": "metroid-zero-mission/us-play-morph-ball.ss",
-   "desc": "with the Morph Ball, paused on the map: the Status on the second screen, without the item help text, its top bar as the map's",
+   "desc": "with the Morph Ball, paused on the map: the Status on the second screen, a still picture (no item help text, no cursor on the Morph Ball, the lines' ends on the suit steady), its top bar as the map's",
    "rules": [
     "MZM-6"
    ],
@@ -1564,6 +1636,54 @@
       ]
      },
      "frac": 0.01
+    },
+    {
+     "rule": "MZM-6",
+     "what": "a still picture",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused2",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.0
+    },
+    {
+     "rule": "MZM-6",
+     "what": "a still picture",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused3",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.0
     }
    ]
   }

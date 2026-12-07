@@ -13110,7 +13110,9 @@ static const MapProfile profiles[] = {
 		 * (priority 1, bottom right) */
 		.captureHide = { { -256, -128, 255, 159, 512, 515, 3 }, { -256, 130, 255, 159, 916, 927, 3 },
 		                 /* the Status's "more" arrow after an item's help text (tile 548, MZM-6) */
-		                 { 200, 136, 255, 159, 548, 548, 0 } },
+		                 { 200, 136, 255, 159, 548, 548, 0 },
+		                 /* and its cursor on the item chosen, which pulses (tiles 697-701, then 1023: MZM-6) */
+		                 { -256, -128, 255, 159, 697, 701, 0 }, { -256, -128, 255, 159, 1023, 1023, 0 } },
 		/* the corner minimap and its A button are part of the bezel layers:
 		 * there the capture shows the map layer (and sprites) on their own */
 		.underRect = { { 160, 90, 231, 151 } }, .underLayers = 0x18,
@@ -13123,7 +13125,11 @@ static const MapProfile profiles[] = {
 		             { 97, 2, 46, 10, 3, { 0xAD18B5, 0xCE21D6, 0xE742EF }, { 0x212921, 0x314231, 0x637363 } },
 		             { 192, 2, 35, 7, 3, { 0xAD18B5, 0xCE21D6, 0xE742EF }, { 0x212921, 0x314231, 0x637363 } },
 		             { 2, 2, 8, 7, 4, { 0xFF7B00, 0xFFBD00, 0xFFFF73, 0xFFFFFF }, { 0x212921, 0x314231, 0x637363, 0x94A594 } },
-		             { 230, 2, 8, 7, 4, { 0xFF7B00, 0xFFBD00, 0xFFFF73, 0xFFFFFF }, { 0x212921, 0x314231, 0x637363, 0x94A594 } } },
+		             { 230, 2, 8, 7, 4, { 0xFF7B00, 0xFFBD00, 0xFFFF73, 0xFFFFFF }, { 0x212921, 0x314231, 0x637363, 0x94A594 } },
+		             /* the two arrow-shaped pieces beside the side plates, light above and dark below: dark
+		              * all over, as the rest of the top bar (MZM-2) */
+		             { 41, 0, 9, 8, 3, { 0xCEDECE, 0xFFFFFF, 0x94A594 }, { 0x314231, 0x637363, 0x637363 } },
+		             { 190, 0, 9, 8, 3, { 0xCEDECE, 0xFFFFFF, 0x94A594 }, { 0x314231, 0x637363, 0x637363 } } },
 		/* SELECT / CHANGE AREAS (when the map has more than one area):
 		 * covered by a raised piece of the bezel bar */
 		.tab = { .x0 = 101, .x1 = 136, .top = 146, .base = 152, .n0 = 89, .n1 = 150, .bottom = 159, .n = 9,
@@ -13138,7 +13144,7 @@ static const MapProfile profiles[] = {
 		.room = { { 0x03000C70, 0xFF, 0, 1 }, { 0x030016C8, 0xFF, 0, 1 } },
 		/* the Status: without the item help text that types itself out along the bottom (BG0), and its top
 		 * bar's left plate and R key as the map's (MZM-6) */
-		.pageBHideLayers = 0x01,
+		.pageBHideLayers = 0x01, .pageBWait = 30,
 		.pageBFromMap = { { 0, 0, 47, 8 }, { 222, 1, 239, 8 } },
 		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MZM-7) */
 		.onPress = true, .keepView = true,

@@ -201,6 +201,7 @@ typedef struct MapProfile {
 	/* the second page's own tidy-ups: its layers left out (Zero Mission's item help text, BG0), and
 	 * rects taken from the last map instead (the top bar, whose keys and plates differ: MZM-6) */
 	unsigned pageBHideLayers;
+	int pageBWait; /* frames the second page is left once it's up, before it's taken (Zero Mission's lines drawing in, MZM-6) */
 	struct { int x0, y0, x1, y1; } pageBFromMap[3];
 	int settleMax;     /* frames to wait after the macro for the map to settle */
 	int openWithin;    /* give up if the memory probes don't match within this many frames (0 = settleMax) */
@@ -505,7 +506,7 @@ typedef struct MapProfile {
 	struct { int x, y, w, h; int n; uint32_t rgb[8]; bool flat, grid; } glyphs[10];
 	/* Recolouring (when map_crop is on, after glyphs): inside the rect, each
 	 * colour from[i] becomes to[i] (0xRRGGBB, n pairs). */
-	struct { int x, y, w, h; int n; uint32_t from[16], to[16]; } recolor[6];
+	struct { int x, y, w, h; int n; uint32_t from[16], to[16]; } recolor[8];
 
 	Probe probes[8];
 	int minProbes;    /* how many probes must match (0 = all) */

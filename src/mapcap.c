@@ -386,7 +386,7 @@ static uint32_t to_fb(uint32_t rgb) { /* 0xRRGGBB -> framebuffer 0xBBGGRR */
 
 static void recolor(MapCapture* mc, uint32_t* out) {
 	const MapProfile* p = mc->prof;
-	for (int r = 0; r < 6 && p->recolor[r].w; ++r) {
+	for (int r = 0; r < 8 && p->recolor[r].w; ++r) {
 		int x0 = IMAX(p->recolor[r].x, mc->cx), x1 = IMIN(p->recolor[r].x + p->recolor[r].w, mc->cx + mc->cw);
 		int y0 = IMAX(p->recolor[r].y, mc->cy), y1 = IMIN(p->recolor[r].y + p->recolor[r].h, mc->cy + mc->ch);
 		int n = IMIN(p->recolor[r].n, 16);
@@ -713,6 +713,12 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 			mc->noFlip = got;
 			if (!got) return "no other page here";
 		}
+	}
+	if (mc->onPageB && p->pageBWait) {
+		/* (what the page draws in as it opens, blinking: over before it's taken) */
+		int g = 0;
+		while (g < 90 && !page_up(p, s, p->pageB)) emu_frame_blind(s, 0), ++g;
+		for (g = 0; g < p->pageBWait; ++g) emu_frame_blind(s, 0);
 	}
 	if (p->open2[0].frames) {
 		int limit = p->openWithin ? p->openWithin : p->settleMax;
