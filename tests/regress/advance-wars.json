@@ -1346,7 +1346,7 @@
    "id": "aw-us-retroarch-slots",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "save states shared with RetroArch, in the pause menu's quick panel (the slot under Save state / Load state, L1 / R1 to change it): slot 3 saved by RetroArch says \", RetroArch\"; slot 5, another core's, says \"Another emulator's\" and loading it is refused with a note; slot 3 then loads (the menus' keys; the clock's corner masked, it shows the real time; golden_frac: the game behind the menu may be a frame apart when the suite runs busy; a changed label is far more)",
+   "desc": "save states shared with RetroArch, in the pause menu's quick panel (the slot under Save state / Load state; Load state opens the save-state grid, L1 / R1 change the slot there too): slot 3 saved by RetroArch says \", RetroArch\"; slot 5, another core's, says \"Another emulator's\" and loading it is refused with a note; slot 3 then loads (the menus' keys; the clock's corner masked, it shows the real time; golden_frac: the game behind the menu may be a frame apart when the suite runs busy; a changed label is far more)",
    "rules": [
     "GEN-13"
    ],
@@ -1403,6 +1403,14 @@
     ],
     [
      170,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     182,
      "-"
     ],
     [
@@ -1464,7 +1472,7 @@
    "id": "aw-us-retroarch-bios",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "a state RetroArch's core saved with the GBA BIOS while the CPU was inside it (GEN-15): the quick panel's Load state (slot 4) says it was saved with the GBA BIOS, not just \"Load failed\" (the clock's corner masked, it shows the real time)",
+   "desc": "a state RetroArch's core saved with the GBA BIOS while the CPU was inside it (GEN-15): the quick panel's Load state, then Load slot 4 in the save-state grid says it was saved with the GBA BIOS, not just \"Load failed\" (the clock's corner masked, it shows the real time)",
    "rules": [
     "GEN-15"
    ],
@@ -1521,6 +1529,14 @@
     ],
     [
      170,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     182,
      "-"
     ]
    ],

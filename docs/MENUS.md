@@ -159,6 +159,15 @@ Restart (chosen twice) and Close, which asks Keep playing / Close GBA DS /
 Close game (the last only when the game list started it). Hardcore has no
 place yet (it is hidden until RetroAchievements approves: GEN-16).
 
+Each button has a pixel-art icon like the quick bar's (game.c `qpi_*`).
+Save state and Load state open the **save-state grid** (`st_*`): slots 0 to 9,
+each with its picture (`<state>.png`, written beside every slot saved, as
+RetroArch's shared states always had), when it was saved and, shared with
+RetroArch, who saved it (GEN-13); then "Save to slot N" and "Load slot N".
+A on a slot picks it, A on a button does it, a second tap on the slot in use
+does what the grid was opened for, X deletes a slot (twice), L1 / R1 step the
+slot, B goes back to the quick panel.
+
 **This game's changes** (`GR_CHANGES`) lists every setting this game has its
 own of, each with all games' value under it, then its patches and cheats when
 any are on (opening their pages) and "Use all-games values for everything"
