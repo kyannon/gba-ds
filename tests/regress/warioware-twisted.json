@@ -195,38 +195,26 @@
    "id": "wwt-us-dial",
    "rom": "RZWE",
    "state": "warioware-twisted/us-menu.ss",
-   "desc": "at 100%: a drag left turns the wheel left, a drag right turns it right, letting go brings it back to 0",
+   "desc": "the dial is turned round the wheel: top of the white circle to its bottom (clockwise) is half a turn, the console upside down, and it stays there when let go; a quarter back counter-clockwise; five quarters on clockwise (no end stop) is upside down again; within the centre the dial holds",
    "rules": [
     "WWT-5"
    ],
    "input": [
     [
-     20,
-     "SWIPE:0.5,0.99,0.5,0.85"
-    ],
-    [
      60,
-     "TAP:0.78,0.7734"
-    ],
-    [
-     90,
-     "TAP:0.5,0.62"
-    ],
-    [
-     110,
      "TAP:0.145,0.579"
     ],
     [
      150,
-     "DRAG:0.7,0.75"
+     "DRAG:0.5,0.72396"
     ],
     [
      160,
-     "MOVE:0.45,0.75"
+     "MOVE:0.66406,0.83333"
     ],
     [
-     200,
-     "MOVE:0.2,0.75"
+     170,
+     "MOVE:0.5,0.94271"
     ],
     [
      280,
@@ -234,94 +222,85 @@
     ],
     [
      400,
-     "DRAG:0.2,0.75"
+     "DRAG:0.66406,0.83333"
     ],
     [
      410,
-     "MOVE:0.45,0.75"
-    ],
-    [
-     450,
-     "MOVE:0.7,0.75"
+     "MOVE:0.5,0.72396"
     ],
     [
      530,
+     "LIFT"
+    ],
+    [
+     540,
+     "DRAG:0.33594,0.83333"
+    ],
+    [
+     550,
+     "MOVE:0.5,0.72396"
+    ],
+    [
+     560,
+     "MOVE:0.66406,0.83333"
+    ],
+    [
+     570,
+     "MOVE:0.5,0.94271"
+    ],
+    [
+     580,
+     "MOVE:0.33594,0.83333"
+    ],
+    [
+     590,
+     "MOVE:0.5,0.72396"
+    ],
+    [
+     780,
+     "LIFT"
+    ],
+    [
+     800,
+     "DRAG:0.5,0.83333"
+    ],
+    [
+     810,
+     "MOVE:0.51,0.84"
+    ],
+    [
+     820,
+     "MOVE:0.49,0.826"
+    ],
+    [
+     840,
      "LIFT"
     ]
    ],
    "shots": {
     "rest": 140,
-    "left": 260,
-    "back": 390,
-    "right": 510,
-    "rest2": 660
+    "flipped": 260,
+    "stays": 390,
+    "quarter": 510,
+    "round": 770,
+    "centre": 880
    },
    "golden": [
-    "left",
-    "right"
+    "flipped",
+    "quarter"
    ],
    "checks": [
     {
      "rule": "WWT-5",
-     "what": "left is negative",
+     "what": "top to bottom, clockwise, is half a turn",
      "type": "log",
-     "match": "let go at -22\\.5 degrees"
+     "match": "let go at (179\\.[5-9]|180\\.[0-4]) degrees \\(stays\\)"
     },
     {
      "rule": "WWT-5",
-     "what": "right is positive",
+     "what": "a quarter back counter-clockwise",
      "type": "log",
-     "match": "let go at 22\\.5 degrees"
-    },
-    {
-     "rule": "WWT-5",
-     "what": "left and right differ",
-     "type": "differs",
-     "a": {
-      "shot": "left",
-      "screen": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "b": {
-      "shot": "right",
-      "screen": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     }
-    },
-    {
-     "rule": "WWT-5",
-     "what": "letting go: back to 0",
-     "type": "same",
-     "a": {
-      "shot": "rest",
-      "screen": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "b": {
-      "shot": "rest2",
-      "screen": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     }
+     "match": "let go at (89\\.[5-9]|90\\.[0-4]) degrees"
     },
     {
      "rule": "WWT-5",
@@ -338,7 +317,7 @@
       ]
      },
      "b": {
-      "shot": "left",
+      "shot": "flipped",
       "screen": "second",
       "rect": [
        0,
@@ -347,6 +326,112 @@
        768
       ]
      }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "let go, it stays",
+     "type": "same",
+     "a": {
+      "shot": "flipped",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "stays",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "a quarter and a half turn differ",
+     "type": "differs",
+     "a": {
+      "shot": "flipped",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "quarter",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "five quarters more: upside down again",
+     "type": "same",
+     "a": {
+      "shot": "flipped",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "round",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "within the centre the dial holds",
+     "type": "same",
+     "a": {
+      "shot": "round",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "centre",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "WWT-5",
+     "what": "no spring back",
+     "type": "no_log",
+     "match": "let go at 0\\.0 degrees"
     }
    ],
    "config": {
@@ -354,10 +439,10 @@
    }
   },
   {
-   "id": "wwt-us-slider",
+   "id": "wwt-us-no-slider",
    "rom": "RZWE",
    "state": "warioware-twisted/us-menu.ss",
-   "desc": "the sensitivity slider is in the quick bar: 15% at first (a drag of half the screen's width turns the wheel 13.5 degrees); moved to the top (25%), 22.5",
+   "desc": "WWT-7 retired: the quick bar comes up in Touch mode with no sensitivity slider (its clock and FPS change, so it's a log check, not a golden)",
    "rules": [
     "WWT-7"
    ],
@@ -367,77 +452,26 @@
      "TAP:0.145,0.579"
     ],
     [
-     150,
-     "DRAG:0.7,0.75"
-    ],
-    [
-     160,
-     "MOVE:0.45,0.75"
-    ],
-    [
-     200,
-     "MOVE:0.2,0.75"
-    ],
-    [
-     240,
-     "LIFT"
-    ],
-    [
-     260,
+     140,
      "SWIPE:0.5,0.99,0.5,0.85"
-    ],
-    [
-     300,
-     "TAP:0.78,0.7734"
-    ],
-    [
-     350,
-     "TAP:0.5,0.62"
-    ],
-    [
-     380,
-     "DRAG:0.7,0.75"
-    ],
-    [
-     390,
-     "MOVE:0.2,0.75"
-    ],
-    [
-     450,
-     "LIFT"
     ]
    ],
    "shots": {
-    "slider": 130,
-    "bar": 330
+    "bar": 200
    },
-   "golden": [
-    "slider"
-   ],
+   "golden": [],
    "checks": [
     {
      "rule": "WWT-7",
-     "what": "15% by default",
-     "type": "log",
-     "match": "dial on, sensitivity 15%"
+     "what": "no sensitivity",
+     "type": "no_log",
+     "match": "sensitivity"
     },
     {
-     "rule": "WWT-7",
-     "what": "13.5 degrees at 15%",
+     "rule": "WWT-5",
+     "what": "the dial is the circle's",
      "type": "log",
-     "match": "let go at -13\\.5 degrees"
-    },
-    {
-     "rule": "WWT-7",
-     "what": "25% at the top",
-     "type": "log",
-     "match": "sensitivity 25%"
-    },
-    {
-     "rule": "WWT-7",
-     "what": "22.5 degrees at 25%",
-     "type": "log",
-     "match": "let go at -22\\.5 degrees"
+     "match": "dial on \\(turned round the wheel\\)"
     }
    ],
    "config": {
