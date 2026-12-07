@@ -9,6 +9,9 @@
 ### Second screen
 - **Golden Sun and Golden Sun: The Lost Age: the battle's Status turns through the party.** While you choose what to do in a battle, the second screen's Status now shows each party member in turn, starting with the one choosing, as it does when you're walking about; with the contextual toggle on, HOME + A or its button turns the pages yourself. In The Lost Age the members in the back have pages too, as in the game's own battle Status. The pointing hand is no longer shown on either game's Status screens.
 
+### RetroArch core
+- **The RetroArch core can now be built for Windows and macOS too**, as well as Linux and Android, ready for libretro's buildbot, which will build it for RetroArch's Online Updater. Nothing changes in the core itself. Thanks to Davey-Hughes (pull request #137).
+
 ## v1.8 (2026-12-04)
 
 ### New games

@@ -331,6 +331,8 @@ static bool open_copy(const char* rom, const MapProfile* p) {
 static bool second_core(void) {
 #ifdef __wasi__
 	return false;
+#elif defined(_WIN32)
+	return pthread_num_processors_np() > 1; /* (winpthreads'; Windows has no sysconf) */
 #else
 	return sysconf(_SC_NPROCESSORS_ONLN) > 1;
 #endif
