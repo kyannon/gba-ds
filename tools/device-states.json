@@ -1741,7 +1741,7 @@
       "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the HUD over the logo on the second (the layout isn't opened behind the golfer) (MGA-2, MGA-7)."],
       "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the aim comes up: the HUD in its corners over the hole's layout (MGA-5, MGA-2, MGA-7)."],
       "7": ["us-pause.ss", "The pause menu in a round: the logo, idle (MGA-5). Press B: the HUD and the layout again on the second screen within a moment."],
-      "8": ["us-aim-sound-dma.ss", "A state saved on one of the frames that used to hang the game on load (the 'Jumped to invalid address' crash in your reports): it should load and play on as slot 1 does, the HUD over the layout. Try rewinding and loading other slots during a round too: none should hang."],
+      "8": ["us-putt.ss", "On the green, a putt to aim (your state): the HUD in its corners over the hole's layout, with the ball's small mark on the green by the pin. Putt: once the ball stops and the next putt can be aimed, the layout is taken again, the mark where the ball now lies (MGA-7)."],
       "9": ["us-select-course.ss", "Quickgame's Select course (your state from the device): the logo, idle, as you turn through the courses with LEFT / RIGHT; nothing of the screen on the second (MGA-5). Choose one and go on: the logo through the setup and the fly-over, then the HUD (MGA-2)."]
     },
     "Mario Golf - Advance Tour (Australia)": {

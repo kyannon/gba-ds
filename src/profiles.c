@@ -16690,8 +16690,13 @@ static const MapProfile profiles[] = {
 		.compose = mga_compose,
 		.captureLayers = 0xC,
 		.crop_x = 0, .crop_y = 0, .crop_w = GBA_W, .crop_h = GBA_H,
-		.live = { { 0x02030844, 0xFF, 2, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 } },
-		.room = { { 0x02030844, 0xFF, 0, 1 } },
+		/* you have control (0x02030845 = 1: aiming from above, behind the golfer, on the green; 0
+		 * through the swing, the flight, the fly-over and Select course, the same in every
+		 * release), in display mode 2 or 0 (from above or the green: behind the golfer SELECT does
+		 * nothing) with BG3 on (not the pause menu, 0x1740). The shot's phase 0x02030844 is 2 only
+		 * from above: a putt aims with it 0. A new layout each time control comes back (MGA-7) */
+		.live = { { 0x02030845, 0xFF, 1, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 }, { 0x04000000, 0x0800, 0x0800, 2 } },
+		.room = { { 0x02030845, 0xFF, 1, 1 } },
 		.virt = mga_virt,
 		.hud = {
 			/* on the course with the HUD drawn: sprites on (DISPCNT bit 12) and PAR / PIN, the 32x32
