@@ -173,6 +173,21 @@ own of, each with all games' value under it, then its patches and cheats when
 any are on (opening their pages) and "Use all-games values for everything"
 (chosen twice: every setting above goes back to all games').
 
+**Game options** (`GR_OPTIONS`, board 12): Y on the game list, or a game held
+there for 0.6 s. The heading is the game's name (B or a tap on it goes back).
+Resume starts the game from its newest save state (the automatic one or a
+slot, whichever was saved last: `cfg->loadState`), Restart from the beginning
+without the automatic state (`cfg->skipAutoLoad`, once). This game's settings
+opens the tabs for this game as in the pause menu, without the game running:
+library.c's "list host" (`lh_*`) reads and writes `states/<game>.cfg` and
+prefs.cfg itself, with the same layers and the same rows left out for games
+that can't use them (from the profile); B there goes back to Game options.
+Patches and Cheats start the game with that pause-menu page open
+(`cfg->openPage`: both need the ROM loaded). Favorite (what Y did before) and
+Reset this game's settings (chosen twice) finish the page. The preview's
+hints read A Play, Y Game options, B Quit, and the sort bar shows how many
+games are listed in place of the old "Y: favorite" hint.
+
 ## What each issue becomes
 
 - **#53** the per-game file and the A / Y scope, above. Screen layout (scale,

@@ -21,6 +21,7 @@
 #include "clocks.h"
 #include "game.h"
 #include "pixfont.h"
+#include "cheats.h"
 
 
 #include <ctype.h>
@@ -941,6 +942,20 @@ static int drawerRung;  /* its cursor: 0 default, 1 all games, 2 this game */
 static bool setCloseReq; /* a row asked Settings to close (Patches, Cheats: their screens are the pause menu's) */
 static bool resetArmed;  /* "Use all-games values for everything" chosen once */
 static int pressRow = -1, pressX, pressY; /* in a game: the row a finger is on, until it lets go or moves */
+/* Game options from the game list (issue #112, board 12): what it asked for, the game it's for */
+enum { OPT_NONE, OPT_RESUME, OPT_RESTART, OPT_PATCHES, OPT_CHEATS };
+static int optChoice;
+static int optSel = -1;       /* the game (games[]); -1: Game options isn't open */
+static bool optFrom;          /* this game's settings were opened from Game options: B goes back there */
+static bool optHasResume;     /* a save state to resume from */
+static int optResumeSlot;     /* its slot, or -1 for where the game was left (the automatic state) */
+static long long optResumeTime;
+static char optResumePath[1024];
+static int optCheatsOn;
+static Config* optLib;        /* the list's own settings (all games) */
+static int opt_own_count(void);
+static void opt_when(long long t, char* out, size_t n);
+static bool opt_choose(Config* cfg, const char* id);
 static Uint32 pressT0;
 static bool pressLong;  /* held long enough: the layers opened, the let-go does nothing */
 
@@ -1274,6 +1289,26 @@ static void game_note(GameEntry* g, char* line, size_t n) {
 	}
 }
 
+/* a face button's prompt the artwork has no picture of (Y): a white disc with its letter, as A's and B's */
+static int draw_letter_btn(int scr, int x, int y, int d, const char* letter) {
+	ui_fill_round(scr, (SDL_Rect) { x, y, d, d }, (SDL_Color) { 255, 255, 255, 255 }, d / 2);
+	ui_label(scr, x + d / 2, y + d / 2, d * 11 / 20, letter, (SDL_Color) { 22, 28, 80, 255 });
+	return d;
+}
+/* A Play, Y Game options, B Quit along the preview's bottom (from x, the buttons' top at gy) */
+static void draw_list_hints(int scr, int bx, int gy, float px) {
+	int d = px * 10, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
+	static const char* const words[3] = { N_("Play"), N_("Game options"), N_("Quit") };
+	for (int i = 0; i < 3; ++i) {
+		if (i == 1) bx += draw_letter_btn(scr, bx, gy, d, "Y") + px * 2;
+		else bx += draw_brand(scr, i == 0 ? BRAND_BTN_A : BRAND_BTN_B, bx, gy, d) + px * 2;
+		/* (a word wider than its slot, as in German, makes the slot wider) */
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
+		ui_label(scr, bx + ww / 2, cy, cap, words[i], C_TEXT);
+		bx += ww + px * 8;
+	}
+}
+
 /* The other screen as a strip over the list (GEN-19: one display where the list would
  * otherwise be alone, Game only included): everything draw_preview shows but the resume
  * point's picture, which is one line instead. Its unit is a 256th of the width (ui.c), so it
@@ -1299,15 +1334,8 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 		rowBottom = ruleY - 3 * ps;
 	}
 	/* the hints row just above the rule: A Play, B Quit, the version on the right */
-	int d = px * 10, gy = rowBottom - d, cy = gy + d / 2, bx = m, cap = px * 5, wordW = px * 18;
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	{
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Play"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Play", C_TEXT);
-		bx += ww + px * 8;
-	}
-	bx += draw_brand(scr, BRAND_BTN_B, bx, gy, d) + px * 2;
-	ui_label(scr, bx + SDL_max(wordW, ui_label_width(scr, cap, "Quit")) / 2, cy, cap, "Quit", C_TEXT);
+	int d = px * 10, gy = rowBottom - d, cy = gy + d / 2;
+	draw_list_hints(scr, m, gy, px);
 	{
 		const char* v = "v" GBADS_VERSION;
 		if (!pix_line(scr, r.w - m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, true))
@@ -1376,17 +1404,10 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		ty = ruleY - 2 * ps - (int) (px * 17 / 2); /* (the icons' bottom is ty + 8.5 units) */
 	}
 	/* button hints along the bottom */
-	int d = px * 10, bx = m;
+	int d = px * 10;
 	int gy = ty + px * 7 / 2 - d / 2;
-	int cap = px * 5, cy = gy + d / 2, wordW = px * 18;
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	{ /* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Play"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Play", C_TEXT);
-		bx += ww + px * 8;
-	}
-	bx += draw_brand(scr, BRAND_BTN_B, bx, gy, d) + px * 2;
-	ui_label(scr, bx + SDL_max(wordW, ui_label_width(scr, cap, "Quit")) / 2, cy, cap, "Quit", C_TEXT);
+	int cy = gy + d / 2;
+	draw_list_hints(scr, m, gy, px);
 
 	{
 		int vpx = SDL_max(1, px / 2);
@@ -1620,12 +1641,10 @@ static void draw_sort_bar(int scr, const ListGeom* g, int scroll) {
 	}
 	SDL_Rect last = sort_button(scr, g, scroll, 1);
 	int right = screens[scr].rect.w - g->m - px * 2, cy = last.y + last.h / 2;
-	const char* hint = tr("Y: favorite");
+	char hint[48];
+	snprintf(hint, sizeof(hint), nGames == 1 ? tr("1 game") : tr("%d games"), nGames);
 	int hw = ui_label_width(scr, px * 4, hint);
-	if (right - hw - px * 10 > last.x + last.w + px * 4) {
-		ui_label(scr, right - hw / 2, cy, px * 4, hint, C_DIM);
-		draw_star(scr, right - hw - px * 5, cy, (int) (px * 3.2f), STAR_GOLD);
-	}
+	if (right - hw > last.x + last.w + px * 4) ui_label(scr, right - hw / 2, cy, px * 4, hint, C_DIM);
 }
 
 static SDL_Rect settings_button(int scr) {
@@ -2818,12 +2837,12 @@ static bool settings_poll(Config* cfg) {
  * some games have (Faster CPU, Extend screen display) are in those games' own
  * settings, in the pause menu. Changes are kept for all games (prefs.cfg). */
 /* the tabs, then pages opened from a row (each with the tab it belongs to: gr_parent) */
-enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_ALL };
+enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_OPTIONS, GR_ALL };
 static const char* const grName[GR_ALL] = { N_("Display"), N_("Layout"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout"),
-	                                        N_("Saves and folders"), N_("Bezel colors"), N_("This game's changes") };
-static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1 };
+	                                        N_("Saves and folders"), N_("Bezel colors"), N_("This game's changes"), N_("Game options") };
+static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1, 1 };
 static int gr_parent(int g) {
-	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g == GR_CHANGES ? -1 : g;
+	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g == GR_CHANGES || g == GR_OPTIONS ? -1 : g;
 }
 /* a row: a setting's key; "|" ends the basic rows; "#" a heading; "@" a row that opens a screen
  * (or, @turning, sets the toggle's settings together); "!" one of System's own rows */
@@ -2846,6 +2865,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	                 "button_dpad_left", "button_dpad_right", "button_start", "button_select" },
 	[GR_SAVES] = { "!states", "!statesdir", "!folders" },
 	[GR_BEZEL] = { "@inner", "@outer", "@bezelreset" },
+	[GR_OPTIONS] = { "@resume", "@restart", "@gamesettings", "@patches", "@cheats", "@favourite", "@resetgame" },
 };
 enum { IT_SET, IT_ACT, IT_SYS, IT_HEAD, IT_MORE, IT_TURN, IT_COLOR };
 typedef struct {
@@ -3037,7 +3057,8 @@ static const char* act_label(const char* id) {
 		{ "@logofolder", N_("Scraped logos folder") }, { "@saves", N_("Saves and folders") }, { "@setup", N_("Run setup again") },
 		{ "@bezelreset", N_("Reset bezel colors") }, { "@inner", N_("Inner bezel color") }, { "@outer", N_("Outer bezel color") },
 		{ "@secondbg", N_("Second screen background") }, { "@patches", "Patches" }, { "@cheats", "Cheats" },
-		{ "@resetall", N_("Use all-games values for everything") },
+		{ "@resetall", N_("Use all-games values for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
+		{ "@gamesettings", N_("This game's settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset this game's settings") },
 	};
 	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
 		if (!strcmp(names[i][0], id)) return names[i][1];
@@ -3249,6 +3270,7 @@ static SetGeom set_geom(int scr) {
 	g.tabsH = (int) (84 * g.u), g.scopeH = (int) (42 * g.u), g.helpH = (int) (58 * g.u);
 	g.side = (int) (16 * g.u), g.gap = (int) (5 * g.u);
 	g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
+	if (setGroup == GR_OPTIONS) g.scopeH = 0; /* (its heading is in the tabs' place) */
 	g.listY = g.tabsH + g.scopeH;
 	g.listH = g.r.h - g.helpH - g.listY - (int) (4 * g.u);
 	return g;
@@ -3278,7 +3300,19 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 			return line;
 		}
 		if (!strcmp(it->id, "@resetall")) return N_("Every setting above goes back to the value for all games. Patches and cheats stay as they are.");
-		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens its page in the pause menu.");
+		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))
+			return optSel >= 0 ? N_("Starts the game with its page open in the pause menu.") : N_("Opens its page in the pause menu.");
+		if (!strcmp(it->id, "@resume")) {
+			if (!optHasResume) return N_("This game has no save state yet: Restart starts it.");
+			char when[64];
+			opt_when(optResumeTime, when, sizeof(when));
+			snprintf(line, n, tr("Starts the game from its newest save state, saved %s."), when);
+			return line;
+		}
+		if (!strcmp(it->id, "@restart")) return N_("Starts the game from the beginning, without loading a save state.");
+		if (!strcmp(it->id, "@gamesettings")) return N_("Settings only for this game, over the ones for all games. They're used the next time it starts.");
+		if (!strcmp(it->id, "@favourite")) return N_("Favorites are listed first.");
+		if (!strcmp(it->id, "@resetgame")) return opt_own_count() ? N_("This game goes back to the settings for all games. Patches and cheats stay as they are.") : N_("This game has no settings of its own.");
 		return !strcmp(it->id, "@map")           ? N_("Sets which of this device's buttons does what.")
 		       : !strcmp(it->id, "@hotkeys")     ? N_("Sets the shortcuts: the hotkey button held with another.")
 		       : !strcmp(it->id, "@bezelcolors") ? N_("The generated bezel's inner and outer colors.")
@@ -3437,12 +3471,25 @@ static void set_draw(const Config* cfg, int scr) {
 	/* the tabs, L1 and R1 either side */
 	ui_fill(scr, (SDL_Rect) { 0, 0, g.r.w, g.tabsH }, C_HEADER);
 	int pd = (int) (34 * u);
-	draw_brand(scr, BRAND_BTN_L1, (int) (14 * u), g.tabsH / 2 - pd / 2, pd);
-	draw_brand(scr, BRAND_BTN_R1, g.r.w - (int) (14 * u) - pd * 3 / 2, g.tabsH / 2 - pd / 2, pd);
 	int cur = gr_parent(setGroup);
 	SDL_Color b, rim, hi, lo, edge, ring;
 	ui_key_palette(KEY_SEL, &b, &rim, &hi, &lo, &edge, &ring);
-	for (int i = 0; i < tab_count(); ++i) {
+	if (setGroup == GR_OPTIONS) {
+		/* Game options: the game's name with the way back, "Game options" on the right (board 12) */
+		const char* chip = tr("Game options");
+		int cc = (int) (14 * u), cw = ui_font_width(TF_BOLD, cc, chip) + (int) (20 * u);
+		SDL_Rect c = { g.r.w - g.side - cw, g.tabsH / 2 - (int) (15 * u), cw, (int) (30 * u) };
+		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (8 * u));
+		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, g.tabsH / 2, cc, chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
+		ui_font_text(scr, TF_BOLD, g.side + (int) (8 * u), g.tabsH / 2, (int) (26 * u), "‹", C_TEXT, -1);
+		int tx = g.side + (int) (34 * u), room = c.x - tx - (int) (16 * u);
+		const char* nm = setHost ? setHost->game : "";
+		ui_font_text_as_is(scr, TF_BOLD, tx, g.tabsH / 2, fit_cap(TF_BOLD, (int) (26 * u), room, nm), nm, C_TEXT, -1);
+	} else {
+	draw_brand(scr, BRAND_BTN_L1, (int) (14 * u), g.tabsH / 2 - pd / 2, pd);
+	draw_brand(scr, BRAND_BTN_R1, g.r.w - (int) (14 * u) - pd * 3 / 2, g.tabsH / 2 - pd / 2, pd);
+	}
+	for (int i = 0; i < tab_count() && setGroup != GR_OPTIONS; ++i) {
 		SDL_Rect t = set_tab(&g, i);
 		bool on = i == cur;
 		if (on) {
@@ -3457,7 +3504,9 @@ static void set_draw(const Config* cfg, int scr) {
 	ui_fill(scr, (SDL_Rect) { 0, g.tabsH - SDL_max(1, (int) (2 * u)), g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
 	/* the line under the tabs: what the rows apply to, or the screen opened */
 	int sy = g.tabsH + g.scopeH / 2;
-	if (setGroup >= GR_COUNT) {
+	if (setGroup == GR_OPTIONS) {
+		/* (no line: the heading says it) */
+	} else if (setGroup >= GR_COUNT) {
 		char t[96];
 		snprintf(t, sizeof(t), "‹  %s", tr(grName[setGroup]));
 		ui_font_text(scr, TF_BOLD, g.side, sy, (int) (17 * u), t, C_TEXT, -1);
@@ -3532,10 +3581,25 @@ static void set_draw(const Config* cfg, int scr) {
 			snprintf(val, sizeof(val), "%s", tr(turning_text(cfg)));
 		} else if (it->type == IT_ACT) {
 			label = act_label(it->id);
-			if (!strcmp(it->id, "@logofolder")) {
+			if (setGroup == GR_OPTIONS && !strcmp(it->id, "@resume")) {
+				if (!optHasResume) snprintf(val, sizeof(val), "%s", tr("No save state")), dim = true;
+				else if (optResumeSlot < 0) snprintf(val, sizeof(val), "%s", tr("Where you left off"));
+				else snprintf(val, sizeof(val), tr("Slot %d"), optResumeSlot);
+			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@gamesettings")) {
+				int k = opt_own_count();
+				if (k) snprintf(val, sizeof(val), k == 1 ? tr("1 changed") : tr("%d changed"), k);
+				chev = !k;
+			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@favourite")) {
+				sw = true;
+				swOn = optSel >= 0 && games[optSel].fav;
+			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@resetgame")) {
+				if (resetArmed) label = N_("Sure? Choose it again");
+				dim = !opt_own_count();
+				chev = !dim;
+			} else if (!strcmp(it->id, "@logofolder")) {
 				snprintf(val, sizeof(val), "%s", cfg->logoFolder[0] ? path_tail(cfg->logoFolder) : tr("None"));
 			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))) {
-				setHost->extra(it->id, val, sizeof(val));
+				if (!setHost->extra(it->id, val, sizeof(val))) chev = true;
 			} else if (!strcmp(it->id, "@resetall") && resetArmed) {
 				label = N_("Sure? Choose it again");
 			} else {
@@ -3632,7 +3696,7 @@ static void set_draw(const Config* cfg, int scr) {
 	int lh = (int) (26 * u);
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", setHost ? "Change setting for all games" : "Change" };
+	const char* words[] = { "Back", setGroup == GR_OPTIONS ? "Choose" : setHost ? "Change setting for all games" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -3662,7 +3726,14 @@ static void set_group(Config* cfg, int g) {
 /* B (or a touch on Back / the page's name) on a page opened from a row: back to
  * its tab, that row selected again; false on a tab (Settings closes) */
 static bool set_back(Config* cfg) {
-	if (setGroup < GR_COUNT || setGroup == GR_CHANGES) return false;
+	if (optFrom && (setGroup < GR_COUNT || setGroup == GR_CHANGES)) {
+		/* this game's settings, opened from Game options: back to it, on the row that opened them */
+		optFrom = false;
+		set_group(cfg, GR_OPTIONS);
+		setSel = 2;
+		return true;
+	}
+	if (setGroup < GR_COUNT || setGroup == GR_CHANGES || setGroup == GR_OPTIONS) return false;
 	static const char* const opener[GR_ALL] = { [GR_BUTTONS] = "@buttons", [GR_SAVES] = "@saves", [GR_BEZEL] = "@bezelcolors" };
 	const char* id = opener[setGroup];
 	set_group(cfg, gr_parent(setGroup));
@@ -3721,6 +3792,7 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 		if (setHost) setHost->applied(color_key(it->id));
 		break;
 	case IT_ACT:
+		if (setGroup == GR_OPTIONS && opt_choose(cfg, it->id)) break;
 		if (!strcmp(it->id, "@buttons")) set_group(cfg, GR_BUTTONS);
 		else if (!strcmp(it->id, "@saves")) set_group(cfg, GR_SAVES);
 		else if (!strcmp(it->id, "@bezelcolors")) set_group(cfg, GR_BEZEL);
@@ -3798,7 +3870,7 @@ static bool set_input(Config* cfg, int ls) {
 		return true;
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) return set_back(cfg);
-	if (btn_pressed(B_R) || btn_pressed(B_L)) {
+	if ((btn_pressed(B_R) || btn_pressed(B_L)) && setGroup != GR_OPTIONS) {
 		int cur = SDL_max(0, gr_parent(setGroup));
 		set_group(cfg, setGroup == GR_CHANGES ? (btn_pressed(B_R) ? 0 : tab_count() - 1) : (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
 		return true;
@@ -3843,6 +3915,7 @@ static bool set_input(Config* cfg, int ls) {
 		SDL_Point q = { pt.x, pt.y };
 		if (SDL_PointInRect(&q, &set_back_hit)) return set_back(cfg);
 		if (pt.y < g.tabsH) {
+			if (setGroup == GR_OPTIONS) return false; /* (the heading: back to the list) */
 			for (int i = 0; i < tab_count(); ++i) {
 				SDL_Rect t = set_tab(&g, i);
 				if (SDL_PointInRect(&q, &t)) set_group(cfg, i);
@@ -3909,7 +3982,7 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	pressRow = -1;
 	set_open(cfg);
 	setCloseReq = resetArmed = false;
-	set_group(cfg, tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
+	set_group(cfg, tab == -2 ? GR_OPTIONS : tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
 	bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
 	load_brand();
 	/* the press that opened it doesn't count here */
@@ -3932,6 +4005,272 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	/* the press that closed it shouldn't reach the pause menu */
 	ui_read_buttons();
 	ui_read_buttons();
+}
+
+
+/* ---- Game options (issue #112, board 12): Y on the game list. Its settings page is
+ * this game's, as in the pause menu, without the game running: layers 0 GBA DS's
+ * default (configBase), 1 all games (prefs.cfg, the list's own), 2 this game
+ * (states/<game>.cfg), here read and written by the list (the "list host"). */
+static Config optCfg;              /* the game's settings: all games' with its own over them */
+static char optFile[1100];         /* its own: <state_dir>/<game>.cfg */
+static char optName[160];
+static char optKeys[64][40], optPrefKeys[200][40];
+static int nOptKeys, nOptPrefKeys;
+static const char* const optGameHeader = "# this game's own settings: they win over the ones for all games";
+static const char* const optPrefsHeader = "# written by gba-ds's menus; overrides gba-ds.cfg";
+
+static void opt_reload(void) {
+	char prefs[1100];
+	snprintf(prefs, sizeof(prefs), "%s/prefs.cfg", optLib->stateDir);
+	nOptKeys = config_kv_keys(optFile, 64, optKeys);
+	nOptPrefKeys = config_kv_keys(prefs, 200, optPrefKeys);
+}
+static bool opt_in(char keys[][40], int n, const Setting* st) {
+	char lines[2][2][24];
+	int k = config_setting_lines(&optCfg, st, lines);
+	if (st->field == SF_FF) {
+		for (int j = 0; j < n; ++j)
+			if (!strcmp(keys[j], "fast_forward") || !strcmp(keys[j], "ff_speed")) return true;
+		return false;
+	}
+	for (int i = 0; i < k; ++i)
+		for (int j = 0; j < n; ++j)
+			if (!strcmp(keys[j], lines[i][0])) return true;
+	return false;
+}
+static bool opt_game_has(const Setting* st) { return opt_in(optKeys, nOptKeys, st); }
+static bool opt_all_has(const Setting* st) { return opt_in(optPrefKeys, nOptPrefKeys, st); }
+static int opt_own_count(void) {
+	int k = 0;
+	for (int i = 0; i < config_setting_count(); ++i) k += opt_game_has(config_setting_at(i));
+	return k;
+}
+static void opt_write(const char* path, const char* header, const Config* c, const Setting* st) {
+	char lines[2][2][24];
+	const char* kv[2][2];
+	int n = config_setting_lines(c, st, lines);
+	for (int i = 0; i < n; ++i) kv[i][0] = lines[i][0], kv[i][1] = lines[i][1];
+	mkdirs(optLib->stateDir);
+	config_kv_update(path, header, n, kv);
+}
+static void opt_remove(const char* path, const Setting* st) {
+	char lines[2][2][24];
+	const char* keys[2];
+	int n = config_setting_lines(&optCfg, st, lines);
+	for (int i = 0; i < n; ++i) keys[i] = lines[i][0];
+	config_kv_remove(path, n, keys);
+}
+/* the game's settings again from the files: all games', then its own over them */
+static void opt_load(void) {
+	optCfg = *optLib;
+	config_load_game_file(&optCfg, optFile);
+	opt_reload();
+}
+
+static int lh_layer(const Setting* st) {
+	return opt_game_has(st) ? 2 : opt_all_has(st) ? 1 : 0;
+}
+static void lh_value_at(const Setting* st, int layer, char* out, size_t n) {
+	out[0] = 0;
+	if (layer == 0) config_setting_text(&configBase, st, out, n);
+	else if (layer == 1 && opt_all_has(st)) config_setting_text(optLib, st, out, n);
+	else if (layer == 2 && opt_game_has(st)) config_setting_text(&optCfg, st, out, n);
+}
+static void lh_drop(const char* key) {
+	const Setting* st = config_setting(key);
+	if (!st || !opt_game_has(st)) return;
+	opt_remove(optFile, st);
+	config_setting_copy(&optCfg, optLib, st);
+	opt_reload();
+}
+static int lh_pos(const Config* c, const Setting* st) {
+	if (st->nChoices) return config_setting_index(c, st);
+	return *(const int*) ((const char*) c + st->off);
+}
+/* a value stepped: this game's own (round either end of the list: the value for all
+ * games again), or all games' for a setting no game has its own of */
+static void lh_change(const char* key, int dir) {
+	const Setting* st = config_setting(key);
+	if (!st) return;
+	if (!config_key_per_game(key)) {
+		if (!config_setting_step(optLib, st, dir)) return;
+		setting_changed(optLib, st); /* (prefs.cfg, and put to use: the theme...) */
+		if (!opt_game_has(st)) config_setting_copy(&optCfg, optLib, st);
+		opt_reload();
+		return;
+	}
+	int before = lh_pos(&optCfg, st);
+	bool had = opt_game_has(st);
+	if (!config_setting_step(&optCfg, st, dir)) return;
+	int after = lh_pos(&optCfg, st);
+	if (had && (dir > 0 ? after < before : after > before)) {
+		lh_drop(key);
+		return;
+	}
+	opt_write(optFile, optGameHeader, &optCfg, st);
+	opt_reload();
+	fprintf(stderr, "setting: %s (%s, from the game list)\n", key, optName);
+}
+static void lh_keep(const char* key, int layer) {
+	const Setting* st = config_setting(key);
+	if (!st) return;
+	if (layer == 2 && !config_key_per_game(key)) layer = 1;
+	char prefs[1100];
+	snprintf(prefs, sizeof(prefs), "%s/prefs.cfg", optLib->stateDir);
+	if (layer == 2) {
+		if (!opt_game_has(st)) opt_write(optFile, optGameHeader, &optCfg, st);
+	} else if (layer == 1) {
+		config_setting_copy(optLib, &optCfg, st);
+		opt_write(prefs, optPrefsHeader, optLib, st);
+		if (opt_game_has(st)) opt_remove(optFile, st);
+	} else {
+		if (opt_game_has(st)) opt_remove(optFile, st);
+		if (opt_all_has(st)) opt_remove(prefs, st);
+		config_setting_copy(optLib, &configBase, st);
+		config_setting_copy(&optCfg, &configBase, st);
+	}
+	opt_reload();
+}
+static const char* lh_disabled(const char* key) {
+	(void) key;
+	return NULL;
+}
+/* rows this game can't use are left out, as in the pause menu (from its profile) */
+static bool lh_shown(const char* key) {
+	const GameEntry* g = &games[optSel];
+	const MapProfile* cp = profile_find(g->code);
+	bool gb = profile_code_is_gb(g->code);
+	if (!strcmp(key, "cpu_boost")) return cp && cp->cpuSpeed > 0 && cp->cpuSpeed != 100 && emu_cpu_speed_supported();
+	if (!strcmp(key, "pinball_live")) return cp && cp->logoOnly && (cp->tall.on[0].addr || cp->climb.on[0].addr);
+	if (!strcmp(key, "@turning") || !strcmp(key, "toggle_button")) return cp && (cp->pages || cp->views || cp->onPress);
+	if (!strncmp(key, "gb_", 3)) return gb;
+	if (!strcmp(key, "custom_logos") || !strcmp(key, "@logofolder")) return !gb;
+	return true;
+}
+/* a change library.c made itself (a colour, the logos' folder): it's all games' */
+static void lh_applied(const char* key) {
+	(void) key;
+	snprintf(optLib->borderColor, sizeof(optLib->borderColor), "%s", optCfg.borderColor);
+	snprintf(optLib->bezelInner, sizeof(optLib->bezelInner), "%s", optCfg.bezelInner);
+	snprintf(optLib->bezelOuter, sizeof(optLib->bezelOuter), "%s", optCfg.bezelOuter);
+	snprintf(optLib->logoFolder, sizeof(optLib->logoFolder), "%s", optCfg.logoFolder);
+}
+static void lh_backdrop(void* arg) {
+	(void) arg;
+	if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+}
+static bool lh_extra(const char* id, char* out, size_t n) {
+	int k = !strcmp(id, "@patches") ? games[optSel].patchOn.nOn : optCheatsOn;
+	if (!k) return false;
+	snprintf(out, n, tr("%d on"), k);
+	return true;
+}
+static void lh_action(const char* id) {
+	optChoice = !strcmp(id, "@patches") ? OPT_PATCHES : OPT_CHEATS;
+}
+
+/* "today 9:41 PM", "yesterday 9:41 PM", "Nov 21" */
+static void opt_when(long long t, char* out, size_t n) {
+	time_t tt = (time_t) t, now = time(NULL);
+	struct tm a, b;
+	localtime_r(&tt, &a);
+	localtime_r(&now, &b);
+	char hm[32];
+	strftime(hm, sizeof(hm), "%-I:%M %p", &a);
+	time_t y = now - 86400;
+	struct tm c;
+	localtime_r(&y, &c);
+	if (a.tm_year == b.tm_year && a.tm_yday == b.tm_yday) snprintf(out, n, tr("today %s"), hm);
+	else if (a.tm_year == c.tm_year && a.tm_yday == c.tm_yday) snprintf(out, n, tr("yesterday %s"), hm);
+	else strftime(out, n, "%b %-d", &a);
+}
+
+/* a Game options row chosen; false for a row it doesn't have (Patches and Cheats: the host's) */
+static bool opt_choose(Config* cfg, const char* id) {
+	if (!strcmp(id, "@resume")) {
+		if (optHasResume) optChoice = OPT_RESUME, setCloseReq = true;
+	} else if (!strcmp(id, "@restart")) {
+		optChoice = OPT_RESTART, setCloseReq = true;
+	} else if (!strcmp(id, "@gamesettings")) {
+		optFrom = true;
+		set_group(cfg, GR_DISPLAY);
+	} else if (!strcmp(id, "@favourite")) {
+		optSel = toggle_fav(optLib, optSel);
+	} else if (!strcmp(id, "@resetgame")) {
+		if (!opt_own_count()) return true;
+		if (!resetArmed) {
+			resetArmed = true;
+			return true;
+		}
+		resetArmed = false;
+		for (int i = 0; i < config_setting_count(); ++i) {
+			const Setting* st = config_setting_at(i);
+			if (opt_game_has(st)) opt_remove(optFile, st);
+		}
+		opt_load();
+		fprintf(stderr, "game options: %s's own settings removed\n", optName);
+	} else {
+		return false;
+	}
+	return true;
+}
+
+/* Game options for games[*sel]: what to start it with (OPT_*), or OPT_NONE; *sel follows it
+ * (a favorite moves in the list) */
+static int game_options_run(Config* cfg, int* sel) {
+	if (*sel < 0 || *sel >= nGames) return OPT_NONE;
+	optLib = cfg;
+	optSel = *sel;
+	optChoice = OPT_NONE;
+	optFrom = false;
+	GameEntry* g = &games[optSel];
+	const MapProfile* prof = profile_find(g->code);
+	snprintf(optName, sizeof(optName), "%s", prof && prof->title ? prof->title : g->name);
+	GamePaths gp;
+	game_paths(cfg, g->path, &gp);
+	game_paths_patched(cfg, &gp, &g->patchOn);
+	snprintf(optFile, sizeof(optFile), "%s", gp.settings);
+	/* the newest save state: where the game was left, or a slot */
+	optHasResume = false, optResumeSlot = -1, optResumeTime = 0;
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? gp.autoState : gp.slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (!optHasResume || (long long) st.st_mtime > optResumeTime) {
+			optHasResume = true, optResumeSlot = i, optResumeTime = (long long) st.st_mtime;
+			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
+		}
+	}
+	{
+		Cheats ch = { 0 };
+		cheats_load(&ch, cfg, g->path, g->code, gp.cheats);
+		optCheatsOn = cheats_on(&ch);
+		cheats_free(&ch);
+	}
+	opt_load();
+	static SettingsHost host;
+	host = (SettingsHost) { .game = optName, .layer = lh_layer, .value_at = lh_value_at, .change = lh_change, .keep = lh_keep,
+		                    .disabled = lh_disabled, .shown = lh_shown, .applied = lh_applied, .backdrop = lh_backdrop,
+		                    .drop = lh_drop, .extra = lh_extra, .action = lh_action };
+	fprintf(stderr, "game options: %s (%s)\n", optName, g->path);
+	ui_face(UI_FACE_MENU); /* (GEN-19: on one display, the whole of it, as Settings) */
+	settings_in_game(&optCfg, &host, -2);
+	ui_face(UI_FACE_LIST);
+	*sel = optSel;
+	optSel = -1;
+	optFrom = false;
+	switch (optChoice) {
+	case OPT_RESUME:
+		snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", optResumePath);
+		break;
+	case OPT_RESTART: cfg->skipAutoLoad = true; break;
+	case OPT_PATCHES: snprintf(cfg->openPage, sizeof(cfg->openPage), "patches"); break;
+	case OPT_CHEATS: snprintf(cfg->openPage, sizeof(cfg->openPage), "cheats"); break;
+	default: break;
+	}
+	if (optChoice != OPT_NONE) fprintf(stderr, "game options: start %s (%s)\n", optName, optChoice == OPT_RESUME ? optResumePath : optChoice == OPT_RESTART ? "restart" : cfg->openPage);
+	return optChoice;
 }
 
 #ifdef GBADS_UPDATES
@@ -4584,6 +4923,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
 	bool dragging = false, pressed = false;
 	int pressY = 0, pressScroll = 0;
+	int pressGame = -1; /* the game a finger went down on: held there, Game options */
+	Uint32 pressAt = 0;
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
 	int prioSel = -2, prioScroll = -1; /* the queue last ordered for these */
@@ -4788,8 +5129,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_A) || btn_pressed(B_START)) sel = set_sort(cfg, barSel, sel);
 		} else if (nGames) {
 			if (btn_pressed(B_Y) && sel >= 0) {
-				/* Y: the selected game a favorite, or not any more */
-				sel = toggle_fav(cfg, sel);
+				/* Y: Game options (issue #112): resume or restart, its own settings, patches, cheats, favorite */
+				if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
+				ls = ui_touch_screen();
 				scroll = keep_visible(ls, sel, scroll);
 			}
 			/* up/down: a row, left/right: a column, L/R: a screenful */
@@ -4847,6 +5189,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				dragging = false;
 				pressY = p.y;
 				pressScroll = scroll;
+				pressGame = -1, pressAt = SDL_GetTicks();
+				for (int i = 0; i < nGames && p.y >= g.headerH; ++i) {
+					SDL_Rect t = tile_rect(&g, i, scroll), st = star_rect(ls, &t);
+					if (SDL_PointInRect(&pt, &t) && !SDL_PointInRect(&pt, &st)) pressGame = i;
+				}
 			} else if (p.kind == 3 && pressed) {
 				if (abs(p.y - pressY) > g.tileH / 6) dragging = true;
 				if (dragging) scroll = clamp_scroll(ls, pressScroll - (p.y - pressY));
@@ -4885,6 +5232,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 		}
 
+		if (pressed && !dragging && pressGame >= 0 && SDL_GetTicks() - pressAt >= 600) {
+			/* a game held: its Game options (issue #112; touch's Y) */
+			pressed = false;
+			sel = pressGame;
+			pressGame = -1;
+			if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
+			ls = ui_touch_screen();
+			scroll = keep_visible(ls, sel, scroll);
+		}
 		if (chosen >= 0) {
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true);

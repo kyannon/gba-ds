@@ -7802,7 +7802,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ra_game_patched(); /* (RetroAchievements doesn't allow patched games) */
 	} else {
 		/* (a game that starts from a saved state or with an input script, resuming included, starts casual) */
-		bool fromState = cfg->loadState[0] || cfg->inputScript[0] /* (a script plays recorded input: a testing option, never hardcore) */ || (patchHandoff[0] && file_exists(patchHandoff)) || (cfg->autoLoad && !patchReload && file_exists(gp.autoState) && gb_resume_matches());
+		bool fromState = cfg->loadState[0] || cfg->inputScript[0] /* (a script plays recorded input: a testing option, never hardcore) */ || (patchHandoff[0] && file_exists(patchHandoff)) || (cfg->autoLoad && !cfg->skipAutoLoad && !patchReload && file_exists(gp.autoState) && gb_resume_matches());
 		ra_start_mode(cfg->raHardcore, fromState);
 		ra_game_start(&emu, rom);
 		if (ra_loading()) {
@@ -7936,7 +7936,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	set_page(0);
 	slot_pick_newest();
 
-	bool autoLoadNow = cfg->autoLoad;
+	bool autoLoadNow = cfg->autoLoad && !cfg->skipAutoLoad; /* (Game options' Restart: from the beginning, once) */
+	cfg->skipAutoLoad = false;
 #ifdef __ANDROID__
 	if (android_relayout_resume()) autoLoadNow = true; /* (issue #90: restarted for a display: pick up the place) */
 #endif
@@ -7968,6 +7969,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd("Tap the screen or press HOME for the menu");
 	}
 	tG = trace_since("game load: save state loaded (resume) / menu rows", tG);
+	if (cfg->openPage[0]) {
+		/* Game options' Patches / Cheats (issue #112): their page in the pause menu, at once */
+		enum GameExit unusedExit;
+		open_menu();
+		activate(!strcmp(cfg->openPage, "patches") ? M_PATCHES : M_CHEATS, &unusedExit);
+		cfg->openPage[0] = 0;
+	}
 	if (cfg->barPinned) barOpen = true, barSince = SDL_GetTicks(); /* (pinned: up from the start) */
 	rewind_setup();
 	tG = trace_since("game load: rewind buffer set up", tG);

@@ -189,6 +189,10 @@ typedef struct Config {
 
 	/* testing / automation */
 	char loadState[512];
+	/* set by the game list's Game options for the next start only (issue #112): no automatic
+	 * state loaded (Restart), or a pause menu page opened at once ("patches", "cheats") */
+	bool skipAutoLoad;
+	char openPage[16];
 	int quitAfter;     /* UI ticks */
 	char inputScript[512];
 	char bench[512];     /* bench: a test bench's jobs file (bench.c) */
