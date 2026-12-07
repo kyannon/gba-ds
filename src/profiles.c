@@ -5554,6 +5554,7 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 }
 
 static void bgd_live_end(void);
+static void gzd_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
@@ -5570,6 +5571,7 @@ void profile_live_end(void) {
 	for (int i = 0; i < SCRATCH_N; ++i) free(scratch[i].p);
 	memset(scratch, 0, sizeof(scratch));
 	bgd_live_end();
+	gzd_live_end();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -12567,6 +12569,388 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 		memcpy(&px[(top + y) * GBA_W + mptBand.x0], &mptBand.pic[y * mptBand.w], sizeof(uint32_t) * mptBand.w);
 }
 
+/* ------------------------------------------------------ Godzilla: Domination!
+ *
+ * A battle's HUD is all of BG3 (screen 0x1D, tiles 3, priority 0): each monster's health bar and
+ * name in its corner (the top two always, the bottom two with three or four monsters) and the
+ * round timer at the top centre, rows 0-23 and 136-159; PAUSE is BG3 too, in the middle. */
+#define GZD_GRID 428     /* the title's first sprite tile after the lettering (the grid, Press Start) */
+#define GZD_GRID_J 538  /* the same in Japan's title */
+/* the logo is centred below this row (hud.logoTop; 0 would take the middle band's top, row 24):
+ * centred on the screen, between the bars, on whole pixels: rows 38-124 (87 rows tall without its
+ * rim), Japan's 25-136 (112, GZD_LOGO_TOP_J), clear of the names (rows 17-23 and 137-143) */
+#define GZD_LOGO_TOP 3
+#define GZD_LOGO_TOP_J 2
+
+/* Europe (AG4P): the language screen first (A: English), then the USA title */
+static void gzd_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 800 }, { K_A, 4 }, { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* The arena (GZD-7) and the tags (GZD-8): a battle's whole city made by a copy of the game beside it, walking
+ * its camera across the city, shrunk into the band between the bars; each monster's results tag where it stands.
+ * Addresses: the camera's layer bounds and positions and the monsters' table (Japan's IWRAM 0x60 higher), the
+ * tags' graphics and colours in the cartridge (docs/games/godzilla-domination.md, "Addresses"). */
+#define GZD_BOUND_X0 0x030042D8 /* BG0's least x (halfword); +8: its right edge, +0x10: least y, +0x18: bottom edge */
+#define GZD_CAM_X 0x03004300    /* BG0's camera, 16.16; +0x10: y */
+#define GZD_MON 0x03002F00      /* the monsters' table, 0xF8 apart: health (byte) at +2, x and y (16.16) at +0x30, +0x34 */
+#define GZD_MON_N 4
+#define GZD_BAND_Y 24 /* the band between the bars: rows 24-135 */
+#define GZD_BAND_H 112
+#define GZD_STEP 8       /* the copy's camera, pixels a frame (a jump leaves the city unstreamed) */
+#define GZD_REFRESH 600  /* frames of a battle between pictures (wrecked buildings) */
+#define GZD_MAX_W 1024
+#define GZD_MAX_H 1024
+typedef struct {
+	const char* code;
+	uint32_t off, tags, tagPal;
+} GzdRegion;
+static const GzdRegion gzdRegions[] = {
+	{ "AG4E", 0, 0x0826DAFC, 0x08114C78 },
+	{ "AG4P", 0, 0x0826C7B4, 0x08114C10 },
+	{ "AG4J", 0x60, 0x0823FC90, 0x0806725C },
+};
+typedef struct {
+	bool done, failed;
+	int x0, y0, w, h;   /* the city in the camera's coordinates: its left and top, its size */
+	int mw, mh;         /* the picture's size (into the band) */
+	uint32_t* px;       /* mw x mh */
+} GzdMap;
+static GzdMap gzdMap[2];  /* the one shown, and the next being made */
+static int gzdShown = -1; /* gzdMap's index shown, -1: none yet */
+static pthread_t gzdThread;
+static WorkHandoff gzdWork;
+static uint8_t* gzdJob;
+static size_t gzdJobSize;
+static char gzdRom[1024];
+static Emu gzdEmu;
+static bool gzdEmuOpen;
+static const GzdRegion* gzdR;
+static uint32_t gzdTags[GZD_MON_N][16 * 8]; /* (0: transparent) */
+static bool gzdTagsMade;
+static uint32_t gzdBattleFrames, gzdMadeAt, gzdFailedAt;
+static int gzdLastCamX, gzdLastCamY;
+static bool gzdWasBattle;
+
+static const GzdRegion* gzd_region(Emu* e) {
+	char code[5] = { 0 };
+	for (int i = 0; i < 4; ++i) code[i] = (char) emu_read8(e, 0x080000AC + i);
+	for (size_t i = 0; i < COUNT(gzdRegions); ++i)
+		if (!strcmp(code, gzdRegions[i].code)) return &gzdRegions[i];
+	return NULL;
+}
+
+/* a battle's HUD up: the profile's own hud.on probes (GZD-3) */
+static bool gzd_battle(Emu* e) {
+	return (emu_io16(e, 0x00) & 0x0807) == 0x0800 && (emu_io16(e, 0x0E) & 0x1F0F) == 0x1D0C &&
+	       emu_read32(e, 0x0600C024) == 0xEEE00000 && emu_read32(e, 0x0600C144) == 0xEEEEEEEE;
+}
+
+/* the game's own fade: BG0 darkened (BLDCNT's brightness down on it) by BLDY's amount, 0 to 16 */
+static int gzd_fade(Emu* e) {
+	if ((emu_io16(e, 0x50) & 0x00C1) != 0x00C1) return 0;
+	int y = emu_io16(e, 0x54) & 0x1F;
+	return y > 16 ? 16 : y;
+}
+
+/* the GBA colour as the pictures hold it (0xAABBGGRR) */
+static uint32_t gzd_rgb(uint16_t v) {
+	uint32_t R = v & 31, G = (v >> 5) & 31, B = (v >> 10) & 31;
+	return 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
+}
+
+/* a colour darkened as the game's fade darkens BG0: bright 16 as it is, 0 black (the arena and its tags together, GZD-8) */
+static uint32_t gzd_dim(uint32_t p, int bright) {
+	if (bright >= 16) return p;
+	return 0xFF000000 | (((p >> 16 & 0xFF) * bright / 16) << 16) | (((p >> 8 & 0xFF) * bright / 16) << 8) | ((p & 0xFF) * bright / 16);
+}
+
+/* the results' tags, from the cartridge: two 8x8 tiles side by side each, entry 0 transparent */
+static void gzd_tags_make(Emu* e) {
+	if (gzdTagsMade || !gzdR) return;
+	for (int k = 0; k < GZD_MON_N; ++k)
+		for (int half = 0; half < 2; ++half)
+			for (int r = 0; r < 8; ++r)
+				for (int c = 0; c < 8; ++c) {
+					uint8_t b = emu_read8(e, gzdR->tags + k * 0x40 + half * 32 + r * 4 + c / 2);
+					int v = c & 1 ? b >> 4 : b & 15;
+					gzdTags[k][r * 16 + half * 8 + c] = v ? gzd_rgb(emu_read16(e, gzdR->tagPal + 2 * v)) : 0;
+				}
+	gzdTagsMade = true;
+}
+
+/* (the worker) the copy's camera held at (x, y): both bounds of each axis set to it */
+static void gzd_pin(Emu* e, int x, int y) {
+	uint32_t b = GZD_BOUND_X0 + gzdR->off;
+	emu_write16(e, b, (uint16_t) x), emu_write16(e, b + 8, (uint16_t) (x + GBA_W));
+	emu_write16(e, b + 0x10, (uint16_t) y), emu_write16(e, b + 0x18, (uint16_t) (y + GBA_H));
+}
+
+/* the camera where the screen is: BG0's x, and its y with the game's shake (0x03004320) on it, as the scroll is written */
+static void gzd_cam(Emu* e, const GzdRegion* r, int* x, int* y) {
+	*x = (int32_t) emu_read32(e, GZD_CAM_X + r->off) >> 16;
+	*y = (int32_t) (emu_read32(e, GZD_CAM_X + 0x10 + r->off) + emu_read32(e, GZD_CAM_X + 0x20 + r->off)) >> 16;
+}
+
+/* (the worker) the camera walked toward (x, y): where it's held moved a few pixels a frame (the game draws the city as its
+ * camera crosses it), then left until the camera, which the game eases there, stops; *cx, *cy: where it's held, *sx, *sy:
+ * where the screen is then. false: the camera doesn't follow (the game paused, the battle over) */
+static bool gzd_walk(Emu* e, int* cx, int* cy, int x, int y, int* sx, int* sy) {
+	int still = 0, lx = INT32_MIN, ly = INT32_MIN;
+	for (int f = 0; f < 400 && !work_stopping(&gzdWork); ++f) {
+		int rx, ry;
+		gzd_cam(e, gzdR, &rx, &ry);
+		bool moved = rx != lx || ry != ly;
+		lx = rx, ly = ry;
+		if (*cx == x && *cy == y) {
+			/* held there: done once the camera's there and stopped (two frames the same) */
+			if (!moved && f > 0 && abs(rx - x) <= 2 && abs(ry - y) <= 2) {
+				*sx = rx, *sy = ry;
+				return true;
+			}
+			if (!moved && f > 0 && ++still >= 30) return false;
+		} else if (!moved && f > 0 && ++still >= 30) {
+			return false;
+		} else if (moved) {
+			still = 0;
+		}
+		if (*cx != x || *cy != y) {
+			*cx += x > *cx ? (x - *cx < GZD_STEP ? x - *cx : GZD_STEP) : -(*cx - x < GZD_STEP ? *cx - x : GZD_STEP);
+			*cy += y > *cy ? (y - *cy < GZD_STEP ? y - *cy : GZD_STEP) : -(*cy - y < GZD_STEP ? *cy - y : GZD_STEP);
+		}
+		gzd_pin(e, *cx, *cy);
+		emu_frame_blind(e, 0);
+	}
+	return false;
+}
+
+/* (the worker) the first row of the camera's coordinates where BG0's map has a tile, looking at the screen's rows
+ * (the city's top: above it BG0 is empty); -1: none on screen */
+static int gzd_top_row(Emu* e, int cx, int cy) {
+	uint32_t map = 0x06000000 + ((emu_io16(e, 0x08) >> 8) & 31) * 0x800;
+	for (int r = 0; r < GBA_H; r += 8) {
+		int ty = ((cy + r) >> 3) & 31;
+		for (int c = 0; c < GBA_W; c += 8)
+			if (emu_read16(e, map + (ty * 32 + (((cx + c) >> 3) & 31)) * 2) & 0x3FF) return (cy + r) & ~7;
+	}
+	return -1;
+}
+
+static void* gzd_worker(void* arg) {
+	GzdMap* m = arg;
+	Emu* e = &gzdEmu;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	const char* why = NULL;
+	void* st = NULL;
+	uint32_t* canvas = NULL;
+	if (!gzdEmuOpen) gzdEmuOpen = emu_open(e, gzdRom, NULL, false);
+	if (!gzdEmuOpen && (why = "the ROM didn't open")) goto out;
+	emu_layers(e, 0x1F);
+	if (!emu_state_load(e, gzdJob) && (why = "the game's moment didn't load")) goto out;
+	uint32_t b = GZD_BOUND_X0 + gzdR->off;
+	int x0 = emu_read16(e, b), x1 = emu_read16(e, b + 8), y0 = emu_read16(e, b + 0x10), y1 = emu_read16(e, b + 0x18);
+	if ((x1 - x0 < GBA_W || y1 - y0 < GBA_H || x1 - x0 > GZD_MAX_W || y1 - y0 > GZD_MAX_H) && (why = "the arena's size isn't one we know")) goto out;
+	int cx, cy, sx, sy;
+	gzd_cam(e, gzdR, &cx, &cy);
+	st = malloc(emu_state_size(e));
+	canvas = calloc((size_t) (x1 - x0) * (y1 - y0), 4);
+	if ((!st || !canvas) && (why = "out of memory")) goto out;
+	/* columns from the left edge to the right, each swept from the bottom up (then down the next) in stops of 128 rows,
+	 * until a stop's top shows the city's top edge */
+	int cols = (x1 - x0 - GBA_W + GBA_W - 17) / (GBA_W - 16) + 1, top = y0, stops = 0;
+	int rows = 1;
+	for (int y = y1 - GBA_H; y > y0; y -= 128) ++rows;
+	bool topFound = false;
+	for (int ci = 0; ci < cols && !work_stopping(&gzdWork); ++ci) {
+		int x = cols > 1 ? x0 + (x1 - GBA_W - x0) * ci / (cols - 1) : x0;
+		for (int k = 0; k < rows && !work_stopping(&gzdWork); ++k) {
+			int ri = ci & 1 ? rows - 1 - k : k, y = y1 - GBA_H - ri * 128;
+			if (y < y0) y = y0;
+			if (topFound && y + GBA_H <= top) continue; /* (above the city: nothing to take) */
+			if (!gzd_walk(e, &cx, &cy, x, y, &sx, &sy)) {
+				if (!work_stopping(&gzdWork)) why = "the camera didn't follow";
+				goto out;
+			}
+			if (!topFound || ci == 0) {
+				int t = gzd_top_row(e, sx, sy);
+				if (t > sy && (!topFound || t < top)) top = t, topFound = true;
+			}
+			if (gzd_fade(e) && (why = "the game faded")) goto out; /* (a darker picture: taken again later) */
+			/* the screen with only the city and the skyline: drawn again from the same moment with the other layers off */
+			emu_state_save(e, st);
+			emu_layers(e, 0x03);
+			emu_state_load(e, st);
+			emu_frame(e, 0);
+			gzd_cam(e, gzdR, &sx, &sy); /* (that frame's screen) */
+			for (int r = 0; r < GBA_H; ++r) {
+				int py = sy - y0 + r;
+				if (py < 0 || py >= y1 - y0) continue;
+				for (int c = 0; c < GBA_W; ++c) {
+					int qx = sx - x0 + c;
+					if (qx >= 0 && qx < x1 - x0) canvas[(size_t) py * (x1 - x0) + qx] = emu_fb(e)[r * GBA_W + c];
+				}
+			}
+			emu_layers(e, 0x1F);
+			emu_state_load(e, st);
+			++stops;
+		}
+	}
+	if (work_stopping(&gzdWork)) goto out;
+	if (!topFound) top = y0;
+	/* from the city's top to its bottom, its whole width, into the band: each pixel the mean of those under it */
+	int W = x1 - x0, H = y1 - top;
+	double sc = (double) GBA_W / W < (double) GZD_BAND_H / H ? (double) GBA_W / W : (double) GZD_BAND_H / H;
+	int mw = (int) (W * sc), mh = (int) (H * sc);
+	if (mw < 1 || mh < 1 || !(m->px = malloc((size_t) mw * mh * 4))) {
+		why = "out of memory";
+		goto out;
+	}
+	for (int dy = 0; dy < mh; ++dy) {
+		int sy0 = dy * H / mh, sy1 = (dy + 1) * H / mh;
+		if (sy1 <= sy0) sy1 = sy0 + 1;
+		for (int dx = 0; dx < mw; ++dx) {
+			int sx0 = dx * W / mw, sx1 = (dx + 1) * W / mw;
+			if (sx1 <= sx0) sx1 = sx0 + 1;
+			unsigned a = 0, g = 0, c = 0, n = 0;
+			for (int sy = sy0; sy < sy1; ++sy)
+				for (int sx = sx0; sx < sx1; ++sx) {
+					uint32_t p = canvas[(size_t) (top - y0 + sy) * W + sx];
+					a += p & 0xFF, g += (p >> 8) & 0xFF, c += (p >> 16) & 0xFF, ++n;
+				}
+			m->px[dy * mw + dx] = 0xFF000000u | (c / n) << 16 | (g / n) << 8 | (a / n);
+		}
+	}
+	m->x0 = x0, m->y0 = top, m->w = W, m->h = H, m->mw = mw, m->mh = mh;
+	m->done = true;
+	struct timespec t1;
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	fprintf(stderr, "Godzilla: Domination!: arena made (%dx%d from row %d, %d screens, %ld ms)\n", W, H, top, stops,
+	        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
+out:
+	free(st);
+	free(canvas);
+	if (why) {
+		m->failed = true;
+		fprintf(stderr, "Godzilla: Domination!: arena not made: %s\n", why);
+	}
+	work_publish(&gzdWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
+	return NULL;
+}
+
+/* a new picture asked for, from the live game's moment (the frame thread) */
+static void gzd_make(Emu* live, const char* rom) {
+	if (work_busy(&gzdWork)) return;
+	if (gzdThread) pthread_join(gzdThread, NULL), gzdThread = 0;
+	work_reset(&gzdWork);
+	GzdMap* m = &gzdMap[gzdShown == 0 ? 1 : 0];
+	free(m->px);
+	memset(m, 0, sizeof(*m));
+	size_t sz = emu_state_size(live);
+	if (sz > gzdJobSize) free(gzdJob), gzdJob = malloc(sz), gzdJobSize = gzdJob ? sz : 0;
+	if (!gzdJob || !emu_state_save(live, gzdJob)) return;
+	snprintf(gzdRom, sizeof(gzdRom), "%s", rom);
+	gzdMadeAt = gzdBattleFrames;
+	work_begin(&gzdWork);
+	/* in exact runs (the tests), and with no threads, made here */
+	if (emu_sync_work() || pthread_create(&gzdThread, NULL, gzd_worker, m)) gzdThread = 0, gzd_worker(m);
+}
+
+/* the arena between the bars with the tags on it (GZD-7, GZD-8); NULL: none yet (the logo there) or not a battle */
+static const uint32_t* gzd_live_view(Emu* live, const char* rom) {
+	static uint32_t out[GBA_W * GBA_H];
+	if (!gzdR) gzdR = gzd_region(live);
+	if (!gzdR) return NULL;
+	bool battle = gzd_battle(live);
+	int camx, camy;
+	gzd_cam(live, gzdR, &camx, &camy);
+	if (!battle) {
+		gzdWasBattle = false;
+		return NULL;
+	}
+	/* a picture made: shown from now on */
+	if (work_state(&gzdWork) == WORK_READY) {
+		int next = gzdShown == 0 ? 1 : 0;
+		if (gzdThread) pthread_join(gzdThread, NULL), gzdThread = 0;
+		work_reset(&gzdWork);
+		gzdShown = next;
+	} else if (work_state(&gzdWork) == WORK_FAILED || work_state(&gzdWork) == WORK_CANCELLED) {
+		if (gzdThread) pthread_join(gzdThread, NULL), gzdThread = 0;
+		work_reset(&gzdWork);
+		gzdFailedAt = gzdBattleFrames; /* (tried again a second later: paused, it fails at once) */
+	}
+	/* a new battle, a state loaded (the camera jumped), every GZD_REFRESH frames of the battle: a new picture */
+	bool jumped = abs(camx - gzdLastCamX) > 48 || abs(camy - gzdLastCamY) > 48;
+	gzdLastCamX = camx, gzdLastCamY = camy;
+	bool fading = gzd_fade(live) != 0; /* (not taken from a fade: the battle's start and end) */
+	if (!gzdWasBattle || jumped) {
+		if (!gzdWasBattle) gzdShown = -1; /* (another battle, maybe another city: the logo until its picture) */
+		gzdWasBattle = true;
+		if (work_busy(&gzdWork)) work_stop(&gzdWork);
+		else if (!fading) gzd_make(live, rom);
+		else gzdMadeAt = gzdBattleFrames - GZD_REFRESH; /* (asked for as soon as the fade's over) */
+	} else if (!work_busy(&gzdWork) && work_state(&gzdWork) == WORK_IDLE && !fading && gzdBattleFrames - gzdFailedAt >= 60 &&
+	           (gzdShown < 0 || gzdBattleFrames - gzdMadeAt >= GZD_REFRESH)) {
+		gzd_make(live, rom);
+	}
+	++gzdBattleFrames;
+	if (gzdShown < 0) return NULL;
+	const GzdMap* m = &gzdMap[gzdShown];
+	gzd_tags_make(live);
+	/* the game's own fade to black (BLDCNT's brightness down on BG0, BLDY) taken on too */
+	int bright = 16 - gzd_fade(live);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
+	int ox = (GBA_W - m->mw) / 2, oy = GZD_BAND_Y + (GZD_BAND_H - m->mh) / 2;
+	for (int y = 0; y < m->mh; ++y)
+		for (int x = 0; x < m->mw; ++x) out[(oy + y) * GBA_W + ox + x] = gzd_dim(m->px[y * m->mw + x], bright);
+	/* each monster still in the fight: its tag where it stands, faded with the arena */
+	for (int k = 0; k < GZD_MON_N; ++k) {
+		uint32_t a = GZD_MON + gzdR->off + k * 0xF8;
+		uint8_t hp = emu_read8(live, a + 2);
+		if (!hp || hp == 0xFF) continue;
+		int wx = (int32_t) emu_read32(live, a + 0x30) >> 16, wy = (int32_t) emu_read32(live, a + 0x34) >> 16;
+		int mx = ox + (wx - m->x0) * m->mw / m->w, my = oy + (wy - m->y0) * m->mh / m->h;
+		for (int r = 0; r < 8; ++r)
+			for (int c = 0; c < 16; ++c) {
+				uint32_t p = gzdTags[k][r * 16 + c];
+				int X = mx - 8 + c, Y = my - 4 + r;
+				if (p && X >= 0 && X < GBA_W && Y >= GZD_BAND_Y && Y < GZD_BAND_Y + GZD_BAND_H) out[Y * GBA_W + X] = gzd_dim(p, bright);
+			}
+	}
+	return out;
+}
+
+/* The game's over: the worker stopped, its copy of the game closed (profile_live_end) */
+static void gzd_live_end(void) {
+	work_stop(&gzdWork);
+	if (gzdThread) pthread_join(gzdThread, NULL), gzdThread = 0;
+	if (gzdEmuOpen) emu_close(&gzdEmu), gzdEmuOpen = false;
+	free(gzdJob);
+	gzdJob = NULL;
+	gzdJobSize = 0;
+	for (int i = 0; i < 2; ++i) free(gzdMap[i].px);
+	memset(gzdMap, 0, sizeof(gzdMap));
+	gzdShown = -1;
+	gzdR = NULL;
+	gzdTagsMade = false;
+	gzdWasBattle = false;
+	gzdBattleFrames = gzdMadeAt = gzdFailedAt = 0;
+	work_reset(&gzdWork);
+}
+
+/* Japan (AG4J, Gojira: Kaijuu Dairantou Advance): a copyright screen first, and its own lettering,
+ * whose last tile comes later in the sprite tiles */
+static void gzd_jpn(MapProfile* p) {
+	p->listName = "Gojira: Kaijuu Dairantou Advance (Japan)";
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.hide[0].tileMin = GZD_GRID_J;
+	p->logo.maxY = 119; /* (its silver star reaches row 116; Press Start is from row 120) */
+	memset(p->logo.edgeClear, 0, sizeof p->logo.edgeClear); /* (no blue rim: its lettering kept whole) */
+	p->hud.logoTop = GZD_LOGO_TOP_J;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -16171,6 +16555,41 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, alone on BG1; PRESS START (blinking, BG1 too) below row 120 (GTA-1) */
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
+	{
+		/* Godzilla: Domination! (USA; Europe: a variant, its logo after the language screen; Japan,
+		 * Gojira: Kaijuu Dairantou Advance: a variant, its own title). Logo-only but for battles,
+		 * where the monsters' health bars, names and the round timer (all of BG3) move to the
+		 * second screen (docs/games/godzilla-domination.md) */
+		.codes = { "AG4E" },
+		.title = "Godzilla: Domination!",
+		.logoOnly = true,
+		.hud = {
+			/* a battle's HUD drawn: mode 0 with BG3 on, BG3 at the HUD's screen and tile bases and
+			 * priority 0, and the HUD's own tiles loaded there: the bars' frame (tile 1, its corner,
+			 * and tile 10, its edge: their second rows), whichever bars are still drawn (a monster
+			 * knocked out loses its bar) (GZD-3); anywhere else the logo (GZD-2) */
+			.on = { { 0x04000000, 0x0807, 0x0800, 2 }, { 0x0400000E, 0x1F0F, 0x1D0C, 2 },
+			        { 0x0600C024, 0xFFFFFFFF, 0xEEE00000, 4 }, { 0x0600C144, 0xFFFFFFFF, 0xEEEEEEEE, 4 } },
+			.bgMask = 0x8,
+			/* the middle of the screen (PAUSE, READY!, FIGHT!, WINNER!) stays on the game screen: the
+			 * bars are rows 0-23 and 136-159 (GZD-3) */
+			.moves = { { 0, 24, 239, 135, 0, 0, 0, 0, true } },
+			/* the arena between the top and bottom bars (GZD-7, GZD-8: gzd_live_view's picture), the
+			 * logo until it's made (GZD-3) */
+			.mapBelow = true,
+			.logoBelow = true,
+			.logoTop = GZD_LOGO_TOP,
+		},
+		.liveView = gzd_live_view,
+		/* the title's lettering: sprites, with the grid and Press Start (sprites from tile
+		 * GZD_GRID) left out; the Licensed by Nintendo line is below maxY (GZD-1) */
+		.logo = { .steps = { { 0, 1300 } }, .layers = 0x10, .maxY = 100,
+		          .hide = { { -64, -64, 255, 255, GZD_GRID, 1023, -1 } },
+		          /* the blue rim round the black outline (the owner, Dec 5, 2026): its shades, from
+		           * outside the lettering (GZD-1) */
+		          .edgeClear = { 0x213163, 0x394284, 0x181839, 0x081021, 0x21294A, 0x425294, 0x293973, 0x525A94 },
+		          .rev = 1 },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -17034,6 +17453,9 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	/* Godzilla: Domination!: Europe and Japan, the same HUD (GZD-6) */
+	{ "AG4P", "AG4E", 0, gzd_eur },
+	{ "AG4J", "AG4E", 0, gzd_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

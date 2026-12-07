@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 421 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 424 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -927,6 +927,25 @@ game (
 	region "Japan"
 	serial "ACBJ"
 	rom ( name "Gekitou! Car Battler Go!! (Japan).gba" size 8388608 crc 321B19B6 md5 386358B358D4A578D7CDC195529016EE sha1 CD3D70E6CF3C7DEC72D4F1F3678113D44A00FACC serial "ACBJ" )
+)
+game (
+	name "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AG4P"
+	rom ( name "Godzilla - Domination! (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc 7C43545E md5 047DFFED50E17E1EAAB78D69409B19BD sha1 D59D40D7DB5605F836650BFAF7069CEF7689D2C1 serial "AG4P" )
+)
+game (
+	name "Godzilla - Domination! (USA)"
+	region "USA"
+	serial "AG4E"
+	rom ( name "Godzilla - Domination! (USA).gba" size 4194304 crc EADE083F md5 FB0B9D0DB44EC7DE4A534C2849F8B756 sha1 DFCFC6D1AD2BC629429D9EBAAE0E9452EFA8D0D6 serial "AG4E" )
+)
+game (
+	name "Gojira - Kaijuu Dairantou Advance (Japan)"
+	region "Japan"
+	serial "AG4J"
+	rom ( name "Gojira - Kaijuu Dairantou Advance (Japan).gba" size 4194304 crc 3157A4FC md5 F05F356FACB38A1C330FA3D80FF3BD28 sha1 985599E9F65D58D67170CA9AD3EB406C6ED25217 serial "AG4J" )
 )
 game (
 	name "Golden Sun (France)"
