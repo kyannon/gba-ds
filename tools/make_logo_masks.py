@@ -719,6 +719,135 @@ def mpt(a):
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 20])
 
 
+def a2t(a):
+    """Pinball Tycoon (USA, Europe): the whole silver pinball, PINBALL TYCOON
+    and the lightning on it, without the floating dollar bills. PRESS START,
+    painted on the ball's bottom, is taken out and the ball filled in where it
+    was (Jaxi's exception to PT-1, Dec 5): each of its pixels the mean of its
+    neighbours, repeated until settled, from the ball's own shading round it,
+    then Jaxi's own touch-up of the result (tools/a2t-logo.png) on top.
+    Returns the mask and the drawn pixels (0xRRGGBB, -1 elsewhere)."""
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    dist = np.sqrt((xs - 122.0) ** 2 + (ys - 78.0) ** 2)
+    inball = dist <= 76
+    text = inball & (ys >= 134) & (ys <= 152) & (mn > 120)
+    text = ndimage.binary_dilation(text, iterations=1) & inball & (ys >= 133) & (ys <= 153)
+    known = inball & ~text & (mx > 0)
+    fill = a.astype(float)
+    fill[text] = fill[known & (ys >= 133) & (ys <= 153)].mean(axis=0)
+    for _ in range(800):
+        acc, cnt = np.zeros((H, W, 3)), np.zeros((H, W))
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ok = np.roll(known | text, (dy, dx), (0, 1))
+            acc += np.where(ok[..., None], np.roll(fill, (dy, dx), (0, 1)), 0)
+            cnt += ok
+        fill[text] = (acc / np.maximum(cnt, 1)[..., None])[text]
+    rgb = np.clip(np.round(fill), 0, 255).astype(np.int64)
+    # (its lower half the whole disc: its shadowed lower right is nearly black, and cut by
+    # brightness the edge there didn't follow the curve)
+    ball = ((mx > 18) | (ys >= 100)) & inball
+    lightning = (b > g + 18) & (r > g + 8) & (mx > 45) & (ys < 138) & (dist <= 101)
+    m = ndimage.binary_fill_holes(largest(ball | lightning | text))
+    patch = np.full((H, W), -1, np.int64)
+    patch[text & m] = (rgb[..., 0] << 16 | rgb[..., 1] << 8 | rgb[..., 2])[text & m]
+    # (the shadowed lower right is the title's black, which a logo leaves see-through: the
+    # ball's darkest shade there, so its side reads as the ball on the logo's grey)
+    shade = m & (ys >= 100) & (mx == 0) & ~text
+    patch[shade] = 0x101010
+    # Jaxi's own touch-up of the result (Dec 5): the ball's shadowed right side and
+    # bottom, by hand. Her picture is the logo's 174x151 box at 40,4; the pixels
+    # that differ from the title's are drawn by the mask
+    j = np.asarray(Image.open(os.path.join(ROOT, "tools", "a2t-logo.png")).convert("RGBA")).astype(np.int64)
+    bx, by, bh, bw = 40, 4, j.shape[0], j.shape[1]
+    box = np.zeros((H, W), bool)
+    box[by:by + bh, bx:bx + bw] = True
+    jm = np.zeros((H, W), bool)
+    jm[by:by + bh, bx:bx + bw] = j[..., 3] > 127
+    jr = np.zeros((H, W, 3), np.int64)
+    jr[by:by + bh, bx:bx + bw] = j[..., :3]
+    jrgb = jr[..., 0] << 16 | jr[..., 1] << 8 | jr[..., 2]
+    m = (m & ~box) | jm
+    own = (a[..., 0].astype(np.int64) << 16 | a[..., 1].astype(np.int64) << 8 | a[..., 2].astype(np.int64))
+    patch = np.where(jm & ((jrgb != own) | (patch >= 0)), jrgb, -1)
+    return m, patch
+
+
+def bp8(a):
+    """Pac-Man Pinball Advance (USA, Europe): the whole emblem (red badge,
+    letters, pinball, ADVANCE) off the white title, with an even white
+    outline round it (the title's white, cut to a smoothed shape)."""
+    mx, mn = a.max(axis=2).astype(int), a.min(axis=2).astype(int)
+    white = (mn > 200) & (mx - mn < 30)
+    core = ~white
+    core[130:] = False
+    core = ndimage.binary_fill_holes(largest(core))
+    y, x = np.mgrid[-6:7, -6:7]
+    shape = ndimage.binary_closing(np.pad(core, 8), structure=x * x + y * y <= 42)
+    shape = ndimage.binary_fill_holes(shape)[8:-8, 8:-8]
+    y, x = np.mgrid[-2:3, -2:3]
+    shape = ndimage.binary_dilation(shape, structure=x * x + y * y <= 6)
+    return (ndimage.gaussian_filter(shape.astype(float), 1.5) > 0.5) | core
+
+
+def bofd(a):
+    """Ottifanten Pinball (Germany): the red/yellow Ottifanten Pinball
+    lettering with its black outline (rows 0-54), without the horizontal
+    blue sky gradient (any colour appearing in the left/right edge columns)."""
+    ys = np.mgrid[0:H, 0:W][0]
+    k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    cols = list(range(10)) + list(range(W - 10, W))
+    bg = np.zeros(k.shape, bool)
+    for y in range(55):
+        bg[y] = np.isin(k[y], np.unique(k[max(0, y - 1):min(55, y + 2)][:, cols]))
+    m = ~bg & (ys < 55)
+    return comps(m, 8)
+
+
+def ah6(a):
+    """Hardcore Pinball (USA, Europe): the pink Hardcore and green Pinball
+    lettering on the intro screen (rows 0-94, before the copyright text),
+    black background removed."""
+    ys = np.mgrid[0:H, 0:W][0]
+    m = (a.max(axis=2) > 12) & (ys < 91)
+    return comps(m, 15)
+
+
+def apl(a):
+    """Pinball Challenge Deluxe (Europe): the PINBALL CHALLENGE DELUXE lettering
+    inside its white outline, without the fire, the frame or the characters."""
+    mx, mn = a.max(axis=2).astype(int), a.min(axis=2).astype(int)
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    white = (mn > 185) & (mx - mn < 45)
+    # (orange and brown: blue well under green; the letters' reds and pinks have them alike)
+    fire = (r - b > 50) & ((b < 0.65 * g) | ((mx < 170) & (b < 0.75 * g)))
+    lab, n = ndimage.label(white)
+    best, best_n = 0, 0
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if sl[1].start < 8 or sl[1].stop > W - 8 or sl[0].start < 16 or sl[0].stop > 120:
+            continue  # (the frame's white, round the screen's edges)
+        k = int((lab[sl] == i + 1).sum())
+        if k > best_n:
+            best, best_n = i + 1, k
+    region = ndimage.binary_closing(np.pad(lab == best, 4), iterations=2)
+    region = ndimage.binary_fill_holes(region)[4:-4, 4:-4]
+    m = region & ~fire
+    m |= ndimage.binary_fill_holes(m) & ~fire
+    m &= ~((g > r + 20) & (g > b))
+    m = (ndimage.gaussian_filter(m.astype(float), 1.0) > 0.5) & ~fire
+    for _ in range(2):
+        edge = m & ~ndimage.binary_erosion(m)
+        m &= ~(edge & (mn < 170) & (r > b))
+    holes = ndimage.binary_fill_holes(m) & ~m
+    lab, n = ndimage.label(holes)
+    sizes = ndimage.sum(holes, lab, range(1, n + 1))
+    m |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s < 60])  # (the letters' own orange shading)
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -732,7 +861,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
          ("MGAE", mpt), ("MGAJ", mpt),
          ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
-         ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6))
+         ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
+         ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl))
 
 
 def runs(mask):

@@ -60,5 +60,6 @@ extern const LogoMask logoMaskMMBN6GE, logoMaskMMBN6FE, logoMaskMMBN6GP, logoMas
 
 /* MOTHER 1+2 (its title's lettering over its red) */
 extern const LogoMask logoMaskM12;
+extern const LogoMask logoMaskA2T;
 
 #endif

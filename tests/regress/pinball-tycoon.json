@@ -1,0 +1,376 @@
+{
+ "game": "Pinball Tycoon",
+ "rules": "docs/games/pinball-tycoon.md",
+ "cases": [
+  {
+   "id": "pt-us-title",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-title.ss",
+   "desc": "title screen: logo on the second screen, no table view",
+   "rules": [
+    "PT-1",
+    "PT-4"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-4",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-gold-rush-bot",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-gold-rush-bot.ss",
+   "desc": "California Gold Rush (lower view): both screens live with DMD bar at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PT-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-gold-rush-bot-patch-noflag",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-gold-rush-bot.ss",
+   "desc": "pt-us-gold-rush-bot with \"No Confederate Flag (cmyksoda)\" switched on in its patches folder (docs/patches.md): known by GBA DS as that patch, tested; the table over both screens as without it, the flag gone",
+   "rules": [
+    "PT-2",
+    "PT-3",
+    "GEN-9"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PT-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(No\\ Confederate\\ Flag\\ \\(cmyksoda\\)\\)"
+    }
+   ],
+   "patch_on": "Pinball Tycoon (USA) (No Confederate Flag).ips"
+  },
+  {
+   "id": "pt-us-gold-rush-top",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-gold-rush-top.ss",
+   "desc": "California Gold Rush (mid/upper view): both screens live with DMD bar pinned at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "upper": 15
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-black-gold-bot",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-black-gold-bot.ss",
+   "desc": "Black Gold (lower view, ball at the plunger): both screens live with DMD bar at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PT-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-black-gold-top",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-black-gold-top.ss",
+   "desc": "Black Gold (upper view, the ball just launched): both screens live with DMD bar pinned at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "upper": 15
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-hollywood-mogul-bot",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-hollywood-mogul-bot.ss",
+   "desc": "Hollywood Mogul (lower view, ball at the plunger): both screens live with DMD bar at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PT-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-hollywood-mogul-top",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-hollywood-mogul-top.ss",
+   "desc": "Hollywood Mogul (upper view, the ball just launched): both screens live with DMD bar pinned at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "upper": 15
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-golden-chance-bot",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-golden-chance-bot.ss",
+   "desc": "Golden Chance (lower view, ball at the plunger): both screens live with DMD bar at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PT-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-golden-chance-top",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-golden-chance-top.ss",
+   "desc": "Golden Chance (upper view, the ball just launched): both screens live with DMD bar pinned at bottom",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "upper": 15
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-eu-gold-rush",
+   "rom": "A2TP",
+   "state": "pinball-tycoon/eu-gold-rush-bot.ss",
+   "desc": "Europe: California Gold Rush: both screens live",
+   "rules": [
+    "PT-2",
+    "PT-3"
+   ],
+   "shots": {
+    "live": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-eu-gold-rush-patch-noflag",
+   "rom": "A2TP",
+   "state": "pinball-tycoon/eu-gold-rush-bot.ss",
+   "desc": "pt-eu-gold-rush with \"No Confederate Flag (cmyksoda)\" switched on in its patches folder (docs/patches.md): known by GBA DS as that patch, tested; the table over both screens as without it, the flag gone",
+   "rules": [
+    "PT-2",
+    "PT-3",
+    "GEN-9"
+   ],
+   "shots": {
+    "live": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(No\\ Confederate\\ Flag\\ \\(cmyksoda\\)\\)"
+    }
+   ],
+   "patch_on": "Pinball Tycoon (Europe) (No Confederate Flag).ips"
+  },
+  {
+   "id": "pt-us-swapped",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-gold-rush-bot.ss",
+   "desc": "swapped screens: upper rows stay on top screen",
+   "rules": [
+    "PT-5"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-5",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-us-not-live",
+   "rom": "A2TE",
+   "state": "pinball-tycoon/us-gold-rush-bot.ss",
+   "desc": "pinball_live = 0: one screen, logo on the other",
+   "rules": [
+    "PT-6"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "shots": {
+    "plain": 20
+   },
+   "checks": [
+    {
+     "rule": "PT-6",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pt-logo-a2te",
+   "kind": "logo",
+   "rom": "A2TE",
+   "desc": "A2TE logo extraction",
+   "rules": [
+    "GEN-1",
+    "PT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pt-logo-a2tp",
+   "kind": "logo",
+   "rom": "A2TP",
+   "desc": "A2TP logo extraction",
+   "rules": [
+    "GEN-1",
+    "PT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}
