@@ -35,6 +35,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem (Rekka no Ken in Japan) | `AE7E` `AE7X` (English, French, German) `AE7Y` (English, Spanish, Italian) `AE7J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
+| Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, the one choosing | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
@@ -416,6 +417,16 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 - The translation works as a ROM already patched, or with its `.ups` patch on the Japanese ROM (beside the ROM, or switched on in Extras → Patches); its status screens are in English.
 - The logo is made once, from whichever of the Japanese game and the translation you start first, so both then show that one's title.
 - Not tried yet: the early chapters, fog of war and the trial maps.
+
+## Godzilla: Domination!
+
+The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Advance).
+
+- **In a battle** (Story Mode or Custom Mode, two to four monsters), the health bars move to the second screen, each with its monster's name in the corner where the game puts it, with the round's timer at the top. The city on the game screen is clear of them.
+- Between the bars, the whole city the battle is in, shrunk to fit, with each monster's tag from the battle results (1P red, 2P blue, 3P magenta, 4P green) where it stands. GBA DS makes it from the game's own screens with a second copy of the game, when the battle starts and again every 10 seconds (so wrecked buildings show up), with the logo there for the moment it takes.
+- READY!, FIGHT!, PAUSE, WINNER! and DEFEAT! stay on the game screen.
+- Everywhere else (the title, the menus, the monster select, Story Mode's news scenes, the results, Game Over) the second screen shows the logo: the title's lettering.
+- Known: loading a state saved while the game is paused shows the bars on both screens until you unpause. Link battles (VS Mode), later Story Mode battles and cities, and the credits haven't been tried yet.
 
 ## Golden Sun
 
