@@ -13,6 +13,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
 | Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
@@ -197,6 +198,15 @@ The USA release and Gekitou! Car Battler Go!! in Japan.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+
+## Custom Robo GX
+
+The Japanese release (the only one), and its English fan translations, Full English v1.0.1 and v0.3, as patched ROMs or as their `.bps` / `.ips` patches on the Japanese ROM.
+
+- **In a battle**, from the cubes dropping into the arena to the win or lose banner, the second screen shows the whole holosseum from above, as the game's own **Holosseum info** screen draws it: its name, the arena in its frame and the line about it. It's opened on a hidden copy of the game while the menu before the battle is up, at the Ultimate Fort or in the story alike.
+- Once the HP bars are up, the **YOU** and **ENEMY** lettering from them marks where each robo stands on that map, moving as they do: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
+- **Everywhere else** (the title, the story's scenes and maps, the menus, shops, Customize, the menu before a battle and the results), the second screen shows the logo, each translation's own title's.
+- Known: a battle loaded from a save state made somewhere else (or by GBA DS before this version) shows the logo, as the map can only be taken before a battle; a state GBA DS saved in a battle keeps the map, without the markers until the next battle. Only two arenas have been tried (Basic Stage A and Practice Stage); linked VS battles haven't been tried.
 
 ## Crash Nitro Kart
 

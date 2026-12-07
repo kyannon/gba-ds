@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 423 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 424 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -452,6 +452,12 @@ game (
 	region "USA / Europe"
 	serial "ACFE"
 	rom ( name "Cruis'n Velocity (USA, Europe).gba" size 4194304 crc ADF14DB5 md5 987308F23CEA98609A77629CC1BFB23A sha1 762AABC26501DEE4AA566E8327600433C8EDBF7A serial "ACFE" )
+)
+game (
+	name "Custom Robo GX (Japan)"
+	region "Japan"
+	serial "ARJJ"
+	rom ( name "Custom Robo GX (Japan).gba" size 8388608 crc F533DC13 md5 AE35FB67A74C92A3F063408FD0BC4A29 sha1 0B5CE051AA1FD83AB0EC79122B07B02BB41096A5 serial "ARJJ" )
 )
 game (
 	name "DK - King of Swing (Europe) (En,Fr,De,Es,It)"

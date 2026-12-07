@@ -4,6 +4,7 @@
 
 ### New games
 - **Godzilla: Domination!** (USA, Europe and Japan's Gojira: Kaijuu Dairantou Advance): in a battle, every monster's health bar and name and the round's timer move to the second screen, each in its own corner as the game lays them out, and between them the whole city the battle is in, shrunk to fit, with the 1P to 4P tags from the battle results showing where each monster is. READY!, FIGHT!, PAUSE and the winner stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the monster select, Story Mode's news, the results, Game Over) the logo. Known: the city is made again every 10 seconds, so a wrecked building can show standing for a moment; loading a state saved while paused shows the bars on both screens until you unpause. Not yet tried: link battles (VS Mode), later Story Mode battles and cities, and the credits.
+- **Custom Robo GX** (Japan, and played in English with its Full English v1.0.1 or v0.3 fan translation): in a battle, the second screen shows the whole holosseum from above, the game's own Holosseum info screen, taken from the menu before the battle, with the YOU and ENEMY lettering from the HP bars marking where each robo stands. Everywhere else, the logo. A battle loaded from a save state made somewhere else shows the logo, and only two arenas have been tried so far (Basic Stage A and Practice Stage).
 
 ## v1.8 (2026-12-04)
 
