@@ -172,6 +172,13 @@ with a latent-fault model:
   Party's live view, 5 on each date), so the back-test can't tell the weights apart: they are
   judgments, to be checked again as rounds are recorded. Leave-one-game-out is unchanged (0.41):
   it tests the static estimate only.
+- **Every fix classified** (Dec 7, 2026, later the same day): each fix in fix_history.py now has
+  its rule and kind in `FIX_DETAIL`, read from its commit's message (49 of the 106 that count are
+  sturdy, 48 patches, 9 fragile), and the device rounds the games' progress docs record are in
+  device_rounds.py. A rule keeps no part after a slash where its fixes were to the same thing,
+  so a later fix makes the earlier fragile; a region's own address has a part of its own
+  (`/jp`). Two Dragon Ball Z fixes filed under Legacy of Goku II were the first game's: with them
+  moved, leave-one-game-out is 0.36 (0.38 on that morning's `dev`, 101 games).
 
 - **Leave one game out** (`--validate`): hazards from the other games' fixes, the game's static
   estimate (without its own record or coverage) against its own fixes per day since it came:
