@@ -11575,6 +11575,65 @@ static uint32_t mga_virt(Emu* e, uint32_t addr) {
 	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
 }
 
+#define MGA_STILL 2000
+/* Mario Golf: Advance Tour's hole layout (MGA-7), on the hidden copy: SELECT (camera mode),
+ * SELECT again (View Hole Layout), its zoom out waited for, then the course's layers (BG2, BG3:
+ * captureLayers) with one thing of the game's over them, the ball's mark: two 8x8 sprites of
+ * priority 2 at one place, tiles t and t + 2 (the tiles move after the pause menu; the aim
+ * line's dots are single 8x8s of one tile, so a pair is the mark). No mark found: no sprites. */
+static bool mga_layout_up(Emu* s) {
+	return (emu_io16(s, 0x00) & 0x2C07) == 0x2C02;
+}
+
+static int mga_ball_tile(Emu* s) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+		if ((a0 & 0x300) == 0x200 || (a0 >> 14) || (a1 >> 14) || ((a2 >> 10) & 3) != 2) continue;
+		for (int j = i + 1; j < 128; ++j) {
+			uint16_t b0 = emu_read16(s, 0x07000000 + j * 8), b1 = emu_read16(s, 0x07000002 + j * 8), b2 = emu_read16(s, 0x07000004 + j * 8);
+			if ((b0 & 0x300) == 0x200 || (b0 >> 14) || (b1 >> 14) || ((b2 >> 10) & 3) != 2) continue;
+			if ((b0 & 0xFF) != (a0 & 0xFF) || (b1 & 0x1FF) != (a1 & 0x1FF)) continue;
+			int t = a2 & 0x3FF, u = b2 & 0x3FF;
+			if (u == t + 2) return t;
+			if (t == u + 2) return u;
+		}
+	}
+	return -1;
+}
+
+static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	aw_run(s, K_SELECT, 4);
+	aw_run(s, 0, 40);
+	aw_run(s, K_SELECT, 4);
+	/* the layout up and its zoom out over: each frame against the one two before (the game
+	 * alternates two halves of its course picture), still for 4 frames, at most 150 */
+	static uint32_t back[2][GBA_W * GBA_H];
+	int still = 0, f;
+	for (f = 0; f < 150 && still < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (!mga_layout_up(s)) {
+			still = 0;
+			continue;
+		}
+		uint32_t* prev2 = back[f & 1];
+		int d = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) d += prev2[i] != emu_fb(s)[i];
+		still = f >= 2 && d <= MGA_STILL ? still + 1 : 0;
+		memcpy(prev2, emu_fb(s), sizeof(back[0]));
+	}
+	if (emu_cancelled(s)) return "cancelled";
+	if (still < 4) return "the hole's layout did not open";
+	int t = mga_ball_tile(s);
+	SpriteRule ball = t >= 0 ? (SpriteRule) { -64, -64, 304, 224, t, t + 2, 2, 0, 0, 1u << 0 }
+	                         : (SpriteRule) { -64, -64, 304, 224, 1023, 1023, 3, 0, 0, 1u << 15 };
+	emu_keep_sprites(s, &ball, 1);
+	emu_frame(s, 0);
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+
 static uint32_t tmc_virt(Emu* e, uint32_t addr) {
 	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2;
 	if (addr != TMC_V_PLACE) return 0;
@@ -16624,22 +16683,12 @@ static const MapProfile profiles[] = {
 		/* The hole's layout (MGA-7): the hidden copy, from the live game as a shot starts (aiming,
 		 * the shot's phase 0x02030844 = 2: 0 the swing and the landing, the fly-over and Select
 		 * course, 1 the flight, 6 between, 2 aiming, the same in every release; from above or the
-		 * green, display mode 2 or 0, not behind the golfer, where SELECT does nothing), presses
-		 * SELECT (camera mode) and SELECT again (View Hole Layout); once the layout is up (mode 2
-		 * with window 0 on, DISPCNT 0x3F42) and has stopped zooming out, its BG layers alone (BG2's
-		 * trees and BG3's course; no sprites: none of the HUD, the flag or the markers) are the
-		 * picture, at the game's size. Taken again at each shot's start (the phase's change), and
-		 * so for each new hole */
-		.open = { { K_SELECT, 4 }, { 0, 40 }, { K_SELECT, 4 } },
-		.settleMax = 150,
-		.mem = { { 0x04000000, 0x2C07, 0x2C02, 2 } },
-		/* (the game draws its course in two alternating halves, about 8300 pixels different from
-		 * one frame to the next even when still; zooming out to the layout changes far more) */
-		.stableFrames = 6,
-		.maxDiff = 12000,
+		 * green, display mode 2 or 0, not behind the golfer, where SELECT does nothing), opens View
+		 * Hole Layout and takes its BG layers (BG2's trees and BG3's course) with the ball's mark,
+		 * the one sprite kept (mga_compose). Taken again at each shot's start (the phase's change),
+		 * and so for each new hole */
+		.compose = mga_compose,
 		.captureLayers = 0xC,
-		/* (every sprite: the aim's arrow and numbers, the swing gauge, the flag) */
-		.captureHide = { { -256, -256, 511, 511, 0, 1023, -1 } },
 		.crop_x = 0, .crop_y = 0, .crop_w = GBA_W, .crop_h = GBA_H,
 		.live = { { 0x02030844, 0xFF, 2, 1 }, { 0x04000000, 0x7, 2, 2, true, 0 } },
 		.room = { { 0x02030844, 0xFF, 0, 1 } },
