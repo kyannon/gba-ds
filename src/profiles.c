@@ -16660,9 +16660,10 @@ static const MapProfile profiles[] = {
 			.objs = {
 				/* top left: the course's emblem (four 8x32, x 0-24 round y -12) and PAR / PIN (32x32) */
 				{ -32, -32, 40, 60, 0, 1023, 1, 0, 0, 1u << 9 | 1u << 2 },
-				/* top right: the wind's arrow (32x32, priority 0); its speed (32x8), the golfer's head
-				 * (16x16) and the strokes (16x8), priority 1 */
-				{ 190, -32, 239, 60, 0, 1023, 0 },
+				/* top right: the wind's arrow (32x32, priority 0; only that size: Camera View's "B Button
+				 * / Switch Cameras", 32x8s of priority 0 at x 160-255, stays on the game screen, MGA-4);
+				 * its speed (32x8), the golfer's head (16x16) and the strokes (16x8), priority 1 */
+				{ 190, -32, 239, 60, 0, 1023, 0, 0, 0, 1u << 2 },
 				{ 190, -32, 239, 60, 0, 1023, 1, 0, 0, 1u << 5 | 1u << 1 | 1u << 4 },
 				/* bottom left: the club, the lie and the shot (Normal, Approach...), priority 0 */
 				{ -32, 90, 12, 159, 0, 1023, 0 },
@@ -16673,12 +16674,11 @@ static const MapProfile profiles[] = {
 			/* the pieces where the game puts them, in the corners (MGA-3), over the hole's layout
 			 * (MGA-7); before there's one (the first shot of a game or a loaded state, for the second
 			 * or so its capture takes), the game's logo between them at full strength on black (GEN-1),
-			 * at 3/5 of its size to clear the corners. The layout only under the HUD: elsewhere the
-			 * logo (MGA-5) */
+			 * at 3/5 of its size to clear the corners, in the middle of the screen (no logoTop: the
+			 * owner, Dec 7, 2026). The layout only under the HUD: elsewhere the logo (MGA-5) */
 			.mapBelow = true,
 			.mapWithHud = true,
 			.logoBelow = true,
-			.logoTop = 60,
 			.logoScale = { 3, 5 },
 			.logoScaleHud = true,
 		},
