@@ -734,6 +734,9 @@ typedef struct MapProfile {
 		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
 		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
 		struct { int num, den; } logoScale;
+		/* With logoScale: that size only under the HUD; the idle logo keeps its own (Mario Golf:
+		 * Advance Tour's, between the HUD's four corners) */
+		bool logoScaleHud;
 		/* With logoBelow and logoScale: the level's own background behind the HUD and the logo
 		 * instead of black (Kurukuru Kururin): one block of the scenery's tiles laid still across the
 		 * screen (emu_hud_bg), from the BG layers `layers` (bit n: BGn), dimmed to dim per

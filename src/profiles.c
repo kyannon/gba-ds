@@ -16621,12 +16621,15 @@ static const MapProfile profiles[] = {
 			},
 			/* the pieces where the game puts them, in the corners (MGA-3), over the hole's layout
 			 * (MGA-7); before there's one (the first shot of a game or a loaded state, for the second
-			 * or so its capture takes), the game's logo below them at full strength on black (GEN-1).
-			 * The layout only under the HUD: elsewhere the logo (MGA-5) */
+			 * or so its capture takes), the game's logo between them at full strength on black (GEN-1),
+			 * at 3/5 of its size to clear the corners. The layout only under the HUD: elsewhere the
+			 * logo (MGA-5) */
 			.mapBelow = true,
 			.mapWithHud = true,
 			.logoBelow = true,
-			.logoTop = 72,
+			.logoTop = 60,
+			.logoScale = { 3, 5 },
+			.logoScaleHud = true,
 		},
 		/* the title's lettering, painted into the whole title picture (BG2) where the sky (BG1)
 		 * leaves a hole: a mask (tools/make_logo_masks.py, mpt, as Mario Power Tennis's). No save:

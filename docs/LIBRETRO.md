@@ -264,7 +264,7 @@ the core's to free), asked for after `second_open` and after each
 `second_logo_changed`: `IDLE_PIC` gives it (240 x 160 with `sub` 1: the logo
 drawn at half strength on grey, `0x303030`, or on black with `logoBlack`; a Game Boy game's plain grey, or black);
 `IDLE_PIC_2X` the same at 480 x 320 with `sub` 2, for a game whose logo is drawn
-smaller under its HUD (the profile's `hud.logoScale`), to be shown at 1 to 1 as
+smaller under its HUD (the profile's `hud.logoScale`, unless `hud.logoScaleHud` keeps that to the HUD), to be shown at 1 to 1 as
 the HUD's picture is; `IDLE_NOPIC` a logo too big to draw on it; `IDLE_NONE` no
 logo yet (grey).
 

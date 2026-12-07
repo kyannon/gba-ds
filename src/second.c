@@ -1191,7 +1191,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	if (big) return IDLE_NOPIC;
 	/* (hud.logoScale: the logo keeps its size as a level starts; at 2x a logo pixel of 1.5 is whole pixels) */
 	const MapProfile* lp = profile_find(sec.emu->gameCode);
-	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den ? &lp->hud.logoScale : NULL;
+	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den && !lp->hud.logoScaleHud ? &lp->hud.logoScale : NULL;
 	bool twice = sc && s == 1;
 	if (twice) s = *sub = HUD_CW / GBA_W;
 	int cw = GBA_W * s, ch = GBA_H * s;
