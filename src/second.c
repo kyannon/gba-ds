@@ -32,6 +32,8 @@ static const uint32_t* second_fade(const uint32_t* px, size_t n, int level);
 /* once a frame, after the game's frame: when to capture the map, picking up a
  * finished capture, the pages, the profile's hideWhen / logoIf / liveView */
 static void map_refresh_step(void);
+static void live_view_step(const MapProfile* lvp);
+static const MapProfile* liveOnlyProf; /* a logo-only game's profile with a liveView (live_view_step from second_step) */
 /* a new map picture is in sec.mapRes (fresh: a capture; else kept with a state) */
 static void map_show_new(bool fresh);
 /* a logo-only game's screen copy (sec.snapProf), once a frame */
@@ -433,22 +435,31 @@ static void map_refresh_step(void) {
 		/* a profile's own live picture (Mega Man Battle Network's maps on
 		 * the net), drawn every frame over whatever was captured; when it
 		 * stops, the captured picture again */
-		const MapProfile* lvp = mapcap_profile(sec.mc);
-		const uint32_t* lv = lvp && lvp->liveView && sec.romPath ? lvp->liveView(sec.emu, sec.romPath) : NULL;
-		if (lv) {
+		live_view_step(mapcap_profile(sec.mc));
+	}
+}
+
+/* A profile's own live picture (liveView), every frame: from the map refresh above, or (a logo-only game's, under its
+ * HUD: Godzilla: Domination!'s arena, GZD-7) from second_step */
+static void live_view_step(const MapProfile* lvp) {
+	const uint32_t* lv = lvp && lvp->liveView && sec.romPath ? lvp->liveView(sec.emu, sec.romPath) : NULL;
+	sec.livePx = lv;
+	if (lv) {
+		if (!sec.logoOnly) {
 			sec.hooks.present(lv);
 			if (sec.mapShownIdx < 0) sec.mapShownIdx = 0;
-			if (!sec.liveOn && sec.debug) fprintf(stderr, "frame %llu: live view on\n", (unsigned long long) sec.frame);
-			sec.liveOn = true;
-		} else if (sec.liveOn) {
-			sec.liveOn = false;
-			if (sec.debug) fprintf(stderr, "frame %llu: live view off\n", (unsigned long long) sec.frame);
-			if (sec.mapRes.ok && map_px(sec.mapShownIdx)) {
-				sec.overDirty = true;
-				upload_map_frame(sec.mapShownIdx);
-			} else {
-				sec.mapShownIdx = -1;
-			}
+		}
+		if (!sec.liveOn && sec.debug) fprintf(stderr, "frame %llu: live view on\n", (unsigned long long) sec.frame);
+		sec.liveOn = true;
+	} else if (sec.liveOn) {
+		sec.liveOn = false;
+		if (sec.debug) fprintf(stderr, "frame %llu: live view off\n", (unsigned long long) sec.frame);
+		if (sec.logoOnly) return; /* (its picture was only ever under the HUD) */
+		if (sec.mapRes.ok && map_px(sec.mapShownIdx)) {
+			sec.overDirty = true;
+			upload_map_frame(sec.mapShownIdx);
+		} else {
+			sec.mapShownIdx = -1;
 		}
 	}
 }
@@ -777,6 +788,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	second_reset();
 	second_cpu_speed_apply(); /* (whatever the second screen does) */
 	sec.logoOnly = false;
+	liveOnlyProf = NULL;
 	tallProf = NULL;
 	hud.combatProf = NULL; /* (not the last game's, for a game started with the live map off) */
 	tallOn = false;
@@ -790,7 +802,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.tgFrames = 0, sec.fadeUpload = false;
 	sec.viewAlt = sec.viewWait = sec.pressCap = false, sec.tgCapWant = 0, sec.pageOffset = 0;
 	sec.logoForced = false, sec.logoHolding = 0;
-	sec.liveOn = false, sec.capSubject = false;
+	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false;
 	/* A quick-load can be queued just before the core detects the new subgame. */
 	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
 	if (!sec.cfg->map) return;
@@ -800,6 +812,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.logoOnly = lp && lp->logoOnly;
 	sec.snapProf = sec.logoOnly && lp->snap.showMin ? lp : NULL;
 	tallProf = sec.logoOnly && lp->tall.on[0].addr && sec.cfg->tallLive ? lp : NULL;
+	liveOnlyProf = sec.logoOnly && lp->liveView ? lp : NULL;
 #ifdef __3DS__
 	/* (never on the 3DS, whatever pinball_live says: up to three copies of
 	 * the game a frame are far beyond a New 3DS; PP-9) */
@@ -1159,6 +1172,7 @@ static void update_climb(void) {
 void second_step(int screens) {
 	trace("step %d %llu", screens, (unsigned long long) sec.frame);
 	map_refresh_step();
+	if (liveOnlyProf) live_view_step(liveOnlyProf);
 
 	if (sec.snapProf) update_snapshot();
 	if (tallProf) {

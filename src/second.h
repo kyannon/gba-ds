@@ -61,6 +61,7 @@ typedef struct {
 	int logoHolding;        /* frames logoIf's logo is held after it stops matching */
 	bool overOn, overDirty; /* the HUD's pieces over the map (hud.overMap); the picture to be uploaded again */
 	bool liveOn;            /* a profile's own live picture is up (liveView): drawn as it is */
+	const uint32_t* livePx; /* (with liveOn) that picture, GBA_W x GBA_H: hud.mapBelow's base when there's one (Godzilla: Domination!'s arena, GZD-7) */
 	bool logoOnly;          /* the game has a profile but no map: the logo on the second screen (or a screen copy) */
 	uint64_t mapAnimStart;
 	/* the contextual toggle (GEN-14, issue #37): where the pages' count starts

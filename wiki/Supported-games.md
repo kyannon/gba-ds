@@ -13,6 +13,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
 | Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
@@ -35,8 +36,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem (Rekka no Ken in Japan) | `AE7E` `AE7X` (English, French, German) `AE7Y` (English, Spanish, Italian) `AE7J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
-| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, the one choosing | |
-| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, the one choosing | |
+| Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
+| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
@@ -196,6 +198,15 @@ The USA release and Gekitou! Car Battler Go!! in Japan.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+
+## Custom Robo GX
+
+The Japanese release (the only one), and its English fan translations, Full English v1.0.1 and v0.3, as patched ROMs or as their `.bps` / `.ips` patches on the Japanese ROM.
+
+- **In a battle**, from the cubes dropping into the arena to the win or lose banner, the second screen shows the whole holosseum from above, as the game's own **Holosseum info** screen draws it: its name, the arena in its frame and the line about it. It's opened on a hidden copy of the game while the menu before the battle is up, at the Ultimate Fort or in the story alike.
+- Once the HP bars are up, the **YOU** and **ENEMY** lettering from them marks where each robo stands on that map, moving as they do: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
+- **Everywhere else** (the title, the story's scenes and maps, the menus, shops, Customize, the menu before a battle and the results), the second screen shows the logo, each translation's own title's.
+- Known: a battle loaded from a save state made somewhere else (or by GBA DS before this version) shows the logo, as the map can only be taken before a battle; a state GBA DS saved in a battle keeps the map, without the markers until the next battle. Only two arenas have been tried (Basic Stage A and Practice Stage); linked VS battles haven't been tried.
 
 ## Crash Nitro Kart
 
@@ -417,12 +428,23 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 - The logo is made once, from whichever of the Japanese game and the translation you start first, so both then show that one's title.
 - Not tried yet: the early chapters, fog of war and the trial maps.
 
+## Godzilla: Domination!
+
+The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Advance).
+
+- **In a battle** (Story Mode or Custom Mode, two to four monsters), the health bars move to the second screen, each with its monster's name in the corner where the game puts it, with the round's timer at the top. The city on the game screen is clear of them.
+- Between the bars, the whole city the battle is in, shrunk to fit, with each monster's tag from the battle results (1P red, 2P blue, 3P magenta, 4P green) where it stands. GBA DS makes it from the game's own screens with a second copy of the game, when the battle starts and again every 10 seconds (so wrecked buildings show up), with the logo there for the moment it takes.
+- READY!, FIGHT!, PAUSE, WINNER! and DEFEAT! stay on the game screen.
+- Everywhere else (the title, the menus, the monster select, Story Mode's news scenes, the results, Game Over) the second screen shows the logo: the title's lettering.
+- Known: loading a state saved while the game is paused shows the bars on both screens until you unpause. Link battles (VS Mode), later Story Mode battles and cities, and the credits haven't been tried yet.
+
 ## Golden Sun
 
 Every release has been tried walking about (USA / Europe, German, French, Italian, Spanish, Japanese), and battles in the USA / Europe and German ones; if a battle in another release doesn't work, its second screen keeps the logo.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
-- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen of the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
+- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the party every 5 seconds, starting with the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
+- With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene), the last pictures stay.
 - On the title screen, the second screen shows the logo.
 
@@ -431,7 +453,8 @@ Every release has been tried walking about (USA / Europe, German, French, Italia
 Every release has been tried walking about and in a battle (USA / Europe, German, French, Italian, Spanish, Japanese); sailing on Piers's ship hasn't been tried yet.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds: all of them, up to eight, the ones in the back too. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
-- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen of the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
+- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
+- With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
 - On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
 
