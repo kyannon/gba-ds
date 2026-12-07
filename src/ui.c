@@ -673,6 +673,13 @@ void ui_rumble_pulse(float level, int ms) {
 	rumbleSentAt = SDL_GetTicks() + (Uint32) ms; /* (the next ui_rumble doesn't cut it short) */
 }
 
+void ui_rumble_once(float level, int ms) {
+	if (level <= 0) return;
+	rumble_send(level > 1 ? 1 : level, (Uint32) ms);
+	rumbleSent = 0; /* (it stops by itself: to ui_rumble the motor is off, so a 0 after it sends nothing) */
+	rumbleSentAt = SDL_GetTicks() + (Uint32) ms;
+}
+
 /* A controller that folds over the bottom of a phone held upright (8BitDo's
  * FlipPad, issue #107): with pad_cover = auto, the screens are kept above it
  * while one is plugged in. Known by its name; GBADS_TEST_PAD names a pretend
