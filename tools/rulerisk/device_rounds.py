@@ -30,7 +30,8 @@ ROUNDS = {
 		("2026-12-07", "build 3", 0),  # done
 	],
 	"custom-robo-gx": [
-		("2026-12-07", "build 2", 0),  # the owner: done (build 1's device result isn't recorded)
+		("2026-12-05", "build 1", 0),  # the owner: every device test worked as described
+		("2026-12-07", "build 2", 0),  # the owner: done (the work between was more cases, not fixes)
 	],
 	"mario-power-tennis": [
 		("2026-12-03", "side build 1", 3),  # pause menu black, flicker on a long frame, the ball at the top (7626b01c)
@@ -41,14 +42,16 @@ ROUNDS = {
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
 	],
 	"nightmare-before-xmas": [
-		("2026-12-03", "build 2", 0),  # every test worked; the tunnel's logo agreed (build 1's result isn't recorded)
+		("2026-12-03", "build 1", 0),  # the owner: every device test worked as described
+		("2026-12-03", "build 2", 0),  # every test worked; the tunnel's logo agreed (the work between was more cases, not fixes)
 	],
 	"grand-theft-auto": [
 		("2026-12-03", "side build", 0),  # "all working well on device"
 	],
 	"007-everything-or-nothing": [
 		("2026-12-03", "build 1", 3),  # the level pointer, screen 0x11, the hidden copy's START (6f84e216)
-		("2026-12-03", "a later build", 1),  # the rope on both screens (91f3b37b); builds 2 and 3 aren't told apart
+		("2026-12-03", "build 2", 1),  # the rope on both screens
+		("2026-12-03", "build 3", 1),  # the rope again, fixed after this check (91f3b37b)
 		("2026-12-03", "build 4", 0),  # passed every check
 	],
 }
