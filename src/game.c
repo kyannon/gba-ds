@@ -694,6 +694,7 @@ static bool pacedFallback; /* Match Display Rate fell back to the GBA's rate (pa
 #define C_BTN_EDGE ui_accent_color(AC_EDGE)
 static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
 static const SDL_Color C_DIS = { 100, 100, 120, 255 };
+static SDL_Color qp_icon_col(bool sel, bool enabled);
 #define C_GOLD ui_accent_color(AC_HI)
 
 static Cheats cheats;
@@ -3280,7 +3281,7 @@ static int draw_btn_hint(int scr, int x, int cy, int cap, const char* btn, const
 	int bw = ui_label_width(scr, cap, btn) + cap;
 	ui_fill_round(scr, (SDL_Rect) { x, cy - cap, bw, cap * 2 }, C_TEXT, cap / 2);
 	ui_label(scr, x + bw / 2, cy, cap, btn, (SDL_Color) { 20, 16, 36, 255 });
-	ui_font_text(scr, TF_BODY, x + bw + cap / 2, cy, cap, words, C_DIS, -1);
+	ui_font_text(scr, TF_BODY, x + bw + cap / 2, cy, cap, words, ui_theme_light() ? C_DIS : C_TEXT, -1); /* (white on the dark theme's bar: grey on grey was hard to read) */
 	return x + bw + cap / 2 + ui_font_width(TF_BODY, cap, words) + cap * 2;
 }
 static int hint_width(int scr, int cap, const char* btn, const char* words) {
@@ -6694,27 +6695,69 @@ static void qp_icon(int scr, const char* const* art, int cx, int cy, int h, SDL_
 			x = e;
 		}
 }
+static bool icon_on_sel; /* the key qp_icon_label draws on is the selected one */
 /* an icon and a label side by side, centred in r */
 static void qp_icon_label(int scr, SDL_Rect r, float u, const char* const* art, const char* text, int cap, SDL_Color col) {
 	int ih = cap * 3 / 2, gap = (int) (10 * u), iw = ih;
 	int c = fit_cap_px(TF_BOLD, cap, r.w - iw - gap - (int) (24 * u), text);
 	int tw = ui_font_width(TF_BOLD, c, tr(text));
 	int x = r.x + (r.w - iw - gap - tw) / 2, cy = r.y + r.h / 2;
-	qp_icon(scr, art, x + iw / 2, cy, ih, col);
+	SDL_Color ic = col;
+	if (ui_theme_light() && col.r == C_TEXT.r && col.g == C_TEXT.g) ic = qp_icon_col(icon_on_sel, true); /* (light theme: the accent) */
+	qp_icon(scr, art, x + iw / 2, cy, ih, ic);
 	ui_font_text(scr, TF_BOLD, x + iw + gap, cy, c, text, col, -1);
+}
+
+/* how wide qp_icon draws art at h */
+static int qp_icon_w(const char* const* art, int h) {
+	int rows = 0;
+	while (art[rows]) ++rows;
+	if (!rows) return 0;
+	return (int) strlen(art[0]) * SDL_max(1, (h + rows / 3) / rows);
+}
+/* the colour of a key's icon: the accent in the light theme (the key's own ink on the selected one) */
+static SDL_Color qp_icon_col(bool sel, bool enabled) {
+	if (!enabled) return C_DIS;
+	if (!ui_theme_light()) return C_TEXT;
+	return sel ? (SDL_Color) { 255, 255, 255, 255 } : ui_accent_color(AC_BTN_SEL);
+}
+/* the small value under a name: white in the dark theme unless it's Off, grey otherwise */
+static SDL_Color qp_sub_col(const char* sub, bool sel) {
+	bool off = sub && (!strcmp(sub, "Off") || !strcmp(sub, tr("Off")));
+	if (sel) return off ? (SDL_Color) { 196, 186, 226, 255 } : (SDL_Color) { 255, 255, 255, 255 }; /* (on the selected key: white, Off a shade dimmer) */
+	if (ui_theme_light()) return C_DIS;
+	return off ? C_DIS : C_TEXT;
+}
+/* a key's icon (with its light beside it: lit 0 / 1, or -1 for none), its name and the value
+ * under it, as one block centred in r, the gaps between them even */
+static void qp_stack(int scr, SDL_Rect r, float u, bool sel, const char* const* art, int lit, const char* name, int nameCap, const char* sub,
+                     SDL_Color iconCol, SDL_Color nameCol) {
+	int ih = (int) (26 * u), gap = (int) (8 * u), subCap = (int) (12 * u);
+	int nc = fit_cap_px(TF_BOLD, nameCap, r.w - (int) (10 * u), name);
+	bool hasSub = sub && sub[0];
+	int H = ih + gap + nc + (hasSub ? gap + subCap : 0);
+	int top = r.y + (r.h - H) / 2, cx = r.x + r.w / 2;
+	int iw = qp_icon_w(art, ih), d = (int) (9 * u), dg = (int) (5 * u);
+	int gw = iw + (lit >= 0 ? dg + d : 0), x0 = cx - gw / 2, iy = top + ih / 2;
+	qp_icon(scr, art, x0 + iw / 2, iy, ih, iconCol);
+	if (lit >= 0) ui_fill_round(scr, (SDL_Rect) { x0 + iw + dg, iy - d / 2, d, d }, lit ? iconCol : (ui_theme_light() ? (SDL_Color) { 170, 171, 182, 255 } : (SDL_Color) { 70, 70, 96, 255 }), d / 2);
+	int ny = top + ih + gap + nc / 2;
+	ui_font_text(scr, TF_BOLD, cx, ny, nc, name, nameCol, 0);
+	if (hasSub) ui_font_text(scr, TF_BODY, cx, ny + nc / 2 + gap + subCap / 2, fit_cap_px(TF_BODY, subCap, r.w - (int) (10 * u), sub), sub, qp_sub_col(sub, sel), 0);
 }
 
 static void qp_text2(int scr, SDL_Rect r, float u, const char* a, const char* b, SDL_Color ca) {
 	int c1 = fit_cap_px(TF_BOLD, (int) (17 * u), r.w - (int) (12 * u), a);
 	if (b && b[0]) {
 		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2 - (int) (10 * u), c1, a, ca, 0);
-		ui_font_text(scr, TF_BODY, r.x + r.w / 2, r.y + r.h / 2 + (int) (14 * u), fit_cap_px(TF_BODY, (int) (13 * u), r.w - (int) (12 * u), b), b, C_DIS, 0);
+		ui_font_text(scr, TF_BODY, r.x + r.w / 2, r.y + r.h / 2 + (int) (14 * u), fit_cap_px(TF_BODY, (int) (13 * u), r.w - (int) (12 * u), b), b, ca.r == C_DIS.r && ca.g == C_DIS.g ? C_DIS : qp_sub_col(b, icon_on_sel), 0);
 	} else {
 		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, c1, a, ca, 0);
 	}
 }
 
 static void qp_draw(int scr) {
+	icon_on_sel = false;
 	QpGeom g = qp_geom(scr);
 	float u = g.u;
 	int rad = (int) (12 * u);
@@ -6738,6 +6781,7 @@ static void qp_draw(int scr) {
 	ui_key(scr, rr, rad, qpRow == QP_RESUME ? KEY_SEL : KEY_PLAIN);
 	char t[160];
 	snprintf(t, sizeof(t), tr("Resume %s"), gp.base);
+	icon_on_sel = qpRow == QP_RESUME;
 	qp_icon_label(scr, rr, u, qpi_play, t, (int) (26 * u), C_TEXT);
 	/* Save / Load state, the slot under them */
 	for (int i = 0; i < 2; ++i) {
@@ -6746,7 +6790,8 @@ static void qp_draw(int scr) {
 		bool en = i == 0 || item_enabled(M_LOAD);
 		ui_key(scr, r, rad, sel ? KEY_SEL : KEY_PLAIN);
 		int is = (int) (32 * u);
-		qp_icon(scr, i ? icon_load : icon_save, r.x + (int) (20 * u) + is / 2, r.y + r.h / 2, is, en ? C_TEXT : C_DIS);
+		icon_on_sel = sel;
+		qp_icon(scr, i ? icon_load : icon_save, r.x + (int) (20 * u) + is / 2, r.y + r.h / 2, is, qp_icon_col(sel, en));
 		SDL_Rect tr2 = { r.x + (int) (24 * u) + is, r.y, r.w - (int) (28 * u) - is, r.h };
 		qp_text2(scr, tr2, u, i ? N_("Load state") : N_("Save state"), slot_label(), en ? C_TEXT : C_DIS); /* (when it was saved, and by whom when shared: GEN-13) */
 	}
@@ -6773,11 +6818,8 @@ static void qp_draw(int scr) {
 		ui_key(scr, r, rad, qpRow == QP_SWITCHES && qpCol == i ? KEY_SEL : KEY_PLAIN);
 		/* the icon, the light beside it, then the name and its value */
 		static const char* const* const art[5] = { qpi_ff, qpi_rew, qpi_swap, qpi_grid, qpi_scale };
-		int d = (int) (9 * u), ih = (int) (26 * u), iy = r.y + (int) (7 * u) + ih / 2;
-		qp_icon(scr, art[i], r.x + r.w / 2 - (int) (6 * u), iy, ih, C_TEXT);
-		if (i < 4) ui_fill_round(scr, (SDL_Rect) { r.x + r.w / 2 + ih / 2 + (int) (2 * u), iy - d / 2, d, d }, lit[i] ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 70, 70, 96, 255 }, d / 2);
-		SDL_Rect t2 = { r.x, r.y + ih + (int) (2 * u), r.w, r.h - ih - (int) (2 * u) };
-		qp_text2(scr, t2, u, names[i], subs[i], C_TEXT);
+		bool sel = qpRow == QP_SWITCHES && qpCol == i;
+		qp_stack(scr, r, u, sel, art[i], i < 4 ? lit[i] : -1, names[i], (int) (16 * u), subs[i], qp_icon_col(sel, true), C_TEXT);
 	}
 	/* the screens of their own */
 	const char* acts[5] = { "Cheats", "Patches", "Achievements", N_("Screenshot"), N_("Bug report") };
@@ -6786,10 +6828,8 @@ static void qp_draw(int scr) {
 		SDL_Rect r = qp_cell(&g, QP_ACTIONS, i);
 		ui_key(scr, r, rad, qpRow == QP_ACTIONS && qpCol == i ? KEY_SEL : KEY_PLAIN);
 		static const char* const* const art[5] = { qpi_key, qpi_patch, qpi_trophy, qpi_camera, icon_bug };
-		SDL_Color col = actEn[i] ? C_TEXT : C_DIS;
-		int ih = (int) (26 * u);
-		qp_icon(scr, art[i], r.x + r.w / 2, r.y + r.h / 2 - (int) (10 * u), ih, col);
-		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2 + (int) (18 * u), fit_cap_px(TF_BOLD, (int) (14 * u), r.w - (int) (8 * u), acts[i]), acts[i], col, 0);
+		bool sel = qpRow == QP_ACTIONS && qpCol == i;
+		qp_stack(scr, r, u, sel && actEn[i], art[i], -1, acts[i], (int) (14 * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
 	}
 	/* All settings, Restart, Close */
 	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart: sure?") : N_("Restart"), N_("Close") };
@@ -6797,6 +6837,7 @@ static void qp_draw(int scr) {
 		SDL_Rect r = qp_cell(&g, QP_FOOT, i);
 		ui_key(scr, r, rad, qpRow == QP_FOOT && qpCol == i ? KEY_SEL : KEY_PLAIN);
 		static const char* const* const art[3] = { icon_gear, qpi_restart, qpi_close };
+		icon_on_sel = qpRow == QP_FOOT && qpCol == i;
 		qp_icon_label(scr, r, u, art[i], foot[i], (int) (18 * u), C_TEXT);
 	}
 	/* the help bar, and a note over it when there's one */
@@ -6969,8 +7010,10 @@ static void st_draw(int scr) {
 	snprintf(b0, sizeof(b0), tr("Save to slot %d"), stateSlot);
 	snprintf(b1, sizeof(b1), tr("Load slot %d"), stateSlot);
 	ui_key(scr, g.btn[0], rad, stSel == ST_SAVE ? KEY_SEL : KEY_PLAIN);
+	icon_on_sel = stSel == ST_SAVE;
 	qp_icon_label(scr, g.btn[0], u, icon_save, b0, (int) (19 * u), C_TEXT);
 	ui_key(scr, g.btn[1], rad, stSel == ST_LOAD ? KEY_SEL : KEY_PLAIN);
+	icon_on_sel = stSel == ST_LOAD;
 	qp_icon_label(scr, g.btn[1], u, icon_load, b1, (int) (19 * u), item_enabled(M_LOAD) ? C_TEXT : C_DIS);
 	/* the bar: the logo, a note, the buttons */
 	ui_fill(scr, g.help, (SDL_Color) { 30, 26, 52, 255 });
