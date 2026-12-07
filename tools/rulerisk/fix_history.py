@@ -54,6 +54,7 @@ FIXES = {
 	"062ee98f/3": ("mario-golf-advance", "TIM", "RACE"),  # device: the HUD faded with the game's turn to behind the golfer
 	"fcbebb52": ("mario-golf-advance", "RAM", "INCOMPLETE"),  # owner's putting state: putts aim with the phase at 0, so no layout for them
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
+	"851bfb44": ("metroid-fusion", "TIM", "RACE"),  # device: the TARGET plate, drawn every other frame, missed on the other beat
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
 	"3368f45c": ("mother-1-2", "MAC", "RACE"),
 	"18868e74": ("shin-megami-tensei-2", "OAM", "CONTENT"),

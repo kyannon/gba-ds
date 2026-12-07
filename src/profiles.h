@@ -195,6 +195,14 @@ typedef struct MapProfile {
 	 * toB / toA reaches the other, which the second screen shows (MF-6) */
 	MemProbe pageA[2], pageB[2];
 	MacroStep toB[2], toA[2];
+	/* sprites the game draws every other frame (Fusion's TARGET plate on the map, MF-8): the capture's
+	 * frames are taken on the frames with more sprites up, so they're always there (animStep even) */
+	bool flicker;
+	/* the second page's own tidy-ups: its layers left out (Zero Mission's item help text, BG0), and
+	 * rects taken from the last map instead (the top bar, whose keys and plates differ: MZM-6) */
+	unsigned pageBHideLayers;
+	int pageBWait; /* frames the second page is left once it's up, before it's taken (Zero Mission's lines drawing in, MZM-6) */
+	struct { int x0, y0, x1, y1; } pageBFromMap[3];
 	int settleMax;     /* frames to wait after the macro for the map to settle */
 	int openWithin;    /* give up if the memory probes don't match within this many frames (0 = settleMax) */
 	int openTries;     /* with openWithin: press `open` again this many times in all before giving
@@ -498,7 +506,7 @@ typedef struct MapProfile {
 	struct { int x, y, w, h; int n; uint32_t rgb[8]; bool flat, grid; } glyphs[10];
 	/* Recolouring (when map_crop is on, after glyphs): inside the rect, each
 	 * colour from[i] becomes to[i] (0xRRGGBB, n pairs). */
-	struct { int x, y, w, h; int n; uint32_t from[16], to[16]; } recolor[6];
+	struct { int x, y, w, h; int n; uint32_t from[16], to[16]; } recolor[8];
 
 	Probe probes[8];
 	int minProbes;    /* how many probes must match (0 = all) */
@@ -995,6 +1003,10 @@ typedef struct MapProfile {
 	 * whether the live game has another view right now (else always). */
 	bool onPress;
 	bool (*altHere)(Emu* live);
+	/* with Auto-rotate off, the view chosen by hand stays through a room's change or a refresh (not a
+	 * loaded state or a new game); a rule of the game's own (paused: the other page) shows over it while
+	 * it holds, and the choice comes back after (MF-7, MZM-7) */
+	bool keepView;
 	/* Values computed from the game's memory, read by MemProbes at
 	 * addresses from 0xF0000000 (memprobe_virtual, mapcap.h): Fire
 	 * Emblem's processes, which move between slots. */

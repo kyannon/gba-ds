@@ -62,8 +62,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
-| Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map | Color improvement v1 and v2 (USA) |
+| Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
@@ -686,7 +687,10 @@ Known issues: boss battles, Hard mode and link-cable net battles haven't been tr
   - Fusion's "A OBJECTIVE" prompt and its row of ticked item icons are left out, and the map grid behind them rebuilt;
   - Zero Mission's corner minimap gives way to the map underneath, with its "SELECT / CHANGE AREAS" prompt covered by a piece of the bezel;
   - the coloured plates are recoloured to the frame's greys so they don't stand out.
-- **Fusion, paused:** the second screen shows the pause screen's other page: the Status while the game shows the map, the map while it shows the Status. A Navigation Room's briefing shows the Status.
+- **Paused:** the second screen shows the pause screen's other page: the Status while the game shows the map, the map while it shows the Status (with its lettering and plates tidied as on the map). In Fusion, a Navigation Room's briefing shows the Status.
+- **The Status by hand:** with the contextual toggle on, HOME + A (or its button) turns the second screen from the map to the Status while you play: the picture fades to black while the game opens it, then shows it. Another press brings the map back. With Auto-rotate off, your choice stays through rooms and doors until you press again (paused, the other page shows; after the pause, your choice again); a loaded state starts again with the map.
+- **Zero Mission's Status** is a still picture: the item help text along the bottom and the cursor on the chosen item are left out, and its top bar is dark like the map's (the arrow-shaped pieces beside the side plates are dark grey all over on both).
+- **Fusion's TARGET:** after a Navigation Room's briefing, the map always shows the TARGET plate, its letters turning yellow and purple.
 - The European versions' label erasing was checked in English and German.
 - Zero Mission's colour patches (Color improvement v1 and v2) work on their own; with another patch on as well, its map may not come up.
 
@@ -713,6 +717,18 @@ On the net, the second screen shows a map of the area you're in, at a third of t
 While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss and tournament battles and link-cable net battles haven't been tried, nor the net in Blue Moon's European and Japanese releases. Japan's Tournament Blue Moon Rev 1 (Wii U Virtual Console) is shown as a modified ROM in the game list (the dump list GBA DS uses doesn't give its game code); it plays the same.
+
+## Mega Man Battle Network 6
+
+Cybeast Gregar and Cybeast Falzar, the USA and European releases, and Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan.
+
+Walking about in the real world, the second screen shows the PET's STATUS screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan as he looks now, and his buster's Attack, Speed, Charge and charged shot. The screen's own menu (NaviCust, Records) and its arrow to the next page are left out, and in their place, on the screen's green, are the ZENNY and BUGFRAGS parts of START's menu box.
+
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's backdrop aren't on it; a homepage's patterned floor is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK, and gives way to MegaMan's status once the fighting starts.
+
+Known issues: boss battles, Cross Fusion and Beast Out, the Cybeast's battles and link battles haven't been tried; on the net only Lan's homepage and Central Area 1 have been tried.
 
 ## MOTHER 1+2
 

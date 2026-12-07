@@ -948,6 +948,635 @@
      "match": "^frame \\d+: game keys 002$"
     }
    ]
+  },
+  {
+   "id": "mf-us-toggle-status",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-play.ss",
+   "desc": "the toggle on, in play: HOME + A fades to black while the hidden copy opens the pause and turns to its Status, then shows it; pressed again, the map comes back",
+   "rules": [
+    "GEN-14",
+    "MF-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "back": 1500
+   },
+   "checks": [
+    {
+     "rule": "MF-7",
+     "what": "the other view: the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the press asks for the view",
+     "type": "log",
+     "match": "toggle: view 2 asked for"
+    },
+    {
+     "rule": "GEN-14",
+     "what": "and it came",
+     "type": "log",
+     "match": "toggle: view 2$"
+    },
+    {
+     "rule": "MF-7",
+     "what": "pressed again: the map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mf-eu-toggle-status",
+   "rom": "AMTP",
+   "state": "metroid-fusion/eu-play.ss",
+   "desc": "the toggle on, in play: HOME + A fades to black while the hidden copy opens the pause and turns to its Status, then shows it; pressed again, the map comes back",
+   "rules": [
+    "GEN-14",
+    "MF-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "back": 1500
+   },
+   "checks": [
+    {
+     "rule": "MF-7",
+     "what": "the other view: the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the press asks for the view",
+     "type": "log",
+     "match": "toggle: view 2 asked for"
+    },
+    {
+     "rule": "GEN-14",
+     "what": "and it came",
+     "type": "log",
+     "match": "toggle: view 2$"
+    },
+    {
+     "rule": "MF-7",
+     "what": "pressed again: the map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mf-jp-toggle-status",
+   "rom": "AMTJ",
+   "state": "metroid-fusion/jp-play.ss",
+   "desc": "the toggle on, in play: HOME + A fades to black while the hidden copy opens the pause and turns to its Status, then shows it; pressed again, the map comes back",
+   "rules": [
+    "GEN-14",
+    "MF-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "HOME+A"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "back": 1500
+   },
+   "checks": [
+    {
+     "rule": "MF-7",
+     "what": "the other view: the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the press asks for the view",
+     "type": "log",
+     "match": "toggle: view 2 asked for"
+    },
+    {
+     "rule": "GEN-14",
+     "what": "and it came",
+     "type": "log",
+     "match": "toggle: view 2$"
+    },
+    {
+     "rule": "MF-7",
+     "what": "pressed again: the map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mf-us-toggle-then-pause",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-play.ss",
+   "desc": "the toggle on and the Status up from it (Auto-rotate off), then the game's own pause opened on its map: the second screen shows the Status (the other page); after the pause is left, the choice made by hand (the Status) again",
+   "rules": [
+    "GEN-14",
+    "MF-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "START"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     1500,
+     "START"
+    ],
+    [
+     1504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "paused": 1400,
+    "after": 2100
+   },
+   "checks": [
+    {
+     "rule": "MF-7",
+     "what": "paused on the map: the Status, as from the toggle",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "MF-7",
+     "what": "the pause left: the Status chosen by hand, not the map",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mf-us-toggle-stays",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-play.ss",
+   "desc": "the toggle on, Auto-rotate off: the Status asked for, then Samus walks left through the door into the next room (a room transition and new captures): the Status stays",
+   "rules": [
+    "GEN-14",
+    "MF-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     900,
+     "LEFT"
+    ],
+    [
+     1500,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "status": 800,
+    "walking": 1200,
+    "later": 2400
+   },
+   "checks": [
+    {
+     "rule": "MF-7",
+     "what": "the Status, not the map",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "MF-7",
+     "what": "still the Status while Samus walks",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "walking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "MF-7",
+     "what": "and long after",
+     "type": "same",
+     "a": {
+      "shot": "status",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mf-us-target",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-target.ss",
+   "desc": "after a Navigation Room's briefing: the map with its TARGET plate, whose letters the game draws every other frame; the second screen shows it in every picture, its letters turning yellow and purple",
+   "rules": [
+    "MF-8",
+    "MF-1"
+   ],
+   "shots": {
+    "a": 300,
+    "b": 301,
+    "c": 317,
+    "d": 330,
+    "e": 363,
+    "f": 398
+   },
+   "checks": [
+    {
+     "rule": "MF-8",
+     "what": "the TARGET plate is there",
+     "type": "uniform",
+     "shot": "a",
+     "rect": [
+      208,
+      384,
+      360,
+      432
+     ],
+     "color": "10FF84",
+     "frac": 0.12
+    },
+    {
+     "rule": "MF-8",
+     "what": "the TARGET plate is there",
+     "type": "uniform",
+     "shot": "b",
+     "rect": [
+      208,
+      384,
+      360,
+      432
+     ],
+     "color": "10FF84",
+     "frac": 0.12
+    },
+    {
+     "rule": "MF-8",
+     "what": "the TARGET plate is there",
+     "type": "uniform",
+     "shot": "c",
+     "rect": [
+      208,
+      384,
+      360,
+      432
+     ],
+     "color": "10FF84",
+     "frac": 0.12
+    },
+    {
+     "rule": "MF-8",
+     "what": "the TARGET plate is there",
+     "type": "uniform",
+     "shot": "d",
+     "rect": [
+      208,
+      384,
+      360,
+      432
+     ],
+     "color": "10FF84",
+     "frac": 0.12
+    },
+    {
+     "rule": "MF-8",
+     "what": "the TARGET plate is there",
+     "type": "uniform",
+     "shot": "e",
+     "rect": [
+      208,
+      384,
+      360,
+      432
+     ],
+     "color": "10FF84",
+     "frac": 0.12
+    },
+    {
+     "rule": "MF-8",
+     "what": "the TARGET plate is there",
+     "type": "uniform",
+     "shot": "f",
+     "rect": [
+      208,
+      384,
+      360,
+      432
+     ],
+     "color": "10FF84",
+     "frac": 0.12
+    },
+    {
+     "rule": "MF-8",
+     "what": "its letters change colour",
+     "type": "differs",
+     "a": {
+      "shot": "a",
+      "rect": [
+       208,
+       384,
+       360,
+       432
+      ]
+     },
+     "b": {
+      "shot": "b",
+      "rect": [
+       208,
+       384,
+       360,
+       432
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
   }
  ]
 }

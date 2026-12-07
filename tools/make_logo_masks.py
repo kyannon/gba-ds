@@ -7,6 +7,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
     tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
     tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
+    tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
+        palette indices from tools/bg8_index.py, see mmbn6)
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -687,6 +689,20 @@ def mmbn4_jpn(a):
     return _from_edges(bg)
 
 
+def mmbn6(a):
+    """Mega Man Battle Network 6 (all six releases): the lettering is painted
+    into the title's backdrop (its gradient and the cybeast behind it) on
+    BG1, a 256-colour layer; the lettering's pixels are palette indices 1-79,
+    the backdrop's 80 and up. Its frame is BG1's index picture, not its
+    colours: tools/bg8_index.py ROM 450 1 OUT.png (the grey is the index).
+    Specks of under 8 pixels are dropped."""
+    idx = a[..., 0]
+    m = (idx >= 1) & (idx < 80)
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 8])
+
+
 def mpt(a):
     """Mario Power Tennis (all three releases: MPTE, MPTP, MPTJ): the title's
     lettering is painted into its whole picture (BG2), the sky (BG1) laid
@@ -714,7 +730,9 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
          ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
-         ("MGAE", mpt), ("MGAJ", mpt))
+         ("MGAE", mpt), ("MGAJ", mpt),
+         ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
+         ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6))
 
 
 def runs(mask):

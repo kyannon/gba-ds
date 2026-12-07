@@ -1948,6 +1948,43 @@
     "8": ["jp-owner-practice-countdown.ss", "CRGX-5 (your state): the countdown loaded straight in: the logo for the whole fight (expected: no map was taken)."],
     "9": ["jp-owner-town.ss", "CRGX-2 (your state): Makano City early in the story: the logo."]
    }
+  },
+  "mmbn6": {
+   "Mega Man - Battle Network 6 - Cybeast Gregar (USA)": {
+    "1": ["us-room.ss", "MMBN6-2: Lan's room (your GameShark save 12434, a finished game). Second screen: the STATUS screen (1210/1210, buster LV 5) in green, with START's box's ZENNY (999999z) and BUGFRAGS (9999) parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
+    "2": ["us-net-lanhp.ss", "MMBN6-6: MegaMan on Lan's homepage. Second screen: its map, the paths and the room on the homepage's yellow patterned floor, his head by the entrance pad. The game screen keeps its HP box."],
+    "3": ["us-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, its map: the paths on black, his head on the platform at the bottom left; walk UP: his head moves with him, the map held at the area's edges."],
+    "4": ["us-central1-primed.ss", "MMBN6-6, MMBN6-4, MMBN6-7: Central Area 1 with the step counter poked near a check. Walk RIGHT, DOWN, LEFT, UP a few times: a random battle starts; the custom screen shows the chip's description; after OK, MegaMan's status from before the battle; after the battle, the map again."],
+    "5": ["us-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."],
+    "6": ["us-dying.ss", "MMBN6-1, MMBN6-4: load slot 1 first (status up), then this: a battle with MegaMan's HP poked to 1. START, A: the status while fighting; when he's deleted, the logo on the game over screen and the title."],
+    "7": ["us-opening.ss", "MMBN6-3: load slot 1 first (status up), then this (your save 12183, the opening conversation): the second screen keeps the status."],
+    "8": ["us-title.ss", "MMBN6-1: the title: the logo (MEGAMAN 6 BATTLE NETWORK CYBEAST GREGAR, its emblem, cut out of the backdrop: no cybeast behind it)."]
+   },
+   "Mega Man - Battle Network 6 - Cybeast Falzar (USA)": {
+    "1": ["us-falzar-room.ss", "MMBN6-2: Lan's room early in a new game (100/100, 0z). Second screen: the STATUS screen in Falzar's orange"],
+    "2": ["us-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["us-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Megaman - Battle Network 6 - Cybeast Gregar (Europe)": {
+    "1": ["eu-room.ss", "MMBN6-2: Lan's room early in a new game (100/100, 0z). Second screen: the STATUS screen in Gregar's green with START's box's ZENNY and BUGFRAGS parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
+    "2": ["eu-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["eu-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Megaman - Battle Network 6 - Cybeast Falzar (Europe)": {
+    "1": ["eu-falzar-room.ss", "MMBN6-2: Central Hall (your GameShark save 12245, a finished game: 1500/1500, 97120z, 81 bug frags). Second screen: the STATUS screen in Falzar's orange"],
+    "2": ["eu-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["eu-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Rockman EXE 6 - Dennoujuu Gregar (Japan)": {
+    "1": ["jp-room.ss", "MMBN6-2: Lan's room early in a new game (BUGPIECE). Second screen: the STATUS screen in Gregar's green with START's box's ZENNY and BUGFRAGS parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
+    "2": ["jp-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["jp-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Rockman EXE 6 - Dennoujuu Falzar (Japan)": {
+    "1": ["jp-falzar-room.ss", "MMBN6-2: Lan's room early in a new game (BUGPIECE). Second screen: the STATUS screen in Falzar's orange"],
+    "2": ["jp-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["jp-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   }
   }
  }
 }
