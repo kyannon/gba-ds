@@ -950,6 +950,7 @@ static int optChoice;
 static int optSel = -1;       /* the game (games[]); -1: Game options isn't open */
 static bool optFrom;          /* this game's settings were opened from Game options: B goes back there */
 static bool optHasResume;     /* a save state to resume from */
+static bool optAnyState;      /* any save state at all, the quick save included (Load from save state) */
 static int optResumeSlot;     /* its slot, or -1 for where the game was left (the automatic state) */
 static long long optResumeTime;
 static char optResumePath[1024];
@@ -3515,27 +3516,30 @@ static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
 	int gap = (int) (8 * u), lw = (r.w - gap) * 2 / 3;
 	SDL_Rect a = { r.x, r.y, lw, r.h }, b = { r.x + lw + gap, r.y, r.w - lw - gap, r.h };
 	set_key(scr, a, (int) (14 * u), sel && optCol == 0 ? KEY_SEL : KEY_PLAIN);
-	set_key(scr, b, (int) (14 * u), sel && optCol == 1 ? KEY_SEL : KEY_PLAIN);
-	int px = a.x + (int) (22 * u), ty = a.y + (int) (34 * u);
-	char which[64], line[240], when[64];
-	if (!optHasResume) snprintf(which, sizeof(which), "%s", tr("No save state"));
-	else if (optResumeSlot < 0) snprintf(which, sizeof(which), "%s", tr("Auto save"));
-	else snprintf(which, sizeof(which), tr("Slot %d"), optResumeSlot);
-	int wc = (int) (19 * u), ww = ui_font_width(TF_BOLD, wc, which);
-	ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, (int) (26 * u), a.w - ww - (int) (70 * u), tr("Resume")), "Resume", optHasResume ? C_TEXT : C_DIM, -1);
-	ui_font_text_as_is(scr, TF_BOLD, a.x + a.w - (int) (22 * u), ty, wc, which, optHasResume ? C_TEXT : C_DIM, 1);
-	if (optHasResume) {
+	set_key(scr, b, (int) (14 * u), sel && optCol == 1 && optAnyState ? KEY_SEL : KEY_PLAIN);
+	int px = a.x + (int) (22 * u), tc = (int) (26 * u);
+	if (!optHasResume) {
+		/* no state to resume from: it starts the game */
+		ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, fit_cap(TF_BOLD, tc, a.w - (int) (44 * u), tr("Start game")), "Start game", C_TEXT, 0);
+	} else {
+		char which[64], line[240], when[64];
+		if (optResumeSlot < 0) snprintf(which, sizeof(which), "%s", tr("Auto save"));
+		else snprintf(which, sizeof(which), tr("Slot %d"), optResumeSlot);
 		opt_when(optResumeTime, when, sizeof(when));
 		if (optResumeSlot < 0) snprintf(line, sizeof(line), tr("Starts the game from the auto-saved state, saved %s."), when);
 		else snprintf(line, sizeof(line), tr("Starts the game from slot %d, saved %s."), optResumeSlot, when);
-	} else {
-		snprintf(line, sizeof(line), "%s", tr("This game has no save state yet: Restart starts it."));
+		/* the name with its state, and the line under it: one block, centred top to bottom */
+		int wc = (int) (19 * u), ww = ui_font_width(TF_BOLD, wc, which), hc = (int) (15 * u), lgap = (int) (12 * u);
+		int lwid = a.w - (int) (44 * u), hh = ui_font_wrap_height(TF_BODY, lwid, hc, line);
+		int top = a.y + (a.h - (tc + lgap + hh)) / 2, ty = top + tc / 2;
+		ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, tc, a.w - ww - (int) (70 * u), tr("Resume")), "Resume", C_TEXT, -1);
+		ui_font_text_as_is(scr, TF_BOLD, a.x + a.w - (int) (22 * u), ty, wc, which, C_TEXT, 1);
+		ui_font_wrap(scr, TF_BODY, px, top + tc + lgap, lwid, hc, line, C_DIM);
 	}
-	ui_font_wrap(scr, TF_BODY, px, a.y + (int) (72 * u), a.w - (int) (44 * u), (int) (15 * u), line, C_DIM);
-	const char* lt = tr("Load from save state");
+	const char* lt = optAnyState ? tr("Load from save state") : tr("No states available");
 	int lc = (int) (19 * u), lwid = b.w - (int) (36 * u);
 	int lh = ui_font_wrap_height(TF_BOLD, lwid, lc, lt);
-	ui_font_wrap(scr, TF_BOLD, b.x + (int) (18 * u), b.y + (b.h - lh) / 2, lwid, lc, lt, C_TEXT);
+	ui_font_wrap(scr, TF_BOLD, b.x + (int) (18 * u), b.y + (b.h - lh) / 2, lwid, lc, lt, optAnyState ? C_TEXT : C_DIM);
 }
 
 static void set_draw(const Config* cfg, int scr) {
@@ -4014,7 +4018,7 @@ static bool set_input(Config* cfg, int ls) {
 		SetItem* it = &items[setSel];
 		bool lr = btn_pressed(B_LEFT) || btn_pressed(B_RIGHT);
 		if (lr && (it->type == IT_SET || it->type == IT_TURN)) set_choose(cfg, it, btn_pressed(B_LEFT) ? -1 : 1);
-		else if (lr && it->type == IT_RESUME) optCol = btn_pressed(B_LEFT) ? 0 : 1;
+		else if (lr && it->type == IT_RESUME) optCol = btn_pressed(B_LEFT) || !optAnyState ? 0 : 1; /* (no states: Load can't be chosen) */
 		else if (lr && it->type == IT_PROW) opt_patch_shift(it->sys, btn_pressed(B_LEFT) ? -1 : 1);
 		else if ((btn_pressed(B_A) || btn_pressed(B_START)) && setHost && it->type == IT_SET && !set_row_off(cfg, it->st)) setDrawer = true, drawerRung = setHost->layer(it->st);
 		else if (btn_pressed(B_A) || btn_pressed(B_START)) set_choose(cfg, it, 1);
@@ -4079,7 +4083,13 @@ static bool set_input(Config* cfg, int ls) {
 					pressRow = i, pressX = q.x, pressY = q.y, pressT0 = SDL_GetTicks(), pressLong = false;
 					break;
 				}
-				if (items[i].type == IT_RESUME) optCol = q.x > g.side + (g.r.w - g.side * 2) * 2 / 3 ? 1 : 0;
+				if (items[i].type == IT_RESUME) {
+					optCol = q.x > g.side + (g.r.w - g.side * 2) * 2 / 3 ? 1 : 0;
+					if (optCol && !optAnyState) {
+						optCol = 0; /* (greyed: nothing to load) */
+						break;
+					}
+				}
 				/* the left part of a value steps back, the rest on */
 				int d = items[i].type == IT_SET && q.x > g.r.w * 55 / 100 && q.x < g.r.w * 72 / 100 ? -1 : 1;
 				set_choose(cfg, &items[i], d);
@@ -4614,11 +4624,11 @@ static bool opt_states_run(Config* cfg) {
 /* a Game options row chosen; false for a row it doesn't have (Patches and Cheats: the host's) */
 static bool opt_choose(Config* cfg, const char* id) {
 	if (!strcmp(id, "@resume")) {
-		if (optHasResume) optChoice = OPT_RESUME, setCloseReq = true;
+		optChoice = optHasResume ? OPT_RESUME : OPT_RESTART, setCloseReq = true; /* (none: "Start game") */
 	} else if (!strcmp(id, "@restart")) {
 		optChoice = OPT_RESTART, setCloseReq = true;
 	} else if (!strcmp(id, "@loadstate")) {
-		if (opt_states_run(cfg)) optChoice = OPT_RESUME, setCloseReq = true;
+		if (optAnyState && opt_states_run(cfg)) optChoice = OPT_RESUME, setCloseReq = true;
 	} else if (!strcmp(id, "@patches")) {
 		opt_patches_open(cfg);
 	} else if (!strcmp(id, "@cheats")) {
@@ -4667,6 +4677,9 @@ static void opt_states_scan(void) {
 			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
 		}
 	}
+	struct stat qs;
+	optAnyState = optHasResume || (stat(optGp.quick, &qs) == 0 && qs.st_size > 0);
+	if (!optAnyState) optCol = 0;
 }
 
 /* Game options for games[*sel]: what to start it with (OPT_*), or OPT_NONE; *sel follows it
