@@ -150,8 +150,10 @@ HOME (or a tap) opens the **quick panel** (game.c `qp_*`), the pause menu's
 front page: the game's name with "n changes" (its own settings, plus its
 patches and cheats when any are on; it opens "This game's changes"), Resume,
 Save state / Load state (the slot and when it was saved under them; L1 / R1,
-or a tap on a state's left edge, change the slot), five switches (Fast forward:
-off, 2x to 5x, Max; Rewind; Swap screens; Shader; Mute, for this session),
+or a tap on a state's left edge, change the slot), five switches, each a tap
+to the next value and kept for this game (Fast forward: off, 2x to 5x, Max;
+Rewind; Swap screens; Shader, through every pattern; Screen scale, through
+the game screen's scales),
 Cheats, Patches, Achievements, Screenshot, Bug report, then All settings,
 Restart (chosen twice) and Close, which asks Keep playing / Close GBA DS /
 Close game (the last only when the game list started it). Hardcore has no

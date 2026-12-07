@@ -854,7 +854,6 @@ static bool item_enabled(int item) {
  * pill each: D-pad / A to toggle, L/R a page at a time, B (or the Back box)
  * back to the menu. Touch: tap a cheat to toggle it, drag to scroll. */
 static bool cheatsOpen;
-static bool qpMuted; /* the quick panel's Mute: this session's sound off (issue #112) */
 /* the quick panel's rows (QP_*: its own section, below) */
 enum { QP_HEAD, QP_RESUME, QP_STATES, QP_SWITCHES, QP_ACTIONS, QP_FOOT, QP_ROWS };
 static const int qpCols[QP_ROWS] = { 1, 1, 2, 5, 5, 3 };
@@ -5266,7 +5265,7 @@ static void keeper_audio(void) {
 		SDL_AudioStreamPut(keeper.conv, in, (int) got * 4);
 		int bytes;
 		while ((bytes = SDL_AudioStreamGet(keeper.conv, out, sizeof(out))) > 0) {
-			int vol = qpMuted ? 0 : ui_volume();
+			int vol = ui_volume();
 			if (vol < 100) {
 				int gain = vol * vol * 65536 / 10000;
 				for (int k = 0; k < bytes / 2; ++k) out[k] = (int16_t) (out[k] * gain >> 16);
@@ -6542,16 +6541,19 @@ static void qp_draw(int scr) {
 	if (!cfg->fastForward) snprintf(ffl, sizeof(ffl), "%s", tr("Off"));
 	else if (cfg->ffSpeed <= 0) snprintf(ffl, sizeof(ffl), "%s", tr("Max enabled"));
 	else snprintf(ffl, sizeof(ffl), tr("x%d enabled"), cfg->ffSpeed);
-	const char* names[5] = { N_("Fast forward"), N_("Rewind"), N_("Swap screens"), N_("Shader"), N_("Mute") };
+	char scl[48] = "";
+	const Setting* sst = config_setting("scale");
+	if (sst) config_setting_text(cfg, sst, scl, sizeof(scl));
+	const char* names[5] = { N_("Fast forward"), N_("Rewind"), N_("Swap screens"), N_("Shader"), N_("Screen scale") };
 	const char* subs[5] = { ffl, cfg->rewind ? N_("Enabled") : N_("Off"), cfg->swap ? N_("Game below") : N_("Game on top"),
-		                    shader_now() != SH_OFF ? shader_label(shader_now()) : N_("Off"), qpMuted ? N_("Sound off") : N_("Sound on") };
+		                    shader_now() != SH_OFF ? shader_label(shader_now()) : N_("Off"), scl };
 	{
 		/* (the shader's label without its "Shader: ") */
 		const char* full = tr(subs[3]);
 		const char* c = strstr(full, ": ");
 		if (c) subs[3] = c + 2;
 	}
-	bool lit[5] = { cfg->fastForward != 0, cfg->rewind != 0, cfg->swap != 0, shader_now() != SH_OFF, qpMuted };
+	bool lit[5] = { cfg->fastForward != 0, cfg->rewind != 0, cfg->swap != 0, shader_now() != SH_OFF, false };
 	for (int i = 0; i < 5; ++i) {
 		SDL_Rect r = qp_cell(&g, QP_SWITCHES, i);
 		ui_key(scr, r, rad, qpRow == QP_SWITCHES && qpCol == i ? KEY_SEL : KEY_PLAIN);
@@ -6577,11 +6579,24 @@ static void qp_draw(int scr) {
 	}
 	/* the help bar, and a note over it when there's one */
 	ui_fill(scr, g.help, (SDL_Color) { 30, 26, 52, 255 });
-	int hc = (int) (13 * u), x = (int) (20 * u), cy = g.help.y + g.help.h / 2;
-	x = draw_btn_hint(scr, x, cy, hc, "L1 R1", N_("slot"));
-	x = draw_btn_hint(scr, x, cy, hc, "A", N_("choose"));
-	draw_btn_hint(scr, x, cy, hc, "B", N_("resume"));
-	if (menuNote[0]) ui_font_text(scr, TF_BOLD, g.r.w - (int) (20 * u), cy, fit_cap_px(TF_BOLD, hc, g.r.w / 2, menuNote), menuNote, C_GOLD, 1);
+	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
+	/* GBA DS's logo at the left, the buttons at the right */
+	static SDL_Texture* logoT[2];
+	static int logoW, logoH;
+	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
+	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
+	if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
+	const char* hb[3] = { "L1 R1", "A", "B" };
+	const char* hw[3] = { N_("slot"), N_("choose"), N_("resume") };
+	int tw = 0;
+	for (int i = 0; i < 3; ++i) tw += hint_width(scr, hc, hb[i], hw[i]);
+	int x = g.r.w - (int) (14 * u) - tw;
+	for (int i = 0; i < 3; ++i) x = draw_btn_hint(scr, x, cy, hc, hb[i], hw[i]);
+	if (menuNote[0]) {
+		/* a note: between the logo and the buttons */
+		int room = g.r.w - (int) (14 * u) - tw - (lx + lw + (int) (20 * u));
+		ui_font_text(scr, TF_BOLD, lx + lw + (int) (16 * u), cy, fit_cap_px(TF_BOLD, hc, room, menuNote), menuNote, C_GOLD, -1);
+	}
 	if (qpAsk) {
 		ui_fill(scr, g.r, (SDL_Color) { 0, 0, 0, 150 });
 		SDL_Rect b = qp_ask_box(&g);
@@ -6598,6 +6613,25 @@ static void qp_draw(int scr) {
 			ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, fit_cap_px(TF_BOLD, (int) (18 * u), r.w - (int) (12 * u), opt[i]), opt[i], C_TEXT, 0);
 		}
 	}
+}
+
+/* a switch: the setting's next value, for this game (its own file, as the pause menu's
+ * Settings do) */
+static void qp_step(const char* key) {
+	const Setting* st = config_setting(key);
+	if (!st) return;
+	const char* off = row_disabled(key);
+	if (off) {
+		snprintf(menuNote, sizeof(menuNote), "%s", tr(off));
+		return;
+	}
+	if (!config_setting_step(cfg, st, 1)) return;
+	write_setting(gp.settings, gameHeader, cfg, st);
+	game_keys_reload();
+	setting_applied(st);
+	char v[64];
+	config_setting_text(cfg, st, v, sizeof(v));
+	fprintf(stderr, "setting: %s = %s (this game, quick panel)\n", key, v);
 }
 
 /* Returns true if the session should end (*exitTo set). */
@@ -6617,23 +6651,20 @@ static bool qp_choose(int row, int col, enum GameExit* exitTo) {
 				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (Achievements)"));
 				break;
 			}
-			/* off, 2x ... 5x, Max, off */
-			const Setting* st = config_setting("fast_forward");
-			if (st && config_setting_step(cfg, st, 1)) commit_current("fast_forward");
+			qp_step("fast_forward"); /* (off, 2x ... 5x, Max, off) */
 		} else if (col == 1) {
 			if (ra_hardcore()) {
 				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (Achievements)"));
 				break;
 			}
-			cfg->rewind = !cfg->rewind;
-			commit_current("rewind");
-			setting_applied(config_setting("rewind"));
+			qp_step("rewind");
 		} else if (col == 2) {
-			swap_screens();
+			if (nScreens < 2) swap_screens(); /* (one display: the flip to the other screen, not a setting) */
+			else qp_step("swap");
 		} else if (col == 3) {
-			shader_switch(false);
+			qp_step(emu_is_gb(&emu) && strcmp(cfg->gbShader, "same") ? "gb_shader" : "shader"); /* (every shader in turn) */
 		} else {
-			qpMuted = !qpMuted;
+			qp_step("scale");
 		}
 		break;
 	case QP_ACTIONS: {
@@ -8338,7 +8369,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							bytes += 4;
 						}
 					}
-					int vol = (ff && cfg->ffMute) || qpMuted ? 0 : ui_volume(); /* (issue #109: muted, the sound still flows, as silence, so the queue keeps its level) */
+					int vol = ff && cfg->ffMute ? 0 : ui_volume(); /* (issue #109: muted, the sound still flows, as silence, so the queue keeps its level) */
 					if (vol < 100) {
 						/* (squared: closer to how loud it sounds) */
 						int gain = vol * vol * 65536 / 10000;
