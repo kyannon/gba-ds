@@ -64,5 +64,6 @@ extern const LogoMask logoMaskA2T;
 extern const LogoMask logoMaskBP8;
 extern const LogoMask logoMaskBOFD;
 extern const LogoMask logoMaskAH6;
+extern const LogoMask logoMaskAPL;
 
 #endif

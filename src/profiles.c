@@ -14372,6 +14372,43 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 120 } }, .layer = 2, .mask = &logoMaskAH6, .rev = 1 },
 	},
 	{
+		/* Pinball Challenge Deluxe (Europe APLP): all tables (512 or 576 rows, BG0VOFS
+		 * -16..352 or 416 + 160, 16-row LED DMD bar on BG1 at rows 0-15) over both
+		 * screens, live (tall.live.carry). BG0 (8bpp, 512x256, map 0xE000)
+		 * streams up to 2 tile rows/frame into a 21-row VRAM ring (0x0000-0xD1FF)
+		 * + map (0xE000-0xEFFF); 0x020037AC holds last streamed Y, 0x020029C4/29C8
+		 * hold camera X/Y, 0x02003844 vertical nudge shake. */
+		.codes = { "APLP" },
+		.title = "Pinball Challenge Deluxe",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000008, 0xFFFF, 0x5C82, 2 }, /* BG0CNT: 8bpp 512x256 playfield */
+				{ 0x0400000A, 0xFFFF, 0x1E80, 2 }, /* BG1CNT: 8bpp 256x256 LED DMD bar */
+			},
+			.hudBg = 0x02, .rows = 512, .hudRow = 160, /* BG1 top 16-row DMD stays on top screen */
+			.live = {
+				.nop = { 0x080095A4, 0x080089C8, 0x080089FE, 0x08008A0A }, /* camera Y follow & sweep stores */
+				.oam = 0x07000000, .view = 0x020029C8, .viewBg = 0,
+				.carry = {
+					/* (gameFrom: the DMD is sprites on rows 0-15, its bevel 16-18 and white edge 19, BG0 scrolled apart behind them) */
+					.cam = 0x020029C8, .cam32 = true, .top = -16, .gameFrom = 20,
+					.rowsAt = 0x02001BFC, /* (the table's height: 576 rows on Party Land and others, 512 on Ignition) */
+					.aimBelowBar = true, /* (the copies' rows under their own bar are stale tiles: never on screen) */
+					.shakeAt = 0x02003844,
+					.ringLo = 0x0000, .ringHi = 0xF000,
+					.vars = { { 0x020037AC, 4 }, { 0x020029C8, 4 } },
+					.hofs = { 0x020029C4 },
+					/* write BG0's 512x256 tilemap straight to VRAM 0x0600E000 instead of IWRAM 0x030057C0 + DMA */
+					.patch = { { 0x08007938, 0xE000 }, { 0x0800793A, 0x0600 },
+					           { 0x080078E8, 0x1C30 }, { 0x08007906, 0x1C30 },
+					           { 0x08007920, 0x46C0 }, { 0x08007922, 0x46C0 } },
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 920 } }, .layer = 2, .mask = &logoMaskAPL, .rev = 2 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
