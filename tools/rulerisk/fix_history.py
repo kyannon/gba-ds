@@ -52,6 +52,7 @@ FIXES = {
 	"062ee98f": ("mario-golf-advance", "OAM", "INCOMPLETE"),  # device: B's shot count (16x8, priority 1) left on the game screen
 	"062ee98f/2": ("mario-golf-advance", "OAM", "RANGE"),  # device: Impact Marker Mode's bigger ball left of the bottom-right box
 	"062ee98f/3": ("mario-golf-advance", "TIM", "RACE"),  # device: the HUD faded with the game's turn to behind the golfer
+	"fcbebb52": ("mario-golf-advance", "RAM", "INCOMPLETE"),  # owner's putting state: putts aim with the phase at 0, so no layout for them
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
 	"3368f45c": ("mother-1-2", "MAC", "RACE"),
@@ -244,4 +245,5 @@ FIX_DETAIL = {
 	"062ee98f": dict(rule="MGA-2/count", fix="patch"),  # a rule of its own for the count
 	"062ee98f/2": dict(rule="MGA-2/impact", fix="patch"),  # the box made wider
 	"062ee98f/3": dict(rule="MGA-2/fade", fix="sturdy"),  # held while the game's own fade register is on
+	"fcbebb52": dict(rule="MGA-7/putt", fix="sturdy"),  # the game's own control byte instead of the phase
 }
