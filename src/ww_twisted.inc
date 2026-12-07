@@ -4,11 +4,12 @@
  * so it is one translation unit with it and adds nothing to the build lists.
  *
  * Gyro mode (every start): the device's gyro sensor is what the game reads; the second screen is
- * the logo with a Touch! button. Touch mode: a finger dragged across the touchscreen turns a dial,
+ * the logo with a Touch! button. Touch mode: a finger dragged round the wheel's centre turns a dial,
+ * one for one, and it stays where it's left,
  * and what the game reads is how fast the dial's angle changes (the cartridge's gyro reads a turning
  * speed; the game adds it up), so the game's own angle follows the dial's. The second screen shows
  * the game's main menu wheel, taken once from a hidden copy of the game, turned to the dial's angle;
- * a Gyro! button goes back, with a sensitivity slider beside it. */
+ * a Gyro! button goes back, with a Pause button in the other corner. */
 
 /* (the web build has no sensors, and no <unistd.h> here: Touch mode only) */
 #ifndef __wasi__
@@ -32,13 +33,12 @@
  * 5.5e8 to a radian a second, which is 4.58 counts to a degree a second (WWT-6) */
 #define WW_COUNTS_PER_DEG_S 4.577f
 #define WW_MAX_COUNTS 1000
-#define WW_VMAX_DEG_S 200.0f  /* the quickest the dial turns: what the cartridge's sample can carry (WWT-5) */
-#define WW_BACK_DEG_S 180.0f  /* how fast it turns back to 0 when the finger lifts (WWT-5) */
-#define WW_FULL_DEG 90.0f     /* the angle of a drag of half the screen's width at 100% (WWT-5) */
+#define WW_VMAX_DEG_S 200.0f  /* the quickest the game's angle turns: what the cartridge's sample can carry (WWT-6) */
 #define WW_MAX_DEG 180.0f
-#define WW_SENS_MIN 5
-#define WW_SENS_MAX 25
-#define WW_SENS_DEFAULT 15
+#define WW_DISC_R 34.0f       /* the pink circle the console sits on: a tap within it turns the dial upright (WWT-5) */
+#define WW_TAP_MOVE 4.0f      /* a tap moves less than this many GBA pixels... */
+#define WW_TAP_FRAMES 30      /* ...and lifts within this many frames */
+#define WW_DEAD_R 8.0f        /* within this many GBA pixels of the wheel's centre the finger's direction isn't read (WWT-5) */
 #define WW_TILT_KEEP 0.985f   /* Gyro mode's logo eases back to level, a frame's share */
 #define WW_RN 176             /* the wheel's rings: radii in pixels */
 #define WW_TILE 4             /* the checkered disc's squares */
@@ -48,7 +48,7 @@
 #define WW_CX 119.5f          /* the wheel's centre in the menu's picture */
 #define WW_CY 111.5f
 
-enum { WWP_NONE, WWP_BUTTON, WWP_SLIDER, WWP_DIAL, WWP_PAUSE, WWP_IGNORE };
+enum { WWP_NONE, WWP_BUTTON, WWP_DIAL, WWP_PAUSE, WWP_IGNORE };
 static void open_menu(void);
 static SDL_Rect bar_to_screen(int s, SDL_Rect g);
 enum { WWS_NONE, WWS_TEST, WWS_IIO, WWS_SDL };
@@ -66,7 +66,13 @@ static struct {
 	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!) */
 	bool touch;                /* Touch mode */
 	volatile bool down;        /* a finger is on the dial */
-	volatile float dragFrac;   /* how far it has gone, in half-screens, left negative */
+	float gameAngle;           /* the angle the game has been given, -180..180 (it chases angle: WWT-6) */
+	float target;              /* where the finger has turned the dial to, in degrees, clockwise positive (no end stop) */
+	float lastDir;             /* the finger's direction from the wheel's centre at its last move (degrees) */
+	bool dirKnown;             /* lastDir is read (false while the finger is at the centre) */
+	int downX, downY;          /* where the finger went down (screen pixels), and when */
+	unsigned long long downFrame;
+	float moved;               /* the farthest it has gone from there, in GBA pixels */
 	float angle;               /* the dial's angle in degrees, right (clockwise) positive */
 	float tilt, shownTilt;     /* Gyro mode's logo: the sensor's turning added up, easing back to 0 */
 	uint32_t* logo;            /* the logo, RGBA bytes, and its size and source pixels to a screen pixel */
@@ -75,11 +81,12 @@ static struct {
 	bool logoTried;
 	uint64_t logoRetry;
 	int rumOn, rumOff;         /* the motor's own pulse, in frames left on and off (WWT-11) */
+	long rumPulses;            /* pulses sent to the motor this run (one command each) */
 	float rumLevel;
 	float resid;               /* the counts not yet given to the game (they're whole counts) */
-	int sens, scale, invert;   /* the slider (25-200%), the sensor's scale (%), the sensor's direction */
+	int scale, invert;         /* the sensor's scale (%), the sensor's direction */
 	char axis;                 /* the sensor's axis: z, through the screen */
-	int press, pressY;         /* what a finger is on (WWP_*), and where it went down */
+	int press;                 /* what a finger is on (WWP_*) */
 	bool dirty;                /* the wheel's picture is to be made again */
 	/* the sensor (WWT-6) */
 	int skind, fd;
@@ -107,33 +114,26 @@ static struct {
 	SDL_Texture* cvTex[2];
 	SDL_Renderer* cvTexRen[2];
 	char cfgPath[600];
-} ww = { .sens = WW_SENS_DEFAULT, .scale = 100, .axis = 'z', .fd = -1 };
+} ww = { .scale = 100, .axis = 'z', .fd = -1 };
 
 static float ww_clampf(float v, float lo, float hi) {
 	return v < lo ? lo : v > hi ? hi : v;
 }
 
-/* ---- the settings kept for the game: the slider, and the sensor's scale, direction and axis
- * (`states/<game>.gyro`: lines "sensitivity 100", "scale 100", "invert 0", "axis z") */
+/* ---- the settings kept for the game: the sensor's scale, direction and axis (`states/<game>.gyro`, written
+ * by hand for the device test: lines "scale 100", "invert 0", "axis z"; an older version's "sensitivity" line
+ * is ignored, WWT-7 being retired) */
 static void ww_cfg_load(void) {
-	ww.sens = WW_SENS_DEFAULT, ww.scale = 100, ww.invert = 0, ww.axis = 'z';
+	ww.scale = 100, ww.invert = 0, ww.axis = 'z';
 	snprintf(ww.cfgPath, sizeof(ww.cfgPath), "%s/%s.gyro", cfg->stateDir, gp.base);
 	FILE* f = fopen(ww.cfgPath, "r");
 	if (!f) return;
 	char k[32], v[32];
 	while (fscanf(f, "%31s %31s", k, v) == 2) {
-		if (!strcmp(k, "sensitivity")) ww.sens = (int) ww_clampf((float) atoi(v), WW_SENS_MIN, WW_SENS_MAX);
-		else if (!strcmp(k, "scale")) ww.scale = (int) ww_clampf((float) atoi(v), 10, 1000);
+		if (!strcmp(k, "scale")) ww.scale = (int) ww_clampf((float) atoi(v), 10, 1000);
 		else if (!strcmp(k, "invert")) ww.invert = atoi(v) != 0;
 		else if (!strcmp(k, "axis") && (v[0] == 'x' || v[0] == 'y' || v[0] == 'z')) ww.axis = v[0];
 	}
-	fclose(f);
-}
-
-static void ww_cfg_save(void) {
-	FILE* f = fopen(ww.cfgPath, "w");
-	if (!f) return;
-	fprintf(f, "sensitivity %d\nscale %d\ninvert %d\naxis %c\n", ww.sens, ww.scale, ww.invert, ww.axis);
 	fclose(f);
 }
 
@@ -277,17 +277,15 @@ static void ww_step(void) {
 	float prev = ww.angle, rate;
 	if (ww.touch) {
 		ww.tilt = 0;
-		if (ww.down) {
-			float lim = 2 * WW_FULL_DEG * ww.sens / 100.0f; /* (a drag of a whole screen's width is as far as it goes) */
-			float target = ww_clampf(ww.dragFrac * WW_FULL_DEG * ww.sens / 100.0f, -lim, lim);
-			float d = ww_clampf((target - ww.angle) * 0.35f, -WW_VMAX_DEG_S / WW_FPS, WW_VMAX_DEG_S / WW_FPS);
-			ww.angle += d;
-		} else if (ww.angle != 0) {
-			float step = fminf(WW_BACK_DEG_S / WW_FPS, fmaxf(0.4f, fabsf(ww.angle) * 0.25f));
-			if (fabsf(ww.angle) <= step) ww.angle = 0;
-			else ww.angle -= copysignf(step, ww.angle);
-		}
-		rate = (ww.angle - prev) * WW_FPS;
+		/* the dial is where the finger turned it, at once (WWT-5: no lag; it stops when the finger lifts) */
+		if (fabsf(ww.target) > 360.0f) ww.target -= copysignf(360.0f, ww.target); /* (whole turns: the same picture) */
+		ww.angle = ww.target;
+		/* the game's angle chases it the shorter way round, no faster than the cartridge's reading can carry
+		 * (WWT-6): after quick spins or a tap back to upright, at most half a turn behind */
+		float gap = remainderf(ww.angle - ww.gameAngle, 360.0f);
+		float step = ww_clampf(gap, -WW_VMAX_DEG_S / WW_FPS, WW_VMAX_DEG_S / WW_FPS);
+		ww.gameAngle = remainderf(ww.gameAngle + step, 360.0f);
+		rate = step * WW_FPS;
 	} else {
 		ww.angle = 0;
 		rate = ww_sensor_rate() * ww.scale / 100.0f;
@@ -300,7 +298,7 @@ static void ww_step(void) {
 	if (c || prev != ww.angle) {
 		static int logEvery = -1;
 		if (logEvery < 0) logEvery = getenv("GBADS_GYRO_LOG") != NULL;
-		if (logEvery) fprintf(stderr, "gyro: frame %llu %s counts %d angle %.2f\n", (unsigned long long) sec.frame, ww.touch ? "dial" : "sensor", c, ww.angle);
+		if (logEvery) fprintf(stderr, "gyro: frame %llu %s counts %d angle %.2f game %.2f\n", (unsigned long long) sec.frame, ww.touch ? "dial" : "sensor", c, ww.angle, ww.gameAngle);
 	}
 }
 
@@ -313,11 +311,17 @@ static void ww_step(void) {
 #define WW_RUMBLE_ON 6     /* frames of a pulse (100 ms) */
 #define WW_RUMBLE_OFF 9    /* frames of rest after it (150 ms) */
 #define WW_RUMBLE_CAP 0.6f
+/* the motor runs only when Rumble strength has a value of this game's own (WWT-11): 0..1, 0 off */
+static float ww_motor_strength(void) {
+	return game_has_key("rumble_strength") ? SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f : 0.0f;
+}
+/* The motor is driven from here, one command a pulse (ui_rumble_once: no refresh, no stop; WWT-11), so what game.c
+ * hands ui_rumble is always 0 for this game */
 static float ww_rumble(float level) {
 	if (!ww.dial) return level;
 	if (ww.rumOn > 0) {
 		if (--ww.rumOn == 0) ww.rumOff = WW_RUMBLE_OFF;
-		return ww.rumLevel;
+		return 0;
 	}
 	if (ww.rumOff > 0) {
 		--ww.rumOff;
@@ -326,14 +330,18 @@ static float ww_rumble(float level) {
 	if (level > 0.05f) {
 		ww.rumLevel = WW_RUMBLE_CAP * (0.5f + 0.5f * fminf(level, 1.0f));
 		ww.rumOn = WW_RUMBLE_ON - 1;
-		return ww.rumLevel;
+		float m = ww_motor_strength();
+		if (m > 0) {
+			ui_rumble_once(ww.rumLevel * m, WW_RUMBLE_ON * 1000 / 60);
+			++ww.rumPulses;
+		}
 	}
 	return 0;
 }
 
 /* the dial and the game's gyro back to rest (a state loaded, a mode switched) */
 static void ww_rest(void) {
-	ww.down = false, ww.dragFrac = 0, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
+	ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
 	ww.rumOn = ww.rumOff = 0;
 	if (ww.dial) emu_set_gyro(&emu, 0);
 }
@@ -620,8 +628,8 @@ static void ww_wheel_update(void) {
 static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_wheel_stop();
 	ww.dial = lp && lp->gyroDial;
-	wwBarRow = ww.dial && nScreens > 1 && cfg->map;
-	ww.touch = false, ww.down = false, ww.dragFrac = 0, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
+	wwBarRow = false; /* (WWT-7, the slider, retired) */
+	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();
@@ -631,8 +639,16 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_sensor_open();
 	snprintf(ww.rom, sizeof(ww.rom), "%s", rom);
 	fprintf(stderr, "gyro: build 8: the buttons are drawn under the RetroAchievements banner, the logo is asked for until it is there\n");
-	fprintf(stderr, "rumble: this game's motor is limited to short pulses (WWT-11)\n");
-	fprintf(stderr, "gyro: dial on, sensitivity %d%%, sensor scale %d%%%s\n", ww.sens, ww.scale, ww.invert ? ", inverted" : "");
+	ww.rumPulses = 0;
+	if (!game_has_key("rumble_strength")) {
+		/* (off unless this game has a Rumble strength of its own: the row reads Off; the value for all games is
+		 * put back when the game ends, as for every per-game setting) */
+		cfg->rumbleStrength = 0;
+		fprintf(stderr, "rumble: off in this game (no Rumble strength of its own; WWT-11)\n");
+	} else {
+		fprintf(stderr, "rumble: this game's own Rumble strength %d%%: one 100 ms pulse at a time, one command each (WWT-11)\n", cfg->rumbleStrength);
+	}
+	fprintf(stderr, "gyro: dial on (turned round the wheel), sensor scale %d%%%s\n", ww.scale, ww.invert ? ", inverted" : "");
 	if (ww_can_touch()) {
 		/* the wheel is taken in the background, or inline in the tests (and where there are no threads) so that
 		 * runs are exact */
@@ -647,6 +663,7 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 }
 
 static void ww_free(void) {
+	if (ww.dial && ww.rumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (WWT-11)\n", ww.rumPulses);
 	wwBarRow = false;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	ww_wheel_stop();
@@ -728,59 +745,51 @@ static void draw_ww_ui(void) {
 	ui_clip(s, NULL);
 }
 
-/* ---- the sensitivity slider (WWT-7), in the quick bar's row in the place of the Controls / Sun row (game.c bar_pick_h) */
-static SDL_Rect ww_bar_track_g(void) {
-	SDL_Rect b = bar_rect_g();
-	return (SDL_Rect) { b.x + 72, b.y + 13, 112, 3 };
-}
-
+/* (the quick bar's sensitivity slider, WWT-7, is retired: the quick bar has no row for this game) */
 static void ww_bar_draw(void) {
-	SDL_Rect b = bar_rect_g(), t = ww_bar_track_g();
-	int cy = t.y + t.h / 2;
-	cv_label(b.x + 38, cy, true, "Sensitivity", G_TEXT, 62);
-	cv_round((SDL_Rect) { t.x - 1, t.y - 1, t.w + 2, t.h + 2 }, 2, (SDL_Color) { 20, 16, 36, 255 });
-	int kx = t.x + (ww.sens - WW_SENS_MIN) * (t.w - 1) / (WW_SENS_MAX - WW_SENS_MIN);
-	cv_rect((SDL_Rect) { t.x, t.y, kx - t.x, t.h }, (SDL_Color) { 150, 150, 190, 255 });
-	cv_key((SDL_Rect) { kx - 3, cy - 7, 7, 14 }, ww.press == WWP_SLIDER ? KEY_SEL : KEY_PLAIN);
-	char pc[8];
-	snprintf(pc, sizeof(pc), "%d%%", ww.sens);
-	cv_label(t.x + t.w + 20, cy, true, pc, G_TEXT, 28);
 }
 
-static int ww_slider_value(int s, int x) {
-	SDL_Rect sr = bar_to_screen(s, ww_bar_track_g());
-	float f = ww_clampf((float) (x - sr.x) / (float) sr.w, 0, 1);
-	return WW_SENS_MIN + (int) lrintf(f * (WW_SENS_MAX - WW_SENS_MIN));
-}
-
-/* a touch down on the bar's slider row: true if it was there (it then doesn't open the menu) */
 static bool ww_bar_tap(int s, int x, int y) {
-	if (!wwBarRow || !barOpen || s != ui_touch_screen()) return false;
-	SDL_Point pt = { x, y };
-	SDL_Rect br = bar_rect_g();
-	SDL_Rect row = bar_to_screen(s, (SDL_Rect) { br.x, br.y + 3, br.w - 14, BAR_PICK_H - 2 }); /* (the pin is in the corner) */
-	if (!SDL_PointInRect(&pt, &row)) return false;
-	SDL_Rect tr = bar_to_screen(s, (SDL_Rect) { ww_bar_track_g().x - 4, br.y + 3, 112 + 8, BAR_PICK_H - 2 });
-	if (SDL_PointInRect(&pt, &tr)) {
-		ww.press = WWP_SLIDER;
-		ww.sens = ww_slider_value(s, x);
-	}
+	(void) s, (void) x, (void) y;
+	return false;
+}
+
+/* where a point is from the wheel's centre, in GBA pixels; false if the picture has no size */
+static bool ww_dial_offset(int s, int x, int y, float* dx, float* dy, float* u) {
+	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale); /* (where the wheel is drawn) */
+	*u = (float) pic.w / GBA_W;
+	if (*u <= 0) return false;
+	*dx = ((float) x - pic.x) / *u - (WW_CX + 0.5f), *dy = ((float) y - pic.y) / *u - (WW_CY + 0.5f);
 	return true;
+}
+
+/* the finger's direction from the wheel's centre, in degrees clockwise from the right (the screen's y runs
+ * down); false within WW_DEAD_R of the centre, where it's too unsteady to read (WWT-5) */
+static bool ww_dial_dir(int s, int x, int y, float* deg) {
+	float dx, dy, u;
+	if (!ww_dial_offset(s, x, y, &dx, &dy, &u) || hypotf(dx, dy) < WW_DEAD_R) return false;
+	*deg = atan2f(dy, dx) * (float) (180.0 / M_PI);
+	return true;
+}
+
+/* a finger on the dial moved: the dial turns by as much as it went round the centre (WWT-5) */
+static void ww_dial_move(int s, int x, int y) {
+	float d;
+	if (!ww_dial_dir(s, x, y, &d)) {
+		ww.dirKnown = false; /* (at the centre: held, read again from where it comes out) */
+		return;
+	}
+	if (ww.dirKnown) {
+		float step = d - ww.lastDir;
+		while (step > 180.0f) step -= 360.0f;
+		while (step < -180.0f) step += 360.0f;
+		ww.target += step;
+	}
+	ww.lastDir = d, ww.dirKnown = true;
 }
 
 /* ---- touches (WWT-5, WWT-8): true when the event is the dial's or one of the buttons' */
 static bool ww_pointer(const Pointer* p) {
-	if (ww.press == WWP_SLIDER && (p->kind == 2 || p->kind == 3)) {
-		/* (the slider in the quick bar, held) */
-		int s = ui_touch_screen();
-		if (p->kind == 3) ww.sens = ww_slider_value(s, p->x);
-		else {
-			ww.press = WWP_NONE;
-			ww_cfg_save();
-			fprintf(stderr, "frame %llu: dial: sensitivity %d%%\n", (unsigned long long) sec.frame, ww.sens);
-		}
-		return true;
-	}
 	if (!ww_can_touch() || barOpen || barShown > 0) return false;
 	int ts = ui_touch_screen();
 	float u = ui_px(ts);
@@ -798,14 +807,19 @@ static bool ww_pointer(const Pointer* p) {
 		}
 		if (!ww.touch || p->screen != ts) return false; /* (Gyro mode: a tap opens the menu as ever) */
 		if (p->y >= screens[ts].rect.h - u * 36) return false; /* (the bottom edge: the quick bar's swipe) */
-		ww.press = WWP_DIAL, ww.down = true, ww.dragFrac = 0;
-		ww.pressY = p->x; /* (where the finger went down: across) */
-		fprintf(stderr, "frame %llu: dial: grabbed\n", (unsigned long long) sec.frame);
+		ww.press = WWP_DIAL, ww.down = true, ww.dirKnown = false;
+		ww.downX = p->x, ww.downY = p->y, ww.downFrame = sec.frame, ww.moved = 0;
+		ww_dial_move(ts, p->x, p->y); /* (where it went down: the turn is counted from there) */
+		fprintf(stderr, "frame %llu: dial: grabbed at %.1f degrees\n", (unsigned long long) sec.frame, ww.target);
 		return true;
 	}
 	if (ww.press == WWP_NONE) return false;
 	if (p->kind == 3) {
-		if (ww.press == WWP_DIAL) ww.dragFrac = (float) (p->x - ww.pressY) / (screens[ts].rect.w * 0.5f);
+		if (ww.press == WWP_DIAL) {
+			float dx, dy, u;
+			if (ww_dial_offset(ts, p->x, p->y, &dx, &dy, &u)) ww.moved = fmaxf(ww.moved, hypotf((float) (p->x - ww.downX), (float) (p->y - ww.downY)) / u);
+			ww_dial_move(ts, p->x, p->y);
+		}
 		return true;
 	}
 	if (p->kind == 2) {
@@ -813,7 +827,16 @@ static bool ww_pointer(const Pointer* p) {
 		ww.press = WWP_NONE;
 		if (press == WWP_DIAL) {
 			ww.down = false;
-			fprintf(stderr, "frame %llu: dial: let go at %.1f degrees\n", (unsigned long long) sec.frame, ww.angle);
+			float dx, dy, u;
+			if (ww.moved < WW_TAP_MOVE && sec.frame - ww.downFrame <= WW_TAP_FRAMES && ww_dial_offset(ts, ww.downX, ww.downY, &dx, &dy, &u) && hypotf(dx, dy) <= WW_DISC_R) {
+				/* a tap on the pink circle: upright again, the shorter way round (WWT-5) */
+				float from = ww.target;
+				ww.target -= remainderf(ww.target, 360.0f);
+				ww.angle = ww.target; /* (at once, WWT-5; the game chases it, WWT-6) */
+				fprintf(stderr, "frame %llu: dial: tapped on the console: upright (%.1f -> %.1f degrees)\n", (unsigned long long) sec.frame, from, ww.target);
+			} else {
+				fprintf(stderr, "frame %llu: dial: let go at %.1f degrees (stays)\n", (unsigned long long) sec.frame, ww.target);
+			}
 		} else if (press == WWP_BUTTON) {
 			int s = ww_ui_screen();
 			if (s >= 0 && ww_ui_hit(s, p->x, p->y, 0)) ww_switch();
