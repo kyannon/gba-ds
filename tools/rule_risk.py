@@ -330,7 +330,9 @@ def is_fix_message(subject):
 def history_by_game():
 	fixes = collections.defaultdict(list)
 	for h, (slug, m, fm) in FIXES.items():
-		fixes[slug].append((h.split("/")[0], m, fm))
+		# the whole key ("6f84e216/2"): a commit with several fixes is weighed fix by fix, each by
+		# its own FIX_DETAIL; readers that want the commit take h[:8]
+		fixes[slug].append((h, m, fm))
 	return fixes
 
 
@@ -637,7 +639,16 @@ def build(report_dir=None):
 		g["commits"] = sum(1 for c in commits if re.search(r"\b" + re.escape(g["title"].split(":")[0].split("(")[0].strip()), c["s"]))
 	games = {k: v for k, v in games.items() if v["has_profile"]}
 	hz, mean = hazards(games)
-	score(games, {m: hz[m] for m in METHODS}, sum(g["escaped"] for g in games.values()))
+	found = sum(g["escaped"] for g in games.values())
+	if not found:
+		# the fixes are read from the commit history: a shallow clone has too little of it
+		import subprocess
+		shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
+		                         capture_output=True, text=True).stdout.strip() == "true"
+		sys.exit("rule_risk.py: no rule fixes found in the commit history"
+		         + (" (this clone is shallow)" if shallow else "")
+		         + ". It needs the history: git fetch --depth=3000 origin dev")
+	score(games, {m: hz[m] for m in METHODS}, found)
 	meas = measured(report_dir, games)
 	for slug, g in games.items():
 		g["measured"] = meas.get(slug)

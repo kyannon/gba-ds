@@ -1,5 +1,5 @@
 # GBA DS: libretro-database's Game Boy Advance cheats (tools/make_cheat_index.py)
-# libretro-database f89f09cbe13f9f7863ecf20d0ebf2c5ce53be029 2026-11-22
+# libretro-database 493bd57d76085920649f3e2e07fb14c766fc638b 2026-12-07
 # file (under cht/Nintendo - Game Boy Advance/)<TAB>game codes (comma-separated, or -)
 007 - Everything or Nothing (World) (Code Breaker).cht	BJBE,BJBJ
 007 - NightFire (USA, Europe) (Code Breaker).cht	A7OE
@@ -323,6 +323,7 @@ No Rules - Get Phat (USA, Europe) (Code Breaker).cht	AGPE
 Oddworld - Munch's Oddysee (USA, Europe) (Code Breaker).cht	BODD,BODE
 Onimusha Tactics (World) (Code Breaker).cht	A6OE,A6OJ,A6OP
 Operation Armored Liberty (USA) (Code Breaker).cht	BAAE
+Pac-Man World (USA) (Codebreaker).cht	B2CE,BPAE
 Peter Pan - Return to Neverland (USA, Europe) (Code Breaker).cht	APPE,APPP
 Peter Pan - The Motion Picture Event (USA, Europe) (Code Breaker).cht	BPTE,BPTP
 Phalanx (World) (Code Breaker).cht	APXE,APXJ,APXP
@@ -504,6 +505,7 @@ Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (Code B
 Yu-Gi-Oh! - Destiny Board Traveler (USA, Europe) (Code Breaker).cht	BYDE,BYDP
 Yu-Gi-Oh! - Dungeon Dice Monsters (World) (Code Breaker).cht	AYDE,AYDJ,AYDP
 Yu-Gi-Oh! - Reshef of Destruction (USA, Europe) (Code Breaker).cht	AY8E,AY8P
+Yu-Gi-Oh! - The Eternal Duelist Soul (USA).cht	AY5E
 Yu-Gi-Oh! - The Sacred Cards (USA, Europe) (Code Breaker).cht	AY7E,AY7P
 Yu-Gi-Oh! - World Championship Tournament 2004 (USA, Europe) (Code Breaker).cht	BYWE,BYWP
 Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA, Europe) (Code Breaker).cht	AYWE,AYWP
