@@ -95,9 +95,9 @@ static void own_state_paths(GamePaths* o, const char* dir, const char* base) {
 }
 
 void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n) {
-	char b[1024];
+	char b[1024], base[sizeof(((GamePaths*) 0)->base)]; /* (cut where GamePaths.base is, as game_paths names the rest) */
 	snprintf(b, sizeof(b), "%s", rom);
-	char* base = basename(b);
+	snprintf(base, sizeof(base), "%s", basename(b));
 	char* dot = strrchr(base, '.');
 	if (dot) *dot = 0;
 	snprintf(out, n, "%s/%s.game.bmp", cfg->stateDir, base);
