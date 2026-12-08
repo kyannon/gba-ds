@@ -3475,7 +3475,7 @@ static int tab_count(void) {
 	return setHost ? GR_SYSTEM : GR_COUNT;
 }
 static SDL_Rect set_tab(const SetGeom* g, int i) {
-	int lw = (int) (60 * g->u), w = (g->r.w - lw * 2) / tab_count();
+	int lw = (int) (72 * g->u), w = (g->r.w - lw * 2) / tab_count(); /* (clear of L1 / R1: they end at 65u) */
 	return (SDL_Rect) { lw + i * w, 0, w, g->tabsH };
 }
 static SDL_Rect set_back_hit; /* the help bar's "B Back", for a touch */
@@ -3688,7 +3688,13 @@ static void set_draw_page(const Config* cfg, int scr) {
 			ui_fill(scr, (SDL_Rect) { t.x + (int) (3 * u), t.y + t.h - (int) (5 * u), t.w - (int) (6 * u), (int) (5 * u) }, hi);
 		}
 		int is = (int) (32 * u);
-		game_page_icon(scr, grIcon[i], (SDL_Rect) { t.x + t.w / 2 - is / 2, t.y + (int) (12 * u), is, is }, on ? C_TEXT : C_DIM, on ? C_ROW : C_HEADER);
+		SDL_Color ic = on ? C_TEXT : C_DIM;
+		if (ui_theme_light()) {
+			/* light theme: the icons in the menu colour (the others half way to the bar's) */
+			SDL_Color a = ui_prompt_color(), h = C_HEADER;
+			ic = on ? a : (SDL_Color) { (Uint8) ((a.r + h.r) / 2), (Uint8) ((a.g + h.g) / 2), (Uint8) ((a.b + h.b) / 2), 255 };
+		}
+		game_page_icon(scr, grIcon[i], (SDL_Rect) { t.x + t.w / 2 - is / 2, t.y + (int) (12 * u), is, is }, ic, on ? C_ROW : C_HEADER);
 		const char* nm = grName[i];
 		ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + (int) (62 * u), fit_cap(TF_BOLD, (int) (15 * u), t.w - (int) (6 * u), nm), nm, on ? C_TEXT : C_DIM, 0);
 	}
