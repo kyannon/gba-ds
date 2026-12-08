@@ -97,6 +97,7 @@ What this means in practice:
   - Mega Man Battle Network 6's maps of the net, as the fourth game's, with MegaMan's head marking where he is; and its START menu's money box split in two, its ZENNY and BUGFRAGS parts side by side under the status screen, each closed with the box's own edges;
   - Car Battler Joe's battle radar, the game's own corner radar taken off the game screen and drawn twice as big on the second, under its HP and SP meters;
   - Grand Theft Auto Advance's minimap, the game's own corner map taken off the game screen and drawn twice as big on the second, with the rest of its HUD at the bottom right;
+  - Max Payne's HUD in play, along the bottom of the second screen twice as big, with the game's logo above it at half its size;
   - Grand Theft Auto Advance's Faster CPU setting (off unless you turn it on), its CPU at one and a half times a GBA's, because on a GBA the game can't reach the speed it was written for: it runs smoother and its clock keeps real time;
   - Car Battler Joe's money box kept above the Player status window on the second screen even while the START menu shows it on the game screen;
   - James Bond 007: Everything or Nothing's objectives kept on the second screen under its HUD while the game is paused, even with the game's own Objectives page open on the game screen;

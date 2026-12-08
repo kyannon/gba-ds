@@ -109,6 +109,10 @@ typedef struct {
 	 * Dungeon's black left edge back onto the game screen, its status
 	 * line centred) */
 	bool always;
+	/* The piece drawn this many second-screen pixels to each of its own (0 or 1: its own size; 2: twice
+	 * as big), placed by how / vhow as it is then (its right edge at x for 'R'); on the second screen
+	 * only, not with toGame (Max Payne's HUD, MP-3: an exception) */
+	int scale;
 } HudMove;
 
 /* Bytes written into the ROM when the game starts, if the ROM holds `orig`
@@ -815,6 +819,10 @@ typedef struct MapProfile {
 		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
 		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
 		struct { int num, den; } logoScale;
+		/* With logoBelow: the logo centred in the rows above this one instead (0: below the HUD), and below
+		 * logoTop's row (0: from the top), for a HUD along the bottom (Max Payne: its logo near the top,
+		 * under New York Minute's timer, MP-4) */
+		int logoAbove;
 		/* With logoScale: that size only under the HUD; the idle logo keeps its own (Mario Golf:
 		 * Advance Tour's, between the HUD's four corners) */
 		bool logoScaleHud;

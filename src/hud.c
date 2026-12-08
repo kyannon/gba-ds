@@ -375,7 +375,11 @@ static void hud_make_logo_below(void) {
 	if (hud.hudProf->hud.logoTop) top = hud.hudProf->hud.logoTop * 2;
 	if (hud.hudProf->hud.mapTitleRows && hud.mapTitleN) top += (hud.mapTitleN + 2) * 2; /* (and the level's name above it) */
 	const typeof(hud.hudProf->hud.logoScale)* sc = &hud.hudProf->hud.logoScale;
-	logo_draw_scaled(hud.hudLogoBelow, HUD_CW, HUD_CH, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1, sc->den ? sc->den : 1);
+	/* (hud.logoAbove: in the rows above that one instead, a HUD below it; from logoTop's row, or the top) */
+	int above = hud.hudProf->hud.logoAbove;
+	if (above > 0) top = hud.hudProf->hud.logoTop * 2;
+	logo_draw_scaled(hud.hudLogoBelow, HUD_CW, above > 0 ? S_MIN(above * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1,
+	                 sc->den ? sc->den : 1);
 }
 
 static int rule_count(const SpriteRule* r, int max) {
@@ -690,6 +694,7 @@ typedef struct {
 	HudMove copy[HUD_MOVES]; /* (the moves, when made here) */
 	bool moving[HUD_MOVES];
 	int dx[HUD_MOVES], dy[HUD_MOVES];
+	int lo[HUD_MOVES], top[HUD_MOVES]; /* (the piece's own left and top: a scaled one is drawn from there) */
 	const HudMove* in; /* the profile's own list they came from (NULL: put together here, hud.moves' `always` pieces) */
 	int mosV; /* the BG mosaic's rows their boxes were fitted to */
 } HudMoves;
@@ -762,6 +767,13 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 		ms->moving[m] = true;
 		ms->dx[m] = mv->how == 'C' ? mv->x - (lo + hi) / 2 : mv->how == 'R' ? mv->x - hi : mv->how == 'L' ? mv->x - lo : 0;
 		ms->dy[m] = mv->vhow == 'M' ? mv->y - (top + bot) / 2 : mv->vhow == 'B' ? mv->y - bot : mv->vhow == 'T' ? mv->y - top : 0;
+		if (mv->scale > 1 && !mv->toGame) {
+			/* (hud.moves' scale: placed by its size as drawn; dx / dy say where its own left and top go) */
+			int s = mv->scale, w = (hi - lo + 1) * s, hh = (bot - top + 1) * s;
+			ms->dx[m] = (mv->how == 'C' ? mv->x - w / 2 : mv->how == 'R' ? mv->x - w + 1 : mv->how == 'L' ? mv->x : lo) - lo;
+			ms->dy[m] = (mv->vhow == 'M' ? mv->y - hh / 2 : mv->vhow == 'B' ? mv->y - hh + 1 : mv->vhow == 'T' ? mv->y : top) - top;
+		}
+		ms->lo[m] = lo, ms->top[m] = top;
 		pieceLo[m] = lo, pieceTop[m] = top;
 	}
 	/* `under`: below whatever stays in its corner (what's above its box in
@@ -1041,8 +1053,9 @@ static void hud_compose(int band) {
 			for (int m = 0; !may && ms.moves && m < HUD_MOVES; ++m) {
 				const HudMove* mv = &ms.moves[m];
 				if (!ms.moving[m] || mv->toGame || y < mv->y0 || y > mv->y1) continue;
-				int rr = (y + ms.dy[m] + titleDy) * 2;
-				may = rr + 1 >= cr0 && rr < cr1;
+				int sc = mv->scale > 1 ? mv->scale : 1;
+				int rr = (ms.top[m] + ms.dy[m] + (y - ms.top[m]) * sc + titleDy) * 2;
+				may = rr + 2 * sc - 1 >= cr0 && rr < cr1;
 			}
 			if (!may) continue;
 		}
@@ -1072,15 +1085,40 @@ static void hud_compose(int band) {
 			if (a >= b) continue;
 			if (signRow && a >= h->sign.x0 && a <= h->sign.x1) continue;
 			if (mapRow && a >= bx0 && a <= bx1) continue;
-			int dx = 0, dy = 0;
+			int dx = 0, dy = 0, sc = 1, slo = 0, stop = 0;
 			bool toGame = false;
 			for (int k = 0; k < nRowBox; ++k) {
 				const HudMove* mv = &ms.moves[rowBox[k]];
 				if (a >= mv->x0 && a <= mv->x1) {
 					dx = ms.dx[rowBox[k]], dy = ms.dy[rowBox[k]];
 					toGame = mv->toGame; /* (on the game picture, above) */
+					if (mv->scale > 1 && !toGame) sc = mv->scale, slo = ms.lo[rowBox[k]], stop = ms.top[rowBox[k]];
 					break;
 				}
+			}
+			if (sc > 1) {
+				/* (hud.moves' scale: each of the piece's pixels sc x sc second-screen pixels, from its own left
+				 * and top as placed) */
+				for (int x = a; (x = next_lit(row, x, b - 1, clear)) < b; ++x) {
+					int ox = slo + dx + (x - slo) * sc, oy = stop + dy + (y - stop) * sc + titleDy;
+					for (int j = 0; j < sc; ++j) {
+						int yy = oy + j;
+						if (yy < 0 || yy >= GBA_H) continue;
+						if (!lay && (yy * 2 + 1 < cr0 || yy * 2 >= cr1)) continue;
+						int x0 = S_MAX(ox, 0), x1 = S_MIN(ox + sc, GBA_W);
+						if (x0 >= x1) continue;
+						for (int xx = x0; xx < x1; ++xx) {
+							if (lay) {
+								over[yy * GBA_W + xx] = row[x] | 0xFF000000;
+							} else {
+								uint32_t* o = &hud.hudCanvas[yy * 2 * HUD_CW + xx * 2];
+								o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = row[x];
+							}
+						}
+						if (lay) L->overSpan(yy, x0, x1 - 1);
+					}
+				}
+				continue;
 			}
 			int ny = y + dy;
 			if (toGame || ny < 0 || ny >= GBA_H) continue;

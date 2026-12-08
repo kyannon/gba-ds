@@ -17656,6 +17656,55 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
 	{
+		/* Max Payne (USA; Europe, Max Payne Advance: the BMEP variant, its logo after the language
+		 * screen). The logo, and in play the HUD on the second screen twice as big, along its bottom,
+		 * with the logo half as big at the top (docs/games/max-payne.md). The HUD is all sprites, priority
+		 * 0, whose tiles change with what's shown (the wheel, New York Minute): known by where they are.
+		 *   bottom band  the health figure (16x32 at 2,120), the bullet-time hourglass (18,130), the
+		 *                painkillers and their count, the ammo (rows 126-141, right-aligned at 237) and the
+		 *                weapon's name (rows 142-157)
+		 *   top right    New York Minute's timer, 8x16 pieces at 195-234, rows 0-15
+		 *   stays        message boxes (priority 0, from row 10 at the top left), L's weapon wheel (from row
+		 *                14), the world (priority 1 and below)
+		 */
+		.codes = { "BMEE" },
+		.title = "Max Payne",
+		/* the title menu's MAX PAYNE, alone on BG0 (A at power-on's comic skips to it: MP-1) */
+		.logo = { .steps = { { 0, 1100 }, { K_A, 4 }, { 0, 150 } }, .layer = 0, .maxY = 40 },
+		.logoOnly = true,
+		.hud = {
+			/* mode 0 with sprites on, and the health figure (16x32, priority 0, at the bottom left):
+			 * the game draws it only in play (MP-2) */
+			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 0, 112, 8, 128, 0, 1023, 0, 0, 0, 1u << 10 },
+			.onLost = 4,
+			.bgMask = 0,
+			.objs = {
+				/* the bottom band's pieces */
+				{ 0, 104, 239, 159, 0, 1023, 0, 0 },
+				/* New York Minute's timer: 8x16, at the top right */
+				{ 186, -8, 239, 8, 0, 1023, 0, 0, 0, 1u << 8 },
+			},
+			.moves = {
+				/* the left group (health, hourglass, painkillers) twice as big, its left edge where the
+				 * game has it, its bottom on the right group's (MP-3) */
+				{ 0, 104, 119, 159, 'L', 4, 'B', 157, .scale = 2 },
+				/* the ammo and the weapon's name twice as big, right-aligned where the game has them (MP-3) */
+				{ 120, 104, 239, 159, 'R', 237, 'B', 157, .scale = 2 },
+				/* New York Minute's timer twice as big, at the top right (MP-5) */
+				{ 120, 0, 239, 20, 'R', 237, 'T', 0, .scale = 2 },
+			},
+			.logoBelow = true,
+			/* the logo half as big, in the middle near the top: in rows 32-47, under where New York
+			 * Minute's timer is (rows 0-31) in every mode, so it never meets it; the idle logo its own
+			 * size (MP-4) */
+			.logoScale = { 1, 2 },
+			.logoScaleHud = true,
+			.logoTop = 32,
+			.logoAbove = 48,
+		},
+	},
+	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
 		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
 		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
@@ -18533,6 +18582,13 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Max Payne Advance (Europe): its language screen first (A: English), then A skips the comic to the
+ * title menu, its MAX PAYNE ADVANCE alone on BG0 (MP-1) */
+static void mp_eur(MapProfile* p) {
+	const MacroStep steps[] = { { 0, 700 }, { K_A, 4 }, { 0, 600 }, { K_A, 4 }, { 0, 300 } };
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
+
 /* Mario Golf: GBA Tour: its own title's lettering */
 static void mga_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskMGAJ;
@@ -18722,6 +18778,7 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	{ "BMEP", "BMEE", 0, mp_eur },
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */
 	{ "BMGF", "BMGE", 0, NULL },
