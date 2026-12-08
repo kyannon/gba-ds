@@ -837,7 +837,7 @@ static void scan_progress(void) {
 	for (int scr = 0; scr < nScreens; ++scr) {
 		SDL_Rect r = screens[scr].rect;
 		float px = ui_px(scr);
-		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+		ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 		ui_label(scr, r.w / 2, r.h / 2 - px * 6, px * 6, "Loading games...", C_TEXT);
 		char line[96], files[80], games[80]; /* (two counts, each with its own plural; the language's own joiner puts them together) */
 		snprintf(files, sizeof(files), trn("%d file checked", "%d files checked", scanFiles), scanFiles);
@@ -1391,7 +1391,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	}
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 }); /* black, like the logos */
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h }); /* (the menus' background, issue #112) */
 	load_brand();
 
 	/* our logo top left, the game's own logo top right, both the same height */
@@ -1864,7 +1864,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	ListGeom g = list_geom(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	if (nGames == 0) {
 		ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 6, "No supported games in", C_TEXT);
 		char dir[300];
@@ -3312,6 +3312,7 @@ static SetGeom set_geom(int scr) {
 	g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
 	if (opt_page(setGroup)) g.scopeH = 0; /* (its heading is in the tabs' place) */
 	g.listY = g.tabsH + g.scopeH;
+	if (opt_page(setGroup)) g.listY += (int) (10 * g.u); /* (room for the selected row's ring under the heading's line) */
 	g.listH = g.r.h - g.helpH - g.listY - (int) (4 * g.u);
 	return g;
 }
@@ -3569,7 +3570,7 @@ static void set_draw(const Config* cfg, int scr) {
 	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
 	if (setSel >= n) setSel = SDL_max(0, n - 1);
 	set_keep_visible(cfg, &g, items, n);
-	ui_fill(scr, g.r, C_BG);
+	ui_backdrop(scr, g.r);
 	/* the tabs, L1 and R1 either side */
 	ui_fill(scr, (SDL_Rect) { 0, 0, g.r.w, g.tabsH }, C_HEADER);
 	int pd = (int) (34 * u);
@@ -4525,7 +4526,7 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 	LsGeom g = ls_geom(scr);
 	float u = g.u;
 	int rad = (int) (12 * u);
-	ui_fill(scr, g.r, C_BG);
+	ui_backdrop(scr, g.r);
 	char head[200];
 	snprintf(head, sizeof(head), "‹  %s", tr("Load from save state"));
 	ui_font_text(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), head, C_TEXT, -1);
@@ -4545,7 +4546,7 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 			pic = (SDL_Rect) { t.x + (t.w - pw) / 2, t.y + (int) (8 * u), pw, ph };
 		}
 		if (tw[i]) ui_image(scr, tex[i], tw[i], th[i], "stretch", &pic);
-		else ui_fill_round(scr, pic, (SDL_Color) { 22, 22, 38, 255 }, (int) (6 * u));
+		else ui_fill_round(scr, pic, ui_accent_color(AC_ROW), (int) (6 * u));
 		char d[48];
 		ls_date(i, d, sizeof(d));
 		if (wide) {
@@ -5332,7 +5333,7 @@ static void gammaos_note(Config* cfg) { /* HW-5 */
 			SDL_Rect r = screens[scr].rect;
 			float px = ui_px(scr);
 			int w = r.w * 8 / 10;
-			ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+			ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 			ui_label(scr, r.w / 2, r.h / 2 - px * 34, px * 6, tr("Turn on Dual-Stack Display"), C_TEXT);
 			ui_font_wrap(scr, TF_BODY, (r.w - w) / 2, r.h / 2 - px * 20, w, (int) (px * 4),
 			             tr("GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. "

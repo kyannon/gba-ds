@@ -145,7 +145,7 @@ static void draw(int scr, const Pick* p) {
 	Geom g = geom(scr);
 	float u = g.u;
 	int cap = (int) (20 * u), small = (int) (14 * u), rad = (int) (12 * u);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	ui_font_text(scr, TF_BOLD, r.w / 2, g.title.y + g.title.h / 2, (int) (24 * u), p->title, C_TEXT, 0);
 	uint32_t now = hsv_rgb(p->h, p->s, p->v);
 	if (p->keypad) {

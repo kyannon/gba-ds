@@ -256,7 +256,7 @@ static SDL_Rect cancel_rect(int scr) {
 static void draw(int scr, const View_* v, bool touch) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	ui_label(scr, r.w / 2, px * 14, px * 6, "Map Buttons", C_TEXT);
 	bool here = scr == ui_touch_screen();
 	int tw = r.w - px * 24;

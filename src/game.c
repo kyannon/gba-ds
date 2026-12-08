@@ -6363,10 +6363,10 @@ static void qp_draw(int scr) {
 	QpGeom g = qp_geom(scr);
 	float u = g.u;
 	int rad = (int) (12 * u);
-	ui_fill(scr, g.r, (SDL_Color) { 14, 14, 26, 255 });
+	ui_backdrop(scr, g.r);
 	/* the head: the game, and its changes */
 	SDL_Rect h = g.row[QP_HEAD];
-	ui_fill_round(scr, h, (SDL_Color) { 30, 26, 52, 255 }, rad);
+	ui_fill_round(scr, h, ui_accent_color(AC_HEADER), rad);
 	int nc = qp_changes();
 	char chip[48];
 	snprintf(chip, sizeof(chip), nc == 1 ? tr("1 change") : tr("%d changes"), nc);
@@ -6443,7 +6443,7 @@ static void qp_draw(int scr) {
 		qp_icon_label(scr, r, u, art[i], foot[i], (int) (18 * u), C_TEXT);
 	}
 	/* the help bar, and a note over it when there's one */
-	ui_fill(scr, g.help, (SDL_Color) { 30, 26, 52, 255 });
+	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
 	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
 	/* GBA DS's logo at the left, the buttons at the right */
 	static SDL_Texture* logoT[2];
@@ -6570,7 +6570,7 @@ static void st_draw(int scr) {
 	StGeom g = st_geom(scr);
 	float u = g.u;
 	int rad = (int) (12 * u);
-	ui_fill(scr, g.r, (SDL_Color) { 14, 14, 26, 255 });
+	ui_backdrop(scr, g.r);
 	ui_font_text(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), "‹  Save states", C_TEXT, -1);
 	const char* where = gp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's own folder");
 	ui_font_text(scr, TF_BODY, g.head.x + g.head.w, g.head.y + g.head.h / 2, (int) (13 * u), where, C_DIS, 1);
@@ -6582,7 +6582,7 @@ static void st_draw(int scr) {
 		ph = SDL_min(ph, t.h - (int) (44 * u));
 		SDL_Rect pic = { t.x + (t.w - pw) / 2, t.y + (int) (8 * u), pw, ph };
 		if (stW[i]) ui_image(scr, stTex[i], stW[i], stH[i], "stretch", &pic);
-		else ui_fill_round(scr, pic, (SDL_Color) { 22, 22, 38, 255 }, (int) (6 * u));
+		else ui_fill_round(scr, pic, ui_accent_color(AC_ROW), (int) (6 * u));
 		/* the slot's number over the picture's corner: gold for the slot in use */
 		char num[4];
 		snprintf(num, sizeof(num), "%d", i);
@@ -6618,7 +6618,7 @@ static void st_draw(int scr) {
 	icon_on_sel = stSel == ST_LOAD;
 	qp_icon_label(scr, g.btn[1], u, icon_load, b1, (int) (19 * u), item_enabled(M_LOAD) ? C_TEXT : C_DIS);
 	/* the bar: the logo, a note, the buttons */
-	ui_fill(scr, g.help, (SDL_Color) { 30, 26, 52, 255 });
+	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
 	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;

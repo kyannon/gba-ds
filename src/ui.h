@@ -222,6 +222,9 @@ void ui_rumble_pulse(float level, int ms); /* a short buzz, to feel a setting's 
 void ui_brightness(int top, int bottom); /* each screen's brightness, 20..100: dims this app's picture only */
 bool ui_theme_light(void);
 SDL_Color ui_key_ink(void);          /* text and icons on a key */
+/* the menus' background: the theme's colour and a fine pattern of dots (the whole screen: r is where) */
+void ui_backdrop(int screen, SDL_Rect r);
+void ui_backdrop_drop(void); /* (its textures made again: the GPU lost them) */
 SDL_Color ui_sel_ink(void);          /* icons on the selected key (drawn as the other theme's key) */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring); /* a key's colours */
 SDL_Color ui_key_mid(int state);    /* about the key's colour (for cut-outs) */

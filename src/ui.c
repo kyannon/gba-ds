@@ -3116,6 +3116,44 @@ void ui_fill(int screen, SDL_Rect r, SDL_Color c) {
 	SDL_RenderFillRect(ren, &r);
 }
 
+static bool textures_from(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
+static int themeLight;
+/* The menus' background (issue #112): the theme's colour with a fine pattern of dots over it */
+static SDL_Texture* dotTex[2][2];
+static int dotW[2], dotH[2], dotKey[2];
+void ui_backdrop(int screen, SDL_Rect r) {
+	ui_fill(screen, r, ui_accent_color(AC_BG));
+	int sw = screens[screen].rect.w, sh = screens[screen].rect.h, t = themeLight ? 1 : 0;
+	int step = SDL_max(3, (int) (ui_px(screen) * 0.9f + 0.5f)), key = step * 2 + t;
+	if (!dotTex[t][0] || dotW[t] < sw || dotH[t] < sh || dotKey[t] != key) {
+		if (dotTex[t][0]) ui_free_image(dotTex[t]);
+		int w = SDL_max(sw, dotW[t]), h = SDL_max(sh, dotH[t]);
+		SDL_Surface* srf = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+		if (!srf) return;
+		SDL_FillRect(srf, NULL, 0);
+		Uint32 dot = themeLight ? SDL_MapRGBA(srf->format, 40, 44, 90, 26) : SDL_MapRGBA(srf->format, 255, 255, 255, 14);
+		for (int y = step / 2; y < h; y += step)
+			for (int x = step / 2; x < w; x += step) ((Uint32*) ((Uint8*) srf->pixels + y * srf->pitch))[x] = dot;
+		int tw, th;
+		textures_from(srf, dotTex[t], &tw, &th, false);
+		dotW[t] = tw, dotH[t] = th, dotKey[t] = key;
+	}
+	if (dotTex[t][0]) {
+		SDL_Rect a = { 0, 0, dotW[t], dotH[t] };
+		bool keep = inKey;
+		inKey = true; /* (not a layer of its own) */
+		ui_image(screen, dotTex[t], dotW[t], dotH[t], "stretch", &a);
+		inKey = keep;
+		(void) r;
+	}
+}
+void ui_backdrop_drop(void) {
+	for (int t = 0; t < 2; ++t) {
+		if (dotTex[t][0] || dotTex[t][1]) ui_free_image(dotTex[t]);
+		dotW[t] = dotH[t] = 0;
+	}
+}
+
 void ui_dim(int screen, Uint8 alpha) {
 	ui_fill(screen, (SDL_Rect) { 0, 0, screens[screen].rect.w, screens[screen].rect.h }, (SDL_Color) { 0, 0, 0, alpha });
 }
@@ -3743,7 +3781,7 @@ void ui_notice(const char* title, const char* line) {
 	for (int scr = 0; scr < nScreens; ++scr) {
 		SDL_Rect r = screens[scr].rect;
 		float px = ui_px(scr);
-		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG));
+		ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 		ui_label(scr, r.w / 2, r.h / 2 - px * 6, px * 6, title, (SDL_Color) { 236, 236, 244, 255 });
 		if (line && *line) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 4, line, (SDL_Color) { 140, 140, 172, 255 }, 0);
 	}
@@ -4086,7 +4124,6 @@ static void fill_round_top(int screen, SDL_Rect r, SDL_Color c, int radius) {
  * Light: the web player's pale grey keys. Text on a plain key in the light
  * theme is drawn in dark ink: ui_key notes where the keys are, and
  * ui_font_text turns light colours inside one into ink. */
-static int themeLight;
 static int accentIdx;
 static SDL_Color accentSet[AC_COUNT];
 static bool accentValid;
@@ -4162,6 +4199,14 @@ static void accent_build(void) {
 	}
 	accentSet[AC_HI] = hi;
 	accentSet[AC_HI_INK] = hiInk;
+	if (themeLight) {
+		/* the light theme's backgrounds (issue #112): a pale tint of the accent, the bars a shade lighter */
+		float hue = accents[accentIdx].hue;
+		accentSet[AC_BG] = hsl_to_rgb(hue, 0.32f, 0.93f, 255);
+		accentSet[AC_HEADER] = hsl_to_rgb(hue, 0.36f, 0.965f, 255);
+		accentSet[AC_ROW] = hsl_to_rgb(hue, 0.30f, 0.88f, 255);
+		accentSet[AC_EDGE] = hsl_to_rgb(hue, 0.30f, 0.78f, 255);
+	}
 	accentValid = true;
 }
 void ui_accent(const char* id) {
@@ -4181,6 +4226,9 @@ void ui_theme(int light) {
 bool ui_theme_light(void) {
 	return themeLight;
 }
+static SDL_Color mix_white(SDL_Color c, int pct) {
+	return (SDL_Color) { (Uint8) (c.r + (255 - c.r) * pct / 100), (Uint8) (c.g + (255 - c.g) * pct / 100), (Uint8) (c.b + (255 - c.b) * pct / 100), c.a };
+}
 SDL_Color ui_key_ink(void) {
 	return themeLight ? (SDL_Color) { 69, 71, 90, 255 } : (SDL_Color) { 238, 240, 255, 255 };
 }
@@ -4194,6 +4242,7 @@ SDL_Color ui_sel_ink(void) {
 }
 SDL_Color ui_key_mid(int state) {
 	if (state == KEY_LIT) return ui_accent_color(AC_LIT_MID);
+	if (state == KEY_SEL && themeLight) return mix_white(ui_accent_color(AC_SEL_MID), 18);
 	return key_light(state) ? (SDL_Color) { 205, 206, 212, 255 } : (SDL_Color) { 53, 54, 62, 255 };
 }
 
@@ -4212,7 +4261,11 @@ static void key_add(int screen, SDL_Rect r, bool plain) {
 }
 /* a big opaque fill that isn't a key: a panel, the dimming */
 static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
-	if (c.a >= 190 && r.w * r.h > 90000) key_add(screen, r, false);
+	/* a light fill (the light theme's background and bars) is a light layer: text on it in ink;
+	 * a dark one big enough to hold text (a panel, a chip) keeps its text as it is */
+	if (c.a < 190) return;
+	bool light = c.r + c.g + c.b > 3 * 170;
+	if (r.w * r.h > 90000 || (r.h >= 16 && r.w >= 24 && r.w * r.h >= 1200)) key_add(screen, r, light);
 }
 
 static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
@@ -4242,6 +4295,11 @@ void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi,
 	if (state == KEY_LIT) {
 		*border = *rim = ui_accent_color(AC_LIT_BORDER);
 		*hi = ui_accent_color(AC_LIT_HI), *lo = ui_accent_color(AC_LIT_LO), *edge = ui_accent_color(AC_LIT_EDGE);
+	} else if (state == KEY_SEL && themeLight) {
+		/* the light theme's selected key: the menu colour, a little lighter (the owner, Dec 7) */
+		*border = *rim = mix_white(ui_accent_color(AC_SEL_BORDER), 25);
+		*hi = mix_white(ui_accent_color(AC_SEL_HI), 18), *lo = mix_white(ui_accent_color(AC_SEL_LO), 18);
+		*edge = mix_white(ui_accent_color(AC_SEL_EDGE), 12);
 	} else if (key_light(state)) {
 		*border = (SDL_Color) { 171, 173, 181, 255 }, *rim = *border;
 		*hi = (SDL_Color) { 222, 223, 228, 255 }, *lo = (SDL_Color) { 190, 192, 199, 255 }, *edge = (SDL_Color) { 141, 143, 152, 255 };

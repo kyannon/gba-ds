@@ -139,7 +139,7 @@ static SDL_Rect btn_rect(int scr, const View_* v, int b) {
 static void draw(int scr, const View_* v, const char* title, bool showCount, const char* autoLabel) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	ui_label(scr, r.w / 2, px * 11, px * 6, title, C_TEXT);
 	/* the folder shown, its start left out (…/) when it's too long */
 	int maxW = r.w - px * 20;
