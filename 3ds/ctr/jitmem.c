@@ -113,7 +113,9 @@ enum {
 	MAIN_MAX = 16 << 20,
 	MAIN_MIN = 4 << 20,
 	OTHER_MAX = 4 << 20,
-	OTHER_MIN = 1 << 20,
+	// (armGBA's code slots are 1 MiB, after its shared routines, so 1 MiB holds no whole slot: MOTHER 3's logo copy with
+	// it ran no frame in minutes in Azahar, and with 2 made its logo in 23 s)
+	OTHER_MIN = 2 << 20,
 	HEAP_LOW = 4 << 20, // (a state loaded takes two copies of the machine, 1.6 MiB, for a moment)
 	// Kept for what is made after the game's code memory: the machines themselves and their render
 	// and sound threads' copies, the map pictures, and
