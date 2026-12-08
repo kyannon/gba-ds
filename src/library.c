@@ -3017,6 +3017,9 @@ static void turning_step(Config* cfg) {
 	setting_changed(cfg, config_setting("auto_rotate"));
 }
 
+static bool opt_patches_busy(void);
+static void opt_patches_done(bool wait);
+static Uint32 optPatchAt;
 static int set_items(const Config* cfg, int group, SetItem* out, int max) {
 	if (group == GR_CHANGES) {
 		/* in a game: every setting this game has its own of, then its patches and cheats, then the way back */
@@ -3039,6 +3042,7 @@ static int set_items(const Config* cfg, int group, SetItem* out, int max) {
 	}
 	if (group == GR_PATCHES) {
 		int n = 0;
+		if (opt_patches_busy()) return 0; /* (being read) */
 		for (int i = 0; i < nPatchRows && n < max; ++i)
 			out[n++] = patchRows[i].kind == PR_HEADER ? (SetItem) { .type = IT_HEAD, .id = patchRows[i].label } : (SetItem) { .type = IT_PROW, .sys = i };
 		return n;
@@ -3920,6 +3924,8 @@ static void set_draw_page(const Config* cfg, int scr) {
 		x = bx0 - (int) (22 * u);
 	}
 	if (setDrawer && setHost && setSel < n && items[setSel].type == IT_SET) set_draw_drawer(cfg, scr, &g, &items[setSel]);
+	if (setGroup == GR_PATCHES && opt_patches_busy() && !ui_slide_kind(scr) && SDL_GetTicks() - optPatchAt > 250)
+		ui_font_text(scr, TF_BOLD, g.r.w / 2, g.listY + g.listH / 2, (int) (22 * u), tr("Reading the patches..."), C_TEXT, 0);
 }
 
 static void set_open(Config* cfg) {
@@ -4100,6 +4106,16 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 
 /* one frame of input; false when Settings should close */
 static bool set_input(Config* cfg, int ls) {
+	if (setGroup == GR_PATCHES && opt_patches_busy()) {
+		opt_patches_done(false);
+		if (opt_patches_busy()) {
+			/* still reading: only B (or HOME), which waits for it */
+			Pointer p;
+			while (ui_next_pointer(&p)) {}
+			if (!btn_pressed(B_B) && !home_released()) return true;
+			opt_patches_done(true);
+		}
+	}
 	SetGeom g = set_geom(ls);
 	SetItem* items = setItemsBuf; /* (a page of cheats can have thousands of rows) */
 	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
@@ -4513,17 +4529,47 @@ static void opt_patches_rebuild(int row) {
 	patchlist_rebuild();
 	setSel = SDL_max(0, patchSel);
 }
+/* The patches are read on a thread while the page slides in (issue #112); the page has no rows until
+ * they're in, and says "Reading the patches..." only if that outlasts the slide. */
+static SDL_atomic_t optPatchState; /* 0 read, 1 reading, 2 read and waiting for opt_patches_done */
+static SDL_Thread* optPatchThread;
+static int opt_patches_scan(void* arg) {
+	(void) arg;
+	patchlist_scan(optLib);
+	SDL_AtomicSet(&optPatchState, 2);
+	return 0;
+}
+static bool opt_patches_busy(void) {
+	return SDL_AtomicGet(&optPatchState) != 0;
+}
+static void opt_patches_first(void);
+/* the reading finished: the rows made (main thread); waits for it when wait is true */
+static void opt_patches_done(bool wait) {
+	if (!opt_patches_busy() || (!wait && SDL_AtomicGet(&optPatchState) != 2)) return;
+	if (optPatchThread) SDL_WaitThread(optPatchThread, NULL), optPatchThread = NULL;
+	SDL_AtomicSet(&optPatchState, 0);
+	optWideGen = widedl_generation();
+	if (setGroup == GR_PATCHES) opt_patches_rebuild(-1), opt_patches_first();
+	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
+}
 static void opt_patches_open(Config* cfg) {
 	GameEntry* g = &games[optSel];
+	opt_patches_done(true);
 	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(optPatchesFile, &patchChoice);
 	optPatchesRead = true;
 	patchlist_set(g->path, g->code, 0);
-	ui_notice(tr("Reading the patches..."), g->name);
-	patchlist_scan(optLib);
-	optWideGen = widedl_generation();
+	nPatchRows = 0;
+	optPatchAt = SDL_GetTicks();
+	SDL_AtomicSet(&optPatchState, 1);
+#ifndef __wasi__
+	optPatchThread = SDL_CreateThread(opt_patches_scan, "patches", NULL);
+#endif
+	if (!optPatchThread) opt_patches_scan(NULL); /* (no threads: read now) */
 	set_group(cfg, GR_PATCHES);
-	opt_patches_rebuild(-1);
+	opt_patches_done(false);
+}
+static void opt_patches_first(void) {
 	/* (the first row that does something) */
 	for (int i = 0; i < nPatchRows; ++i)
 		if (patchRows[i].kind != PR_HEADER) {
@@ -4906,6 +4952,7 @@ static int game_options_run(Config* cfg, int* sel) {
 	fprintf(stderr, "game options: %s (%s)\n", optName, g->path);
 	ui_face(UI_FACE_MENU); /* (GEN-19: on one display, the whole of it, as Settings) */
 	settings_in_game(&optCfg, &host, -2);
+	opt_patches_done(true); /* (closed while the patches were being read) */
 	ui_face(UI_FACE_LIST);
 	cheats_free(&optCheats);
 	if (optPatchesRead) {

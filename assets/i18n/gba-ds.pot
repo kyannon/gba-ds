@@ -8,11 +8,11 @@ msgstr ""
 msgid " (patch)"
 msgstr ""
 
-#: src/library.c:5063
+#: src/library.c:5110
 msgid " Checking for a new version..."
 msgstr ""
 
-#: src/library.c:5064
+#: src/library.c:5111
 msgid " It's the newest version."
 msgstr ""
 
@@ -33,7 +33,7 @@ msgstr ""
 msgid "%ca%d"
 msgstr ""
 
-#: src/library.c:3790
+#: src/library.c:3794
 #, c-format
 msgid "%d changed"
 msgstr ""
@@ -64,14 +64,14 @@ msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:5750 src/library.c:5774
+#: src/library.c:5797 src/library.c:5821
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:3882
+#: src/library.c:3886
 #, c-format
 msgid "%d games differ"
 msgstr ""
@@ -93,7 +93,7 @@ msgstr ""
 msgid "%d of %d set for %s, kept in controllers.txt beside GBA DS's save states. The line for it is in gba-ds.log too: send it in to have it built into GBA DS for this device."
 msgstr ""
 
-#: src/game.c:1116 src/game.c:6014 src/library.c:4482
+#: src/game.c:1116 src/game.c:6014 src/library.c:4498
 #, c-format
 msgid "%d on"
 msgstr ""
@@ -150,7 +150,7 @@ msgstr ""
 msgid "%s opens the menu: press another button"
 msgstr ""
 
-#: src/library.c:5050
+#: src/library.c:5097
 #, c-format
 msgid "%s v%s. Restarting..."
 msgstr ""
@@ -185,7 +185,7 @@ msgstr ""
 msgid "%u of %u unlocked · %u of %u points · hardcore"
 msgstr ""
 
-#: src/library.c:3753
+#: src/library.c:3757
 msgid "+"
 msgstr ""
 
@@ -202,11 +202,11 @@ msgstr ""
 msgid "1 change"
 msgstr ""
 
-#: src/library.c:3790
+#: src/library.c:3794
 msgid "1 changed"
 msgstr ""
 
-#: src/library.c:3882
+#: src/library.c:3886
 msgid "1 game differs"
 msgstr ""
 
@@ -282,11 +282,11 @@ msgstr ""
 msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
 msgstr ""
 
-#: src/game.c:993 src/game.c:7516 src/library.c:4614
+#: src/game.c:993 src/game.c:7516 src/library.c:4660
 msgid "A few seconds"
 msgstr ""
 
-#: src/library.c:3395
+#: src/library.c:3399
 msgid "A folder of logos, found by each ROM's file name (as scrapers name them). None chosen."
 msgstr ""
 
@@ -294,7 +294,7 @@ msgstr ""
 msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
 msgstr ""
 
-#: src/library.c:4998
+#: src/library.c:5045
 msgid "A new version of GBA DS"
 msgstr ""
 
@@ -306,7 +306,7 @@ msgstr ""
 msgid "A to Z"
 msgstr ""
 
-#: src/library.c:5509
+#: src/library.c:5556
 msgid "A: OK"
 msgstr ""
 
@@ -330,11 +330,11 @@ msgstr ""
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr ""
 
-#: src/library.c:3330
+#: src/library.c:3334
 msgid "Adds GBA DS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
 msgstr ""
 
-#: src/library.c:3099
+#: src/library.c:3103
 msgid "Advanced options"
 msgstr ""
 
@@ -351,16 +351,16 @@ msgstr ""
 msgid "All %u achievements unlocked"
 msgstr ""
 
-#: src/config.c:626 src/game.c:3338 src/library.c:3537 src/library.c:3869
+#: src/config.c:626 src/game.c:3338 src/library.c:3541 src/library.c:3873
 msgid "All games"
 msgstr ""
 
-#: src/library.c:3862
+#: src/library.c:3866
 #, c-format
 msgid "All games: %s"
 msgstr ""
 
-#: src/library.c:3863
+#: src/library.c:3867
 #, c-format
 msgid "All games: %s (the default)"
 msgstr ""
@@ -377,7 +377,7 @@ msgstr ""
 msgid "Already the value for all games"
 msgstr ""
 
-#: src/library.c:3034
+#: src/library.c:3037
 msgid "Also only for this game"
 msgstr ""
 
@@ -458,11 +458,11 @@ msgstr ""
 msgid "Are you sure? Allow RAOfflineProxy"
 msgstr ""
 
-#: src/library.c:3250
+#: src/library.c:3254
 msgid "Are you sure? Delete them"
 msgstr ""
 
-#: src/library.c:3249
+#: src/library.c:3253
 msgid "Are you sure? Reset settings"
 msgstr ""
 
@@ -487,7 +487,7 @@ msgstr ""
 msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
 msgstr ""
 
-#: src/library.c:3377
+#: src/library.c:3381
 msgid "Around the map or logo on the second screen, where the picture doesn't fill it."
 msgstr ""
 
@@ -503,7 +503,7 @@ msgstr ""
 msgid "As the game started"
 msgstr ""
 
-#: src/library.c:3411
+#: src/library.c:3415
 msgid "Asks the first-time questions again. For now: the language."
 msgstr ""
 
@@ -511,7 +511,7 @@ msgstr ""
 msgid "Aug"
 msgstr ""
 
-#: src/library.c:4700
+#: src/library.c:4746
 msgid "Auto save"
 msgstr ""
 
@@ -527,19 +527,19 @@ msgstr ""
 msgid "Auto-Load: On"
 msgstr ""
 
-#: src/config.c:655 src/config.c:671 src/library.c:2445 src/library.c:5341
+#: src/config.c:655 src/config.c:671 src/library.c:2445 src/library.c:5388
 msgid "Automatic"
 msgstr ""
 
-#: src/library.c:5002
+#: src/library.c:5049
 msgid "Automatic checks: Off"
 msgstr ""
 
-#: src/library.c:5002
+#: src/library.c:5049
 msgid "Automatic checks: On"
 msgstr ""
 
-#: src/config.c:675 src/library.c:5358
+#: src/config.c:675 src/library.c:5405
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr ""
 
@@ -564,7 +564,7 @@ msgstr ""
 msgid "Back to %s and the buttons it started with"
 msgstr ""
 
-#: src/library.c:3412
+#: src/library.c:3416
 msgid "Back to GBA DS's own bezel colors."
 msgstr ""
 
@@ -580,7 +580,7 @@ msgstr ""
 msgid "Bezel"
 msgstr ""
 
-#: src/library.c:2897 src/library.c:3136
+#: src/library.c:2897 src/library.c:3140
 msgid "Bezel colors"
 msgstr ""
 
@@ -632,11 +632,11 @@ msgstr ""
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
-#: src/game.c:7907
+#: src/game.c:7908
 msgid "Bug reports aren't available in hardcore mode."
 msgstr ""
 
-#: src/library.c:2896 src/library.c:3136
+#: src/library.c:2896 src/library.c:3140
 msgid "Button layout"
 msgstr ""
 
@@ -690,17 +690,17 @@ msgstr ""
 msgid "Centered"
 msgstr ""
 
-#: src/library.c:3535
+#: src/library.c:3539
 #, c-format
 msgid "Change setting for all games: %s"
 msgstr ""
 
-#: src/library.c:3707
+#: src/library.c:3711
 #, c-format
 msgid "Changes here are for %s. A (or hold a row): change it for all games."
 msgstr ""
 
-#: src/library.c:3715
+#: src/library.c:3719
 msgid "Changes here are for every game. A game's own are in its pause menu."
 msgstr ""
 
@@ -713,7 +713,7 @@ msgstr ""
 msgid "Cheats"
 msgstr ""
 
-#: src/library.c:5002
+#: src/library.c:5049
 msgid "Check now"
 msgstr ""
 
@@ -725,7 +725,7 @@ msgstr ""
 msgid "Check the account in EmulationStation's RetroAchievements settings"
 msgstr ""
 
-#: src/library.c:5304 src/library.c:5305
+#: src/library.c:5351 src/library.c:5352
 msgid "Choose"
 msgstr ""
 
@@ -762,7 +762,7 @@ msgstr ""
 msgid "Choose save folder"
 msgstr ""
 
-#: src/library.c:5293
+#: src/library.c:5340
 msgid "Choose the language for GBA DS's menus."
 msgstr ""
 
@@ -837,12 +837,12 @@ msgstr ""
 msgid "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them."
 msgstr ""
 
-#: src/library.c:5041
+#: src/library.c:5088
 #, c-format
 msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
 msgstr ""
 
-#: src/library.c:5311 src/library.c:5312 src/library.c:5336
+#: src/library.c:5358 src/library.c:5359 src/library.c:5383
 msgid "Continue"
 msgstr ""
 
@@ -946,7 +946,7 @@ msgstr ""
 msgid "Couldn't save them in the cheats folder"
 msgstr ""
 
-#: src/library.c:3318
+#: src/library.c:3322
 #, c-format
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr ""
@@ -1034,7 +1034,7 @@ msgstr ""
 msgid "Dec"
 msgstr ""
 
-#: src/library.c:3537
+#: src/library.c:3541
 msgid "Default"
 msgstr ""
 
@@ -1050,7 +1050,7 @@ msgstr ""
 msgid "delete"
 msgstr ""
 
-#: src/library.c:3250
+#: src/library.c:3254
 msgid "Delete per-game settings"
 msgstr ""
 
@@ -1083,7 +1083,7 @@ msgstr ""
 msgid "Done (No Note)"
 msgstr ""
 
-#: src/game.c:1004 src/library.c:4622
+#: src/game.c:1004 src/library.c:4668
 #, c-format
 msgid "Done: %d cheats for this game"
 msgstr ""
@@ -1092,15 +1092,15 @@ msgstr ""
 msgid "Dot matrix"
 msgstr ""
 
-#: src/library.c:3212 src/mapper.c:30
+#: src/library.c:3216 src/mapper.c:30
 msgid "Down"
 msgstr ""
 
-#: src/game.c:1073 src/library.c:3786
+#: src/game.c:1073 src/library.c:3790
 msgid "Download cheats from libretro"
 msgstr ""
 
-#: src/game.c:1330 src/library.c:4581
+#: src/game.c:1330 src/library.c:4627
 msgid "Downloaded, but it doesn't fit this ROM: it's left off"
 msgstr ""
 
@@ -1109,15 +1109,15 @@ msgstr ""
 msgid "Downloaded. Up to %d patches can be on at once: switch one off first"
 msgstr ""
 
-#: src/library.c:5046 src/library.c:5048
+#: src/library.c:5093 src/library.c:5095
 msgid "Downloading"
 msgstr ""
 
-#: src/game.c:993 src/library.c:4614
+#: src/game.c:993 src/library.c:4660
 msgid "Downloading cheats from libretro..."
 msgstr ""
 
-#: src/game.c:1319 src/library.c:4571
+#: src/game.c:1319 src/library.c:4617
 msgid "Downloading the widescreen patch..."
 msgstr ""
 
@@ -1125,7 +1125,7 @@ msgstr ""
 msgid "Dual-mode games"
 msgstr ""
 
-#: src/library.c:3322
+#: src/library.c:3326
 msgid "Earn achievements in casual mode with your retroachievements.org account. GBA DS keeps a sign-in token, not your password."
 msgstr ""
 
@@ -1133,7 +1133,7 @@ msgstr ""
 msgid "Edge stretch"
 msgstr ""
 
-#: src/game.c:6632 src/library.c:4665
+#: src/game.c:6632 src/library.c:4711
 msgid "Empty"
 msgstr ""
 
@@ -1149,7 +1149,7 @@ msgstr ""
 msgid "Enter both your username and your password."
 msgstr ""
 
-#: src/library.c:3312
+#: src/library.c:3316
 msgid "Enter your account in the sign-in box..."
 msgstr ""
 
@@ -1185,7 +1185,7 @@ msgstr ""
 msgid "Every second"
 msgstr ""
 
-#: src/library.c:3399
+#: src/library.c:3403
 msgid "Every setting above goes back to the value for all games. Patches and cheats stay as they are."
 msgstr ""
 
@@ -1209,11 +1209,11 @@ msgstr ""
 msgid "Fast forward (hold)"
 msgstr ""
 
-#: src/game.c:8254
+#: src/game.c:8257
 msgid "Fast forward is off in the settings."
 msgstr ""
 
-#: src/game.c:8253
+#: src/game.c:8256
 msgid "Fast forward isn't available in hardcore mode."
 msgstr ""
 
@@ -1246,11 +1246,11 @@ msgstr ""
 msgid "Faster CPU"
 msgstr ""
 
-#: src/library.c:3141
+#: src/library.c:3145
 msgid "Favorite"
 msgstr ""
 
-#: src/library.c:3405
+#: src/library.c:3409
 msgid "Favorites are listed first."
 msgstr ""
 
@@ -1258,7 +1258,7 @@ msgstr ""
 msgid "Feb"
 msgstr ""
 
-#: src/library.c:5140
+#: src/library.c:5187
 msgid "First run only. B: back"
 msgstr ""
 
@@ -1270,7 +1270,7 @@ msgstr ""
 msgid "Folders"
 msgstr ""
 
-#: src/library.c:3306
+#: src/library.c:3310
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr ""
 
@@ -1362,7 +1362,7 @@ msgstr ""
 msgid "Game only"
 msgstr ""
 
-#: src/library.c:1347 src/library.c:2897 src/library.c:3666
+#: src/library.c:1347 src/library.c:2897 src/library.c:3670
 msgid "Game options"
 msgstr ""
 
@@ -1396,7 +1396,7 @@ msgstr ""
 msgid "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start."
 msgstr ""
 
-#: src/library.c:3327
+#: src/library.c:3331
 msgid "Games picked in BananaOS's own Game Boy Advance list start in GBA DS when it has second-screen support for them. Restart BananaOS after switching this. Unsupported games play in RetroArch, without BananaOS's own second screen."
 msgstr ""
 
@@ -1420,7 +1420,7 @@ msgstr ""
 msgid "Games without second-screen support play on one screen."
 msgstr ""
 
-#: src/library.c:5507
+#: src/library.c:5554
 msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
 msgstr ""
 
@@ -1492,27 +1492,27 @@ msgstr ""
 msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr ""
 
-#: src/library.c:3268
+#: src/library.c:3272
 msgid "GBA DS in BananaOS's GBA list: Off"
 msgstr ""
 
-#: src/library.c:3268
+#: src/library.c:3272
 msgid "GBA DS in BananaOS's GBA list: On"
 msgstr ""
 
-#: src/library.c:3269
+#: src/library.c:3273
 msgid "GBA DS in EmulationStation: Off"
 msgstr ""
 
-#: src/library.c:3269
+#: src/library.c:3273
 msgid "GBA DS in EmulationStation: On"
 msgstr ""
 
-#: src/library.c:3252
+#: src/library.c:3256
 msgid "GBA DS in ES-DE: Off"
 msgstr ""
 
-#: src/library.c:3252
+#: src/library.c:3256
 msgid "GBA DS in ES-DE: On"
 msgstr ""
 
@@ -1532,12 +1532,12 @@ msgstr ""
 msgid "GBA DS Logo: Show"
 msgstr ""
 
-#: src/library.c:5015
+#: src/library.c:5062
 #, c-format
 msgid "GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept."
 msgstr ""
 
-#: src/library.c:5019
+#: src/library.c:5066
 #, c-format
 msgid "GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
 msgstr ""
@@ -1560,7 +1560,7 @@ msgstr ""
 msgid "GBA DS's files go to %s the next time it starts: close GBA DS and open it again."
 msgstr ""
 
-#: src/library.c:3378
+#: src/library.c:3382
 msgid "GBA DS's generated bezel, round the picture."
 msgstr ""
 
@@ -1574,7 +1574,7 @@ msgstr ""
 msgid "GBA DS's own files (states, settings, cheats, overlays) are in %s."
 msgstr ""
 
-#: src/game.c:6678 src/library.c:4679
+#: src/game.c:6678 src/library.c:4725
 msgid "GBA DS's own folder"
 msgstr ""
 
@@ -1624,7 +1624,7 @@ msgstr ""
 msgid "Get"
 msgstr ""
 
-#: src/library.c:3392
+#: src/library.c:3396
 msgid "Gets this game's cheats from libretro-database (CC BY-SA 4.0); the ones you have on stay on."
 msgstr ""
 
@@ -1660,7 +1660,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:1998
+#: src/ui.c:2016
 msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -1668,11 +1668,11 @@ msgstr ""
 msgid "Held on its own or with the hotkey button. The game doesn't get this button"
 msgstr ""
 
-#: src/library.c:3305
+#: src/library.c:3309
 msgid "Held on its side: the two screens side by side. Either way round."
 msgstr ""
 
-#: src/library.c:3304
+#: src/library.c:3308
 msgid "Held upright: the two screens one above the other. Either way up."
 msgstr ""
 
@@ -1716,7 +1716,7 @@ msgstr ""
 msgid "Hotkey button"
 msgstr ""
 
-#: src/hotkeys.c:152 src/library.c:3136
+#: src/hotkeys.c:152 src/library.c:3140
 msgid "Hotkeys"
 msgstr ""
 
@@ -1773,7 +1773,7 @@ msgstr ""
 msgid "In patches/%s"
 msgstr ""
 
-#: src/ui.c:3838
+#: src/ui.c:3856
 msgid "Initializing game..."
 msgstr ""
 
@@ -1781,15 +1781,15 @@ msgstr ""
 msgid "Inner Bezel Color"
 msgstr ""
 
-#: src/library.c:3138
+#: src/library.c:3142
 msgid "Inner bezel color"
 msgstr ""
 
-#: src/library.c:5048
+#: src/library.c:5095
 msgid "Installed"
 msgstr ""
 
-#: src/library.c:5046 src/library.c:5048
+#: src/library.c:5093 src/library.c:5095
 msgid "Installing"
 msgstr ""
 
@@ -1859,16 +1859,16 @@ msgstr ""
 msgid "L button"
 msgstr ""
 
-#: src/config.c:675 src/library.c:5251 src/library.c:5328
+#: src/config.c:675 src/library.c:5298 src/library.c:5375
 msgid "Language"
 msgstr ""
 
-#: src/library.c:5071
+#: src/library.c:5118
 #, c-format
 msgid "Last checked %s."
 msgstr ""
 
-#: src/library.c:5004
+#: src/library.c:5051
 msgid "Later"
 msgstr ""
 
@@ -1908,7 +1908,7 @@ msgstr ""
 msgid "LEADERBOARD SUBMITTED"
 msgstr ""
 
-#: src/config.c:652 src/library.c:3212 src/mapper.c:31
+#: src/config.c:652 src/library.c:3216 src/mapper.c:31
 msgid "Left"
 msgstr ""
 
@@ -1956,7 +1956,7 @@ msgstr ""
 msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
 msgstr ""
 
-#: src/game.c:1006 src/library.c:4624
+#: src/game.c:1006 src/library.c:4670
 msgid "libretro has no cheats for this game"
 msgstr ""
 
@@ -1980,7 +1980,7 @@ msgstr ""
 msgid "Load failed."
 msgstr ""
 
-#: src/library.c:3142 src/library.c:3581 src/library.c:4677
+#: src/library.c:3146 src/library.c:3585 src/library.c:4723
 msgid "Load from save state"
 msgstr ""
 
@@ -2030,7 +2030,7 @@ msgstr ""
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr ""
 
-#: src/library.c:3300
+#: src/library.c:3304
 msgid "Makes GBA DS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
 msgstr ""
 
@@ -2042,7 +2042,7 @@ msgstr ""
 msgid "Map Buttons"
 msgstr ""
 
-#: src/library.c:3136
+#: src/library.c:3140
 msgid "Map buttons"
 msgstr ""
 
@@ -2134,7 +2134,7 @@ msgstr ""
 msgid "Modified ROM: the second screen may not work"
 msgstr ""
 
-#: src/library.c:3751
+#: src/library.c:3755
 #, c-format
 msgid "More options (%d)"
 msgstr ""
@@ -2159,7 +2159,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:1997
+#: src/ui.c:2015
 msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
 msgstr ""
 
@@ -2172,7 +2172,7 @@ msgstr ""
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr ""
 
-#: src/library.c:3897
+#: src/library.c:3901
 msgid "No changes: this game uses the settings for all games."
 msgstr ""
 
@@ -2204,7 +2204,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:7898 src/game.c:8239
+#: src/game.c:7899 src/game.c:8242
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -2224,7 +2224,7 @@ msgstr ""
 msgid "No sound while the game is fast-forwarded."
 msgstr ""
 
-#: src/library.c:3581
+#: src/library.c:3585
 msgid "No states available"
 msgstr ""
 
@@ -2232,11 +2232,11 @@ msgstr ""
 msgid "No supported games in"
 msgstr ""
 
-#: src/config.c:636 src/hotkeys.c:172 src/library.c:3800 src/library.c:3999
+#: src/config.c:636 src/hotkeys.c:172 src/library.c:3804 src/library.c:4005
 msgid "None"
 msgstr ""
 
-#: src/library.c:3549
+#: src/library.c:3553
 msgid "None yet"
 msgstr ""
 
@@ -2433,7 +2433,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:3838
+#: src/ui.c:3856
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2449,7 +2449,7 @@ msgstr ""
 msgid "Open quick menu"
 msgstr ""
 
-#: src/library.c:3402
+#: src/library.c:3406
 msgid "Opens its page in the pause menu."
 msgstr ""
 
@@ -2465,7 +2465,7 @@ msgstr ""
 msgid "Outer Bezel Color"
 msgstr ""
 
-#: src/library.c:3138
+#: src/library.c:3142
 msgid "Outer bezel color"
 msgstr ""
 
@@ -2551,7 +2551,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:7921
+#: src/game.c:7924
 msgid "Pinned: the bar stays up."
 msgstr ""
 
@@ -2591,7 +2591,7 @@ msgstr ""
 msgid "points"
 msgstr ""
 
-#: src/library.c:5136
+#: src/library.c:5183
 msgid "Preparing the game..."
 msgstr ""
 
@@ -2669,7 +2669,7 @@ msgstr ""
 msgid "Quick load state"
 msgstr ""
 
-#: src/library.c:4700
+#: src/library.c:4746
 msgid "Quick save"
 msgstr ""
 
@@ -2681,11 +2681,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:4691
+#: src/ui.c:4709
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:4690
+#: src/ui.c:4708
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -2727,7 +2727,7 @@ msgstr ""
 msgid "RAOfflineProxy: Off"
 msgstr ""
 
-#: src/library.c:4522
+#: src/library.c:3928
 msgid "Reading the patches..."
 msgstr ""
 
@@ -2739,7 +2739,7 @@ msgstr ""
 msgid "Red"
 msgstr ""
 
-#: src/game.c:1073 src/library.c:3786
+#: src/game.c:1073 src/library.c:3790
 msgid "Refresh cheats from libretro"
 msgstr ""
 
@@ -2747,7 +2747,7 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: src/library.c:3138
+#: src/library.c:3142
 msgid "Reset bezel colors"
 msgstr ""
 
@@ -2755,15 +2755,15 @@ msgstr ""
 msgid "Reset Bezels"
 msgstr ""
 
-#: src/library.c:3249
+#: src/library.c:3253
 msgid "Reset settings to defaults"
 msgstr ""
 
-#: src/library.c:3141
+#: src/library.c:3145
 msgid "Reset this game's settings"
 msgstr ""
 
-#: src/game.c:1435 src/game.c:6525 src/library.c:3140
+#: src/game.c:1435 src/game.c:6525 src/library.c:3144
 msgid "Restart"
 msgstr ""
 
@@ -2795,7 +2795,7 @@ msgstr ""
 msgid "Restarting starts it from the top."
 msgstr ""
 
-#: src/game.c:579 src/game.c:708 src/game.c:714 src/library.c:3140 ...
+#: src/game.c:579 src/game.c:708 src/game.c:714 src/library.c:3144 ...
 msgid "Resume"
 msgstr ""
 
@@ -2836,23 +2836,23 @@ msgstr ""
 msgid "RETROACHIEVEMENTS · HARDCORE"
 msgstr ""
 
-#: src/library.c:3263
+#: src/library.c:3267
 msgid "RetroAchievements: Off"
 msgstr ""
 
-#: src/library.c:3264
+#: src/library.c:3268
 msgid "RetroAchievements: Sign In"
 msgstr ""
 
-#: src/library.c:3261
+#: src/library.c:3265
 msgid "RetroAchievements: Sign Out"
 msgstr ""
 
-#: src/library.c:3262
+#: src/library.c:3266
 msgid "RetroAchievements: Signing In..."
 msgstr ""
 
-#: src/game.c:6678 src/library.c:4679
+#: src/game.c:6678 src/library.c:4725
 msgid "RetroArch's folder"
 msgstr ""
 
@@ -2885,11 +2885,11 @@ msgstr ""
 msgid "Rewind (hold)"
 msgstr ""
 
-#: src/game.c:8249
+#: src/game.c:8252
 msgid "Rewind is off in the settings."
 msgstr ""
 
-#: src/game.c:8248
+#: src/game.c:8251
 msgid "Rewind isn't available in hardcore mode."
 msgstr ""
 
@@ -2917,7 +2917,7 @@ msgstr ""
 msgid "Rewinding..."
 msgstr ""
 
-#: src/config.c:652 src/library.c:3212 src/mapper.c:32
+#: src/config.c:652 src/library.c:3216 src/mapper.c:32
 msgid "Right"
 msgstr ""
 
@@ -2947,15 +2947,15 @@ msgstr ""
 msgid "Romhack: %s%s, untested"
 msgstr ""
 
-#: src/library.c:3256
+#: src/library.c:3260
 msgid "Rotation: Auto"
 msgstr ""
 
-#: src/library.c:3256
+#: src/library.c:3260
 msgid "Rotation: Landscape"
 msgstr ""
 
-#: src/library.c:3256
+#: src/library.c:3260
 msgid "Rotation: Portrait"
 msgstr ""
 
@@ -2967,7 +2967,7 @@ msgstr ""
 msgid "Run at the display's rate: no small regular stutter."
 msgstr ""
 
-#: src/library.c:3137
+#: src/library.c:3141
 msgid "Run setup again"
 msgstr ""
 
@@ -2983,7 +2983,7 @@ msgstr ""
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:7894 src/game.c:8236
+#: src/game.c:7895 src/game.c:8239
 msgid "Save failed."
 msgstr ""
 
@@ -3024,15 +3024,15 @@ msgstr ""
 msgid "Save state: picks up where you left off"
 msgstr ""
 
-#: src/library.c:3410
+#: src/library.c:3414
 msgid "Save states (GBA DS's own or shared with RetroArch) and GBA DS's folders."
 msgstr ""
 
-#: src/library.c:3247
+#: src/library.c:3251
 msgid "Save States: GBA DS's Own"
 msgstr ""
 
-#: src/library.c:3247
+#: src/library.c:3251
 msgid "Save States: Shared with RetroArch"
 msgstr ""
 
@@ -3073,7 +3073,7 @@ msgstr ""
 msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
 msgstr ""
 
-#: src/library.c:2897 src/library.c:3137
+#: src/library.c:2897 src/library.c:3141
 msgid "Saves and folders"
 msgstr ""
 
@@ -3126,7 +3126,7 @@ msgstr ""
 msgid "Score: %s"
 msgstr ""
 
-#: src/library.c:3137 src/library.c:3999
+#: src/library.c:3141 src/library.c:4005
 msgid "Scraped logos folder"
 msgstr ""
 
@@ -3170,7 +3170,7 @@ msgstr ""
 msgid "Second screen"
 msgstr ""
 
-#: src/library.c:3139
+#: src/library.c:3143
 msgid "Second screen background"
 msgstr ""
 
@@ -3182,11 +3182,11 @@ msgstr ""
 msgid "Second screen size"
 msgstr ""
 
-#: src/library.c:3375
+#: src/library.c:3379
 msgid "Second screens with pages (a map and the party, each member...): turned for you, or by you with HOME + A or the turn button."
 msgstr ""
 
-#: src/config.c:663 src/library.c:3212
+#: src/config.c:663 src/library.c:3216
 msgid "Select"
 msgstr ""
 
@@ -3223,11 +3223,11 @@ msgstr ""
 msgid "Set to Max"
 msgstr ""
 
-#: src/library.c:3408
+#: src/library.c:3412
 msgid "Sets the shortcuts: the hotkey button held with another."
 msgstr ""
 
-#: src/library.c:3407
+#: src/library.c:3411
 msgid "Sets which of this device's buttons does what."
 msgstr ""
 
@@ -3243,7 +3243,7 @@ msgstr ""
 msgid "Settings are back to their defaults."
 msgstr ""
 
-#: src/library.c:3404
+#: src/library.c:3408
 msgid "Settings only for this game, over the ones for all games. They're used the next time it starts."
 msgstr ""
 
@@ -3351,7 +3351,7 @@ msgstr ""
 msgid "Sign-in failed"
 msgstr ""
 
-#: src/library.c:3313
+#: src/library.c:3317
 #, c-format
 msgid "Signed in as %s. Achievements are earned in casual mode."
 msgstr ""
@@ -3360,7 +3360,7 @@ msgstr ""
 msgid "Signed out of RetroAchievements."
 msgstr ""
 
-#: src/library.c:3314
+#: src/library.c:3318
 #, c-format
 msgid "Signing in as %s..."
 msgstr ""
@@ -3377,7 +3377,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: src/library.c:5004
+#: src/library.c:5051
 msgid "Skip this version"
 msgstr ""
 
@@ -3497,7 +3497,7 @@ msgstr ""
 msgid "Stacked"
 msgstr ""
 
-#: src/config.c:662 src/library.c:3212
+#: src/config.c:662 src/library.c:3216
 msgid "Start"
 msgstr ""
 
@@ -3505,7 +3505,7 @@ msgstr ""
 msgid "Start button"
 msgstr ""
 
-#: src/library.c:3566
+#: src/library.c:3570
 msgid "Start game"
 msgstr ""
 
@@ -3517,21 +3517,21 @@ msgstr ""
 msgid "Starting over: the colors were changed since the game was last played"
 msgstr ""
 
-#: src/library.c:3571
+#: src/library.c:3575
 #, c-format
 msgid "Starts the game from slot %d, saved %s."
 msgstr ""
 
-#: src/library.c:3570
+#: src/library.c:3574
 #, c-format
 msgid "Starts the game from the auto-saved state, saved %s."
 msgstr ""
 
-#: src/library.c:3403
+#: src/library.c:3407
 msgid "Starts the game from the beginning, without loading a save state."
 msgstr ""
 
-#: src/game.c:7899 src/game.c:8240
+#: src/game.c:7900 src/game.c:8243
 msgid "State loaded."
 msgstr ""
 
@@ -3540,7 +3540,7 @@ msgstr ""
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:7894 src/game.c:8236
+#: src/game.c:7895 src/game.c:8239
 msgid "State saved."
 msgstr ""
 
@@ -3604,7 +3604,7 @@ msgstr ""
 msgid "Sure?"
 msgstr ""
 
-#: src/library.c:3796 src/library.c:3804
+#: src/library.c:3800 src/library.c:3808
 msgid "Sure? Choose it again"
 msgstr ""
 
@@ -3624,7 +3624,7 @@ msgstr ""
 msgid "Swipe up for quick menu"
 msgstr ""
 
-#: src/library.c:3320
+#: src/library.c:3324
 msgid "Switched off in gba-ds.cfg (retroachievements = 0)."
 msgstr ""
 
@@ -3632,7 +3632,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/library.c:5340
+#: src/library.c:5387
 #, c-format
 msgid "System: %s"
 msgstr ""
@@ -3678,7 +3678,7 @@ msgstr ""
 msgid "Tested romhack: %s"
 msgstr ""
 
-#: src/library.c:2450 src/library.c:4003
+#: src/library.c:2450 src/library.c:4009
 msgid "That folder's path is too long."
 msgstr ""
 
@@ -3727,11 +3727,11 @@ msgstr ""
 msgid "the game"
 msgstr ""
 
-#: src/library.c:3401
+#: src/library.c:3405
 msgid "The game's cheats: which are on when it starts."
 msgstr ""
 
-#: src/library.c:3400
+#: src/library.c:3404
 msgid "The game's patches: which are on, and in what order. Used the next time it starts."
 msgstr ""
 
@@ -3739,7 +3739,7 @@ msgstr ""
 msgid "The GBA DS logo in the generated bezel."
 msgstr ""
 
-#: src/library.c:3409
+#: src/library.c:3413
 msgid "The generated bezel's inner and outer colors."
 msgstr ""
 
@@ -3812,11 +3812,11 @@ msgstr ""
 msgid "This folder can't be opened"
 msgstr ""
 
-#: src/game.c:3338 src/library.c:3537 src/library.c:3869
+#: src/game.c:3338 src/library.c:3541 src/library.c:3873
 msgid "This game"
 msgstr ""
 
-#: src/library.c:3406
+#: src/library.c:3410
 msgid "This game goes back to the settings for all games. Patches and cheats stay as they are."
 msgstr ""
 
@@ -3828,7 +3828,7 @@ msgstr ""
 msgid "This game has no achievements yet"
 msgstr ""
 
-#: src/library.c:3406
+#: src/library.c:3410
 msgid "This game has no settings of its own."
 msgstr ""
 
@@ -3836,11 +3836,11 @@ msgstr ""
 msgid "This game's changes"
 msgstr ""
 
-#: src/library.c:3141
+#: src/library.c:3145
 msgid "This game's settings"
 msgstr ""
 
-#: src/library.c:5062
+#: src/library.c:5109
 #, c-format
 msgid "This is GBA DS v%s."
 msgstr ""
@@ -3868,7 +3868,7 @@ msgstr ""
 msgid "Today %d:%02d %s"
 msgstr ""
 
-#: src/library.c:4500
+#: src/library.c:4516
 #, c-format
 msgid "today %s"
 msgstr ""
@@ -3882,7 +3882,7 @@ msgstr ""
 msgid "Toggle selected shader"
 msgstr ""
 
-#: src/ui.c:1996
+#: src/ui.c:2014
 msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
 msgstr ""
 
@@ -3914,7 +3914,7 @@ msgstr ""
 msgid "Turn button location"
 msgstr ""
 
-#: src/library.c:5505
+#: src/library.c:5552
 msgid "Turn on Dual-Stack Display"
 msgstr ""
 
@@ -3942,7 +3942,7 @@ msgstr ""
 msgid "Turn the second screen's pages or view by hand: HOME + A, or its button."
 msgstr ""
 
-#: src/library.c:3779
+#: src/library.c:3783
 msgid "Turning second screen pages"
 msgstr ""
 
@@ -3971,7 +3971,7 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:7921
+#: src/game.c:7924
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr ""
 
@@ -3987,11 +3987,11 @@ msgstr ""
 msgid "Untested: the second screen may not work with it"
 msgstr ""
 
-#: src/library.c:3212 src/mapper.c:29
+#: src/library.c:3216 src/mapper.c:29
 msgid "Up"
 msgstr ""
 
-#: src/game.c:1351 src/library.c:4553
+#: src/game.c:1351 src/library.c:4599
 #, c-format
 msgid "Up to %d patches can be on at once"
 msgstr ""
@@ -4001,15 +4001,15 @@ msgstr ""
 msgid "Up to %s"
 msgstr ""
 
-#: src/library.c:5004
+#: src/library.c:5051
 msgid "Update now"
 msgstr ""
 
-#: src/library.c:3271 src/library.c:4998
+#: src/library.c:3275 src/library.c:5045
 msgid "Updates"
 msgstr ""
 
-#: src/library.c:3140
+#: src/library.c:3144
 msgid "Use all-games values for everything"
 msgstr ""
 
@@ -4025,7 +4025,7 @@ msgstr ""
 msgid "Used from the next time the game starts"
 msgstr ""
 
-#: src/ui.c:1490
+#: src/ui.c:1508
 #, c-format
 msgid "Volume %d%%"
 msgstr ""
@@ -4046,7 +4046,7 @@ msgstr ""
 msgid "What D-pad up gives the game."
 msgstr ""
 
-#: src/library.c:3413
+#: src/library.c:3417
 msgid "What each of the device's buttons and D-pad directions does in games."
 msgstr ""
 
@@ -4094,11 +4094,11 @@ msgstr ""
 msgid "When the sound keeps running dry, the delay goes up a step for the rest of the game."
 msgstr ""
 
-#: src/library.c:3308
+#: src/library.c:3312
 msgid "Where games are read from, and the folder their saves are kept in."
 msgstr ""
 
-#: src/library.c:3308
+#: src/library.c:3312
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr ""
 
@@ -4157,7 +4157,7 @@ msgstr ""
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr ""
 
-#: src/library.c:5074
+#: src/library.c:5121
 msgid "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/kyannon/gba-ds."
 msgstr ""
 
@@ -4223,12 +4223,12 @@ msgstr ""
 msgid "Yesterday"
 msgstr ""
 
-#: src/library.c:4501
+#: src/library.c:4517
 #, c-format
 msgid "yesterday %s"
 msgstr ""
 
-#: src/library.c:5294
+#: src/library.c:5341
 msgid "You can change it later in Settings > System."
 msgstr ""
 
@@ -4256,7 +4256,7 @@ msgstr ""
 msgid "Zoom"
 msgstr ""
 
-#: src/game.c:3379 src/game.c:3690 src/library.c:3514 src/library.c:3671 ...
+#: src/game.c:3379 src/game.c:3690 src/library.c:3518 src/library.c:3675 ...
 msgid "‹"
 msgstr ""
 

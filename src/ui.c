@@ -1290,7 +1290,12 @@ static int view_of_window(Uint32 id) {
 	return -1;
 }
 
+static bool fenceUntilDown; /* ui_pointer_fence: lifts and moves dropped until a new touch */
 static void queue_pointer(int kind, int view, float px, float py, bool normalized) {
+	if (fenceUntilDown) {
+		if (kind != 1) return;
+		fenceUntilDown = false;
+	}
 #ifdef __ANDROID__
 	if (kind == 1) android_perf_input();
 #endif
@@ -1343,6 +1348,19 @@ static void queue_pointer(int kind, int view, float px, float py, bool normalize
 		pq[pqTail] = p;
 		pqTail = next;
 	}
+}
+
+static void evdev_touch_poll(void);
+/* Taps made before now go (issue #112: a double tap that started a game opened its pause menu once it
+ * was up): what the touchscreen has sent so far is read and dropped, SDL's queued touches too, and a
+ * finger still down counts only once it's lifted and touches again. */
+void ui_pointer_fence(void) {
+	evdev_touch_poll();
+	SDL_PumpEvents();
+	SDL_FlushEvents(SDL_FINGERDOWN, SDL_FINGERMOTION);
+	SDL_FlushEvents(SDL_MOUSEMOTION, SDL_MOUSEWHEEL);
+	pqHead = pqTail;
+	fenceUntilDown = true;
 }
 
 static bool slide_running(void);

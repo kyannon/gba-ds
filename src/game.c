@@ -7734,6 +7734,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	android_pin_game_thread();
 #endif
 	trace("game: loaded, entering the loop (%.0f ms since loading began; the map's first capture and logo may still be running)", trace_ms() - traceGameT0);
+	ui_pointer_fence(); /* (taps made while it loaded, a double tap's second: dropped; issue #112) */
 	trace_memory("game loaded");
 	trace_phase("game");
 	const char* tracePh = "game";
@@ -7908,8 +7909,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							else if (bug_report(what, sizeof(what))) barLit = bb, barLitAt = barSince, open_menu(), note_open(true);
 							else ui_osd("%s", what);
 						} else if (bb == BB_EXIT) {
-							/* "Quit GBA DS?" (issue #112; it was a second tap) */
-							if (ui_confirm_quit(game_under, NULL)) exitTo = GAME_QUIT_APP, done = true;
+							/* the pause menu with "Close <game>?" up (issue #112; it was a second tap) */
+							barLit = bb, barLitAt = barSince;
+							open_menu();
+							qpRow = QP_FOOT, qpCol = 2, qpAsk = true, qpAskSel = 0;
 						}
 					} else if (g == G_PIN && p.screen == ts) {
 						SDL_Rect pin = bar_pin(ts);
@@ -8800,6 +8803,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #ifdef __ANDROID__
 		if (sec.frame == 1) fprintf(stderr, "startup: first frame shown\n");
 #endif
+		if (sec.frame == 1) ui_pointer_fence(); /* (and taps made since, before the game was on the screen) */
 		if (sec.frame == 1 || sec.frame == 60 || sec.frame == 300 || sec.frame == 1800)
 			trace("game: frame %llu shown, %.0f ms after loading began", (unsigned long long) sec.frame, trace_ms() - traceGameT0);
 

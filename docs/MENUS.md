@@ -226,10 +226,18 @@ views (a leased panel) don't slide; `GBADS_NO_SLIDE=1` turns them off
 options doesn't slide over the list (its face isn't up there).
 
 **Quitting** asks first (`ui_confirm_quit`: "Quit GBA DS?", Cancel / Quit GBA
-DS, Cancel chosen): B or HOME on the game list, Close GBA DS in the pause menu and
-on the quick bar, the quit hotkey, and HOME + B when the game wasn't started from
-the list. "Close <game>?" in the quick panel reads Keep playing, Close game,
-Close GBA DS.
+DS, Cancel chosen): B or HOME on the game list, Close GBA DS in the pause menu,
+the quit hotkey, and HOME + B when the game wasn't started from the list. The
+quick bar's Close opens the pause menu with "Close <game>?" up; it reads Keep
+playing, Close game, Close GBA DS.
+
+**Taps made while a game loads** are dropped (`ui_pointer_fence` as the game's
+loop starts and again at its first frame shown: the touchscreen's and SDL's
+queued touches read and thrown away, and a finger still down counts only once
+it touches again), so a double tap that starts a game doesn't open its pause
+menu. Game options' **Patches** are read on a thread while the page slides in
+(`opt_patches_open` / `opt_patches_done`); "Reading the patches..." shows only
+if that outlasts the slide by 250 ms.
 
 ## What each issue becomes
 

@@ -231,6 +231,7 @@ void ui_backdrop_drop(void); /* (its textures made again: the GPU lost them) */
 SDL_Color ui_sel_ink(void);
 /* transitions (issue #112): a layer sliding up (opening) or down (closing), tabs sideways */
 enum { UI_SLIDE_UP = 1, UI_SLIDE_DOWN, UI_SLIDE_LEFT, UI_SLIDE_RIGHT };
+void ui_pointer_fence(void); /* taps made before now dropped (and a finger still down, until it touches again) */
 void ui_transition(int screen, int kind);
 int ui_slide_kind(int screen);  /* the one running on screen, or 0 */
 float ui_slide_t(int screen);   /* 0 to 1 (eased); 1 when none runs */
