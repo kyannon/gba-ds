@@ -42,6 +42,13 @@ static volatile bool cancelAll;
  * whose own logo is ready): only the worker's extraction stops, not one a
  * game's start runs itself (ui_game_prepare). */
 static volatile bool cancelJob;
+#ifdef __3DS__
+static volatile Uint32 holdUntil; /* the list's in use until this tick (logo_hold) */
+static volatile bool jobWanted;   /* the job running is one a game waits for */
+static bool held(void) {
+	return (Sint32) (holdUntil - SDL_GetTicks()) > 0;
+}
+#endif
 #ifdef __wasi__
 static bool onWorker; /* (no threads there) */
 #else
@@ -49,6 +56,14 @@ static __thread bool onWorker;
 #endif
 static bool stopped(void) {
 	return cancelAll || (onWorker && cancelJob);
+}
+
+/* One frame of a logo's run. On the 3DS a background job stands still while the list's in use (logo_hold). */
+static void job_frame(Emu* e, uint32_t keys) {
+#ifdef __3DS__
+	while (onWorker && !jobWanted && held() && !stopped()) SDL_Delay(20);
+#endif
+	emu_frame(e, keys);
 }
 
 static void layers(Emu* e, int only) {
@@ -241,12 +256,12 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 
 	for (int i = 0; i < 24 && L->steps[i].frames && !stopped(); ++i) {
-		for (int f = 0; f < L->steps[i].frames && !stopped(); ++f) emu_frame(&e, L->steps[i].keys);
+		for (int f = 0; f < L->steps[i].frames && !stopped(); ++f) job_frame(&e, L->steps[i].keys);
 	}
-	for (int f = 0; f < L->wait && !stopped(); ++f) emu_frame(&e, 0);
+	for (int f = 0; f < L->wait && !stopped(); ++f) job_frame(&e, 0);
 	if (L->pressStart) {
-		for (int f = 0; f < 4; ++f) emu_frame(&e, K_START);
-		for (int f = 0; f < L->wait2 && !stopped(); ++f) emu_frame(&e, 0);
+		for (int f = 0; f < 4; ++f) job_frame(&e, K_START);
+		for (int f = 0; f < L->wait2 && !stopped(); ++f) job_frame(&e, 0);
 	}
 	if (stopped()) {
 		emu_close(&e);
@@ -645,6 +660,9 @@ static Job* take_job(void) {
 static void run_job(Job* j) {
 	snprintf(current, sizeof(current), "%s", j->code);
 	cancelJob = false;
+#ifdef __3DS__
+	jobWanted = j->urgent;
+#endif
 	pthread_mutex_unlock(&qlock);
 	double tJob = trace_ms();
 	char jobCode[8];
@@ -684,6 +702,14 @@ static void* worker(void* arg) {
 	onWorker = true;
 	pthread_mutex_lock(&qlock);
 	while (!stopping) {
+#ifdef __3DS__
+		if (held() && !(queue && queue->urgent)) { /* (a job waits to start, too: it begins by reading its ROM) */
+			pthread_mutex_unlock(&qlock);
+			SDL_Delay(50);
+			pthread_mutex_lock(&qlock);
+			continue;
+		}
+#endif
 		Job* j = take_job();
 		if (!j) {
 			pthread_cond_wait(&qcond, &qlock);
@@ -840,6 +866,9 @@ void logo_front(const char* gameCode, bool urgent) {
 		queue = mine;
 		pthread_cond_signal(&qcond);
 	}
+#ifdef __3DS__
+	if (urgent && !strncmp(current, gameCode, 4)) jobWanted = true;
+#endif
 	pthread_mutex_unlock(&qlock);
 }
 
@@ -862,6 +891,12 @@ void logo_pause(bool on) {
 	pthread_cond_signal(&qcond);
 	pthread_mutex_unlock(&qlock);
 }
+
+#ifdef __3DS__
+void logo_hold(unsigned ms) {
+	if (!paused) holdUntil = SDL_GetTicks() + ms;
+}
+#endif
 
 void logo_progress(int* done, int* total) {
 	pthread_mutex_lock(&qlock);
