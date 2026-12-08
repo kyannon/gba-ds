@@ -94,6 +94,15 @@ static void own_state_paths(GamePaths* o, const char* dir, const char* base) {
 	snprintf(o->autoState, sizeof(o->autoState), "%s/%s.auto.state", dir, base);
 }
 
+void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n) {
+	char b[1024];
+	snprintf(b, sizeof(b), "%s", rom);
+	char* base = basename(b);
+	char* dot = strrchr(base, '.');
+	if (dot) *dot = 0;
+	snprintf(out, n, "%s/%s.game.bmp", cfg->stateDir, base);
+}
+
 void game_paths(const Config* cfg, const char* rom, GamePaths* o) {
 	char a[1024], b[1024];
 	snprintf(a, sizeof(a), "%s", rom);
@@ -109,7 +118,7 @@ void game_paths(const Config* cfg, const char* rom, GamePaths* o) {
 	const char* ext = cfg->saveExt[0] ? cfg->saveExt : "sav";
 	snprintf(o->sav, sizeof(o->sav), "%s/%s.%s", saveDir, o->base, ext);
 	own_state_paths(o, cfg->stateDir, o->base);
-	snprintf(o->thumb, sizeof(o->thumb), "%s/%s.game.bmp", cfg->stateDir, o->base);
+	game_thumb_path(cfg, rom, o->thumb, sizeof(o->thumb));
 	snprintf(o->mapThumb, sizeof(o->mapThumb), "%s/%s.map.bmp", cfg->stateDir, o->base);
 	snprintf(o->cheats, sizeof(o->cheats), "%s/%s.cheats", cfg->stateDir, o->base);
 	snprintf(o->patches, sizeof(o->patches), "%s/%s.patches", cfg->stateDir, o->base);

@@ -55,6 +55,12 @@ bool logo_busy(const char* gameCode);
 /* While a game's played: only urgent jobs run (the game's own, asked for
  * while paused), the rest wait for the game list. */
 void logo_pause(bool on);
+#ifdef __3DS__
+/* The game list is in use: for the next `ms`, a logo being made for no game in particular (not the one waited for
+ * to start, not one a game asks for) stops where it is, and picks up again after. */
+#define LOGO_HOLD_MS 2500
+void logo_hold(unsigned ms);
+#endif
 /* A game is starting: another game's logo being made is called off and
  * made later (the queue's paused meanwhile), so the start doesn't wait. */
 void logo_yield(const char* gameCode);
