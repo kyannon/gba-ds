@@ -7,7 +7,7 @@
 | Toggle | none |
 | Profile | `src/profiles.c`: the `APDE` entry (`APDP` and `AZOJ` in `variants[]`; logo-only, with `tall` and `tall.live.carry`: the table over both screens, twins.c `update_tall`) |
 | Tests | `tests/regress/the-pinball-of-the-dead.json` (`tools/regress.py the-pinball-of-the-dead`) |
-| Status | ready |
+| Status | supported since v1.9 (merged Dec 7, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list the-pinball-of-the-dead`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

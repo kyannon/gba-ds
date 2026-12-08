@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `ARJJ` entry (`crgx_compose`, `crgx_virt`) |
 | Tests | `tests/regress/custom-robo-gx.json` (`tools/regress.py custom-robo-gx`) |
 | Toggle | `none`: one picture, the battle's arena map (CRGX-4) · GEN-14 |
-| Status | supported since v1.8.1 (merged Dec 7, 2026) |
+| Status | supported since v1.9 (merged Dec 7, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list custom-robo-gx`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

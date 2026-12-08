@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BGZE` entry, which also handles `BGZP`; `BGZX` (`mdg_lang`: its language list), `BGZI`, `BGZH`, `BGZS` (`mdg_eu`) and `BGZJ` (`mdg_jpn`: its own title) are variants of it, the same HUD |
 | Tests | `tests/regress/madagascar.json` (`tools/regress.py madagascar`) |
 | Toggle | `none`: one picture, nothing to turn (MDG-2) · GEN-14 |
-| Status | in progress (branch `game/madagascar`) |
+| Status | supported since v1.9 (merged Dec 8, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list madagascar`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
