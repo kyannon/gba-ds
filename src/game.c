@@ -1789,14 +1789,13 @@ static int barGX, barGY;        /* where the finger went down */
 static bool barDownOpen;        /* the bar was up when it went down */
 enum { BB_SAVE, BB_LOAD, BB_SETTINGS, BB_BUG, BB_EXIT, BB_COUNT };
 
-/* the bar's panel and its edge: the menus' colour (the header's) */
+/* the bar's panel: dark in both themes, a deep tint of the menu colour; its edge the selection ring's colour */
 static SDL_Color bar_panel(void) {
-	SDL_Color c = ui_accent_color(AC_HEADER);
-	c.a = 255;
-	return c;
+	SDL_Color a = ui_accent_color(AC_SEL_EDGE), d = { 24, 22, 34, 255 };
+	return (SDL_Color) { (Uint8) ((a.r * 2 + d.r * 3) / 5), (Uint8) ((a.g * 2 + d.g * 3) / 5), (Uint8) ((a.b * 2 + d.b * 3) / 5), 255 };
 }
 #define G_BG bar_panel()
-#define G_EDGE ui_accent_color(AC_EDGE)
+#define G_EDGE ui_accent_color(AC_SEL_RING)
 static const SDL_Color G_TEXT = { 236, 236, 244, 255 }, G_DIS = { 120, 120, 138, 255 }, G_LIT = { 255, 255, 255, 255 };
 
 static const char* const icon_save[] = {
@@ -1894,8 +1893,11 @@ static const char* const icon_exit[] = {
 };
 
 /* Top to bottom: in games with another button layout (profile
- * controls), the Controls picker, centred; the status row (time, battery,
- * FPS); the buttons, across the whole width; a line for messages. All of it in
+ * controls), the Controls picker, centred; the status row (time, FPS,
+ * battery on the left, a message on the right, the pin); the buttons, across
+ * the whole width. The bar stands BAR_MSG_H above the picture's bottom edge,
+ * where its message line was (issue #112: the buttons stay where they were,
+ * so taps land as before). All of it in
  * GBA pixels (the *_g functions: 240x160, the second screen's picture), drawn
  * into a canvas of that size (below) and scaled up with the picture. */
 enum { BAR_M = 4, BAR_STATUS_H = 14, BAR_BUTTONS_H = 24, BAR_MSG_H = 19, BAR_PICK_H = 24 };
@@ -1912,9 +1914,9 @@ static int bar_status_h(void) {
 static int game_screen(void);
 
 static SDL_Rect bar_rect_g(void) {
-	int h = bar_pick_h() + bar_status_h() + BAR_BUTTONS_H + BAR_MSG_H;
-	int slide = (int) ((1.0f - barShown) * (h + BAR_M));
-	return (SDL_Rect) { BAR_M, GBA_H - BAR_M - h + slide, GBA_W - BAR_M * 2, h };
+	int h = bar_pick_h() + bar_status_h() + BAR_BUTTONS_H + 2;
+	int slide = (int) ((1.0f - barShown) * (h + BAR_M + BAR_MSG_H));
+	return (SDL_Rect) { BAR_M, GBA_H - BAR_M - BAR_MSG_H - h + slide, GBA_W - BAR_M * 2, h };
 }
 /* the buttons: the bottom row, sharing its width */
 static SDL_Rect bar_button_g(int i) {
@@ -2120,6 +2122,13 @@ static void cv_label(int cx, int cy, bool big, const char* text, SDL_Color c, in
 	}
 	if (big && maxW > 0 && pixfont_width(f, a) > maxW) f = &pixfont_small;
 	cv_pix_draw(cx - pixfont_width(f, a) / 2, cy - f->cap / 2, f, a, c);
+}
+/* how wide cv_label draws text with big set and no limit */
+static int cv_label_w(const char* text) {
+	const char* t = tr(text);
+	char a[160];
+	if (!cv_ascii(t, a, sizeof(a)) || !pixfont_has(&pixfont_small, a)) return tf_width(TF_BOLD, pixfont_large.cap, t);
+	return pixfont_width(&pixfont_large, a);
 }
 /* the message line: one line of the small font if it fits, else two, broken at the space that
  * makes the lines most alike (and cut with ".." if one still doesn't fit) */
@@ -2485,9 +2494,14 @@ static void draw_bar(void) {
 	else snprintf(buf[1], sizeof(buf[1]), "— FPS"); /* (the first second) */
 	if (pct >= 0) snprintf(buf[2], sizeof(buf[2]), "%d%%", pct);
 	else snprintf(buf[2], sizeof(buf[2]), "—"); /* (no battery found) */
+	/* the status row (board 24): time, FPS and battery from the left, a message on the right */
+	SDL_Rect row = bar_cell_g(0);
+	int cy = row.y + row.h / 2, x = b.x + 7, statusEnd = x;
 	for (int i = 0; i < 3; ++i) {
-		SDL_Rect c = bar_cell_g(i);
-		cv_label(c.x + c.w / 2, c.y + c.h / 2, true, buf[i], G_TEXT, c.w - 2);
+		int w = cv_label_w(buf[i]);
+		cv_label(x + w / 2, cy, true, buf[i], G_TEXT, 0);
+		statusEnd = x + w;
+		x += w + 12;
 	}
 	if (ctlProf) ctl_draw();
 	else if (sunHere) sun_draw();
@@ -2509,11 +2523,12 @@ static void draw_bar(void) {
 	SDL_Rect pin = bar_pin_g();
 	cv_key(pin, cfg->barPinned ? KEY_SEL : KEY_PLAIN);
 	cv_icon(icon_pin, pin.x + pin.w / 2, pin.y + pin.h / 2, cfg->barPinned ? G_LIT : G_DIS);
-	/* messages (the OSD's, while the bar covers where it's drawn) */
+	/* messages (the OSD's, while the bar covers where it's drawn): in the status row, right of the
+	 * battery, the highlight's gold */
 	const char* msg = ui_osd_text();
 	if (msg) {
-		SDL_Rect last = bar_button_g(0);
-		cv_message((SDL_Rect) { b.x + 4, last.y + last.h + 2, b.w - 8, BAR_MSG_H - 3 }, msg, G_TEXT);
+		int mx = statusEnd + 8, mw = pin.x - 6 - mx;
+		if (mw > 20) cv_message((SDL_Rect) { mx, row.y, mw, row.h }, msg, (SDL_Color) { 232, 200, 120, 255 });
 	}
 	/* up to the screen: one texture per view, made again for a new renderer; drawn in the picture's place, nearest */
 	for (int v = 0; v < nViews; ++v) {

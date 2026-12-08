@@ -1578,6 +1578,7 @@ bool ui_events(void) {
 		case SDL_RENDER_TARGETS_RESET:
 			fprintf(stderr, "the renderer was reset (%s)\n", ev.type == SDL_RENDER_DEVICE_RESET ? "device" : "targets");
 			renderReset = true;
+			if (ev.type == SDL_RENDER_DEVICE_RESET) ui_backdrop_drop(); /* (the dots' textures went with it) */
 			break;
 		case SDL_APP_DIDENTERFOREGROUND:
 			trace("sdl: did enter foreground");

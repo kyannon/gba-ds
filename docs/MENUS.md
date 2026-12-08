@@ -160,6 +160,18 @@ Close game (the last only when the game list started it). Hardcore has no
 place yet (it is hidden until RetroAchievements approves: GEN-16).
 
 Each button has a pixel-art icon like the quick bar's (game.c `qpi_*`).
+
+**The quick bar** (game.c `draw_bar`, board 24) stays at the GBA's 240x160 in the
+pixel font, scaled up with the second screen's picture: a dark panel in both
+themes (a deep tint of the menu colour, the selection ring's colour round it),
+the status row (time, FPS and battery from the left, a message in gold on the
+right, the pin) over the five keys. It stands `BAR_MSG_H` above the picture's
+bottom, where its message line was, so the keys are where they were (the
+regression cases' taps). **Backgrounds**: `ui_backdrop()` (ui.c), the theme's
+colour with a fine pattern of dots; the light theme's backgrounds and bars are
+light, and text on a light fill is drawn in ink. The selected key is the other
+theme's key: light grey on the dark theme, the menu colour (a little lighter)
+on the light one.
 Save state and Load state open the **save-state grid** (`st_*`): slots 0 to 9,
 each with its picture (`<state>.png`, written beside every slot saved, as
 RetroArch's shared states always had), when it was saved and, shared with
