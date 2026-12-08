@@ -1957,6 +1957,13 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 /* ------------------------------------------------------------ settings */
 
 static char settingsMsg[320];
+
+/* HOME held as the list opened (the close-game hotkey, HOME + B): letting go of it isn't a press
+ * here, or it would quit GBA DS (or back out of a screen) the moment a game closed. */
+static bool homeCarried;
+static bool home_released(void) {
+	return btn_released(B_HOME) && !homeCarried;
+}
 static bool updatesOpen;   /* the Updates panel (Linux), over Settings or the game list */
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
@@ -2603,7 +2610,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 	const Setting* rows[20];
 	const char* ids[20];
 	int n = setPage >= 0 && setPage < SP_SYSTEM ? page_settings(setPage, rows, ids) : 0;
-	bool back = btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME);
+	bool back = btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released();
 	if (setPage == SP_HOME) {
 		if (btn_pressed(B_DOWN)) setSel = (setSel + 2) % 8;
 		if (btn_pressed(B_UP)) setSel = (setSel + 6) % 8;
@@ -3206,7 +3213,7 @@ static bool folders_input(Config* cfg, int ls) {
 	if (btn_pressed(B_DOWN)) foldersSel = (foldersSel + 1) % nb;
 	if (btn_pressed(B_UP)) foldersSel = (foldersSel + nb - 1) % nb;
 	if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[foldersSel];
-	if (btn_pressed(B_B) || btn_released(B_HOME)) act = FB_BACK;
+	if (btn_pressed(B_B) || home_released()) act = FB_BACK;
 	Pointer p;
 	while (ui_next_pointer(&p)) {
 		if (p.screen != ls || p.kind != 1) continue;
@@ -3485,7 +3492,7 @@ static bool updates_input(int ls) {
 		if (btn_pressed(B_UP)) updatesSel = (updatesSel + nb - 1) % nb;
 		if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[updatesSel];
 	}
-	if (btn_pressed(B_B) || btn_released(B_HOME)) {
+	if (btn_pressed(B_B) || home_released()) {
 		act = u.state == UPD_DOWNLOADING ? UB_CANCEL : u.state == UPD_AVAILABLE ? UB_LATER
 		    : u.state == UPD_INSTALLING ? -1
 #ifndef __ANDROID__
@@ -3994,6 +4001,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	ui_file_crc_async(true); /* (no whole-ROM reads while the list draws) */
 	bool firstListFrame = true;
 	double tWaitLogo = 0;
+	homeCarried = btnNow[B_HOME];
 	while (!quit && chosen < 0) {
 #ifdef __wasi__
 		if (listFrames++) logo_step(); /* (the web build: a logo a frame, from the list's second) */
@@ -4027,6 +4035,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		ui_tick();
 		ui_read_buttons();
+		if (btn_pressed(B_HOME)) homeCarried = false;
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */
 		{
 			/* GEN-19: on one display, Settings and its screens (and the update
@@ -4077,7 +4086,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			Pointer p;
 			while (ui_next_pointer(&p)) {
 			}
-			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false);
+			if (btn_pressed(B_B) || home_released()) waiting = -1, logo_pause(false);
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
@@ -4195,7 +4204,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (settingsSel < nRows) settings_activate(cfg, settingsSel);
 				else setPage = SP_HOME, setSel = SP_SYSTEM;
 			}
-			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) setPage = SP_HOME, setSel = SP_SYSTEM;
+			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) setPage = SP_HOME, setSel = SP_SYSTEM;
 			Pointer p;
 			while (ui_next_pointer(&p)) {
 				if (p.screen != ls || p.kind != 1) continue;
@@ -4267,7 +4276,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (!barFocus && (btn_pressed(B_A) || btn_pressed(B_START))) chosen = sel;
 		}
-		if (btn_pressed(B_B) || btn_released(B_HOME)) quit = true;
+		if (btn_pressed(B_B) || home_released()) quit = true;
 
 		Pointer p;
 		while (ui_next_pointer(&p)) {
