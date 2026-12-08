@@ -154,7 +154,8 @@ came out a shade apart from one CPU or Mesa to another, so goldens
 approved on a session's container failed on GitHub's runners, which
 have no OpenGL (71 cases, Nov 11, 2026). That switch makes map captures and logo extraction run
 inline at the frame they're asked for instead of on background threads, so
-every run of a case gives exactly the same pictures. The app also runs
+every run of a case gives exactly the same pictures. Menus' slides (issue #112) run on real
+time, so regress.py turns them off (`GBADS_NO_SLIDE=1`). The app also runs
 as fast as it can (`GBADS_NOPACE=1`) and draws only the frames that need
 it (`GBADS_DRAW_SHOTS_ONLY=1`: a screenshot's, and those within 30 frames
 of a tap, swipe, state load or joystick line): the game, map and HUD

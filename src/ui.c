@@ -1345,7 +1345,13 @@ static void queue_pointer(int kind, int view, float px, float py, bool normalize
 	}
 }
 
+static bool slide_running(void);
 bool ui_next_pointer(Pointer* p) {
+	if (slide_running()) {
+		/* (a screen still coming in: no touch reaches it before it's there; issue #112) */
+		pqHead = pqTail;
+		return false;
+	}
 	if (pqHead == pqTail) return false;
 	*p = pq[pqHead];
 	pqHead = (pqHead + 1) % PQ;
@@ -4695,4 +4701,54 @@ bool ui_confirm_quit(void (*under)(void*), void* arg) {
 	while (ui_next_pointer(&p)) {}
 	fprintf(stderr, "quit GBA DS: %s\n", answer ? "yes" : "no");
 	return answer;
+}
+
+/* ---------------------------------------------------------- transitions (issue #112)
+ * A layer slides up over the screen it opens from, back down as it closes; Settings' tabs slide
+ * sideways. The caller draws what's underneath, then the layer through ui_slide's offset. Touches
+ * are thrown away while one runs, and the taps waiting when it starts with them. */
+#define SLIDE_MS 180
+static int slideKind[2];
+static Uint32 slideT0[2];
+static bool slide_running(void) {
+	for (int s = 0; s < 2; ++s)
+		if (slideKind[s] && SDL_GetTicks() - slideT0[s] < SLIDE_MS) return true;
+	return false;
+}
+void ui_transition(int screen, int kind) {
+	if (screen < 0 || screen > 1 || screen >= nScreens) return;
+	if (views[screens[screen].view].retained || getenv("GBADS_NO_SLIDE")) return; /* (drawn from recorded ops: no viewport) */
+	slideKind[screen] = kind;
+	slideT0[screen] = SDL_GetTicks();
+	pqHead = pqTail; /* (taps made before: dropped) */
+}
+int ui_slide_kind(int screen) {
+	return screen >= 0 && screen < 2 && slideKind[screen] && SDL_GetTicks() - slideT0[screen] < SLIDE_MS ? slideKind[screen] : 0;
+}
+/* how far along: 0 just started, 1 done (eased out) */
+float ui_slide_t(int screen) {
+	if (!ui_slide_kind(screen)) return 1.0f;
+	float t = (float) (SDL_GetTicks() - slideT0[screen]) / SLIDE_MS;
+	t = 1.0f - t;
+	return 1.0f - t * t * t;
+}
+/* what's drawn on screen from now on moved by dx, dy and cut to clipLocal (NULL: the screen); 0, 0 and
+ * NULL back to normal */
+void ui_slide(int screen, int dx, int dy, const SDL_Rect* clipLocal) {
+	Screen* s = &screens[screen];
+	if (views[s->view].retained) return;
+	SDL_Renderer* ren = views[s->view].ren;
+	if (!dx && !dy && !clipLocal) {
+		SDL_RenderSetViewport(ren, NULL);
+		SDL_RenderSetClipRect(ren, NULL);
+		return;
+	}
+	int vw, vh;
+	SDL_RenderGetLogicalSize(ren, &vw, &vh);
+	if (!vw) SDL_GetRendererOutputSize(ren, &vw, &vh);
+	SDL_Rect vp = { dx, dy, vw, vh };
+	SDL_RenderSetViewport(ren, &vp);
+	SDL_Rect c = clipLocal ? *clipLocal : (SDL_Rect) { 0, 0, s->rect.w, s->rect.h };
+	c.x += s->rect.x - dx, c.y += s->rect.y - dy;
+	SDL_RenderSetClipRect(ren, &c);
 }

@@ -211,6 +211,26 @@ Y did before) and Reset this game's settings (chosen twice) finish the page. The
 hints read A Play, Y Game options, B Quit, and the sort bar shows how many
 games are listed in place of the old "Y: favorite" hint.
 
+**Transitions** (ui.c `ui_transition` / `ui_slide`, 180 ms, eased out): a layer
+slides up over the screen it opens from and down as it goes (the pause menu over
+the game, Settings over the list or the pause menu, Game options over the list,
+the state grids over the quick panel or Game options); a child page slides up
+over its parent and down back to it; tabs slide sideways, the new one from the
+side L1 / R1 went (a tapped tab: from its side). The heading and help bar stay
+put for tabs. Taps are dropped while a slide runs (`ui_next_pointer`), and taps
+made before it starts are dropped too, so nothing on the coming screen can be
+touched before it's there; buttons still work. The other screens never move (the
+pause menu's dimming, "Paused" and the clock: game.c `menu_unslid`). Retained
+views (a leased panel) don't slide; `GBADS_NO_SLIDE=1` turns them off
+(regress.py sets it so pictures don't depend on timing). One display: Game
+options doesn't slide over the list (its face isn't up there).
+
+**Quitting** asks first (`ui_confirm_quit`: "Quit GBA DS?", Cancel / Quit GBA
+DS, Cancel chosen): B or HOME on the game list, Close GBA DS in the pause menu and
+on the quick bar, the quit hotkey, and HOME + B when the game wasn't started from
+the list. "Close <game>?" in the quick panel reads Keep playing, Close game,
+Close GBA DS.
+
 ## What each issue becomes
 
 - **#53** the per-game file and the A / Y scope, above. Screen layout (scale,

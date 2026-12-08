@@ -3604,7 +3604,49 @@ static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
 		ui_font_text_as_is(scr, TF_BOLD, b.x + (int) (18 * u), y0 + i * step, fit_cap(TF_BOLD, lc, lwid, lines[i]), lines[i], optAnyState ? C_TEXT : C_DIM, -1);
 }
 
+static int slideGroup = -1, slideSel, slideTop, slideDir;
+static bool slideBack;   /* the next set_group goes back (slides down) */
+static bool slideNone;   /* the next set_group doesn't slide (Settings opening: the layer slides) */
+static bool pageSlide;   /* the slide running on the screen is a page's, not the layer's */
+static void set_draw_page(const Config* cfg, int scr);
+/* Settings, with a page sliding in (issue #112): up over the one it opened from, down off the one it
+ * goes back to, tabs sideways under the tabs (the heading and help bar stay) */
 static void set_draw(const Config* cfg, int scr) {
+	int k = pageSlide ? ui_slide_kind(scr) : 0;
+	if (!k || slideGroup < 0) {
+		set_draw_page(cfg, scr);
+		return;
+	}
+	float t = ui_slide_t(scr);
+	int g0 = setGroup, s0 = setSel, t0 = setTop;
+	SDL_Rect r = screens[scr].rect;
+	#define AS_SLIDE_FROM() (setGroup = slideGroup, setSel = slideSel, setTop = slideTop)
+	#define AS_NOW() (setGroup = g0, setSel = s0, setTop = t0)
+	if (k == UI_SLIDE_UP) {
+		AS_SLIDE_FROM(), set_draw_page(cfg, scr), AS_NOW();
+		ui_slide(scr, 0, (int) ((1.0f - t) * r.h), NULL);
+		set_draw_page(cfg, scr);
+	} else if (k == UI_SLIDE_DOWN) {
+		set_draw_page(cfg, scr);
+		ui_slide(scr, 0, (int) (t * r.h), NULL);
+		AS_SLIDE_FROM(), set_draw_page(cfg, scr), AS_NOW();
+	} else {
+		set_draw_page(cfg, scr);
+		SetGeom g = set_geom(scr);
+		SDL_Rect list = { 0, g.listY, r.w, g.listH };
+		int dir = k == UI_SLIDE_LEFT ? 1 : -1;
+		ui_slide(scr, 0, 0, &list);
+		ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
+		ui_slide(scr, (int) (-dir * t * r.w), 0, &list);
+		AS_SLIDE_FROM(), set_draw_page(cfg, scr), AS_NOW();
+		ui_slide(scr, (int) (dir * (1.0f - t) * r.w), 0, &list);
+		set_draw_page(cfg, scr);
+	}
+	#undef AS_SLIDE_FROM
+	#undef AS_NOW
+	ui_slide(scr, 0, 0, NULL);
+}
+static void set_draw_page(const Config* cfg, int scr) {
 	SetGeom g = set_geom(scr);
 	float u = g.u;
 	SetItem* items = setItemsBuf; /* (a page of cheats can have thousands of rows) */
@@ -3889,14 +3931,36 @@ static void set_open(Config* cfg) {
 	settingsMsg[0] = 0;
 }
 
+/* the page a slide comes from (issue #112): set_draw draws it under (up), over (down) or beside
+ * (tabs) the new one while ui_slide_kind runs */
 static void set_group(Config* cfg, int g) {
+	if (!slideNone && setGroup != g) {
+		slideGroup = setGroup, slideSel = setSel, slideTop = setTop;
+		int kind = UI_SLIDE_UP;
+		if (slideBack) kind = UI_SLIDE_DOWN;
+		else if (setGroup < GR_COUNT && g < GR_COUNT) {
+			/* tabs: the new one comes from the side it is on (or the way L1 / R1 went) */
+			int dir = slideDir ? slideDir : g > setGroup ? 1 : -1;
+			kind = dir > 0 ? UI_SLIDE_LEFT : UI_SLIDE_RIGHT;
+		}
+		ui_transition(ui_touch_screen(), kind);
+		pageSlide = true;
+	}
+	slideBack = slideNone = false, slideDir = 0;
 	setGroup = g, setSel = 0, setTop = 0, confirmRow = -1, settingsMsg[0] = 0;
 	if (g == GR_SYSTEM || g == GR_SAVES) settings_rows(cfg);
 }
 
 /* B (or a touch on Back / the page's name) on a page opened from a row: back to
  * its tab, that row selected again; false on a tab (Settings closes) */
+static bool set_back_(Config* cfg);
 static bool set_back(Config* cfg) {
+	slideBack = true;
+	bool r = set_back_(cfg);
+	slideBack = false;
+	return r;
+}
+static bool set_back_(Config* cfg) {
 	if (setGroup == GR_PATCHES || setGroup == GR_CHEATS) {
 		/* back to Game options, on the row that opened the page (Resume again: the patches
 		 * on can change which save states the game uses) */
@@ -4074,6 +4138,7 @@ static bool set_input(Config* cfg, int ls) {
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) return set_back(cfg);
 	if ((btn_pressed(B_R) || btn_pressed(B_L)) && !opt_page(setGroup)) {
 		int cur = SDL_max(0, gr_parent(setGroup));
+		slideDir = btn_pressed(B_R) ? 1 : -1;
 		set_group(cfg, setGroup == GR_CHANGES ? (btn_pressed(B_R) ? 0 : tab_count() - 1) : (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
 		return true;
 	}
@@ -4187,13 +4252,33 @@ static bool set_input(Config* cfg, int ls) {
 	return true;
 }
 
+/* Settings as a layer (issue #112): slides up over the screen it opens from, down as it closes */
+static void layer_slide(int s, int kind) {
+	pageSlide = false;
+	ui_transition(s, kind);
+}
+static void set_draw_layer(const Config* cfg, int ls) {
+	int k = pageSlide ? 0 : ui_slide_kind(ls);
+	if (k != UI_SLIDE_UP && k != UI_SLIDE_DOWN) {
+		set_draw(cfg, ls);
+		return;
+	}
+	float t = ui_slide_t(ls);
+	int h = screens[ls].rect.h;
+	ui_slide(ls, 0, k == UI_SLIDE_UP ? (int) ((1.0f - t) * h) : (int) (t * h), NULL);
+	set_draw(cfg, ls);
+	ui_slide(ls, 0, 0, NULL);
+}
+
 void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	setHost = host;
 	setDrawer = false;
 	pressRow = -1;
 	set_open(cfg);
 	setCloseReq = resetArmed = false;
+	slideNone = true;
 	set_group(cfg, tab == -2 ? GR_OPTIONS : tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
+	if (host->under) layer_slide(ui_touch_screen(), UI_SLIDE_UP);
 	bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
 	load_brand();
 	/* the press that opened it doesn't count here */
@@ -4205,10 +4290,24 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 		int ls = ui_touch_screen();
 		if (!set_input(cfg, ls)) break;
 		ui_clear();
-		host->backdrop(cfg);
-		set_draw(cfg, ls);
+		if (!pageSlide && ui_slide_kind(ls) && host->under) host->under();
+		else host->backdrop(cfg);
+		set_draw_layer(cfg, ls);
 		ui_present();
 		SDL_Delay(15);
+	}
+	if (host->under && !(optSel >= 0 && optChoice != OPT_NONE)) {
+		/* closing: Settings slides down off what it was over (not when a game starts from Game options) */
+		int ls = ui_touch_screen();
+		layer_slide(ls, UI_SLIDE_DOWN);
+		while (ui_slide_kind(ls) && ui_events()) {
+			ui_tick();
+			ui_clear();
+			host->under();
+			set_draw_layer(cfg, ls);
+			ui_present();
+			SDL_Delay(15);
+		}
 	}
 	if (!hadBrand) free_brand();
 	setHost = NULL;
@@ -4366,6 +4465,12 @@ static void lh_applied(const char* key) {
 	snprintf(optLib->bezelInner, sizeof(optLib->bezelInner), "%s", optCfg.bezelInner);
 	snprintf(optLib->bezelOuter, sizeof(optLib->bezelOuter), "%s", optCfg.bezelOuter);
 	snprintf(optLib->logoFolder, sizeof(optLib->logoFolder), "%s", optCfg.logoFolder);
+}
+static int optListScroll; /* the game list's scroll, to draw it under Game options as they slide */
+static void draw_list(Config* cfg, int scr, int sel, int scroll);
+static void lh_under(void) {
+	draw_list(optLib, ui_touch_screen(), optSel, optListScroll);
+	if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
 }
 static void lh_backdrop(void* arg) {
 	(void) arg;
@@ -4636,6 +4741,7 @@ static bool opt_states_run(Config* cfg) {
 	bool picked = false;
 	ui_read_buttons();
 	ui_read_buttons();
+	layer_slide(ui_touch_screen(), UI_SLIDE_UP); /* (up over Game options, down as it goes back: issue #112) */
 	while (ui_events()) {
 		ui_tick();
 		ui_read_buttons();
@@ -4679,10 +4785,30 @@ static bool opt_states_run(Config* cfg) {
 			fprintf(stderr, "game options: load %s\n", optResumePath);
 			break;
 		}
-		if (back) break;
+		if (back) {
+			layer_slide(ls, UI_SLIDE_DOWN);
+			while (ui_slide_kind(ls) && ui_events()) {
+				ui_tick();
+				ui_clear();
+				if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+				set_draw(cfg, ls);
+				ui_slide(ls, 0, (int) (ui_slide_t(ls) * screens[ls].rect.h), NULL);
+				ls_draw(ls, sel, tex, tw, th);
+				ui_slide(ls, 0, 0, NULL);
+				ui_present();
+				SDL_Delay(15);
+			}
+			break;
+		}
 		ui_clear();
 		if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+		int k = ui_slide_kind(ls);
+		if (k == UI_SLIDE_UP) {
+			set_draw(cfg, ls);
+			ui_slide(ls, 0, (int) ((1.0f - ui_slide_t(ls)) * screens[ls].rect.h), NULL);
+		}
 		ls_draw(ls, sel, tex, tw, th);
+		ui_slide(ls, 0, 0, NULL);
 		ui_present();
 		SDL_Delay(15);
 	}
@@ -4775,7 +4901,8 @@ static int game_options_run(Config* cfg, int* sel) {
 	static SettingsHost host;
 	host = (SettingsHost) { .game = optName, .layer = lh_layer, .value_at = lh_value_at, .change = lh_change, .keep = lh_keep,
 		                    .disabled = lh_disabled, .shown = lh_shown, .applied = lh_applied, .backdrop = lh_backdrop,
-		                    .drop = lh_drop, .extra = lh_extra, .action = lh_action };
+		                    .drop = lh_drop, .extra = lh_extra, .action = lh_action,
+		                    .under = nScreens > 1 ? lh_under : NULL }; /* (one display: the list's face isn't up) */
 	fprintf(stderr, "game options: %s (%s)\n", optName, g->path);
 	ui_face(UI_FACE_MENU); /* (GEN-19: on one display, the whole of it, as Settings) */
 	settings_in_game(&optCfg, &host, -2);
@@ -5473,7 +5600,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	logo_pause(false); /* (back from a game: the rest of the logos) */
 	bool quit = false;
 	int repeat = 0;
-	bool settingsOpen = false;
+	bool settingsOpen = false, setClosing = false;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
 	update_auto_check(); /* once a day, in the background */
@@ -5648,6 +5775,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (!set_input(cfg, ls)) {
 				settingsOpen = false;
+				setClosing = true;
+				layer_slide(ls, UI_SLIDE_DOWN);
 				if (setRescan) {
 					setRescan = false;
 					free_thumbs();
@@ -5661,11 +5790,24 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			if (settingsOpen) set_draw(cfg, ls);
+			if (settingsOpen) set_draw_layer(cfg, ls);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			ui_present();
 			SDL_Delay(15);
 			continue;
+		}
+		if (setClosing) {
+			/* Settings sliding down off the list (its input waits) */
+			if (!ui_slide_kind(ls)) setClosing = false;
+			else {
+				ui_clear();
+				draw_list(cfg, ls, sel, scroll);
+				set_draw_layer(cfg, ls);
+				if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+				ui_present();
+				SDL_Delay(15);
+				continue;
+			}
 		}
 		if (btn_pressed(B_X)) {
 			toggle_view(cfg);
@@ -5675,6 +5817,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (btn_pressed(B_SELECT)) {
 			settingsOpen = true;
 			set_open(cfg);
+			layer_slide(ls, UI_SLIDE_UP);
 			continue;
 		}
 
@@ -5687,7 +5830,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		} else if (nGames) {
 			if (btn_pressed(B_Y) && sel >= 0) {
 				/* Y: Game options (issue #112): resume or restart, its own settings, patches, cheats, favorite */
-				if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
+				optListScroll = scroll;
+			if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
 				ls = ui_touch_screen();
 				scroll = keep_visible(ls, sel, scroll);
 			}
@@ -5742,6 +5886,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (SDL_PointInRect(&pt, &sb)) {
 					settingsOpen = true;
 					set_open(cfg);
+					layer_slide(ls, UI_SLIDE_UP);
 					pressed = false;
 					break;
 				}
@@ -5798,6 +5943,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			pressed = false;
 			sel = pressGame;
 			pressGame = -1;
+			optListScroll = scroll;
 			if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
 			ls = ui_touch_screen();
 			scroll = keep_visible(ls, sel, scroll);

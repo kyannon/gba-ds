@@ -74,7 +74,7 @@ Tap the touchscreen, or press **HOME** (Android: **SELECT + START** together, or
 - **Save State 0** / **Load State 0**, side by side (LEFT / RIGHT moves between them): into and from the slot picked below them, whose number they show (Load is greyed out while that slot is empty).
 - **‹ Slot 0 ›** to **‹ Slot 9 ›**: ten save slots per game, each showing when it was saved (or Empty). LEFT / RIGHT on it, or a tap on its left or right end, picks another. The menu opens on the slot you saved to last.
 - A state also keeps what the second screen was showing (a map, a status screen, Sonic Advance's zone card), so loading it brings that back at once; states saved before v1.4.4 load as before, and the second screen catches up with its next capture.
-- **Close Game** (back to the game list) and **Close GBA DS**: both ask first, like Restart Game, and save a resume point before closing (while Save on Quit is on). Moving to another button calls the question off.
+- **Close Game** (back to the game list) and **Close GBA DS**: both ask first, like Restart Game, and save a resume point before closing (while Save on Quit is on). Moving to another button calls the question off. Anything that would close GBA DS itself (**Close GBA DS** here or on the quick bar, B on the game list, the quit hotkey) asks **Quit GBA DS?** first, with **Cancel** already chosen.
 
 **Display** (remembered for next time)
 - **Scale**: Pixel Perfect (sharp, whole-number scale with a small border), Full Width (fills the width, keeps the shape, stays sharp), Zoom (fills the height, cutting off the left and right edges), Stretch (fills the whole screen) or Edge stretch (fills the whole screen too, but stretches the edges more than the middle, so what you look at keeps closer to its shape).
@@ -108,7 +108,7 @@ Swipe up from the bottom edge of the touchscreen for the quick bar, or press **L
 - **Save State** (floppy disk) and **Load State** (folder): the quick state, a slot of its own, apart from the pause menu's ten (Load is greyed out until you've saved one). HOME + R1 / L1 save and load it too.
 - **Settings** (gear): the pause menu.
 - **Bug Report** (bug): see below.
-- **Close GBA DS** (walking out of a door): tap it twice; your resume point is saved as usual.
+- **Close GBA DS** (walking out of a door): asks **Quit GBA DS?** first; your resume point is saved as usual.
 
 When a game starts, a hint at the bottom of the touchscreen says **Swipe up for quick menu**; it slides away after 3 seconds, or as soon as you touch the screen (`quick_bar_hint = 0` in `gba-ds.cfg` turns it off; with the bar pinned it isn't shown).
 

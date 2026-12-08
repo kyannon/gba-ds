@@ -857,6 +857,9 @@ static bool item_enabled(int item) {
  * back to the menu. Touch: tap a cheat to toggle it, drag to scroll. */
 static bool cheatsOpen;
 static bool stOpen; /* the save-state grid (the quick panel's Save / Load state) */
+static bool menuSlide; /* the slide running is the whole menu's (not a page's in it) */
+static int stSlide;    /* the grid sliding: 1 up over the quick panel, -1 down off it */
+static void st_free(void);
 /* the quick panel's rows (QP_*: its own section, below) */
 enum { QP_HEAD, QP_RESUME, QP_STATES, QP_SWITCHES, QP_ACTIONS, QP_FOOT, QP_ROWS };
 static const int qpCols[QP_ROWS] = { 1, 1, 2, 5, 5, 3 };
@@ -1719,9 +1722,25 @@ static int battery_percent(void) {
 	return pct;
 }
 
+/* the pause menu sliding in or out (issue #112): only the touch screen moves; what draw_menu puts on
+ * the other screens (the dimming, "Paused", the clock) stays where it is, one window or two */
+static int menuSlideDy;
+static void menu_unslid(bool on) {
+	if (!menuSlideDy) return;
+	int ts = ui_touch_screen();
+	if (on) ui_slide(ts, 0, 0, NULL);
+	else ui_slide(ts, 0, menuSlideDy, NULL);
+}
+
 /* "Paused" in the middle of the other screen, on a key; with Show ROM Path on, the game's file at its
  * bottom as on the game list (GEN-21) */
+static void draw_paused_label_(int o);
 static void draw_paused_label(int o) {
+	menu_unslid(true);
+	draw_paused_label_(o);
+	menu_unslid(false);
+}
+static void draw_paused_label_(int o) {
 	library_rom_path_band(cfg, o, romPath);
 	float px = ui_px(o) + 1;
 	int cap = px * 7 * 34 / 35, tw = ui_font_width(TF_BOLD, cap, "Paused"), padX = px * 10, h = cap * 2 + px * 8;
@@ -3503,8 +3522,12 @@ static void draw_menu(void) {
 	int scr = ui_touch_screen();
 	/* (Overlays: the other screens undimmed, to show the bezel as it is) */
 	bool preview = ovlOpen || pickWhich >= 0 || hexOpen;
-	for (int s = 0; s < nScreens; ++s) if (!preview || s == scr) ui_dim(s, 170);
+	menu_unslid(true);
+	for (int s = 0; s < nScreens; ++s)
+		if (s != scr && !preview) ui_dim(s, 170);
 	draw_battery();
+	menu_unslid(false);
+	ui_dim(scr, 170);
 	float px = ui_px(scr);
 	int cap = px * 11 / 2;   /* Futura capital height */
 	int rad = px * 3;        /* box corner radius */
@@ -3558,8 +3581,20 @@ static void draw_menu(void) {
 		}
 		return;
 	}
-	if (stOpen) {
-		st_draw(scr);
+	int stk = stSlide && !menuSlide ? ui_slide_kind(scr) : 0;
+	if (stSlide < 0 && !stk) st_free(), stSlide = 0;
+	if (stSlide > 0 && !stk) stSlide = 0;
+	if (stOpen || (stSlide < 0 && curPage == PG_GAME)) {
+		if (stk) {
+			/* the grid sliding up over the quick panel, or down off it */
+			float t = ui_slide_t(scr);
+			int h = screens[scr].rect.h, dy = stk == UI_SLIDE_UP ? (int) ((1.0f - t) * h) : (int) (t * h);
+			qp_draw(scr);
+			ui_slide(scr, 0, menuSlideDy + dy, NULL);
+			st_draw(scr);
+			if (menuSlideDy) ui_slide(scr, 0, menuSlideDy, NULL);
+			else ui_slide(scr, 0, 0, NULL);
+		} else st_draw(scr);
 		if (nScreens > 1) draw_paused_label(ui_other_screen());
 		return;
 	}
@@ -5654,6 +5689,22 @@ static SDL_Rect ach_area(int scr) {
 	return (SDL_Rect) { px * 4, px * 25, r.w - px * 8, r.h - px * 27 };
 }
 
+/* the pause menu, sliding up while it opens (or down while it closes, drawn over the game running) */
+static void draw_menu_slid(void) {
+	int ts = ui_touch_screen(), k = menuSlide ? ui_slide_kind(ts) : 0;
+	if (k != UI_SLIDE_UP && k != UI_SLIDE_DOWN) {
+		if (menuOpen) draw_menu();
+		return;
+	}
+	float t = ui_slide_t(ts);
+	int h = screens[ts].rect.h, dy = k == UI_SLIDE_UP ? (int) ((1.0f - t) * h) : (int) (t * h);
+	ui_slide(ts, 0, dy, NULL);
+	menuSlideDy = dy;
+	draw_menu();
+	menuSlideDy = 0;
+	ui_slide(ts, 0, 0, NULL);
+}
+
 static void open_menu(void) {
 	qpRow = QP_RESUME, qpCol = 0, qpAsk = false, qpArmed = false, qpPressRow = -1;
 	bar_close();
@@ -5939,6 +5990,13 @@ static void sh_backdrop(void* arg) {
 	for (int s = 0; s < nScreens; ++s)
 		if (s != ui_touch_screen()) ui_dim(s, 170);
 }
+/* behind Settings while it slides in and out: the pause menu over the game, the rest dimmed */
+static void sh_under(void) {
+	game_under(NULL);
+	if (!menuOpen) /* (the menu dims them itself) */
+		for (int s = 0; s < nScreens; ++s)
+			if (s != ui_touch_screen()) ui_dim(s, 170);
+}
 static bool activate(int item, enum GameExit* exitTo);
 static void sh_drop(const char* key) {
 	row_reset(key);
@@ -5964,7 +6022,7 @@ static void settings_open_in_game(int tab) {
 	static SettingsHost host;
 	host = (SettingsHost) { .game = gp.base[0] ? gp.base : "this game", .layer = sh_layer, .value_at = sh_value_at, .change = sh_change,
 		                    .keep = sh_keep, .disabled = sh_disabled, .shown = sh_shown, .applied = sh_applied, .backdrop = sh_backdrop,
-		                    .drop = sh_drop, .extra = sh_extra, .action = sh_action };
+		                    .drop = sh_drop, .extra = sh_extra, .action = sh_action, .under = sh_under };
 	game_keys_reload();
 	prefs_keys_reload();
 	settings_in_game(cfg, &host, tab);
@@ -6540,7 +6598,15 @@ static void st_thumbs(void) {
 		if (file_exists(gp.slot[i]) && file_exists(png)) ui_load_image(png, stTex[i], &stW[i], &stH[i], true);
 	}
 }
+static void st_free(void) {
+	for (int i = 0; i < 10; ++i) ui_free_image(stTex[i]);
+}
 static void st_open(int mode) {
+	if (stSlide < 0) st_free(); /* (the last one still sliding off) */
+	if (menuOpen) {
+		ui_transition(ui_touch_screen(), UI_SLIDE_UP);
+		menuSlide = false, stSlide = 1;
+	}
 	stOpen = true;
 	stMode = mode;
 	stSel = mode ? ST_LOAD : ST_SAVE;
@@ -6551,7 +6617,13 @@ static void st_open(int mode) {
 static void st_close(void) {
 	if (!stOpen) return;
 	stOpen = false;
-	for (int i = 0; i < 10; ++i) ui_free_image(stTex[i]);
+	if (menuOpen && stSlide >= 0) {
+		/* (slides down off the quick panel; its pictures go once it's off) */
+		ui_transition(ui_touch_screen(), UI_SLIDE_DOWN);
+		menuSlide = false, stSlide = -1;
+		return;
+	}
+	st_free();
 }
 /* "Today 8:02 PM", "Yesterday", "Nov 21", or Empty */
 static void st_date(int i, char* out, size_t n) {
@@ -8373,6 +8445,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			library_language_ask(cfg);
 			suppress_held();
 		}
+		if (menuOpen != wasMenu) {
+			ui_transition(ui_touch_screen(), menuOpen ? UI_SLIDE_UP : UI_SLIDE_DOWN); /* (the menu slides up over the game, down as it goes: issue #112) */
+			if (stSlide < 0) st_free();
+			menuSlide = true, stSlide = 0;
+		}
 		wasMenu = menuOpen;
 		menu_layout_sync();
 
@@ -8380,7 +8457,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ra_idle();
 			ui_clear();
 			draw_game();
-			draw_menu();
+			draw_menu_slid();
 			ui_present();
 			SDL_Delay(16);
 			next = SDL_GetPerformanceCounter() / freq;
@@ -8631,6 +8708,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			draw_hint(); /* (under the bar, as it comes up) */
 			draw_bar();
 			draw_toggle_btn();
+			if (ui_slide_kind(ui_touch_screen()) == UI_SLIDE_DOWN) draw_menu_slid(); /* (the menu going) */
 			/* (the keeper: the game and its sound go on if this is held up; not
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();

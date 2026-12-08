@@ -30,7 +30,9 @@ typedef struct {
 	void (*backdrop)(void* arg);                     /* the other screens: the game, dimmed */
 	void (*drop)(const char* key);                   /* this game's own value goes (all games' again) */
 	bool (*extra)(const char* id, char* out, size_t n); /* "@patches", "@cheats": what this game has on, or false for none */
-	void (*action)(const char* id);                  /* "@patches", "@cheats": open their screen (Settings closes first) */
+	void (*action)(const char* id);
+	/* (optional) everything behind Settings, on every screen: drawn while it slides in and out (issue #112) */
+	void (*under)(void);                  /* "@patches", "@cheats": open their screen (Settings closes first) */
 } SettingsHost;
 void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0 Display, 1 Layout, 2 Controls, 3 Play; -1 this game's changes */
 bool library_language_ask_built(void);
