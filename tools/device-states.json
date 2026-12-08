@@ -1693,6 +1693,25 @@
     "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."]
    }
   },
+  "max-payne": {
+   "Max Payne (USA)": {
+    "1": ["us-play.ss", "Fugitive, Part 1, the M9: the HUD twice as big along the bottom of the second screen (figure and hourglass at the left, ammo and M9 at the right), MAX PAYNE half size in the middle near the top; no HUD on the game screen (MP-3, MP-4, MP-6)."],
+    "2": ["us-widest.ss", "Every weapon, Dual Ingram 255 / 300, nine painkillers: the widest HUD; the two groups apart, nothing overlapping or left on the game screen (MP-3)."],
+    "3": ["us-painkillers.ss", "Nine painkillers, the M9. Hold L: the weapon wheel stays on the game screen, the HUD stays on the second (MP-3, MP-6)."],
+    "4": ["us-melee.ss", "The Lead Pipe: its name alone at the bottom right, no ammo line (MP-3)."],
+    "5": ["us-message.ss", "A message box up at the top: it stays on the game screen, the HUD on the second (MP-6)."],
+    "6": ["us-nym.ss", "New York Minute: the timer twice as big at the top right, the logo below it (MP-5, MP-4)."],
+    "7": ["us-dying.ss", "New York Minute's clock run out: Max falls with the HUD (red figure) still on the second screen, then Continue Game: the logo (MP-3, MP-2)."],
+    "8": ["us-pause.ss", "The pause box: the logo, idle. Continue: the HUD back within a moment (MP-2, MP-3)."],
+    "9": ["us-title.ss", "The title menu: the logo at its own size, idle (MP-1, MP-2)."]
+   },
+   "Max Payne Advance (Europe) (En,Fr,De)": {
+    "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE ADVANCE half size above it (MP-3, MP-4)."],
+    "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE ADVANCE below it and clear of it (MP-5, MP-4)."],
+    "3": ["eu-pause.ss", "Europe, the pause box: the logo, idle (MP-2)."],
+    "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE ADVANCE at its own size, idle (MP-1, MP-2)."]
+   }
+  },
   "nightmare-before-xmas": {
    "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)": {
     "1": ["us-first-room.ss", "The first room of Halloween Town Square: within a second, the area's map, \"Halloween Town Square\" on its banner, Jack's head (full size) on the bottom-left room (NBC-2)"],
