@@ -2597,6 +2597,64 @@
      "frac": 0.5
     }
    ]
+  },
+  {
+   "id": "mdg-library-flags",
+   "kind": "library",
+   "rom": "BGZE",
+   "rom_files": {
+    "Madagascar (Europe).zip": "BGZP",
+    "Madagascar (Europe) (Fr,De,Pt).zip": "BGZX",
+    "Madagascar (Italy).zip": "BGZI",
+    "Madagascar (Netherlands).zip": "BGZH",
+    "Madagascar (Spain).zip": "BGZS",
+    "Madagascar (Japan).zip": "BGZJ"
+   },
+   "desc": "the game list with all seven releases: each tile's flag, the USA's, Europe's (English, and French, German and Portuguese), Italy's, the Netherlands', Japan's, then (DOWN three times) Spain's",
+   "rules": [
+    "GEN-27"
+   ],
+   "config": {
+    "library_view": "grid"
+   },
+   "shots": {
+    "grid": 36,
+    "grid-end": 110
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "input": [
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     52,
+     "DOWN"
+    ],
+    [
+     56,
+     "-"
+    ],
+    [
+     64,
+     "DOWN"
+    ],
+    [
+     68,
+     "-"
+    ]
+   ]
   }
  ]
 }

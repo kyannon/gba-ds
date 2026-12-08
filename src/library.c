@@ -615,13 +615,17 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 }
 
 /* The region letter that ends a game code: E USA, J Japan, F France,
- * D Germany; P and the other European letters Europe. */
+ * D Germany, I Italy, H the Netherlands, S Spain; P and the other European
+ * letters (X, Y, Z, U: releases for several countries) Europe. */
 static int region_flag(char c) {
 	if (c == 'E') return BRAND_FLAG_US;
 	if (c == 'J') return BRAND_FLAG_JP;
 	if (c == 'F') return BRAND_FLAG_FR;
 	if (c == 'D') return BRAND_FLAG_DE;
-	if (c && strchr("PSIHXYZU", c)) return BRAND_FLAG_EU; /* (D and F: above) */
+	if (c == 'I') return BRAND_FLAG_IT;
+	if (c == 'H') return BRAND_FLAG_NL;
+	if (c == 'S') return BRAND_FLAG_ES;
+	if (c && strchr("PXYZU", c)) return BRAND_FLAG_EU; /* (D, F, I, H and S: above) */
 	return -1;
 }
 
