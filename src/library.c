@@ -3634,6 +3634,9 @@ static void set_draw(const Config* cfg, int scr) {
 	int y = g.listY, k = setGroup == GR_BUTTONS ? 0 : set_fit(cfg, &g, items, n, setTop, setSel);
 	if (setGroup == GR_BUTTONS) set_draw_buttons(cfg, scr, &g, items, n);
 	char line[1400], lab[160], val[200];
+	/* (two passes: the selected row last, so the row under it doesn't cover its ring and edge) */
+	for (int pass = 0; pass < 2; ++pass) {
+	y = g.listY;
 	for (int i = setTop; i < setTop + k; ++i) {
 		const SetItem* it = &items[i];
 		bool sel = i == setSel;
@@ -3642,6 +3645,10 @@ static void set_draw(const Config* cfg, int scr) {
 		const char* note = sel ? item_note(cfg, it, line, sizeof(line), &nc) : NULL;
 		int nh = sel ? note_h(&g, note) : 0;
 		r.h += nh;
+		if ((pass == 1) != sel) {
+			y += r.h + g.gap;
+			continue;
+		}
 		if (it->type == IT_HEAD) {
 			char up[96];
 			const char* t = tr(it->id);
@@ -3770,7 +3777,7 @@ static void set_draw(const Config* cfg, int scr) {
 			setHost->value_at(it->st, 1, v, sizeof(v));
 			if (v[0]) snprintf(line2, sizeof(line2), tr("All games: %s"), v);
 			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games: %s (the default)"), v);
-			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, C_DIM, -1);
+			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, sel ? (dim ? C_DIM : C_TEXT) : C_DIM, -1);
 		}
 		int layer = setHost && it->type == IT_SET ? setHost->layer(it->st) : 0;
 		if (layer > 0) {
@@ -3797,8 +3804,10 @@ static void set_draw(const Config* cfg, int scr) {
 				ui_font_text(scr, TF_BOLD, c.x + c.w / 2, ly, dc, dt, (SDL_Color) { 255, 236, 190, 255 }, 0);
 			}
 		}
-		if (nh) ui_font_wrap(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (10 * u), r.w - (int) (60 * u), (int) (15 * u), note, nc.r == C_GOLD.r && nc.g == C_GOLD.g ? C_GOLD : C_DIM);
+		(void) nc; /* (the note is on the selected row: in its label's colour) */
+		if (nh) ui_font_wrap(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (10 * u), r.w - (int) (60 * u), (int) (15 * u), note, dim ? C_DIM : C_TEXT);
 		y += r.h + g.gap;
+	}
 	}
 	if (setGroup == GR_CHANGES && n == 0)
 		ui_font_text(scr, TF_BODY, g.r.w / 2, g.listY + (int) (60 * u), (int) (16 * u), "No changes: this game uses the settings for all games.", C_DIM, 0);

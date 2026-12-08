@@ -6305,7 +6305,7 @@ static void qp_icon_label(int scr, SDL_Rect r, float u, const char* const* art, 
 	int tw = ui_font_width(TF_BOLD, c, tr(text));
 	int x = r.x + (r.w - iw - gap - tw) / 2, cy = r.y + r.h / 2;
 	SDL_Color ic = col;
-	if (ui_theme_light() && col.r == C_TEXT.r && col.g == C_TEXT.g) ic = qp_icon_col(icon_on_sel, true); /* (light theme: the accent) */
+	if (col.r == C_TEXT.r && col.g == C_TEXT.g) ic = qp_icon_col(icon_on_sel, true); /* (the accent on the light theme; the selected key's ink) */
 	qp_icon(scr, art, x + iw / 2, cy, ih, ic);
 	ui_font_text(scr, TF_BOLD, x + iw + gap, cy, c, text, col, -1);
 }
@@ -6320,13 +6320,13 @@ static int qp_icon_w(const char* const* art, int h) {
 /* the colour of a key's icon: the accent in the light theme (the key's own ink on the selected one) */
 static SDL_Color qp_icon_col(bool sel, bool enabled) {
 	if (!enabled) return C_DIS;
-	if (!ui_theme_light()) return C_TEXT;
-	return sel ? (SDL_Color) { 255, 255, 255, 255 } : ui_accent_color(AC_BTN_SEL);
+	if (sel) return ui_sel_ink(); /* (the selected key is the other theme's: its ink) */
+	return ui_theme_light() ? ui_accent_color(AC_BTN_SEL) : C_TEXT;
 }
 /* the small value under a name: white in the dark theme unless it's Off, grey otherwise */
 static SDL_Color qp_sub_col(const char* sub, bool sel) {
 	bool off = sub && (!strcmp(sub, "Off") || !strcmp(sub, tr("Off")));
-	if (sel) return off ? (SDL_Color) { 196, 186, 226, 255 } : (SDL_Color) { 255, 255, 255, 255 }; /* (on the selected key: white, Off a shade dimmer) */
+	if (sel) return C_TEXT; /* (on the selected key: the name's colour, Off too) */
 	if (ui_theme_light()) return C_DIS;
 	return off ? C_DIS : C_TEXT;
 }
