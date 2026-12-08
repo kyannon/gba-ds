@@ -229,6 +229,7 @@ SDL_Color ui_key_ink(void);          /* text and icons on a key */
 void ui_backdrop(int screen, SDL_Rect r);
 void ui_backdrop_drop(void); /* (its textures made again: the GPU lost them) */
 SDL_Color ui_sel_ink(void);
+bool ui_confirm_quit(void (*under)(void*), void* arg); /* "Quit GBA DS?": true to quit */
 SDL_Color ui_prompt_color(void); /* a button prompt's disc or pill */
 SDL_Color ui_prompt_ink(void);   /* its letter */          /* icons on the selected key (drawn as the other theme's key) */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring); /* a key's colours */

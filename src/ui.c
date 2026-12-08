@@ -4636,3 +4636,63 @@ int ui_font_wrap_around(int screen, int font, int x, int y, int width, int capPx
 int ui_font_wrap_height(int font, int width, int capPx, const char* text) {
 	return wrap_impl(0, font, 0, 0, width, capPx, text, (SDL_Color) { 0, 0, 0, 0 }, 0, width, false);
 }
+
+/* "Quit GBA DS?" (issue #112): asked before anything closes GBA DS. under draws what's behind it each
+ * frame (NULL: the menus' background); true to quit. Taps made before it shows are thrown away. */
+bool ui_confirm_quit(void (*under)(void*), void* arg) {
+	int sel = 0, press = -1; /* 0 Cancel, 1 Quit GBA DS */
+	bool answer = false, done = false;
+	Pointer p;
+	while (ui_next_pointer(&p)) {}
+	ui_read_buttons();
+	ui_read_buttons();
+	fprintf(stderr, "asked: quit GBA DS?\n");
+	while (!done && ui_events()) {
+		ui_tick();
+		ui_read_buttons();
+		int s = ui_touch_screen();
+		SDL_Rect sr = screens[s].rect;
+		float u = SDL_min(sr.h / 768.0f, sr.w / 600.0f);
+		int bw = SDL_min(sr.w - (int) (60 * u), (int) (720 * u)), bh = (int) (300 * u);
+		SDL_Rect box = { (sr.w - bw) / 2, (sr.h - bh) / 2, bw, bh };
+		int kg = (int) (16 * u), kh = (int) (96 * u), kw = (bw - kg * 3) / 2;
+		SDL_Rect key[2] = { { box.x + kg, box.y + bh - kg - kh, kw, kh }, { box.x + kg * 2 + kw, box.y + bh - kg - kh, kw, kh } };
+		if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel ^= 1;
+		if (btn_pressed(B_A) || btn_pressed(B_START)) answer = sel == 1, done = true;
+		if (btn_pressed(B_B) || btn_released(B_HOME)) answer = false, done = true;
+		while (ui_next_pointer(&p)) {
+			if (p.screen != s) continue;
+			SDL_Point q = { p.x, p.y };
+			int hit = SDL_PointInRect(&q, &key[0]) ? 0 : SDL_PointInRect(&q, &key[1]) ? 1 : -1;
+			if (p.kind == 1) {
+				press = hit;
+				if (hit < 0 && !SDL_PointInRect(&q, &box)) answer = false, done = true; /* (outside: no) */
+			} else if (p.kind == 2) {
+				if (hit >= 0 && hit == press) sel = hit, answer = hit == 1, done = true;
+				press = -1;
+			}
+		}
+		ui_clear();
+		if (under) under(arg);
+		else
+			for (int i = 0; i < nScreens; ++i) ui_backdrop(i, (SDL_Rect) { 0, 0, screens[i].rect.w, screens[i].rect.h });
+		for (int i = 0; i < nScreens; ++i) ui_dim(i, 160);
+		int rad = (int) (18 * u);
+		ui_fill_round(s, (SDL_Rect) { box.x - 3, box.y - 3, box.w + 6, box.h + 6 }, ui_accent_color(AC_SEL_RING), rad + 3);
+		ui_fill_round(s, box, ui_accent_color(AC_HEADER), rad);
+		SDL_Color txt = { 236, 236, 244, 255 };
+		ui_font_text(s, TF_BOLD, box.x + box.w / 2, box.y + (bh - kh - kg) / 2, (int) (46 * u), "Quit GBA DS?", txt, 0);
+		static const char* const label[2] = { N_("Cancel"), N_("Quit GBA DS") };
+		for (int i = 0; i < 2; ++i) {
+			ui_key(s, key[i], (int) (14 * u), i == sel ? KEY_SEL : KEY_PLAIN);
+			ui_font_text(s, TF_BOLD, key[i].x + key[i].w / 2, key[i].y + key[i].h / 2, (int) (26 * u), label[i], txt, 0);
+		}
+		ui_present();
+		SDL_Delay(15);
+	}
+	ui_read_buttons();
+	ui_read_buttons();
+	while (ui_next_pointer(&p)) {}
+	fprintf(stderr, "quit GBA DS: %s\n", answer ? "yes" : "no");
+	return answer;
+}

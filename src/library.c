@@ -5393,6 +5393,17 @@ static void gammaos_note(Config* cfg) { /* HW-5 */
 }
 #endif
 
+/* what's behind "Quit GBA DS?" from the list: the list and its preview */
+typedef struct {
+	Config* cfg;
+	int ls, sel, scroll;
+} ListUnder;
+static void list_under(void* arg) {
+	ListUnder* l = arg;
+	draw_list(l->cfg, l->ls, l->sel, l->scroll);
+	if (nScreens > 1) draw_preview(l->cfg, ui_other_screen(), l->sel);
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 #ifdef __ANDROID__
 	android_perf_ui(true); /* (a press here asks for full speed: issue #36) */
@@ -5705,7 +5716,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (!barFocus && (btn_pressed(B_A) || btn_pressed(B_START))) chosen = sel;
 		}
-		if (btn_pressed(B_B) || home_released()) quit = true;
+		if (btn_pressed(B_B) || home_released()) {
+			/* "Quit GBA DS?" first (issue #112), over the list */
+			ListUnder lu = { cfg, ls, sel, scroll };
+			quit = ui_confirm_quit(list_under, &lu);
+		}
 
 		Pointer p;
 		while (ui_next_pointer(&p)) {

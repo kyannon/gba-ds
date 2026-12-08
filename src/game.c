@@ -862,7 +862,7 @@ enum { QP_HEAD, QP_RESUME, QP_STATES, QP_SWITCHES, QP_ACTIONS, QP_FOOT, QP_ROWS 
 static const int qpCols[QP_ROWS] = { 1, 1, 2, 5, 5, 3 };
 static int qpRow = QP_RESUME, qpCol;
 static int qpPressRow = -1, qpPressCol;
-static bool qpAsk;     /* Close asked: Keep playing / Close GBA DS / Close game */
+static bool qpAsk;     /* Close asked: Keep playing / Close game / Close GBA DS */
 static int qpAskSel;
 static bool qpArmed;   /* Restart chosen once: again to restart */
 
@@ -5544,6 +5544,14 @@ static void make_logo_canvas(void) {
 
 #include "ww_twisted.inc"
 
+static void draw_game(void);
+static void draw_menu(void);
+/* what's behind "Quit GBA DS?" in a game: the game, and the menu when it's open */
+static void game_under(void* arg) {
+	(void) arg;
+	draw_game();
+	if (menuOpen) draw_menu();
+}
 static void draw_game(void) {
 	bool dim = false;
 	int shown = second_shown(&dim); /* (second.c: which picture the second screen shows) */
@@ -6194,6 +6202,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		*exitTo = GAME_TO_LIBRARY;
 		return true;
 	case M_EXIT:
+		if (!ui_confirm_quit(game_under, NULL)) return false; /* ("Quit GBA DS?" first: issue #112) */
 		*exitTo = GAME_QUIT_APP;
 		return true;
 	}
@@ -6492,7 +6501,8 @@ static void qp_draw(int scr) {
 		ui_font_text(scr, TF_BOLD, b.x + (int) (22 * u), b.y + (int) (34 * u), fit_cap_px(TF_BOLD, (int) (22 * u), b.w - (int) (44 * u), t), t, C_TEXT, -1);
 		const char* why = cfg->autoSave ? N_("Your place is saved to the resume point first (Save on quit is on).") : N_("Unsaved progress is lost.");
 		ui_font_text(scr, TF_BODY, b.x + (int) (22 * u), b.y + (int) (72 * u), fit_cap_px(TF_BODY, (int) (14 * u), b.w - (int) (44 * u), why), why, C_DIS, -1);
-		const char* opt[3] = { N_("Keep playing"), N_("Close GBA DS"), N_("Close game") };
+		/* Keep playing, Close game (from the list only), Close GBA DS (the owner's order, Dec 8) */
+		const char* opt[3] = { N_("Keep playing"), qp_ask_n() == 3 ? N_("Close game") : N_("Close GBA DS"), N_("Close GBA DS") };
 		for (int i = 0; i < qp_ask_n(); ++i) {
 			SDL_Rect r = qp_ask_btn(&g, i);
 			ui_key(scr, r, rad, i == qpAskSel ? KEY_SEL : KEY_PLAIN);
@@ -6825,7 +6835,7 @@ static bool qp_choose(int row, int col, enum GameExit* exitTo) {
 static bool qp_answer(int i, enum GameExit* exitTo) {
 	qpAsk = false;
 	if (i <= 0) return false;
-	int item = i == 1 ? M_EXIT : M_LIBRARY;
+	int item = i == 1 && qp_ask_n() == 3 ? M_LIBRARY : M_EXIT;
 	armedItem = item; /* (asked already) */
 	return activate(item, exitTo);
 }
@@ -7826,13 +7836,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							else if (bug_report(what, sizeof(what))) barLit = bb, barLitAt = barSince, open_menu(), note_open(true);
 							else ui_osd("%s", what);
 						} else if (bb == BB_EXIT) {
-							if (!barExitArmed) {
-								barExitArmed = barSince;
-								ui_osd("Tap again to close GBA DS.");
-							} else {
-								exitTo = GAME_QUIT_APP;
-								done = true;
-							}
+							/* "Quit GBA DS?" (issue #112; it was a second tap) */
+							if (ui_confirm_quit(game_under, NULL)) exitTo = GAME_QUIT_APP, done = true;
 						}
 					} else if (g == G_PIN && p.screen == ts) {
 						SDL_Rect pin = bar_pin(ts);
@@ -8147,10 +8152,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (mod) comboUsed = true;
 				if (debug) fprintf(stderr, "hotkey: %s\n", hotkeyNames[i]);
 				switch (i) {
-				case HK_QUIT: exitTo = GAME_QUIT_APP, done = true; break;
+				case HK_QUIT:
+					if (ui_confirm_quit(game_under, NULL)) exitTo = GAME_QUIT_APP, done = true; /* (asked first: issue #112) */
+					break;
 				/* (Close game: back to the game list; started straight into a
-				 * game, by a launcher or --rom, there is none: it closes GBA DS) */
-				case HK_GAME: exitTo = fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP, done = true; break;
+				 * game, by a launcher or --rom, there is none: it closes GBA DS, asked first) */
+				case HK_GAME:
+					if (fromLibrary || ui_confirm_quit(game_under, NULL)) exitTo = fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP, done = true;
+					break;
 				/* (the quick state, as the quick bar's buttons) */
 				case HK_SAVE: ui_osd(state_save(gp.quick) ? "State saved." : "Save failed."); break;
 				case HK_LOAD:
