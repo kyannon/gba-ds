@@ -77,6 +77,7 @@ typedef struct ArmCore {
 	/* armgba_picture_thread: the render workers widen the frames they hand over, into wideBuf in turn, and
 	 * e->fbRaw points at the one that holds the frame taken (fbOwn is the one this machine made) */
 	uint32_t* fbOwn;
+	uint32_t* testWide; /* (desktop tests, GBADS_TEST_PITCH: the live picture with rows as far apart as raw_picture's) */
 	uint32_t* wideBuf[2];
 	bool wideLinear;   /* raw_picture: wideBuf is linear memory, written back by the worker, that the copy engine reads as it is */
 	unsigned widePitch; /* ... and the words a row of it has (256: one transfer tiles it; 240: two passes) */
@@ -1482,6 +1483,7 @@ void emu_close(Emu* e) {
 	if (e->core) {
 		if (AC(e)->fbOwn) e->fbRaw = AC(e)->fbOwn;
 		e->fbPitch = GBA_W;
+		free(AC(e)->testWide);
 		if (rewindOwner == e) emu_rewind_deinit();
 		close_core(AC(e));
 		e->core = NULL;
@@ -1804,6 +1806,17 @@ static void take_picture(Emu* e) {
 	/* (the marks are in the fourth bytes, which emu_bright doesn't read) */
 	c->bright = wide ? bright_sum(wide == c->wideBuf[1]) : -1;
 	e->fbPainted = false;
+#ifndef __3DS__
+	static int testPitch = -1;
+	if (testPitch < 0) testPitch = getenv("GBADS_TEST_PITCH") ? atoi(getenv("GBADS_TEST_PITCH")) : 0;
+	if (testPitch > GBA_W && e->audio && emu_pitch(e) == GBA_W && (c->testWide || (c->testWide = malloc((size_t) testPitch * GBA_H * 4)))) {
+		for (int y = 0; y < GBA_H; ++y) memcpy(&c->testWide[y * testPitch], &e->fbRaw[y * GBA_W], GBA_W * sizeof(uint32_t));
+		e->fbRaw = c->testWide;
+		e->fbPitch = (uint32_t) testPitch;
+		static bool said;
+		if (!said) said = true, fprintf(stderr, "test: the live picture's rows are %d words apart (GBADS_TEST_PITCH)\n", testPitch);
+	}
+#endif
 }
 
 static void run_frame(Emu* e, uint32_t keys, bool draw) {
