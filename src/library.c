@@ -1006,6 +1006,14 @@ static int brand_lift(int h) { return h * 34 / 192; }
 static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
 	int w = brandW[id] * h / brandH[id];
+	if (ui_theme_light() && (id == BRAND_BTN_A || id == BRAND_BTN_B || id == BRAND_BTN_L1 || id == BRAND_BTN_R1)) {
+		/* the light theme: the prompt as a shape in the selected key's colour, its letter white (the
+		 * artwork's white disc vanished on the light backgrounds) */
+		static const char* const letter[] = { [BRAND_BTN_A] = "A", [BRAND_BTN_B] = "B", [BRAND_BTN_L1] = "L1", [BRAND_BTN_R1] = "R1" };
+		ui_fill_round(scr, (SDL_Rect) { x, y, w, h }, ui_prompt_color(), h / 2);
+		ui_label(scr, x + w / 2, y + h / 2, h * 11 / 20, letter[id], ui_prompt_ink());
+		return w;
+	}
 	SDL_Rect a = { x, y, w, h };
 	ui_image(scr, brandTex[id], brandW[id], brandH[id], "stretch", &a);
 	return w;
@@ -1329,8 +1337,8 @@ static void game_note(GameEntry* g, char* line, size_t n) {
 
 /* a face button's prompt the artwork has no picture of (Y): a white disc with its letter, as A's and B's */
 static int draw_letter_btn(int scr, int x, int y, int d, const char* letter) {
-	ui_fill_round(scr, (SDL_Rect) { x, y, d, d }, (SDL_Color) { 255, 255, 255, 255 }, d / 2);
-	ui_label(scr, x + d / 2, y + d / 2, d * 11 / 20, letter, (SDL_Color) { 22, 28, 80, 255 });
+	ui_fill_round(scr, (SDL_Rect) { x, y, d, d }, ui_theme_light() ? ui_prompt_color() : (SDL_Color) { 255, 255, 255, 255 }, d / 2);
+	ui_label(scr, x + d / 2, y + d / 2, d * 11 / 20, letter, ui_theme_light() ? ui_prompt_ink() : (SDL_Color) { 22, 28, 80, 255 });
 	return d;
 }
 /* A Play, Y Game options, B Quit along the preview's bottom (from x, the buttons' top at gy) */

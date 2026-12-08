@@ -4257,6 +4257,14 @@ SDL_Color ui_key_ink(void) {
 static bool key_light(int state) {
 	return state == KEY_SEL ? !themeLight : state == KEY_PLAIN ? themeLight : false;
 }
+/* a button prompt's disc or pill: white on the dark theme; the selected key's colour on the light one
+ * (its letter white: a white disc vanished on the light backgrounds) */
+SDL_Color ui_prompt_color(void) {
+	return themeLight ? ui_key_mid(KEY_SEL) : (SDL_Color) { 236, 236, 244, 255 };
+}
+SDL_Color ui_prompt_ink(void) {
+	return themeLight ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 20, 16, 36, 255 };
+}
 SDL_Color ui_sel_ink(void) {
 	return themeLight ? (SDL_Color) { 238, 240, 255, 255 } : (SDL_Color) { 69, 71, 90, 255 };
 }
@@ -4270,7 +4278,7 @@ SDL_Color ui_key_mid(int state) {
  * order: plain keys (ink on them in the light theme) and anything else big
  * enough to be what the text is on (a panel, a selected key): the last one under
  * the text wins, so a panel over the game list isn't "a key" for its text. */
-#define KEYS_MAX 240
+#define KEYS_MAX 512
 typedef struct { SDL_Rect r; bool plain; } KeyLayer; /* (plain: a light key, its text in ink) */
 static KeyLayer keyRects[2][KEYS_MAX];
 
@@ -4285,7 +4293,7 @@ static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
 	 * a dark one big enough to hold text (a panel, a chip) keeps its text as it is */
 	if (c.a < 190) return;
 	bool light = c.r + c.g + c.b > 3 * 170;
-	if (r.w * r.h > 90000 || (r.h >= 16 && r.w >= 24 && r.w * r.h >= 1200)) key_add(screen, r, light);
+	if (r.w * r.h > 90000 || (r.h >= 16 && r.w >= 16 && r.w * r.h >= 400)) key_add(screen, r, light); /* (a button prompt's disc too) */
 }
 
 static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {

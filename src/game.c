@@ -1789,14 +1789,21 @@ static int barGX, barGY;        /* where the finger went down */
 static bool barDownOpen;        /* the bar was up when it went down */
 enum { BB_SAVE, BB_LOAD, BB_SETTINGS, BB_BUG, BB_EXIT, BB_COUNT };
 
-/* the bar's panel: dark in both themes, a deep tint of the menu colour; its edge the selection ring's colour */
+/* the bar's panel: a deep tint of the menu colour on the dark theme, the light theme's bar colour on
+ * the light one; its edge the selection ring's colour. Its text: white, or the light theme's ink (the
+ * bar is drawn in pixels: the menus' text colouring doesn't reach it). */
 static SDL_Color bar_panel(void) {
+	if (ui_theme_light()) return ui_accent_color(AC_HEADER);
 	SDL_Color a = ui_accent_color(AC_SEL_EDGE), d = { 24, 22, 34, 255 };
 	return (SDL_Color) { (Uint8) ((a.r * 2 + d.r * 3) / 5), (Uint8) ((a.g * 2 + d.g * 3) / 5), (Uint8) ((a.b * 2 + d.b * 3) / 5), 255 };
 }
+static SDL_Color bar_text(void) {
+	return ui_theme_light() ? (SDL_Color) { 52, 54, 76, 255 } : (SDL_Color) { 236, 236, 244, 255 };
+}
 #define G_BG bar_panel()
 #define G_EDGE ui_accent_color(AC_SEL_RING)
-static const SDL_Color G_TEXT = { 236, 236, 244, 255 }, G_DIS = { 120, 120, 138, 255 }, G_LIT = { 255, 255, 255, 255 };
+#define G_TEXT bar_text()
+static const SDL_Color G_DIS = { 120, 120, 138, 255 }, G_LIT = { 255, 255, 255, 255 };
 
 static const char* const icon_save[] = {
 	"XXXXXXXXXXXXX...",
@@ -1895,12 +1902,10 @@ static const char* const icon_exit[] = {
 /* Top to bottom: in games with another button layout (profile
  * controls), the Controls picker, centred; the status row (time, FPS,
  * battery on the left, a message on the right, the pin); the buttons, across
- * the whole width. The bar stands BAR_MSG_H above the picture's bottom edge,
- * where its message line was (issue #112: the buttons stay where they were,
- * so taps land as before). All of it in
+ * the whole width, BAR_FOOT rows above the picture's bottom edge. All of it in
  * GBA pixels (the *_g functions: 240x160, the second screen's picture), drawn
  * into a canvas of that size (below) and scaled up with the picture. */
-enum { BAR_M = 4, BAR_STATUS_H = 14, BAR_BUTTONS_H = 24, BAR_MSG_H = 19, BAR_PICK_H = 24 };
+enum { BAR_M = 4, BAR_FOOT = 2, BAR_STATUS_H = 14, BAR_BUTTONS_H = 24, BAR_PICK_H = 24 };
 static bool sunHere; /* the cartridge has a sun sensor: the Sun row stands in the Controls row's place */
 static bool wwBarRow; /* WarioWare: Twisted!: its sensitivity slider stands in the same place (ww_twisted.inc) */
 static int bar_pick_h(void) {
@@ -1915,8 +1920,8 @@ static int game_screen(void);
 
 static SDL_Rect bar_rect_g(void) {
 	int h = bar_pick_h() + bar_status_h() + BAR_BUTTONS_H + 2;
-	int slide = (int) ((1.0f - barShown) * (h + BAR_M + BAR_MSG_H));
-	return (SDL_Rect) { BAR_M, GBA_H - BAR_M - BAR_MSG_H - h + slide, GBA_W - BAR_M * 2, h };
+	int slide = (int) ((1.0f - barShown) * (h + BAR_FOOT + 1));
+	return (SDL_Rect) { BAR_M, GBA_H - BAR_FOOT - h + slide, GBA_W - BAR_M * 2, h };
 }
 /* the buttons: the bottom row, sharing its width */
 static SDL_Rect bar_button_g(int i) {
@@ -2528,7 +2533,7 @@ static void draw_bar(void) {
 	const char* msg = ui_osd_text();
 	if (msg) {
 		int mx = statusEnd + 8, mw = pin.x - 6 - mx;
-		if (mw > 20) cv_message((SDL_Rect) { mx, row.y, mw, row.h }, msg, (SDL_Color) { 232, 200, 120, 255 });
+		if (mw > 20) cv_message((SDL_Rect) { mx, row.y, mw, row.h }, msg, ui_theme_light() ? (SDL_Color) { 150, 100, 10, 255 } : (SDL_Color) { 232, 200, 120, 255 });
 	}
 	/* up to the screen: one texture per view, made again for a new renderer; drawn in the picture's place, nearest */
 	for (int v = 0; v < nViews; ++v) {
@@ -2896,8 +2901,8 @@ static void draw_ring(int scr, int x, int y, int r, SDL_Color fill) {
 /* a small button prompt ("A", "L1") and its words after it; returns the x after them */
 static int draw_btn_hint(int scr, int x, int cy, int cap, const char* btn, const char* words) {
 	int bw = ui_label_width(scr, cap, btn) + cap;
-	ui_fill_round(scr, (SDL_Rect) { x, cy - cap, bw, cap * 2 }, C_TEXT, cap / 2);
-	ui_label(scr, x + bw / 2, cy, cap, btn, (SDL_Color) { 20, 16, 36, 255 });
+	ui_fill_round(scr, (SDL_Rect) { x, cy - cap, bw, cap * 2 }, ui_prompt_color(), cap / 2);
+	ui_label(scr, x + bw / 2, cy, cap, btn, ui_prompt_ink());
 	ui_font_text(scr, TF_BODY, x + bw + cap / 2, cy, cap, words, ui_theme_light() ? C_DIS : C_TEXT, -1); /* (white on the dark theme's bar: grey on grey was hard to read) */
 	return x + bw + cap / 2 + ui_font_width(TF_BODY, cap, words) + cap * 2;
 }
@@ -6408,9 +6413,10 @@ static void qp_draw(int scr) {
 		ui_key(scr, r, rad, sel ? KEY_SEL : KEY_PLAIN);
 		int is = (int) (32 * u);
 		icon_on_sel = sel;
-		qp_icon(scr, i ? icon_load : icon_save, r.x + (int) (20 * u) + is / 2, r.y + r.h / 2, is, qp_icon_col(sel, en));
+		/* (selected, a greyed key is still the selected key's colours: it opens the grid) */
+		qp_icon(scr, i ? icon_load : icon_save, r.x + (int) (20 * u) + is / 2, r.y + r.h / 2, is, qp_icon_col(sel, en || sel));
 		SDL_Rect tr2 = { r.x + (int) (24 * u) + is, r.y, r.w - (int) (28 * u) - is, r.h };
-		qp_text2(scr, tr2, u, i ? N_("Load state") : N_("Save state"), slot_label(), en ? C_TEXT : C_DIS); /* (when it was saved, and by whom when shared: GEN-13) */
+		qp_text2(scr, tr2, u, i ? N_("Load state") : N_("Save state"), slot_label(), en || sel ? C_TEXT : C_DIS); /* (when it was saved, and by whom when shared: GEN-13) */
 	}
 	/* the switches: a light on each that's on, the name, and what it's set to under it */
 	char ffl[48];
