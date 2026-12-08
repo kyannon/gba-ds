@@ -82,9 +82,10 @@ What this means in practice:
   - River City Ransom EX's Status screen on a plain blue background (one of the game's own pause colours) instead of the tinted street behind it;
   - Game Boy and Game Boy Color games on one screen with the other idle (a real GBA played those cartridges too), with the option of showing the Game Boy's own 160×144 picture as the whole screen instead of centred in the GBA's frame ([[Game Boy games]]);
   - Pokémon Mystery Dungeon: Red Rescue Team's SELECT kept from the game on a dungeon's field, where all it does is hide the field to show the floor map the second screen already shows (with two screens only), and its status line centred on the second screen;
-  - WarioWare: Twisted!'s Touch mode, where the touchscreen is a dial that stands in for the cartridge's gyro (the game plays by turning the console) and the second screen shows the game's menu wheel turning with it, with buttons and a slider of GBA DS's own;
+  - WarioWare: Twisted!'s Touch mode, where the touchscreen is a dial that stands in for the cartridge's gyro (the game plays by turning the console) and the second screen shows the game's menu wheel turning with it, with buttons of GBA DS's own;
   - Dragon Ball Z: The Legacy of Goku's logo, whose Z is drawn again in the game's own colours where the title screen paints Goku's hair over it;
   - Dragon Ball Z: Buu's Fury's logo, each letter's black outline closed where the title screen leaves a gap;
+  - Pinball Tycoon's logo, its ball painted over from its own shading where the title screen puts PRESS START on it and where its shadow fades to black;
   - a game's own window rearranged where there's no other way to show all of what it holds on one GBA screen, as the game would let the player see it by scrolling: its list split into columns, its heading bar or frame made wider from its own end and middle pieces, its own transparency kept over the background it sits on (Final Fantasy Tactics Advance's turn order in two columns, with the Laws below);
   - Final Fantasy V Advance's party screen, the place of START's list of commands filled by the party window going on, from the game's own edges and gradient, instead of left black;
   - Final Fantasy Tactics Advance's Laws on the world map, on the Status screen's checkerboard, so they look as they do in a battle;
@@ -93,6 +94,7 @@ What this means in practice:
   - Mega Man Battle Network's custom screen, shown on the second screen as the game draws it with R pressed while you choose chips, so each chip's description is always up, though the chip's name and picture are then on both screens;
   - Mega Man Battle Network 2's status screen and money, and its maps of the net, as the first game's (the money box's HP line left out, the status below showing it);
   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
+  - Mega Man Battle Network 6's maps of the net, as the fourth game's, with MegaMan's head marking where he is; and its START menu's money box split in two, its ZENNY and BUGFRAGS parts side by side under the status screen, each closed with the box's own edges;
   - Car Battler Joe's battle radar, the game's own corner radar taken off the game screen and drawn twice as big on the second, under its HP and SP meters;
   - Grand Theft Auto Advance's minimap, the game's own corner map taken off the game screen and drawn twice as big on the second, with the rest of its HUD at the bottom right;
   - Grand Theft Auto Advance's Faster CPU setting (off unless you turn it on), its CPU at one and a half times a GBA's, because on a GBA the game can't reach the speed it was written for: it runs smoother and its clock keeps real time;

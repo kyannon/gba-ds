@@ -60,7 +60,8 @@ bool toggle_ready(void) {
 	if (tg_view_mode(hp)) {
 		/* the other view is captured on the press: ready when there is one here (or this is it, and the game's own is to come back), a picture is up and the hidden copy is free */
 		if (sec.mapShownIdx < 0 || sec.logoForced || sec.liveOn || sec.mapInactive || sec.pressCap || (sec.capSubject && mapcap_busy(sec.mc))) return false; /* (a refresh still running doesn't count: a press calls it off) */
-		return sec.viewAlt || !hp->altHere || hp->altHere(sec.emu);
+		if (mapcap_paused_page(sec.mc, sec.emu)) return false; /* (paused on a page: the other one is already up, MF-6, MZM-6) */
+		return sec.viewAlt || mapcap_alt_here(sec.mc, sec.emu);
 	}
 	if (!sec.mapRes.pages || sec.mapRes.nFrames < 2 || sec.mapShownIdx < 0 || !map_anim()) return false; /* (one picture, the logo, Map Animations off) */
 	if (sec.logoForced || sec.liveOn || sec.mapInactive) return false;
@@ -107,7 +108,11 @@ void toggle_press(void) {
  * off: the pages go on turning through new captures as they always did. */
 void toggle_new_subject(void) {
 	if (sec.tgState != TG_IDLE) sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.overDirty = true;
-	if (!sec.cfg->toggle) return;
+	const MapProfile* hp = sec.mc ? mapcap_profile(sec.mc) : NULL;
+	if (!sec.cfg->toggle) {
+		if (hp && hp->pagesRestart && sec.mapRes.pages) sec.mapAnimStart = sec.frame; /* (GS-7: the one choosing first) */
+		return;
+	}
 	sec.pageOffset = 0;
 	if (sec.mapRes.pages) sec.mapAnimStart = sec.frame;
 }

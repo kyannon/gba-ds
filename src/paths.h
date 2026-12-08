@@ -27,6 +27,9 @@ typedef struct {
 } GamePaths;
 
 void game_paths(const Config* cfg, const char* rom, GamePaths* out);
+/* GamePaths.thumb alone: game_paths also makes folders and carries saves over, a wait on the 3DS's SD card
+ * at every cursor move of the game list. */
+void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n);
 
 /* RetroArch's folder for a game's states (rom: its path), as RetroArch
  * works it out from its retroarch.cfg, found on ROCKNIX, BananaOS or in

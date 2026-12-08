@@ -681,6 +681,13 @@ void ui_rumble_pulse(float level, int ms) {
 	rumbleSentAt = SDL_GetTicks() + (Uint32) ms; /* (the next ui_rumble doesn't cut it short) */
 }
 
+void ui_rumble_once(float level, int ms) {
+	if (level <= 0) return;
+	rumble_send(level > 1 ? 1 : level, (Uint32) ms);
+	rumbleSent = 0; /* (it stops by itself: to ui_rumble the motor is off, so a 0 after it sends nothing) */
+	rumbleSentAt = SDL_GetTicks() + (Uint32) ms;
+}
+
 /* A controller that folds over the bottom of a phone held upright (8BitDo's
  * FlipPad, issue #107): with pad_cover = auto, the screens are kept above it
  * while one is plugged in. Known by its name; GBADS_TEST_PAD names a pretend
@@ -3521,6 +3528,9 @@ static bool extracted_path_for(const Config* c, const char* rom, const char* cod
 		if (!fileCrc && !compute) return false;
 	}
 	logo_cache_path(c->stateDir, code, crc, fileCrc, path, n);
+#ifdef __3DS__
+	if (!compute) return true; /* (the scan only asks where it is: each file's picture read, for every game, is the start-up's wait) */
+#endif
 	if (!fileCrc && !logo_mod_crc(code, crc)) extracted_vet(code, path);
 	return true;
 }
@@ -3548,6 +3558,15 @@ void ui_logo_prepare(const Config* c, const char* rom) {
 
 /* The player's own logo for the game: <asset_dir>/logos/<CODE>.png|.bmp|.jpg|.webp. */
 static bool own_logo(const Config* c, const char* code, char* path, size_t n) {
+#ifdef __3DS__
+	static int folder; /* 1: there's no logos folder, so no file in it to look for (each is a wait on the SD card), 2: there is */
+	if (!folder) {
+		struct stat st;
+		snprintf(path, n, "%s/logos", c->assetDir);
+		folder = stat(path, &st) == 0 && S_ISDIR(st.st_mode) ? 2 : 1;
+	}
+	if (folder == 1) return false;
+#endif
 	const char* exts[] = { "png", "bmp", "jpg", "jpeg", "webp" };
 	for (int i = 0; i < 5; ++i) {
 		snprintf(path, n, "%s/logos/%.4s.%s", c->assetDir, code, exts[i]);
@@ -3826,10 +3845,20 @@ void ui_game_prepare(const Config* c, const char* rom) {
 	trace_since("game prepare: first-time work done", tPrep);
 }
 
+/* <state_dir>/logos in `path`, made (once a run on the 3DS: each folder asked after is a wait on the SD card). */
+static void logos_dir(const Config* c, char* path, size_t n) {
+	snprintf(path, n, "%s/logos", c->stateDir);
+#ifdef __3DS__
+	static bool made;
+	if (made) return;
+	made = true;
+#endif
+	mkdirs(path);
+}
+
 void ui_logo_queue(const Config* c, const char* rom, const char* code, uint32_t crc) {
 	char path[1200];
-	snprintf(path, sizeof(path), "%s/logos", c->stateDir);
-	mkdirs(path);
+	logos_dir(c, path, sizeof(path));
 	if (!extracted_path_for(c, rom, code, crc, path, sizeof(path), false)) return; /* (its checksum isn't known yet) */
 	if (!file_there(path)) logo_request(rom, code, logo_mod_crc(code, crc), path);
 }
@@ -3901,17 +3930,7 @@ bool ui_load_logo(const Config* c, const char* rom, const char* code, uint32_t c
                   int* h, bool* pixelArt) {
 	char path[1200];
 	scrapedProvisional = false;
-	snprintf(path, sizeof(path), "%s/logos", c->stateDir);
-#ifdef __3DS__
-	{
-		/* (once a run: on the 3DS each folder asked after is a wait on the SD card) */
-		static bool made;
-		if (!made) mkdirs(path);
-		made = true;
-	}
-#else
-	mkdirs(path);
-#endif
+	logos_dir(c, path, sizeof(path));
 	char ext[1200];
 	extracted_path(c, rom, code, crc, ext, sizeof(ext));
 	uint32_t mod = logo_mod_crc(code, crc);

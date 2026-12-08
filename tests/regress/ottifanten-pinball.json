@@ -1,0 +1,611 @@
+{
+ "game": "Ottifanten Pinball",
+ "rules": "docs/games/ottifanten-pinball.md",
+ "cases": [
+  {
+   "id": "op-de-title",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-title.ss",
+   "desc": "title screen: logo on the second screen, no table view",
+   "rules": [
+    "OP-1",
+    "OP-3"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "OP-3",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "op-de-stadt-bot",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-stadt-bot.ss",
+   "desc": "Stadt table (lower view): both screens live",
+   "rules": [
+    "OP-2"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "OP-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "OP-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "op-de-stadt-top",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-stadt-top.ss",
+   "desc": "Stadt table (upper view): both screens live",
+   "rules": [
+    "OP-2"
+   ],
+   "shots": {
+    "upper": 15
+   },
+   "checks": [
+    {
+     "rule": "OP-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "op-de-kueste-bot",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-kueste-bot.ss",
+   "desc": "Küste table (lower view): both screens live",
+   "rules": [
+    "OP-2"
+   ],
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "OP-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "OP-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "op-de-swapped",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-stadt-bot.ss",
+   "desc": "swapped screens: upper rows stay on top screen",
+   "rules": [
+    "OP-4"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "shots": {
+    "lower": 20
+   },
+   "checks": [
+    {
+     "rule": "OP-4",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "op-de-not-live",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-stadt-bot.ss",
+   "desc": "pinball_live = 0: one screen, logo on the other",
+   "rules": [
+    "OP-5"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "shots": {
+    "plain": 20
+   },
+   "checks": [
+    {
+     "rule": "OP-5",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "op-logo-bofd",
+   "kind": "logo",
+   "rom": "BOFD",
+   "desc": "BOFD logo extraction",
+   "rules": [
+    "GEN-1",
+    "OP-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "op-de-pause",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-stadt-bot.ss",
+   "desc": "the ball launched (A held), paused (START at 150) and resumed (A on Weiter at 220), the game's view at the table's top: the table on both screens while paused, PAUSE / Weiter / Beenden on the top screen only",
+   "rules": [
+    "OP-6"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ],
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     220,
+     "A"
+    ],
+    [
+     224,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "paused": 180,
+    "back": 260
+   },
+   "checks": [
+    {
+     "rule": "OP-6",
+     "what": "the table on the second screen again",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "OP-6",
+     "what": "the table on the second screen while paused, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      984,
+      100
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "OP-6",
+     "what": "the table on the second screen again",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "op-de-pause-low",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-kueste-bot.ss",
+   "desc": "paused at the plunger (START at 30), the game's view at the table's bottom, so the top screen is a copy: the pause's words laid over it at their place on the game's screen from the first paused frame, the table on both screens; Weiter (A at 130) back to play",
+   "rules": [
+    "OP-6"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     134,
+     "-"
+    ]
+   ],
+   "shots": {
+    "early": 40,
+    "paused": 90,
+    "back": 160
+   },
+   "checks": [
+    {
+     "rule": "OP-6",
+     "what": "the pause's words on the top screen 10 frames in",
+     "type": "pixels",
+     "shot": "early",
+     "screen": "game",
+     "probes": [
+      [
+       460,
+       304,
+       "FFFFFF"
+      ],
+      [
+       528,
+       296,
+       "FFFFFF"
+      ],
+      [
+       534,
+       314,
+       "FFFFFF"
+      ],
+      [
+       552,
+       314,
+       "FFFFFF"
+      ],
+      [
+       554,
+       296,
+       "FFFFFF"
+      ],
+      [
+       558,
+       296,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "OP-6",
+     "what": "and still there",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "game",
+     "probes": [
+      [
+       460,
+       304,
+       "FFFFFF"
+      ],
+      [
+       528,
+       296,
+       "FFFFFF"
+      ],
+      [
+       534,
+       314,
+       "FFFFFF"
+      ],
+      [
+       552,
+       314,
+       "FFFFFF"
+      ],
+      [
+       554,
+       296,
+       "FFFFFF"
+      ],
+      [
+       558,
+       296,
+       "FFFFFF"
+      ]
+     ],
+     "min": 3
+    },
+    {
+     "rule": "OP-6",
+     "what": "never on the bottom screen",
+     "type": "not_pixels",
+     "shot": "paused",
+     "screen": "second",
+     "probes": [
+      [
+       460,
+       304,
+       "FFFFFF"
+      ],
+      [
+       528,
+       296,
+       "FFFFFF"
+      ],
+      [
+       534,
+       314,
+       "FFFFFF"
+      ],
+      [
+       552,
+       314,
+       "FFFFFF"
+      ],
+      [
+       554,
+       296,
+       "FFFFFF"
+      ],
+      [
+       558,
+       296,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "OP-6",
+     "what": "the table on the bottom screen while paused, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      984,
+      100
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "OP-6",
+     "what": "gone back in play",
+     "type": "not_pixels",
+     "shot": "back",
+     "screen": "game",
+     "probes": [
+      [
+       460,
+       304,
+       "FFFFFF"
+      ],
+      [
+       528,
+       296,
+       "FFFFFF"
+      ],
+      [
+       534,
+       314,
+       "FFFFFF"
+      ],
+      [
+       552,
+       314,
+       "FFFFFF"
+      ],
+      [
+       554,
+       296,
+       "FFFFFF"
+      ],
+      [
+       558,
+       296,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "op-de-gameover",
+   "rom": "BOFD",
+   "state": "ottifanten-pinball/de-kueste-tilt.ss",
+   "desc": "Kuste, last ball (Jaxi's phone report, Dec 5): the table shaken (L and R) until !TILT!, then GAME OVER: both words whole on the top screen, at their place on the game's screen, never on the bottom one",
+   "rules": [
+    "OP-8"
+   ],
+   "input": [
+    [
+     3,
+     "LEFT+UP"
+    ],
+    [
+     8,
+     "A+LEFT+UP"
+    ],
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     74,
+     "A"
+    ],
+    [
+     89,
+     "-"
+    ],
+    [
+     385,
+     "R"
+    ],
+    [
+     390,
+     "-"
+    ],
+    [
+     412,
+     "L"
+    ],
+    [
+     420,
+     "-"
+    ],
+    [
+     476,
+     "L"
+    ],
+    [
+     481,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 400,
+    "tilt": 480,
+    "gameover": 560
+   },
+   "checks": [
+    {
+     "rule": "OP-8",
+     "what": "GAME OVER whole on the top screen, at its place on the game's",
+     "type": "pixels",
+     "shot": "gameover",
+     "screen": "game",
+     "probes": [
+      [
+       400,
+       374,
+       "FF9C31"
+      ],
+      [
+       444,
+       410,
+       "FFFF00"
+      ],
+      [
+       568,
+       414,
+       "FFFF00"
+      ],
+      [
+       624,
+       394,
+       "FF9C31"
+      ],
+      [
+       660,
+       362,
+       "FF9C31"
+      ],
+      [
+       684,
+       358,
+       "FF9C31"
+      ],
+      [
+       716,
+       410,
+       "FFFF00"
+      ],
+      [
+       740,
+       362,
+       "FF9C31"
+      ]
+     ]
+    },
+    {
+     "rule": "OP-8",
+     "what": "and not on the bottom screen",
+     "type": "not_pixels",
+     "shot": "gameover",
+     "screen": "second",
+     "probes": [
+      [
+       400,
+       374,
+       "FF9C31"
+      ],
+      [
+       444,
+       410,
+       "FFFF00"
+      ],
+      [
+       568,
+       414,
+       "FFFF00"
+      ],
+      [
+       624,
+       394,
+       "FF9C31"
+      ],
+      [
+       660,
+       362,
+       "FF9C31"
+      ],
+      [
+       684,
+       358,
+       "FF9C31"
+      ],
+      [
+       716,
+       410,
+       "FFFF00"
+      ],
+      [
+       740,
+       362,
+       "FF9C31"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

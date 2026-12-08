@@ -134,6 +134,16 @@ def flag(kind, w=60, h=40):
     elif kind == "de":
         for i, c in enumerate(((0, 0, 0, 255), (221, 0, 0, 255), (255, 206, 0, 255))):
             d.rectangle((0, i * H / 3, W, (i + 1) * H / 3), fill=c)
+    elif kind == "it":
+        for i, c in enumerate(((0, 140, 69, 255), (255, 255, 255, 255), (205, 33, 42, 255))):
+            d.rectangle((i * W / 3, 0, (i + 1) * W / 3, H), fill=c)
+    elif kind == "nl":
+        for i, c in enumerate(((174, 28, 40, 255), (255, 255, 255, 255), (33, 70, 139, 255))):
+            d.rectangle((0, i * H / 3, W, (i + 1) * H / 3), fill=c)
+    elif kind == "es":
+        # the civil flag: red, yellow twice as tall, red (the arms wouldn't read at this size)
+        d.rectangle((0, 0, W, H), fill=(170, 21, 27, 255))
+        d.rectangle((0, H / 4, W, H * 3 / 4), fill=(241, 191, 0, 255))
     elif kind == "jp":
         d.rectangle((0, 0, W, H), fill=(255, 255, 255, 255))
         r = H * 3 / 10
@@ -180,6 +190,9 @@ def main():
         "flag_jp": flag("jp"),
         "flag_fr": flag("fr"),
         "flag_de": flag("de"),
+        "flag_it": flag("it"),
+        "flag_nl": flag("nl"),
+        "flag_es": flag("es"),
         "btn_l": button(futura, "L"),
         "btn_r": button(futura, "R"),
         "pill_l": pill(futura, "L"),

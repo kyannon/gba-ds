@@ -402,9 +402,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-7",
@@ -423,14 +423,124 @@
     "GS2-7"
    ],
    "shots": {
-    "start": 120
+    "start": 120,
+    "next": 420
    },
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
+    },
+    {
+     "rule": "GS2-7",
+     "what": "the next fighter's page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.2
+    }
+   ]
+  },
+  {
+   "id": "gs2-us-battle-toggle-hold",
+   "rom": "AGFE",
+   "state": "golden-sun-2/us-battle-ivan.ss",
+   "desc": "a battle, Ivan choosing, the toggle on and auto-rotate off: Ivan's page stays until HOME + A turns it",
+   "rules": [
+    "GEN-14",
+    "GS2-7"
+   ],
+   "config": {
+    "toggle": "1",
+    "auto_rotate": "0"
+   },
+   "input": [
+    [
+     500,
+     "HOME+A"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 120,
+    "held": 480,
+    "turned": 560
+   },
+   "checks": [
+    {
+     "rule": "GS2-7",
+     "what": "the page stays without a press",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "held",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "GEN-14",
+     "what": "HOME + A turns to the next fighter",
+     "type": "differs",
+     "a": {
+      "shot": "held",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "b": {
+      "shot": "turned",
+      "rect": [
+       64,
+       112,
+       560,
+       332
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GEN-14",
+     "what": "the turn is logged",
+     "type": "log",
+     "match": "toggle: page 2 of"
     }
    ]
   },
@@ -448,9 +558,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     }
    ]
   },
@@ -468,9 +578,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     }
    ]
   },
@@ -570,9 +680,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "Mia's Status while she chooses",
+     "what": "Mia's Status while she chooses, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-8",
@@ -709,9 +819,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-7",
@@ -787,9 +897,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-7",
@@ -865,9 +975,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-7",
@@ -943,9 +1053,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-7",
@@ -1021,9 +1131,9 @@
    "checks": [
     {
      "rule": "GS2-7",
-     "what": "the battle's Status was shown",
+     "what": "the battle's Status was shown, a page per fighter",
      "type": "log",
-     "match": "map updated \\(1 frame"
+     "match": "map updated \\(8 frame"
     },
     {
      "rule": "GS2-7",

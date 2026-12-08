@@ -73,6 +73,36 @@ static uint32_t map_tiles_sum(int bg) {
 	return sum;
 }
 
+/* hud.hold: in each box, a pixel the game didn't draw this frame is the one
+ * it drew last, for up to the box's frames (a piece it blinks, steady) */
+static void hud_hold(const typeof(hud.hudProf->hud)* h) {
+	static uint32_t held[GBA_W * GBA_H];
+	static uint16_t age[GBA_W * GBA_H];
+	uint32_t clear = emu_hud_clear();
+	/* (nothing carried over from before the HUD came on: its first pictures may be a blank's) */
+	if (hud.hudFrames <= 2) {
+		memset(age, 0, sizeof(age));
+		return;
+	}
+	for (int b = 0; b < 2; ++b) {
+		const int x0 = S_MAX(h->hold[b].x0, 0), x1 = S_MIN(h->hold[b].x1, GBA_W - 1);
+		const int y0 = S_MAX(h->hold[b].y0, 0), y1 = S_MIN(h->hold[b].y1, GBA_H - 1);
+		if (h->hold[b].x1 <= h->hold[b].x0) break;
+		for (int y = y0; y <= y1; ++y) {
+			for (int x = x0; x <= x1; ++x) {
+				int i = y * GBA_W + x;
+				if ((hud.hudPx[i] & 0xFFFFFF) != clear) {
+					held[i] = hud.hudPx[i], age[i] = 1;
+				} else if (age[i] && age[i] <= h->hold[b].frames) {
+					hud.hudPx[i] = held[i], ++age[i];
+				} else {
+					age[i] = 0;
+				}
+			}
+		}
+	}
+}
+
 static void hud_make_backdrop(void) {
 	int h = S_CLAMP(hud.hudProf->hud.backdropRows ? hud.hudProf->hud.backdropRows : GBA_H, 1, GBA_H);
 	if (hud.hudProf->hud.mapCnt) {
@@ -204,7 +234,7 @@ static void hud_make_logo_back(void) {
  * fading into it (hud.kbgT, hud.kbgLogoDone) */
 #define KBG_FULL 256
 #define KBG_GRACE 8 /* the game drops the HUD for a few frames between one course and the next: no fade for that */
-static struct {
+typedef struct {
 	uint32_t px[GBA_W * GBA_H]; /* emu_hud_bg's layer as drawn */
 	uint32_t logoP[HUD_CW * HUD_CH]; /* the logo over black (its colour times its alpha) */
 	uint8_t logoA[HUD_CW * HUD_CH];
@@ -216,7 +246,9 @@ static struct {
 	int gone; /* frames the HUD has been off while the picture is held */
 	uint32_t cacheLayer[GBA_W * GBA_H], cache[HUD_CW * HUD_CH]; /* kbg_base's last picture, and what it drew */
 	int cacheGain; /* its dimming (-1: none kept) */
-} kbg = { .up = KBG_FULL, .cacheGain = -1 };
+} Kbg;
+static Kbg* kbgp; /* (3 MB: made by hud_setup only for a profile with hud.bgLive) */
+#define kbg (*kbgp)
 
 static void kbg_make_logo(void) {
 	hud.kbgLogoDone = true;
@@ -908,7 +940,7 @@ static void hud_compose(int band) {
 			}
 		}
 		hud_base_changed(0);
-	} else if (h->logoBelow && h->bgLive.layers) {
+	} else if (h->logoBelow && h->bgLive.layers && kbgp) {
 		if (!hud.kbgLogoDone) kbg_make_logo();
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
@@ -1118,7 +1150,7 @@ static void hud_compose(int band) {
 		}
 	}
 	if (lay) L->mapOff(); /* (no big map this frame) */
-	if (h->logoBelow && h->bgLive.layers) {
+	if (h->logoBelow && h->bgLive.layers && kbgp) {
 		/* the picture held for the fade out, and the fade in from idle */
 		memcpy(kbg.live, hud.hudCanvas, sizeof(kbg.live));
 		if (hud.kbgT < KBG_FULL) kbg_blend(hud.hudCanvas, hud.kbgT), hud_base_changed(0);
@@ -1460,11 +1492,12 @@ void update_hud(void) {
 		} else if (!(empty && !hud.hudShown)) {
 			bool grabbed = emu_hud_grabbed();
 			if (grabbed) hud_make_backdrop(); /* (that frame drew no HUD: the last one is reused) */
-			if (h->bgLive.layers && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
+			if (h->bgLive.layers && kbgp && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
 				hud.kbgT = S_MIN(KBG_FULL, hud.kbgT + (KBG_FULL + h->bgLive.fadeIn - 1) / h->bgLive.fadeIn);
 			/* (the picture made again only when there's a new one to make it
 			 * from: armGBA on the 3DS draws the HUD one frame in five) */
 			bool fresh = emu_hud_fresh();
+			if (fresh && h->hold[0].x1 > h->hold[0].x0) hud_hold(h);
 			hud.hudPicOld = !fresh;
 			hud.composed = true;
 			hud.hudPicSerial += fresh;
@@ -1560,7 +1593,7 @@ void update_hud(void) {
 			emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);
 			++hud.hudPicSerial; /* (it clears hudPx when the split goes on or its layers change, with no new picture) */
 		}
-		if (h->bgLive.layers) emu_hud_bg(sec.emu, race && some ? h->bgLive.layers : 0, kbg.px);
+		if (h->bgLive.layers && kbgp) emu_hud_bg(sec.emu, race && some ? h->bgLive.layers : 0, kbg.px);
 		run.splitting = race && some;
 		if (race && some) emu_hud_copy(sec.emu, cardObjs); /* (the card stays on the game screen too) */
 		hud.hudCard = card;
@@ -1661,14 +1694,14 @@ void update_hud(void) {
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
 	}
 	/* hud.bgLive: the live picture held and faded back to the idle grey, as the game's own exit goes on */
-	if (h->bgLive.layers && !hud.hudShown && hud.kbgT > 0) {
+	if (h->bgLive.layers && kbgp && !hud.hudShown && hud.kbgT > 0) {
 		if (++kbg.gone > KBG_GRACE) hud.kbgT = S_MAX(0, hud.kbgT - (KBG_FULL + h->bgLive.fadeOut - 1) / h->bgLive.fadeOut);
 		if (hud.kbgT == 0) kbg.keepOk = false, kbg.up = KBG_FULL;
 		if (hud.kbgT > 0) {
 			kbg_blend(hud.hudCanvas, hud.kbgT);
 			hud_canvas_whole();
 		}
-	} else {
+	} else if (kbgp) {
 		kbg.gone = 0;
 	}
 }
@@ -1882,7 +1915,14 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hudLogoBelowDone = false;
 	hud.cardLogoMade = false; /* (the last game's logo stays in card_logo's picture otherwise) */
 	hud.kbgT = 0, hud.kbgLogoDone = false;
-	kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
+	bool wantKbg = lp && lp->hud.bgLive.layers;
+	if (wantKbg && !kbgp) {
+		kbgp = calloc(1, sizeof(*kbgp));
+		if (kbgp) kbg.cacheGain = -1;
+		else fprintf(stderr, "HUD: no memory for the live background (%u KiB): the logo instead\n", (unsigned) (sizeof(Kbg) >> 10));
+	}
+	if (!wantKbg) free(kbgp), kbgp = NULL;
+	if (kbgp) kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
 	hud.mapTitleN = 0;
 	++hud.mapTitleGen;
 	hud.hudBackValid = false;

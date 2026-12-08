@@ -132,7 +132,9 @@ $(TARGET).3dsx: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).smdh
 	@echo built $@
 
 # The CIA: makerom packs the ELF with the permissions the recompiler needs: armGBA-3DS's own
-# (platform/3ds/armgba.rsf), with GBA DS's title, product code and unique ID in place of armGBA's.
+# (platform/3ds/armgba.rsf), with GBA DS's title, product code and unique ID in place of armGBA's,
+# and the New 3DS's 124 MB mode: Luma's PM gives it unless the launch forces the old mode, which is
+# then SystemMode's 80 MB (a 32 MiB game, its code memory and its hidden copy don't fit in 80).
 BANNERTOOL ?= bannertool
 $(BUILD)/banner.bnr: banner.png banner.wav
 	@mkdir -p $(BUILD)
@@ -140,7 +142,9 @@ $(BUILD)/banner.bnr: banner.png banner.wav
 $(BUILD)/icon.icn: icon.png
 	@$(BANNERTOOL) makesmdh -s "$(TITLE)" -l "GBA games with their own map on the second screen" -p "GBA DS" -i icon.png -o $@
 $(BUILD)/gba-ds.rsf: $(REPO)/third_party/armgba/platform/3ds/armgba.rsf
-	@sed -e 's/: armGBA$$/: GBA DS/' -e 's/CTR-H-AGBA/CTR-H-GBDS/' -e 's/0xFA6BA/0xFD5D5/' $< > $@
+	@sed -e 's/: armGBA$$/: GBA DS/' -e 's/CTR-H-AGBA/CTR-H-GBDS/' -e 's/0xFA6BA/0xFD5D5/' \
+	     -e 's/^\( *SystemModeExt *: *\)Legacy.*/\1124MB/' $< > $@
+	@grep -q '^ *SystemModeExt *: *124MB' $@ || { echo "$@: no SystemModeExt line to set" >&2; rm -f $@; exit 1; }
 cia-parts: $(BUILD)/$(TARGET).elf $(BUILD)/banner.bnr $(BUILD)/icon.icn $(BUILD)/gba-ds.rsf
 
 clean:

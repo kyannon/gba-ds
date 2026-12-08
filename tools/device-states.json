@@ -886,9 +886,9 @@
     "4": ["us-menuitem.ss", "A menu page open (Item): the party overview, not the page (BOF2-6)"],
     "5": ["us-battle.ss", "A battle loaded straight in: the logo. Load slot 1 first, wait for the overview, then this one: the overview stays (BOF2-4)"],
     "6": ["us-title.ss", "The title: the logo (BOF2-1, BOF2-2)"],
-    "7": ["us-filemenu.ss", "The file menu: the logo (BOF2-2, BOF2-5)"],
+    "7": ["us-filemenu.ss", "The file menu, loaded first: the logo (BOF2-2, BOF2-5)"],
     "8": ["us-world.ss", "The overworld: the world map with the marker (BOF2-3)"],
-    "9": ["us-worldmap.ss", "START's world map open on the game screen: the second screen shows the same map as walking about (BOF2-5)"]
+    "9": ["us-worldmap.ss", "START's world map open on the game screen: the party overview, not the map a second time (BOF2-6)"]
    },
    "Breath of Fire II (Europe)": {
     "1": ["eu-field.ss", "Walking about in a town: the party overview (zenny, levels, HP, AP, experience) (BOF2-3)"],
@@ -897,9 +897,9 @@
     "4": ["eu-menuitem.ss", "A menu page open (Item): the party overview, not the page (BOF2-6)"],
     "5": ["eu-battle.ss", "A battle loaded straight in: the logo. Load slot 1 first, wait for the overview, then this one: the overview stays (BOF2-4)"],
     "6": ["eu-title.ss", "The title: the logo (BOF2-1, BOF2-2)"],
-    "7": ["eu-filemenu.ss", "The file menu: the logo (BOF2-2, BOF2-5)"],
+    "7": ["eu-filemenu.ss", "The file menu, loaded first: the logo (BOF2-2, BOF2-5)"],
     "8": ["eu-world.ss", "The overworld: the world map with the marker (BOF2-3)"],
-    "9": ["eu-worldmap.ss", "START's world map open on the game screen: the second screen shows the same map as walking about (BOF2-5)"]
+    "9": ["eu-worldmap.ss", "START's world map open on the game screen: the party overview, not the map a second time (BOF2-6)"]
    },
    "Breath of Fire II - Shimei no Ko (Japan)": {
     "1": ["jp-field.ss", "Walking about in a town: the party overview (zenny, levels, HP, AP, experience) (BOF2-3)"],
@@ -908,9 +908,9 @@
     "4": ["jp-menuitem.ss", "A menu page open (Item): the party overview, not the page (BOF2-6)"],
     "5": ["jp-battle.ss", "A battle loaded straight in: the logo. Load slot 1 first, wait for the overview, then this one: the overview stays (BOF2-4)"],
     "6": ["jp-title.ss", "The title: the logo (BOF2-1, BOF2-2)"],
-    "7": ["jp-filemenu.ss", "The file menu: the logo (BOF2-2, BOF2-5)"],
+    "7": ["jp-filemenu.ss", "The file menu, loaded first: the logo (BOF2-2, BOF2-5)"],
     "8": ["jp-world.ss", "The overworld: the world map with the marker (BOF2-3)"],
-    "9": ["jp-worldmap.ss", "START's world map open on the game screen: the second screen shows the same map as walking about (BOF2-5)"]
+    "9": ["jp-worldmap.ss", "START's world map open on the game screen: the party overview, not the map a second time (BOF2-6)"]
    }
   },
   "kirby-and-the-amazing-mirror": {
@@ -1732,6 +1732,113 @@
     "3": ["jp-title.ss", "The title: the logo, 牧場物語 with its ribbon and the \"for ガール\" badge (MFM-4, MFM-5)"]
    }
   },
+  "mario-golf-advance": {
+    "Mario Golf - Advance Tour (USA)": {
+      "1": ["us-aim.ss", "Aiming from above on the first tee: on the second screen, each HUD piece in its own corner (top left the emblem with PAR 4, PIN 376y; top right the wind, 7mph, Mario's head and 0; bottom left 1W, the lie and Normal; bottom right the ball on its tee with ±1%), over the hole's layout (the game's own whole-hole view, no flag, arrow or meter, with the ball's small white mark on the tee) within a second or two; the strokes 0 steady. The game screen has none of those corners; it keeps the arrow with 198y -2y, the dashed line, and the meter strip with L 212y R (MGA-2, MGA-3, MGA-4, MGA-7). Press SELECT: Camera View, its SELECT / View Hole Layout and B Button / Switch Cameras prompts whole along the game screen's top, nothing of them on the second screen (MGA-4). SELECT again: the game screen shows the layout itself and the HUD stays on the second screen. Press B: Power, and its count of shots left (6) above the club on the second screen, not on the game screen. Hold B: Impact Marker Mode, the ball bigger in the second screen's bottom-right corner. Press A: as the game fades to behind Mario, the HUD on the second screen stays as it is, not fading. Change the club with L / R: 1W and 212y change together on the two screens."],
+      "2": ["us-swing.ss", "Mid-swing behind Mario: the meter running with its A / B prompts on the game screen, the HUD's pieces in their corners on the second (MGA-2, MGA-4). Loaded mid-swing, so the logo behind them (no layout yet). Let it play out: when the second shot starts, the hole's layout replaces the logo, with the ball's mark where it landed (MGA-7)."],
+      "3": ["us-flight.ss", "The drive in flight from above, then Fairway in the middle of the game screen with the ball's picture: Fairway stays on the game screen, the distance flown on the meter too; the HUD over the logo on the second (loaded mid-shot: no layout yet) (MGA-4). The next shot brings the hole's layout (MGA-7)."],
+      "4": ["us-green-bunker.ss", "By the green, the ball landing in a bunker: Bunker in the middle of the game screen; SW, Approach and PIN 9y on the second screen (MGA-2, MGA-4)."],
+      "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the HUD over the logo on the second (the layout isn't opened behind the golfer) (MGA-2, MGA-7)."],
+      "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the aim comes up: the HUD in its corners over the hole's layout (MGA-5, MGA-2, MGA-7)."],
+      "7": ["us-pause.ss", "The pause menu in a round: the logo, idle (MGA-5). Press B: the HUD and the layout again on the second screen within a moment."],
+      "8": ["us-putt.ss", "On the green, a putt to aim (your state): the HUD in its corners over the hole's layout, with the ball's small mark on the green by the pin. Putt: once the ball stops and the next putt can be aimed, the layout is taken again, the mark where the ball now lies (MGA-7)."],
+      "9": ["us-select-course.ss", "Quickgame's Select course (your state from the device): the logo, idle, as you turn through the courses with LEFT / RIGHT; nothing of the screen on the second (MGA-5). Choose one and go on: the logo through the setup and the fly-over, then the HUD (MGA-2)."]
+    },
+    "Mario Golf - Advance Tour (Australia)": {
+      "1": ["au-aim.ss", "Australia, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["au-flyover.ss", "Australia, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    },
+    "Mario Golf - Advance Tour (Europe)": {
+      "1": ["eu-aim.ss", "Europe, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["eu-flyover.ss", "Europe, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    },
+    "Mario Golf - Advance Tour (France)": {
+      "1": ["fr-aim.ss", "France, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["fr-flyover.ss", "France, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    },
+    "Mario Golf - Advance Tour (Germany)": {
+      "1": ["de-aim.ss", "Germany, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["de-flyover.ss", "Germany, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    },
+    "Mario Golf - Advance Tour (Italy)": {
+      "1": ["it-aim.ss", "Italy, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["it-flyover.ss", "Italy, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    },
+    "Mario Golf - Advance Tour (Spain)": {
+      "1": ["es-aim.ss", "Spain, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["es-flyover.ss", "Spain, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    },
+    "Mario Golf - GBA Tour (Japan)": {
+      "1": ["jp-aim.ss", "Japan, aiming from above on the first tee: the HUD's pieces in their corners on the second screen (their words in the release's language), over the hole's layout; the arrow, line and meter strip on the game screen (MGA-2, MGA-3, MGA-6, MGA-7). Press START, then B: the logo while paused, the HUD and layout again after (MGA-5)."],
+      "2": ["jp-flyover.ss", "Japan, the first hole's fly-over: the logo, idle; then the HUD over the hole's layout as the aim comes up (MGA-5, MGA-2, MGA-7)."]
+    }
+  },
+  "golden-sun": {
+   "Golden Sun (USA, Europe)": {
+    "1": ["us-field.ss", "Walking about, Isaac and Garet: the Status, Isaac then Garet every 5 s; no hand by the party figures (GS-1, GS-2)"],
+    "2": ["us-status.ss", "The Status open in the game: the same Status pages, no hand (GS-1)"],
+    "3": ["us-battle-party.ss", "A battle's party menu (Fight, Flee, Status): the battle Status, Isaac first, then Garet after 5 s, back to Isaac; no hand by the name, no 'Use the L & R buttons' line (GS-7)"],
+    "4": ["us-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then Isaac's. Press A to attack and let the turn play out: the logo, then at the next turn Isaac's page first again (GS-7, GS-8)"],
+    "5": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, Isaac first (GS-7)"],
+    "6": ["us-battle-first-turn.ss", "A battle's first turn, the party menu just up: Isaac's page first, pages turning (GS-7)"],
+    "7": ["us-battle-start.ss", "A battle starting (enemies appearing): the logo, then once you can choose, the battle Status pages (GS-8, GS-7)"],
+    "8": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back starting with Isaac, no hand (GS-1, GS-2)"],
+    "9": ["us-doorway-talk.ss", "Out of a house, then a conversation: the Status pages stay through the conversation (GS-3)"]
+   },
+   "Golden Sun (Germany)": {
+    "1": ["de-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["de-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status, Isaac then Garet, no hand (GS-7, GS-8)"]
+   },
+   "Golden Sun (France)": {
+    "1": ["fr-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["fr-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   },
+   "Golden Sun (Italy)": {
+    "1": ["it-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["it-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   },
+   "Golden Sun (Spain)": {
+    "1": ["es-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["es-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   },
+   "Ougon no Taiyou - Hirakareshi Fuuin (Japan)": {
+    "1": ["jp-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
+    "2": ["jp-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+   }
+  },
+  "golden-sun-2": {
+   "Golden Sun - The Lost Age (USA, Europe)": {
+    "1": ["us-field.ss", "Walking about, all eight in the party: the Status, eight pages (Felix's four, then Isaac's), 5 s each; no hand by the party figures, no green arrows (GS2-1, GS2-2)"],
+    "2": ["us-aerie.ss", "Top of Venus Lighthouse, Jenna alone: her one page, no hand (GS2-1)"],
+    "3": ["us-status.ss", "The Status open in the game (on Jenna): the Status pages from Felix, no hand (GS2-1)"],
+    "4": ["us-battle-party.ss", "A battle's party menu: the battle Status, Isaac first, then the other seven (the four in the back included), 5 s each, back to Isaac; no hand, no 'Use the L & R Buttons' line (GS2-7)"],
+    "5": ["us-battle-ivan.ss", "A battle, Ivan choosing: Ivan's page first, then Mia, then the others round to Garet (GS2-7)"],
+    "6": ["us-battle-jenna.ss", "A battle with Felix's party in front, Jenna choosing: Jenna's page first (GS2-7)"],
+    "7": ["us-battle-alone.ss", "A battle with Jenna alone (no Switch): her one battle Status page (GS2-7)"],
+    "8": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, the party's first first (GS2-7)"],
+    "9": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back from the first member, no hand (GS2-1, GS2-2)"]
+   },
+   "Golden Sun - Die Vergessene Epoche (Germany)": {
+    "1": ["de-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["de-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Golden Sun - L'Age Perdu (France)": {
+    "1": ["fr-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["fr-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Golden Sun - L'Era Perduta (Italy)": {
+    "1": ["it-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["it-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Golden Sun - La Edad Perdida (Spain)": {
+    "1": ["es-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["es-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   },
+   "Ougon no Taiyou - Ushinawareshi Toki (Japan)": {
+    "1": ["jp-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
+    "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+   }
+  },
   "godzilla-domination": {
    "Godzilla - Domination! (USA)": {
     "1": [
@@ -1840,6 +1947,98 @@
     "7": ["jp-owner-practice-holo.ss", "CRGX-2, CRGX-3, CRGX-8 (your state): Holosseum info open: the logo. A, then Start: the same map, the robos marked."],
     "8": ["jp-owner-practice-countdown.ss", "CRGX-5 (your state): the countdown loaded straight in: the logo for the whole fight (expected: no map was taken)."],
     "9": ["jp-owner-town.ss", "CRGX-2 (your state): Makano City early in the story: the logo."]
+   }
+  },
+  "mmbn6": {
+   "Mega Man - Battle Network 6 - Cybeast Gregar (USA)": {
+    "1": ["us-room.ss", "MMBN6-2: Lan's room (your GameShark save 12434, a finished game). Second screen: the STATUS screen (1210/1210, buster LV 5) in green, with START's box's ZENNY (999999z) and BUGFRAGS (9999) parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
+    "2": ["us-net-lanhp.ss", "MMBN6-6: MegaMan on Lan's homepage. Second screen: its map, the paths and the room on the homepage's yellow patterned floor, his head by the entrance pad. The game screen keeps its HP box."],
+    "3": ["us-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, its map: the paths on black, his head on the platform at the bottom left; walk UP: his head moves with him, the map held at the area's edges."],
+    "4": ["us-central1-primed.ss", "MMBN6-6, MMBN6-4, MMBN6-7: Central Area 1 with the step counter poked near a check. Walk RIGHT, DOWN, LEFT, UP a few times: a random battle starts; the custom screen shows the chip's description; after OK, MegaMan's status from before the battle; after the battle, the map again."],
+    "5": ["us-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."],
+    "6": ["us-dying.ss", "MMBN6-1, MMBN6-4: load slot 1 first (status up), then this: a battle with MegaMan's HP poked to 1. START, A: the status while fighting; when he's deleted, the logo on the game over screen and the title."],
+    "7": ["us-opening.ss", "MMBN6-3: load slot 1 first (status up), then this (your save 12183, the opening conversation): the second screen keeps the status."],
+    "8": ["us-title.ss", "MMBN6-1: the title: the logo (MEGAMAN 6 BATTLE NETWORK CYBEAST GREGAR, its emblem, cut out of the backdrop: no cybeast behind it)."]
+   },
+   "Mega Man - Battle Network 6 - Cybeast Falzar (USA)": {
+    "1": ["us-falzar-room.ss", "MMBN6-2: Lan's room early in a new game (100/100, 0z). Second screen: the STATUS screen in Falzar's orange"],
+    "2": ["us-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["us-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Megaman - Battle Network 6 - Cybeast Gregar (Europe)": {
+    "1": ["eu-room.ss", "MMBN6-2: Lan's room early in a new game (100/100, 0z). Second screen: the STATUS screen in Gregar's green with START's box's ZENNY and BUGFRAGS parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
+    "2": ["eu-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["eu-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Megaman - Battle Network 6 - Cybeast Falzar (Europe)": {
+    "1": ["eu-falzar-room.ss", "MMBN6-2: Central Hall (your GameShark save 12245, a finished game: 1500/1500, 97120z, 81 bug frags). Second screen: the STATUS screen in Falzar's orange"],
+    "2": ["eu-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["eu-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Rockman EXE 6 - Dennoujuu Gregar (Japan)": {
+    "1": ["jp-room.ss", "MMBN6-2: Lan's room early in a new game (BUGPIECE). Second screen: the STATUS screen in Gregar's green with START's box's ZENNY and BUGFRAGS parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
+    "2": ["jp-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["jp-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   },
+   "Rockman EXE 6 - Dennoujuu Falzar (Japan)": {
+    "1": ["jp-falzar-room.ss", "MMBN6-2: Lan's room early in a new game (BUGPIECE). Second screen: the STATUS screen in Falzar's orange"],
+    "2": ["jp-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
+    "3": ["jp-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+   }
+  },
+  "madagascar": {
+   "Madagascar (USA)": {
+    "1": ["us-title.ss", "The title: the MADAGASCAR logo with its ™ on the other screen, at half strength on dark grey, without Start Game / View Credits or the beach (MDG-1, MDG-5)"],
+    "2": ["us-dialogue.ss", "The first training level's opening (the penguin's \"Good morning, Private Alex!\"): the logo, idle. Press A through it: as play starts, the penguin counter (0/3) top left and Alex's portrait and health bar at the bottom of the other screen, the logo between at full strength on black; none of them on the game screen (MDG-2, MDG-5)"],
+    "3": ["us-training.ss", "Alex's Double Jump in play: the counter and Alex's health on the other screen. Double-jump the hay bales right until a penguin talks (\"Someone really ought to clean up that barbed wire\"): the HUD stays on the other screen while he talks, and is live again after (MDG-2, MDG-3)"],
+    "4": ["us-daily-grind.ss", "Daily Grind: the coins (0/25) top right, the four portraits and health bars at the bottom, the logo between; the level's spinning coins and the pigeon stay on the game screen. START: the pause leaf, the HUD kept on the other screen; Quit Level, Quit: back to the level list and the logo (MDG-2, MDG-3, MDG-5)"],
+    "5": ["us-zoo-askew.ss", "Operation: Zoo Askew (Marty sneaking): the alert meter top centre, the coins and Marty's portrait and health on the other screen. Get spotted: the meter fills there (MDG-2)"],
+    "6": ["us-lemur-rave.ss", "Lemur Rave: Melman's health top left and the count (1/13) with Alex's face top right of the other screen; the arrows stay in the game (MDG-2)"],
+    "7": ["us-foosa-arena.ss", "Foosa Arena: the count (0/20) and its box top right of the other screen; the foosa and the webs stay in the game (MDG-2)"],
+    "8": ["us-bonus.ss", "The first bonus level, Marty's Crawl: the toy penguins' count top left, the time (counting) top right, Marty's portrait and health at the bottom of the other screen (MDG-2)"],
+    "9": ["us-level-end.ss", "Daily Grind's end (Alex standing): the HUD still on the other screen; then \"Please wait\" and the tip: the logo (MDG-4, MDG-5)"]
+   },
+   "Madagascar (Europe)": {
+    "1": ["eu-title.ss", "The title (English): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["eu-dialogue.ss", "The first training level's opening (English): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["eu-training.ss", "Alex's Double Jump in play (English): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["eu-pause.ss", "Loaded on the pause leaf (English): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["eu-level-select.ss", "The level list (English): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Europe) (Fr,De,Pt)": {
+    "1": ["fdp-title.ss", "The title (French): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["fdp-dialogue.ss", "The first training level's opening (French): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["fdp-training.ss", "Alex's Double Jump in play (French): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["fdp-pause.ss", "Loaded on the pause leaf (French): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["fdp-level-select.ss", "The level list (French): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Italy)": {
+    "1": ["it-title.ss", "The title (Italian): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["it-dialogue.ss", "The first training level's opening (Italian): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["it-training.ss", "Alex's Double Jump in play (Italian): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["it-pause.ss", "Loaded on the pause leaf (Italian): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["it-level-select.ss", "The level list (Italian): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Netherlands)": {
+    "1": ["nl-title.ss", "The title (Dutch): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["nl-dialogue.ss", "The first training level's opening (Dutch): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["nl-training.ss", "Alex's Double Jump in play (Dutch): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["nl-pause.ss", "Loaded on the pause leaf (Dutch): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["nl-level-select.ss", "The level list (Dutch): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Spain)": {
+    "1": ["es-title.ss", "The title (Spanish): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["es-dialogue.ss", "The first training level's opening (Spanish): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["es-training.ss", "Alex's Double Jump in play (Spanish): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["es-pause.ss", "Loaded on the pause leaf (Spanish): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["es-level-select.ss", "The level list (Spanish): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Japan)": {
+    "1": ["jp-title.ss", "The title (Japanese, its own logo マダガスカル): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["jp-dialogue.ss", "The first training level's opening (Japanese, its own logo マダガスカル): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["jp-training.ss", "Alex's Double Jump in play (Japanese, its own logo マダガスカル): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["jp-pause.ss", "Loaded on the pause leaf (Japanese, its own logo マダガスカル): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["jp-level-select.ss", "The level list (Japanese, its own logo マダガスカル): the logo, idle (MDG-5, MDG-6)"]
    }
   }
  }

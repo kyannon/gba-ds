@@ -53,6 +53,21 @@ static bool climbBlackTop;
 
 SecondState sec = { .mapW = GBA_W, .mapH = GBA_H, .mapShownIdx = -1, .fadeLevel = 256, .tgWait = -1 };
 
+/* GEN-7: a state GBA DS saved for this game while the second screen showed
+ * the logo (its block, without a picture) leaves the picture from before the
+ * load up only until the first capture after it answers; if that brings
+ * none, or the game can't be captured there at all, the logo: never a
+ * picture from another moment (a party on the file menu, a soldier from
+ * another battle). A state without GBA DS's block (another emulator's, one
+ * from before GEN-7, the tests' fixtures) or another release's loads as
+ * before: the tests load fixtures to stand in for play going on.
+ * loadStaleAsked: that capture has been asked for. */
+static bool loadStale, loadStaleAsked;
+static void load_stale_set(bool pic) {
+	loadStale = !pic && sec.mc && sec.mapShownIdx >= 0;
+	loadStaleAsked = false;
+}
+
 void second_new_subject(void) {
 	trace("new_subject");
 	sec.refresh.forceMap = true;
@@ -381,13 +396,14 @@ static void map_refresh_step(void) {
 		           ((sec.refresh.forceMap || roomChanged) && (!fails || sec.refresh.sinceMapRequest >= every));
 		if (due && !mapcap_busy(sec.mc) && mapcap_live_ok(sec.mc, sec.emu) && !(sec.viewWait && sec.tgState == TG_FADE_OUT)) { /* (not while the old view fades out: its picture is still the one up) */
 			/* a new subject (a room, a loaded state) shows the game's own view again */
-			if (roomChanged || sec.refresh.forceMap) sec.viewAlt = false;
+			if ((roomChanged || sec.refresh.forceMap) && !(ip && ip->keepView && !sec.cfg->autoRotate)) sec.viewAlt = false;
 			mapcap_set_alt(sec.viewAlt && sec.cfg->toggle);
 			if (mapcap_request(sec.mc, sec.emu)) {
 				sec.refresh.sinceMapRequest = 0;
 				sec.refresh.lastRoomKey = rk;
 				sec.capSubject = roomChanged || sec.refresh.forceMap; /* (not a refresh of the same subject) */
 				sec.refresh.forceMap = false;
+				if (loadStale) loadStaleAsked = true;
 				if (sec.pressCap) sec.pressCap = false, sec.tgCapWant = sec.capDone + 1;
 			}
 		}
@@ -402,6 +418,19 @@ static void map_refresh_step(void) {
 			int idx = second_page();
 			sec.fadeUpload = false;
 			upload_map_frame(idx);
+		}
+		if (fresh) loadStale = false;
+		else if (loadStale && !mapcap_busy(sec.mc) && (loadStaleAsked || !mapcap_live_ok(sec.mc, sec.emu))) {
+			/* (GEN-7: a loaded state with no picture of its own, and none to be
+			 * had here: not the picture from before the load) */
+			loadStale = false;
+			if (sec.mapShownIdx >= 0) {
+				sec.mapShownIdx = -1;
+				sec.mapInactive = false;
+				/* (always logged, as the menu probes' drop is) */
+				fprintf(stderr, "frame %llu: second screen back to the logo (the state loaded was saved on the logo, and none was captured here)\n",
+				        (unsigned long long) sec.frame);
+			}
 		}
 		/* a profile's own live picture (Mega Man Battle Network's maps on
 		 * the net), drawn every frame over whatever was captured; when it
@@ -604,8 +633,10 @@ void second_state_load(const uint8_t* b, size_t n) {
 	sec.logoForced = false, sec.logoHolding = 0;
 	if (!ours) {
 		if (b && sec.debug) fprintf(stderr, "load state: its second screen is for another game or version: not used\n");
+		loadStale = false; /* (as before: GEN-7) */
 		return;
 	}
+	bool pic = false; /* (a picture of its own put up: load_stale_set) */
 	uint32_t sz;
 	const uint8_t* d;
 	if ((d = blob_find(b, n, "MAP ", &sz)) && sz >= 16) {
@@ -616,6 +647,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 			for (int i = 0; i < nf; ++i) memcpy(sec.mapRes.frames[i], d + 16 + px * i, px);
 			sec.mapRes.nFrames = nf, sec.mapRes.frameStep = step, sec.mapRes.pages = state_pages(nf), sec.mapRes.ok = true, sec.mapRes.pixels = sec.mapRes.frames[0];
 			map_show_new(false);
+			pic = true;
 		} else if (!sec.mapRes.frames[0] && w > 0 && h > 0 && nf >= 1 && nf <= MAP_MAX_FRAMES && sz == 16 + px * nf) {
 			/* (no capture yet this session: the frames made here, as mapcap_poll does) */
 			for (int i = 0; i < MAP_MAX_FRAMES; ++i) sec.mapRes.frames[i] = malloc(px);
@@ -625,6 +657,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 				for (int i = 0; i < nf; ++i) memcpy(sec.mapRes.frames[i], d + 16 + px * i, px);
 				sec.mapRes.w = w, sec.mapRes.h = h, sec.mapRes.nFrames = nf, sec.mapRes.frameStep = step, sec.mapRes.pages = state_pages(nf), sec.mapRes.ok = true, sec.mapRes.pixels = sec.mapRes.frames[0];
 				map_show_new(false);
+				pic = true;
 			}
 		}
 	}
@@ -632,7 +665,9 @@ void second_state_load(const uint8_t* b, size_t n) {
 		memcpy(sec.snapShown, d, sz);
 		sec.hooks.presentGba(sec.snapShown);
 		sec.mapShownIdx = 0;
+		pic = true;
 	}
+	load_stale_set(pic);
 	if ((d = blob_find(b, n, "TITL", &sz)) && sz >= 4) {
 		int rows = (int) rd32(d);
 		if (rows > 0 && rows <= 32 && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.mapTitle, d + 4, sz - 4), hud.mapTitleN = rows, ++hud.mapTitleGen;
@@ -908,7 +943,8 @@ int second_shown(bool* dim) {
 	if (hud.overAlone && sec.mapShownIdx >= 0) logoBack = false; /* (the phase banner, on the other armies' turn too) */
 	if (((hud.combatOn && !(hud.overAlone && sec.mapShownIdx >= 0)) || logoBack) && hud.hooks.hasCombat && hud.hooks.hasCombat()) return SHOWN_COMBAT;
 	if ((hud.hudShown || hud.kbgT > 0) && !sec.logoForced) return SHOWN_HUD; /* (hud.bgLive: its fade out too) */
-	if (sec.mapShownIdx >= 0 && !sec.logoForced) return SHOWN_MAP;
+	/* (hud.mapWithHud: the map only under the HUD, the logo without it) */
+	if (sec.mapShownIdx >= 0 && !sec.logoForced && !(hud.hudProf && hud.hudProf->hud.mapWithHud)) return SHOWN_MAP;
 	return SHOWN_LOGO;
 }
 
@@ -917,6 +953,8 @@ int second_shown(bool* dim) {
 void second_restarted(void) {
 	trace("restarted"); /* (the host reset the game, emu_reset: a replay resets it here) */
 	sec.mapShownIdx = -1; /* back to the logo until the next map */
+	loadStale = false;
+	tall_reset(hud.hudPx);
 }
 
 /* The logo changed (it finished extracting, or the player's own or a scraped
@@ -971,6 +1009,7 @@ void second_close(void) {
 	sec.stillValid = false;
 	profiles_shutdown();
 	second_restore_drop();
+	loadStale = false;
 	free(fadeBuf);
 	fadeBuf = NULL, fadeN = 0;
 	free(snapState);
@@ -1190,7 +1229,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	if (big) return IDLE_NOPIC;
 	/* (hud.logoScale: the logo keeps its size as a level starts; at 2x a logo pixel of 1.5 is whole pixels) */
 	const MapProfile* lp = profile_find(sec.emu->gameCode);
-	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den ? &lp->hud.logoScale : NULL;
+	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den && !lp->hud.logoScaleHud ? &lp->hud.logoScale : NULL;
 	bool twice = sc && s == 1;
 	if (twice) s = *sub = HUD_CW / GBA_W;
 	int cw = GBA_W * s, ch = GBA_H * s;

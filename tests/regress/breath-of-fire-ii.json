@@ -189,6 +189,143 @@
    "checks": []
   },
   {
+   "id": "bof2-us-filemenu-after-load",
+   "rom": "AB2E",
+   "state": "breath-of-fire-ii/us-filemenu.ss",
+   "desc": "a state saved in GBA DS on the file menu (the logo), the world map's party overview, then that state again: the logo, not the other save's party",
+   "rules": [
+    "BOF2-5",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     60,
+     "TAP:0.5,0.3"
+    ],
+    [
+     61,
+     "-"
+    ],
+    [
+     100,
+     "TAP:0.254,0.625"
+    ],
+    [
+     101,
+     "-"
+    ],
+    [
+     140,
+     "B"
+    ],
+    [
+     141,
+     "-"
+    ],
+    [
+     300,
+     "LOAD:breath-of-fire-ii/us-worldmap.ss"
+    ],
+    [
+     700,
+     "TAP:0.5,0.3"
+    ],
+    [
+     701,
+     "-"
+    ],
+    [
+     740,
+     "TAP:0.742,0.625"
+    ],
+    [
+     741,
+     "-"
+    ],
+    [
+     780,
+     "B"
+    ],
+    [
+     781,
+     "-"
+    ]
+   ],
+   "shots": {
+    "saved": 250,
+    "party": 690,
+    "filemenu": 1000
+   },
+   "checks": [
+    {
+     "rule": "BOF2-5",
+     "what": "the file menu, loaded first: the logo",
+     "type": "pixels",
+     "shot": "saved",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BOF2-3",
+     "what": "the party overview after the world map's state",
+     "type": "differs",
+     "a": {
+      "shot": "party",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "filemenu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.5
+    },
+    {
+     "rule": "GEN-7",
+     "what": "the state saved on the logo again: the logo",
+     "type": "pixels",
+     "shot": "filemenu",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GEN-7",
+     "what": "dropped as the state was saved on the logo",
+     "type": "log",
+     "match": "second screen back to the logo \\(the state loaded was saved on the logo"
+    }
+   ]
+  },
+  {
    "id": "bof2-us-title",
    "rom": "AB2E",
    "state": "breath-of-fire-ii/us-title.ss",
@@ -798,7 +935,7 @@
    "state": "breath-of-fire-ii/us-worldmap.ss",
    "desc": "START's world map open in the game: the party overview, not the map (us)",
    "rules": [
-    "BOF2-5"
+    "BOF2-6"
    ],
    "shots": {
     "a": 240
@@ -854,7 +991,7 @@
    "state": "breath-of-fire-ii/eu-worldmap.ss",
    "desc": "START's world map open in the game: the party overview, not the map (eu)",
    "rules": [
-    "BOF2-5"
+    "BOF2-6"
    ],
    "shots": {
     "a": 240
@@ -910,7 +1047,7 @@
    "state": "breath-of-fire-ii/jp-worldmap.ss",
    "desc": "START's world map open in the game: the party overview, not the map (jp)",
    "rules": [
-    "BOF2-5"
+    "BOF2-6"
    ],
    "shots": {
     "a": 240

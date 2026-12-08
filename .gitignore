@@ -3,6 +3,11 @@ work/
 deps/
 build/
 dist/*.zip
+# the libretro buildbot's core (Makefile.libretro)
+/gba_ds_libretro.so
+/gba_ds_libretro.dll
+/gba_ds_libretro.dylib
+/gba_ds_libretro_android.so
 *.sav
 *.ss
 tools/harness

@@ -7382,7 +7382,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	tG = trace_since("game load: settings, buttons and patch plan", tG);
 	bool opened = emu_open(&emu, rom, gp.sav, true);
 	if (!opened) {
-		ui_osd("Couldn't load the game");
+		ui_osd_long("Couldn't load the game");
 		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
 	}
 	tG = trace_since("game load: ROM and save opened (emu_open: file read / unzip, core reset)", tG);
