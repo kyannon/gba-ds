@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: armGBA speedups <none@example.invalid>
+Date: Thu, 26 Nov 2026 16:00:00 -0500
+Subject: [PATCH] armGBA: the SOUNDCNT_X write changes the count that keeps
+ nested calls out of the sound thread's log only on the game's own console, so
+ the thread making the same call on its copy can't store over it and leave the
+ log off for the rest of the game (a fix for armGBA 2.0 itself)
+
+---
+ src/audio/audio.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/audio/audio.c b/src/audio/audio.c
+index b1617c4..c9f9b7e 100644
+--- a/src/audio/audio.c
++++ b/src/audio/audio.c
+@@ -93,7 +93,12 @@ void audioWriteSoundcntX(struct GBA* gba, uint16_t value) {
+ 	timerReplan(gba, timingCurrentTime(gba));
+ 	// The thread makes this whole call itself, tone registers cleared and all.
+ 	audioThreadLog(gba, AUDIO_LOG_CNT_X, 0, value, timingCurrentTime(gba), 0);
+-	audioThreadQuiet += gba == audioThreaded;
++	// Counted on the game's console only: the thread makes this call on its copy meanwhile, and a store of the
++	// count from there could undo this one and keep the log off for the rest of the game.
++	bool const counted = gba == audioThreaded;
++	if (counted) {
++		++audioThreadQuiet;
++	}
+ 	audio->enable = (value >> 7) & 1;
+ 	psgWriteNr52(gba, value);
+ 	if (!audio->enable) {
+@@ -108,7 +113,9 @@ void audioWriteSoundcntX(struct GBA* gba, uint16_t value) {
+ 		audio->volumeChB = 0;
+ 		gba->io[IO(REG_SOUNDCNT_HI)] &= 0xFF00;
+ 	}
+-	audioThreadQuiet -= gba == audioThreaded;
++	if (counted) {
++		--audioThreadQuiet;
++	}
+ }
+ 
+ // Sets the bias, which also sets the rate samples are made at.
