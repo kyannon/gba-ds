@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AG4E` entry; `AG4P` (`gzd_eur`: the language screen before the title) and `AG4J` (`gzd_jpn`: its own title) are variants of it, the same HUD |
 | Tests | `tests/regress/godzilla-domination.json` (`tools/regress.py godzilla-domination`) |
 | Toggle | `none`: one picture, nothing to turn (GZD-3) · GEN-14 |
-| Status | in progress (branch `game/godzilla-domination`) |
+| Status | supported since v1.9 (merged Dec 7, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list godzilla-domination`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
