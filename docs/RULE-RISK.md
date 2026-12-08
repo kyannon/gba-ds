@@ -179,6 +179,11 @@ with a latent-fault model:
   so a later fix makes the earlier fragile; a region's own address has a part of its own
   (`/jp`). Two Dragon Ball Z fixes filed under Legacy of Goku II were the first game's: with them
   moved, leave-one-game-out is 0.36 (0.38 on that morning's `dev`, 101 games).
+- **Fix by fix** (Dec 7, 2026, evening): a commit with several fixes (`6f84e216`, `/2`, `/3`)
+  was weighed once, by its first fix's kind. Each is now weighed on its own with its own
+  `FIX_DETAIL`: 117 fixes count (54 sturdy, 54 patches, 9 fragile). The largest moves: 007:
+  Everything or Nothing +10 (two of its three Dec 3 fixes were patches), Golden Sun +5, Sonic
+  Pinball Party +4. Leave-one-game-out unchanged (0.36).
 
 - **Leave one game out** (`--validate`): hazards from the other games' fixes, the game's static
   estimate (without its own record or coverage) against its own fixes per day since it came:

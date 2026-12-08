@@ -330,7 +330,9 @@ def is_fix_message(subject):
 def history_by_game():
 	fixes = collections.defaultdict(list)
 	for h, (slug, m, fm) in FIXES.items():
-		fixes[slug].append((h.split("/")[0], m, fm))
+		# the whole key ("6f84e216/2"): a commit with several fixes is weighed fix by fix, each by
+		# its own FIX_DETAIL; readers that want the commit take h[:8]
+		fixes[slug].append((h, m, fm))
 	return fixes
 
 
