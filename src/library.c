@@ -1918,9 +1918,11 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	/* header drawn last so tiles scroll underneath it */
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, g.headerH }, C_HEADER);
 	SDL_Rect sb = settings_button(scr);
-	if (storageMsg[0]) {
+	/* (a message from the game just left, such as "Couldn't load the game", or the start looked ignored) */
+	const char* osd = ui_osd_text();
+	if (osd || storageMsg[0]) {
 		char line[300];
-		fit_text(line, sizeof(line), TF_BOLD, px * 4, storageMsg, theme_button(scr).x - px * 8);
+		fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, theme_button(scr).x - px * 8);
 		ui_font_text(scr, TF_BOLD, theme_button(scr).x / 2, g.headerH / 2, px * 4, line, C_GOLD, 0);
 	} else {
 		label_fit(scr, theme_button(scr).x / 2, g.headerH / 2, px * 5, theme_button(scr).x - px * 8, g.headerH, tr("Touch or use the D-Pad"));
