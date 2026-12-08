@@ -17,7 +17,7 @@ All four tables (360 playfield rows + 16-row bottom LED DMD bar = 376 rows, `BG0
 
 ## Rules
 
-**PT-1. Logo.** On the title, main menu, table select, player select and high-score screens, the second screen shows the logo: the whole "PINBALL TYCOON" silver ball, its lettering and lightning from the title screen (Mode 4 BG2, layer 2), without the floating dollar bills or "PRESS START". PRESS START is painted on the ball's bottom, so the ball is filled in where its letters were, from the ball's own shading round them (Jaxi's exception, Dec 5: until then the ball was cut off flat above PRESS START).
+**PT-1. Logo.** On the title, main menu, table select, player select and high-score screens, the second screen shows the logo: the whole "PINBALL TYCOON" silver ball, its lettering and lightning from the title screen (Mode 4 BG2, layer 2), without the floating dollar bills or "PRESS START". PRESS START is painted on the ball's bottom, so the ball is painted over where its letters were, and where its shadowed lower right falls to black at its edge, from the ball's own shading round them: one silver ball, round to its edge, with nothing drawn by hand (the owner's exception, Dec 7; until Dec 5 the ball was cut off flat above PRESS START).
 
 **PT-2. The table over both screens, live.** On all four tables (California Gold Rush, etc.), the two screens show 304 rows of the table in one piece plus the 16-row bottom LED DMD bar, scrolling smoothly with the ball and never jumping; your game itself is never changed. Both BG0 and BG1 are 256×512 with zero tile streaming, so copies snap directly to their target rows in a single frame.
 
@@ -31,7 +31,7 @@ All four tables (360 playfield rows + 16-row bottom LED DMD bar = 376 rows, `BG0
 
 ## Exceptions
 
-PT-1's logo is filled in where the title paints PRESS START over the ball (Jaxi's choice, Dec 5): an exception to the philosophy's own graphics only, as Dragon Ball Z: The Legacy of Goku's redrawn Z is. The filled pixels are made from the ball's own pixels round the letters (tools/make_logo_masks.py `a2t`), and the ball's shadowed right side and bottom are Jaxi's own touch-up of the result (`tools/a2t-logo.png`, Dec 5): the mask draws the pixels of hers that differ from the title's.
+PT-1's logo is painted over where the title puts PRESS START on the ball (the owner's choice, Dec 7): an exception to the philosophy's own graphics only, as Dragon Ball Z: The Legacy of Goku's redrawn Z is. Only the ball's own pixels are drawn, and those painted over are made from them (tools/make_logo_masks.py `a2t`: each the mean of its neighbours until settled, between the ball's pixels and a dark rim just outside it), where PRESS START was, where the shadowed lower right is the title's black, and the specks at the ball's lower edge. A hand touch-up of the result (`tools/a2t-logo.png`, Dec 5) was dropped on Dec 7.
 
 PT-2 (the table over both screens, from copies of the game) is the same exception to the philosophy's GBA screen (a GBA has one 240×160 screen) and cost rules as the other pinball games', with `pinball_live = 0` as the way back.
 

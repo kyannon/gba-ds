@@ -20,4 +20,22 @@ ROUNDS = {
 		("2026-12-07", "side build 6, every release", 0),  # "all rules and checks pass on all regions"
 		("2026-12-07", "side builds 7 and 8, every release", 0),  # "now working as intended for all test across all regions"
 	],
+	"pinball-tycoon": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"; the logo redrawn without the hand touch-up (a design change, not a fault)
+	],
+	"pac-man-pinball-advance": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"ottifanten-pinball": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"hardcore-pinball": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"pinball-challenge-deluxe": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"the-pinball-of-the-dead": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
 }

@@ -721,12 +721,15 @@ def mpt(a):
 
 def a2t(a):
     """Pinball Tycoon (USA, Europe): the whole silver pinball, PINBALL TYCOON
-    and the lightning on it, without the floating dollar bills. PRESS START,
-    painted on the ball's bottom, is taken out and the ball filled in where it
-    was (Jaxi's exception to PT-1, Dec 5): each of its pixels the mean of its
-    neighbours, repeated until settled, from the ball's own shading round it,
-    then Jaxi's own touch-up of the result (tools/a2t-logo.png) on top.
-    Returns the mask and the drawn pixels (0xRRGGBB, -1 elsewhere)."""
+    and the lightning on it, without the floating dollar bills (PT-1). The
+    title's PRESS START, painted on the ball's bottom, is painted over (the
+    exception to PT-1), and so is the title's black where the ball's shadowed
+    lower right falls to nothing (a logo leaves black see-through) and the
+    specks round its lower edge: each of those pixels the mean of its
+    neighbours, repeated until settled, between the ball's own pixels round
+    them and a dark rim just outside the ball, so the ball's shading carries
+    on to its edge as a sphere's does. Returns the mask and the painted pixels
+    (0xRRGGBB, -1 elsewhere)."""
     r, g, b = (a[..., i].astype(int) for i in range(3))
     mx, mn = a.max(axis=2), a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
@@ -734,16 +737,18 @@ def a2t(a):
     inball = dist <= 76
     text = inball & (ys >= 134) & (ys <= 152) & (mn > 120)
     text = ndimage.binary_dilation(text, iterations=1) & inball & (ys >= 133) & (ys <= 153)
-    known = inball & ~text & (mx > 0)
+    # (the lower half's edge: the title's near-black and stray pixels within 4 of the rim)
+    lum = a.astype(float).mean(axis=2)
+    low = inball & (ys >= 100)
+    specks = low & (dist > 72) & ((mx < 20) | (np.abs(lum - ndimage.median_filter(lum, size=5)) > 40))
+    paint = text | (low & (mx == 0)) | specks
+    known = inball & ~paint
     fill = a.astype(float)
-    fill[text] = fill[known & (ys >= 133) & (ys <= 153)].mean(axis=0)
-    for _ in range(800):
-        acc, cnt = np.zeros((H, W, 3)), np.zeros((H, W))
-        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            ok = np.roll(known | text, (dy, dx), (0, 1))
-            acc += np.where(ok[..., None], np.roll(fill, (dy, dx), (0, 1)), 0)
-            cnt += ok
-        fill[text] = (acc / np.maximum(cnt, 1)[..., None])[text]
+    fill[~inball] = 0x10
+    fill[paint] = fill[known & (ys >= 100)].mean(axis=0)
+    for _ in range(3000):
+        acc = sum(np.roll(fill, d, (0, 1)) for d in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        fill[paint] = (acc / 4)[paint]
     rgb = np.clip(np.round(fill), 0, 255).astype(np.int64)
     # (its lower half the whole disc: its shadowed lower right is nearly black, and cut by
     # brightness the edge there didn't follow the curve)
@@ -751,28 +756,9 @@ def a2t(a):
     lightning = (b > g + 18) & (r > g + 8) & (mx > 45) & (ys < 138) & (dist <= 101)
     m = ndimage.binary_fill_holes(largest(ball | lightning | text))
     patch = np.full((H, W), -1, np.int64)
-    patch[text & m] = (rgb[..., 0] << 16 | rgb[..., 1] << 8 | rgb[..., 2])[text & m]
-    # (the shadowed lower right is the title's black, which a logo leaves see-through: the
-    # ball's darkest shade there, so its side reads as the ball on the logo's grey)
-    shade = m & (ys >= 100) & (mx == 0) & ~text
-    patch[shade] = 0x101010
-    # Jaxi's own touch-up of the result (Dec 5): the ball's shadowed right side and
-    # bottom, by hand. Her picture is the logo's 174x151 box at 40,4; the pixels
-    # that differ from the title's are drawn by the mask
-    j = np.asarray(Image.open(os.path.join(ROOT, "tools", "a2t-logo.png")).convert("RGBA")).astype(np.int64)
-    bx, by, bh, bw = 40, 4, j.shape[0], j.shape[1]
-    box = np.zeros((H, W), bool)
-    box[by:by + bh, bx:bx + bw] = True
-    jm = np.zeros((H, W), bool)
-    jm[by:by + bh, bx:bx + bw] = j[..., 3] > 127
-    jr = np.zeros((H, W, 3), np.int64)
-    jr[by:by + bh, bx:bx + bw] = j[..., :3]
-    jrgb = jr[..., 0] << 16 | jr[..., 1] << 8 | jr[..., 2]
-    m = (m & ~box) | jm
-    own = (a[..., 0].astype(np.int64) << 16 | a[..., 1].astype(np.int64) << 8 | a[..., 2].astype(np.int64))
-    patch = np.where(jm & ((jrgb != own) | (patch >= 0)), jrgb, -1)
+    p = paint & m
+    patch[p] = (rgb[..., 0] << 16 | rgb[..., 1] << 8 | rgb[..., 2])[p]
     return m, patch
-
 
 def bp8(a):
     """Pac-Man Pinball Advance (USA, Europe): the whole emblem (red badge,
