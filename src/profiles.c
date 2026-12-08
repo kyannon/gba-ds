@@ -12215,81 +12215,16 @@ static const struct { uint8_t x0, y0, x1, y1; } tmc_regions[17] = {
 	{ 186, 0, 248, 62 }, { 186, 63, 248, 134 }, { 186, 135, 248, 197 },
 };
 
-/* Mario Golf: Advance Tour's virtual probe 0xF0000054: BLDY, which the game raises to fade its
- * picture (the sprites too) between views; write-only, so mGBA's copy of it (MGA-2) */
-static uint32_t mga_virt(Emu* e, uint32_t addr) {
-	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
-}
-
-#define MGA_STILL 2000
-/* Mario Golf: Advance Tour's hole layout (MGA-7), on the hidden copy: SELECT (camera mode),
- * SELECT again (View Hole Layout), its zoom out waited for, then the course's layers (BG2, BG3:
- * captureLayers) with one thing of the game's over them, the ball's mark: two 8x8 sprites of
- * priority 2 at one place, tiles t and t + 2 (the tiles move after the pause menu; the aim
- * line's dots are single 8x8s of one tile, so a pair is the mark). No mark found: no sprites. */
-static bool mga_layout_up(Emu* s) {
-	return (emu_io16(s, 0x00) & 0x2C07) == 0x2C02;
-}
-
-static int mga_ball_tile(Emu* s) {
-	for (int i = 0; i < 128; ++i) {
-		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
-		if ((a0 & 0x300) == 0x200 || (a0 >> 14) || (a1 >> 14) || ((a2 >> 10) & 3) != 2) continue;
-		for (int j = i + 1; j < 128; ++j) {
-			uint16_t b0 = emu_read16(s, 0x07000000 + j * 8), b1 = emu_read16(s, 0x07000002 + j * 8), b2 = emu_read16(s, 0x07000004 + j * 8);
-			if ((b0 & 0x300) == 0x200 || (b0 >> 14) || (b1 >> 14) || ((b2 >> 10) & 3) != 2) continue;
-			if ((b0 & 0xFF) != (a0 & 0xFF) || (b1 & 0x1FF) != (a1 & 0x1FF)) continue;
-			int t = a2 & 0x3FF, u = b2 & 0x3FF;
-			if (u == t + 2) return t;
-			if (t == u + 2) return u;
-		}
-	}
-	return -1;
-}
-
-static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
-	aw_run(s, K_SELECT, 4);
-	aw_run(s, 0, 40);
-	aw_run(s, K_SELECT, 4);
-	/* the layout up and its zoom out over: each frame against the one two before (the game
-	 * alternates two halves of its course picture), still for 4 frames, at most 150 */
-	BIG2(uint32_t, back, 2, GBA_W * GBA_H);
-	if (!back) return "out of memory"; /* (no memory for it: issue #140) */
-	int still = 0, f;
-	for (f = 0; f < 150 && still < 4 && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (!mga_layout_up(s)) {
-			still = 0;
-			continue;
-		}
-		uint32_t* prev2 = back[f & 1];
-		int d = 0;
-		for (int i = 0; i < GBA_W * GBA_H; ++i) d += prev2[i] != emu_fb(s)[i];
-		still = f >= 2 && d <= MGA_STILL ? still + 1 : 0;
-		memcpy(prev2, emu_fb(s), sizeof(back[0]));
-	}
-	if (emu_cancelled(s)) return "cancelled";
-	if (still < 4) return "the hole's layout did not open";
-	int t = mga_ball_tile(s);
-	SpriteRule ball = t >= 0 ? (SpriteRule) { -64, -64, 304, 224, t, t + 2, 2, 0, 0, 1u << 0 }
-	                         : (SpriteRule) { -64, -64, 304, 224, 1023, 1023, 3, 0, 0, 1u << 15 };
-	emu_keep_sprites(s, &ball, 1);
-	emu_frame(s, 0);
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
-	return NULL;
-}
-
 static uint32_t tmc_virt(Emu* e, uint32_t addr) {
 	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2;
 	if (addr != TMC_V_PLACE) return 0;
-	/* a dungeon: its room (the floors are rooms too) */
 	/* before the map (TMC-4) the key says so: getting it takes a new picture */
 	uint32_t noMap = ((emu_read8(e, TMC_ITEM_MAP) >> 6) & 3) == 0 ? 0x20000 : 0;
+	/* a dungeon: its room (the floors are rooms too) */
 	if (emu_read8(e, TMC_META) & 4) return noMap | 0x10000 | emu_read16(e, TMC_AREA);
+	/* Hyrule: the region Link is in */
 	unsigned x = emu_read16(e, TMC_MAPX) >> 4, y = emu_read16(e, TMC_MAPY) >> 4;
-	for (int i = 0; i < 17; ++i) {
+	for (size_t i = 0; i < COUNT(tmc_regions); ++i) {
 		if (x >= tmc_regions[i].x0 && x <= tmc_regions[i].x1 && y >= tmc_regions[i].y0 && y <= tmc_regions[i].y1) return noMap | (uint32_t) i;
 	}
 	return noMap | 0xFF;
@@ -12413,6 +12348,77 @@ static void tmc_jpn(MapProfile* p) {
 	p->logo.maxY = 122;
 }
 
+/* ---------------------------------------- Mario Golf: Advance Tour
+ *
+ * docs/games/mario-golf-advance.md. Its profile (the HUD split, MGA-2 to MGA-4) is in the table;
+ * here its virtual probe and the hole's layout, taken on the hidden copy (MGA-7). */
+
+/* Mario Golf: Advance Tour's virtual probe 0xF0000054: BLDY, which the game raises to fade its
+ * picture (the sprites too) between views; write-only, so mGBA's copy of it (MGA-2) */
+static uint32_t mga_virt(Emu* e, uint32_t addr) {
+	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
+}
+
+#define MGA_STILL 2000
+/* Mario Golf: Advance Tour's hole layout (MGA-7), on the hidden copy: SELECT (camera mode),
+ * SELECT again (View Hole Layout), its zoom out waited for, then the course's layers (BG2, BG3:
+ * captureLayers) with one thing of the game's over them, the ball's mark: two 8x8 sprites of
+ * priority 2 at one place, tiles t and t + 2 (the tiles move after the pause menu; the aim
+ * line's dots are single 8x8s of one tile, so a pair is the mark). No mark found: no sprites. */
+static bool mga_layout_up(Emu* s) {
+	return (emu_io16(s, 0x00) & 0x2C07) == 0x2C02;
+}
+
+static int mga_ball_tile(Emu* s) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+		if ((a0 & 0x300) == 0x200 || (a0 >> 14) || (a1 >> 14) || ((a2 >> 10) & 3) != 2) continue;
+		for (int j = i + 1; j < 128; ++j) {
+			uint16_t b0 = emu_read16(s, 0x07000000 + j * 8), b1 = emu_read16(s, 0x07000002 + j * 8), b2 = emu_read16(s, 0x07000004 + j * 8);
+			if ((b0 & 0x300) == 0x200 || (b0 >> 14) || (b1 >> 14) || ((b2 >> 10) & 3) != 2) continue;
+			if ((b0 & 0xFF) != (a0 & 0xFF) || (b1 & 0x1FF) != (a1 & 0x1FF)) continue;
+			int t = a2 & 0x3FF, u = b2 & 0x3FF;
+			if (u == t + 2) return t;
+			if (t == u + 2) return u;
+		}
+	}
+	return -1;
+}
+
+static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	aw_run(s, K_SELECT, 4);
+	aw_run(s, 0, 40);
+	aw_run(s, K_SELECT, 4);
+	/* the layout up and its zoom out over: each frame against the one two before (the game
+	 * alternates two halves of its course picture), still for 4 frames, at most 150 */
+	BIG2(uint32_t, back, 2, GBA_W * GBA_H);
+	if (!back) return "out of memory"; /* (no memory for it: issue #140) */
+	int still = 0, f;
+	for (f = 0; f < 150 && still < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (!mga_layout_up(s)) {
+			still = 0;
+			continue;
+		}
+		uint32_t* prev2 = back[f & 1];
+		int d = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) d += prev2[i] != emu_fb(s)[i];
+		still = f >= 2 && d <= MGA_STILL ? still + 1 : 0;
+		memcpy(prev2, emu_fb(s), sizeof(back[0]));
+	}
+	if (emu_cancelled(s)) return "cancelled";
+	if (still < 4) return "the hole's layout did not open";
+	int t = mga_ball_tile(s);
+	SpriteRule ball = t >= 0 ? (SpriteRule) { -64, -64, 304, 224, t, t + 2, 2, 0, 0, 1u << 0 }
+	                         : (SpriteRule) { -64, -64, 304, 224, 1023, 1023, 3, 0, 0, 1u << 15 };
+	emu_keep_sprites(s, &ball, 1);
+	emu_frame(s, 0);
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+
 /* ---------------------------------------- Mario Party Advance
  *
  * Shroom City's board (docs/games/mario-party-advance.md): the second screen takes turns
@@ -12512,9 +12518,10 @@ static void mpa_eur(MapProfile* p) {
  *
  * docs/games/car-battler-joe.md. On foot the second screen takes turns between the game's own
  * Machine and Player status windows (START, Status, then Player or Machine), each taken alone
- * (BG1 only, on black) with the money box under it (CBJ-3, CBJ-4); in a battle the radar and
- * meters move there (hud, CBJ-5). Both releases share the code; their screen numbers differ by
- * one (Japan has no Natsume screen) and their windows are on the same BG1 tiles, some narrower.
+ * (BG1 only, on black), the money box above the Player window (CBJ-3, CBJ-4); in a battle the
+ * radar and meters move there (hud, CBJ-5). Both releases share the code; their screen numbers
+ * differ by one (Japan has no Natsume screen) and their windows are on the same BG1 tiles, some
+ * narrower.
  *   CBJ_MODE    0x03001AC4: the screen number (TCRF's debug menu code sets it). USA: 0x00 power-on,
  *               0x08-0x0A the company logos, 0x04 the title, 0x05 its menu, 0x0B the opening movie,
  *               0x25 naming, 0x10 on foot, 0x0F a battle. Japan: 0x08-0x09, 0x04, 0x05, 0x0A the
@@ -12596,9 +12603,10 @@ static bool cbj_box(const uint32_t* fb, int r0, int c0, int r1, int c1, int extr
 	return b[2] >= b[0];
 }
 
-/* Waits for a Status window (CBJ_PLAYER / CBJ_MACHINE) and takes it, held still, BG1 alone;
- * the money box from the same picture when money isn't NULL */
-static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_t* money, int mb[4]) {
+/* Waits for a Status window (CBJ_PLAYER / CBJ_MACHINE) and takes it, held still, BG1 alone,
+ * into win (its box in wb); when mb isn't NULL, the money box's in the same picture too (mb[2]
+ * -1: none) */
+static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], int mb[4]) {
 	BIG(uint32_t, last, GBA_W * GBA_H);
 	if (!last) return "out of memory"; /* (no memory for it: issue #140) */
 	int f = 0;
@@ -12606,14 +12614,14 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 	if (emu_cancelled(s)) return "called off";
 	if (cbj_screen(s) != which) return which == CBJ_PLAYER ? "the Player window didn't open" : "the Machine window didn't open";
 	bool still = false;
-	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
+	memset(last, 0, PICTURE_BYTES);
 	for (f = 0; f < 60 && !still; f += 4) {
 		aw_run(s, 0, 3);
 		cbj_bg1(s);
 		if (emu_cancelled(s)) return "called off";
 		/* (the windows' rows: G-COM's message types out below them) */
 		still = !memcmp(last, emu_fb(s), 104 * GBA_W * sizeof(uint32_t));
-		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
+		memcpy(last, emu_fb(s), PICTURE_BYTES);
 	}
 	if (!still || cbj_screen(s) != which) return "the window didn't settle";
 	/* the window: from its top-left corner to its top-right one (row 0) and its bottom-left one
@@ -12622,8 +12630,8 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 	while (c1 < 29 && cbj_tile(s, 0, c1) != 0x111) ++c1;
 	while (r1 < 19 && cbj_tile(s, r1, 1) != 0x113) ++r1;
 	if (!cbj_box(last, 0, 1, r1, c1, 0, wb)) return "no window";
-	memcpy(win, last, (sizeof(uint32_t) * (GBA_W * GBA_H)));
-	if (!money) return NULL;
+	memcpy(win, last, PICTURE_BYTES);
+	if (!mb) return NULL;
 	/* the money box: its top-left corner right of the window's middle, below it */
 	mb[2] = -1;
 	for (int r = r1 + 1; r < 18 && mb[2] < 0; ++r) {
@@ -12636,7 +12644,6 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 			break;
 		}
 	}
-	if (mb[2] >= 0) memcpy(money, last, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	return NULL;
 }
 
@@ -12664,8 +12671,7 @@ static void cbj_page(uint32_t* out, int w, int h, const uint32_t* win, const int
 static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	BIG(uint32_t, player, GBA_W * GBA_H);
 	BIG(uint32_t, machine, GBA_W * GBA_H);
-	BIG(uint32_t, money, GBA_W * GBA_H);
-	if (!player || !machine || !money) return "out of memory"; /* (no memory for it: issue #140) */
+	if (!player || !machine) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut;
 	*nOut = 0;
 	*step = CBJ_PAGE_STEP;
@@ -12693,7 +12699,7 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 	aw_run(s, 0, 16);
 	aw_tap(s, K_A, 1);
 	int pb[4], kb[4], mb[4];
-	const char* err = cbj_take(s, CBJ_PLAYER, player, pb, NULL, NULL);
+	const char* err = cbj_take(s, CBJ_PLAYER, player, pb, NULL);
 	if (err) return err;
 	/* back to the choice, then Machine (with the money box: CBJ-3) */
 	aw_tap(s, K_B, 1);
@@ -12701,14 +12707,14 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 	aw_tap(s, K_DOWN, 1);
 	aw_run(s, 0, 4);
 	aw_tap(s, K_A, 1);
-	err = cbj_take(s, CBJ_MACHINE, machine, kb, money, mb);
+	err = cbj_take(s, CBJ_MACHINE, machine, kb, mb);
 	if (err) return err;
-	/* Machine first, alone; Player with the money box above it, the menu open in the game or not;
-	 * the window open in the game left out (CBJ-3, CBJ-7) */
+	/* Machine first, alone; Player with the money box above it (from the Machine picture), the
+	 * menu open in the game or not; the window open in the game left out (CBJ-3, CBJ-7) */
 	const int* m = mb[2] >= 0 ? mb : NULL;
 	int n = 0;
 	if (open != CBJ_MACHINE && n < max) cbj_page(out[n++], w, h, machine, kb, NULL, NULL);
-	if (open != CBJ_PLAYER && n < max) cbj_page(out[n++], w, h, player, pb, money, m);
+	if (open != CBJ_PLAYER && n < max) cbj_page(out[n++], w, h, player, pb, machine, m);
 	*nOut = n;
 	return n ? NULL : "no room";
 }
