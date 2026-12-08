@@ -2128,6 +2128,20 @@
    "Mawaru - Made in Wario (Japan)": {
     "1": ["jp-menu.ss", "WWT-4: Japan, the main menu: as the USA's slot 1."]
    }
+  },
+  "duel-masters-sempai-legends": {
+   "Duel Masters - Sempai Legends (USA)": {
+    "1": ["us-decklist.ss", "Deck Management on Gigagiele: its Card Detail page, without B Exit (DMS-1). Press DOWN: Gigaberos, its long text's first part, no Scroll Text prompt or arrow; RIGHT: the trunk's card."],
+    "2": ["us-decklist-message.ss", "Deck Management with \"You must have 40 cards\" over the list, loaded straight in: the logo (nothing before it to keep: DMS-2). Press A to close it: the card under the cursor comes."],
+    "3": ["us-present-card.ss", "A present's card page in the story (Candy Drop): the logo (DMS-3)."],
+    "4": ["us-map-objective.ss", "Map & Objective from the START menu: the logo for now (DMS-3)."],
+    "5": ["us-village.ss", "The village on the birthday morning: the logo (DMS-3)."],
+    "6": ["us-title.ss", "The title menu: the logo, idle (DMS-3, DMS-4)."]
+   },
+   "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-decklist.ss", "Europe (English), Deck Management on Bone Assassin, the Ripper: its Card Detail page (DMS-1, DMS-6)."],
+    "2": ["eu-language.ss", "Europe's language choice before the title: the logo (DMS-3, DMS-6)."]
+   }
   }
  }
 }

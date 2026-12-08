@@ -1,0 +1,288 @@
+{
+ "game": "Duel Masters: Sempai Legends",
+ "rules": "docs/games/duel-masters-sempai-legends.md",
+ "cases": [
+  {
+   "id": "dms-logo-aa9e",
+   "kind": "logo",
+   "rom": "AA9E",
+   "desc": "AA9E logo extraction",
+   "golden": [
+    "logo"
+   ],
+   "rules": [
+    "GEN-1",
+    "DMS-4"
+   ]
+  },
+  {
+   "id": "dms-logo-aa9p",
+   "kind": "logo",
+   "rom": "AA9P",
+   "desc": "AA9P logo extraction (English picked first)",
+   "golden": [
+    "logo"
+   ],
+   "rules": [
+    "GEN-1",
+    "DMS-4",
+    "DMS-6"
+   ]
+  },
+  {
+   "id": "dms-us-title",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-title.ss",
+   "desc": "the title menu: the logo, idle",
+   "rules": [
+    "DMS-3",
+    "DMS-4",
+    "DMS-5"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-us-village",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-village.ss",
+   "desc": "the village on the birthday morning: the logo",
+   "rules": [
+    "DMS-3",
+    "DMS-5"
+   ],
+   "shots": {
+    "start": 120
+   }
+  },
+  {
+   "id": "dms-us-present-card",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-present-card.ss",
+   "desc": "a present's card page in the story (Candy Drop): the logo, not taken",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 120
+   }
+  },
+  {
+   "id": "dms-us-map-objective",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-map-objective.ss",
+   "desc": "Map & Objective open from the START menu: the logo (not covered yet)",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 120
+   }
+  },
+  {
+   "id": "dms-us-decklist",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist.ss",
+   "desc": "Deck Management, the cursor on Gigagiele in the deck: its Card Detail without B Exit",
+   "rules": [
+    "DMS-1",
+    "DMS-5"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-us-decklist-down",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist.ss",
+   "desc": "the cursor moved down to Gigaberos: its Card Detail follows",
+   "rules": [
+    "DMS-1"
+   ],
+   "input": [
+    [
+     320,
+     "DOWN"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 300,
+    "moved": 700
+   }
+  },
+  {
+   "id": "dms-us-decklist-trunk",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist.ss",
+   "desc": "RIGHT to the trunk (the panels swap sides): the trunk card's Card Detail",
+   "rules": [
+    "DMS-1"
+   ],
+   "input": [
+    [
+     320,
+     "RIGHT"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "trunk": 700
+   }
+  },
+  {
+   "id": "dms-us-decklist-message",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist-message.ss",
+   "desc": "a state loaded with a message over the list: SELECT opens nothing, the logo stays (nothing before it)",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-us-decklist-select",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist.ss",
+   "desc": "SELECT in the game opens Card Detail there: the second screen keeps the card it had (not the page twice); B back to the list, the same card",
+   "rules": [
+    "DMS-2",
+    "DMS-1"
+   ],
+   "input": [
+    [
+     320,
+     "SELECT"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     600,
+     "B"
+    ],
+    [
+     606,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 300,
+    "open": 560,
+    "back": 900
+   }
+  },
+  {
+   "id": "dms-us-decklist-message-after",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist.ss",
+   "desc": "a card moved to the trunk with A, then B: the message over the list, the last card stays",
+   "rules": [
+    "DMS-2"
+   ],
+   "input": [
+    [
+     320,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     380,
+     "B"
+    ],
+    [
+     386,
+     "-"
+    ]
+   ],
+   "shots": {
+    "message": 700
+   }
+  },
+  {
+   "id": "dms-us-decklist-leave",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-decklist.ss",
+   "desc": "B leaves the list (a 40-card deck) for the village: the logo, the card forgotten",
+   "rules": [
+    "DMS-3"
+   ],
+   "input": [
+    [
+     320,
+     "B"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "left": 600
+   }
+  },
+  {
+   "id": "dms-eu-language",
+   "rom": "AA9P",
+   "state": "duel-masters-sempai-legends/eu-language.ss",
+   "desc": "Europe's language choice before the title: the logo",
+   "rules": [
+    "DMS-3",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-eu-decklist",
+   "rom": "AA9P",
+   "state": "duel-masters-sempai-legends/eu-decklist.ss",
+   "desc": "Europe (English), Deck Management on Bone Assassin, the Ripper: its Card Detail",
+   "rules": [
+    "DMS-1",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-eu-decklist-down",
+   "rom": "AA9P",
+   "state": "duel-masters-sempai-legends/eu-decklist.ss",
+   "desc": "Europe: the cursor moved down: the next card's Card Detail",
+   "rules": [
+    "DMS-1",
+    "DMS-6"
+   ],
+   "input": [
+    [
+     320,
+     "DOWN"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "moved": 700
+   }
+  }
+ ]
+}

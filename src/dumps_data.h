@@ -66,6 +66,8 @@ static const KnownDump knownDumps[] = {
 	{ "AA2E", 0x5206880a, true, false, "Super Mario Advance 2 - Super Mario World (USA, Australia)" },
 	{ "AA2J", 0x901ce373, true, false, "Super Mario Advance 2 - Super Mario World + Mario Brothers (Japan)" },
 	{ "AA2P", 0xfcfef343, true, false, "Super Mario Advance 2 - Super Mario World (Europe) (En,Fr,De,Es)" },
+	{ "AA9E", 0x1ce344ca, true, false, "Duel Masters - Sempai Legends (USA)" },
+	{ "AA9P", 0x2fff9ba9, true, false, "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It)" },
 	{ "AAME", 0x14c1ab7c, false, false, "Castlevania - Circle of the Moon (USA) (Castlevania Advance Collection)" },
 	{ "AAME", 0x1cc059a4, true, false, "Castlevania - Circle of the Moon (USA)" },
 	{ "AAME", 0xd5412e91, false, false, "Castlevania - Circle of the Moon (USA) (Virtual Console)" },

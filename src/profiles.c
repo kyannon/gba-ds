@@ -3437,6 +3437,125 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------- Duel Masters: Sempai Legends
+ *
+ * The second screen (DMS-1 to DMS-3): the game's own Card Detail page for
+ * the card under the cursor in Deck Management's card list, opened on the
+ * shadow core from the live state at every capture (SELECT, the list's own
+ * "Card Detail"), taken once it has faded in and held still, with its
+ * "B Exit" prompt (a sprite) left out, and a long text's "Scroll Text"
+ * prompt and arrow.
+ *
+ * Mistic Software's engine sets BG0CNT to BG3CNT alike on every menu
+ * screen, so the game's own state tells them apart: a screen byte and a
+ * mode byte (the mode byte found in both releases by tools/romxref.py; the
+ * screen byte, reached through a pointer, by the same values in both):
+ *   list   screen 1,    mode 5      Deck Management's card list
+ *   detail screen 0x0A, mode 0x11   Card Detail (the list's, a present's);
+ *          screen 0x0C               the same for a card whose text scrolls
+ * The list is drawn on black bands at its top and bottom (DECK / TRUNK and
+ * the button line), whichever side the cursor is on. */
+#define DMS_V_LIVE 0xF0000050 /* a card may be under the cursor: taken */
+#define DMS_V_IDLE 0xF0000051 /* out of the card list and Card Detail: the logo */
+#define DMS_V_ROOM 0xF0000052 /* the card under the cursor (the list's picture) */
+enum { DMS_NONE, DMS_LIST, DMS_DETAIL };
+typedef struct {
+	uint32_t screen; /* the screen byte */
+	uint32_t mode;   /* the mode byte */
+} DmsRelease;
+static const DmsRelease dmsUS = { 0x030035A8, 0x03002090 };
+static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8 };
+/* the list's black bands: its header's corners and middle, the button line's ends */
+static const Probe dmsList[5] = { { 2, 2, 0x000000 }, { 120, 4, 0x000000 }, { 236, 4, 0x000000 }, { 2, 155, 0x000000 }, { 236, 157, 0x000000 } };
+static int dms_screen(Emu* e, const DmsRelease* r) {
+	uint8_t sc = emu_read8(e, r->screen), mo = emu_read8(e, r->mode);
+	if (sc == 1 && mo == 5) return DMS_LIST;
+	/* (0x0C: a card whose text scrolls) */
+	if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DMS_DETAIL;
+	return DMS_NONE;
+}
+/* most of the picture black or nearly: a fade (every 4th row and column) */
+static bool dms_dark(Emu* e) {
+	int lit = 0;
+	for (int y = 0; y < GBA_H; y += 4)
+		for (int x = 0; x < GBA_W; x += 4) {
+			uint32_t p = emu_fb(e)[y * GBA_W + x];
+			lit += ((p >> 16) & 0xFF) + ((p >> 8) & 0xFF) + (p & 0xFF) > 96;
+		}
+	return lit < 300; /* of 2400 */
+}
+static uint32_t dms_virt(Emu* e, uint32_t addr, const DmsRelease* r) {
+	int sc = dms_screen(e, r);
+	/* the list with its bands (not a fade); Card Detail open in the game
+	 * isn't taken again (DMS-2) */
+	if (addr == DMS_V_LIVE) return sc == DMS_LIST && som_probes(e, dmsList, 5, 5, 8);
+	/* elsewhere: not the list or Card Detail, and not on their way: the
+	 * game's own fades between them pass through other values of both
+	 * bytes (the overworld's among them, for a frame), on black or on the
+	 * list's black bands */
+	if (addr == DMS_V_IDLE) {
+		static const Probe bands[3] = { { 2, 155, 0x000000 }, { 236, 157, 0x000000 }, { 120, 4, 0x000000 } };
+		return sc == DMS_NONE && !dms_dark(e) && !som_probes(e, bands, 3, 3, 8);
+	}
+	if (addr == DMS_V_ROOM) {
+		if (sc != DMS_LIST) return (uint32_t) sc << 28;
+		/* the list's picture: the cursor's bar and the card shown beside it
+		 * (the list holds still between presses) */
+		uint32_t h = 2166136261u;
+		for (int y = 14; y < 148; y += 2)
+			for (int x = 0; x < GBA_W; x += 3) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+		return ((uint32_t) DMS_LIST << 28) | (h & 0x0FFFFFFF);
+	}
+	return 0;
+}
+static uint32_t dms_virt_us(Emu* e, uint32_t addr) { return dms_virt(e, addr, &dmsUS); }
+static uint32_t dms_virt_eu(Emu* e, uint32_t addr) { return dms_virt(e, addr, &dmsEU); }
+/* Card Detail up: its state, the black band of its button line, and not
+ * the black of a fade (its background and the card fill the rest) */
+static bool dms_detail(Emu* s, const DmsRelease* r) {
+	if (dms_screen(s, r) != DMS_DETAIL) return false;
+	static const Probe band[3] = { { 60, 155, 0x000000 }, { 100, 155, 0x000000 }, { 140, 157, 0x000000 } };
+	if (!som_probes(s, band, 3, 3, 8)) return false;
+	int lit = 0;
+	for (int i = 0; i < GBA_W * 140; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
+	return lit >= 20000;
+}
+static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, int h, const DmsRelease* r) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (dms_screen(s, r) != DMS_LIST) return "not the card list";
+	/* (the list takes no press for its first frames after a load) */
+	aw_run(s, 0, 12);
+	/* SELECT, again if the list hasn't taken it (just after a cursor
+	 * move): it opens nothing else there */
+	for (int t = 0; t < 4 && dms_screen(s, r) == DMS_LIST && !emu_cancelled(s); ++t) {
+		aw_run(s, K_SELECT, 4);
+		aw_run(s, 0, 16);
+	}
+	/* SELECT did nothing (a message over the list): nothing new (DMS-2) */
+	if (dms_screen(s, r) == DMS_LIST) return "no Card Detail";
+	int still = 0;
+	bool up = false;
+	for (int f = 0; f < 240 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if ((up = card_held(s, dms_detail(s, r), &still))) break;
+	}
+	if (!up) return "no Card Detail";
+	/* the button line's prompts ("B Exit", and "Scroll Text" for a long
+	 * text: sprites along the bottom band) and the long text's arrow
+	 * (an 8x8 sprite at the text box's lower right) */
+	static const SpriteRule prompts[2] = { { 0, 144, 240, 160, 0, 1023, -1, 0, 0, 0 }, { 228, 104, 240, 118, 0, 1023, -1, 0, 0, 0 } };
+	emu_hide_sprites(s, prompts, 2);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+static const char* dms_compose_us(Emu* s, const void* state, uint32_t* out, int w, int h) { return dms_compose(s, state, out, w, h, &dmsUS); }
+static const char* dms_compose_eu(Emu* s, const void* state, uint32_t* out, int w, int h) { return dms_compose(s, state, out, w, h, &dmsEU); }
+
 /* ---------------------------------------------------------- Yu-Gi-Oh! 7 Trials to Glory
  *
  * The second screen (YWC-1 to YWC-3; the logo YWC-4, YWC-8): the Card View (Detail) of the card
@@ -16460,6 +16579,42 @@ static const MapProfile profiles[] = {
 			 * orb, the glint across the M and the translucent rays are
 			 * sprites of the other palettes (Europe also has its flags and PRESS START there) */
 			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0xFFFE, 0, 0 } }, .rev = 3 },
+	},
+	{
+		/* Duel Masters: Sempai Legends (USA): the Card Detail of the card
+		 * under the cursor in Deck Management, see dms_compose (DMS-1 to DMS-3) */
+		.codes = { "AA9E" },
+		.title = "Duel Masters: Sempai Legends",
+		.compose = dms_compose_us,
+		.virt = dms_virt_us,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { DMS_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the card list and Card Detail: the logo, the card
+		 * forgotten (DMS-3) */
+		.menu = { { DMS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { DMS_V_ROOM, 0, 0, 4 } },
+		/* the title's dragon (BG1), DUEL MASTERS lettering (BG2) and SEMPAI
+		 * LEGENDS line (sprites of palette 3), above PRESS START (DMS-4);
+		 * the ring of sparkles and a glint are sprites of palettes 0 and 1 */
+		.logo = { .wait = 2700, .layers = 0x16, .maxY = 118,
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x0003, 0, 0 } } },
+	},
+	{
+		/* Duel Masters: Sempai Legends (Europe): as the USA, with its own
+		 * addresses; English is picked before the title (DMS-6) */
+		.codes = { "AA9P" },
+		.title = "Duel Masters: Sempai Legends",
+		.compose = dms_compose_eu,
+		.virt = dms_virt_eu,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { DMS_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { DMS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { DMS_V_ROOM, 0, 0, 4 } },
+		.logo = { .layers = 0x16, .maxY = 118,
+			.steps = { { 0, 2000 }, { K_A, 4 }, { 0, 700 } },
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x0003, 0, 0 } } },
 	},
 	{
 		/* Yu-Gi-Oh! 7 Trials to Glory (USA): the Card View of the card under
