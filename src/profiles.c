@@ -3437,6 +3437,138 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------- Duel Masters: Shadow of the Code
+ *
+ * The second screen (DMS-1 to DMS-4), as Kaijudo Showdown's above: the game's
+ * own Card Details page for the card under the player's cursor, opened on the
+ * hidden copy from the live state at every capture with SELECT (in a duel: the
+ * hand, the mana zone, Summon/Cast; in a card list: a booster pack's, Deck
+ * Management's), checked by its fixed pixels (the black panels: the name box,
+ * the description box, the power and cost box) and taken once it has faded in
+ * and held still, with its prompts (sprites: "< L" and "R >" at the top,
+ * "B Back" at the bottom left) left out.
+ *
+ * Which part of the game is running is the game's own: 0x0200FAF4 holds the
+ * running mode's entry (the same values in both releases, measured):
+ *   0x080EDE6C   a duel (every phase, both players' turns, its hint boxes)
+ *   0x0810468C   the menus: START's menu, Deck Management, a booster pack's
+ *                list, Card Details wherever it's opened (SELECT in a duel
+ *                switches to it)
+ *   0x0810BA8C   the overworld    0x08105FDC   a conversation scene
+ *   0x080F1F14   the title and its menus
+ * Within the menus the screen is told by BG0CNT to BG2CNT, masked to their
+ * screen and character bases (BG3CNT differs between a booster pack's list and
+ * Deck Management's):
+ *   list   0x1F01 0x1E02 0x1D03   a card list (booster pack, Deck Management)
+ *   view   0x1F04 0x1E05 0x1D02   Card Details, wherever it's opened
+ * The hand's cursor is 0x03004768 (the slot, from 1; both releases), which with
+ * the name bar under the zone (the card under the cursor) is the room key. */
+#define DMS_V_LIVE 0xF0000060 /* a card may be under a cursor: taken */
+#define DMS_V_IDLE 0xF0000061 /* out of the duels and the card lists: the logo */
+#define DMS_V_ROOM 0xF0000062 /* the screen and where its cursor is */
+#define DMS_MODE 0x0200FAF4
+#define DMS_MODE_DUEL 0x080EDE6Cu
+#define DMS_MODE_MENU 0x0810468Cu
+enum { DMS_NONE, DMS_DUEL, DMS_VIEW, DMS_LIST };
+static const Probe dmsView[8] = {
+	/* the black panels, where no sprite of the page's text goes: the name
+	 * box, the description box under its text, the stats box and the
+	 * card's frame (three cards' pages compared) */
+	{ 74, 18, 0x000000 }, { 210, 28, 0x000000 }, { 112, 34, 0x000000 }, { 220, 120, 0x000000 },
+	{ 232, 136, 0x000000 }, { 70, 84, 0x000000 }, { 12, 120, 0x000000 }, { 10, 134, 0x000000 },
+};
+/* a BGxCNT's screen base, character base and priority (bits 0-3, 8-12) */
+static bool dms_bg(uint16_t v, uint16_t want) {
+	return (v & 0x1F0F) == (want & 0x1F0F);
+}
+static int dms_screen(Emu* e) {
+	uint32_t mode = emu_read32(e, DMS_MODE);
+	uint16_t b0 = emu_io16(e, 0x08), b1 = emu_io16(e, 0x0A), b2 = emu_io16(e, 0x0C);
+	/* Card Details, opened from a duel or a list (the duel's mode gives way
+	 * to the menus' while it's up) */
+	if (dms_bg(b0, 0x1F04) && dms_bg(b1, 0x1E05) && dms_bg(b2, 0x1D02)) return DMS_VIEW;
+	if (mode == DMS_MODE_DUEL) return DMS_DUEL;
+	if (mode == DMS_MODE_MENU && dms_bg(b0, 0x1F01) && dms_bg(b1, 0x1E02) && dms_bg(b2, 0x1D03)) return DMS_LIST;
+	return DMS_NONE;
+}
+static bool dms_view(Emu* s) {
+	if (dms_screen(s) != DMS_VIEW || !som_probes(s, dmsView, 8, 8, 8)) return false;
+	/* not the black of a fade (the probes are black panels): the page's
+	 * frame and card fill much of the rest */
+	int lit = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
+	return lit >= 5000;
+}
+static uint32_t dms_virt(Emu* e, uint32_t addr) {
+	int sc = dms_screen(e);
+	/* a card may be under the cursor: a duel and the card lists; the page
+	 * itself open in the game isn't taken again (DMS-3) */
+	if (addr == DMS_V_LIVE) return sc == DMS_DUEL || sc == DMS_LIST;
+	if (addr == DMS_V_IDLE) return sc == DMS_NONE;
+	if (addr == DMS_V_ROOM) {
+		uint32_t k = (uint32_t) sc << 28, h = 2166136261u;
+		if (sc == DMS_DUEL) {
+			/* the cursor's slot and the name bar's pixels (the card under it) */
+			for (int y = 132; y < 142; ++y)
+				for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			k |= (emu_read8(e, 0x03004768) << 16) | (h & 0xFFFF);
+		} else if (sc == DMS_LIST) {
+			/* the card's picture and statistics at the left */
+			for (int y = 24; y < 148; y += 3)
+				for (int x = 4; x < 100; x += 3) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			k |= h & 0xFFFFFF;
+		}
+		return k;
+	}
+	return 0;
+}
+/* runs frames until Card Details is up and has held still for 3 (its
+ * fade-in done); false if the screen stays as it was (nothing opened) */
+static bool dms_wait_view(Emu* s, int max) {
+	BIG(uint32_t, first, GBA_W * GBA_H);
+	if (!first) return false; /* (no memory for it: issue #140) */
+	int still = 0;
+	bool moved = false;
+	memcpy(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (!moved && f == 30 && !memcmp(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) return false;
+		bool up = dms_view(s);
+		moved |= up;
+		if (card_held(s, up, &still)) return true;
+	}
+	return false;
+}
+static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int sc = dms_screen(s);
+	if (sc != DMS_DUEL && sc != DMS_LIST) return "not a card screen";
+	/* (the cursor glides to its place, and a press on the way does nothing) */
+	aw_run(s, 0, 12);
+	aw_run(s, K_SELECT, 3);
+	if (!dms_wait_view(s, 180)) return "no Card Details";
+	/* its prompts, all sprites: "< L" (x 0 and 16) and "R >" (x 216 and
+	 * 232) on the top row, "B Back" (x 3 and 35) at the bottom left */
+	static const SpriteRule prompts[2] = {
+		{ -8, -8, 240, 8, 0, 1023, -1, 0, 0, 0 },
+		{ -8, 140, 48, 152, 0, 1023, -1, 0, 0, 0 },
+	};
+	emu_hide_sprites(s, prompts, 2);
+	/* The page stands still once it's up, and the renderer keeps a line
+	 * nothing has written to since it drew it: a word of VRAM written back
+	 * as it is (on the hidden copy) has every line drawn again, without the
+	 * prompts */
+	uint16_t vw = emu_read16(s, 0x06000000);
+	emu_vram_write(s, 0, &vw, sizeof(vw));
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Yu-Gi-Oh! 7 Trials to Glory
  *
  * The second screen (YWC-1 to YWC-3; the logo YWC-4, YWC-8): the Card View (Detail) of the card
@@ -16460,6 +16592,27 @@ static const MapProfile profiles[] = {
 			 * orb, the glint across the M and the translucent rays are
 			 * sprites of the other palettes (Europe also has its flags and PRESS START there) */
 			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0xFFFE, 0, 0 } }, .rev = 3 },
+	},
+	{
+		/* Duel Masters: Shadow of the Code (USA; Europe): the Card Details of
+		 * the card under the cursor, see dms_compose (DMS-1 to DMS-4) */
+		.codes = { "BDUE", "BDUP" },
+		.title = "Duel Masters: Shadow of the Code",
+		.compose = dms_compose,
+		.virt = dms_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { DMS_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the duels and the card lists: the logo, the card
+		 * forgotten (DMS-4) */
+		.menu = { { DMS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { DMS_V_ROOM, 0, 0, 4 } },
+		/* the title's DUEL MASTERS lettering (BG0) and its SHADOW OF THE
+		 * CODE line (palette 15's sprites), DMS-5: the character, the cards
+		 * (BG1), the rays and Europe's flags (the other palettes) left out */
+		.logo = { .steps = { { 0, 900 }, { K_START, 5 }, { 0, 320 }, { K_START, 5 }, { 0, 300 } },
+			.layers = 0x11, .maxY = 96,
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } } },
 	},
 	{
 		/* Yu-Gi-Oh! 7 Trials to Glory (USA): the Card View of the card under

@@ -1,0 +1,87 @@
+# Duel Masters: Shadow of the Code
+
+| | |
+|---|---|
+| Releases | `BDUE` USA · `BDUP` Europe (English, French, German, Spanish, Italian) |
+| Dumps | `BDUE` cartridge `94d9053d` (tested) · `BDUP` cartridge `9d429f3e` (tested) |
+| Toggle | `none`: one picture for each moment (Card Details of one card, or the logo), nothing to turn |
+| Profile | `src/profiles.c`: the `BDUE` entry (`dms_compose`, `dms_virt`), with `BDUP` in its codes |
+| Tests | `tests/regress/duel-masters-shadow-of-the-code.json` (`tools/regress.py duel-masters-shadow-of-the-code`) |
+| Status | side build for testing (USA and Europe); Europe's duels and lists checked in English and Spanish |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duel-masters-shadow-of-the-code`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules).
+
+## Why these screens
+
+This is the sequel to [Duel Masters: Kaijudo Showdown](duel-masters-kaijudo-showdown.md), on the same kind of duel screens: a hand is a row of card backs with a cost and a power on each, the card under the cursor is named in a bar under the row, and everything else about it (its picture, race, text, civilization, rarity) is on **Card Details**, a full screen the game opens with SELECT, in a duel and in the card lists alike. A two-screen GBA would have kept that page up beside the duel, so the second screen does what Kaijudo Showdown's does (Philosophy, 1 and 3: a screen the game already draws, opened on the hidden copy and captured).
+
+- **Nothing to act on (Philosophy, 2).** This game's Card Details has two prompts: "◁ L" and "R ▷" at its top (paging to the next card) and "B Back" at its bottom left ("B Volver" and the like in Europe's other languages). They're left out of the second screen, where those buttons do nothing; the page's frame stays where they were. Everything else on the page is information.
+- **Nothing twice (Philosophy, 2).** With Card Details open on the game screen, the second screen keeps the card it already had instead of showing the page again.
+- **Only the game's own art (Philosophy, 4).** The page is the game's, as it draws it; nothing is drawn for it. No exception to the Philosophy page is needed.
+- **When unsure, show less.** Where SELECT opens nothing (the opponent's turn, a hint box over the duel, the field's scene), the last card stays rather than guessing.
+
+Not done, as in Kaijudo Showdown: the overworld, its town map and START's menu (Stats & Quest, Cool Stuff) show the logo. The town map is a place picker, not a map of where the player is, and nothing there is about a card.
+
+## Rules
+
+**DMS-1. Card Details in a duel.** In a duel, while the player's cursor is on a card (a card in their hand or mana zone, the card being summoned or cast on the Summon/Cast screen), the second screen shows that card's Card Details, the whole screen at the game screen's size, as the game draws it: the card's picture, its type, name and race, its description, power, cost, civilization and rarity; without the "◁ L", "R ▷" and "B Back" prompts. It's opened on the hidden copy (SELECT), taken as soon as the cursor has stopped on another card, and again about once a second while it stays.
+
+**DMS-2. Card lists.** In a card list (a new booster pack's list, Deck Management's list of a deck's cards), the second screen shows the Card Details of the card under the cursor (SELECT on the hidden copy), the same way.
+
+**DMS-3. The last card stays.** In a duel or a card list, where SELECT opens nothing (the opponent's turn, a hint box or the opponent's explanation over the duel, the field's scene as a creature is summoned or attacks), or the game has Card Details open itself (the second screen already shows that card), the last Card Details stays; before the first, the logo.
+
+**DMS-4. Logo elsewhere.** Out of the duels and the card lists (the title and its menus, the name, difficulty, deck and civilization choices, conversations and cutscenes, the town map, the overworld, START's menu and its pages, Deck Management's choice of deck, the Two Player menu), the second screen shows the logo, idle, and the last Card Details is forgotten.
+
+**DMS-5. Logo.** The logo is the title screen's DUEL MASTERS lettering with its SHADOW OF THE CODE™ line (the title's BG0 and its subtitle's sprites, palette 15), without the character, the flying cards, the light rays, Europe's language flags and its PRESS START.
+
+**DMS-6. Game screen untouched.** Nothing leaves the game screen.
+
+**DMS-7. Europe.** The European release (English, French, German, Spanish, Italian: the language is picked on the title screen) follows the same rules, with its Card Details in the language picked (the prompts left out in every language); its logo is the same lettering.
+
+## Addresses
+
+The same in both releases (measured in each; `tools/romxref.py` maps the cursor to the same address):
+
+- `0x0200FAF4`: the running mode's entry, the game's own: `0x080EDE6C` in a duel (every phase, both players' turns, the tutorial's hint boxes), `0x0810468C` in the menus (START's menu and its pages, Deck Management, a booster pack's list, Card Details wherever it's opened: SELECT in a duel switches to it), `0x0810BA8C` the overworld, `0x08105FDC` a conversation scene, `0x080F1F14` the title and its menus (read every 75 frames through 150 steps of the tutorial duel's mana step, and in its summon, field, hint and opponent's-turn states: always the duel's).
+- `0x03004768`: the hand's cursor, the slot counted from 1.
+- `0x03001609` / `0x03001635`: the player's / the opponent's shields (from the cheat file; not used).
+- BG0CNT to BG2CNT, screen and character bases: Card Details `0x1F04 0x1E05 0x1D02` (BG3CNT `0x1C07`; DISPCNT `0x1F40`), a card list `0x1F01 0x1E02 0x1D03` (BG3CNT `0x1983` in a booster pack's list, `0x1C03` in Deck Management's), a duel `0x1F82 0x1E83 0x1D82 0x1C83`.
+
+## Facts about the game
+
+- Card Details is BG panels in black (the name box BG1, the description, stats and picture boxes BG3) with every word and the card's picture in sprites; its prompts are sprites too: "◁ L" (x 0 and 16) and "R ▷" (x 216 and 232) on row 4, "B Back" (x 3 and 35) on row 144.
+- The page stands still once it's up, and the renderer keeps a line nothing has written to since it drew it, so the prompts hidden on the hidden copy only go once every line is drawn again (`dms_compose` writes one word of VRAM back as it is, on the hidden copy). Kaijudo Showdown's page keeps changing, so it never needed that; `emu_hide_sprites` could do it for every game (a change for `dev`).
+- SELECT in a duel opens Card Details from the hand, the mana zone and the Summon/Cast screen; under a hint box and in the opponent's turn it does nothing. In a card list SELECT opens it too (R is Help there: "SELECT: See card details").
+- The tutorial (the title's Tutorial > Basic Rules) is a duel where the opponent explains each step; START quits it ("Do you really want to quit?"). It asks for set moves (Gatling Skyterror into the mana zone first).
+- Play > New Game asks for a name, difficulty, deck mode and civilization, then a cutscene, a booster pack (its card list) and the Arena's lobby; the town map picks where to go. START on the overworld opens the menu: Stats & Quest, Deck Management, Cool Stuff, Options, Save / Quit.
+- Two Player (Trade, Battle, Network Stats, Deck Management) needs a link cable and a story started first.
+- The first START press is taken only from about frame 900 of the opening; the title is up by about frame 1400 (both releases).
+
+## Known issues
+
+- Only the tutorial's duel was played to write these rules (the story's duels use the same screens); the Duel Room (locked until later in the story) and the story's duels weren't reached.
+- A card that changes under a cursor that hasn't moved shows at the next refresh, about a second later.
+- The field's scene (the creatures as figures, while choosing an attacker or a target) wasn't reached with the player's cursor in it; there, the card shows only if SELECT opens it, otherwise the last stays (DMS-3).
+- Link battles and trading haven't been tried (they need a second GBA).
+
+## Not covered yet
+
+- Europe in French, German and Italian: no states (English and Spanish have them).
+- A duel's end (the winner's line, the prize) and a story duel: not reached yet; they're expected to fall under DMS-4 (the mode leaves the duel's).
+- The minigames, Code Notes, House Rules and picture gallery under Cool Stuff: not opened; they're in the menus' mode, not a card list, so the logo (DMS-4).
+
+## For the merge
+
+Changelog line (New games):
+
+- Duel Masters: Shadow of the Code (USA, Europe): the Card Details of the card under your cursor on the second screen, in a duel and in the card lists, as in Kaijudo Showdown; the logo elsewhere.
+
+Wiki section (`wiki/Supported-games.md`):
+
+### Duel Masters: Shadow of the Code
+
+In a duel, the second screen shows the Card Details of the card your cursor is on (its picture, description, power, cost, civilization and rarity), the game's own page, without its button prompts; it follows the cursor within a moment. The card lists (a new booster pack, Deck Management) do the same. Where there's no card to show (the opponent's turn, the tutorial's hints), the last card stays; everywhere else (the overworld, menus, conversations), the logo.
+
+Known issues: link play hasn't been tried; only the tutorial's duel was played for the tests (the story's duels use the same screens).

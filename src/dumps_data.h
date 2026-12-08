@@ -313,6 +313,8 @@ static const KnownDump knownDumps[] = {
 	{ "BD6P", 0x52e0aa95, true, false, "Duel Masters - Kaijudo Showdown (Europe) (En,Fr,De,Es,It)" },
 	{ "BDTE", 0x8686436e, true, false, "River City Ransom EX (USA)" },
 	{ "BDTJ", 0x32e9a0bd, true, false, "Downtown - Nekketsu Monogatari EX (Japan)" },
+	{ "BDUE", 0x94d9053d, true, false, "Duel Masters - Shadow of the Code (USA)" },
+	{ "BDUP", 0x9d429f3e, true, false, "Duel Masters - Shadow of the Code (Europe) (En,Fr,De,Es,It)" },
 	{ "BE8E", 0xa47246ae, true, false, "Fire Emblem - The Sacred Stones (USA, Australia)" },
 	{ "BE8E", 0xdea3b767, false, false, "Fire Emblem - The Sacred Stones (USA) (Virtual Console)" },
 	{ "BE8J", 0x9d76826f, true, false, "Fire Emblem - Seima no Kouseki (Japan)" },
