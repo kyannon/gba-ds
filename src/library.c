@@ -49,6 +49,7 @@ typedef struct {
 	PatchChoice patchOn; /* the ones switched on in its patches folder */
 	bool fav;            /* a favorite: listed first, whatever the sort */
 	long long played;    /* when it was last started (seconds), 0: never */
+	signed char custom;  /* 3DS: whether it has a logo of the player's own or a scraped one: 0 not asked yet, 1 no, 2 yes */
 } GameEntry;
 
 static GameEntry* games;
@@ -911,7 +912,12 @@ static void scan(Config* cfg) {
 			}
 		}
 	}
-	for (int i = 0; i < nGames; ++i) ui_logo_queue(cfg, games[i].path, games[i].code, known_crc(&games[i]));
+	for (int i = 0; i < nGames; ++i) {
+#ifdef __3DS__
+		logo_hold(LOGO_HOLD_MS); /* (the first logo starts once the list is up and left alone) */
+#endif
+		ui_logo_queue(cfg, games[i].path, games[i].code, known_crc(&games[i]));
+	}
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
 	scannedShowAll = cfg->showAll;
@@ -982,18 +988,32 @@ static void load_thumbs(Config* cfg, int idx) {
 	thumbFor = idx;
 	free_thumbs();
 	if (idx < 0 || idx >= nGames) return;
+	char thumb[1100];
+	bool loadLogo = true;
+	thumbMod = logo_mod_of(&games[idx]);
+#ifdef __3DS__
+	/* Each file asked after is a wait on the SD card: just the resume picture's, and the logo only when it's shown
+	 * (an extracted one never is, GEN-25), asking once per game whether it has one of the player's own. */
+	game_thumb_path(cfg, games[idx].path, thumb, sizeof(thumb));
+	if (cfg->customLogos != CL_OFF && !games[idx].custom)
+		games[idx].custom = ui_logo_custom(cfg, games[idx].path, games[idx].code) ? 2 : 1;
+	thumbCustom = cfg->customLogos != CL_OFF && games[idx].custom == 2;
+	const MapProfile* prof = profile_find(games[idx].code);
+	loadLogo = thumbCustom || (prof && prof->logoPerRom); /* (those ask for the ROM file's checksum, their logo's name) */
+#else
 	GamePaths gp;
 	game_paths(cfg, games[idx].path, &gp);
-	thumbMod = logo_mod_of(&games[idx]);
+	snprintf(thumb, sizeof(thumb), "%s", gp.thumb);
 	thumbCustom = cfg->customLogos != CL_OFF && ui_logo_custom(cfg, games[idx].path, games[idx].code);
-	if (ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH,
-	                 &logoPixel)) {
+#endif
+	if (loadLogo && ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH,
+	                             &logoPixel)) {
 		/* drawn at a fixed height rather than a whole-number scale, so filter it */
 		for (int v = 0; v < 2; ++v) {
 			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
 		}
 	}
-	SDL_Surface* s = SDL_LoadBMP(gp.thumb);
+	SDL_Surface* s = SDL_LoadBMP(thumb);
 	if (s) {
 		thumbW = s->w, thumbH = s->h;
 		for (int v = 0; v < nViews; ++v) thumbTex[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
@@ -3991,7 +4011,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (logo_generation() != logoGen) { /* a logo finished extracting */
 			logoGen = logo_generation();
 			fileCrcSeen = ui_file_crc_generation();
+#ifdef __3DS__
+			if (thumbCustom) thumbFor = -2; /* (the preview shows no extracted logo, and reading it again is a wait on the SD card) */
+#else
 			thumbFor = -2;
+#endif
 			free_tiles();
 		} else if (ui_file_crc_generation() != fileCrcSeen) { /* a ROM file's checksum was worked out (its logo's name) */
 			fileCrcSeen = ui_file_crc_generation();
@@ -4030,6 +4054,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		 * (and for the one under way, so the game doesn't compete with it
 		 * for the CPU: that made the audio crackle); the rest wait for the
 		 * game list (logo_pause). */
+#ifdef __3DS__
+		{
+			/* the list in use: the logos being made wait (in the middle of a game's run too), as
+			 * they and the list share the SD card, the heap and the memory's bandwidth */
+			bool inUse = sel != prioSel || scroll != prioScroll || settingsOpen || updatesOpen;
+			for (int b = 0; b < B_COUNT && !inUse; ++b) inUse = btnNow[b];
+			if (inUse) logo_hold(LOGO_HOLD_MS);
+		}
+#endif
 		if (sel != prioSel || scroll != prioScroll) {
 			prioritise(ls, sel, scroll);
 			prioSel = sel, prioScroll = scroll;
