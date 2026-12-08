@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 457 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 464 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1215,6 +1215,49 @@ game (
 	region "USA"
 	serial "BZME"
 	rom ( name "Legend of Zelda, The - The Minish Cap (USA).gba" size 16777216 crc ABCEBBB1 md5 A104896DA0047ABE8BEE2A6E3F4C7290 sha1 B4BD50E4131B027C334547B4524E2DBBD4227130 serial "BZME" )
+)
+game (
+	name "Madagascar (Europe)"
+	region "Europe"
+	serial "BGZP"
+	rom ( name "Madagascar (Europe).gba" size 8388608 crc 394F2126 md5 11E59F830FEC5702011173CAC6C9C7D9 sha1 30E85193A92AE6FA4DD1C54EA76D629276789657 serial "BGZP" )
+)
+game (
+	name "Madagascar (Europe) (Fr,De,Pt)"
+	region "Europe"
+	language "French / German / Portuguese"
+	serial "BGZX"
+	rom ( name "Madagascar (Europe) (Fr,De,Pt).gba" size 8388608 crc 274C9135 md5 B06F2E981AA7702E7A13602F8E5013D1 sha1 E86F17CDB49BE8751EE5000E519E02F1E32D733B serial "BGZX" )
+)
+game (
+	name "Madagascar (Italy)"
+	region "Italy"
+	serial "BGZI"
+	rom ( name "Madagascar (Italy).gba" size 8388608 crc 9467225B md5 8CACC135E731B3B3E268676A8D2FC2FC sha1 2894F85AA51824FFC1A85B9B13B46628BF6F7E4A serial "BGZI" )
+)
+game (
+	name "Madagascar (Japan)"
+	region "Japan"
+	serial "BGZJ"
+	rom ( name "Madagascar (Japan).gba" size 8388608 crc 2D6D478C md5 1070A9C7392722B1224F6DA39096598E sha1 6CDB13F057A3C1445C0FCC4D7B362580B1EF9AD6 serial "BGZJ" )
+)
+game (
+	name "Madagascar (Netherlands)"
+	region "Netherlands"
+	serial "BGZH"
+	rom ( name "Madagascar (Netherlands).gba" size 8388608 crc EBFAB740 md5 12BFE2B37EB53EEC924CA2A697FC9924 sha1 FE66E53862EB6C18B2C6831DC646CEE50E2AAF70 serial "BGZH" )
+)
+game (
+	name "Madagascar (Spain)"
+	region "Spain"
+	serial "BGZS"
+	rom ( name "Madagascar (Spain).gba" size 8388608 crc 0C6070B5 md5 AA99D027561A92EB5A5AF4E48F6E560C sha1 B7EB23D81889849EE8DC74BD64341B4633E16648 serial "BGZS" )
+)
+game (
+	name "Madagascar (USA)"
+	region "USA"
+	serial "BGZE"
+	rom ( name "Madagascar (USA).gba" size 8388608 crc 7503F71B md5 97AF9C00A5718832B7E5E46F9E434820 sha1 3F1E8C5ECEA68CF812ACFFA4670F0F30266C5952 serial "BGZE" )
 )
 game (
 	name "Mario & Luigi - Superstar Saga (Europe) (En,Fr,De,Es,It)"

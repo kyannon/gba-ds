@@ -1,0 +1,2602 @@
+{
+ "game": "Madagascar",
+ "rules": "docs/games/madagascar.md",
+ "cases": [
+  {
+   "id": "mdg-logo-bgze",
+   "kind": "logo",
+   "rom": "BGZE",
+   "desc": "BGZE logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (USA)",
+   "rules": [
+    "GEN-1",
+    "MDG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-logo-bgzp",
+   "kind": "logo",
+   "rom": "BGZP",
+   "desc": "BGZP logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (Europe)",
+   "rules": [
+    "GEN-1",
+    "MDG-1",
+    "MDG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-logo-bgzx",
+   "kind": "logo",
+   "rom": "BGZX",
+   "desc": "BGZX logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (Europe, French, German and Portuguese) (after its language list, A: Français)",
+   "rules": [
+    "GEN-1",
+    "MDG-1",
+    "MDG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-logo-bgzi",
+   "kind": "logo",
+   "rom": "BGZI",
+   "desc": "BGZI logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (Italy)",
+   "rules": [
+    "GEN-1",
+    "MDG-1",
+    "MDG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-logo-bgzh",
+   "kind": "logo",
+   "rom": "BGZH",
+   "desc": "BGZH logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (Netherlands)",
+   "rules": [
+    "GEN-1",
+    "MDG-1",
+    "MDG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-logo-bgzs",
+   "kind": "logo",
+   "rom": "BGZS",
+   "desc": "BGZS logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (Spain)",
+   "rules": [
+    "GEN-1",
+    "MDG-1",
+    "MDG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-logo-bgzj",
+   "kind": "logo",
+   "rom": "BGZJ",
+   "desc": "BGZJ logo extraction: the title's lettering sprites without Start Game, the beach or DreamWorks' line (Japan) (its own lettering, マダガスカル)",
+   "rules": [
+    "GEN-1",
+    "MDG-1",
+    "MDG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mdg-us-title",
+   "rom": "BGZE",
+   "state": "madagascar/us-title.ss",
+   "desc": "the title: the logo, idle",
+   "rules": [
+    "MDG-5"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-slots",
+   "rom": "BGZE",
+   "state": "madagascar/us-slots.ss",
+   "desc": "Select a Slot: the logo, idle",
+   "rules": [
+    "MDG-5"
+   ],
+   "shots": {
+    "slots": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "slots",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-level-select",
+   "rom": "BGZE",
+   "state": "madagascar/us-level-select.ss",
+   "desc": "the level list (Alex's Double Jump): the logo, idle",
+   "rules": [
+    "MDG-5"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-dialogue",
+   "rom": "BGZE",
+   "state": "madagascar/us-dialogue.ss",
+   "desc": "a level's opening dialogue (the penguin's lesson, before play): the logo, idle",
+   "rules": [
+    "MDG-5"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-into-level",
+   "rom": "BGZE",
+   "state": "madagascar/us-dialogue.ss",
+   "desc": "from the opening dialogue into play (A through it): the logo, then the HUD as play starts (the objective counter top left, Alex's portrait and health at the bottom)",
+   "rules": [
+    "MDG-2",
+    "MDG-5"
+   ],
+   "shots": {
+    "dialogue": 20,
+    "play": 680
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     270,
+     "A"
+    ],
+    [
+     274,
+     "-"
+    ],
+    [
+     310,
+     "A"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     390,
+     "A"
+    ],
+    [
+     394,
+     "-"
+    ],
+    [
+     430,
+     "A"
+    ],
+    [
+     434,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     474,
+     "-"
+    ],
+    [
+     510,
+     "A"
+    ],
+    [
+     514,
+     "-"
+    ],
+    [
+     550,
+     "A"
+    ],
+    [
+     554,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-us-training",
+   "rom": "BGZE",
+   "state": "madagascar/us-training.ss",
+   "desc": "Alex's Double Jump, a training level, loaded in play: the objective counter top left, Alex's portrait and health at the bottom, the logo between; none of them on the game screen",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-daily-grind",
+   "rom": "BGZE",
+   "state": "madagascar/us-daily-grind.ss",
+   "desc": "Daily Grind: the coins top right, the four portraits and health bars at the bottom; the level's own spinning coin and the pigeon stay on the game screen",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the coins",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      632,
+      72,
+      960,
+      152
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portraits and health bars",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-zoo-askew",
+   "rom": "BGZE",
+   "state": "madagascar/us-zoo-askew.ss",
+   "desc": "Operation: Zoo Askew (sneaking): the alert meter top centre, the coins, Marty's portrait and health",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the alert meter",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      392,
+      64,
+      632,
+      168
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the coins",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      632,
+      72,
+      960,
+      152
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-ship-sneak",
+   "rom": "BGZE",
+   "state": "madagascar/us-ship-sneak.ss",
+   "desc": "Operation: Ship Sneak: the alert meter, the coins, the penguin's portrait and health; the life rings stay on the game screen",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the alert meter",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      392,
+      64,
+      632,
+      168
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-lemur-rave",
+   "rom": "BGZE",
+   "state": "madagascar/us-lemur-rave.ss",
+   "desc": "Lemur Rave: the dancer's health top left, the count with Alex's face top right; the arrows stay on the game screen",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the dancer's health",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      96,
+      432,
+      224
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the count and Alex's face",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      712,
+      88,
+      976,
+      232
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-foosa-arena",
+   "rom": "BGZE",
+   "state": "madagascar/us-foosa-arena.ss",
+   "desc": "Foosa Arena: the count and its box top right; the foosa, the webs and the characters stay on the game screen",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the count and its box",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      672,
+      64,
+      984,
+      208
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-bonus",
+   "rom": "BGZE",
+   "state": "madagascar/us-bonus.ss",
+   "desc": "the first bonus level (Marty's Crawl): the toy penguins' count top left, the time top right, Marty's portrait and health",
+   "rules": [
+    "MDG-2"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the toy penguins' count",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      192,
+      168
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the time",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      712,
+      72,
+      960,
+      144
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-level-end",
+   "rom": "BGZE",
+   "state": "madagascar/us-level-end.ss",
+   "desc": "Daily Grind's end (reached with the cheat's Skip Level): Alex standing, the HUD live",
+   "rules": [
+    "MDG-4"
+   ],
+   "shots": {
+    "end": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-4",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "end",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-4",
+     "what": "the coins",
+     "type": "not_uniform",
+     "shot": "end",
+     "screen": "second",
+     "rect": [
+      632,
+      72,
+      960,
+      152
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-4",
+     "what": "the portraits and health bars",
+     "type": "not_uniform",
+     "shot": "end",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-us-pause-kept",
+   "rom": "BGZE",
+   "state": "madagascar/us-daily-grind.ss",
+   "desc": "Daily Grind, START: the pause leaf on the game screen, the HUD kept on the second screen; then Resume",
+   "rules": [
+    "MDG-2",
+    "MDG-3"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160,
+    "resumed": 260
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the coins kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      632,
+      72,
+      960,
+      152
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portraits kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-us-pause-loaded",
+   "rom": "BGZE",
+   "state": "madagascar/us-pause.ss",
+   "desc": "a state loaded on the pause leaf (no HUD picture yet): the logo; Resume brings the HUD",
+   "rules": [
+    "MDG-3",
+    "MDG-5"
+   ],
+   "shots": {
+    "paused": 40,
+    "resumed": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "resumed",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "resumed",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-us-talk-kept",
+   "rom": "BGZE",
+   "state": "madagascar/us-training.ss",
+   "desc": "Alex's Double Jump in play, then (the second screen kept) the moment a penguin's lesson starts there: the HUD kept while he talks",
+   "rules": [
+    "MDG-3"
+   ],
+   "shots": {
+    "play": 40,
+    "talk": 120
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "talk",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "talk",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "LOAD:madagascar/us-talk.ss"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-us-quit",
+   "rom": "BGZE",
+   "state": "madagascar/us-daily-grind.ss",
+   "desc": "Daily Grind: START, Quit Level, Quit: back to the level list and the logo",
+   "rules": [
+    "MDG-5"
+   ],
+   "shots": {
+    "play": 40,
+    "question": 120,
+    "list": 400
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "question",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     90,
+     "DOWN"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     100,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-eu-title",
+   "rom": "BGZP",
+   "state": "madagascar/eu-title.ss",
+   "desc": "the title (Europe): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-eu-level-select",
+   "rom": "BGZP",
+   "state": "madagascar/eu-level-select.ss",
+   "desc": "the level list (Europe): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-eu-dialogue",
+   "rom": "BGZP",
+   "state": "madagascar/eu-dialogue.ss",
+   "desc": "the first level's opening dialogue (Europe): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-eu-training",
+   "rom": "BGZP",
+   "state": "madagascar/eu-training.ss",
+   "desc": "Alex's Double Jump in play (Europe): the objective counter, Alex's portrait and health on the second screen",
+   "rules": [
+    "MDG-2",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-eu-pause-kept",
+   "rom": "BGZP",
+   "state": "madagascar/eu-training.ss",
+   "desc": "Alex's Double Jump (Europe), START: the pause leaf, the HUD kept",
+   "rules": [
+    "MDG-3",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-eu-pause-loaded",
+   "rom": "BGZP",
+   "state": "madagascar/eu-pause.ss",
+   "desc": "a state loaded on the pause leaf (Europe): the logo",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "paused": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-fdp-title",
+   "rom": "BGZX",
+   "state": "madagascar/fdp-title.ss",
+   "desc": "the title (Europe, French, German and Portuguese): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-fdp-level-select",
+   "rom": "BGZX",
+   "state": "madagascar/fdp-level-select.ss",
+   "desc": "the level list (Europe, French, German and Portuguese): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-fdp-dialogue",
+   "rom": "BGZX",
+   "state": "madagascar/fdp-dialogue.ss",
+   "desc": "the first level's opening dialogue (Europe, French, German and Portuguese): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-fdp-training",
+   "rom": "BGZX",
+   "state": "madagascar/fdp-training.ss",
+   "desc": "Alex's Double Jump in play (Europe, French, German and Portuguese): the objective counter, Alex's portrait and health on the second screen",
+   "rules": [
+    "MDG-2",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-fdp-pause-kept",
+   "rom": "BGZX",
+   "state": "madagascar/fdp-training.ss",
+   "desc": "Alex's Double Jump (Europe, French, German and Portuguese), START: the pause leaf, the HUD kept",
+   "rules": [
+    "MDG-3",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-fdp-pause-loaded",
+   "rom": "BGZX",
+   "state": "madagascar/fdp-pause.ss",
+   "desc": "a state loaded on the pause leaf (Europe, French, German and Portuguese): the logo",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "paused": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-it-title",
+   "rom": "BGZI",
+   "state": "madagascar/it-title.ss",
+   "desc": "the title (Italy): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-it-level-select",
+   "rom": "BGZI",
+   "state": "madagascar/it-level-select.ss",
+   "desc": "the level list (Italy): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-it-dialogue",
+   "rom": "BGZI",
+   "state": "madagascar/it-dialogue.ss",
+   "desc": "the first level's opening dialogue (Italy): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-it-training",
+   "rom": "BGZI",
+   "state": "madagascar/it-training.ss",
+   "desc": "Alex's Double Jump in play (Italy): the objective counter, Alex's portrait and health on the second screen",
+   "rules": [
+    "MDG-2",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-it-pause-kept",
+   "rom": "BGZI",
+   "state": "madagascar/it-training.ss",
+   "desc": "Alex's Double Jump (Italy), START: the pause leaf, the HUD kept",
+   "rules": [
+    "MDG-3",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-it-pause-loaded",
+   "rom": "BGZI",
+   "state": "madagascar/it-pause.ss",
+   "desc": "a state loaded on the pause leaf (Italy): the logo",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "paused": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-nl-title",
+   "rom": "BGZH",
+   "state": "madagascar/nl-title.ss",
+   "desc": "the title (Netherlands): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-nl-level-select",
+   "rom": "BGZH",
+   "state": "madagascar/nl-level-select.ss",
+   "desc": "the level list (Netherlands): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-nl-dialogue",
+   "rom": "BGZH",
+   "state": "madagascar/nl-dialogue.ss",
+   "desc": "the first level's opening dialogue (Netherlands): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-nl-training",
+   "rom": "BGZH",
+   "state": "madagascar/nl-training.ss",
+   "desc": "Alex's Double Jump in play (Netherlands): the objective counter, Alex's portrait and health on the second screen",
+   "rules": [
+    "MDG-2",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-nl-pause-kept",
+   "rom": "BGZH",
+   "state": "madagascar/nl-training.ss",
+   "desc": "Alex's Double Jump (Netherlands), START: the pause leaf, the HUD kept",
+   "rules": [
+    "MDG-3",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-nl-pause-loaded",
+   "rom": "BGZH",
+   "state": "madagascar/nl-pause.ss",
+   "desc": "a state loaded on the pause leaf (Netherlands): the logo",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "paused": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-es-title",
+   "rom": "BGZS",
+   "state": "madagascar/es-title.ss",
+   "desc": "the title (Spain): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-es-level-select",
+   "rom": "BGZS",
+   "state": "madagascar/es-level-select.ss",
+   "desc": "the level list (Spain): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-es-dialogue",
+   "rom": "BGZS",
+   "state": "madagascar/es-dialogue.ss",
+   "desc": "the first level's opening dialogue (Spain): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-es-training",
+   "rom": "BGZS",
+   "state": "madagascar/es-training.ss",
+   "desc": "Alex's Double Jump in play (Spain): the objective counter, Alex's portrait and health on the second screen",
+   "rules": [
+    "MDG-2",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-es-pause-kept",
+   "rom": "BGZS",
+   "state": "madagascar/es-training.ss",
+   "desc": "Alex's Double Jump (Spain), START: the pause leaf, the HUD kept",
+   "rules": [
+    "MDG-3",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-es-pause-loaded",
+   "rom": "BGZS",
+   "state": "madagascar/es-pause.ss",
+   "desc": "a state loaded on the pause leaf (Spain): the logo",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "paused": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-jp-title",
+   "rom": "BGZJ",
+   "state": "madagascar/jp-title.ss",
+   "desc": "the title (Japan): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-jp-level-select",
+   "rom": "BGZJ",
+   "state": "madagascar/jp-level-select.ss",
+   "desc": "the level list (Japan): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "list": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-jp-dialogue",
+   "rom": "BGZJ",
+   "state": "madagascar/jp-dialogue.ss",
+   "desc": "the first level's opening dialogue (Japan): the logo, idle",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "dialogue": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-5",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "dialogue",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mdg-jp-training",
+   "rom": "BGZJ",
+   "state": "madagascar/jp-training.ss",
+   "desc": "Alex's Double Jump in play (Japan): the objective counter, Alex's portrait and health on the second screen",
+   "rules": [
+    "MDG-2",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40
+   },
+   "checks": [
+    {
+     "rule": "MDG-2",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the objective counter top left",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      72,
+      192,
+      160
+     ],
+     "color": "000000",
+     "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the portrait and health bar",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "mdg-jp-pause-kept",
+   "rom": "BGZJ",
+   "state": "madagascar/jp-training.ss",
+   "desc": "Alex's Double Jump (Japan), START: the pause leaf, the HUD kept",
+   "rules": [
+    "MDG-3",
+    "MDG-6"
+   ],
+   "shots": {
+    "play": 40,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "live: black behind the HUD and the logo",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "MDG-3",
+     "what": "the portrait and health bar kept",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      344,
+      576,
+      720,
+      696
+     ],
+     "color": "000000",
+     "frac": 0.97
+    }
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "mdg-jp-pause-loaded",
+   "rom": "BGZJ",
+   "state": "madagascar/jp-pause.ss",
+   "desc": "a state loaded on the pause leaf (Japan): the logo",
+   "rules": [
+    "MDG-5",
+    "MDG-6"
+   ],
+   "shots": {
+    "paused": 60
+   },
+   "checks": [
+    {
+     "rule": "MDG-3",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  }
+ ]
+}

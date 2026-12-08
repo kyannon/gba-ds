@@ -1985,6 +1985,61 @@
     "2": ["jp-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
     "3": ["jp-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    }
+  },
+  "madagascar": {
+   "Madagascar (USA)": {
+    "1": ["us-title.ss", "The title: the MADAGASCAR logo with its ™ on the other screen, at half strength on dark grey, without Start Game / View Credits or the beach (MDG-1, MDG-5)"],
+    "2": ["us-dialogue.ss", "The first training level's opening (the penguin's \"Good morning, Private Alex!\"): the logo, idle. Press A through it: as play starts, the penguin counter (0/3) top left and Alex's portrait and health bar at the bottom of the other screen, the logo between at full strength on black; none of them on the game screen (MDG-2, MDG-5)"],
+    "3": ["us-training.ss", "Alex's Double Jump in play: the counter and Alex's health on the other screen. Double-jump the hay bales right until a penguin talks (\"Someone really ought to clean up that barbed wire\"): the HUD stays on the other screen while he talks, and is live again after (MDG-2, MDG-3)"],
+    "4": ["us-daily-grind.ss", "Daily Grind: the coins (0/25) top right, the four portraits and health bars at the bottom, the logo between; the level's spinning coins and the pigeon stay on the game screen. START: the pause leaf, the HUD kept on the other screen; Quit Level, Quit: back to the level list and the logo (MDG-2, MDG-3, MDG-5)"],
+    "5": ["us-zoo-askew.ss", "Operation: Zoo Askew (Marty sneaking): the alert meter top centre, the coins and Marty's portrait and health on the other screen. Get spotted: the meter fills there (MDG-2)"],
+    "6": ["us-lemur-rave.ss", "Lemur Rave: Melman's health top left and the count (1/13) with Alex's face top right of the other screen; the arrows stay in the game (MDG-2)"],
+    "7": ["us-foosa-arena.ss", "Foosa Arena: the count (0/20) and its box top right of the other screen; the foosa and the webs stay in the game (MDG-2)"],
+    "8": ["us-bonus.ss", "The first bonus level, Marty's Crawl: the toy penguins' count top left, the time (counting) top right, Marty's portrait and health at the bottom of the other screen (MDG-2)"],
+    "9": ["us-level-end.ss", "Daily Grind's end (Alex standing): the HUD still on the other screen; then \"Please wait\" and the tip: the logo (MDG-4, MDG-5)"]
+   },
+   "Madagascar (Europe)": {
+    "1": ["eu-title.ss", "The title (English): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["eu-dialogue.ss", "The first training level's opening (English): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["eu-training.ss", "Alex's Double Jump in play (English): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["eu-pause.ss", "Loaded on the pause leaf (English): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["eu-level-select.ss", "The level list (English): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Europe) (Fr,De,Pt)": {
+    "1": ["fdp-title.ss", "The title (French): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["fdp-dialogue.ss", "The first training level's opening (French): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["fdp-training.ss", "Alex's Double Jump in play (French): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["fdp-pause.ss", "Loaded on the pause leaf (French): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["fdp-level-select.ss", "The level list (French): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Italy)": {
+    "1": ["it-title.ss", "The title (Italian): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["it-dialogue.ss", "The first training level's opening (Italian): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["it-training.ss", "Alex's Double Jump in play (Italian): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["it-pause.ss", "Loaded on the pause leaf (Italian): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["it-level-select.ss", "The level list (Italian): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Netherlands)": {
+    "1": ["nl-title.ss", "The title (Dutch): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["nl-dialogue.ss", "The first training level's opening (Dutch): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["nl-training.ss", "Alex's Double Jump in play (Dutch): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["nl-pause.ss", "Loaded on the pause leaf (Dutch): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["nl-level-select.ss", "The level list (Dutch): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Spain)": {
+    "1": ["es-title.ss", "The title (Spanish): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["es-dialogue.ss", "The first training level's opening (Spanish): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["es-training.ss", "Alex's Double Jump in play (Spanish): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["es-pause.ss", "Loaded on the pause leaf (Spanish): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["es-level-select.ss", "The level list (Spanish): the logo, idle (MDG-5, MDG-6)"]
+   },
+   "Madagascar (Japan)": {
+    "1": ["jp-title.ss", "The title (Japanese, its own logo マダガスカル): the logo, idle (MDG-1, MDG-6)"],
+    "2": ["jp-dialogue.ss", "The first training level's opening (Japanese, its own logo マダガスカル): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
+    "3": ["jp-training.ss", "Alex's Double Jump in play (Japanese, its own logo マダガスカル): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
+    "4": ["jp-pause.ss", "Loaded on the pause leaf (Japanese, its own logo マダガスカル): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
+    "5": ["jp-level-select.ss", "The level list (Japanese, its own logo マダガスカル): the logo, idle (MDG-5, MDG-6)"]
+   }
   }
  }
 }
