@@ -937,6 +937,22 @@ void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf) {
 bool emu_hud_bg_drawn(void) {
 	return false;
 }
+
+/* (twins.c's carry mode, pull request #133: the pinball copies, which are always off on the 3DS, so none of these
+ * is reached; they only let twins.c link. The program counter isn't kept where armGBA's frame loop could hand it
+ * out: 0, "can't tell". No line-0 record of the BGs' scroll and map: false, as when the HUD split is off) */
+uint32_t emu_pc(Emu* e) {
+	(void) e;
+	return 0;
+}
+bool emu_hud_vofs_drawn(Emu* e, int bg, uint16_t* out) {
+	(void) e, (void) bg, (void) out;
+	return false;
+}
+bool emu_hud_map_drawn(Emu* e, int bg, uint16_t* out) {
+	(void) e, (void) bg, (void) out;
+	return false;
+}
 int emu_hud_bg_still(void) {
 	return -1;
 }
