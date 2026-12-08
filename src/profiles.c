@@ -13741,6 +13741,42 @@ static void gzd_jpn(MapProfile* p) {
 	p->hud.logoTop = GZD_LOGO_TOP_J;
 }
 
+/* Madagascar (docs/games/madagascar.md). Its state byte: 0x0D playing, 0x0F a level's end (the
+ * character standing, the HUD still drawn), 0x0E the penguins talking, 0x08 the pause leaf, 0x02 its
+ * "Quit level?", 0x11 "Please wait", the story's frames and the tip cards, 0x0C the level select,
+ * 0x0B the Adventure / Bonus leaf, 0x09 the initials, 0x05 the slots, 0x01 the title, 0x0A the
+ * Fr-De-Pt release's language list. USA and Europe (English) have it at 0x02007FEC; the four
+ * multi-language European releases 0xE0 further on, Japan 0xC8 (found by the same screens' values;
+ * the level table, 0x02008074 in the USA, moved with it) */
+#define MDG_STATE 0x02007FEC
+#define MDG_SHIFT_EU 0xE0
+#define MDG_SHIFT_J 0xC8
+static void mdg_shift(MapProfile* p, int by) {
+	for (int i = 0; i < 4 && p->hud.on[i].addr; ++i)
+		if (p->hud.on[i].addr == MDG_STATE) p->hud.on[i].addr += by;
+	for (int i = 0; i < 4 && p->hud.keep[i].addr; ++i)
+		if (p->hud.keep[i].addr == MDG_STATE) p->hud.keep[i].addr += by;
+}
+/* France, Germany and Portugal (BGZX): the language list after Vicarious Visions' logo (A: Français,
+ * the first), then the title as in the USA; the state byte 0xE0 further on (MDG-6) */
+static void mdg_lang(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 }, { K_A, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	mdg_shift(p, MDG_SHIFT_EU);
+}
+/* Italy, the Netherlands and Spain (BGZI, BGZH, BGZS): the USA's boot in their own language, the
+ * state byte 0xE0 further on (MDG-6) */
+static void mdg_eu(MapProfile* p) {
+	mdg_shift(p, MDG_SHIFT_EU);
+}
+/* Japan (BGZJ): Bandai's logo first and its own lettering (マダガスカル), the state byte 0xC8
+ * further on (MDG-6) */
+static void mdg_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1250 } };
+	SET_LOGO_STEPS(p, steps);
+	mdg_shift(p, MDG_SHIFT_J);
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -17737,6 +17773,40 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x213163, 0x394284, 0x181839, 0x081021, 0x21294A, 0x425294, 0x293973, 0x525A94 },
 		          .rev = 1 },
 	},
+	{
+		/* Madagascar (USA; Europe's English release the same; the others variants:
+		 * docs/games/madagascar.md). Logo-only but for its levels, where the whole HUD (the coins,
+		 * the alert meter, the objective counter, the characters' portraits and health bars) moves
+		 * to the second screen, where the game draws it, the logo between its pieces. The HUD is
+		 * all sprites of priority 0, in the top rows (to 47: the alert meter from -6, Foosa
+		 * Arena's portrait box to 33, Lemur Rave's bar to 36) and the bottom ones (from 120: the
+		 * portraits at 131, the bars at 148), in palettes 9-15; the level's own sprites (the
+		 * characters, enemies, the coins to pick up, penguins) are priority 1 or 2 in every level */
+		.codes = { "BGZE", "BGZP" },
+		.title = "Madagascar",
+		.logoOnly = true,
+		.hud = {
+			/* playing (the state byte 0x0D) or a level's end (0x0F: the character standing, the HUD
+			 * drawn), with sprites on (MDG-2, MDG-4) */
+			.on = { { MDG_STATE, 0xFF, 0x0D, 1, true, 0x0F }, { 0x04000000, 0x1000, 0x1000, 2 } },
+			/* the pause leaf (0x08), its "Quit level?" (0x02) and the penguins talking (0x0E): the
+			 * last HUD picture stays, over the level's tile modes (0-2). The range takes in the
+			 * level list (0x0C), which Quit goes straight back to, but that's a bitmap (mode 4), as
+			 * are the menus and the story's pictures: it lets the HUD go (MDG-3, MDG-5) */
+			.keep = { { MDG_STATE, 0xFF, 0x02, 1, true, 0x0E, true }, { 0x04000000, 0x7, 0, 2, true, 2, true } },
+			.bgMask = 0,
+			.objs = {
+				{ -64, -64, 255, 47, 0, 1023, 0, 0xFE00 },
+				{ -64, 120, 255, 255, 0, 1023, 0, 0xFE00 },
+			},
+			/* the pieces where the game draws them, the logo in the middle between them, at its own
+			 * size, at full strength on black (MDG-2, GEN-1) */
+			.logoBelow = true,
+		},
+		/* the title's lettering (MADAGASCAR and its ™): sprites above row 86, Start Game and View
+		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
+		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86 },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -18662,6 +18732,13 @@ static const Variant variants[] = {
 	/* Godzilla: Domination!: Europe and Japan, the same HUD (GZD-6) */
 	{ "AG4P", "AG4E", 0, gzd_eur },
 	{ "AG4J", "AG4E", 0, gzd_jpn },
+	/* Madagascar: the European multi-language releases and Japan, the same HUD, the state byte moved
+	 * (MDG-6) */
+	{ "BGZX", "BGZE", 0, mdg_lang },
+	{ "BGZI", "BGZE", 0, mdg_eu },
+	{ "BGZH", "BGZE", 0, mdg_eu },
+	{ "BGZS", "BGZE", 0, mdg_eu },
+	{ "BGZJ", "BGZE", 0, mdg_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

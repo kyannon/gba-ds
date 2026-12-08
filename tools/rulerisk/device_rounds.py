@@ -74,4 +74,7 @@ ROUNDS = {
 	"the-pinball-of-the-dead": [
 		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
 	],
+	"madagascar": [
+		("2026-12-08", "side build 1, every release", 0),  # "all checks pass on device for all regions"; the flags for Italy, the Netherlands and Spain asked then are an app-wide addition (GEN-27), not a fault of the game's
+	],
 }
