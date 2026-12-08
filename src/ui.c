@@ -3909,6 +3909,17 @@ bool ui_load_logo(const Config* c, const char* rom, const char* code, uint32_t c
 	}
 	/* otherwise the one extracted from the game's own title screen */
 	*pixelArt = true;
+	{
+		unsigned char* px;
+		int fw, fh;
+		if (logo_take_fresh(ext, &px, &fw, &fh)) {
+			SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, fw, fh, 32, SDL_PIXELFORMAT_RGBA32);
+			if (s)
+				for (int y = 0; y < fh; ++y) memcpy((Uint8*) s->pixels + y * s->pitch, px + y * fw * 4, (size_t) fw * 4);
+			free(px);
+			if (textures_from(s, tex, w, h, false)) return true;
+		}
+	}
 	if (ui_load_image(ext, tex, w, h, false)) return true;
 	if (rom) logo_request(rom, code, mod, ext);
 	if (!mod) return false;

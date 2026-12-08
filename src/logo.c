@@ -196,6 +196,25 @@ int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, in
 	return sizeOk && d <= LOGO_PRINT_NEAR;
 }
 
+/* The last logo made, kept for the game thread so it needn't read the file straight back:
+ * on the 3DS that read waited seconds behind other writes to the SD card. */
+static pthread_mutex_t freshLock = PTHREAD_MUTEX_INITIALIZER;
+static struct { char path[1100]; unsigned char* rgba; int w, h; } fresh;
+static void fresh_put(const char* path, unsigned char* rgba, int w, int h) {
+	pthread_mutex_lock(&freshLock);
+	free(fresh.rgba);
+	snprintf(fresh.path, sizeof(fresh.path), "%s", path);
+	fresh.rgba = rgba, fresh.w = w, fresh.h = h;
+	pthread_mutex_unlock(&freshLock);
+}
+bool logo_take_fresh(const char* path, unsigned char** rgba, int* w, int* h) {
+	pthread_mutex_lock(&freshLock);
+	bool got = fresh.rgba && !strcmp(fresh.path, path);
+	if (got) *rgba = fresh.rgba, *w = fresh.w, *h = fresh.h, fresh.rgba = NULL;
+	pthread_mutex_unlock(&freshLock);
+	return got;
+}
+
 /* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known
  * mod's (GEN-20); NULL: any ROM */
 static bool extract(const char* romPath, const char* gameCode, const char* outPng, const uint32_t* want) {
@@ -551,7 +570,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 #endif
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		if (!ok) unlink(tmp);
-		free(rgba);
+		if (ok) fresh_put(outPng, rgba, w, h);
+		else free(rgba);
 		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : "write failed");
 		if (ok) failed_mark(outPng, false);
 	} else {
