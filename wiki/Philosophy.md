@@ -85,6 +85,7 @@ What this means in practice:
   - WarioWare: Twisted!'s Touch mode, where the touchscreen is a dial that stands in for the cartridge's gyro (the game plays by turning the console) and the second screen shows the game's menu wheel turning with it, with buttons of GBA DS's own;
   - Dragon Ball Z: The Legacy of Goku's logo, whose Z is drawn again in the game's own colours where the title screen paints Goku's hair over it;
   - Dragon Ball Z: Buu's Fury's logo, each letter's black outline closed where the title screen leaves a gap;
+  - Pinball Tycoon's logo, its ball painted over from its own shading where the title screen puts PRESS START on it and where its shadow fades to black;
   - a game's own window rearranged where there's no other way to show all of what it holds on one GBA screen, as the game would let the player see it by scrolling: its list split into columns, its heading bar or frame made wider from its own end and middle pieces, its own transparency kept over the background it sits on (Final Fantasy Tactics Advance's turn order in two columns, with the Laws below);
   - Final Fantasy V Advance's party screen, the place of START's list of commands filled by the party window going on, from the game's own edges and gradient, instead of left black;
   - Final Fantasy Tactics Advance's Laws on the world map, on the Status screen's checkerboard, so they look as they do in a battle;

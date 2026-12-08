@@ -14251,6 +14251,225 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
 	},
 	{
+		/* Pinball Tycoon (USA A2TE, Europe A2TP — identical code and RAM):
+		 * all four 256x512 Mode 0 tables (376 rows, BG0VOFS/BG1VOFS 0..216 + 160)
+		 * over both screens, live (tall.live.carry, ringless snap). A scanline-143
+		 * VCount IRQ (0x08000510) switches DISPCNT to Mode 4 for the bottom 16-row
+		 * LED DMD bar; patching 0x08000510 to bx lr in the copies lets them draw
+		 * all 160 table rows while the game keeps its DMD bar on the bottom screen. */
+		.codes = { "A2TE", "A2TP" },
+		.title = "Pinball Tycoon",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000008, 0xFFFF, 0x9002, 2 }, /* BG0CNT: 256x512 playfield */
+				{ 0x0400000A, 0xFFFF, 0x920F, 2 }, /* BG1CNT: 256x512 overhead rails */
+			},
+			.hudBg = 0, .rows = 376, .hudRow = 144, /* bottom 16-row Mode 4 DMD stays on bottom screen */
+			.live = {
+				.nop = { 0x08009148 }, /* camera Y store to 0x03000368 */
+				.oam = 0x03000864, .view = 0x0300036A, .viewBg = 0,
+				.carry = {
+					.cam = 0x03000368,
+					/* wait until VBlank scroll/OAM enable bit 0 is set (0x03000364 & 1) so loading screen stays on logo */
+					.plain = { { 0x03000364, 0x01, 0x00, 1 } },
+					/* bypass scanline-143 VCount IRQ in copies so all 160 table rows draw without DMD */
+					.patch = { { 0x08000510, 0x4770 } },
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 620 } }, .layer = 2, .mask = &logoMaskA2T, .rev = 6 },
+	},
+	{
+		/* Pac-Man Pinball Advance (USA BP8E; Europe BP8P in variants[]): both
+		 * tables (Pac Village 388 rows, Haunted Board 406 rows, selected by
+		 * 0x03000CA7) over both screens, live (tall.live.carry without tile
+		 * streaming). BG2 (4bpp, 256x512, map 0xE000) and BG3 (4bpp, 256x512,
+		 * map 0xF000) hold the full table; BG0 holds top lives/score (rows
+		 * 0-15) and bottom marquee (rows 152-159); BG1 holds the Pause Menu. */
+		.codes = { "BP8E" },
+		.title = "Pac-Man Pinball Advance",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x0400000C, 0xFFFF, 0x9C41, 2 }, /* BG2CNT: 256x512 rails */
+				{ 0x0400000E, 0xFFFF, 0x9E4B, 2 }, /* BG3CNT: 256x512 playfield */
+			},
+			.hudBg = 0x03, .rows = 388, .hudRow = 152, /* BG0: top lives/score, bottom marquee; BG1: the Pause Menu (PMPA-4); Pac Village 0..228 + 160 */
+			.live = {
+				.nop = { 0x08001FCC }, /* camera Y follow store in 0x08001FB0 */
+				.oam = 0x02000400, .view = 0x03000CB4, .viewBg = 2,
+				.carry = {
+					/* (keepDim: the table fades in with the brightness down, BLDCNT 0x00FF: not a message) */
+					.cam = 0x03000CB4, .wholeScreens = true, .keepDim = true, .pauseKeep = true,
+					.plain = {
+						{ 0x03002394, 0xFF, 1, 1 }, /* Pause Menu (PMPA-4) */
+					},
+					.hofs = { 0x03000CB0 },
+					.ringLo = 0, .ringHi = 0,
+					.rowsAlt = 406, /* Haunted Board: camera Y 0..246 + 160 */
+					.rowsAltOn = { 0x03000CA7, 0xFF, 1, 1 },
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 1380 } }, .layer = 2, .mask = &logoMaskBP8, .rev = 3 },
+	},
+	{
+		/* Ottifanten Pinball (Germany BOFD): both tables (Stadt and Küste;
+		 * 425 rows, BG1VOFS 0..265 + 160) over both screens, live (tall.live.carry,
+		 * ringless snap — tile streamer 0x080038F8 fills all 22 visible tile rows
+		 * into VRAM in a single frame). Camera object pointer at 0x0300770C,
+		 * +8 holds 8.8 fixed-point camera Y (BG1VOFS + 80); patching 0x08008EAC
+		 * to b 0x08008ED6 holds camera Y without overwriting it. */
+		.codes = { "BOFD" },
+		.title = "Ottifanten Pinball",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000000, 0xFFFF, 0x1E00, 2 }, /* Mode 0: BG1 + BG2 + BG3 + OBJ */
+				{ 0x0400000A, 0xFFFF, 0x1D83, 2 }, /* BG1CNT: 8bpp 256x256 playfield */
+			},
+			.hudBg = 0, .rows = 425, .hudRow = 160,
+			.live = {
+				.oam = 0x07000000, .view = 0, .viewBg = 1,
+				.carry = {
+					.cam = 8, .camPtr = 0x0300770C, .camShift = 8, .camOff = 80, .wholeScreens = true, .aimAhead = true,
+					.banners = true, /* !TILT!, GAME OVER (OP-8) */
+					/* (its balls and score: four sprites on rows 150-157, two rows above its bottom) */
+					.hudUpFrom = 150, .hudUpTo = 2, .hudUpTiles = { 132, 159 },
+					.patch = { { 0x08008EAC, 0xE013 } }, /* skip camera-follow loop in 0x08008EA6 */
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 720 } }, .layer = 1, .mask = &logoMaskBOFD, .rev = 1 },
+	},
+	{
+		/* Hardcore Pinball (USA, Europe AH6E): all four Mode 4 bitmap tables
+		 * (Station, Robomech, Soccer, Retro; 384 rows, camera Y 0..224 + 160)
+		 * over both screens, live (tall.live.carry, ringless snap). Camera Y
+		 * at 0x02002C58 (viewBg = -1 reads RAM directly since Mode 4 has no
+		 * BG VOFS); 0x02002C46 == 1 while on a table. */
+		.codes = { "AH6E" },
+		.title = "Hardcore Pinball",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000000, 0xFFEF, 0x1464, 2 }, /* Mode 4 BG2 + OBJ (ignore page-flip bit) */
+				{ 0x02002C54, 0xFFFF, 1, 2 },      /* in-table flag (0 on menus/title) */
+			},
+			.onHold = 8, /* (the flag drops for 1 to 3 frames now and then in play; 21 and more off the table) */
+			.hudBg = 0, .rows = 384, .hudRow = 160,
+			.live = {
+				.nop = { 0x0800CF52, 0x0800CEFA, 0x0800CF02, 0x0800CF32 },
+				.oam = 0x07000000, .view = 0x02002C58, .viewBg = -1,
+				.carry = {
+					.cam = 0x02002C58, .cam32 = true, .wholeScreens = true, .viewLag = 1,
+					.banners = true, .bannerTiles = { 0x300, 0x3FF }, /* the score, Balls Left, CONTINUE / QUIT on the top screen (HP-6, HP-7); the ball and flippers are 0x200-0x2FF */
+					.pauseKeep = true, .plain = { { 0x03000CB8, 0xFF, 1, 1 } }, /* paused: its sprites stand still, so the table as it was (HP-6) */
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 120 } }, .layer = 2, .mask = &logoMaskAH6, .rev = 1 },
+	},
+	{
+		/* Pinball Challenge Deluxe (Europe APLP): all tables (512 or 576 rows, BG0VOFS
+		 * -16..352 or 416 + 160, 16-row LED DMD bar on BG1 at rows 0-15) over both
+		 * screens, live (tall.live.carry). BG0 (8bpp, 512x256, map 0xE000)
+		 * streams up to 2 tile rows/frame into a 21-row VRAM ring (0x0000-0xD1FF)
+		 * + map (0xE000-0xEFFF); 0x020037AC holds last streamed Y, 0x020029C4/29C8
+		 * hold camera X/Y, 0x02003844 vertical nudge shake. */
+		.codes = { "APLP" },
+		.title = "Pinball Challenge Deluxe",
+		.logoOnly = true,
+		.tall = {
+			.on = {
+				{ 0x04000008, 0xFFFF, 0x5C82, 2 }, /* BG0CNT: 8bpp 512x256 playfield */
+				{ 0x0400000A, 0xFFFF, 0x1E80, 2 }, /* BG1CNT: 8bpp 256x256 LED DMD bar */
+			},
+			.hudBg = 0x02, .rows = 512, .hudRow = 160, /* BG1 top 16-row DMD stays on top screen */
+			.live = {
+				.nop = { 0x080095A4, 0x080089C8, 0x080089FE, 0x08008A0A }, /* camera Y follow & sweep stores */
+				.oam = 0x07000000, .view = 0x020029C8, .viewBg = 0,
+				.carry = {
+					/* (gameFrom: the DMD is sprites on rows 0-15, its bevel 16-18 and white edge 19, BG0 scrolled apart behind them) */
+					.cam = 0x020029C8, .cam32 = true, .top = -16, .gameFrom = 20,
+					.rowsAt = 0x02001BFC, /* (the table's height: 576 rows on Party Land and others, 512 on Ignition) */
+					.aimBelowBar = true, /* (the copies' rows under their own bar are stale tiles: never on screen) */
+					.shakeAt = 0x02003844,
+					.ringLo = 0x0000, .ringHi = 0xF000,
+					.vars = { { 0x020037AC, 4 }, { 0x020029C8, 4 } },
+					.hofs = { 0x020029C4 },
+					/* write BG0's 512x256 tilemap straight to VRAM 0x0600E000 instead of IWRAM 0x030057C0 + DMA */
+					.patch = { { 0x08007938, 0xE000 }, { 0x0800793A, 0x0600 },
+					           { 0x080078E8, 0x1C30 }, { 0x08007906, 0x1C30 },
+					           { 0x08007920, 0x46C0 }, { 0x08007922, 0x46C0 } },
+				},
+			},
+		},
+		.logo = { .steps = { { 0, 920 } }, .layer = 2, .mask = &logoMaskAPL, .rev = 2 },
+	},
+	{
+		/* The Pinball of the Dead (USA APDE, Japan AZOJ; Europe APDP in
+		 * variants[]): the three main tables (Wondering, Movement, Speculation;
+		 * 480 rows each) over both screens, live (tall.live.carry). BG0 (8bpp,
+		 * map 0xD800) streams into a 21-row ring at 0x06000000; BG1 (8bpp,
+		 * 256x512, map 0xE000) carries overhead rails and its VOFS is the full
+		 * view row + shake; BG2 holds top-right score (rows 0-15), bottom-left
+		 * balls left (rows 144-159) and banners; BG3 holds the skill-shot alley. */
+		.codes = { "APDE", "AZOJ" },
+		.title = "The Pinball of the Dead",
+		.logoOnly = true,
+		.tall = {
+			/* on a main table: 8bpp BG1 (0x9C82; boss rooms 4bpp 0x9C0A) and BG3 (0x1F01; credits/title/cards 0x1F08,
+			 * as the tables are after a boss: 0x0200103E tells them apart, 1 on a table, 0 on a card; BG1 4bpp 0x9C08: a ball's tally) */
+			.on = { { 0x0400000A, 0xFFFF, 0x9C82, 2, true, 0x9C08 }, { 0x0400000E, 0xFFFF, 0x1F01, 2, true, 0x1F08 }, { 0x0200103E, 0xFF, 1, 1 } },
+			.hudBg = 0x0C,
+			.rows = 478,
+			.hudRow = 144,
+			.onHold = 24, /* (BG1CNT 0x9C81 for 19 frames as the table fades out and in again for the next ball) */
+			.live = {
+				.nop = { 0x080056A6, 0x080056AC, 0x080056CE, 0x080056DC },
+				.oam = 0x030011A0, .view = 0x02000B56, .viewBg = 1,
+				.carry = {
+					.cam = 0x02000B56, /* (its picture shows BG1VOFS as the frame ends: the camera of a frame before, as the copies are placed) */
+					.shakeAt = 0x02002355, .shakeByte = true, .viewNoShake = true,
+					.ringLo = 0x0000, .ringHi = 0xE000,
+					.objLo = 0x13020, .objHi = 0x18000, /* (the zombies' and lamps' tiles, 0x181 and up: each copy's own poses) */
+					.layout = { 0x02002F50, 0x02000B68, 22, 32, 21, 0 }, /* (the ring's layout by view row: the head's lunge was drawn 8 rows off) */
+					.waitLo = 0x080002F8, .waitHi = 0x08000304, /* (its main loop's wait: a copy taken from a long frame showed the game's sprites) */
+					.ringBehind = true, /* (launching the ball its table shows a row behind its scroll: two bands where it met the copies) */
+					.refreshAfter = 30, /* (its head lunging, Movement's sliding box: left in a still copy's rows) */
+					.restore = { 0x0200A418, 0x840, 0x800, 21, 2, 60 }, /* (BG0's 21-row ring: the table's rows in the ROM) */
+					/* camera struct (cam Y, old Y, dy, ring head slot, last row) + BG0/BG1 VOFS shadows */
+					.vars = { { 0x02000B54, 24 }, { 0x02002352, 2 }, { 0x0200235A, 2 } },
+					.hofs = { 0x02002350, 0x02002358 },
+					.qCount = 0x0200677C, .qEntries = 0x0200A420,
+					.qStride = 16, .qDst = 4, .qSize = 12, .qSrc = 8, .qReload = 0x2000, /* (mid-play tile copies reach 0x1200) */
+					/* (the skill shot's picture, 0x2600 bytes into ring slots 6-10: copies starting again from the game's took it in,
+					 * the head's or the table's rows garbage for good below the picture) */
+					.qOverlay = true,
+					/* paused / Play Status (0x02002E99 == 1), a tutorial box or the skill shot (0x02000030 == 0; the game
+					 * keeps no table tiles behind the skill shot's alley), the fade to the next ball (BG1CNT 0x9C81): the table as it was,
+					 * the game's words on top (POTD-4) */
+					.plain = { { 0x02002E99, 0xFF, 1, 1 }, { 0x02000030, 0xFF, 0, 1 }, { 0x0400000A, 0xFFFF, 0x9C81, 2 } }, .pauseKeep = true,
+					/* (keepDim: a table fades in with the brightness down under its first tutorial box: not a message) */
+					.keepDim = true,
+					.hudAltOn = { 0x0400000A, 0xFFFF, 0x9C08, 2 }, .hudAltBg = 0x0E, /* (the tally's numbers on BG1, over the table as it was) */
+					/* its words' letters (BALL SAVED's, tiles 0x1B-0x5B) and the skill shot's crosshair (0x1B) on top; the ball
+					 * is 0x01, the flippers 0xBD and 0xFD, the zombies and lamps 0x181 and up (POTD-3) */
+					.banners = true, .bannerTiles = { 0x02, 0xBC }, .bannerAll = true,
+					/* tile streamer direction check (0x08001844): compare new_y (r4) vs old_y ([r1,#14])
+					 * instead of checking camera_dy < 0: ldrh r0,[r1,#14]; cmp r4,r0 */
+					.patch = { { 0x08001844, 0x89C8 }, { 0x08001848, 0x4284 }, { 0x08007CC8, 0x4770 },
+					           /* write BG0's 22-row map directly to VRAM 0x0600D800 instead of EWRAM 0x02002F50 + DMA */
+					           { 0x08001DCC, 0xD800 }, { 0x08001DCE, 0x0600 }, { 0x08001D8E, 0x46C0 }, { 0x08001D90, 0x46C0 } },
+				},
+			},
+		},
+		/* title logo: OBJ layer (layer 4) after skipping the intro with START */
+		.logo = { .steps = { { 0, 650 }, { K_START, 4 }, { 0, 120 } }, .layer = 4, .maxY = 160 },
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
@@ -18072,7 +18291,33 @@ static void mga_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskMGAJ;
 }
 
+/* Pac-Man Pinball Advance in Europe (BP8P): same camera/OAM RAM as BP8E,
+ * camera update shifted +0xEC (0x08001FCC -> 0x080020B8), pause flag +0x20. */
+static void pmpa_eur(MapProfile* p) {
+	p->tall.live.nop[0] = 0x080020B8;
+	p->tall.live.carry.plain[0].addr = 0x030023B4;
+}
+
+/* The Pinball of the Dead in Europe (APDP): same RAM as APDE/AZOJ, code
+ * shifted (+0xC90 in camera update, +0x30 in tile streamer), and a language
+ * select screen before the intro (English selected by default, A). */
+static void potd_eur(MapProfile* p) {
+	p->tall.live.nop[0] = 0x08006336, p->tall.live.nop[1] = 0x0800633C;
+	p->tall.live.nop[2] = 0x0800635E, p->tall.live.nop[3] = 0x0800636C;
+	p->tall.live.carry.patch[0].addr = 0x08001874;
+	p->tall.live.carry.patch[1].addr = 0x08001878;
+	p->tall.live.carry.patch[2].addr = 0x08008958;
+	p->tall.live.carry.patch[3].addr = 0x08001DFC;
+	p->tall.live.carry.patch[4].addr = 0x08001DFE;
+	p->tall.live.carry.patch[5].addr = 0x08001DBE;
+	p->tall.live.carry.patch[6].addr = 0x08001DC0;
+	static const MacroStep steps[] = { { 0, 120 }, { K_A, 4 }, { 0, 720 }, { K_START, 4 }, { 0, 120 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 static const Variant variants[] = {
+	{ "BP8P", "BP8E", 0, pmpa_eur },
+	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
 	/* Mario Pinball Land: Super Mario Ball in Europe and Japan; the same intro, palettes and sprites, so nothing to move */

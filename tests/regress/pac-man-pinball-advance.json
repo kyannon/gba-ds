@@ -1,0 +1,302 @@
+{
+ "game": "Pac-Man Pinball Advance",
+ "rules": "docs/games/pac-man-pinball-advance.md",
+ "cases": [
+  {
+   "id": "pmpa-us-title",
+   "rom": "BP8E",
+   "state": "pac-man-pinball-advance/us-title.ss",
+   "desc": "the title screen: logo on the second screen, no table view",
+   "rules": [
+    "PMPA-1"
+   ],
+   "shots": {
+    "title": 30
+   },
+   "checks": [
+    {
+     "rule": "PMPA-1",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PMPA-1",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-us-pac-village",
+   "rom": "BP8E",
+   "state": "pac-man-pinball-advance/us-pac-village-play.ss",
+   "desc": "Pac Village table (388 rows), the ball in play: both screens live with score/lives on top and marquee on bottom",
+   "rules": [
+    "PMPA-2",
+    "PMPA-3"
+   ],
+   "shots": {
+    "live": 30
+   },
+   "checks": [
+    {
+     "rule": "PMPA-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PMPA-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    },
+    {
+     "rule": "PMPA-2",
+     "what": "the second screen live",
+     "type": "not_uniform",
+     "shot": "live",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-us-haunted-board",
+   "rom": "BP8E",
+   "state": "pac-man-pinball-advance/us-haunted-board-play.ss",
+   "desc": "Haunted Board table (406 rows), the ball in play: both screens live",
+   "rules": [
+    "PMPA-2",
+    "PMPA-3"
+   ],
+   "shots": {
+    "live": 30
+   },
+   "checks": [
+    {
+     "rule": "PMPA-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PMPA-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    },
+    {
+     "rule": "PMPA-2",
+     "what": "the second screen live",
+     "type": "not_uniform",
+     "shot": "live",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-us-pause",
+   "rom": "BP8E",
+   "state": "pac-man-pinball-advance/us-pac-village-play.ss",
+   "desc": "paused (START at 30) and resumed (START at 80): the table on both screens, the Pause Menu on the top screen only (PMPA-4)",
+   "rules": [
+    "PMPA-4"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     80,
+     "START"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 55,
+    "back": 110
+   },
+   "checks": [
+    {
+     "rule": "PMPA-4",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PMPA-4",
+     "what": "the table on the second screen while paused, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      70,
+      984,
+      100
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "PMPA-4",
+     "what": "the second screen live again",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-eu-pac-village",
+   "rom": "BP8P",
+   "state": "pac-man-pinball-advance/eu-pac-village-play.ss",
+   "desc": "Europe: Pac Village table, the ball in play: both screens live",
+   "rules": [
+    "PMPA-2",
+    "PMPA-3"
+   ],
+   "shots": {
+    "live": 30
+   },
+   "checks": [
+    {
+     "rule": "PMPA-2",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PMPA-2",
+     "what": "never off",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-us-swapped",
+   "rom": "BP8E",
+   "state": "pac-man-pinball-advance/us-pac-village-play.ss",
+   "desc": "swapped screens: the table's upper rows still on the top screen",
+   "rules": [
+    "PMPA-5"
+   ],
+   "config": {
+    "swap": "1"
+   },
+   "shots": {
+    "live": 30
+   },
+   "checks": [
+    {
+     "rule": "PMPA-5",
+     "what": "the table over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-us-not-live",
+   "rom": "BP8E",
+   "state": "pac-man-pinball-advance/us-pac-village-play.ss",
+   "desc": "pinball_live = 0: the game on one screen, the logo on the other",
+   "rules": [
+    "PMPA-6"
+   ],
+   "config": {
+    "pinball_live": "0"
+   },
+   "shots": {
+    "plain": 30
+   },
+   "checks": [
+    {
+     "rule": "PMPA-6",
+     "what": "no table view",
+     "type": "no_log",
+     "match": "frame [0-9]+: live view"
+    },
+    {
+     "rule": "PMPA-6",
+     "what": "the second screen idle round the logo",
+     "type": "uniform",
+     "shot": "plain",
+     "screen": "second",
+     "rect": [
+      40,
+      600,
+      200,
+      700
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "pmpa-logo-bp8e",
+   "kind": "logo",
+   "rom": "BP8E",
+   "desc": "BP8E logo extraction",
+   "rules": [
+    "GEN-1",
+    "PMPA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmpa-logo-bp8p",
+   "kind": "logo",
+   "rom": "BP8P",
+   "desc": "BP8P logo extraction",
+   "rules": [
+    "GEN-1",
+    "PMPA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

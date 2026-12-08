@@ -54,4 +54,24 @@ ROUNDS = {
 		("2026-12-03", "build 3", 1),  # the rope again, fixed after this check (91f3b37b)
 		("2026-12-03", "build 4", 0),  # passed every check
 	],
+	# The pinball pull requests #133-#141 (branch pinball-133-to-141)
+	"pinball-tycoon": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"; the logo redrawn without the hand touch-up (a design change, not a fault)
+		("2026-12-07", "side build pinball-133-to-141 2", 0),  # the logo without the hand touch-up: "logo looks good"
+	],
+	"pac-man-pinball-advance": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"ottifanten-pinball": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"hardcore-pinball": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"pinball-challenge-deluxe": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
+	"the-pinball-of-the-dead": [
+		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
+	],
 }

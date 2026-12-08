@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 447 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 457 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1027,6 +1027,12 @@ game (
 	rom ( name "Grand Theft Auto (USA).gba" size 16777216 crc 1FA131E8 md5 2C8EF9CCE9F46B55247468EA449AEADE sha1 742FC0062AD930253FFEA449953061381577649E serial "BGTE" )
 )
 game (
+	name "Hardcore Pinball (USA, Europe)"
+	region "USA / Europe"
+	serial "AH6E"
+	rom ( name "Hardcore Pinball (USA, Europe).gba" size 4194304 crc 5466C757 md5 84A1007A744A784BB16C98F1CE04F94E sha1 1C8D1E6738443239F3ACD14F0F979B3BDE274DDA serial "AH6E" )
+)
+game (
 	name "Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da)"
 	region "USA / Europe"
 	language "English / French / German / Spanish / Italian / Dutch / Danish"
@@ -1770,6 +1776,12 @@ game (
 	rom ( name "Ninja Five-O (USA).gba" size 4194304 crc EB3954C6 md5 04244F72A9B8F17EE33E0B5BFF2B8B1F sha1 3BC5789035C7400283B121E9FB3801AAFAE55364 serial "ANXE" )
 )
 game (
+	name "Ottifanten Pinball (Germany)"
+	region "Germany"
+	serial "BOFD"
+	rom ( name "Ottifanten Pinball (Germany).gba" size 4194304 crc 77A84969 md5 C9AFFF5C7245894071C7191DF4B1749F sha1 C294D0756FE6AB211488B582DACE3282887DCBD5 serial "BOFD" )
+)
+game (
 	name "Ougon no Taiyou - Hirakareshi Fuuin (Japan)"
 	region "Japan"
 	serial "AGSJ"
@@ -1786,6 +1798,56 @@ game (
 	region "Japan"
 	serial "AGFJ"
 	rom ( name "Ougon no Taiyou - Ushinawareshi Toki (Japan) (Virtual Console).gba" size 16777216 crc 8C9EC3DA md5 718285DFBE8B0F7278B024762B5899F7 sha1 BCC1455CB188B48569E3735DA2A926483BC0CF0F serial "AGFJ" )
+)
+game (
+	name "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BP8P"
+	rom ( name "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc 3E70BF4D md5 30E7A35F23B2259B65844A667191C556 sha1 9BBFFE9FF2524D679EF9E8CEB46362F3602D7584 serial "BP8P" )
+)
+game (
+	name "Pac-Man Pinball Advance (USA)"
+	region "USA"
+	serial "BP8E"
+	rom ( name "Pac-Man Pinball Advance (USA).gba" size 4194304 crc DA4E1109 md5 4D7B955B9C19B13D1D776E35CE007F78 sha1 DFD93F861E571153E0AE0A65799C5D44E5154373 serial "BP8E" )
+)
+game (
+	name "Pinball Challenge Deluxe (Europe)"
+	region "Europe"
+	serial "APLP"
+	rom ( name "Pinball Challenge Deluxe (Europe).gba" size 4194304 crc BCB204B7 md5 331CE7F78B6A56FA50B9A329B56DA658 sha1 49FF583FB49D13046FAC5B2A11D9BD00C159FA08 serial "APLP" )
+)
+game (
+	name "Pinball Tycoon (Europe)"
+	region "Europe"
+	serial "A2TP"
+	rom ( name "Pinball Tycoon (Europe).gba" size 4194304 crc 5D52BE1E md5 4FB2B65A3388A137A681530EC11494E7 sha1 7FE9334B8FA8930393E70732BE8187D00BB95236 serial "A2TP" )
+)
+game (
+	name "Pinball Tycoon (USA)"
+	region "USA"
+	serial "A2TE"
+	rom ( name "Pinball Tycoon (USA).gba" size 4194304 crc 1C4D3FDF md5 E0ADFF6EBE33CD13B57A7041F14599D8 sha1 FAC76A646D112A775F9877B53F1386716D968A79 serial "A2TE" )
+)
+game (
+	name "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "APDP"
+	rom ( name "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc A9DD7EFA md5 1B6AF74F06AC7982E32F4F9803BA5F7C sha1 CC63FE2263EA43F6AE73D7FA06FC11148657623F serial "APDP" )
+)
+game (
+	name "Pinball of the Dead, The (Japan)"
+	region "Japan"
+	serial "AZOJ"
+	rom ( name "Pinball of the Dead, The (Japan).gba" size 8388608 crc 1A7EFBD0 md5 FD844C83C46C99046204678F60646302 sha1 72E54B0D7B305DEEF719087299A80C763E9DEBDF serial "AZOJ" )
+)
+game (
+	name "Pinball of the Dead, The (USA)"
+	region "USA"
+	serial "APDE"
+	rom ( name "Pinball of the Dead, The (USA).gba" size 8388608 crc 0A09C517 md5 627B22D7E3C4DBCE8191C7765C58E17A sha1 A685C3E88ABE3A008FD2C721D75BBEC14FBE0401 serial "APDE" )
 )
 game (
 	name "Pocket Monsters - Emerald (Japan)"

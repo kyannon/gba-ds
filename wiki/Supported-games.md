@@ -41,6 +41,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
+| Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
 | Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
@@ -71,6 +72,11 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
+| Ottifanten Pinball | `BOFD` (Germany only) | the table twice as tall over both screens, live, with the balls and score |  |
+| Pac-Man Pinball Advance | `BP8E` `BP8P` (no Japanese release) | the table twice as tall over both screens, live, with the lives, score and marquee |  |
+| Pinball Challenge Deluxe | `APLP` (Europe only) | the table twice as tall over both screens, live, with the score bar |  |
+| The Pinball of the Dead | `APDE` `APDP` `AZOJ` | the table twice as tall over both screens, live, with the score and balls |  |
+| Pinball Tycoon | `A2TE` `A2TP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | No Confederate Flag (USA, Europe) |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
@@ -488,6 +494,19 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 
 Known issues: link play and the Wireframe and Radio Con extra modes haven't been tried.
 
+## Hardcore Pinball
+
+The USA and European release (one cartridge for both). Added by cmyksoda (pull requests #133 and #138).
+
+- **On a table** (all four: Station, Robomech, Soccer and Retro), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers and everything else move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps. While the ball is in the table's upper part, your game is on the top screen with the next part of the table below it; further down, the two screens show the table's lower part down to the flippers and plunger.
+- The **score** and the game's words over the table (Balls Left and the like) stay on the top screen, where the game has them.
+- While the game is **paused**, both screens keep the table as it was, and CONTINUE / QUIT shows on the top screen.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the table select, the high scores and the options, the second screen shows the logo.
+
+Known issues: none found yet. The device's speed on every table is still to be confirmed by more players.
+
 ## Harry Potter and the Prisoner of Azkaban
 
 The USA and European release (in all seven of its languages) and the Japanese one (Harry Potter to Azkaban no Shuujin).
@@ -796,6 +815,69 @@ The game has no status screen of its own, so in a stage its HUD is moved off the
 - With one screen (`layout = single`), the HUD stays where the game draws it.
 
 Known issues: the end of a stage (the red door), a boss's defeat, a mission's end and the ending haven't been tried yet.
+
+## Ottifanten Pinball
+
+The German release (the only one). Added by cmyksoda (pull requests #133 and #136).
+
+- **On a table** (both: Stadt and Küste), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers and everything else move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps.
+- The **balls left and the score** are at the top of the top screen while the table is over both screens.
+- While the game is **paused** (Weiter / Beenden), the table stays on both screens with the pause's words on the top screen. **!TILT!** and **GAME OVER** show on the top screen too, over the table.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the table select (Tischauswahl), the high scores and the credits, the second screen shows the logo.
+
+Known issues: when the game's work runs long for a frame (the spinner turning), a screen can show its picture from a frame or two before, so nothing tears.
+
+## Pac-Man Pinball Advance
+
+The USA release and Europe's (English, French, German, Spanish and Italian). Added by cmyksoda (pull requests #133 and #135).
+
+- **On a table** (both: Pac Village and Haunted Board), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so Pac-Man, the flippers, the Pac-Dots and the ghosts move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps; the ball stays on the top screen until it drops near the flippers.
+- The **lives and score** stay at the top of the top screen, and the **marquee** ("Eat all Pac-Dots!" and the like) moves to the bottom of the bottom screen.
+- While the game is **paused**, the table stays on both screens with the Pause Menu on the top screen.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the menus, the table select, the intro and the tutorial, the second screen shows the logo.
+
+Known issues: the game-over menu shows the logo on the second screen. Bonus rooms haven't all been tried yet.
+
+## Pinball Challenge Deluxe
+
+The European release (the only one). Added by cmyksoda (pull requests #133 and #139).
+
+- **On a table** (every table: Ignition, Steel Wheel, Party Land and the rest), the two screens together show it as one tall table, down to its flippers on the taller tables too, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps, and the table's sideways pans and nudges move both screens together.
+- The **score bar** stays at the top of the top screen; its words and digits (SHOOT THE BALL, the pause's QUIT GAME / YES / NO, the bonus count) only ever show there.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the menus, the table select and the high scores, the second screen shows the logo.
+
+Known issues: none found yet.
+
+## The Pinball of the Dead
+
+The USA, European (English, French, German, Spanish and Italian) and Japanese releases. Added by cmyksoda (pull requests #133 and #141).
+
+- **On a main table** (Wondering, Movement and Speculation, in Normal and Challenge), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers, the zombies and the lights move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps, and the plunger lane's sideways pan and the table's shakes move both screens together.
+- The **score** stays at the top of the top screen and the **balls left** move to the bottom of the bottom screen. Banners and cut-ins (BALL SAVED and the like) show whole on the top screen.
+- While the game is **paused** (PAUSE and PLAY STATUS), in a tutorial, aiming the skill shot or as a ball ends, both screens keep the table as it was, with the game's box on the top screen.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the credits, the menus, the stage select, the tables' title cards and in the boss rooms, the second screen shows the logo.
+
+Known issues: a state loaded during a pause or the end-of-ball bonus shows the logo until play goes on. If the table starts to shake just as a copy is taken again from your game, one line where the screens meet can show the frame before, for one frame.
+
+## Pinball Tycoon
+
+The USA release and Europe's, and the No Confederate Flag patch for either (by cmyksoda), which replaces the flag on the California Gold Rush table. Added by cmyksoda (pull requests #133 and #134).
+
+- **On a table** (all four), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers and everything else move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps.
+- The game's **score bar** (the score, the balls, its messages and the pause's prompt) is at the bottom of the bottom screen, and the top screen shows the table all the way up.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the menus, the table and player select and the high scores, the second screen shows the logo: the silver pinball with its lettering, painted over from its own shading where the title puts PRESS START on it.
+
+Known issues: none found yet.
 
 ## Pokémon FireRed, LeafGreen, Ruby, Sapphire and Emerald
 
