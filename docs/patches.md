@@ -61,6 +61,8 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Final Fantasy VI Advance | `BZ6J` | Color restoration: monster (optional) | colour | ff6_gba_jue_color_restoration_monster.ips | 1150 | `452e75de` |  |  |  |
 | Final Fantasy VI Advance | `BZ6E` | Color restoration: monster (optional) | colour | ff6_gba_jue_color_restoration_monster.ips | 1150 | `452e75de` |  |  |  |
 | Final Fight One | `AFFJ` | Redux Edition | colour | Final Fight One - Redux Edition.ips | 213089 | `62445f39` | `c9e5e223` |  |  |
+| Pinball Tycoon | `A2TE` | No Confederate Flag (cmyksoda) | romhack | Pinball Tycoon (USA) (No Confederate Flag).ips | 4786 | `61d46b01` | `1c4d3fdf` | `9f177a88` | yes: the table over both screens (`pt-us-gold-rush-bot-patch-noflag`), its pictures as the plain game's but for the flag |
+| Pinball Tycoon | `A2TP` | No Confederate Flag (cmyksoda) | romhack | Pinball Tycoon (Europe) (No Confederate Flag).ips | 4786 | `ce17726c` | `5d52be1e` | `0acd6fb8` | yes: the table over both screens (`pt-eu-gold-rush-patch-noflag`), its pictures as the plain game's but for the flag |
 | Pokémon FireRed | `BPRE` | FRLG+ 1.5.1 | romhack | frlgPlus.bps | 1549850 | `822a852b` | `dd88761c` | `964763c0` | yes (the Party and the Town Map; the Bag's pockets wrap round, found by their tab) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | colour | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |

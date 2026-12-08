@@ -377,7 +377,10 @@ release zip, which replaces the main install.
   it). `make core-check` (CI, after module-check) plays the generated Game
   Boy ROMs through it as each kind of frontend; regress.py's CORE check plays
   the driver cases' traces through it when the host core is built
-  (docs/TESTING.md). `docs/LIBRETRO.md` has the details.
+  (docs/TESTING.md). `docs/LIBRETRO.md` has the details. libretro's buildbot
+  builds it with `Makefile.libretro` (`.gitlab-ci.yml`; Linux, Windows, macOS,
+  Android), which `.github/workflows/libretro-buildbot.yml` runs on GitHub's
+  runners: keep `src/` building there (docs/LIBRETRO.md, "The libretro buildbot").
 - Device: `scripts/build-rocknix.sh` (fetches an aarch64 toolchain, mGBA
   and SDL2 into `deps/`) produces the release zip in `dist/`.
 - Android: `scripts/build-android.sh` (arm64-v8a and armeabi-v7a in one APK; needs the Android SDK/NDK, so it
@@ -386,9 +389,11 @@ release zip, which replaces the main install.
 - libmgba options live in `scripts/mgba-options.sh` (shared by all builds). It's
   a full mGBA configuration with everything optional off, not
   `LIBMGBA_ONLY` (that forces zlib off; .zip ROMs need it), and LTO off.
-- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the eight
-  patches in `third_party/mgba-patches/` (cmyksoda's, from the 3DS port; MPL-2.0;
-  its README says what each does), applied in `series` order by `mgba_patch` in
+- **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the
+  patches in `third_party/mgba-patches/` (eight of cmyksoda's, from the 3DS port, and
+  two of GBA DS's own: `cpu-speed.patch` and `gba-dma-fifo-state.patch`, a fix for
+  states saved mid sound-FIFO DMA, Dec 7, 2026; MPL-2.0; its README says what each
+  does), applied in `series` order by `mgba_patch` in
   `scripts/mgba-options.sh` after every build script's clone, and by module.yml.
   They mean the same results with fewer instructions: checked by the full
   suite and by sound, state and picture byte comparisons against stock mGBA
@@ -543,8 +548,12 @@ release zip, which replaces the main install.
   likely they are to break where no case looks (what the profile leans on, weighed by how
   often each method broke before, plus coverage and the game's own record); `--methods` ranks
   the detection methods. When a commit fixes a rule, add it to `tools/rulerisk/fix_history.py`
-  (method and failure mode) and say in its message where it was found (device, player, issue);
-  `tools/rulerisk/mine.py` lists fix-like commits not read yet.
+  (method and failure mode, and in `FIX_DETAIL` its rule and whether it was a sturdy fix or a
+  patch) and say in its message where it was found (device, player, issue);
+  `tools/rulerisk/mine.py` lists fix-like commits not read yet. After each device test of a
+  game's build, add a round to `tools/rulerisk/device_rounds.py` (date, build, faults found;
+  the owner's "tested and working", also as something moves to a release, is a clean round, 0):
+  rounds, clean ones most, lower the score; the table's Tested column shows the effort.
 - **Finding a game's addresses:** `tools/romxref.py FROM.gba TO.gba ADDR...`
   maps RAM addresses between releases or engine-sharing sequels by matching
   the code that loads them (Advance Wars 2's from Advance Wars'); harness
@@ -709,7 +718,7 @@ release zip, which replaces the main install.
   `hud.freeze` (the HUD picture held as it is while they match: SMA4's
   status bar sliding off), `hud.offAfter` (the HUD off from when they match
   until `on[0]` stops: Superstar Saga's results and level-ups, to the
-  battle's end). A profile whose `composePages` gives pages that turn on a timer (a status screen's three pages, the party's members) sets `pages` (not a marker's blinking frames: they restart with each capture, pages keep their place); it is also what a Toggle row `pages` means (GEN-14), and toggle.c's `second_page()` is the one place that says which page is up. Adding a game mostly means a profile.
+  battle's end). A profile whose `composePages` gives pages that turn on a timer (a status screen's three pages, the party's members) sets `pages` (not a marker's blinking frames: they restart with each capture, pages keep their place); it is also what a Toggle row `pages` means (GEN-14), and toggle.c's `second_page()` is the one place that says which page is up; `pagesRestart` makes them start again at the first with each new subject even with the toggle off (Golden Sun's battle Status, the one choosing first: `toggle_new_subject`). Adding a game mostly means a profile.
 - **The second-screen module**, moved out of game.c without SDL so a libretro core can call it as the app does (discussion #75; built on the branch `libretro-core`, merged into `dev` Nov 27, 2026, its full regression run green; every step in the project's `claude/discussion-75-extraction-log.md`; `docs/LIBRETRO.md` is the guide for the core, which Davey-Hughes writes): `second.c` / `second.h` (its state, `SecondState sec`: the capture's pictures, the refresh, the still, the screen copy, the climb view, the toggle's state; and its calls), `hud.c` / `hud.h` (the HUD split and the fights' picture, `HudState hud`), `twins.c` (the Pinball copies and the tall view's composer, `update_tall`, handed the app's state in a `TallEnv`), `toggle.c` (the contextual toggle's state machine and `second_page()`), `workers.c` (the copies' worker threads), `rgba.c` (`rgba_resample`, also ui.c's) and `clamp.h` (SDL's own min / max / clamp macro text, so moved code computes exactly as before: they're type-generic, int stand-ins truncated the HUD's float scaling). What a core calls, in order (tools/second_driver.c is the reference): set `sec.emu / cfg / debug / romPath`, `sec.hooks` (present, presentGba, logoLoad, logoFree) and `hud.hooks` (presentHud, presentCombat, hasCombat, saveBmp); open the game (`emu_open` with its battery save, `profile_set_rom`; `emu_set_sync_work(true)` for exact runs with no threads of the module's or the core's own for that work); `second_game_start()`, `second_open(rom, code, screens)`, a first state if any, `second_loop_start()`; each frame `second_frame_start()`, the game's frame through `second_run_frame(keys)` (the copies run around it), `second_step(screens)`, then `second_shown(&dim)` says which picture the second screen shows; a frame the module doesn't step (a frontend's run-ahead or replay): `emu_frame_aside(&emu, keys)`, then `second_game_pieces()`, nothing else; a state load (a frontend's from memory: `emu_state_load_mem_through`, its battery save written through): `second_jump()`, `second_state_loaded(block, n)` (GBA DS's block, put back at the next frame), `second_new_subject()`; a restart: `emu_reset`, `second_jump()`, `second_restarted()`; the logo changed (finished extracting, or switched): `second_logo_changed()`; `second_state_save` with states; `second_idle_picture` / `logo_draw` for the logo; `second_close()` before the game's emulator is closed (a compilation's switch: `second_drop()` then `second_open`); `profiles_shutdown()` at the core's deinit (the profiles' own workers). game.c's `ss_setup` / `ss_switch`, `run_frame`, `state_load`, `restart_game`, `logo_refresh`, `draw_game` and the end of a game call the same (game.c writes the module's state itself only to set it up, `sec.emu` / `cfg` / hooks, to count frames, `sec.frame`, the host's, and in `rebuild_textures`, which puts every picture up again after the GPU lost its textures: an app-only event), with the app's own parts around them (controls, button settings, WarioWare's sensor and screens, Android pinning, swallow keys, the SNES layout's camera pan, rewind, rumble). The app's calls can be traced (`GBADS_MODULE_TRACE`: second.c `second_trace_begin`; a core traces a state it loads from memory with `second_trace_state_mem`) and replayed by the driver; regress.py's `"driver": true` cases check they give the same pictures (docs/TESTING.md). Keep anything only the module uses `static` in its own file; the headers are the module's interface.
 - `mapcap.c` map capture on a hidden second core in a background thread.
   A `room` key change starts one once it has held 3 frames (second.c `map_refresh_step`), calling

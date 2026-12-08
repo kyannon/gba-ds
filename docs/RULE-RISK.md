@@ -134,7 +134,12 @@ with a latent-fault model:
 
 - A game has some number of rule faults that only play outside the cases finds. Play finds a
   share of them by the game's age *a* (days since its code first appeared in the profiles):
-  0.75 × (1 − e^(−a / 5.4)).
+  0.75 × (1 − e^(−a / 5.4)). Where its **device rounds** are recorded
+  (`tools/rulerisk/device_rounds.py`, from Dec 7, 2026), each round finds 1 − e^(−1/5.4), about
+  17%, of what is left of the findable share, so after *n* rounds 0.75 × (1 − 0.83^n), and the
+  game's share is the larger of the two. A **clean round** (nothing wrong; "tested and working",
+  also when something moves from test builds to a release) raises the share found without adding
+  a fault, so it lowers the faults expected to remain.
   - The 5.4 days is fitted by maximum likelihood to the days between each game's arrival and
     each fix reported from outside the cases. 69 of the 94 came in a game's first week, 12 in its
     second, 13 in the two weeks after, none later.
@@ -142,13 +147,43 @@ with a latent-fault model:
 - The static estimates are scaled so that what they say play should have found adds up to the
   94 escapes that were found.
 - Each game's own record moves it: its estimate is a Gamma prior (shape 2), updated with
-  the escapes found in it. What's left is the expected number of faults not yet found,
-  (2 + found) / (2 / estimate + share found) × (1 − share found). The chance of at least one
-  follows from the same distribution.
+  the escapes found in it, **each weighed by how it was fixed** (from Dec 7, 2026): a found
+  fault says the code it was found in was fragile, but the fix changed that code. A sturdy fix
+  (the rule leans on something sturdier now: the game's own state, another method, look-alikes
+  told apart by priority or shape) counts 0.3 of a fault; a patch (the same method widened,
+  narrowed or extended) 0.7; a fix whose rule broke again later 1 (it was fragile after all).
+  `FIX_DETAIL` in fix_history.py gives a fix's rule and kind; without it the failure mode decides
+  (wrongvar, sticky and nav fixes sturdy, the rest patches). What's left is the expected number of
+  faults not yet found, (2 + weighed escapes) / (2 / estimate + share found) × (1 − share found).
+  The chance of at least one follows from the same distribution.
+- **Tested** (a column of its own): half the game's coverage (above), half the share of what
+  play would find that it has been played enough to find (rounds or age, over the 0.75). It says
+  how hard a game has been tried; the score says how likely its rules are still to break. A
+  game can be well tested and still risky (faults keep coming), or barely tested and quiet.
 - The **score** (0-100) is half the game's rank among the games and half its expected faults
   on a log scale, between the lowest and highest. The grades go A (under 20) to E (80 and over).
 
 ## How good is it?
+
+- **The Dec 7, 2026 changes** (device rounds, weighed fixes, Tested) were checked with the
+  back-test as of Nov 15, Nov 22 and Nov 29, against the scoring before them: the same result
+  (rank correlation −0.08 / 0.11 / −0.01 against −0.06 / 0.10 / −0.02; 1 of the 17 later
+  escapes in the top third either way). 16 of those 17 escapes were one game's (Sonic Pinball
+  Party's live view, 5 on each date), so the back-test can't tell the weights apart: they are
+  judgments, to be checked again as rounds are recorded. Leave-one-game-out is unchanged (0.41):
+  it tests the static estimate only.
+- **Every fix classified** (Dec 7, 2026, later the same day): each fix in fix_history.py now has
+  its rule and kind in `FIX_DETAIL`, read from its commit's message (49 of the 106 that count are
+  sturdy, 48 patches, 9 fragile), and the device rounds the games' progress docs record are in
+  device_rounds.py. A rule keeps no part after a slash where its fixes were to the same thing,
+  so a later fix makes the earlier fragile; a region's own address has a part of its own
+  (`/jp`). Two Dragon Ball Z fixes filed under Legacy of Goku II were the first game's: with them
+  moved, leave-one-game-out is 0.36 (0.38 on that morning's `dev`, 101 games).
+- **Fix by fix** (Dec 7, 2026, evening): a commit with several fixes (`6f84e216`, `/2`, `/3`)
+  was weighed once, by its first fix's kind. Each is now weighed on its own with its own
+  `FIX_DETAIL`: 117 fixes count (54 sturdy, 54 patches, 9 fragile). The largest moves: 007:
+  Everything or Nothing +10 (two of its three Dec 3 fixes were patches), Golden Sun +5, Sonic
+  Pinball Party +4. Leave-one-game-out unchanged (0.36).
 
 - **Leave one game out** (`--validate`): hazards from the other games' fixes, the game's static
   estimate (without its own record or coverage) against its own fixes per day since it came:
@@ -187,6 +222,11 @@ with a latent-fault model:
   trust.
 
 ## Keeping it current
+
+After each device test of a game's build (the owner's report, a player's), add a round to
+`tools/rulerisk/device_rounds.py`: the date, the build, and how many faults it found (0 for
+"tested and working", including as something moves from test builds to a release). Each
+fault's fix goes in fix_history.py as below, with its rule and kind in `FIX_DETAIL`.
 
 When a commit fixes a rule (the profile changed because a rule didn't hold somewhere), add it
 to `tools/rulerisk/fix_history.py`: the commit, the game's rules-file slug, the method that

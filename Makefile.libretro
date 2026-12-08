@@ -1,0 +1,128 @@
+# The libretro buildbot's build of the core (.gitlab-ci.yml; docs/LIBRETRO.md, "The libretro
+# buildbot"): what libretro's CI templates run, `make -f Makefile.libretro platform=...` with the
+# platform's CC, here.
+#
+#   make -f Makefile.libretro                         gba_ds_libretro.so (Linux, any arch: CC's)
+#   make -f Makefile.libretro platform=win64          gba_ds_libretro.dll (MinGW-w64 with winpthreads: CC=x86_64-w64-mingw32-gcc;
+#                                                     MXE's x86_64-w64-mingw32.static-gcc, Debian's and Ubuntu's -gcc-posix)
+#   make -f Makefile.libretro platform=osx [arch=arm] gba_ds_libretro.dylib (clang; arm64, else x86_64)
+#   make -f Makefile.libretro platform=android-arm64  gba_ds_libretro_android.so (NDK_ROOT: an Android NDK)
+#
+# It clones mGBA at scripts/mgba-options.sh's MGBA_COMMIT into deps/mgba if it isn't there, applies
+# GBA DS's mGBA patches (mgba_patch), builds it position-independent with cmake and MGBA_OPTS for the
+# platform (deps/mgba/build-libretro-<platform>), then runs the Makefile's `make core` with it.
+# Needs git, cmake 3.13 or later (4.x too: CMAKE_POLICY_VERSION_MINIMUM lets mGBA's bundled zlib
+# configure), make and bash. `make -f Makefile.libretro clean` removes the core and its build,
+# not mGBA.
+
+CORENAME := gba_ds
+
+ifeq ($(platform),)
+platform := unix
+ifneq ($(findstring MINGW,$(shell uname -s)),)
+platform := win64
+else ifneq ($(findstring Darwin,$(shell uname -s)),)
+platform := osx
+endif
+endif
+
+MGBA_DIR  := deps/mgba
+MGBA_PREP :=
+CMAKE     ?= cmake
+CMAKE_ARGS :=
+CORE_CPU  :=
+ZLIB_LIB  := zlib/libz.a
+# (the Makefile's, for ELF: only retro_* exported)
+CORE_LDFLAGS := -shared -Wl,--version-script=src/libretro.T -Wl,--no-undefined -Wl,--exclude-libs,ALL
+CORE_LIBS := -lpthread -lm
+
+ifneq ($(findstring android,$(platform)),)
+# libretro's Android image sets NDK_ROOT. API_LEVEL 24 (Android 7.0): mGBA's minizip needs fopen64
+NDK       := $(or $(NDK_ROOT),$(ANDROID_NDK_ROOT),$(ANDROID_NDK_HOME))
+API_LEVEL ?= 24
+ifeq ($(platform),android-arm64)
+ABI    := arm64-v8a
+TRIPLE := aarch64-linux-android
+else ifeq ($(platform),android-x86_64)
+ABI    := x86_64
+TRIPLE := x86_64-linux-android
+else
+$(error platform=$(platform): android-arm64 or android-x86_64)
+endif
+TARGET     := $(CORENAME)_libretro_android.so
+CC         := $(NDK)/toolchains/llvm/prebuilt/linux-x86_64/bin/$(TRIPLE)$(API_LEVEL)-clang
+CMAKE_ARGS := -DCMAKE_TOOLCHAIN_FILE=$(NDK)/build/cmake/android.toolchain.cmake -DANDROID_ABI=$(ABI) -DANDROID_PLATFORM=android-$(API_LEVEL)
+CORE_LIBS  := -lm
+else ifneq ($(findstring win,$(platform)),)
+TARGET := $(CORENAME)_libretro.dll
+# (make's own default cc would be the host's compiler)
+ifeq ($(origin CC),default)
+CC     := x86_64-w64-mingw32-gcc
+endif
+# MXE's cmake (libretro's Windows image) knows its own toolchain; any other MinGW-w64 is told
+# (WIN_PREFIX: CC's up to -gcc, as x86_64-w64-mingw32.static-gcc or x86_64-w64-mingw32-gcc-posix)
+WIN_PREFIX := $(firstword $(subst -gcc, ,$(CC)))
+ifneq ($(shell command -v $(WIN_PREFIX)-cmake 2>/dev/null),)
+CMAKE := $(WIN_PREFIX)-cmake
+else
+CMAKE_ARGS := -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=$(CC) -DCMAKE_CXX_COMPILER=$(subst -gcc,-g++,$(CC)) \
+              -DCMAKE_RC_COMPILER=$(WIN_PREFIX)-windres
+endif
+# mGBA's CMakeLists stops a Windows build without libepoxy unless LIBMGBA_ONLY (which turns zlib,
+# so .zip ROMs, off): the check is for its GL frontends, and only the library is built here
+MGBA_PREP  := sed -i 's/(LIBMGBA_ONLY OR SKIP_LIBRARY OR USE_EPOXY)/(LIBMGBA_ONLY OR SKIP_LIBRARY OR USE_EPOXY OR GBADS_LIBRARY)/' $(MGBA_DIR)/CMakeLists.txt
+CMAKE_ARGS += -DGBADS_LIBRARY=ON
+ZLIB_LIB := zlib/libzlibstatic.a
+# (exports: RETRO_API's dllexport)
+CORE_LDFLAGS := -shared -static -static-libgcc -Wl,--no-undefined
+# (mGBA: sockets, and config.c's SHGetKnownFolderPath)
+CORE_LIBS := -lws2_32 -lshlwapi -lshell32 -lole32 -luuid -lpthread -lm
+else ifneq ($(findstring osx,$(platform)),)
+TARGET := $(CORENAME)_libretro.dylib
+ifneq ($(findstring arm,$(arch)),)
+ARCH := arm64
+else ifneq ($(arch),)
+ARCH := $(arch)
+else
+ARCH := $(shell uname -m)
+endif
+# (libretro's macOS templates: LIBRETRO_APPLE_PLATFORM, the clang target, LIBRETRO_APPLE_ISYSROOT, the SDK)
+APPLE_MIN  ?= 10.15
+APPLE_TARGET := $(or $(LIBRETRO_APPLE_PLATFORM),$(ARCH)-apple-macos$(APPLE_MIN))
+CORE_CPU   := -target $(APPLE_TARGET) $(if $(LIBRETRO_APPLE_ISYSROOT),-isysroot $(LIBRETRO_APPLE_ISYSROOT))
+CMAKE_ARGS := -DCMAKE_C_COMPILER=$(CC) -DCMAKE_OSX_ARCHITECTURES=$(ARCH) -DCMAKE_OSX_DEPLOYMENT_TARGET=$(APPLE_MIN) \
+              $(if $(LIBRETRO_APPLE_ISYSROOT),-DCMAKE_OSX_SYSROOT=$(LIBRETRO_APPLE_ISYSROOT))
+CORE_LDFLAGS := -dynamiclib -Wl,-exported_symbol,_retro_*
+# (mGBA's config.c: CFBundle)
+CORE_LIBS  := -framework CoreFoundation -lm
+else
+TARGET     := $(CORENAME)_libretro.so
+CMAKE_ARGS := -DCMAKE_C_COMPILER=$(CC)
+endif
+
+PIC := $(MGBA_DIR)/build-libretro-$(platform)$(if $(ARCH),-$(ARCH))
+OUT := build/libretro-$(platform)$(if $(ARCH),-$(ARCH))
+
+all: $(TARGET)
+
+# mGBA as the app's builds have it (scripts/mgba-options.sh), position-independent
+mgba:
+	@bash -c 'set -e; . scripts/mgba-options.sh; \
+		if [ ! -d $(MGBA_DIR) ]; then git clone -q https://github.com/mgba-emu/mgba.git $(MGBA_DIR); git -C $(MGBA_DIR) checkout -q "$$MGBA_COMMIT"; fi; \
+		mgba_patch $(MGBA_DIR)'
+	$(MGBA_PREP)
+	@bash -c '. scripts/mgba-options.sh && "$$0" -S $(MGBA_DIR) -B $(PIC) -G "Unix Makefiles" "$${MGBA_OPTS[@]}" \
+		-DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "$$@"' $(CMAKE) $(CMAKE_ARGS)
+	$(MAKE) -C $(PIC) mgba $$([ -d $(PIC)/zlib ] && echo zlibstatic)
+
+# (mGBA builds its own zlib, in its build's zlib/, unless it finds the system's, as on macOS: then -lz)
+$(TARGET): mgba
+	if [ -d $(PIC)/zlib ]; then z=$(PIC)/$(ZLIB_LIB); else z=-lz; fi; \
+	$(MAKE) -f Makefile core CC="$(CC)" OUT=$(OUT) CORE_NAME=$(TARGET) MGBA_PIC=$(PIC) MGBA_BUILD=$(PIC) \
+		ZLIB_PIC_A="$$z" CORE_CPU="$(CORE_CPU)" CORE_LDFLAGS="$(CORE_LDFLAGS)" CORE_LIBS="$(CORE_LIBS)"
+	cp $(OUT)/$(TARGET) $@
+
+clean:
+	rm -rf $(OUT) $(PIC) $(TARGET)
+
+.PHONY: all mgba clean

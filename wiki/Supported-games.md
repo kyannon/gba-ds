@@ -13,6 +13,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
 | Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
@@ -35,10 +36,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem (Rekka no Ken in Japan) | `AE7E` `AE7X` (English, French, German) `AE7Y` (English, Spanish, Italian) `AE7J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
-| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, the one choosing | |
-| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, the one choosing | |
+| Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
+| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
+| Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
 | Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
@@ -50,6 +53,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
+| Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
 | Mario Kart: Super Circuit (Mario Kart Advance in Japan) | `AMKE` `AMKP` `AMKJ` | the race HUD, results and podium | Better colors (USA, Europe) |
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
 | Mario Party Advance | `B8ME` `B8MP` `B8MJ` | on the board: the Map and Quest Data in turn | |
@@ -60,13 +64,19 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
-| Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map | Color improvement v1 and v2 (USA) |
+| Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
+| Ottifanten Pinball | `BOFD` (Germany only) | the table twice as tall over both screens, live, with the balls and score |  |
+| Pac-Man Pinball Advance | `BP8E` `BP8P` (no Japanese release) | the table twice as tall over both screens, live, with the lives, score and marquee |  |
+| Pinball Challenge Deluxe | `APLP` (Europe only) | the table twice as tall over both screens, live, with the score bar |  |
+| The Pinball of the Dead | `APDE` `APDP` `AZOJ` | the table twice as tall over both screens, live, with the score and balls |  |
+| Pinball Tycoon | `A2TE` `A2TP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | No Confederate Flag (USA, Europe) |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
@@ -196,6 +206,15 @@ The USA release and Gekitou! Car Battler Go!! in Japan.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+
+## Custom Robo GX
+
+The Japanese release (the only one), and its English fan translations, Full English v1.0.1 and v0.3, as patched ROMs or as their `.bps` / `.ips` patches on the Japanese ROM.
+
+- **In a battle**, from the cubes dropping into the arena to the win or lose banner, the second screen shows the whole holosseum from above, as the game's own **Holosseum info** screen draws it: its name, the arena in its frame and the line about it. It's opened on a hidden copy of the game while the menu before the battle is up, at the Ultimate Fort or in the story alike.
+- Once the HP bars are up, the **YOU** and **ENEMY** lettering from them marks where each robo stands on that map, moving as they do: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
+- **Everywhere else** (the title, the story's scenes and maps, the menus, shops, Customize, the menu before a battle and the results), the second screen shows the logo, each translation's own title's.
+- Known: a battle loaded from a save state made somewhere else (or by GBA DS before this version) shows the logo, as the map can only be taken before a battle; a state GBA DS saved in a battle keeps the map, without the markers until the next battle. Only two arenas have been tried (Basic Stage A and Practice Stage); linked VS battles haven't been tried.
 
 ## Crash Nitro Kart
 
@@ -417,12 +436,23 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 - The logo is made once, from whichever of the Japanese game and the translation you start first, so both then show that one's title.
 - Not tried yet: the early chapters, fog of war and the trial maps.
 
+## Godzilla: Domination!
+
+The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Advance).
+
+- **In a battle** (Story Mode or Custom Mode, two to four monsters), the health bars move to the second screen, each with its monster's name in the corner where the game puts it, with the round's timer at the top. The city on the game screen is clear of them.
+- Between the bars, the whole city the battle is in, shrunk to fit, with each monster's tag from the battle results (1P red, 2P blue, 3P magenta, 4P green) where it stands. GBA DS makes it from the game's own screens with a second copy of the game, when the battle starts and again every 10 seconds (so wrecked buildings show up), with the logo there for the moment it takes.
+- READY!, FIGHT!, PAUSE, WINNER! and DEFEAT! stay on the game screen.
+- Everywhere else (the title, the menus, the monster select, Story Mode's news scenes, the results, Game Over) the second screen shows the logo: the title's lettering.
+- Known: loading a state saved while the game is paused shows the bars on both screens until you unpause. Link battles (VS Mode), later Story Mode battles and cities, and the credits haven't been tried yet.
+
 ## Golden Sun
 
 Every release has been tried walking about (USA / Europe, German, French, Italian, Spanish, Japanese), and battles in the USA / Europe and German ones; if a battle in another release doesn't work, its second screen keeps the logo.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
-- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen of the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
+- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the party every 5 seconds, starting with the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
+- With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene), the last pictures stay.
 - On the title screen, the second screen shows the logo.
 
@@ -431,7 +461,8 @@ Every release has been tried walking about (USA / Europe, German, French, Italia
 Every release has been tried walking about and in a battle (USA / Europe, German, French, Italian, Spanish, Japanese); sailing on Piers's ship hasn't been tried yet.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds: all of them, up to eight, the ones in the back too. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
-- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen of the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
+- **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
+- With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
 - On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
 
@@ -462,6 +493,19 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 - With one screen (`layout = single`), the HUD stays where the game draws it.
 
 Known issues: link play and the Wireframe and Radio Con extra modes haven't been tried.
+
+## Hardcore Pinball
+
+The USA and European release (one cartridge for both). Added by cmyksoda (pull requests #133 and #138).
+
+- **On a table** (all four: Station, Robomech, Soccer and Retro), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers and everything else move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps. While the ball is in the table's upper part, your game is on the top screen with the next part of the table below it; further down, the two screens show the table's lower part down to the flippers and plunger.
+- The **score** and the game's words over the table (Balls Left and the like) stay on the top screen, where the game has them.
+- While the game is **paused**, both screens keep the table as it was, and CONTINUE / QUIT shows on the top screen.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the table select, the high scores and the options, the second screen shows the logo.
+
+Known issues: none found yet. The device's speed on every table is still to be confirmed by more players.
 
 ## Harry Potter and the Prisoner of Azkaban
 
@@ -552,6 +596,16 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The second screen is the game's own Map tab: the map of Hyrule with your region marked and named, in the open and under a roof; in a dungeon, the dungeon's map. It's taken from a hidden copy of the game each time you change region, room or floor and about every few seconds, so the game you play isn't touched.
 - The page arrows and the "Choose" prompt (which warps to a Wind Crest) aren't on it. The red marks round your region blink as in the game; Link's head stays on.
 - Until you have the map, it shows the game's Quest Status tab instead, without its cursor, the SLEEP and SAVE buttons or the name bar. On the title and file screens, after a game over and in the credits, it shows the logo. Where the game's menu won't open (conversations, cutscenes, boss entrances), the last picture stays.
+
+## Mario Golf: Advance Tour
+
+All eight releases: USA, Australia, Europe, France, Germany, Italy, Spain, and Japan's Mario Golf: GBA Tour.
+
+- **On the course** (aiming, swinging, the ball in flight, the green, Camera View and the layout view), most of the HUD moves to the second screen, each piece in its own corner as on the game screen: the hole's emblem with PAR and PIN, the wind with your strokes so far, the club, the ball's lie and the kind of shot (with Power's count of shots left when you change shot with B), and where the ball will be struck (bigger while you hold B for Impact Marker Mode). While the game fades from one view to another, the HUD on the second screen stays as it is.
+- **Behind them is the hole's layout**, the game's own view of the whole hole (SELECT twice while aiming), with the ball's small mark where it lies. It's opened out of sight each time you can aim, so it follows your ball from shot to shot and putt to putt; during a shot it stays as it was when the shot started.
+- Everything that points at the course stays on the game screen: the arrow at the landing spot with its distance and height, the aim's dashed line, and the arrow that marks the spot as you swing. So do Camera View's prompts, the messages in the middle of the screen ("Fairway", "Nice shot!") and the swing meter along the bottom, which you time your presses against, with the club's carry and the distance flown that the game draws on it.
+- Everywhere else (the title, the menus, the story's clubs, the hole's fly-over, the pause menu) the second screen shows the logo.
+- Known: a state loaded in the middle of a shot (or with Camera View or the layout view open) shows the logo behind the HUD until the next shot starts. What comes between holes, the end of a round, Match play, Doubles, Speed Golf, Club Slots, Training and the story's tournaments haven't been tried yet.
 
 ## Mario Kart: Super Circuit
 
@@ -663,7 +717,10 @@ Known issues: boss battles, Hard mode and link-cable net battles haven't been tr
   - Fusion's "A OBJECTIVE" prompt and its row of ticked item icons are left out, and the map grid behind them rebuilt;
   - Zero Mission's corner minimap gives way to the map underneath, with its "SELECT / CHANGE AREAS" prompt covered by a piece of the bezel;
   - the coloured plates are recoloured to the frame's greys so they don't stand out.
-- **Fusion, paused:** the second screen shows the pause screen's other page: the Status while the game shows the map, the map while it shows the Status. A Navigation Room's briefing shows the Status.
+- **Paused:** the second screen shows the pause screen's other page: the Status while the game shows the map, the map while it shows the Status (with its lettering and plates tidied as on the map). In Fusion, a Navigation Room's briefing shows the Status.
+- **The Status by hand:** with the contextual toggle on, HOME + A (or its button) turns the second screen from the map to the Status while you play: the picture fades to black while the game opens it, then shows it. Another press brings the map back. With Auto-rotate off, your choice stays through rooms and doors until you press again (paused, the other page shows; after the pause, your choice again); a loaded state starts again with the map.
+- **Zero Mission's Status** is a still picture: the item help text along the bottom and the cursor on the chosen item are left out, and its top bar is dark like the map's (the arrow-shaped pieces beside the side plates are dark grey all over on both).
+- **Fusion's TARGET:** after a Navigation Room's briefing, the map always shows the TARGET plate, its letters turning yellow and purple.
 - The European versions' label erasing was checked in English and German.
 - Zero Mission's colour patches (Color improvement v1 and v2) work on their own; with another patch on as well, its map may not come up.
 
@@ -690,6 +747,18 @@ On the net, the second screen shows a map of the area you're in, at a third of t
 While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss and tournament battles and link-cable net battles haven't been tried, nor the net in Blue Moon's European and Japanese releases. Japan's Tournament Blue Moon Rev 1 (Wii U Virtual Console) is shown as a modified ROM in the game list (the dump list GBA DS uses doesn't give its game code); it plays the same.
+
+## Mega Man Battle Network 6
+
+Cybeast Gregar and Cybeast Falzar, the USA and European releases, and Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan.
+
+Walking about in the real world, the second screen shows the PET's STATUS screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan as he looks now, and his buster's Attack, Speed, Charge and charged shot. The screen's own menu (NaviCust, Records) and its arrow to the next page are left out, and in their place, on the screen's green, are the ZENNY and BUGFRAGS parts of START's menu box.
+
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's backdrop aren't on it; a homepage's patterned floor is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+
+While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK, and gives way to MegaMan's status once the fighting starts.
+
+Known issues: boss battles, Cross Fusion and Beast Out, the Cybeast's battles and link battles haven't been tried; on the net only Lan's homepage and Central Area 1 have been tried.
 
 ## MOTHER 1+2
 
@@ -746,6 +815,69 @@ The game has no status screen of its own, so in a stage its HUD is moved off the
 - With one screen (`layout = single`), the HUD stays where the game draws it.
 
 Known issues: the end of a stage (the red door), a boss's defeat, a mission's end and the ending haven't been tried yet.
+
+## Ottifanten Pinball
+
+The German release (the only one). Added by cmyksoda (pull requests #133 and #136).
+
+- **On a table** (both: Stadt and Küste), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers and everything else move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps.
+- The **balls left and the score** are at the top of the top screen while the table is over both screens.
+- While the game is **paused** (Weiter / Beenden), the table stays on both screens with the pause's words on the top screen. **!TILT!** and **GAME OVER** show on the top screen too, over the table.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the table select (Tischauswahl), the high scores and the credits, the second screen shows the logo.
+
+Known issues: when the game's work runs long for a frame (the spinner turning), a screen can show its picture from a frame or two before, so nothing tears.
+
+## Pac-Man Pinball Advance
+
+The USA release and Europe's (English, French, German, Spanish and Italian). Added by cmyksoda (pull requests #133 and #135).
+
+- **On a table** (both: Pac Village and Haunted Board), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so Pac-Man, the flippers, the Pac-Dots and the ghosts move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps; the ball stays on the top screen until it drops near the flippers.
+- The **lives and score** stay at the top of the top screen, and the **marquee** ("Eat all Pac-Dots!" and the like) moves to the bottom of the bottom screen.
+- While the game is **paused**, the table stays on both screens with the Pause Menu on the top screen.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the menus, the table select, the intro and the tutorial, the second screen shows the logo.
+
+Known issues: the game-over menu shows the logo on the second screen. Bonus rooms haven't all been tried yet.
+
+## Pinball Challenge Deluxe
+
+The European release (the only one). Added by cmyksoda (pull requests #133 and #139).
+
+- **On a table** (every table: Ignition, Steel Wheel, Party Land and the rest), the two screens together show it as one tall table, down to its flippers on the taller tables too, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps, and the table's sideways pans and nudges move both screens together.
+- The **score bar** stays at the top of the top screen; its words and digits (SHOOT THE BALL, the pause's QUIT GAME / YES / NO, the bonus count) only ever show there.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the menus, the table select and the high scores, the second screen shows the logo.
+
+Known issues: none found yet.
+
+## The Pinball of the Dead
+
+The USA, European (English, French, German, Spanish and Italian) and Japanese releases. Added by cmyksoda (pull requests #133 and #141).
+
+- **On a main table** (Wondering, Movement and Speculation, in Normal and Challenge), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers, the zombies and the lights move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps, and the plunger lane's sideways pan and the table's shakes move both screens together.
+- The **score** stays at the top of the top screen and the **balls left** move to the bottom of the bottom screen. Banners and cut-ins (BALL SAVED and the like) show whole on the top screen.
+- While the game is **paused** (PAUSE and PLAY STATUS), in a tutorial, aiming the skill shot or as a ball ends, both screens keep the table as it was, with the game's box on the top screen.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the credits, the menus, the stage select, the tables' title cards and in the boss rooms, the second screen shows the logo.
+
+Known issues: a state loaded during a pause or the end-of-ball bonus shows the logo until play goes on. If the table starts to shake just as a copy is taken again from your game, one line where the screens meet can show the frame before, for one frame.
+
+## Pinball Tycoon
+
+The USA release and Europe's, and the No Confederate Flag patch for either (by cmyksoda), which replaces the flag on the California Gold Rush table. Added by cmyksoda (pull requests #133 and #134).
+
+- **On a table** (all four), the two screens together show it as one tall table, **live**, as on Pokémon Pinball: GBA DS runs two more copies of the game alongside yours, drawing the parts of the table your game's view doesn't, so the ball, the flippers and everything else move on both screens. Your game itself is never changed.
+- The view scrolls smoothly with the ball and never jumps.
+- The game's **score bar** (the score, the balls, its messages and the pause's prompt) is at the bottom of the bottom screen, and the top screen shows the table all the way up.
+- `pinball_live = 0` in `gba-ds.cfg` turns the copies off (for slower devices): the game then plays on one screen, with the logo on the other. On the New Nintendo 3DS the game always plays on one screen.
+- On the title, the menus, the table and player select and the high scores, the second screen shows the logo: the silver pinball with its lettering, painted over from its own shading where the title puts PRESS START on it.
+
+Known issues: none found yet.
 
 ## Pokémon FireRed, LeafGreen, Ruby, Sapphire and Emerald
 
@@ -989,9 +1121,8 @@ The USA and European release and the Japanese one (Wario Land Advance), tried in
 The USA release and the Japanese one (Mawaru Made in Wario). The game plays by turning the console, which the cartridge senses with a gyro; GBA DS gives it the device's own gyro sensor, or a dial on the touchscreen.
 
 - **Gyro mode** (every start): the second screen shows the logo on white, tilting with the device as you turn it, with a **Touch!** button at the top (left, centre or right, as the contextual toggle's button; HOME + A does the same). Tapping the picture opens the pause menu as in every game.
-- **Touch mode:** the touchscreen is a dial. Touch anywhere and drag left to tilt the game left, right to tilt it right: the farther you drag, the farther it tilts (a drag of the whole screen's width is as far as it goes), and when you let go it eases back to level, like a rotary phone's dial. The second screen shows the game's own menu wheel turning with it. **Gyro!** goes back; **Pause** (in the opposite corner) opens the pause menu, since a tap on the picture is the dial's. Swiping up from the bottom edge still brings the quick bar.
-- **Sensitivity** is in the quick bar: 5% to 25% (15% at first), how far a drag tilts the game. It's kept for the game.
-- **The motor** (rumble) is limited in this game to short pulses at most four times a second, whatever the game asks for.
+- **Touch mode:** the touchscreen is a dial. Put your finger on the second screen and drag it round the wheel's inner white circle: the console in the middle turns with your finger, and the game turns as if you were turning the device (from the top of the circle to the bottom is half a turn: the game plays upside down). It stops when you lift your finger and stays where you leave it; touch again to carry on turning, or tap the pink circle to turn it upright at once. The game catches up with the console as fast as the cartridge's gyro can report, so after quick spins it can be up to a second behind. **Gyro!** goes back (and sets the dial upright again); **Pause** (in the opposite corner) opens the pause menu, since a tap on the picture is the dial's. Swiping up from the bottom edge still brings the quick bar.
+- **The motor** (rumble) is off in this game unless you set Rumble strength for this game (Controls, in the game's menu, with This game lit). Then it gives short pulses at most four times a second, whatever the game asks for: the RG DS Plus could freeze with this game's rumble passed on as it comes.
 - Known: the device's gyro sensor wasn't found on the RG DS Plus under BananaOS, so Gyro mode gives the game no turning there and Touch mode is how to play; the sensor's scale and direction haven't been checked against a real gyro. Bug reports don't record the gyro, so a report's keys play back inexactly in the gyro microgames.
 
 ## Yu-Gi-Oh! The Eternal Duelist Soul

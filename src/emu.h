@@ -348,6 +348,9 @@ size_t emu_save_clock_size(Emu* e);
 uint8_t* emu_memory(Emu* e, int region, size_t* size);
 uint8_t emu_read8(Emu* e, uint32_t addr);
 uint16_t emu_read16(Emu* e, uint32_t addr);
+uint32_t emu_pc(Emu* e); /* the CPU's program counter now (a GBA core's; 0 otherwise) */
+bool emu_hud_vofs_drawn(Emu* e, int bg, uint16_t* out);
+bool emu_hud_map_drawn(Emu* e, int bg, uint16_t* out);
 uint32_t emu_read32(Emu* e, uint32_t addr);
 void emu_write8(Emu* e, uint32_t addr, uint8_t value);
 void emu_write16(Emu* e, uint32_t addr, uint16_t value);

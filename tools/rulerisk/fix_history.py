@@ -29,6 +29,15 @@ Failure modes:
   NAV        the macro's assumption about menus, cursor or save didn't hold
   EXACT      an exact match where part of the value varies harmlessly
   CONTENT    depends on what the player has (party, save, weather, animation, colour patch)
+
+FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fixed it.
+  rule   the rule ID (MGA-3...), with the part of it after a slash when a rule says several
+         things (MGA-2/strokes): a later fix of the same rule (and part) makes this one fragile
+  fix    "sturdy": the rule now leans on something sturdier (the game's own state for the
+         thing shown, another method, look-alikes told apart by priority or shape);
+         "patch": the same method widened, narrowed or extended (a box made bigger, one more
+         value, a longer grace). Without it the failure mode decides: WRONGVAR, STICKY and NAV
+         fixes are sturdy, the others patches (fix_kind in rule_risk.py).
 """
 
 FIXES = {
@@ -36,7 +45,16 @@ FIXES = {
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
 	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
+	"9167efed": ("mario-golf-advance", "OAM", "RACE"),  # device: the strokes, which the game blinks, blinked on the second screen
+	"00242f6a": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Select course's emblem taken for PAR / PIN
+	"51ad2202": ("mario-golf-advance", "REG", "INCOMPLETE"),  # device: the player's own layout view (window 0 on) not taken for the course: the HUD stayed on the game screen
+	"c73a70e8": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Camera View's B Button prompt (32x8, priority 0) taken with the wind's arrow: half on each screen
+	"062ee98f": ("mario-golf-advance", "OAM", "INCOMPLETE"),  # device: B's shot count (16x8, priority 1) left on the game screen
+	"062ee98f/2": ("mario-golf-advance", "OAM", "RANGE"),  # device: Impact Marker Mode's bigger ball left of the bottom-right box
+	"062ee98f/3": ("mario-golf-advance", "TIM", "RACE"),  # device: the HUD faded with the game's turn to behind the golfer
+	"fcbebb52": ("mario-golf-advance", "RAM", "INCOMPLETE"),  # owner's putting state: putts aim with the phase at 0, so no layout for them
 	"645af1b7": ("metroid-fusion", "RAM", "REGION"),
+	"851bfb44": ("metroid-fusion", "TIM", "RACE"),  # device: the TARGET plate, drawn every other frame, missed on the other beat
 	"adc830a9": ("mega-man-battle-network-4", "COPY", "STICKY"),
 	"3368f45c": ("mother-1-2", "MAC", "RACE"),
 	"18868e74": ("shin-megami-tensei-2", "OAM", "CONTENT"),
@@ -66,6 +84,7 @@ FIXES = {
 	"a2bb4e1c": ("mario-and-luigi-superstar-saga", "RAM", "OVERLOAD"),
 	"01b51355": ("mega-man-battle-network-2", "TIM", "CONTENT"),
 	"8a20bc1e": ("baldurs-gate-dark-alliance", "GEO", "CONTENT"),
+	"61630a0c": ("godzilla-domination", "COPY", "INCOMPLETE"),
 	"a3b55b30": ("final-fantasy-1-2-dawn-of-souls", "MAC", "RACE"),
 	"0cb0f5dc": ("mario-vs-donkey-kong", "OAM", "RACE"),
 	"82c49b0d": ("mega-man-battle-network-2", "PIX", "CONTENT"),
@@ -137,9 +156,9 @@ FIXES = {
 	"a3ebd423": ("lady-sia", "PIX", "OVERLOAD"),
 	"9f34b7be": ("kingdom-hearts-chain-of-memories", "OAM", "CONTENT"),
 	"3e688972": ("f-zero-gp-legend", "OAM", "OVERLOAD"),
-	"f43953bf": ("dragon-ball-z-legacy-of-goku-2", "TIM", "RACE"),
+	"f43953bf": ("dragon-ball-z-legacy-of-goku", "TIM", "RACE"),
 	"a1c05937": ("f-zero-gp-legend", "OAM", "RANGE"),
-	"7c1f7579": ("dragon-ball-z-legacy-of-goku-2", "GEO", "CONTENT"),
+	"7c1f7579": ("dragon-ball-z-legacy-of-goku", "GEO", "CONTENT"),
 	"eb84b6ff": ("sonic-pinball-party", "COPY", "RACE"),
 	"c86c0871": ("sonic-pinball-party", "LOGO", "RANGE"),
 	"167e3682": ("spider-man-mysterios-menace", "RAM", "STICKY"),
@@ -216,4 +235,181 @@ REVIEWED_NOT_FIXES = {
 	"d2267652", "d37d57a6", "d48cff60", "d4a06a76", "d569fd63", "d5cc67c1", "d6bde394", "d6c86877",
 	"d737b31c", "d7ab7e4d", "e122c5a2", "e715b45a", "e76437fb", "e83c279e", "e9f92977", "eb1e24b4",
 	"ee6ef9bb", "ef719684", "f00145ba", "f30dbf69", "f4d6aca1", "fada9c4e", "fc63a054", "fe6b30be",
+}
+
+
+FIX_DETAIL = {
+	"c73a70e8": dict(rule="MGA-4", fix="sturdy"),  # the wind's rule told apart from the prompt by shape
+	"00242f6a": dict(rule="MGA-5", fix="patch"),  # the onWith box narrowed
+	"9167efed": dict(rule="MGA-2/strokes", fix="patch"),  # the blinking strokes held for half a second
+	"51ad2202": dict(rule="MGA-7", fix="patch"),  # the window check dropped (the HUD in the player's own layout view)
+	"062ee98f": dict(rule="MGA-2/count", fix="patch"),  # a rule of its own for the count
+	"062ee98f/2": dict(rule="MGA-2/impact", fix="patch"),  # the box made wider
+	"062ee98f/3": dict(rule="MGA-2/fade", fix="sturdy"),  # held while the game's own fade register is on
+	"fcbebb52": dict(rule="MGA-7/putt", fix="sturdy"),  # the game's own control byte instead of the phase
+	# Classified Dec 7, 2026 from each commit's message (branch rule-risk-records): sturdy when the rule
+	# now leans on the game's own state, another method or a told-apart shape; patch when the same
+	# method was widened, narrowed or extended; a region's own address is a patch with a /region part.
+	# Rules with no part where the fixes were to the same thing, so a later one makes an earlier fragile.
+	"ccc0336b": dict(rule="MPT-4", fix="patch"),  # the pixel test narrowed to want the heads at both edges
+	"7626b01c": dict(rule="MPT-5", fix="patch"),  # the court's layer added to the register check
+	"7626b01c/2": dict(rule="MPT-2", fix="sturdy"),  # a copy off its row now noticed, the last picture kept
+	"7626b01c/3": dict(rule="MPT-2", fix="sturdy"),  # the top copy cut by the game's own window copy
+	"645af1b7": dict(rule="MF-6/jp", fix="patch"),  # Japan's address
+	"851bfb44": dict(rule="MF-8", fix="sturdy"),  # the capture moves to the frame with more sprites up
+	"adc830a9": dict(rule="MMBN4-6", fix="sturdy"),  # the copy reopened when the ROM changes
+	"3368f45c": dict(rule="M12-5", fix="patch"),  # a wait after closing a menu
+	"18868e74": dict(rule="SMT2-3", fix="patch"),  # the arrows' tiles hidden
+	"455c4a9b": dict(rule="PMD-2", fix="patch"),  # column 0 put back
+	"11468587": dict(rule="PK-3", fix="sturdy"),  # the Bag searched by its tabs
+	"be8e6d21": dict(rule="DMK-5", fix="sturdy"),  # sprites left out by palette instead of clearing black
+	"60948930": dict(rule="DMK-5", fix="patch"),  # edgeClear
+	"b0d0a2d8": dict(rule="YWC-1", fix="patch"),  # one more state value
+	"69176fde": dict(rule="YWC-8", fix="patch"),  # more state values
+	"07708cb7": dict(rule="PK-3", fix="patch"),  # A for the full view
+	"3c31d4ce": dict(rule="TMC-7", fix="sturdy"),  # the head put back in the game's sprite table
+	"38ef1475": dict(rule="TMC-5", fix="patch"),  # the hide rule's rows widened
+	"8c6ff745": dict(rule="PK-3", fix="sturdy"),  # the Key Items list hashed before searching
+	"885b99de": dict(rule="PK-6", fix="sturdy"),  # the hidden copy backs out of open menus
+	"32f9081f": dict(rule="FF4-8", fix="sturdy"),  # the spell order written on the hidden copy
+	"a95df1e7": dict(rule="FF6-7", fix="sturdy"),  # battles by the display registers, not a sticky byte
+	"afdaa7e6": dict(rule="FF4-4", fix="sturdy"),  # the map cast from one menu opening
+	"8b811eff": dict(rule="SMT-3", fix="sturdy"),  # waits for the step to finish and the map to hold
+	"b49ab61f": dict(rule="FF4-6", fix="sturdy"),  # a menu already open isn't opened again
+	"c0332dfb": dict(rule="SMT-8", fix="patch"),  # the box made exact
+	"bcf280e1": dict(rule="FV-3", fix="sturdy"),  # the game's room number
+	"535e0379": dict(rule="FF-11/jp", fix="patch"),  # Japan's map pieced together
+	"8e8c8166": dict(rule="FF-4", fix="sturdy"),  # the party's mark followed, not a sprite slot
+	"22bacc65": dict(rule="BK-2", fix="sturdy"),  # a pointer set wherever Banjo is about
+	"1783327d": dict(rule="PP-15", fix="patch"),  # button steps past the language menu
+	"2a0dc15f": dict(rule="LS-6", fix="sturdy"),  # HUD pieces told by how the game groups them
+	"a2bb4e1c": dict(rule="ML-7", fix="patch"),  # the halfword narrowed
+	"01b51355": dict(rule="MMBN2-2", fix="sturdy"),  # two takes, the steady one kept
+	"8a20bc1e": dict(rule="BGD-11", fix="patch"),  # the X's pixels narrowed
+	"61630a0c": dict(rule="GZD-8", fix="sturdy"),  # the tags take the game's own fade
+	"a3b55b30": dict(rule="FF-4", fix="patch"),  # three tries, the last picture kept
+	"0cb0f5dc": dict(rule="MVDK-6", fix="sturdy"),  # the game's own playing flag
+	"82c49b0d": dict(rule="MMBN2-2", fix="patch"),  # the probe moved
+	"681432f0": dict(rule="M3-10", fix="patch"),  # the bit counts only in some modes
+	"bd35cf31": dict(rule="M3-11", fix="patch"),  # two more mode values
+	"cab2f51e": dict(rule="SMM-2", fix="patch"),  # the register check loosened
+	"1182bce3": dict(rule="FZM-4", fix="patch"),  # the box widened
+	"1ceb151e": dict(rule="ML-5", fix="patch"),  # one more palette
+	"a9f18517": dict(rule="ML-2/jp", fix="patch"),  # Japan's address
+	"f4f8687f": dict(rule="MMBN-1", fix="patch"),  # one more state value
+	"ffa90a7c": dict(rule="MMBN-6", fix="sturdy"),  # MegaMan's height allowed for
+	"e373e703": dict(rule="MMBN-6", fix="sturdy"),  # a new map waits for a settled area
+	"b536c78d": dict(rule="ER-8", fix="patch"),  # the strip one row taller
+	"8fd4ffd9": dict(rule="GT3-6", fix="patch"),  # the boxes widened
+	"7542cec1": dict(rule="MMBN-6/eu", fix="patch"),  # the walk's domain widened
+	"bc53cdcc": dict(rule="MPM-2", fix="sturdy"),  # a ready probe on the game's mode
+	"a4ada125": dict(rule="NFO-2", fix="sturdy"),  # the game's own demo flag
+	"da0086fe": dict(rule="NFO-3", fix="patch"),  # a case for one stage
+	"33a48e63": dict(rule="MPM-2", fix="sturdy"),  # a camera target the game never touches
+	"94b46b2d": dict(rule="NFO-1", fix="patch"),  # the mask
+	"4b4f5463": dict(rule="MMBN-4", fix="sturdy"),  # the custom screen by its scroll, not the battle's step
+	"277a40e8": dict(rule="MMBN-2", fix="sturdy"),  # the counter taken from a BG0-only frame
+	"62f8cc64": dict(rule="TO-17", fix="patch"),  # HELP only with the world map under it
+	"62f8cc64/2": dict(rule="TO-11", fix="sturdy"),  # waits for the roster
+	"a92989aa": dict(rule="TO-14/jp", fix="patch"),  # Japan's address
+	"73ef10be": dict(rule="TO-14", fix="patch"),  # one more byte for the win
+	"b68f4729": dict(rule="TO-8", fix="sturdy"),  # the unit from the cursor's square in memory
+	"55ced0c9": dict(rule="TO-12", fix="patch"),  # a failed capture brings the logo there
+	"69bc0fb6": dict(rule="EDS-1", fix="sturdy"),  # the right state byte
+	"345370b4": dict(rule="EDS-10", fix="sturdy"),  # the command bar's own sprites per release
+	"0201f8a4": dict(rule="EDS-5", fix="sturdy"),  # waits for the commands instead of fixed frames
+	"d1fd7856": dict(rule="FT-13", fix="sturdy"),  # the units' turn counters hashed
+	"36d40dbf": dict(rule="SM4-8/slide", fix="patch"),  # held while the bar slides
+	"2477f5e6": dict(rule="SM4-11", fix="sturdy"),  # the game's own fade and palette steps
+	"2cec2121": dict(rule="SM4-10", fix="patch"),  # the display probe narrowed
+	"3d17695c": dict(rule="FZM-6", fix="patch"),  # display mode 2 added
+	"1ebab725": dict(rule="SA3-3", fix="patch"),  # the HUD held off through the card
+	"c5b29a74": dict(rule="WL4-9", fix="sturdy"),  # waits for the countdown in its place
+	"32253437": dict(rule="ML-5", fix="sturdy"),  # the results by their own panel, not a scratch word
+	"cdb32daa": dict(rule="ML-2", fix="sturdy"),  # the game's own scene bytes
+	"625a5ffe": dict(rule="ML-2", fix="sturdy"),  # another screen variable (a DMA count after all)
+	"05401f27": dict(rule="SM4-9", fix="patch"),  # one more condition
+	"bb1a5690": dict(rule="LS-6", fix="patch"),  # the counts' places widened
+	"9d714084": dict(rule="HM-1", fix="sturdy"),  # fails at once in a mosaic or with the layers off
+	"97d01b7b": dict(rule="SA2-2", fix="patch"),  # the tile range widened
+	"9b63d83e": dict(rule="FZM-2", fix="sturdy"),  # the HUD's own state byte
+	"ec620602": dict(rule="FZM-2", fix="patch"),  # more modes
+	"bdb2ff7a": dict(rule="SA3-3", fix="sturdy"),  # the card told apart by priority
+	"a06ca3e8": dict(rule="SM4-8", fix="patch"),  # the probe's range widened
+	"a06ca3e8/2": dict(rule="SM4-8/box", fix="sturdy"),  # World-e's map's own state
+	"6795e48a": dict(rule="SM4-8/box", fix="sturdy"),  # the Level Card route (on a byte that wasn't the box)
+	"a4a48b03": dict(rule="SM4-5", fix="patch"),  # the shadow's rim left out
+	"56d2b1ce": dict(rule="SM4-1", fix="sturdy"),  # the inventory by its edges, any colour set
+	"f11ba56c": dict(rule="ZL-8", fix="sturdy"),  # bytes and scroll together, R first
+	"374d579b": dict(rule="GS2-5", fix="sturdy"),  # the logo copy's ROM patched to have a save
+	"8b177c5c": dict(rule="LS-2", fix="sturdy"),  # the level byte
+	"527167fe": dict(rule="ZL-7", fix="patch"),  # the past's maps listed
+	"aadd514d": dict(rule="GS2-1", fix="patch"),  # fixed corner pixels blacked
+	"cc56d74e": dict(rule="FT-14/info", fix="patch"),  # a colour share check
+	"d8b0881a": dict(rule="FT-14", fix="sturdy"),  # the world map by its own BG setup
+	"5b806da7": dict(rule="FT-14", fix="patch"),  # one more FT_MODE value
+	"caae94ae": dict(rule="FT-8", fix="sturdy"),  # the Status from the unit's menu itself
+	"4e87d3b1": dict(rule="FT-9", fix="sturdy"),  # one column when two don't fit
+	"7aa846ab": dict(rule="SA-2", fix="sturdy"),  # the name taken from its own best frame
+	"bc2beb51": dict(rule="AW-1/eu", fix="patch"),  # Europe's routines
+	"543a4f0c": dict(rule="LS-6", fix="patch"),  # boxes where the pieces are
+	"59dbc9d8": dict(rule="KHC-1", fix="sturdy"),  # SELECT opens the World Map, checked by its own pixels
+	"b378b3bc": dict(rule="SA2-7", fix="patch"),  # the display check loosened
+	"a3ebd423": dict(rule="LS-2", fix="patch"),  # probes on the pause screen's rows
+	"9f34b7be": dict(rule="KHC-1", fix="sturdy"),  # hidden by palette and priority, whatever the tile
+	"3e688972": dict(rule="FZ-4", fix="patch"),  # rules narrowed
+	"a1c05937": dict(rule="FZ-4", fix="patch"),  # the box widened
+	"f43953bf": dict(rule="DBZ-4", fix="sturdy"),  # memory probes as the frame starts drawing
+	"7c1f7579": dict(rule="DBZ-4", fix="patch"),  # what SELECT adds to BG0
+	"eb84b6ff": dict(rule="SPP-2", fix="sturdy"),  # copies reload from the game's own tile copy
+	"c86c0871": dict(rule="SPP-1", fix="patch"),  # rows extended
+	"167e3682": dict(rule="SMM-3", fix="sturdy"),  # the screen's handler
+	"167e3682/2": dict(rule="SMM-3", fix="sturdy"),  # the screen's handler
+	"fd3cb867": dict(rule="TO-8/jp", fix="patch"),  # Japan's addresses
+	"ba1d76fd": dict(rule="FT-12/jp", fix="patch"),  # Japan's narrower window
+	"9646aa3f": dict(rule="AW-6", fix="sturdy"),  # the game's first task
+	"9646aa3f/2": dict(fix="patch"),  # a pointer check on the scene word
+	"fca543e0": dict(rule="GS-7/de", fix="patch"),  # Germany's addresses
+	"fca543e0/2": dict(rule="GS-1", fix="patch"),  # 0xFF passed over
+	"fca543e0/3": dict(rule="SMA-1/jp", fix="patch"),  # Japan's address
+	"a5887836": dict(rule="FT-14", fix="sturdy"),  # the place's menu closed by the hidden copy
+	"d385d56c": dict(rule="GS-7", fix="sturdy"),  # the battle menu byte that holds on every turn
+	"ef178e2c": dict(rule="GS-1", fix="sturdy"),  # the field menu's own byte
+	"bc0c3d4c": dict(rule="SMA-3", fix="patch"),  # the HUD's rows
+	"c2e66fd2": dict(rule="FT-7", fix="sturdy"),  # a scene flag set in every closing scene
+	"3fa3fbe9": dict(rule="FT-7", fix="sturdy"),  # another won-battle marker
+	"12f6e545": dict(rule="PP-1", fix="sturdy"),  # the game never changed
+	"dc94ccb3": dict(fix="patch"),  # the logo taken again
+	"ee0faca7": dict(rule="AW2-1", fix="patch"),  # the DAMAGE box's sprites moved
+	"ab4419cb": dict(rule="AW-7", fix="sturdy"),  # conversations found by what they are
+	"e7c6cb90": dict(rule="FE-7", fix="patch"),  # an off-map probe
+	"c9048a96": dict(rule="FE-9", fix="patch"),  # one more portrait palette
+	"1e12120e": dict(fix="patch"),  # more sprite rules
+	"9008cf9d": dict(fix="sturdy"),  # the game's processes looked up by script
+	"ab5acfe5": dict(rule="AW-1", fix="patch"),  # the digit rule narrowed
+	"f7e8b9eb": dict(rule="AW-1", fix="patch"),  # the tile range widened
+	"f7e8b9eb/2": dict(rule="AW-1", fix="sturdy"),  # a piece latched by size and place, not stillness
+	"e1d05877": dict(rule="AW-1", fix="patch"),  # the info's rows
+	"5753802a": dict(rule="AW-1", fix="sturdy"),  # pieces marked stale on a load
+	"a9dd5914": dict(rule="AW-1", fix="patch"),  # the rain's sprites left out
+	"3cf64323": dict(rule="SMA-2", fix="patch"),  # a second set of probes
+	"0645ffc0": dict(rule="SMA-2", fix="patch"),  # the priority bits masked
+	"173c536d": dict(rule="TH3-1", fix="patch"),  # the hide rows widened
+	"80128bfd": dict(rule="SMA-4", fix="patch"),  # the mode range widened
+	"83406d54": dict(fix="patch"),  # a tile range left out
+	"95adcdb3": dict(fix="patch"),  # the display check loosened
+	"477c4c63": dict(rule="SMA-6", fix="sturdy"),  # the game's mode
+	"c80db06a": dict(rule="TH2-4", fix="sturdy"),  # the HUD's own sprites, not a VRAM count
+	"a32158a1": dict(rule="MZM-4", fix="sturdy"),  # dimming off
+	"9c37125d": dict(rule="LTTP-2", fix="patch"),  # real content needed
+	"6d5a98a7": dict(rule="LTTP-1", fix="sturdy"),  # waits for the game's normal play
+	"0d770d01": dict(rule="SPP-2", fix="sturdy"),  # kept states dropped on a load
+	"0d770d01/2": dict(rule="SPP-2", fix="patch"),  # no sprites placed in the intro
+	"5b9e16b0": dict(rule="SPP-2", fix="sturdy"),  # only the vertical scroll carried
+	"b1c46146": dict(rule="SPP-2", fix="patch"),  # a mid-frame copy gets its own sprite table back
+	"a37795d6": dict(rule="SPP-2", fix="patch"),  # long frames handled
+	"6f84e216": dict(rule="EON-2", fix="sturdy"),  # the game's level pointer and who plays
+	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
+	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
+	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
 }

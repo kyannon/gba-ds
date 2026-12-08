@@ -1,0 +1,22 @@
+--- a/src/gba/dma.c
++++ b/src/gba/dma.c
+@@ -475,6 +475,19 @@
+ 			gba->memory.dma[i].sourceOffset = DMA_OFFSET[GBADMARegisterGetSrcControl(gba->memory.dma[i].reg)] * width;
+ 		}
+ 		gba->memory.dma[i].destOffset = DMA_OFFSET[GBADMARegisterGetDestControl(gba->memory.dma[i].reg)] * width;
++		if ((i == 1 || i == 2) && GBADMARegisterGetTiming(gba->memory.dma[i].reg) == GBA_DMA_TIMING_CUSTOM) {
++			// A sound FIFO DMA: as GBAAudioScheduleFifoDma sets it up (the register in I/O memory keeps the
++			// game's own dest control and width, so a state saved mid-transfer would otherwise go on past
++			// the FIFO into the next registers).
++			gba->memory.dma[i].reg = GBADMARegisterSetDestControl(gba->memory.dma[i].reg, GBA_DMA_FIXED);
++			gba->memory.dma[i].reg = GBADMARegisterSetWidth(gba->memory.dma[i].reg, 1);
++			gba->memory.dma[i].destOffset = 0;
++			if (gba->memory.dma[i].sourceOffset > 0) {
++				gba->memory.dma[i].sourceOffset = 4;
++			} else if (gba->memory.dma[i].sourceOffset < 0) {
++				gba->memory.dma[i].sourceOffset = -4;
++			}
++		}
+ 	}
+ 	LOAD_32(gba->memory.dma[0].latch, 0, &state->dmaTransferRegister);
+ 	if (version >= GBASavestateMagic + 0xA) {

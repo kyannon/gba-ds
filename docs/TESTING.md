@@ -421,7 +421,7 @@ New states come from the device or State Saver (named for what they show,
 per game: `states/<game>/<region>-<what>.ss`). In State Saver, label a state
 with the rule it's for (`AW-4: ...`) and say in the notes what it shows; a
 session turns it into a case, checks the pictures, and moves the rule off the
-game's *Not covered yet* list. A state needs the matching
+game's *Not covered yet* list. A state saved by GBA DS on the device carries what the second screen showed (GEN-7); one saved on the logo, loaded as a case's second state (`LOAD:`), now puts the logo back where the game's screen can't be opened. To have a second state stand in for play going on ("the last picture stays"), use a copy without GBA DS's block: the harness's `load` then `save` writes one (`tmc-us-ezlo-talking`'s `us-ezlo-talking-plain.ss`). A state needs the matching
 ROM in `roms/`: a clean dump, one that's in No-Intro's list (check its CRC32
 against the game's Dumps row; a ROM that isn't there, such as one with a
 colour or QoL patch, makes its cases fail). A new release's ROM goes in, then

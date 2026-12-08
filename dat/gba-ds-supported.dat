@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 420 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 457 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -452,6 +452,12 @@ game (
 	region "USA / Europe"
 	serial "ACFE"
 	rom ( name "Cruis'n Velocity (USA, Europe).gba" size 4194304 crc ADF14DB5 md5 987308F23CEA98609A77629CC1BFB23A sha1 762AABC26501DEE4AA566E8327600433C8EDBF7A serial "ACFE" )
+)
+game (
+	name "Custom Robo GX (Japan)"
+	region "Japan"
+	serial "ARJJ"
+	rom ( name "Custom Robo GX (Japan).gba" size 8388608 crc F533DC13 md5 AE35FB67A74C92A3F063408FD0BC4A29 sha1 0B5CE051AA1FD83AB0EC79122B07B02BB41096A5 serial "ARJJ" )
 )
 game (
 	name "DK - King of Swing (Europe) (En,Fr,De,Es,It)"
@@ -923,6 +929,25 @@ game (
 	rom ( name "Gekitou! Car Battler Go!! (Japan).gba" size 8388608 crc 321B19B6 md5 386358B358D4A578D7CDC195529016EE sha1 CD3D70E6CF3C7DEC72D4F1F3678113D44A00FACC serial "ACBJ" )
 )
 game (
+	name "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AG4P"
+	rom ( name "Godzilla - Domination! (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc 7C43545E md5 047DFFED50E17E1EAAB78D69409B19BD sha1 D59D40D7DB5605F836650BFAF7069CEF7689D2C1 serial "AG4P" )
+)
+game (
+	name "Godzilla - Domination! (USA)"
+	region "USA"
+	serial "AG4E"
+	rom ( name "Godzilla - Domination! (USA).gba" size 4194304 crc EADE083F md5 FB0B9D0DB44EC7DE4A534C2849F8B756 sha1 DFCFC6D1AD2BC629429D9EBAAE0E9452EFA8D0D6 serial "AG4E" )
+)
+game (
+	name "Gojira - Kaijuu Dairantou Advance (Japan)"
+	region "Japan"
+	serial "AG4J"
+	rom ( name "Gojira - Kaijuu Dairantou Advance (Japan).gba" size 4194304 crc 3157A4FC md5 F05F356FACB38A1C330FA3D80FF3BD28 sha1 985599E9F65D58D67170CA9AD3EB406C6ED25217 serial "AG4J" )
+)
+game (
 	name "Golden Sun (France)"
 	region "France"
 	serial "AGSF"
@@ -1000,6 +1025,12 @@ game (
 	region "USA"
 	serial "BGTE"
 	rom ( name "Grand Theft Auto (USA).gba" size 16777216 crc 1FA131E8 md5 2C8EF9CCE9F46B55247468EA449AEADE sha1 742FC0062AD930253FFEA449953061381577649E serial "BGTE" )
+)
+game (
+	name "Hardcore Pinball (USA, Europe)"
+	region "USA / Europe"
+	serial "AH6E"
+	rom ( name "Hardcore Pinball (USA, Europe).gba" size 4194304 crc 5466C757 md5 84A1007A744A784BB16C98F1CE04F94E sha1 1C8D1E6738443239F3ACD14F0F979B3BDE274DDA serial "AH6E" )
 )
 game (
 	name "Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da)"
@@ -1222,6 +1253,72 @@ game (
 	region "Japan"
 	serial "A88J"
 	rom ( name "Mario & Luigi RPG (Japan) (Virtual Console).gba" size 16777216 crc BEE3055A md5 6C3B602D9F8DB3D36AFB5C0046D01BA9 sha1 EC9F3584F4552A5E59E8FE4B5179B7A007448185 serial "A88J" )
+)
+game (
+	name "Mario Golf - Advance Tour (Australia)"
+	region "Australia"
+	serial "BMGU"
+	rom ( name "Mario Golf - Advance Tour (Australia).gba" size 16777216 crc D6AD422F md5 F30650403DC5BBF73037C1364D747DF5 sha1 0730CE80F2016AEF121775DF16EA35B4DFFAD240 serial "BMGU" )
+)
+game (
+	name "Mario Golf - Advance Tour (Europe)"
+	region "Europe"
+	serial "BMGP"
+	rom ( name "Mario Golf - Advance Tour (Europe).gba" size 16777216 crc B483127C md5 B79C5C98E01FCF89CBA5431278C9076F sha1 D66DEFF7C2D82E033F1E39B940048B4BDAADD825 serial "BMGP" )
+)
+game (
+	name "Mario Golf - Advance Tour (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BMGP"
+	rom ( name "Mario Golf - Advance Tour (Europe) (Virtual Console).gba" size 16777216 crc 41A4729F md5 1AA85DFB96E1ABBEE490420DC628B3B9 sha1 5D9DEF24CC44D9B58BDDF2B607B22E291B417B3D serial "BMGP" )
+)
+game (
+	name "Mario Golf - Advance Tour (France)"
+	region "France"
+	serial "BMGF"
+	rom ( name "Mario Golf - Advance Tour (France).gba" size 16777216 crc BD5BE463 md5 4984C5FC1E916516728521D4E5E16036 sha1 F99DD1FB1D468FC67B46920687F890F5A14036C5 serial "BMGF" )
+)
+game (
+	name "Mario Golf - Advance Tour (Germany)"
+	region "Germany"
+	serial "BMGD"
+	rom ( name "Mario Golf - Advance Tour (Germany).gba" size 16777216 crc 3E19E279 md5 9F22C000F0134489E952348213557F0D sha1 327E98D9E48B88EAA8FEB48DF54E5411F71807DB serial "BMGD" )
+)
+game (
+	name "Mario Golf - Advance Tour (Italy)"
+	region "Italy"
+	serial "BMGI"
+	rom ( name "Mario Golf - Advance Tour (Italy).gba" size 16777216 crc 05B0454A md5 B786FD9C2D48188C7BDB32F29B742187 sha1 D1524EFE0A090580251335CE3EACF6EDBCCB0A8E serial "BMGI" )
+)
+game (
+	name "Mario Golf - Advance Tour (Spain)"
+	region "Spain"
+	serial "BMGS"
+	rom ( name "Mario Golf - Advance Tour (Spain).gba" size 16777216 crc C35DD9F8 md5 9964136D79B1D6560E1E87957A845F3A sha1 AEFCB7F122B73B6678AE373243D62A02386CC4BC serial "BMGS" )
+)
+game (
+	name "Mario Golf - Advance Tour (USA)"
+	region "USA"
+	serial "BMGE"
+	rom ( name "Mario Golf - Advance Tour (USA).gba" size 16777216 crc D56C2E54 md5 2E8814E664675572A43B01900BBBB16B sha1 157058590CFB1D1CB83A3AFAC4847C2169F360A7 serial "BMGE" )
+)
+game (
+	name "Mario Golf - Advance Tour (USA) (Virtual Console)"
+	region "USA"
+	serial "BMGE"
+	rom ( name "Mario Golf - Advance Tour (USA) (Virtual Console).gba" size 16777216 crc 204B4EB7 md5 69FA9EAEC8026EDB3EAEAC72ADE14457 sha1 BF4BA4C10B24B8699CA75E6D24F4D8E26150C7C2 serial "BMGE" )
+)
+game (
+	name "Mario Golf - GBA Tour (Japan)"
+	region "Japan"
+	serial "BMGJ"
+	rom ( name "Mario Golf - GBA Tour (Japan).gba" size 16777216 crc A8342A16 md5 DE0FD2E4E4C888EED0719511095EFD22 sha1 CCD3A22C65336A65290D641C17FFD0D2A5A57BE2 serial "BMGJ" )
+)
+game (
+	name "Mario Golf - GBA Tour (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BMGJ"
+	rom ( name "Mario Golf - GBA Tour (Japan) (Virtual Console).gba" size 16777216 crc 78C8140F md5 71B728433530FD17F4A7F86E15309734 sha1 EB096694F094CA3BC6D75555C757DC98FD9A7CEA serial "BMGJ" )
 )
 game (
 	name "Mario Kart - Super Circuit (Europe)"
@@ -1447,6 +1544,30 @@ game (
 	rom ( name "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console).gba" size 8388608 crc 12E7AB52 md5 C055AE4F347BF3DFE626979C06133057 sha1 07426328DBB4A3AEA763E75C8FFE6DE482FF69D0 serial "B4WE" )
 )
 game (
+	name "Mega Man - Battle Network 6 - Cybeast Falzar (USA)"
+	region "USA"
+	serial "BR6E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Falzar (USA).gba" size 8388608 crc DEE6F2A9 md5 1E8C774BA210D1C55113531C7360C737 sha1 0676ECD4D58A976AF3346CAEBB44B9B6489AD099 serial "BR6E" )
+)
+game (
+	name "Mega Man - Battle Network 6 - Cybeast Falzar (USA) (Virtual Console)"
+	region "USA"
+	serial "BR6E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Falzar (USA) (Virtual Console).gba" size 16777216 crc C2A21BE3 md5 CE943B2FC1539A9D069B6A6746616D66 sha1 C477367C5C9B81CBCA2F3BA0CF6A820D489A3B7E serial "BR6E" )
+)
+game (
+	name "Mega Man - Battle Network 6 - Cybeast Gregar (USA)"
+	region "USA"
+	serial "BR5E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Gregar (USA).gba" size 8388608 crc 79452182 md5 5ACC75848BB1FFD3D6D8705554EE333D sha1 89FE0BAC4FD3D2AB1D2CA35E87EF8B1294A84CD6 serial "BR5E" )
+)
+game (
+	name "Mega Man - Battle Network 6 - Cybeast Gregar (USA) (Virtual Console)"
+	region "USA"
+	serial "BR5E"
+	rom ( name "Mega Man - Battle Network 6 - Cybeast Gregar (USA) (Virtual Console).gba" size 8388608 crc E7E546FE md5 65295E47FA2BC35407211C331D8F6B7C sha1 0A8DE8417B9939573DAA04F95CDECDEAAF58A79E serial "BR5E" )
+)
+game (
 	name "Megaman - Battle Network (Europe)"
 	region "Europe"
 	serial "AREP"
@@ -1511,6 +1632,30 @@ game (
 	region "Europe"
 	serial "B4WP"
 	rom ( name "Megaman - Battle Network 4 - Red Sun (Europe) (Virtual Console).gba" size 8388608 crc CB3BBF74 md5 5137FDF04021DC7817CB1BE34B590ADF sha1 36D83A1509D28B0C09365466CC1481C919D84CB0 serial "B4WP" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Falzar (Europe)"
+	region "Europe"
+	serial "BR6P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Falzar (Europe).gba" size 8388608 crc 13183967 md5 56D29CAD9E26F1D7465F803ED1D1426B sha1 1F3037B33878FC66B79B4E2DCF1BB83202FA1B90 serial "BR6P" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Falzar (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BR6P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Falzar (Europe) (Virtual Console).gba" size 16777216 crc 8104E85A md5 0C1A0844349B59FCA1DE85B1992ABDF5 sha1 E2DBEC1CB65065ED716FA9851237677EFE27AE1C serial "BR6P" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Gregar (Europe)"
+	region "Europe"
+	serial "BR5P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Gregar (Europe).gba" size 8388608 crc 25C29EFB md5 5383A0D8C214F3FA64E5D8F672F6C4AA sha1 4D2E441B1BCB8438C0BEF2AE61D937DE7D04AF02 serial "BR5P" )
+)
+game (
+	name "Megaman - Battle Network 6 - Cybeast Gregar (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BR5P"
+	rom ( name "Megaman - Battle Network 6 - Cybeast Gregar (Europe) (Virtual Console).gba" size 8388608 crc BB62F987 md5 28587F7914842E2104C48DA646CA0FD8 sha1 7106DC0469898CB5768EC76C99029B24039D7605 serial "BR5P" )
 )
 game (
 	name "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)"
@@ -1631,6 +1776,12 @@ game (
 	rom ( name "Ninja Five-O (USA).gba" size 4194304 crc EB3954C6 md5 04244F72A9B8F17EE33E0B5BFF2B8B1F sha1 3BC5789035C7400283B121E9FB3801AAFAE55364 serial "ANXE" )
 )
 game (
+	name "Ottifanten Pinball (Germany)"
+	region "Germany"
+	serial "BOFD"
+	rom ( name "Ottifanten Pinball (Germany).gba" size 4194304 crc 77A84969 md5 C9AFFF5C7245894071C7191DF4B1749F sha1 C294D0756FE6AB211488B582DACE3282887DCBD5 serial "BOFD" )
+)
+game (
 	name "Ougon no Taiyou - Hirakareshi Fuuin (Japan)"
 	region "Japan"
 	serial "AGSJ"
@@ -1647,6 +1798,56 @@ game (
 	region "Japan"
 	serial "AGFJ"
 	rom ( name "Ougon no Taiyou - Ushinawareshi Toki (Japan) (Virtual Console).gba" size 16777216 crc 8C9EC3DA md5 718285DFBE8B0F7278B024762B5899F7 sha1 BCC1455CB188B48569E3735DA2A926483BC0CF0F serial "AGFJ" )
+)
+game (
+	name "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BP8P"
+	rom ( name "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc 3E70BF4D md5 30E7A35F23B2259B65844A667191C556 sha1 9BBFFE9FF2524D679EF9E8CEB46362F3602D7584 serial "BP8P" )
+)
+game (
+	name "Pac-Man Pinball Advance (USA)"
+	region "USA"
+	serial "BP8E"
+	rom ( name "Pac-Man Pinball Advance (USA).gba" size 4194304 crc DA4E1109 md5 4D7B955B9C19B13D1D776E35CE007F78 sha1 DFD93F861E571153E0AE0A65799C5D44E5154373 serial "BP8E" )
+)
+game (
+	name "Pinball Challenge Deluxe (Europe)"
+	region "Europe"
+	serial "APLP"
+	rom ( name "Pinball Challenge Deluxe (Europe).gba" size 4194304 crc BCB204B7 md5 331CE7F78B6A56FA50B9A329B56DA658 sha1 49FF583FB49D13046FAC5B2A11D9BD00C159FA08 serial "APLP" )
+)
+game (
+	name "Pinball Tycoon (Europe)"
+	region "Europe"
+	serial "A2TP"
+	rom ( name "Pinball Tycoon (Europe).gba" size 4194304 crc 5D52BE1E md5 4FB2B65A3388A137A681530EC11494E7 sha1 7FE9334B8FA8930393E70732BE8187D00BB95236 serial "A2TP" )
+)
+game (
+	name "Pinball Tycoon (USA)"
+	region "USA"
+	serial "A2TE"
+	rom ( name "Pinball Tycoon (USA).gba" size 4194304 crc 1C4D3FDF md5 E0ADFF6EBE33CD13B57A7041F14599D8 sha1 FAC76A646D112A775F9877B53F1386716D968A79 serial "A2TE" )
+)
+game (
+	name "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "APDP"
+	rom ( name "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc A9DD7EFA md5 1B6AF74F06AC7982E32F4F9803BA5F7C sha1 CC63FE2263EA43F6AE73D7FA06FC11148657623F serial "APDP" )
+)
+game (
+	name "Pinball of the Dead, The (Japan)"
+	region "Japan"
+	serial "AZOJ"
+	rom ( name "Pinball of the Dead, The (Japan).gba" size 8388608 crc 1A7EFBD0 md5 FD844C83C46C99046204678F60646302 sha1 72E54B0D7B305DEEF719087299A80C763E9DEBDF serial "AZOJ" )
+)
+game (
+	name "Pinball of the Dead, The (USA)"
+	region "USA"
+	serial "APDE"
+	rom ( name "Pinball of the Dead, The (USA).gba" size 8388608 crc 0A09C517 md5 627B22D7E3C4DBCE8191C7765C58E17A sha1 A685C3E88ABE3A008FD2C721D75BBEC14FBE0401 serial "APDE" )
 )
 game (
 	name "Pocket Monsters - Emerald (Japan)"
@@ -2052,6 +2253,30 @@ game (
 	region "Japan"
 	serial "B4WJ"
 	rom ( name "Rockman EXE 4 - Tournament Red Sun (Japan) (Rev 1) (Virtual Console).gba" size 8388608 crc BFE9AC96 md5 58EF389491AD50B30AC508319440F685 sha1 757C99DA12007977DF052BB26052429EB6285571 serial "B4WJ" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Falzar (Japan)"
+	region "Japan"
+	serial "BR6J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Falzar (Japan).gba" size 8388608 crc 2DFB603E md5 0E3ED3A6CC2F201897C58CB31D43A35F sha1 D1CE0ECC8E241A716274B9FB1B6EB07FB42DD166 serial "BR6J" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Falzar (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BR6J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Falzar (Japan) (Virtual Console).gba" size 16777216 crc 36C9DD6F md5 866719FA99283D111B0FF914A7685999 sha1 5BBE25423A3042209B16389E2D1EDDDA4A803DFD serial "BR6J" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Gregar (Japan)"
+	region "Japan"
+	serial "BR5J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan).gba" size 8388608 crc 6285918A md5 053CF73404DCC39BE7CBD77C8E833150 sha1 48472EFA4657DB47CD3B6D146D9FE9FE730C4439 serial "BR5J" )
+)
+game (
+	name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BR5J"
+	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console).gba" size 8388608 crc D0FDBEFB md5 DE2F2CA8F0D03A8A2E14258DAC2581FD sha1 678787C7D7CBEE119EB524211487FB5DCD01426B serial "BR5J" )
 )
 game (
 	name "SK8 - Tony Hawk's Pro Skater 2 (Japan)"
