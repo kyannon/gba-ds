@@ -3035,8 +3035,9 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	int k = SDL_max(1, SDL_min(dst.w / w, dst.h / h));
 	bool exact = dst.w == w * k && dst.h == h * k;
 	/* integer-2x at an odd scale (1.5x, 2.5x...): made at 3x, 5x... and halved, so every GBA pixel is whole screen
-	 * pixels even where the picture has 2x detail; the grid then goes on at the screen's size */
-	bool halved = halfSteps && !exact && !smooth && dst.w * 2 % w == 0 && dst.w * h == dst.h * w;
+	 * pixels even where the picture has 2x detail; the grid then goes on at the screen's size (with Smooth too: a
+	 * whole-scale picture with the grid is drawn sharp, above and below) */
+	bool halved = halfSteps && !exact && (lcd || !smooth) && dst.w * 2 % w == 0 && dst.w * h == dst.h * w;
 	if (halved) k = dst.w * 2 / w;
 	int c = lcd > 1 ? lcd : 1; /* source pixels per grid cell, each way */
 	int gw = w / c, gh = h / c;
