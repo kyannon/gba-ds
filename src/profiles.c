@@ -12724,7 +12724,8 @@ static void cbj_jpn_logo(MapProfile* p) {
  * docs/games/slime-morimori-dragon-quest.md. Walking about, the second screen takes turns
  * between the game's own pause menu pages (START): its centre page (the area, G, the slimes
  * rescued and in town, the hearts) and its map (R), each opened on the hidden copy (SLM-2); with
- * the pause menu open in the game, the page it isn't showing, turned to with L or R (SLM-5). The Japanese release and the
+ * the pause menu open in the game, the page it isn't showing, turned to with L or R, as the Metroid
+ * games do (SLM-5). The Japanese release and the
  * English translation (a mod of it, its menus still Japanese) have the same RAM.
  *   SLM_SCENE  0x0201B984: the game's scene: 6 the title (and its attract), 2 the name entry,
  *              7 the file select, 1 playing (the opening's text, the town, the field)
@@ -12796,12 +12797,15 @@ static const char* slm_wait(Emu* s, int page, int x0, int y0, int x1, int y1) {
 	return "the page didn't settle";
 }
 
-/* The page as the second screen shows it: without the button hints along the bottom (SLM-3) */
+/* The page as the second screen shows it: without the button hints along the bottom, the bar's own
+ * green across its whole width there, taken from under its plates (SLM-3) */
 static void slm_take(Emu* s, uint32_t* out, int w, int h, bool map) {
 	if (w < GBA_W || h < GBA_H) return;
 	const uint32_t* fb = emu_fb(s);
+	uint32_t green = fb[SLM_HINTS_ROW * GBA_W + 1];
 	for (int y = 0; y < GBA_H; ++y) {
-		if (y >= SLM_HINTS_ROW) memset(&out[y * w], 0, GBA_W * 4);
+		if (y >= SLM_HINTS_ROW)
+			for (int x = 0; x < GBA_W; ++x) out[y * w + x] = green;
 		else memcpy(&out[y * w], &fb[y * GBA_W], GBA_W * 4);
 	}
 	if (map) {
@@ -12812,6 +12816,9 @@ static void slm_take(Emu* s, uint32_t* out, int w, int h, bool map) {
 			for (int x = 7; x <= 72; ++x) out[y * w + x] = panel;
 	}
 }
+
+/* the map's white hand pointing down at Rocket's place: palette 14, tiles 512-531 as it bobs (SLM-3) */
+static const SpriteRule slmHand[] = { { -64, -64, 304, 224, 512, 535, -1, 1u << 14, 0, 0 } };
 
 static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	BIG(uint32_t, mainPic, GBA_W * GBA_H);
@@ -12850,11 +12857,14 @@ static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, in
 		haveMain = true;
 	}
 	if (open != SLM_MAP) {
-		/* R from the centre page: the map (its panel and frame compared, not its markers) */
+		/* R from the centre page: the map (its panel and frame compared, not its markers), without
+		 * the hand pointing at Rocket (SLM-3) */
+		emu_hide_sprites(s, slmHand, 1);
 		aw_tap(s, K_R, 1);
 		err = slm_wait(s, SLM_MAP, 0, 80, 75, SLM_HINTS_ROW - 1);
-		if (err && !haveMain) return err;
 		if (!err) slm_take(s, mapPic, GBA_W, GBA_H, true), haveMap = true;
+		emu_hide_sprites(s, NULL, 0);
+		if (err && !haveMain) return err;
 	}
 	/* the centre page first; the page open in the game left out (SLM-2, SLM-5) */
 	int n = 0;
