@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BMEE` entry (a logo-only game with a HUD split); `BMEP` is a variant of it (`mp_eur`: its logo after the language screen), the same code |
 | Tests | `tests/regress/max-payne.json` (`tools/regress.py max-payne`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | supported (new; Part 1's first chapter in all three modes, a doorway, dying and Continue Game, the pause and the menus checked; the first build tried on the device, Dec 8, 2026) |
+| Status | supported (new; Part 1's first chapter in all three modes, a doorway, dying and Continue Game, the pause and the menus checked; the first two builds tried on the device, Dec 8-9, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list max-payne`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -29,20 +29,33 @@ Max Payne is played from above at an angle, with its HUD drawn over the scene al
 
 **MP-2. Everywhere but play: the logo.** From power-on through the licence, Rockstar and Möbius screens, Europe's language screen, the opening comic, the menus (New Game, Choose Level and its modes, parts and chapters, Options, Extras), a chapter's comic pages and the Continue Game screen after Max dies, the second screen shows the logo at its own size, on dark grey. Within about two fifths of a second of the HUD going (the end of a chapter), the logo is back. The pause is play (MP-3). (Until Dec 8, 2026's second build the pause box showed the logo too.)
 
-**MP-3. Play: the HUD twice as big along the bottom.** While the game draws its HUD (in Fugitive, DOA and New York Minute; a message box up or not; the weapon wheel open or not; Max falling as he dies), the HUD leaves the game screen and is on the second screen at twice its size, on black: the health figure, the hourglass and the painkillers with their count as one group, its left edge 4 pixels in as the game has it; the ammo and the weapon's name as the other, their right edge at 237 as the game has it (a melee weapon has its name only). Both groups' bottoms are on row 157, the game's lowest HUD row. It stays as it was, unchanged, while the game is paused (START's pause box: the game hides its HUD then) and while the game fades out and back in through a doorway, so it never blinks, dims or gives way to the logo then (the owner's report, Dec 8, 2026: until the second build the pause showed the logo and the HUD faded with the doorway). *An exception (Philosophy, 6): the HUD drawn twice as big.*
+**MP-3. Play: the HUD twice as big along the bottom.** While the game draws its HUD (in Fugitive, DOA and New York Minute; a message box up or not; the weapon wheel open or not; Max falling as he dies), the HUD leaves the game screen and is on the second screen at twice its size, on black: the health figure, the hourglass and the painkillers with their count as one group, its left edge 4 pixels in as the game has it; the ammo and the weapon's name as the other, their right edge at 237 as the game has it (a melee weapon has its name only). Both groups' bottoms are on row 157, the game's lowest HUD row. It stays as it was, unchanged, while the game is paused (START's pause box: the game hides its HUD then) and while the game fades out and back in through a doorway, so it never blinks, dims or gives way to the logo then (the owner's report, Dec 8, 2026: until the second build the pause showed the logo and the HUD faded with the doorway). Only the HUD's own pieces move, each known by its place and shape; the things lying on the floor along the bottom of the scene (a dropped gun, a body, a pickup), which the game draws like the HUD in some rooms, stay on the game screen (the owner's report, Dec 9, 2026: in the subway's control room a rifle, a shotgun and part of a body went to the second screen beside the HUD, at twice their size). *An exception (Philosophy, 6): the HUD drawn twice as big.*
 
 **MP-4. Play: the logo at the top left.** With the HUD of MP-3, the logo is at its own size at the top left, 4 pixels in from the left and the top as the HUD's left group is, at full strength; New York Minute's timer is clear of it at the right (the owner's choice, Dec 8, 2026; until the second build: half its size, centred, in rows 32-47). *An exception (Philosophy, 6): the logo in the corner rather than centred (GEN-1).*
 
 **MP-5. New York Minute's timer at the top right.** In New York Minute, the timer ("00:46") leaves the game screen and is on the second screen at twice its size, its right edge at 237 and its top at the screen's top, as the game has it at its own size. The logo (MP-4) is at the other end of the row.
 
-**MP-6. The game screen.** In play only the HUD's pieces of MP-3 and MP-5 leave the game screen; the scene, Max and the enemies, the message boxes at the top, the weapon wheel and the pause box are as the game draws them. Coming back from the pause, the HUD never shows on the game screen, not for a frame (until Dec 8, 2026's second build it did for one, as the pause had turned the HUD off). Elsewhere the game screen is untouched.
+**MP-6. The game screen.** In play only the HUD's pieces of MP-3 and MP-5 leave the game screen; the scene, Max and the enemies, the things on the floor wherever they are, the message boxes at the top, the weapon wheel and the pause box are as the game draws them. Coming back from the pause, the HUD never shows on the game screen, not for a frame (until Dec 8, 2026's second build it did for one, as the pause had turned the HUD off). Elsewhere the game screen is untouched.
 
 ## Addresses
 
 Both releases have the same HUD (checked on each):
 
-- The HUD is sprites, priority 0, drawn only in play; their tiles change with what's shown (New York Minute's ammo and timer, the wheel's hourglass), so the profile knows them by where they are. The bottom band (top-left corners in rows 104-159): the health figure 16x32 at 2,120 (shape 2, size 2: what turns the HUD on, MP-3), the hourglass 8x32 at 18,130, the painkillers' bottle and count beside it (from about 26,130), the ammo (32x16 pieces from 142 to 238, rows 126-141) and the weapon's name (rows 142-157). New York Minute's timer: 8x16 pieces at 195-234, rows 0-15.
-- Priority 0 too, and left on the game screen: the message boxes (64x32, 32x32 and 8x32 pieces from 10,10) and the weapon wheel (16x16 pieces from about 20,14 to 130,60). The scene's sprites (Max at about 152,84, his shadow, enemies) are priority 1 and below.
+- The HUD is sprites, priority 0, drawn only in play; their tiles change with what's shown (New York Minute's ammo and timer, the wheel's hourglass, past a door), so the profile knows each piece by the exact place of its top-left corner and its shape, the same in every state seen (both releases, every mode, the wheel, past a door, the owner's report):
+
+  | piece | top-left | shape |
+  |---|---|---|
+  | health figure (turns the HUD on) | 2,120 | 16x32 |
+  | hourglass | 18,130 | 8x32 |
+  | painkillers' bottle | 26,131 | 8x16 |
+  | painkillers' count | 36,139 | 8x8 |
+  | weapon's name | 142,142 · 174,142 · 206,142 | 32x16 |
+  | ammo | 158,126 · 190,126 | 32x16 |
+  | ammo's last piece | 222,126 | 16x16 |
+  | New York Minute's timer | 195-227, rows 0-3 | 8x16 |
+
+- In some rooms (the subway's control room) the scene's things are priority 0 too, and lie in the same rows: the owner's report had a 16x8 at 60,132 and 123,138 and a 32x32 at 101,106 (a rifle, a shotgun, a body). Until Dec 9, 2026's third build the profile took every priority-0 sprite in rows 104-159.
+- Also priority 0 and left on the game screen: the message boxes (64x32, 32x32 and 8x32 pieces from 10,10) and the weapon wheel (16x16 pieces from about 20,14 to 130,60). The scene's sprites (Max at about 152,84, his shadow, enemies) are mostly priority 1 and below, but not in every room (above).
 - `DISPCNT` is 0x1E40 in play (mode 0, BG1-3 and sprites); the title menu 0x1F41.
 - START's pause box is priority 0 sprites across rows 68-92, the first in OAM slot 0: a 32x16 at 0,68 (attributes 0x4044 / 0x4000), where in play slot 0 is the health figure (0x8078 / 0x8002). Checked paused in every play state (both releases, New York Minute, a message box, the wheel, past a door); the frame after START again, the figure is back. The profile keeps the HUD on (`stay`) and its picture held (`freezeOr`) while it's there (MP-3).
 - A doorway: the game steps its palettes down to black over 7 frames, holds black about 10 (the HUD's sprites stay in OAM), and steps back up; `DISPCNT` and the blend registers don't change. The HUD's white, OBJ palette 0 entry 15 (`0x0500021E`), is 0x7BDE in play and below it only then (not in bullet time, firing, low health, SELECT, nor the dying fade, which is the blend registers'): the HUD's picture is held while it's below (`freeze`, MP-3).

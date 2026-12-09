@@ -17679,7 +17679,7 @@ static const MapProfile profiles[] = {
 			/* mode 0 with sprites on, and the health figure (16x32, priority 0, at the bottom left):
 			 * the game draws it only in play (MP-2) */
 			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
-			.onWith = { 0, 112, 8, 128, 0, 1023, 0, 0, 0, 1u << 10 },
+			.onWith = { 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 },
 			.onLost = 4,
 			/* START's pause box, OAM 0 a 32x16 sprite at 0,68 (the health figure there in play, 16x32 at
 			 * 2,120): the HUD kept on, its last picture held (MP-3); the game hides the HUD meanwhile */
@@ -17690,10 +17690,21 @@ static const MapProfile profiles[] = {
 			.freeze = { { 0x0500021E, 0x7FFF, 0x0000, 2, true, 0x7BDD, true } },
 			.bgMask = 0,
 			.objs = {
-				/* the bottom band's pieces */
-				{ 0, 104, 239, 159, 0, 1023, 0, 0 },
-				/* New York Minute's timer: 8x16, at the top right */
-				{ 186, -8, 239, 8, 0, 1023, 0, 0, 0, 1u << 8 },
+				/* each of the HUD's pieces by the exact place of its top-left corner and its shape (the
+				 * shape bit is shape * 4 + size): in some rooms the scene's things on the floor are
+				 * priority 0 in the same rows (the owner's report, Dec 9, 2026: MP-3, MP-6) */
+				{ 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 }, /* the health figure, 16x32 */
+				{ 18, 130, 18, 130, 0, 1023, 0, 0, 0, 1u << 9 }, /* the hourglass, 8x32 */
+				{ 26, 131, 26, 131, 0, 1023, 0, 0, 0, 1u << 8 }, /* the painkillers' bottle, 8x16 */
+				{ 36, 139, 36, 139, 0, 1023, 0, 0, 0, 1u << 0 }, /* their count, 8x8 */
+				{ 142, 142, 142, 142, 0, 1023, 0, 0, 0, 1u << 6 }, /* the weapon's name, 32x16 x3 */
+				{ 174, 142, 174, 142, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 206, 142, 206, 142, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 158, 126, 158, 126, 0, 1023, 0, 0, 0, 1u << 6 }, /* the ammo, 32x16 x2 and 16x16 */
+				{ 190, 126, 190, 126, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 222, 126, 222, 126, 0, 1023, 0, 0, 0, 1u << 1 },
+				/* New York Minute's timer: 8x16 pieces from 195 to 227, rows 0-3 */
+				{ 195, 0, 227, 3, 0, 1023, 0, 0, 0, 1u << 8 },
 			},
 			.moves = {
 				/* the left group (health, hourglass, painkillers) twice as big, its left edge where the
