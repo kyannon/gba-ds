@@ -138,5 +138,6 @@ ROUNDS = {
 	],
 	"duel-masters-shadow-of-the-code": [
 		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
+		("2026-12-09", "side build 2 (87e17217)", 1),  # the last shield gave the logo; the evolve choice reported, not reproduced
 	],
 }
