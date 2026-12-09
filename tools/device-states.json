@@ -2145,7 +2145,8 @@
     "1": ["eu-title.ss", "The title (after Ubi Soft's logo): the same logo as the USA's, idle (SFA-1, SFA-7)"],
     "2": ["eu-locator.ss", "The opponent map, then the VS screen (Ryu against Gen): the logo; then the fight with the HUD and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
     "3": ["eu-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between (SFA-3, SFA-7)"],
-    "4": ["eu-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
+    "4": ["eu-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"],
+    "5": ["eu-report-sprites.ss", "Your bug report's moment (Ryu against Sakura): fight a while, crouching and sweeping near the bottom: nothing of the fighters (shadows, dust, sparks, limbs) ever on the other screen, only the HUD (SFA-3)"]
    },
    "Street Fighter Zero 3 Upper (Japan)": {
     "1": ["jp-title.ss", "The title: STREET FIGHTER ZERO 3 on the other screen, idle, ERO's letters yellow in their black boxes (SFA-1, SFA-7)"],
