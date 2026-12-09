@@ -10,6 +10,9 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"slime-morimori-dragon-quest": [
+		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
+	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
 		("2026-12-05", "side build 2", 1),  # Select course taken for the HUD (00242f6a)
