@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 464 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 467 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2466,6 +2466,24 @@ game (
 	region "USA / Europe"
 	serial "ASEE"
 	rom ( name "Spider-Man - Mysterio's Menace (USA, Europe).gba" size 8388608 crc 6E135B4D md5 FBDA16CBC7E3F81AA5B90DA955D3E114 sha1 EF80933054D6BE9532D5D35BEE6F715438301755 serial "ASEE" )
+)
+game (
+	name "Street Fighter Alpha 3 (Europe)"
+	region "Europe"
+	serial "AZUP"
+	rom ( name "Street Fighter Alpha 3 (Europe).gba" size 8388608 crc 93C5CF69 md5 901D68257B8BEDA85240D55725529FE2 sha1 335C216BEC0FF27BCCDADB4E97C623485EA5902A serial "AZUP" )
+)
+game (
+	name "Street Fighter Alpha 3 (USA)"
+	region "USA"
+	serial "AZUE"
+	rom ( name "Street Fighter Alpha 3 (USA).gba" size 8388608 crc 80B707C2 md5 91D5986BCB918E636F17E99EB73B923B sha1 7FD4258BCD2BF639E1EC98B7A7EC7218FCF5859E serial "AZUE" )
+)
+game (
+	name "Street Fighter Zero 3 Upper (Japan)"
+	region "Japan"
+	serial "AZUJ"
+	rom ( name "Street Fighter Zero 3 Upper (Japan).gba" size 8388608 crc 8D5D0EAB md5 929F06F714454B66CEC42585462DB598 sha1 5E8233351ED25A6879F5FF7596B29B45DCA24C12 serial "AZUJ" )
 )
 game (
 	name "Summon Night - Craft Sword Monogatari (Japan)"

@@ -92,6 +92,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
 | Sonic Pinball Party | `A3VE` `A3VP` | the table twice as tall over both screens, live (work in progress) | |
 | Spider-Man: Mysterio's Menace (Spider-Man: Mysterio no Kyoui in Japan) | `ASEE` (USA and Europe) `ASEJ` | the Select menu: the objective, password, suits, upgrades and web containers | |
+| Street Fighter Alpha 3 | `AZUE` `AZUP` `AZUJ` (Japan: Street Fighter Zero 3 Upper) | in a fight: the health bars, timer and -ism gauges, over the VS screen from before it | |
 | Summon Night: Swordcraft Story (Craft Sword Monogatari in Japan) | `AB4E` `AB4J` (no European release) | the Status screen, with where you are | |
 | Summon Night: Swordcraft Story 2 (Craft Sword Monogatari 2 in Japan) | `BSKE` `BSKJ` (no European release) | the Status screen | |
 | Super Mario Advance (Super Mario USA + Mario Brothers in Japan) | `AMAE` (USA and Europe) `AMAJ` | in levels: the status bar, and the course board with the Ace Coin percentage kept up to date | SNES color restoration v1.2 (USA, Japan; with or without its two optional patches), voice removal (USA and Europe) |
@@ -1017,6 +1018,16 @@ The USA and European release (one cartridge) and the Japanese one (Spider-Man: M
 - The game's own **pause menu** (START) and **Select menu** (SELECT) stay on the game screen; the second screen keeps its picture meanwhile.
 - At the title, through the intro and the screens between levels (story pictures, the city map with the next mission), and on the continue screen after you quit a level, the second screen shows the logo.
 - Every level has been tried (in the Japanese release, the first only); the boss fights haven't been yet.
+
+## Street Fighter Alpha 3
+
+The USA and European releases, and the Japanese one (Street Fighter Zero 3 Upper).
+
+- **In a fight** (Arcade, Training), the HUD moves to the second screen: both health bars and guard meters, the portraits and names, the timer, the score and the rounds won at the top, and both -ism gauges at the bottom, each where the game puts it. The stage on the game screen is clear of them.
+- Behind them, the VS screen the game shows before the fight, kept for the fight: the two fighters' portraits, the bar and the VS emblem. Until there's been one (a state loaded in the middle of a fight), the logo between them on black.
+- ROUND, FIGHT, the hit counter, KNOCKOUT, PERFECT, the round's bonus tally and the pause box stay on the game screen. Paused, the HUD stays on the second screen as it was.
+- Everywhere else (the title, the menus, the player and -ism select, Arcade's profile and map, the VS screen, the win and lose quotes, the continue count, the demo fights) the second screen shows the logo: the title's lettering.
+- Known: loading a state saved while the game is paused shows the logo until you unpause. VS Mode, Dramatic Battle, Survival, World Tour and the endings haven't been tried yet.
 
 ## Summon Night: Swordcraft Story
 
