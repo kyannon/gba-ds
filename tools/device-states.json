@@ -2136,7 +2136,7 @@
     "3": ["paused-map.ss", "SLM-5: the pause menu open on its map: the other screen shows the centre page alone. Press L: the map alone."],
     "4": ["paused-letters.ss", "SLM-5: the pause menu open on its letters page: the other screen turns between the centre page and the map, as when walking."],
     "5": ["paused-whole-map.ss", "SLM-5: the map showing the whole area (after SELECT): the other screen shows the centre page alone."],
-    "6": ["owner-other-room.ss", "SLM-2, SLM-6 (your report of Dec 8): the room where the logo had stuck. Within a second, the centre page (9G, 4/12), then the map. Walk UP through the door: the pages stay while the screen changes, then the new room's map. Walk back DOWN: the same. START: the map within about half a second; R: the centre page as quickly."],
+    "6": ["owner-other-room.ss", "SLM-6, SLM-10: your room. With the contextual toggle on and Auto-rotate off, press HOME + A for the map, then walk UP through the door and back DOWN: the map stays up the whole time (the last room's until the new room's is taken), never the centre page. START, then START again: the map comes back after the pause. Toggle off: the pages turn every five seconds and stay through the door."],
     "7": ["opening-talk.ss", "SLM-4: a talk in Boingburg as play starts (before the pause menu): the logo at half strength. After slot 1 (pages up), load this: the pages stay and keep turning."],
     "8": ["tutorial.ss", "SLM-4: the stretch tutorial (before the pause menu): the logo. Wrong: any page."],
     "9": ["title.ss", "SLM-1, SLM-7: the title: the logo (スライムもりもり over the DRAGON QUEST emblem, the subtitle, the ®; no PUSH START BUTTON). After slot 1, load this: the logo, the pages gone."]
