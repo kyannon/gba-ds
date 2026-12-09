@@ -3456,6 +3456,7 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
  *                switches to it)
  *   0x0810BA8C   the overworld    0x08105FDC   a conversation scene
  *   0x080F1F14   the title and its menus
+ *   0x08109308   the mall (another of the overworld's areas)    0x080F4F18   the coin toss
  * Within the menus the screen is told by BG0CNT to BG2CNT, masked to their
  * screen and character bases (BG3CNT differs between a booster pack's list and
  * Deck Management's):
@@ -3469,7 +3470,10 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define DMS_MODE 0x0200FAF4
 #define DMS_MODE_DUEL 0x080EDE6Cu
 #define DMS_MODE_MENU 0x0810468Cu
-enum { DMS_NONE, DMS_DUEL, DMS_VIEW, DMS_LIST };
+/* whose turn it is in a duel: 0 the player's, 1 the opponent's (the cheat
+ * list's "Your Turn" writes 0 here; read in both releases) */
+#define DMS_TURN 0x03001660
+enum { DMS_NONE, DMS_DUEL, DMS_VIEW, DMS_LIST, DMS_THEIRS };
 static const Probe dmsView[8] = {
 	/* the black panels, where no sprite of the page's text goes: the name
 	 * box, the description box under its text, the stats box and the
@@ -3483,12 +3487,18 @@ static bool dms_bg(uint16_t v, uint16_t want) {
 }
 static int dms_screen(Emu* e) {
 	uint32_t mode = emu_read32(e, DMS_MODE);
-	uint16_t b0 = emu_io16(e, 0x08), b1 = emu_io16(e, 0x0A), b2 = emu_io16(e, 0x0C);
+	uint16_t b0 = emu_io16(e, 0x08), b1 = emu_io16(e, 0x0A), b2 = emu_io16(e, 0x0C), dc = emu_io16(e, 0x00);
 	/* Card Details, opened from a duel or a list (the duel's mode gives way
 	 * to the menus' while it's up) */
 	if (dms_bg(b0, 0x1F04) && dms_bg(b1, 0x1E05) && dms_bg(b2, 0x1D02)) return DMS_VIEW;
-	if (mode == DMS_MODE_DUEL) return DMS_DUEL;
-	if (mode == DMS_MODE_MENU && dms_bg(b0, 0x1F01) && dms_bg(b1, 0x1E02) && dms_bg(b2, 0x1D03)) return DMS_LIST;
+	/* the opponent's turn: nothing of the player's to show (DMS-4; found
+	 * on the device, Dec 8, 2026) */
+	if (mode == DMS_MODE_DUEL) return emu_read8(e, DMS_TURN) ? DMS_THEIRS : DMS_DUEL;
+	/* a card list: its BG bases, in tile mode 0 with BG3 off; the scene
+	 * after a duel's prize pack keeps the list's BG bases but draws its
+	 * portraits in bitmap mode 4 with BG3 on (DISPCNT 0x1F44 against the
+	 * lists' 0x1740; found on the device, Dec 8, 2026) */
+	if (mode == DMS_MODE_MENU && (dc & 0x0807) == 0 && dms_bg(b0, 0x1F01) && dms_bg(b1, 0x1E02) && dms_bg(b2, 0x1D03)) return DMS_LIST;
 	return DMS_NONE;
 }
 static bool dms_view(Emu* s) {
@@ -3504,7 +3514,7 @@ static uint32_t dms_virt(Emu* e, uint32_t addr) {
 	/* a card may be under the cursor: a duel and the card lists; the page
 	 * itself open in the game isn't taken again (DMS-3) */
 	if (addr == DMS_V_LIVE) return sc == DMS_DUEL || sc == DMS_LIST;
-	if (addr == DMS_V_IDLE) return sc == DMS_NONE;
+	if (addr == DMS_V_IDLE) return sc == DMS_NONE || sc == DMS_THEIRS;
 	if (addr == DMS_V_ROOM) {
 		uint32_t k = (uint32_t) sc << 28, h = 2166136261u;
 		if (sc == DMS_DUEL) {

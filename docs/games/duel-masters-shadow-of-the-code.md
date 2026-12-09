@@ -7,7 +7,7 @@
 | Toggle | `none`: one picture for each moment (Card Details of one card, or the logo), nothing to turn |
 | Profile | `src/profiles.c`: the `BDUE` entry (`dms_compose`, `dms_virt`), with `BDUP` in its codes |
 | Tests | `tests/regress/duel-masters-shadow-of-the-code.json` (`tools/regress.py duel-masters-shadow-of-the-code`) |
-| Status | side build for testing (USA and Europe); Europe's duels and lists checked in English and Spanish |
+| Status | side build for testing (USA and Europe); Europe's duels and lists checked in English and Spanish; build 2 after the owner's first device round (Dec 8, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duel-masters-shadow-of-the-code`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -28,11 +28,11 @@ Not done, as in Kaijudo Showdown: the overworld, its town map and START's menu (
 
 **DMS-1. Card Details in a duel.** In a duel, while the player's cursor is on a card (a card in their hand or mana zone, the card being summoned or cast on the Summon/Cast screen), the second screen shows that card's Card Details, the whole screen at the game screen's size, as the game draws it: the card's picture, its type, name and race, its description, power, cost, civilization and rarity; without the "◁ L", "R ▷" and "B Back" prompts. It's opened on the hidden copy (SELECT), taken as soon as the cursor has stopped on another card, and again about once a second while it stays.
 
-**DMS-2. Card lists.** In a card list (a new booster pack's list, Deck Management's list of a deck's cards), the second screen shows the Card Details of the card under the cursor (SELECT on the hidden copy), the same way.
+**DMS-2. Card lists.** In a card list (a new booster pack's list, the prize pack's after a duel, Deck Management's list of a deck's cards), the second screen shows the Card Details of the card under the cursor (SELECT on the hidden copy), the same way. Leaving the list (B) for the conversation that follows a prize pack, or anything else that isn't a list, gives the logo (DMS-4). (Found on the device, Dec 8, 2026: after a duel's prize pack, B led to the conversation and the card stayed, because that scene keeps the list's backgrounds; it draws its portraits in another screen mode, which now tells them apart.)
 
-**DMS-3. The last card stays.** In a duel or a card list, where SELECT opens nothing (the opponent's turn, a hint box or the opponent's explanation over the duel, the field's scene as a creature is summoned or attacks), or the game has Card Details open itself (the second screen already shows that card), the last Card Details stays; before the first, the logo.
+**DMS-3. The last card stays.** On the player's turn in a duel, or in a card list, where SELECT opens nothing (a hint box over the duel, the field's scene as a creature is summoned or attacks), or the game has Card Details open itself (the second screen already shows that card), the last Card Details stays; before the first, the logo. A state GBA DS saved while the game's own Card Details was open on the logo loads on the logo, not with the card from before the load (GEN-7). (Found on the device, Dec 8, 2026: the test state for the game's own page, slot 5, has no GBA DS picture in it, so it kept slot 4's card as such states do; slot 5 is now a state GBA DS saved there.)
 
-**DMS-4. Logo elsewhere.** Out of the duels and the card lists (the title and its menus, the name, difficulty, deck and civilization choices, conversations and cutscenes, the town map, the overworld, START's menu and its pages, Deck Management's choice of deck, the Two Player menu), the second screen shows the logo, idle, and the last Card Details is forgotten.
+**DMS-4. Logo elsewhere.** On the opponent's turn in a duel (from the moment it starts until the player's next turn; the card comes back once the player's cursor is on one again), and out of the duels and the card lists (the coin toss, the title and its menus, the name, difficulty, deck and civilization choices, conversations and cutscenes, the town map, the overworld, START's menu and its pages, Deck Management's choice of deck, the Two Player menu), the second screen shows the logo, idle, and the last Card Details is forgotten.
 
 **DMS-5. Logo.** The logo is the title screen's DUEL MASTERS lettering with its SHADOW OF THE CODE™ line (the title's BG0 and its subtitle's sprites, palette 15), without the character, the flying cards, the light rays, Europe's language flags and its PRESS START.
 
@@ -46,7 +46,10 @@ The same in both releases (measured in each; `tools/romxref.py` maps the cursor 
 
 - `0x0200FAF4`: the running mode's entry, the game's own: `0x080EDE6C` in a duel (every phase, both players' turns, the tutorial's hint boxes), `0x0810468C` in the menus (START's menu and its pages, Deck Management, a booster pack's list, Card Details wherever it's opened: SELECT in a duel switches to it), `0x0810BA8C` the overworld, `0x08105FDC` a conversation scene, `0x080F1F14` the title and its menus (read every 75 frames through 150 steps of the tutorial duel's mana step, and in its summon, field, hint and opponent's-turn states: always the duel's).
 - `0x03004768`: the hand's cursor, the slot counted from 1.
-- `0x03001609` / `0x03001635`: the player's / the opponent's shields (from the cheat file; not used).
+- `0x03001660`: whose turn it is in a duel, 0 the player's, 1 the opponent's (the cheat file's "Your Turn" writes 0; read in the tutorial's and a story duel's states, both turns).
+- Other values of `0x0200FAF4`: `0x080F4F18` the coin toss before a duel, `0x08109308` the mall (the overworld's areas have their own); none is a duel's or the menus', so the logo.
+- DISPCNT: `0x1740` in the card lists (tile mode 0, BG3 off), `0x1F44` in the conversation after a prize pack (bitmap mode 4 for its portraits, BG3 on), `0x1F40` on Card Details. The list is told by mode 0 with BG3 off (bits 0-2 and 11).
+- `0x03001609` / `0x03001635`: the player's / the opponent's shields (from the cheat file; GBA DS doesn't read them: nothing on the second screen depends on them).
 - BG0CNT to BG2CNT, screen and character bases: Card Details `0x1F04 0x1E05 0x1D02` (BG3CNT `0x1C07`; DISPCNT `0x1F40`), a card list `0x1F01 0x1E02 0x1D03` (BG3CNT `0x1983` in a booster pack's list, `0x1C03` in Deck Management's), a duel `0x1F82 0x1E83 0x1D82 0x1C83`.
 
 ## Facts about the game
@@ -61,7 +64,7 @@ The same in both releases (measured in each; `tools/romxref.py` maps the cursor 
 
 ## Known issues
 
-- Only the tutorial's duel was played to write these rules (the story's duels use the same screens); the Duel Room (locked until later in the story) and the story's duels weren't reached.
+- The story's duels were tried from the owner's states (the player's Summon/Cast and the opponent's turn); the Duel Room hasn't been reached.
 - A card that changes under a cursor that hasn't moved shows at the next refresh, about a second later.
 - The field's scene (the creatures as figures, while choosing an attacker or a target) wasn't reached with the player's cursor in it; there, the card shows only if SELECT opens it, otherwise the last stays (DMS-3).
 - Link battles and trading haven't been tried (they need a second GBA).
@@ -69,19 +72,19 @@ The same in both releases (measured in each; `tools/romxref.py` maps the cursor 
 ## Not covered yet
 
 - Europe in French, German and Italian: no states (English and Spanish have them).
-- A duel's end (the winner's line, the prize) and a story duel: not reached yet; they're expected to fall under DMS-4 (the mode leaves the duel's).
+- A duel's last moments (the winning attack, the winner's line): no state; the prize pack after it and the conversation that follows have cases.
 - The minigames, Code Notes, House Rules and picture gallery under Cool Stuff: not opened; they're in the menus' mode, not a card list, so the logo (DMS-4).
 
 ## For the merge
 
 Changelog line (New games):
 
-- Duel Masters: Shadow of the Code (USA, Europe): the Card Details of the card under your cursor on the second screen, in a duel and in the card lists, as in Kaijudo Showdown; the logo elsewhere.
+- Duel Masters: Shadow of the Code (USA, Europe): the Card Details of the card under your cursor on the second screen, in a duel and in the card lists, as in Kaijudo Showdown; the logo on the opponent's turn and elsewhere.
 
 Wiki section (`wiki/Supported-games.md`):
 
 ### Duel Masters: Shadow of the Code
 
-In a duel, the second screen shows the Card Details of the card your cursor is on (its picture, description, power, cost, civilization and rarity), the game's own page, without its button prompts; it follows the cursor within a moment. The card lists (a new booster pack, Deck Management) do the same. Where there's no card to show (the opponent's turn, the tutorial's hints), the last card stays; everywhere else (the overworld, menus, conversations), the logo.
+In a duel, the second screen shows the Card Details of the card your cursor is on (its picture, description, power, cost, civilization and rarity), the game's own page, without its button prompts; it follows the cursor within a moment. The card lists (a new booster pack, Deck Management) do the same. Where there's no card to show on your turn (the tutorial's hints, the field's scene), the last card stays; on the opponent's turn and everywhere else (the overworld, menus, conversations), the logo.
 
 Known issues: link play hasn't been tried; only the tutorial's duel was played for the tests (the story's duels use the same screens).

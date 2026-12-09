@@ -637,12 +637,12 @@
    "Duel Masters - Shadow of the Code (USA)": {
     "1": ["us-title.ss", "Title screen: the logo alone (DUEL MASTERS with SHADOW OF THE CODE), dimmed on grey (DMS-4, DMS-5)"],
     "2": ["us-hand-rothus.ss", "Tutorial duel, cursor on Rothus, the Traveler: its Card Details, no 'L'/'R' arrows at the top, no 'B Back' (DMS-1); press LEFT: Stonesaur's within a second"],
-    "3": ["us-hand-gatling.ss", "Same duel, cursor on Gatling Skyterror: its Card Details (DMS-1)"],
+    "3": ["us-duel-summon-flame.ss", "Story duel, your Summon/Cast on Phantom Dragon's Flame: its Card Details (DMS-1); play on into the opponent's turn: the logo (DMS-4)"],
     "4": ["us-summon-gatling.ss", "Summon/Cast screen paying for Gatling Skyterror: its Card Details (DMS-1)"],
-    "5": ["us-game-card-details.ss", "The game's own Card Details open: the second screen is NOT the page (logo, as loaded here); press B, then SELECT again: the card comes back on the second screen and stays (DMS-3)"],
-    "6": ["us-booster.ss", "New booster pack list, cursor on Aqua Deformer: its Card Details; move down the list and it follows (DMS-2)"],
+    "5": ["us-game-card-details-gbads.ss", "The game's own Card Details open (a state GBA DS saved on the logo): loaded after slot 4, the logo, not slot 4's card (DMS-3, GEN-7); press B, then SELECT on a card: the card comes back and stays"],
+    "6": ["us-prize-pack.ss", "Prize booster pack after a duel, on Blaze Cannon: its Card Details (DMS-2); press B: the conversation, the logo (DMS-4)"],
     "7": ["us-decklist.ss", "Deck Management's list on Emerald Grass: its Card Details (DMS-2); press B: the logo (DMS-4)"],
-    "8": ["us-opponent-turn.ss", "Opponent's turn with its explanation: the logo (no card yet; nothing to open, DMS-3); keep pressing A into your turn: your card appears"],
+    "8": ["us-duel-opponent-turn.ss", "Story duel, the opponent's turn: the logo, also when you load it after a slot with a card (DMS-4)"],
     "9": ["us-overworld.ss", "Arena lobby: the logo (DMS-4); press START for the menu: still the logo"]
    },
    "Duel Masters - Shadow of the Code (Europe) (En,Fr,De,Es,It)": {

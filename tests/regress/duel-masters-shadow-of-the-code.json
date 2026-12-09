@@ -223,19 +223,32 @@
    "id": "dms-us-opponent-turn",
    "rom": "BDUE",
    "state": "duel-masters-shadow-of-the-code/us-opponent-turn.ss",
-   "desc": "the opponent's turn with its explanation over the duel, loaded there: nothing to open, the logo (no card yet)",
+   "desc": "the tutorial's opponent's turn with its explanation, loaded there: the logo (DMS-4)",
    "rules": [
-    "DMS-3"
+    "DMS-4"
    ],
    "shots": {
     "start": 200
    },
    "checks": [
     {
-     "type": "no_log",
-     "rule": "DMS-3",
-     "what": "no capture succeeded",
-     "match": "map capture: ok"
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo on the opponent's turn"
     }
    ]
   },
@@ -699,6 +712,380 @@
    "shots": {
     "start": 90
    }
+  },
+  {
+   "id": "dms-us-duel-summon-flame",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-summon-flame.ss",
+   "desc": "a story duel (the owner's), the player's Summon/Cast on Phantom Dragon's Flame: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Phantom Dragon's Flame's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-opponent-turn",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-opponent-turn.ss",
+   "desc": "a story duel, the opponent's turn (the owner's report, Dec 8, 2026): the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo on the opponent's turn"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-turn-to-opponent",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-summon-flame.ss",
+   "desc": "Phantom Dragon's Flame's Card Details on the player's turn, then the opponent's turn: the card goes, the logo (the owner's report: a card stayed on the opponent's turn)",
+   "rules": [
+    "DMS-1",
+    "DMS-4"
+   ],
+   "input": [
+    [
+     260,
+     "LOAD:duel-masters-shadow-of-the-code/us-duel-opponent-turn.ss"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "theirs": 500
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "the card on the player's turn"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "theirs",
+     "what": "the logo once the opponent's turn has come"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-prize-pack",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-prize-pack.ss",
+   "desc": "the prize booster pack after a story duel, on Blaze Cannon: its Card Details",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "Blaze Cannon's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-prize-pack-leave",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-prize-pack.ss",
+   "desc": "Blaze Cannon's Card Details, then B on the prize pack: the conversation that follows (same backgrounds as the list, its portraits in bitmap mode) gives the logo (the owner's report, Dec 8, 2026)",
+   "rules": [
+    "DMS-2",
+    "DMS-4"
+   ],
+   "input": [
+    [
+     260,
+     "B"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "scene": 700
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "the card on the list"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "scene",
+     "what": "the logo in the conversation after B"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-own-details-saved-on-logo",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-summon-gatling.ss",
+   "desc": "Gatling's Card Details (slot 4), then a state GBA DS saved on the logo with the game's own Card Details open (slot 5): the logo, not Gatling (the owner's report, Dec 8, 2026)",
+   "rules": [
+    "DMS-3",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     260,
+     "LOAD:duel-masters-shadow-of-the-code/us-game-card-details-gbads.ss"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "loaded": 520
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Gatling's Card Details first"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-3",
+     "shot": "loaded",
+     "what": "the logo after the state saved on the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-coin-toss",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-coin-toss.ss",
+   "desc": "the coin toss before a story duel: the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-mall",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-mall.ss",
+   "desc": "the mall (an overworld area with its own mode value): the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
   }
  ]
 }
