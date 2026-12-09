@@ -1086,6 +1086,253 @@
      "what": "the logo"
     }
    ]
+  },
+  {
+   "id": "dms-us-duel-attacker-choice",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-attacker-choice.ss",
+   "desc": "a story duel, the battle zone's 'Choose a creature who will attack', the cursor on Armored Cannon Balbaro: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "the attacker's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-last-shield",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-last-shield-target.ss",
+   "desc": "the opponent's last shield: A on the opponent, A on the last shield to break it, then back to choosing an attacker: still a card, not the logo; the duel's music changes there (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "DMS-1",
+    "DMS-3"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     266,
+     "A"
+    ],
+    [
+     272,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 180,
+    "broken": 900
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-3",
+     "shot": "broken",
+     "what": "a card after the last shield broke, not the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-no-shields",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-no-shields.ss",
+   "desc": "the opponent with no shields left, choosing an attacker (the duel's other music): the attacker's Card Details",
+   "rules": [
+    "DMS-1",
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "a card with no shields left"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-evolve",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-evolve.ss",
+   "desc": "'Choose a creature to evolve', the cursor on Armored Cannon Balbaro: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "the creature's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-evolve-follow",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-evolve.ss",
+   "desc": "choosing a creature to evolve, the cursor moved down from Armored Cannon Balbaro to Rikabu's Screwdriver: the second screen follows within half a second (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "DMS-1",
+    "GEN-6"
+   ],
+   "input": [
+    [
+     260,
+     "DOWN"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "moved": 290
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "moved",
+     "what": "a card after the move"
+    },
+    {
+     "type": "differs",
+     "rule": "DMS-1",
+     "what": "another card's picture (Rikabu's, not Balbaro's)",
+     "a": {
+      "shot": "start",
+      "rect": [
+       48,
+       144,
+       304,
+       384
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       48,
+       144,
+       304,
+       384
+      ]
+     },
+     "frac": 0.3
+    }
+   ]
   }
  ]
 }
