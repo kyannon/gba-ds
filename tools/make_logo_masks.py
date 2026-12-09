@@ -834,6 +834,18 @@ def apl(a):
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
 
 
+def sfa3(a):
+    """Street Fighter Alpha 3 (USA, Europe) and Street Fighter Zero 3 Upper (Japan): the lettering, the
+    3 and its arrow over the title's plain yellow (its backdrop, 0xFFCE18). Inside the outline the
+    yellow is the logo's own: the LPHA / ERO letters are holes in their black boxes that show it, so
+    they're kept (filled holes), as in the series' own logo. PRESS START and the copyright lines
+    (rows 114 on) are left out, and so is the (R) beside the arrow's tail: its ring would keep a
+    disc of the yellow (the largest part alone)."""
+    bg = (a[..., 0] == 0xFF) & (a[..., 1] == 0xCE) & (a[..., 2] == 0x18)
+    bg[114:] = True
+    return largest(_from_edges(bg))
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -848,7 +860,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MGAE", mpt), ("MGAJ", mpt),
          ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
          ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
-         ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl))
+         ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
+         ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3))
 
 
 def runs(mask):

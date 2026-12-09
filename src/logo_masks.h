@@ -65,5 +65,8 @@ extern const LogoMask logoMaskBP8;
 extern const LogoMask logoMaskBOFD;
 extern const LogoMask logoMaskAH6;
 extern const LogoMask logoMaskAPL;
+/* Street Fighter Alpha 3 (USA, Europe) and Street Fighter Zero 3 Upper (Japan): the title's lettering
+ * with the yellow it shows through its letters, cut from the title picture */
+extern const LogoMask logoMaskSFA3E, logoMaskSFA3P, logoMaskSFA3J;
 
 #endif
