@@ -13777,6 +13777,32 @@ static void mdg_jpn(MapProfile* p) {
 	mdg_shift(p, MDG_SHIFT_J);
 }
 
+/* ------------------------------------------------------ Street Fighter Alpha 3
+ *
+ * A fight's HUD is BG0 (priority 1, its map at screen base 5 or 6: the game takes either, fight by
+ * fight) in rows 0-31 (the health bars' frames, GUARD, the names) and 128-159 (the -ism gauges'
+ * frames and labels), with sprites of tiles 0-95 over it (the bars' fills, the timer, the portraits,
+ * score, round wins, the gauges' fills and MAX / GO! / CHARGE / FULL). The fighters use tiles from
+ * 192, their shadows 96 and 100. Paused, BG0 shows the pause box from the next screen base at
+ * priority 0, the HUD's map left as it was. The win quote's BG0 is at base 8, the VS screen's at 6
+ * with priority 3. docs/games/street-fighter-alpha-3.md */
+/* bit 0x20 (the byte 0x20) from the fight's first frame (as it fades in) until the win quote is over; 0 on every other
+ * screen, the demo fights before the title included (theirs have no HUD) (SFA-2, SFA-3). The same
+ * address in every release (SFA-7). */
+#define SFA3_FIGHT 0x02000199
+/* Europe (AZUP): Ubi Soft's logo before the title, so the title comes later (SFA-1, SFA-7) */
+static void sfa3_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1440 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSFA3P;
+}
+/* Japan (AZUJ), Street Fighter Zero 3 Upper: its own lettering, its title a little sooner (SFA-1, SFA-7) */
+static void sfa3_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSFA3J;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -17807,6 +17833,47 @@ static const MapProfile profiles[] = {
 		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
 		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86 },
 	},
+	{
+		/* Street Fighter Alpha 3 (USA; Europe and Japan's Street Fighter Zero 3 Upper: variants,
+		 * their own titles). Logo-only but for fights, where the HUD moves to the second screen with
+		 * the VS screen's two portraits between its blocks (docs/games/street-fighter-alpha-3.md) */
+		.codes = { "AZUE" },
+		.title = "Street Fighter Alpha 3",
+		.logoOnly = true,
+		.hud = {
+			/* a fight's HUD drawn: the fight going on, mode 0 with BG0 on, and BG0 at priority 1 on
+			 * screen base 5 or 6 (not the win quote's 8) (SFA-3); the demo fights before the title
+			 * aren't fights here and draw no HUD (SFA-2) */
+			.on = { { SFA3_FIGHT, 0x20, 0x20, 1 }, { 0x04000000, 0x0107, 0x0100, 2 },
+			        { 0x04000008, 0x0003, 0x0001, 2 }, { 0x04000008, 0x1F00, 0x0500, 2, true, 0x0600, true } },
+			/* paused: BG0 on the pause box (priority 0, base 6 or 7), the HUD's map as it was: the
+			 * last HUD picture stays (SFA-5) */
+			.keep = { { SFA3_FIGHT, 0x20, 0x20, 1 }, { 0x04000000, 0x0107, 0x0100, 2 },
+			          { 0x04000008, 0x0003, 0x0000, 2 }, { 0x04000008, 0x1F00, 0x0600, 2, true, 0x0700, true } },
+			.bgMask = 0x1,
+			/* the HUD's sprites in its rows; ROUND, FIGHT, the hit counter, KNOCKOUT and the round's
+			 * bonus tally are in the middle and stay on the game screen (SFA-4) */
+			.objs = { { -64, -64, 255, 31, 0, 95, -1 }, { -64, 128, 255, 255, 0, 95, -1 } },
+			/* BG0's middle rows stay on the game screen too (SFA-4) */
+			.moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } },
+			/* between the blocks: the VS card (SFA-6), else the logo at full strength, 7/8 of its
+			 * size so it sits in rows 35-126 between them (SFA-3, GEN-1) */
+			.logoBelow = true,
+			.logoTop = 1,
+			.logoScale = { 7, 8 },
+			.logoScaleHud = true,
+			/* the VS screen once its VERSUS bar and VS emblem are in place (BG0 at screen base 6 with
+			 * priority 3 there, 0xC64B): its
+			 * rows 6-101 (the two portraits and VS) into rows 32-127, kept till the next (SFA-6) */
+			.held = { .when = { { 0x04000008, 0x1F03, 0x0603, 2 } },
+			          .probes = { { 120, 44, 0x212194 }, { 120, 94, 0x212194 }, { 128, 76, 0x21FFFF },
+			                      { 136, 70, 0xFF6B00 }, { 100, 86, 0xFF6B00 }, { 136, 86, 0xFF6B00 } },
+			          .tol = 8, .y0 = 6, .y1 = 101, .at = 32 },
+		},
+		/* the title's lettering, cut from the whole title picture with the yellow it shows through
+		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed (SFA-1) */
+		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -18739,6 +18806,10 @@ static const Variant variants[] = {
 	{ "BGZH", "BGZE", 0, mdg_eu },
 	{ "BGZS", "BGZE", 0, mdg_eu },
 	{ "BGZJ", "BGZE", 0, mdg_jpn },
+	/* Street Fighter Alpha 3: Europe and Japan (Street Fighter Zero 3 Upper), the same HUD and VS
+	 * screen, their own titles (SFA-7) */
+	{ "AZUP", "AZUE", 0, sfa3_eur },
+	{ "AZUJ", "AZUE", 0, sfa3_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

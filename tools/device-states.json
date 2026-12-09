@@ -2128,6 +2128,31 @@
    "Mawaru - Made in Wario (Japan)": {
     "1": ["jp-menu.ss", "WWT-4: Japan, the main menu: as the USA's slot 1."]
    }
+  },
+  "street-fighter-alpha-3": {
+   "Street Fighter Alpha 3 (USA)": {
+    "1": ["us-title.ss", "The title: STREET FIGHTER ALPHA 3 on the other screen, at half strength on dark grey, its board white and LPHA's letters yellow in their black boxes; no (R), PRESS START or copyright lines (SFA-1, SFA-2)"],
+    "2": ["us-locator.ss", "Arcade's opponent map: the logo, idle. Wait: the VS screen (Ryu against Dan), still the logo; then the fight: the HUD on the other screen with the VS card (both portraits, VERSUS and the VS emblem) between its blocks, the stage clear (SFA-3, SFA-6)"],
+    "3": ["us-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between them (no VS card in a state loaded mid-fight); 2 HIT stays on the game screen (SFA-3, SFA-4)"],
+    "4": ["us-fight-start.ss", "Round 1 starting: ROUND, the dare line and FIGHT on the game screen, the HUD already on the other screen (SFA-3, SFA-4)"],
+    "5": ["us-ko.ss", "A knockout: KNOCKOUT and the bonus tally (VITAL, TIME VITAL, SCORE) on the game screen, Dan's emptied bar on the other screen (SFA-3, SFA-4)"],
+    "6": ["us-fight.ss", "Same fight: press START when Ryu is standing still: the pause box on the game screen, the HUD as it was on the other screen; START again: the fight goes on (SFA-5)"],
+    "7": ["us-pause.ss", "Saved while paused: expect the logo, idle, until you unpause (known issue); START: the HUD on the other screen (SFA-5)"],
+    "8": ["us-training.ss", "Training mode (the timer shows the infinity sign): the HUD on the other screen, the logo between (SFA-3)"],
+    "9": ["us-demo.ss", "A demo fight after the title (no HUD): the logo, idle, the whole time (SFA-2)"]
+   },
+   "Street Fighter Alpha 3 (Europe)": {
+    "1": ["eu-title.ss", "The title (after Ubi Soft's logo): the same logo as the USA's, idle (SFA-1, SFA-7)"],
+    "2": ["eu-locator.ss", "The opponent map, then the VS screen (Ryu against Gen): the logo; then the fight with the HUD and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "3": ["eu-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between (SFA-3, SFA-7)"],
+    "4": ["eu-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
+   },
+   "Street Fighter Zero 3 Upper (Japan)": {
+    "1": ["jp-title.ss", "The title: STREET FIGHTER ZERO 3 on the other screen, idle, ERO's letters yellow in their black boxes (SFA-1, SFA-7)"],
+    "2": ["jp-locator.ss", "The opponent map, then the VS screen (Ryu against Nash): the logo; then the fight with the HUD (Z-ISM gauges) and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "3": ["jp-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between. START when Ryu is standing still: the pause box on the game screen, the HUD kept on the other (SFA-3, SFA-5, SFA-7)"],
+    "4": ["jp-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
+   }
   }
  }
 }
