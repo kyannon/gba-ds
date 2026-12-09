@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BMGE` entry (logo-only, with a HUD split), which also handles `BMGP` and `BMGU`; `BMGF`, `BMGD`, `BMGI` and `BMGS` are variants of it with nothing changed, `BMGJ` one with its own title (`mga_jpn`) |
 | Tests | `tests/regress/mario-golf-advance.json` (`tools/regress.py mario-golf-advance`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | in testing (on the branch `game/mario-golf-advance`) |
+| Status | supported since v1.9 (merged Dec 7, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mario-golf-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

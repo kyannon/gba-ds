@@ -2040,6 +2040,120 @@
     "4": ["jp-pause.ss", "Loaded on the pause leaf (Japanese, its own logo マダガスカル): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
     "5": ["jp-level-select.ss", "The level list (Japanese, its own logo マダガスカル): the logo, idle (MDG-5, MDG-6)"]
    }
+  },
+  "hardcore-pinball": {
+   "Hardcore Pinball (USA, Europe)": {
+    "1": ["us-station-bot.ss", "HP-2, HP-7: Station, the ball low: the two screens one tall table, live, scrolling smoothly with the ball as you play; the score and the game's words only on the top screen. Press START: HP-6, the table stays on both screens with CONTINUE / QUIT on the top one."],
+    "2": ["us-station-top.ss", "HP-2: Station, the ball high on the table: the top of the table on the top screen, no jump as it comes down."],
+    "3": ["us-robomech.ss", "HP-2: Robomech: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "4": ["us-table-select.ss", "HP-1, HP-3: table select: the game on the top screen, the logo (the intro's Hardcore Pinball lettering) on the other."]
+   }
+  },
+  "ottifanten-pinball": {
+   "Ottifanten Pinball (Germany)": {
+    "1": ["de-stadt-bot.ss", "OP-2, OP-7: Stadt: the two screens one tall table, live, scrolling smoothly with the ball as you play; balls left and score at the top of the top screen. START: OP-6, the table on both screens, PAUSE / Weiter / Beenden on the top one."],
+    "2": ["de-stadt-top.ss", "OP-2: Stadt, the ball high: the top of the table on the top screen."],
+    "3": ["de-kueste-bot.ss", "OP-2: Küste: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "4": ["de-kueste-tilt.ss", "OP-8: Küste, !TILT!: the table stays on both screens, the words on the top screen only."],
+    "5": ["de-title.ss", "OP-1, OP-3: the title: the logo (the title's Ottifanten Pinball lettering)."]
+   }
+  },
+  "pac-man-pinball-advance": {
+   "Pac-Man Pinball Advance (USA)": {
+    "1": ["us-pac-village-play.ss", "PMPA-2, PMPA-3: Pac Village: the two screens one tall table, live, scrolling smoothly with the ball as you play; lives and score at the top of the top screen, the marquee at the bottom of the bottom one. START: PMPA-4, the table stays, the Pause Menu on the top screen."],
+    "2": ["us-haunted-board-play.ss", "PMPA-2, PMPA-3: Haunted Board: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "3": ["us-title.ss", "PMPA-1: the title: the logo (the emblem, no PRESS START). Expect: the game-over menu shows the logo (known)."]
+   },
+   "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-pac-village-play.ss", "PMPA-2, PMPA-3: Europe, Pac Village: as the USA's slot 1."]
+   }
+  },
+  "pinball-challenge-deluxe": {
+   "Pinball Challenge Deluxe (Europe)": {
+    "1": ["eu-ignition-ready.ss", "PCD-2, PCD-3: Ignition before launch: the table down to its flippers over both screens, the score bar at the top of the top screen; launch and play: live, panning sideways with the ball. PCD-7: the bar's words never at the seam."],
+    "2": ["eu-ignition-play.ss", "PCD-2, PCD-3: Ignition in play: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "3": ["eu-steel-wheel.ss", "PCD-2: Steel Wheel: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "4": ["eu-party-land.ss", "PCD-2: Party Land: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "5": ["eu-title.ss", "PCD-1, PCD-4: the title: the logo (the banner artwork)."]
+   }
+  },
+  "the-pinball-of-the-dead": {
+   "Pinball of the Dead, The (USA)": {
+    "1": ["us-wondering-play.ss", "POTD-2, POTD-3: Wondering: the two screens one tall table, live, scrolling smoothly with the ball as you play; score at the top of the top screen, balls left at the bottom of the bottom one. START: POTD-4, the table stays on both screens, the pause box on the top one. Expect: a state loaded while paused shows the logo until play goes on (known)."],
+    "2": ["us-wondering-ready.ss", "POTD-4: aiming the SHOOT!! skill shot: the table on both screens, the alley and crosshair on the top one."],
+    "3": ["us-movement-play.ss", "POTD-2: Movement: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "4": ["us-speculation-play.ss", "POTD-2: Speculation: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "5": ["us-ball-saved.ss", "POTD-3: BALL SAVED: the banner whole on the top screen."],
+    "6": ["us-wondering-bonus.ss", "POTD-4: a ball's end, BONUS and the tally: the table stays on both screens."],
+    "7": ["us-movement-card.ss", "POTD-1: Movement's title card: the logo."],
+    "8": ["us-title.ss", "POTD-1: the title: the logo (the lettering with its splatters)."]
+   },
+   "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-wondering-play.ss", "POTD-2, POTD-3: Europe, Wondering: as the USA's slot 1."]
+   },
+   "Pinball of the Dead, The (Japan)": {
+    "1": ["jp-wondering-play.ss", "POTD-2, POTD-3: Japan, Wondering: as the USA's slot 1."]
+   }
+  },
+  "pinball-tycoon": {
+   "Pinball Tycoon (USA)": {
+    "1": ["us-gold-rush-bot.ss", "PT-2, PT-3: California Gold Rush, the ball low: the two screens one tall table, live, scrolling smoothly with the ball as you play; the LED bar at the bottom of the bottom screen, the top screen all table."],
+    "2": ["us-gold-rush-top.ss", "PT-2: California Gold Rush, the ball high: the top of the table on the top screen."],
+    "3": ["us-black-gold-bot.ss", "PT-2, PT-3: Black Gold: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "4": ["us-hollywood-mogul-bot.ss", "PT-2, PT-3: Hollywood Mogul: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "5": ["us-golden-chance-bot.ss", "PT-2, PT-3: Golden Chance: the two screens one tall table, live, scrolling smoothly with the ball as you play."],
+    "6": ["us-title.ss", "PT-1, PT-4: the title: the logo, the silver ball with its lettering and lightning, PRESS START painted over (no specks or black at its edge)."]
+   },
+   "Pinball Tycoon (Europe)": {
+    "1": ["eu-gold-rush-bot.ss", "PT-2, PT-3: Europe, California Gold Rush: as the USA's slot 1."]
+   }
+  },
+  "metroid-zero-mission": {
+   "Metroid - Zero Mission (USA, Australia)": {
+    "1": ["us-play.ss", "MZM-1, MZM-2: in play: the tidied map, dark top bar, the arrow pieces dark grey. MZM-7 (contextual toggle on): HOME + A or its button fades to black, then the Status; again: the map. START: MZM-6, the second screen shows the other page (the Status while the game shows the map; R: the map while it shows the Status)."],
+    "2": ["us-play-morph-ball.ss", "MZM-6, MZM-7: Morph Ball: the Status as in slot 1, still and tidied (no help text, no cursor)."],
+    "3": ["us-menu.ss", "MZM-5: the title or file menu: the logo."]
+   },
+   "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-play.ss", "MZM-1, MZM-6, MZM-7: Europe, in play: as the USA's slot 1."]
+   },
+   "Metroid - Zero Mission (Japan)": {
+    "1": ["jp-play.ss", "MZM-1, MZM-6, MZM-7: Japan, in play: as the USA's slot 1."]
+   }
+  },
+  "warioware-twisted": {
+   "WarioWare - Twisted! (USA, Australia)": {
+    "1": ["us-menu.ss", "WWT-2 to WWT-9: the main menu in Gyro mode: the tilting logo and the Touch! button. Tap Touch!: the wheel; drag round its inner white circle: the console follows your finger one for one, the game's wheel turns; lift: it stays; tap the pink circle: upright. WWT-7: no Sensitivity slider in the quick bar. WWT-11: no rumble unless set for this game."]
+   },
+   "Mawaru - Made in Wario (Japan)": {
+    "1": ["jp-menu.ss", "WWT-4: Japan, the main menu: as the USA's slot 1."]
+   }
+  },
+  "street-fighter-alpha-3": {
+   "Street Fighter Alpha 3 (USA)": {
+    "1": ["us-title.ss", "The title: STREET FIGHTER ALPHA 3 on the other screen, at half strength on dark grey, its board white and LPHA's letters yellow in their black boxes; no (R), PRESS START or copyright lines (SFA-1, SFA-2)"],
+    "2": ["us-locator.ss", "Arcade's opponent map: the logo, idle. Wait: the VS screen (Ryu against Dan), still the logo; then the fight: the HUD on the other screen with the VS card (both portraits, VERSUS and the VS emblem) between its blocks, the stage clear (SFA-3, SFA-6)"],
+    "3": ["us-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between them (no VS card in a state loaded mid-fight); 2 HIT stays on the game screen (SFA-3, SFA-4)"],
+    "4": ["us-fight-start.ss", "Round 1 starting: ROUND, the dare line and FIGHT on the game screen, the HUD already on the other screen (SFA-3, SFA-4)"],
+    "5": ["us-ko.ss", "A knockout: KNOCKOUT and the bonus tally (VITAL, TIME VITAL, SCORE) on the game screen, Dan's emptied bar on the other screen (SFA-3, SFA-4)"],
+    "6": ["us-fight.ss", "Same fight: press START when Ryu is standing still: the pause box on the game screen, the HUD as it was on the other screen; START again: the fight goes on (SFA-5)"],
+    "7": ["us-pause.ss", "Saved while paused: expect the logo, idle, until you unpause (known issue); START: the HUD on the other screen (SFA-5)"],
+    "8": ["us-training.ss", "Training mode (the timer shows the infinity sign): the HUD on the other screen, the logo between (SFA-3)"],
+    "9": ["us-demo.ss", "A demo fight after the title (no HUD): the logo, idle, the whole time (SFA-2)"]
+   },
+   "Street Fighter Alpha 3 (Europe)": {
+    "1": ["eu-title.ss", "The title (after Ubi Soft's logo): the same logo as the USA's, idle (SFA-1, SFA-7)"],
+    "2": ["eu-locator.ss", "The opponent map, then the VS screen (Ryu against Gen): the logo; then the fight with the HUD and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "3": ["eu-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between (SFA-3, SFA-7)"],
+    "4": ["eu-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"],
+    "5": ["eu-report-sprites.ss", "Your bug report's moment (Ryu against Sakura): fight a while, crouching and sweeping near the bottom: nothing of the fighters (shadows, dust, sparks, limbs) ever on the other screen, only the HUD (SFA-3)"]
+   },
+   "Street Fighter Zero 3 Upper (Japan)": {
+    "1": ["jp-title.ss", "The title: STREET FIGHTER ZERO 3 on the other screen, idle, ERO's letters yellow in their black boxes (SFA-1, SFA-7)"],
+    "2": ["jp-locator.ss", "The opponent map, then the VS screen (Ryu against Nash): the logo; then the fight with the HUD (Z-ISM gauges) and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "3": ["jp-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between. START when Ryu is standing still: the pause box on the game screen, the HUD kept on the other (SFA-3, SFA-5, SFA-7)"],
+    "4": ["jp-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
+   }
   }
  }
 }
