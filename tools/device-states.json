@@ -2136,7 +2136,10 @@
     "3": ["us-present-card.ss", "A present's card page in the story (Candy Drop): the logo (DMS-3)."],
     "4": ["us-map-objective.ss", "Map & Objective from the START menu: the logo for now (DMS-3)."],
     "5": ["us-village.ss", "The village on the birthday morning: the logo (DMS-3)."],
-    "6": ["us-title.ss", "The title menu: the logo, idle (DMS-3, DMS-4)."]
+    "6": ["us-title.ss", "The title menu: the logo, idle (DMS-3, DMS-4)."],
+    "7": ["us-duel-mana.ss", "A duel's mana phase on Gigaberos: its Card Detail (DMS-7). LEFT: Swamp Worm. A, then A: \"Press R to end your turn.\", it stays; R: the opponent's turn, it stays (DMS-2); your next turn: Wandering Braineater."],
+    "8": ["us-duel-question.ss", "Your bug report's moment, a challenger's Duel / Run: the logo; A: the coin flip, still the logo (DMS-3); flip and start: the first card under your cursor comes."],
+    "9": ["us-duel2-mana.ss", "The next duel's mana phase on Death Smoke: its Card Detail (DMS-7). START, Surrender, Yes: back in the village, the logo (DMS-3)."]
    },
    "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-decklist.ss", "Europe (English), Deck Management on Bone Assassin, the Ripper: its Card Detail page (DMS-1, DMS-6)."],
