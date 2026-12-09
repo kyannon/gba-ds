@@ -26,6 +26,9 @@ ROUNDS = {
 		("2026-12-07", "side build 1, every release", 0),  # every state passes in all six releases
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 	],
+	"street-fighter-alpha-3": [
+		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
+	],
 	"godzilla-domination": [
 		("2026-12-05", "build 1", 0),  # "works cleanly"
 		("2026-12-06", "build 2", 1),  # the tags stayed bright as the arena faded (61630a0c)

@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"11a7c243": ("street-fighter-alpha-3", "OAM", "OVERLOAD"),  # device (the owner's bug report, Europe): fighters' shadows, dust and pieces with tiles under 96 went to the second screen with the HUD
 	"ccc0336b": ("mario-power-tennis", "PIX", "OVERLOAD"),  # device: Change Court taken for a score in the band
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
@@ -239,6 +240,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"11a7c243": dict(rule="SFA-3", fix="sturdy"),  # the HUD told apart by its palette (0) and the portraits' own shape and place, not by tile alone
 	"c73a70e8": dict(rule="MGA-4", fix="sturdy"),  # the wind's rule told apart from the prompt by shape
 	"00242f6a": dict(rule="MGA-5", fix="patch"),  # the onWith box narrowed
 	"9167efed": dict(rule="MGA-2/strokes", fix="patch"),  # the blinking strokes held for half a second
