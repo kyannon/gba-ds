@@ -1,6 +1,14 @@
 # Changelog
 
-## v1.9 (not yet released)
+## v1.9.1 (not yet released)
+
+### New games
+- **Street Fighter Alpha 3** (USA, Europe and Japan's Street Fighter Zero 3 Upper): in a fight, the health bars, guard meters, timer, portraits and score move to the top of the second screen and the -ism gauges to its bottom, where the game draws them, over the VS screen from just before the fight: the two fighters' portraits, the bar and the VS emblem. ROUND, FIGHT, the hit counter, KNOCKOUT and the pause box stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the select screens, the VS screen, the win quotes, the demo fights) the logo. Known: a state saved while paused shows the logo until you unpause. Not yet tried: VS Mode, Dramatic Battle, Survival, World Tour and the endings.
+
+### Fixes
+- **With Pixel Perfect, a HUD on the second screen is as big as the maps and logos there.** On second screens where a GBA picture fits at 3x or 5x, such as the AYN Thor's and Retroid Pocket Duo's, a HUD moved there came out smaller than it should, in a wide black border. Nothing changes on the RG DS Plus or RG DS. Thanks to cmyksoda (pull request #146).
+
+## v1.9 (2026-12-08)
 
 ### New games
 - **Godzilla: Domination!** (USA, Europe and Japan's Gojira: Kaijuu Dairantou Advance): in a battle, every monster's health bar and name and the round's timer move to the second screen, each in its own corner as the game lays them out, and between them the whole city the battle is in, shrunk to fit, with the 1P to 4P tags from the battle results showing where each monster is. READY!, FIGHT!, PAUSE and the winner stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the monster select, Story Mode's news, the results, Game Over) the logo. Known: the city is made again every 10 seconds, so a wrecked building can show standing for a moment; loading a state saved while paused shows the bars on both screens until you unpause. Not yet tried: link battles (VS Mode), later Story Mode battles and cities, and the credits.

@@ -5694,6 +5694,12 @@ static void make_logo_canvas(void) {
 
 #include "ww_twisted.inc"
 
+/* the second screen's scale for a picture made at 2x (the HUD's): Pixel Perfect in whole GBA pixels, as a
+ * GBA-sized picture on that screen is */
+static const char* map_scale_2x(void) {
+	return strcmp(cfg->mapScale, "integer") ? cfg->mapScale : "integer-2x";
+}
+
 static void draw_game(void) {
 	bool dim = false;
 	int shown = second_shown(&dim); /* (second.c: which picture the second screen shows) */
@@ -5748,14 +5754,14 @@ static void draw_game(void) {
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			if (hud.hooks.layers) hud_layers_draw(s, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
-			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			if (hud.hooks.layers) hud_layers_draw(s, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoCanvas2x) {
 			/* hud.logoScale: the logo made at 2x like the HUD picture, a grid cell per GBA pixel */
-			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, cfg->mapScale, (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 			/* a scraped logo at full resolution (GEN-11): its picture made at
 			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
