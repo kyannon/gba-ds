@@ -28,6 +28,7 @@ ROUNDS = {
 	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
+		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
 	],
 	"godzilla-domination": [
 		("2026-12-05", "build 1", 0),  # "works cleanly"
