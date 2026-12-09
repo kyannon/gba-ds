@@ -2481,6 +2481,8 @@ static void fit_rect_at(const SDL_Rect* area, int w, int h, const char* mode, in
 	}
 	double s = SDL_min((double) area->w / w, (double) area->h / h);
 	if (!strcmp(mode, "integer") && s >= 1.0) s = (int) s;
+	/* a picture made at 2x (the HUD's): whole GBA pixels, so halves of its own */
+	if (!strcmp(mode, "integer-2x") && s >= 0.5) s = (int) (s * 2) / 2.0;
 	/* zoom: fill the height; whatever is wider than the area is cut off at
 	 * the sides (ui_image_pixels clips to the screen) */
 	if (!strcmp(mode, "zoom")) s = (double) area->h / h;
@@ -2871,6 +2873,7 @@ static SDL_Texture* shader_mask(int v, int dw, int dh, int gw, int gh, int kc);
 
 /* draw_pixels for the curve on the software renderer; false: couldn't (draw as usual) */
 static int upSlot; /* the upscaler's slot for the picture being drawn: its screen (ui_image_pixels) */
+static bool halfSteps; /* the picture being drawn is integer-2x's (ui_image_pixels) */
 static bool curve_sw(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dst, int lcd, bool game) {
 	const uint32_t* pix = NULL;
 	int pw = w, ph = h;
@@ -2988,8 +2991,10 @@ static void image_pixels(int screen, SDL_Texture* const* texPerView, int w, int 
 	}
 	if (!strcmp(mode, "edges")) curve_setup(&pic, w, h);
 	upSlot = screen > 0 ? 1 : 0;
+	halfSteps = !strcmp(mode, "integer-2x");
 	draw_pixels(ren, v, src, w, h, &dst, lcd, layers, nLayers);
 	curveAxis = 0;
+	halfSteps = false;
 	if (clip) SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
 }
 
@@ -3029,6 +3034,10 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	bool smooth = cfg->filter == FILTER_SMOOTH;
 	int k = SDL_max(1, SDL_min(dst.w / w, dst.h / h));
 	bool exact = dst.w == w * k && dst.h == h * k;
+	/* integer-2x at an odd scale (1.5x, 2.5x...): made at 3x, 5x... and halved, so every GBA pixel is whole screen
+	 * pixels even where the picture has 2x detail; the grid then goes on at the screen's size */
+	bool halved = halfSteps && !exact && !smooth && dst.w * 2 % w == 0 && dst.w * h == dst.h * w;
+	if (halved) k = dst.w * 2 / w;
 	int c = lcd > 1 ? lcd : 1; /* source pixels per grid cell, each way */
 	int gw = w / c, gh = h / c;
 	if (!lcd && (exact || smooth)) {
@@ -3062,7 +3071,8 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 		SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 		put_pic(ren, src, &dst);
 		if (lcd) {
-			SDL_Texture* grid = shader_mask(v, w * k, h * k, gw, gh, k * c);
+			SDL_Texture* grid = halved ? shader_mask(v, dst.w, dst.h, gw, gh, dst.w % gw ? 0 : dst.w / gw)
+			                           : shader_mask(v, w * k, h * k, gw, gh, k * c);
 			if (grid) put_pic(ren, grid, &dst);
 		}
 		return;
@@ -3075,7 +3085,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 	SDL_RenderCopy(ren, src, NULL, NULL);
 	draw_layers(ren, v, layers, nLayers, 0, 0, k);
-	if (lcd) {
+	if (lcd && !halved) {
 		SDL_Texture* grid = shader_mask(v, w * k, h * k, gw, gh, k * c);
 		if (grid) SDL_RenderCopy(ren, grid, NULL, NULL);
 	}
@@ -3083,6 +3093,10 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	if (clipped) SDL_RenderSetClipRect(ren, &clipRect);
 	SDL_SetTextureScaleMode(target, exact ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
 	put_pic(ren, target, &dst);
+	if (lcd && halved) {
+		SDL_Texture* grid = shader_mask(v, dst.w, dst.h, gw, gh, dst.w % gw ? 0 : dst.w / gw);
+		if (grid) put_pic(ren, grid, &dst);
+	}
 }
 
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode) {
