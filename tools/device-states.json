@@ -1443,7 +1443,7 @@
     "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
-    "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
+    "9": ["us-title.ss", "The title menu: the logo at its own size, centred, idle, with no purple at its edges; also look at the game list's logo (MP-1, MP-2)."]
    },
    "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console)": {
     "1": ["us-room.ss", "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."],
@@ -1573,12 +1573,12 @@
   },
   "metroid-fusion": {
    "Metroid Fusion (USA)": {
-    "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
+    "1": ["us-play.ss", "Fugitive, Part 1, the M9: the HUD twice as big along the bottom of the second screen, MAX PAYNE at its own size in the top left corner; no HUD on the game screen. Press START: the pause box on the game screen, the HUD stays as it was on the second; START again: not a frame of HUD on the game screen (MP-3, MP-4, MP-6)."],
     "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
     "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."]
    },
    "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+    "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE (no ADVANCE) at the top left. START: the HUD stays as it was (MP-1, MP-3, MP-4)."]
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
@@ -1700,15 +1700,15 @@
     "3": ["us-painkillers.ss", "Nine painkillers, the M9. Hold L: the weapon wheel stays on the game screen, the HUD stays on the second (MP-3, MP-6)."],
     "4": ["us-melee.ss", "The Lead Pipe: its name alone at the bottom right, no ammo line (MP-3)."],
     "5": ["us-message.ss", "A message box up at the top: it stays on the game screen, the HUD on the second (MP-6)."],
-    "6": ["us-nym.ss", "New York Minute: the timer twice as big at the top right, the logo below it (MP-5, MP-4)."],
+    "6": ["us-nym.ss", "New York Minute: the timer twice as big at the top right, the logo at the top left (MP-5, MP-4)."],
     "7": ["us-dying.ss", "New York Minute's clock run out: Max falls with the HUD (red figure) still on the second screen, then Continue Game: the logo (MP-3, MP-2)."],
-    "8": ["us-pause.ss", "The pause box: the logo, idle. Continue: the HUD back within a moment (MP-2, MP-3)."],
+    "8": ["us-door.ss", "Hold up-left: Max walks through the white door; the game screen fades to black and back, the HUD stays steady at full brightness on the second screen (MP-3)."],
     "9": ["us-title.ss", "The title menu: the logo at its own size, idle (MP-1, MP-2)."]
    },
    "Max Payne Advance (Europe) (En,Fr,De)": {
     "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE ADVANCE half size above it (MP-3, MP-4)."],
-    "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE ADVANCE below it and clear of it (MP-5, MP-4)."],
-    "3": ["eu-pause.ss", "Europe, the pause box: the logo, idle (MP-2)."],
+    "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE at the top left (MP-5, MP-4)."],
+    "3": ["eu-pause.ss", "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: two frames of HUD on the game screen as it ends, only for a state loaded paused)."],
     "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE ADVANCE at its own size, idle (MP-1, MP-2)."]
    }
   },
