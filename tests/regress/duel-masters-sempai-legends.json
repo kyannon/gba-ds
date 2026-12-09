@@ -423,9 +423,11 @@
    "id": "dms-us-duel-mana-placed",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
-   "desc": "A puts Gigaberos into the mana, \"Press R to end your turn.\" (no cursor on a card): it stays; R ends the turn, the opponent's turn (SELECT opens nothing there): it stays; your next mana phase, the cursor on Wandering Braineater: its Card Detail",
+   "desc": "A puts Gigaberos into the mana, \"Press R to end your turn.\" (no cursor on a card): it stays; R ends the turn, the opponent's turn: the logo, the card forgotten; your next mana phase, the cursor on Wandering Braineater: its Card Detail",
    "rules": [
-    "DMS-2"
+    "DMS-2",
+    "DMS-3",
+    "DMS-7"
    ],
    "input": [
     [
@@ -475,9 +477,10 @@
    "id": "dms-us-duel-opponent",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-opponent.ss",
-   "desc": "loaded on the opponent's turn: the logo stays (nothing before it; SELECT opens nothing there); then your mana phase, the cursor on Wandering Braineater: its Card Detail",
+   "desc": "loaded on the opponent's turn: the logo; then your mana phase, the cursor on Wandering Braineater: its Card Detail",
    "rules": [
-    "DMS-2"
+    "DMS-3",
+    "DMS-7"
    ],
    "shots": {
     "opponent": 60,
@@ -568,6 +571,31 @@
    ],
    "shots": {
     "start": 300
+   }
+  },
+  {
+   "id": "dms-us-duel-opponent-turn-r",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-end-turn-r.ss",
+   "desc": "the owner's bug report (Dec 9, 14:21): \"Press R to end your turn.\" with Bone Spider in the bar; R: the opponent's turn, \"Opponent's turn\" banner and their board: the logo; your next turn's mana phase: the card under the cursor",
+   "rules": [
+    "DMS-3",
+    "DMS-7"
+   ],
+   "input": [
+    [
+     60,
+     "R"
+    ],
+    [
+     66,
+     "-"
+    ]
+   ],
+   "shots": {
+    "banner": 100,
+    "opponent": 250,
+    "next": 600
    }
   }
  ]

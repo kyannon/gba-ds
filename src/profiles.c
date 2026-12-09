@@ -3464,9 +3464,10 @@ typedef struct {
 	uint32_t screen; /* the screen byte */
 	uint32_t mode;   /* the mode byte */
 	uint32_t field;  /* 0 from a duel board's first frame to its last, 1 elsewhere */
+	uint32_t turn;   /* in a duel: 0 your turn, 1 the opponent's (the .cht's "Your Turn") */
 } DmsRelease;
-static const DmsRelease dmsUS = { 0x030035A8, 0x03002090, 0x03000D31 };
-static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8, 0x03000D59 };
+static const DmsRelease dmsUS = { 0x030035A8, 0x03002090, 0x03000D31, 0x03001810 };
+static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8, 0x03000D59, 0x03001838 };
 /* the list's black bands: its header's corners and middle, the button line's ends */
 static const Probe dmsList[5] = { { 2, 2, 0x000000 }, { 120, 4, 0x000000 }, { 236, 4, 0x000000 }, { 2, 155, 0x000000 }, { 236, 157, 0x000000 } };
 static int dms_screen(Emu* e, const DmsRelease* r) {
@@ -3476,6 +3477,8 @@ static int dms_screen(Emu* e, const DmsRelease* r) {
 	 * question, the arena view, Card Detail, the fades) keeps the last
 	 * card (DMS-2), Card Detail being told by its page */
 	if (emu_read8(e, r->field) == 0) {
+		/* the opponent's turn: elsewhere, the logo (DMS-3) */
+		if (emu_read8(e, r->turn) != 0) return DMS_NONE;
 		if (sc == 3 || sc == 4 || sc == 5) return DMS_DUEL;
 		if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DMS_DETAIL;
 		return DMS_DUEL_OTHER;
@@ -3512,7 +3515,10 @@ static uint32_t dms_virt(Emu* e, uint32_t addr, const DmsRelease* r) {
 	 * list's black bands */
 	if (addr == DMS_V_IDLE) {
 		static const Probe bands[3] = { { 2, 155, 0x000000 }, { 236, 157, 0x000000 }, { 120, 4, 0x000000 } };
-		if (sc != DMS_NONE || dms_dark(e)) return 0;
+		if (sc != DMS_NONE) return 0;
+		/* the opponent's turn: at once, its fades and banner included */
+		if (emu_read8(e, r->field) == 0) return 1;
+		if (dms_dark(e)) return 0;
 		/* (the coin flip reads as the list by its bytes: elsewhere too) */
 		if (emu_read8(e, r->field) != 0 && emu_read8(e, r->screen) == 1 && emu_read8(e, r->mode) == 5 && !som_probes(e, dmsList, 5, 4, 8)) return 1;
 		return !som_probes(e, bands, 3, 3, 8);
