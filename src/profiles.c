@@ -3439,8 +3439,9 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* ---------------------------------------------------- Duel Masters: Sempai Legends
  *
- * The second screen (DMS-1 to DMS-3): the game's own Card Detail page for
- * the card under the cursor in Deck Management's card list, opened on the
+ * The second screen (DMS-1 to DMS-3, DMS-7): the game's own Card Detail
+ * page for the card under the cursor in Deck Management's card list and
+ * on a duel's board (told by the duel byte), opened on the
  * shadow core from the live state at every capture (SELECT, the list's own
  * "Card Detail"), taken once it has faded in and held still, with its
  * "B Exit" prompt (a sprite) left out, and a long text's "Scroll Text"
@@ -3458,17 +3459,29 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define DMS_V_LIVE 0xF0000050 /* a card may be under the cursor: taken */
 #define DMS_V_IDLE 0xF0000051 /* out of the card list and Card Detail: the logo */
 #define DMS_V_ROOM 0xF0000052 /* the card under the cursor (the list's picture) */
-enum { DMS_NONE, DMS_LIST, DMS_DETAIL };
+enum { DMS_NONE, DMS_LIST, DMS_DETAIL, DMS_DUEL, DMS_DUEL_OTHER };
 typedef struct {
 	uint32_t screen; /* the screen byte */
 	uint32_t mode;   /* the mode byte */
+	uint32_t field;  /* 0 from a duel board's first frame to its last, 1 elsewhere */
 } DmsRelease;
-static const DmsRelease dmsUS = { 0x030035A8, 0x03002090 };
-static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8 };
+static const DmsRelease dmsUS = { 0x030035A8, 0x03002090, 0x03000D31 };
+static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8, 0x03000D59 };
 /* the list's black bands: its header's corners and middle, the button line's ends */
 static const Probe dmsList[5] = { { 2, 2, 0x000000 }, { 120, 4, 0x000000 }, { 236, 4, 0x000000 }, { 2, 155, 0x000000 }, { 236, 157, 0x000000 } };
 static int dms_screen(Emu* e, const DmsRelease* r) {
 	uint8_t sc = emu_read8(e, r->screen), mo = emu_read8(e, r->mode);
+	/* a duel (DMS-7): the board in its phases (screens 3, 4, 5, whatever
+	 * the mode); anything else there (the START menu, the surrender
+	 * question, the arena view, Card Detail, the fades) keeps the last
+	 * card (DMS-2), Card Detail being told by its page */
+	if (emu_read8(e, r->field) == 0) {
+		if (sc == 3 || sc == 4 || sc == 5) return DMS_DUEL;
+		if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DMS_DETAIL;
+		return DMS_DUEL_OTHER;
+	}
+	/* (the coin flip before a duel is screen 1 or 4 with mode 5 too: the
+	 * list's bands and DMS_V_LIVE's fade check tell it apart) */
 	if (sc == 1 && mo == 5) return DMS_LIST;
 	/* (0x0C: a card whose text scrolls) */
 	if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DMS_DETAIL;
@@ -3488,16 +3501,31 @@ static uint32_t dms_virt(Emu* e, uint32_t addr, const DmsRelease* r) {
 	int sc = dms_screen(e, r);
 	/* the list with its bands (not a fade); Card Detail open in the game
 	 * isn't taken again (DMS-2) */
-	if (addr == DMS_V_LIVE) return sc == DMS_LIST && som_probes(e, dmsList, 5, 5, 8);
+	if (addr == DMS_V_LIVE) {
+		if (dms_dark(e)) return 0;
+		if (sc == DMS_DUEL) return 1;
+		return sc == DMS_LIST && som_probes(e, dmsList, 5, 5, 8);
+	}
 	/* elsewhere: not the list or Card Detail, and not on their way: the
 	 * game's own fades between them pass through other values of both
 	 * bytes (the overworld's among them, for a frame), on black or on the
 	 * list's black bands */
 	if (addr == DMS_V_IDLE) {
 		static const Probe bands[3] = { { 2, 155, 0x000000 }, { 236, 157, 0x000000 }, { 120, 4, 0x000000 } };
-		return sc == DMS_NONE && !dms_dark(e) && !som_probes(e, bands, 3, 3, 8);
+		if (sc != DMS_NONE || dms_dark(e)) return 0;
+		/* (the coin flip reads as the list by its bytes: elsewhere too) */
+		if (emu_read8(e, r->field) != 0 && emu_read8(e, r->screen) == 1 && emu_read8(e, r->mode) == 5 && !som_probes(e, dmsList, 5, 4, 8)) return 1;
+		return !som_probes(e, bands, 3, 3, 8);
 	}
 	if (addr == DMS_V_ROOM) {
+		if (sc == DMS_DUEL) {
+			/* the board's name bar: the card under the cursor (the
+			 * cursor's own frame blinks, the bar holds still) */
+			uint32_t h = 2166136261u;
+			for (int y = 132; y < 143; ++y)
+				for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			return ((uint32_t) DMS_DUEL << 28) | (h & 0x0FFFFFFF);
+		}
 		if (sc != DMS_LIST) return (uint32_t) sc << 28;
 		/* the list's picture: the cursor's bar and the card shown beside it
 		 * (the list holds still between presses) */
@@ -3523,17 +3551,19 @@ static bool dms_detail(Emu* s, const DmsRelease* r) {
 static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, int h, const DmsRelease* r) {
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
-	if (dms_screen(s, r) != DMS_LIST) return "not the card list";
+	int from = dms_screen(s, r);
+	if (from != DMS_LIST && from != DMS_DUEL) return "not the card list or a duel";
 	/* (the list takes no press for its first frames after a load) */
 	aw_run(s, 0, 12);
-	/* SELECT, again if the list hasn't taken it (just after a cursor
-	 * move): it opens nothing else there */
-	for (int t = 0; t < 4 && dms_screen(s, r) == DMS_LIST && !emu_cancelled(s); ++t) {
+	/* SELECT, again if it wasn't taken (just after a cursor move): it
+	 * opens nothing else in the list or on the board */
+	for (int t = 0; t < 4 && dms_screen(s, r) == from && !emu_cancelled(s); ++t) {
 		aw_run(s, K_SELECT, 4);
 		aw_run(s, 0, 16);
 	}
-	/* SELECT did nothing (a message over the list): nothing new (DMS-2) */
-	if (dms_screen(s, r) == DMS_LIST) return "no Card Detail";
+	/* SELECT did nothing (a message over the list, no card under the
+	 * cursor in a duel): nothing new (DMS-2) */
+	if (dms_screen(s, r) == from) return "no Card Detail";
 	int still = 0;
 	bool up = false;
 	for (int f = 0; f < 240 && !emu_cancelled(s); ++f) {

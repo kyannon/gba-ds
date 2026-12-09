@@ -283,6 +283,292 @@
    "shots": {
     "moved": 700
    }
+  },
+  {
+   "id": "dms-us-duel-question",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-question.ss",
+   "desc": "a challenger's \"Your quest ends here.\" with Duel / Run (the owner's bug report, Dec 9): the logo",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 120
+   }
+  },
+  {
+   "id": "dms-us-duel-coin",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-coin.ss",
+   "desc": "the coin flip before a duel (it reads as the card list by its bytes): the logo, no capture",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-us-duel-mana",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "a duel's mana phase, the cursor on Gigaberos in the hand: its Card Detail, first part of its text, no prompts",
+   "rules": [
+    "DMS-7",
+    "DMS-5"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-us-duel-mana-left",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "the cursor moved left to Swamp Worm: its Card Detail follows",
+   "rules": [
+    "DMS-7"
+   ],
+   "input": [
+    [
+     320,
+     "LEFT"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "moved": 700
+   }
+  },
+  {
+   "id": "dms-us-duel-select",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "SELECT in the game opens Card Detail there: the second screen keeps Gigaberos; B back to the board, the same",
+   "rules": [
+    "DMS-2",
+    "DMS-7"
+   ],
+   "input": [
+    [
+     320,
+     "SELECT"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     600,
+     "B"
+    ],
+    [
+     606,
+     "-"
+    ]
+   ],
+   "shots": {
+    "open": 560,
+    "back": 900
+   }
+  },
+  {
+   "id": "dms-us-duel-start",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "START's Options / Surrender over the board: Gigaberos stays",
+   "rules": [
+    "DMS-2"
+   ],
+   "input": [
+    [
+     320,
+     "START"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 600
+   }
+  },
+  {
+   "id": "dms-us-duel-arena",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "L's arena view: Gigaberos stays",
+   "rules": [
+    "DMS-2"
+   ],
+   "input": [
+    [
+     320,
+     "L"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "arena": 600
+   }
+  },
+  {
+   "id": "dms-us-duel-mana-placed",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "A puts Gigaberos into the mana, \"Press R to end your turn.\" (no cursor on a card): it stays; R ends the turn, the opponent's turn (SELECT opens nothing there): it stays; your next mana phase, the cursor on Wandering Braineater: its Card Detail",
+   "rules": [
+    "DMS-2"
+   ],
+   "input": [
+    [
+     320,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     406,
+     "-"
+    ],
+    [
+     700,
+     "R"
+    ],
+    [
+     706,
+     "-"
+    ]
+   ],
+   "shots": {
+    "placed": 680,
+    "opponent": 800,
+    "next": 1100
+   }
+  },
+  {
+   "id": "dms-us-duel-end-turn",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-end-turn.ss",
+   "desc": "loaded at \"Press R to end your turn.\" (no cursor on a card): SELECT opens nothing, the logo stays (nothing before it)",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-us-duel-opponent",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-opponent.ss",
+   "desc": "loaded on the opponent's turn: the logo stays (nothing before it; SELECT opens nothing there); then your mana phase, the cursor on Wandering Braineater: its Card Detail",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "opponent": 60,
+    "next": 400
+   }
+  },
+  {
+   "id": "dms-us-duel-surrender",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-mana.ss",
+   "desc": "START, Surrender, Yes: back in the village, the logo, the card forgotten",
+   "rules": [
+    "DMS-3"
+   ],
+   "input": [
+    [
+     320,
+     "START"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     370,
+     "RIGHT"
+    ],
+    [
+     376,
+     "-"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     416,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     546,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     606,
+     "-"
+    ]
+   ],
+   "shots": {
+    "village": 900
+   }
+  },
+  {
+   "id": "dms-us-duel-after",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel-after.ss",
+   "desc": "the village after a duel (the challenger's last word): the logo",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 120
+   }
+  },
+  {
+   "id": "dms-us-duel2-mana",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-duel2-mana.ss",
+   "desc": "the next duel's mana phase, the cursor on Death Smoke: its Card Detail",
+   "rules": [
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 300
+   }
   }
  ]
 }
