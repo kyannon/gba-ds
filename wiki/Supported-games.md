@@ -87,11 +87,13 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
+| Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 2 | `A2NE` `A2NP` `A2NJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
 | Sonic Pinball Party | `A3VE` `A3VP` | the table twice as tall over both screens, live (work in progress) | |
 | Spider-Man: Mysterio's Menace (Spider-Man: Mysterio no Kyoui in Japan) | `ASEE` (USA and Europe) `ASEJ` | the Select menu: the objective, password, suits, upgrades and web containers | |
+| Street Fighter Alpha 3 | `AZUE` `AZUP` `AZUJ` (Japan: Street Fighter Zero 3 Upper) | in a fight: the health bars, timer and -ism gauges, over the VS screen from before it | |
 | Summon Night: Swordcraft Story (Craft Sword Monogatari in Japan) | `AB4E` `AB4J` (no European release) | the Status screen, with where you are | |
 | Summon Night: Swordcraft Story 2 (Craft Sword Monogatari 2 in Japan) | `BSKE` `BSKJ` (no European release) | the Status screen | |
 | Super Mario Advance (Super Mario USA + Mario Brothers in Japan) | `AMAE` (USA and Europe) `AMAJ` | in levels: the status bar, and the course board with the Ace Coin percentage kept up to date | SNES color restoration v1.2 (USA, Japan; with or without its two optional patches), voice removal (USA and Europe) |
@@ -969,6 +971,10 @@ The Japanese release and Gymzatan's English translation (v1.3b, with or without 
 
 The Japanese release and the English translation (a port of the Super Famicom game's), as a patched ROM or with its `.xdelta` beside the ROM or switched on in Extras > Patches; the game list says "Romhack: English (port of the Super Famicom translation)" for it. As in Shin Megami Tensei, the second screen shows the game's automap, which you open with L, with the compass, the floor's name and your map markers, kept up to date as you walk and turn. The party panels are left off, so nothing is on both screens. Where a floor is taller than the game's window (Valhalla's streets), the second screen shows four scroll steps above and below it, over the game's own grid; the scroll arrows the game draws beside its window are left out. Fights, menus, conversations and the rooms between dungeons (the training room, the Virtual Battler's room) keep the last map; the title and a new game's training room show the logo. Tried in the training room, the Virtual trainer, Valhalla's first street, the Virtual Battler's first level and Virtual Space. Known issues: a step that starts a conversation (the Virtual trainer's exit, the Virtual Battler's door) keeps the map from before that step; with the translation, the Virtual Battler's levels keep their Japanese names (the patch leaves them); stairs, the overworld, shops, the name entry and later dungeons haven't been tried yet.
 
+## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
+
+The Japanese release and its English fan translation (the pause menu's pages keep their Japanese graphics, as in the game). Once Rocket has the pause menu, walking about the second screen shows two of its pages, five seconds each: the centre page (the area, the gold, the slimes rescued and in town, the hearts) and the map of the room and floor, with Rocket's marker. The button hints along the bottom and the map's hand pointing at Rocket are left out. The map is taken again about once a second, so Rocket's marker on it trails him a little. Paused, as in the Metroid games, the second screen shows the page the game isn't showing: the map beside the centre page, the centre page beside the map, both in turn beside the letters. With the contextual toggle on, the page you choose stays as you walk from room to room, the last room's map showing until the new room's is taken. Talks, scenes and doors keep the last pages; before Rocket has the pause menu, and on the title and file screens, the logo. Known issues: boss fights, the minigames, game over and the credits haven't been tried yet.
+
 ## Sonic Advance
 
 The USA, European and Japanese releases, tried in every zone and with every character.
@@ -1017,6 +1023,16 @@ The USA and European release (one cartridge) and the Japanese one (Spider-Man: M
 - The game's own **pause menu** (START) and **Select menu** (SELECT) stay on the game screen; the second screen keeps its picture meanwhile.
 - At the title, through the intro and the screens between levels (story pictures, the city map with the next mission), and on the continue screen after you quit a level, the second screen shows the logo.
 - Every level has been tried (in the Japanese release, the first only); the boss fights haven't been yet.
+
+## Street Fighter Alpha 3
+
+The USA and European releases, and the Japanese one (Street Fighter Zero 3 Upper).
+
+- **In a fight** (Arcade, Training), the HUD moves to the second screen: both health bars and guard meters, the portraits and names, the timer, the score and the rounds won at the top, and both -ism gauges at the bottom, each where the game puts it. The stage on the game screen is clear of them.
+- Behind them, the VS screen the game shows before the fight, kept for the fight: the two fighters' portraits, the bar and the VS emblem. Until there's been one (a state loaded in the middle of a fight), the logo between them on black.
+- ROUND, FIGHT, the hit counter, KNOCKOUT, PERFECT, the round's bonus tally and the pause box stay on the game screen. Paused, the HUD stays on the second screen as it was.
+- Everywhere else (the title, the menus, the player and -ism select, Arcade's profile and map, the VS screen, the win and lose quotes, the continue count, the demo fights) the second screen shows the logo: the title's lettering.
+- Known: loading a state saved while the game is paused shows the logo until you unpause. VS Mode, Dramatic Battle, Survival, World Tour and the endings haven't been tried yet.
 
 ## Summon Night: Swordcraft Story
 

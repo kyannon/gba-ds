@@ -2128,6 +2128,45 @@
    "Mawaru - Made in Wario (Japan)": {
     "1": ["jp-menu.ss", "WWT-4: Japan, the main menu: as the USA's slot 1."]
    }
+  },
+  "slime-morimori-dragon-quest": {
+   "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)": {
+    "1": ["field.ss", "SLM-2, SLM-3: Nokke Forest, walking (the English translation; the plain Japanese ROM loads it too). Other screen: the pause menu's centre page (ノッケの森, 0G, 1/12 and 0/100, four hearts), then after five seconds the map (the room's counts, the floor with Rocket's marker and the way-in arrow), turning every five seconds; black along the bottom where the L / START / R bar would be, and no SELECT ぜんたい under the map's counts. Walk about: the game screen untouched; Rocket's marker follows a second or so behind."],
+    "2": ["paused-main.ss", "SLM-5: the pause menu open on its centre page: the other screen shows the map alone (no turning to the centre page). Press R in the game (its map): within about a second the other screen shows the centre page alone. START to close: both pages turning again."],
+    "3": ["paused-map.ss", "SLM-5: the pause menu open on its map: the other screen shows the centre page alone. Press L: the map alone."],
+    "4": ["paused-letters.ss", "SLM-5: the pause menu open on its letters page: the other screen turns between the centre page and the map, as when walking."],
+    "5": ["paused-whole-map.ss", "SLM-5: the map showing the whole area (after SELECT): the other screen shows the centre page alone."],
+    "6": ["owner-other-room.ss", "SLM-6, SLM-10: your room. With the contextual toggle on and Auto-rotate off, press HOME + A for the map, then walk UP through the door and back DOWN: the map stays up the whole time (the last room's until the new room's is taken), never the centre page. START, then START again: the map comes back after the pause. Toggle off: the pages turn every five seconds and stay through the door."],
+    "7": ["opening-talk.ss", "SLM-4: a talk in Boingburg as play starts (before the pause menu): the logo at half strength. After slot 1 (pages up), load this: the pages stay and keep turning."],
+    "8": ["tutorial.ss", "SLM-4: the stretch tutorial (before the pause menu): the logo. Wrong: any page."],
+    "9": ["title.ss", "SLM-1, SLM-7: the title: the logo (スライムもりもり over the DRAGON QUEST emblem, the subtitle, the ®; no PUSH START BUTTON). After slot 1, load this: the logo, the pages gone."]
+   }
+  },
+  "street-fighter-alpha-3": {
+   "Street Fighter Alpha 3 (USA)": {
+    "1": ["us-title.ss", "The title: STREET FIGHTER ALPHA 3 on the other screen, at half strength on dark grey, its board white and LPHA's letters yellow in their black boxes; no (R), PRESS START or copyright lines (SFA-1, SFA-2)"],
+    "2": ["us-locator.ss", "Arcade's opponent map: the logo, idle. Wait: the VS screen (Ryu against Dan), still the logo; then the fight: the HUD on the other screen with the VS card (both portraits, VERSUS and the VS emblem) between its blocks, the stage clear (SFA-3, SFA-6)"],
+    "3": ["us-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between them (no VS card in a state loaded mid-fight); 2 HIT stays on the game screen (SFA-3, SFA-4)"],
+    "4": ["us-fight-start.ss", "Round 1 starting: ROUND, the dare line and FIGHT on the game screen, the HUD already on the other screen (SFA-3, SFA-4)"],
+    "5": ["us-ko.ss", "A knockout: KNOCKOUT and the bonus tally (VITAL, TIME VITAL, SCORE) on the game screen, Dan's emptied bar on the other screen (SFA-3, SFA-4)"],
+    "6": ["us-fight.ss", "Same fight: press START when Ryu is standing still: the pause box on the game screen, the HUD as it was on the other screen; START again: the fight goes on (SFA-5)"],
+    "7": ["us-pause.ss", "Saved while paused: expect the logo, idle, until you unpause (known issue); START: the HUD on the other screen (SFA-5)"],
+    "8": ["us-training.ss", "Training mode (the timer shows the infinity sign): the HUD on the other screen, the logo between (SFA-3)"],
+    "9": ["us-demo.ss", "A demo fight after the title (no HUD): the logo, idle, the whole time (SFA-2)"]
+   },
+   "Street Fighter Alpha 3 (Europe)": {
+    "1": ["eu-title.ss", "The title (after Ubi Soft's logo): the same logo as the USA's, idle (SFA-1, SFA-7)"],
+    "2": ["eu-locator.ss", "The opponent map, then the VS screen (Ryu against Gen): the logo; then the fight with the HUD and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "3": ["eu-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between (SFA-3, SFA-7)"],
+    "4": ["eu-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"],
+    "5": ["eu-report-sprites.ss", "Your bug report's moment (Ryu against Sakura): fight a while, crouching and sweeping near the bottom: nothing of the fighters (shadows, dust, sparks, limbs) ever on the other screen, only the HUD (SFA-3)"]
+   },
+   "Street Fighter Zero 3 Upper (Japan)": {
+    "1": ["jp-title.ss", "The title: STREET FIGHTER ZERO 3 on the other screen, idle, ERO's letters yellow in their black boxes (SFA-1, SFA-7)"],
+    "2": ["jp-locator.ss", "The opponent map, then the VS screen (Ryu against Nash): the logo; then the fight with the HUD (Z-ISM gauges) and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "3": ["jp-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between. START when Ryu is standing still: the pause box on the game screen, the HUD kept on the other (SFA-3, SFA-5, SFA-7)"],
+    "4": ["jp-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
+   }
   }
  }
 }
