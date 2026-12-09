@@ -562,7 +562,12 @@ static void carry_take(Twin* tw) {
 		    && d / (uint32_t) Rs->size < 32)
 			streamed |= 1u << (d / (uint32_t) Rs->size);
 	}
-	static uint32_t kept[128][4];
+	/* (one for each copy, as carry_put's: the two run at once, on two threads. Shared, one's queue could get the other's
+	 * entries, a block of the table drawn with the wrong tiles now and then) */
+	static uint32_t keeps[TWINS][128][4];
+	static uint8_t nexts[TWINS][0x800];
+	uint32_t (*kept)[4] = keeps[tw - twins];
+	uint8_t* next = nexts[tw - twins];
 	for (int i = 0; i < n && m < 128; ++i) {
 		uint32_t at = carry_q_at(C, e, i);
 		const bool own = carry_q_own(C, e, at);
@@ -575,7 +580,6 @@ static void carry_take(Twin* tw) {
 			if (slot < (uint32_t) Rs->slots && off && off + sz <= (uint32_t) Rs->size && row >= gTop && row < gTop + Rs->slots
 			    && !((streamed >> slot) & 1)) {
 				const uint32_t g = C->ringLo + (uint32_t) (((emu_read16(sec.emu, C->layout.slotAt) % Rs->slots + row - gTop) % Rs->slots) * Rs->size) + off;
-				static uint8_t next[0x800];
 				memcpy(next, (const uint8_t*) emu_vram(sec.emu) + g, sz);
 				if (carry_game_pending(C, 0x06000000 + g, next, sz, row)) {
 					emu_vram_write(e, C->ringLo + d, next, sz);
