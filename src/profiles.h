@@ -1080,6 +1080,10 @@ typedef struct MapProfile {
 	 * loaded state or a new game); a rule of the game's own (paused: the other page) shows over it while
 	 * it holds, and the choice comes back after (MF-7, MZM-7) */
 	bool keepView;
+	/* pages (GEN-14): the page chosen by hand stays through a room's change (its timer too, with
+	 * Auto-rotate on), not a loaded state or a new game; a page count that changes meanwhile (the
+	 * game paused on a page: the other one alone) keeps the choice for after (SLM-10) */
+	bool keepPage;
 	/* Values computed from the game's memory, read by MemProbes at
 	 * addresses from 0xF0000000 (memprobe_virtual, mapcap.h): Fire
 	 * Emblem's processes, which move between slots. */

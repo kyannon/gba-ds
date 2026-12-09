@@ -17667,6 +17667,7 @@ static const MapProfile profiles[] = {
 		.title = "Slime Morimori Dragon Quest",
 		.composePages = slm_pages,
 		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.keepPage = true, /* (the page chosen stays through rooms and the pause: SLM-10) */
 		.stillPick = STILL_FIRST, /* (Map Animations off: the first page) */
 		.virt = slm_virt,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
