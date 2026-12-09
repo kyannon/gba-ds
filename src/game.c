@@ -300,6 +300,9 @@ static void* ahead_worker(void* arg) {
 #else
 	int nice = 0;
 #endif
+#ifdef __3DS__
+	host_thread_raise("frame buffer", 3); /* (above the render worker it starved behind on core 2: 186 ms a frame in Azahar) */
+#endif
 	fprintf(stderr, "frame buffer: emulation thread started%s\n", nice ? " (priority raised)" : "");
 	pthread_mutex_lock(&ahead.lock);
 	for (;;) {
