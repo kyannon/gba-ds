@@ -17886,13 +17886,16 @@ static const MapProfile profiles[] = {
 			.logoScale = { 7, 8 },
 			.logoScaleHud = true,
 			/* the VS screen once its VERSUS bar and VS emblem are in place (BG0 at screen base 6 with
-			 * priority 3 there, 0xC64B): its rows 29-124 (the two portraits, the bar and the emblem
-			 * centred in them, the owner's request, Dec 8, 2026) into rows 32-127, VERSUS's letters
+			 * priority 3 there, 0xC64B), whole, behind the HUD: the two fighters' portraits, the world
+			 * map, the bar and the emblem, the HUD's bars and gauges over them (the owner's request,
+			 * Dec 8, 2026); drawn again without the -ism names and blue stripes along its bottom (the
+			 * sprites in palettes 2-5 from row 110: the bar's own are palette 1), VERSUS's letters
 			 * painted out (sfa3_vs_card), kept till the next (SFA-6) */
 			.held = { .when = { { 0x04000008, 0x1F03, 0x0603, 2 } },
 			          .probes = { { 120, 44, 0x212194 }, { 120, 94, 0x212194 }, { 128, 76, 0x21FFFF },
 			                      { 136, 70, 0xFF6B00 }, { 100, 86, 0xFF6B00 }, { 136, 86, 0xFF6B00 } },
-			          .tol = 8, .y0 = 29, .y1 = 124, .at = 32, .edit = sfa3_vs_card },
+			          .tol = 8, .y0 = 0, .y1 = 159, .at = 0, .edit = sfa3_vs_card,
+			          .hide = { { -64, 110, 255, 255, 0, 1023, -1, 0x3C } } },
 		},
 		/* the title's lettering, cut from the whole title picture with the yellow it shows through
 		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed (SFA-1) */

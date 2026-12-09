@@ -1300,7 +1300,15 @@ void update_hud(void) {
 			if (probes_hit(sec.emu, h->held.probes, h->held.tol) >= (h->held.min ? h->held.min : n)) {
 				hud.heldArmed = false;
 				hud.heldN = S_MIN(h->held.y1, GBA_H - 1) - h->held.y0 + 1;
-				memcpy(hud.heldPic, emu_fb(sec.emu) + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
+				int nh = rule_count(h->held.hide, 2);
+				if (nh) {
+					/* (hud.held.hide: drawn again without those sprites) */
+					static uint32_t whole[GBA_W * GBA_H];
+					snapshot_hiding_sprites(h->held.hide, nh, NULL, 0, whole);
+					memcpy(hud.heldPic, whole + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
+				} else {
+					memcpy(hud.heldPic, emu_fb(sec.emu) + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
+				}
 				if (h->held.edit) h->held.edit(hud.heldPic, h->held.y0, hud.heldN);
 				hud.heldNumW = 0; /* (its own number is the latest till the next capture) */
 				hud.hudLogoBelowDone = false;
