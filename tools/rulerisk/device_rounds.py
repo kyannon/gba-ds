@@ -134,5 +134,6 @@ ROUNDS = {
 	],
 	"max-payne": [
 		("2026-12-08", "side build 1 (e4ac277)", 4),  # the logo's purple rim, the pause's logo, a frame of HUD as it ended, the doorway fade
+		("2026-12-09", "side build 2 (bbd5b24)", 1),  # the bug report: the floor's guns and a body on the second screen
 	],
 }
