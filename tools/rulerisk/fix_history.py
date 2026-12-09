@@ -63,6 +63,7 @@ FIXES = {
 	"be8e6d21": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
 	"51361374": ("duel-masters-sempai-legends", "RAM", "INCOMPLETE"),  # device: duels showed the logo (the screen byte's values in a duel weren't covered)
 	"51361374/2": ("duel-masters-sempai-legends", "RAM", "OVERLOAD"),  # device: the coin flip before a duel read as the card list (screen 1, mode 5)
+	"f972d29c": ("duel-masters-sempai-legends", "RAM", "INCOMPLETE"),  # device: the opponent's turn kept the last card; the owner wants the logo (the turn wasn't read)
 	"60948930": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
 	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
@@ -268,6 +269,7 @@ FIX_DETAIL = {
 	"60948930": dict(rule="DMK-5", fix="patch"),  # edgeClear
 	"51361374": dict(rule="DMS-7", fix="sturdy"),  # the game's own duel byte, SELECT's page checked
 	"51361374/2": dict(rule="DMS-1", fix="sturdy"),  # the list needs the duel byte at 1 and no fade
+	"f972d29c": dict(rule="DMS-3", fix="sturdy"),  # the game's own turn variable
 	"b0d0a2d8": dict(rule="YWC-1", fix="patch"),  # one more state value
 	"69176fde": dict(rule="YWC-8", fix="patch"),  # more state values
 	"07708cb7": dict(rule="PK-3", fix="patch"),  # A for the full view

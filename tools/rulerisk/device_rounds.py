@@ -131,6 +131,7 @@ ROUNDS = {
 	],
 	"duel-masters-sempai-legends": [
 		("2026-12-09", "side build 1 (8bff27a)", 1),  # duels showed the logo; the coin flip read as the list (51361374)
+		("2026-12-09", "side build 2 (82a63a65)", 1),  # the opponent's turn should be the logo (f972d29c)
 	],
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
