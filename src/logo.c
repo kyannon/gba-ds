@@ -199,11 +199,12 @@ int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, in
 /* The last logo made, kept for the game thread so its pickup reads nothing back: on the 3DS each read of the file waited, for
  * up to seconds, behind the SD card's other writes. Let go by logo_fresh_drop once the pickup is done. */
 static pthread_mutex_t freshLock = PTHREAD_MUTEX_INITIALIZER;
-static struct { char path[1100]; unsigned char* rgba; int w, h; } fresh;
-static void fresh_put(const char* path, unsigned char* rgba, int w, int h) {
+static struct { char path[1100], rom[1100]; unsigned char* rgba; int w, h; } fresh;
+static void fresh_put(const char* rom, const char* path, unsigned char* rgba, int w, int h) {
 	pthread_mutex_lock(&freshLock);
 	free(fresh.rgba);
 	snprintf(fresh.path, sizeof(fresh.path), "%s", path);
+	snprintf(fresh.rom, sizeof(fresh.rom), "%s", rom);
 	fresh.rgba = rgba, fresh.w = w, fresh.h = h;
 	pthread_mutex_unlock(&freshLock);
 }
@@ -213,6 +214,13 @@ bool logo_fresh_copy(const char* path, unsigned char** rgba, int* w, int* h) {
 	if (copy) memcpy(copy, fresh.rgba, (size_t) fresh.w * fresh.h * 4), *rgba = copy, *w = fresh.w, *h = fresh.h;
 	pthread_mutex_unlock(&freshLock);
 	return copy != NULL;
+}
+bool logo_fresh_name(const char* romPath, char* out, size_t n) {
+	pthread_mutex_lock(&freshLock);
+	bool mine = fresh.rgba && !strcmp(fresh.rom, romPath);
+	if (mine) snprintf(out, n, "%s", fresh.path);
+	pthread_mutex_unlock(&freshLock);
+	return mine;
 }
 void logo_fresh_drop(void) {
 	pthread_mutex_lock(&freshLock);
@@ -576,7 +584,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 #endif
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		if (!ok) unlink(tmp);
-		if (ok) fresh_put(outPng, rgba, w, h);
+		if (ok) fresh_put(romPath, outPng, rgba, w, h);
 		else free(rgba);
 		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : "write failed");
 		if (ok) failed_mark(outPng, false);

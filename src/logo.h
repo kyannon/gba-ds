@@ -42,6 +42,9 @@ void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const
 /* The logo just made for outPng, if it is the last one made and hasn't been dropped: a copy of its RGBA pixels (w x h, the caller
  * frees them), the same as reading the file back. */
 bool logo_fresh_copy(const char* outPng, unsigned char** rgba, int* w, int* h);
+/* The file name of the kept logo if it was made from this ROM file (romPath as extracted from): so a per-ROM logo's name is known
+ * without asking the card for the ROM's checksum. */
+bool logo_fresh_name(const char* romPath, char* out, size_t n);
 /* The kept logo let go (the game thread's pickup of it is done). */
 void logo_fresh_drop(void);
 /* The web build: the next queued job (one a frame; it has no thread to do them). */

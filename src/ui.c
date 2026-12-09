@@ -3499,6 +3499,8 @@ static bool extracted_path_for(const Config* c, const char* rom, const char* cod
 	const MapProfile* prof = profile_find(code);
 	uint32_t fileCrc = 0;
 	if (prof && prof->logoPerRom) {
+		/* (the logo just made from this file: its name is known, and its checksum is a stat of the ROM, a wait on the card) */
+		if (rom && logo_fresh_name(rom, path, n)) return true;
 		bool pending;
 		fileCrc = rom_file_crc_ex(c, rom, compute, &pending);
 		if (!fileCrc && pending) { /* (the game list: the checksum's being worked out; no path yet) */
