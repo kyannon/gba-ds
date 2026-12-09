@@ -12730,17 +12730,19 @@ static void cbj_jpn_logo(MapProfile* p) {
  *   SLM_SCENE  0x0201B984: the game's scene: 6 the title (and its attract), 2 the name entry,
  *              7 the file select, 1 playing (the opening's text, the town, the field)
  *   SLM_SUB    0x0201B985: playing, 0x04 the field (walking, talking, scenes), 0x10 the pause menu
- *   SLM_PAUSE  0x0200460F: 1 from START until the pause menu has closed
+ *              (from START until it has closed), 0x05 / 0x00 / 0x01 through a door (SLM-6)
+ *   SLM_CLOCK  0x02000F34: the game's clock, frames in play (most of them paused too)
  *   pages      DISPCNT's BG bits (0x0F00) and BG0CNT: the map 0x0F00; the centre page BG0 on
  *              with BG0CNT 0x5140 (BG1 to BG3 as the page before left them); the letters 0x0600
  */
 #define SLM_SCENE 0x0201B984
 #define SLM_SUB 0x0201B985
-#define SLM_PAUSE 0x0200460F
+#define SLM_CLOCK 0x02000F34
+#define SLM_CACHE_FOR 600 /* the walking pages stand in for a paused page for ten seconds of clock (SLM-5) */
 #define SLM_PAGE_STEP 300 /* 5 seconds a page */
 #define SLM_HINTS_ROW 135 /* the button hints' bar, along the bottom of every page (SLM-3) */
-/* 1 away from play: the title, the name entry, the file select (SLM-7); playing, anything that
- * isn't the field or the pause menu (SLM-6) */
+/* 1 away from play: the title, the name entry, the file select (SLM-7); in play, never: doors and
+ * anything else keep the last pages (SLM-6) */
 #define SLM_V_LOGO 0xF0000101
 /* what's up: SLM_FIELD the field, SLM_MAIN / SLM_MAP / SLM_LETTERS that pause page, SLM_TURNING
  * the pause menu between pages; 0 anything else */
@@ -12759,17 +12761,13 @@ static int slm_page(Emu* e) {
 static int slm_screen(Emu* e) {
 	if (emu_read8(e, SLM_SCENE) != 1) return 0;
 	int sub = emu_read8(e, SLM_SUB);
-	if (sub == 0x10 && emu_read8(e, SLM_PAUSE) == 1) return slm_page(e);
-	if (sub == 0x04 && emu_read8(e, SLM_PAUSE) == 0) return SLM_FIELD;
+	if (sub == 0x10) return slm_page(e);
+	if (sub == 0x04) return SLM_FIELD;
 	return 0;
 }
 
 static uint32_t slm_virt(Emu* e, uint32_t addr) {
-	if (addr == SLM_V_LOGO) {
-		if (emu_read8(e, SLM_SCENE) != 1) return 1;
-		int sub = emu_read8(e, SLM_SUB);
-		return sub != 0x04 && sub != 0x10;
-	}
+	if (addr == SLM_V_LOGO) return emu_read8(e, SLM_SCENE) != 1;
 	if (addr == SLM_V_SCREEN) return slm_screen(e);
 	return 0;
 }
@@ -12820,6 +12818,16 @@ static void slm_take(Emu* s, uint32_t* out, int w, int h, bool map) {
 /* the map's white hand pointing down at Rocket's place: palette 14, tiles 512-531 as it bobs (SLM-3) */
 static const SpriteRule slmHand[] = { { -64, -64, 304, 224, 512, 535, -1, 1u << 14, 0, 0 } };
 
+/* The two pages last taken while walking, and the game's clock then: as the game's pause menu opens
+ * or turns, the other page is put up from these at once (the same play, a moment before), and taken
+ * again from the paused game on the next refresh (SLM-5). Only the capture thread touches them. */
+static struct {
+	bool ok;
+	uint32_t clock;
+	int lastOpen; /* the game's page at the last picture: a new page is answered from the pages kept */
+	uint32_t main[GBA_W * GBA_H], map[GBA_W * GBA_H];
+} slmKept;
+
 static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	BIG(uint32_t, mainPic, GBA_W * GBA_H);
 	BIG(uint32_t, mapPic, GBA_W * GBA_H);
@@ -12834,14 +12842,24 @@ static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, in
 	int open = slm_screen(s);
 	if (open < SLM_FIELD) return "not walking about";
 	if (open == SLM_TURNING) return "the pause menu is turning"; /* (taken once it has: SLM-5) */
+	uint32_t clock = emu_read32(s, SLM_CLOCK);
+	if ((open == SLM_MAIN || open == SLM_MAP) && open != slmKept.lastOpen && slmKept.ok &&
+	    clock >= slmKept.clock && clock - slmKept.clock <= SLM_CACHE_FOR && max >= 1) {
+		/* the pause menu just opened or turned to this page: the other one from the pages kept (SLM-5) */
+		memcpy(out[0], open == SLM_MAIN ? slmKept.map : slmKept.main, GBA_W * GBA_H * 4);
+		*nOut = 1;
+		slmKept.lastOpen = open;
+		return NULL;
+	}
 	const char* err = NULL;
 	bool haveMain = false, haveMap = false;
 	if (open == SLM_FIELD) {
 		/* START: the centre page; before the pause menu is had, or in a scene, nothing opens (SLM-4) */
 		aw_tap(s, K_START, 1);
 		int f = 0;
-		while (f < 20 && emu_read8(s, SLM_PAUSE) != 1) aw_run(s, 0, 1), ++f;
-		if (emu_read8(s, SLM_PAUSE) != 1) return "START opened nothing";
+		while (f < 20 && emu_read8(s, SLM_SUB) != 0x10 && !emu_cancelled(s)) aw_run(s, 0, 1), ++f;
+		if (emu_cancelled(s)) return "called off";
+		if (emu_read8(s, SLM_SUB) != 0x10) return "START opened nothing";
 	} else if (open == SLM_MAP) {
 		/* paused on the map: L turns back to the centre page (SLM-5) */
 		aw_tap(s, K_L, 1);
@@ -12866,6 +12884,12 @@ static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, in
 		emu_hide_sprites(s, NULL, 0);
 		if (err && !haveMain) return err;
 	}
+	/* kept for the pause menu's next page (SLM-5) */
+	if (haveMain) memcpy(slmKept.main, mainPic, sizeof(slmKept.main));
+	if (haveMap) memcpy(slmKept.map, mapPic, sizeof(slmKept.map));
+	if (haveMain && haveMap) slmKept.ok = true, slmKept.clock = clock;
+	else if (slmKept.ok && (haveMain || haveMap)) slmKept.clock = clock;
+	slmKept.lastOpen = open;
 	/* the centre page first; the page open in the game left out (SLM-2, SLM-5) */
 	int n = 0;
 	if (haveMain && n < max) memcpy(out[n++], mainPic, GBA_W * GBA_H * 4);
@@ -17650,8 +17674,8 @@ static const MapProfile profiles[] = {
 		/* walking about, or the pause menu open on a page (SLM-2, SLM-5); a scene or a talk:
 		 * the hidden copy's START opens nothing and the last pages stay (SLM-4) */
 		.live = { { SLM_V_SCREEN, 0xFF, SLM_FIELD, 4, true, SLM_LETTERS, true } },
-		/* the title, the file select, the name entry, and anything in play that isn't the field or
-		 * the pause menu: the logo, the pages dropped (SLM-6, SLM-7) */
+		/* the title, the name entry, the file select: the logo, the pages dropped (SLM-7); in play
+		 * (doors, scenes) the last pages stay (SLM-6) */
 		.menu = { { SLM_V_LOGO, 0xFF, 1, 4 } },
 		/* the pause menu opened, turned or closed: at once (SLM-5) */
 		.room = { { SLM_V_SCREEN, 0xFF, 0, 4 } },
