@@ -12719,6 +12719,185 @@ static void cbj_jpn_logo(MapProfile* p) {
 	p->logo.mask = &logoMaskCBJJ;
 }
 
+/* ---------------------------------------- Slime Morimori Dragon Quest
+ *
+ * docs/games/slime-morimori-dragon-quest.md. Walking about, the second screen takes turns
+ * between the game's own pause menu pages (START): its centre page (the area, G, the slimes
+ * rescued and in town, the hearts) and its map (R), each opened on the hidden copy (SLM-2); with
+ * the pause menu open in the game, the page it isn't showing, turned to with L or R, as the Metroid
+ * games do (SLM-5). The Japanese release and the
+ * English translation (a mod of it, its menus still Japanese) have the same RAM.
+ *   SLM_SCENE  0x0201B984: the game's scene: 6 the title (and its attract), 2 the name entry,
+ *              7 the file select, 1 playing (the opening's text, the town, the field)
+ *   SLM_SUB    0x0201B985: playing, 0x04 the field (walking, talking, scenes), 0x10 the pause menu
+ *              (from START until it has closed), 0x05 / 0x00 / 0x01 through a door (SLM-6)
+ *   SLM_CLOCK  0x02000F34: the game's clock, frames in play (most of them paused too)
+ *   pages      DISPCNT's BG bits (0x0F00) and BG0CNT: the map 0x0F00; the centre page BG0 on
+ *              with BG0CNT 0x5140 (BG1 to BG3 as the page before left them); the letters 0x0600
+ */
+#define SLM_SCENE 0x0201B984
+#define SLM_SUB 0x0201B985
+#define SLM_CLOCK 0x02000F34
+#define SLM_CACHE_FOR 600 /* the walking pages stand in for a paused page for ten seconds of clock (SLM-5) */
+#define SLM_PAGE_STEP 300 /* 5 seconds a page */
+#define SLM_HINTS_ROW 135 /* the button hints' bar, along the bottom of every page (SLM-3) */
+/* 1 away from play: the title, the name entry, the file select (SLM-7); in play, never: doors and
+ * anything else keep the last pages (SLM-6) */
+#define SLM_V_LOGO 0xF0000101
+/* what's up: SLM_FIELD the field, SLM_MAIN / SLM_MAP / SLM_LETTERS that pause page, SLM_TURNING
+ * the pause menu between pages; 0 anything else */
+#define SLM_V_SCREEN 0xF0000102
+enum { SLM_FIELD = 2, SLM_MAIN, SLM_MAP, SLM_LETTERS, SLM_TURNING };
+
+static int slm_page(Emu* e) {
+	unsigned bgs = emu_read16(e, 0x04000000) & 0x0F00, bg0 = emu_read16(e, 0x04000008);
+	if (bgs == 0x0F00) return SLM_MAP;
+	/* the centre page is BG0 (BG1 to BG3 as the last page left them) */
+	if ((bgs & 0x0100) && bg0 == 0x5140) return SLM_MAIN;
+	if (bgs == 0x0600) return SLM_LETTERS;
+	return SLM_TURNING;
+}
+
+static int slm_screen(Emu* e) {
+	if (emu_read8(e, SLM_SCENE) != 1) return 0;
+	int sub = emu_read8(e, SLM_SUB);
+	if (sub == 0x10) return slm_page(e);
+	if (sub == 0x04) return SLM_FIELD;
+	return 0;
+}
+
+static uint32_t slm_virt(Emu* e, uint32_t addr) {
+	if (addr == SLM_V_LOGO) return emu_read8(e, SLM_SCENE) != 1;
+	if (addr == SLM_V_SCREEN) return slm_screen(e);
+	return 0;
+}
+
+/* Runs until the page is up and has stopped moving: the same in rows y0..y1, x0..x1 two frames
+ * running (the map's own markers bob above row 80 and in its middle: SLM-2) */
+static const char* slm_wait(Emu* s, int page, int x0, int y0, int x1, int y1) {
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return "out of memory";
+	int same = 0;
+	for (int f = 0; f < 150; ++f) {
+		aw_run(s, 0, 1);
+		if (emu_cancelled(s)) return "called off";
+		if (slm_screen(s) != page) {
+			same = 0;
+			continue;
+		}
+		const uint32_t* fb = emu_fb(s);
+		bool eq = same > 0;
+		for (int y = y0; y <= y1 && eq; ++y) eq = !memcmp(&fb[y * GBA_W + x0], &last[y * GBA_W + x0], (x1 - x0 + 1) * 4);
+		same = eq ? same + 1 : 1;
+		memcpy(last, fb, GBA_W * GBA_H * 4);
+		if (same >= 3) return NULL;
+	}
+	return "the page didn't settle";
+}
+
+/* The page as the second screen shows it: without the button hints along the bottom, the bar's own
+ * green across its whole width there, taken from under its plates (SLM-3) */
+static void slm_take(Emu* s, uint32_t* out, int w, int h, bool map) {
+	if (w < GBA_W || h < GBA_H) return;
+	const uint32_t* fb = emu_fb(s);
+	uint32_t green = fb[SLM_HINTS_ROW * GBA_W + 1];
+	for (int y = 0; y < GBA_H; ++y) {
+		if (y >= SLM_HINTS_ROW)
+			for (int x = 0; x < GBA_W; ++x) out[y * w + x] = green;
+		else memcpy(&out[y * w], &fb[y * GBA_W], GBA_W * 4);
+	}
+	if (map) {
+		/* the map's SELECT ぜんたい (the whole map) hint, under the room's count: its panel's own
+		 * colour, taken beside it (SLM-3) */
+		uint32_t panel = out[120 * w + 3];
+		for (int y = 113; y <= 127; ++y)
+			for (int x = 7; x <= 72; ++x) out[y * w + x] = panel;
+	}
+}
+
+/* the map's white hand pointing down at Rocket's place: palette 14, tiles 512-531 as it bobs (SLM-3) */
+static const SpriteRule slmHand[] = { { -64, -64, 304, 224, 512, 535, -1, 1u << 14, 0, 0 } };
+
+/* The two pages last taken while walking, and the game's clock then: as the game's pause menu opens
+ * or turns, the other page is put up from these at once (the same play, a moment before), and taken
+ * again from the paused game on the next refresh (SLM-5). Only the capture thread touches them. */
+static struct {
+	bool ok;
+	uint32_t clock;
+	int lastOpen; /* the game's page at the last picture: a new page is answered from the pages kept */
+	uint32_t main[GBA_W * GBA_H], map[GBA_W * GBA_H];
+} slmKept;
+
+static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG(uint32_t, mainPic, GBA_W * GBA_H);
+	BIG(uint32_t, mapPic, GBA_W * GBA_H);
+	if (!mainPic || !mapPic) return "out of memory";
+	int max = *nOut;
+	*nOut = 0;
+	*step = SLM_PAGE_STEP;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int open = slm_screen(s);
+	if (open < SLM_FIELD) return "not walking about";
+	if (open == SLM_TURNING) return "the pause menu is turning"; /* (taken once it has: SLM-5) */
+	uint32_t clock = emu_read32(s, SLM_CLOCK);
+	if ((open == SLM_MAIN || open == SLM_MAP) && open != slmKept.lastOpen && slmKept.ok &&
+	    clock >= slmKept.clock && clock - slmKept.clock <= SLM_CACHE_FOR && max >= 1) {
+		/* the pause menu just opened or turned to this page: the other one from the pages kept (SLM-5) */
+		memcpy(out[0], open == SLM_MAIN ? slmKept.map : slmKept.main, GBA_W * GBA_H * 4);
+		*nOut = 1;
+		slmKept.lastOpen = open;
+		return NULL;
+	}
+	const char* err = NULL;
+	bool haveMain = false, haveMap = false;
+	if (open == SLM_FIELD) {
+		/* START: the centre page; before the pause menu is had, or in a scene, nothing opens (SLM-4) */
+		aw_tap(s, K_START, 1);
+		int f = 0;
+		while (f < 20 && emu_read8(s, SLM_SUB) != 0x10 && !emu_cancelled(s)) aw_run(s, 0, 1), ++f;
+		if (emu_cancelled(s)) return "called off";
+		if (emu_read8(s, SLM_SUB) != 0x10) return "START opened nothing";
+	} else if (open == SLM_MAP) {
+		/* paused on the map: L turns back to the centre page (SLM-5) */
+		aw_tap(s, K_L, 1);
+	} else if (open == SLM_LETTERS) {
+		/* paused on the letters page: R turns on to the centre page; reading a letter, it doesn't,
+		 * and the last pages stay (SLM-5) */
+		aw_tap(s, K_R, 1);
+	}
+	if (open != SLM_MAIN) {
+		err = slm_wait(s, SLM_MAIN, 0, 0, GBA_W - 1, SLM_HINTS_ROW - 1);
+		if (err) return err;
+		slm_take(s, mainPic, GBA_W, GBA_H, false);
+		haveMain = true;
+	}
+	if (open != SLM_MAP) {
+		/* R from the centre page: the map (its panel and frame compared, not its markers), without
+		 * the hand pointing at Rocket (SLM-3) */
+		emu_hide_sprites(s, slmHand, 1);
+		aw_tap(s, K_R, 1);
+		err = slm_wait(s, SLM_MAP, 0, 80, 75, SLM_HINTS_ROW - 1);
+		if (!err) slm_take(s, mapPic, GBA_W, GBA_H, true), haveMap = true;
+		emu_hide_sprites(s, NULL, 0);
+		if (err && !haveMain) return err;
+	}
+	/* kept for the pause menu's next page (SLM-5) */
+	if (haveMain) memcpy(slmKept.main, mainPic, sizeof(slmKept.main));
+	if (haveMap) memcpy(slmKept.map, mapPic, sizeof(slmKept.map));
+	if (haveMain && haveMap) slmKept.ok = true, slmKept.clock = clock;
+	else if (slmKept.ok && (haveMain || haveMap)) slmKept.clock = clock;
+	slmKept.lastOpen = open;
+	/* the centre page first; the page open in the game left out (SLM-2, SLM-5) */
+	int n = 0;
+	if (haveMain && n < max) memcpy(out[n++], mainPic, GBA_W * GBA_H * 4);
+	if (haveMap && n < max) memcpy(out[n++], mapPic, GBA_W * GBA_H * 4);
+	*nOut = n;
+	return n ? NULL : "no room";
+}
+
 /* ---------------------------------------- Custom Robo GX
  *
  * docs/games/custom-robo-gx.md. In a battle the second screen shows the arena from above: the
@@ -17523,6 +17702,30 @@ static const MapProfile profiles[] = {
 		.logoIfOr = { { 0x04000000, 0x1F07, 0x1F00, 2 }, { 0x04000008, 0xFFFF, 0x1A08, 2 } },
 		/* the title's lettering and copyright line (BG0): START cuts the Toad intro short */
 		.logo = { .steps = { { 0, 300 }, { K_A, 30 }, { 0, 900 }, { K_START, 4 }, { 0, 100 } }, .layer = 0, .maxY = 100 },
+	},
+	{
+		/* Slime Morimori Dragon Quest (Japan; also played in English with a fan translation, the
+		 * same RAM): walking about, the pause menu's centre page and map in turn; see slm_pages
+		 * (docs/games/slime-morimori-dragon-quest.md) */
+		.codes = { "A9KJ" },
+		.title = "Slime Morimori Dragon Quest",
+		.composePages = slm_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.keepPage = true, /* (the page chosen stays through rooms and the pause: SLM-10) */
+		.stillPick = STILL_FIRST, /* (Map Animations off: the first page) */
+		.virt = slm_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* walking about, or the pause menu open on a page (SLM-2, SLM-5); a scene or a talk:
+		 * the hidden copy's START opens nothing and the last pages stay (SLM-4) */
+		.live = { { SLM_V_SCREEN, 0xFF, SLM_FIELD, 4, true, SLM_LETTERS, true } },
+		/* the title, the name entry, the file select: the logo, the pages dropped (SLM-7); in play
+		 * (doors, scenes) the last pages stay (SLM-6) */
+		.menu = { { SLM_V_LOGO, 0xFF, 1, 4 } },
+		/* the pause menu opened, turned or closed: at once (SLM-5) */
+		.room = { { SLM_V_SCREEN, 0xFF, 0, 4 } },
+		/* the title's lettering: スライムもりもり (sprites) over DRAGON QUEST (BG0), above PUSH START (SLM-1) */
+		.logo = { .steps = { { 0, 120 }, { K_START, 4 }, { 0, 60 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 97, .objMaxY = 97 },
 	},
 	{
 		/* Custom Robo GX (Japan; played in English with its Full English v1.0.1 or v0.3

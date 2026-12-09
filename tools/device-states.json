@@ -2129,6 +2129,19 @@
     "1": ["jp-menu.ss", "WWT-4: Japan, the main menu: as the USA's slot 1."]
    }
   },
+  "slime-morimori-dragon-quest": {
+   "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)": {
+    "1": ["field.ss", "SLM-2, SLM-3: Nokke Forest, walking (the English translation; the plain Japanese ROM loads it too). Other screen: the pause menu's centre page (ノッケの森, 0G, 1/12 and 0/100, four hearts), then after five seconds the map (the room's counts, the floor with Rocket's marker and the way-in arrow), turning every five seconds; black along the bottom where the L / START / R bar would be, and no SELECT ぜんたい under the map's counts. Walk about: the game screen untouched; Rocket's marker follows a second or so behind."],
+    "2": ["paused-main.ss", "SLM-5: the pause menu open on its centre page: the other screen shows the map alone (no turning to the centre page). Press R in the game (its map): within about a second the other screen shows the centre page alone. START to close: both pages turning again."],
+    "3": ["paused-map.ss", "SLM-5: the pause menu open on its map: the other screen shows the centre page alone. Press L: the map alone."],
+    "4": ["paused-letters.ss", "SLM-5: the pause menu open on its letters page: the other screen turns between the centre page and the map, as when walking."],
+    "5": ["paused-whole-map.ss", "SLM-5: the map showing the whole area (after SELECT): the other screen shows the centre page alone."],
+    "6": ["owner-other-room.ss", "SLM-6, SLM-10: your room. With the contextual toggle on and Auto-rotate off, press HOME + A for the map, then walk UP through the door and back DOWN: the map stays up the whole time (the last room's until the new room's is taken), never the centre page. START, then START again: the map comes back after the pause. Toggle off: the pages turn every five seconds and stay through the door."],
+    "7": ["opening-talk.ss", "SLM-4: a talk in Boingburg as play starts (before the pause menu): the logo at half strength. After slot 1 (pages up), load this: the pages stay and keep turning."],
+    "8": ["tutorial.ss", "SLM-4: the stretch tutorial (before the pause menu): the logo. Wrong: any page."],
+    "9": ["title.ss", "SLM-1, SLM-7: the title: the logo (スライムもりもり over the DRAGON QUEST emblem, the subtitle, the ®; no PUSH START BUTTON). After slot 1, load this: the logo, the pages gone."]
+   }
+  },
   "street-fighter-alpha-3": {
    "Street Fighter Alpha 3 (USA)": {
     "1": ["us-title.ss", "The title: STREET FIGHTER ALPHA 3 on the other screen, at half strength on dark grey, its board white and LPHA's letters yellow in their black boxes; no (R), PRESS START or copyright lines (SFA-1, SFA-2)"],

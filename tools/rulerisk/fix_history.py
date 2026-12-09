@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"d7a10be2": ("slime-morimori-dragon-quest", "RAM", "WRONGVAR"),  # device: 0x0200460F was a task slot's byte, not the pause flag: other rooms read 8, no pages
+	"d7a10be2/2": ("slime-morimori-dragon-quest", "RAM", "INCOMPLETE"),  # device: a door's sub-scenes (0x05, 0x00, 0x01) brought the logo and dropped the pages
+	"d7a10be2/3": ("slime-morimori-dragon-quest", "TIM", "RACE"),  # device: paused pages slow to follow (a capture each time)
 	"11a7c243": ("street-fighter-alpha-3", "OAM", "OVERLOAD"),  # device (the owner's bug report, Europe): fighters' shadows, dust and pieces with tiles under 96 went to the second screen with the HUD
 	"ccc0336b": ("mario-power-tennis", "PIX", "OVERLOAD"),  # device: Change Court taken for a score in the band
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
@@ -240,6 +243,9 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"d7a10be2": dict(rule="SLM-2", fix="sturdy"),  # the sub-scene alone, checked across rooms
+	"d7a10be2/2": dict(rule="SLM-6", fix="sturdy"),  # the logo only away from play
+	"d7a10be2/3": dict(rule="SLM-5", fix="patch"),  # the walking pages stand in for ten seconds
 	"11a7c243": dict(rule="SFA-3", fix="sturdy"),  # the HUD told apart by its palette (0) and the portraits' own shape and place, not by tile alone
 	"c73a70e8": dict(rule="MGA-4", fix="sturdy"),  # the wind's rule told apart from the prompt by shape
 	"00242f6a": dict(rule="MGA-5", fix="patch"),  # the onWith box narrowed
