@@ -13790,6 +13790,24 @@ static void mdg_jpn(MapProfile* p) {
  * screen, the demo fights before the title included (theirs have no HUD) (SFA-2, SFA-3). The same
  * address in every release (SFA-7). */
 #define SFA3_FIGHT 0x02000199
+/* The VS screen: its orange bar (columns 104-135, 0xFF6B00) runs top to bottom with VERSUS's letters
+ * down it in 0x212194; the VS emblem crosses it in rows 67-86, with that blue in its outline. The
+ * card (SFA-6) keeps the bar and the emblem without the letters: their pixels painted orange */
+#define SFA3_BAR_X0 104
+#define SFA3_BAR_X1 135
+#define SFA3_EMBLEM_Y0 67
+#define SFA3_EMBLEM_Y1 86
+static void sfa3_vs_card(uint32_t* pic, int y0, int n) {
+	for (int r = 0; r < n; ++r) {
+		int y = y0 + r;
+		if (y >= SFA3_EMBLEM_Y0 && y <= SFA3_EMBLEM_Y1) continue;
+		for (int x = SFA3_BAR_X0; x <= SFA3_BAR_X1; ++x) {
+			uint32_t* p = &pic[r * GBA_W + x];
+			/* (the frame buffer's bytes are R, G, B: 0x212194 is 0x942121 here, 0xFF6B00 0x006BFF) */
+			if ((*p & 0xFFFFFF) == 0x942121) *p = (*p & 0xFF000000u) | 0x006BFF;
+		}
+	}
+}
 /* Europe (AZUP): Ubi Soft's logo before the title, so the title comes later (SFA-1, SFA-7) */
 static void sfa3_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1440 } };
@@ -17851,9 +17869,14 @@ static const MapProfile profiles[] = {
 			.keep = { { SFA3_FIGHT, 0x20, 0x20, 1 }, { 0x04000000, 0x0107, 0x0100, 2 },
 			          { 0x04000008, 0x0003, 0x0000, 2 }, { 0x04000008, 0x1F00, 0x0600, 2, true, 0x0700, true } },
 			.bgMask = 0x1,
-			/* the HUD's sprites in its rows; ROUND, FIGHT, the hit counter, KNOCKOUT and the round's
-			 * bonus tally are in the middle and stay on the game screen (SFA-4) */
-			.objs = { { -64, -64, 255, 31, 0, 95, -1 }, { -64, 128, 255, 255, 0, 95, -1 } },
+			/* the HUD's sprites in its rows: palette 0, tiles 0-95, and the two portraits (16 by 16,
+			 * tiles 36-43, in the fighters' palettes) in the top corners. The fighters' pieces, their
+			 * shadows (palette 3) and the dust and sparks (6, 7) also take tiles under 96 in some
+			 * fights and pass through these rows (a player's report, Europe, Dec 8, 2026). ROUND,
+			 * FIGHT, the hit counter, KNOCKOUT and the round's bonus tally are in the middle and stay
+			 * on the game screen (SFA-3, SFA-4) */
+			.objs = { { -64, -64, 255, 31, 0, 95, -1, 0x1 }, { -64, 128, 255, 255, 0, 95, -1, 0x1 },
+			          { -8, 0, 8, 15, 36, 43, -1, 0, 0, 0x2 }, { 216, 0, 232, 15, 36, 43, -1, 0, 0, 0x2 } },
 			/* BG0's middle rows stay on the game screen too (SFA-4) */
 			.moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } },
 			/* between the blocks: the VS card (SFA-6), else the logo at full strength, 7/8 of its
@@ -17863,12 +17886,13 @@ static const MapProfile profiles[] = {
 			.logoScale = { 7, 8 },
 			.logoScaleHud = true,
 			/* the VS screen once its VERSUS bar and VS emblem are in place (BG0 at screen base 6 with
-			 * priority 3 there, 0xC64B): its
-			 * rows 6-101 (the two portraits and VS) into rows 32-127, kept till the next (SFA-6) */
+			 * priority 3 there, 0xC64B): its rows 29-124 (the two portraits, the bar and the emblem
+			 * centred in them, the owner's request, Dec 8, 2026) into rows 32-127, VERSUS's letters
+			 * painted out (sfa3_vs_card), kept till the next (SFA-6) */
 			.held = { .when = { { 0x04000008, 0x1F03, 0x0603, 2 } },
 			          .probes = { { 120, 44, 0x212194 }, { 120, 94, 0x212194 }, { 128, 76, 0x21FFFF },
 			                      { 136, 70, 0xFF6B00 }, { 100, 86, 0xFF6B00 }, { 136, 86, 0xFF6B00 } },
-			          .tol = 8, .y0 = 6, .y1 = 101, .at = 32 },
+			          .tol = 8, .y0 = 29, .y1 = 124, .at = 32, .edit = sfa3_vs_card },
 		},
 		/* the title's lettering, cut from the whole title picture with the yellow it shows through
 		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed (SFA-1) */
