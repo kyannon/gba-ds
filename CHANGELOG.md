@@ -2,6 +2,12 @@
 
 ## v1.9.1 (not yet released)
 
+### New games
+- **Street Fighter Alpha 3** (USA, Europe and Japan's Street Fighter Zero 3 Upper): in a fight, the health bars, guard meters, timer, portraits and score move to the top of the second screen and the -ism gauges to its bottom, where the game draws them, over the VS screen from just before the fight: the two fighters' portraits, the bar and the VS emblem. ROUND, FIGHT, the hit counter, KNOCKOUT and the pause box stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the select screens, the VS screen, the win quotes, the demo fights) the logo. Known: a state saved while paused shows the logo until you unpause. Not yet tried: VS Mode, Dramatic Battle, Survival, World Tour and the endings.
+
+### Fixes
+- **With Pixel Perfect, a HUD on the second screen is as big as the maps and logos there.** On second screens where a GBA picture fits at 3x or 5x, such as the AYN Thor's and Retroid Pocket Duo's, a HUD moved there came out smaller than it should, in a wide black border. Nothing changes on the RG DS Plus or RG DS. Thanks to cmyksoda (pull request #146).
+
 ## v1.9 (2026-12-08)
 
 ### New games

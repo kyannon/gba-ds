@@ -678,7 +678,11 @@ void second_state_load(const uint8_t* b, size_t n) {
 	}
 	if (hud.hudProf && hud.hudProf->hud.held.y1 && (d = blob_find(b, n, "HELD", &sz)) && sz >= 4) {
 		int rows = (int) rd32(d);
-		if (rows > 0 && rows <= GBA_H && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.heldPic, d + 4, sz - 4), hud.heldN = rows;
+		/* (only a picture of the rows the profile takes: one an earlier build took otherwise
+		 * would land in the wrong place, Street Fighter Alpha 3's VS screen, SFA-6) */
+		const typeof(hud.hudProf->hud.held)* hp = &hud.hudProf->hud.held;
+		int want = S_MIN(hp->y1, GBA_H - 1) - hp->y0 + 1;
+		if (rows == want && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.heldPic, d + 4, sz - 4), hud.heldN = rows;
 	}
 	if (hud.hudProf && hud.hudProf->hud.held.over.x1 && (d = blob_find(b, n, "HNUM", &sz)) && sz >= 8) {
 		int w = (int) rd32(d), hh = (int) rd32(d + 4);

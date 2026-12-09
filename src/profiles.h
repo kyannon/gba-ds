@@ -854,6 +854,18 @@ typedef struct MapProfile {
 			 * its right edge goes at x1, its top at y0. Until there's a
 			 * capture since the picture was taken, the picture's own. */
 			struct { int x0, y0, x1, y1; uint32_t fill, key; } over;
+			/* The picture as taken (rows y0 on, n of them, GBA_W wide, the
+			 * game screen's pixel format), changed by the profile before
+			 * it's kept: the game's own pixels moved or recoloured
+			 * (Street Fighter Alpha 3: VERSUS's letters painted over in
+			 * their bar's orange, SFA-6); NULL: kept as taken */
+			void (*edit)(uint32_t* pic, int y0, int n);
+			/* Sprites left out of the picture as it's taken (drawn again
+			 * without them, the game put back as it was): Street Fighter
+			 * Alpha 3's -ism names and blue stripes along the VS screen's
+			 * bottom, which would sit under the HUD's gauges (SFA-6); none:
+			 * as drawn */
+			SpriteRule hide[2];
 		} held;
 		/* While every `mirror` probe matches, or every `mirrorOr` one: the
 		 * whole game screen goes to the second screen, and the game screen
