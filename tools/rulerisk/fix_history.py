@@ -61,6 +61,8 @@ FIXES = {
 	"455c4a9b": ("pokemon-mystery-dungeon-red-rescue-team", "GEO", "OVERLOAD"),
 	"11468587": ("pokemon", "MAC", "NAV"),
 	"be8e6d21": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
+	"51361374": ("duel-masters-sempai-legends", "RAM", "INCOMPLETE"),  # device: duels showed the logo (the screen byte's values in a duel weren't covered)
+	"51361374/2": ("duel-masters-sempai-legends", "RAM", "OVERLOAD"),  # device: the coin flip before a duel read as the card list (screen 1, mode 5)
 	"60948930": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
 	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
@@ -264,6 +266,8 @@ FIX_DETAIL = {
 	"11468587": dict(rule="PK-3", fix="sturdy"),  # the Bag searched by its tabs
 	"be8e6d21": dict(rule="DMK-5", fix="sturdy"),  # sprites left out by palette instead of clearing black
 	"60948930": dict(rule="DMK-5", fix="patch"),  # edgeClear
+	"51361374": dict(rule="DMS-7", fix="sturdy"),  # the game's own duel byte, SELECT's page checked
+	"51361374/2": dict(rule="DMS-1", fix="sturdy"),  # the list needs the duel byte at 1 and no fade
 	"b0d0a2d8": dict(rule="YWC-1", fix="patch"),  # one more state value
 	"69176fde": dict(rule="YWC-8", fix="patch"),  # more state values
 	"07708cb7": dict(rule="PK-3", fix="patch"),  # A for the full view
