@@ -62,6 +62,8 @@ FIXES = {
 	"11468587": ("pokemon", "MAC", "NAV"),
 	"be8e6d21": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
 	"60948930": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
+	"c558162c": ("duel-masters-shadow-of-the-code", "RAM", "INCOMPLETE"),  # the opponent's turn wasn't read (device, Dec 8, 2026)
+	"c558162c/2": ("duel-masters-shadow-of-the-code", "REG", "OVERLOAD"),  # the scene after a prize pack has the list's BG bases (device)
 	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"07708cb7": ("pokemon", "MAC", "CONTENT"),
@@ -412,4 +414,6 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"c558162c": dict(rule="DMS-4", fix="sturdy"),  # the game's own turn byte
+	"c558162c/2": dict(rule="DMS-2", fix="patch"),  # DISPCNT's mode and BG3 bits added to the list's signature
 }
