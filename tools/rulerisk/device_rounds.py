@@ -132,4 +132,7 @@ ROUNDS = {
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
 	],
+	"max-payne": [
+		("2026-12-08", "side build 1 (e4ac277)", 4),  # the logo's purple rim, the pause's logo, a frame of HUD as it ended, the doorway fade
+	],
 }

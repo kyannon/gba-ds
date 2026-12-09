@@ -210,6 +210,10 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
+	"1509c959": ("max-payne", "LOGO", "CONTENT"),  # device: the logo's clear pixels kept the title's magenta backdrop, a purple rim when smoothly scaled
+	"1509c959/2": ("max-payne", "OAM", "INCOMPLETE"),  # device: the pause box (the game hides its HUD) turned the HUD off: the logo
+	"1509c959/3": ("max-payne", "TIM", "RACE"),  # device: one frame of HUD on the game screen as the pause ended (the split off till onWith)
+	"1509c959/4": ("max-payne", "PIX", "INCOMPLETE"),  # device: a doorway's palette fade dimmed the HUD on the second screen
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -412,4 +416,8 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"1509c959": dict(rule="MP-1", fix="sturdy"),  # the clear pixels black (logo.clearBlack)
+	"1509c959/2": dict(rule="MP-3", fix="sturdy"),  # the pause box's own sprite keeps the HUD on, its picture held
+	"1509c959/3": dict(rule="MP-6", fix="sturdy"),  # the split stays on through the pause
+	"1509c959/4": dict(rule="MP-3", fix="sturdy"),  # the HUD's own palette says the fade: its picture held
 }
