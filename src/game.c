@@ -8115,8 +8115,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		web_sleep(wait > 0 ? (unsigned) (wait * 1000) : 0);
 		logo_step(); /* (a logo a frame: the game's own, started without the game list) */
 #else
-		/* the core's spare-time work, while a millisecond is left */
-		if (!ff && !rewinding) {
+		/* the core's spare-time work, while a millisecond is left (it's for between frames: not while the frame
+		 * buffer's worker runs one on the same core, whose recompiler it would write to from this thread) */
+		if (!ff && !rewinding && !aheadInFlight) {
 			while (wait > 0.001 && emu_idle_step(&emu)) wait = next - SDL_GetPerformanceCounter() / freq;
 		}
 		if (wait > 0) {
