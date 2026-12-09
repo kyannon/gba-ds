@@ -196,8 +196,8 @@ int logo_print_check(const char* gameCode, const uint8_t* rgba, int w, int h, in
 	return sizeOk && d <= LOGO_PRINT_NEAR;
 }
 
-/* The last logo made, kept for the game thread so it needn't read the file straight back:
- * on the 3DS that read waited seconds behind other writes to the SD card. */
+/* The last logo made, kept for the game thread so its pickup reads nothing back: on the 3DS each read of the file waited, for
+ * up to seconds, behind the SD card's other writes. Let go by logo_fresh_drop once the pickup is done. */
 static pthread_mutex_t freshLock = PTHREAD_MUTEX_INITIALIZER;
 static struct { char path[1100]; unsigned char* rgba; int w, h; } fresh;
 static void fresh_put(const char* path, unsigned char* rgba, int w, int h) {
@@ -207,12 +207,18 @@ static void fresh_put(const char* path, unsigned char* rgba, int w, int h) {
 	fresh.rgba = rgba, fresh.w = w, fresh.h = h;
 	pthread_mutex_unlock(&freshLock);
 }
-bool logo_take_fresh(const char* path, unsigned char** rgba, int* w, int* h) {
+bool logo_fresh_copy(const char* path, unsigned char** rgba, int* w, int* h) {
 	pthread_mutex_lock(&freshLock);
-	bool got = fresh.rgba && !strcmp(fresh.path, path);
-	if (got) *rgba = fresh.rgba, *w = fresh.w, *h = fresh.h, fresh.rgba = NULL;
+	unsigned char* copy = fresh.rgba && !strcmp(fresh.path, path) ? malloc((size_t) fresh.w * fresh.h * 4) : NULL;
+	if (copy) memcpy(copy, fresh.rgba, (size_t) fresh.w * fresh.h * 4), *rgba = copy, *w = fresh.w, *h = fresh.h;
 	pthread_mutex_unlock(&freshLock);
-	return got;
+	return copy != NULL;
+}
+void logo_fresh_drop(void) {
+	pthread_mutex_lock(&freshLock);
+	free(fresh.rgba);
+	fresh.rgba = NULL;
+	pthread_mutex_unlock(&freshLock);
 }
 
 /* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known

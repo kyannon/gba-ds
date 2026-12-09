@@ -6389,6 +6389,7 @@ static void logo_refresh(void) {
 		make_logo_canvas();
 		second_logo_changed(); /* (second.c: every picture the logo is in made again) */
 	}
+	logo_fresh_drop();
 	if (debug) {
 		double f = 1000.0 / SDL_GetPerformanceFrequency();
 		fprintf(stderr, "frame %llu: logo picked up in %.1f ms (loading it %.1f)\n", (unsigned long long) sec.frame,
