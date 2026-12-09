@@ -132,6 +132,8 @@ typedef struct {
 	int lowFrom; unsigned lowLayers; /* with layers: from this row down, only these layers (0: no change) */
 	bool pressStart, blackIsClear;
 	bool lightEdgeClear; /* light background around the logo, reached from the edges, is clear */
+	bool clearBlack; /* the clear pixels stored black, not the layer's backdrop colour (Max Payne's magenta,
+	                  * which showed round the lettering wherever the logo is drawn smoothly scaled: MP-1) */
 	/* pixels of these colours (0xRRGGBB) reached from outside the logo
 	 * or the picture's edges through others of them are clear, then
 	 * any left with at most one neighbour: the background showing at
@@ -797,6 +799,9 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
+		 * box, MP-3, beside its doorways' fades in `freeze`) */
+		MemProbe freezeOr[2];
 		/* The HUD split draws some of its sprites with other tiles each frame (Cruis'n Velocity's time
 		 * box, the race's total once it's over): fills oamIndex / tile (up to 8), returns how many. */
 		int (*retile)(Emu* e, int* oamIndex, uint16_t* tile);
@@ -823,6 +828,9 @@ typedef struct MapProfile {
 		 * logoTop's row (0: from the top), for a HUD along the bottom (Max Payne: its logo near the top,
 		 * under New York Minute's timer, MP-4) */
 		int logoAbove;
+		/* With logoAbove: the logo's left edge this many pixels in instead of centred across (0: centred)
+		 * (Max Payne: the top left, MP-4) */
+		int logoLeft;
 		/* With logoScale: that size only under the HUD; the idle logo keeps its own (Mario Golf:
 		 * Advance Tour's, between the HUD's four corners) */
 		bool logoScaleHud;

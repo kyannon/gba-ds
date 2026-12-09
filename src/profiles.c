@@ -17669,8 +17669,11 @@ static const MapProfile profiles[] = {
 		 */
 		.codes = { "BMEE" },
 		.title = "Max Payne",
-		/* the title menu's MAX PAYNE, alone on BG0 (A at power-on's comic skips to it: MP-1) */
-		.logo = { .steps = { { 0, 1100 }, { K_A, 4 }, { 0, 150 } }, .layer = 0, .maxY = 40 },
+		/* the title menu's MAX PAYNE, alone on BG0 (A at power-on's comic skips to it), up to column 107 (maxX 108, past it):
+		 * Europe's ADVANCE after it left out; its clear pixels black, not the title's magenta backdrop
+		 * (rev 1: MP-1) */
+		.logo = { .steps = { { 0, 1100 }, { K_A, 4 }, { 0, 150 } }, .layer = 0, .maxY = 40, .maxX = 108,
+		          .clearBlack = true, .rev = 1 },
 		.logoOnly = true,
 		.hud = {
 			/* mode 0 with sprites on, and the health figure (16x32, priority 0, at the bottom left):
@@ -17678,6 +17681,13 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
 			.onWith = { 0, 112, 8, 128, 0, 1023, 0, 0, 0, 1u << 10 },
 			.onLost = 4,
+			/* START's pause box, OAM 0 a 32x16 sprite at 0,68 (the health figure there in play, 16x32 at
+			 * 2,120): the HUD kept on, its last picture held (MP-3); the game hides the HUD meanwhile */
+			.stay = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
+			.freezeOr = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
+			/* a doorway's fade: the game steps its palettes down and back (the HUD's white, OBJ palette 0
+			 * entry 15, 0x7BDE in play, below it only then): the last picture held (MP-3) */
+			.freeze = { { 0x0500021E, 0x7FFF, 0x0000, 2, true, 0x7BDD, true } },
 			.bgMask = 0,
 			.objs = {
 				/* the bottom band's pieces */
@@ -17695,13 +17705,11 @@ static const MapProfile profiles[] = {
 				{ 120, 0, 239, 20, 'R', 237, 'T', 0, .scale = 2 },
 			},
 			.logoBelow = true,
-			/* the logo half as big, in the middle near the top: in rows 32-47, under where New York
-			 * Minute's timer is (rows 0-31) in every mode, so it never meets it; the idle logo its own
-			 * size (MP-4) */
-			.logoScale = { 1, 2 },
-			.logoScaleHud = true,
-			.logoTop = 32,
-			.logoAbove = 48,
+			/* the logo at its own size at the top left, 4 pixels in from the left and the top as the HUD's
+			 * left group is (rows 4-20; New York Minute's timer is at the right, from column 158) (MP-4) */
+			.logoTop = 4,
+			.logoAbove = 21,
+			.logoLeft = 4,
 		},
 	},
 	{

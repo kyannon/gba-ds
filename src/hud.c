@@ -378,8 +378,29 @@ static void hud_make_logo_below(void) {
 	/* (hud.logoAbove: in the rows above that one instead, a HUD below it; from logoTop's row, or the top) */
 	int above = hud.hudProf->hud.logoAbove;
 	if (above > 0) top = hud.hudProf->hud.logoTop * 2;
-	logo_draw_scaled(hud.hudLogoBelow, HUD_CW, above > 0 ? S_MIN(above * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1,
-	                 sc->den ? sc->den : 1);
+	int lch = above > 0 ? S_MIN(above * 2, HUD_CH) : HUD_CH, left = above > 0 ? hud.hudProf->hud.logoLeft : 0;
+	if (left > 0) {
+		/* (hud.logoLeft: drawn centred on a clear canvas, then moved so its left edge is that far in) */
+		uint32_t* tmp = calloc((size_t) HUD_CW * lch, sizeof(uint32_t));
+		if (tmp) {
+			logo_draw_scaled(tmp, HUD_CW, lch, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1, sc->den ? sc->den : 1);
+			int x0 = HUD_CW;
+			for (int i = 0; i < HUD_CW * lch; ++i)
+				if (tmp[i] >> 24) x0 = S_MIN(x0, i % HUD_CW);
+			int dx = left * 2 - x0;
+			for (int y = 0; x0 < HUD_CW && y < lch; ++y) {
+				for (int x = 0; x < HUD_CW; ++x) {
+					uint32_t c = tmp[y * HUD_CW + x];
+					int nx = x + dx;
+					if ((c >> 24) && nx >= 0 && nx < HUD_CW) hud.hudLogoBelow[y * HUD_CW + nx] = c;
+				}
+			}
+			free(tmp);
+		}
+	} else {
+		logo_draw_scaled(hud.hudLogoBelow, HUD_CW, lch, HUD_CW / GBA_W, top, 255, sc->den ? sc->num : 1,
+		                 sc->den ? sc->den : 1);
+	}
 }
 
 static int rule_count(const SpriteRule* r, int max) {
@@ -1524,7 +1545,8 @@ void update_hud(void) {
 		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
-		} else if (h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) {
+		} else if ((h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) ||
+		           (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu))) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8) */
 		} else if (!(empty && !hud.hudShown)) {
