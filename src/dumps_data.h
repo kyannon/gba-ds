@@ -168,6 +168,8 @@ static const KnownDump knownDumps[] = {
 	{ "AMTP", 0xeee01b78, false, false, "Metroid Fusion (Europe) (En,Fr,De,Es,It) (Virtual Console)" },
 	{ "AMWE", 0x58575f65, true, false, "Muppet Pinball Mayhem (USA)" },
 	{ "AMWP", 0x8d5034d7, true, false, "Muppet Pinball Mayhem (Europe)" },
+	{ "ANQE", 0x50ab9bb6, true, false, "Nicktoons Racing (USA)" },
+	{ "ANQP", 0xbabccefd, true, false, "Nicktoons Racing (Europe) (En,Fr,De,Es,It)" },
 	{ "ANXE", 0xeb3954c6, true, false, "Ninja Five-O (USA)" },
 	{ "ANXP", 0xc14295b1, true, false, "Ninja Cop (Europe)" },
 	{ "APDE", 0x0a09c517, true, false, "Pinball of the Dead, The (USA)" },
