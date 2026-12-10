@@ -3437,6 +3437,163 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------- Duel Masters: Shadow of the Code
+ *
+ * The second screen (DMS-1 to DMS-4), as Kaijudo Showdown's above: the game's
+ * own Card Details page for the card under the player's cursor, opened on the
+ * hidden copy from the live state at every capture with SELECT (in a duel: the
+ * hand, the mana zone, Summon/Cast; in a card list: a booster pack's, Deck
+ * Management's), checked by its fixed pixels (the black panels: the name box,
+ * the description box, the power and cost box) and taken once it has faded in
+ * and held still, with its prompts (sprites: "< L" and "R >" at the top,
+ * "B Back" at the bottom left) left out.
+ *
+ * The screens are told by their display registers, masked to the bits that
+ * say which screen it is (BGxCNT's screen and character bases and priority;
+ * DISPCNT's mode and layers), the same in both releases:
+ *   duel   DISPCNT mode 0, BG0 BG1 on, BG2 BG3 off; BG0CNT 0x1F82, BG1CNT
+ *          0x1E83 (every phase, both turns, the hand, Summon/Cast, the
+ *          battle zone, from the first shield to the last)
+ *   list   DISPCNT mode 0, BG3 off; 0x1F01 0x1E02 0x1D03 (a booster pack's,
+ *          the prize pack's, Deck Management's)
+ *   view   0x1F04 0x1E05 0x1D02   Card Details, wherever it's opened
+ * (0x0200FAF4, read for this until Dec 9, 2026, is the music playing: a
+ * duel's changes at its last shield, and the second screen went to the
+ * logo there; found on the device.)
+ * The hand's cursor is 0x03004768 (the slot, from 1; both releases), which with
+ * the name bar under the zone (the card under the cursor) and, in the battle
+ * zone, the camera's scroll and the evolve list's index 0x030013EC is the room
+ * key. */
+#define DMS_V_LIVE 0xF0000060 /* a card may be under a cursor: taken */
+#define DMS_V_IDLE 0xF0000061 /* out of the duels and the card lists: the logo */
+#define DMS_V_ROOM 0xF0000062 /* the screen and where its cursor is */
+/* whose turn it is in a duel: 0 the player's, 1 the opponent's (the cheat
+ * list's "Your Turn" writes 0 here; read in both releases) */
+#define DMS_TURN 0x03001660
+enum { DMS_NONE, DMS_DUEL, DMS_VIEW, DMS_LIST, DMS_THEIRS, DMS_BLANK };
+static const Probe dmsView[8] = {
+	/* the black panels, where no sprite of the page's text goes: the name
+	 * box, the description box under its text, the stats box and the
+	 * card's frame (three cards' pages compared) */
+	{ 74, 18, 0x000000 }, { 210, 28, 0x000000 }, { 112, 34, 0x000000 }, { 220, 120, 0x000000 },
+	{ 232, 136, 0x000000 }, { 70, 84, 0x000000 }, { 12, 120, 0x000000 }, { 10, 134, 0x000000 },
+};
+/* a BGxCNT's screen base, character base and priority (bits 0-3, 8-12) */
+static bool dms_bg(uint16_t v, uint16_t want) {
+	return (v & 0x1F0F) == (want & 0x1F0F);
+}
+static int dms_screen(Emu* e) {
+	uint16_t b0 = emu_io16(e, 0x08), b1 = emu_io16(e, 0x0A), b2 = emu_io16(e, 0x0C), dc = emu_io16(e, 0x00);
+	/* between two screens the game turns every layer off (DISPCNT 0x0000,
+	 * about 30 frames each way): neither a duel nor anywhere else, so what
+	 * the second screen shows stays (DMS-3: the game's own Card Details
+	 * opened from the hand) */
+	if ((dc & 0x1F00) == 0 || (dc & 0x0080)) return DMS_BLANK;
+	/* Card Details, opened from a duel or a list */
+	if (dms_bg(b0, 0x1F04) && dms_bg(b1, 0x1E05) && dms_bg(b2, 0x1D02)) return DMS_VIEW;
+	/* the opponent's turn: nothing of the player's to show (DMS-4; found
+	 * on the device, Dec 8, 2026) */
+	if ((dc & 0x0F07) == 0x0300 && dms_bg(b0, 0x1F82) && dms_bg(b1, 0x1E83))
+		return emu_read8(e, DMS_TURN) ? DMS_THEIRS : DMS_DUEL;
+	/* a card list: its BG bases, in tile mode 0 with BG3 off; the scene
+	 * after a duel's prize pack keeps the list's BG bases but draws its
+	 * portraits in bitmap mode 4 with BG3 on (DISPCNT 0x1F44 against the
+	 * lists' 0x1740; found on the device, Dec 8, 2026) */
+	if ((dc & 0x0807) == 0 && dms_bg(b0, 0x1F01) && dms_bg(b1, 0x1E02) && dms_bg(b2, 0x1D03)) return DMS_LIST;
+	return DMS_NONE;
+}
+static bool dms_view(Emu* s) {
+	if (dms_screen(s) != DMS_VIEW || !som_probes(s, dmsView, 8, 8, 8)) return false;
+	/* not the black of a fade (the probes are black panels): the page's
+	 * frame and card fill much of the rest */
+	int lit = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
+	return lit >= 5000;
+}
+static uint32_t dms_virt(Emu* e, uint32_t addr) {
+	int sc = dms_screen(e);
+	/* a card may be under the cursor: a duel and the card lists; the page
+	 * itself open in the game isn't taken again (DMS-3) */
+	if (addr == DMS_V_LIVE) return sc == DMS_DUEL || sc == DMS_LIST;
+	if (addr == DMS_V_IDLE) return sc == DMS_NONE || sc == DMS_THEIRS;
+	if (addr == DMS_V_ROOM) {
+		uint32_t k = (uint32_t) sc << 28, h = 2166136261u;
+		if (sc == DMS_DUEL) {
+			/* the cursor's slot and the name bar's pixels (the card under it);
+			 * in the battle zone, its camera (which turns to follow the
+			 * cursor, still otherwise) and the evolve list's index (DMS-1;
+			 * after a report from the device, Dec 9, 2026). The name bar is
+			 * up only while BG1 shows its lower half (BG1VOFS 0x100: the
+			 * hand, Summon/Cast; the battle zone's camera pans sideways, at
+			 * 0): there, those rows hold creatures and the cursor's bracket,
+			 * which move every few frames, and captures kept starting over,
+			 * each called off on the device before it was done (DMS-1;
+			 * found on the device, Dec 10, 2026) */
+			if (emu_io16(e, 0x16) & 0x100)
+				for (int y = 132; y < 142; ++y)
+					for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			h = (h ^ emu_io16(e, 0x12)) * 16777619u;
+			h = (h ^ emu_io16(e, 0x14)) * 16777619u;
+			h = (h ^ emu_io16(e, 0x16)) * 16777619u;
+			h = (h ^ emu_read8(e, 0x030013EC)) * 16777619u;
+			k |= (emu_read8(e, 0x03004768) << 16) | (h & 0xFFFF);
+		} else if (sc == DMS_LIST) {
+			/* the card's picture and statistics at the left */
+			for (int y = 24; y < 148; y += 3)
+				for (int x = 4; x < 100; x += 3) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			k |= h & 0xFFFFFF;
+		}
+		return k;
+	}
+	return 0;
+}
+/* runs frames until Card Details is up and has held still for 3 (its
+ * fade-in done); false if the screen stays as it was (nothing opened) */
+static bool dms_wait_view(Emu* s, int max) {
+	BIG(uint32_t, first, GBA_W * GBA_H);
+	if (!first) return false; /* (no memory for it: issue #140) */
+	int still = 0;
+	bool moved = false;
+	memcpy(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (!moved && f == 30 && !memcmp(first, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)))) return false;
+		bool up = dms_view(s);
+		moved |= up;
+		if (card_held(s, up, &still)) return true;
+	}
+	return false;
+}
+static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int sc = dms_screen(s);
+	if (sc != DMS_DUEL && sc != DMS_LIST) return "not a card screen";
+	/* (the cursor glides to its place, and a press on the way does nothing) */
+	aw_run(s, 0, 12);
+	aw_run(s, K_SELECT, 3);
+	if (!dms_wait_view(s, 180)) return "no Card Details";
+	/* its prompts, all sprites: "< L" (x 0 and 16) and "R >" (x 216 and
+	 * 232) on the top row, "B Back" (x 3 and 35) at the bottom left */
+	static const SpriteRule prompts[2] = {
+		{ -8, -8, 240, 8, 0, 1023, -1, 0, 0, 0 },
+		{ -8, 140, 48, 152, 0, 1023, -1, 0, 0, 0 },
+	};
+	emu_hide_sprites(s, prompts, 2);
+	/* The page stands still once it's up, and the renderer keeps a line
+	 * nothing has written to since it drew it: a word of VRAM written back
+	 * as it is (on the hidden copy) has every line drawn again, without the
+	 * prompts */
+	uint16_t vw = emu_read16(s, 0x06000000);
+	emu_vram_write(s, 0, &vw, sizeof(vw));
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Yu-Gi-Oh! 7 Trials to Glory
  *
  * The second screen (YWC-1 to YWC-3; the logo YWC-4, YWC-8): the Card View (Detail) of the card
@@ -12215,81 +12372,16 @@ static const struct { uint8_t x0, y0, x1, y1; } tmc_regions[17] = {
 	{ 186, 0, 248, 62 }, { 186, 63, 248, 134 }, { 186, 135, 248, 197 },
 };
 
-/* Mario Golf: Advance Tour's virtual probe 0xF0000054: BLDY, which the game raises to fade its
- * picture (the sprites too) between views; write-only, so mGBA's copy of it (MGA-2) */
-static uint32_t mga_virt(Emu* e, uint32_t addr) {
-	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
-}
-
-#define MGA_STILL 2000
-/* Mario Golf: Advance Tour's hole layout (MGA-7), on the hidden copy: SELECT (camera mode),
- * SELECT again (View Hole Layout), its zoom out waited for, then the course's layers (BG2, BG3:
- * captureLayers) with one thing of the game's over them, the ball's mark: two 8x8 sprites of
- * priority 2 at one place, tiles t and t + 2 (the tiles move after the pause menu; the aim
- * line's dots are single 8x8s of one tile, so a pair is the mark). No mark found: no sprites. */
-static bool mga_layout_up(Emu* s) {
-	return (emu_io16(s, 0x00) & 0x2C07) == 0x2C02;
-}
-
-static int mga_ball_tile(Emu* s) {
-	for (int i = 0; i < 128; ++i) {
-		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
-		if ((a0 & 0x300) == 0x200 || (a0 >> 14) || (a1 >> 14) || ((a2 >> 10) & 3) != 2) continue;
-		for (int j = i + 1; j < 128; ++j) {
-			uint16_t b0 = emu_read16(s, 0x07000000 + j * 8), b1 = emu_read16(s, 0x07000002 + j * 8), b2 = emu_read16(s, 0x07000004 + j * 8);
-			if ((b0 & 0x300) == 0x200 || (b0 >> 14) || (b1 >> 14) || ((b2 >> 10) & 3) != 2) continue;
-			if ((b0 & 0xFF) != (a0 & 0xFF) || (b1 & 0x1FF) != (a1 & 0x1FF)) continue;
-			int t = a2 & 0x3FF, u = b2 & 0x3FF;
-			if (u == t + 2) return t;
-			if (t == u + 2) return u;
-		}
-	}
-	return -1;
-}
-
-static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
-	aw_run(s, K_SELECT, 4);
-	aw_run(s, 0, 40);
-	aw_run(s, K_SELECT, 4);
-	/* the layout up and its zoom out over: each frame against the one two before (the game
-	 * alternates two halves of its course picture), still for 4 frames, at most 150 */
-	BIG2(uint32_t, back, 2, GBA_W * GBA_H);
-	if (!back) return "out of memory"; /* (no memory for it: issue #140) */
-	int still = 0, f;
-	for (f = 0; f < 150 && still < 4 && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (!mga_layout_up(s)) {
-			still = 0;
-			continue;
-		}
-		uint32_t* prev2 = back[f & 1];
-		int d = 0;
-		for (int i = 0; i < GBA_W * GBA_H; ++i) d += prev2[i] != emu_fb(s)[i];
-		still = f >= 2 && d <= MGA_STILL ? still + 1 : 0;
-		memcpy(prev2, emu_fb(s), sizeof(back[0]));
-	}
-	if (emu_cancelled(s)) return "cancelled";
-	if (still < 4) return "the hole's layout did not open";
-	int t = mga_ball_tile(s);
-	SpriteRule ball = t >= 0 ? (SpriteRule) { -64, -64, 304, 224, t, t + 2, 2, 0, 0, 1u << 0 }
-	                         : (SpriteRule) { -64, -64, 304, 224, 1023, 1023, 3, 0, 0, 1u << 15 };
-	emu_keep_sprites(s, &ball, 1);
-	emu_frame(s, 0);
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
-	return NULL;
-}
-
 static uint32_t tmc_virt(Emu* e, uint32_t addr) {
 	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2;
 	if (addr != TMC_V_PLACE) return 0;
-	/* a dungeon: its room (the floors are rooms too) */
 	/* before the map (TMC-4) the key says so: getting it takes a new picture */
 	uint32_t noMap = ((emu_read8(e, TMC_ITEM_MAP) >> 6) & 3) == 0 ? 0x20000 : 0;
+	/* a dungeon: its room (the floors are rooms too) */
 	if (emu_read8(e, TMC_META) & 4) return noMap | 0x10000 | emu_read16(e, TMC_AREA);
+	/* Hyrule: the region Link is in */
 	unsigned x = emu_read16(e, TMC_MAPX) >> 4, y = emu_read16(e, TMC_MAPY) >> 4;
-	for (int i = 0; i < 17; ++i) {
+	for (size_t i = 0; i < COUNT(tmc_regions); ++i) {
 		if (x >= tmc_regions[i].x0 && x <= tmc_regions[i].x1 && y >= tmc_regions[i].y0 && y <= tmc_regions[i].y1) return noMap | (uint32_t) i;
 	}
 	return noMap | 0xFF;
@@ -12413,6 +12505,77 @@ static void tmc_jpn(MapProfile* p) {
 	p->logo.maxY = 122;
 }
 
+/* ---------------------------------------- Mario Golf: Advance Tour
+ *
+ * docs/games/mario-golf-advance.md. Its profile (the HUD split, MGA-2 to MGA-4) is in the table;
+ * here its virtual probe and the hole's layout, taken on the hidden copy (MGA-7). */
+
+/* Mario Golf: Advance Tour's virtual probe 0xF0000054: BLDY, which the game raises to fade its
+ * picture (the sprites too) between views; write-only, so mGBA's copy of it (MGA-2) */
+static uint32_t mga_virt(Emu* e, uint32_t addr) {
+	return addr == 0xF0000054u ? emu_io16(e, 0x54) & 0x1F : 0;
+}
+
+#define MGA_STILL 2000
+/* Mario Golf: Advance Tour's hole layout (MGA-7), on the hidden copy: SELECT (camera mode),
+ * SELECT again (View Hole Layout), its zoom out waited for, then the course's layers (BG2, BG3:
+ * captureLayers) with one thing of the game's over them, the ball's mark: two 8x8 sprites of
+ * priority 2 at one place, tiles t and t + 2 (the tiles move after the pause menu; the aim
+ * line's dots are single 8x8s of one tile, so a pair is the mark). No mark found: no sprites. */
+static bool mga_layout_up(Emu* s) {
+	return (emu_io16(s, 0x00) & 0x2C07) == 0x2C02;
+}
+
+static int mga_ball_tile(Emu* s) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+		if ((a0 & 0x300) == 0x200 || (a0 >> 14) || (a1 >> 14) || ((a2 >> 10) & 3) != 2) continue;
+		for (int j = i + 1; j < 128; ++j) {
+			uint16_t b0 = emu_read16(s, 0x07000000 + j * 8), b1 = emu_read16(s, 0x07000002 + j * 8), b2 = emu_read16(s, 0x07000004 + j * 8);
+			if ((b0 & 0x300) == 0x200 || (b0 >> 14) || (b1 >> 14) || ((b2 >> 10) & 3) != 2) continue;
+			if ((b0 & 0xFF) != (a0 & 0xFF) || (b1 & 0x1FF) != (a1 & 0x1FF)) continue;
+			int t = a2 & 0x3FF, u = b2 & 0x3FF;
+			if (u == t + 2) return t;
+			if (t == u + 2) return u;
+		}
+	}
+	return -1;
+}
+
+static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	aw_run(s, K_SELECT, 4);
+	aw_run(s, 0, 40);
+	aw_run(s, K_SELECT, 4);
+	/* the layout up and its zoom out over: each frame against the one two before (the game
+	 * alternates two halves of its course picture), still for 4 frames, at most 150 */
+	BIG2(uint32_t, back, 2, GBA_W * GBA_H);
+	if (!back) return "out of memory"; /* (no memory for it: issue #140) */
+	int still = 0, f;
+	for (f = 0; f < 150 && still < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (!mga_layout_up(s)) {
+			still = 0;
+			continue;
+		}
+		uint32_t* prev2 = back[f & 1];
+		int d = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) d += prev2[i] != emu_fb(s)[i];
+		still = f >= 2 && d <= MGA_STILL ? still + 1 : 0;
+		memcpy(prev2, emu_fb(s), sizeof(back[0]));
+	}
+	if (emu_cancelled(s)) return "cancelled";
+	if (still < 4) return "the hole's layout did not open";
+	int t = mga_ball_tile(s);
+	SpriteRule ball = t >= 0 ? (SpriteRule) { -64, -64, 304, 224, t, t + 2, 2, 0, 0, 1u << 0 }
+	                         : (SpriteRule) { -64, -64, 304, 224, 1023, 1023, 3, 0, 0, 1u << 15 };
+	emu_keep_sprites(s, &ball, 1);
+	emu_frame(s, 0);
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+
 /* ---------------------------------------- Mario Party Advance
  *
  * Shroom City's board (docs/games/mario-party-advance.md): the second screen takes turns
@@ -12512,9 +12675,10 @@ static void mpa_eur(MapProfile* p) {
  *
  * docs/games/car-battler-joe.md. On foot the second screen takes turns between the game's own
  * Machine and Player status windows (START, Status, then Player or Machine), each taken alone
- * (BG1 only, on black) with the money box under it (CBJ-3, CBJ-4); in a battle the radar and
- * meters move there (hud, CBJ-5). Both releases share the code; their screen numbers differ by
- * one (Japan has no Natsume screen) and their windows are on the same BG1 tiles, some narrower.
+ * (BG1 only, on black), the money box above the Player window (CBJ-3, CBJ-4); in a battle the
+ * radar and meters move there (hud, CBJ-5). Both releases share the code; their screen numbers
+ * differ by one (Japan has no Natsume screen) and their windows are on the same BG1 tiles, some
+ * narrower.
  *   CBJ_MODE    0x03001AC4: the screen number (TCRF's debug menu code sets it). USA: 0x00 power-on,
  *               0x08-0x0A the company logos, 0x04 the title, 0x05 its menu, 0x0B the opening movie,
  *               0x25 naming, 0x10 on foot, 0x0F a battle. Japan: 0x08-0x09, 0x04, 0x05, 0x0A the
@@ -12596,9 +12760,10 @@ static bool cbj_box(const uint32_t* fb, int r0, int c0, int r1, int c1, int extr
 	return b[2] >= b[0];
 }
 
-/* Waits for a Status window (CBJ_PLAYER / CBJ_MACHINE) and takes it, held still, BG1 alone;
- * the money box from the same picture when money isn't NULL */
-static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_t* money, int mb[4]) {
+/* Waits for a Status window (CBJ_PLAYER / CBJ_MACHINE) and takes it, held still, BG1 alone,
+ * into win (its box in wb); when mb isn't NULL, the money box's in the same picture too (mb[2]
+ * -1: none) */
+static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], int mb[4]) {
 	BIG(uint32_t, last, GBA_W * GBA_H);
 	if (!last) return "out of memory"; /* (no memory for it: issue #140) */
 	int f = 0;
@@ -12606,14 +12771,14 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 	if (emu_cancelled(s)) return "called off";
 	if (cbj_screen(s) != which) return which == CBJ_PLAYER ? "the Player window didn't open" : "the Machine window didn't open";
 	bool still = false;
-	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
+	memset(last, 0, PICTURE_BYTES);
 	for (f = 0; f < 60 && !still; f += 4) {
 		aw_run(s, 0, 3);
 		cbj_bg1(s);
 		if (emu_cancelled(s)) return "called off";
 		/* (the windows' rows: G-COM's message types out below them) */
 		still = !memcmp(last, emu_fb(s), 104 * GBA_W * sizeof(uint32_t));
-		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
+		memcpy(last, emu_fb(s), PICTURE_BYTES);
 	}
 	if (!still || cbj_screen(s) != which) return "the window didn't settle";
 	/* the window: from its top-left corner to its top-right one (row 0) and its bottom-left one
@@ -12622,8 +12787,8 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 	while (c1 < 29 && cbj_tile(s, 0, c1) != 0x111) ++c1;
 	while (r1 < 19 && cbj_tile(s, r1, 1) != 0x113) ++r1;
 	if (!cbj_box(last, 0, 1, r1, c1, 0, wb)) return "no window";
-	memcpy(win, last, (sizeof(uint32_t) * (GBA_W * GBA_H)));
-	if (!money) return NULL;
+	memcpy(win, last, PICTURE_BYTES);
+	if (!mb) return NULL;
 	/* the money box: its top-left corner right of the window's middle, below it */
 	mb[2] = -1;
 	for (int r = r1 + 1; r < 18 && mb[2] < 0; ++r) {
@@ -12636,7 +12801,6 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], uint32_
 			break;
 		}
 	}
-	if (mb[2] >= 0) memcpy(money, last, (sizeof(uint32_t) * (GBA_W * GBA_H)));
 	return NULL;
 }
 
@@ -12664,8 +12828,7 @@ static void cbj_page(uint32_t* out, int w, int h, const uint32_t* win, const int
 static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	BIG(uint32_t, player, GBA_W * GBA_H);
 	BIG(uint32_t, machine, GBA_W * GBA_H);
-	BIG(uint32_t, money, GBA_W * GBA_H);
-	if (!player || !machine || !money) return "out of memory"; /* (no memory for it: issue #140) */
+	if (!player || !machine) return "out of memory"; /* (no memory for it: issue #140) */
 	int max = *nOut;
 	*nOut = 0;
 	*step = CBJ_PAGE_STEP;
@@ -12693,7 +12856,7 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 	aw_run(s, 0, 16);
 	aw_tap(s, K_A, 1);
 	int pb[4], kb[4], mb[4];
-	const char* err = cbj_take(s, CBJ_PLAYER, player, pb, NULL, NULL);
+	const char* err = cbj_take(s, CBJ_PLAYER, player, pb, NULL);
 	if (err) return err;
 	/* back to the choice, then Machine (with the money box: CBJ-3) */
 	aw_tap(s, K_B, 1);
@@ -12701,14 +12864,14 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 	aw_tap(s, K_DOWN, 1);
 	aw_run(s, 0, 4);
 	aw_tap(s, K_A, 1);
-	err = cbj_take(s, CBJ_MACHINE, machine, kb, money, mb);
+	err = cbj_take(s, CBJ_MACHINE, machine, kb, mb);
 	if (err) return err;
-	/* Machine first, alone; Player with the money box above it, the menu open in the game or not;
-	 * the window open in the game left out (CBJ-3, CBJ-7) */
+	/* Machine first, alone; Player with the money box above it (from the Machine picture), the
+	 * menu open in the game or not; the window open in the game left out (CBJ-3, CBJ-7) */
 	const int* m = mb[2] >= 0 ? mb : NULL;
 	int n = 0;
 	if (open != CBJ_MACHINE && n < max) cbj_page(out[n++], w, h, machine, kb, NULL, NULL);
-	if (open != CBJ_PLAYER && n < max) cbj_page(out[n++], w, h, player, pb, money, m);
+	if (open != CBJ_PLAYER && n < max) cbj_page(out[n++], w, h, player, pb, machine, m);
 	*nOut = n;
 	return n ? NULL : "no room";
 }
@@ -12717,6 +12880,185 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 static void cbj_jpn_logo(MapProfile* p) {
 	p->listName = "Gekitou! Car Battler Go!! (Japan)";
 	p->logo.mask = &logoMaskCBJJ;
+}
+
+/* ---------------------------------------- Slime Morimori Dragon Quest
+ *
+ * docs/games/slime-morimori-dragon-quest.md. Walking about, the second screen takes turns
+ * between the game's own pause menu pages (START): its centre page (the area, G, the slimes
+ * rescued and in town, the hearts) and its map (R), each opened on the hidden copy (SLM-2); with
+ * the pause menu open in the game, the page it isn't showing, turned to with L or R, as the Metroid
+ * games do (SLM-5). The Japanese release and the
+ * English translation (a mod of it, its menus still Japanese) have the same RAM.
+ *   SLM_SCENE  0x0201B984: the game's scene: 6 the title (and its attract), 2 the name entry,
+ *              7 the file select, 1 playing (the opening's text, the town, the field)
+ *   SLM_SUB    0x0201B985: playing, 0x04 the field (walking, talking, scenes), 0x10 the pause menu
+ *              (from START until it has closed), 0x05 / 0x00 / 0x01 through a door (SLM-6)
+ *   SLM_CLOCK  0x02000F34: the game's clock, frames in play (most of them paused too)
+ *   pages      DISPCNT's BG bits (0x0F00) and BG0CNT: the map 0x0F00; the centre page BG0 on
+ *              with BG0CNT 0x5140 (BG1 to BG3 as the page before left them); the letters 0x0600
+ */
+#define SLM_SCENE 0x0201B984
+#define SLM_SUB 0x0201B985
+#define SLM_CLOCK 0x02000F34
+#define SLM_CACHE_FOR 600 /* the walking pages stand in for a paused page for ten seconds of clock (SLM-5) */
+#define SLM_PAGE_STEP 300 /* 5 seconds a page */
+#define SLM_HINTS_ROW 135 /* the button hints' bar, along the bottom of every page (SLM-3) */
+/* 1 away from play: the title, the name entry, the file select (SLM-7); in play, never: doors and
+ * anything else keep the last pages (SLM-6) */
+#define SLM_V_LOGO 0xF0000101
+/* what's up: SLM_FIELD the field, SLM_MAIN / SLM_MAP / SLM_LETTERS that pause page, SLM_TURNING
+ * the pause menu between pages; 0 anything else */
+#define SLM_V_SCREEN 0xF0000102
+enum { SLM_FIELD = 2, SLM_MAIN, SLM_MAP, SLM_LETTERS, SLM_TURNING };
+
+static int slm_page(Emu* e) {
+	unsigned bgs = emu_read16(e, 0x04000000) & 0x0F00, bg0 = emu_read16(e, 0x04000008);
+	if (bgs == 0x0F00) return SLM_MAP;
+	/* the centre page is BG0 (BG1 to BG3 as the last page left them) */
+	if ((bgs & 0x0100) && bg0 == 0x5140) return SLM_MAIN;
+	if (bgs == 0x0600) return SLM_LETTERS;
+	return SLM_TURNING;
+}
+
+static int slm_screen(Emu* e) {
+	if (emu_read8(e, SLM_SCENE) != 1) return 0;
+	int sub = emu_read8(e, SLM_SUB);
+	if (sub == 0x10) return slm_page(e);
+	if (sub == 0x04) return SLM_FIELD;
+	return 0;
+}
+
+static uint32_t slm_virt(Emu* e, uint32_t addr) {
+	if (addr == SLM_V_LOGO) return emu_read8(e, SLM_SCENE) != 1;
+	if (addr == SLM_V_SCREEN) return slm_screen(e);
+	return 0;
+}
+
+/* Runs until the page is up and has stopped moving: the same in rows y0..y1, x0..x1 two frames
+ * running (the map's own markers bob above row 80 and in its middle: SLM-2) */
+static const char* slm_wait(Emu* s, int page, int x0, int y0, int x1, int y1) {
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	if (!last) return "out of memory";
+	int same = 0;
+	for (int f = 0; f < 150; ++f) {
+		aw_run(s, 0, 1);
+		if (emu_cancelled(s)) return "called off";
+		if (slm_screen(s) != page) {
+			same = 0;
+			continue;
+		}
+		const uint32_t* fb = emu_fb(s);
+		bool eq = same > 0;
+		for (int y = y0; y <= y1 && eq; ++y) eq = !memcmp(&fb[y * GBA_W + x0], &last[y * GBA_W + x0], (x1 - x0 + 1) * 4);
+		same = eq ? same + 1 : 1;
+		memcpy(last, fb, GBA_W * GBA_H * 4);
+		if (same >= 3) return NULL;
+	}
+	return "the page didn't settle";
+}
+
+/* The page as the second screen shows it: without the button hints along the bottom, the bar's own
+ * green across its whole width there, taken from under its plates (SLM-3) */
+static void slm_take(Emu* s, uint32_t* out, int w, int h, bool map) {
+	if (w < GBA_W || h < GBA_H) return;
+	const uint32_t* fb = emu_fb(s);
+	uint32_t green = fb[SLM_HINTS_ROW * GBA_W + 1];
+	for (int y = 0; y < GBA_H; ++y) {
+		if (y >= SLM_HINTS_ROW)
+			for (int x = 0; x < GBA_W; ++x) out[y * w + x] = green;
+		else memcpy(&out[y * w], &fb[y * GBA_W], GBA_W * 4);
+	}
+	if (map) {
+		/* the map's SELECT ぜんたい (the whole map) hint, under the room's count: its panel's own
+		 * colour, taken beside it (SLM-3) */
+		uint32_t panel = out[120 * w + 3];
+		for (int y = 113; y <= 127; ++y)
+			for (int x = 7; x <= 72; ++x) out[y * w + x] = panel;
+	}
+}
+
+/* the map's white hand pointing down at Rocket's place: palette 14, tiles 512-531 as it bobs (SLM-3) */
+static const SpriteRule slmHand[] = { { -64, -64, 304, 224, 512, 535, -1, 1u << 14, 0, 0 } };
+
+/* The two pages last taken while walking, and the game's clock then: as the game's pause menu opens
+ * or turns, the other page is put up from these at once (the same play, a moment before), and taken
+ * again from the paused game on the next refresh (SLM-5). Only the capture thread touches them. */
+static struct {
+	bool ok;
+	uint32_t clock;
+	int lastOpen; /* the game's page at the last picture: a new page is answered from the pages kept */
+	uint32_t main[GBA_W * GBA_H], map[GBA_W * GBA_H];
+} slmKept;
+
+static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG(uint32_t, mainPic, GBA_W * GBA_H);
+	BIG(uint32_t, mapPic, GBA_W * GBA_H);
+	if (!mainPic || !mapPic) return "out of memory";
+	int max = *nOut;
+	*nOut = 0;
+	*step = SLM_PAGE_STEP;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int open = slm_screen(s);
+	if (open < SLM_FIELD) return "not walking about";
+	if (open == SLM_TURNING) return "the pause menu is turning"; /* (taken once it has: SLM-5) */
+	uint32_t clock = emu_read32(s, SLM_CLOCK);
+	if ((open == SLM_MAIN || open == SLM_MAP) && open != slmKept.lastOpen && slmKept.ok &&
+	    clock >= slmKept.clock && clock - slmKept.clock <= SLM_CACHE_FOR && max >= 1) {
+		/* the pause menu just opened or turned to this page: the other one from the pages kept (SLM-5) */
+		memcpy(out[0], open == SLM_MAIN ? slmKept.map : slmKept.main, GBA_W * GBA_H * 4);
+		*nOut = 1;
+		slmKept.lastOpen = open;
+		return NULL;
+	}
+	const char* err = NULL;
+	bool haveMain = false, haveMap = false;
+	if (open == SLM_FIELD) {
+		/* START: the centre page; before the pause menu is had, or in a scene, nothing opens (SLM-4) */
+		aw_tap(s, K_START, 1);
+		int f = 0;
+		while (f < 20 && emu_read8(s, SLM_SUB) != 0x10 && !emu_cancelled(s)) aw_run(s, 0, 1), ++f;
+		if (emu_cancelled(s)) return "called off";
+		if (emu_read8(s, SLM_SUB) != 0x10) return "START opened nothing";
+	} else if (open == SLM_MAP) {
+		/* paused on the map: L turns back to the centre page (SLM-5) */
+		aw_tap(s, K_L, 1);
+	} else if (open == SLM_LETTERS) {
+		/* paused on the letters page: R turns on to the centre page; reading a letter, it doesn't,
+		 * and the last pages stay (SLM-5) */
+		aw_tap(s, K_R, 1);
+	}
+	if (open != SLM_MAIN) {
+		err = slm_wait(s, SLM_MAIN, 0, 0, GBA_W - 1, SLM_HINTS_ROW - 1);
+		if (err) return err;
+		slm_take(s, mainPic, GBA_W, GBA_H, false);
+		haveMain = true;
+	}
+	if (open != SLM_MAP) {
+		/* R from the centre page: the map (its panel and frame compared, not its markers), without
+		 * the hand pointing at Rocket (SLM-3) */
+		emu_hide_sprites(s, slmHand, 1);
+		aw_tap(s, K_R, 1);
+		err = slm_wait(s, SLM_MAP, 0, 80, 75, SLM_HINTS_ROW - 1);
+		if (!err) slm_take(s, mapPic, GBA_W, GBA_H, true), haveMap = true;
+		emu_hide_sprites(s, NULL, 0);
+		if (err && !haveMain) return err;
+	}
+	/* kept for the pause menu's next page (SLM-5) */
+	if (haveMain) memcpy(slmKept.main, mainPic, sizeof(slmKept.main));
+	if (haveMap) memcpy(slmKept.map, mapPic, sizeof(slmKept.map));
+	if (haveMain && haveMap) slmKept.ok = true, slmKept.clock = clock;
+	else if (slmKept.ok && (haveMain || haveMap)) slmKept.clock = clock;
+	slmKept.lastOpen = open;
+	/* the centre page first; the page open in the game left out (SLM-2, SLM-5) */
+	int n = 0;
+	if (haveMain && n < max) memcpy(out[n++], mainPic, GBA_W * GBA_H * 4);
+	if (haveMap && n < max) memcpy(out[n++], mapPic, GBA_W * GBA_H * 4);
+	*nOut = n;
+	return n ? NULL : "no room";
 }
 
 /* ---------------------------------------- Custom Robo GX
@@ -13775,6 +14117,50 @@ static void mdg_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1250 } };
 	SET_LOGO_STEPS(p, steps);
 	mdg_shift(p, MDG_SHIFT_J);
+}
+
+/* ------------------------------------------------------ Street Fighter Alpha 3
+ *
+ * A fight's HUD is BG0 (priority 1, its map at screen base 5 or 6: the game takes either, fight by
+ * fight) in rows 0-31 (the health bars' frames, GUARD, the names) and 128-159 (the -ism gauges'
+ * frames and labels), with sprites of tiles 0-95 over it (the bars' fills, the timer, the portraits,
+ * score, round wins, the gauges' fills and MAX / GO! / CHARGE / FULL). The fighters use tiles from
+ * 192, their shadows 96 and 100. Paused, BG0 shows the pause box from the next screen base at
+ * priority 0, the HUD's map left as it was. The win quote's BG0 is at base 8, the VS screen's at 6
+ * with priority 3. docs/games/street-fighter-alpha-3.md */
+/* bit 0x20 (the byte 0x20) from the fight's first frame (as it fades in) until the win quote is over; 0 on every other
+ * screen, the demo fights before the title included (theirs have no HUD) (SFA-2, SFA-3). The same
+ * address in every release (SFA-7). */
+#define SFA3_FIGHT 0x02000199
+/* The VS screen: its orange bar (columns 104-135, 0xFF6B00) runs top to bottom with VERSUS's letters
+ * down it in 0x212194; the VS emblem crosses it in rows 67-86, with that blue in its outline. The
+ * card (SFA-6) keeps the bar and the emblem without the letters: their pixels painted orange */
+#define SFA3_BAR_X0 104
+#define SFA3_BAR_X1 135
+#define SFA3_EMBLEM_Y0 67
+#define SFA3_EMBLEM_Y1 86
+static void sfa3_vs_card(uint32_t* pic, int y0, int n) {
+	for (int r = 0; r < n; ++r) {
+		int y = y0 + r;
+		if (y >= SFA3_EMBLEM_Y0 && y <= SFA3_EMBLEM_Y1) continue;
+		for (int x = SFA3_BAR_X0; x <= SFA3_BAR_X1; ++x) {
+			uint32_t* p = &pic[r * GBA_W + x];
+			/* (the frame buffer's bytes are R, G, B: 0x212194 is 0x942121 here, 0xFF6B00 0x006BFF) */
+			if ((*p & 0xFFFFFF) == 0x942121) *p = (*p & 0xFF000000u) | 0x006BFF;
+		}
+	}
+}
+/* Europe (AZUP): Ubi Soft's logo before the title, so the title comes later (SFA-1, SFA-7) */
+static void sfa3_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1440 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSFA3P;
+}
+/* Japan (AZUJ), Street Fighter Zero 3 Upper: its own lettering, its title a little sooner (SFA-1, SFA-7) */
+static void sfa3_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSFA3J;
 }
 
 static const MapProfile profiles[] = {
@@ -16462,6 +16848,27 @@ static const MapProfile profiles[] = {
 			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0xFFFE, 0, 0 } }, .rev = 3 },
 	},
 	{
+		/* Duel Masters: Shadow of the Code (USA; Europe): the Card Details of
+		 * the card under the cursor, see dms_compose (DMS-1 to DMS-4) */
+		.codes = { "BDUE", "BDUP" },
+		.title = "Duel Masters: Shadow of the Code",
+		.compose = dms_compose,
+		.virt = dms_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { DMS_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the duels and the card lists: the logo, the card
+		 * forgotten (DMS-4) */
+		.menu = { { DMS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { DMS_V_ROOM, 0, 0, 4 } },
+		/* the title's DUEL MASTERS lettering (BG0) and its SHADOW OF THE
+		 * CODE line (palette 15's sprites), DMS-5: the character, the cards
+		 * (BG1), the rays and Europe's flags (the other palettes) left out */
+		.logo = { .steps = { { 0, 900 }, { K_START, 5 }, { 0, 320 }, { K_START, 5 }, { 0, 300 } },
+			.layers = 0x11, .maxY = 96,
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } } },
+	},
+	{
 		/* Yu-Gi-Oh! 7 Trials to Glory (USA): the Card View of the card under
 		 * the cursor, see yw_compose_for (YWC-1 to YWC-4) */
 		.codes = { "BY7E" },
@@ -17481,6 +17888,30 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 30 }, { 0, 900 }, { K_START, 4 }, { 0, 100 } }, .layer = 0, .maxY = 100 },
 	},
 	{
+		/* Slime Morimori Dragon Quest (Japan; also played in English with a fan translation, the
+		 * same RAM): walking about, the pause menu's centre page and map in turn; see slm_pages
+		 * (docs/games/slime-morimori-dragon-quest.md) */
+		.codes = { "A9KJ" },
+		.title = "Slime Morimori Dragon Quest",
+		.composePages = slm_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.keepPage = true, /* (the page chosen stays through rooms and the pause: SLM-10) */
+		.stillPick = STILL_FIRST, /* (Map Animations off: the first page) */
+		.virt = slm_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* walking about, or the pause menu open on a page (SLM-2, SLM-5); a scene or a talk:
+		 * the hidden copy's START opens nothing and the last pages stay (SLM-4) */
+		.live = { { SLM_V_SCREEN, 0xFF, SLM_FIELD, 4, true, SLM_LETTERS, true } },
+		/* the title, the name entry, the file select: the logo, the pages dropped (SLM-7); in play
+		 * (doors, scenes) the last pages stay (SLM-6) */
+		.menu = { { SLM_V_LOGO, 0xFF, 1, 4 } },
+		/* the pause menu opened, turned or closed: at once (SLM-5) */
+		.room = { { SLM_V_SCREEN, 0xFF, 0, 4 } },
+		/* the title's lettering: スライムもりもり (sprites) over DRAGON QUEST (BG0), above PUSH START (SLM-1) */
+		.logo = { .steps = { { 0, 120 }, { K_START, 4 }, { 0, 60 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 97, .objMaxY = 97 },
+	},
+	{
 		/* Custom Robo GX (Japan; played in English with its Full English v1.0.1 or v0.3
 		 * translation): in a battle the arena from above, the game's Holosseum info taken in the
 		 * menu before it; the logo elsewhere: see crgx_compose (docs/games/custom-robo-gx.md) */
@@ -17875,6 +18306,56 @@ static const MapProfile profiles[] = {
 		/* the title's lettering (MADAGASCAR and its ™): sprites above row 86, Start Game and View
 		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
 		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86 },
+	},
+	{
+		/* Street Fighter Alpha 3 (USA; Europe and Japan's Street Fighter Zero 3 Upper: variants,
+		 * their own titles). Logo-only but for fights, where the HUD moves to the second screen with
+		 * the VS screen's two portraits between its blocks (docs/games/street-fighter-alpha-3.md) */
+		.codes = { "AZUE" },
+		.title = "Street Fighter Alpha 3",
+		.logoOnly = true,
+		.hud = {
+			/* a fight's HUD drawn: the fight going on, mode 0 with BG0 on, and BG0 at priority 1 on
+			 * screen base 5 or 6 (not the win quote's 8) (SFA-3); the demo fights before the title
+			 * aren't fights here and draw no HUD (SFA-2) */
+			.on = { { SFA3_FIGHT, 0x20, 0x20, 1 }, { 0x04000000, 0x0107, 0x0100, 2 },
+			        { 0x04000008, 0x0003, 0x0001, 2 }, { 0x04000008, 0x1F00, 0x0500, 2, true, 0x0600, true } },
+			/* paused: BG0 on the pause box (priority 0, base 6 or 7), the HUD's map as it was: the
+			 * last HUD picture stays (SFA-5) */
+			.keep = { { SFA3_FIGHT, 0x20, 0x20, 1 }, { 0x04000000, 0x0107, 0x0100, 2 },
+			          { 0x04000008, 0x0003, 0x0000, 2 }, { 0x04000008, 0x1F00, 0x0600, 2, true, 0x0700, true } },
+			.bgMask = 0x1,
+			/* the HUD's sprites in its rows: palette 0, tiles 0-95, and the two portraits (16 by 16,
+			 * tiles 36-43, in the fighters' palettes) in the top corners. The fighters' pieces, their
+			 * shadows (palette 3) and the dust and sparks (6, 7) also take tiles under 96 in some
+			 * fights and pass through these rows (a player's report, Europe, Dec 8, 2026). ROUND,
+			 * FIGHT, the hit counter, KNOCKOUT and the round's bonus tally are in the middle and stay
+			 * on the game screen (SFA-3, SFA-4) */
+			.objs = { { -64, -64, 255, 31, 0, 95, -1, 0x1 }, { -64, 128, 255, 255, 0, 95, -1, 0x1 },
+			          { -8, 0, 8, 15, 36, 43, -1, 0, 0, 0x2 }, { 216, 0, 232, 15, 36, 43, -1, 0, 0, 0x2 } },
+			/* BG0's middle rows stay on the game screen too (SFA-4) */
+			.moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } },
+			/* between the blocks: the VS card (SFA-6), else the logo at full strength, 7/8 of its
+			 * size so it sits in rows 35-126 between them (SFA-3, GEN-1) */
+			.logoBelow = true,
+			.logoTop = 1,
+			.logoScale = { 7, 8 },
+			.logoScaleHud = true,
+			/* the VS screen once its VERSUS bar and VS emblem are in place (BG0 at screen base 6 with
+			 * priority 3 there, 0xC64B), whole, behind the HUD: the two fighters' portraits, the world
+			 * map, the bar and the emblem, the HUD's bars and gauges over them (the owner's request,
+			 * Dec 8, 2026); drawn again without the -ism names and blue stripes along its bottom (the
+			 * sprites in palettes 2-5 from row 110: the bar's own are palette 1), VERSUS's letters
+			 * painted out (sfa3_vs_card), kept till the next (SFA-6) */
+			.held = { .when = { { 0x04000008, 0x1F03, 0x0603, 2 } },
+			          .probes = { { 120, 44, 0x212194 }, { 120, 94, 0x212194 }, { 128, 76, 0x21FFFF },
+			                      { 136, 70, 0xFF6B00 }, { 100, 86, 0xFF6B00 }, { 136, 86, 0xFF6B00 } },
+			          .tol = 8, .y0 = 0, .y1 = 159, .at = 0, .edit = sfa3_vs_card,
+			          .hide = { { -64, 110, 255, 255, 0, 1023, -1, 0x3C } } },
+		},
+		/* the title's lettering, cut from the whole title picture with the yellow it shows through
+		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed (SFA-1) */
+		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E },
 	},
 };
 
@@ -18816,6 +19297,10 @@ static const Variant variants[] = {
 	{ "BGZH", "BGZE", 0, mdg_eu },
 	{ "BGZS", "BGZE", 0, mdg_eu },
 	{ "BGZJ", "BGZE", 0, mdg_jpn },
+	/* Street Fighter Alpha 3: Europe and Japan (Street Fighter Zero 3 Upper), the same HUD and VS
+	 * screen, their own titles (SFA-7) */
+	{ "AZUP", "AZUE", 0, sfa3_eur },
+	{ "AZUJ", "AZUE", 0, sfa3_jpn },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

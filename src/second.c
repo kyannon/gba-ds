@@ -71,6 +71,7 @@ static void load_stale_set(bool pic) {
 void second_new_subject(void) {
 	trace("new_subject");
 	sec.refresh.forceMap = true;
+	sec.refresh.forceRoom = false;
 }
 
 /* the map's frames animate (not a profile whose map is still: mapStill) */
@@ -286,6 +287,7 @@ static bool update_still(void) {
  * kept on its own) */
 static void map_show_new(bool fresh) {
 	sec.mapInactive = false;
+	if (!fresh) sec.capRoom = false; /* (a state's own picture: a loaded state) */
 	if (!fresh || sec.capSubject) sec.capSubject = false, toggle_new_subject();
 	hud_new_map(fresh); /* (what the HUD split keeps of it: hud.c) */
 	sec.mapShownIdx = -1;
@@ -336,6 +338,7 @@ static void map_refresh_step(void) {
 		sec.refresh.wasDark = dark;
 		if (sec.refresh.refreshAt >= 0 && (long) sec.frame >= sec.refresh.refreshAt) {
 			sec.refresh.forceMap = true;
+			sec.refresh.forceRoom = true;
 			sec.refresh.refreshAt = -1;
 			if (sec.debug) fprintf(stderr, "frame %llu: room transition\n", (unsigned long long) sec.frame);
 		}
@@ -343,7 +346,7 @@ static void map_refresh_step(void) {
 			/* quit to the title: the map belongs to the old session */
 			sec.mapShownIdx = -1;
 			sec.mapInactive = false;
-			sec.refresh.forceMap = true;
+			sec.refresh.forceMap = true, sec.refresh.forceRoom = false;
 			/* (always logged: what sends the second screen back to the logo) */
 			fprintf(stderr, "frame %llu: second screen back to the logo (the profile's menu probes matched)\n", (unsigned long long) sec.frame);
 		}
@@ -402,7 +405,8 @@ static void map_refresh_step(void) {
 				sec.refresh.sinceMapRequest = 0;
 				sec.refresh.lastRoomKey = rk;
 				sec.capSubject = roomChanged || sec.refresh.forceMap; /* (not a refresh of the same subject) */
-				sec.refresh.forceMap = false;
+				sec.capRoom = sec.refresh.forceMap ? sec.refresh.forceRoom : roomChanged;
+				sec.refresh.forceMap = false, sec.refresh.forceRoom = false;
 				if (loadStale) loadStaleAsked = true;
 				if (sec.pressCap) sec.pressCap = false, sec.tgCapWant = sec.capDone + 1;
 			}
@@ -674,7 +678,11 @@ void second_state_load(const uint8_t* b, size_t n) {
 	}
 	if (hud.hudProf && hud.hudProf->hud.held.y1 && (d = blob_find(b, n, "HELD", &sz)) && sz >= 4) {
 		int rows = (int) rd32(d);
-		if (rows > 0 && rows <= GBA_H && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.heldPic, d + 4, sz - 4), hud.heldN = rows;
+		/* (only a picture of the rows the profile takes: one an earlier build took otherwise
+		 * would land in the wrong place, Street Fighter Alpha 3's VS screen, SFA-6) */
+		const typeof(hud.hudProf->hud.held)* hp = &hud.hudProf->hud.held;
+		int want = S_MIN(hp->y1, GBA_H - 1) - hp->y0 + 1;
+		if (rows == want && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.heldPic, d + 4, sz - 4), hud.heldN = rows;
 	}
 	if (hud.hudProf && hud.hudProf->hud.held.over.x1 && (d = blob_find(b, n, "HNUM", &sz)) && sz >= 8) {
 		int w = (int) rd32(d), hh = (int) rd32(d + 4);
@@ -802,7 +810,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.tgFrames = 0, sec.fadeUpload = false;
 	sec.viewAlt = sec.viewWait = sec.pressCap = false, sec.tgCapWant = 0, sec.pageOffset = 0;
 	sec.logoForced = false, sec.logoHolding = 0;
-	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false;
+	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false, sec.capRoom = false;
 	/* A quick-load can be queued just before the core detects the new subgame. */
 	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
 	if (!sec.cfg->map) return;

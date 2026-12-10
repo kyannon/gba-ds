@@ -41,6 +41,11 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"56396bcc": ("the-pinball-of-the-dead", "COPY", "RACE"),  # tests (flaky on GitHub): both copies' tile queues in one buffer, from two threads (Sonic Pinball Party and Muppet Pinball Mayhem too)
+	"d7a10be2": ("slime-morimori-dragon-quest", "RAM", "WRONGVAR"),  # device: 0x0200460F was a task slot's byte, not the pause flag: other rooms read 8, no pages
+	"d7a10be2/2": ("slime-morimori-dragon-quest", "RAM", "INCOMPLETE"),  # device: a door's sub-scenes (0x05, 0x00, 0x01) brought the logo and dropped the pages
+	"d7a10be2/3": ("slime-morimori-dragon-quest", "TIM", "RACE"),  # device: paused pages slow to follow (a capture each time)
+	"11a7c243": ("street-fighter-alpha-3", "OAM", "OVERLOAD"),  # device (the owner's bug report, Europe): fighters' shadows, dust and pieces with tiles under 96 went to the second screen with the HUD
 	"ccc0336b": ("mario-power-tennis", "PIX", "OVERLOAD"),  # device: Change Court taken for a score in the band
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
@@ -62,6 +67,10 @@ FIXES = {
 	"11468587": ("pokemon", "MAC", "NAV"),
 	"be8e6d21": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
 	"60948930": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
+	"c558162c": ("duel-masters-shadow-of-the-code", "RAM", "INCOMPLETE"),  # the opponent's turn wasn't read (device, Dec 8, 2026)
+	"c558162c/2": ("duel-masters-shadow-of-the-code", "REG", "OVERLOAD"),  # the scene after a prize pack has the list's BG bases (device)
+	"68476e1d": ("duel-masters-shadow-of-the-code", "RAM", "WRONGVAR"),  # 0x0200FAF4 was the music, not the mode: the last shield changes it (device, Dec 9, 2026)
+	"313d9693": ("duel-masters-shadow-of-the-code", "PIX", "OVERLOAD"),  # the name bar's rows hashed in the battle zone, where sprites move (device, Dec 10, 2026)
 	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"07708cb7": ("pokemon", "MAC", "CONTENT"),
@@ -245,6 +254,11 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"56396bcc": dict(rule="POTD-2", fix="sturdy"),  # a buffer for each copy
+	"d7a10be2": dict(rule="SLM-2", fix="sturdy"),  # the sub-scene alone, checked across rooms
+	"d7a10be2/2": dict(rule="SLM-6", fix="sturdy"),  # the logo only away from play
+	"d7a10be2/3": dict(rule="SLM-5", fix="patch"),  # the walking pages stand in for ten seconds
+	"11a7c243": dict(rule="SFA-3", fix="sturdy"),  # the HUD told apart by its palette (0) and the portraits' own shape and place, not by tile alone
 	"c73a70e8": dict(rule="MGA-4", fix="sturdy"),  # the wind's rule told apart from the prompt by shape
 	"00242f6a": dict(rule="MGA-5", fix="patch"),  # the onWith box narrowed
 	"9167efed": dict(rule="MGA-2/strokes", fix="patch"),  # the blinking strokes held for half a second
@@ -424,4 +438,8 @@ FIX_DETAIL = {
 	"1509c959/4": dict(rule="MP-3", fix="sturdy"),  # the HUD's own palette says the fade: its picture held
 	"6ceef940": dict(rule="MP-6", fix="sturdy"),  # each HUD piece by its exact place and shape
 	"b6975f73": dict(rule="MP-3", fix="sturdy"),  # the flash pieces by their exact place and shape
+	"c558162c": dict(rule="DMS-4", fix="sturdy"),  # the game's own turn byte
+	"c558162c/2": dict(rule="DMS-2", fix="patch"),  # DISPCNT's mode and BG3 bits added to the list's signature
+	"68476e1d": dict(rule="DMS-3", fix="sturdy"),  # the duel told by its screen
+	"313d9693": dict(rule="DMS-1", fix="sturdy"),  # read only while the bar is up (BG1VOFS bit 8)
 }

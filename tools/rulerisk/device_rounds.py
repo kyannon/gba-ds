@@ -10,6 +10,10 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"slime-morimori-dragon-quest": [
+		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
+		("2026-12-09", "side build 4 (52d33fb)", 0),  # "works great in testing"
+	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
 		("2026-12-05", "side build 2", 1),  # Select course taken for the HUD (00242f6a)
@@ -25,6 +29,10 @@ ROUNDS = {
 	"mmbn6": [
 		("2026-12-07", "side build 1, every release", 0),  # every state passes in all six releases
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+	],
+	"street-fighter-alpha-3": [
+		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
+		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
 	],
 	"godzilla-domination": [
 		("2026-12-05", "build 1", 0),  # "works cleanly"
@@ -84,6 +92,7 @@ ROUNDS = {
 	"the-pinball-of-the-dead": [
 		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 	"madagascar": [
 		("2026-12-08", "side build 1, every release", 0),  # "all checks pass on device for all regions"; the flags for Italy, the Netherlands and Spain asked then are an app-wide addition (GEN-27), not a fault of the game's
@@ -113,9 +122,11 @@ ROUNDS = {
 	],
 	"pokemon-pinball": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 	"sonic-pinball-party": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 	"advance-wars": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -137,5 +148,14 @@ ROUNDS = {
 		("2026-12-09", "side build 2 (bbd5b24)", 1),  # the bug report: the floor's guns and a body on the second screen
 		("2026-12-10", "side build 3 (c31342f)", 1),  # the bug report: the health figure's hurt flash left on the game screen (Europe)
 		("2026-12-10", "side build 4 (f1f48d8)", 0),  # every slot passed; played to level 3 with no faults (the owner)
+	],
+	"duel-masters-shadow-of-the-code": [
+		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
+		("2026-12-09", "side build 2 (87e17217)", 1),  # the last shield gave the logo; the evolve choice reported, not reproduced
+		("2026-12-10", "side build 3 (4b1f0fc7)", 1),  # slot 9 DOWN: Rikabu never came (captures called off); every other slot passed
+		("2026-12-10", "side build 4 (b0df081f)", 0),  # every slot, the winning attack and the duel's end: as the rules say
+	],
+	"muppet-pinball-mayhem": [
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 }
