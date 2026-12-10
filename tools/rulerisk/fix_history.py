@@ -157,6 +157,7 @@ FIXES = {
 	"543a4f0c": ("lady-sia", "OAM", "CONTENT"),
 	"59dbc9d8": ("kingdom-hearts-chain-of-memories", "PIX", "CONTENT"),
 	"b378b3bc": ("sonic-advance-2", "REG", "EXACT"),
+	"25d205a3": ("digimon-racing", "TIM", "INCOMPLETE"),  # a rewind forgot that the race's backdrop was taken (backGrabbed), so a pause and resume after it took it again
 	"a3ebd423": ("lady-sia", "PIX", "OVERLOAD"),
 	"9f34b7be": ("kingdom-hearts-chain-of-memories", "OAM", "CONTENT"),
 	"3e688972": ("f-zero-gp-legend", "OAM", "OVERLOAD"),
@@ -214,7 +215,6 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
-	"25d205a3": ("digimon-racing", "TIM", "INCOMPLETE"),  # a rewind forgot that the race's backdrop was taken (backGrabbed), so a pause and resume after it took it again
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -364,6 +364,7 @@ FIX_DETAIL = {
 	"543a4f0c": dict(rule="LS-6", fix="patch"),  # boxes where the pieces are
 	"59dbc9d8": dict(rule="KHC-1", fix="sturdy"),  # SELECT opens the World Map, checked by its own pixels
 	"b378b3bc": dict(rule="SA2-7", fix="patch"),  # the display check loosened
+	"25d205a3": dict(rule="DR-10", fix="patch"),  # backGrabbed kept through a rewind
 	"a3ebd423": dict(rule="LS-2", fix="patch"),  # probes on the pause screen's rows
 	"9f34b7be": dict(rule="KHC-1", fix="sturdy"),  # hidden by palette and priority, whatever the tile
 	"3e688972": dict(rule="FZ-4", fix="patch"),  # rules narrowed
@@ -421,5 +422,4 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
-	"25d205a3": dict(rule="DR-10", fix="patch"),  # backGrabbed kept through a rewind
 }
