@@ -7,6 +7,7 @@
 #include "hud.h"
 #include "second.h"
 #include "toggle.h"
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +26,9 @@ static struct {
 	int darkRun; /* update_hud: frames of a dark game screen (a scene change) */
 	int goneFor; /* update_hud: frames since the HUD went */
 	bool splitting; /* update_hud: the HUD split is on in emu.c */
+	unsigned long long onOffAt; /* update_hud: when the split last went off (hud.onAgain) */
+	bool onAgainOk; /* ... and an onWith sprite has shown since it last came on, so `on` may bring it back */
+	int altOrLeft; /* update_hud: frames the other layer has left after it stopped (hud.alt.onOrHold) */
 	int streak; /* hud_combat_step: frames the fights' state has differed */
 	int freezeLeft; /* update_hud: frames hud.freezeTail still holds */
 	/* hud.resumeHold / backdropKeep: the last frame was a kept one (`keep` matched, the split off); resumeFb is its picture */
@@ -41,6 +45,8 @@ static uint32_t* resume_buf(uint32_t** b) {
 	if (!*b) *b = calloc(GBA_W * GBA_H, sizeof(uint32_t));
 	return *b;
 }
+static int seeMin = INT_MAX; /* update_hud: the fewest see-through pixels since the HUD showed (hud.holdClear) */
+static bool keepStale; /* hud.keepNotRewound: the HUD picture is from after where a rewind went back to */
 
 /* How bright each of the first 8 BG palettes is (the map's; the menus use
  * the others): games that fade the screen by scaling their palettes. */
@@ -434,8 +440,8 @@ static bool oam_has_tile_pal(int tile, int tileMax, int pal, int prio1) {
 	return false;
 }
 
-/* A sprite's attributes (a0-a2) match r: shown, in r's box, tiles, priority, palettes and shapes (not the sprite
- * window; `tagged` isn't read) */
+/* A sprite's attributes (a0-a2) match r: shown, in r's box, tiles, priority, palettes, shapes and modes (not the
+ * sprite window; `tagged` isn't read) */
 static bool oam_rule_match(const SpriteRule* r, uint16_t a0, uint16_t a1, uint16_t a2) {
 	if ((a0 & 0x300) == 0x200 || a0 >> 14 == 3 || ((a0 >> 10) & 3) == 2) return false;
 	int x = (int) ((uint32_t) a1 << 23) >> 23, y = a0 & 0xFF, tile = a2 & 0x3FF, prio = (a2 >> 10) & 3, pal = a2 >> 12;
@@ -443,10 +449,12 @@ static bool oam_rule_match(const SpriteRule* r, uint16_t a0, uint16_t a1, uint16
 	return !(x < r->x0 || x > r->x1 || y < r->y0 || y > r->y1 || tile < r->tileMin || tile > r->tileMax ||
 	         (r->prio >= 0 && prio != r->prio) || (r->palMask && !(r->palMask >> pal & 1)) ||
 	         (r->shapes && !(r->shapes >> ((a0 >> 14) * 4 + (a1 >> 14)) & 1)) ||
+	         (r->modes && !(r->modes >> ((a0 >> 10) & 3) & 1)) ||
 	         (r->plain && (a0 & 0x100)));
 }
 
-/* A shown sprite matching r's box, tiles, priority, palettes and shapes (not the sprite window; `tagged` isn't read) */
+/* A shown sprite matching r's box, tiles, priority, palettes, shapes and modes (not the sprite window; `tagged` isn't
+ * read) */
 static bool oam_rule_shown(const SpriteRule* r) {
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = emu_read16(sec.emu, 0x07000000 + i * 8), a1 = emu_read16(sec.emu, 0x07000002 + i * 8);
@@ -454,6 +462,39 @@ static bool oam_rule_shown(const SpriteRule* r) {
 		if (oam_rule_match(r, a0, a1, a2)) return true;
 	}
 	return false;
+}
+
+/* Text BG `bg`'s pixels in x0-x1, y0-y1 from its own map and tiles, scrolled (windows and mosaic aside): how many
+ * are see-through, and with out, each one's palette entry (GBA_W wide, 0 see-through); -1: not a text BG */
+static int bg_pixels(int bg, int x0, int y0, int x1, int y1, uint8_t* out) {
+	Emu* e = sec.emu;
+	const uint8_t* vram = (const uint8_t*) emu_vram(e);
+	if (!vram) return -1;
+	uint16_t cnt = emu_read16(e, 0x04000008 + bg * 2);
+	int hofs = emu_read16(e, 0x04000010 + bg * 4) & 0x1FF, vofs = emu_read16(e, 0x04000012 + bg * 4) & 0x1FF;
+	int wide = (cnt >> 14) & 1, tall = cnt >> 15, sb = (cnt >> 8) & 0x1F;
+	uint32_t chars = ((cnt >> 2) & 3) * 0x4000;
+	bool bpp8 = cnt & 0x80;
+	int mode = emu_read16(e, 0x04000000) & 7;
+	if (mode > 1 || (mode == 1 && bg == 2)) return -1;
+	int n = 0;
+	x0 = S_MAX(x0, 0), x1 = S_MIN(x1, GBA_W - 1);
+	y0 = S_MAX(y0, 0), y1 = S_MIN(y1, GBA_H - 1);
+	for (int y = y0; y <= y1; ++y) {
+		int sy = (y + vofs) & (tall ? 511 : 255);
+		for (int x = x0; x <= x1; ++x) {
+			int sx = (x + hofs) & (wide ? 511 : 255);
+			int block = sb + (sx >> 8) + ((sy >> 8) << wide);
+			uint16_t m = ((const uint16_t*) vram)[(block * 0x400 + ((sy & 255) >> 3) * 32 + ((sx & 255) >> 3)) & 0x7FFF];
+			int px = (m & 0x400) ? 7 - (sx & 7) : sx & 7, py = (m & 0x800) ? 7 - (sy & 7) : sy & 7;
+			uint32_t a = chars + (m & 0x3FF) * (bpp8 ? 64 : 32) + py * (bpp8 ? 8 : 4) + (bpp8 ? px : px >> 1);
+			/* (BG tiles past BG VRAM aren't drawn) */
+			int v = a >= 0x10000 ? 0 : bpp8 ? vram[a] : (px & 1) ? vram[a] >> 4 : vram[a] & 15;
+			n += !v;
+			if (out) out[y * GBA_W + x] = v && !bpp8 ? (m >> 12) << 4 | v : v;
+		}
+	}
+	return n;
 }
 
 /* hud.card: this frame's card (hudPx) as a take: kept if its name (dark
@@ -1519,22 +1560,35 @@ void update_hud(void) {
 		}
 	}
 	bool main = memprobes_match(h->on, 4, sec.emu);
+	if (!main && !hud.hudOn && h->onSoon[0].addr && memprobes_match(h->onSoon, 5, sec.emu)) main = true;
 	/* hud.alt.onOr: the other layer's moments that the main one mustn't take */
 	bool altOr = false;
 	for (int i = 0; !altOr && i < (int) (sizeof h->alt.onOr / sizeof h->alt.onOr[0]) && h->alt.onOr[i][0].addr; ++i)
 		altOr = memprobes_match(h->alt.onOr[i], (int) (sizeof h->alt.onOr[0] / sizeof h->alt.onOr[0][0]), sec.emu);
-	if (altOr) main = false;
+	if (altOr) main = false, run.altOrLeft = h->alt.onOrHold;
+	else if (main) run.altOrLeft = 0;
+	else if (run.altOrLeft > 0) altOr = true, --run.altOrLeft;
+	int see = h->holdClear.over && main ? bg_pixels(h->holdClear.bg, 0, 0, GBA_W - 1, GBA_H - 1, NULL) : -1;
+	if (h->holdClear.gone && see >= h->holdClear.gone) main = false;
 	if (rule_count(&h->onWith, 1)) {
 		bool with = main && oam_rule_shown(&h->onWith);
 		if (with) hud.onWithAt = sec.frame;
-		if (main && (!hud.hudOn || hud.hudAlt)) main = with;
-		else if (main && sec.frame - hud.onWithAt > (unsigned long long) h->onLost) {
-			main = false;
+		if (main && (!hud.hudOn || hud.hudAlt)) {
+			main = with || (h->onAgain && run.onAgainOk && sec.frame - run.onOffAt <= (unsigned long long) h->onAgain) ||
+			       (h->onCold[0].addr && memprobes_match(h->onCold, 2, sec.emu));
+			if (main) hud.onWithAt = sec.frame;
+		} else if (main && sec.frame - hud.onWithAt > (unsigned long long) h->onLost) {
+			main = false, run.onAgainOk = false;
 			if (sec.debug) fprintf(stderr, "frame %llu: HUD off: no onWith sprite\n", (unsigned long long) sec.frame);
 		}
+		if (with) run.onAgainOk = true;
+		if (!main && hud.hudOn && !hud.hudAlt) run.onOffAt = sec.frame;
 	}
 	bool altOn = altOr || (!main && h->alt.on[0].addr &&
 	                       memprobes_match(h->alt.on, (int) (sizeof h->alt.on / sizeof h->alt.on[0]), sec.emu));
+	if (altOn && !altOr) run.altOrLeft = h->alt.onOrHold;
+	/* (the other layer counts as the split just gone: `on` alone takes over from it) */
+	if (h->onAgain && altOn && rule_count(&h->onWith, 1)) run.onAgainOk = true, run.onOffAt = sec.frame;
 	bool race = main || altOn || (hud.hudOn && h->stay[0].addr && memprobes_match(h->stay, 2, sec.emu));
 	/* hud.statePic: a state loaded while paused puts its HUD picture up at once, till the backdrop has faded in under it
 	 * (200 frames at most); `freeze` holds it from there */
@@ -1661,12 +1715,18 @@ void update_hud(void) {
 			for (int i = 0; i < GBA_W * GBA_H && empty; ++i) empty = (hud.hudPx[i] & 0xFFFFFF) == clear;
 			run.emptyFor = empty ? run.emptyFor + 1 : 0;
 		}
+		bool seeHeld = false;
+		if (see >= 0 && !alt) {
+			seeMin = S_MIN(see, seeMin);
+			seeHeld = see > seeMin + h->holdClear.over;
+		}
 		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
-		} else if (h->freeze[0].addr && !fromState && hud_frozen(h)) {
+		} else if ((h->freeze[0].addr && !fromState && hud_frozen(h)) ||
+		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
-			 * sliding away as the inventory opens, and back, SM4-8) */
+			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
 		} else if (!(empty && !hud.hudShown)) {
 			if (fromState) {
 				/* (an old state has none: the scenery alone) */
@@ -1722,7 +1782,7 @@ void update_hud(void) {
 				if (sec.debug) fprintf(stderr, "frame %llu: logo only off: a new HUD picture\n", (unsigned long long) sec.frame);
 			}
 			if (!hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD on the second screen\n", (unsigned long long) sec.frame);
-			hud.hudShown = true;
+			hud.hudShown = true, keepStale = false, hud.hudAge = 0;
 			if (!hud.hudAlt && h->alt.rows && memprobes_match(h->alt.heldWhen, 2, sec.emu)) memcpy(hud.hudHeld, hud.hudCanvas, sizeof(hud.hudHeld)), hud.hudHeldOk = true;
 		}
 	}
@@ -1766,9 +1826,12 @@ void update_hud(void) {
 		/* (hud.card.hideTillTake: the HUD split off as usual, but not shown
 		 * till the take) */
 		bool cardObjs = card && !h->card.hideTillTake;
-		const SpriteRule* objs = cardObjs ? h->card.objs : scene ? h->scene.objs : world ? hud.hudWorldObjs : hud.hudObjs;
+		const int altMax = (int) (sizeof h->alt.objs / sizeof h->alt.objs[0]);
+		bool altObjs = alt && rule_count(h->alt.objs, altMax);
+		const SpriteRule* objs =
+		    cardObjs ? h->card.objs : scene ? h->scene.objs : world ? hud.hudWorldObjs : altObjs ? h->alt.objs : hud.hudObjs;
 		unsigned mask = alt ? h->alt.bgMask : h->bgMask;
-		int nObjs = rule_count(objs, cardObjs || scene || world ? 4 : 12);
+		int nObjs = rule_count(objs, cardObjs || scene || world ? 4 : altObjs ? altMax : 12);
 		/* (nothing split off: only the logo behind the map picture, as
 		 * for Fire Emblem and Final Fantasy Tactics Advance; no second
 		 * renderer) */
@@ -1918,10 +1981,10 @@ void update_hud(void) {
 	 * second (not for a moment between rooms); no keep probes: never kept */
 	/* (not while the game screen is blank between scenes: the second
 	 * screen stays as dark, or as white, as the fade left it) */
-	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
+	bool gone = !race && hud.hudShown && !(h->keep[0].addr && !keepStale && memprobes_match(h->keep, 4, sec.emu)) &&
 	            !(h->mapCnt && frame_is_flat(sec.emu, NULL));
 	if (h->resumeHold || h->backdropKeep) {
-		run.kept = !hud.hudOn && h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu);
+		run.kept = !hud.hudOn && h->keep[0].addr && !keepStale && memprobes_match(h->keep, 4, sec.emu);
 		if (run.kept && h->resumeHold && resume_buf(&resumeFb)) emu_fb_copy(sec.emu, resumeFb);
 	}
 	if (hud.hudOn && h->resumeHold && rule_count(&h->resumeWith, 1) && oam_rule_shown(&h->resumeWith) && resume_buf(&resumeMap)) {
@@ -1937,6 +2000,7 @@ void update_hud(void) {
 		hud.hudShown = false;
 		hud.hudHeldOk = false;
 		run.goneFor = 0;
+		seeMin = INT_MAX;
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
 	}
 	/* hud.bgLive: the live picture held and faded back to the idle grey, as the game's own exit goes on */
@@ -2191,6 +2255,8 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hideBeforeOn = false;
 	hud.hudKeep = 0;
 	run = (typeof(run)) { .lastRacing = -1 };
+	seeMin = INT_MAX;
+	keepStale = false, hud.hudAge = 0;
 }
 
 void hud_state_loaded(void) {
@@ -2219,6 +2285,9 @@ void hud_rewound(void) {
 	/* (run.backGrabbed stays: a rewind is in the same race) */
 	run.kept = run.backdropKept = run.mapSaved = false, run.resumeLeft = 0;
 	if (!hud.retakeBack) hud.retakeBack = RETAKE_REWOUND;
+	hud.hudAge -= 2;
+	if (hud.hudProf && hud.hudProf->hud.keepNotRewound && hud.hudAge < 0) keepStale = true;
+	run.altOrLeft = 0; /* (hud.alt.onOrHold is for after an arrival, not before it) */
 }
 
 /* A game with fights shown as their own picture (profile .combat), once a

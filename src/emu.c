@@ -1662,6 +1662,7 @@ static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 		    (!r->tagged || (!GBAObjAttributesAIsTransformed(obj->a) && (obj->b & r->tagged))) &&
 		    (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+		    (!r->modes || (r->modes >> GBAObjAttributesAGetMode(obj->a) & 1)) &&
 		    (!r->plain || !GBAObjAttributesAIsTransformed(obj->a))) {
 			return !s->keepOnly;
 		}
@@ -1742,6 +1743,7 @@ static bool obj_in_rule(const SpriteRule* r, const struct GBAObj* obj) {
 	return x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 	       (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+	       (!r->modes || (r->modes >> GBAObjAttributesAGetMode(obj->a) & 1)) &&
 	       (!r->plain || !GBAObjAttributesAIsTransformed(obj->a));
 }
 static void slide_table(const struct GBAObj* table, struct GBAObj* out) {

@@ -624,6 +624,9 @@ typedef struct MapProfile {
 	struct {
 		MemProbe on[4];
 		MemProbe keep[4];
+		/* rewound to before the last HUD picture was drawn, `keep` holds nothing till a fresh one (WarioWare,
+		 * Inc.: a story rewound into, whose scene from after it isn't kept) */
+		bool keepNotRewound;
 		/* While it's on, it stays on while these match too (it isn't
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
@@ -660,9 +663,13 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
-			/* or while every probe of either of these two matches (up to 3 each), ahead of the main layer (Nicktoons
-			 * Racing: a fly-over's last frame, whose HUD the game draws after the next frame's line 0) */
-			MemProbe onOr[2][3];
+			/* the sprites that go with it on this layer instead of hud.objs (none: the same; WarioWare, Inc.: the
+			 * boombox arriving on BG1, its sprites then in the call-outs' tiles) */
+			SpriteRule objs[1];
+			/* or while every probe of any of these matches (up to 3 each), ahead of the main layer (WarioWare,
+			 * Inc.: each stage's arrival, drawn on the in-between's own layer in some stages) */
+			MemProbe onOr[9][3];
+			int onOrHold; /* frames it stays after those or `on`, till the main layer takes over (the gap between) */
 			/* On this layer the HUD is only its top `rows` (0: the whole screen): the game draws the rest, and the
 			 * second screen keeps the main layer's last picture below them, from a frame where every `heldWhen`
 			 * probe matches (Pokemon Mystery Dungeon: its status line live over the kept map) */
@@ -693,6 +700,21 @@ typedef struct MapProfile {
 		 * box (hud.map) is the picture it had when one last was, so the map keeps its dots (Digimon Racing: the game
 		 * draws its sprites again two frames after the HUD) */
 		SpriteRule resumeWith;
+		/* with onWith: `on` alone turns it on too within onAgain frames of the split going off (or of the other
+		 * layer), and wherever every onCold probe matches (WarioWare, Inc.: the zoom out of the next in-between, the
+		 * scene's sprites gone; a state loaded into a microgame, a long boss); 0 / none: neither */
+		int onAgain;
+		MemProbe onCold[2];
+		/* on the main layer the second screen's picture is drawn again only while a sprite like this shows
+		 * (WarioWare, Inc.: the scene's own sprites, gone through its zooms); none: always */
+		SpriteRule drawWith;
+		/* the second screen's picture held while BG `bg` has more see-through pixels than the fewest since the HUD
+		 * showed, plus `over`; with `gone` or more, `on` doesn't match (WarioWare, Inc.: its zooms open holes in
+		 * the scene's layer, and some leave it on, all clear, into the microgame); over 0: off */
+		struct { int bg, over, gone; } holdClear;
+		/* count as `on` a frame before it matches (the onWith, onAgain and onCold rules still apply), so the frame `on`
+		 * first matches on isn't the game's own (WarioWare, Inc.: the zoom out of the first stage's TV) */
+		MemProbe onSoon[5];
 		/* Every frame, on the main thread, with whether the split is on (false also at a state
 		 * load): the profile may draw the HUD's sprites elsewhere in its picture
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
