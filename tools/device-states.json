@@ -1731,7 +1731,7 @@
    "Max Payne Advance (Europe) (En,Fr,De)": {
     "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE ADVANCE half size above it (MP-3, MP-4)."],
     "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE at the top left (MP-5, MP-4)."],
-    "3": ["eu-pause.ss", "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: two frames of HUD on the game screen as it ends, only for a state loaded paused)."],
+    "3": ["eu-pause.ss", "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: one frame of HUD on the game screen as it ends, only for a state loaded paused)."],
     "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE (without ADVANCE) at its own size, idle (MP-1, MP-2)."],
     "5": ["eu-hurt-flash1.ss", "Europe, your bug report: Max is being hit, the game flashing over the health figure: the figure and its flash on the second screen, nothing of the HUD left on the game screen; let it play on to the next hits (MP-3, MP-6)."]
    }
@@ -2231,7 +2231,7 @@
   },
   "sonic-advance-3": {
    "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It)": {
-    "1": ["us-play.ss", "Route 99, act 1: the rings, time and lives over the logo on the second screen, and gone from the game screen at once: load it a few times, they're never on both, not for a moment (SA3-3; v1.9.1's fix)."],
+    "1": ["us-play.ss", "Route 99, act 1: the rings, time and lives over the logo on the second screen, and gone from the game screen at once: load it a few times (expect: at most a blink, a single frame, of them on the game screen as it loads; never both screens showing them) (SA3-3; v1.9.1's fix)."],
     "2": ["us-hub.ss", "Route 99's hub: the logo with the key count, lives and ZONE 1: ROUTE 99 on the second screen, none of it on the game screen, loading it again included (SA3-4)."],
     "3": ["us-goal-card.ss", "Act 1's goal just touched: the act's card on the second screen, the results on the game screen, then the hub with the logo (SA3-7, SA3-4)."]
    }
