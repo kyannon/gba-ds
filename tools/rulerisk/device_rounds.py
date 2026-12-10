@@ -143,6 +143,12 @@ ROUNDS = {
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
 	],
+	"duel-masters-shadow-of-the-code": [
+		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
+		("2026-12-09", "side build 2 (87e17217)", 1),  # the last shield gave the logo; the evolve choice reported, not reproduced
+		("2026-12-10", "side build 3 (4b1f0fc7)", 1),  # slot 9 DOWN: Rikabu never came (captures called off); every other slot passed
+		("2026-12-10", "side build 4 (b0df081f)", 0),  # every slot, the winning attack and the duel's end: as the rules say
+	],
 	"muppet-pinball-mayhem": [
 		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
