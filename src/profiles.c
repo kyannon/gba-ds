@@ -15553,10 +15553,9 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* Banjo-Pilot (docs/games/banjo-pilot.md). The HUD is plain sprites of
-		 * priority 0, as the world's are, with tiles and palettes handed out afresh
-		 * each frame, so its pieces are told by shape and place. Boss duels are
-		 * mode 2: not split (BP-9). */
+		/* Banjo-Pilot (docs/games/banjo-pilot.md). The HUD is plain sprites of priority 0, as the world's are, with tiles
+		 * and palettes handed out afresh each frame, so its pieces are told by shape and place. Boss duels are mode 2: not
+		 * split (BP-9). */
 		.codes = { "BAJE", "BAJP" },
 		.title = "Banjo-Pilot",
 		.logoOnly = true,
