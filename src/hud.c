@@ -1308,7 +1308,7 @@ void hud_game_pieces(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	if (hud_from_state(h)) return; /* (hud.statePic: none on a pause's game screen) */
 	uint32_t clear = emu_hud_clear();
-	bool racing = !hud.hudScene && (hud_from_state(h) || memprobes_match(h->layout, 4, sec.emu)); /* (hud.statePic: the race's layout, as it was) */
+	bool racing = !hud.hudScene && memprobes_match(h->layout, 4, sec.emu);
 	HudMoves ms;
 	hud_sign(h, racing, clear);
 	hud_moves(&ms, h, racing, clear);
@@ -1869,7 +1869,7 @@ void update_hud(void) {
 	if (hud.hudOn && hud.hudFrames >= 2 && h->backdrop && h->backdropWhen[0].addr && !hud.backdropTaken &&
 	    memprobes_match(h->backdropWhen, 2, sec.emu)) {
 		if (!hud.hudBackValid) hud.hudFadeEff = 3; /* (faded in from black) */
-		emu_hud_grab_whole(sec.emu, h->backdrop, hud.hudGrab);
+		emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
 		if (h->backdropSky) emu_hud_grab_sky(sec.emu);
 		hud.backdropTaken = true;
 	}

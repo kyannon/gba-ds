@@ -2954,11 +2954,6 @@ bool emu_hud_slid(int* dx, int* w) {
 	return false;
 }
 
-/* (armGBA's grab is drawn whole from the next frame's first line already) */
-void emu_hud_grab_whole(Emu* e, unsigned bgMask, uint32_t* buf) {
-	emu_hud_grab(e, bgMask, buf);
-}
-
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
 	emu_hud_grab(e, 0, buf);
 	split.grabCnt = cnt;

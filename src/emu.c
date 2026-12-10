@@ -1927,7 +1927,6 @@ typedef struct {
 	uint32_t* grabBuf;
 	unsigned grabMask;
 	uint16_t grabCnt; /* instead of grabMask: the BG with this BGxCNT then */
-	bool grabWhole; /* emu_hud_grab_whole: every line drawn, that frame and the next */
 	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	/* the HUD's layers by priority, taken as each frame starts (0: bgMask) */
 	int prioBelow;
@@ -2356,7 +2355,6 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		}
 		if (y == 0 && split.grabBuf) {
 			if (split.grabCnt) split.grabMask = bgs_with_cnt(split.grabCnt);
-			if (split.grabWhole) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
 			/* this frame: the grab layers into grabBuf, no sprites */
 			split.grabbing = true;
 			split.hud.outputBuffer = (mColor*) split.grabBuf;
@@ -2416,7 +2414,6 @@ static void split_finish(struct GBAVideoRenderer* r) {
 		split.grabbed = true;
 		split.hud.outputBuffer = (mColor*) split.hudBuf;
 		memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty)); /* (and the HUD's again next frame) */
-		split.grabWhole = false;
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
 		if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, HUD_CLEAR_555), split.grabSky = false;
 	}
@@ -2783,13 +2780,6 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabSky = false;
 }
 
-/* The renderer keeps a line nothing it reads has changed on, so in a still scene a take
- * into a fresh buffer came out black but for the lines that moved (GT Advance's grid) */
-void emu_hud_grab_whole(Emu* e, unsigned bgMask, uint32_t* buf) {
-	emu_hud_grab(e, bgMask, buf);
-	split.grabWhole = split.grabBuf == buf;
-}
-
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
 	emu_hud_grab(e, 0, buf);
 	split.grabCnt = cnt;
@@ -2834,7 +2824,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	uint32_t* grabBuf = split.grabBuf;
 	unsigned grabMask = split.grabMask;
 	uint16_t grabCnt = split.grabCnt;
-	bool grabbed = split.grabbed, grabWhole = split.grabWhole, grabSky = split.grabSky;
+	bool grabbed = split.grabbed, grabSky = split.grabSky;
 	int bandY0 = lastBandY0, bandY1 = lastBandY1;
 	uint16_t normal[4];
 	memcpy(normal, bandNormal, sizeof(normal));
@@ -2853,8 +2843,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	/* (the HUD renderer draws only the lines that changed: those it drew
 	 * into that buffer are drawn again into the real one) */
 	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
-	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed, split.grabWhole = grabWhole,
-	split.grabSky = grabSky;
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed, split.grabSky = grabSky;
 	lastBandY0 = bandY0, lastBandY1 = bandY1;
 	memcpy(bandNormal, normal, sizeof(normal));
 	if (held && split.stillKey != stillKey) memcpy(split.stillVram, asideVram, sizeof(asideVram));
