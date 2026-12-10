@@ -7,7 +7,7 @@
 | Toggle | `none`: one picture for each moment (Card Details of one card, or the logo), nothing to turn |
 | Profile | `src/profiles.c`: the `BDUE` entry (`dms_compose`, `dms_virt`), with `BDUP` in its codes |
 | Tests | `tests/regress/duel-masters-shadow-of-the-code.json` (`tools/regress.py duel-masters-shadow-of-the-code`) |
-| Status | side build for testing (USA and Europe); Europe's duels and lists checked in English and Spanish; build 2 after the owner's first device round (Dec 8, 2026) |
+| Status | side build for testing (USA and Europe); Europe's duels and lists checked in English and Spanish; tested on the device through side build 4 (Dec 10, 2026: every slot, the winning attack and the duel's end) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duel-masters-shadow-of-the-code`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -32,7 +32,7 @@ Not done, as in Kaijudo Showdown: the overworld, its town map and START's menu (
 
 **DMS-3. The last card stays.** On the player's turn in a duel, or in a card list, where SELECT opens nothing (a hint box over the duel, the field's scene as a creature is summoned or attacks), or the game has Card Details open itself (the second screen already shows that card), the last Card Details stays; before the first, the logo. A state GBA DS saved while the game's own Card Details was open on the logo loads on the logo, not with the card from before the load (GEN-7). (Found on the device, Dec 8, 2026: the test state for the game's own page, slot 5, has no GBA DS picture in it, so it kept slot 4's card as such states do; slot 5 is now a state GBA DS saved there.) A duel stays a duel from its first turn to its last: breaking shields, the last one included, changes nothing on the second screen (a player with no shields left still has to be hit once more). (Found on the device, Dec 9, 2026: once the opponent's last shield broke, the second screen went to the logo, as GBA DS had been telling the duel by its music, which changes then.)
 
-**DMS-4. Logo elsewhere.** On the opponent's turn in a duel (from the moment it starts until the player's next turn; the card comes back once the player's cursor is on one again), and out of the duels and the card lists (the coin toss, the title and its menus, the name, difficulty, deck and civilization choices, conversations and cutscenes, the town map, the overworld, START's menu and its pages, Deck Management's choice of deck, the Two Player menu), the second screen shows the logo, idle, and the last Card Details is forgotten.
+**DMS-4. Logo elsewhere.** On the opponent's turn in a duel (from the moment it starts until the player's next turn; the card comes back once the player's cursor is on one again), and out of the duels and the card lists (the coin toss, the title and its menus, the name, difficulty, deck and civilization choices, conversations and cutscenes, the town map, the overworld, START's menu and its pages, Deck Management's choice of deck, the Two Player menu), the second screen shows the logo, idle, and the last Card Details is forgotten. From the winning attack on (the duel's end, its results), the logo too. *By hand:* the winning attack and the duel's end, checked on the device by the owner (Dec 10, 2026, side build 4: the logo once the final attack lands).
 
 **DMS-5. Logo.** The logo is the title screen's DUEL MASTERS lettering with its SHADOW OF THE CODE™ line (the title's BG0 and its subtitle's sprites, palette 15), without the character, the flying cards, the light rays, Europe's language flags and its PRESS START.
 
@@ -74,7 +74,7 @@ The same in both releases (measured in each; `tools/romxref.py` maps the cursor 
 ## Not covered yet
 
 - Europe in French, German and Italian: no states (English and Spanish have them).
-- A duel's last moments (the winning attack, the winner's line): no state; the prize pack after it and the conversation that follows have cases.
+- A duel's last moments (the winning attack, the winner's line): no state; checked by hand on the device (DMS-4). The prize pack after it and the conversation that follows have cases.
 - The minigames, Code Notes, House Rules and picture gallery under Cool Stuff: not opened; they aren't a duel's or a card list's screen, so the logo (DMS-4).
 
 ## For the merge
