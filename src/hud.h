@@ -181,7 +181,7 @@ void update_hud(void);
 /* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
  * loaded nor a restart) */
 void hud_rewound(void);
-/* a state was loaded (second_state_loaded): what the HUD followed of the game's moments is another moment's */
+/* a state was loaded (second_state_loaded): what the HUD kept of the game's moments is another moment's */
 void hud_state_loaded(void);
 /* hud.statePic: the HUD picture a state saved now keeps (NULL: none), and, from a loaded state, the one update_hud puts
  * up while the game is still paused */
