@@ -388,6 +388,7 @@ static void carry_put(Twin* tw) {
 		uint32_t to = 0;
 		int k = 0;
 		if (carry_q_own(C, e, at)) {
+			if (!remap) continue; /* (no ring to remap into: Rs->size can be 0, so not divided by below) */
 			/* (restore and layout: a redraw inside one row's slot (The Pinball of the Dead's head, beaten, drawn back a
 			 * row a frame) to that row's slot in the copy, which never drew it: its head stayed in another pose) */
 			uint32_t d = emu_read32(e, at + (uint32_t) C->qDst) - 0x06000000 - C->ringLo, sz = emu_read32(e, at + (uint32_t) C->qSize) & 0xFFFF;
