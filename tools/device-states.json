@@ -1690,8 +1690,7 @@
     "1": ["eu-city.ss", "Europe, on foot in Chinatown: as USA slot 1, CHINATOWN at the top right (GTA-3 to GTA-7)."],
     "2": ["eu-pause.ss", "Europe, the pause menu: the logo (GTA-2)."],
     "3": ["eu-conversation.ss", "Europe, the first conversation: the logo; A through it into the city: the HUD (GTA-2, GTA-3)."],
-    "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."],
-    "5": ["eu-hurt-flash1.ss", "Europe, your bug report: Max is being hit, the game flashing over the health figure: the figure and its flash on the second screen, nothing of the HUD left on the game screen; let it play on to the next hits (MP-3, MP-6)."]
+    "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."]
    }
   },
   "max-payne": {
@@ -1710,7 +1709,8 @@
     "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE ADVANCE half size above it (MP-3, MP-4)."],
     "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE at the top left (MP-5, MP-4)."],
     "3": ["eu-pause.ss", "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: two frames of HUD on the game screen as it ends, only for a state loaded paused)."],
-    "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE ADVANCE at its own size, idle (MP-1, MP-2)."]
+    "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE (without ADVANCE) at its own size, idle (MP-1, MP-2)."],
+    "5": ["eu-hurt-flash1.ss", "Europe, your bug report: Max is being hit, the game flashing over the health figure: the figure and its flash on the second screen, nothing of the HUD left on the game screen; let it play on to the next hits (MP-3, MP-6)."]
    }
   },
   "nightmare-before-xmas": {
