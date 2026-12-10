@@ -10,6 +10,10 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"slime-morimori-dragon-quest": [
+		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
+		("2026-12-09", "side build 4 (52d33fb)", 0),  # "works great in testing"
+	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
 		("2026-12-05", "side build 2", 1),  # Select course taken for the HUD (00242f6a)
@@ -25,6 +29,10 @@ ROUNDS = {
 	"mmbn6": [
 		("2026-12-07", "side build 1, every release", 0),  # every state passes in all six releases
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+	],
+	"street-fighter-alpha-3": [
+		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
+		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
 	],
 	"godzilla-domination": [
 		("2026-12-05", "build 1", 0),  # "works cleanly"

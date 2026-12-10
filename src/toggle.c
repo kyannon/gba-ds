@@ -109,6 +109,7 @@ void toggle_press(void) {
 void toggle_new_subject(void) {
 	if (sec.tgState != TG_IDLE) sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.overDirty = true;
 	const MapProfile* hp = sec.mc ? mapcap_profile(sec.mc) : NULL;
+	if (hp && hp->keepPage && sec.capRoom) return; /* (the page chosen stays through rooms, and through one picture alone meanwhile: SLM-10) */
 	if (!sec.cfg->toggle) {
 		if (hp && hp->pagesRestart && sec.mapRes.pages) sec.mapAnimStart = sec.frame; /* (GS-7: the one choosing first) */
 		return;
