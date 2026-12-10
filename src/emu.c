@@ -1807,8 +1807,11 @@ void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
 	pthread_mutex_lock(&hideLock);
 	HideSlot* s = slot_for(r);
 	if (!s) s = slot_for(NULL);
+	bool changed = false;
 	if (s) {
-		s->n = n > 12 ? 12 : n;
+		int m = n > 12 ? 12 : n;
+		changed = m != s->n || s->renderer != r || (m && memcmp(s->rules, rules, sizeof(*rules) * m));
+		s->n = m;
 		if (s->n) memcpy(s->rules, rules, sizeof(*rules) * s->n);
 		if (s->renderer != r) {
 			s->orig = r->drawScanline;
@@ -1817,7 +1820,12 @@ void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
 		}
 	}
 	pthread_mutex_unlock(&hideLock);
-	((struct GBAVideoSoftwareRenderer*) r)->oamDirty = true;
+	/* the rules changed: every line drawn again, as emu_hide_exact does. The
+	 * renderer keeps a line nothing has written to since it drew it, so on a
+	 * screen that stands still (Duel Masters: Shadow of the Code's Card
+	 * Details) the sprites stayed until the game wrote something */
+	if (changed) sw_redraw(r);
+	else ((struct GBAVideoSoftwareRenderer*) r)->oamDirty = true;
 }
 
 /* The sprites the rules match are hidden only in groups (hide_grouped).

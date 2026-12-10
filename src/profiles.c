@@ -3580,12 +3580,6 @@ static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		{ -8, 140, 48, 152, 0, 1023, -1, 0, 0, 0 },
 	};
 	emu_hide_sprites(s, prompts, 2);
-	/* The page stands still once it's up, and the renderer keeps a line
-	 * nothing has written to since it drew it: a word of VRAM written back
-	 * as it is (on the hidden copy) has every line drawn again, without the
-	 * prompts */
-	uint16_t vw = emu_read16(s, 0x06000000);
-	emu_vram_write(s, 0, &vw, sizeof(vw));
 	emu_frame(s, 0);
 	emu_frame(s, 0);
 	emu_hide_sprites(s, NULL, 0);
