@@ -214,6 +214,13 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
+	"e0a1bd9b": ("banjo-pilot", "OAM", "OVERLOAD"),  # player, Dec 8 (Jaxi's bug reports Boom, Item): the heads' 8x8 rule also took a crash's stars and dust and the item boxes' sparks
+	"e0a1bd9b/2": ("banjo-pilot", "OAM", "RANGE"),  # player, Dec 9 (Jaxi's bug report Mini): the heads' tile range (44-143) one effect too tight, a music note moved the HUD's tiles up by 64
+	"e0a1bd9b/3": ("banjo-pilot", "GEO", "INCOMPLETE"),  # tester (Clary), Dec 9: the backdrop's fixed rows with the horizon moved by the plane's pitch (a race loaded while climbing): sand in the band
+	"e0a1bd9b/4": ("banjo-pilot", "OAM", "OVERLOAD"),  # Dec 9: an item's blast at the screen's left edge taken for the Jiggy puzzle
+	"e0a1bd9b/5": ("banjo-pilot", "TIM", "RACE"),  # review (Mio), Dec 9: the last race's scenery shown for the first frames of the next race, till the new grab
+	"e0a1bd9b/6": ("banjo-pilot", "TIM", "RACE"),  # owner's reports (GT, CNS, KKR), Mio, Dec 9: the HUD bright over black at each start with the scenery fading in after it
+	"e0a1bd9b/7": ("banjo-pilot", "COPY", "STICKY"),  # reviewer (Fern), Dec 9: a state of another course loaded mid-race kept the old course's scenery (taken-once flag stayed set)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -420,4 +427,11 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"e0a1bd9b": dict(rule="BP-10", fix="patch"),  # the heads' tiles kept to the HUD's range (44-143)
+	"e0a1bd9b/2": dict(rule="BP-10", fix="sturdy"),  # the heads told by being plain sprites, not by a tile range that moves
+	"e0a1bd9b/3": dict(rule="BP-4", fix="sturdy"),  # the backdrop taken by the game's own pitch value, not at fixed rows
+	"e0a1bd9b/4": dict(rule="BP-10", fix="sturdy"),  # every HUD rule plain sprites only
+	"e0a1bd9b/5": dict(rule="BP-4", fix="patch"),  # backdropFresh: dropped as the split comes on, the new one fades in
+	"e0a1bd9b/6": dict(rule="BP-4", fix="patch"),  # backdropHud with backdropHudMax: the HUD and the scenery fade in together
+	"e0a1bd9b/7": dict(rule="BP-4", fix="sturdy"),  # the backdrop taken again from the loaded moment, not kept from the last one
 }
