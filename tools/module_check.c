@@ -117,8 +117,8 @@ int main(void) {
 	}
 	/* the sections one block can hold together: MAP or SNAP (second_state_save
 	 * writes MAP only without a snap profile, SNAP only with one), TITL, HELD,
-	 * HNUM, CARD */
-	size_t rest = 12 + (8 + 4 + GBA_W * 32 * 4) + (8 + 4 + GBA_W * GBA_H * 4) + (8 + 8 + GBA_W * GBA_H * 4) + (8 + 4 + sizeof(hud.cardBest));
+	 * HNUM, CARD, HUDP */
+	size_t rest = 12 + (8 + 4 + GBA_W * 32 * 4) + (8 + 4 + GBA_W * GBA_H * 4) + (8 + 8 + GBA_W * GBA_H * 4) + (8 + 4 + sizeof(hud.cardBest)) + (8 + sizeof(hud.hudPx));
 	size_t withMap = rest + 8 + 16 + (size_t) GBA_W * GBA_H * 4 * MAP_MAX_FRAMES, withSnap = rest + 8 + sizeof(sec.snapShown);
 	if (second_state_max_size() < withMap || second_state_max_size() < withSnap) {
 		printf("module-check: second_state_max_size() is %zu, a block can be %zu bytes (MAP) or %zu (SNAP)\n", second_state_max_size(), withMap, withSnap);

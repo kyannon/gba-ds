@@ -82,6 +82,9 @@ typedef struct {
 	/* Mario Kart: the race HUD on the second screen (profile .hud) */
 	const MapProfile* hudProf;
 	uint32_t hudPx[GBA_W * GBA_H];
+	uint32_t* statePx; /* hud.statePic: the last live HUD picture, or a loaded state's (made by hud_setup for such a profile only) */
+	bool statePxHave, stateLoaded; /* ... it holds one; a state was loaded and its paused moment is still being put up */
+	int stateFrames, stateSettled; /* frames of that; the frames since the backdrop finished fading in under it */
 	bool hudOn; /* the frame being emulated is split */
 	bool composed; /* the last update_hud made the HUD's picture (hud_compose), its pieces on the game picture too */
 	unsigned long long onWithAt; /* hud.onWith: when a sprite like it last showed */
@@ -176,6 +179,10 @@ void update_hud(void);
 void hud_rewound(void);
 /* a state was loaded (second_state_loaded): what the HUD followed of the game's moments is another moment's */
 void hud_state_loaded(void);
+/* hud.statePic: the HUD picture a state saved now keeps (NULL: none), and, from a loaded state, the one update_hud puts up while the game is
+ * still paused */
+const uint32_t* hud_state_picture(void);
+void hud_state_picture_loaded(const void* px);
 /* what update_hud put onto the game picture, onto this frame's: a frame the
  * module doesn't step (second_game_pieces) */
 void hud_game_pieces(void);

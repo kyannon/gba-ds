@@ -475,12 +475,14 @@ a file the core manages, as the app does.)
 The bytes are a GBA DS state file's, in memory: mGBA's own format (as
 RetroArch's mGBA core writes, so states go both ways between the two cores),
 with GBA DS's block (the second screen as it was: the map's pictures, the screen
-copy, the HUD's held pieces) inside it as mGBA's extra data, which other
+copy, the HUD's held pieces, the HUD picture of a pause) inside it as mGBA's extra data, which other
 emulators skip.
 
 - `retro_serialize_size`: one size for the whole game,
   `emu_state_max_size(&emu, second_state_max_size())` (the most a state can take
-  with the largest block: the block holds the map's pictures, up to 16 frames).
+  with the largest block: the block holds the map's pictures, up to 16 frames,
+  and the HUD picture of a pause, section `HUDP`, 153,608 bytes: `hud.statePic`,
+  Nicktoons Racing; it is in every game's size, and older builds skip it).
   Run-ahead and netplay measure it once and pass that length to every later
   `retro_serialize` and `retro_unserialize`, so it must not change.
 - `retro_serialize`: `second_state_save(&n)` (or a copy of a load's block the

@@ -531,6 +531,9 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
  *   SNAP the screen copied there (THPS2's goal sheet)
  *   TITL the level name kept above the HUD (Super Mario Advance 2)
  *   CARD the title card taken (Sonic Advance)
+ *   HELD, HNUM  the HUD's held rows and the number over them (hud.held)
+ *   HUDP the HUD picture of a pause (hud.statePic: Nicktoons Racing), GBA_W x GBA_H pixels; 153,608 bytes
+ *        in every game's largest block
  * Put back at the next frame after the load (second_frame_start), where
  * the game's code is the same; anything else of the second screen comes
  * back from the loaded game as usual. */
@@ -594,15 +597,17 @@ void* second_state_save(size_t* n) {
 		if (c.p) blob_section(&b, "CARD", c.p, c.n);
 		free(c.p);
 	}
+	const uint32_t* hudPic = hud_state_picture(); /* (hud.statePic: a pause's HUD, which the game doesn't keep) */
+	if (hudPic) blob_section(&b, "HUDP", hudPic, sizeof(hud.hudPx));
 	*n = b.n;
 	return b.p;
 }
 
 /* the header, then MAP or SNAP (never together: the larger), TITL (32 rows at
- * most), HELD, HNUM and CARD at their largest (crops are inside the GBA frame) */
+ * most), HELD, HNUM, CARD and HUDP at their largest (crops are inside the GBA frame) */
 size_t second_state_max_size(void) {
 	size_t pic = (size_t) GBA_W * GBA_H * 4, map = 8 + 16 + pic * MAP_MAX_FRAMES, snap = 8 + sizeof(sec.snapShown);
-	return 12 + (map > snap ? map : snap) + (8 + 4 + (size_t) GBA_W * 32 * 4) + (8 + 4 + pic) + (8 + 8 + pic) + (8 + 4 + sizeof(hud.cardBest));
+	return 12 + (map > snap ? map : snap) + (8 + 4 + (size_t) GBA_W * 32 * 4) + (8 + 4 + pic) + (8 + 8 + pic) + (8 + 4 + sizeof(hud.cardBest)) + (8 + pic);
 }
 
 static const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size) {
@@ -693,9 +698,10 @@ void second_state_load(const uint8_t* b, size_t n) {
 		memcpy(hud.cardBest, d + 4, sizeof(hud.cardBest));
 		card_backdrop();
 	}
-	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
+	if (hud.hudProf && hud.hudProf->hud.statePic && (d = blob_find(b, n, "HUDP", &sz)) && sz == sizeof(hud.hudPx)) hud_state_picture_loaded(d);
+	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "", blob_find(b, n, "TITL", &sz) ? " title" : "", blob_find(b, n, "CARD", &sz) ? " card" : "",
-	                   blob_find(b, n, "HELD", &sz) ? " held" : "");
+	                   blob_find(b, n, "HELD", &sz) ? " held" : "", blob_find(b, n, "HUDP", &sz) ? " HUD" : "");
 }
 
 static void update_snapshot(void) {

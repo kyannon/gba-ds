@@ -2478,7 +2478,13 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 	pthread_mutex_unlock(&hideLock);
 	split.hud.oamDirty = true;
 	/* the game: without them (the rules can change while on: another scene) */
-	for (int i = 0; i < 4; ++i) r->disableBG[i] = on && ((bgMask >> i) & 1);
+	bool layers = false;
+	for (int i = 0; i < 4; ++i) {
+		bool off = on && ((bgMask >> i) & 1);
+		layers |= r->disableBG[i] != off;
+		r->disableBG[i] = off;
+	}
+	if (layers) sw_redraw(r); /* (a paused game writes nothing, so its lines would keep the old layers) */
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {
@@ -2495,7 +2501,13 @@ void emu_hud_copy(Emu* e, bool copy) {
 	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
 	if (!r || !split.installed || !split.active) return;
 	splitCopying = copy;
-	for (int i = 0; i < 4; ++i) r->disableBG[i] = !copy && ((split.bgMask >> i) & 1);
+	bool layers = false;
+	for (int i = 0; i < 4; ++i) {
+		bool off = !copy && ((split.bgMask >> i) & 1);
+		layers |= r->disableBG[i] != off;
+		r->disableBG[i] = off;
+	}
+	if (layers) sw_redraw(r);
 	emu_hide_sprites(e, copy ? NULL : split.objs, copy ? 0 : split.nObjs);
 }
 

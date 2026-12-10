@@ -628,6 +628,9 @@ typedef struct MapProfile {
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
 		MemProbe stay[2];
+		/* A state saved while `stay` matches (a pause) keeps the last live HUD picture; loaded, the split comes on at once
+		 * with it and holds it till the pause ends (Nicktoons Racing: the game has no HUD in its memory while paused) */
+		bool statePic;
 		/* Once every one of these has matched while `on` does, the HUD
 		 * stays off (the logo) until on[0] stops matching, or a state is
 		 * loaded: Mario & Luigi: Superstar Saga, from a battle's results
@@ -682,6 +685,9 @@ typedef struct MapProfile {
 		/* While every one of these matches and the HUD is off, its objs sprites are hidden from the game screen,
 		 * so nothing of it shows there first (Banjo-Pilot's map, sliding in before onWith sees it, BP-8) */
 		MemProbe hideBefore[2];
+		/* The frame the split comes back on after `keep` stops matching (a pause closing) was drawn before it was on, with
+		 * the game's own HUD in it: the last kept frame's picture is shown instead (Digimon Racing's LAP and map) */
+		bool resumeHold;
 		/* Every frame, on the main thread, with whether the split is on (false also at a state
 		 * load): the profile may draw the HUD's sprites elsewhere in its picture
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
@@ -831,6 +837,9 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* frames it stays frozen after they stop matching (GT Advance: its
+		 * pause flag clears a frame before the HUD's sprites are back) */
+		int freezeTail;
 		/* The HUD split draws some of its sprites with other tiles each frame (Cruis'n Velocity's time
 		 * box, the race's total once it's over): fills oamIndex / tile (up to 8), returns how many. */
 		int (*retile)(Emu* e, int* oamIndex, uint16_t* tile);
