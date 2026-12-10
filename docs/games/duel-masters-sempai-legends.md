@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `AA9E` USA · `AA9P` Europe (English, French, German, Spanish, Italian) |
 | Dumps | `AA9E` cartridge `1ce344ca` (tested) · `AA9P` cartridge `2fff9ba9` (tested) |
-| Profile | `src/profiles.c`: the `AA9E` and `AA9P` entries (`dms_compose_us`, `dms_virt_us`, `dms_compose_eu`, `dms_virt_eu`) |
+| Profile | `src/profiles.c`: the `AA9E` and `AA9P` entries (`dsl_compose_us`, `dsl_virt_us`, `dsl_compose_eu`, `dsl_virt_eu`) |
 | Tests | `tests/regress/duel-masters-sempai-legends.json` (`tools/regress.py duel-masters-sempai-legends`) |
 | Toggle | `none`: the second screen shows one picture at a time, with no pages or other view |
 | Status | in progress on `game/duel-masters-sempai-legends`: Deck Management, duels, Map & Objective and the logo |

@@ -3,7 +3,7 @@
  "rules": "docs/games/duel-masters-sempai-legends.md",
  "cases": [
   {
-   "id": "dms-logo-aa9e",
+   "id": "dsl-logo-aa9e",
    "kind": "logo",
    "rom": "AA9E",
    "desc": "AA9E logo extraction",
@@ -16,7 +16,7 @@
    ]
   },
   {
-   "id": "dms-logo-aa9p",
+   "id": "dsl-logo-aa9p",
    "kind": "logo",
    "rom": "AA9P",
    "desc": "AA9P logo extraction (English picked first)",
@@ -30,7 +30,7 @@
    ]
   },
   {
-   "id": "dms-us-title",
+   "id": "dsl-us-title",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-title.ss",
    "desc": "the title menu: the logo, idle",
@@ -44,7 +44,7 @@
    }
   },
   {
-   "id": "dms-us-village",
+   "id": "dsl-us-village",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-village.ss",
    "desc": "the village on the birthday morning: Map & Objective (Mapleton Village, the marker plain, \"Celebrate your birthday at home.\"), without B Exit",
@@ -57,7 +57,7 @@
    }
   },
   {
-   "id": "dms-us-present-card",
+   "id": "dsl-us-present-card",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-present-card.ss",
    "desc": "a present's card page in the story (Candy Drop): the logo, not taken",
@@ -69,7 +69,7 @@
    }
   },
   {
-   "id": "dms-us-map-objective",
+   "id": "dsl-us-map-objective",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-map-objective.ss",
    "desc": "loaded with Map & Objective open in the game: the logo (nothing before it to keep)",
@@ -81,7 +81,7 @@
    }
   },
   {
-   "id": "dms-us-decklist",
+   "id": "dsl-us-decklist",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
    "desc": "Deck Management, the cursor on Gigagiele in the deck: its Card Detail without B Exit",
@@ -94,7 +94,7 @@
    }
   },
   {
-   "id": "dms-us-decklist-down",
+   "id": "dsl-us-decklist-down",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
    "desc": "the cursor moved down to Gigaberos: its Card Detail follows",
@@ -117,7 +117,7 @@
    }
   },
   {
-   "id": "dms-us-decklist-trunk",
+   "id": "dsl-us-decklist-trunk",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
    "desc": "RIGHT to the trunk (the panels swap sides): the trunk card's Card Detail",
@@ -139,7 +139,7 @@
    }
   },
   {
-   "id": "dms-us-decklist-message",
+   "id": "dsl-us-decklist-message",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist-message.ss",
    "desc": "a state loaded with a message over the list: SELECT opens nothing, the logo stays (nothing before it)",
@@ -151,7 +151,7 @@
    }
   },
   {
-   "id": "dms-us-decklist-select",
+   "id": "dsl-us-decklist-select",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
    "desc": "SELECT in the game opens Card Detail there: the second screen keeps the card it had (not the page twice); B back to the list, the same card",
@@ -184,7 +184,7 @@
    }
   },
   {
-   "id": "dms-us-decklist-message-after",
+   "id": "dsl-us-decklist-message-after",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
    "desc": "a card moved to the trunk with A, then B: the message over the list, the last card stays",
@@ -214,7 +214,7 @@
    }
   },
   {
-   "id": "dms-us-decklist-leave",
+   "id": "dsl-us-decklist-leave",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
    "desc": "B leaves the list (a 40-card deck) for the START menu, its cursor on Deck Management: Map & Objective in place of the card",
@@ -236,7 +236,7 @@
    }
   },
   {
-   "id": "dms-eu-language",
+   "id": "dsl-eu-language",
    "rom": "AA9P",
    "state": "duel-masters-sempai-legends/eu-language.ss",
    "desc": "Europe's language choice before the title: the logo",
@@ -249,7 +249,7 @@
    }
   },
   {
-   "id": "dms-eu-decklist",
+   "id": "dsl-eu-decklist",
    "rom": "AA9P",
    "state": "duel-masters-sempai-legends/eu-decklist.ss",
    "desc": "Europe (English), Deck Management on Bone Assassin, the Ripper: its Card Detail",
@@ -262,7 +262,7 @@
    }
   },
   {
-   "id": "dms-eu-decklist-down",
+   "id": "dsl-eu-decklist-down",
    "rom": "AA9P",
    "state": "duel-masters-sempai-legends/eu-decklist.ss",
    "desc": "Europe: the cursor moved down: the next card's Card Detail",
@@ -285,7 +285,7 @@
    }
   },
   {
-   "id": "dms-us-duel-question",
+   "id": "dsl-us-duel-question",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-question.ss",
    "desc": "a challenger's \"Your quest ends here.\" with Duel / Run (the owner's bug report, Dec 9): the logo",
@@ -297,7 +297,7 @@
    }
   },
   {
-   "id": "dms-us-duel-coin",
+   "id": "dsl-us-duel-coin",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-coin.ss",
    "desc": "the coin flip before a duel (it reads as the card list by its bytes): the logo, no capture",
@@ -309,7 +309,7 @@
    }
   },
   {
-   "id": "dms-us-duel-mana",
+   "id": "dsl-us-duel-mana",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "a duel's mana phase, the cursor on Gigaberos in the hand: its Card Detail, first part of its text, no prompts",
@@ -322,7 +322,7 @@
    }
   },
   {
-   "id": "dms-us-duel-mana-left",
+   "id": "dsl-us-duel-mana-left",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "the cursor moved left to Swamp Worm: its Card Detail follows",
@@ -344,7 +344,7 @@
    }
   },
   {
-   "id": "dms-us-duel-select",
+   "id": "dsl-us-duel-select",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "SELECT in the game opens Card Detail there: the second screen keeps Gigaberos; B back to the board, the same",
@@ -376,7 +376,7 @@
    }
   },
   {
-   "id": "dms-us-duel-start",
+   "id": "dsl-us-duel-start",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "START's Options / Surrender over the board: Gigaberos stays",
@@ -398,7 +398,7 @@
    }
   },
   {
-   "id": "dms-us-duel-arena",
+   "id": "dsl-us-duel-arena",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "L's arena view: Gigaberos stays",
@@ -420,7 +420,7 @@
    }
   },
   {
-   "id": "dms-us-duel-mana-placed",
+   "id": "dsl-us-duel-mana-placed",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "A puts Gigaberos into the mana, \"Press R to end your turn.\" (no cursor on a card): it stays; R ends the turn, the opponent's turn: the logo, the card forgotten; your next mana phase, the cursor on Wandering Braineater: its Card Detail",
@@ -462,7 +462,7 @@
    }
   },
   {
-   "id": "dms-us-duel-end-turn",
+   "id": "dsl-us-duel-end-turn",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-end-turn.ss",
    "desc": "loaded at \"Press R to end your turn.\" (no cursor on a card): SELECT opens nothing, the logo stays (nothing before it)",
@@ -474,7 +474,7 @@
    }
   },
   {
-   "id": "dms-us-duel-opponent",
+   "id": "dsl-us-duel-opponent",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-opponent.ss",
    "desc": "loaded on the opponent's turn: the logo; then your mana phase, the cursor on Wandering Braineater: its Card Detail",
@@ -488,7 +488,7 @@
    }
   },
   {
-   "id": "dms-us-duel-surrender",
+   "id": "dsl-us-duel-surrender",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-mana.ss",
    "desc": "START, Surrender, Yes: back in the village, the logo, the card forgotten",
@@ -550,7 +550,7 @@
    }
   },
   {
-   "id": "dms-us-duel-after",
+   "id": "dsl-us-duel-after",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-after.ss",
    "desc": "the village after a duel, the challenger's \"That was too easy.\" up: the logo (a conversation keeps what was there); A closes it: Map & Objective",
@@ -574,7 +574,7 @@
    ]
   },
   {
-   "id": "dms-us-duel2-mana",
+   "id": "dsl-us-duel2-mana",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel2-mana.ss",
    "desc": "the next duel's mana phase, the cursor on Death Smoke: its Card Detail",
@@ -586,7 +586,7 @@
    }
   },
   {
-   "id": "dms-us-duel-opponent-turn-r",
+   "id": "dsl-us-duel-opponent-turn-r",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-end-turn-r.ss",
    "desc": "the owner's bug report (Dec 9, 14:21): \"Press R to end your turn.\" with Bone Spider in the bar; R: the opponent's turn, \"Opponent's turn\" banner and their board: the logo; your next turn's mana phase: the card under the cursor",
@@ -611,7 +611,7 @@
    }
   },
   {
-   "id": "dms-us-village-start",
+   "id": "dsl-us-village-start",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-village.ss",
    "desc": "the map taken, then START: the menu over the village, the map stays (taken again from the menu); A: the game's own Map & Objective, the map stays",
@@ -642,7 +642,7 @@
    }
   },
   {
-   "id": "dms-us-indoors",
+   "id": "dsl-us-indoors",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-indoors.ss",
    "desc": "inside a house (a villager's): Map & Objective",
@@ -654,7 +654,7 @@
    }
   },
   {
-   "id": "dms-us-quit-title",
+   "id": "dsl-us-quit-title",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-village.ss",
    "desc": "the map taken, then START, Quit to main menu, Yes: the title menu, the logo, the map forgotten",
@@ -710,7 +710,7 @@
    }
   },
   {
-   "id": "dms-eu-village",
+   "id": "dsl-eu-village",
    "rom": "AA9P",
    "state": "duel-masters-sempai-legends/eu-village.ss",
    "desc": "Europe (English), the village: Map & Objective (its menu cursor left on Deck Management)",
@@ -723,7 +723,7 @@
    }
   },
   {
-   "id": "dms-eu-map-objective",
+   "id": "dsl-eu-map-objective",
    "rom": "AA9P",
    "state": "duel-masters-sempai-legends/eu-map-objective.ss",
    "desc": "Europe, loaded with Map & Objective open in the game: the logo (nothing before it)",

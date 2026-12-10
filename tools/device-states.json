@@ -633,6 +633,29 @@
     ]
    }
   },
+  "duel-masters-shadow-of-the-code": {
+   "Duel Masters - Shadow of the Code (USA)": {
+    "1": ["us-title.ss", "Title screen: the logo alone (DUEL MASTERS with SHADOW OF THE CODE), dimmed on grey (DMS-4, DMS-5)"],
+    "2": ["us-hand-rothus.ss", "Tutorial duel, cursor on Rothus, the Traveler: its Card Details, no 'L'/'R' arrows at the top, no 'B Back' (DMS-1); press LEFT: Stonesaur's within a second"],
+    "3": ["us-duel-summon-flame.ss", "Story duel, your Summon/Cast on Phantom Dragon's Flame: its Card Details (DMS-1); play on into the opponent's turn: the logo (DMS-4)"],
+    "4": ["us-duel-last-shield-target.ss", "Story duel, attacking the opponent with one shield left: press A, then A on the last shield; back on choosing an attacker the attacker's Card Details is up, NOT the logo (DMS-3; the duel goes on)"],
+    "5": ["us-game-card-details-gbads.ss", "The game's own Card Details open (a state GBA DS saved on the logo): loaded after slot 4, the logo, not slot 4's card (DMS-3, GEN-7); press B, then SELECT on a card: the card comes back and stays"],
+    "6": ["us-prize-pack.ss", "Prize booster pack after a duel, on Blaze Cannon: its Card Details (DMS-2); press B: the conversation, the logo (DMS-4)"],
+    "7": ["us-decklist.ss", "Deck Management's list on Emerald Grass: its Card Details (DMS-2); press B: the logo (DMS-4)"],
+    "8": ["us-duel-opponent-turn.ss", "Story duel, the opponent's turn: the logo, also when you load it after a slot with a card (DMS-4)"],
+    "9": ["us-duel-evolve.ss", "Choosing a creature to evolve, cursor on Armored Cannon Balbaro: its Card Details; press DOWN: Rikabu's Screwdriver within half a second, UP: Balbaro again (DMS-1)"]
+   },
+   "Duel Masters - Shadow of the Code (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title-languages.ss", "Title with the language flags: the logo, no flags in it (DMS-5, DMS-7)"],
+    "2": ["eu-title-menu.ss", "Title after choosing English (Press START): the logo (DMS-4, DMS-7)"],
+    "3": ["eu-hand-rothus.ss", "Tutorial duel in English, cursor on Rothus, the Traveler: its Card Details without prompts (DMS-1, DMS-7)"],
+    "4": ["eu-hand-gatling.ss", "Same, cursor on Gatling Skyterror: its Card Details (DMS-1, DMS-7)"],
+    "5": ["eu-booster.ss", "New booster pack list in English on Aurora of Reversal (a spell): its Card Details (DMS-2, DMS-7)"],
+    "6": ["eu-es-hand-rothus.ss", "Tutorial duel in Spanish, Rothus, el viajero: its Card Details in Spanish, no 'B Volver' (DMS-1, DMS-7)"],
+    "7": ["eu-es-hand-gatling.ss", "Same in Spanish, Gatling, terror de los cielos: its Card Details (DMS-1, DMS-7)"],
+    "8": ["eu-es-menu.ss", "Spanish main menu (Jugar, Tutorial...): the logo (DMS-4, DMS-7)"]
+   }
+  },
   "duel-masters-kaijudo-showdown": {
    "Duel Masters - Kaijudo Showdown (USA)": {
     "1": ["us-title.ss", "Title menu (New Game, Continue...): the logo alone on the second screen, nothing else (DMK-4, DMK-5)"],

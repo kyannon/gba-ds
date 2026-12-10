@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"56396bcc": ("the-pinball-of-the-dead", "COPY", "RACE"),  # tests (flaky on GitHub): both copies' tile queues in one buffer, from two threads (Sonic Pinball Party and Muppet Pinball Mayhem too)
 	"d7a10be2": ("slime-morimori-dragon-quest", "RAM", "WRONGVAR"),  # device: 0x0200460F was a task slot's byte, not the pause flag: other rooms read 8, no pages
 	"d7a10be2/2": ("slime-morimori-dragon-quest", "RAM", "INCOMPLETE"),  # device: a door's sub-scenes (0x05, 0x00, 0x01) brought the logo and dropped the pages
 	"d7a10be2/3": ("slime-morimori-dragon-quest", "TIM", "RACE"),  # device: paused pages slow to follow (a capture each time)
@@ -69,6 +70,10 @@ FIXES = {
 	"51361374/2": ("duel-masters-sempai-legends", "RAM", "OVERLOAD"),  # device: the coin flip before a duel read as the card list (screen 1, mode 5)
 	"f972d29c": ("duel-masters-sempai-legends", "RAM", "INCOMPLETE"),  # device: the opponent's turn kept the last card; the owner wants the logo (the turn wasn't read)
 	"60948930": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),
+	"c558162c": ("duel-masters-shadow-of-the-code", "RAM", "INCOMPLETE"),  # the opponent's turn wasn't read (device, Dec 8, 2026)
+	"c558162c/2": ("duel-masters-shadow-of-the-code", "REG", "OVERLOAD"),  # the scene after a prize pack has the list's BG bases (device)
+	"68476e1d": ("duel-masters-shadow-of-the-code", "RAM", "WRONGVAR"),  # 0x0200FAF4 was the music, not the mode: the last shield changes it (device, Dec 9, 2026)
+	"313d9693": ("duel-masters-shadow-of-the-code", "PIX", "OVERLOAD"),  # the name bar's rows hashed in the battle zone, where sprites move (device, Dec 10, 2026)
 	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"07708cb7": ("pokemon", "MAC", "CONTENT"),
@@ -246,6 +251,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"56396bcc": dict(rule="POTD-2", fix="sturdy"),  # a buffer for each copy
 	"d7a10be2": dict(rule="SLM-2", fix="sturdy"),  # the sub-scene alone, checked across rooms
 	"d7a10be2/2": dict(rule="SLM-6", fix="sturdy"),  # the logo only away from play
 	"d7a10be2/3": dict(rule="SLM-5", fix="patch"),  # the walking pages stand in for ten seconds
@@ -426,4 +432,8 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"c558162c": dict(rule="DMS-4", fix="sturdy"),  # the game's own turn byte
+	"c558162c/2": dict(rule="DMS-2", fix="patch"),  # DISPCNT's mode and BG3 bits added to the list's signature
+	"68476e1d": dict(rule="DMS-3", fix="sturdy"),  # the duel told by its screen
+	"313d9693": dict(rule="DMS-1", fix="sturdy"),  # read only while the bar is up (BG1VOFS bit 8)
 }

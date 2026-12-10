@@ -52,6 +52,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Zoids: Legacy (Zoids Saga II in Japan)](zoids-legacy.md) | ZL | `AZ2E` + 1 |
 | [Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan)](harvest-moon-friends-of-mineral-town.md) | HM | `A4NE` + 3 |
 | [Duel Masters: Kaijudo Showdown](duel-masters-kaijudo-showdown.md) | DMK | `BD6E` + 1 |
+| [Duel Masters: Shadow of the Code](duel-masters-shadow-of-the-code.md) | DMS | `BDUE` + 1 |
 | [Duel Masters: Sempai Legends](duel-masters-sempai-legends.md) | DMSL | `AA9E` + 1 |
 | [Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan)](yu-gi-oh-the-eternal-duelist-soul.md) | EDS | `AY5E` + 1 |
 | [Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan)](yu-gi-oh-world-championship-tournament-2004.md) | WCT | `BYWE` + 2 |
