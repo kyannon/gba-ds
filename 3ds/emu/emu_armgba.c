@@ -2515,6 +2515,7 @@ static struct {
 	unsigned grabMask;
 	uint16_t grabCnt;
 	bool grabbing, grabbed;
+	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	uint32_t grabNeed; /* (hooks.secondCount the grab's picture has) */
 	uint32_t hudNeed; /* (and the first HUD picture after the split changed) */
 	int prioBelow;
@@ -2723,6 +2724,11 @@ static void split_line(void* context, struct RenderLine* l) {
 		split.grabbing = true;
 		split_layers(split.grabMask, false);
 	}
+	/* (emu_hud_grab_sky: the second picture's backdrop the game's own on each line of the grab, a sky painted there) */
+	if (split.grabSky && split.grabbing) {
+		const struct GBA* g = (const struct GBA*) (l->vram - offsetof(struct GBA, vram));
+		c->hooks.secondBackdrop = (uint16_t) (g->palette[0] | g->palette[1] << 8);
+	}
 	if (bandOn && !split.prioBelow) {
 		/* the band: lines with sprites off (the rest of the screen has them
 		 * on) where layers are set up differently from elsewhere: those
@@ -2778,6 +2784,7 @@ static void split_frame(ArmCore* c) {
 		split.grabBuf = NULL;
 		split.grabbed = true;
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
+		if (split.grabSky) c->hooks.secondBackdrop = HUD_CLEAR_555, split.grabSky = false;
 	}
 }
 
@@ -2927,6 +2934,18 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
+	split.grabSky = false;
+}
+
+void emu_hud_grab_sky(Emu* e) {
+	(void) e;
+	if (split.grabBuf) split.grabSky = true;
+}
+
+
+/* (armGBA's grab is drawn whole from the next frame's first line already) */
+void emu_hud_grab_whole(Emu* e, unsigned bgMask, uint32_t* buf) {
+	emu_hud_grab(e, bgMask, buf);
 }
 
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {

@@ -724,6 +724,32 @@ typedef struct MapProfile {
 		 * plain dark) */
 		unsigned backdrop;
 		int backdropRows;
+		/* The backdrop taken once these match instead (GT Advance: the camera
+		 * behind the car, after the course's fly-round), faded in from black;
+		 * none till then, not the last race's */
+		MemProbe backdropWhen[2];
+		/* with backdropWhen: nothing of the HUD on the second screen till the
+		 * backdrop is taken (black), then it fades in with it (GT Advance) */
+		bool backdropHud;
+		/* with backdropHud: the HUD shows over black after this many of its pictures with no backdrop taken
+		 * (it stays as the backdrop fades in under it); 0: it waits for the backdrop */
+		int backdropHudMax;
+		/* with backdropHud: the pieces that go back onto the game screen wait for the backdrop too, so a first
+		 * frame's half-drawn pieces never show there (Nicktoons Racing: a row of the item box's tiles) */
+		bool backdropHudGame;
+		/* with backdropWhen: the backdrop of the race before is dropped each time the HUD comes on, not only
+		 * where backdropWhen fails then (Nicktoons Racing: its flag stays set into a Cup's next course) */
+		bool backdropFresh;
+		/* the backdrop isn't taken again as the split comes back after `keep` (a pause closing): the race's own stays
+		 * (Digimon Racing: the scenery behind LAP and the map changed after every pause). For the plain grab
+		 * (backdrop without backdropWhen), the only one this has been tried with */
+		bool backdropKeep;
+		/* the backdrop's sky the game's backdrop colour (palette 0) as it's written
+		 * line by line, not black: Banjo-Pilot paints its skies there */
+		bool backdropSky;
+		/* the backdrop's first row: the rows above it are the game's own blanking (GT Advance 2's two black
+		 * rows), not its sky */
+		int backdropTop;
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
 		 * backdrop is the game's logo, dimmed, instead of the grabbed

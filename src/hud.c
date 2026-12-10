@@ -26,6 +26,9 @@ static struct {
 	int goneFor; /* update_hud: frames since the HUD went */
 	bool splitting; /* update_hud: the HUD split is on in emu.c */
 	int streak; /* hud_combat_step: frames the fights' state has differed */
+	bool kept; /* hud.backdropKeep: the last frame was a kept one (`keep` matched, the split off) */
+	bool backGrabbed; /* hud.backdropKeep: this race's backdrop has been taken */
+	bool backdropKept; /* hud.backdropKeep: the split came back after `keep`, so the backdrop isn't taken again */
 } run = { .lastRacing = -1 };
 
 /* How bright each of the first 8 BG palettes is (the map's; the menus use
@@ -148,8 +151,9 @@ static void hud_make_backdrop(void) {
 		if ((hud.hudGrab[i] & 0xFFFFFF) == clear) hud.hudGrab[i] = 0xFF000000;
 	}
 	bool grey = hud.hudProf->hud.backdropGrey;
-	float sc = S_MAX((float) HUD_CW / GBA_W, (float) HUD_CH / h);
-	float ox = (GBA_W - HUD_CW / sc) / 2, oy = (h - HUD_CH / sc) / 2;
+	int top = S_CLAMP(hud.hudProf->hud.backdropTop, 0, h - 1);
+	float sc = S_MAX((float) HUD_CW / GBA_W, (float) HUD_CH / (h - top));
+	float ox = (GBA_W - HUD_CW / sc) / 2, oy = top + (h - top - HUD_CH / sc) / 2;
 #ifdef __3DS__
 	/* the same scaling in whole numbers, two channels at a time (weights in
 	 * 256ths, dimmed by 82/256): the source rows blended once per output
@@ -168,7 +172,7 @@ static void hud_make_backdrop(void) {
 		int lastY0 = -1, lastWy = -1;
 		for (int y = 0; y < HUD_CH; ++y) {
 			float fy = oy + (y + 0.5f) / sc - 0.5f;
-			int y0 = S_CLAMP((int) fy, 0, h - 1), y1 = S_MIN(y0 + 1, h - 1);
+			int y0 = S_CLAMP((int) fy, top, h - 1), y1 = S_MIN(y0 + 1, h - 1);
 			unsigned wy = (unsigned) (S_CLAMP(fy - y0, 0.0f, 1.0f) * 256);
 			if (y0 != lastY0 || (int) wy != lastWy) {
 				const uint32_t* r0 = &hud.hudGrab[y0 * GBA_W];
@@ -194,7 +198,7 @@ static void hud_make_backdrop(void) {
 #endif
 	for (int y = 0; y < HUD_CH; ++y) {
 		float fy = oy + (y + 0.5f) / sc - 0.5f;
-		int y0 = S_CLAMP((int) fy, 0, h - 1), y1 = S_MIN(y0 + 1, h - 1);
+		int y0 = S_CLAMP((int) fy, top, h - 1), y1 = S_MIN(y0 + 1, h - 1);
 		float wy = S_CLAMP(fy - y0, 0.0f, 1.0f);
 		for (int x = 0; x < HUD_CW; ++x) {
 			float fx = ox + (x + 0.5f) / sc - 0.5f;
@@ -811,6 +815,7 @@ static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mos
 	bool any = false;
 	for (int m = 0; moves && m < HUD_MOVES; ++m) any |= moving[m] && moves[m].toGame;
 	if (!any) return;
+	if (hud.hudProf->hud.backdropHudGame && hud.hudProf->hud.backdropHud && !hud.hudBackValid && !hud.hudNoBack) return; /* (hud.backdropHudGame: with the HUD) */
 	bool same = put.ok && movesIn && put.pic == hud.hudPicSerial && put.in == movesIn && put.mosV == mosV && put.clear == clear &&
 	            !memcmp(put.moving, moving, sizeof(put.moving)) && !memcmp(put.dx, moveDx, sizeof(put.dx)) && !memcmp(put.dy, moveDy, sizeof(put.dy));
 	if (same) {
@@ -873,6 +878,11 @@ static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mos
 #define HUD_BAND_ROWS (HUD_CH / 3 / 8 * 8)
 static int hud_band_y0(int band) { return band * HUD_BAND_ROWS; }
 static int hud_band_n(int band) { return band == 2 ? HUD_CH - 2 * HUD_BAND_ROWS : HUD_BAND_ROWS; }
+/* c darkened by d 64ths (hud.backdropHud) */
+static uint32_t hud_dark(uint32_t c, int d) {
+	return (c & 0xFF000000u) | ((((c & 0xFF00FFu) * (unsigned) (64 - d)) >> 6) & 0xFF00FFu) | ((((c & 0x00FF00u) * (unsigned) (64 - d)) >> 6) & 0x00FF00u);
+}
+
 static void hud_compose(int band) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	uint32_t clear = emu_hud_clear();
@@ -888,6 +898,10 @@ static void hud_compose(int band) {
 	bool racing = !hud.hudScene && memprobes_match(h->layout, 4, sec.emu);
 	if (sec.debug && racing != run.lastRacing) fprintf(stderr, "frame %llu: HUD layout %s\n", (unsigned long long) sec.frame, racing ? "racing" : "plain");
 	run.lastRacing = racing;
+	/* hud.backdropHud: the HUD's pixels black till the backdrop is taken, then faded in with it (64ths) */
+	if (first && h->backdropHud && h->backdropHudMax) hud.hudWait = hud.hudBackValid ? 0 : hud.hudWait + 1;
+	if (h->backdropHud && h->backdropHudMax && !hud.hudBackValid && hud.hudWait >= h->backdropHudMax) hud.hudNoBack = true;
+	int dark = !h->backdropHud || (h->backdropHudMax && hud.hudNoBack) ? 0 : !hud.hudBackValid ? 64 : hud.hudFadeIn * 4;
 	/* the map's box: grown over the race's first frames, then kept (or
 	 * over 8 frames from the first picture with it: the 3DS's first HUD
 	 * picture of a race can come 12 frames in) */
@@ -1093,11 +1107,12 @@ static void hud_compose(int band) {
 				int e = x + 1;
 				while (e < hi && (row[e] & 0xFFFFFF) != clear) ++e;
 				for (int i = x; i < e; ++i) {
+					uint32_t c = dark ? hud_dark(row[i], dark) : row[i];
 					if (lay) {
-						over[ny * GBA_W + i + dx] = row[i] | 0xFF000000;
+						over[ny * GBA_W + i + dx] = c | 0xFF000000;
 					} else {
 						uint32_t* o = &hud.hudCanvas[ny * 2 * HUD_CW + (i + dx) * 2];
-						o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = row[i];
+						o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
 					}
 				}
 				if (first < 0) first = x;
@@ -1128,7 +1143,7 @@ static void hud_compose(int band) {
 				for (int x = bx0; x <= bx1; ++x) {
 					uint32_t c = hud.hudPx[y * GBA_W + x];
 					if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
-					box[(y - by0) * stride + x - bx0] = (c & 0xFFFFFF) == clear ? 0 : c | 0xFF000000;
+					box[(y - by0) * stride + x - bx0] = (c & 0xFFFFFF) == clear ? 0 : (dark ? hud_dark(c, dark) : c) | 0xFF000000;
 				}
 			}
 			L->mapEnd(w, hh, (HudRect) { tx, ty, w * q, hh * q });
@@ -1141,6 +1156,7 @@ static void hud_compose(int band) {
 				 * drawing it, as a Grand Prix ends) */
 				if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
 				if ((c & 0xFFFFFF) == clear) continue;
+				if (dark) c = hud_dark(c, dark);
 				for (int j = 0; j < q; ++j) {
 					int row = ty + (y - by0) * q + j;
 					if (row < cr0 || row >= cr1) continue;
@@ -1603,6 +1619,7 @@ void update_hud(void) {
 		else if (hud.cardScore >= 0 && !hud.hudBackValid) card_backdrop();
 		if (sec.debug) fprintf(stderr, "frame %llu: title card %s\n", (unsigned long long) sec.frame, card ? "up" : "gone");
 	}
+	const bool wasOn = hud.hudOn;
 	if (race != hud.hudOn || scene != hud.hudScene || world != hud.hudWorld || alt != hud.hudAlt || card != hud.hudCard) {
 		/* (hud.card.hideTillTake: the HUD split off as usual, but not shown
 		 * till the take) */
@@ -1642,6 +1659,13 @@ void update_hud(void) {
 		hud.hudWorld = world;
 		hud.hudFrames = 0;
 		hud.hudRegrab = 0;
+		/* (hud.backdropKeep: back from a pause, this race's backdrop stays) */
+		run.backdropKept = h->backdropKeep && race && !wasOn && run.kept && run.backGrabbed;
+		if (race && !wasOn && !run.backdropKept) run.backGrabbed = false;
+		/* (hud.backdropWhen: not the last race's backdrop through this one's fly-round) */
+		hud.backdropTaken = false, hud.hudNoBack = false, hud.hudWait = 0;
+		if (race && h->backdropWhen[0].addr && !memprobes_match(h->backdropWhen, 2, sec.emu)) hud.hudBackValid = false;
+		if (race && !wasOn && h->backdropFresh) hud.hudBackValid = false; /* (hud.backdropFresh: not the last race's, even where backdropWhen matches) */
 		hud.mapFound = false;
 		hud.mapHeldOk = false, hud.nMapDots = 0, hud.mapUndrawn = 0; /* (hud.mapAt.holdTile: none held yet) */
 	}
@@ -1671,7 +1695,25 @@ void update_hud(void) {
 		emu_hud_retile(idx, tile, hud.hudOn ? h->retile(sec.emu, idx, tile) : 0);
 	}
 	/* the course's backdrop, as each race starts (not for the scene) */
-	if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene) emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
+	if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene && !h->backdropWhen[0].addr && !run.backdropKept) {
+		emu_hud_grab(sec.emu, h->backdrop, hud.hudGrab);
+		run.backGrabbed = true;
+		if (h->backdropSky) emu_hud_grab_sky(sec.emu);
+	}
+	/* (hud.backdropWhen: a loaded state's scenery is its moment's, taken again; a rewind stays in the same race, so its scenery stays; where
+	 * backdropWhen fails, the old one is dropped for the next take) */
+	if (hud.retakeBack && h->backdropWhen[0].addr) {
+		const bool fails = !memprobes_match(h->backdropWhen, 2, sec.emu);
+		if (hud.retakeBack == RETAKE_LOADED || fails) hud.backdropTaken = false;
+		if (fails) hud.hudBackValid = false, hud.hudNoBack = false, hud.hudWait = 0;
+	}
+	hud.retakeBack = RETAKE_NONE;
+	if (hud.hudOn && hud.hudFrames >= 2 && h->backdrop && h->backdropWhen[0].addr && !hud.backdropTaken && memprobes_match(h->backdropWhen, 2, sec.emu)) {
+		if (!hud.hudBackValid) hud.hudFadeEff = 3; /* (faded in from black) */
+		emu_hud_grab_whole(sec.emu, h->backdrop, hud.hudGrab);
+		if (h->backdropSky) emu_hud_grab_sky(sec.emu);
+		hud.backdropTaken = true;
+	}
 	/* the backdrop, the game screen (map, units, no HUD): once per map (its tiles' checksum),
 	 * when the HUD comes on, not again as it comes and goes in a battle */
 	if (hud.hudOn && h->mapCnt && mapBg >= 0 && (hud.hudFrames == 2 || hud.hudFrames == hud.hudRegrab)) {
@@ -1719,6 +1761,9 @@ void update_hud(void) {
 	 * screen stays as dark, or as white, as the fade left it) */
 	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
 	            !(h->mapCnt && frame_is_flat(sec.emu, NULL));
+	if (h->backdropKeep) {
+		run.kept = !hud.hudOn && h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu);
+	}
 	run.goneFor = gone ? run.goneFor + 1 : 0;
 	if (run.goneFor >= (h->goneAfter ? h->goneAfter : 20)) {
 		hud.hudShown = false;
@@ -1901,6 +1946,7 @@ void hud_close(void) {
 	hud.combatPx = NULL, hud.combatMade = false;
 	free(over), free(orig);
 	over = orig = NULL, overSize = origSize = 0;
+	run.kept = false;
 }
 
 /* The HUD split's and the fights' picture's set-up for a game (lp: its
@@ -1958,7 +2004,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	if (kbgp) kbg.gone = 0, kbg.up = KBG_FULL, kbg.keepOk = false;
 	hud.mapTitleN = 0;
 	++hud.mapTitleGen;
-	hud.hudBackValid = false;
+	hud.hudBackValid = false, hud.hudNoBack = false, hud.hudWait = 0, hud.retakeBack = RETAKE_NONE;
 	hud.hudRegrab = 0;
 	/* (and what carried over from the game played before: its card's logo, its kept picture and number,
 	 * the card's and the onWith sprite's timing, the kept effect layers, the steps' counters) */
@@ -1969,6 +2015,16 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hideBeforeOn = false;
 	hud.hudKeep = 0;
 	run = (typeof(run)) { .lastRacing = -1 };
+}
+
+void hud_state_loaded(void) {
+	run.kept = run.backdropKept = run.backGrabbed = false;
+	hud.retakeBack = RETAKE_LOADED;
+}
+
+void hud_rewound(void) {
+	run.kept = run.backdropKept = false; /* (run.backGrabbed stays: a rewind is in the same race) */
+	if (!hud.retakeBack) hud.retakeBack = RETAKE_REWOUND;
 }
 
 /* A game with fights shown as their own picture (profile .combat), once a

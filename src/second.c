@@ -895,11 +895,13 @@ void second_run_frame(uint32_t keys) {
 /* the game jumped (a state loaded, a rewind, a restart): what the Pinball
  * copies and the climb copy kept is another moment's. (Was in game.c's
  * bug_reset.) */
+static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
 void second_jump(void) {
 	trace("jump");
 	twinSeq += 2;
 	twins_jump();
 	climb_reset();
+	jumped = true;
 }
 
 /* A state was loaded into the game (after second_jump): its second-screen
@@ -912,6 +914,7 @@ static void second_restore_drop(void) {
 }
 void second_state_loaded(uint8_t* block, size_t n) {
 	trace_loaded(block, n);
+	jumped = false;
 	free(restoreBlock);
 	restoreBlock = block, restoreN = n;
 	restorePending = true;
@@ -920,6 +923,7 @@ void second_state_loaded(uint8_t* block, size_t n) {
 	hud.mirrorHave = false; /* (hud.mirror: the picture from before is another moment's) */
 	hud.hudOffLatch = false; /* (hud.offAfter: found again from the loaded game) */
 	hud.onWithAt = 0; /* (hud.onWith: a sprite seen before the load doesn't hold the HUD on after it) */
+	hud_state_loaded();
 	if (hud.hudProf && hud.hudProf->hud.place) hud.hudProf->hud.place(sec.emu, sec.romPath, false); /* (hud.place: worked out again from the loaded game) */
 }
 
@@ -960,6 +964,7 @@ int second_shown(bool* dim) {
  * (Was in game.c's restart_game.) */
 void second_restarted(void) {
 	trace("restarted"); /* (the host reset the game, emu_reset: a replay resets it here) */
+	jumped = false;
 	sec.mapShownIdx = -1; /* back to the logo until the next map */
 	loadStale = false;
 	tall_reset(hud.hudPx);
@@ -1181,6 +1186,7 @@ static void update_climb(void) {
  * climb), the HUD split, the fights' picture. (Was inline in game.c's frame loop.) */
 void second_step(int screens) {
 	trace("step %d %llu", screens, (unsigned long long) sec.frame);
+	if (jumped) jumped = false, hud_rewound();
 	map_refresh_step();
 	if (liveOnlyProf) live_view_step(liveOnlyProf);
 
