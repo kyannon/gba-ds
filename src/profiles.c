@@ -8575,7 +8575,7 @@ static const SpriteRule ffMenuHand = { 136, -16, 200, 100, 0, 1023, -1, 0, 0, 1u
 /* Final Fantasy's Enlarged Map, over the whole screen: every sprite but the
  * 8x8 marks on the map (the party's, the vehicles'): the hands and button
  * icons (16x16), the command list's scroll arrows (8x8, priority 0) */
-static const SpriteRule ffEnlHide[] = { { -64, -64, 511, 255, 0, 1023, -1, 0, 0, ~1u },
+static const SpriteRule ffEnlHide[] = { { -64, -64, 511, 255, 0, 1023, -1, 0, 0, 0xFFFEu },
                                         { -64, -64, 511, 255, 0, 1023, 0, 0, 0, 0 } };
 /* the marker's place on the second screen: its middle at the screen's */
 #define FF_ENL_X (GBA_W / 2 - 4)
