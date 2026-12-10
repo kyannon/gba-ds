@@ -15476,7 +15476,8 @@ static const MapProfile profiles[] = {
 			 * last frame, as the game draws its HUD after line 0 of the next, so BG1 is all HUD (NTR-2) */
 			.alt = { .on = { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x0400000A, 0xFFFF, 0x1808, 2 }, { 0x03004874, 0xFF, 3, 1 } },
 			         .bgMask = 2,
-			         .onOr = { { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x03005600, 0xFFFF, 200, 2 }, { 0x0600C040, 0xFFFF, 0, 2 } } } },
+			         .onOr = { { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x03005600, 0xFFFF, 200, 2 },
+			                     { 0x0600C040, 0xFFFF, 0, 2 } } } },
 			/* BG1 only on frames that start with the LAP label or the results, so the
 			 * pause menu stays on the game screen and nothing flashes there first */
 			.memLayers = { .when = { { 0x0600C040, 0xFFDF, 0xC081, 2 }, { 0x03004874, 0xFF, 3, 1 } }, .bgMask = 2, .any = true },
@@ -18532,7 +18533,8 @@ static void nfo_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskNFOP;
 }
 
-/* Nicktoons Racing in Europe: its language menu first (English), up by ~360; its fly-over timer, race flag and race state byte elsewhere */
+/* Nicktoons Racing in Europe: its language menu first (English), up by ~360; its fly-over timer, race flag and race state
+ * byte elsewhere */
 static void ntr_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1200 }, { K_START, 4 }, { 0, 200 } };
 	SET_LOGO_STEPS(p, steps);
