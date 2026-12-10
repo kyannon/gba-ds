@@ -215,6 +215,7 @@ FIXES = {
 	"1509c959/3": ("max-payne", "TIM", "RACE"),  # device: one frame of HUD on the game screen as the pause ended (the split off till onWith)
 	"1509c959/4": ("max-payne", "PIX", "INCOMPLETE"),  # device: a doorway's palette fade dimmed the HUD on the second screen
 	"6ceef940": ("max-payne", "OAM", "OVERLOAD"),  # device: the floor's guns and a body (priority 0 in the HUD's rows) went to the second screen
+	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -422,4 +423,5 @@ FIX_DETAIL = {
 	"1509c959/3": dict(rule="MP-6", fix="sturdy"),  # the split stays on through the pause
 	"1509c959/4": dict(rule="MP-3", fix="sturdy"),  # the HUD's own palette says the fade: its picture held
 	"6ceef940": dict(rule="MP-6", fix="sturdy"),  # each HUD piece by its exact place and shape
+	"b6975f73": dict(rule="MP-3", fix="sturdy"),  # the flash pieces by their exact place and shape
 }

@@ -1690,7 +1690,8 @@
     "1": ["eu-city.ss", "Europe, on foot in Chinatown: as USA slot 1, CHINATOWN at the top right (GTA-3 to GTA-7)."],
     "2": ["eu-pause.ss", "Europe, the pause menu: the logo (GTA-2)."],
     "3": ["eu-conversation.ss", "Europe, the first conversation: the logo; A through it into the city: the HUD (GTA-2, GTA-3)."],
-    "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."]
+    "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."],
+    "5": ["eu-hurt-flash1.ss", "Europe, your bug report: Max is being hit, the game flashing over the health figure: the figure and its flash on the second screen, nothing of the HUD left on the game screen; let it play on to the next hits (MP-3, MP-6)."]
    }
   },
   "max-payne": {
