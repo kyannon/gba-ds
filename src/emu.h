@@ -453,6 +453,10 @@ uint32_t emu_backdrop(void);
 /* The HUD picture's 'no pixel here' colour (the parts of the screen the
  * HUD doesn't cover), low 24 bits: compare with (pixel & 0xFFFFFF). */
 uint32_t emu_hud_clear(void);
+/* While split: the game screen's backdrop is drawn in emu_hud_clear's colour too (not a first target of a brightness
+ * blend), so a picture can be put wherever the game draws nothing (profile hud.gameBack); the game's palette and
+ * registers are untouched. false: this core can't (armGBA), so hud.gameBack stays off */
+bool emu_hud_game_backdrop(Emu* e, bool on);
 /* While split: render the next frame's BG layers in bgMask (no sprites)
  * into buf instead of the HUD (the HUD buffer keeps the last frame).
  * emu_hud_grabbed says, once, that it's done. */

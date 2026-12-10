@@ -116,6 +116,25 @@ typedef struct {
 	bool copy;
 } HudMove;
 
+/* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
+ * while `take` matches, wherever the game screen draws nothing, black till taken (emu_hud_game_backdrop) (WarioWare,
+ * Inc.: the microgames' frame behind the call-outs, which the game draws only towards an in-between's end) */
+typedef struct {
+	MemProbe take[3];
+	unsigned bgMask;
+	struct { int x0, y0, x1, y1; } empty, liftTo;
+	/* game screen sprites like `which`, centred in liftTo, as big as fits (`scale` at most) */
+	struct { SpriteRule which; int scale; } lift[5];
+	/* and, while a box's `when` probes match and a sprite like one of its `with` shows (if any), that box of the
+	 * second screen's picture (pixels with under `minColour` channel spread left out), `scale` times as big, centred
+	 * in liftTo; the first that matches, not while a lift sprite is up (WarioWare, Inc.: the reacting faces) */
+	struct { int x0, y0, x1, y1, scale, minColour; MemProbe when[4]; SpriteRule with[2]; } hudBox[4];
+	/* while `when` matches: instead, the lowest layer's own tiles (on or not), bank 0 in the colours at
+	 * `pal`, blending over `frames` as they change, and kept so through the game's fades to `fade`
+	 * (WarioWare, Inc.: Dr. Crygor's frame, which the game fades all into its in-between's cyan) */
+	struct { MemProbe when[2]; uint32_t pal; int frames; uint16_t fade; } tint;
+} HudGameBack;
+
 /* Bytes written into the ROM when the game starts, if the ROM holds `orig`
  * there (NULL: the ROM's 0xFF padding), so another revision is left alone. */
 typedef struct {
@@ -1006,6 +1025,9 @@ typedef struct MapProfile {
 		 * and the second screen keeps its map picture or logo (River City
 		 * Ransom EX's top bar, which its Status capture shows anyway) */
 		bool drop;
+		/* The game's own layers held behind the game screen while the split is on (NULL: off); a game's variants that
+		 * move its addresses point at a copy of their own */
+		const HudGameBack* gameBack;
 		/* register bits the renderers go without while it's on
 		 * (emu_hud_game_reg) */
 		struct { uint32_t addr; uint16_t bits; } gameReg;

@@ -2909,6 +2909,12 @@ void emu_hud_game_reg(uint32_t addr, uint16_t bits) {
 	gameRegBits = bits;
 }
 
+/* (not on armGBA yet: the game screen keeps its own backdrop, so hud.gameBack stays off there) */
+bool emu_hud_game_backdrop(Emu* e, bool on) {
+	(void) e, (void) on;
+	return false;
+}
+
 uint32_t emu_hud_clear(void) {
 	/* exactly what the second picture's backdrop comes out as */
 	return split.core ? colour_8888(HUD_CLEAR_555) & 0xFFFFFF : 0xFF00FF;
