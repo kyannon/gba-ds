@@ -1,0 +1,4627 @@
+{
+ "game": "Nicktoons Racing",
+ "rules": "docs/games/nicktoons-racing.md",
+ "cases": [
+  {
+   "id": "ntr-logo-anqe",
+   "kind": "logo",
+   "rom": "ANQE",
+   "desc": "the logo from the USA title: the NICKTOONS RACING sign without the chequered flag",
+   "rules": [
+    "NTR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ntr-logo-anqp",
+   "kind": "logo",
+   "rom": "ANQP",
+   "desc": "the logo from the European title (English picked on its language menu): the same sign",
+   "rules": [
+    "NTR-1",
+    "NTR-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ntr-us-menu",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-main-menu.ss",
+   "desc": "the main menu: the logo",
+   "rules": [
+    "NTR-1",
+    "NTR-6"
+   ],
+   "shots": {
+    "menu": 30
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "the logo on its own (idle grey round it)",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-demo",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-title.ss",
+   "desc": "the title idles and the game plays a race by itself: its HUD stays on the game screen, the second screen keeps the logo",
+   "rules": [
+    "NTR-9"
+   ],
+   "shots": {
+    "title": 3300,
+    "fade": 3440,
+    "first": 3452,
+    "demo": 3600
+   },
+   "checks": [
+    {
+     "rule": "NTR-9",
+     "what": "the logo on the second screen at the title",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-9",
+     "what": "the logo still there as the demo's race fades in",
+     "type": "uniform",
+     "shot": "fade",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-9",
+     "what": "the logo on the demo's first frames",
+     "type": "uniform",
+     "shot": "first",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-9",
+     "what": "the logo while the demo races",
+     "type": "uniform",
+     "shot": "demo",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-9",
+     "what": "the demo's HUD left on the game screen (LAP)",
+     "type": "pixels",
+     "shot": "demo",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-race-start",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-cup-menu.ss",
+   "desc": "Cup 1 started from Select Cup: the course's fly-over with its name, then the countdown and GO",
+   "rules": [
+    "NTR-2",
+    "NTR-3",
+    "NTR-4",
+    "NTR-6"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flyover": 150,
+    "countdown": 300,
+    "go": 420
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "the logo during the course's fly-over",
+     "type": "uniform",
+     "shot": "flyover",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-2",
+     "what": "the HUD on the second screen from the countdown",
+     "type": "not_uniform",
+     "shot": "countdown",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "countdown",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-start-flash",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-flyover-end.ss",
+   "desc": "the fly-over's last frames, then the countdown's first: the HUD never on the game screen, the second screen black till the scenery is taken and the HUD fades in with it",
+   "rules": [
+    "NTR-2",
+    "NTR-3",
+    "NTR-4",
+    "NTR-6"
+   ],
+   "shots": {
+    "last": 5,
+    "first": 6,
+    "black": 8,
+    "fading": 14,
+    "in": 45
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "the logo through the fly-over's last frame",
+     "type": "uniform",
+     "shot": "last",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-2",
+     "what": "no HUD on the game screen at the fly-over's last frame",
+     "type": "not_pixels",
+     "shot": "last",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "no LAP on the game screen at the countdown's first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "no portraits on the game screen at the countdown's first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       74,
+       194,
+       "FFE700"
+      ],
+      [
+       114,
+       194,
+       "FFE700"
+      ],
+      [
+       146,
+       194,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the second screen black at the countdown's first frame",
+     "type": "uniform",
+     "shot": "first",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-4",
+     "what": "still black before the scenery is taken",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the HUD and the scenery coming in together",
+     "type": "not_uniform",
+     "shot": "fading",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left once it has faded in",
+     "type": "pixels",
+     "shot": "in",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the scenery behind the HUD",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      448,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "NTR-3",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "in",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "in",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "none of the corner pieces on the game screen yet, they come with the HUD",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-countdown",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-countdown.ss",
+   "desc": "the countdown: its number on the game screen, the HUD on the second",
+   "rules": [
+    "NTR-2",
+    "NTR-3",
+    "NTR-4"
+   ],
+   "shots": {
+    "countdown": 30
+   },
+   "checks": [
+    {
+     "rule": "NTR-3",
+     "what": "the countdown's number on the game screen",
+     "type": "pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       518,
+       322,
+       "F7EF00"
+      ],
+      [
+       534,
+       330,
+       "F7EF00"
+      ],
+      [
+       494,
+       370,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "countdown",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the meter not under the course map on the second screen",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "second",
+     "probes": [
+      [
+       594,
+       614,
+       "FFE700"
+      ],
+      [
+       534,
+       630,
+       "FFE700"
+      ],
+      [
+       650,
+       630,
+       "FFE700"
+      ],
+      [
+       594,
+       650,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-race",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "racing on lap 2 holding an item",
+   "rules": [
+    "NTR-2",
+    "NTR-3",
+    "NTR-4"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NTR-3",
+     "what": "the item box in the game screen's top-left corner",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       50,
+       126,
+       "FFEF00"
+      ],
+      [
+       90,
+       82,
+       "FFEF00"
+      ],
+      [
+       66,
+       94,
+       "000008"
+      ],
+      [
+       82,
+       162,
+       "000008"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the meter not under the course map on the second screen",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       594,
+       614,
+       "FFE700"
+      ],
+      [
+       534,
+       630,
+       "FFE700"
+      ],
+      [
+       650,
+       630,
+       "FFE700"
+      ],
+      [
+       594,
+       650,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-final-lap",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-final-lap.ss",
+   "desc": "FINAL LAP! and the lap time in the middle of the game screen",
+   "rules": [
+    "NTR-3",
+    "NTR-4"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ]
+   ],
+   "shots": {
+    "finallap": 30
+   },
+   "checks": [
+    {
+     "rule": "NTR-3",
+     "what": "FINAL LAP! on the game screen",
+     "type": "pixels",
+     "shot": "finallap",
+     "screen": "game",
+     "probes": [
+      [
+       462,
+       258,
+       "EFDE00"
+      ],
+      [
+       546,
+       270,
+       "EFDE00"
+      ],
+      [
+       430,
+       278,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "finallap",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "finallap",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the meter not under the course map on the second screen",
+     "type": "not_pixels",
+     "shot": "finallap",
+     "screen": "second",
+     "probes": [
+      [
+       594,
+       614,
+       "FFE700"
+      ],
+      [
+       534,
+       630,
+       "FFE700"
+      ],
+      [
+       650,
+       630,
+       "FFE700"
+      ],
+      [
+       594,
+       650,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-paused",
+   "driver": true,
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "paused and continued: the pause menu on the game screen, the last HUD on the second",
+   "rules": [
+    "NTR-3",
+    "NTR-5"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     244,
+     "A"
+    ]
+   ],
+   "shots": {
+    "racing": 50,
+    "paused": 120,
+    "paused2": 200,
+    "resumed": 300
+   },
+   "checks": [
+    {
+     "rule": "NTR-5",
+     "what": "the pause menu on the game screen",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "game",
+     "probes": [
+      [
+       418,
+       238,
+       "FFFFFF"
+      ],
+      [
+       574,
+       238,
+       "FFFFFF"
+      ],
+      [
+       590,
+       246,
+       "FFFFFF"
+      ],
+      [
+       534,
+       258,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the HUD on the second screen while paused, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the same HUD all through the pause",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused2",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the HUD back as the race goes on",
+     "type": "pixels",
+     "shot": "resumed",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the scenery behind the HUD the same after the pause as before (not taken again)",
+     "type": "same",
+     "a": {
+      "shot": "racing",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-paused-load",
+   "driver": true,
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-paused.ss",
+   "desc": "a state saved on the pause menu: the HUD on the second screen at once, as it was",
+   "rules": [
+    "NTR-5",
+    "NTR-10"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 40,
+    "paused": 90,
+    "resumed": 200
+   },
+   "checks": [
+    {
+     "rule": "NTR-10",
+     "what": "the pause menu on the game screen",
+     "type": "pixels",
+     "shot": "loaded",
+     "screen": "game",
+     "probes": [
+      [
+       418,
+       238,
+       "FFFFFF"
+      ],
+      [
+       574,
+       238,
+       "FFFFFF"
+      ],
+      [
+       590,
+       246,
+       "FFFFFF"
+      ],
+      [
+       534,
+       258,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the HUD on the second screen as the state loads, not the logo: LAP at the top left",
+     "type": "pixels",
+     "shot": "loaded",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the HUD, not the logo, in the middle",
+     "type": "not_uniform",
+     "shot": "loaded",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-10",
+     "what": "nothing of the HUD's corner pieces on the game screen while paused",
+     "type": "not_pixels",
+     "shot": "loaded",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the same HUD all through the pause",
+     "type": "same",
+     "a": {
+      "shot": "loaded",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the HUD still there as the race goes on",
+     "type": "pixels",
+     "shot": "resumed",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the scenery behind the HUD the same after the pause as at the load (not taken again)",
+     "type": "same",
+     "a": {
+      "shot": "loaded",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-paused-load",
+   "driver": true,
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-paused.ss",
+   "desc": "Europe: a state saved on the pause menu: the HUD on the second screen at once, as it was",
+   "rules": [
+    "NTR-7",
+    "NTR-10"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 40,
+    "paused": 90,
+    "resumed": 200
+   },
+   "checks": [
+    {
+     "rule": "NTR-10",
+     "what": "the pause menu on the game screen",
+     "type": "pixels",
+     "shot": "loaded",
+     "screen": "game",
+     "probes": [
+      [
+       418,
+       238,
+       "FFFFFF"
+      ],
+      [
+       574,
+       238,
+       "FFFFFF"
+      ],
+      [
+       590,
+       246,
+       "FFFFFF"
+      ],
+      [
+       534,
+       258,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the HUD on the second screen as the state loads, not the logo: LAP at the top left",
+     "type": "pixels",
+     "shot": "loaded",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the HUD, not the logo, in the middle",
+     "type": "not_uniform",
+     "shot": "loaded",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-10",
+     "what": "nothing of the HUD's corner pieces on the game screen while paused",
+     "type": "not_pixels",
+     "shot": "loaded",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the same HUD all through the pause",
+     "type": "same",
+     "a": {
+      "shot": "loaded",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the HUD still there as the race goes on",
+     "type": "pixels",
+     "shot": "resumed",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the scenery behind the HUD the same after the pause as at the load (not taken again)",
+     "type": "same",
+     "a": {
+      "shot": "loaded",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-paused-load-old",
+   "driver": true,
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-paused-old.ss",
+   "desc": "Europe, French: a state saved paused before states kept the HUD (the owner's report, Dec 9, 2026): the course's dimmed scenery, no HUD, while paused, then the HUD as the race goes on",
+   "rules": [
+    "NTR-10"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 40,
+    "resumed": 200
+   },
+   "checks": [
+    {
+     "rule": "NTR-10",
+     "what": "the pause menu on the game screen",
+     "type": "not_uniform",
+     "shot": "loaded",
+     "screen": "game",
+     "rect": [
+      400,
+      200,
+      640,
+      300
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the course's scenery in place of the logo, with no HUD to show",
+     "type": "not_uniform",
+     "shot": "loaded",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the HUD on the second screen as the race goes on (the portraits, not the logo)",
+     "type": "not_uniform",
+     "shot": "resumed",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-paused-load-other-course",
+   "driver": true,
+   "core": false,
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-course2.ss",
+   "desc": "a state saved on the pause menu loaded in the middle of another course: its HUD and its own scenery at once, not the other course's",
+   "rules": [
+    "NTR-4",
+    "NTR-10"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:nicktoons-racing/us-paused.ss"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "after": 250
+   },
+   "checks": [
+    {
+     "rule": "NTR-10",
+     "what": "the scenery under the HUD changes with the loaded course",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "frac": 0.5
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the pause menu on the game screen",
+     "type": "pixels",
+     "shot": "after",
+     "screen": "game",
+     "probes": [
+      [
+       418,
+       238,
+       "FFFFFF"
+      ],
+      [
+       574,
+       238,
+       "FFFFFF"
+      ],
+      [
+       590,
+       246,
+       "FFFFFF"
+      ],
+      [
+       534,
+       258,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-10",
+     "what": "the loaded HUD on the second screen: LAP at the top left",
+     "type": "pixels",
+     "shot": "after",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-try-again",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "Try Again from the pause menu: its question on the game screen, then the white fade and the fly-over with the logo",
+   "rules": [
+    "NTR-5",
+    "NTR-6"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     210,
+     "A"
+    ],
+    [
+     214,
+     "-"
+    ]
+   ],
+   "shots": {
+    "question": 200,
+    "fade": 250,
+    "flyover": 330
+   },
+   "checks": [
+    {
+     "rule": "NTR-5",
+     "what": "Try Again's question on the game screen",
+     "type": "pixels",
+     "shot": "question",
+     "screen": "game",
+     "probes": [
+      [
+       418,
+       238,
+       "FFFFFF"
+      ],
+      [
+       574,
+       238,
+       "FFFFFF"
+      ],
+      [
+       590,
+       246,
+       "FFFFFF"
+      ],
+      [
+       534,
+       258,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-5",
+     "what": "the HUD on the second screen at the question",
+     "type": "not_uniform",
+     "shot": "question",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the logo through the fade to white",
+     "type": "uniform",
+     "shot": "fade",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the logo during the fly-over",
+     "type": "uniform",
+     "shot": "flyover",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-quit",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "Quit from the pause menu: its question on the game screen, then Select Race with the logo",
+   "rules": [
+    "NTR-5",
+    "NTR-6"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     130,
+     "DOWN"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     160,
+     "A"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ]
+   ],
+   "shots": {
+    "question": 220,
+    "menu": 420
+   },
+   "checks": [
+    {
+     "rule": "NTR-5",
+     "what": "the HUD on the second screen at Quit's question",
+     "type": "not_uniform",
+     "shot": "question",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the logo on Select Race",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-finish",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-last-stretch.ss",
+   "desc": "the finish: RACE RESULTS to the second screen, PRESS START! on the game screen; CUP RANKINGS; the next course's fly-over",
+   "rules": [
+    "NTR-2",
+    "NTR-6"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     330,
+     "START"
+    ],
+    [
+     334,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lastlap": 20,
+    "results": 150,
+    "rankings": 300,
+    "flyover": 410,
+    "course2": 520
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS not on the game screen",
+     "type": "not_pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "PRESS START! on the game screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       642,
+       "F7EF00"
+      ],
+      [
+       354,
+       650,
+       "EFDE00"
+      ],
+      [
+       534,
+       654,
+       "F7EF00"
+      ],
+      [
+       370,
+       662,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "CUP RANKINGS on the second screen",
+     "type": "pixels",
+     "shot": "rankings",
+     "screen": "second",
+     "probes": [
+      [
+       354,
+       98,
+       "EFDE00"
+      ],
+      [
+       386,
+       102,
+       "EFDE00"
+      ],
+      [
+       522,
+       110,
+       "F7EF00"
+      ],
+      [
+       514,
+       118,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the logo during the next course's fly-over",
+     "type": "uniform",
+     "shot": "flyover",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "course2",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "course2",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-finish",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-last-stretch.ss",
+   "desc": "Europe's finish in 4th: RACE RESULTS to the second screen, PRESS START! on the game screen, then FAILED TO QUALIFY; the retry's fly-over and countdown",
+   "rules": [
+    "NTR-2",
+    "NTR-4",
+    "NTR-6",
+    "NTR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     330,
+     "START"
+    ],
+    [
+     334,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lastlap": 20,
+    "results": 150,
+    "pressstart": 190,
+    "failed": 300,
+    "flyover": 410,
+    "retry": 520
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS not on the game screen",
+     "type": "not_pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "PRESS START! on the game screen",
+     "type": "pixels",
+     "shot": "pressstart",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       642,
+       "F7EF00"
+      ],
+      [
+       354,
+       650,
+       "EFDE00"
+      ],
+      [
+       534,
+       654,
+       "F7EF00"
+      ],
+      [
+       370,
+       662,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "FAILED TO QUALIFY on the second screen",
+     "type": "pixels",
+     "shot": "failed",
+     "screen": "second",
+     "probes": [
+      [
+       320,
+       104,
+       "EFDE00"
+      ],
+      [
+       610,
+       108,
+       "EFDE00"
+      ],
+      [
+       464,
+       114,
+       "EFDE00"
+      ],
+      [
+       682,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "FAILED TO QUALIFY not on the game screen",
+     "type": "not_pixels",
+     "shot": "failed",
+     "screen": "game",
+     "probes": [
+      [
+       320,
+       104,
+       "EFDE00"
+      ],
+      [
+       610,
+       108,
+       "EFDE00"
+      ],
+      [
+       464,
+       114,
+       "EFDE00"
+      ],
+      [
+       682,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the logo during the retry's fly-over",
+     "type": "uniform",
+     "shot": "flyover",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "retry",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "retry",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-race-for-fun-finish",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-rff-last-stretch.ss",
+   "desc": "Europe's Race for Fun finish: RACE RESULTS on the second screen, PRESS START! on the game screen",
+   "rules": [
+    "NTR-6",
+    "NTR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lastlap": 20,
+    "results": 150,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS not on the game screen",
+     "type": "not_pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "PRESS START! on the game screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       642,
+       "F7EF00"
+      ],
+      [
+       354,
+       650,
+       "EFDE00"
+      ],
+      [
+       534,
+       654,
+       "F7EF00"
+      ],
+      [
+       370,
+       662,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "later",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS not on the game screen",
+     "type": "not_pixels",
+     "shot": "later",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-time-trial-finish",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-tt-last-stretch.ss",
+   "desc": "Europe's Time Trial finish: RACE RESULTS on the second screen, then Enter Name with the logo",
+   "rules": [
+    "NTR-6",
+    "NTR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 150,
+    "name": 330
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the logo on Enter Name",
+     "type": "uniform",
+     "shot": "name",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-fr-finish",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/fr-last-stretch.ss",
+   "desc": "the French release's finish (France picked on its language menu): RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen, nothing of it left on the second",
+   "rules": [
+    "NTR-6",
+    "NTR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 150,
+    "later": 165
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "RESULTATS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       436,
+       108,
+       "F7EF00"
+      ],
+      [
+       474,
+       108,
+       "EFDE00"
+      ],
+      [
+       532,
+       100,
+       "EFDE00"
+      ],
+      [
+       586,
+       102,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "RESULTATS not on the game screen",
+     "type": "not_pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       436,
+       108,
+       "F7EF00"
+      ],
+      [
+       474,
+       108,
+       "EFDE00"
+      ],
+      [
+       532,
+       100,
+       "EFDE00"
+      ],
+      [
+       586,
+       102,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "APPUIE SUR START ! whole on the game screen, from its first letter to its last",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       224,
+       644,
+       "EFDE00"
+      ],
+      [
+       346,
+       644,
+       "EFDE00"
+      ],
+      [
+       624,
+       644,
+       "FFFF00"
+      ],
+      [
+       786,
+       640,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "nothing of it on the second screen",
+     "type": "not_pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       224,
+       644,
+       "EFDE00"
+      ],
+      [
+       346,
+       644,
+       "EFDE00"
+      ],
+      [
+       624,
+       644,
+       "FFFF00"
+      ],
+      [
+       786,
+       640,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the same a few frames later",
+     "type": "not_pixels",
+     "shot": "later",
+     "screen": "second",
+     "probes": [
+      [
+       224,
+       644,
+       "EFDE00"
+      ],
+      [
+       346,
+       644,
+       "EFDE00"
+      ],
+      [
+       624,
+       644,
+       "FFFF00"
+      ],
+      [
+       786,
+       640,
+       "F7EF00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-race-for-fun-finish",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-rff-last-stretch.ss",
+   "desc": "Race for Fun's finish: RACE RESULTS to the second screen, PRESS START! on the game screen",
+   "rules": [
+    "NTR-6"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lastlap": 20,
+    "results": 150,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS not on the game screen",
+     "type": "not_pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "PRESS START! on the game screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       642,
+       "F7EF00"
+      ],
+      [
+       354,
+       650,
+       "EFDE00"
+      ],
+      [
+       534,
+       654,
+       "F7EF00"
+      ],
+      [
+       370,
+       662,
+       "F7EF00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "later",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS not on the game screen",
+     "type": "not_pixels",
+     "shot": "later",
+     "screen": "game",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-cup-next-course",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-cup-rankings.ss",
+   "desc": "CUP RANKINGS, then the next course's fly-over and countdown: the last course's scenery gone from the second screen, black till the new scenery is taken and the HUD fades in with it",
+   "rules": [
+    "NTR-2",
+    "NTR-4",
+    "NTR-6"
+   ],
+   "input": [
+    [
+     2,
+     "START"
+    ],
+    [
+     8,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flyover": 150,
+    "first": 159,
+    "black": 161,
+    "in": 190
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "the logo through the next course's fly-over",
+     "type": "uniform",
+     "shot": "flyover",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-2",
+     "what": "no LAP on the game screen at the countdown's first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the second screen black at the countdown's first frame, none of the last course's scenery",
+     "type": "uniform",
+     "shot": "first",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-4",
+     "what": "still black before the new scenery is taken",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left once the HUD has faded in",
+     "type": "pixels",
+     "shot": "in",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the new course's scenery behind the HUD",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      448,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "NTR-3",
+     "what": "none of the corner pieces on the game screen yet, they come with the HUD",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "none of the half-built item box's row at the game screen's top left on the first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       52,
+       80,
+       "FFFFFF"
+      ],
+      [
+       66,
+       80,
+       "000008"
+      ],
+      [
+       112,
+       80,
+       "313131"
+      ],
+      [
+       126,
+       80,
+       "000008"
+      ],
+      [
+       139,
+       83,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-course2",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-course2.ss",
+   "desc": "Cup 1's second course: its own sky and scenery behind the HUD",
+   "rules": [
+    "NTR-4"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-load-other-course",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "a state loaded in the middle of a race while another course is up (Cup 1's second course): the scenery behind the HUD is the loaded course's, not the last one's",
+   "rules": [
+    "NTR-4"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     100,
+     "LOAD:nicktoons-racing/us-course2.ss"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "after": 250
+   },
+   "checks": [
+    {
+     "rule": "NTR-4",
+     "what": "the scenery under the HUD changes with the loaded course",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "frac": 0.5
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left after the load",
+     "type": "pixels",
+     "shot": "after",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-time-trial",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-time-trial.ss",
+   "desc": "Time Trial: the HUD without portraits or place",
+   "rules": [
+    "NTR-2",
+    "NTR-3",
+    "NTR-4"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-2",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the meter not under the course map on the second screen",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       594,
+       614,
+       "FFE700"
+      ],
+      [
+       534,
+       630,
+       "FFE700"
+      ],
+      [
+       650,
+       630,
+       "FFE700"
+      ],
+      [
+       594,
+       650,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-time-trial-start-flash",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-tt-flyover-end.ss",
+   "desc": "Time Trial's fly-over ending: the HUD never on the game screen, the second screen black till the scenery is taken",
+   "rules": [
+    "NTR-2",
+    "NTR-4"
+   ],
+   "shots": {
+    "last": 5,
+    "first": 6,
+    "black": 8,
+    "in": 45
+   },
+   "checks": [
+    {
+     "rule": "NTR-2",
+     "what": "no LAP on the game screen at the countdown's first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the second screen black at the countdown's first frame",
+     "type": "uniform",
+     "shot": "first",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-4",
+     "what": "still black before the scenery is taken",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-4",
+     "what": "LAP at the second screen's top left once the HUD has faded in",
+     "type": "pixels",
+     "shot": "in",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the scenery behind the HUD",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      448,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "NTR-3",
+     "what": "none of the corner pieces on the game screen yet, they come with the HUD",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-time-trial-finish",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-time-trial-last-stretch.ss",
+   "desc": "Time Trial's finish: RACE RESULTS on the second screen, then Enter Name with the logo",
+   "rules": [
+    "NTR-6"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 150,
+    "name": 330
+   },
+   "checks": [
+    {
+     "rule": "NTR-6",
+     "what": "RACE RESULTS on the second screen",
+     "type": "pixels",
+     "shot": "results",
+     "screen": "second",
+     "probes": [
+      [
+       322,
+       98,
+       "F7EF00"
+      ],
+      [
+       370,
+       102,
+       "EFDE00"
+      ],
+      [
+       418,
+       110,
+       "EFDE00"
+      ],
+      [
+       514,
+       114,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-6",
+     "what": "the logo on Enter Name",
+     "type": "uniform",
+     "shot": "name",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-single",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "one screen: the HUD where the game draws it",
+   "rules": [
+    "NTR-8"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "start": 60
+   }
+  },
+  {
+   "id": "ntr-eu-menu",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-main-menu.ss",
+   "desc": "Europe's main menu: the logo",
+   "rules": [
+    "NTR-6",
+    "NTR-7"
+   ],
+   "shots": {
+    "menu": 30
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "the logo on Europe's main menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-countdown",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-countdown.ss",
+   "desc": "Europe's countdown: the HUD on the second screen",
+   "rules": [
+    "NTR-2",
+    "NTR-4",
+    "NTR-7"
+   ],
+   "shots": {
+    "countdown": 30
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "countdown",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the meter not under the course map on the second screen",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "screen": "second",
+     "probes": [
+      [
+       594,
+       614,
+       "FFE700"
+      ],
+      [
+       534,
+       630,
+       "FFE700"
+      ],
+      [
+       650,
+       630,
+       "FFE700"
+      ],
+      [
+       594,
+       650,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-start-flash",
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-flyover-end.ss",
+   "desc": "Europe's fly-over ending: the HUD never on the game screen, the second screen black till the scenery is taken",
+   "rules": [
+    "NTR-4",
+    "NTR-7"
+   ],
+   "shots": {
+    "last": 5,
+    "first": 6,
+    "black": 8,
+    "in": 45
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "no LAP on the game screen at the countdown's first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the second screen black at the countdown's first frame",
+     "type": "uniform",
+     "shot": "first",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-7",
+     "what": "still black before the scenery is taken",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "NTR-7",
+     "what": "LAP at the second screen's top left once the HUD has faded in",
+     "type": "pixels",
+     "shot": "in",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the scenery behind the HUD",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      448,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "NTR-3",
+     "what": "none of the corner pieces on the game screen yet, they come with the HUD",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-3",
+     "what": "none of the half-built item box's row at the game screen's top left on the first frame",
+     "type": "not_pixels",
+     "shot": "first",
+     "screen": "game",
+     "probes": [
+      [
+       52,
+       80,
+       "FFFFFF"
+      ],
+      [
+       72,
+       80,
+       "000008"
+      ],
+      [
+       96,
+       80,
+       "FFEFF7"
+      ],
+      [
+       120,
+       80,
+       "000008"
+      ],
+      [
+       139,
+       83,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-eu-race",
+   "driver": true,
+   "rom": "ANQP",
+   "state": "nicktoons-racing/eu-race.ss",
+   "desc": "Europe racing, then paused",
+   "rules": [
+    "NTR-3",
+    "NTR-4",
+    "NTR-5",
+    "NTR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     80,
+     "START"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "racing": 60,
+    "paused": 140
+   },
+   "checks": [
+    {
+     "rule": "NTR-7",
+     "what": "LAP at the second screen's top left",
+     "type": "pixels",
+     "shot": "racing",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "LAP not on the game screen",
+     "type": "not_pixels",
+     "shot": "racing",
+     "screen": "game",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the pause menu on the game screen",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "game",
+     "probes": [
+      [
+       418,
+       238,
+       "FFFFFF"
+      ],
+      [
+       574,
+       238,
+       "FFFFFF"
+      ],
+      [
+       590,
+       246,
+       "FFFFFF"
+      ],
+      [
+       534,
+       258,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the HUD on the second screen while paused",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      110,
+      150
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "NTR-7",
+     "what": "the Speedburst meter in the game screen's bottom-right corner, 4 pixels from the edges",
+     "type": "pixels",
+     "shot": "racing",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       666,
+       "FFE700"
+      ],
+      [
+       850,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       650,
+       "FFE700"
+      ],
+      [
+       914,
+       686,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-7",
+     "what": "nothing of the meter beyond its corner",
+     "type": "not_pixels",
+     "shot": "racing",
+     "screen": "game",
+     "probes": [
+      [
+       978,
+       666,
+       "FFE700"
+      ],
+      [
+       914,
+       690,
+       "FFE700"
+      ]
+     ]
+    },
+    {
+     "rule": "NTR-4",
+     "what": "the meter not under the course map on the second screen",
+     "type": "not_pixels",
+     "shot": "racing",
+     "screen": "second",
+     "probes": [
+      [
+       594,
+       614,
+       "FFE700"
+      ],
+      [
+       534,
+       630,
+       "FFE700"
+      ],
+      [
+       650,
+       630,
+       "FFE700"
+      ],
+      [
+       594,
+       650,
+       "FFE700"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-rewind",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-race.ss",
+   "desc": "Nicktoons Racing: a few seconds back (rewound, L2) in a race: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "NTR-11"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 330
+   },
+   "checks": [
+    {
+     "rule": "NTR-11",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       152,
+       504,
+       392,
+       664
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       152,
+       504,
+       392,
+       664
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "ntr-us-rewind-flyover",
+   "rom": "ANQE",
+   "state": "nicktoons-racing/us-flyover-end.ss",
+   "desc": "rewound (L2) back to the fly-over before the race, then on: the HUD goes with it, and the scenery is taken again as the race starts and fades in over 16 frames, the same as the first time",
+   "rules": [
+    "NTR-11"
+   ],
+   "input": [
+    [
+     260,
+     "L2"
+    ],
+    [
+     500,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 250,
+    "fade": 506,
+    "again": 700
+   },
+   "checks": [
+    {
+     "rule": "NTR-11",
+     "what": "the scenery fading in again as the race starts again (still dark 4 frames after the take)",
+     "type": "differs",
+     "a": {
+      "shot": "fade",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "screen": "second",
+      "rect": [
+       272,
+       592,
+       752,
+       696
+      ]
+     },
+     "frac": 0.5
+    },
+    {
+     "rule": "NTR-11",
+     "what": "the same scenery as the first time",
+     "type": "same",
+     "a": {
+      "shot": "race",
+      "screen": "second",
+      "rect": [
+       152,
+       504,
+       392,
+       664
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "screen": "second",
+      "rect": [
+       152,
+       504,
+       392,
+       664
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "NTR-11",
+     "what": "LAP on the second screen after the second start",
+     "type": "pixels",
+     "shot": "again",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       122,
+       "EFDE00"
+      ],
+      [
+       82,
+       122,
+       "EFDE00"
+      ],
+      [
+       98,
+       122,
+       "EFDE00"
+      ],
+      [
+       114,
+       122,
+       "EFDE00"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
