@@ -64,7 +64,7 @@ Addresses (`AGWE` and `AGWP` / `AR7J`):
 
 - The end of a stage (crossing the finish, the game's own results after it) isn't in the tests: the harness can't drive a whole stage. A License test's end (YOU FAILED) is.
 - Link play needs a link cable: not tried. Co-Driver mode has no driving.
-- Stages tried: Australia's first leg (World Rally, Time Trial, Single Race), the License's class B chapter 1, Practice, in every release.
+- Stages tried: Australia's first leg, in World Rally in every release; its Time Trial and Single Race, the License's class B chapter 1 and Practice have cases in the USA release only (Practice in Japan's too).
 
 ## Exceptions
 
