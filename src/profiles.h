@@ -646,6 +646,14 @@ typedef struct MapProfile {
 		/* rewound to before the last HUD picture was drawn, `keep` holds nothing till a fresh one (WarioWare,
 		 * Inc.: a story rewound into, whose scene from after it isn't kept) */
 		bool keepNotRewound;
+		/* While the HUD picture is held and every `when` probe matches, the last `frames` pictures drawn play on from where
+		 * the last one came before; with swing.when matching, the rows above swing.y play the last swing.frames back and
+		 * forth over the last picture's rows below, as they shook (columns x0-x1) (WarioWare, Inc.: a scene still moving) */
+		struct {
+			int frames;
+			MemProbe when[2];
+			struct { MemProbe when[1]; int y, frames, x0, x1; } swing;
+		} replay;
 		/* While it's on, it stays on while these match too (it isn't
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
@@ -697,6 +705,10 @@ typedef struct MapProfile {
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
 		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
+		/* The other layer (alt) coming on while the second screen shows the logo: the game screen's picture (the live HUD
+		 * picture if that's dark) slides across the seam over `frames` frames, the live one fading in over the last `lit`;
+		 * not while every `unless` probe matches (WarioWare, Inc.: each stage's arrival); frames 0: off */
+		struct { int frames, lit; MemProbe unless[1]; } slide;
 		/* Boxes of the HUD picture (the game's coordinates) whose pixels are
 		 * kept for up to `frames` frames after they were last drawn, so a
 		 * piece the game blinks stays steady (Mario Golf: Advance Tour's
