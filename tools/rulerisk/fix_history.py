@@ -66,6 +66,7 @@ FIXES = {
 	"c558162c": ("duel-masters-shadow-of-the-code", "RAM", "INCOMPLETE"),  # the opponent's turn wasn't read (device, Dec 8, 2026)
 	"c558162c/2": ("duel-masters-shadow-of-the-code", "REG", "OVERLOAD"),  # the scene after a prize pack has the list's BG bases (device)
 	"68476e1d": ("duel-masters-shadow-of-the-code", "RAM", "WRONGVAR"),  # 0x0200FAF4 was the music, not the mode: the last shield changes it (device, Dec 9, 2026)
+	"313d9693": ("duel-masters-shadow-of-the-code", "PIX", "OVERLOAD"),  # the name bar's rows hashed in the battle zone, where sprites move (device, Dec 10, 2026)
 	"b0d0a2d8": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"07708cb7": ("pokemon", "MAC", "CONTENT"),
@@ -420,4 +421,5 @@ FIX_DETAIL = {
 	"c558162c": dict(rule="DMS-4", fix="sturdy"),  # the game's own turn byte
 	"c558162c/2": dict(rule="DMS-2", fix="patch"),  # DISPCNT's mode and BG3 bits added to the list's signature
 	"68476e1d": dict(rule="DMS-3", fix="sturdy"),  # the duel told by its screen
+	"313d9693": dict(rule="DMS-1", fix="sturdy"),  # read only while the bar is up (BG1VOFS bit 8)
 }
