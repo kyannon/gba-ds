@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.9.1 (not yet released)
+## v1.9.1 (2026-12-10)
 
 ### New games
 - **Duel Masters: Sempai Legends** (USA, Europe): in Deck Management and in a duel on your turn, the second screen shows the Card Detail page of the card under your cursor, the game's own page without its prompts (a long text: its first part). Walking around, indoors and out, it shows the game's Map & Objective page: the area's map with your marker, the place and your objective, refreshed about once a second. The logo on the opponent's turn and everywhere else. Not yet tried: attacks, blocking and shield triggers; Europe in a duel, and in French, German, Spanish and Italian.
