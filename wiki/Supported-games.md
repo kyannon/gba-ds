@@ -24,6 +24,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
+| Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
+| Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
 | Eragon | `BENE` `BENP` (no Japanese release) | the Party screen, every card lit; the map where L opens one; in battles, the party's HP bars | |
 | F-Zero Climax | `BFTJ` (Japan only) | the race HUD, with the course map twice as big | F-Zero Climax English Patch 1.1 |
 | F-Zero: GP Legend (F-Zero: Falcon Densetsu in Japan) | `BFZE` `BFZP` `BFZJ` | the race HUD, with the course map twice as big | |
@@ -54,6 +56,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
+| Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
 | Mario Kart: Super Circuit (Mario Kart Advance in Japan) | `AMKE` `AMKP` `AMKJ` | the race HUD, results and podium | Better colors (USA, Europe) |
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
@@ -87,6 +90,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
+| Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 2 | `A2NE` `A2NP` `A2NJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
@@ -329,6 +333,27 @@ The USA release and the European one (English, French, German, Spanish, Italian)
 - Where there's nothing to look at (an empty slot, the opponent's hidden cards, the opponent's turn, an attack playing out), the last card stays. With the game's own Card Details open on the game screen, the second screen keeps the card it had instead of showing the page twice.
 - On the title screen, in the menus, the conversations and the overworld, and from the moment a duel ends, the second screen shows the logo: the title's DUEL MASTERS lettering with its KAIJUDO SHOWDOWN line.
 - Known issues: the duel's other views (the field in 3D, the opponent's zones) show the last card, not a view of their own; link battles and trading haven't been tried, and Trade's and the shops' card lists aren't followed.
+
+## Duel Masters: Sempai Legends
+
+The USA release and the European one (English, French, German, Spanish, Italian). Tried in the story's first duels and in Deck Management (the USA) and in Deck Management (Europe, in English).
+
+- **In Deck Management and in a duel, on your turn,** the second screen shows the **Card Detail** page of the card under your cursor, the page the game opens with SELECT: its cost, name, race, text, type, power and rarity, and its picture. It follows the cursor within a second. The page's "B Exit" prompt is left out, as there's nothing to press there; a card whose text is too long for its box shows the box's first part, without "Scroll Text".
+- Where there's nothing to look at (a message over the list, "Press R to end your turn.", the duel's menu), the last card stays. With the game's own Card Detail open on the game screen, the second screen keeps the card it had.
+- **On the opponent's turn** the second screen shows the logo, from its banner to your next turn.
+- **Walking around,** indoors and out, and with the START menu open, the second screen shows the game's **Map & Objective** page: the area's map with your marker, the place's name and your current objective, without "B Exit" and with the marker held still. It's taken again about once a second. During a conversation, or with the game's own Map & Objective open, the last picture stays.
+- On the title screen, the name and deck choices, a challenger's Duel or Run question, the coin flip, the START menu's other pages and the presents' card pages, the second screen shows the logo: the title's DUEL MASTERS lettering with its dragon and SEMPAI LEGENDS line.
+- Known issues: a long card text shows only its first part; attacks, blocking, shield triggers and the battle zone's cursor haven't been tried; Europe hasn't been tried in a duel, nor in French, German, Spanish or Italian (the screens are the same).
+
+## Duel Masters: Shadow of the Code
+
+The USA release and the European one (English, French, German, Spanish, Italian). Tried in the tutorial's duel and in the story's duels, in Deck Management and the booster packs, in English and Spanish; the Duel Room wasn't reached.
+
+- **In a duel, on your turn,** the second screen shows the **Card Details** of the card under your cursor, the page the game opens with SELECT: its picture, type, race, description, power, cost, civilization and rarity. Your hand, your mana zone, the card you're summoning or casting on Summon/Cast, and in the battle zone the creature you're choosing (to attack with, to evolve). It follows the cursor within a second. The page's "L", "R" and "B Back" prompts are left out, as there's nothing to press there.
+- **In the card lists** (a new booster pack, the prize pack after a duel, Deck Management), the same: the card under the cursor.
+- Where there's nothing to look at on your turn (a hint box, choosing a shield or the opponent to attack), the last card stays. With the game's own Card Details open on the game screen, the second screen keeps the card it had instead of showing the page twice. The duel goes on after the last shield breaks, and so does the second screen.
+- **On the opponent's turn** the second screen shows the logo, and the card comes back once your cursor is on one again. From the winning attack on, and on the title screen, in the menus, the conversations, the coin toss and the overworld, the logo too: the title's DUEL MASTERS lettering with its SHADOW OF THE CODE line.
+- Known issues: link battles and trading haven't been tried; Europe's French, German and Italian weren't tried (the screens are the same).
 
 ## Eragon
 
@@ -607,6 +632,15 @@ All seven releases: the USA, Europe's English release, Europe's French, German a
 - The pause leaf and the conversations stay on the game screen; the second screen keeps the HUD meanwhile.
 - Everywhere else (the title, the menus, the level list, the story's pictures, "Please wait") the second screen shows the logo: the title's lettering.
 - Known: the credits, losing a level and the bonus levels after the first haven't been tried yet.
+
+## Max Payne
+
+The USA and Europe (Max Payne Advance).
+
+- **In play**, the HUD leaves the game screen and goes along the bottom of the second screen at twice its size: the health figure, the bullet-time hourglass and the painkillers at the left, the ammo and the weapon's name at the right, and in New York Minute the timer at the top right. The game's logo sits at the top left.
+- The HUD stays as it is while the game is paused and while the screen fades through a doorway. Message boxes and the weapon wheel stay on the game screen.
+- Everywhere else (menus, comics, Continue Game) the second screen shows the logo.
+- Known: the HUD fades with the screen as Max dies; the levels after the third, the end of a chapter and the credits haven't been tried yet.
 
 ## Mario Golf: Advance Tour
 
@@ -969,6 +1003,10 @@ The Japanese release and Gymzatan's English translation (v1.3b, with or without 
 ## Shin Megami Tensei II
 
 The Japanese release and the English translation (a port of the Super Famicom game's), as a patched ROM or with its `.xdelta` beside the ROM or switched on in Extras > Patches; the game list says "Romhack: English (port of the Super Famicom translation)" for it. As in Shin Megami Tensei, the second screen shows the game's automap, which you open with L, with the compass, the floor's name and your map markers, kept up to date as you walk and turn. The party panels are left off, so nothing is on both screens. Where a floor is taller than the game's window (Valhalla's streets), the second screen shows four scroll steps above and below it, over the game's own grid; the scroll arrows the game draws beside its window are left out. Fights, menus, conversations and the rooms between dungeons (the training room, the Virtual Battler's room) keep the last map; the title and a new game's training room show the logo. Tried in the training room, the Virtual trainer, Valhalla's first street, the Virtual Battler's first level and Virtual Space. Known issues: a step that starts a conversation (the Virtual trainer's exit, the Virtual Battler's door) keeps the map from before that step; with the translation, the Virtual Battler's levels keep their Japanese names (the patch leaves them); stairs, the overworld, shops, the name entry and later dungeons haven't been tried yet.
+
+## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
+
+The Japanese release and its English fan translation (the pause menu's pages keep their Japanese graphics, as in the game). Once Rocket has the pause menu, walking about the second screen shows two of its pages, five seconds each: the centre page (the area, the gold, the slimes rescued and in town, the hearts) and the map of the room and floor, with Rocket's marker. The button hints along the bottom and the map's hand pointing at Rocket are left out. The map is taken again about once a second, so Rocket's marker on it trails him a little. Paused, as in the Metroid games, the second screen shows the page the game isn't showing: the map beside the centre page, the centre page beside the map, both in turn beside the letters. With the contextual toggle on, the page you choose stays as you walk from room to room, the last room's map showing until the new room's is taken. Talks, scenes and doors keep the last pages; before Rocket has the pause menu, and on the title and file screens, the logo. Known issues: boss fights, the minigames, game over and the credits haven't been tried yet.
 
 ## Sonic Advance
 

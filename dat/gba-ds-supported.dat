@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 467 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 474 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -564,6 +564,32 @@ game (
 	region "USA"
 	serial "BD6E"
 	rom ( name "Duel Masters - Kaijudo Showdown (USA).gba" size 8388608 crc 804E5DE2 md5 02F23BF2F90126574BC0DE0752BED485 sha1 4A818E070B9097CCFB0D73B2B13636CA4B774A4F serial "BD6E" )
+)
+game (
+	name "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AA9P"
+	rom ( name "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 2FFF9BA9 md5 5F412F4E7ED5603152BCED92F5B6884A sha1 9603C135ACAAD05D1AA0FF007A26A41BFBC68B1C serial "AA9P" )
+)
+game (
+	name "Duel Masters - Sempai Legends (USA)"
+	region "USA"
+	serial "AA9E"
+	rom ( name "Duel Masters - Sempai Legends (USA).gba" size 8388608 crc 1CE344CA md5 2ADEB64FF470FB08A472F3CB6F5D7D44 sha1 524418EEE05520A9A1E6B12918780435698C06E1 serial "AA9E" )
+)
+game (
+	name "Duel Masters - Shadow of the Code (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BDUP"
+	rom ( name "Duel Masters - Shadow of the Code (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 9D429F3E md5 23AAC6D60E04EEF54CEC26066FA2D4C3 sha1 F611FFC79AD099EA53DBBEA98AC179DA81904E6B serial "BDUP" )
+)
+game (
+	name "Duel Masters - Shadow of the Code (USA)"
+	region "USA"
+	serial "BDUE"
+	rom ( name "Duel Masters - Shadow of the Code (USA).gba" size 16777216 crc 94D9053D md5 7E4B22C8A115D33A30A3E130884CDE5D sha1 88B4D57BCFDA1E8E96656395D80C2552CA4066FE serial "BDUE" )
 )
 game (
 	name "Eragon (Europe) (En,Fr,De,Es,It)"
@@ -1515,6 +1541,19 @@ game (
 	rom ( name "Mawaru - Made in Wario (Japan).gba" size 16777216 crc E69964F1 md5 D76D992D936C308B7D1BB70AC71A1C37 sha1 A389FA50E2E842B264B980CBE30E980C69D93A5B serial "RZWJ" )
 )
 game (
+	name "Max Payne (USA)"
+	region "USA"
+	serial "BMEE"
+	rom ( name "Max Payne (USA).gba" size 16777216 crc 296E1092 md5 7B79AD84814D56986566F49AB9DE6423 sha1 BC242869661602E918B880850DFCC4EED7B43617 serial "BMEE" )
+)
+game (
+	name "Max Payne Advance (Europe) (En,Fr,De)"
+	region "Europe"
+	language "English / French / German"
+	serial "BMEP"
+	rom ( name "Max Payne Advance (Europe) (En,Fr,De).gba" size 16777216 crc 7D902B62 md5 AA4ACDE4D4147725F74EFBD03A1C65E4 sha1 7007F087A3022BD0D9D9B0D99489096F877794FF serial "BMEP" )
+)
+game (
 	name "Mega Man - Battle Network (USA)"
 	region "USA"
 	serial "AREE"
@@ -2349,6 +2388,12 @@ game (
 	region "Japan"
 	serial "AVSJ"
 	rom ( name "Shinyaku Seiken Densetsu (Japan).gba" size 16777216 crc 31B220E5 md5 B697E95BB90B9DC670CA4872C72BD36C sha1 2970BD5CC070C989B6C0D486263366EE718E7AEA serial "AVSJ" )
+)
+game (
+	name "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)"
+	region "Japan"
+	serial "A9KJ"
+	rom ( name "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan).gba" size 8388608 crc 1194D33B md5 3608B6CA5D044759903C08C8206F8EE4 sha1 2AED7C064911CD726CBFCCF0131DA69CAA27F48F serial "A9KJ" )
 )
 game (
 	name "Sonic Advance (Europe) (En,Ja,Fr,De,Es)"

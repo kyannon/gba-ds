@@ -358,7 +358,9 @@ def run_app(case, args, workdir):
             f.write("%d %s\n" % (frame, what))
     # (the start-up hint is timed in real seconds: off, so the pictures are exact;
     # overlays off, so the goldens are the games' pictures alone: a case can turn them on)
-    cmd = [args.bin, "--state-dir=" + statedir, "--input-script=" + script, "--quick_bar_hint=0", "--overlays=off", "--patch_dir=" + patchdir] + extra
+    # (audio_auto off: on a busy machine the sound runs dry, and its "Sound delay raised" notice, by the
+    # machine's speed, got into pictures)
+    cmd = [args.bin, "--state-dir=" + statedir, "--input-script=" + script, "--quick_bar_hint=0", "--overlays=off", "--audio_auto=0", "--patch_dir=" + patchdir] + extra
     for k, v in case.get("config", {}).items():
         cmd.append("--%s=%s" % (k, v))
     if case.get("state"):

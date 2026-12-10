@@ -633,6 +633,29 @@
     ]
    }
   },
+  "duel-masters-shadow-of-the-code": {
+   "Duel Masters - Shadow of the Code (USA)": {
+    "1": ["us-title.ss", "Title screen: the logo alone (DUEL MASTERS with SHADOW OF THE CODE), dimmed on grey (DMS-4, DMS-5)"],
+    "2": ["us-hand-rothus.ss", "Tutorial duel, cursor on Rothus, the Traveler: its Card Details, no 'L'/'R' arrows at the top, no 'B Back' (DMS-1); press LEFT: Stonesaur's within a second"],
+    "3": ["us-duel-summon-flame.ss", "Story duel, your Summon/Cast on Phantom Dragon's Flame: its Card Details (DMS-1); play on into the opponent's turn: the logo (DMS-4)"],
+    "4": ["us-duel-last-shield-target.ss", "Story duel, attacking the opponent with one shield left: press A, then A on the last shield; back on choosing an attacker the attacker's Card Details is up, NOT the logo (DMS-3; the duel goes on)"],
+    "5": ["us-game-card-details-gbads.ss", "The game's own Card Details open (a state GBA DS saved on the logo): loaded after slot 4, the logo, not slot 4's card (DMS-3, GEN-7); press B, then SELECT on a card: the card comes back and stays"],
+    "6": ["us-prize-pack.ss", "Prize booster pack after a duel, on Blaze Cannon: its Card Details (DMS-2); press B: the conversation, the logo (DMS-4)"],
+    "7": ["us-decklist.ss", "Deck Management's list on Emerald Grass: its Card Details (DMS-2); press B: the logo (DMS-4)"],
+    "8": ["us-duel-opponent-turn.ss", "Story duel, the opponent's turn: the logo, also when you load it after a slot with a card (DMS-4)"],
+    "9": ["us-duel-evolve.ss", "Choosing a creature to evolve, cursor on Armored Cannon Balbaro: its Card Details; press DOWN: Rikabu's Screwdriver within half a second, UP: Balbaro again (DMS-1)"]
+   },
+   "Duel Masters - Shadow of the Code (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title-languages.ss", "Title with the language flags: the logo, no flags in it (DMS-5, DMS-7)"],
+    "2": ["eu-title-menu.ss", "Title after choosing English (Press START): the logo (DMS-4, DMS-7)"],
+    "3": ["eu-hand-rothus.ss", "Tutorial duel in English, cursor on Rothus, the Traveler: its Card Details without prompts (DMS-1, DMS-7)"],
+    "4": ["eu-hand-gatling.ss", "Same, cursor on Gatling Skyterror: its Card Details (DMS-1, DMS-7)"],
+    "5": ["eu-booster.ss", "New booster pack list in English on Aurora of Reversal (a spell): its Card Details (DMS-2, DMS-7)"],
+    "6": ["eu-es-hand-rothus.ss", "Tutorial duel in Spanish, Rothus, el viajero: its Card Details in Spanish, no 'B Volver' (DMS-1, DMS-7)"],
+    "7": ["eu-es-hand-gatling.ss", "Same in Spanish, Gatling, terror de los cielos: its Card Details (DMS-1, DMS-7)"],
+    "8": ["eu-es-menu.ss", "Spanish main menu (Jugar, Tutorial...): the logo (DMS-4, DMS-7)"]
+   }
+  },
   "duel-masters-kaijudo-showdown": {
    "Duel Masters - Kaijudo Showdown (USA)": {
     "1": ["us-title.ss", "Title menu (New Game, Continue...): the logo alone on the second screen, nothing else (DMK-4, DMK-5)"],
@@ -1443,7 +1466,7 @@
     "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
-    "9": ["us-title.ss", "MMBN4-1: the title: the logo (MEGAMAN BATTLE NETWORK 4 RED SUN cut out of the pink backdrop, no PRESS START or copyright)."]
+    "9": ["us-title.ss", "The title menu: the logo at its own size, centred, idle, with no purple at its edges; also look at the game list's logo (MP-1, MP-2)."]
    },
    "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console)": {
     "1": ["us-room.ss", "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."],
@@ -1573,12 +1596,12 @@
   },
   "metroid-fusion": {
    "Metroid Fusion (USA)": {
-    "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
+    "1": ["us-play.ss", "Fugitive, Part 1, the M9: the HUD twice as big along the bottom of the second screen, MAX PAYNE at its own size in the top left corner; no HUD on the game screen. Press START: the pause box on the game screen, the HUD stays as it was on the second; START again: not a frame of HUD on the game screen (MP-3, MP-4, MP-6)."],
     "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
     "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."]
    },
    "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+    "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE (no ADVANCE) at the top left. START: the HUD stays as it was (MP-1, MP-3, MP-4)."]
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
@@ -1691,6 +1714,26 @@
     "2": ["eu-pause.ss", "Europe, the pause menu: the logo (GTA-2)."],
     "3": ["eu-conversation.ss", "Europe, the first conversation: the logo; A through it into the city: the HUD (GTA-2, GTA-3)."],
     "4": ["eu-title.ss", "Europe, the title: the logo (GTA-1)."]
+   }
+  },
+  "max-payne": {
+   "Max Payne (USA)": {
+    "1": ["us-play.ss", "Fugitive, Part 1, the M9: the HUD twice as big along the bottom of the second screen (figure and hourglass at the left, ammo and M9 at the right), MAX PAYNE half size in the middle near the top; no HUD on the game screen (MP-3, MP-4, MP-6)."],
+    "2": ["us-widest.ss", "Every weapon, Dual Ingram 255 / 300, nine painkillers: the widest HUD; the two groups apart, nothing overlapping or left on the game screen (MP-3)."],
+    "3": ["us-painkillers.ss", "Nine painkillers, the M9. Hold L: the weapon wheel stays on the game screen, the HUD stays on the second (MP-3, MP-6)."],
+    "4": ["us-control-room-rewound.ss", "Your bug report's room (the subway's control room), 3 seconds before: hold UP to walk to the body and its rifle and shotgun on the floor: they stay on the game screen, only the HUD on the second (MP-3, MP-6)."],
+    "5": ["us-message.ss", "A message box up at the top: it stays on the game screen, the HUD on the second (MP-6)."],
+    "6": ["us-nym.ss", "New York Minute: the timer twice as big at the top right, the logo at the top left (MP-5, MP-4)."],
+    "7": ["us-dying.ss", "New York Minute's clock run out: Max falls with the HUD (red figure) still on the second screen, then Continue Game: the logo (MP-3, MP-2)."],
+    "8": ["us-door.ss", "Hold up-left: Max walks through the white door; the game screen fades to black and back, the HUD stays steady at full brightness on the second screen (MP-3)."],
+    "9": ["us-title.ss", "The title menu: the logo at its own size, idle (MP-1, MP-2)."]
+   },
+   "Max Payne Advance (Europe) (En,Fr,De)": {
+    "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE ADVANCE half size above it (MP-3, MP-4)."],
+    "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE at the top left (MP-5, MP-4)."],
+    "3": ["eu-pause.ss", "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: one frame of HUD on the game screen as it ends, only for a state loaded paused)."],
+    "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE (without ADVANCE) at its own size, idle (MP-1, MP-2)."],
+    "5": ["eu-hurt-flash1.ss", "Europe, your bug report: Max is being hit, the game flashing over the health figure: the figure and its flash on the second screen, nothing of the HUD left on the game screen; let it play on to the next hits (MP-3, MP-6)."]
    }
   },
   "nightmare-before-xmas": {
@@ -2129,11 +2172,24 @@
     "1": ["jp-menu.ss", "WWT-4: Japan, the main menu: as the USA's slot 1."]
    }
   },
+  "slime-morimori-dragon-quest": {
+   "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)": {
+    "1": ["field.ss", "SLM-2, SLM-3: Nokke Forest, walking (the English translation; the plain Japanese ROM loads it too). Other screen: the pause menu's centre page (ノッケの森, 0G, 1/12 and 0/100, four hearts), then after five seconds the map (the room's counts, the floor with Rocket's marker and the way-in arrow), turning every five seconds; black along the bottom where the L / START / R bar would be, and no SELECT ぜんたい under the map's counts. Walk about: the game screen untouched; Rocket's marker follows a second or so behind."],
+    "2": ["paused-main.ss", "SLM-5: the pause menu open on its centre page: the other screen shows the map alone (no turning to the centre page). Press R in the game (its map): within about a second the other screen shows the centre page alone. START to close: both pages turning again."],
+    "3": ["paused-map.ss", "SLM-5: the pause menu open on its map: the other screen shows the centre page alone. Press L: the map alone."],
+    "4": ["paused-letters.ss", "SLM-5: the pause menu open on its letters page: the other screen turns between the centre page and the map, as when walking."],
+    "5": ["paused-whole-map.ss", "SLM-5: the map showing the whole area (after SELECT): the other screen shows the centre page alone."],
+    "6": ["owner-other-room.ss", "SLM-6, SLM-10: your room. With the contextual toggle on and Auto-rotate off, press HOME + A for the map, then walk UP through the door and back DOWN: the map stays up the whole time (the last room's until the new room's is taken), never the centre page. START, then START again: the map comes back after the pause. Toggle off: the pages turn every five seconds and stay through the door."],
+    "7": ["opening-talk.ss", "SLM-4: a talk in Boingburg as play starts (before the pause menu): the logo at half strength. After slot 1 (pages up), load this: the pages stay and keep turning."],
+    "8": ["tutorial.ss", "SLM-4: the stretch tutorial (before the pause menu): the logo. Wrong: any page."],
+    "9": ["title.ss", "SLM-1, SLM-7: the title: the logo (スライムもりもり over the DRAGON QUEST emblem, the subtitle, the ®; no PUSH START BUTTON). After slot 1, load this: the logo, the pages gone."]
+   }
+  },
   "street-fighter-alpha-3": {
    "Street Fighter Alpha 3 (USA)": {
     "1": ["us-title.ss", "The title: STREET FIGHTER ALPHA 3 on the other screen, at half strength on dark grey, its board white and LPHA's letters yellow in their black boxes; no (R), PRESS START or copyright lines (SFA-1, SFA-2)"],
-    "2": ["us-locator.ss", "Arcade's opponent map: the logo, idle. Wait: the VS screen (Ryu against Dan), still the logo; then the fight: the HUD on the other screen with the VS card (both portraits, VERSUS and the VS emblem) between its blocks, the stage clear (SFA-3, SFA-6)"],
-    "3": ["us-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between them (no VS card in a state loaded mid-fight); 2 HIT stays on the game screen (SFA-3, SFA-4)"],
+    "2": ["us-locator.ss", "Arcade's opponent map: the logo, idle. Wait: the VS screen (Ryu against Dan), still the logo; then the fight: the HUD on the other screen over the whole VS screen (both portraits, the plain orange bar without VERSUS's letters, the VS emblem), the stage clear (SFA-3, SFA-6)"],
+    "3": ["us-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between them (no VS screen in a state loaded mid-fight); 2 HIT stays on the game screen (SFA-3, SFA-4)"],
     "4": ["us-fight-start.ss", "Round 1 starting: ROUND, the dare line and FIGHT on the game screen, the HUD already on the other screen (SFA-3, SFA-4)"],
     "5": ["us-ko.ss", "A knockout: KNOCKOUT and the bonus tally (VITAL, TIME VITAL, SCORE) on the game screen, Dan's emptied bar on the other screen (SFA-3, SFA-4)"],
     "6": ["us-fight.ss", "Same fight: press START when Ryu is standing still: the pause box on the game screen, the HUD as it was on the other screen; START again: the fight goes on (SFA-5)"],
@@ -2143,16 +2199,52 @@
    },
    "Street Fighter Alpha 3 (Europe)": {
     "1": ["eu-title.ss", "The title (after Ubi Soft's logo): the same logo as the USA's, idle (SFA-1, SFA-7)"],
-    "2": ["eu-locator.ss", "The opponent map, then the VS screen (Ryu against Gen): the logo; then the fight with the HUD and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "2": ["eu-locator.ss", "The opponent map, then the VS screen (Ryu against Gen): the logo; then the fight with the HUD over the VS screen on the other screen (SFA-3, SFA-6, SFA-7)"],
     "3": ["eu-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between (SFA-3, SFA-7)"],
     "4": ["eu-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"],
     "5": ["eu-report-sprites.ss", "Your bug report's moment (Ryu against Sakura): fight a while, crouching and sweeping near the bottom: nothing of the fighters (shadows, dust, sparks, limbs) ever on the other screen, only the HUD (SFA-3)"]
    },
    "Street Fighter Zero 3 Upper (Japan)": {
     "1": ["jp-title.ss", "The title: STREET FIGHTER ZERO 3 on the other screen, idle, ERO's letters yellow in their black boxes (SFA-1, SFA-7)"],
-    "2": ["jp-locator.ss", "The opponent map, then the VS screen (Ryu against Nash): the logo; then the fight with the HUD (Z-ISM gauges) and the VS card on the other screen (SFA-3, SFA-6, SFA-7)"],
+    "2": ["jp-locator.ss", "The opponent map, then the VS screen (Ryu against Nash): the logo; then the fight with the HUD (Z-ISM gauges) over the VS screen on the other screen (SFA-3, SFA-6, SFA-7)"],
     "3": ["jp-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between. START when Ryu is standing still: the pause box on the game screen, the HUD kept on the other (SFA-3, SFA-5, SFA-7)"],
     "4": ["jp-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
+   }
+  },
+  "duel-masters-sempai-legends": {
+   "Duel Masters - Sempai Legends (USA)": {
+    "1": ["us-decklist.ss", "Deck Management on Gigagiele: its Card Detail page, without B Exit (DMSL-1). Press DOWN: Gigaberos, its long text's first part, no Scroll Text prompt or arrow; RIGHT: the trunk's card."],
+    "2": ["us-decklist-message.ss", "Deck Management with \"You must have 40 cards\" over the list, loaded straight in: the logo (nothing before it to keep: DMSL-2). Press A to close it: the card under the cursor comes."],
+    "3": ["us-present-card.ss", "A present's card page in the story (Candy Drop): the logo (DMSL-3)."],
+    "4": ["us-map-objective.ss", "Map & Objective open in the game, loaded straight in: the logo (nothing before it to keep). B: back in the village, the map comes (DMSL-8)."],
+    "5": ["us-village.ss", "The village on the birthday morning: Map & Objective, no B Exit, the marker steady (DMSL-8). START: the map stays; walk into a house: the map stays (taken again indoors)."],
+    "6": ["us-title.ss", "The title menu: the logo, idle (DMSL-3, DMSL-4)."],
+    "7": ["us-duel-mana.ss", "A duel's mana phase on Gigaberos: its Card Detail (DMSL-7). LEFT: Swamp Worm. A, then A: \"Press R to end your turn.\", it stays (DMSL-2); R: the opponent's turn, the logo from its banner on (DMSL-3); your next turn: Wandering Braineater."],
+    "8": ["us-duel-question.ss", "Your bug report's moment, a challenger's Duel / Run: the logo; A: the coin flip, still the logo (DMSL-3); flip and start: the first card under your cursor comes."],
+    "9": ["us-duel2-mana.ss", "The next duel's mana phase on Death Smoke: its Card Detail (DMSL-7). START, Surrender, Yes: back in the village, the logo (DMSL-3)."]
+   },
+   "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-decklist.ss", "Europe (English), Deck Management on Bone Assassin, the Ripper: its Card Detail page (DMSL-1, DMSL-6)."],
+    "2": ["eu-language.ss", "Europe's language choice before the title: the logo (DMSL-3, DMSL-6)."],
+    "3": ["eu-village.ss", "Europe (English), the village: Map & Objective (DMSL-8, DMSL-6)."]
+   }
+  },
+  "sonic-advance-3": {
+   "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-play.ss", "Route 99, act 1: the rings, time and lives over the logo on the second screen, and gone from the game screen at once: load it a few times (expect: at most a blink, a single frame, of them on the game screen as it loads; never both screens showing them) (SA3-3; v1.9.1's fix)."],
+    "2": ["us-hub.ss", "Route 99's hub: the logo with the key count, lives and ZONE 1: ROUTE 99 on the second screen, none of it on the game screen, loading it again included (SA3-4)."],
+    "3": ["us-goal-card.ss", "Act 1's goal just touched: the act's card on the second screen, the results on the game screen, then the hub with the logo (SA3-7, SA3-4)."]
+   }
+  },
+  "muppet-pinball-mayhem": {
+   "Muppet Pinball Mayhem (USA)": {
+    "1": ["us-kermit-play.ss", "Kermit's table, the ball in play: the two screens one tall table; play a few minutes, up and down the table: never a block or strip with the wrong pieces (MPM-2; v1.9.1's fix)."],
+    "2": ["us-piggy-table.ss", "Miss Piggy's table: the same (MPM-2). Hold A a second to launch the ball."],
+    "3": ["us-gonzo-table.ss", "Gonzo's table: the same (MPM-2)."],
+    "4": ["us-animal-play.ss", "Animal's table: the same, through the ball saved and the run back up to the top (MPM-2)."]
+   },
+   "Muppet Pinball Mayhem (Europe)": {
+    "1": ["eu-kermit-play.ss", "Europe, Kermit's table in play: the same (MPM-2)."]
    }
   }
  }

@@ -56,6 +56,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #endif
 #ifdef __3DS__
 #include "host.h"
+#include <3ds/synchronization.h>
 #endif
 
 /* Times the game thread was taken off its core (involuntary context
@@ -135,6 +136,50 @@ static struct {
 	double queued; /* trace_ms() when the frame was asked for */
 } ahead = { .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER };
 static bool aheadInFlight; /* the worker is emulating the next frame */
+
+/* The hand-off between the loop and the worker (called with ahead.lock held). On the 3DS it is two events: libctru's condition
+ * variable loses wake-ups between two threads that pass a frame back and forth every few ms (Azahar: a ping-pong over one stops
+ * after one or two rounds, events do 300 in 0.3 s), and the worker stopped waking after four frames. */
+#ifdef __3DS__
+static LightEvent aheadGo, aheadDone;
+static void ahead_events_init(void) {
+	LightEvent_Init(&aheadGo, RESET_ONESHOT);
+	LightEvent_Init(&aheadDone, RESET_STICKY);
+}
+#endif
+static void ahead_wait_go(void) {
+#ifdef __3DS__
+	pthread_mutex_unlock(&ahead.lock);
+	LightEvent_Wait(&aheadGo);
+	pthread_mutex_lock(&ahead.lock);
+#else
+	pthread_cond_wait(&ahead.cond, &ahead.lock);
+#endif
+}
+static void ahead_wait_done(void) {
+#ifdef __3DS__
+	pthread_mutex_unlock(&ahead.lock);
+	LightEvent_Wait(&aheadDone);
+	pthread_mutex_lock(&ahead.lock);
+#else
+	pthread_cond_wait(&ahead.cond, &ahead.lock);
+#endif
+}
+static void ahead_wake_go(void) {
+#ifdef __3DS__
+	LightEvent_Clear(&aheadDone);
+	LightEvent_Signal(&aheadGo);
+#else
+	pthread_cond_broadcast(&ahead.cond);
+#endif
+}
+static void ahead_wake_done(void) {
+#ifdef __3DS__
+	LightEvent_Signal(&aheadDone);
+#else
+	pthread_cond_broadcast(&ahead.cond);
+#endif
+}
 static bool aheadReady;    /* it has: that frame is emulated but not yet used */
 static uint32_t aheadFb[GBA_W * GBA_H]; /* the frame on screen, while the worker writes the next */
 
@@ -256,10 +301,13 @@ static void* ahead_worker(void* arg) {
 #else
 	int nice = 0;
 #endif
+#ifdef __3DS__
+	host_thread_raise("frame buffer", 3); /* (above the render worker it starved behind on core 2: 186 ms a frame in Azahar) */
+#endif
 	fprintf(stderr, "frame buffer: emulation thread started%s\n", nice ? " (priority raised)" : "");
 	pthread_mutex_lock(&ahead.lock);
 	for (;;) {
-		while (!ahead.busy && !ahead.quit) pthread_cond_wait(&ahead.cond, &ahead.lock);
+		while (!ahead.busy && !ahead.quit) ahead_wait_go();
 		if (ahead.quit) break;
 		uint32_t keys = ahead.keys;
 		double queued = ahead.queued;
@@ -270,7 +318,7 @@ static void* ahead_worker(void* arg) {
 		TRACE_ADD("emu.ahead_run", trace_ms() - t0);
 		pthread_mutex_lock(&ahead.lock);
 		ahead.busy = false;
-		pthread_cond_broadcast(&ahead.cond);
+		ahead_wake_done();
 	}
 	pthread_mutex_unlock(&ahead.lock);
 	return NULL;
@@ -282,6 +330,7 @@ static bool ahead_start(uint32_t keys) {
 	if (!ahead.started) {
 		ahead.quit = false;
 #ifdef __3DS__
+		ahead_events_init();
 		host_next_thread_core(host_ahead_core()); /* (the New 3DS's third core) */
 		host_next_thread_name("sec.frame buffer");
 #endif
@@ -292,7 +341,7 @@ static bool ahead_start(uint32_t keys) {
 		ahead.keys = keys;
 		ahead.queued = trace_ms();
 		ahead.busy = true;
-		pthread_cond_broadcast(&ahead.cond);
+		ahead_wake_go();
 	}
 	pthread_mutex_unlock(&ahead.lock);
 	return ok;
@@ -303,7 +352,7 @@ static void ahead_sync(void) {
 	if (!aheadInFlight) return;
 	double tW = trace_ms();
 	pthread_mutex_lock(&ahead.lock);
-	while (ahead.busy) pthread_cond_wait(&ahead.cond, &ahead.lock);
+	while (ahead.busy) ahead_wait_done();
 	pthread_mutex_unlock(&ahead.lock);
 	TRACE_ADD("emu.ahead_wait", trace_ms() - tW); /* the loop waiting for the frame emulated ahead */
 	aheadInFlight = false;
@@ -316,7 +365,7 @@ static void ahead_stop(void) {
 	pthread_mutex_lock(&ahead.lock);
 	bool started = ahead.started;
 	ahead.quit = true;
-	pthread_cond_broadcast(&ahead.cond);
+	ahead_wake_go();
 	pthread_mutex_unlock(&ahead.lock);
 	if (started) pthread_join(ahead.thread, NULL);
 	ahead.started = false;
@@ -5160,7 +5209,7 @@ static void* keeper_worker(void* arg) {
 			}
 			/* (a frame the frame buffer's worker is running comes first) */
 			pthread_mutex_lock(&ahead.lock);
-			while (ahead.busy) pthread_cond_wait(&ahead.cond, &ahead.lock);
+			while (ahead.busy) ahead_wait_done();
 			pthread_mutex_unlock(&ahead.lock);
 			run_frame(keys);
 			keeper_audio();
@@ -5587,6 +5636,14 @@ static void game_under(void* arg) {
 	draw_game();
 	if (menuOpen) draw_menu();
 }
+
+/* the second screen's scale for a picture made at 2x (the HUD's): Pixel Perfect in whole GBA pixels, as a
+ * GBA-sized picture on that screen is */
+static const char* map_scale_2x(void) {
+	const char* m = config_map_scale(cfg); /* (Same as game screen resolved: issue #112) */
+	return strcmp(m, "integer") ? m : "integer-2x";
+}
+
 static void draw_game(void) {
 	bool dim = false;
 	int shown = second_shown(&dim); /* (second.c: which picture the second screen shows) */
@@ -5641,14 +5698,14 @@ static void draw_game(void) {
 		} else if (shown == SHOWN_HUD) {
 			/* the HUD picture is at 2x: a grid cell per GBA pixel */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			if (hud.hooks.layers) hud_layers_draw(s, config_map_scale(cfg), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
-			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, config_map_scale(cfg), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			if (hud.hooks.layers) hud_layers_draw(s, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, config_map_scale(cfg), SHADER_ON | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoCanvas2x) {
 			/* hud.logoScale: the logo made at 2x like the HUD picture, a grid cell per GBA pixel */
-			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, config_map_scale(cfg), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
+			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 			/* a scraped logo at full resolution (GEN-11): its picture made at
 			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
@@ -8851,8 +8908,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		web_sleep(wait > 0 ? (unsigned) (wait * 1000) : 0);
 		logo_step(); /* (a logo a frame: the game's own, started without the game list) */
 #else
-		/* the core's spare-time work, while a millisecond is left */
-		if (!ff && !rewinding) {
+		/* the core's spare-time work, while a millisecond is left (it's for between frames: not while the frame
+		 * buffer's worker runs one on the same core, whose recompiler it would write to from this thread) */
+		if (!ff && !rewinding && !aheadInFlight) {
 			while (wait > 0.001 && emu_idle_step(&emu)) wait = next - SDL_GetPerformanceCounter() / freq;
 		}
 		if (wait > 0) {

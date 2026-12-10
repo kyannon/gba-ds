@@ -167,7 +167,8 @@ instead, at 60 frames a second and drawing every frame: for a case that
 might depend on something timed in real seconds (the quick bar closes
 itself after 5 s). Each case gets a
 fresh state folder, so it also tests the first-run path (logo extraction).
-It runs the app with `--overlays=off`, so goldens are the games' pictures
+It runs the app with `--audio_auto=0` (else a busy machine's "Sound delay raised"
+notice gets into pictures) and `--overlays=off`, so goldens are the games' pictures
 without GBA DS's bezel (a case can turn it on in its `config`).
 
 A **logo** case (`"kind": "logo"`) extracts one release's logo the way the

@@ -10,7 +10,7 @@ What the release zip and the APK are made of, with each part's license and where
 
 | Part | Version | License | Source |
 |---|---|---|---|
-| **libmgba**, the Game Boy Advance emulator (statically linked, built from the pinned commit in `scripts/mgba-options.sh` with ten patches applied, `third_party/mgba-patches`: eight for speed, a CPU speed setting and a save state fix) | master, commit `143adf5` (October 2026) | [MPL-2.0](https://www.mozilla.org/MPL/2.0/) | [mgba-emu/mgba](https://github.com/mgba-emu/mgba) |
+| **libmgba**, the Game Boy Advance emulator (statically linked, built from the pinned commit in `scripts/mgba-options.sh` with eleven patches applied, `third_party/mgba-patches`: eight for speed, a CPU speed setting, a save state fix and a rewind fix) | master, commit `143adf5` (October 2026) | [MPL-2.0](https://www.mozilla.org/MPL/2.0/) | [mgba-emu/mgba](https://github.com/mgba-emu/mgba) |
 | zlib, the LZMA SDK and inih, bundled with mGBA | as in that commit | zlib license; public domain; BSD-3-Clause | inside mGBA's `src/third-party` |
 | **SDL2**, windows, input and sound (built from source for each build) | `release-2.30.x` branch | [zlib license](https://www.libsdl.org/license.php) | [libsdl-org/SDL](https://github.com/libsdl-org/SDL) |
 
