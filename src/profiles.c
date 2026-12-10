@@ -17694,6 +17694,7 @@ static const MapProfile profiles[] = {
 				 * shape bit is shape * 4 + size): in some rooms the scene's things on the floor are
 				 * priority 0 in the same rows (the owner's report, Dec 9, 2026: MP-3, MP-6) */
 				{ 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 }, /* the health figure, 16x32 */
+				{ 8, 120, 8, 136, 0, 1023, 0, 0, 0, 1u << 8 }, /* its hurt flash, 8x16 at 8,120 and 8,136 (the owner's report, Dec 10) */
 				{ 18, 130, 18, 130, 0, 1023, 0, 0, 0, 1u << 9 }, /* the hourglass, 8x32 */
 				{ 26, 131, 26, 131, 0, 1023, 0, 0, 0, 1u << 8 }, /* the painkillers' bottle, 8x16 */
 				{ 36, 139, 36, 139, 0, 1023, 0, 0, 0, 1u << 0 }, /* their count, 8x8 */
