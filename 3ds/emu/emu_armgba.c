@@ -2686,6 +2686,7 @@ static void split_line(void* context, struct RenderLine* l) {
 		/* the game moves its map and menus between layers (between frames
 		 * and, as a panel slides, between lines): picked for each line */
 		unsigned m = bgs_below(io, split.prioBelow) & ~split.keepBgs;
+		if (split.baseMask) m &= split.baseMask;
 		if (m != split.bgMask) {
 			split.bgMask = m;
 			split.gameHide = m;
