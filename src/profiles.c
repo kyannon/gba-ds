@@ -18337,6 +18337,75 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
 	{
+		/* Max Payne (USA; Europe, Max Payne Advance: the BMEP variant, its logo after the language
+		 * screen). The logo, and in play the HUD on the second screen twice as big, along its bottom,
+		 * with the logo half as big at the top (docs/games/max-payne.md). The HUD is all sprites, priority
+		 * 0, whose tiles change with what's shown (the wheel, New York Minute): known by where they are.
+		 *   bottom band  the health figure (16x32 at 2,120), the bullet-time hourglass (18,130), the
+		 *                painkillers and their count, the ammo (rows 126-141, right-aligned at 237) and the
+		 *                weapon's name (rows 142-157)
+		 *   top right    New York Minute's timer, 8x16 pieces at 195-234, rows 0-15
+		 *   stays        message boxes (priority 0, from row 10 at the top left), L's weapon wheel (from row
+		 *                14), the world (priority 1 and below)
+		 */
+		.codes = { "BMEE" },
+		.title = "Max Payne",
+		/* the title menu's MAX PAYNE, alone on BG0 (A at power-on's comic skips to it), up to column 107 (maxX 108, past it):
+		 * Europe's ADVANCE after it left out; its clear pixels black, not the title's magenta backdrop
+		 * (rev 1: MP-1) */
+		.logo = { .steps = { { 0, 1100 }, { K_A, 4 }, { 0, 150 } }, .layer = 0, .maxY = 40, .maxX = 108,
+		          .clearBlack = true, .rev = 1 },
+		.logoOnly = true,
+		.hud = {
+			/* mode 0 with sprites on, and the health figure (16x32, priority 0, at the bottom left):
+			 * the game draws it only in play (MP-2) */
+			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 },
+			.onLost = 4,
+			/* START's pause box, OAM 0 a 32x16 sprite at 0,68 (the health figure there in play, 16x32 at
+			 * 2,120): the HUD kept on, its last picture held (MP-3); the game hides the HUD meanwhile */
+			.stay = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
+			.freezeOr = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
+			/* a doorway's fade: the game steps its palettes down and back (the HUD's white, OBJ palette 0
+			 * entry 15, 0x7BDE in play, below it only then): the last picture held (MP-3) */
+			.freeze = { { 0x0500021E, 0x7FFF, 0x0000, 2, true, 0x7BDD, true } },
+			.bgMask = 0,
+			.objs = {
+				/* each of the HUD's pieces by the exact place of its top-left corner and its shape (the
+				 * shape bit is shape * 4 + size): in some rooms the scene's things on the floor are
+				 * priority 0 in the same rows (the owner's report, Dec 9, 2026: MP-3, MP-6) */
+				{ 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 }, /* the health figure, 16x32 */
+				{ 8, 120, 8, 136, 0, 1023, 0, 0, 0, 1u << 8 }, /* its hurt flash, 8x16 at 8,120 and 8,136 (the owner's report, Dec 10) */
+				{ 18, 130, 18, 130, 0, 1023, 0, 0, 0, 1u << 9 }, /* the hourglass, 8x32 */
+				{ 26, 131, 26, 131, 0, 1023, 0, 0, 0, 1u << 8 }, /* the painkillers' bottle, 8x16 */
+				{ 36, 139, 36, 139, 0, 1023, 0, 0, 0, 1u << 0 }, /* their count, 8x8 */
+				{ 142, 142, 142, 142, 0, 1023, 0, 0, 0, 1u << 6 }, /* the weapon's name, 32x16 x3 */
+				{ 174, 142, 174, 142, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 206, 142, 206, 142, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 158, 126, 158, 126, 0, 1023, 0, 0, 0, 1u << 6 }, /* the ammo, 32x16 x2 and 16x16 */
+				{ 190, 126, 190, 126, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 222, 126, 222, 126, 0, 1023, 0, 0, 0, 1u << 1 },
+				/* New York Minute's timer: 8x16 pieces from 195 to 227, rows 0-3 */
+				{ 195, 0, 227, 3, 0, 1023, 0, 0, 0, 1u << 8 },
+			},
+			.moves = {
+				/* the left group (health, hourglass, painkillers) twice as big, its left edge where the
+				 * game has it, its bottom on the right group's (MP-3) */
+				{ 0, 104, 119, 159, 'L', 4, 'B', 157, .scale = 2 },
+				/* the ammo and the weapon's name twice as big, right-aligned where the game has them (MP-3) */
+				{ 120, 104, 239, 159, 'R', 237, 'B', 157, .scale = 2 },
+				/* New York Minute's timer twice as big, at the top right (MP-5) */
+				{ 120, 0, 239, 20, 'R', 237, 'T', 0, .scale = 2 },
+			},
+			.logoBelow = true,
+			/* the logo at its own size at the top left, 4 pixels in from the left and the top as the HUD's
+			 * left group is (rows 4-20; New York Minute's timer is at the right, from column 158) (MP-4) */
+			.logoTop = 4,
+			.logoAbove = 21,
+			.logoLeft = 4,
+		},
+	},
+	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
 		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
 		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
@@ -19264,6 +19333,13 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Max Payne Advance (Europe): its language screen first (A: English), then A skips the comic to the
+ * title menu, its MAX PAYNE ADVANCE alone on BG0 (MP-1) */
+static void mp_eur(MapProfile* p) {
+	const MacroStep steps[] = { { 0, 700 }, { K_A, 4 }, { 0, 600 }, { K_A, 4 }, { 0, 300 } };
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
+
 /* Mario Golf: GBA Tour: its own title's lettering */
 static void mga_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskMGAJ;
@@ -19453,6 +19529,7 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	{ "BMEP", "BMEE", 0, mp_eur },
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */
 	{ "BMGF", "BMGE", 0, NULL },
