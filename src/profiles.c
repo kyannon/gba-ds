@@ -15640,6 +15640,55 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Cartoon Network Speedway (docs/games/cartoon-network-speedway.md),
+		 * Mario Kart's second screen. A race is display mode 1 (DISPCNT
+		 * 0x1741) with the HUD on BG0 (BG0CNT 0x0700); above the road (row 57) the
+		 * game switches to mode 0 for the sky and scenery (BG1-BG3). The
+		 * menus and RESULTS are mode 0. The racers' dots on the course map
+		 * are the only priority-0 sprites (8x8; their tiles and palette
+		 * change from course to course). The pause menu and the finish's "You have placed" are drawn on BG0,
+		 * in the middle of the screen, over the HUD. */
+		.codes = { "ANRE" },
+		.title = "Cartoon Network Speedway",
+		.logoOnly = true,
+		/* the main menu's logo, its sprites alone in rows 0-49 (the icons start
+		 * at row 56): START at the title, then twice its size (CNS-1) */
+		.logo = { .wait = 700, .pressStart = true, .wait2 = 120, .layers = 0x10, .maxY = 50, .maxX = 100, .zoom = 2, .rev = 1 },
+		.hud = {
+			/* racing, from the first frame of the race's fade-in: the game
+			 * draws the HUD then, so it mustn't show on the game screen (CNS-2) */
+			.on = { { 0x04000000, 0xFFFF, 0x1741, 2 }, { 0x04000008, 0xFFFF, 0x0700, 2 } },
+			.bgMask = 1,
+			.objs = { { 180, 108, 239, 159, 0, 1023, 0, 0, 0, 1u << 0 } },
+			/* the course map (185-230 x 116-156 on the twelve courses),
+			 * measured as the race starts and twice as big right of the
+			 * portrait (CNS-4) */
+			.map = { 181, 108, 239, 159 },
+			/* the sky and scenery (BG3, BG1, Playground's clouds on BG2)
+			 * above the ground's flat band at rows 54-56 and the road from
+			 * 57: 54 rows, about 3x (the owner's choice, Dec 8) */
+			.backdrop = 0xE,
+			.backdropRows = 54,
+			/* taken once the fade-in is done, not dark (CNS-4); the HUD fades in with it,
+			 * the second screen black till then (CNS-2) */
+			.backdropWhen = { { 0x04000054, 0x1F, 0, 2 } },
+			.backdropHud = true,
+			.black = true,
+			/* onto the game screen, 8 pixels in as the game draws its HUD: the
+			 * item box top right, the place (or OFF ROAD) top left, and the
+			 * portrait with the sidekick's box over its corner (rows 16-87),
+			 * 72 rows down whatever is lit so the box's bottom is on the edge
+			 * and the portrait never moves.
+			 * The middle back where it is: the pause menu, "You have placed",
+			 * an attack's smoke, FAILED TO QUALIFY and its tries (CNS-3, CNS-6) */
+			.moves = { { 198, 24, 234, 58, 'R', 231, 'T', 8, true }, { 6, 100, 44, 122, 'L', 8, 'T', 8, true },
+			           { 6, 16, 71, 87, 0, 0, 'F', 72, true }, { 72, 24, 179, 159, 0, 0, 0, 0, true } },
+			/* the registers hold every frame of a race (a whole one logged):
+			 * the logo is back as the game leaves it, not 20 frames on */
+			.goneAfter = 4,
+		},
+	},
+	{
 		/* Crash Nitro Kart (docs/games/crash-nitro-kart.md), Mario Kart's
 		 * second screen. Driving (races, Time Trial, the Adventure hub),
 		 * the end-of-race menus and the pause all use display mode 1 with
