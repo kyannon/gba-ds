@@ -61,7 +61,7 @@ rules must not change what it does. BananaOS also runs on the RG DS.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as
   haptic (`ui.c`, issue #83).
 - Known issue: unsupported games play without Banana's own second screen.
-- *Tested:* every build, by the owner (v1.9 on the wiki). A player, issue #61 (Nov 19).
+- *Tested:* every build, by the owner (v1.9.1 on the wiki). A player, issue #61 (Nov 19).
 
 ### HW-5: Anbernic RG DS Plus on Android (GammaOS)
 
