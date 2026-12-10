@@ -141,6 +141,7 @@ ROUNDS = {
 		("2026-12-09", "side build 1 (8bff27a)", 1),  # duels showed the logo; the coin flip read as the list (51361374)
 		("2026-12-09", "side build 2 (82a63a65)", 1),  # the opponent's turn should be the logo (f972d29c)
 		("2026-12-10", "side build 3 (12327487)", 0),  # "all tests pass on device for this build"
+		("2026-12-10", "side build 4 (46daa927)", 0),  # Map & Objective: "all tests pass on device for this build"
 	],
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game

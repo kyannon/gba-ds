@@ -3439,7 +3439,7 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* ---------------------------------------------------- Duel Masters: Sempai Legends
  *
- * The second screen (DMS-1 to DMS-3, DMS-7, DMS-8): the game's own Card
+ * The second screen (DMSL-1 to DMSL-3, DMSL-7, DMSL-8): the game's own Card
  * Detail page for the card under the cursor in Deck Management's card list
  * and on a duel's board (told by the duel byte), and Map & Objective in
  * the overworld (dms_map); Card Detail opened on the
@@ -3474,12 +3474,12 @@ static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8, 0x03000D59, 0x03001838
 static const Probe dmsList[5] = { { 2, 2, 0x000000 }, { 120, 4, 0x000000 }, { 236, 4, 0x000000 }, { 2, 155, 0x000000 }, { 236, 157, 0x000000 } };
 static int dms_screen(Emu* e, const DmsRelease* r) {
 	uint8_t sc = emu_read8(e, r->screen), mo = emu_read8(e, r->mode);
-	/* a duel (DMS-7): the board in its phases (screens 3, 4, 5, whatever
+	/* a duel (DMSL-7): the board in its phases (screens 3, 4, 5, whatever
 	 * the mode); anything else there (the START menu, the surrender
 	 * question, the arena view, Card Detail, the fades) keeps the last
-	 * card (DMS-2), Card Detail being told by its page */
+	 * card (DMSL-2), Card Detail being told by its page */
 	if (emu_read8(e, r->field) == 0) {
-		/* the opponent's turn: elsewhere, the logo (DMS-3) */
+		/* the opponent's turn: elsewhere, the logo (DMSL-3) */
 		if (emu_read8(e, r->turn) != 0) return DMS_NONE;
 		if (sc == 3 || sc == 4 || sc == 5) return DMS_DUEL;
 		if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DMS_DETAIL;
@@ -3488,7 +3488,7 @@ static int dms_screen(Emu* e, const DmsRelease* r) {
 	/* (the coin flip before a duel is screen 1 or 4 with mode 5 too: the
 	 * list's bands and DMS_V_LIVE's fade check tell it apart) */
 	if (sc == 1 && mo == 5) return DMS_LIST;
-	/* the overworld (DMS-8): free to walk, or the START menu open; a
+	/* the overworld (DMSL-8): free to walk, or the START menu open; a
 	 * conversation, or Map & Objective open in the game: the last picture */
 	if (sc == 0 && mo == 4) return DMS_WALK;
 	if (sc == 12 && mo == 5) return DMS_MENU;
@@ -3510,7 +3510,7 @@ static bool dms_dark(Emu* e) {
 static uint32_t dms_virt(Emu* e, uint32_t addr, const DmsRelease* r) {
 	int sc = dms_screen(e, r);
 	/* the list with its bands (not a fade); Card Detail open in the game
-	 * isn't taken again (DMS-2) */
+	 * isn't taken again (DMSL-2) */
 	if (addr == DMS_V_LIVE) {
 		if (dms_dark(e)) return 0;
 		if (sc == DMS_DUEL || sc == DMS_WALK || sc == DMS_MENU) return 1;
@@ -3563,7 +3563,7 @@ static bool dms_detail(Emu* s, const DmsRelease* r) {
 	for (int i = 0; i < GBA_W * 140; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
 	return lit >= 20000;
 }
-/* Map & Objective (DMS-8): START (from the overworld), the menu's cursor up
+/* Map & Objective (DMSL-8): START (from the overworld), the menu's cursor up
  * to its first item, A; taken once the page has been up a while */
 static const char* dms_map(Emu* s, uint32_t* out, int w, int h, const DmsRelease* r, int from) {
 	aw_run(s, 0, 12);
@@ -3627,7 +3627,7 @@ static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		aw_run(s, 0, 16);
 	}
 	/* SELECT did nothing (a message over the list, no card under the
-	 * cursor in a duel): nothing new (DMS-2) */
+	 * cursor in a duel): nothing new (DMSL-2) */
 	if (dms_screen(s, r) == from) return "no Card Detail";
 	int still = 0;
 	bool up = false;
@@ -16906,7 +16906,7 @@ static const MapProfile profiles[] = {
 	},
 	{
 		/* Duel Masters: Sempai Legends (USA): the Card Detail of the card
-		 * under the cursor in Deck Management, see dms_compose (DMS-1 to DMS-3) */
+		 * under the cursor in Deck Management, see dms_compose (DMSL-1 to DMSL-3) */
 		.codes = { "AA9E" },
 		.title = "Duel Masters: Sempai Legends",
 		.compose = dms_compose_us,
@@ -16915,18 +16915,18 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		.live = { { DMS_V_LIVE, 0xFF, 1, 4 } },
 		/* out of the card list and Card Detail: the logo, the card
-		 * forgotten (DMS-3) */
+		 * forgotten (DMSL-3) */
 		.menu = { { DMS_V_IDLE, 0xFF, 1, 4 } },
 		.room = { { DMS_V_ROOM, 0, 0, 4 } },
 		/* the title's dragon (BG1), DUEL MASTERS lettering (BG2) and SEMPAI
-		 * LEGENDS line (sprites of palette 3), above PRESS START (DMS-4);
+		 * LEGENDS line (sprites of palette 3), above PRESS START (DMSL-4);
 		 * the ring of sparkles and a glint are sprites of palettes 0 and 1 */
 		.logo = { .wait = 2700, .layers = 0x16, .maxY = 118,
 			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x0003, 0, 0 } } },
 	},
 	{
 		/* Duel Masters: Sempai Legends (Europe): as the USA, with its own
-		 * addresses; English is picked before the title (DMS-6) */
+		 * addresses; English is picked before the title (DMSL-6) */
 		.codes = { "AA9P" },
 		.title = "Duel Masters: Sempai Legends",
 		.compose = dms_compose_eu,
