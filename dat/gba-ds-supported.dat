@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 469 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 468 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -298,12 +298,6 @@ game (
 	region "USA"
 	serial "ACBE"
 	rom ( name "Car Battler Joe (USA).gba" size 8388608 crc EA0A1B94 md5 37A569F4B2EE0818F89117A5CC958E83 sha1 5C9982A230EBF6C93B1706A242D2149FC052A37C serial "ACBE" )
-)
-game (
-	name "Cartoon Network Speedway (USA)"
-	region "USA"
-	serial "ANRE"
-	rom ( name "Cartoon Network Speedway (USA).gba" size 4194304 crc 066A2705 md5 B3F65540EEA88983C63E454B34D3028E sha1 26AFA157C527DCAA5A4FA0ECCC772426156320D8 serial "ANRE" )
 )
 game (
 	name "Castlevania (Europe)"
