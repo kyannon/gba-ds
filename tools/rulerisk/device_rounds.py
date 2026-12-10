@@ -140,8 +140,20 @@ ROUNDS = {
 	"zelda-the-minish-cap": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
 	],
+	"duel-masters-sempai-legends": [
+		("2026-12-09", "side build 1 (8bff27a)", 1),  # duels showed the logo; the coin flip read as the list (51361374)
+		("2026-12-09", "side build 2 (82a63a65)", 1),  # the opponent's turn should be the logo (f972d29c)
+		("2026-12-10", "side build 3 (12327487)", 0),  # "all tests pass on device for this build"
+		("2026-12-10", "side build 4 (46daa927)", 0),  # Map & Objective: "all tests pass on device for this build"
+	],
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+	],
+	"max-payne": [
+		("2026-12-08", "side build 1 (e4ac277)", 4),  # the logo's purple rim, the pause's logo, a frame of HUD as it ended, the doorway fade
+		("2026-12-09", "side build 2 (bbd5b24)", 1),  # the bug report: the floor's guns and a body on the second screen
+		("2026-12-10", "side build 3 (c31342f)", 1),  # the bug report: the health figure's hurt flash left on the game screen (Europe)
+		("2026-12-10", "side build 4 (f1f48d8)", 0),  # every slot passed; played to level 3 with no faults (the owner)
 	],
 	"duel-masters-shadow-of-the-code": [
 		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)

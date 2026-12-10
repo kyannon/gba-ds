@@ -3437,6 +3437,220 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------- Duel Masters: Sempai Legends
+ *
+ * The second screen (DMSL-1 to DMSL-3, DMSL-7, DMSL-8): the game's own Card
+ * Detail page for the card under the cursor in Deck Management's card list
+ * and on a duel's board (told by the duel byte), and Map & Objective in
+ * the overworld (dsl_map); Card Detail opened on the
+ * shadow core from the live state at every capture (SELECT, the list's own
+ * "Card Detail"), taken once it has faded in and held still, with its
+ * "B Exit" prompt (a sprite) left out, and a long text's "Scroll Text"
+ * prompt and arrow.
+ *
+ * Mistic Software's engine sets BG0CNT to BG3CNT alike on every menu
+ * screen, so the game's own state tells them apart: a screen byte and a
+ * mode byte (the mode byte found in both releases by tools/romxref.py; the
+ * screen byte, reached through a pointer, by the same values in both):
+ *   list   screen 1,    mode 5      Deck Management's card list
+ *   detail screen 0x0A, mode 0x11   Card Detail (the list's, a present's);
+ *          screen 0x0C               the same for a card whose text scrolls
+ * The list is drawn on black bands at its top and bottom (DECK / TRUNK and
+ * the button line), whichever side the cursor is on. */
+#define DSL_V_LIVE 0xF0000050 /* a card may be under the cursor: taken */
+#define DSL_V_IDLE 0xF0000051 /* out of the card list and Card Detail: the logo */
+#define DSL_V_ROOM 0xF0000052 /* the card under the cursor (the list's picture) */
+enum { DSL_NONE, DSL_LIST, DSL_DETAIL, DSL_DUEL, DSL_DUEL_OTHER, DSL_WALK, DSL_MENU, DSL_KEEP };
+typedef struct {
+	uint32_t screen; /* the screen byte */
+	uint32_t mode;   /* the mode byte */
+	uint32_t field;  /* 0 from a duel board's first frame to its last, 1 elsewhere */
+	uint32_t turn;   /* in a duel: 0 your turn, 1 the opponent's (the .cht's "Your Turn") */
+	uint32_t cursor; /* the START menu's cursor: 0 on Map & Objective */
+} DslRelease;
+static const DslRelease dslUS = { 0x030035A8, 0x03002090, 0x03000D31, 0x03001810, 0x03001084 };
+static const DslRelease dslEU = { 0x030034F8, 0x030020C8, 0x03000D59, 0x03001838, 0x030010AC };
+/* the list's black bands: its header's corners and middle, the button line's ends */
+static const Probe dslList[5] = { { 2, 2, 0x000000 }, { 120, 4, 0x000000 }, { 236, 4, 0x000000 }, { 2, 155, 0x000000 }, { 236, 157, 0x000000 } };
+static int dsl_screen(Emu* e, const DslRelease* r) {
+	uint8_t sc = emu_read8(e, r->screen), mo = emu_read8(e, r->mode);
+	/* a duel (DMSL-7): the board in its phases (screens 3, 4, 5, whatever
+	 * the mode); anything else there (the START menu, the surrender
+	 * question, the arena view, Card Detail, the fades) keeps the last
+	 * card (DMSL-2), Card Detail being told by its page */
+	if (emu_read8(e, r->field) == 0) {
+		/* the opponent's turn: elsewhere, the logo (DMSL-3) */
+		if (emu_read8(e, r->turn) != 0) return DSL_NONE;
+		if (sc == 3 || sc == 4 || sc == 5) return DSL_DUEL;
+		if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DSL_DETAIL;
+		return DSL_DUEL_OTHER;
+	}
+	/* (the coin flip before a duel is screen 1 or 4 with mode 5 too: the
+	 * list's bands and DSL_V_LIVE's fade check tell it apart) */
+	if (sc == 1 && mo == 5) return DSL_LIST;
+	/* the overworld (DMSL-8): free to walk, or the START menu open; a
+	 * conversation, or Map & Objective open in the game: the last picture */
+	if (sc == 0 && mo == 4) return DSL_WALK;
+	if (sc == 12 && mo == 5) return DSL_MENU;
+	if ((sc == 2 && mo == 4) || (sc == 4 && mo == 0x21)) return DSL_KEEP;
+	/* (0x0C: a card whose text scrolls) */
+	if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DSL_DETAIL;
+	return DSL_NONE;
+}
+/* most of the picture black or nearly: a fade (every 4th row and column) */
+static bool dsl_dark(Emu* e) {
+	int lit = 0;
+	for (int y = 0; y < GBA_H; y += 4)
+		for (int x = 0; x < GBA_W; x += 4) {
+			uint32_t p = emu_fb(e)[y * GBA_W + x];
+			lit += ((p >> 16) & 0xFF) + ((p >> 8) & 0xFF) + (p & 0xFF) > 96;
+		}
+	return lit < 300; /* of 2400 */
+}
+static uint32_t dsl_virt(Emu* e, uint32_t addr, const DslRelease* r) {
+	int sc = dsl_screen(e, r);
+	/* the list with its bands (not a fade); Card Detail open in the game
+	 * isn't taken again (DMSL-2) */
+	if (addr == DSL_V_LIVE) {
+		if (dsl_dark(e)) return 0;
+		if (sc == DSL_DUEL || sc == DSL_WALK || sc == DSL_MENU) return 1;
+		return sc == DSL_LIST && som_probes(e, dslList, 5, 5, 8);
+	}
+	/* elsewhere: not the list or Card Detail, and not on their way: the
+	 * game's own fades between them pass through other values of both
+	 * bytes (the overworld's among them, for a frame), on black or on the
+	 * list's black bands */
+	if (addr == DSL_V_IDLE) {
+		static const Probe bands[3] = { { 2, 155, 0x000000 }, { 236, 157, 0x000000 }, { 120, 4, 0x000000 } };
+		if (sc != DSL_NONE) return 0;
+		/* the opponent's turn: at once, its fades and banner included */
+		if (emu_read8(e, r->field) == 0) return 1;
+		if (dsl_dark(e)) return 0;
+		/* (the coin flip reads as the list by its bytes: elsewhere too) */
+		if (emu_read8(e, r->field) != 0 && emu_read8(e, r->screen) == 1 && emu_read8(e, r->mode) == 5 && !som_probes(e, dslList, 5, 4, 8)) return 1;
+		return !som_probes(e, bands, 3, 3, 8);
+	}
+	if (addr == DSL_V_ROOM) {
+		if (sc == DSL_DUEL) {
+			/* the board's name bar: the card under the cursor (the
+			 * cursor's own frame blinks, the bar holds still) */
+			uint32_t h = 2166136261u;
+			for (int y = 132; y < 143; ++y)
+				for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			return ((uint32_t) DSL_DUEL << 28) | (h & 0x0FFFFFFF);
+		}
+		/* the overworld and its menu: one subject, refreshed on the timer */
+		if (sc == DSL_WALK || sc == DSL_MENU) return (uint32_t) DSL_WALK << 28;
+		if (sc != DSL_LIST) return (uint32_t) sc << 28;
+		/* the list's picture: the cursor's bar and the card shown beside it
+		 * (the list holds still between presses) */
+		uint32_t h = 2166136261u;
+		for (int y = 14; y < 148; y += 2)
+			for (int x = 0; x < GBA_W; x += 3) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+		return ((uint32_t) DSL_LIST << 28) | (h & 0x0FFFFFFF);
+	}
+	return 0;
+}
+static uint32_t dsl_virt_us(Emu* e, uint32_t addr) { return dsl_virt(e, addr, &dslUS); }
+static uint32_t dsl_virt_eu(Emu* e, uint32_t addr) { return dsl_virt(e, addr, &dslEU); }
+/* Card Detail up: its state, the black band of its button line, and not
+ * the black of a fade (its background and the card fill the rest) */
+static bool dsl_detail(Emu* s, const DslRelease* r) {
+	if (dsl_screen(s, r) != DSL_DETAIL) return false;
+	static const Probe band[3] = { { 60, 155, 0x000000 }, { 100, 155, 0x000000 }, { 140, 157, 0x000000 } };
+	if (!som_probes(s, band, 3, 3, 8)) return false;
+	int lit = 0;
+	for (int i = 0; i < GBA_W * 140; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
+	return lit >= 20000;
+}
+/* Map & Objective (DMSL-8): START (from the overworld), the menu's cursor up
+ * to its first item, A; taken once the page has been up a while */
+static const char* dsl_map(Emu* s, uint32_t* out, int w, int h, const DslRelease* r, int from) {
+	aw_run(s, 0, 12);
+	if (from == DSL_WALK) {
+		aw_run(s, K_START, 4);
+		for (int f = 0; f < 60 && dsl_screen(s, r) != DSL_MENU && !emu_cancelled(s); ++f) emu_frame(s, 0);
+		if (dsl_screen(s, r) != DSL_MENU) return "no START menu";
+		aw_run(s, 0, 8);
+	}
+	for (int t = 0; t < 12 && emu_read8(s, r->cursor) != 0 && !emu_cancelled(s); ++t) {
+		aw_run(s, K_UP, 4);
+		aw_run(s, 0, 8);
+	}
+	if (emu_read8(s, r->cursor) != 0) return "menu cursor not on Map & Objective";
+	aw_run(s, K_A, 4);
+	/* up, and faded in: the left panel (the place's picture and name, no
+	 * marker) no brighter for 8 frames (indoors the page fades in over
+	 * more than a second, outdoors in a few frames) */
+	int up = 0, same = 0;
+	uint32_t last = 0;
+	for (int f = 0; f < 300 && !(up >= 20 && same >= 8) && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (emu_read8(s, r->screen) != 4 || emu_read8(s, r->mode) != 0x21) {
+			up = same = 0;
+			continue;
+		}
+		uint32_t sum = 0;
+		for (int y = 40; y < 120; y += 2)
+			for (int x = 4; x < 36; x += 2) {
+				uint32_t p = emu_fb(s)[y * GBA_W + x];
+				sum += ((p >> 16) & 0xFF) + ((p >> 8) & 0xFF) + (p & 0xFF);
+			}
+		same = up && sum == last ? same + 1 : 0;
+		last = sum;
+		++up;
+	}
+	if (!(up >= 20 && same >= 8) || dsl_dark(s)) return "no Map & Objective";
+	/* "B Exit" (a 32x8 sprite at the left) and the marker's flashing red
+	 * outline (a sprite of palette 3 over the marker) */
+	static const SpriteRule hide[2] = { { 0, 124, 40, 140, 0, 1023, -1, 0, 0, 0 }, { 40, 16, 240, 144, 0, 1023, -1, 0x0008, 0, 0 } };
+	emu_hide_sprites(s, hide, 2);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+static const char* dsl_compose(Emu* s, const void* state, uint32_t* out, int w, int h, const DslRelease* r) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int from = dsl_screen(s, r);
+	if (from == DSL_WALK || from == DSL_MENU) return dsl_map(s, out, w, h, r, from);
+	if (from != DSL_LIST && from != DSL_DUEL) return "not the card list or a duel";
+	/* (the list takes no press for its first frames after a load) */
+	aw_run(s, 0, 12);
+	/* SELECT, again if it wasn't taken (just after a cursor move): it
+	 * opens nothing else in the list or on the board */
+	for (int t = 0; t < 4 && dsl_screen(s, r) == from && !emu_cancelled(s); ++t) {
+		aw_run(s, K_SELECT, 4);
+		aw_run(s, 0, 16);
+	}
+	/* SELECT did nothing (a message over the list, no card under the
+	 * cursor in a duel): nothing new (DMSL-2) */
+	if (dsl_screen(s, r) == from) return "no Card Detail";
+	int still = 0;
+	bool up = false;
+	for (int f = 0; f < 240 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if ((up = card_held(s, dsl_detail(s, r), &still))) break;
+	}
+	if (!up) return "no Card Detail";
+	/* the button line's prompts ("B Exit", and "Scroll Text" for a long
+	 * text: sprites along the bottom band) and the long text's arrow
+	 * (an 8x8 sprite at the text box's lower right) */
+	static const SpriteRule prompts[2] = { { 0, 144, 240, 160, 0, 1023, -1, 0, 0, 0 }, { 228, 104, 240, 118, 0, 1023, -1, 0, 0, 0 } };
+	emu_hide_sprites(s, prompts, 2);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
+static const char* dsl_compose_us(Emu* s, const void* state, uint32_t* out, int w, int h) { return dsl_compose(s, state, out, w, h, &dslUS); }
+static const char* dsl_compose_eu(Emu* s, const void* state, uint32_t* out, int w, int h) { return dsl_compose(s, state, out, w, h, &dslEU); }
+
 /* ---------------------------------------------- Duel Masters: Shadow of the Code
  *
  * The second screen (DMS-1 to DMS-4), as Kaijudo Showdown's above: the game's
@@ -16842,6 +17056,42 @@ static const MapProfile profiles[] = {
 			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0xFFFE, 0, 0 } }, .rev = 3 },
 	},
 	{
+		/* Duel Masters: Sempai Legends (USA): the Card Detail of the card
+		 * under the cursor in Deck Management, see dsl_compose (DMSL-1 to DMSL-3) */
+		.codes = { "AA9E" },
+		.title = "Duel Masters: Sempai Legends",
+		.compose = dsl_compose_us,
+		.virt = dsl_virt_us,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { DSL_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the card list and Card Detail: the logo, the card
+		 * forgotten (DMSL-3) */
+		.menu = { { DSL_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { DSL_V_ROOM, 0, 0, 4 } },
+		/* the title's dragon (BG1), DUEL MASTERS lettering (BG2) and SEMPAI
+		 * LEGENDS line (sprites of palette 3), above PRESS START (DMSL-4);
+		 * the ring of sparkles and a glint are sprites of palettes 0 and 1 */
+		.logo = { .wait = 2700, .layers = 0x16, .maxY = 118,
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x0003, 0, 0 } } },
+	},
+	{
+		/* Duel Masters: Sempai Legends (Europe): as the USA, with its own
+		 * addresses; English is picked before the title (DMSL-6) */
+		.codes = { "AA9P" },
+		.title = "Duel Masters: Sempai Legends",
+		.compose = dsl_compose_eu,
+		.virt = dsl_virt_eu,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { DSL_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { DSL_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { DSL_V_ROOM, 0, 0, 4 } },
+		.logo = { .layers = 0x16, .maxY = 118,
+			.steps = { { 0, 2000 }, { K_A, 4 }, { 0, 700 } },
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x0003, 0, 0 } } },
+	},
+	{
 		/* Duel Masters: Shadow of the Code (USA; Europe): the Card Details of
 		 * the card under the cursor, see dms_compose (DMS-1 to DMS-4) */
 		.codes = { "BDUE", "BDUP" },
@@ -18081,6 +18331,75 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 800, .layer = 1, .maxY = 120 },
 	},
 	{
+		/* Max Payne (USA; Europe, Max Payne Advance: the BMEP variant, its logo after the language
+		 * screen). The logo, and in play the HUD on the second screen twice as big, along its bottom,
+		 * with the logo half as big at the top (docs/games/max-payne.md). The HUD is all sprites, priority
+		 * 0, whose tiles change with what's shown (the wheel, New York Minute): known by where they are.
+		 *   bottom band  the health figure (16x32 at 2,120), the bullet-time hourglass (18,130), the
+		 *                painkillers and their count, the ammo (rows 126-141, right-aligned at 237) and the
+		 *                weapon's name (rows 142-157)
+		 *   top right    New York Minute's timer, 8x16 pieces at 195-234, rows 0-15
+		 *   stays        message boxes (priority 0, from row 10 at the top left), L's weapon wheel (from row
+		 *                14), the world (priority 1 and below)
+		 */
+		.codes = { "BMEE" },
+		.title = "Max Payne",
+		/* the title menu's MAX PAYNE, alone on BG0 (A at power-on's comic skips to it), up to column 107 (maxX 108, past it):
+		 * Europe's ADVANCE after it left out; its clear pixels black, not the title's magenta backdrop
+		 * (rev 1: MP-1) */
+		.logo = { .steps = { { 0, 1100 }, { K_A, 4 }, { 0, 150 } }, .layer = 0, .maxY = 40, .maxX = 108,
+		          .clearBlack = true, .rev = 1 },
+		.logoOnly = true,
+		.hud = {
+			/* mode 0 with sprites on, and the health figure (16x32, priority 0, at the bottom left):
+			 * the game draws it only in play (MP-2) */
+			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 },
+			.onLost = 4,
+			/* START's pause box, OAM 0 a 32x16 sprite at 0,68 (the health figure there in play, 16x32 at
+			 * 2,120): the HUD kept on, its last picture held (MP-3); the game hides the HUD meanwhile */
+			.stay = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
+			.freezeOr = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
+			/* a doorway's fade: the game steps its palettes down and back (the HUD's white, OBJ palette 0
+			 * entry 15, 0x7BDE in play, below it only then): the last picture held (MP-3) */
+			.freeze = { { 0x0500021E, 0x7FFF, 0x0000, 2, true, 0x7BDD, true } },
+			.bgMask = 0,
+			.objs = {
+				/* each of the HUD's pieces by the exact place of its top-left corner and its shape (the
+				 * shape bit is shape * 4 + size): in some rooms the scene's things on the floor are
+				 * priority 0 in the same rows (the owner's report, Dec 9, 2026: MP-3, MP-6) */
+				{ 2, 120, 2, 120, 0, 1023, 0, 0, 0, 1u << 10 }, /* the health figure, 16x32 */
+				{ 8, 120, 8, 136, 0, 1023, 0, 0, 0, 1u << 8 }, /* its hurt flash, 8x16 at 8,120 and 8,136 (the owner's report, Dec 10) */
+				{ 18, 130, 18, 130, 0, 1023, 0, 0, 0, 1u << 9 }, /* the hourglass, 8x32 */
+				{ 26, 131, 26, 131, 0, 1023, 0, 0, 0, 1u << 8 }, /* the painkillers' bottle, 8x16 */
+				{ 36, 139, 36, 139, 0, 1023, 0, 0, 0, 1u << 0 }, /* their count, 8x8 */
+				{ 142, 142, 142, 142, 0, 1023, 0, 0, 0, 1u << 6 }, /* the weapon's name, 32x16 x3 */
+				{ 174, 142, 174, 142, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 206, 142, 206, 142, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 158, 126, 158, 126, 0, 1023, 0, 0, 0, 1u << 6 }, /* the ammo, 32x16 x2 and 16x16 */
+				{ 190, 126, 190, 126, 0, 1023, 0, 0, 0, 1u << 6 },
+				{ 222, 126, 222, 126, 0, 1023, 0, 0, 0, 1u << 1 },
+				/* New York Minute's timer: 8x16 pieces from 195 to 227, rows 0-3 */
+				{ 195, 0, 227, 3, 0, 1023, 0, 0, 0, 1u << 8 },
+			},
+			.moves = {
+				/* the left group (health, hourglass, painkillers) twice as big, its left edge where the
+				 * game has it, its bottom on the right group's (MP-3) */
+				{ 0, 104, 119, 159, 'L', 4, 'B', 157, .scale = 2 },
+				/* the ammo and the weapon's name twice as big, right-aligned where the game has them (MP-3) */
+				{ 120, 104, 239, 159, 'R', 237, 'B', 157, .scale = 2 },
+				/* New York Minute's timer twice as big, at the top right (MP-5) */
+				{ 120, 0, 239, 20, 'R', 237, 'T', 0, .scale = 2 },
+			},
+			.logoBelow = true,
+			/* the logo at its own size at the top left, 4 pixels in from the left and the top as the HUD's
+			 * left group is (rows 4-20; New York Minute's timer is at the right, from column 158) (MP-4) */
+			.logoTop = 4,
+			.logoAbove = 21,
+			.logoLeft = 4,
+		},
+	},
+	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
 		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
 		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
@@ -19008,6 +19327,13 @@ static void gta_eur(MapProfile* p) {
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
 
+/* Max Payne Advance (Europe): its language screen first (A: English), then A skips the comic to the
+ * title menu, its MAX PAYNE ADVANCE alone on BG0 (MP-1) */
+static void mp_eur(MapProfile* p) {
+	const MacroStep steps[] = { { 0, 700 }, { K_A, 4 }, { 0, 600 }, { K_A, 4 }, { 0, 300 } };
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
+
 /* Mario Golf: GBA Tour: its own title's lettering */
 static void mga_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskMGAJ;
@@ -19197,6 +19523,7 @@ static const Variant variants[] = {
 	{ "BTMP", "BTME", 0, mpt_eur },
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
+	{ "BMEP", "BMEE", 0, mp_eur },
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */
 	{ "BMGF", "BMGE", 0, NULL },
