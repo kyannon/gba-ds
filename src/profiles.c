@@ -15520,12 +15520,8 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* Konami Krazy Racers (docs/games/konami-krazy-racers.md). Racing is
-		 * mode 1 with the HUD on BG0 (BG0CNT 0x0F00: the item box and POWER,
-		 * time, LAP, the faces' frames, coins, the course map, the
-		 * speedometer, the game's messages, the TIME and POINT tables after),
-		 * and priority-0 sprites: the faces (tiles 416-447), the place
-		 * (996-1023), the map's dots (993, 995). */
+		/* Konami Krazy Racers (docs/games/konami-krazy-racers.md). Racing is mode 1 with the HUD on BG0 (BG0CNT 0x0F00) and
+		 * priority-0 sprites: the faces (tiles 416-447), the place (996-1023), the map's dots (993, 995) */
 		.codes = { "AKWE", "AKWP" },
 		.title = "Konami Krazy Racers",
 		.logoOnly = true,
