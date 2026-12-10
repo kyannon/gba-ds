@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BMEE` entry (a logo-only game with a HUD split); `BMEP` is a variant of it (`mp_eur`: its logo after the language screen), the same code |
 | Tests | `tests/regress/max-payne.json` (`tools/regress.py max-payne`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | supported (new; Part 1's first chapter in all three modes, a doorway, dying and Continue Game, the pause and the menus checked; the first two builds tried on the device, Dec 8-9, 2026) |
+| Status | supported (new; tried on the device through four builds, Dec 8-10, 2026, the last played to level 3 with no faults; cases from Part 1's first chapter in all three modes, a doorway, dying and Continue Game, the pause, the menus, and Europe's levels 2 and 3) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list max-payne`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -66,7 +66,7 @@ Both releases have the same HUD (checked on each):
 
 ## Not covered yet
 
-- **Later chapters and Parts 2 and 3, the end of a chapter, the credits**: not reached. The HUD is the same sprites in every level seen (Part 1's first chapter in all three modes).
+- **Later levels, the end of a chapter, the credits**: played on the device to level 3 (Dec 10, 2026), with cases from levels 2 and 3 (Europe); beyond that not reached. The HUD is the same sprites in every level seen.
 - **DOA mode**: reached in the menus, not played; the HUD is expected to be the same as Fugitive's.
 - **A message box or anything else reaching the bottom band** (rows 104 and below) would go to the second screen with the HUD; none seen.
 - **Options and Extras**: the logo, as every menu (MP-2), not shot.
