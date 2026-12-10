@@ -768,8 +768,8 @@ typedef struct MapProfile {
 		 * where backdropWhen fails then (Nicktoons Racing: its flag stays set into a Cup's next course) */
 		bool backdropFresh;
 		/* the backdrop isn't taken again as the split comes back after `keep` (a pause closing): the race's own stays
-		 * (Digimon Racing: the scenery behind LAP and the map changed after every pause). For the plain grab
-		 * (backdrop without backdropWhen), the only one this has been tried with */
+		 * (Digimon Racing: the scenery behind LAP and the map changed after every pause); the plain grab only
+		 * (backdrop without backdropWhen) */
 		bool backdropKeep;
 		/* the backdrop's sky the game's backdrop colour (palette 0) as it's written
 		 * line by line, not black: Banjo-Pilot paints its skies there */
