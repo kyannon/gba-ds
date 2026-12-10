@@ -15732,11 +15732,9 @@ static const MapProfile profiles[] = {
 			.backdropKeep = true,
 			.freeze = { { 0x04000000, 0x0100, 0, 2 } },
 			.bgMask = 1,
-			/* priority 0: the map's dots (8x8, also the results' arrows), the items (16x16, the Digimon's own in
-			 * palette 14), the results' faces and their frame (32x32, below the countdown's lights, FINISH and
-			 * the wrong-way sign at rows 21-25); a boss battle's dots in the place's
-			 * badge (32x16, palette 3, at 0, 8), back on the game screen with it
-			 * (DR-3, DR-6) */
+			/* priority 0: the map's dots (8x8, the results' arrows too), the items (16x16, the Digimon's own in palette
+			 * 14), the results' faces and their frame (32x32, below the countdown's lights, FINISH and the wrong-way sign);
+			 * a boss battle's dots in the place's badge (32x16, palette 3), back on the game screen with it (DR-3, DR-6) */
 			.objs = { { -16, 24, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 0 },
 			          { 8, 32, 40, 88, 0, 1023, 0, 1u << 9 | 1u << 14, 0, 1u << 1 },
 			          { -32, 36, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 2 },
@@ -15752,14 +15750,14 @@ static const MapProfile profiles[] = {
 			 * track starts on every course */
 			.backdrop = 0xE,
 			.backdropRows = 56,
-			/* LAP and the pipe it hangs on the frame by (one piece, x 202-234: the frame's edge starts at 235) go to
-			 * the second screen's top right, five down as the frame's bar is thick (DR-4); the rest of the frame goes
-			 * back where it is on the game screen (DR-3), in boxes round them and the map's (an earlier box owns its
-			 * pixels); the pipe's socket (rows 82-88 of the edge) is covered by a copy of the plain edge above it */
+			/* LAP and the pipe it hangs on the frame by (one piece, x 202-234: the frame's edge starts at 235) go to the
+			 * second screen's top right, five down as the frame's bar is thick (DR-4); the rest of the frame goes back
+			 * where it is on the game screen (DR-3), in boxes round them and the map's (an earlier box owns its pixels) */
 			.moves = { { 202, 74, 234, 95, 'R', 239, 'T', 5 }, { 0, 0, 239, 95, 0, 0, 0, 0, true },
 			           { 0, 96, 175, 159, 0, 0, 0, 0, true }, { 234, 96, 239, 159, 0, 0, 0, 0, true },
 			           { 176, 157, 233, 159, 0, 0, 0, 0, true },
-			           { .x0 = 235, .y0 = 71, .x1 = 239, .y1 = 77, .how = 'L', .x = 235, .vhow = 'T', .y = 82, .toGame = true, .copy = true } },
+			           { .x0 = 235, .y0 = 71, .x1 = 239, .y1 = 77, .how = 'L', .x = 235, .vhow = 'T', .y = 82, .toGame = true,
+			             .copy = true } },
 		},
 	},
 	{
