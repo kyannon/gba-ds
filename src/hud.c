@@ -1858,8 +1858,8 @@ void update_hud(void) {
 		run.backGrabbed = true;
 		if (h->backdropSky) emu_hud_grab_sky(sec.emu);
 	}
-	/* (hud.backdropWhen: a loaded state's scenery is its moment's, taken again; a rewind stays in the same race, so its scenery stays; where
-	 * backdropWhen fails, the old one is dropped for the next take) */
+	/* (hud.backdropWhen: a loaded state's scenery is its moment's, taken again; a rewind stays in the same race, so its
+	 * scenery stays; where backdropWhen fails, the old one is dropped for the next take) */
 	if (hud.retakeBack && h->backdropWhen[0].addr) {
 		const bool fails = !memprobes_match(h->backdropWhen, 2, sec.emu);
 		if (hud.retakeBack == RETAKE_LOADED || fails) hud.backdropTaken = false;
