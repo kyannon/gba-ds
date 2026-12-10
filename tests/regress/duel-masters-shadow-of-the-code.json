@@ -1,0 +1,1397 @@
+{
+ "game": "Duel Masters: Shadow of the Code",
+ "rules": "docs/games/duel-masters-shadow-of-the-code.md",
+ "cases": [
+  {
+   "id": "dms-logo-bdue",
+   "kind": "logo",
+   "rom": "BDUE",
+   "desc": "BDUE logo extraction",
+   "rules": [
+    "GEN-1",
+    "DMS-5"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dms-logo-bdup",
+   "kind": "logo",
+   "rom": "BDUP",
+   "desc": "BDUP logo extraction",
+   "rules": [
+    "GEN-1",
+    "DMS-5",
+    "DMS-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dms-us-title",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-title.ss",
+   "desc": "the title screen: the logo on the second screen",
+   "rules": [
+    "DMS-4",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-us-play-menu",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-play-menu.ss",
+   "desc": "Play's menu (New Game, Continue, Duel Room): the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-us-hand-rothus",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-hand-rothus.ss",
+   "desc": "the tutorial duel, the player's mana step, the cursor on Rothus, the Traveler in the hand: its Card Details, without the L / R and B Back prompts",
+   "rules": [
+    "DMS-1",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Rothus's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-hand-gatling",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-hand-gatling.ss",
+   "desc": "the cursor on Gatling Skyterror in the hand: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Gatling Skyterror's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-hand-follow",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-hand-rothus.ss",
+   "desc": "the cursor moved from Rothus to Stonesaur: the second screen follows (Rothus, then Stonesaur)",
+   "rules": [
+    "DMS-1",
+    "GEN-6"
+   ],
+   "shots": {
+    "start": 200,
+    "moved": 480
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "moved",
+     "what": "Stonesaur's Card Details"
+    }
+   ],
+   "input": [
+    [
+     260,
+     "LEFT"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "dms-us-summon-gatling",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-summon-gatling.ss",
+   "desc": "the Summon/Cast screen paying for Gatling Skyterror: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Gatling Skyterror's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-opponent-turn",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-opponent-turn.ss",
+   "desc": "the tutorial's opponent's turn with its explanation, loaded there: the logo (DMS-4)",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo on the opponent's turn"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-field-hint",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-field-hint.ss",
+   "desc": "the field's scene under a hint box as a creature is summoned, loaded there: the logo (no card yet)",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "rule": "DMS-3",
+     "what": "no capture succeeded",
+     "match": "map capture: ok"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-game-card-details",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-game-card-details.ss",
+   "desc": "the game's own Card Details open on the game screen, loaded there: nothing twice, the second screen is not the page",
+   "rules": [
+    "DMS-3",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "rule": "DMS-3",
+     "what": "no capture succeeded",
+     "match": "map capture: ok"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-hand-then-own-details",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-hand-rothus.ss",
+   "desc": "Rothus's Card Details on the second screen, then SELECT opens the game's own page: Rothus stays, nothing twice",
+   "rules": [
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 200,
+    "own": 420
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-3",
+     "shot": "own",
+     "what": "Rothus's Card Details kept"
+    }
+   ],
+   "input": [
+    [
+     260,
+     "SELECT"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "dms-us-booster",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-booster.ss",
+   "desc": "a new booster pack's card list, the cursor on Aqua Deformer: its Card Details",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "Aqua Deformer's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-decklist",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-decklist.ss",
+   "desc": "Deck Management's card list, the cursor on Emerald Grass: its Card Details",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "Emerald Grass's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-decklist-leave",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-decklist.ss",
+   "desc": "Emerald Grass's Card Details, then B back to the choice of deck: the logo, the card forgotten",
+   "rules": [
+    "DMS-2",
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200,
+    "left": 500
+   },
+   "input": [
+    [
+     260,
+     "B"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "dms-us-overworld",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-overworld.ss",
+   "desc": "the Arena's lobby: the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-us-start-menu",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-start-menu.ss",
+   "desc": "START's menu over the overworld: the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-us-interview",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-interview.ss",
+   "desc": "a cutscene conversation (Minta's interview): the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-eu-title-languages",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-title-languages.ss",
+   "desc": "Europe's title with the language flags: the logo",
+   "rules": [
+    "DMS-4",
+    "DMS-5",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-eu-title-menu",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-title-menu.ss",
+   "desc": "Europe's title after choosing English (Press START): the logo",
+   "rules": [
+    "DMS-4",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-eu-hand-rothus",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-hand-rothus.ss",
+   "desc": "Europe, English: Rothus, the Traveler in the hand",
+   "rules": [
+    "DMS-1",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Rothus's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-eu-hand-gatling",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-hand-gatling.ss",
+   "desc": "Europe, English: Gatling Skyterror in the hand",
+   "rules": [
+    "DMS-1",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Gatling Skyterror's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-eu-booster",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-booster.ss",
+   "desc": "Europe, English: a new booster pack's list on Aurora of Reversal (a spell)",
+   "rules": [
+    "DMS-2",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "Aurora of Reversal's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-eu-es-hand-rothus",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-es-hand-rothus.ss",
+   "desc": "Europe, Spanish: Rothus, el viajero in the hand, without the B Volver prompt",
+   "rules": [
+    "DMS-1",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Rothus's Card Details in Spanish"
+    }
+   ]
+  },
+  {
+   "id": "dms-eu-es-hand-gatling",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-es-hand-gatling.ss",
+   "desc": "Europe, Spanish: Gatling, terror de los cielos in the hand",
+   "rules": [
+    "DMS-1",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Gatling's Card Details in Spanish"
+    }
+   ]
+  },
+  {
+   "id": "dms-eu-es-menu",
+   "rom": "BDUP",
+   "state": "duel-masters-shadow-of-the-code/eu-es-menu.ss",
+   "desc": "Europe, Spanish: the main menu (Jugar, Tutorial...): the logo",
+   "rules": [
+    "DMS-4",
+    "DMS-7"
+   ],
+   "shots": {
+    "start": 90
+   }
+  },
+  {
+   "id": "dms-us-duel-summon-flame",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-summon-flame.ss",
+   "desc": "a story duel (the owner's), the player's Summon/Cast on Phantom Dragon's Flame: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Phantom Dragon's Flame's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-opponent-turn",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-opponent-turn.ss",
+   "desc": "a story duel, the opponent's turn (the owner's report, Dec 8, 2026): the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo on the opponent's turn"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-turn-to-opponent",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-summon-flame.ss",
+   "desc": "Phantom Dragon's Flame's Card Details on the player's turn, then the opponent's turn: the card goes, the logo (the owner's report: a card stayed on the opponent's turn)",
+   "rules": [
+    "DMS-1",
+    "DMS-4"
+   ],
+   "input": [
+    [
+     260,
+     "LOAD:duel-masters-shadow-of-the-code/us-duel-opponent-turn.ss"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "theirs": 500
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "the card on the player's turn"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "theirs",
+     "what": "the logo once the opponent's turn has come"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-prize-pack",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-prize-pack.ss",
+   "desc": "the prize booster pack after a story duel, on Blaze Cannon: its Card Details",
+   "rules": [
+    "DMS-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "Blaze Cannon's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-prize-pack-leave",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-prize-pack.ss",
+   "desc": "Blaze Cannon's Card Details, then B on the prize pack: the conversation that follows (same backgrounds as the list, its portraits in bitmap mode) gives the logo (the owner's report, Dec 8, 2026)",
+   "rules": [
+    "DMS-2",
+    "DMS-4"
+   ],
+   "input": [
+    [
+     260,
+     "B"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "scene": 700
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-2",
+     "shot": "start",
+     "what": "the card on the list"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "scene",
+     "what": "the logo in the conversation after B"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-own-details-saved-on-logo",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-summon-gatling.ss",
+   "desc": "Gatling's Card Details (slot 4), then a state GBA DS saved on the logo with the game's own Card Details open (slot 5): the logo, not Gatling (the owner's report, Dec 8, 2026)",
+   "rules": [
+    "DMS-3",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     260,
+     "LOAD:duel-masters-shadow-of-the-code/us-game-card-details-gbads.ss"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "loaded": 520
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "Gatling's Card Details first"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-3",
+     "shot": "loaded",
+     "what": "the logo after the state saved on the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-coin-toss",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-coin-toss.ss",
+   "desc": "the coin toss before a story duel: the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-mall",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-mall.ss",
+   "desc": "the mall (an overworld area with its own mode value): the logo",
+   "rules": [
+    "DMS-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "rule": "DMS-4",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-attacker-choice",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-attacker-choice.ss",
+   "desc": "a story duel, the battle zone's 'Choose a creature who will attack', the cursor on Armored Cannon Balbaro: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "the attacker's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-last-shield",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-last-shield-target.ss",
+   "desc": "the opponent's last shield: A on the opponent, A on the last shield to break it, then back to choosing an attacker: still a card, not the logo; the duel's music changes there (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "DMS-1",
+    "DMS-3"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     266,
+     "A"
+    ],
+    [
+     272,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 180,
+    "broken": 900
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-3",
+     "shot": "broken",
+     "what": "a card after the last shield broke, not the logo"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-no-shields",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-no-shields.ss",
+   "desc": "the opponent with no shields left, choosing an attacker (the duel's other music): the attacker's Card Details",
+   "rules": [
+    "DMS-1",
+    "DMS-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "a card with no shields left"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-evolve",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-evolve.ss",
+   "desc": "'Choose a creature to evolve', the cursor on Armored Cannon Balbaro: its Card Details",
+   "rules": [
+    "DMS-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "start",
+     "what": "the creature's Card Details"
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-evolve-follow",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-evolve.ss",
+   "desc": "choosing a creature to evolve, the cursor moved down from Armored Cannon Balbaro to Rikabu's Screwdriver: the second screen follows within half a second (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "DMS-1",
+    "GEN-6"
+   ],
+   "input": [
+    [
+     260,
+     "DOWN"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 200,
+    "moved": 290
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "moved",
+     "what": "a card after the move"
+    },
+    {
+     "type": "differs",
+     "rule": "DMS-1",
+     "what": "another card's picture (Rikabu's, not Balbaro's)",
+     "a": {
+      "shot": "start",
+      "rect": [
+       48,
+       144,
+       304,
+       384
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       48,
+       144,
+       304,
+       384
+      ]
+     },
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dms-us-duel-evolve-down-steady",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-evolve.ss",
+   "desc": "choosing a creature to evolve, the cursor moved down to Rikabu's Screwdriver at the bottom of the battle zone, where the cursor's bracket and the creature move in the rows of the hand's name bar: the card follows, and GBA DS doesn't keep starting captures over (on the device, slower, each was called off by the next and the card never came: the owner's report, Dec 10, 2026)",
+   "rules": [
+    "DMS-1",
+    "GEN-6"
+   ],
+   "env": {
+    "GBADS_DEBUG": "1"
+   },
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 180,
+    "moved": 540
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "moved",
+     "what": "Rikabu's Card Details"
+    },
+    {
+     "type": "no_log",
+     "rule": "DMS-1",
+     "what": "no more than 15 captures in 540 frames (about one a second, plus the move's)",
+     "match": "(?:^capture: [^\\n]*\\n(?:[^\\n]*\\n)*?){16}"
+    }
+   ]
+  }
+ ]
+}
