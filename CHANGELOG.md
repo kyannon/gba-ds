@@ -3,10 +3,15 @@
 ## v1.9.1 (not yet released)
 
 ### New games
+- **Slime Morimori Dragon Quest: Shougeki no Shippo Dan** (Japan, also in English with its fan translation): once Rocket has the pause menu, the second screen turns between its centre page (the area, gold, slimes rescued, hearts) and its map, without the button hints or the map's pointing hand. With the pause menu open, it shows the page the game isn't showing, as in the Metroid games, and with the contextual toggle on, the page you choose stays from room to room. Talks, scenes and doors keep the last pages; the title and file screens show the logo. Not yet tried: boss fights, the minigames, game over and the credits.
 - **Street Fighter Alpha 3** (USA, Europe and Japan's Street Fighter Zero 3 Upper): in a fight, the health bars, guard meters, timer, portraits and score move to the top of the second screen and the -ism gauges to its bottom, where the game draws them, over the VS screen from just before the fight: the two fighters' portraits, the bar and the VS emblem. ROUND, FIGHT, the hit counter, KNOCKOUT and the pause box stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the select screens, the VS screen, the win quotes, the demo fights) the logo. Known: a state saved while paused shows the logo until you unpause. Not yet tried: VS Mode, Dramatic Battle, Survival, World Tour and the endings.
+
+### New Nintendo 3DS
+- **Frame Buffer works.** Turning it on made a game crawl (about 6 frames a second on a New 2DS XL) or, in the Azahar emulator, stop; games now run at full speed with it. On real hardware this has only been tried by its contributor so far, on a New 2DS XL with Mario vs. Donkey Kong and Metroid: Zero Mission. Thanks to cmyksoda (pull request #147).
 
 ### Fixes
 - **With Pixel Perfect, a HUD on the second screen is as big as the maps and logos there.** On second screens where a GBA picture fits at 3x or 5x, such as the AYN Thor's and Retroid Pocket Duo's, a HUD moved there came out smaller than it should, in a wide black border. Nothing changes on the RG DS Plus or RG DS. Thanks to cmyksoda (pull request #146).
+- **Pinball tables over both screens no longer show wrong tiles now and then.** In The Pinball of the Dead, Sonic Pinball Party and Muppet Pinball Mayhem, a block or strip of the table could be drawn with the wrong pieces for a moment.
 
 ## v1.9 (2026-12-08)
 
