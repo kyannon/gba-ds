@@ -2208,9 +2208,10 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		const MapProfile* prof = profile_find(games[i].code);
 		int cap = viewCols == 3 ? px * 9 / 2 : px * 5;
 		two_lines(prof && prof->title ? prof->title : games[i].name, TF_BOLD, cap, well.w, l1, l2, sizeof(l1));
-		int ty = well.y + well.h + (int) (px * 2) + cap;
+		/* (two lines a cap and a half apart, so a name that wraps stays inside the tile) */
+		int ty = well.y + well.h + (int) (px * 1.5f) + cap * 4 / 5;
 		ui_font_text(scr, TF_BOLD, well.x, ty, cap, l1, C_TEXT, -1);
-		if (l2[0]) ui_font_text(scr, TF_BOLD, well.x, ty + cap * 2 + (int) px, cap, l2, C_TEXT, -1);
+		if (l2[0]) ui_font_text(scr, TF_BOLD, well.x, ty + cap * 3 / 2, cap, l2, C_TEXT, -1);
 	}
 	draw_sort_bar(scr, &g, scroll);
 	/* header and help bar drawn last so the games scroll under them */
