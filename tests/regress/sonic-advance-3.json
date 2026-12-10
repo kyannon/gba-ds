@@ -1277,7 +1277,7 @@
     "SA3-2"
    ],
    "shots": {
-    "play": 2,
+    "play-redrawn": 2,
     "results": 400,
     "fade": 560,
     "hub": 700
@@ -1288,7 +1288,7 @@
      "what": "the card kept through the results",
      "type": "same",
      "a": {
-      "shot": "play",
+      "shot": "play-redrawn",
       "rect": [
        400,
        540,
@@ -1311,7 +1311,7 @@
      "what": "the card at full strength through the fade",
      "type": "same",
      "a": {
-      "shot": "play",
+      "shot": "play-redrawn",
       "rect": [
        400,
        540,
@@ -1348,7 +1348,7 @@
      "what": "the results on the game screen",
      "type": "differs",
      "a": {
-      "shot": "play",
+      "shot": "play-redrawn",
       "screen": "game",
       "rect": [
        32,
