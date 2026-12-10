@@ -82,7 +82,8 @@ typedef struct {
 	/* Mario Kart: the race HUD on the second screen (profile .hud) */
 	const MapProfile* hudProf;
 	uint32_t hudPx[GBA_W * GBA_H];
-	uint32_t* statePx; /* hud.statePic: the last live HUD picture, or a loaded state's (made by hud_setup for such a profile only) */
+	/* hud.statePic: the last live HUD picture, or a loaded state's (made by hud_setup for such a profile only) */
+	uint32_t* statePx;
 	bool statePxHave, stateLoaded; /* ... it holds one; a state was loaded and its paused moment is still being put up */
 	int stateFrames, stateSettled; /* frames of that; the frames since the backdrop finished fading in under it */
 	bool hudOn; /* the frame being emulated is split */
@@ -96,8 +97,8 @@ typedef struct {
 	bool backdropTaken; /* hud.backdropWhen: this race's backdrop is taken */
 	bool hudNoBack; /* hud.backdropHudMax: the HUD is shown with no backdrop yet */
 	int hudWait; /* hud.backdropHudMax: HUD pictures made with no backdrop */
-	/* hud.backdropWhen: a state was loaded (RETAKE_LOADED: the scenery is taken again) or the game rewound (RETAKE_REWOUND: the same
-	 * race's stays, dropped only where backdropWhen fails) */
+	/* hud.backdropWhen: a state was loaded (RETAKE_LOADED: the scenery is taken again) or the game rewound
+	 * (RETAKE_REWOUND: the same race's stays, dropped only where backdropWhen fails) */
 	enum { RETAKE_NONE, RETAKE_REWOUND, RETAKE_LOADED } retakeBack;
 	int hudFrames; /* split frames since the race (re)started */
 	int mapX0, mapY0, mapX1, mapY1; /* the map's box on the HUD, measured over the first frames */
@@ -182,8 +183,8 @@ void update_hud(void);
 void hud_rewound(void);
 /* a state was loaded (second_state_loaded): what the HUD followed of the game's moments is another moment's */
 void hud_state_loaded(void);
-/* hud.statePic: the HUD picture a state saved now keeps (NULL: none), and, from a loaded state, the one update_hud puts up while the game is
- * still paused */
+/* hud.statePic: the HUD picture a state saved now keeps (NULL: none), and, from a loaded state, the one update_hud puts
+ * up while the game is still paused */
 const uint32_t* hud_state_picture(void);
 void hud_state_picture_loaded(const void* px);
 /* what update_hud put onto the game picture, onto this frame's: a frame the
