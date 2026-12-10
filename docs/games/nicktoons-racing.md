@@ -64,7 +64,7 @@ Other addresses found (for tests and later rules): the six racers' blocks at 0x0
 
 ## Not covered yet
 
-- Only Cup 1's first two courses (Mrs. Puff's Driving School and the next) have been tried; the others are expected to draw the same HUD, to have their road from row 73 and to count the fly-over the same way. If one doesn't, its HUD shows on the game screen for the one frame as the countdown starts, as it did before the owner's choice of Dec 9, 2026.
+- The tests and fixtures cover only Cup 1's first two courses (Mrs. Puff's Driving School and the next). The owner has also played through every easy cup on the Linux desktop build (Dec 9, 2026), by hand. The other courses are expected to draw the same HUD, to have their road from row 73 and to count the fly-over the same way. If one doesn't, its HUD shows on the game screen for the one frame as the countdown starts, as it did before the owner's choice of Dec 9, 2026.
 - Multiplayer (link cable): not tried.
 
 ## Exceptions
