@@ -1,5 +1,7 @@
 # Changelog
 
+## v1.9.2 (not yet released)
+
 ## v1.9.1 (2026-12-10)
 
 ### New games
