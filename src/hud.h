@@ -85,6 +85,7 @@ typedef struct {
 	bool hudOn; /* the frame being emulated is split */
 	bool composed; /* the last update_hud made the HUD's picture (hud_compose), its pieces on the game picture too */
 	unsigned long long onWithAt; /* hud.onWith: when a sprite like it last showed */
+	bool hideBeforeOn; /* hud.hideBefore: its sprites hidden from the game screen now */
 	uint32_t hudCanvas[HUD_CW * HUD_CH], hudBack[HUD_CW * HUD_CH], hudGrab[GBA_W * GBA_H];
 	uint32_t hudHeld[HUD_CW * HUD_CH]; /* hud.alt.rows: the picture from before the other layer came on */
 	bool hudHeldOk;

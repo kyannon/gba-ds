@@ -418,7 +418,8 @@ static bool oam_rule_shown(const SpriteRule* r) {
 		if (y >= 160) y -= 256;
 		if (x < r->x0 || x > r->x1 || y < r->y0 || y > r->y1 || tile < r->tileMin || tile > r->tileMax ||
 		    (r->prio >= 0 && prio != r->prio) || (r->palMask && !(r->palMask >> pal & 1)) ||
-		    (r->shapes && !(r->shapes >> ((a0 >> 14) * 4 + (a1 >> 14)) & 1))) continue;
+		    (r->shapes && !(r->shapes >> ((a0 >> 14) * 4 + (a1 >> 14)) & 1)) ||
+		    (r->plain && (a0 & 0x100))) continue;
 		return true;
 	}
 	return false;
@@ -761,7 +762,7 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 		if (hi < 0) continue;
 		ms->moving[m] = true;
 		ms->dx[m] = mv->how == 'C' ? mv->x - (lo + hi) / 2 : mv->how == 'R' ? mv->x - hi : mv->how == 'L' ? mv->x - lo : 0;
-		ms->dy[m] = mv->vhow == 'M' ? mv->y - (top + bot) / 2 : mv->vhow == 'B' ? mv->y - bot : mv->vhow == 'T' ? mv->y - top : 0;
+		ms->dy[m] = mv->vhow == 'M' ? mv->y - (top + bot) / 2 : mv->vhow == 'B' ? mv->y - bot : mv->vhow == 'T' ? mv->y - top : mv->vhow == 'F' ? mv->y : 0;
 		pieceLo[m] = lo, pieceTop[m] = top;
 	}
 	/* `under`: below whatever stays in its corner (what's above its box in
@@ -832,9 +833,9 @@ static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mos
 			const HudMove* before[HUD_MOVES];
 			int nBefore = 0, cuts[2 * HUD_MOVES + 2], nCuts = 0;
 			cuts[nCuts++] = left, cuts[nCuts++] = right;
-			for (int k = 0; k < m; ++k) {
+			for (int k = 0; k < m && !mv->copy; ++k) { /* (hud.moves' copy: owns nothing, and isn't held off by it) */
 				const HudMove* o = &moves[k];
-				if (!moving[k] || y < o->y0 || y > o->y1) continue;
+				if (!moving[k] || o->copy || y < o->y0 || y > o->y1) continue;
 				before[nBefore++] = o;
 				cuts[nCuts++] = S_CLAMP(o->x0, left, right), cuts[nCuts++] = S_CLAMP(o->x1 + 1, left, right);
 			}
@@ -1178,6 +1179,17 @@ void hud_game_pieces(void) {
 			if (nx >= 0 && nx < GBA_W && ny >= 0 && ny < GBA_H) emu_fb_put(sec.emu, nx, ny, c); /* back onto the game picture */
 		}
 	}
+	for (int m = 0; ms.moves && m < HUD_MOVES; ++m) {
+		const HudMove* mv = &ms.moves[m];
+		if (!ms.moving[m] || !mv->copy) continue;
+		for (int y = S_MAX(mv->y0, 0); y <= S_MIN(mv->y1, GBA_H - 1); ++y) {
+			for (int x = S_MAX(mv->x0, 0); x <= S_MIN(mv->x1, GBA_W - 1); ++x) {
+				uint32_t c = hud.hudPx[y * GBA_W + x];
+				int nx = x + ms.dx[m], ny = y + ms.dy[m];
+				if ((c & 0xFFFFFF) != clear && nx >= 0 && nx < GBA_W && ny >= 0 && ny < GBA_H) emu_fb_put(sec.emu, nx, ny, c);
+			}
+		}
+	}
 }
 
 /* The BG layers whose tile maps mostly use palettes below pal (shown or
@@ -1365,6 +1377,11 @@ void update_hud(void) {
 		}
 	}
 	bool main = memprobes_match(h->on, 4, sec.emu);
+	/* hud.alt.onOr: the other layer's moments that the main one mustn't take */
+	bool altOr = false;
+	for (int i = 0; !altOr && i < (int) (sizeof h->alt.onOr / sizeof h->alt.onOr[0]) && h->alt.onOr[i][0].addr; ++i)
+		altOr = memprobes_match(h->alt.onOr[i], (int) (sizeof h->alt.onOr[0] / sizeof h->alt.onOr[0][0]), sec.emu);
+	if (altOr) main = false;
 	if (rule_count(&h->onWith, 1)) {
 		bool with = main && oam_rule_shown(&h->onWith);
 		if (with) hud.onWithAt = sec.frame;
@@ -1374,7 +1391,7 @@ void update_hud(void) {
 			if (sec.debug) fprintf(stderr, "frame %llu: HUD off: no onWith sprite\n", (unsigned long long) sec.frame);
 		}
 	}
-	bool altOn = !main && h->alt.on[0].addr && memprobes_match(h->alt.on, (int) (sizeof h->alt.on / sizeof h->alt.on[0]), sec.emu);
+	bool altOn = altOr || (!main && h->alt.on[0].addr && memprobes_match(h->alt.on, (int) (sizeof h->alt.on / sizeof h->alt.on[0]), sec.emu));
 	bool race = main || altOn || (hud.hudOn && h->stay[0].addr && memprobes_match(h->stay, 2, sec.emu));
 	/* hud.offAfter: off from when it matches (a battle's results) until
 	 * on[0] stops matching (the battle's over) */
@@ -1627,6 +1644,13 @@ void update_hud(void) {
 		hud.hudRegrab = 0;
 		hud.mapFound = false;
 		hud.mapHeldOk = false, hud.nMapDots = 0, hud.mapUndrawn = 0; /* (hud.mapAt.holdTile: none held yet) */
+	}
+	/* hud.hideBefore (from the next frame); once the HUD is on, the split's own hiding is left alone */
+	bool hideBefore = !hud.hudOn && h->hideBefore[0].addr && memprobes_match(h->hideBefore, 2, sec.emu);
+	if (hideBefore != hud.hideBeforeOn) {
+		if (!hud.hudOn) emu_hide_sprites(sec.emu, hideBefore ? hud.hudObjs : NULL, hideBefore ? rule_count(hud.hudObjs, 12) : 0);
+		if (sec.debug) fprintf(stderr, "frame %llu: HUD sprites hidden before it's on: %s\n", (unsigned long long) sec.frame, hideBefore ? "on" : "off");
+		hud.hideBeforeOn = hideBefore;
 	}
 	/* hud.place: the profile's own places for the HUD's sprites, worked out
 	 * each frame (Mario Pinball Land: where the game has them paused) */
@@ -1942,6 +1966,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.heldArmed = true, hud.heldN = 0, hud.heldNumW = 0;
 	hud.cardTaken = false, hud.cardPreFor = 0, hud.cardAway = 1000;
 	hud.onWithAt = 0;
+	hud.hideBeforeOn = false;
 	hud.hudKeep = 0;
 	run = (typeof(run)) { .lastRacing = -1 };
 }

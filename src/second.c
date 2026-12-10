@@ -1233,6 +1233,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	if (!sec.hooks.logoLoad(&lg, &s)) return IDLE_NONE;
 	*sub = s;
 	bool big = lg.w > GBA_W * s || lg.h > GBA_H * s;
+	int lw = lg.w, lh = lg.h;
 	sec.hooks.logoFree(&lg);
 	if (big) return IDLE_NOPIC;
 	/* (hud.logoScale: the logo keeps its size as a level starts; at 2x a logo pixel of 1.5 is whole pixels) */
@@ -1240,11 +1241,13 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den && !lp->hud.logoScaleHud ? &lp->hud.logoScale : NULL;
 	bool twice = sc && s == 1;
 	if (twice) s = *sub = HUD_CW / GBA_W;
+	/* (logo.zoom: whole blocks, where the zoomed logo fits the picture) */
+	int zoom = lp && lp->logo.zoom > 1 && s == 1 && lw * lp->logo.zoom <= GBA_W && lh * lp->logo.zoom <= GBA_H ? lp->logo.zoom : 0;
 	int cw = GBA_W * s, ch = GBA_H * s;
 	uint32_t* pic = malloc((size_t) cw * ch * 4);
 	if (!pic) return IDLE_NOPIC;
 	for (int i = 0; i < cw * ch; ++i) pic[i] = second_idle_back();
-	logo_draw_scaled(pic, cw, ch, s, 0, LOGO_IDLE, sc ? sc->num : 1, sc ? sc->den : 1);
+	logo_draw_scaled(pic, cw, ch, s, 0, LOGO_IDLE, zoom ? zoom : sc ? sc->num : 1, zoom ? 1 : sc ? sc->den : 1);
 	*px = pic, *w = cw, *h = ch;
 	return twice ? IDLE_PIC_2X : IDLE_PIC;
 }

@@ -1661,7 +1661,8 @@ static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 		    (!r->tagged || (!GBAObjAttributesAIsTransformed(obj->a) && (obj->b & r->tagged))) &&
-		    (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1))) {
+		    (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+		    (!r->plain || !GBAObjAttributesAIsTransformed(obj->a))) {
 			return !s->keepOnly;
 		}
 	}
@@ -2275,6 +2276,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			 * frames and, as a panel slides, between lines): pick them for
 			 * each line as it's drawn */
 			unsigned m = bgs_below(split.prioBelow) & ~split.keepBgs;
+			if (split.baseMask) m &= split.baseMask;
 			if (m != split.bgMask) {
 				split.bgMask = m;
 				for (int i = 0; i < 4; ++i) r->disableBG[i] = (m >> i) & 1;

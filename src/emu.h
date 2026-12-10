@@ -61,6 +61,8 @@ typedef struct SpriteRule {
 	                  * size, as in the sprite's attributes: bit 2 is 32x32,
 	                  * bit 8 8x16); 0: any (Lady Sia: its HUD pieces, not
 	                  * the level's things that pass the same places) */
+	bool plain; /* only sprites that aren't rotated or scaled (Banjo-Pilot: the racers' heads,
+	             * not the rotated effects drawn over the same corner) */
 } SpriteRule;
 
 typedef struct Emu {

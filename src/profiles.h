@@ -49,7 +49,8 @@ typedef struct {
 /* A piece of a split-off HUD moved on the way to the screen: what's inside
  * the box (inclusive, HUD pixels), measured each frame, is placed by its
  * left edge / centre / right edge at x ('L' 'C' 'R'; 0 stays) and its top /
- * middle / bottom at y ('T' 'M' 'B'; 0 stays), on the second screen or, with
+ * middle / bottom at y ('T' 'M' 'B'; 0 stays; 'F': moved down by y rows
+ * whatever is lit, the same every frame), on the second screen or, with
  * toGame, back onto the game picture. */
 typedef struct {
 	int x0, y0, x1, y1;
@@ -109,6 +110,10 @@ typedef struct {
 	 * Dungeon's black left edge back onto the game screen, its status
 	 * line centred) */
 	bool always;
+	/* racing moves, with toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place
+	 * (how / vhow) and stay where they are too (an earlier piece owning them doesn't stop it), and it owns nothing
+	 * itself: a bit of the frame's own plain edge over a notch the game cuts in it (Digimon Racing's LAP pipe) */
+	bool copy;
 } HudMove;
 
 /* Bytes written into the ROM when the game starts, if the ROM holds `orig`
@@ -153,6 +158,7 @@ typedef struct {
 	 * subtitle), an emu_hide_sprites list; empty: none */
 	SpriteRule hide[2];
 	int rev; /* bump when extraction changes, so cached logos are made again */
+	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
 	const LogoMask* mask;
@@ -650,6 +656,9 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
+			/* or while every probe of any of these matches (up to 3 each), ahead of the main layer (Nicktoons
+			 * Racing: a fly-over's last frame, whose HUD the game draws after the next frame's line 0) */
+			MemProbe onOr[9][3];
 			/* On this layer the HUD is only its top `rows` (0: the whole screen): the game draws the rest, and the
 			 * second screen keeps the main layer's last picture below them, from a frame where every `heldWhen`
 			 * probe matches (Pokemon Mystery Dungeon: its status line live over the kept map) */
@@ -670,6 +679,9 @@ typedef struct MapProfile {
 		 * one hides) */
 		SpriteRule onWith;
 		int onLost;
+		/* While every one of these matches and the HUD is off, its objs sprites are hidden from the game screen,
+		 * so nothing of it shows there first (Banjo-Pilot's map, sliding in before onWith sees it, BP-8) */
+		MemProbe hideBefore[2];
 		/* Every frame, on the main thread, with whether the split is on (false also at a state
 		 * load): the profile may draw the HUD's sprites elsewhere in its picture
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
