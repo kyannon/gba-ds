@@ -900,10 +900,11 @@ void second_run_frame(uint32_t keys) {
 	twins_after(live);
 }
 
+static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
+
 /* the game jumped (a state loaded, a rewind, a restart): what the Pinball
  * copies and the climb copy kept is another moment's. (Was in game.c's
  * bug_reset.) */
-static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
 void second_jump(void) {
 	trace("jump");
 	twinSeq += 2;
