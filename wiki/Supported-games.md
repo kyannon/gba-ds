@@ -55,6 +55,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
+| Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
 | Mario Kart: Super Circuit (Mario Kart Advance in Japan) | `AMKE` `AMKP` `AMKJ` | the race HUD, results and podium | Better colors (USA, Europe) |
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
@@ -619,6 +620,15 @@ All seven releases: the USA, Europe's English release, Europe's French, German a
 - The pause leaf and the conversations stay on the game screen; the second screen keeps the HUD meanwhile.
 - Everywhere else (the title, the menus, the level list, the story's pictures, "Please wait") the second screen shows the logo: the title's lettering.
 - Known: the credits, losing a level and the bonus levels after the first haven't been tried yet.
+
+## Max Payne
+
+The USA and Europe (Max Payne Advance).
+
+- **In play**, the HUD leaves the game screen and goes along the bottom of the second screen at twice its size: the health figure, the bullet-time hourglass and the painkillers at the left, the ammo and the weapon's name at the right, and in New York Minute the timer at the top right. The game's logo sits at the top left.
+- The HUD stays as it is while the game is paused and while the screen fades through a doorway. Message boxes and the weapon wheel stay on the game screen.
+- Everywhere else (menus, comics, Continue Game) the second screen shows the logo.
+- Known: the HUD fades with the screen as Max dies; the levels after the third, the end of a chapter and the credits haven't been tried yet.
 
 ## Mario Golf: Advance Tour
 
