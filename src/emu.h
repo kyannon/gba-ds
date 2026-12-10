@@ -455,8 +455,6 @@ uint32_t emu_hud_clear(void);
  * into buf instead of the HUD (the HUD buffer keeps the last frame).
  * emu_hud_grabbed says, once, that it's done. */
 void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf);
-/* The same with every line drawn, not only those that changed since the last frame */
-void emu_hud_grab_whole(Emu* e, unsigned bgMask, uint32_t* buf);
 /* the same, the BG layer whose BGxCNT is cnt as that frame starts */
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf);
 /* After emu_hud_grab: that grab keeps the game's backdrop colour (palette 0) line
