@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BMEE` entry (a logo-only game with a HUD split); `BMEP` is a variant of it (`mp_eur`: its logo after the language screen), the same code |
 | Tests | `tests/regress/max-payne.json` (`tools/regress.py max-payne`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | supported (new; tried on the device through four builds, Dec 8-10, 2026, the last played to level 3 with no faults; cases from Part 1's first chapter in all three modes, a doorway, dying and Continue Game, the pause, the menus, and Europe's levels 2 and 3) |
+| Status | supported since v1.9.1 (tried on the device through four builds, Dec 8-10, 2026, the last played to level 3 with no faults; cases from Part 1's first chapter in all three modes, a doorway, dying and Continue Game, the pause, the menus, and Europe's levels 2 and 3) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list max-payne`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

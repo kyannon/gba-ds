@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AA9E` and `AA9P` entries (`dsl_compose_us`, `dsl_virt_us`, `dsl_compose_eu`, `dsl_virt_eu`) |
 | Tests | `tests/regress/duel-masters-sempai-legends.json` (`tools/regress.py duel-masters-sempai-legends`) |
 | Toggle | `none`: the second screen shows one picture at a time, with no pages or other view |
-| Status | in progress on `game/duel-masters-sempai-legends`: Deck Management, duels, Map & Objective and the logo |
+| Status | supported since v1.9.1 (merged Dec 10, 2026): Deck Management, duels, Map & Objective and the logo |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duel-masters-sempai-legends`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
