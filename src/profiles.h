@@ -659,9 +659,9 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
-			/* or while every probe of any of these matches (up to 3 each), ahead of the main layer (Nicktoons
+			/* or while every probe of either of these two matches (up to 3 each), ahead of the main layer (Nicktoons
 			 * Racing: a fly-over's last frame, whose HUD the game draws after the next frame's line 0) */
-			MemProbe onOr[9][3];
+			MemProbe onOr[2][3];
 			/* On this layer the HUD is only its top `rows` (0: the whole screen): the game draws the rest, and the
 			 * second screen keeps the main layer's last picture below them, from a frame where every `heldWhen`
 			 * probe matches (Pokemon Mystery Dungeon: its status line live over the kept map) */
