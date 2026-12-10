@@ -15819,13 +15819,9 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* GT Advance 2: Rally Racing (docs/games/gt-advance-2-rally-racing.md),
-		 * on the same MTO race engine as GT Advance and GT Advance 3: mode 1
-		 * split by line, BG1 the bottom bar (Stage-Time, the rev bar) at
-		 * priority 0 from line 80 (BG1CNT 0x5E48), the rest of the HUD
-		 * priority-0 sprites in palettes 13-15 (the stage gauge 13, the words
-		 * 14, the figures 15). Europe's has the same RAM; Japan's (AR7J):
-		 * gt2_jpn. */
+		/* GT Advance 2: Rally Racing (docs/games/gt-advance-2-rally-racing.md), on the same MTO race engine as GT Advance
+		 * and GT Advance 3: mode 1 split by line, BG1 the bottom bar at priority 0 from line 80 (BG1CNT 0x5E48), the rest
+		 * priority-0 sprites in palettes 13-15. Europe's has the same RAM; Japan's (AR7J): gt2_jpn. */
 		.codes = { "AGWE", "AGWP" },
 		.title = "GT Advance 2: Rally Racing",
 		.logoOnly = true,
@@ -15858,21 +15854,17 @@ static const MapProfile profiles[] = {
 			 * between the clocks (GT2-4) */
 			.map = { 4, 64, 19, 123 },
 			.mapAt = { 2, 120, 130 },
-			/* the stage behind it all: the sky (BG0) and the scenery (BG1)
-			 * above row 66, where the verge and the road start (the sky from
-			 * row 2: BG0's rows 0-1 are black), from the stage's phase 7
-			 * (0x030069EC: faded in, the World Rally's country banner gone,
-			 * the camera behind the car; GT2-4) */
+			/* the stage behind it all: the sky (BG0, from row 2: rows 0-1 are black) and the scenery (BG1) above row 66,
+			 * where the verge and the road start, from the stage's phase 7 (0x030069EC: faded in, the World Rally's country
+			 * banner gone, the camera behind the car; GT2-4) */
 			.backdrop = 0x3,
 			.backdropRows = 66,
 			.backdropTop = 2,
 			.backdropWhen = { { 0x030069EC, 0xFF, 7, 1, true, 0xFF, true } },
 			/* the HUD black till then, fading in with it (GT2-4) */
 			.backdropHud = true,
-			/* Position (x 152-236) into the game screen's top-left corner,
-			 * the rev bar with the speed and gear where they are (GT2-3);
-			 * Total-Time and Stage-Time centred above and below the gauge
-			 * (GT2-4) */
+			/* Position (x 152-236) into the game screen's top-left corner, the rev bar with the speed and gear where they
+			 * are (GT2-3); Total-Time and Stage-Time centred above and below the gauge (GT2-4) */
 			.moves = { { 148, 0, 239, 16, 'L', 0, 0, 0, true },
 			           { 148, 120, 239, 159, 0, 0, 0, 0, true },
 			           { 0, 0, 140, 16, 'C', 120, 0, 0 },
