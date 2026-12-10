@@ -1737,7 +1737,8 @@ static struct {
 static bool obj_in_rule(const SpriteRule* r, const struct GBAObj* obj) {
 	int x = (int) ((uint32_t) GBAObjAttributesBGetX(obj->b) << 23) >> 23, y = GBAObjAttributesAGetY(obj->a);
 	if (y >= 160) y -= 256;
-	int tile = GBAObjAttributesCGetTile(obj->c), prio = GBAObjAttributesCGetPriority(obj->c), pal = GBAObjAttributesCGetPalette(obj->c);
+	int tile = GBAObjAttributesCGetTile(obj->c), prio = GBAObjAttributesCGetPriority(obj->c),
+	    pal = GBAObjAttributesCGetPalette(obj->c);
 	return x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1));
 }
@@ -2362,7 +2363,8 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			/* (every line: the renderer skips one unchanged since last frame, which left the grab black there) */
 			memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
 			split_layers(split.grabMask, false);
-			if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, split.gba->video.palette[0]); /* (line 0's, set before the grab) */
+			/* (line 0's, set before the grab) */
+			if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, split.gba->video.palette[0]);
 		}
 		if (bandOn && !split.prioBelow) {
 			/* the band: lines with sprites off (the rest of the screen has
@@ -2652,7 +2654,8 @@ void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
 	if (!split.installed) return;
 	pthread_mutex_lock(&hideLock);
 	bool on = anchor && group;
-	bool changed = on != slide.on || (on && (memcmp(&slide.anchor, anchor, sizeof(*anchor)) || memcmp(&slide.group, group, sizeof(*group)) || slide.x != x));
+	bool changed = on != slide.on || (on && (memcmp(&slide.anchor, anchor, sizeof(*anchor)) ||
+	                                         memcmp(&slide.group, group, sizeof(*group)) || slide.x != x));
 	if (changed) slide.on = on, slide.found = false, slide.dx = 0, slide.renderer = &split.hud.d;
 	if (changed && on) slide.anchor = *anchor, slide.group = *group, slide.x = x;
 	pthread_mutex_unlock(&hideLock);

@@ -2337,7 +2337,8 @@ static bool rules_match(const ArmCore* c, uint16_t a, uint16_t b, uint16_t attrC
 		const SpriteRule* r = &c->rules[i];
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
-		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) && (!r->plain || !transformed)) {
+		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) &&
+		    (!r->plain || !transformed)) {
 			return true;
 		}
 	}
@@ -2603,7 +2604,8 @@ static bool second_hidden(void* context, uint16_t a, uint16_t b, uint16_t attrC)
 		const SpriteRule* r = &split.objs[i];
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
-		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) && (!r->plain || !transformed)) {
+		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) &&
+		    (!r->plain || !transformed)) {
 			return false;
 		}
 	}
