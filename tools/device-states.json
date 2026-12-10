@@ -1906,7 +1906,7 @@
     ],
     "6": [
      "us-pause.ss",
-     "A state saved while paused: PAUSE on the game screen and, a known issue, the bars on both screens until the pause ends; the logo between the bars, not the city. START: the battle goes on, the bars on the other screen only, and the city comes within a second. Load slot 4 first, then this one: the bars on the other screen only (GZD-5)"
+     "A state saved while paused: PAUSE on the game screen, the bars on the other screen only (v1.9.1's fix), the logo between them, not the city. START: the battle goes on, the bars on the other screen only, and the city comes within a second. (GZD-5)"
     ],
     "7": [
      "us-winner.ss",

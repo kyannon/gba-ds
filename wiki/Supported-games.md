@@ -471,7 +471,7 @@ The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Ad
 - Between the bars, the whole city the battle is in, shrunk to fit, with each monster's tag from the battle results (1P red, 2P blue, 3P magenta, 4P green) where it stands. GBA DS makes it from the game's own screens with a second copy of the game, when the battle starts and again every 10 seconds (so wrecked buildings show up), with the logo there for the moment it takes.
 - READY!, FIGHT!, PAUSE, WINNER! and DEFEAT! stay on the game screen.
 - Everywhere else (the title, the menus, the monster select, Story Mode's news scenes, the results, Game Over) the second screen shows the logo: the title's lettering.
-- Known: loading a state saved while the game is paused shows the bars on both screens until you unpause. Link battles (VS Mode), later Story Mode battles and cities, and the credits haven't been tried yet.
+- Link battles (VS Mode), later Story Mode battles and cities, and the credits haven't been tried yet.
 
 ## Golden Sun
 
