@@ -1333,6 +1333,65 @@
      "frac": 0.3
     }
    ]
+  },
+  {
+   "id": "dms-us-duel-evolve-down-steady",
+   "rom": "BDUE",
+   "state": "duel-masters-shadow-of-the-code/us-duel-evolve.ss",
+   "desc": "choosing a creature to evolve, the cursor moved down to Rikabu's Screwdriver at the bottom of the battle zone, where the cursor's bracket and the creature move in the rows of the hand's name bar: the card follows, and GBA DS doesn't keep starting captures over (on the device, slower, each was called off by the next and the card never came: the owner's report, Dec 10, 2026)",
+   "rules": [
+    "DMS-1",
+    "GEN-6"
+   ],
+   "env": {
+    "GBADS_DEBUG": "1"
+   },
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 180,
+    "moved": 540
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       328,
+       136,
+       "000000"
+      ],
+      [
+       912,
+       544,
+       "000000"
+      ],
+      [
+       80,
+       544,
+       "000000"
+      ]
+     ],
+     "rule": "DMS-1",
+     "shot": "moved",
+     "what": "Rikabu's Card Details"
+    },
+    {
+     "type": "no_log",
+     "rule": "DMS-1",
+     "what": "no more than 15 captures in 540 frames (about one a second, plus the move's)",
+     "match": "(?:^capture: [^\\n]*\\n(?:[^\\n]*\\n)*?){16}"
+    }
+   ]
   }
  ]
 }

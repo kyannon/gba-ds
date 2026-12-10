@@ -3522,9 +3522,16 @@ static uint32_t dms_virt(Emu* e, uint32_t addr) {
 			/* the cursor's slot and the name bar's pixels (the card under it);
 			 * in the battle zone, its camera (which turns to follow the
 			 * cursor, still otherwise) and the evolve list's index (DMS-1;
-			 * after a report from the device, Dec 9, 2026) */
-			for (int y = 132; y < 142; ++y)
-				for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
+			 * after a report from the device, Dec 9, 2026). The name bar is
+			 * up only while BG1 shows its lower half (BG1VOFS 0x100: the
+			 * hand, Summon/Cast; the battle zone's camera pans sideways, at
+			 * 0): there, those rows hold creatures and the cursor's bracket,
+			 * which move every few frames, and captures kept starting over,
+			 * each called off on the device before it was done (DMS-1;
+			 * found on the device, Dec 10, 2026) */
+			if (emu_io16(e, 0x16) & 0x100)
+				for (int y = 132; y < 142; ++y)
+					for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
 			h = (h ^ emu_io16(e, 0x12)) * 16777619u;
 			h = (h ^ emu_io16(e, 0x14)) * 16777619u;
 			h = (h ^ emu_io16(e, 0x16)) * 16777619u;
