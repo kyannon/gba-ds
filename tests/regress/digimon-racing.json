@@ -1886,7 +1886,7 @@
    "id": "dr-us-load-paused",
    "rom": "BDGE",
    "state": "digimon-racing/us-desert-cliffs-start.ss",
-   "desc": "a state saved while paused on Toy Town loaded into a Desert Cliffs race (found in Bluebell's review): after RESUME RACE the scenery is Toy Town's, taken for it, not Desert Cliffs' kept",
+   "desc": "a state saved while paused on Toy Town loaded into a Desert Cliffs race (found in review): after RESUME RACE the scenery is Toy Town's, taken for it, not Desert Cliffs' kept",
    "rules": [
     "DR-4"
    ],
@@ -2616,7 +2616,7 @@
    "driver": true,
    "rom": "BDJJ",
    "state": "digimon-racing/jp-pause-resume.ss",
-   "desc": "Japan: pause (START) and RESUME RACE (A), from Jaxi's bug report 'Flash': in the frame the pause closes, the game's own LAP and map weren't to be on the game screen",
+   "desc": "Japan: pause (START) and RESUME RACE (A), from the owner's bug report 'Flash': in the frame the pause closes, the game's own LAP and map weren't to be on the game screen",
    "rules": [
     "DR-3",
     "DR-4",
