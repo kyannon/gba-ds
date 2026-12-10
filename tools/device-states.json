@@ -2210,6 +2210,24 @@
     "3": ["jp-fight.ss", "Fight in progress: the HUD (both health bars and guard meters, the timer, portraits, score and rounds won) at the top of the other screen and both -ism gauges at the bottom, nothing of it on the game screen; the logo between. START when Ryu is standing still: the pause box on the game screen, the HUD kept on the other (SFA-3, SFA-5, SFA-7)"],
     "4": ["jp-pause.ss", "Saved while paused: expect the logo until you unpause; START: the HUD on the other screen (SFA-5, SFA-7)"]
    }
+  },
+  "duel-masters-sempai-legends": {
+   "Duel Masters - Sempai Legends (USA)": {
+    "1": ["us-decklist.ss", "Deck Management on Gigagiele: its Card Detail page, without B Exit (DMSL-1). Press DOWN: Gigaberos, its long text's first part, no Scroll Text prompt or arrow; RIGHT: the trunk's card."],
+    "2": ["us-decklist-message.ss", "Deck Management with \"You must have 40 cards\" over the list, loaded straight in: the logo (nothing before it to keep: DMSL-2). Press A to close it: the card under the cursor comes."],
+    "3": ["us-present-card.ss", "A present's card page in the story (Candy Drop): the logo (DMSL-3)."],
+    "4": ["us-map-objective.ss", "Map & Objective open in the game, loaded straight in: the logo (nothing before it to keep). B: back in the village, the map comes (DMSL-8)."],
+    "5": ["us-village.ss", "The village on the birthday morning: Map & Objective, no B Exit, the marker steady (DMSL-8). START: the map stays; walk into a house: the map stays (taken again indoors)."],
+    "6": ["us-title.ss", "The title menu: the logo, idle (DMSL-3, DMSL-4)."],
+    "7": ["us-duel-mana.ss", "A duel's mana phase on Gigaberos: its Card Detail (DMSL-7). LEFT: Swamp Worm. A, then A: \"Press R to end your turn.\", it stays (DMSL-2); R: the opponent's turn, the logo from its banner on (DMSL-3); your next turn: Wandering Braineater."],
+    "8": ["us-duel-question.ss", "Your bug report's moment, a challenger's Duel / Run: the logo; A: the coin flip, still the logo (DMSL-3); flip and start: the first card under your cursor comes."],
+    "9": ["us-duel2-mana.ss", "The next duel's mana phase on Death Smoke: its Card Detail (DMSL-7). START, Surrender, Yes: back in the village, the logo (DMSL-3)."]
+   },
+   "Duel Masters - Sempai Legends (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-decklist.ss", "Europe (English), Deck Management on Bone Assassin, the Ripper: its Card Detail page (DMSL-1, DMSL-6)."],
+    "2": ["eu-language.ss", "Europe's language choice before the title: the logo (DMSL-3, DMSL-6)."],
+    "3": ["eu-village.ss", "Europe (English), the village: Map & Objective (DMSL-8, DMSL-6)."]
+   }
   }
  }
 }

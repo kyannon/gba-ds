@@ -24,6 +24,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
+| Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
 | Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
 | Eragon | `BENE` `BENP` (no Japanese release) | the Party screen, every card lit; the map where L opens one; in battles, the party's HP bars | |
 | F-Zero Climax | `BFTJ` (Japan only) | the race HUD, with the course map twice as big | F-Zero Climax English Patch 1.1 |
@@ -332,6 +333,17 @@ The USA release and the European one (English, French, German, Spanish, Italian)
 - Where there's nothing to look at (an empty slot, the opponent's hidden cards, the opponent's turn, an attack playing out), the last card stays. With the game's own Card Details open on the game screen, the second screen keeps the card it had instead of showing the page twice.
 - On the title screen, in the menus, the conversations and the overworld, and from the moment a duel ends, the second screen shows the logo: the title's DUEL MASTERS lettering with its KAIJUDO SHOWDOWN line.
 - Known issues: the duel's other views (the field in 3D, the opponent's zones) show the last card, not a view of their own; link battles and trading haven't been tried, and Trade's and the shops' card lists aren't followed.
+
+## Duel Masters: Sempai Legends
+
+The USA release and the European one (English, French, German, Spanish, Italian). Tried in the story's first duels and in Deck Management (the USA) and in Deck Management (Europe, in English).
+
+- **In Deck Management and in a duel, on your turn,** the second screen shows the **Card Detail** page of the card under your cursor, the page the game opens with SELECT: its cost, name, race, text, type, power and rarity, and its picture. It follows the cursor within a second. The page's "B Exit" prompt is left out, as there's nothing to press there; a card whose text is too long for its box shows the box's first part, without "Scroll Text".
+- Where there's nothing to look at (a message over the list, "Press R to end your turn.", the duel's menu), the last card stays. With the game's own Card Detail open on the game screen, the second screen keeps the card it had.
+- **On the opponent's turn** the second screen shows the logo, from its banner to your next turn.
+- **Walking around,** indoors and out, and with the START menu open, the second screen shows the game's **Map & Objective** page: the area's map with your marker, the place's name and your current objective, without "B Exit" and with the marker held still. It's taken again about once a second. During a conversation, or with the game's own Map & Objective open, the last picture stays.
+- On the title screen, the name and deck choices, a challenger's Duel or Run question, the coin flip, the START menu's other pages and the presents' card pages, the second screen shows the logo: the title's DUEL MASTERS lettering with its dragon and SEMPAI LEGENDS line.
+- Known issues: a long card text shows only its first part; attacks, blocking, shield triggers and the battle zone's cursor haven't been tried; Europe hasn't been tried in a duel, nor in French, German, Spanish or Italian (the screens are the same).
 
 ## Duel Masters: Shadow of the Code
 
