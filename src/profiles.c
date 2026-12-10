@@ -16112,8 +16112,8 @@ static const MapProfile profiles[] = {
 			        /* (not a game over's high scores, which Wario's and Kat's draw on the scene) */
 			        { 0x03003A9C, 0xFF, 0, 1, true, 0xFE, true }, { 0x03000004, 0xFFFFFFFF, 0x08008941, 4 } },
 			.onWith = { -64, -64, 255, 191, 768, 1023, 0, 0x7000 }, .onAgain = 1200, .onLost = 40,
-			/* the microgames' frame (BG1) up: a zoom out of one, not a story drawn on BG0 */
-			.onCold = { { 0x0400000A, 0xFFFF, 0x1D09, 2 }, { 0x04000000, 0x0200, 0x0200, 2 } },
+			/* the microgames' frame (BG1) or 9-Volt's boss (BG2) up: a zoom out of one, not a story drawn on BG0 */
+			.onCold = { { 0x0400000A, 0xFFFF, 0x1D09, 2 }, { 0x04000000, 0x0600, 0x0200, 2, true, 0x0600, true } },
 			/* the first stage's zoom step (0x03003A58: 7 at rest there, another number in the other stages,
 			 * whose bosses would flicker) leaves 7 a frame before BG0 comes on */
 			.onSoon = { { 0x04000008, 0xFFFF, 0x1C08, 2 }, { 0x03003A58, 0xFF, 0, 1, true, 6, true },
