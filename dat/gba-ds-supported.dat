@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 468 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 474 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1163,6 +1163,42 @@ game (
 	region "USA"
 	serial "A7KE"
 	rom ( name "Kirby - Nightmare in Dream Land (USA) (Virtual Console).gba" size 8388608 crc 1AF07AC8 md5 C702F8DA946F5A50DF244151DD7F9E6A sha1 3D142008D50A64C315FD2D7CBD86BA94DFFA2E12 serial "A7KE" )
+)
+game (
+	name "Konami Krazy Racers (Europe)"
+	region "Europe"
+	serial "AKWP"
+	rom ( name "Konami Krazy Racers (Europe).gba" size 4194304 crc CFEC0650 md5 CE7BB230439440AB28EA9D5D6B19CC01 sha1 90A0035818BA0AB2A0C6EA45DC7EFF2EB7296970 serial "AKWP" )
+)
+game (
+	name "Konami Krazy Racers (Europe) (Virtual Console)"
+	region "Europe"
+	serial "AKWP"
+	rom ( name "Konami Krazy Racers (Europe) (Virtual Console).gba" size 4194304 crc 922D805A md5 B529DF3EEFF903B24A6D6F4F5541EC99 sha1 3D031266129FC1A115E764DCC0A4FB51BC2D5D7F serial "AKWP" )
+)
+game (
+	name "Konami Krazy Racers (USA)"
+	region "USA"
+	serial "AKWE"
+	rom ( name "Konami Krazy Racers (USA).gba" size 4194304 crc C80D4F5C md5 C1D1BB9DA3A5566A34A92DAC25E6BC04 sha1 B64D437582526642A0D7AA83419A1367A10C91A9 serial "AKWE" )
+)
+game (
+	name "Konami Krazy Racers (USA) (Virtual Console)"
+	region "USA"
+	serial "AKWE"
+	rom ( name "Konami Krazy Racers (USA) (Virtual Console).gba" size 4194304 crc 95CCC956 md5 6055DEB1D8E3CF3DF590588A89C24975 sha1 D12E61908CFFCC368F4E54026E37EFD831C9377F serial "AKWE" )
+)
+game (
+	name "Konami Wai Wai Racing Advance (Japan)"
+	region "Japan"
+	serial "AKWJ"
+	rom ( name "Konami Wai Wai Racing Advance (Japan).gba" size 4194304 crc AA039A8A md5 D7010827EC2382C727B9AA565E842ABE sha1 E3549B9B7D7208B88E368E7B7A59E31EEC8B1DA6 serial "AKWJ" )
+)
+game (
+	name "Konami Wai Wai Racing Advance (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AKWJ"
+	rom ( name "Konami Wai Wai Racing Advance (Japan) (Virtual Console).gba" size 4194304 crc F424858F md5 DDCE88B0EE51535FB422BABFFB1B3C6C sha1 29F850EA1A9900446A0E1CE8EF1C2FD85341F242 serial "AKWJ" )
 )
 game (
 	name "Kurukuru Kururin (Europe)"
