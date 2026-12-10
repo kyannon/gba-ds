@@ -15762,15 +15762,9 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* GT Advance Championship Racing (docs/games/
-		 * gt-advance-championship-racing.md), on GT Advance 3's MTO race
-		 * engine. A race is display mode 1, its picture split by line: the
-		 * sky on BG0, the scenery on BG1 at priority 1, the road on BG2
-		 * (affine); from line 80 BG1 is the HUD's bottom bar (LAPTIME, the
-		 * rev counter's dial) at priority 0, so the frame ends with BG1CNT
-		 * 0x5E48. The rest of the HUD is priority-0 sprites in palettes
-		 * 7-11 (the figures 7, the top bar 8, the needle 9, the course map
-		 * 10, its dots 11). Japan's (AG7J): gt1_jpn. */
+		/* GT Advance Championship Racing (docs/games/gt-advance-championship-racing.md), on GT Advance 3's MTO race engine:
+		 * mode 1 split by line, BG1 the HUD's bottom bar at priority 0 from line 80 (BG1CNT 0x5E48), the rest priority-0
+		 * sprites in palettes 7-11. Japan's (AG7J): gt1_jpn. */
 		.codes = { "ACAE" },
 		.title = "GT Advance Championship Racing",
 		.logoOnly = true,
@@ -15810,10 +15804,9 @@ static const MapProfile profiles[] = {
 			           /* sliding in whole from the second screen's left edge as the
 			            * game slides it in, its dots under the HUD's panels */
 			           .slide = { -256, 8, 72, 88, 780, 860, 0, (1u << 10) | (1u << 11) }, .under = true },
-			/* the course behind it all: the sky (BG0) and the treeline
-			 * (BG1) above row 64, where the road starts, once the race has
-			 * faded in and the camera has come round behind the car
-			 * (0x03005628, 1 in a Championship's fly-round; GT1-4) */
+			/* the course behind it all: the sky (BG0) and the treeline (BG1) above row 64, where the road starts, once the
+			 * race has faded in and the camera has come round behind the car (0x03005628, 1 in a Championship's fly-round;
+			 * GT1-4) */
 			.backdrop = 0x3,
 			.backdropRows = 64,
 			.backdropWhen = { { 0x03005628, 0xFF, 0, 1 }, { 0x04000054, 0x1F, 0, 2 } },

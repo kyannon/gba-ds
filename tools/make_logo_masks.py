@@ -834,14 +834,12 @@ def apl(a):
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
 
 
-
 def gt1_jpn(a):
     """Advance GTA (AG7J): crisp cutout of the Advance GTA emblem (y<56)
     stopping cleanly at its dark outer outline, removing all white/light-grey
     anti-aliased fringe from the white title background (GT1-1)."""
-    from scipy import ndimage
     sub = a[:56, :]
-    # Background is pure white (255,255,255) plus light-grey outer halo (>150 neutral)
+    # Background is pure white (255,255,255) plus light-grey outer halo (>140 neutral)
     light = (sub[:, :, 0] > 140) & (sub[:, :, 1] > 140) & (sub[:, :, 2] > 140) & (
         np.max(sub, axis=2) - np.min(sub, axis=2) < 30
     )
@@ -855,6 +853,7 @@ def gt1_jpn(a):
     m = np.zeros((H, W), dtype=bool)
     m[:56, :] = ~bg
     return m
+
 
 def gt1(a):
     """GT Advance Championship Racing (USA, Europe): yellow/silver GT ADVANCE
