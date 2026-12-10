@@ -15553,6 +15553,55 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Banjo-Pilot (docs/games/banjo-pilot.md). The HUD is plain sprites of
+		 * priority 0, as the world's are, with tiles and palettes handed out afresh
+		 * each frame, so its pieces are told by shape and place. Boss duels are
+		 * mode 2: not split (BP-9). */
+		.codes = { "BAJE", "BAJP" },
+		.title = "Banjo-Pilot",
+		.logoOnly = true,
+		.logo = { .wait = 1580, .layers = 0x10 },
+		.hud = {
+			/* the race's state (0x0201749C, both releases): 5 GET READY, 6 GO!,
+			 * 7 racing and paused, 8 FINISH!; 9 after it, the place alone */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0201749C, 0xFF, 5, 1, true, 8, true } },
+			/* once the map has slid into its corner; while it slides in at GET READY it's
+			 * hidden from the game screen, so it shows only on the second (BP-8) */
+			.onWith = { 172, 92, 172, 92, 0, 1023, 0, 0, 0, 1u << 3 },
+			.onLost = 30,
+			.hideBefore = { { 0x04000000, 0x0007, 1, 2 }, { 0x0201749C, 0xFF, 5, 1 } },
+			/* FINISH!: LAP and the map slide off, the last picture stays (BP-8) */
+			.freeze = { { 0x0201749C, 0xFF, 8, 1 } },
+			.objs = { /* LAP, sliding in from the left at GO! (the lap number as far
+			           * as x 82: Spanish VUELTA) */
+			          { -64, 4, 100, 4, 0, 1023, 0, 0, 0, 1u << 1, .plain = true },
+			          /* Time Trial's time, the Jiggy Challenge's puzzle (BP-4) */
+			          { 136, 4, 239, 4, 0, 1023, 0, 0, 0, 1u << 1 | 1u << 8, .plain = true },
+			          { 0, 68, 8, 108, 0, 1023, 0, 0, 0, 1u << 2 | 1u << 6, .plain = true },
+			          /* the map and the heads: plain sprites (the rotated effects aren't) in tiles 44-255,
+			           * above the dust and stars' fixed tiles, below the world's plain pieces; the
+			           * heads' tiles move with the effects drawn before them (BP-10) */
+			          { 172, 92, 239, 92, 0, 1023, 0, 0, 0, 1u << 3, .plain = true },
+			          { 164, 84, 239, 159, 44, 255, 0, 0, 0, 1u << 0, .plain = true } },
+			/* the map twice as big, centred below LAP (BP-4) */
+			.map = { 164, 84, 239, 159 },
+			.mapAt = { 2, 120, 156 },
+			/* the scenery (BG0, BG1, BG2's upper rows) down to row 61 (the track
+			 * from 64); the sky is the backdrop colour, written on every line */
+			.backdrop = 0x7,
+			.backdropRows = 62,
+			/* taken with the plane level (the pitch halfword near its start value, the horizon at row 60-66):
+			 * climbing or diving the track's sand would be in the band */
+			.backdropWhen = { { 0x020024C0, 0xFFFF, 740, 2, true, 1000, true } },
+			/* each race's own scenery fades in over black: not the last race's for the first frames (BP-4) */
+			.backdropFresh = true,
+			.backdropHud = true,
+			.backdropHudMax = 6,
+			.black = true,
+			.backdropSky = true,
+		},
+	},
+	{
 		/* F-Zero: Maximum Velocity (docs/games/f-zero-maximum-velocity.md),
 		 * GP Legend's engine before it. The race HUD is all sprites,
 		 * priority 0, on the track's BG2 / BG3 in mode 2 (DISPCNT 0x3C42,
