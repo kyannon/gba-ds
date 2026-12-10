@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 468 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 471 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -25,6 +25,20 @@ game (
 	language "English"
 	serial "A2GJ"
 	rom ( name "Advance GT2 (Japan) (En).gba" size 8388608 crc EDCB7D46 md5 B1CA40E6E5815DA256890ECAAB1B5D73 sha1 C3988CDA910F181AD989D3E157F4EBDC405ECDA3 serial "A2GJ" )
+)
+game (
+	name "Advance GTA (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "AG7J"
+	rom ( name "Advance GTA (Japan) (En).gba" size 8388608 crc FDC82E98 md5 65FB37341BB23E897DEAA49E17EE3BC0 sha1 9D8C6C6242F4C61886AAFCAAB602CE80DFF3A226 serial "AG7J" )
+)
+game (
+	name "Advance GTA (Japan) (En) (Rev 1)"
+	region "Japan"
+	language "English"
+	serial "AG7J"
+	rom ( name "Advance GTA (Japan) (En) (Rev 1).gba" size 8388608 crc FCA59484 md5 266DA549741DBC9B9C902C113B13B4B6 sha1 D93ABA5E7F1195F357578106940E2BD916DCF02D serial "AG7J" )
 )
 game (
 	name "Advance Wars (Europe) (En,Fr,De,Es)"
@@ -897,6 +911,12 @@ game (
 	region "USA / Australia"
 	serial "BE8E"
 	rom ( name "Fire Emblem - The Sacred Stones (USA, Australia).gba" size 16777216 crc A47246AE md5 005531FEF9EFBB642095FB8F64645236 sha1 C25B145E37456171ADA4B0D440BF88A19F4D509F serial "BE8E" )
+)
+game (
+	name "GT Advance - Championship Racing (USA, Europe)"
+	region "USA / Europe"
+	serial "ACAE"
+	rom ( name "GT Advance - Championship Racing (USA, Europe).gba" size 8388608 crc 8C411ACC md5 1CE4441B3142B480E03CFFE290B00CE6 sha1 3A85E462D002FF5577E4434110B17459FE6867D6 serial "ACAE" )
 )
 game (
 	name "GT Advance 3 - Pro Concept Racing (Europe)"
