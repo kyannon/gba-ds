@@ -1754,7 +1754,7 @@
    "kind": "library",
    "fixed_dir": true,
    "rom": "AWRE",
-   "desc": "Settings > System > More options > Show ROM Path switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path under the Play / Quit hints, on black",
+   "desc": "Settings > System > More options > Show ROM Path switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path at its top left, over the picture (GEN-25)",
    "rules": [
     "GEN-21"
    ],

@@ -1036,6 +1036,54 @@ static void free_thumbs(void) {
 	ui_free_image(thumbTex);
 }
 
+/* What the preview says about the selected game (GEN-25): the state it would resume from, and how many
+ * of its own settings, patches and cheats it has */
+static struct {
+	bool hasState;
+	int slot;              /* -1: where the game was left (the automatic state) */
+	long long time;
+	char statePath[1024];
+	int own, patches, cheats;
+} prevInfo;
+static int count_lines(const char* file, bool tabbed) {
+	FILE* f = fopen(file, "r");
+	if (!f) return 0;
+	char line[1400];
+	int n = 0;
+	while (fgets(line, sizeof(line), f)) {
+		const char* p = line;
+		while (*p == ' ' || *p == '\t') ++p;
+		if (*p == '#' || *p == '\n' || *p == '\r' || !*p) continue;
+		if (tabbed ? strchr(p, '\t') != NULL : strchr(p, '=') != NULL) ++n;
+	}
+	fclose(f);
+	return n;
+}
+static void prev_info(Config* cfg, int idx) {
+	memset(&prevInfo, 0, sizeof(prevInfo));
+	prevInfo.slot = -1;
+	GameEntry* g = &games[idx];
+	prevInfo.patches = g->patchOn.nOn;
+#ifndef __3DS__ /* (each file asked after is a wait on its SD card) */
+	GamePaths gp;
+	game_paths(cfg, g->path, &gp);
+	prevInfo.own = count_lines(gp.settings, false);
+	prevInfo.cheats = count_lines(gp.cheats, true);
+	game_paths_patched(cfg, &gp, &g->patchOn);
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? gp.autoState : gp.slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (!prevInfo.hasState || (long long) st.st_mtime > prevInfo.time) {
+			prevInfo.hasState = true, prevInfo.slot = i, prevInfo.time = (long long) st.st_mtime;
+			snprintf(prevInfo.statePath, sizeof(prevInfo.statePath), "%s", p);
+		}
+	}
+#else
+	(void) cfg;
+#endif
+}
+
 static void load_thumbs(Config* cfg, int idx) {
 	if (idx == thumbFor) return;
 	thumbFor = idx;
@@ -1065,6 +1113,13 @@ static void load_thumbs(Config* cfg, int idx) {
 		for (int v = 0; v < 2; ++v) {
 			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
 		}
+	}
+	prev_info(cfg, idx);
+	/* the resume picture (GEN-25): the newest state's own picture, else where the game was last left */
+	if (prevInfo.hasState) {
+		char png[1100];
+		snprintf(png, sizeof(png), "%s.png", prevInfo.statePath);
+		if (ui_load_image(png, thumbTex, &thumbW, &thumbH, true)) return;
 	}
 	SDL_Surface* s = SDL_LoadBMP(thumb);
 	if (s) {
@@ -1342,10 +1397,10 @@ static int draw_letter_btn(int scr, int x, int y, int d, const char* letter) {
 	return d;
 }
 /* A Play, Y Game options, B Quit along the preview's bottom (from x, the buttons' top at gy) */
-static void draw_list_hints(int scr, int bx, int gy, float px) {
+static void draw_list_hints(int scr, int bx, int gy, float px, int n) {
 	int d = px * 10, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
 	static const char* const words[3] = { N_("Play"), N_("Game options"), N_("Quit") };
-	for (int i = 0; i < 3; ++i) {
+	for (int i = 0; i < n; ++i) {
 		if (i == 1) bx += draw_letter_btn(scr, bx, gy, d, "Y") + px * 2;
 		else bx += draw_brand(scr, i == 0 ? BRAND_BTN_A : BRAND_BTN_B, bx, gy, d) + px * 2;
 		/* (a word wider than its slot, as in German, makes the slot wider) */
@@ -1381,7 +1436,7 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	}
 	/* the hints row just above the rule: A Play, B Quit, the version on the right */
 	int d = px * 10, gy = rowBottom - d, cy = gy + d / 2;
-	draw_list_hints(scr, m, gy, px);
+	draw_list_hints(scr, m, gy, px, 3);
 	{
 		const char* v = "v" GBADS_VERSION;
 		if (!pix_line(scr, r.w - m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, true))
@@ -1416,6 +1471,20 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 	if (note[0]) ui_font_text(scr, TF_BODY, r.w - m, ly, px * 4, note, C_DIM, 1);
 }
 
+static void draw_badge(int scr, int* x, int cy, int cap, const char* text, bool gold) {
+	float px = ui_px(scr);
+	int w = ui_font_width(TF_BOLD, cap, text) + (int) (px * 5), h = cap * 2 + (int) (px * 1);
+	SDL_Rect b = { *x, cy - h / 2, w, h };
+	SDL_Color bg = gold ? (SDL_Color) { 240, 190, 64, 255 } : ui_theme_light() ? ui_prompt_color() : ui_accent_color(AC_SEL_EDGE);
+	SDL_Color fg = gold ? (SDL_Color) { 40, 28, 6, 255 } : (SDL_Color) { 255, 255, 255, 255 };
+	ui_fill_round(scr, b, bg, h / 3);
+	ui_font_text(scr, TF_BOLD, b.x + b.w / 2, cy, cap, text, fg, 0);
+	*x += w + (int) (px * 3);
+}
+
+/* The selected game's panel (GEN-25, issue #112 boards 10-11): the path (GEN-21), the resume picture or
+ * the game's logo, its name, the resume line, badges for its own settings / patches / cheats, A Play and
+ * Y Game options. The strip over the list on one display keeps its own (draw_preview_compact). */
 static void draw_preview(Config* cfg, int scr, int sel) {
 	if (ui_list_strip() && scr == 0) {
 		draw_preview_compact(cfg, scr, sel);
@@ -1425,41 +1494,13 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	float px = ui_px(scr);
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h }); /* (the menus' background, issue #112) */
 	load_brand();
-
-	/* our logo top left, the game's own logo top right, both the same height */
-	int m = px * 6;
-	int headH = px * 21, lift = brand_lift(headH);
-	int ourW = draw_brand(scr, BRAND_LOGO, m, m - lift, headH);
-	{
-		/* where to find us, under our logo, as the version number is drawn
-		 * (the quick bar's pixel font; without https://, so it stays clear
-		 * of a wide game logo on the right) */
-		int vpx = SDL_max(1, px / 2);
-		pix_line(scr, m + px * 2, m - lift + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
-	}
-
-	/* the selected game's path at the bottom (Settings > System, GEN-21), the hints above it */
+	int m = px * 6, top = m;
+	/* the path at the top left (GEN-21), as tall as the longest in the list needs */
 	path_size(cfg->romPath);
-	int pathH = path_block_h(scr), ty = r.h - px * 11;
+	int pathH = path_block_h(scr);
 	if (pathH) {
-		/* a rule above it, one font pixel thick, two font pixels of black either side (the hints' icons above,
-		 * the path below), in the same grey, margin to margin */
-		int ps = path_base(scr), pathY = r.h - px * 4 - pathH, ruleY = pathY - 3 * ps;
-		ui_fill(scr, (SDL_Rect) { m, ruleY, r.w - m * 2, ps }, C_DIM);
-		if (sel >= 0 && sel < nGames) draw_path_text(scr, pathY, games[sel].path, C_DIM);
-		ty = ruleY - 2 * ps - (int) (px * 17 / 2); /* (the icons' bottom is ty + 8.5 units) */
-	}
-	/* button hints along the bottom */
-	int d = px * 10;
-	int gy = ty + px * 7 / 2 - d / 2;
-	int cy = gy + d / 2;
-	draw_list_hints(scr, m, gy, px);
-
-	{
-		int vpx = SDL_max(1, px / 2);
-		const char* v = "v" GBADS_VERSION;
-		if (!pix_line(scr, r.w - m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, true))
-			ui_text(scr, r.w - m - ui_text_width("V" GBADS_VERSION, vpx), cy - vpx * 7 / 2, vpx, "V" GBADS_VERSION, C_DIM);
+		if (sel >= 0 && sel < nGames) draw_path_text(scr, top, games[sel].path, C_DIM);
+		top += pathH + px * 3;
 	}
 	if (nGames == 0 || sel < 0) {
 		ui_label(scr, r.w / 2, r.h / 2, px * 6, "No games found", C_TEXT);
@@ -1486,48 +1527,66 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 #else
 	load_thumbs(cfg, sel);
 #endif
-	bool noteDone = false; /* (the note written under the game's name already) */
-	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
-		/* the player's own or a scraped logo (GEN-11) */
-		int gameH = headH * 2;
-		int maxW = r.w - ourW - m * 3;
-		int w = logoW * gameH / logoH, h = gameH;
-		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
-		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
+	/* from the bottom up: the prompts, the badges, the resume line, the note, the name */
+	int d = px * 10, gy = r.h - m - d, nameCap = px * 8, lineCap = px * 5, noteCap = px * 4, badgeCap = px * 4;
+	char note[400];
+	game_note(g, note, sizeof(note));
+	if (!g->supported) snprintf(note, sizeof(note), "%s", tr("Single screen only: plays normally"));
+	char badge[3][64];
+	int nb = 0;
+	if (prevInfo.own) snprintf(badge[nb++], 64, trn("%d custom setting", "%d custom settings", prevInfo.own), prevInfo.own);
+	if (prevInfo.patches) snprintf(badge[nb++], 64, trn("%d patch applied", "%d patches applied", prevInfo.patches), prevInfo.patches);
+	if (prevInfo.cheats) snprintf(badge[nb++], 64, trn("%d cheat on", "%d cheats on", prevInfo.cheats), prevInfo.cheats);
+	int y = gy - px * 4;
+	int badgeY = 0;
+	if (nb) badgeY = y - px * 9 / 2, y -= px * 9 + px * 3;
+	int lineY = y - lineCap;
+	y = lineY - lineCap - px * 2;
+	int noteY = 0;
+	if (note[0]) noteY = y - noteCap, y = noteY - noteCap - px * 2;
+	int nameY = y - nameCap;
+	/* the picture: the resume point's screen, or the game's logo large in its place */
+	SDL_Rect area = { m, top, r.w - m * 2, nameY - nameCap - px * 5 - top };
+	int aw = thumbW, ah = thumbH;
+	bool pic = thumbTex[0] || thumbTex[1], logo = !pic && (logoTex[0] || logoTex[1]);
+	if (!pic) aw = GBA_W, ah = GBA_H; /* (the logo in a box the picture's shape) */
+	int bw = area.w, bh = (int) ((long long) area.w * ah / aw);
+	if (bh > area.h) bh = area.h, bw = (int) ((long long) area.h * aw / ah);
+	SDL_Rect box = { r.w / 2 - bw / 2, area.y + (area.h - bh) / 2, bw, bh };
+	if (pic) {
+		ui_image(scr, thumbTex, thumbW, thumbH, "stretch", &box);
+	} else if (logo) {
+		int lw = box.w * 9 / 10, lh = (int) ((long long) lw * logoH / logoW);
+		if (lh > box.h * 8 / 10) lh = box.h * 8 / 10, lw = (int) ((long long) lh * logoW / logoH);
+		SDL_Rect a = { box.x + (box.w - lw) / 2, box.y + (box.h - lh) / 2, lw, lh };
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
-	} else if (g->supported) {
-		/* its name, never the logo extracted from it (GEN-25), in the resume line's
-		 * font and size ("no save state yet!"); a romhack / modified ROM note right
-		 * under it as its subtitle */
-		const MapProfile* prof = profile_find(g->code);
-		int gameH = headH * 2, maxW = r.w - ourW - m * 3, noteCap = px * 4, gap = px * 3;
-		char sub[400];
-		game_note(g, sub, sizeof(sub));
-		if (prof && prof->title) {
-			int below = sub[0] ? gap + noteCap : 0;
-			int bottom = draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BOLD, px * 7, C_TEXT, below);
-			if (sub[0]) ui_font_text(scr, TF_BODY, r.w - m, bottom + gap + noteCap / 2, noteCap, sub, C_DIM, 1);
-			noteDone = true;
-		}
 	}
-	/* (a game with no profile has no logo either: the note goes where a
-	 * game's logo would, at the top right, beside ours) */
-	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
-	/* a romhack, or a modified ROM, under the game's logo (GEN-8), patched
-	 * by a patch file beside it or not (GEN-9) */
-	char line[400];
-	game_note(g, line, sizeof(line));
-	if (line[0] && !noteDone) ui_font_text(scr, TF_BODY, r.w - m, m + headH * 2 + px * 7, px * 4, line, C_DIM, 1);
-
-	/* the resume point (the game screen only), or a note that there isn't one,
-	 * with clear space above (below the game's logo) and below (above the hints) */
-	int y = m + headH * 2 + px * 16;
-	SDL_Rect area = { m, y, r.w - m * 2, gy - px * 14 - y };
-	if (thumbTex[0] || thumbTex[1]) {
-		ui_image(scr, thumbTex, thumbW, thumbH, "fit", &area);
+	int x = SDL_max(m, box.x), maxW = r.w - x - m;
+	/* its name (the profile's title), the note under it */
+	const MapProfile* prof = profile_find(g->code);
+	const char* title = prof && prof->title ? prof->title : g->name;
+	char line[300];
+	fit_text(line, sizeof(line), TF_BOLD, nameCap, title, maxW);
+	ui_font_text(scr, TF_BOLD, x, nameY, nameCap, line, C_TEXT, -1);
+	if (note[0]) {
+		fit_text(line, sizeof(line), TF_BODY, noteCap, note, maxW);
+		ui_font_text(scr, TF_BODY, x, noteY, noteCap, line, C_DIM, -1);
+	}
+	/* the resume line */
+	char resume[200];
+	if (prevInfo.hasState) {
+		char when[64];
+		opt_when(prevInfo.time, when, sizeof(when));
+		if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume: where you left off, %s"), when);
+		else snprintf(resume, sizeof(resume), tr("Resume: slot %d, %s"), prevInfo.slot, when);
 	} else {
-		ui_label(scr, r.w / 2, area.y + area.h / 2, px * 7, "no save state yet!", C_TEXT);
+		snprintf(resume, sizeof(resume), "%s", tr("No save state yet"));
 	}
+	ui_font_text(scr, TF_BODY, x, lineY, lineCap, resume, C_DIM, -1);
+	/* the badges, then A Play / Y Game options */
+	int bx = x;
+	for (int i = 0; i < nb; ++i) draw_badge(scr, &bx, badgeY, badgeCap, badge[i], i == 0 && prevInfo.own);
+	draw_list_hints(scr, x, gy, px, 2);
 }
 
 /* -------------------------------------------------------------- list: a grid of logos */
@@ -1536,6 +1595,8 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
+	int footH; /* the help bar at the bottom (GEN-28) */
+	int wellH; /* a grid tile's logo well (its name under it) */
 	int barH; /* the sort bar above the first row: part of the list, it scrolls away (0 with no games) */
 } ListGeom;
 
@@ -1549,23 +1610,25 @@ static ListGeom list_geom(int scr) {
 	ListGeom g;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	g.headerH = px * 20;
-	g.listH = r.h - g.headerH;
+	g.headerH = px * 21;
+	g.footH = px * 15;
+	g.listH = r.h - g.headerH - g.footH;
 	g.m = px * 4;
-	if (listMode) { /* one row per game */
+	g.wellH = 0;
+	if (listMode) { /* one row per game: its logo small, its name, when it was played */
 		g.gap = px * 2;
 		g.cols = 1;
-		g.tileH = px * 17;
-	} else if (viewCols == 2) { /* two columns of logos */
-		g.gap = px * 4;
-		g.cols = 2;
-		g.tileH = px * 40;
-	} else { /* three columns: the same tile's shape, narrower */
-		g.gap = px * 4;
-		g.cols = 3;
-		g.tileH = px * 28;
+		g.tileH = px * 22;
+	} else { /* two or three columns of tiles: the logo in a well, the name under it on two lines */
+		g.gap = px * 3;
+		g.cols = viewCols;
 	}
 	g.tileW = (r.w - g.m * 2 - g.gap * (g.cols - 1)) / g.cols;
+	if (!listMode) {
+		int pad = px * 3;
+		g.wellH = (g.tileW - pad * 2) * (viewCols == 2 ? 50 : 60) / 100;
+		g.tileH = pad + g.wellH + (int) (px * 2) + (int) (px * (viewCols == 3 ? 14 : 15)) + pad;
+	}
 	g.rowH = g.tileH + g.gap;
 	g.barH = nGames ? px * 18 : 0;
 	g.visibleRows = SDL_max(1, (g.listH - g.m) / g.rowH);
@@ -1629,11 +1692,14 @@ static const char* const sortNames[2] = { N_("A to Z"), N_("Recently played") };
 static bool barFocus; /* the D-pad is on the bar (Up from the first game) */
 static int barSel;    /* and on this button */
 
+/* Recently played first, then A to Z (GEN-28): which is sortMode's number (0 A to Z, 1 Recently played) */
 static SDL_Rect sort_button(int scr, const ListGeom* g, int scroll, int which) {
 	float px = ui_px(scr);
-	int h = px * 13, x = g->m, w0 = px * 34, w1 = px * 62, gap = px * 3;
+	int h = px * 13, x = g->m, gap = px * 3;
+	int w1 = SDL_max((int) (px * 50), ui_label_width(scr, px * 4.5f, tr(sortNames[1])) + (int) (px * 10));
+	int w0 = SDL_max((int) (px * 26), ui_label_width(scr, px * 4.5f, tr(sortNames[0])) + (int) (px * 10));
 	int y = g->headerH + g->m + (int) (px * 2) - scroll; /* (a little below the header, so no key's top edge is lost) */
-	return which == 0 ? (SDL_Rect) { x, y, w0, h } : (SDL_Rect) { x + w0 + gap, y, w1, h };
+	return which == 1 ? (SDL_Rect) { x, y, w1, h } : (SDL_Rect) { x + w1 + gap, y, w0, h };
 }
 
 /* A filled five-pointed star, by scanlines (no polygon call to lean on). */
@@ -1685,7 +1751,7 @@ static void draw_sort_bar(int scr, const ListGeom* g, int scroll) {
 		ui_key(scr, b, px * 3, focus ? KEY_SEL : active ? KEY_LIT : KEY_PLAIN);
 		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 4.5f, tr(sortNames[w]), C_TEXT);
 	}
-	SDL_Rect last = sort_button(scr, g, scroll, 1);
+	SDL_Rect last = sort_button(scr, g, scroll, 0);
 	int right = screens[scr].rect.w - g->m - px * 2, cy = last.y + last.h / 2;
 	char hint[48];
 	snprintf(hint, sizeof(hint), trn("%d game", "%d games", nGames), nGames);
@@ -1693,11 +1759,66 @@ static void draw_sort_bar(int scr, const ListGeom* g, int scroll) {
 	if (right - hw > last.x + last.w + px * 4) ui_label(scr, right - hw / 2, cy, px * 4, hint, C_DIM);
 }
 
-static SDL_Rect settings_button(int scr) {
+/* The header's buttons, right to left (GEN-28): Settings, the theme, View; each an icon and its word */
+static const char* hdr_word(int i) {
+	return i == 0 ? tr("Settings") : i == 1 ? (ui_theme_light() ? tr("Light") : tr("Dark")) : tr("View");
+}
+static SDL_Rect hdr_button(int scr, int i) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	int h = px * 14, w = px * 44;
-	return (SDL_Rect) { r.w - w - px * 4, (px * 20 - h) / 2, w, h };
+	int h = px * 14, x = r.w - (int) (px * 4);
+	SDL_Rect b = { 0, (int) (px * 21 - h) / 2, 0, h };
+	for (int k = 0; k <= i; ++k) {
+		b.w = ui_label_width(scr, px * 5, hdr_word(k)) + (int) (px * 17);
+		x -= b.w + (k ? (int) (px * 3) : 0);
+		b.x = x;
+	}
+	return b;
+}
+static SDL_Rect settings_button(int scr) { return hdr_button(scr, 0); }
+static SDL_Rect theme_button(int scr) { return hdr_button(scr, 1); }
+static SDL_Rect view_button(int scr) { return hdr_button(scr, 2); }
+/* the box an icon is drawn in, at a header button's left; its word to the right */
+static SDL_Rect hdr_icon_box(int scr, SDL_Rect b) {
+	float px = ui_px(scr);
+	int s = px * 7;
+	return (SDL_Rect) { b.x + (int) (px * 4), b.y + (b.h - s) / 2, s, s };
+}
+static void hdr_word_draw(int scr, SDL_Rect b, int i) {
+	float px = ui_px(scr);
+	SDL_Rect ib = hdr_icon_box(scr, b);
+	int x0 = ib.x + ib.w + (int) (px * 2), x1 = b.x + b.w - (int) (px * 3);
+	ui_label(scr, (x0 + x1) / 2, b.y + b.h / 2, px * 5, hdr_word(i), C_TEXT);
+}
+static const char* const hdrGear[] = {
+	"......XXXX......", "......XXXX......", "..XX.XXXXXX.XX..", "..XXXXXXXXXXXX..", "...XXXXXXXXXX...",
+	"..XXXX....XXXX..", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX",
+	"..XXXX....XXXX..", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", "..XX.XXXXXX.XX..", "......XXXX......",
+	"......XXXX......", NULL,
+};
+static void draw_art(int scr, const char* const* art, SDL_Rect box, SDL_Color c) {
+	int rows = 0;
+	while (art[rows]) ++rows;
+	int w = (int) strlen(art[0]), p = SDL_max(1, box.h / rows);
+	int x0 = box.x + (box.w - w * p) / 2, y0 = box.y + (box.h - rows * p) / 2;
+	for (int y = 0; y < rows; ++y)
+		for (int x = 0; x < w;) {
+			if (art[y][x] != 'X') {
+				++x;
+				continue;
+			}
+			int e = x;
+			while (art[y][e] == 'X') ++e;
+			ui_fill(scr, (SDL_Rect) { x0 + x * p, y0 + y * p, (e - x) * p, p }, c);
+			x = e;
+		}
+}
+static void draw_settings_button(int scr) {
+	SDL_Rect b = settings_button(scr);
+	float px = ui_px(scr);
+	ui_key(scr, b, px * 3, KEY_PLAIN);
+	draw_art(scr, hdrGear, hdr_icon_box(scr, b), ui_key_ink());
+	hdr_word_draw(scr, b, 0);
 }
 
 /* A centred label that fits maxW x maxH: shrunk first; when that would be much smaller than cap and the text has a space, on two lines (as large as fits). Longer translations (French's "Touch or use the D-Pad", "Supported") need it. */
@@ -1728,26 +1849,14 @@ static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, cons
 	ui_label(scr, cx, cy + two * 9 / 10, two, b, C_TEXT);
 }
 
-/* square button left of Settings: switches between list and grid (Supported / All
- * is System's Games shown: issue #112) */
-static SDL_Rect view_button(int scr) {
-	SDL_Rect sb = settings_button(scr);
-	float px = ui_px(scr);
-	return (SDL_Rect) { sb.x - px * 3 - sb.h, sb.y, sb.h, sb.h };
-}
-
-/* square button left of the list / grid one: the dark or light theme */
-static SDL_Rect theme_button(int scr) {
-	SDL_Rect vb = view_button(scr);
-	float px = ui_px(scr);
-	return (SDL_Rect) { vb.x - px * 3 - vb.w, vb.y, vb.w, vb.h };
-}
-
 /* a moon (the dark theme is on) or a sun (the light one) */
 static void draw_theme_button(int scr) {
-	SDL_Rect b = theme_button(scr);
+	SDL_Rect b0 = theme_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
+	ui_key(scr, b0, px * 3, KEY_PLAIN);
+	hdr_word_draw(scr, b0, 1);
+	SDL_Rect b = hdr_icon_box(scr, b0);
+	b.x -= b.w / 3, b.y -= b.h / 3, b.w += b.w * 2 / 3, b.h += b.h * 2 / 3; /* (the art below is drawn for a key that size) */
 	SDL_Color ink = ui_key_ink(), mid = ui_key_mid(KEY_PLAIN);
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = b.h * 13 / 56;
 	if (!ui_theme_light()) {
@@ -1770,9 +1879,12 @@ static void draw_theme_button(int scr) {
  * columns), nine (in two columns: switch to three) or three lines (in three
  * columns: switch to the list). */
 static void draw_view_button(int scr) {
-	SDL_Rect b = view_button(scr);
+	SDL_Rect b0 = view_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
+	ui_key(scr, b0, px * 3, KEY_PLAIN);
+	hdr_word_draw(scr, b0, 2);
+	SDL_Rect b = hdr_icon_box(scr, b0);
+	b.x -= b.w / 3, b.y -= b.h / 3, b.w += b.w * 2 / 3, b.h += b.h * 2 / 3;
 	SDL_Color ink = ui_key_ink();
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2;
 	if (viewCols == 1) {
@@ -1891,6 +2003,126 @@ static void storage_check(const Config* cfg) {
 	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here: no states, logos or screenshots"));
 }
 
+/* game i's logo for the list and grids, loaded on first sight: its slot, or -1 with none (yet) */
+static int tile_logo(Config* cfg, int i) {
+	int s = tile_slot(i);
+	if (!tileTried[s]) {
+		tileTried[s] = true;
+		tileGame[s] = i;
+		tileMod[s] = logo_mod_of(&games[i]);
+		bool pixelArt;
+		if (ui_load_logo(cfg, games[i].path, games[i].code, known_crc(&games[i]), tileLogo[s], &tileLogoW[s], &tileLogoH[s], &pixelArt)) {
+			for (int v = 0; v < 2; ++v)
+				if (tileLogo[s][v]) SDL_SetTextureScaleMode(tileLogo[s][v], SDL_ScaleModeLinear);
+		}
+	}
+	return tileLogo[s][0] || tileLogo[s][1] ? s : -1;
+}
+
+/* a logo as large as fits in a box, keeping its shape */
+static void draw_logo_in(int scr, int s, SDL_Rect box) {
+	int w = box.w, h = (int) ((long long) tileLogoH[s] * box.w / tileLogoW[s]);
+	if (h > box.h) h = box.h, w = (int) ((long long) tileLogoW[s] * box.h / tileLogoH[s]);
+	SDL_Rect a = { box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h };
+	ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
+}
+
+/* When a game was last played, for its row (GEN-28): "Today", "Yesterday", "3 days ago", "Nov 2" */
+static void played_text(long long t, char* out, size_t n) {
+	if (!t) {
+		snprintf(out, n, "%s", tr("Not played yet"));
+		return;
+	}
+	time_t tt = (time_t) t, now = time(NULL);
+	struct tm a, b;
+	localtime_r(&tt, &a);
+	localtime_r(&now, &b);
+	struct tm da = a, db = b;
+	da.tm_hour = db.tm_hour = 12, da.tm_min = db.tm_min = da.tm_sec = db.tm_sec = 0;
+	long days = (long) ((mktime(&db) - mktime(&da)) / 86400);
+	if (days <= 0) snprintf(out, n, "%s", tr("Today"));
+	else if (days == 1) snprintf(out, n, "%s", tr("Yesterday"));
+	else if (days < 7) snprintf(out, n, tr("%ld days ago"), days);
+	else if (a.tm_year == b.tm_year) strftime(out, n, "%b %-d", &a);
+	else strftime(out, n, "%b %-d, %Y", &a);
+}
+
+/* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-28) */
+static void two_lines(const char* name, int font, int cap, int maxW, char* l1, char* l2, size_t n) {
+	l2[0] = 0;
+	snprintf(l1, n, "%s", name);
+	if (ui_font_width(font, cap, l1) <= maxW) return;
+	/* the most words that fit on the first line */
+	size_t len = strlen(name), best = 0;
+	for (size_t i = 1; i < len; ++i) {
+		if (name[i] != ' ') continue;
+		char t[300];
+		snprintf(t, sizeof(t), "%.*s", (int) i, name);
+		if (ui_font_width(font, cap, t) <= maxW) best = i;
+		else break;
+	}
+	if (!best) { /* (one long word) */
+		fit_text(l1, n, font, cap, name, maxW);
+		return;
+	}
+	snprintf(l1, n, "%.*s", (int) best, name);
+	fit_text(l2, n, font, cap, name + best + 1, maxW);
+}
+
+/* the help bar's prompts (GEN-28), tappable: X Change view, SELECT Settings, B Quit */
+static SDL_Rect footHit[3];
+static int draw_pill_btn(int scr, int x, int y, int h, const char* word) {
+	int cap = h * 2 / 5, w = ui_label_width(scr, cap, word) + h * 3 / 4;
+	SDL_Color bg = ui_theme_light() ? ui_prompt_color() : (SDL_Color) { 255, 255, 255, 255 };
+	SDL_Color fg = ui_theme_light() ? ui_prompt_ink() : (SDL_Color) { 22, 28, 80, 255 };
+	ui_fill_round(scr, (SDL_Rect) { x, y, w, h }, bg, h / 2);
+	ui_label(scr, x + w / 2, y + h / 2, cap, word, fg);
+	return w;
+}
+static void draw_help_bar(int scr, const ListGeom* g) {
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	SDL_Rect bar = { 0, r.h - g->footH, r.w, g->footH };
+	ui_fill(scr, bar, C_HEADER);
+	ui_fill(scr, (SDL_Rect) { 0, bar.y, r.w, SDL_max(1, (int) (px / 2)) }, C_EDGE);
+	int cy = bar.y + bar.h / 2, d = px * 9, cap = px * 9 / 2, m = px * 5;
+	/* right to left: B Quit, SELECT Settings, X Change view */
+	static const char* const words[3] = { N_("Quit"), N_("Settings"), N_("Change view") };
+	int x = r.w - m;
+	for (int i = 0; i < 3; ++i) {
+		int ww = ui_font_width(TF_BOLD, cap, tr(words[i]));
+		int right = x;
+		x -= ww;
+		ui_font_text(scr, TF_BOLD, x, cy, cap, tr(words[i]), C_TEXT, -1);
+		x -= px * 2;
+		int bw;
+		if (i == 0) bw = d, x -= bw, draw_brand(scr, BRAND_BTN_B, x, cy - d / 2, d);
+		else if (i == 1) {
+			int pw = ui_label_width(scr, d * 2 / 5, "SELECT") + d * 3 / 4;
+			x -= pw, bw = draw_pill_btn(scr, x, cy - d / 2, d, "SELECT");
+		} else bw = d, x -= bw, draw_letter_btn(scr, x, cy - d / 2, d, "X");
+		(void) bw;
+		footHit[2 - i] = (SDL_Rect) { x - (int) px, bar.y, right - x + (int) (px * 2), bar.h };
+		x -= px * 6;
+	}
+	/* the left end: a message (the game just left, or storage), else where to find us and the version */
+	const char* osd = ui_osd_text();
+	int room = x - m;
+	if (osd || storageMsg[0]) {
+		char line[300];
+		fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, room);
+		ui_font_text(scr, TF_BOLD, m, cy, px * 4, line, C_GOLD, -1);
+	} else {
+		int vpx = SDL_max(1, px / 2);
+		char v[160];
+		snprintf(v, sizeof(v), "github.com/kyannon/gba-ds   v%s", GBADS_VERSION);
+		/* (as much as there's room for: both, the address alone, or nothing) */
+		const char* gh = "github.com/kyannon/gba-ds";
+		if (pixfont_width(&pixfont_large, v) * vpx <= room) pix_line(scr, m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, false);
+		else if (pixfont_width(&pixfont_large, gh) * vpx <= room) pix_line(scr, m, cy - vpx * pixfont_large.cap / 2, vpx, gh, C_DIM, false);
+	}
+}
+
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	path_size(cfg->romPath);
 	SDL_Rect r = screens[scr].rect;
@@ -1898,24 +2130,32 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	ListGeom g = list_geom(scr);
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	if (nGames == 0) {
-		ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 6, "No supported games in", C_TEXT);
+		int cy = g.headerH + g.listH / 2;
+		ui_label(scr, r.w / 2, cy - px * 14, px * 6, "No supported games in", C_TEXT);
 		char dir[300];
 		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2, px * 5, dir, C_GOLD, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 14, px * 4, "Only games with a map screen are listed.", C_DIM, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 22, px * 4, "Settings > System > Games shown lists every game.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy, px * 5, dir, C_GOLD, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with a map screen are listed.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "Settings > System > Games shown lists every game.", C_DIM, 0);
 	}
 	int done, total;
 	logo_progress(&done, &total);
 	bool extracting = done < total || ui_file_crc_pending(); /* (or a ROM's checksum, for its logo's name) */
+	int bottom = r.h - g.footH;
 	for (int i = 0; i < nGames; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (t.y + t.h <= g.headerH || t.y >= r.h) continue;
+		if (t.y + t.h <= g.headerH || t.y >= bottom) continue;
 		bool on = i == sel && !barFocus;
 		ui_key(scr, t, px * 3, on ? KEY_SEL : KEY_PLAIN);
 		draw_star_mark(scr, &t, games[i].fav);
+		int s = tile_logo(cfg, i);
+		bool single = !games[i].supported && cfg->showAll;
 		if (listMode) {
-			/* name on the left; region flag and "Single screen only" on the right */
+			/* its logo small in a well, its name, when it was played and its patches; star, flag, tag on the right */
+			int wh = t.h - px * 5, ww = wh * 16 / 10;
+			SDL_Rect well = { t.x + (int) (px * 3), t.y + (t.h - wh) / 2, ww, wh };
+			ui_fill_round(scr, well, C_ROW, px * 2);
+			if (s >= 0) draw_logo_in(scr, s, (SDL_Rect) { well.x + (int) px, well.y + (int) px, well.w - (int) (px * 2), well.h - (int) (px * 2) });
 			int right = t.x + t.w - px * 14;
 			if (games[i].flag >= 0) {
 				int fh = px * 7;
@@ -1923,77 +2163,68 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				draw_brand(scr, games[i].flag, right - fw, t.y + (t.h - fh) / 2, fh);
 				right -= fw + px * 4;
 			}
-			if (!games[i].supported && cfg->showAll) {
+			if (single) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
 				ui_fill_round(scr, tg, C_TAG, px * 2);
 				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
 				right -= tagW + px * 4;
 			}
-			char line[300];
-			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, right - (t.x + px * 6));
-			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, line, C_TEXT, -1);
+			int tx = well.x + well.w + (int) (px * 4), maxW = right - tx;
+			char line[300], sub[400], when[64];
+			const MapProfile* prof = profile_find(games[i].code);
+			fit_text(line, sizeof(line), TF_BOLD, px * 6, prof && prof->title ? prof->title : games[i].name, maxW);
+			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, px * 6, line, C_TEXT, -1);
+			played_text(games[i].played, when, sizeof(when));
+			if (games[i].patch[0]) {
+				char pl[300];
+				snprintf(pl, sizeof(pl), tr("%s on"), games[i].patch);
+				snprintf(sub, sizeof(sub), "%s  ·  %s", when, pl);
+			} else {
+				snprintf(sub, sizeof(sub), "%s", when);
+			}
+			fit_text(line, sizeof(line), TF_BODY, px * 9 / 2, sub, maxW);
+			ui_font_text(scr, TF_BODY, tx, t.y + t.h * 72 / 100, px * 9 / 2, line, on ? C_TEXT : C_DIM, -1);
 			continue;
 		}
-		int s = tile_slot(i);
-		if (!tileTried[s]) {
-			tileTried[s] = true;
-			tileGame[s] = i;
-			tileMod[s] = logo_mod_of(&games[i]);
-			bool pixelArt;
-			if (ui_load_logo(cfg, games[i].path, games[i].code, known_crc(&games[i]), tileLogo[s], &tileLogoW[s],
-			                 &tileLogoH[s], &pixelArt)) {
-				for (int v = 0; v < 2; ++v) {
-					if (tileLogo[s][v]) SDL_SetTextureScaleMode(tileLogo[s][v], SDL_ScaleModeLinear);
-				}
-			}
-		}
-		if (tileLogo[s][0] || tileLogo[s][1]) {
-			/* the logo, as large as fits with some padding, keeping its shape */
-			int pad = viewCols == 3 ? px * 4 : px * 5;
-			int aw = t.w - pad * 2, ah = t.h - pad * 2;
-			int w = aw, h = tileLogoH[s] * aw / tileLogoW[s];
-			if (h > ah) h = ah, w = tileLogoW[s] * ah / tileLogoH[s];
-			SDL_Rect a = { t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h };
-			ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
-		} else if (games[i].supported && extracting) {
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading thumbnail...", C_DIM);
-		} else {
-			/* no logo to be had (no map profile, or extraction failed): the name */
-			char line[300];
-			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, t.w - px * 10);
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, line, C_TEXT);
-		}
+		/* a grid tile: the logo in a well, the name under it (two lines at most) */
+		int pad = px * 3;
+		SDL_Rect well = { t.x + pad, t.y + pad, t.w - pad * 2, g.wellH };
+		ui_fill_round(scr, well, C_ROW, px * 2);
+		if (s >= 0) draw_logo_in(scr, s, (SDL_Rect) { well.x + (int) (px * 3), well.y + (int) (px * 3), well.w - (int) (px * 6), well.h - (int) (px * 6) });
+		else if (games[i].supported && extracting) ui_label(scr, well.x + well.w / 2, well.y + well.h / 2, px * 4, "Loading thumbnail...", C_DIM);
 		if (games[i].flag >= 0) {
-			/* region flag in the bottom-right corner */
-			int fh = px * 7;
+			int fh = px * 6;
 			int fw = brandH[games[i].flag] ? brandW[games[i].flag] * fh / brandH[games[i].flag] : 0;
-			draw_brand(scr, games[i].flag, t.x + t.w - fw - px * 3, t.y + t.h - fh - px * 3, fh);
+			draw_brand(scr, games[i].flag, well.x + well.w - fw - px * 2, well.y + well.h - fh - px * 2, fh);
 		}
-		if (!games[i].supported && cfg->showAll) {
+		if (single) {
 			int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
-			SDL_Rect tg = { t.x + t.w - tagW - px * 3, t.y + px * 3, tagW, px * 11 };
+			SDL_Rect tg = { well.x + well.w - tagW - px * 2, well.y + px * 2, tagW, px * 11 };
 			ui_fill_round(scr, tg, C_TAG, px * 2);
 			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
 		}
+		char l1[300], l2[300];
+		const MapProfile* prof = profile_find(games[i].code);
+		int cap = viewCols == 3 ? px * 9 / 2 : px * 5;
+		two_lines(prof && prof->title ? prof->title : games[i].name, TF_BOLD, cap, well.w, l1, l2, sizeof(l1));
+		int ty = well.y + well.h + (int) (px * 2) + cap;
+		ui_font_text(scr, TF_BOLD, well.x, ty, cap, l1, C_TEXT, -1);
+		if (l2[0]) ui_font_text(scr, TF_BOLD, well.x, ty + cap * 2 + (int) px, cap, l2, C_TEXT, -1);
 	}
 	draw_sort_bar(scr, &g, scroll);
-	/* header drawn last so tiles scroll underneath it */
+	/* header and help bar drawn last so the games scroll under them */
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, g.headerH }, C_HEADER);
-	SDL_Rect sb = settings_button(scr);
-	/* (a message from the game just left, such as "Couldn't load the game", or the start looked ignored) */
-	const char* osd = ui_osd_text();
-	if (osd || storageMsg[0]) {
-		char line[300];
-		fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, theme_button(scr).x - px * 8);
-		ui_font_text(scr, TF_BOLD, theme_button(scr).x / 2, g.headerH / 2, px * 4, line, C_GOLD, 0);
-	} else {
-		label_fit(scr, theme_button(scr).x / 2, g.headerH / 2, px * 5, theme_button(scr).x - px * 8, g.headerH, tr("Touch or use the D-Pad"));
+	ui_fill(scr, (SDL_Rect) { 0, g.headerH - SDL_max(1, (int) (px / 2)), r.w, SDL_max(1, (int) (px / 2)) }, C_EDGE);
+	load_brand();
+	{
+		int lh = px * 14;
+		draw_brand(scr, BRAND_LOGO, g.m, (g.headerH - lh) / 2, lh);
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
-	ui_key(scr, sb, px * 3, KEY_PLAIN);
-	label_fit(scr, sb.x + sb.w / 2, sb.y + sb.h / 2, px * 5, sb.w - px * 4, sb.h, tr("Settings"));
+	draw_settings_button(scr);
+	draw_help_bar(scr, &g);
 }
 
 /* ------------------------------------------------------------ settings */
@@ -5936,12 +6167,29 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					pressed = false;
 					break;
 				}
-				if (SDL_PointInRect(&pt, &sb)) {
+				if (SDL_PointInRect(&pt, &sb) || SDL_PointInRect(&pt, &footHit[1])) {
 					settingsOpen = true;
 					set_open(cfg);
 					layer_slide(ls, UI_SLIDE_UP);
 					pressed = false;
 					break;
+				}
+				if (SDL_PointInRect(&pt, &footHit[0])) {
+					toggle_view(cfg);
+					scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
+					pressed = false;
+					break;
+				}
+				if (SDL_PointInRect(&pt, &footHit[2])) {
+					/* B Quit, tapped: "Quit GBA DS?" first */
+					ListUnder lu = { cfg, ls, sel, scroll };
+					quit = ui_confirm_quit(list_under, &lu);
+					pressed = false;
+					break;
+				}
+				if (p.y >= screens[ls].rect.h - g.footH) { /* (the rest of the help bar: nothing) */
+					pressed = false;
+					continue;
 				}
 				pressed = true;
 				barFocus = false; /* (touching takes the D-pad's place off the bar) */
@@ -5959,7 +6207,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
 				if (dragging) continue;
-				if (p.y >= g.headerH) {
+				if (p.y >= g.headerH && p.y < screens[ls].rect.h - g.footH) {
 					SDL_Point pt = { p.x, p.y };
 					bool used = false;
 					for (int w = 0; w < 2 && nGames && !used; ++w) {
