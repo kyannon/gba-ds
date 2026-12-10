@@ -18601,8 +18601,10 @@ static const MapProfile profiles[] = {
 			          .hide = { { -64, 110, 255, 255, 0, 1023, -1, 0x3C } } },
 		},
 		/* the title's lettering, cut from the whole title picture with the yellow it shows through
-		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed (SFA-1) */
-		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E },
+		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed; none of
+		 * that yellow in the clear pixels, or it shows at the edges drawn smoothly scaled (SFA-1) */
+		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E, .clearBlack = true,
+		          .rev = 1 /* (made again without the yellow at its edges) */ },
 	},
 };
 
