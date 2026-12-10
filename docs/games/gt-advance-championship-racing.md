@@ -66,7 +66,7 @@ Addresses (`ACAE` / `AG7J`):
 
 - The end of a race (crossing the line on the last lap, the game's own results and replay after it) isn't in the tests: the harness can't drive three laps. By hand: GOAL! should stay on the game screen and the map slide off the second screen with the game's own slide, then the logo.
 - Link play (VS) needs a link cable: not tried.
-- Courses tried: Hornet, in every mode, in both releases.
+- Courses: the fixtures have a state for every one of the game's 32 courses (both releases have the same 32, in the same order; the states are the USA and European release's, Japan has none of its own). The tests drive Hornet in every mode and in both releases, and check the map's place on Hornet, Winding-2 Speedstar (the tallest map), Dirt-3 Dirt Park and City-4 Yellow Post (the shortest), with a state of another course loaded over a race. The other courses' maps were checked once, outside the tests, from their states (centred, with as much room above as below), and have no case of their own.
 
 ## Exceptions
 
@@ -77,7 +77,7 @@ Addresses (`ACAE` / `AG7J`):
 
 Changelog (games):
 
-- **GT Advance Championship Racing** (USA, Europe, and Advance GTA in Japan): in a race (Championship, Quick Race, Time Attack), the HUD moves to the second screen, over the course's own sky and scenery, dimmed: the total time and lap along the top, the lap time at the bottom left, and the course map with every car's dot, twice as big. The rev counter with your speed and gear, and your place, stay on the game screen, and so do the start lights and the pause menu. Practice, the menus, loading and results show the logo. Not yet tried: the end of a race, and link play.
+- **GT Advance Championship Racing** (USA, Europe, and Advance GTA in Japan): in a race (Championship, Quick Race, Time Attack), the HUD moves to the second screen, over the course's own sky and scenery, dimmed: the total time and lap along the top, the lap time at the bottom left, and the course map with every car's dot, twice as big, centred between them. The rev counter with your speed and gear, and your place, stay on the game screen, and so do the start lights and the pause menu. Practice, the menus, loading and results show the logo. Not yet tried: the end of a race, and link play.
 
 `docs/games/README.md`, the games table:
 
@@ -97,7 +97,7 @@ and its section:
 >
 > - **Racing** (Championship, Quick Race, Time Attack):
 >   - The game screen keeps the **rev counter** with your speed and gear (bottom right) and your **place** (POSITION) in the top-left corner.
->   - The second screen has **TOTALTIME** and **LAP** along the top, **LAPTIME** at the bottom left, and the **course map** with every car's dot, twice as big, in the middle (sliding in from the left with the game's own, the dots going under the times), over the course's own sky and scenery, dimmed.
+>   - The second screen has **TOTALTIME** and **LAP** along the top, **LAPTIME** at the bottom left, and the **course map** with every car's dot, twice as big, in the middle, centred between the times above and below it (sliding in from the left with the game's own, the dots going under the times), over the course's own sky and scenery, dimmed.
 >   - The course's name, the start lights and WRONG WAY are drawn over the track and stay on the game screen.
 > - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 > - **Practice** has only the rev counter, which stays on the game screen; the second screen shows the logo, as it does everywhere else (the menus, loading and results).
