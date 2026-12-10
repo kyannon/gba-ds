@@ -1,0 +1,35 @@
+--- a/src/core/rewind.c
++++ b/src/core/rewind.c
+@@ -16,6 +16,16 @@ static void _rewindDiff(struct mCoreRewindContext* context);
+ 
+ #ifndef DISABLE_THREADING
+ THREAD_ENTRY _rewindThread(void* context);
++
++// The diff of the last state appended, if the thread hasn't made it yet (with the mutex held). The
++// buffers are about to be swapped or written over: left to the thread, it would be made from the
++// wrong pair of states, or not at all, and every state before it would come back wrong.
++static void _rewindFinishDiff(struct mCoreRewindContext* context) {
++	if (context->ready) {
++		_rewindDiff(context);
++		context->ready = false;
++	}
++}
+ #endif
+ 
+ void mCoreRewindContextInit(struct mCoreRewindContext* context, size_t entries, bool onThread) {
+@@ -74,6 +84,7 @@ void mCoreRewindAppend(struct mCoreRewindContext* context, struct mCore* core) {
+ #ifndef DISABLE_THREADING
+ 	if (context->onThread) {
+ 		MutexLock(&context->mutex);
++		_rewindFinishDiff(context);
+ 	}
+ #endif
+ 	struct VFile* nextState = context->previousState;
+@@ -124,6 +135,7 @@ bool mCoreRewindRestore(struct mCoreRewindContext* context, struct mCore* core,
+ #ifndef DISABLE_THREADING
+ 	if (context->onThread) {
+ 		MutexLock(&context->mutex);
++		_rewindFinishDiff(context);
+ 	}
+ #endif
+ 	if (!context->size) {

@@ -8,3 +8,4 @@ gba-audio-fast.patch
 gba-audio-silent.patch
 cpu-speed.patch
 gba-dma-fifo-state.patch
+rewind-pending-diff.patch
