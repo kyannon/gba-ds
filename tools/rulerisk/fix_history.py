@@ -214,6 +214,12 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
+	"252d5ee9": ("cartoon-network-speedway", "GEO", "RANGE"),  # owner's report "Smoke", Dec 8: an attack's smoke is BG0 from row 40, above the copy-back box (pause menu: row 56)
+	"252d5ee9/2": ("cartoon-network-speedway", "TIM", "RACE"),  # owner's report "Hud", Dec 8: the HUD waited for the fade-in's end (BLDY 0) and sat on the game screen for the fade's 16 frames
+	"252d5ee9/3": ("cartoon-network-speedway", "GEO", "RANGE"),  # owner's screenshots, Dec 9: a picture box the game hangs below the portrait (rows 64-87) was cut across the screens by the portrait's box ending at row 73
+	"252d5ee9/4": ("cartoon-network-speedway", "GEO", "INCOMPLETE"),  # owner's report "Sidekick unlock", Dec 9: the sidekick box, a state the tests never had, was still cut across the screens; its own move, only while its tiles are in the map
+	"252d5ee9/5": ("cartoon-network-speedway", "GEO", "INCOMPLETE"),  # owner's choice after her "Sidekick unlock" report, Dec 9: the portrait and its sidekick box a fixed 72 rows down (vhow 'F'), as the game draws them, instead of a box of their own that left a hole
+	"252d5ee9/6": ("cartoon-network-speedway", "TIM", "RACE"),  # owner's report "Cn", Dec 9: the HUD showed on black before the scenery was taken (frames 243-276 of the replay); now black till the take, then fading in with it
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -420,4 +426,10 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"252d5ee9": dict(rule="CNS-3", fix="patch"),  # the middle box widened to the smoke's window
+	"252d5ee9/2": dict(rule="CNS-2", fix="sturdy"),  # the HUD goes by the registers alone; the scenery waits for BLDY 0 on its own (hud.backdropWhen)
+	"252d5ee9/3": dict(rule="CNS-3", fix="patch"),  # the portrait's box widened to row 99 (nothing else lies there)
+	"252d5ee9/4": dict(rule="CNS-3", fix="sturdy"),  # told by the box's own tiles in the map (a `when` probe), not by a taller rectangle
+	"252d5ee9/5": dict(rule="CNS-3", fix="sturdy"),  # no detection of the box: one move, the same every frame
+	"252d5ee9/6": dict(rule="CNS-2", fix="patch"),  # the HUD held back with hud.backdropHud
 }
