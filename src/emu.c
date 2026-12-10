@@ -1740,7 +1740,9 @@ static bool obj_in_rule(const SpriteRule* r, const struct GBAObj* obj) {
 	int tile = GBAObjAttributesCGetTile(obj->c), prio = GBAObjAttributesCGetPriority(obj->c),
 	    pal = GBAObjAttributesCGetPalette(obj->c);
 	return x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
-	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1));
+	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
+	       (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+	       (!r->plain || !GBAObjAttributesAIsTransformed(obj->a));
 }
 static void slide_table(const struct GBAObj* table, struct GBAObj* out) {
 	slide.found = false, slide.dx = 0;
@@ -2825,6 +2827,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	unsigned grabMask = split.grabMask;
 	uint16_t grabCnt = split.grabCnt;
 	bool grabbed = split.grabbed, grabSky = split.grabSky;
+	const typeof(slide) slideBefore = slide;
 	int bandY0 = lastBandY0, bandY1 = lastBandY1;
 	uint16_t normal[4];
 	memcpy(normal, bandNormal, sizeof(normal));
@@ -2851,6 +2854,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	split.stillBack = stillBack, split.stillKey = stillKey, split.bgAny = bgAny, split.stillLoaded = stillLoaded;
 	memcpy(split.stillBlk, asideBlk, sizeof(asideBlk));
 	memcpy(split.stillPal, asidePal, sizeof(asidePal));
+	slide = slideBefore; /* (this frame's sprites measured their own slide, not the real frame's) */
 	split.bgDrawn[0] = 0; /* (its picture drawn again into the real one) */
 }
 
