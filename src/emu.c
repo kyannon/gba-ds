@@ -1726,6 +1726,37 @@ static const struct GBAVideoRenderer* placeRenderer;
 static uint8_t placeHow[128];
 static uint16_t placeAB[128][2];
 
+/* emu_hud_slide: while the anchor sprite (its rule's box) is left of x, the HUD renderer draws the group's sprites
+ * that much further right, so a map the game slides in from off the screen's left edge is drawn whole */
+static struct {
+	bool on, found;
+	const struct GBAVideoRenderer* renderer; /* the HUD's */
+	SpriteRule anchor, group;
+	int x, dx, w;
+} slide;
+static bool obj_in_rule(const SpriteRule* r, const struct GBAObj* obj) {
+	int x = (int) ((uint32_t) GBAObjAttributesBGetX(obj->b) << 23) >> 23, y = GBAObjAttributesAGetY(obj->a);
+	if (y >= 160) y -= 256;
+	int tile = GBAObjAttributesCGetTile(obj->c), prio = GBAObjAttributesCGetPriority(obj->c), pal = GBAObjAttributesCGetPalette(obj->c);
+	return x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
+	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1));
+}
+static void slide_table(const struct GBAObj* table, struct GBAObj* out) {
+	slide.found = false, slide.dx = 0;
+	for (int i = 0; i < 128 && !slide.found; ++i) {
+		if (GBAObjAttributesAIsDisable(table[i].a) && !GBAObjAttributesAIsTransformed(table[i].a)) continue;
+		if (!obj_in_rule(&slide.anchor, &table[i])) continue;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(table[i].b) << 23) >> 23;
+		slide.found = true, slide.dx = x < slide.x ? slide.x - x : 0;
+		slide.w = GBAVideoObjSizes[GBAObjAttributesAGetShape(table[i].a) * 4 + GBAObjAttributesBGetSize(table[i].b)][0];
+	}
+	for (int i = 0; i < 128 && slide.dx; ++i) {
+		if (!obj_in_rule(&slide.group, &table[i])) continue;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(out[i].b) << 23) >> 23;
+		out[i].b = (uint16_t) ((out[i].b & ~0x1FF) | ((x + slide.dx) & 0x1FF));
+	}
+}
+
 /* Runs before the software renderer's own scanline code: when the sprite table
  * has changed, build the renderer's sprite list the way it would, minus the
  * hidden sprites, and mark it clean so the renderer uses ours. */
@@ -1733,7 +1764,7 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) renderer;
 	HideSlot* s = slot_for(renderer);
 	if (!s) return;
-	if ((s->n || s->keepOnly || s->nExact || s->nRetile) && sw->oamDirty) {
+	if ((s->n || s->keepOnly || s->nExact || s->nRetile || (slide.on && renderer == slide.renderer)) && sw->oamDirty) {
 		struct GBAObj* table = sw->d.oam->obj;
 		static struct GBAObj placed[128];
 		if (renderer == placeRenderer) {
@@ -1742,6 +1773,11 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 				if (placeHow[i] == 1) placed[i].a = placeAB[i][0], placed[i].b = placeAB[i][1];
 				else if (placeHow[i] == 2) placed[i].a = (uint16_t) ((placed[i].a & ~0x0300) | 0x0200);
 			}
+			table = placed;
+		}
+		if (slide.on && renderer == slide.renderer) {
+			if (table != placed) memcpy(placed, table, sizeof(placed));
+			slide_table(sw->d.oam->obj, placed);
 			table = placed;
 		}
 		int n = GBAVideoRendererCleanOAM(table, sw->sprites, sw->objOffsetY);
@@ -2456,6 +2492,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 			s->orig = h->drawScanline;
 			s->n = 0, s->nRetile = 0;
 		}
+		slide.on = false; /* (not the last game's) */
 		pthread_mutex_unlock(&hideLock);
 		split.installed = true;
 		split_resync(e);
@@ -2609,6 +2646,23 @@ void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]) {
 	}
 	pthread_mutex_unlock(&hideLock);
 	if (changed) split.hud.oamDirty = true;
+}
+
+void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
+	if (!split.installed) return;
+	pthread_mutex_lock(&hideLock);
+	bool on = anchor && group;
+	bool changed = on != slide.on || (on && (memcmp(&slide.anchor, anchor, sizeof(*anchor)) || memcmp(&slide.group, group, sizeof(*group)) || slide.x != x));
+	if (changed) slide.on = on, slide.found = false, slide.dx = 0, slide.renderer = &split.hud.d;
+	if (changed && on) slide.anchor = *anchor, slide.group = *group, slide.x = x;
+	pthread_mutex_unlock(&hideLock);
+	if (changed) split.hud.oamDirty = true;
+}
+
+bool emu_hud_slid(int* dx, int* w) {
+	*dx = slide.on && slide.found ? slide.dx : 0;
+	*w = slide.w > 0 ? slide.w : 1;
+	return slide.on && slide.found;
 }
 
 void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n) {

@@ -512,6 +512,11 @@ void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]);
 /* The HUD split draws the sprites in OAM slots oamIndex[i] with tile tile[i] instead of their own
  * (the game's picture and its memory are untouched); n = 0: none. */
 void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n);
+/* While split: when the sprite like anchor is left of x, the HUD renderer draws the sprites like group that far right
+ * (GT Advance's map sliding in, whole); NULL: off. emu_hud_slid: for the last HUD picture, whether the anchor was
+ * there, how far it was moved and its width. */
+void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group);
+bool emu_hud_slid(int* dx, int* w);
 /* The lines the band was on in the last frame drawn split; false if none. */
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */

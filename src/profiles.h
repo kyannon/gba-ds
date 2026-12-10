@@ -688,6 +688,10 @@ typedef struct MapProfile {
 		/* The frame the split comes back on after `keep` stops matching (a pause closing) was drawn before it was on, with
 		 * the game's own HUD in it: the last kept frame's picture is shown instead (Digimon Racing's LAP and map) */
 		bool resumeHold;
+		/* with resumeHold: for up to 8 frames after the split comes back, while no sprite like this is shown, the map's
+		 * box (hud.map) is the picture it had when one last was, so the map keeps its dots (Digimon Racing: the game
+		 * draws its sprites again two frames after the HUD) */
+		SpriteRule resumeWith;
 		/* Every frame, on the main thread, with whether the split is on (false also at a state
 		 * load): the profile may draw the HUD's sprites elsewhere in its picture
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
@@ -701,6 +705,10 @@ typedef struct MapProfile {
 		 * comfortably) in the middle of the second screen. */
 		MemProbe layout[4];
 		struct { int x0, y0, x1, y1; } sign, map;
+		/* The measured map's room on the second screen (GBA pixels): 2x if it
+		 * fits, else 1.5x, centred in it (none, x1 <= x0: 49..229 x 34..154,
+		 * room beside Mario Kart's faces and under its top row) */
+		struct { int x0, y0, x1, y1; } mapFit;
 		/* The map's place instead (F-Zero: GP Legend): the `map` box itself
 		 * (not measured), drawn `scale` second-screen pixels per HUD pixel
 		 * (2: twice as big), its centre at cx, its bottom at bottom (GBA
@@ -713,6 +721,19 @@ typedef struct MapProfile {
 			 * but those under a dot), the dots laid on it as drawn; 0:
 			 * shown as drawn */
 			int holdTile, dotTile;
+			/* the map drawn (and measured) only while a sprite like this
+			 * shows: GT Advance's, once it has slid into its place (not cut
+			 * off part way in, nor as it slides away); none: always */
+			SpriteRule with;
+			/* with `with`: the sprites that slide with the map (its own, its dots): left of `with`'s place, the
+			 * HUD draws them whole that far right, and the second screen slides the big map in step (GT Advance) */
+			SpriteRule slide;
+			/* scale 2: the big map drawn in the HUD's own layer, first, so its
+			 * dots go under the HUD's other pieces (GT Advance's TOTALTIME) */
+			bool under;
+			/* not 0: the map centred between rows top and bottom (the first and last it may use), instead of its
+			 * bottom on bottom; by the `with` sprite's own rows (GT Advance, between its readouts) */
+			int top;
 		} mapAt;
 		/* While `on` matches but the HUD has drawn nothing for a third of a
 		 * second, the logo instead (F-Zero: GP Legend's course fly-in, with

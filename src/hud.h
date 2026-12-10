@@ -102,6 +102,9 @@ typedef struct {
 	int hudFrames; /* split frames since the race (re)started */
 	int mapX0, mapY0, mapX1, mapY1; /* the map's box on the HUD, measured over the first frames */
 	bool mapFound;
+	/* hud.mapAt.with: the map's place, kept from its first frame in place (its box then, and where it went) */
+	bool mapPlaced;
+	int mapPlX0, mapPlY0, mapPlTx, mapPlTy;
 	int mapFoundAt; /* (hudFrames it was first seen, if after the first 8) */
 	SpriteRule hudWorldObjs[4]; /* hud.world.objs, the same way */
 	SpriteRule hudObjs[12]; /* hudProf's hud.objs, as used (see romPatch) */

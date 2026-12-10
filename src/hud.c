@@ -30,9 +30,12 @@ static struct {
 	bool kept; /* hud.resumeHold / backdropKeep: the last frame was a kept one (`keep` matched, the split off); resumeFb is its picture */
 	bool backGrabbed; /* hud.backdropKeep: this race's backdrop has been taken */
 	bool backdropKept; /* hud.backdropKeep: the split came back after `keep`, so the backdrop isn't taken again */
+	int resumeLeft; /* hud.resumeWith: frames left to hold the map's dots after a resume */
+	bool mapSaved; /* hud.resumeWith: resumeMap has the map box with its dots, from before the pause */
 } run = { .lastRacing = -1 };
 /* made when first used, so a game without these options (and the 3DS) pays nothing */
 static uint32_t* resumeFb; /* hud.resumeHold: the game screen's last picture while `keep` held */
+static uint32_t* resumeMap; /* hud.resumeWith: the HUD picture's map box when a dot sprite was last shown */
 static uint32_t* resume_buf(uint32_t** b) {
 	if (!*b) *b = calloc(GBA_W * GBA_H, sizeof(uint32_t));
 	return *b;
@@ -430,19 +433,24 @@ static bool oam_has_tile_pal(int tile, int tileMax, int pal, int prio1) {
 	return false;
 }
 
+/* A sprite's attributes (a0-a2) match r: shown, in r's box, tiles, priority, palettes and shapes (not the sprite
+ * window; `tagged` isn't read) */
+static bool oam_rule_match(const SpriteRule* r, uint16_t a0, uint16_t a1, uint16_t a2) {
+	if ((a0 & 0x300) == 0x200 || a0 >> 14 == 3 || ((a0 >> 10) & 3) == 2) return false;
+	int x = (int) ((uint32_t) a1 << 23) >> 23, y = a0 & 0xFF, tile = a2 & 0x3FF, prio = (a2 >> 10) & 3, pal = a2 >> 12;
+	if (y >= 160) y -= 256;
+	return !(x < r->x0 || x > r->x1 || y < r->y0 || y > r->y1 || tile < r->tileMin || tile > r->tileMax ||
+	         (r->prio >= 0 && prio != r->prio) || (r->palMask && !(r->palMask >> pal & 1)) ||
+	         (r->shapes && !(r->shapes >> ((a0 >> 14) * 4 + (a1 >> 14)) & 1)) ||
+	         (r->plain && (a0 & 0x100)));
+}
+
 /* A shown sprite matching r's box, tiles, priority, palettes and shapes (not the sprite window; `tagged` isn't read) */
 static bool oam_rule_shown(const SpriteRule* r) {
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = emu_read16(sec.emu, 0x07000000 + i * 8), a1 = emu_read16(sec.emu, 0x07000002 + i * 8);
 		uint16_t a2 = emu_read16(sec.emu, 0x07000004 + i * 8);
-		if ((a0 & 0x300) == 0x200 || a0 >> 14 == 3 || ((a0 >> 10) & 3) == 2) continue;
-		int x = (int) ((uint32_t) a1 << 23) >> 23, y = a0 & 0xFF, tile = a2 & 0x3FF, prio = (a2 >> 10) & 3, pal = a2 >> 12;
-		if (y >= 160) y -= 256;
-		if (x < r->x0 || x > r->x1 || y < r->y0 || y > r->y1 || tile < r->tileMin || tile > r->tileMax ||
-		    (r->prio >= 0 && prio != r->prio) || (r->palMask && !(r->palMask >> pal & 1)) ||
-		    (r->shapes && !(r->shapes >> ((a0 >> 14) * 4 + (a1 >> 14)) & 1)) ||
-		    (r->plain && (a0 & 0x100))) continue;
-		return true;
+		if (oam_rule_match(r, a0, a1, a2)) return true;
 	}
 	return false;
 }
@@ -902,6 +910,60 @@ static void hud_put_pieces(const HudMove* moves, const HudMove* movesIn, int mos
 #define HUD_BAND_ROWS (HUD_CH / 3 / 8 * 8)
 static int hud_band_y0(int band) { return band * HUD_BAND_ROWS; }
 static int hud_band_n(int band) { return band == 2 ? HUD_CH - 2 * HUD_BAND_ROWS : HUD_BAND_ROWS; }
+/* hud.mapAt.top: the rows the `with` sprite draws itself (the map, not the dots), wherever it has slid to: the
+ * first, y0, and how many, n */
+static bool map_own_rows(const typeof(hud.hudProf->hud)* h, int* y0, int* n) {
+	if (!rule_count(&h->mapAt.with, 1)) return false;
+	SpriteRule r = h->mapAt.with;
+	r.x0 -= 256;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a[3];
+		for (int k = 0; k < 3; ++k) a[k] = emu_read16(sec.emu, 0x07000000 + i * 8 + k * 2);
+		if (!oam_rule_match(&r, a[0], a[1], a[2]) || (a[0] & 0x100)) continue;
+		int w, ht, top = -1, bot = -1;
+		obj_size(a, &w, &ht);
+		for (int y = 0; y < ht; ++y) {
+			for (int x = 0; x < w; ++x) {
+				if (!obj_opaque(a, w, ht, x, y)) continue;
+				top = top < 0 ? y : top, bot = y;
+				break;
+			}
+		}
+		if (top < 0) return false;
+		int oy = a[0] & 0xFF;
+		*y0 = (oy >= 160 ? oy - 256 : oy) + top, *n = bot - top + 1;
+		return true;
+	}
+	return false;
+}
+
+/* The big map's place on the canvas: 2x if it fits in the room for it (hud.mapFit; by default Mario Kart's, right of
+ * its faces and below its top row), else 1.5x, centred there (q canvas pixels to a HUD pixel, its top left tx, ty) */
+static void map_place(const typeof(hud.hudProf->hud)* h, int bx0, int by0, int w, int hh, int* qOut, int* txOut, int* tyOut) {
+	int fx0 = 49, fy0 = 34, fx1 = 229, fy1 = 154;
+	if (h->mapFit.x1 > h->mapFit.x0) fx0 = h->mapFit.x0, fy0 = h->mapFit.y0, fx1 = h->mapFit.x1, fy1 = h->mapFit.y1;
+	int q = (w * 2 <= fx1 - fx0 && hh * 2 <= fy1 - fy0) ? 4 : 3;
+	int cx = fx0 + fx1, cy = fy0 + fy1;
+	if (h->mapAt.scale) q = h->mapAt.scale * 2, cx = h->mapAt.cx * 2, cy = h->mapAt.bottom * 2 + 2 - hh * q / 2;
+	/* hud.mapAt.top: as much room above as below (an odd row below), on whole rows; by the map's own rows where
+	 * it has a `with` sprite (not dots past its edges), until it's placed */
+	if (h->mapAt.scale && h->mapAt.top) {
+		int y0 = by0, n = hh;
+		if (!hud.mapPlaced) map_own_rows(h, &y0, &n);
+		int row = h->mapAt.top + (h->mapAt.bottom - h->mapAt.top + 1 - n * h->mapAt.scale) / 2;
+		cy = (row - (y0 - by0) * h->mapAt.scale) * 2 + hh * q / 2;
+	}
+	int tx = S_CLAMP(cx - w * q / 2, 0, HUD_CW - w * q), ty = S_CLAMP(cy - hh * q / 2, 0, HUD_CH - hh * q);
+	/* hud.mapAt.with: placed by its first frame in place; a dot past the track's edge later grows the box
+	 * outwards from there, the map itself not moving */
+	if (rule_count(&h->mapAt.with, 1) && hud.mapFound) {
+		if (!hud.mapPlaced) hud.mapPlaced = true, hud.mapPlX0 = bx0, hud.mapPlY0 = by0, hud.mapPlTx = tx, hud.mapPlTy = ty;
+		tx = S_CLAMP(hud.mapPlTx + (bx0 - hud.mapPlX0) * q, 0, HUD_CW - w * q);
+		ty = S_CLAMP(hud.mapPlTy + (by0 - hud.mapPlY0) * q, 0, HUD_CH - hh * q);
+	}
+	*qOut = q, *txOut = tx, *tyOut = ty;
+}
+
 /* c darkened by d 64ths (hud.backdropHud) */
 static uint32_t hud_dark(uint32_t c, int d) {
 	return (c & 0xFF000000u) | ((((c & 0xFF00FFu) * (unsigned) (64 - d)) >> 6) & 0xFF00FFu) | ((((c & 0x00FF00u) * (unsigned) (64 - d)) >> 6) & 0x00FF00u);
@@ -922,6 +984,10 @@ static void hud_compose(int band) {
 	bool racing = !hud.hudScene && (hud_from_state(h) || memprobes_match(h->layout, 4, sec.emu)); /* (hud.statePic: the race's layout, as it was) */
 	if (sec.debug && racing != run.lastRacing) fprintf(stderr, "frame %llu: HUD layout %s\n", (unsigned long long) sec.frame, racing ? "racing" : "plain");
 	run.lastRacing = racing;
+	/* hud.mapAt.with: the map only while it's in its place */
+	int slideDx = 0, slideW = 1;
+	const bool sliding = rule_count(&h->mapAt.slide, 1) && emu_hud_slid(&slideDx, &slideW); /* (hud.mapAt.slide: anywhere on its way) */
+	bool mapAway = racing && h->mapAt.scale && rule_count(&h->mapAt.with, 1) && !(sliding || oam_rule_shown(&h->mapAt.with));
 	/* hud.backdropHud: the HUD's pixels black till the backdrop is taken, then faded in with it (64ths) */
 	if (first && h->backdropHud && h->backdropHudMax) hud.hudWait = hud.hudBackValid ? 0 : hud.hudWait + 1;
 	if (h->backdropHud && h->backdropHudMax && !hud.hudBackValid && hud.hudWait >= h->backdropHudMax) hud.hudNoBack = true;
@@ -929,7 +995,7 @@ static void hud_compose(int band) {
 	/* the map's box: grown over the race's first frames, then kept (or
 	 * over 8 frames from the first picture with it: the 3DS's first HUD
 	 * picture of a race can come 12 frames in) */
-	if (first && racing && h->map.x1 && (hud.hudFrames <= 8 || !hud.mapFound || hud.hudFrames <= hud.mapFoundAt + 8 || h->mapAt.scale)) {
+	if (first && racing && h->map.x1 && !mapAway && (hud.hudFrames <= 8 || !hud.mapFound || hud.hudFrames <= hud.mapFoundAt + 8 || h->mapAt.scale)) {
 		for (int y = h->map.y0; y <= h->map.y1; ++y) {
 			for (int x = h->map.x0; (x = next_lit(&hud.hudPx[y * GBA_W], x, h->map.x1, clear)) <= h->map.x1; ++x) {
 				if (!hud.mapFound) hud.mapX0 = hud.mapX1 = x, hud.mapY0 = hud.mapY1 = y, hud.mapFound = true, hud.mapFoundAt = hud.hudFrames > 8 ? hud.hudFrames : 0;
@@ -1067,6 +1133,35 @@ static void hud_compose(int band) {
 	hud_put_pieces(ms.moves, ms.in, ms.mosV, clear, ms.moving, ms.dx, ms.dy);
 	if (!canvas) return;
 	uint32_t* const over = lay ? L->overBegin() : NULL;
+	/* hud.mapAt.under: the big map first, in the HUD's own layer (a map pixel 2x2 of the HUD's), so the pieces go
+	 * over its dots; hud.mapAt.slide: as far left of its place as the game's slide has it, off the left edge at first */
+	const bool under = bigMap && !mapAway && h->mapAt.under && h->mapAt.scale == 2;
+	if (under) {
+		int w = bx1 - bx0 + 1, hh = by1 - by0 + 1, q, tx, ty;
+		map_place(h, bx0, by0, w, hh, &q, &tx, &ty);
+		const bool holdDots = run.resumeLeft > 0 && run.mapSaved && rule_count(&h->resumeWith, 1) && !oam_rule_shown(&h->resumeWith);
+		int gx = tx / 2, gy = ty / 2;
+		if (slideDx) gx -= (gx + w * 2) * S_MIN(slideDx, slideW) / slideW;
+		for (int y = by0; y <= by1; ++y) {
+			for (int x = bx0; x <= bx1; ++x) {
+				uint32_t c = (holdDots ? resumeMap : hud.hudPx)[y * GBA_W + x];
+				if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
+				if ((c & 0xFFFFFF) == clear) continue;
+				if (dark) c = hud_dark(c, dark);
+				for (int j = 0; j < 4; ++j) {
+					int nx = gx + (x - bx0) * 2 + (j & 1), ny = gy + (y - by0) * 2 + (j >> 1);
+					if (nx < 0 || nx >= GBA_W || ny < 0 || ny >= GBA_H) continue;
+					if (lay) {
+						over[ny * GBA_W + nx] = c | 0xFF000000;
+						L->overSpan(ny, nx, nx);
+					} else if (ny * 2 >= cr0 && ny * 2 < cr1) {
+						uint32_t* o = &hud.hudCanvas[ny * 2 * HUD_CW + nx * 2];
+						o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
+					}
+				}
+			}
+		}
+	}
 	int movingIdx[HUD_MOVES], nMoving = 0; /* (the pieces that move, to look through for each pixel) */
 	for (int m = 0; m < HUD_MOVES; ++m) {
 		if (ms.moving[m]) movingIdx[nMoving++] = m;
@@ -1147,14 +1242,11 @@ static void hud_compose(int band) {
 		}
 	}
 	if (lay) L->overEnd();
-	if (bigMap) {
-		/* 2x if it fits comfortably right of the faces and below the top
-		 * row (about 200 x 128 HUD pixels), else 1.5x; centred there */
-		int w = bx1 - bx0 + 1, hh = by1 - by0 + 1;
-		int q = (w * 2 <= 180 && hh * 2 <= 120) ? 4 : 3; /* canvas pixels per HUD pixel */
-		int cx = 139 * 2, cy = 94 * 2;
-		if (h->mapAt.scale) q = h->mapAt.scale * 2, cx = h->mapAt.cx * 2, cy = h->mapAt.bottom * 2 + 2 - hh * q / 2;
-		int tx = S_CLAMP(cx - w * q / 2, 0, HUD_CW - w * q), ty = S_CLAMP(cy - hh * q / 2, 0, HUD_CH - hh * q);
+	if (bigMap && !mapAway && !under) {
+		int w = bx1 - bx0 + 1, hh = by1 - by0 + 1, q, tx, ty;
+		map_place(h, bx0, by0, w, hh, &q, &tx, &ty);
+		/* (hud.resumeWith: back from a pause, the dots the map had, till the game draws its sprites again) */
+		const bool holdDots = run.resumeLeft > 0 && run.mapSaved && rule_count(&h->resumeWith, 1) && !oam_rule_shown(&h->resumeWith);
 		if (lay) {
 			/* (the map's own picture, put on by the app at q to a pixel) */
 			int stride = 0;
@@ -1165,7 +1257,7 @@ static void hud_compose(int band) {
 			}
 			for (int y = by0; y <= by1; ++y) {
 				for (int x = bx0; x <= bx1; ++x) {
-					uint32_t c = hud.hudPx[y * GBA_W + x];
+					uint32_t c = (holdDots ? resumeMap : hud.hudPx)[y * GBA_W + x];
 					if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
 					box[(y - by0) * stride + x - bx0] = (c & 0xFFFFFF) == clear ? 0 : (dark ? hud_dark(c, dark) : c) | 0xFF000000;
 				}
@@ -1175,7 +1267,7 @@ static void hud_compose(int band) {
 		}
 		for (int y = by0; y <= by1; ++y) {
 			for (int x = bx0; x <= bx1; ++x) {
-				uint32_t c = hud.hudPx[y * GBA_W + x];
+				uint32_t c = (holdDots ? resumeMap : hud.hudPx)[y * GBA_W + x];
 				/* (the dots on the map held; not once the game's stopped
 				 * drawing it, as a Grand Prix ends) */
 				if (hold && hud.mapUndrawn <= 3 && (c & 0xFFFFFF) == clear) c = hud.mapHeld[y * GBA_W + x];
@@ -1704,11 +1796,16 @@ void update_hud(void) {
 		/* (hud.backdropKeep: back from a pause, this race's backdrop stays) */
 		run.backdropKept = h->backdropKeep && race && !wasOn && run.kept && run.backGrabbed;
 		if (race && !wasOn && !run.backdropKept) run.backGrabbed = false;
+		/* (hud.resumeWith: back from a pause, the map keeps the dots it had for a few frames) */
+		if (race && !wasOn) {
+			run.resumeLeft = h->resumeHold && rule_count(&h->resumeWith, 1) && run.kept && run.mapSaved ? 8 : 0;
+			if (!run.resumeLeft) run.mapSaved = false;
+		}
 		/* (hud.backdropWhen: not the last race's backdrop through this one's fly-round) */
 		hud.backdropTaken = false, hud.hudNoBack = false, hud.hudWait = 0;
 		if (race && h->backdropWhen[0].addr && !memprobes_match(h->backdropWhen, 2, sec.emu)) hud.hudBackValid = false;
 		if (race && !wasOn && h->backdropFresh) hud.hudBackValid = false; /* (hud.backdropFresh: not the last race's, even where backdropWhen matches) */
-		hud.mapFound = false;
+		hud.mapFound = false, hud.mapPlaced = false;
 		hud.mapHeldOk = false, hud.nMapDots = 0, hud.mapUndrawn = 0; /* (hud.mapAt.holdTile: none held yet) */
 	}
 	/* hud.hideBefore (from the next frame); once the HUD is on, the split's own hiding is left alone */
@@ -1735,6 +1832,12 @@ void update_hud(void) {
 		int idx[8];
 		uint16_t tile[8];
 		emu_hud_retile(idx, tile, hud.hudOn ? h->retile(sec.emu, idx, tile) : 0);
+	}
+	if (rule_count(&h->mapAt.slide, 1)) {
+		/* hud.mapAt.slide: the map's sprite anywhere left of its place */
+		SpriteRule anchor = h->mapAt.with;
+		anchor.x0 -= 256;
+		emu_hud_slide(hud.hudOn ? &anchor : NULL, h->mapAt.with.x0, &h->mapAt.slide);
 	}
 	/* the course's backdrop, as each race starts (not for the scene) */
 	if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene && !h->backdropWhen[0].addr && !run.backdropKept) {
@@ -1807,6 +1910,14 @@ void update_hud(void) {
 		run.kept = !hud.hudOn && h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu);
 		if (run.kept && h->resumeHold && resume_buf(&resumeFb)) emu_fb_copy(sec.emu, resumeFb);
 	}
+	if (hud.hudOn && h->resumeHold && rule_count(&h->resumeWith, 1) && oam_rule_shown(&h->resumeWith) && resume_buf(&resumeMap)) {
+		for (int y = S_MAX(h->map.y0, 0); y <= S_MIN(h->map.y1, GBA_H - 1); ++y) {
+			int x0 = S_MAX(h->map.x0, 0), x1 = S_MIN(h->map.x1, GBA_W - 1);
+			memcpy(&resumeMap[y * GBA_W + x0], &hud.hudPx[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * sizeof(uint32_t));
+		}
+		run.mapSaved = true;
+	}
+	if (run.resumeLeft > 0) --run.resumeLeft;
 	run.goneFor = gone ? run.goneFor + 1 : 0;
 	if (run.goneFor >= (h->goneAfter ? h->goneAfter : 20)) {
 		hud.hudShown = false;
@@ -1989,8 +2100,8 @@ void hud_close(void) {
 	hud.combatPx = NULL, hud.combatMade = false;
 	free(over), free(orig);
 	over = orig = NULL, overSize = origSize = 0;
-	free(resumeFb);
-	resumeFb = NULL, run.kept = false;
+	free(resumeFb), free(resumeMap);
+	resumeFb = resumeMap = NULL, run.kept = run.mapSaved = false;
 	free(hud.statePx);
 	hud.statePx = NULL, hud.statePxHave = hud.stateLoaded = false;
 }
@@ -2071,8 +2182,10 @@ void hud_setup(const MapProfile* lp, int screens) {
 void hud_state_loaded(void) {
 	hud.statePxHave = false, hud.stateFrames = hud.stateSettled = 0;
 	hud.stateLoaded = hud.statePx != NULL; /* (the next update_hud drops it unless the game is paused) */
-	run.kept = run.backdropKept = run.backGrabbed = false;
+	run.kept = run.backdropKept = run.backGrabbed = run.mapSaved = false, run.resumeLeft = 0;
 	hud.retakeBack = RETAKE_LOADED;
+	/* (hud.mapAt.with: the loaded moment's map measured and placed afresh: another course's, maybe) */
+	if (hud.hudProf && rule_count(&hud.hudProf->hud.mapAt.with, 1)) hud.mapFound = hud.mapPlaced = false;
 }
 
 const uint32_t* hud_state_picture(void) {
@@ -2087,7 +2200,7 @@ void hud_state_picture_loaded(const void* px) {
 }
 
 void hud_rewound(void) {
-	run.kept = run.backdropKept = false; /* (run.backGrabbed stays: a rewind is in the same race) */
+	run.kept = run.backdropKept = run.mapSaved = false, run.resumeLeft = 0; /* (run.backGrabbed stays: a rewind is in the same race) */
 	if (!hud.retakeBack) hud.retakeBack = RETAKE_REWOUND;
 }
 

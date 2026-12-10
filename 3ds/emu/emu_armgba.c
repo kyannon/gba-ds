@@ -2942,6 +2942,15 @@ void emu_hud_grab_sky(Emu* e) {
 	if (split.grabBuf) split.grabSky = true;
 }
 
+/* (armGBA draws no shifted copy of a sliding map: it comes up once it's in its place) */
+void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
+	(void) anchor, (void) x, (void) group;
+}
+
+bool emu_hud_slid(int* dx, int* w) {
+	*dx = 0, *w = 1;
+	return false;
+}
 
 /* (armGBA's grab is drawn whole from the next frame's first line already) */
 void emu_hud_grab_whole(Emu* e, unsigned bgMask, uint32_t* buf) {
