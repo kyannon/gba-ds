@@ -15819,6 +15819,67 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* GT Advance 2: Rally Racing (docs/games/gt-advance-2-rally-racing.md),
+		 * on the same MTO race engine as GT Advance and GT Advance 3: mode 1
+		 * split by line, BG1 the bottom bar (Stage-Time, the rev bar) at
+		 * priority 0 from line 80 (BG1CNT 0x5E48), the rest of the HUD
+		 * priority-0 sprites in palettes 13-15 (the stage gauge 13, the words
+		 * 14, the figures 15). Europe's has the same RAM; Japan's (AR7J):
+		 * gt2_jpn. */
+		.codes = { "AGWE", "AGWP" },
+		.title = "GT Advance 2: Rally Racing",
+		.logoOnly = true,
+		/* the title's lettering, sprites above PRESS START (GT2-1) */
+		.logo = { .wait = 1200, .layers = 0x10, .maxY = 85 },
+		.hud = {
+			/* a stage, not Practice, which has only the rev bar (the mode,
+			 * 0x03001A42: 4 Practice; GT2-2, GT2-9) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0400000A, 0xFFFF, 0x5E48, 2 },
+			        { 0x03001A42, 0xFF, 0, 1, true, 3, true } },
+			.emptyIsOff = true,
+			/* (on black till the stage's backdrop is taken, GT2-4) */
+			.black = true,
+			/* paused (0x03000950), a frame longer: the game clears it a
+			 * frame before its HUD is back (GT2-5) */
+			.freeze = { { 0x03000950, 0xFF, 1, 1 } },
+			.freezeTail = 1,
+			/* the bottom bar: BG1 where it's priority 0 (from line 80; on
+			 * some lines above it the game makes other layers priority 0) */
+			.bgMask = 2,
+			.bgPrioBelow = 1,
+			.objs = { /* the top row: Total-Time, Position */
+			          { -8, -8, 239, 16, 640, 995, 0, (1u << 14) | (1u << 15) },
+			          /* the stage gauge and your car's dot */
+			          { 0, 60, 24, 128, 635, 650, 0, 1u << 13 },
+			          /* Stage-Time's (Time Limit's) figures, the speed and
+			           * gear (back onto the game screen, GT2-3) */
+			          { 50, 120, 239, 160, 890, 995, 0, 1u << 15 } },
+			/* the gauge (x 8-15, y 67-118), twice as big down the middle,
+			 * between the clocks (GT2-4) */
+			.map = { 4, 64, 19, 123 },
+			.mapAt = { 2, 120, 130 },
+			/* the stage behind it all: the sky (BG0) and the scenery (BG1)
+			 * above row 66, where the verge and the road start (the sky from
+			 * row 2: BG0's rows 0-1 are black), from the stage's phase 7
+			 * (0x030069EC: faded in, the World Rally's country banner gone,
+			 * the camera behind the car; GT2-4) */
+			.backdrop = 0x3,
+			.backdropRows = 66,
+			.backdropTop = 2,
+			.backdropWhen = { { 0x030069EC, 0xFF, 7, 1, true, 0xFF, true } },
+			/* the HUD black till then, fading in with it (GT2-4) */
+			.backdropHud = true,
+			/* Position (x 152-236) into the game screen's top-left corner,
+			 * the rev bar with the speed and gear where they are (GT2-3);
+			 * Total-Time and Stage-Time centred above and below the gauge
+			 * (GT2-4) */
+			.moves = { { 148, 0, 239, 16, 'L', 0, 0, 0, true },
+			           { 148, 120, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 0, 140, 16, 'C', 120, 0, 0 },
+			           { 0, 136, 140, 159, 'C', 120, 0, 0 } },
+		},
+	},
+	{
 		/* Summon Night: Swordcraft Story 2 (USA; in Japan Craft Sword
 		 * Monogatari 2, the same RAM and menus). Walking about: DISPCNT
 		 * 0x1F40; START's menu and its Status screen 0x3F40, the Status with
@@ -18478,6 +18539,12 @@ static void gt3_jpn(MapProfile* p) {
 	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J };
 }
 
+/* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
+static void gt2_jpn(MapProfile* p) {
+	p->hud.on[2].addr = 0x030019E2;
+	p->hud.backdropWhen[0].addr = 0x0300626C;
+}
+
 /* Ninja Cop (Europe): its title's NINJA COP to its white outline, without
  * the black and purple rim round it or the blue screen (NFO-1) */
 static void nfo_eur(MapProfile* p) {
@@ -18905,6 +18972,7 @@ static const Variant variants[] = {
 	{ "A2CP", "A2CE", 0, lang_menu },
 	{ "A2CJ", "A2CE", -0x30, NULL },
 	{ "ACHP", "ACHE", 0, NULL },
+	{ "AR7J", "AGWE", 0, gt2_jpn },
 	{ "ACHJ", "ACHE", -0x30, NULL },
 	{ "AAMP", "AAME", 0, NULL },
 	{ "AAMJ", "AAME", 0, NULL },

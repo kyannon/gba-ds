@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 468 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 471 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -25,6 +25,13 @@ game (
 	language "English"
 	serial "A2GJ"
 	rom ( name "Advance GT2 (Japan) (En).gba" size 8388608 crc EDCB7D46 md5 B1CA40E6E5815DA256890ECAAB1B5D73 sha1 C3988CDA910F181AD989D3E157F4EBDC405ECDA3 serial "A2GJ" )
+)
+game (
+	name "Advance Rally (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "AR7J"
+	rom ( name "Advance Rally (Japan) (En).gba" size 8388608 crc 86ED2599 md5 A822DD94AD89EA5FE660A2564D6558A5 sha1 020FB5BD11D39AEE583FB0E2FEA848ED2BBE0BF2 serial "AR7J" )
 )
 game (
 	name "Advance Wars (Europe) (En,Fr,De,Es)"
@@ -897,6 +904,18 @@ game (
 	region "USA / Australia"
 	serial "BE8E"
 	rom ( name "Fire Emblem - The Sacred Stones (USA, Australia).gba" size 16777216 crc A47246AE md5 005531FEF9EFBB642095FB8F64645236 sha1 C25B145E37456171ADA4B0D440BF88A19F4D509F serial "BE8E" )
+)
+game (
+	name "GT Advance 2 - Rally Racing (Europe)"
+	region "Europe"
+	serial "AGWP"
+	rom ( name "GT Advance 2 - Rally Racing (Europe).gba" size 8388608 crc 73411578 md5 93C6A92B841B2F3CAD5CDC4E62112E61 sha1 8185C05C709B2E1CEADEDD905F7F38107DECBDCD serial "AGWP" )
+)
+game (
+	name "GT Advance 2 - Rally Racing (USA)"
+	region "USA"
+	serial "AGWE"
+	rom ( name "GT Advance 2 - Rally Racing (USA).gba" size 8388608 crc F335DB88 md5 C0B296EFEA186B82F921CF0E9A6A6EF4 sha1 7A7C2A76BC5C7995B5186D90C5FDD7BC303F0E85 serial "AGWE" )
 )
 game (
 	name "GT Advance 3 - Pro Concept Racing (Europe)"
