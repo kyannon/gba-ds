@@ -73,6 +73,7 @@ typedef struct {
 	int fadeLevel;
 	bool fadeUpload;        /* the picture is uploaded again this frame for the fade, one picture or not */
 	bool capSubject;
+	bool capRoom; /* (the capture's new subject is a room's change, not a loaded state: keepPage) */
 	/* ONPRESS views (GEN-14): the other view is up (viewAlt), a capture of the view wanted is to be asked for now (pressCap), how many captures have come in (capDone), and which one the press waits for (tgCapWant; 0: not asked for yet) */
 	bool viewAlt, pressCap, viewWait;
 	unsigned capDone, tgCapWant;
@@ -86,6 +87,7 @@ typedef struct {
 		int sinceMapRequest;
 		int lastFails;
 		bool forceMap, wasDark;
+		bool forceRoom; /* (forceMap for a room transition seen as a dark frame, not a loaded state: keepPage) */
 		long refreshAt;
 	} refresh;
 	/* owned by the second screen: the hidden copy that captures the map

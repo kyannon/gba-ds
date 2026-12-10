@@ -10,6 +10,10 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"slime-morimori-dragon-quest": [
+		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
+		("2026-12-09", "side build 4 (52d33fb)", 0),  # "works great in testing"
+	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
 		("2026-12-05", "side build 2", 1),  # Select course taken for the HUD (00242f6a)
@@ -88,6 +92,7 @@ ROUNDS = {
 	"the-pinball-of-the-dead": [
 		("2026-12-07", "side build pinball-133-to-141", 0),  # "all games seem to be working fairly smoothly and well on device, all checks pass"
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 	"madagascar": [
 		("2026-12-08", "side build 1, every release", 0),  # "all checks pass on device for all regions"; the flags for Italy, the Netherlands and Spain asked then are an app-wide addition (GEN-27), not a fault of the game's
@@ -117,9 +122,11 @@ ROUNDS = {
 	],
 	"pokemon-pinball": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 	"sonic-pinball-party": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 	"advance-wars": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -135,5 +142,8 @@ ROUNDS = {
 	],
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+	],
+	"muppet-pinball-mayhem": [
+		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 	],
 }

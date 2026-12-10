@@ -3,6 +3,7 @@
 ## v1.9.1 (not yet released)
 
 ### New games
+- **Slime Morimori Dragon Quest: Shougeki no Shippo Dan** (Japan, also in English with its fan translation): once Rocket has the pause menu, the second screen turns between its centre page (the area, gold, slimes rescued, hearts) and its map, without the button hints or the map's pointing hand. With the pause menu open, it shows the page the game isn't showing, as in the Metroid games, and with the contextual toggle on, the page you choose stays from room to room. Talks, scenes and doors keep the last pages; the title and file screens show the logo. Not yet tried: boss fights, the minigames, game over and the credits.
 - **Street Fighter Alpha 3** (USA, Europe and Japan's Street Fighter Zero 3 Upper): in a fight, the health bars, guard meters, timer, portraits and score move to the top of the second screen and the -ism gauges to its bottom, where the game draws them, over the VS screen from just before the fight: the two fighters' portraits, the bar and the VS emblem. ROUND, FIGHT, the hit counter, KNOCKOUT and the pause box stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the select screens, the VS screen, the win quotes, the demo fights) the logo. Known: a state saved while paused shows the logo until you unpause. Not yet tried: VS Mode, Dramatic Battle, Survival, World Tour and the endings.
 
 ### Fixes
