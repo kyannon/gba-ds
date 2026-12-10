@@ -15640,14 +15640,9 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* Cartoon Network Speedway (docs/games/cartoon-network-speedway.md),
-		 * Mario Kart's second screen. A race is display mode 1 (DISPCNT
-		 * 0x1741) with the HUD on BG0 (BG0CNT 0x0700); above the road (row 57) the
-		 * game switches to mode 0 for the sky and scenery (BG1-BG3). The
-		 * menus and RESULTS are mode 0. The racers' dots on the course map
-		 * are the only priority-0 sprites (8x8; their tiles and palette
-		 * change from course to course). The pause menu and the finish's "You have placed" are drawn on BG0,
-		 * in the middle of the screen, over the HUD. */
+		/* Cartoon Network Speedway (docs/games/cartoon-network-speedway.md), Mario Kart's second screen. A race is mode 1
+		 * (DISPCNT 0x1741), the HUD on BG0 (BG0CNT 0x0700), switching to mode 0 above the road (row 57); menus and RESULTS:
+		 * mode 0. The map's dots are the only priority-0 sprites (8x8; tiles and palette change per course). */
 		.codes = { "ANRE" },
 		.title = "Cartoon Network Speedway",
 		.logoOnly = true,
@@ -15666,7 +15661,7 @@ static const MapProfile profiles[] = {
 			.map = { 181, 108, 239, 159 },
 			/* the sky and scenery (BG3, BG1, Playground's clouds on BG2)
 			 * above the ground's flat band at rows 54-56 and the road from
-			 * 57: 54 rows, about 3x (the owner's choice, Dec 8) */
+			 * 57: 54 rows, about 3x */
 			.backdrop = 0xE,
 			.backdropRows = 54,
 			/* taken once the fade-in is done, not dark (CNS-4); the HUD fades in with it,
@@ -15674,13 +15669,9 @@ static const MapProfile profiles[] = {
 			.backdropWhen = { { 0x04000054, 0x1F, 0, 2 } },
 			.backdropHud = true,
 			.black = true,
-			/* onto the game screen, 8 pixels in as the game draws its HUD: the
-			 * item box top right, the place (or OFF ROAD) top left, and the
-			 * portrait with the sidekick's box over its corner (rows 16-87),
-			 * 72 rows down whatever is lit so the box's bottom is on the edge
-			 * and the portrait never moves.
-			 * The middle back where it is: the pause menu, "You have placed",
-			 * an attack's smoke, FAILED TO QUALIFY and its tries (CNS-3, CNS-6) */
+			/* onto the game screen, 8 pixels in as the game draws its HUD: the item box, the place (or OFF ROAD) and the
+			 * portrait with the sidekick's box over its corner, 72 rows down whatever is lit so it never moves; the middle
+			 * (pause menu, "You have placed", an attack's smoke, FAILED TO QUALIFY) back where it is (CNS-3, CNS-6) */
 			.moves = { { 198, 24, 234, 58, 'R', 231, 'T', 8, true }, { 6, 100, 44, 122, 'L', 8, 'T', 8, true },
 			           { 6, 16, 71, 87, 0, 0, 'F', 72, true }, { 72, 24, 179, 159, 0, 0, 0, 0, true } },
 			/* the registers hold every frame of a race (a whole one logged):
