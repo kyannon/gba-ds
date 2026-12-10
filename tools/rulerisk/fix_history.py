@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"56396bcc": ("the-pinball-of-the-dead", "COPY", "RACE"),  # tests (flaky on GitHub): both copies' tile queues in one buffer, from two threads (Sonic Pinball Party and Muppet Pinball Mayhem too)
 	"d7a10be2": ("slime-morimori-dragon-quest", "RAM", "WRONGVAR"),  # device: 0x0200460F was a task slot's byte, not the pause flag: other rooms read 8, no pages
 	"d7a10be2/2": ("slime-morimori-dragon-quest", "RAM", "INCOMPLETE"),  # device: a door's sub-scenes (0x05, 0x00, 0x01) brought the logo and dropped the pages
 	"d7a10be2/3": ("slime-morimori-dragon-quest", "TIM", "RACE"),  # device: paused pages slow to follow (a capture each time)
@@ -243,6 +244,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"56396bcc": dict(rule="POTD-2", fix="sturdy"),  # a buffer for each copy
 	"d7a10be2": dict(rule="SLM-2", fix="sturdy"),  # the sub-scene alone, checked across rooms
 	"d7a10be2/2": dict(rule="SLM-6", fix="sturdy"),  # the logo only away from play
 	"d7a10be2/3": dict(rule="SLM-5", fix="patch"),  # the walking pages stand in for ten seconds

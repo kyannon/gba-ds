@@ -11,6 +11,7 @@
 
 ### Fixes
 - **With Pixel Perfect, a HUD on the second screen is as big as the maps and logos there.** On second screens where a GBA picture fits at 3x or 5x, such as the AYN Thor's and Retroid Pocket Duo's, a HUD moved there came out smaller than it should, in a wide black border. Nothing changes on the RG DS Plus or RG DS. Thanks to cmyksoda (pull request #146).
+- **Pinball tables over both screens no longer show wrong tiles now and then.** In The Pinball of the Dead, Sonic Pinball Party and Muppet Pinball Mayhem, a block or strip of the table could be drawn with the wrong pieces for a moment.
 
 ## v1.9 (2026-12-08)
 
