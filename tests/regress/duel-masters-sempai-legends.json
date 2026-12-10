@@ -47,9 +47,9 @@
    "id": "dms-us-village",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-village.ss",
-   "desc": "the village on the birthday morning: the logo",
+   "desc": "the village on the birthday morning: Map & Objective (Mapleton Village, the marker plain, \"Celebrate your birthday at home.\"), without B Exit",
    "rules": [
-    "DMS-3",
+    "DMS-8",
     "DMS-5"
    ],
    "shots": {
@@ -72,9 +72,9 @@
    "id": "dms-us-map-objective",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-map-objective.ss",
-   "desc": "Map & Objective open from the START menu: the logo (not covered yet)",
+   "desc": "loaded with Map & Objective open in the game: the logo (nothing before it to keep)",
    "rules": [
-    "DMS-3"
+    "DMS-8"
    ],
    "shots": {
     "start": 120
@@ -217,9 +217,9 @@
    "id": "dms-us-decklist-leave",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-decklist.ss",
-   "desc": "B leaves the list (a 40-card deck) for the village: the logo, the card forgotten",
+   "desc": "B leaves the list (a 40-card deck) for the START menu, its cursor on Deck Management: Map & Objective in place of the card",
    "rules": [
-    "DMS-3"
+    "DMS-8"
    ],
    "input": [
     [
@@ -553,13 +553,25 @@
    "id": "dms-us-duel-after",
    "rom": "AA9E",
    "state": "duel-masters-sempai-legends/us-duel-after.ss",
-   "desc": "the village after a duel (the challenger's last word): the logo",
+   "desc": "the village after a duel, the challenger's \"That was too easy.\" up: the logo (a conversation keeps what was there); A closes it: Map & Objective",
    "rules": [
+    "DMS-8",
     "DMS-3"
    ],
    "shots": {
-    "start": 120
-   }
+    "start": 120,
+    "closed": 600
+   },
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ]
   },
   {
    "id": "dms-us-duel2-mana",
@@ -596,6 +608,131 @@
     "banner": 100,
     "opponent": 250,
     "next": 600
+   }
+  },
+  {
+   "id": "dms-us-village-start",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-village.ss",
+   "desc": "the map taken, then START: the menu over the village, the map stays (taken again from the menu); A: the game's own Map & Objective, the map stays",
+   "rules": [
+    "DMS-8"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     306,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     406,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 380,
+    "open": 600
+   }
+  },
+  {
+   "id": "dms-us-indoors",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-indoors.ss",
+   "desc": "inside a house (a villager's): Map & Objective",
+   "rules": [
+    "DMS-8"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-us-quit-title",
+   "rom": "AA9E",
+   "state": "duel-masters-sempai-legends/us-village.ss",
+   "desc": "the map taken, then START, Quit to main menu, Yes: the title menu, the logo, the map forgotten",
+   "rules": [
+    "DMS-3",
+    "DMS-8"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     306,
+     "-"
+    ],
+    [
+     360,
+     "UP"
+    ],
+    [
+     366,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     406,
+     "-"
+    ],
+    [
+     460,
+     "LEFT"
+    ],
+    [
+     466,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 290,
+    "title": 800
+   }
+  },
+  {
+   "id": "dms-eu-village",
+   "rom": "AA9P",
+   "state": "duel-masters-sempai-legends/eu-village.ss",
+   "desc": "Europe (English), the village: Map & Objective (its menu cursor left on Deck Management)",
+   "rules": [
+    "DMS-8",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 300
+   }
+  },
+  {
+   "id": "dms-eu-map-objective",
+   "rom": "AA9P",
+   "state": "duel-masters-sempai-legends/eu-map-objective.ss",
+   "desc": "Europe, loaded with Map & Objective open in the game: the logo (nothing before it)",
+   "rules": [
+    "DMS-8",
+    "DMS-6"
+   ],
+   "shots": {
+    "start": 120
    }
   }
  ]

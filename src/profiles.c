@@ -3439,9 +3439,10 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* ---------------------------------------------------- Duel Masters: Sempai Legends
  *
- * The second screen (DMS-1 to DMS-3, DMS-7): the game's own Card Detail
- * page for the card under the cursor in Deck Management's card list and
- * on a duel's board (told by the duel byte), opened on the
+ * The second screen (DMS-1 to DMS-3, DMS-7, DMS-8): the game's own Card
+ * Detail page for the card under the cursor in Deck Management's card list
+ * and on a duel's board (told by the duel byte), and Map & Objective in
+ * the overworld (dms_map); Card Detail opened on the
  * shadow core from the live state at every capture (SELECT, the list's own
  * "Card Detail"), taken once it has faded in and held still, with its
  * "B Exit" prompt (a sprite) left out, and a long text's "Scroll Text"
@@ -3459,15 +3460,16 @@ static const char* dmk_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define DMS_V_LIVE 0xF0000050 /* a card may be under the cursor: taken */
 #define DMS_V_IDLE 0xF0000051 /* out of the card list and Card Detail: the logo */
 #define DMS_V_ROOM 0xF0000052 /* the card under the cursor (the list's picture) */
-enum { DMS_NONE, DMS_LIST, DMS_DETAIL, DMS_DUEL, DMS_DUEL_OTHER };
+enum { DMS_NONE, DMS_LIST, DMS_DETAIL, DMS_DUEL, DMS_DUEL_OTHER, DMS_WALK, DMS_MENU, DMS_KEEP };
 typedef struct {
 	uint32_t screen; /* the screen byte */
 	uint32_t mode;   /* the mode byte */
 	uint32_t field;  /* 0 from a duel board's first frame to its last, 1 elsewhere */
 	uint32_t turn;   /* in a duel: 0 your turn, 1 the opponent's (the .cht's "Your Turn") */
+	uint32_t cursor; /* the START menu's cursor: 0 on Map & Objective */
 } DmsRelease;
-static const DmsRelease dmsUS = { 0x030035A8, 0x03002090, 0x03000D31, 0x03001810 };
-static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8, 0x03000D59, 0x03001838 };
+static const DmsRelease dmsUS = { 0x030035A8, 0x03002090, 0x03000D31, 0x03001810, 0x03001084 };
+static const DmsRelease dmsEU = { 0x030034F8, 0x030020C8, 0x03000D59, 0x03001838, 0x030010AC };
 /* the list's black bands: its header's corners and middle, the button line's ends */
 static const Probe dmsList[5] = { { 2, 2, 0x000000 }, { 120, 4, 0x000000 }, { 236, 4, 0x000000 }, { 2, 155, 0x000000 }, { 236, 157, 0x000000 } };
 static int dms_screen(Emu* e, const DmsRelease* r) {
@@ -3486,6 +3488,11 @@ static int dms_screen(Emu* e, const DmsRelease* r) {
 	/* (the coin flip before a duel is screen 1 or 4 with mode 5 too: the
 	 * list's bands and DMS_V_LIVE's fade check tell it apart) */
 	if (sc == 1 && mo == 5) return DMS_LIST;
+	/* the overworld (DMS-8): free to walk, or the START menu open; a
+	 * conversation, or Map & Objective open in the game: the last picture */
+	if (sc == 0 && mo == 4) return DMS_WALK;
+	if (sc == 12 && mo == 5) return DMS_MENU;
+	if ((sc == 2 && mo == 4) || (sc == 4 && mo == 0x21)) return DMS_KEEP;
 	/* (0x0C: a card whose text scrolls) */
 	if ((sc == 0x0A || sc == 0x0C) && mo == 0x11) return DMS_DETAIL;
 	return DMS_NONE;
@@ -3506,7 +3513,7 @@ static uint32_t dms_virt(Emu* e, uint32_t addr, const DmsRelease* r) {
 	 * isn't taken again (DMS-2) */
 	if (addr == DMS_V_LIVE) {
 		if (dms_dark(e)) return 0;
-		if (sc == DMS_DUEL) return 1;
+		if (sc == DMS_DUEL || sc == DMS_WALK || sc == DMS_MENU) return 1;
 		return sc == DMS_LIST && som_probes(e, dmsList, 5, 5, 8);
 	}
 	/* elsewhere: not the list or Card Detail, and not on their way: the
@@ -3532,6 +3539,8 @@ static uint32_t dms_virt(Emu* e, uint32_t addr, const DmsRelease* r) {
 				for (int x = 8; x < 232; x += 2) h = (h ^ (emu_pixel(e, x, y) & 0xFFFFFF)) * 16777619u;
 			return ((uint32_t) DMS_DUEL << 28) | (h & 0x0FFFFFFF);
 		}
+		/* the overworld and its menu: one subject, refreshed on the timer */
+		if (sc == DMS_WALK || sc == DMS_MENU) return (uint32_t) DMS_WALK << 28;
 		if (sc != DMS_LIST) return (uint32_t) sc << 28;
 		/* the list's picture: the cursor's bar and the card shown beside it
 		 * (the list holds still between presses) */
@@ -3554,10 +3563,60 @@ static bool dms_detail(Emu* s, const DmsRelease* r) {
 	for (int i = 0; i < GBA_W * 140; ++i) lit += (emu_fb(s)[i] & 0xFFFFFF) != 0;
 	return lit >= 20000;
 }
+/* Map & Objective (DMS-8): START (from the overworld), the menu's cursor up
+ * to its first item, A; taken once the page has been up a while */
+static const char* dms_map(Emu* s, uint32_t* out, int w, int h, const DmsRelease* r, int from) {
+	aw_run(s, 0, 12);
+	if (from == DMS_WALK) {
+		aw_run(s, K_START, 4);
+		for (int f = 0; f < 60 && dms_screen(s, r) != DMS_MENU && !emu_cancelled(s); ++f) emu_frame(s, 0);
+		if (dms_screen(s, r) != DMS_MENU) return "no START menu";
+		aw_run(s, 0, 8);
+	}
+	for (int t = 0; t < 12 && emu_read8(s, r->cursor) != 0 && !emu_cancelled(s); ++t) {
+		aw_run(s, K_UP, 4);
+		aw_run(s, 0, 8);
+	}
+	if (emu_read8(s, r->cursor) != 0) return "menu cursor not on Map & Objective";
+	aw_run(s, K_A, 4);
+	/* up, and faded in: the left panel (the place's picture and name, no
+	 * marker) no brighter for 8 frames (indoors the page fades in over
+	 * more than a second, outdoors in a few frames) */
+	int up = 0, same = 0;
+	uint32_t last = 0;
+	for (int f = 0; f < 300 && !(up >= 20 && same >= 8) && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (emu_read8(s, r->screen) != 4 || emu_read8(s, r->mode) != 0x21) {
+			up = same = 0;
+			continue;
+		}
+		uint32_t sum = 0;
+		for (int y = 40; y < 120; y += 2)
+			for (int x = 4; x < 36; x += 2) {
+				uint32_t p = emu_fb(s)[y * GBA_W + x];
+				sum += ((p >> 16) & 0xFF) + ((p >> 8) & 0xFF) + (p & 0xFF);
+			}
+		same = up && sum == last ? same + 1 : 0;
+		last = sum;
+		++up;
+	}
+	if (!(up >= 20 && same >= 8) || dms_dark(s)) return "no Map & Objective";
+	/* "B Exit" (a 32x8 sprite at the left) and the marker's flashing red
+	 * outline (a sprite of palette 3 over the marker) */
+	static const SpriteRule hide[2] = { { 0, 124, 40, 140, 0, 1023, -1, 0, 0, 0 }, { 40, 16, 240, 144, 0, 1023, -1, 0x0008, 0, 0 } };
+	emu_hide_sprites(s, hide, 2);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	if (emu_cancelled(s)) return "called off";
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+	return NULL;
+}
 static const char* dms_compose(Emu* s, const void* state, uint32_t* out, int w, int h, const DmsRelease* r) {
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	int from = dms_screen(s, r);
+	if (from == DMS_WALK || from == DMS_MENU) return dms_map(s, out, w, h, r, from);
 	if (from != DMS_LIST && from != DMS_DUEL) return "not the card list or a duel";
 	/* (the list takes no press for its first frames after a load) */
 	aw_run(s, 0, 12);
