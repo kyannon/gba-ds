@@ -214,13 +214,13 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
-	"e0a1bd9b": ("banjo-pilot", "OAM", "OVERLOAD"),  # player, Dec 8 (Jaxi's bug reports Boom, Item): the heads' 8x8 rule also took a crash's stars and dust and the item boxes' sparks
-	"e0a1bd9b/2": ("banjo-pilot", "OAM", "RANGE"),  # player, Dec 9 (Jaxi's bug report Mini): the heads' tile range (44-143) one effect too tight, a music note moved the HUD's tiles up by 64
-	"e0a1bd9b/3": ("banjo-pilot", "GEO", "INCOMPLETE"),  # tester (Clary), Dec 9: the backdrop's fixed rows with the horizon moved by the plane's pitch (a race loaded while climbing): sand in the band
+	"e0a1bd9b": ("banjo-pilot", "OAM", "OVERLOAD"),  # the owner's bug reports "Boom" and "Item", Dec 8: the heads' 8x8 rule also took a crash's stars and dust and the item boxes' sparks
+	"e0a1bd9b/2": ("banjo-pilot", "OAM", "RANGE"),  # the owner's bug report "Mini", Dec 9: the heads' tile range (44-143) one effect too tight, a music note moved the HUD's tiles up by 64
+	"e0a1bd9b/3": ("banjo-pilot", "GEO", "INCOMPLETE"),  # tester, Dec 9: the backdrop's fixed rows with the horizon moved by the plane's pitch (a race loaded while climbing): sand in the band
 	"e0a1bd9b/4": ("banjo-pilot", "OAM", "OVERLOAD"),  # Dec 9: an item's blast at the screen's left edge taken for the Jiggy puzzle
-	"e0a1bd9b/5": ("banjo-pilot", "TIM", "RACE"),  # review (Mio), Dec 9: the last race's scenery shown for the first frames of the next race, till the new grab
-	"e0a1bd9b/6": ("banjo-pilot", "TIM", "RACE"),  # owner's reports (GT, CNS, KKR), Mio, Dec 9: the HUD bright over black at each start with the scenery fading in after it
-	"e0a1bd9b/7": ("banjo-pilot", "COPY", "STICKY"),  # reviewer (Fern), Dec 9: a state of another course loaded mid-race kept the old course's scenery (taken-once flag stayed set)
+	"e0a1bd9b/5": ("banjo-pilot", "TIM", "RACE"),  # review, Dec 9: the last race's scenery shown for the first frames of the next race, till the new grab
+	"e0a1bd9b/6": ("banjo-pilot", "TIM", "RACE"),  # the owner's reports (GT, CNS, KKR), Dec 9: the HUD bright over black at each start with the scenery fading in after it
+	"e0a1bd9b/7": ("banjo-pilot", "COPY", "STICKY"),  # review, Dec 9: a state of another course loaded mid-race kept the old course's scenery (taken-once flag stayed set)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):

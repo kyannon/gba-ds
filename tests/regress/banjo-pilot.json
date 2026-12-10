@@ -1040,7 +1040,7 @@
    "id": "bp-us-crash",
    "rom": "BAJE",
    "state": "banjo-pilot/us-crash.ss",
-   "desc": "a crash (Jaxi's Boom report): the stars and dust the plane scatters stay on the game screen, and the second screen's map neither shows them nor moves",
+   "desc": "a crash (the owner's Boom report): the stars and dust the plane scatters stay on the game screen, and the second screen's map neither shows them nor moves",
    "rules": [
     "BP-2",
     "BP-10"
@@ -1121,7 +1121,7 @@
    "id": "bp-us-item-touch",
    "rom": "BAJE",
    "state": "banjo-pilot/us-item-touch.ss",
-   "desc": "flying into an item box (Jaxi's Item report): the burst and its sparks stay on the game screen, and the second screen's map neither shows them nor moves",
+   "desc": "flying into an item box (the owner's Item report): the burst and its sparks stay on the game screen, and the second screen's map neither shows them nor moves",
    "rules": [
     "BP-2",
     "BP-10"
@@ -1202,7 +1202,7 @@
    "id": "bp-us-item-blast",
    "rom": "BAJE",
    "state": "banjo-pilot/us-item-blast.ss",
-   "desc": "an item's blast beside the plane (Jaxi's Item report): it and its sparks stay on the game screen, and the second screen's map and the left side beside it neither show them nor move",
+   "desc": "an item's blast beside the plane (the owner's Item report): it and its sparks stay on the game screen, and the second screen's map and the left side beside it neither show them nor move",
    "rules": [
     "BP-2",
     "BP-10"
@@ -1282,7 +1282,7 @@
    "id": "bp-us-mini",
    "rom": "BAJE",
    "state": "banjo-pilot/us-mini.ss",
-   "desc": "a music note drawn ahead of the HUD (Jaxi's Mini report) moves the HUD's tiles up by 64: the racers' heads stay with the map on the second screen, none are left on the game screen",
+   "desc": "a music note drawn ahead of the HUD (the owner's Mini report) moves the HUD's tiles up by 64: the racers' heads stay with the map on the second screen, none are left on the game screen",
    "rules": [
     "BP-2",
     "BP-4"
