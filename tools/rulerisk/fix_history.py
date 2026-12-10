@@ -214,6 +214,9 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
+	"2ad0f12c": ("konami-krazy-racers", "TIM", "RACE"),  # owner's report "Woah", Dec 9: the HUD waited for the fly-over camera's swing counter (0x0201BF26 = 0) and sat on the game screen for the fly-over's ~190 frames
+	"2ad0f12c/2": ("konami-krazy-racers", "OAM", "INCOMPLETE"),  # owner's report "Item", Dec 9: the item in the holder stayed a game-screen sprite, and the holder's black BG0 put back over it covered it
+	"2ad0f12c/3": ("konami-krazy-racers", "OAM", "RANGE"),  # owner's report "Square", Dec 9: the frame round your face was only taken on the list's first row (y 20-44)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -420,4 +423,7 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"2ad0f12c": dict(rule="KKR-2", fix="sturdy"),  # the HUD goes by the registers alone; the scenery waits for the swing counter on its own (hud.backdropWhen)
+	"2ad0f12c/2": dict(rule="KKR-3", fix="patch"),  # one more sprite rule: the item (tile 448, palette 13) with the HUD
+	"2ad0f12c/3": dict(rule="KKR-2", fix="patch"),  # the frame's rule widened from the first row to the whole list
 }
