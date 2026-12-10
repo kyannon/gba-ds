@@ -110,9 +110,9 @@ typedef struct {
 	 * Dungeon's black left edge back onto the game screen, its status
 	 * line centred) */
 	bool always;
-	/* racing moves, with toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place
-	 * (how / vhow) and stay where they are too (an earlier piece owning them doesn't stop it), and it owns nothing
-	 * itself: a bit of the frame's own plain edge over a notch the game cuts in it (Digimon Racing's LAP pipe) */
+	/* With toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place (how / vhow) and
+	 * stay where they are too. It owns nothing, so list it after the moves that own its box (Digimon Racing: a bit of
+	 * the frame's own plain edge over a notch the game cuts in it, by its LAP pipe) */
 	bool copy;
 } HudMove;
 
@@ -628,8 +628,9 @@ typedef struct MapProfile {
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
 		MemProbe stay[2];
-		/* A state saved while `stay` matches (a pause) keeps the last live HUD picture; loaded, the split comes on at once
-		 * with it and holds it till the pause ends (Nicktoons Racing: the game has no HUD in its memory while paused) */
+		/* A state saved while `stay` matches (a pause; an empty `stay` always does) keeps the last live HUD picture; loaded, the
+		 * split comes on at once with it and holds it till the pause ends, so `freeze` must use the same probe as `stay`
+		 * (Nicktoons Racing: the game has no HUD in its memory while paused) */
 		bool statePic;
 		/* Once every one of these has matched while `on` does, the HUD
 		 * stays off (the logo) until on[0] stops matching, or a state is
@@ -659,9 +660,9 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
-			/* or while every probe of any of these matches (up to 3 each), ahead of the main layer (Nicktoons
+			/* or while every probe of either of these two matches (up to 3 each), ahead of the main layer (Nicktoons
 			 * Racing: a fly-over's last frame, whose HUD the game draws after the next frame's line 0) */
-			MemProbe onOr[9][3];
+			MemProbe onOr[2][3];
 			/* On this layer the HUD is only its top `rows` (0: the whole screen): the game draws the rest, and the
 			 * second screen keeps the main layer's last picture below them, from a frame where every `heldWhen`
 			 * probe matches (Pokemon Mystery Dungeon: its status line live over the kept map) */
@@ -725,8 +726,8 @@ typedef struct MapProfile {
 			 * shows: GT Advance's, once it has slid into its place (not cut
 			 * off part way in, nor as it slides away); none: always */
 			SpriteRule with;
-			/* with `with`: the sprites that slide with the map (its own, its dots): left of `with`'s place, the
-			 * HUD draws them whole that far right, and the second screen slides the big map in step (GT Advance) */
+			/* with `with`: the sprites that slide with the map (its own, its dots): left of `with`'s place, the HUD draws them
+			 * whole that far right, and with `under` the big map slides in step too (GT Advance) */
 			SpriteRule slide;
 			/* scale 2: the big map drawn in the HUD's own layer, first, so its
 			 * dots go under the HUD's other pieces (GT Advance's TOTALTIME) */
