@@ -214,6 +214,12 @@ FIXES = {
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
 	"91f3b37b": ("007-everything-or-nothing", "OAM", "OVERLOAD"),  # device, Dec 3: the rope Bond rappels on is priority 0 like the HUD; its top went with the split
+	"9c9704db": ("nicktoons-racing", "TIM", "RACE"),  # owner's report, Dec 9: "the one frame flash": the HUD was on the game screen for the countdown's first frame (the game draws it after the frame's first line); the split now starts a frame early, from the fly-over's own timer
+	"9c9704db/2": ("nicktoons-racing", "RAM", "STICKY"),  # owner's choice, Dec 9: a Cup's next course showed the last course's scenery behind the HUD for two frames; the race flag stays set into it, so the scenery is dropped as the HUD comes on (hud.backdropFresh)
+	"9c9704db/3": ("nicktoons-racing", "RAM", "REGION"),  # owner's request, Dec 9: Europe's RACE RESULTS stayed on the game screen, the race state byte (0x03004874 in the USA) being at 0x03004888 there; no case ran a finish in Europe
+	"9c9704db/4": ("nicktoons-racing", "GEO", "RANGE"),  # Iris's review, Dec 9: the French "APPUIE SUR START !" (x 48-192) is wider than English's PRESS START! (64-175): half on each screen; the title's demo race was taken for a race (RAM 0x03004820, its flag); the corner pieces' half-built first frame
+	"9c9704db/5": ("nicktoons-racing", "RAM", "INCOMPLETE"),  # owner's bug report, Dec 9: a state saved on the pause menu came back with the logo: the HUD is held through a pause only while it's on, and the game keeps none in memory while paused (BG1 is the menu, no HUD sprite)
+	"9c9704db/6": ("nicktoons-racing", "TIM", "INCOMPLETE"),  # owner's bug report, Dec 9 ("rewinding recaptures the background"): a rewind was treated like a state load and took the scenery again from the rewound moment; also the other racing games with backdropWhen (CNS, Banjo-Pilot, KKR, GT1, GT2) and Digimon's pause after a rewind
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -420,4 +426,10 @@ FIX_DETAIL = {
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing
 	"91f3b37b": dict(rule="EON-2", fix="sturdy"),  # the rope told apart by size
+	"9c9704db": dict(rule="NTR-2", fix="sturdy"),  # the fly-over's timer (200, a frame before the HUD's, exact on every start tried), not the label alone
+	"9c9704db/2": dict(rule="NTR-4", fix="sturdy"),  # told by the HUD coming on, not by a flag that stays set
+	"9c9704db/3": dict(rule="NTR-7", fix="patch"),  # the other release's address for the same byte; cases now finish a Cup, Race for Fun and Time Trial in Europe
+	"9c9704db/4": dict(rule="NTR-6", fix="patch"),  # the box widened to the widest language (48-192), checked in all five European languages
+	"9c9704db/5": dict(rule="NTR-10", fix="sturdy"),  # told by the pause, not by the game's HUD: the picture goes with the state (hud.statePic), checked in both releases and across courses
+	"9c9704db/6": dict(rule="NTR-11", fix="sturdy"),  # told by the kind of jump: a rewind stays in the race and keeps its scenery, only a load takes it again
 }
