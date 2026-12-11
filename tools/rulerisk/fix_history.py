@@ -147,6 +147,12 @@ FIXES = {
 	"1ebab725": ("sonic-advance-3", "TIM", "RACE"),
 	"c5b29a74": ("wario-land-4", "OAM", "RACE"),
 	"32253437": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
+	"252d5ee9": ("cartoon-network-speedway", "GEO", "RANGE"),  # owner's report "Smoke", Dec 8: an attack's smoke is BG0 from row 40, above the copy-back box (pause menu: row 56)
+	"252d5ee9/2": ("cartoon-network-speedway", "TIM", "RACE"),  # owner's report "Hud", Dec 8: the HUD waited for the fade-in's end (BLDY 0) and sat on the game screen for the fade's 16 frames
+	"252d5ee9/3": ("cartoon-network-speedway", "GEO", "RANGE"),  # owner's screenshots, Dec 9: a picture box the game hangs below the portrait (rows 64-87) was cut across the screens by the portrait's box ending at row 73
+	"252d5ee9/4": ("cartoon-network-speedway", "GEO", "INCOMPLETE"),  # owner's report "Sidekick unlock", Dec 9: the sidekick box, a state the tests never had, was still cut across the screens; its own move, only while its tiles are in the map
+	"252d5ee9/5": ("cartoon-network-speedway", "GEO", "INCOMPLETE"),  # owner's choice after her "Sidekick unlock" report, Dec 9: the portrait and its sidekick box a fixed 72 rows down (vhow 'F'), as the game draws them, instead of a box of their own that left a hole
+	"252d5ee9/6": ("cartoon-network-speedway", "TIM", "RACE"),  # owner's report "Cn", Dec 9: the HUD showed on black before the scenery was taken (frames 243-276 of the replay); now black till the take, then fading in with it
 	"cdb32daa": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
 	"625a5ffe": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
 	"05401f27": ("super-mario-advance-4", "RAM", "OVERLOAD"),
@@ -373,6 +379,12 @@ FIX_DETAIL = {
 	"1ebab725": dict(rule="SA3-3", fix="patch"),  # the HUD held off through the card
 	"c5b29a74": dict(rule="WL4-9", fix="sturdy"),  # waits for the countdown in its place
 	"32253437": dict(rule="ML-5", fix="sturdy"),  # the results by their own panel, not a scratch word
+	"252d5ee9": dict(rule="CNS-3", fix="patch"),  # the middle box widened to the smoke's window
+	"252d5ee9/2": dict(rule="CNS-2", fix="sturdy"),  # the HUD goes by the registers alone; the scenery waits for BLDY 0 on its own (hud.backdropWhen)
+	"252d5ee9/3": dict(rule="CNS-3", fix="patch"),  # the portrait's box widened to row 99 (nothing else lies there)
+	"252d5ee9/4": dict(rule="CNS-3", fix="sturdy"),  # told by the box's own tiles in the map (a `when` probe), not by a taller rectangle
+	"252d5ee9/5": dict(rule="CNS-3", fix="sturdy"),  # no detection of the box: one move, the same every frame
+	"252d5ee9/6": dict(rule="CNS-2", fix="patch"),  # the HUD held back with hud.backdropHud
 	"cdb32daa": dict(rule="ML-2", fix="sturdy"),  # the game's own scene bytes
 	"625a5ffe": dict(rule="ML-2", fix="sturdy"),  # another screen variable (a DMA count after all)
 	"05401f27": dict(rule="SM4-9", fix="patch"),  # one more condition
