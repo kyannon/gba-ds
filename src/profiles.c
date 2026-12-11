@@ -15829,6 +15829,7 @@ static const MapProfile profiles[] = {
 		/* START in the intro; the sign is BG0 and BG1 (NTR-1) */
 		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x3 },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* racing: the LAP label at BG1's top left (Europe's tile is 0x20 on); not the title's demo (0x03004820 set) */
 			.on = { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x0400000A, 0xFFFF, 0x1808, 2 },
 			        { 0x0600C040, 0xFFDF, 0xC081, 2 }, { 0x03004820, 0xFF, 0, 1 } },
@@ -15942,6 +15943,7 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 720, .pressStart = true, .wait2 = 60, .layer = 0, .maxY = 125,
 		          .holes = { { 211, 88, 235, 103 } } },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* the race's registers from the fly-over's first frame, where the game draws its
 			 * HUD; LAP at the top right rules out Time Attack's and Mini Battle's */
 			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0xFFFF, 0x0F00, 2 }, { 0x0600792C, 0xFFFF, 0xD071, 2 } },
@@ -16028,6 +16030,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.logo = { .wait = 1580, .layers = 0x10 },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* the race's state (0x0201749C, both releases): 5 GET READY, 6 GO!,
 			 * 7 racing and paused, 8 FINISH!; 9 after it, the place alone */
 			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0201749C, 0xFF, 5, 1, true, 8, true } },
@@ -16165,6 +16168,7 @@ static const MapProfile profiles[] = {
 		 * at row 56): START at the title, then twice its size (CNS-1) */
 		.logo = { .wait = 700, .pressStart = true, .wait2 = 120, .layers = 0x10, .maxY = 50, .maxX = 100, .zoom = 2, .rev = 1 },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* racing, from the first frame of the race's fade-in: the game
 			 * draws the HUD then, so it mustn't show on the game screen (CNS-2) */
 			.on = { { 0x04000000, 0xFFFF, 0x1741, 2 }, { 0x04000008, 0xFFFF, 0x0700, 2 } },
@@ -16273,6 +16277,7 @@ static const MapProfile profiles[] = {
 		 * DIGIMON Racing alone on BG0, the menu and its kart sprites (DR-1) */
 		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1100 } }, .layer = 0 },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* 0x030061D0: 0 through the zoom into the course, 1 racing, 5-7 finishing, 8 the results; 0x030061D8:
 			 * 2 paused (0x030061D4 goes to 1 at the first pause and stays). Toy Town has no BG1; BG0 is off for
 			 * two frames as the results replace the HUD, so the last picture is held then (DR-2, DR-6, DR-7) */
@@ -16379,6 +16384,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering along its outline (GT1-1) */
 		.logo = { .wait = 840, .mask = &logoMaskGT1 },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a race, not Practice, which has only the rev counter (the
 			 * mode, 0x03001220: 3 Practice; GT1-2, GT1-9) */
 			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0400000A, 0xFFFF, 0x5E48, 2 },
@@ -16494,6 +16500,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, sprites above PRESS START (GT2-1) */
 		.logo = { .wait = 1200, .layers = 0x10, .maxY = 85 },
 		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a stage, not Practice, which has only the rev bar (the mode,
 			 * 0x03001A42: 4 Practice; GT2-2, GT2-9) */
 			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0400000A, 0xFFFF, 0x5E48, 2 },

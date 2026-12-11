@@ -2197,6 +2197,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hudProf = lp && lp->hud.on[0].addr && screens > 1 ? lp : NULL;
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
+	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;
 	hud.combatOn = hud.combatMade = false;

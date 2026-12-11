@@ -781,6 +781,13 @@ typedef struct MapProfile {
 		/* the backdrop's sky the game's backdrop colour (palette 0) as it's written
 		 * line by line, not black: Banjo-Pilot paints its skies there */
 		bool backdropSky;
+		/* the renderer's lines drawn again, where mGBA would keep a line nothing it reads changed on: every line of
+		 * a backdrop's take (a still scene's came out black but for the lines that moved: GT Advance's grid), and the
+		 * game's lines when the split turns a layer on or off (a state loaded paused writes nothing, so the old
+		 * layers stayed). The racing games only: other games' pictures were made, and their rules written, with
+		 * the kept lines (Crash Nitro Kart's hub, Pokemon Mystery Dungeon's menus, Super Mario Advance 2's
+		 * message boxes) */
+		bool redraw;
 		/* the backdrop's first row: the rows above it are the game's own blanking (GT Advance 2's two black
 		 * rows), not its sky */
 		int backdropTop;
