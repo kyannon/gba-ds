@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | `ACAE` USA, Europe · `AG7J` Japan (Advance GTA) |
-| Dumps | `ACAE` cartridge `8c411acc` (tested) · `AG7J` cartridge `fdc82e98`, Rev 1 `fca59484` (tested) |
+| Dumps | `ACAE` cartridge `8c411acc` (tested) · `AG7J` cartridge `fdc82e98` (tested), Rev 1 `fca59484` |
 | Profile | `src/profiles.c`: the `ACAE` entry (`AG7J` a variant) |
 | Tests | `tests/regress/gt-advance-championship-racing.json` (`tools/regress.py gt-advance-championship-racing`) |
 | Toggle | none |
