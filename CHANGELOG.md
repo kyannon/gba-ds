@@ -2,6 +2,12 @@
 
 ## v1.9.2 (not yet released)
 
+### New Nintendo 3DS
+- **No more long freezes the first time a game's logo is made.** On a game's first start, the game could stop for several seconds (6 to 7 on a New 2DS XL) when its logo, made beside it, was picked up while the SD card was busy, as in Super Mario Advance 3 and The Legend of Zelda: The Minish Cap. Pokémon Emerald and Ruby's pickup is quicker too.
+- **Crash Nitro Kart no longer crashes as it starts,** and sound and noise can no longer go wrong for the rest of a session (Sword of Mana's sound could stop changing): three fixes to armGBA, the emulator the 3DS build uses.
+- **Kurukuru Kururin's second-screen HUD fades with the picture** as a level opens, and stays while the picture is held at a level's end.
+- On real hardware these have only been tried by their contributor so far, on a New 2DS XL (all 81 games). Thanks to cmyksoda (pull request #131).
+
 ## v1.9.1 (2026-12-10)
 
 ### New games
