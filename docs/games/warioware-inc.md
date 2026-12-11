@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | `AZWE` USA, `AZWP` Europe (Minigame Mania), `AZWJ` Japan (Made in Wario) |
-| Dumps | `AZWE` cartridge `785d8b8c` (tested), Virtual Console `b0182907` · `AZWP` cartridge `500ca178` (tested), Virtual Console `1fe34e43` · `AZWJ` cartridge `87a0eea0` (tested), Virtual Console `ee98906f` |
+| Dumps | `AZWE` cartridge `785d8b8c` (tested), Virtual Console `b0182907` (tested) · `AZWP` cartridge `500ca178` (tested), Virtual Console `1fe34e43` · `AZWJ` cartridge `87a0eea0` (tested), Virtual Console `ee98906f` (tested) |
 | Profile | `src/profiles.c`: the `AZWE` entry; `AZWP` and `AZWJ` are variants of it |
 | Tests | `tests/regress/warioware-inc.json` (`tools/regress.py warioware-inc`) |
 | Status | supported |
