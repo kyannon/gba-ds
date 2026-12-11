@@ -553,6 +553,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 				o[1] = (c >> 8) & 0xFF;
 				o[2] = (c >> 16) & 0xFF;
 				o[3] = opaque[i] ? 255 : 0;
+				if (!opaque[i] && L->clearBlack) o[0] = o[1] = o[2] = 0; /* (logo.clearBlack) */
 			}
 		}
 		int dist = 0, like = rgba ? logo_print_check(gameCode, rgba, w, h, &dist) : -1;

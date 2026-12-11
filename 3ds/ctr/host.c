@@ -339,6 +339,16 @@ static void* writer_main(void* arg) {
 	return NULL;
 }
 
+/* The calling thread `steps` above where it is (a lower number): the emulation thread of the Frame Buffer option, made a step below the
+ * game's thread, shares its core with armGBA's render worker, a step above it, which spins while it waits for it. */
+void host_thread_raise(const char* what, int steps) {
+	if (steps <= 0 || !isNew3ds()) return;
+	s32 priority = 0x30;
+	svcGetThreadPriority(&priority, CUR_THREAD_HANDLE);
+	Result rc = svcSetThreadPriority(CUR_THREAD_HANDLE, priority - steps);
+	logLine("%s: priority %d, %d step(s) higher (%08lX)", what, (int) (priority - steps), steps, (unsigned long) rc);
+}
+
 static bool linesFirst;
 static int captureSteps;
 
