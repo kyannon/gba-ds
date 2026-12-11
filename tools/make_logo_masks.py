@@ -840,10 +840,25 @@ def sfa3(a):
     yellow is the logo's own: the LPHA / ERO letters are holes in their black boxes that show it, so
     they're kept (filled holes), as in the series' own logo. PRESS START and the copyright lines
     (rows 114 on) are left out, and so is the (R) beside the arrow's tail: its ring would keep a
-    disc of the yellow (the largest part alone)."""
-    bg = (a[..., 0] == 0xFF) & (a[..., 1] == 0xCE) & (a[..., 2] == 0x18)
+    disc of the yellow (the largest part alone). The title softens the black outline into the
+    yellow with two darker yellows (0xAD9418, 0x635218): those go from the outside edge, and where
+    the yellow shows as a slit inside the black between the 3 and its arrow, it's painted black."""
+    def colour(*rgbs):
+        return np.logical_or.reduce([(a == rgb).all(axis=2) for rgb in rgbs])
+    bg = colour((0xFF, 0xCE, 0x18))
+    soft = colour((0xFF, 0xCE, 0x18), (0xAD, 0x94, 0x18), (0x63, 0x52, 0x18))
+    letters = np.zeros((H, W), bool)
+    letters[48:72, :150] = True
+    soft &= ~letters
     bg[114:] = True
-    return largest(_from_edges(bg))
+    logo = largest(_from_edges(bg))
+    while True:
+        rim = logo & soft & ndimage.binary_dilation(~logo, np.ones((3, 3)))
+        if not rim.any():
+            break
+        logo &= ~rim
+    logo = largest(logo)
+    return logo, np.where(logo & soft, 0, -1)
 
 
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),

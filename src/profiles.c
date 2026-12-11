@@ -18260,6 +18260,9 @@ static const MapProfile profiles[] = {
 			.on = { { 0x02000000, 0xFFFFFFFF, 0x00010000, 4, true, 0x01FFFFFF, true },
 			        /* the scene: 0x18 playing (also paused, in See Map), 0x24 the results, which keep the course loaded */
 			        { 0x0203E000, 0xFF, 0x18, 1 } },
+			/* Play Again: the course let go (its size 0) and the scene 0x60 for two to four frames, the HUD and the
+			 * pause menu still drawn: kept on, or the HUD would be on the game screen for them (KKK-7) */
+			.stay = { { 0x02000000, 0xFFFFFFFF, 0, 4 }, { 0x0203E000, 0xFF, 0x60, 1 } },
 			/* the record, the time, the hearts and the face, and the burst behind the face as a heart is lost; not the
 			 * pause menu's or See Map's (tiles 909 up) */
 			.objs = { { 0, 8, 80, 24, 0, 200, 0, 1u << 14 },
@@ -18598,8 +18601,10 @@ static const MapProfile profiles[] = {
 			          .hide = { { -64, 110, 255, 255, 0, 1023, -1, 0x3C } } },
 		},
 		/* the title's lettering, cut from the whole title picture with the yellow it shows through
-		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed (SFA-1) */
-		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E },
+		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed; none of
+		 * that yellow in the clear pixels, or it shows at the edges drawn smoothly scaled (SFA-1) */
+		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E, .clearBlack = true,
+		          .rev = 1 /* (made again without the yellow at its edges) */ },
 	},
 };
 
