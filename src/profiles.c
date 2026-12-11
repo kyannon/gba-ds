@@ -16214,6 +16214,59 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Digimon Racing (docs/games/digimon-racing.md): a race is mode 1 with the HUD alone on BG0, a frame
+		 * round the screen; the pause box and YOUR RESULTS are on BG0 too, with the same registers. Japan
+		 * (BDJJ) in variants[]: dr_jpn */
+		.codes = { "BDGE", "BDGP" },
+		.title = "Digimon Racing",
+		.logoOnly = true,
+		/* the language list (A: English), then the title from ~1170 frames:
+		 * DIGIMON Racing alone on BG0, the menu and its kart sprites (DR-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1100 } }, .layer = 0 },
+		.hud = {
+			/* 0x030061D0: 0 through the zoom into the course, 1 racing, 5-7 finishing, 8 the results; 0x030061D8:
+			 * 2 paused (0x030061D4 goes to 1 at the first pause and stays). Toy Town has no BG1; BG0 is off for
+			 * two frames as the results replace the HUD, so the last picture is held then (DR-2, DR-6, DR-7) */
+			.on = { { 0x04000000, 0xFCFF, 0x1C41, 2 }, { 0x04000008, 0xFFFF, 0x1704, 2 },
+			        { 0x030061D0, 0xFF, 1, 1, true, 8, true }, { 0x030061D8, 0xFF, 0, 1 } },
+			.keep = { { 0x04000000, 0xFCFF, 0x1C41, 2 }, { 0x030061D8, 0xFF, 2, 1 } },
+			/* the game redraws its HUD in the frame the pause closes, so that frame is the pause's last picture
+			 * instead; its sprites (the map's dots) come two frames later, the map keeps its dots till then; and the
+			 * scenery stays (DR-4, DR-7) */
+			.resumeHold = true,
+			.resumeWith = { 170, 90, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 0 },
+			.backdropKeep = true,
+			.freeze = { { 0x04000000, 0x0100, 0, 2 } },
+			.bgMask = 1,
+			/* priority 0: the map's dots (8x8, the results' arrows too), the items (16x16, the Digimon's own in palette
+			 * 14), the results' faces and their frame (32x32, below the countdown's lights, FINISH and the wrong-way sign);
+			 * a boss battle's dots in the place's badge (32x16, palette 3), back on the game screen with it (DR-3, DR-6) */
+			.objs = { { -16, 24, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 0 },
+			          { 8, 32, 40, 88, 0, 1023, 0, 1u << 9 | 1u << 14, 0, 1u << 1 },
+			          { -32, 36, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 2 },
+			          { -16, 24, 239, 159, 0, 1023, 0, 0x7Eu },
+			          { -8, -8, 44, 32, 0, 1023, 0, 1u << 3, 0, 1u << 6 } },
+			/* racing: the frame's top bar (tile 1 at row 0, column 5); pause and results fill BG0 with tile 0xB7 */
+			.layout = { { 0x0600B80A, 0x03FF, 0x001, 2 } },
+			/* the course map without the frame (x 234 on, row 157 on), measured and twice as big, centred on the second
+			 * screen (every course's and arena's fits 2x: the largest is 57x61) (DR-4) */
+			.map = { 176, 96, 233, 156 },
+			.mapFit = { 0, 0, 239, 159 },
+			/* the sky, the horizon and the near palms, above row 56 where the
+			 * track starts on every course */
+			.backdrop = 0xE,
+			.backdropRows = 56,
+			/* LAP and the pipe it hangs on the frame by (one piece, x 202-234: the frame's edge starts at 235) go to the
+			 * second screen's top right, five down as the frame's bar is thick (DR-4); the rest of the frame goes back
+			 * where it is on the game screen (DR-3), in boxes round them and the map's (an earlier box owns its pixels) */
+			.moves = { { 202, 74, 234, 95, 'R', 239, 'T', 5 }, { 0, 0, 239, 95, 0, 0, 0, 0, true },
+			           { 0, 96, 175, 159, 0, 0, 0, 0, true }, { 234, 96, 239, 159, 0, 0, 0, 0, true },
+			           { 176, 157, 233, 159, 0, 0, 0, 0, true },
+			           { .x0 = 235, .y0 = 71, .x1 = 239, .y1 = 77, .how = 'L', .x = 235, .vhow = 'T', .y = 82, .toGame = true,
+			             .copy = true } },
+		},
+	},
+	{
 		/* V-Rally 3 (docs/games/v-rally-3.md), the racing games' second
 		 * screen. A stage is a bitmap (mode 4, DISPCNT 0x1444 / 0x1454 as
 		 * the game flips its frames) with the HUD, sky and scenery as
@@ -19218,6 +19271,13 @@ static void cnk_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskCNKJ;
 }
 
+/* Digimon Racing in Japan: no language list, its own title (デジモンレーシング
+ * on a chequered flag, BG0 alone) up by frame ~900; the races the same (DR-1) */
+static void dr_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* V-Rally 3 in Japan: no language screen, so the main menu (the logo's
  * place, VR3-1) is up three presses sooner; the HUD the same */
 static void vr3_jpn(MapProfile* p) {
@@ -19686,6 +19746,7 @@ static const Variant variants[] = {
 	{ "ACHJ", "ACHE", -0x30, NULL },
 	{ "AAMP", "AAME", 0, NULL },
 	{ "AAMJ", "AAME", 0, NULL },
+	{ "BDJJ", "BDGE", 0, dr_jpn },
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },
 	{ "AMTP", "AMTE", 0, lang_menu },

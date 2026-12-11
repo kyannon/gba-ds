@@ -182,6 +182,7 @@ FIXES = {
 	"543a4f0c": ("lady-sia", "OAM", "CONTENT"),
 	"59dbc9d8": ("kingdom-hearts-chain-of-memories", "PIX", "CONTENT"),
 	"b378b3bc": ("sonic-advance-2", "REG", "EXACT"),
+	"25d205a3": ("digimon-racing", "TIM", "INCOMPLETE"),  # a rewind forgot that the race's backdrop was taken (backGrabbed), so a pause and resume after it took it again
 	"a3ebd423": ("lady-sia", "PIX", "OVERLOAD"),
 	"9f34b7be": ("kingdom-hearts-chain-of-memories", "OAM", "CONTENT"),
 	"3e688972": ("f-zero-gp-legend", "OAM", "OVERLOAD"),
@@ -414,6 +415,7 @@ FIX_DETAIL = {
 	"543a4f0c": dict(rule="LS-6", fix="patch"),  # boxes where the pieces are
 	"59dbc9d8": dict(rule="KHC-1", fix="sturdy"),  # SELECT opens the World Map, checked by its own pixels
 	"b378b3bc": dict(rule="SA2-7", fix="patch"),  # the display check loosened
+	"25d205a3": dict(rule="DR-10", fix="patch"),  # backGrabbed kept through a rewind
 	"a3ebd423": dict(rule="LS-2", fix="patch"),  # probes on the pause screen's rows
 	"9f34b7be": dict(rule="KHC-1", fix="sturdy"),  # hidden by palette and priority, whatever the tile
 	"3e688972": dict(rule="FZ-4", fix="patch"),  # rules narrowed
