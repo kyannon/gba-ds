@@ -114,6 +114,10 @@ typedef struct {
 	 * stay where they are too. It owns nothing, so list it after the moves that own its box (Digimon Racing: a bit of
 	 * the frame's own plain edge over a notch the game cuts in it, by its LAP pipe) */
 	bool copy;
+	/* The piece drawn this many second-screen pixels to each of its own (0 or 1: its own size; 2: twice
+	 * as big), placed by how / vhow as it is then (its right edge at x for 'R'); on the second screen
+	 * only, not with toGame (Max Payne's HUD, MP-3: an exception) */
+	int scale;
 } HudMove;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
@@ -152,6 +156,8 @@ typedef struct {
 	int lowFrom; unsigned lowLayers; /* with layers: from this row down, only these layers (0: no change) */
 	bool pressStart, blackIsClear;
 	bool lightEdgeClear; /* light background around the logo, reached from the edges, is clear */
+	bool clearBlack; /* the clear pixels stored black, not the layer's backdrop colour (Max Payne's magenta,
+	                  * which showed round the lettering wherever the logo is drawn smoothly scaled: MP-1) */
 	/* pixels of these colours (0xRRGGBB) reached from outside the logo
 	 * or the picture's edges through others of them are clear, then
 	 * any left with at most one neighbour: the background showing at
@@ -915,6 +921,9 @@ typedef struct MapProfile {
 		/* frames it stays frozen after they stop matching (GT Advance: its
 		 * pause flag clears a frame before the HUD's sprites are back) */
 		int freezeTail;
+		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
+		 * box, MP-3, beside its doorways' fades in `freeze`) */
+		MemProbe freezeOr[2];
 		/* The HUD split draws some of its sprites with other tiles each frame (Cruis'n Velocity's time
 		 * box, the race's total once it's over): fills oamIndex / tile (up to 8), returns how many. */
 		int (*retile)(Emu* e, int* oamIndex, uint16_t* tile);
@@ -937,6 +946,13 @@ typedef struct MapProfile {
 		/* With logoBelow: the logo at num/den of its own size (GEN-1), area-averaged
 		 * (0: its own size; Kururin: 3/4, also on the idle second screen) */
 		struct { int num, den; } logoScale;
+		/* With logoBelow: the logo centred in the rows above this one instead (0: below the HUD), and below
+		 * logoTop's row (0: from the top), for a HUD along the bottom (Max Payne: its logo near the top,
+		 * under New York Minute's timer, MP-4) */
+		int logoAbove;
+		/* With logoAbove: the logo's left edge this many pixels in instead of centred across (0: centred)
+		 * (Max Payne: the top left, MP-4) */
+		int logoLeft;
 		/* With logoScale: that size only under the HUD; the idle logo keeps its own (Mario Golf:
 		 * Advance Tour's, between the HUD's four corners) */
 		bool logoScaleHud;

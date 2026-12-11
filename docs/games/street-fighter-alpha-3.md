@@ -24,7 +24,7 @@ Asked what the game would have put on a second GBA screen: Street Fighter Alpha 
 
 ## Rules
 
-**SFA-1. Logo.** The logo is the title's lettering: STREET FIGHTER, ALPHA (Japan: ZERO) in its white board with the letters in the title's yellow, the 3 and its arrow, as the series' own logo has them; not the (R) beside the arrow's tail, PRESS START, the copyright lines or the yellow round the lettering.
+**SFA-1. Logo.** The logo is the title's lettering: STREET FIGHTER, ALPHA (Japan: ZERO) in its white board with the letters in the title's yellow, the 3 and its arrow, as the series' own logo has them; not the (R) beside the arrow's tail, PRESS START, the copyright lines or the yellow round the lettering: no speck of it outside the black outline, in the slit between the 3's outline and the arrow's, or at the edges where the logo is drawn smoothly scaled (the owner's polish, Dec 10, 2026).
 
 **SFA-2. Outside fights: the logo.** From power-on through the company screens (Capcom, Crawfish, and Ubi Soft in Europe), the title, the demo fights the game plays by itself after it, the Mode menu (Single, VS, Training, Option, Score Ranking), the player select, the -ism and speed select, Arcade's profile ("Personal data") and the opponent's map, the VS screen, the win and lose quotes and the continue count, the second screen shows the logo, idle (GEN-1). No captures are tried.
 

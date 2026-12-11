@@ -1,13 +1,32 @@
 # Changelog
 
-## v1.9.1 (not yet released)
+## v1.9.2 (not yet released)
+
+## v1.9.1 (2026-12-10)
 
 ### New games
+- **Duel Masters: Sempai Legends** (USA, Europe): in Deck Management and in a duel on your turn, the second screen shows the Card Detail page of the card under your cursor, the game's own page without its prompts (a long text: its first part). Walking around, indoors and out, it shows the game's Map & Objective page: the area's map with your marker, the place and your objective, refreshed about once a second. The logo on the opponent's turn and everywhere else. Not yet tried: attacks, blocking and shield triggers; Europe in a duel, and in French, German, Spanish and Italian.
+- **Duel Masters: Shadow of the Code** (USA, Europe): in a duel, the second screen shows the Card Details of the card your cursor is on, as in Kaijudo Showdown: in your hand, your mana zone, on Summon/Cast and in the battle zone when the game asks for a creature (to attack with, to evolve); the booster pack and Deck Management lists do the same. The page's button prompts are left out. The logo on the opponent's turn, from the winning attack on, and outside duels and card lists. Link play hasn't been tried.
+- **Max Payne** (USA) and **Max Payne Advance** (Europe): in play, the HUD (health, bullet time, painkillers, ammo and weapon, and New York Minute's timer) moves to the second screen at twice its size, with the game's logo at the top left, and stays put while paused and through doorways; the logo everywhere else.
 - **Slime Morimori Dragon Quest: Shougeki no Shippo Dan** (Japan, also in English with its fan translation): once Rocket has the pause menu, the second screen turns between its centre page (the area, gold, slimes rescued, hearts) and its map, without the button hints or the map's pointing hand. With the pause menu open, it shows the page the game isn't showing, as in the Metroid games, and with the contextual toggle on, the page you choose stays from room to room. Talks, scenes and doors keep the last pages; the title and file screens show the logo. Not yet tried: boss fights, the minigames, game over and the credits.
 - **Street Fighter Alpha 3** (USA, Europe and Japan's Street Fighter Zero 3 Upper): in a fight, the health bars, guard meters, timer, portraits and score move to the top of the second screen and the -ism gauges to its bottom, where the game draws them, over the VS screen from just before the fight: the two fighters' portraits, the bar and the VS emblem. ROUND, FIGHT, the hit counter, KNOCKOUT and the pause box stay on the game screen, which is left clear for the fight. Everywhere else (the menus, the select screens, the VS screen, the win quotes, the demo fights) the logo. Known: a state saved while paused shows the logo until you unpause. Not yet tried: VS Mode, Dramatic Battle, Survival, World Tour and the endings.
 
+### New Nintendo 3DS
+- **Frame Buffer works.** Turning it on made a game crawl (about 6 frames a second on a New 2DS XL) or, in the Azahar emulator, stop; games now run at full speed with it. On real hardware this has only been tried by its contributor so far, on a New 2DS XL with Mario vs. Donkey Kong and Metroid: Zero Mission. Thanks to cmyksoda (pull request #147).
+
 ### Fixes
 - **With Pixel Perfect, a HUD on the second screen is as big as the maps and logos there.** On second screens where a GBA picture fits at 3x or 5x, such as the AYN Thor's and Retroid Pocket Duo's, a HUD moved there came out smaller than it should, in a wide black border. Nothing changes on the RG DS Plus or RG DS. Thanks to cmyksoda (pull request #146).
+- **Pinball tables over both screens no longer show wrong tiles now and then.** In The Pinball of the Dead, Sonic Pinball Party and Muppet Pinball Mayhem, a block or strip of the table could be drawn with the wrong pieces for a moment.
+- **Rewinding no longer brings back the wrong moment now and then.** On a busy device, holding rewind could take you to a wrong picture, or make the game run garbage or crash (a bug in mGBA, the emulator GBA DS is built on). Thanks to cmyksoda, who found the cause and the fix (issue #156).
+- **What a game hides from a screen goes at once, even on a screen that stands still.** When the second screen took over a HUD or left a page's button prompts out, the game screen or the second screen could keep them for a moment while nothing on it moved: Sonic Advance 3's rings, time and lives on both screens for the first frames after loading a state in an act, Godzilla: Domination!'s bars on both screens after loading a state saved while paused, and Pokémon Mystery Dungeon's dialogue text missing for a moment after leaving a dungeon.
+
+### Known issues
+- New Nintendo 3DS: if the launch forces the console's older memory mode, MOTHER 3 starts without its map, and loading a save state in it may fail. The first time a big folder of games is read, it still takes a few seconds (once). A game started within a few seconds of moving through the list, whose logo isn't made yet, takes longer to start the first time. v1.9's 3DS changes haven't been tried on a console yet.
+- New Nintendo 3DS: in Kurukuru Kururin, the second screen's HUD doesn't fade with the picture as a level opens, disappears while the picture is held at a level's end, and the moving scenery behind it can lag. Setting `hud_layers = 0` in `gba-ds.cfg` (in `sdmc:/3ds/gba-ds/`) draws it as before. Other systems aren't affected.
+- Mario Power Tennis: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet with the two-screen court. A very high lob disappears for a moment at the top of the top screen. After loading a state mid-match the second screen shows the logo for a moment, and the score under the court is empty until the game next shows one.
+- Android: on some devices (seen on the Retroid Pocket Duo), symbols such as `$` or `@` can't be typed or pasted into the RetroAchievements sign-in box, so a password with symbols doesn't work there. Until it's fixed, put `ra_username` and `ra_password` in `gba-ds.cfg`: GBA DS keeps a sign-in token after the first sign-in, so you can take the password out afterwards (issue #126).
+- RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
 
 ## v1.9 (2026-12-08)
 

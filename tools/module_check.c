@@ -9,8 +9,10 @@
  * gives room for, that profiles_shutdown can be called with nothing running,
  * twice, the logo's file name, that the logo queue runs again after
  * logo_shutdown, what second_state_save gives after a load, that a block
- * second_close finds still waiting isn't the next game's, and that
- * emu_frame_aside leaves the HUD split's state for the next frame. */
+ * second_close finds still waiting isn't the next game's, that
+ * emu_frame_aside leaves the HUD split's state for the next frame, and that
+ * the rewind buffer gives every state back when states come faster than
+ * mGBA's rewind thread (third_party/mgba-patches/rewind-pending-diff.patch). */
 #include "../src/second.h"
 #include "../src/hud.h"
 #include "../src/toggle.h"
@@ -28,14 +30,9 @@
 #error "SDL reached the second-screen module"
 #endif
 
-/* emu_frame_aside on a game with the HUD split and its band on (a ROM written
- * to TMPDIR that turns the screen on and waits: DISPCNT 0, then b .): a grab
- * asked for isn't done into its buffer, and the next emu_frame does all of
- * it; the band's rows and Emu.frames are as before. NULL, or what went
- * wrong. */
-static const char* aside_check(void) {
-	static uint32_t hudPx[GBA_W * GBA_H], grab[GBA_W * GBA_H];
-	static Emu e;
+/* A ROM written to TMPDIR and opened (and removed again): it turns the screen
+ * on and waits (DISPCNT 0, then b .). */
+static bool test_rom_open(Emu* e) {
 	static const uint32_t code[] = { 0xE3A00301, 0xE3A01000, 0xE1C010B0, 0xEAFFFFFE }; /* mov r0, #0x4000000; mov r1, #0; strh r1, [r0]; b . */
 	uint8_t rom[0x200] = { 0x2E, 0x00, 0x00, 0xEA }; /* b 0x080000C0 */
 	char path[600];
@@ -47,9 +44,19 @@ static const char* aside_check(void) {
 	FILE* f = fopen(path, "wb");
 	bool wrote = f && fwrite(rom, 1, sizeof(rom), f) == sizeof(rom);
 	if (f) wrote &= !fclose(f);
-	bool opened = wrote && emu_open(&e, path, NULL, false);
+	bool opened = wrote && emu_open(e, path, NULL, false);
 	remove(path);
-	if (!opened) return "a test ROM didn't run";
+	return opened;
+}
+
+/* emu_frame_aside on a game with the HUD split and its band on: a grab
+ * asked for isn't done into its buffer, and the next emu_frame does all of
+ * it; the band's rows and Emu.frames are as before. NULL, or what went
+ * wrong. */
+static const char* aside_check(void) {
+	static uint32_t hudPx[GBA_W * GBA_H], grab[GBA_W * GBA_H];
+	static Emu e;
+	if (!test_rom_open(&e)) return "a test ROM didn't run";
 	const char* why = NULL;
 	int y0, y1;
 	emu_hud_split(&e, true, 1, NULL, 0, hudPx);
@@ -72,6 +79,47 @@ static const char* aside_check(void) {
 	emu_hud_split(&e, false, 0, NULL, 0, hudPx);
 	emu_close(&e);
 	return why;
+}
+
+/* The rewind buffer (issue #156), with states added one straight after another,
+ * so that mGBA's rewind thread has often not made the last one's diff when the
+ * next arrives, or when the rewinding starts: each step back still gives the
+ * state before. Each state has its own value in the game's RAM. Back some of the
+ * way, on again, then all the way. (Stock mGBA, MGBA_PATCHES=0, fails this.)
+ * NULL, or what went wrong. */
+#define REWIND_N 48
+#define REWIND_RAM 0x02000000
+static const char* rewind_check(void) {
+	static Emu e;
+	static char why[160];
+	uint32_t want[REWIND_N];
+	int n = 0;
+	uint32_t next = 0;
+	if (!test_rom_open(&e)) return "a test ROM didn't run";
+	why[0] = 0;
+	emu_frame(&e, 0);
+	emu_rewind_init(&e, REWIND_N);
+	for (int round = 0; round < 8 && !why[0]; ++round) {
+		while (n < REWIND_N) {
+			want[n] = ++next * 0x9E3779B9u;
+			emu_write32(&e, REWIND_RAM, want[n++]);
+			emu_rewind_append(&e);
+		}
+		int keep = round == 7 ? 1 : REWIND_N / 2;
+		while (n > keep) {
+			bool ok = emu_rewind_step(&e);
+			uint32_t got = emu_read32(&e, REWIND_RAM);
+			--n;
+			if (!ok || got != want[n - 1]) {
+				snprintf(why, sizeof(why), "round %d, back to state %d of %d: %s (RAM %08x, not %08x)", round + 1, n, REWIND_N,
+				         ok ? "another state" : "nothing left", got, want[n - 1]);
+				break;
+			}
+		}
+	}
+	if (!why[0] && emu_rewind_step(&e)) snprintf(why, sizeof(why), "goes back further than its first state");
+	emu_close(&e); /* (and the rewind buffer with it) */
+	return why[0] ? why : NULL;
 }
 
 static uint8_t* title_block(const char* code, size_t* n) {
@@ -272,6 +320,10 @@ int main(void) {
 	}
 	if ((why = aside_check())) {
 		printf("module-check: emu_frame_aside %s\n", why);
+		return 1;
+	}
+	if ((why = rewind_check())) {
+		printf("module-check: the rewind buffer: %s\n", why);
 		return 1;
 	}
 	int n = 0;
