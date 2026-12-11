@@ -958,6 +958,9 @@ static int pressRow = -1, pressX, pressY; /* in a game: the row a finger is on, 
 enum { OPT_NONE, OPT_RESUME, OPT_RESTART, OPT_PATCHES, OPT_CHEATS };
 static int optChoice;
 static int optSel = -1;       /* the game (games[]); -1: Game options isn't open */
+static GameEntry* optG;       /* its entry: games[optSel], or optOne for the pause menu's pages */
+static GameEntry optOne;      /* the running game (library_game_page) */
+static bool pageAlone;        /* Cheats or Patches opened on their own (the pause menu): B closes them */
 static bool optFrom;          /* this game's settings were opened from Game options: B goes back there */
 static bool optHasResume;     /* a save state to resume from */
 static bool optAnyState;      /* any save state at all, the quick save included (Load from save state) */
@@ -1821,33 +1824,6 @@ static void draw_settings_button(int scr) {
 	hdr_word_draw(scr, b, 0);
 }
 
-/* A centred label that fits maxW x maxH: shrunk first; when that would be much smaller than cap and the text has a space, on two lines (as large as fits). Longer translations (French's "Touch or use the D-Pad", "Supported") need it. */
-static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, const char* text) {
-	int w = ui_label_width(scr, cap, text), one = cap;
-	if (w > maxW && w > 0) one = (int) ((long long) cap * maxW / w);
-	const char* sp = NULL;
-	if (one < cap * 75 / 100) {
-		size_t n = strlen(text), best = n;
-		for (size_t i = 1; i + 1 < n; ++i)
-			if (text[i] == ' ' && (best == n || labs((long) i - (long) n / 2) < labs((long) best - (long) n / 2))) best = i;
-		if (best < n) sp = text + best;
-	}
-	if (!sp) {
-		ui_label(scr, cx, cy, SDL_max(one, cap * 45 / 100), text, C_TEXT);
-		return;
-	}
-	char a[160], b[160];
-	size_t la = (size_t) (sp - text);
-	snprintf(a, sizeof a, "%.*s", (int) SDL_min(la, sizeof a - 1), text);
-	snprintf(b, sizeof b, "%s", sp + 1);
-	int wa = ui_label_width(scr, cap, a), wb = ui_label_width(scr, cap, b), wm = SDL_max(wa, wb), two = cap;
-	if (wm > maxW && wm > 0) two = (int) ((long long) cap * maxW / wm);
-	two = SDL_min(two, maxH * 24 / 100); /* two lines, each a cap high, with a gap, in the button */
-	two = SDL_max(two, cap * 45 / 100);
-	if (two < one) two = one;
-	ui_label(scr, cx, cy - two * 9 / 10, two, a, C_TEXT);
-	ui_label(scr, cx, cy + two * 9 / 10, two, b, C_TEXT);
-}
 
 /* a moon (the dark theme is on) or a sun (the light one) */
 static void draw_theme_button(int scr) {
@@ -3147,7 +3123,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	                "screen_placement", "toggle_button", "screen_match", "@bezelcolors", "bezel_logo", "overlay_screens", "@secondbg",
 	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
 	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
-	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute",
+	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only for this game", "cpu_boost" },
 	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
 	                "show_all_options", "#This device", "!banana", "!es", "!esde", "!ra", "!raproxy", "!rotation", "#Start over",
@@ -3202,6 +3178,7 @@ static bool screens_differ(void) {
 static bool set_hidden(const char* id) {
 	bool one = nScreens < 2;
 	if (!strcmp(id, "cpu_boost") && !setHost) return true; /* (only in a game that has it) */
+	if (!strcmp(id, "@hardcore") && !setHost) return true; /* (only in a game, and only where the game's host shows it: GEN-16) */
 	if (setHost) {
 		/* in a game: the screens of the game list's own, and rows this game can't use */
 		if (!strcmp(id, "@hotkeys") || !strcmp(id, "@map") || !strcmp(id, "show_all_options")) return true;
@@ -3373,6 +3350,7 @@ static const char* act_label(const char* id) {
 		{ "@logofolder", N_("Scraped logos folder") }, { "@saves", N_("Saves and folders") }, { "@setup", N_("Run setup again") },
 		{ "@bezelreset", N_("Reset bezel colors") }, { "@inner", N_("Inner bezel color") }, { "@outer", N_("Outer bezel color") },
 		{ "@secondbg", N_("Second screen background") }, { "@patches", "Patches" }, { "@cheats", "Cheats" },
+		{ "@hardcore", N_("Hardcore achievements") },
 		{ "@resetall", N_("Use all-games values for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
 		{ "@gamesettings", N_("This game's settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset this game's settings") },
 		{ "@loadstate", N_("Load from save state") },
@@ -3636,6 +3614,7 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 		if (optSel >= 0 && !strcmp(it->id, "@patches")) return N_("The game's patches: which are on, and in what order. Used the next time it starts.");
 		if (optSel >= 0 && !strcmp(it->id, "@cheats")) return N_("The game's cheats: which are on when it starts.");
 		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens its page in the pause menu.");
+		if (!strcmp(it->id, "@hardcore")) return N_("No save states, rewind, cheats or fast forward. Switching it starts the game over.");
 		if (!strcmp(it->id, "@restart")) return N_("Starts the game from the beginning, without loading a save state.");
 		if (!strcmp(it->id, "@gamesettings")) return N_("Settings only for this game, over the ones for all games. They're used the next time it starts.");
 		if (!strcmp(it->id, "@favourite")) return N_("Favorites are listed first.");
@@ -4025,7 +4004,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 			if (!strcmp(it->id, "@cheatdl")) {
 				char dir[1100];
 				cheats_own_dir(optLib, dir, sizeof(dir));
-				label = chtdl_have(dir, games[optSel].code) > 0 ? N_("Refresh cheats from libretro") : N_("Download cheats from libretro");
+				label = chtdl_have(dir, optG->code) > 0 ? N_("Refresh cheats from libretro") : N_("Download cheats from libretro");
 				chev = true;
 			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@gamesettings")) {
 				int k = opt_own_count();
@@ -4040,7 +4019,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 				chev = !dim;
 			} else if (!strcmp(it->id, "@logofolder")) {
 				snprintf(val, sizeof(val), "%s", cfg->logoFolder[0] ? path_tail(cfg->logoFolder) : tr("None"));
-			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))) {
+			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats") || !strcmp(it->id, "@hardcore"))) {
 				if (!setHost->extra(it->id, val, sizeof(val))) chev = true;
 			} else if (!strcmp(it->id, "@resetall") && resetArmed) {
 				label = N_("Sure? Choose it again");
@@ -4205,6 +4184,7 @@ static bool set_back(Config* cfg) {
 	return r;
 }
 static bool set_back_(Config* cfg) {
+	if (pageAlone && (setGroup == GR_PATCHES || setGroup == GR_CHEATS)) return false; /* (the pause menu's: closes) */
 	if (setGroup == GR_PATCHES || setGroup == GR_CHEATS) {
 		/* back to Game options, on the row that opened the page (Resume again: the patches
 		 * on can change which save states the game uses) */
@@ -4301,7 +4281,7 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 		if (!strcmp(it->id, "@buttons")) set_group(cfg, GR_BUTTONS);
 		else if (!strcmp(it->id, "@saves")) set_group(cfg, GR_SAVES);
 		else if (!strcmp(it->id, "@bezelcolors")) set_group(cfg, GR_BEZEL);
-		else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats"))) {
+		else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats") || !strcmp(it->id, "@hardcore"))) {
 			setHost->action(it->id);
 			setCloseReq = true;
 		} else if (!strcmp(it->id, "@resetall")) {
@@ -4524,6 +4504,7 @@ static void set_draw_layer(const Config* cfg, int ls) {
 	ui_slide(ls, 0, 0, NULL);
 }
 
+static void opt_patches_open(Config* cfg);
 void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	setHost = host;
 	setDrawer = false;
@@ -4531,7 +4512,8 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 	set_open(cfg);
 	setCloseReq = resetArmed = false;
 	slideNone = true;
-	set_group(cfg, tab == -2 ? GR_OPTIONS : tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
+	if (tab == -4) opt_patches_open(cfg); /* (the pause menu's Patches: read as Game options' are) */
+	else set_group(cfg, tab == -2 ? GR_OPTIONS : tab == -3 ? GR_CHEATS : tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
 	if (host->under) layer_slide(ui_touch_screen(), UI_SLIDE_UP);
 	bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
 	load_brand();
@@ -4702,6 +4684,7 @@ static const char* lh_disabled(const char* key) {
 }
 /* rows this game can't use are left out, as in the pause menu (from its profile) */
 static bool lh_shown(const char* key) {
+	if (!strcmp(key, "@hardcore")) return false; /* (in a game only) */
 	const GameEntry* g = &games[optSel];
 	const MapProfile* cp = profile_find(g->code);
 	bool gb = profile_code_is_gb(g->code);
@@ -4731,7 +4714,7 @@ static void lh_backdrop(void* arg) {
 	if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
 }
 static bool lh_extra(const char* id, char* out, size_t n) {
-	int k = !strcmp(id, "@patches") ? (optPatchesRead ? patchChoice.nOn : games[optSel].patchOn.nOn) : cheats_on(&optCheats);
+	int k = !strcmp(id, "@patches") ? (optPatchesRead ? patchChoice.nOn : optG->patchOn.nOn) : cheats_on(&optCheats);
 	if (!k) return false;
 	snprintf(out, n, tr("%d on"), k);
 	return true;
@@ -4791,7 +4774,7 @@ static void opt_patches_done(bool wait) {
 	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
 }
 static void opt_patches_open(Config* cfg) {
-	GameEntry* g = &games[optSel];
+	GameEntry* g = optG;
 	opt_patches_done(true);
 	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(optPatchesFile, &patchChoice);
@@ -4817,7 +4800,7 @@ static void opt_patches_first(void) {
 }
 static void opt_patches_save(void) {
 	patch_choice_save(optPatchesFile, &patchChoice);
-	games[optSel].patchOn = patchChoice;
+	optG->patchOn = patchChoice;
 }
 static void opt_patch_choose(int row, int d) {
 	(void) d;
@@ -4894,7 +4877,7 @@ static void opt_patch_shift(int row, int dir) {
 
 /* ---- Game options' Cheats page: the game's cheats, on or off for its next start */
 static void opt_cheats_download(void) {
-	GameEntry* g = &games[optSel];
+	GameEntry* g = optG;
 	ui_notice(tr("Downloading cheats from libretro..."), tr("A few seconds"));
 	char dir[1100], err[300] = "";
 	cheats_own_dir(optLib, dir, sizeof(dir));
@@ -5144,7 +5127,7 @@ static bool opt_choose(Config* cfg, const char* id) {
 /* the game's files (its save states those of the patches on, when they keep their own: GEN-9)
  * and its newest save state, where the game was left or a slot */
 static void opt_states_scan(void) {
-	GameEntry* g = &games[optSel];
+	GameEntry* g = optG;
 	game_paths(optLib, g->path, &optGp);
 	snprintf(optPatchesFile, sizeof(optPatchesFile), "%s", optGp.patches);
 	game_paths_patched(optLib, &optGp, &g->patchOn);
@@ -5169,6 +5152,8 @@ static int game_options_run(Config* cfg, int* sel) {
 	if (*sel < 0 || *sel >= nGames) return OPT_NONE;
 	optLib = cfg;
 	optSel = *sel;
+	optG = &games[optSel];
+	pageAlone = false;
 	optChoice = OPT_NONE;
 	optFrom = false;
 	GameEntry* g = &games[optSel];
@@ -5214,6 +5199,45 @@ static int game_options_run(Config* cfg, int* sel) {
 	}
 	if (optChoice != OPT_NONE) fprintf(stderr, "game options: start %s (%s)\n", optName, optChoice == OPT_RESUME ? optResumePath : optChoice == OPT_RESTART ? "restart" : cfg->openPage);
 	return optChoice;
+}
+
+/* The pause menu's Cheats or Patches (issue #112): Game options' own page for the running game, on its
+ * own (B closes it). Cheats are kept in its file as they're switched; the game reads them again after.
+ * Patches are for the next start: true when the ones on now differ from before. */
+bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, bool patches) {
+	optLib = cfg;
+	optSel = -1;
+	memset(&optOne, 0, sizeof(optOne));
+	snprintf(optOne.path, sizeof(optOne.path), "%s", romPath);
+	snprintf(optOne.code, sizeof(optOne.code), "%s", code);
+	const MapProfile* prof = profile_find(code);
+	const char* base = strrchr(romPath, '/');
+	snprintf(optOne.name, sizeof(optOne.name), "%s", prof && prof->title ? prof->title : base ? base + 1 : romPath);
+	snprintf(optName, sizeof(optName), "%s", optOne.name);
+	optG = &optOne;
+	pageAlone = true;
+	optChoice = OPT_NONE;
+	optFrom = false;
+	optPatchesRead = false;
+	opt_states_scan();
+	patch_choice_load(optPatchesFile, &optOne.patchOn);
+	PatchChoice before = optOne.patchOn;
+	memset(&optCheats, 0, sizeof(optCheats));
+	if (!patches) cheats_load(&optCheats, cfg, romPath, code, optGp.cheats);
+	fprintf(stderr, "pause menu: %s (%s)\n", patches ? "patches" : "cheats", optName);
+	settings_in_game(cfg, host, patches ? -4 : -3);
+	opt_patches_done(true);
+	cheats_free(&optCheats);
+	pageAlone = false;
+	optG = NULL;
+	bool changed = false;
+	if (patches) {
+		PatchChoice now;
+		patch_choice_load(optPatchesFile, &now);
+		changed = now.nOn != before.nOn || now.sepSave != before.sepSave || now.sepStates != before.sepStates;
+		for (int i = 0; i < now.nOn && i < PATCH_ON_MAX && !changed; ++i) changed = strcmp(now.on[i], before.on[i]) != 0;
+	}
+	return changed;
 }
 
 #ifdef GBADS_UPDATES

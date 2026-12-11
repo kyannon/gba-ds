@@ -237,6 +237,7 @@ int ui_slide_kind(int screen);  /* the one running on screen, or 0 */
 float ui_slide_t(int screen);   /* 0 to 1 (eased); 1 when none runs */
 void ui_slide(int screen, int dx, int dy, const SDL_Rect* clipLocal);
 bool ui_confirm_quit(void (*under)(void*), void* arg); /* "Quit GBA DS?": true to quit */
+bool ui_confirm(void (*under)(void*), void* arg, const char* title, const char* no, const char* yes, const char* logName);
 SDL_Color ui_prompt_color(void); /* a button prompt's disc or pill */
 SDL_Color ui_prompt_ink(void);   /* its letter */          /* icons on the selected key (drawn as the other theme's key) */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring); /* a key's colours */

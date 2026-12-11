@@ -294,3 +294,12 @@ if that outlasts the slide by 250 ms.
 System's layout (library.c `settings_geom`, slots from `row_slot` / `row_second`): Language (each press steps to the next language) | Updates; room; Save States | RetroArch's State Folder; the OS's integration row; room; Reset | Delete. Left / Right switch between the two on a row, Up / Down go by slot. Every Settings page's help text is wrapped beside Back and centred on its height (`set_notes`); BananaOS's long text raises Back a little.
 
 `Reset settings to defaults` (every key of the settings table removed from `prefs.cfg`, the in-memory values set from `config_defaults`, paths and other files untouched) and `Delete per-game settings` (every `*.cfg` in the state folder except prefs, library, hotkeys and update). Both use `confirmRow`: the first activation says "Are you sure?", the second acts; moving off the row or activating another cancels.
+
+**The pause menu's Cheats and Patches** (issue #112, Dec 10, 2026) are Game options' own pages
+(library.c `library_game_page`: `optG` points at a one-off entry for the running game, `pageAlone`
+makes B close the page). Cheats switched are written to `<game>.cheats` as they change and game.c reads
+them again after (`pause_page`); patches are for the next start, and leaving with a different set
+asks "Restart with these patches?" (Later / Restart now, `GAME_RELOAD`). The old pause pages' screens
+(Overlays and its picker, the old Cheats screen) went; the Bezel rows are in Settings > Layout.
+**Hardcore achievements** is a Play row (`@hardcore`) in a game's own Settings, shown only where
+`ra_hardcore_menu` allows (GEN-16); it asks before starting the game over.

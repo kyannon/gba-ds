@@ -4679,13 +4679,18 @@ int ui_font_wrap_height(int font, int width, int capPx, const char* text) {
 /* "Quit GBA DS?" (issue #112): asked before anything closes GBA DS. under draws what's behind it each
  * frame (NULL: the menus' background); true to quit. Taps made before it shows are thrown away. */
 bool ui_confirm_quit(void (*under)(void*), void* arg) {
-	int sel = 0, press = -1; /* 0 Cancel, 1 Quit GBA DS */
+	return ui_confirm(under, arg, tr("Quit GBA DS?"), tr("Cancel"), tr("Quit GBA DS"), "quit GBA DS");
+}
+/* The same big question for anything else: title, the "no" and the "yes" keys (no chosen first); what
+ * goes in the log */
+bool ui_confirm(void (*under)(void*), void* arg, const char* title, const char* no, const char* yes, const char* logName) {
+	int sel = 0, press = -1; /* 0 no, 1 yes */
 	bool answer = false, done = false;
 	Pointer p;
 	while (ui_next_pointer(&p)) {}
 	ui_read_buttons();
 	ui_read_buttons();
-	fprintf(stderr, "asked: quit GBA DS?\n");
+	fprintf(stderr, "asked: %s?\n", logName);
 	while (!done && ui_events()) {
 		ui_tick();
 		ui_read_buttons();
@@ -4720,8 +4725,12 @@ bool ui_confirm_quit(void (*under)(void*), void* arg) {
 		ui_fill_round(s, (SDL_Rect) { box.x - 3, box.y - 3, box.w + 6, box.h + 6 }, ui_accent_color(AC_SEL_RING), rad + 3);
 		ui_fill_round(s, box, ui_accent_color(AC_HEADER), rad);
 		SDL_Color txt = { 236, 236, 244, 255 };
-		ui_font_text(s, TF_BOLD, box.x + box.w / 2, box.y + (bh - kh - kg) / 2, (int) (46 * u), "Quit GBA DS?", txt, 0);
-		static const char* const label[2] = { N_("Cancel"), N_("Quit GBA DS") };
+		char tl[200];
+		int tcap = (int) (46 * u);
+		while (tcap > (int) (24 * u) && ui_font_width(TF_BOLD, tcap, title) > box.w - (int) (40 * u)) tcap -= (int) (2 * u) + 1;
+		snprintf(tl, sizeof(tl), "%s", title);
+		ui_font_text(s, TF_BOLD, box.x + box.w / 2, box.y + (bh - kh - kg) / 2, tcap, tl, txt, 0);
+		const char* const label[2] = { no, yes };
 		for (int i = 0; i < 2; ++i) {
 			ui_key(s, key[i], (int) (14 * u), i == sel ? KEY_SEL : KEY_PLAIN);
 			ui_font_text(s, TF_BOLD, key[i].x + key[i].w / 2, key[i].y + key[i].h / 2, (int) (26 * u), label[i], txt, 0);
@@ -4732,7 +4741,7 @@ bool ui_confirm_quit(void (*under)(void*), void* arg) {
 	ui_read_buttons();
 	ui_read_buttons();
 	while (ui_next_pointer(&p)) {}
-	fprintf(stderr, "quit GBA DS: %s\n", answer ? "yes" : "no");
+	fprintf(stderr, "%s: %s\n", logName, answer ? "yes" : "no");
 	return answer;
 }
 
