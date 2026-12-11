@@ -13160,7 +13160,7 @@ static const char* slm_wait(Emu* s, int page, int x0, int y0, int x1, int y1) {
 		bool eq = same > 0;
 		for (int y = y0; y <= y1 && eq; ++y) eq = !memcmp(&fb[y * GBA_W + x0], &last[y * GBA_W + x0], (x1 - x0 + 1) * 4);
 		same = eq ? same + 1 : 1;
-		memcpy(last, fb, GBA_W * GBA_H * 4);
+		memcpy(last, fb, PICTURE_BYTES);
 		if (same >= 3) return NULL;
 	}
 	return "the page didn't settle";
@@ -13191,18 +13191,21 @@ static const SpriteRule slmHand[] = { { -64, -64, 304, 224, 512, 535, -1, 1u << 
 
 /* The two pages last taken while walking, and the game's clock then: as the game's pause menu opens
  * or turns, the other page is put up from these at once (the same play, a moment before), and taken
- * again from the paused game on the next refresh (SLM-5). Only the capture thread touches them. */
+ * again from the paused game on the next refresh (SLM-5). Only the capture thread touches them;
+ * forgotten by composers_forget (another game's pages aren't this one's). The pictures, [0] the centre
+ * page and [1] the map, are on the heap (issue #140). */
 static struct {
 	bool ok;
 	uint32_t clock;
 	int lastOpen; /* the game's page at the last picture: a new page is answered from the pages kept */
-	uint32_t main[GBA_W * GBA_H], map[GBA_W * GBA_H];
 } slmKept;
+BIG_FILE2(uint32_t, slmKeptPic, 2, GBA_W * GBA_H)
 
 static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	BIG(uint32_t, mainPic, GBA_W * GBA_H);
 	BIG(uint32_t, mapPic, GBA_W * GBA_H);
-	if (!mainPic || !mapPic) return "out of memory";
+	uint32_t (*const kept)[GBA_W * GBA_H] = slmKeptPicGet();
+	if (!mainPic || !mapPic || !kept) return "out of memory";
 	int max = *nOut;
 	*nOut = 0;
 	*step = SLM_PAGE_STEP;
@@ -13217,7 +13220,7 @@ static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, in
 	if ((open == SLM_MAIN || open == SLM_MAP) && open != slmKept.lastOpen && slmKept.ok &&
 	    clock >= slmKept.clock && clock - slmKept.clock <= SLM_CACHE_FOR && max >= 1) {
 		/* the pause menu just opened or turned to this page: the other one from the pages kept (SLM-5) */
-		memcpy(out[0], open == SLM_MAIN ? slmKept.map : slmKept.main, GBA_W * GBA_H * 4);
+		memcpy(out[0], kept[open == SLM_MAIN ? 1 : 0], PICTURE_BYTES);
 		*nOut = 1;
 		slmKept.lastOpen = open;
 		return NULL;
@@ -13256,15 +13259,15 @@ static const char* slm_pages(Emu* s, const void* state, uint32_t* const* out, in
 		if (err && !haveMain) return err;
 	}
 	/* kept for the pause menu's next page (SLM-5) */
-	if (haveMain) memcpy(slmKept.main, mainPic, sizeof(slmKept.main));
-	if (haveMap) memcpy(slmKept.map, mapPic, sizeof(slmKept.map));
+	if (haveMain) memcpy(kept[0], mainPic, PICTURE_BYTES);
+	if (haveMap) memcpy(kept[1], mapPic, PICTURE_BYTES);
 	if (haveMain && haveMap) slmKept.ok = true, slmKept.clock = clock;
 	else if (slmKept.ok && (haveMain || haveMap)) slmKept.clock = clock;
 	slmKept.lastOpen = open;
 	/* the centre page first; the page open in the game left out (SLM-2, SLM-5) */
 	int n = 0;
-	if (haveMain && n < max) memcpy(out[n++], mainPic, GBA_W * GBA_H * 4);
-	if (haveMap && n < max) memcpy(out[n++], mapPic, GBA_W * GBA_H * 4);
+	if (haveMain && n < max) memcpy(out[n++], mainPic, PICTURE_BYTES);
+	if (haveMap && n < max) memcpy(out[n++], mapPic, PICTURE_BYTES);
 	*nOut = n;
 	return n ? NULL : "no room";
 }
@@ -13309,9 +13312,11 @@ static bool crgxWasBattle;
  * buffer not shown, then made the shown one */
 BIG_FILE2(uint32_t, crgxMap, 2, GBA_W * GBA_H)
 static volatile int crgxMapIdx = -1;
-/* (as the game ends: the map's picture is given back with the others) */
+/* (as the game ends: the map's picture is given back with the others, and the live probes'
+ * "a battle just ended" starts again for the next game) */
 static void crgx_forget(void) {
 	crgxMapIdx = -1;
+	crgxForgot = false, crgxWasBattle = false;
 }
 
 static bool crgx_battle(Emu* e) {
@@ -13340,19 +13345,16 @@ static uint32_t crgx_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
-/* runs until the picture has been still for 3 looks 4 frames apart on Holosseum info */
+/* runs until Holosseum info is up and its picture the same for 4 looks 4 frames apart
+ * (held_still: a first look, then 3 the same) */
 static bool crgx_settled(Emu* s, int n) {
-	BIG(uint32_t, last, GBA_W * GBA_H);
-	if (!last) return false; /* (no memory for it: issue #140) */
 	int still = 0;
-	memset(last, 0, (sizeof(uint32_t) * (GBA_W * GBA_H)));
-	for (int f = 0; f < n && still < 3; f += 4) {
+	for (int f = 0; f < n; f += 4) {
 		aw_run(s, 0, 4);
 		if (emu_cancelled(s)) return false;
-		still = crgx_step(s, CRGX_STEP_HOLO) && !memcmp(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H))) ? still + 1 : 0;
-		memcpy(last, emu_fb(s), (sizeof(uint32_t) * (GBA_W * GBA_H)));
+		if (held_still(s, crgx_step(s, CRGX_STEP_HOLO), &still, 4)) return true;
 	}
-	return still >= 3;
+	return false;
 }
 
 static const char* crgx_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -13376,8 +13378,9 @@ static const char* crgx_compose(Emu* s, const void* state, uint32_t* out, int w,
 	}
 	if (!crgx_settled(s, 120)) return "Holosseum info didn't settle";
 	/* the whole screen, as the game draws it (CRGX-3) */
+	const uint32_t* fb = emu_fb(s);
 	for (int y = 0; y < h; ++y)
-		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? emu_fb(s)[y * GBA_W + x] | 0xFF000000 : 0xFF000000;
+		for (int x = 0; x < w; ++x) out[y * w + x] = y < GBA_H && x < GBA_W ? fb[y * GBA_W + x] | 0xFF000000 : 0xFF000000;
 	if (w == GBA_W && h == GBA_H) {
 		int next = crgxMapIdx == 0 ? 1 : 0;
 		uint32_t (*const crgxMap)[GBA_W * GBA_H] = crgxMapGet();
@@ -13441,7 +13444,7 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
 	int idx = crgxMapIdx;
 	uint32_t (*const crgxMap)[GBA_W * GBA_H] = idx < 0 ? NULL : crgxMapGet();
 	if (!crgxMap || !crgx_battle(live)) return NULL;
-	memcpy(out, crgxMap[idx], (sizeof(uint32_t) * (GBA_W * GBA_H)));
+	memcpy(out, crgxMap[idx], PICTURE_BYTES);
 	int px, py;
 	if (crgx_robo_at(live, 1, &px, &py)) crgx_label(live, 12, out, px, py, true);
 	if (crgx_robo_at(live, 0, &px, &py)) crgx_label(live, 4, out, px, py, true);
@@ -13511,10 +13514,14 @@ static uint32_t crv_virt(Emu* e, uint32_t addr) {
 	return paused || results;
 }
 
-/* Pokemon Mystery Dungeon: Red Rescue Team (USA; pmd_moved for the others): gDungeon, the pointer to the floor being played (0 elsewhere) */
+/* ------------------------------------------------------ Pokemon Mystery Dungeon: Red Rescue Team
+ *
+ * USA (pmd_moved for the others): gDungeon, the pointer to the floor being played (0 elsewhere) */
 #define PMD_DUNGEON 0x0203B418u
 
-/* Mario Pinball Land (MPL-3): the HUD below laid out as the game lays it out paused. Playing,
+/* ------------------------------------------------------ Mario Pinball Land
+ *
+ * MPL-3: the HUD below laid out as the game lays it out paused. Playing,
  * the game slides the lives, the score, the blue coins (and in some rooms a second star
  * counter) off the screen a moment after each change; START brings them all in (those the room
  * has: no score in Toad's shop, no lives in Time Attack). A third copy of the game is paused
@@ -13531,6 +13538,14 @@ static pthread_t mplThread;
 static WorkHandoff mplWork; /* WORK_READY: mplPaused and mplOam are the copy's */
 static bool mplPaused;
 static uint16_t mplOam[512];
+/* mpl_place's own (the frame thread's): the paused layout taken (`pause`, `have`), the key it was
+ * taken for, frames until START is tried again, and whether the HUD split places sprites by it.
+ * Forgotten by profiles_shutdown (the next game's isn't this one's) */
+static struct {
+	bool have, placing;
+	uint32_t key, retry;
+	uint16_t pause[512];
+} mplLayout;
 
 /* the pause's words: 16x16 priority-1 sprites in the middle of the screen */
 static int mpl_middle(const uint16_t* oam) {
@@ -13580,19 +13595,20 @@ static bool mpl_slider(uint16_t a, uint16_t b, uint16_t c) {
 	return (y <= 19 && (pal == 0 || pal == 2)) || (x <= 60 && y >= 112 && pal <= 4);
 }
 
+/* the copy's answer taken: its paused layout, or START tried again in a second (a ball being
+ * launched ignores it) */
+static void mpl_take(bool on) {
+	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
+	work_reset(&mplWork);
+	if (mplPaused && on) memcpy(mplLayout.pause, mplOam, sizeof(mplLayout.pause)), mplLayout.have = true;
+	else mplLayout.retry = 60;
+}
+
 static void mpl_place(Emu* live, const char* rom, bool on) {
-	static bool have, placing;
-	static uint32_t key, retry;
-	static uint16_t pause[512];
-	if (work_state(&mplWork) == WORK_READY) {
-		if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
-		work_reset(&mplWork);
-		if (mplPaused && on) memcpy(pause, mplOam, sizeof(pause)), have = true;
-		else retry = 60; /* (START ignored then: a ball being launched) */
-	}
+	if (work_state(&mplWork) == WORK_READY) mpl_take(on);
 	if (!on) {
-		if (placing) emu_hud_place(NULL, NULL), placing = false;
-		have = false, key = 0, retry = 0;
+		if (mplLayout.placing) emu_hud_place(NULL, NULL), mplLayout.placing = false;
+		mplLayout.have = false, mplLayout.key = 0, mplLayout.retry = 0;
 		return;
 	}
 	/* what the layout goes by: the room, each counter's digits, the stars */
@@ -13602,45 +13618,47 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	k = k * 31 + (uint32_t) mpl_digits(emu_read32(live, 0x03000008));
 	k = k * 31 + (uint32_t) mpl_digits(emu_read32(live, 0x0300000C));
 	k = k * 31 + emu_read32(live, 0x03000014);
-	if (retry && --retry == 0) key = 0;
-	if (k != key && work_state(&mplWork) == WORK_IDLE) {
+	if (mplLayout.retry && --mplLayout.retry == 0) mplLayout.key = 0;
+	if (k != mplLayout.key && work_state(&mplWork) == WORK_IDLE) {
 		size_t sz = emu_state_size(live);
 		if (sz > mplJobSize) free(mplJob), mplJob = malloc(sz), mplJobSize = mplJob ? sz : 0;
 		if (mplJob && emu_state_save(live, mplJob)) {
-			key = k;
+			mplLayout.key = k;
 			snprintf(mplRom, sizeof(mplRom), "%s", rom);
 			work_begin(&mplWork);
 			/* in exact runs (the tests), and with no threads, done here */
 			if (emu_sync_work() || pthread_create(&mplThread, NULL, mpl_worker, NULL)) {
 				mplThread = 0, mpl_worker(NULL);
-				if (work_state(&mplWork) == WORK_READY) {
-					work_reset(&mplWork);
-					if (mplPaused) memcpy(pause, mplOam, sizeof(pause)), have = true;
-					else retry = 60;
-				}
+				if (work_state(&mplWork) == WORK_READY) mpl_take(true);
 			}
 		}
 	}
-	if (!have) return;
+	if (!mplLayout.have) return;
 	/* the live game's sliding pieces where the paused copy has the same ones (the same
-	 * picture, palette, shape and size) */
+	 * picture, palette, shape and size); emu_hud_place keeps its own copy */
 	uint16_t oam[512];
 	emu_oam_read(live, oam);
-	static uint8_t how[128];
-	static uint16_t ab[128][2];
+	uint8_t how[128];
+	uint16_t ab[128][2];
 	for (int i = 0; i < 128; ++i) {
-		const uint16_t* p = &pause[i * 4];
+		const uint16_t* p = &mplLayout.pause[i * 4];
 		const uint16_t* l = &oam[i * 4];
 		how[i] = 0;
 		if (mpl_slider(p[0], p[1], p[2]) && p[2] == l[2] && (p[0] >> 14) == (l[0] >> 14) && (p[1] >> 14) == (l[1] >> 14))
 			how[i] = 1, ab[i][0] = p[0], ab[i][1] = p[1];
 	}
 	emu_hud_place(how, ab);
-	placing = true;
+	mplLayout.placing = true;
 }
 
+/* ------------------------------------------------------ profiles_shutdown
+ *
+ * Called by second_close at every game's end (and a core's deinit): the live views' and workers'
+ * own state (the copies beside the game, the frame thread's counts and layouts), then
+ * composers_forget's. */
 static void gta_forget(void);
 static void crgx_forget(void);
+static void mpt_forget(void);
 static void composers_forget(void);
 void profiles_shutdown(void) {
 	work_stop(&mmbnWork), work_stop(&mmbn4Work), work_stop(&mmbn6Work), work_stop(&bgdWork), work_stop(&mmbnDescWork);
@@ -13671,7 +13689,10 @@ void profiles_shutdown(void) {
 	free(bgdJob), bgdJob = NULL, bgdJobSize = 0;
 	free(mplJob), mplJob = NULL, mplJobSize = 0;
 	work_reset(&mmbnWork), work_reset(&mmbn4Work), work_reset(&mmbn6Work), work_reset(&bgdWork), work_reset(&mplWork), work_reset(&mmbnDescWork);
-	mplPaused = false, mpl_place(NULL, NULL, false); /* (the last game's pause layout not taken by the next) */
+	/* Mario Pinball Land's pause layout (the last game's not taken by the next) */
+	mplPaused = false;
+	if (mplLayout.placing) emu_hud_place(NULL, NULL);
+	memset(&mplLayout, 0, sizeof(mplLayout));
 	/* the Battle Network views' own counts and the last chip description */
 	mmbnSettledArea = mmbnEarlyArea = 0, mmbnSettledFor = mmbnEarly = 0;
 	mmbn4SettledArea = mmbn4EarlyArea = 0, mmbn4SettledFor = mmbn4Early = 0;
@@ -13682,11 +13703,14 @@ void profiles_shutdown(void) {
 	/* the composers' pictures given back (issue #140), and what said what they held */
 	gta_forget();
 	crgx_forget();
+	mpt_forget();
 	big_free_all();
 	composers_forget();
 }
 
-/* Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6's title (its addresses: pp_plus, by the same checksum): its
+/* ------------------------------------------------------ Pokémon Pinball: Ruby & Sapphire PLUS's logo
+ *
+ * v1.1.6's title (its addresses: pp_plus, by the same checksum): its
  * lettering runs to row 143, its white outline (put back round the logo) 2 rows more; rev 2: test builds cut it
  * (PP-16). A recipe of its own, so the game list makes it as the game does. */
 static const LogoFor ppLogos[] = {
@@ -13810,7 +13834,9 @@ static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
-/* Kurukuru Kururin's still backgrounds (hud.bgLive): each world's own block, the pattern that covers most of what is
+/* ------------------------------------------------------ Kurukuru Kururin's still backgrounds
+ *
+ * hud.bgLive: each world's own block, the pattern that covers most of what is
  * seen of its scenery over the whole course. Most are tile sheets: w x h tiles from f, rows 0x20 apart, as the game
  * keeps them */
 #define SHEET_ROW4(f) (f), (f) + 1, (f) + 2, (f) + 3
@@ -13845,19 +13871,28 @@ static const StillArea kkkStill[] = {
 	{ { 0 } },
 };
 
-/* Mario Power Tennis's last score under the court (MPT-4): the score the
+/* ------------------------------------------------------ Mario Power Tennis's score band
+ *
+ * The last score under the court (MPT-4): the score the
  * game shows over the court after each point ("15 - 0", orange digits) and
  * each game ("0 - 1", green), between the players' heads: sprites fixed to
  * its screen, so in the HUD split's picture. Taken once its box has held
  * still for 4 frames, shown once it has gone from the top screen, kept until
- * the next; emptied when the points and games are all 0 (a new set or match). */
+ * the next; emptied when the points and games are all 0 (a new set or match),
+ * and by profiles_shutdown (another game's score isn't this one's). */
 #define MPT_SCORE 0x020002BC /* points P1, P2, then games P1, P2 */
+/* the rows the score is looked for in, from MPT_ROW0: the box is never taller */
+#define MPT_ROW0 60
+#define MPT_ROWS 60
 static struct {
 	bool have;
 	int still, w, h, x0;
-	uint32_t pic[GBA_W * GBA_H], last[GBA_W * GBA_H];
+	uint32_t pic[GBA_W * MPT_ROWS], last[GBA_W * MPT_ROWS];
 	int lw, lh, lx0;
 } mptBand;
+static void mpt_forget(void) {
+	mptBand.have = false, mptBand.still = 0, mptBand.lw = 0;
+}
 static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows) {
 	if (!emu_read32(g, MPT_SCORE)) mptBand.have = false;
 	/* (the score's rows, about 70-110: from 60, below a stat board (rows
@@ -13867,7 +13902,7 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 	 * and big digits between) */
 	int y0 = -1, y1 = -1, x0 = GBA_W, x1 = -1, digits = 0;
 	bool left = false, right = false;
-	for (int y = 60; y < 120; ++y)
+	for (int y = MPT_ROW0; y < MPT_ROW0 + MPT_ROWS; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t v = hud[y * GBA_W + x];
 			if ((v & 0xFFFFFF) == clear) continue;
@@ -14276,6 +14311,7 @@ static void gzd_live_end(void) {
 	gzdTagsMade = false;
 	gzdWasBattle = false;
 	gzdBattleFrames = gzdMadeAt = gzdFailedAt = 0;
+	gzdLastCamX = gzdLastCamY = 0;
 	work_reset(&gzdWork);
 }
 
@@ -14291,7 +14327,9 @@ static void gzd_jpn(MapProfile* p) {
 	p->hud.logoTop = GZD_LOGO_TOP_J;
 }
 
-/* Madagascar (docs/games/madagascar.md). Its state byte: 0x0D playing, 0x0F a level's end (the
+/* ------------------------------------------------------ Madagascar
+ *
+ * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
  * character standing, the HUD still drawn), 0x0E the penguins talking, 0x08 the pause leaf, 0x02 its
  * "Quit level?", 0x11 "Please wait", the story's frames and the tip cards, 0x0C the level select,
  * 0x0B the Adventure / Bonus leaf, 0x09 the initials, 0x05 the slots, 0x01 the title, 0x0A the
@@ -19678,6 +19716,8 @@ static void composers_forget(void) {
 	/* the Breath of Fires' party overviews kept for battles */
 	bofKept.ok = false;
 	bof2Kept.ok = false;
+	/* Slime Morimori's walking pages kept for the pause menu */
+	slmKept.ok = false, slmKept.clock = 0, slmKept.lastOpen = 0;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
