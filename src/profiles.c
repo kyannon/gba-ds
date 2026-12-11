@@ -16127,6 +16127,64 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* GT Advance Championship Racing (docs/games/gt-advance-championship-racing.md), on GT Advance 3's MTO race engine:
+		 * mode 1 split by line, BG1 the HUD's bottom bar at priority 0 from line 80 (BG1CNT 0x5E48), the rest priority-0
+		 * sprites in palettes 7-11. Japan's (AG7J): gt1_jpn. */
+		.codes = { "ACAE" },
+		.title = "GT Advance Championship Racing",
+		.logoOnly = true,
+		/* the title's lettering along its outline (GT1-1) */
+		.logo = { .wait = 840, .mask = &logoMaskGT1 },
+		.hud = {
+			/* a race, not Practice, which has only the rev counter (the
+			 * mode, 0x03001220: 3 Practice; GT1-2, GT1-9) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0400000A, 0xFFFF, 0x5E48, 2 },
+			        { 0x03001220, 0xFF, 0, 1, true, 2, true } },
+			.emptyIsOff = true,
+			/* (on black till the course's backdrop is taken, GT1-4) */
+			.black = true,
+			/* paused (0x03005D0C), a frame longer: the game clears it a
+			 * frame before its HUD is back (GT1-5) */
+			.freeze = { { 0x03005D0C, 0xFF, 1, 1 } },
+			.freezeTail = 1,
+			/* the bottom bar: BG1 where it's priority 0 (from line 80; on
+			 * some lines above it the game makes other layers priority 0) */
+			.bgMask = 2,
+			.bgPrioBelow = 1,
+			.objs = { /* the top bar (palette 8) and its figures (7) */
+			          { -8, -8, 239, 16, 660, 770, 0, (1u << 7) | (1u << 8) },
+			          /* the course map (palette 10) and its dots (11), also
+			           * as it slides in from the left */
+			          { -256, 8, 72, 88, 780, 860, 0, (1u << 10) | (1u << 11) },
+			          /* LAPTIME's figures */
+			          { -8, 130, 139, 160, 660, 710, 0, 1u << 7 },
+			          /* the rev counter's needle (9), the speed and gear (7),
+			           * back onto the game screen (GT1-3) */
+			          { 140, 100, 239, 160, 660, 780, 0, (1u << 7) | (1u << 9) } },
+			/* the map's 64x64 sprite, twice as big in the middle, centred between
+			 * TOTALTIME (to row 14) and LAPTIME (from row 143), sliding in whole
+			 * as the game's does (GT1-4) */
+			.map = { 0, 16, 63, 79 },
+			.mapAt = { .scale = 2, .cx = 120, .top = 15, .bottom = 142, .with = { 0, 16, 0, 16, 788, 788, 0, 1u << 10 },
+			           /* sliding in whole from the second screen's left edge as the
+			            * game slides it in, its dots under the HUD's panels */
+			           .slide = { -256, 8, 72, 88, 780, 860, 0, (1u << 10) | (1u << 11) }, .under = true },
+			/* the course behind it all: the sky (BG0) and the treeline (BG1) above row 64, where the road starts, once the
+			 * race has faded in and the camera has come round behind the car (0x03005628, 1 in a Championship's fly-round;
+			 * GT1-4) */
+			.backdrop = 0x3,
+			.backdropRows = 64,
+			.backdropWhen = { { 0x03005628, 0xFF, 0, 1 }, { 0x04000054, 0x1F, 0, 2 } },
+			/* the HUD black till then, fading in with it (GT1-4) */
+			.backdropHud = true,
+			/* POSITION (x 118-178) into the game screen's top-left corner,
+			 * where TOTALTIME was; the rev counter with the speed and gear
+			 * where they are (GT1-3) */
+			.moves = { { 117, 0, 179, 15, 'L', 0, 0, 0, true },
+			           { 140, 100, 239, 159, 0, 0, 0, 0, true } },
+		},
+	},
+	{
 		/* GT Advance 3: Pro Concept Racing (docs/games/
 		 * gt-advance-3-pro-concept-racing.md), the racing games' second
 		 * screen. A race is display mode 1, its picture split by line: the
@@ -18967,6 +19025,14 @@ static void vr3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskVR3J;
 }
 
+static void gt1_jpn(MapProfile* p) {
+	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J };
+	/* (its RAM from 0x03005000 0x130 lower, round 0x03001200 0x50) */
+	p->hud.on[2].addr = 0x030011D0;
+	p->hud.freeze[0].addr = 0x03005BDC;
+	p->hud.backdropWhen[0].addr = 0x030054F8;
+}
+
 /* Advance GT2, GT Advance 3's Japanese release: its own title, Advance GT2,
  * up by itself from frame ~600 (no disclaimer to pass); the races the same
  * (GT3-1) */
@@ -19405,6 +19471,7 @@ static const Variant variants[] = {
 	{ "BCNJ", "BCNE", 0, cnk_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
+	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },
 	{ "A2CJ", "A2CE", -0x30, NULL },
 	{ "ACHP", "ACHE", 0, NULL },
