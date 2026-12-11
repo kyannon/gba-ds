@@ -15885,6 +15885,59 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Konami Krazy Racers (docs/games/konami-krazy-racers.md). Racing is mode 1 with the HUD on BG0 (BG0CNT 0x0F00) and
+		 * priority-0 sprites: the faces (tiles 416-447), the place (996-1023), the map's dots (993, 995) */
+		.codes = { "AKWE", "AKWP" },
+		.title = "Konami Krazy Racers",
+		.logoOnly = true,
+		.logo = { .wait = 720, .pressStart = true, .wait2 = 60, .layer = 0, .maxY = 125,
+		          .holes = { { 211, 88, 235, 103 } } },
+		.hud = {
+			/* the race's registers from the fly-over's first frame, where the game draws its
+			 * HUD; LAP at the top right rules out Time Attack's and Mini Battle's */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0xFFFF, 0x0F00, 2 }, { 0x0600792C, 0xFFFF, 0xD071, 2 } },
+			/* through the finish and the TIME and POINT tables */
+			.stay = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0xFFFF, 0x0F00, 2 } },
+			.bgMask = 1,
+			/* the faces (the tables' left column too), the map's dots, the tables' right column, the
+			 * frame round your face (on any row), the item in the holder and your place (at 40,112; 26-40,80-94 as it
+			 * pops bigger) */
+			.objs = { { 0, 20, 32, 159, 416, 447, 0 }, { 168, 28, 239, 130, 990, 995, 0 },
+			          { 128, 20, 144, 159, 992, 1023, 0 }, { 0, 20, 32, 159, 448, 451, 0, 1u << 2 },
+			          { 0, 0, 16, 16, 448, 463, 0, 1u << 13 }, { 24, 76, 44, 116, 996, 1023, 0 } },
+			/* racing: the LAP and POWER labels (not the TIME and POINT tables) */
+			.layout = { { 0x0600792C, 0xFFFF, 0xD071, 2 }, { 0x060078CC, 0xFFFF, 0xD074, 2 } },
+			/* the course map: BG0's 8x10-tile block (cells 22-29 x 5-14), drawn
+			 * right of the faces and under the top row; its room from row 13, as
+			 * only the measured box's 2-pixel margin reaches LAP's rows (KKR-4) */
+			.map = { 176, 36, 239, 115 },
+			.mapFit = { 42, 13, 239, 159 },
+			/* the sky (BG1) and the scenery along the horizon (BG3), above row
+			 * 40 where the track (BG2) starts on every course */
+			.backdrop = 0xA,
+			.backdropRows = 40,
+			/* once the fly-over's camera has settled behind the player (its swing counter,
+			 * -27 up to 0), not on the grass; till then the second screen is black, and the
+			 * HUD fades in with the scenery */
+			.backdropWhen = { { 0x0201BF26, 0xFFFF, 0, 2 } },
+			.backdropHud = true,
+			.black = true,
+			/* the replay after the POINT table (no LAP label, the tables'
+			 * heading, tile 0x95, back to plain chequers): the logo, till the
+			 * next course's fly-over (display mode 0 between) */
+			.offAfter = { { 0x0600792C, 0xFFFF, 0xD000, 2 }, { 0x060012A0, 0xFFFFFFFF, 0x8888EEEE, 4 } },
+			/* on the game screen: the item box with POWER and the turn signs, the lap time and messages (before
+			 * the place, whose pop never reaches their pixels: KKR-3), the speedometer and your place
+			 * bottom left; coins (the coin from row 132), LAP and time along the second screen's top */
+			.moves = { { 0, 0, 134, 35, 0, 0, 0, 0, true },
+			           { 72, 36, 165, 95, 0, 0, 0, 0, true },
+			           { 176, 116, 239, 159, 0, 0, 'B', 155, true },
+			           { 36, 132, 95, 159, 'L', 4, 'T', 0 },
+			           { 176, 18, 235, 35, 'C', 108, 'T', 0 },
+			           { 38, 78, 104, 131, 'L', 8, 'B', 155, true } },
+		},
+	},
+	{
 		/* F-Zero Climax (docs/games/f-zero-climax.md): GP Legend's engine, its
 		 * own tiles. HUD sprites, priority 0: RANK 666-668 and LAST 655-657
 		 * (palette 15, digits 970-980), POWER 339-357 (12, 13), the time
@@ -19061,6 +19114,12 @@ static void fzm_chn(MapProfile* p) {
 	p->logo.steps[0].frames = 1100;
 }
 
+/* Konami Wai Wai Racing Advance, Krazy Racers' Japanese release: its race
+ * data 4 bytes lower (the fly-over's swing counter, KKR-4) */
+static void kkr_jpn(MapProfile* p) {
+	p->hud.backdropWhen[0].addr = 0x0201BF22;
+}
+
 /* Crash Nitro Kart in Japan: the player's block 0x30 higher (its pause byte
  * 0x030045D1), the BG0 cells and registers the same; its own title, shown
  * from frame ~1050 to ~1170 before its menu comes up by itself */
@@ -19528,6 +19587,7 @@ static const Variant variants[] = {
 	{ "BFZP", "BFZE", 0, lang_menu },
 	{ "AFZC", "AFZE", 0, fzm_chn },
 	{ "BCNJ", "BCNE", 0, cnk_jpn },
+	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },

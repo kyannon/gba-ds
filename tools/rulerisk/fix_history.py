@@ -79,6 +79,9 @@ FIXES = {
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"07708cb7": ("pokemon", "MAC", "CONTENT"),
 	"3c31d4ce": ("zelda-the-minish-cap", "OAM", "CONTENT"),
+	"2ad0f12c": ("konami-krazy-racers", "TIM", "RACE"),  # owner's report "Woah", Dec 9: the HUD waited for the fly-over camera's swing counter (0x0201BF26 = 0) and sat on the game screen for the fly-over's ~190 frames
+	"2ad0f12c/2": ("konami-krazy-racers", "OAM", "INCOMPLETE"),  # owner's report "Item", Dec 9: the item in the holder stayed a game-screen sprite, and the holder's black BG0 put back over it covered it
+	"2ad0f12c/3": ("konami-krazy-racers", "OAM", "RANGE"),  # owner's report "Square", Dec 9: the frame round your face was only taken on the list's first row (y 20-44)
 	"38ef1475": ("zelda-the-minish-cap", "OAM", "RANGE"),
 	"8c6ff745": ("pokemon", "MAC", "NAV"),
 	"885b99de": ("pokemon", "MAC", "NAV"),
@@ -295,6 +298,9 @@ FIX_DETAIL = {
 	"69176fde": dict(rule="YWC-8", fix="patch"),  # more state values
 	"07708cb7": dict(rule="PK-3", fix="patch"),  # A for the full view
 	"3c31d4ce": dict(rule="TMC-7", fix="sturdy"),  # the head put back in the game's sprite table
+	"2ad0f12c": dict(rule="KKR-2", fix="sturdy"),  # the HUD goes by the registers alone; the scenery waits for the swing counter on its own (hud.backdropWhen)
+	"2ad0f12c/2": dict(rule="KKR-3", fix="patch"),  # one more sprite rule: the item (tile 448, palette 13) with the HUD
+	"2ad0f12c/3": dict(rule="KKR-2", fix="patch"),  # the frame's rule widened from the first row to the whole list
 	"38ef1475": dict(rule="TMC-5", fix="patch"),  # the hide rule's rows widened
 	"8c6ff745": dict(rule="PK-3", fix="sturdy"),  # the Key Items list hashed before searching
 	"885b99de": dict(rule="PK-6", fix="sturdy"),  # the hidden copy backs out of open menus
