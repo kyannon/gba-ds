@@ -47,6 +47,8 @@ bool logo_fresh_copy(const char* outPng, unsigned char** rgba, int* w, int* h);
 bool logo_fresh_name(const char* romPath, char* out, size_t n);
 /* The kept logo let go (the game thread's pickup of it is done). */
 void logo_fresh_drop(void);
+/* The kept logo let go if it is outPng's (the file was deleted: GEN-24's vet). */
+void logo_fresh_forget(const char* outPng);
 /* The web build: the next queued job (one a frame; it has no thread to do them). */
 void logo_step(void);
 /* Changes every time a queued logo finishes; compare to know when to reload. */

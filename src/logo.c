@@ -228,6 +228,11 @@ void logo_fresh_drop(void) {
 	fresh.rgba = NULL;
 	pthread_mutex_unlock(&freshLock);
 }
+void logo_fresh_forget(const char* path) {
+	pthread_mutex_lock(&freshLock);
+	if (fresh.rgba && !strcmp(fresh.path, path)) free(fresh.rgba), fresh.rgba = NULL;
+	pthread_mutex_unlock(&freshLock);
+}
 
 /* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known
  * mod's (GEN-20); NULL: any ROM */

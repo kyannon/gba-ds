@@ -3485,6 +3485,7 @@ static void extracted_vet(const char* code, const char* path) {
 		                "doesn't know): deleted, to be made again\n",
 		        path, c->w, c->h, dist / 1000, dist % 1000);
 		remove(path);
+		logo_fresh_forget(path); /* (nor shown from memory: made again, as when it was read from the file) */
 		seen[--nSeen][0] = 0; /* (looked at again once it's made again) */
 	}
 	free(rgba);
