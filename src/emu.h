@@ -57,10 +57,12 @@ typedef struct SpriteRule {
 	unsigned tagged; /* only sprites (not rotated ones) with one of these
 	                  * attr1 bits (9-11, unused there) set: tags a ROM patch
 	                  * adds (profiles.h romPatch) */
-	unsigned shapes; /* the shapes and sizes it applies to (bit shape * 4 +
+	unsigned shapes : 16; /* the shapes and sizes it applies to (bit shape * 4 +
 	                  * size, as in the sprite's attributes: bit 2 is 32x32,
 	                  * bit 8 8x16); 0: any (Lady Sia: its HUD pieces, not
 	                  * the level's things that pass the same places) */
+	unsigned plain : 1; /* only sprites that aren't rotated or scaled (Banjo-Pilot: the racers' heads, not the
+	                     * rotated effects drawn over the same corner); in shapes' word, so a rule stays 40 bytes */
 } SpriteRule;
 
 typedef struct Emu {
@@ -455,6 +457,9 @@ uint32_t emu_hud_clear(void);
 void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf);
 /* the same, the BG layer whose BGxCNT is cnt as that frame starts */
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf);
+/* After emu_hud_grab: that grab keeps the game's backdrop colour (palette 0) line
+ * by line instead of the clear colour, a sky the game paints there (Banjo-Pilot) */
+void emu_hud_grab_sky(Emu* e);
 /* While split: the HUD is the BG layers at a priority below p as each frame
  * is drawn, instead of bgMask (0: bgMask again; -1: no layer). */
 void emu_hud_by_priority(int prioBelow);
@@ -505,6 +510,11 @@ void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]);
 /* The HUD split draws the sprites in OAM slots oamIndex[i] with tile tile[i] instead of their own
  * (the game's picture and its memory are untouched); n = 0: none. */
 void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n);
+/* While split: when the sprite like anchor is left of x, the HUD renderer draws the sprites like group that far right
+ * (GT Advance's map sliding in, whole); NULL: off. emu_hud_slid: for the last HUD picture, whether the anchor was
+ * there, how far it was moved and its width. */
+void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group);
+bool emu_hud_slid(int* dx, int* w);
 /* The lines the band was on in the last frame drawn split; false if none. */
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */

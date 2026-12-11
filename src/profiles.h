@@ -49,7 +49,8 @@ typedef struct {
 /* A piece of a split-off HUD moved on the way to the screen: what's inside
  * the box (inclusive, HUD pixels), measured each frame, is placed by its
  * left edge / centre / right edge at x ('L' 'C' 'R'; 0 stays) and its top /
- * middle / bottom at y ('T' 'M' 'B'; 0 stays), on the second screen or, with
+ * middle / bottom at y ('T' 'M' 'B'; 0 stays; 'F': moved down by y rows
+ * whatever is lit, the same every frame), on the second screen or, with
  * toGame, back onto the game picture. */
 typedef struct {
 	int x0, y0, x1, y1;
@@ -113,6 +114,10 @@ typedef struct {
 	 * as big), placed by how / vhow as it is then (its right edge at x for 'R'); on the second screen
 	 * only, not with toGame (Max Payne's HUD, MP-3: an exception) */
 	int scale;
+	/* With toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place (how / vhow) and
+	 * stay where they are too. It owns nothing, so list it after the moves that own its box (Digimon Racing: a bit of
+	 * the frame's own plain edge over a notch the game cuts in it, by its LAP pipe) */
+	bool copy;
 } HudMove;
 
 /* Bytes written into the ROM when the game starts, if the ROM holds `orig`
@@ -159,6 +164,7 @@ typedef struct {
 	 * subtitle), an emu_hide_sprites list; empty: none */
 	SpriteRule hide[2];
 	int rev; /* bump when extraction changes, so cached logos are made again */
+	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
 	const LogoMask* mask;
@@ -628,6 +634,10 @@ typedef struct MapProfile {
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
 		MemProbe stay[2];
+		/* A state saved while `stay` matches (a pause; an empty `stay` always does) keeps the last live HUD picture; loaded, the
+		 * split comes on at once with it and holds it till the pause ends, so `freeze` must use the same probe as `stay`
+		 * (Nicktoons Racing: the game has no HUD in its memory while paused) */
+		bool statePic;
 		/* Once every one of these has matched while `on` does, the HUD
 		 * stays off (the logo) until on[0] stops matching, or a state is
 		 * loaded: Mario & Luigi: Superstar Saga, from a battle's results
@@ -656,6 +666,9 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
+			/* or while every probe of either of these two matches (up to 3 each), ahead of the main layer (Nicktoons
+			 * Racing: a fly-over's last frame, whose HUD the game draws after the next frame's line 0) */
+			MemProbe onOr[2][3];
 			/* On this layer the HUD is only its top `rows` (0: the whole screen): the game draws the rest, and the
 			 * second screen keeps the main layer's last picture below them, from a frame where every `heldWhen`
 			 * probe matches (Pokemon Mystery Dungeon: its status line live over the kept map) */
@@ -676,6 +689,16 @@ typedef struct MapProfile {
 		 * one hides) */
 		SpriteRule onWith;
 		int onLost;
+		/* While every one of these matches and the HUD is off, its objs sprites are hidden from the game screen,
+		 * so nothing of it shows there first (Banjo-Pilot's map, sliding in before onWith sees it, BP-8) */
+		MemProbe hideBefore[2];
+		/* The frame the split comes back on after `keep` stops matching (a pause closing) was drawn before it was on, with
+		 * the game's own HUD in it: the last kept frame's picture is shown instead (Digimon Racing's LAP and map) */
+		bool resumeHold;
+		/* with resumeHold: for up to 8 frames after the split comes back, while no sprite like this is shown, the map's
+		 * box (hud.map) is the picture it had when one last was, so the map keeps its dots (Digimon Racing: the game
+		 * draws its sprites again two frames after the HUD) */
+		SpriteRule resumeWith;
 		/* Every frame, on the main thread, with whether the split is on (false also at a state
 		 * load): the profile may draw the HUD's sprites elsewhere in its picture
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
@@ -689,6 +712,10 @@ typedef struct MapProfile {
 		 * comfortably) in the middle of the second screen. */
 		MemProbe layout[4];
 		struct { int x0, y0, x1, y1; } sign, map;
+		/* The measured map's room on the second screen (GBA pixels): 2x if it
+		 * fits, else 1.5x, centred in it (none, x1 <= x0: 49..229 x 34..154,
+		 * room beside Mario Kart's faces and under its top row) */
+		struct { int x0, y0, x1, y1; } mapFit;
 		/* The map's place instead (F-Zero: GP Legend): the `map` box itself
 		 * (not measured), drawn `scale` second-screen pixels per HUD pixel
 		 * (2: twice as big), its centre at cx, its bottom at bottom (GBA
@@ -701,6 +728,19 @@ typedef struct MapProfile {
 			 * but those under a dot), the dots laid on it as drawn; 0:
 			 * shown as drawn */
 			int holdTile, dotTile;
+			/* the map drawn (and measured) only while a sprite like this
+			 * shows: GT Advance's, once it has slid into its place (not cut
+			 * off part way in, nor as it slides away); none: always */
+			SpriteRule with;
+			/* with `with`: the sprites that slide with the map (its own, its dots): left of `with`'s place, the HUD draws them
+			 * whole that far right, and with `under` the big map slides in step too (GT Advance) */
+			SpriteRule slide;
+			/* scale 2: the big map drawn in the HUD's own layer, first, so its
+			 * dots go under the HUD's other pieces (GT Advance's TOTALTIME) */
+			bool under;
+			/* not 0: the map centred between rows top and bottom (the first and last it may use), instead of its
+			 * bottom on bottom; by the `with` sprite's own rows (GT Advance, between its readouts) */
+			int top;
 		} mapAt;
 		/* While `on` matches but the HUD has drawn nothing for a third of a
 		 * second, the logo instead (F-Zero: GP Legend's course fly-in, with
@@ -718,6 +758,32 @@ typedef struct MapProfile {
 		 * plain dark) */
 		unsigned backdrop;
 		int backdropRows;
+		/* The backdrop taken once these match instead (GT Advance: the camera
+		 * behind the car, after the course's fly-round), faded in from black;
+		 * none till then, not the last race's */
+		MemProbe backdropWhen[2];
+		/* with backdropWhen: nothing of the HUD on the second screen till the
+		 * backdrop is taken (black), then it fades in with it (GT Advance) */
+		bool backdropHud;
+		/* with backdropHud: the HUD shows over black after this many of its pictures with no backdrop taken
+		 * (it stays as the backdrop fades in under it); 0: it waits for the backdrop */
+		int backdropHudMax;
+		/* with backdropHud: the pieces that go back onto the game screen wait for the backdrop too, so a first
+		 * frame's half-drawn pieces never show there (Nicktoons Racing: a row of the item box's tiles) */
+		bool backdropHudGame;
+		/* with backdropWhen: the backdrop of the race before is dropped each time the HUD comes on, not only
+		 * where backdropWhen fails then (Nicktoons Racing: its flag stays set into a Cup's next course) */
+		bool backdropFresh;
+		/* the backdrop isn't taken again as the split comes back after `keep` (a pause closing): the race's own stays
+		 * (Digimon Racing: the scenery behind LAP and the map changed after every pause); the plain grab only
+		 * (backdrop without backdropWhen) */
+		bool backdropKeep;
+		/* the backdrop's sky the game's backdrop colour (palette 0) as it's written
+		 * line by line, not black: Banjo-Pilot paints its skies there */
+		bool backdropSky;
+		/* the backdrop's first row: the rows above it are the game's own blanking (GT Advance 2's two black
+		 * rows), not its sky */
+		int backdropTop;
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
 		 * backdrop is the game's logo, dimmed, instead of the grabbed
@@ -802,6 +868,9 @@ typedef struct MapProfile {
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];
+		/* frames it stays frozen after they stop matching (GT Advance: its
+		 * pause flag clears a frame before the HUD's sprites are back) */
+		int freezeTail;
 		/* The HUD split draws some of its sprites with other tiles each frame (Cruis'n Velocity's time
 		 * box, the race's total once it's over): fills oamIndex / tile (up to 8), returns how many. */
 		int (*retile)(Emu* e, int* oamIndex, uint16_t* tile);
