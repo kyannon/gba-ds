@@ -321,6 +321,8 @@ static const KnownDump knownDumps[] = {
 	{ "B8MJ", 0xbaa4a82b, true, false, "Mario Party Advance (Japan)" },
 	{ "B8MP", 0x46c66f40, false, false, "Mario Party Advance (Europe) (En,Fr,De,Es,It) (Virtual Console)" },
 	{ "B8MP", 0xc8c889e2, true, false, "Mario Party Advance (Europe) (En,Fr,De,Es,It)" },
+	{ "BAJE", 0x6e4030a1, true, false, "Banjo-Pilot (USA)" },
+	{ "BAJP", 0xb98de3a4, true, false, "Banjo-Pilot (Europe) (En,Fr,De,Es,It)" },
 	{ "BBKE", 0xd610b239, true, false, "DK - King of Swing (USA)" },
 	{ "BBKJ", 0x89b09753, true, false, "Bura Bura Donkey (Japan)" },
 	{ "BBKP", 0xf93b73d9, true, false, "DK - King of Swing (Europe) (En,Fr,De,Es,It)" },

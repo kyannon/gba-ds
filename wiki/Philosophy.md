@@ -108,6 +108,7 @@ What this means in practice:
   - Godzilla: Domination!'s whole arena in a battle, made from the game's own screens by a copy of the game, shrunk to fit between the health bars, with the 1P to 4P tags from its battle results marking where each monster is;
   - Konami Krazy Racers' race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big (1.5x on the tallest maps);
   - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out;
+  - Banjo-Pilot's lap and course map on the second screen over the course's own sky and scenery, dimmed, the map drawn twice as big;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.
   - Breath of Fire's and Breath of Fire II's party overview kept on the second screen through a battle, taken from before it, though the battle's own boxes on the game screen have the live numbers.
   - Custom Robo GX's arena map in a battle, the game's own Holosseum info screen taken before it, with the YOU and ENEMY lettering from the battle's own HP bars moved to where each robo is, though the map has no markers of its own.

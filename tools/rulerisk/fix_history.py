@@ -111,6 +111,13 @@ FIXES = {
 	"1ceb151e": ("mario-and-luigi-superstar-saga", "OAM", "RANGE"),
 	"a9f18517": ("mario-and-luigi-superstar-saga", "RAM", "REGION"),
 	"f4f8687f": ("mega-man-battle-network", "RAM", "INCOMPLETE"),
+	"e0a1bd9b": ("banjo-pilot", "OAM", "OVERLOAD"),  # the owner's bug reports "Boom" and "Item", Dec 8: the heads' 8x8 rule also took a crash's stars and dust and the item boxes' sparks
+	"e0a1bd9b/2": ("banjo-pilot", "OAM", "RANGE"),  # the owner's bug report "Mini", Dec 9: the heads' tile range (44-143) one effect too tight, a music note moved the HUD's tiles up by 64
+	"e0a1bd9b/3": ("banjo-pilot", "GEO", "INCOMPLETE"),  # tester, Dec 9: the backdrop's fixed rows with the horizon moved by the plane's pitch (a race loaded while climbing): sand in the band
+	"e0a1bd9b/4": ("banjo-pilot", "OAM", "OVERLOAD"),  # Dec 9: an item's blast at the screen's left edge taken for the Jiggy puzzle
+	"e0a1bd9b/5": ("banjo-pilot", "TIM", "RACE"),  # review, Dec 9: the last race's scenery shown for the first frames of the next race, till the new grab
+	"e0a1bd9b/6": ("banjo-pilot", "TIM", "RACE"),  # the owner's reports (GT, CNS, KKR), Dec 9: the HUD bright over black at each start with the scenery fading in after it
+	"e0a1bd9b/7": ("banjo-pilot", "COPY", "STICKY"),  # review, Dec 9: a state of another course loaded mid-race kept the old course's scenery (taken-once flag stayed set)
 	"ffa90a7c": ("mega-man-battle-network", "COPY", "CONTENT"),
 	"e373e703": ("mega-man-battle-network", "TIM", "RACE"),
 	"b536c78d": ("eragon", "GEO", "RANGE"),
@@ -330,6 +337,13 @@ FIX_DETAIL = {
 	"1ceb151e": dict(rule="ML-5", fix="patch"),  # one more palette
 	"a9f18517": dict(rule="ML-2/jp", fix="patch"),  # Japan's address
 	"f4f8687f": dict(rule="MMBN-1", fix="patch"),  # one more state value
+	"e0a1bd9b": dict(rule="BP-10", fix="patch"),  # the heads' tiles kept to the HUD's range (44-143)
+	"e0a1bd9b/2": dict(rule="BP-10", fix="sturdy"),  # the heads told by being plain sprites, not by a tile range that moves
+	"e0a1bd9b/3": dict(rule="BP-4", fix="sturdy"),  # the backdrop taken by the game's own pitch value, not at fixed rows
+	"e0a1bd9b/4": dict(rule="BP-10", fix="sturdy"),  # every HUD rule plain sprites only
+	"e0a1bd9b/5": dict(rule="BP-4", fix="patch"),  # backdropFresh: dropped as the split comes on, the new one fades in
+	"e0a1bd9b/6": dict(rule="BP-4", fix="patch"),  # backdropHud with backdropHudMax: the HUD and the scenery fade in together
+	"e0a1bd9b/7": dict(rule="BP-4", fix="sturdy"),  # the backdrop taken again from the loaded moment, not kept from the last one
 	"ffa90a7c": dict(rule="MMBN-6", fix="sturdy"),  # MegaMan's height allowed for
 	"e373e703": dict(rule="MMBN-6", fix="sturdy"),  # a new map waits for a settled area
 	"b536c78d": dict(rule="ER-8", fix="patch"),  # the strip one row taller
