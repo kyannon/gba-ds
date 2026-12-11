@@ -212,6 +212,12 @@ FIXES = {
 	"ab4419cb": ("advance-wars", "REG", "INCOMPLETE"),
 	"e7c6cb90": ("fire-emblem", "RAM", "INCOMPLETE"),
 	"c9048a96": ("fire-emblem", "OAM", "CONTENT"),
+	"9c9704db": ("nicktoons-racing", "TIM", "RACE"),  # owner's report, Dec 9: "the one frame flash": the HUD was on the game screen for the countdown's first frame (the game draws it after the frame's first line); the split now starts a frame early, from the fly-over's own timer
+	"9c9704db/2": ("nicktoons-racing", "RAM", "STICKY"),  # owner's choice, Dec 9: a Cup's next course showed the last course's scenery behind the HUD for two frames; the race flag stays set into it, so the scenery is dropped as the HUD comes on (hud.backdropFresh)
+	"9c9704db/3": ("nicktoons-racing", "RAM", "REGION"),  # owner's request, Dec 9: Europe's RACE RESULTS stayed on the game screen, the race state byte (0x03004874 in the USA) being at 0x03004888 there; no case ran a finish in Europe
+	"9c9704db/4": ("nicktoons-racing", "GEO", "RANGE"),  # review, Dec 9: the French "APPUIE SUR START !" (x 48-192) is wider than English's PRESS START! (64-175): half on each screen; the title's demo race was taken for a race (RAM 0x03004820, its flag); the corner pieces' half-built first frame
+	"9c9704db/5": ("nicktoons-racing", "RAM", "INCOMPLETE"),  # owner's bug report, Dec 9: a state saved on the pause menu came back with the logo: the HUD is held through a pause only while it's on, and the game keeps none in memory while paused (BG1 is the menu, no HUD sprite)
+	"9c9704db/6": ("nicktoons-racing", "TIM", "INCOMPLETE"),  # owner's bug report, Dec 9 ("rewinding recaptures the background"): a rewind was treated like a state load and took the scenery again from the rewound moment; also the other racing games with backdropWhen (CNS, Banjo-Pilot, KKR, GT1, GT2) and Digimon's pause after a rewind
 	"1e12120e": ("fire-emblem", "OAM", "INCOMPLETE"),
 	"9008cf9d": ("fire-emblem", "RAM", "WRONGVAR"),
 	"ab5acfe5": ("advance-wars", "OAM", "OVERLOAD"),
@@ -445,6 +451,12 @@ FIX_DETAIL = {
 	"ab4419cb": dict(rule="AW-7", fix="sturdy"),  # conversations found by what they are
 	"e7c6cb90": dict(rule="FE-7", fix="patch"),  # an off-map probe
 	"c9048a96": dict(rule="FE-9", fix="patch"),  # one more portrait palette
+	"9c9704db": dict(rule="NTR-2", fix="sturdy"),  # the fly-over's timer (200, a frame before the HUD's, exact on every start tried), not the label alone
+	"9c9704db/2": dict(rule="NTR-4", fix="sturdy"),  # told by the HUD coming on, not by a flag that stays set
+	"9c9704db/3": dict(rule="NTR-7", fix="patch"),  # the other release's address for the same byte; cases now finish a Cup, Race for Fun and Time Trial in Europe
+	"9c9704db/4": dict(rule="NTR-6", fix="patch"),  # the box widened to the widest language (48-192), checked in all five European languages
+	"9c9704db/5": dict(rule="NTR-10", fix="sturdy"),  # told by the pause, not by the game's HUD: the picture goes with the state (hud.statePic), checked in both releases and across courses
+	"9c9704db/6": dict(rule="NTR-11", fix="sturdy"),  # told by the kind of jump: a rewind stays in the race and keeps its scenery, only a load takes it again
 	"1e12120e": dict(fix="patch"),  # more sprite rules
 	"9008cf9d": dict(fix="sturdy"),  # the game's processes looked up by script
 	"ab5acfe5": dict(rule="AW-1", fix="patch"),  # the digit rule narrowed

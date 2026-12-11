@@ -15820,6 +15820,55 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Nicktoons Racing (docs/games/nicktoons-racing.md), Mario Kart's
+		 * second screen: the race HUD is BG1 (mode 1), which the fly-over, the
+		 * pause menu and the results draw on too; told apart below */
+		.codes = { "ANQE" },
+		.title = "Nicktoons Racing",
+		.logoOnly = true,
+		/* START in the intro; the sign is BG0 and BG1 (NTR-1) */
+		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x3 },
+		.hud = {
+			/* racing: the LAP label at BG1's top left (Europe's tile is 0x20 on); not the title's demo (0x03004820 set) */
+			.on = { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x0400000A, 0xFFFF, 0x1808, 2 },
+			        { 0x0600C040, 0xFFDF, 0xC081, 2 }, { 0x03004820, 0xFF, 0, 1 } },
+			/* paused (0x030047C0, set a frame before the darkening): the last HUD
+			 * stays, but not through Try Again's or Quit's fade to white (NTR-5) */
+			.stay = { { 0x030047C0, 0xFF, 1, 1 }, { 0x04000050, 0xFFFF, 0x00FD, 2, true, 0x05C5 } },
+			.freeze = { { 0x030047C0, 0xFF, 1, 1 } },
+			.statePic = true, /* the game has no HUD in memory while paused: a state saved then keeps the picture (NTR-10) */
+			/* RACE RESULTS and CUP RANKINGS (the race's state 3), as drawn (NTR-6); onOr: the fly-over's
+			 * last frame, as the game draws its HUD after line 0 of the next, so BG1 is all HUD (NTR-2) */
+			.alt = { .on = { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x0400000A, 0xFFFF, 0x1808, 2 }, { 0x03004874, 0xFF, 3, 1 } },
+			         .bgMask = 2,
+			         .onOr = { { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x03005600, 0xFFFF, 200, 2 },
+			                     { 0x0600C040, 0xFFFF, 0, 2 } } } },
+			/* BG1 only on frames that start with the LAP label or the results, so the
+			 * pause menu stays on the game screen and nothing flashes there first */
+			.memLayers = { .when = { { 0x0600C040, 0xFFDF, 0xC081, 2 }, { 0x03004874, 0xFF, 3, 1 } }, .bgMask = 2, .any = true },
+			.objs = { { -512, -256, 511, 255, 976, 1023, 0, 1u << 15 } },
+			.layout = { { 0x0600C040, 0xFFDF, 0xC081, 2 } },
+			/* the course map, not the meter under it */
+			.map = { 188, 98, 236, 142 },
+			/* the sky (BG0) and scenery (BG2) above the road, in whole pixels (NTR-4) */
+			.backdrop = 0x5,
+			.backdropRows = 73,
+			/* once the race has started (a flag set with the HUD, kept through the results): the second
+			 * screen black till then, the HUD fading in with the scenery; the flag stays set into a
+			 * Cup's next course, so the last scenery is dropped as the HUD comes on (NTR-4) */
+			.backdropWhen = { { 0x03004EE8, 0xFF, 1, 1 } },
+			.backdropHud = true,
+			.backdropHudGame = true,
+			.backdropFresh = true,
+			.black = true,
+			/* item, place and the meter to the corners, as Mario Kart's; the middle (countdown,
+			 * FINAL LAP!) and PRESS START! stay (NTR-3, NTR-6) */
+			.moves = { { 108, 4, 139, 35, 'L', 4, 'T', 4, true }, { 4, 125, 44, 147, 'R', 235, 'T', 4, true },
+			           { 40, 42, 190, 126, 0, 0, 0, 0, true }, { 196, 143, 235, 156, 'R', 235, 'B', 155, true },
+			           { 46, 140, 194, 156, 0, 0, 0, 0, true, .always = true } },
+		},
+	},
+	{
 		/* F-Zero: GP Legend (docs/games/f-zero-gp-legend.md). The race HUD is
 		 * all sprites, priority 0 (the track and scenery are BG2 / BG3 in
 		 * mode 2): POWER (palette 8, tiles 353-374) top right, SPARE MACHINE,
@@ -19312,6 +19361,16 @@ static void nfo_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskNFOP;
 }
 
+/* Nicktoons Racing in Europe: its language menu first (English), up by ~360; its fly-over timer, race flag and race state
+ * byte elsewhere */
+static void ntr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1200 }, { K_START, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->hud.alt.onOr[0][1].addr = 0x03005310;
+	p->hud.alt.on[2].addr = p->hud.memLayers.when[1].addr = 0x03004888;
+	p->hud.backdropWhen[0].addr = 0x03004BE0;
+}
+
 /* Spider-Man: Mysterio's Menace in Japan: the screen's handler 0x34 lower
  * (0x0300213C), and its values too (0x60F8 in a level, 0x41D8 elsewhere);
  * the display registers are the same */
@@ -19750,6 +19809,7 @@ static const Variant variants[] = {
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },
 	{ "AMTP", "AMTE", 0, lang_menu },
+	{ "ANQP", "ANQE", 0, ntr_eur },
 	{ "AMTJ", "AMTE", 0x34, mf_jpn },
 	{ "AZLP", "AZLE", 0, zelda_eur },
 	{ "AZLJ", "AZLE", 0, zelda_jpn },
