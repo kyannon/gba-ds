@@ -209,7 +209,10 @@ calls are second.h's first section. On the thread that makes them, in this order
 at once; the module's calls are `second_jump()` (the copies start again from the
 new moment), then `second_state_loaded(block, n)` (GBA DS's own block from the
 state, or NULL: it takes the malloc'd block over and puts it back at the next
-`second_frame_start()`). When they come depends on the load:
+`second_frame_start()`). A `second_jump()` with no `second_state_loaded()` after
+it before the next `second_step()` is taken as the app's own rewind; a frontend's
+rewind goes through `retro_unserialize`, so it counts as a load. When they come
+depends on the load:
 
 - Before the first `retro_run` (a state the frontend loads at the start): at
   once, with no `second_new_subject()`: the app's startup state isn't a new
@@ -475,12 +478,14 @@ a file the core manages, as the app does.)
 The bytes are a GBA DS state file's, in memory: mGBA's own format (as
 RetroArch's mGBA core writes, so states go both ways between the two cores),
 with GBA DS's block (the second screen as it was: the map's pictures, the screen
-copy, the HUD's held pieces) inside it as mGBA's extra data, which other
-emulators skip.
+copy, the HUD's held pieces, the HUD picture of a pause) inside it as mGBA's
+extra data, which other emulators skip.
 
 - `retro_serialize_size`: one size for the whole game,
   `emu_state_max_size(&emu, second_state_max_size())` (the most a state can take
-  with the largest block: the block holds the map's pictures, up to 16 frames).
+  with the largest block: the block holds the map's pictures, up to 16 frames,
+  and the HUD picture of a pause, section `HUDP`, 153,608 bytes: `hud.statePic`,
+  Nicktoons Racing; it is in every game's size, and older builds skip it).
   Run-ahead and netplay measure it once and pass that length to every later
   `retro_serialize` and `retro_unserialize`, so it must not change.
 - `retro_serialize`: `second_state_save(&n)` (or a copy of a load's block the
@@ -580,7 +585,7 @@ them.
 **The size** is the one fixed size (States, above), so that all of these can
 pass it: `emu_state_max_size(&emu, second_state_max_size())` and the header's
 20 bytes, measured once the game has its battery save (a state holds it), and
-the same until the game is unloaded: about 3.5 MB for a GBA game, most of it
+the same until the game is unloaded: about 3.6 MB for a GBA game, most of it
 room for the map's frames (the map and a still never come together: the larger
 counts), and netplay keeps a buffer of it for every frame it can roll back. A
 state the core makes is padded with zeros to it (the game alone is far

@@ -2,6 +2,19 @@
 
 ## v1.9.2 (not yet released)
 
+### New games
+- **Banjo-Pilot** (USA, Europe): while racing, your place and the item you hold stay on the game screen, and the lap and the course map with every racer's head, twice as big, are on the second screen, over a dimmed picture of the course's sky and scenery. The pause menu stays on the game screen; the menus, the course's fly-over and the results show the logo.
+- **Cartoon Network Speedway** (USA): while racing, the time, points and star score, the stars found, the lap and the course map, twice as big, move to the second screen over the course's scenery, dimmed; your place, the item you hold and your racer's portrait stay on the game screen, in its corners. The menus and the results show the logo. Not yet tried: two-player link play.
+- **Digimon Racing** (USA, Europe and Japan): while racing, the game screen keeps the game's whole blue frame (your place, the time, the energy gauge, your items), and only LAP and the course map move to the second screen, the map with every racer's dot twice as big, over a dimmed picture of the course's scenery. After the finish, YOUR RESULTS is on the second screen; pausing keeps the menu on the game screen and LAP and the map on the second; the title and the menus show the logo. Raced so far: the Western Cup's courses and Time Trial's Desert Oasis, and every other course and boss battle from its start.
+- **GT Advance Championship Racing** (USA, Europe, and Advance GTA in Japan): in a race (Championship, Quick Race, Time Attack), the HUD moves to the second screen, over the course's own sky and scenery, dimmed: the total time and lap along the top, the lap time at the bottom left, and the course map with every car's dot, twice as big, centred between them. The rev counter with your speed and gear, and your place, stay on the game screen, and so do the start lights and the pause menu. Practice, the menus, loading and results show the logo. Not yet tried: the end of a race, and link play.
+- **GT Advance 2: Rally Racing** (USA, Europe, and Advance Rally in Japan): on a stage (World Rally, Time Trial, Single Race, License), the HUD moves to the second screen, over the stage's own scenery, dimmed: the total time at the top, the stage gauge with your car's dot, twice as big, in the middle, and the stage time (a License test's time limit) at the bottom. The rev bar with your speed and gear, and your place, stay on the game screen, and so do the countdown, the pace notes and the pause menu. Practice, the menus, loading and results show the logo. Not yet tried: the end of a stage, and link play.
+- **Konami Krazy Racers** (USA, Europe, and Konami Wai Wai Racing Advance in Japan): from the course fly-over on, the race's HUD moves to the second screen, over the course's own sky and scenery, dimmed: the coins, lap and time, the top-four faces and the course map, twice as big. The item box, your place, the speedometer and the game's messages stay on the game screen. After the finish, the TIME and POINT tables are on the second screen. Not yet tried: link play.
+- **Nicktoons Racing** (USA, Europe): while racing, the lap and the times, the three leading racers' portraits and the course map, twice as big, move to the second screen over the course's sky and scenery, dimmed; the item you hold, your place and the Speedburst meter stay on the game screen. RACE RESULTS and CUP RANKINGS are on the second screen at the finish; the menus show the logo. Not yet tried: multiplayer link play.
+
+### Known issues
+- Konami Krazy Racers: a state loaded during the TIME and POINT tables shows them on the game screen, with the logo below.
+- Digimon Racing: on Underwater, the scenery behind the HUD comes out dark and speckled (the game pales its sky line by line, and the picture doesn't follow that).
+
 ## v1.9.1 (2026-12-10)
 
 ### New games
