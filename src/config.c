@@ -172,6 +172,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		return true; \
 	}
 	STR("layout", layout)
+	BOOL("one_screen", oneScreen)
 	BOOL("swap", swap)
 	STR("scale", scale)
 	STR("map_scale", mapScale)
@@ -632,6 +633,7 @@ static const SettingChoice chFilter[] = {
 	{ "omniscale", "OmniScale", FILTER_OMNISCALE },
 };
 static const SettingChoice chSwap[] = { { "0", "Game on top", 0 }, { "1", "Game below", 1 } };
+static const SettingChoice chOneScreen[] = { { "0", "Automatic", 0 }, { "1", "One screen", 1 } };
 static const SettingChoice chMatch[] = { { "keep", "Keep device shapes", 0 }, { "aspect", "Match aspect ratios", 0 }, { "size", "Match sizes and shapes", 0 } };
 static const SettingChoice chToggleBtn[] = { { "left", "Left", 0 }, { "center", "Center", 0 }, { "right", "Right", 0 }, { "off", "Off", 0 } };
 static const SettingChoice chPlace[] = { { "center", "Centered", 0 }, { "no_gap", "Closest to gap", 0 } };
@@ -680,6 +682,7 @@ static const Setting settingsTable[] = {
 	{ "lcd_ghosting", "LCD ghosting", SF_BOOL, OFFB(ghosting), ARR(chOnOff), 0, 0, 0, NULL, "Moving things leave a short trail, as on a GBA." },
 	{ "smooth", "Scaling filter", SF_INT, OFFB(filter), ARR(chFilter), 0, 0, 0, NULL, "How the game's pixels are enlarged: sharp, blurry, or redrawn with rounded edges by an upscaling filter. An upscaling filter turns every shader off." },
 
+	{ "one_screen", "Layout", SF_BOOL, OFFB(oneScreen), ARR(chOneScreen), 0, 0, 0, NULL, "One screen: GBA DS uses only one screen, as on a device that has one. Counts from the next start of GBA DS." },
 	{ "swap", "Screens", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },
 	{ "screen_match", "Screen shapes", SF_STR, OFFB(screenMatch), ARR(chMatch), 0, 0, 0, NULL, "Only when your two screens differ in shape. Experimental." },
 	{ "screen_placement", "Screen placement", SF_STR, OFFB(screenPlace), ARR(chPlace), 0, 0, 0, NULL, "Pictures in the middle of their screens, or close together." },
