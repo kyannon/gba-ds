@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AGWE` entry (with `AGWP`; `AR7J` a variant) |
 | Tests | `tests/regress/gt-advance-2-rally-racing.json` (`tools/regress.py gt-advance-2-rally-racing`) |
 | Toggle | none |
-| Status | supported |
+| Status | supported since v1.9.2 (merged Dec 11, 2026; pull requests #148-#155, cmyksoda) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list gt-advance-2-rally-racing`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
