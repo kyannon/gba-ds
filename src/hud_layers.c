@@ -122,7 +122,8 @@ void hud_layers_close(void) {
 
 const HudLayerHooks* hud_layers_open(const MapProfile* prof) {
 	hud_layers_close();
-	if (!prof) return NULL;
+	/* (nor with hud.bgLive: its fade and its held picture are of the whole HUD picture, pieces too) */
+	if (!prof || prof->hud.bgLive.layers) return NULL;
 	const size_t n = GBA_W * GBA_H;
 	L.over = calloc(n, sizeof(uint32_t)), L.build = calloc(n, sizeof(uint32_t));
 	L.mapPx = calloc(n, sizeof(uint32_t)), L.mapBuild = calloc(n, sizeof(uint32_t));

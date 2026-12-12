@@ -321,7 +321,7 @@ bool bench_run(Config* cfg) {
 	active = true;
 	char line[1024], msg[1200];
 	int done = 0;
-	bool warmCold = false; /* (a "warm cold" line in the jobs file: every job starts with no warm lists) */
+	bool warmCold = false; /* (a "warm cold" line in the jobs file: every job starts with no warm lists and no logos, as on a first install) */
 	while (!uiQuit && fgets(line, sizeof(line), jobs)) {
 		char* s = trim(line);
 		if (!strncmp(s, "warm ", 5)) {
@@ -357,7 +357,18 @@ bool bench_run(Config* cfg) {
 			snprintf(sav, sizeof(sav), "%s/%s.srm", saves, base);
 			remove(sav);
 		}
-		if (warmCold) forget_warm_lists();
+		if (warmCold) {
+			forget_warm_lists();
+			/* and no logos made yet, as on a first install: the logo is made beside the game again */
+			char logos[sizeof(states) + 8];
+			snprintf(logos, sizeof(logos), "%s/logos", states);
+			DIR* d = opendir(logos);
+			for (struct dirent* e; d && (e = readdir(d));) {
+				char path[sizeof(logos) + 300];
+				if (e->d_name[0] != '.' && snprintf(path, sizeof(path), "%s/%s", logos, e->d_name) < (int) sizeof(path)) remove(path);
+			}
+			if (d) closedir(d);
+		}
 		static Config before; /* (the config as the job found it: back when it has had options) */
 		char options[256] = "", bad[64];
 		if (f[4]) snprintf(options, sizeof(options), "%s", f[4]);
@@ -378,7 +389,8 @@ bool bench_run(Config* cfg) {
 				continue;
 			}
 		}
-		ui_logo_prepare(cfg, cfg->rom); /* (made before the timing: on the side core it would weigh on the captures) */
+		/* (made before the timing: on the side core it would weigh on the captures; a cold job's is made beside the game) */
+		if (!warmCold) ui_logo_prepare(cfg, cfg->rom);
 		snprintf(path, sizeof(path), "%s/job-%s.txt", dir, jobId);
 		jobResults = fopen(path, "w");
 		if (jobResults) fprintf(jobResults, "bench start: GBA DS %s, job %s\n", GBADS_VERSION, jobId);

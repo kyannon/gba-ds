@@ -207,7 +207,8 @@ with `hud_layers` (on by default here), Kurukuru Kururin's second screen is wron
 pieces don't fade with the picture, vanish while it's held at a level's end, and the moving
 background behind them is out of date (the desktop app with `--hud_layers=1` shows the same;
 the other HUD games tried there, ten of them, match the HUD drawn as one picture).
-`hud_layers = 0` in `sdmc:/3ds/gba-ds/gba-ds.cfg` draws it as before.
+`hud_layers = 0` in `sdmc:/3ds/gba-ds/gba-ds.cfg` draws it as before. Fixed in 0.0.12-dev
+(pull request #131): `hud_layers` is left off for a HUD with a live background (`hud.bgLive`).
 
 0.0.8-dev (2026-12-01): the 32 MiB cartridges start. MOTHER 3, Kingdom Hearts:
 Chain of Memories and Yu-Gi-Oh! Ultimate Masters 2006 didn't on 0.0.7-alpha

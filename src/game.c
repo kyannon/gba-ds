@@ -6845,15 +6845,24 @@ static void patches_setup(const char* rom) {
 /* The logo loaded again, and every picture it's in made again (extracted at
  * last, or a scraped / own logo's pixelate switched: GEN-11). */
 static void logo_refresh(void) {
+	Uint64 t0 = SDL_GetPerformanceCounter();
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
 	logoSub = 1;
 	bool got = ui_load_logo(cfg, romPath, emu.gameCode, emu.romCrc, logoTex, &logoW, &logoH, &logoPixel);
+	Uint64 t1 = SDL_GetPerformanceCounter();
 	logoProvisional = ui_logo_provisional();
 	hud_logo_prime();
-	if (!got) return;
-	make_logo_canvas();
-	second_logo_changed(); /* (second.c: every picture the logo is in made again) */
+	if (got) {
+		make_logo_canvas();
+		second_logo_changed(); /* (second.c: every picture the logo is in made again) */
+	}
+	logo_fresh_drop();
+	if (debug) {
+		double f = 1000.0 / SDL_GetPerformanceFrequency();
+		fprintf(stderr, "frame %llu: logo picked up in %.1f ms (loading it %.1f)\n", (unsigned long long) sec.frame,
+		        (SDL_GetPerformanceCounter() - t0) * f, (t1 - t0) * f);
+	}
 }
 
 /* The 5-second health report and the sound delay's automatic raising. One per

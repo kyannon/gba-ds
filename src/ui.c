@@ -3511,6 +3511,24 @@ static uint32_t rom_file_crc(const Config* c, const char* rom, bool compute) {
 	return rom_file_crc_ex(c, rom, compute, NULL);
 }
 
+/* The logo this run has just made, as image_load would give it, from memory (NULL if it isn't the one kept: logo_fresh_copy). */
+static SDL_Surface* fresh_surface(const char* path) {
+	unsigned char* px;
+	int w, h;
+	if (!logo_fresh_copy(path, &px, &w, &h)) return NULL;
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (s)
+		for (int y = 0; y < h; ++y) memcpy((Uint8*) s->pixels + y * s->pitch, px + y * w * 4, (size_t) w * 4);
+	free(px);
+	return s;
+}
+
+/* An extracted logo's file loaded, or the one just made from memory: on the 3DS a read of the card can wait for seconds. */
+static SDL_Surface* extracted_surface(const char* path) {
+	SDL_Surface* s = fresh_surface(path);
+	return s ? s : image_load(path);
+}
+
 /* A release's extracted logo already in logos/ that isn't like the release's (GEN-24): made
  * by a version from before that rule from a ROM GBA DS doesn't know (a translation's title
  * over the logo's layer: junk). Deleted, so it's made again (from a ROM it's like, or the
@@ -3521,15 +3539,19 @@ static void extracted_vet(const char* code, const char* path) {
 	for (int i = 0; i < nSeen; ++i) {
 		if (!strcmp(seen[i], path)) return;
 	}
-	if (!file_there(path)) return;
+	SDL_Surface* s = fresh_surface(path); /* (made in this run: looked at from memory) */
+	if (!s && !file_there(path)) return;
 	if (nSeen == capSeen) {
 		int cap = capSeen ? capSeen * 2 : 32;
 		char (*t)[1200] = realloc(seen, sizeof(*seen) * cap);
-		if (!t) return;
+		if (!t) {
+			if (s) SDL_FreeSurface(s);
+			return;
+		}
 		seen = t, capSeen = cap;
 	}
 	snprintf(seen[nSeen++], sizeof(*seen), "%s", path);
-	SDL_Surface* s = image_load(path);
+	if (!s) s = image_load(path);
 	SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0) : NULL; /* (R, G, B, A bytes) */
 	if (s) SDL_FreeSurface(s);
 	if (!c) return;
@@ -3544,6 +3566,7 @@ static void extracted_vet(const char* code, const char* path) {
 		                "doesn't know): deleted, to be made again\n",
 		        path, c->w, c->h, dist / 1000, dist % 1000);
 		remove(path);
+		logo_fresh_forget(path); /* (nor shown from memory: made again, as when it was read from the file) */
 		seen[--nSeen][0] = 0; /* (looked at again once it's made again) */
 	}
 	free(rgba);
@@ -3558,6 +3581,8 @@ static bool extracted_path_for(const Config* c, const char* rom, const char* cod
 	const MapProfile* prof = profile_find(code);
 	uint32_t fileCrc = 0;
 	if (prof && prof->logoPerRom) {
+		/* (the logo just made from this file: its name is known, and its checksum is a stat of the ROM, a wait on the card) */
+		if (rom && logo_fresh_name(rom, path, n)) return true;
 		bool pending;
 		fileCrc = rom_file_crc_ex(c, rom, compute, &pending);
 		if (!fileCrc && pending) { /* (the game list: the checksum's being worked out; no path yet) */
@@ -3793,7 +3818,7 @@ static SDL_Surface* sized_surface(const Config* c, const char* rom, const char* 
 	char ref[1200];
 	extracted_path(c, rom, code, crc, ref, sizeof(ref));
 	int refH = 0;
-	SDL_Surface* r = image_load(ref);
+	SDL_Surface* r = extracted_surface(ref);
 	if (r) refH = r->h, SDL_FreeSurface(r);
 	if (scrapedCache.s && !strcmp(scrapedCache.src, src) && scrapedCache.refH == refH && scrapedCache.pixelate == (c->customLogos == CL_PIXELATED)) {
 		*sub = scrapedCache.sub;
@@ -3956,7 +3981,7 @@ SDL_Surface* ui_logo_surface(const Config* c, const char* rom, const char* code,
 		extracted_path(c, rom, code, crc, path, sizeof(path));
 	}
 	*pixelArt = true;
-	SDL_Surface* s = image_load(path);
+	SDL_Surface* s = extracted_surface(path);
 	if (!s && logo_mod_crc(code, crc)) {
 		/* a known mod's own not made yet: the release's meanwhile (GEN-20) */
 		extracted_path(c, rom, code, 0, path, sizeof(path));
@@ -3990,7 +4015,7 @@ bool ui_load_logo(const Config* c, const char* rom, const char* code, uint32_t c
 	}
 	/* otherwise the one extracted from the game's own title screen */
 	*pixelArt = true;
-	if (ui_load_image(ext, tex, w, h, false)) return true;
+	if (textures_from(extracted_surface(ext), tex, w, h, false)) return true;
 	if (rom) logo_request(rom, code, mod, ext);
 	if (!mod) return false;
 	/* a known mod's own not made yet: the release's meanwhile (GEN-20) */
