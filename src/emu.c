@@ -1811,6 +1811,8 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 
 /* (a list changed: its lines drawn again too. The renderer keeps a line until
  * something it reads is written, so a paused game's screen kept the old list) */
+static bool splitRedraw; /* emu_hud_redraw */
+
 static void sw_redraw(struct GBAVideoRenderer* r) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) r;
 	sw->oamDirty = true;
@@ -2375,8 +2377,8 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			/* this frame: the grab layers into grabBuf, no sprites */
 			split.grabbing = true;
 			split.hud.outputBuffer = (mColor*) split.grabBuf;
-			/* (every line: the renderer skips one unchanged since last frame, which left the grab black there) */
-			memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
+			/* (hud.redraw: every line; the renderer skips one unchanged since last frame, which left the grab black there) */
+			if (splitRedraw) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
 			split_layers(split.grabMask, false);
 			/* (line 0's, set before the grab) */
 			if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, split.gba->video.palette[0]);
@@ -2538,7 +2540,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		layers |= r->disableBG[i] != off;
 		r->disableBG[i] = off;
 	}
-	if (layers) sw_redraw(r); /* (a paused game writes nothing, so its lines would keep the old layers) */
+	if (layers && splitRedraw) sw_redraw(r); /* (hud.redraw: a paused game writes nothing, so its lines would keep the old layers) */
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {
@@ -2561,7 +2563,7 @@ void emu_hud_copy(Emu* e, bool copy) {
 		layers |= r->disableBG[i] != off;
 		r->disableBG[i] = off;
 	}
-	if (layers) sw_redraw(r);
+	if (layers && splitRedraw) sw_redraw(r);
 	emu_hide_sprites(e, copy ? NULL : split.objs, copy ? 0 : split.nObjs);
 }
 
@@ -2812,6 +2814,11 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
 	emu_hud_grab(e, 0, buf);
 	split.grabCnt = cnt;
+}
+
+/* hud.redraw: lines drawn again for the backdrop's take and when the split turns a layer on or off */
+void emu_hud_redraw(bool on) {
+	splitRedraw = on;
 }
 
 void emu_hud_grab_sky(Emu* e) {

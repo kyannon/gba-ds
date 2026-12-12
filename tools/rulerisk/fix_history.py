@@ -79,6 +79,9 @@ FIXES = {
 	"69176fde": ("yu-gi-oh-7-trials-to-glory", "RAM", "INCOMPLETE"),
 	"07708cb7": ("pokemon", "MAC", "CONTENT"),
 	"3c31d4ce": ("zelda-the-minish-cap", "OAM", "CONTENT"),
+	"2ad0f12c": ("konami-krazy-racers", "TIM", "RACE"),  # owner's report "Woah", Dec 9: the HUD waited for the fly-over camera's swing counter (0x0201BF26 = 0) and sat on the game screen for the fly-over's ~190 frames
+	"2ad0f12c/2": ("konami-krazy-racers", "OAM", "INCOMPLETE"),  # owner's report "Item", Dec 9: the item in the holder stayed a game-screen sprite, and the holder's black BG0 put back over it covered it
+	"2ad0f12c/3": ("konami-krazy-racers", "OAM", "RANGE"),  # owner's report "Square", Dec 9: the frame round your face was only taken on the list's first row (y 20-44)
 	"38ef1475": ("zelda-the-minish-cap", "OAM", "RANGE"),
 	"8c6ff745": ("pokemon", "MAC", "NAV"),
 	"885b99de": ("pokemon", "MAC", "NAV"),
@@ -108,6 +111,13 @@ FIXES = {
 	"1ceb151e": ("mario-and-luigi-superstar-saga", "OAM", "RANGE"),
 	"a9f18517": ("mario-and-luigi-superstar-saga", "RAM", "REGION"),
 	"f4f8687f": ("mega-man-battle-network", "RAM", "INCOMPLETE"),
+	"e0a1bd9b": ("banjo-pilot", "OAM", "OVERLOAD"),  # the owner's bug reports "Boom" and "Item", Dec 8: the heads' 8x8 rule also took a crash's stars and dust and the item boxes' sparks
+	"e0a1bd9b/2": ("banjo-pilot", "OAM", "RANGE"),  # the owner's bug report "Mini", Dec 9: the heads' tile range (44-143) one effect too tight, a music note moved the HUD's tiles up by 64
+	"e0a1bd9b/3": ("banjo-pilot", "GEO", "INCOMPLETE"),  # tester, Dec 9: the backdrop's fixed rows with the horizon moved by the plane's pitch (a race loaded while climbing): sand in the band
+	"e0a1bd9b/4": ("banjo-pilot", "OAM", "OVERLOAD"),  # Dec 9: an item's blast at the screen's left edge taken for the Jiggy puzzle
+	"e0a1bd9b/5": ("banjo-pilot", "TIM", "RACE"),  # review, Dec 9: the last race's scenery shown for the first frames of the next race, till the new grab
+	"e0a1bd9b/6": ("banjo-pilot", "TIM", "RACE"),  # the owner's reports (GT, CNS, KKR), Dec 9: the HUD bright over black at each start with the scenery fading in after it
+	"e0a1bd9b/7": ("banjo-pilot", "COPY", "STICKY"),  # review, Dec 9: a state of another course loaded mid-race kept the old course's scenery (taken-once flag stayed set)
 	"ffa90a7c": ("mega-man-battle-network", "COPY", "CONTENT"),
 	"e373e703": ("mega-man-battle-network", "TIM", "RACE"),
 	"b536c78d": ("eragon", "GEO", "RANGE"),
@@ -137,6 +147,12 @@ FIXES = {
 	"1ebab725": ("sonic-advance-3", "TIM", "RACE"),
 	"c5b29a74": ("wario-land-4", "OAM", "RACE"),
 	"32253437": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
+	"252d5ee9": ("cartoon-network-speedway", "GEO", "RANGE"),  # owner's report "Smoke", Dec 8: an attack's smoke is BG0 from row 40, above the copy-back box (pause menu: row 56)
+	"252d5ee9/2": ("cartoon-network-speedway", "TIM", "RACE"),  # owner's report "Hud", Dec 8: the HUD waited for the fade-in's end (BLDY 0) and sat on the game screen for the fade's 16 frames
+	"252d5ee9/3": ("cartoon-network-speedway", "GEO", "RANGE"),  # owner's screenshots, Dec 9: a picture box the game hangs below the portrait (rows 64-87) was cut across the screens by the portrait's box ending at row 73
+	"252d5ee9/4": ("cartoon-network-speedway", "GEO", "INCOMPLETE"),  # owner's report "Sidekick unlock", Dec 9: the sidekick box, a state the tests never had, was still cut across the screens; its own move, only while its tiles are in the map
+	"252d5ee9/5": ("cartoon-network-speedway", "GEO", "INCOMPLETE"),  # owner's choice after her "Sidekick unlock" report, Dec 9: the portrait and its sidekick box a fixed 72 rows down (vhow 'F'), as the game draws them, instead of a box of their own that left a hole
+	"252d5ee9/6": ("cartoon-network-speedway", "TIM", "RACE"),  # owner's report "Cn", Dec 9: the HUD showed on black before the scenery was taken (frames 243-276 of the replay); now black till the take, then fading in with it
 	"cdb32daa": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
 	"625a5ffe": ("mario-and-luigi-superstar-saga", "RAM", "WRONGVAR"),
 	"05401f27": ("super-mario-advance-4", "RAM", "OVERLOAD"),
@@ -166,6 +182,7 @@ FIXES = {
 	"543a4f0c": ("lady-sia", "OAM", "CONTENT"),
 	"59dbc9d8": ("kingdom-hearts-chain-of-memories", "PIX", "CONTENT"),
 	"b378b3bc": ("sonic-advance-2", "REG", "EXACT"),
+	"25d205a3": ("digimon-racing", "TIM", "INCOMPLETE"),  # a rewind forgot that the race's backdrop was taken (backGrabbed), so a pause and resume after it took it again
 	"a3ebd423": ("lady-sia", "PIX", "OVERLOAD"),
 	"9f34b7be": ("kingdom-hearts-chain-of-memories", "OAM", "CONTENT"),
 	"3e688972": ("f-zero-gp-legend", "OAM", "OVERLOAD"),
@@ -195,6 +212,12 @@ FIXES = {
 	"ab4419cb": ("advance-wars", "REG", "INCOMPLETE"),
 	"e7c6cb90": ("fire-emblem", "RAM", "INCOMPLETE"),
 	"c9048a96": ("fire-emblem", "OAM", "CONTENT"),
+	"9c9704db": ("nicktoons-racing", "TIM", "RACE"),  # owner's report, Dec 9: "the one frame flash": the HUD was on the game screen for the countdown's first frame (the game draws it after the frame's first line); the split now starts a frame early, from the fly-over's own timer
+	"9c9704db/2": ("nicktoons-racing", "RAM", "STICKY"),  # owner's choice, Dec 9: a Cup's next course showed the last course's scenery behind the HUD for two frames; the race flag stays set into it, so the scenery is dropped as the HUD comes on (hud.backdropFresh)
+	"9c9704db/3": ("nicktoons-racing", "RAM", "REGION"),  # owner's request, Dec 9: Europe's RACE RESULTS stayed on the game screen, the race state byte (0x03004874 in the USA) being at 0x03004888 there; no case ran a finish in Europe
+	"9c9704db/4": ("nicktoons-racing", "GEO", "RANGE"),  # review, Dec 9: the French "APPUIE SUR START !" (x 48-192) is wider than English's PRESS START! (64-175): half on each screen; the title's demo race was taken for a race (RAM 0x03004820, its flag); the corner pieces' half-built first frame
+	"9c9704db/5": ("nicktoons-racing", "RAM", "INCOMPLETE"),  # owner's bug report, Dec 9: a state saved on the pause menu came back with the logo: the HUD is held through a pause only while it's on, and the game keeps none in memory while paused (BG1 is the menu, no HUD sprite)
+	"9c9704db/6": ("nicktoons-racing", "TIM", "INCOMPLETE"),  # owner's bug report, Dec 9 ("rewinding recaptures the background"): a rewind was treated like a state load and took the scenery again from the rewound moment; also the other racing games with backdropWhen (CNS, Banjo-Pilot, KKR, GT1, GT2) and Digimon's pause after a rewind
 	"1e12120e": ("fire-emblem", "OAM", "INCOMPLETE"),
 	"9008cf9d": ("fire-emblem", "RAM", "WRONGVAR"),
 	"ab5acfe5": ("advance-wars", "OAM", "OVERLOAD"),
@@ -297,6 +320,9 @@ FIX_DETAIL = {
 	"69176fde": dict(rule="YWC-8", fix="patch"),  # more state values
 	"07708cb7": dict(rule="PK-3", fix="patch"),  # A for the full view
 	"3c31d4ce": dict(rule="TMC-7", fix="sturdy"),  # the head put back in the game's sprite table
+	"2ad0f12c": dict(rule="KKR-2", fix="sturdy"),  # the HUD goes by the registers alone; the scenery waits for the swing counter on its own (hud.backdropWhen)
+	"2ad0f12c/2": dict(rule="KKR-3", fix="patch"),  # one more sprite rule: the item (tile 448, palette 13) with the HUD
+	"2ad0f12c/3": dict(rule="KKR-2", fix="patch"),  # the frame's rule widened from the first row to the whole list
 	"38ef1475": dict(rule="TMC-5", fix="patch"),  # the hide rule's rows widened
 	"8c6ff745": dict(rule="PK-3", fix="sturdy"),  # the Key Items list hashed before searching
 	"885b99de": dict(rule="PK-6", fix="sturdy"),  # the hidden copy backs out of open menus
@@ -326,6 +352,13 @@ FIX_DETAIL = {
 	"1ceb151e": dict(rule="ML-5", fix="patch"),  # one more palette
 	"a9f18517": dict(rule="ML-2/jp", fix="patch"),  # Japan's address
 	"f4f8687f": dict(rule="MMBN-1", fix="patch"),  # one more state value
+	"e0a1bd9b": dict(rule="BP-10", fix="patch"),  # the heads' tiles kept to the HUD's range (44-143)
+	"e0a1bd9b/2": dict(rule="BP-10", fix="sturdy"),  # the heads told by being plain sprites, not by a tile range that moves
+	"e0a1bd9b/3": dict(rule="BP-4", fix="sturdy"),  # the backdrop taken by the game's own pitch value, not at fixed rows
+	"e0a1bd9b/4": dict(rule="BP-10", fix="sturdy"),  # every HUD rule plain sprites only
+	"e0a1bd9b/5": dict(rule="BP-4", fix="patch"),  # backdropFresh: dropped as the split comes on, the new one fades in
+	"e0a1bd9b/6": dict(rule="BP-4", fix="patch"),  # backdropHud with backdropHudMax: the HUD and the scenery fade in together
+	"e0a1bd9b/7": dict(rule="BP-4", fix="sturdy"),  # the backdrop taken again from the loaded moment, not kept from the last one
 	"ffa90a7c": dict(rule="MMBN-6", fix="sturdy"),  # MegaMan's height allowed for
 	"e373e703": dict(rule="MMBN-6", fix="sturdy"),  # a new map waits for a settled area
 	"b536c78d": dict(rule="ER-8", fix="patch"),  # the strip one row taller
@@ -355,6 +388,12 @@ FIX_DETAIL = {
 	"1ebab725": dict(rule="SA3-3", fix="patch"),  # the HUD held off through the card
 	"c5b29a74": dict(rule="WL4-9", fix="sturdy"),  # waits for the countdown in its place
 	"32253437": dict(rule="ML-5", fix="sturdy"),  # the results by their own panel, not a scratch word
+	"252d5ee9": dict(rule="CNS-3", fix="patch"),  # the middle box widened to the smoke's window
+	"252d5ee9/2": dict(rule="CNS-2", fix="sturdy"),  # the HUD goes by the registers alone; the scenery waits for BLDY 0 on its own (hud.backdropWhen)
+	"252d5ee9/3": dict(rule="CNS-3", fix="patch"),  # the portrait's box widened to row 99 (nothing else lies there)
+	"252d5ee9/4": dict(rule="CNS-3", fix="sturdy"),  # told by the box's own tiles in the map (a `when` probe), not by a taller rectangle
+	"252d5ee9/5": dict(rule="CNS-3", fix="sturdy"),  # no detection of the box: one move, the same every frame
+	"252d5ee9/6": dict(rule="CNS-2", fix="patch"),  # the HUD held back with hud.backdropHud
 	"cdb32daa": dict(rule="ML-2", fix="sturdy"),  # the game's own scene bytes
 	"625a5ffe": dict(rule="ML-2", fix="sturdy"),  # another screen variable (a DMA count after all)
 	"05401f27": dict(rule="SM4-9", fix="patch"),  # one more condition
@@ -384,6 +423,7 @@ FIX_DETAIL = {
 	"543a4f0c": dict(rule="LS-6", fix="patch"),  # boxes where the pieces are
 	"59dbc9d8": dict(rule="KHC-1", fix="sturdy"),  # SELECT opens the World Map, checked by its own pixels
 	"b378b3bc": dict(rule="SA2-7", fix="patch"),  # the display check loosened
+	"25d205a3": dict(rule="DR-10", fix="patch"),  # backGrabbed kept through a rewind
 	"a3ebd423": dict(rule="LS-2", fix="patch"),  # probes on the pause screen's rows
 	"9f34b7be": dict(rule="KHC-1", fix="sturdy"),  # hidden by palette and priority, whatever the tile
 	"3e688972": dict(rule="FZ-4", fix="patch"),  # rules narrowed
@@ -413,6 +453,12 @@ FIX_DETAIL = {
 	"ab4419cb": dict(rule="AW-7", fix="sturdy"),  # conversations found by what they are
 	"e7c6cb90": dict(rule="FE-7", fix="patch"),  # an off-map probe
 	"c9048a96": dict(rule="FE-9", fix="patch"),  # one more portrait palette
+	"9c9704db": dict(rule="NTR-2", fix="sturdy"),  # the fly-over's timer (200, a frame before the HUD's, exact on every start tried), not the label alone
+	"9c9704db/2": dict(rule="NTR-4", fix="sturdy"),  # told by the HUD coming on, not by a flag that stays set
+	"9c9704db/3": dict(rule="NTR-7", fix="patch"),  # the other release's address for the same byte; cases now finish a Cup, Race for Fun and Time Trial in Europe
+	"9c9704db/4": dict(rule="NTR-6", fix="patch"),  # the box widened to the widest language (48-192), checked in all five European languages
+	"9c9704db/5": dict(rule="NTR-10", fix="sturdy"),  # told by the pause, not by the game's HUD: the picture goes with the state (hud.statePic), checked in both releases and across courses
+	"9c9704db/6": dict(rule="NTR-11", fix="sturdy"),  # told by the kind of jump: a rewind stays in the race and keeps its scenery, only a load takes it again
 	"1e12120e": dict(fix="patch"),  # more sprite rules
 	"9008cf9d": dict(fix="sturdy"),  # the game's processes looked up by script
 	"ab5acfe5": dict(rule="AW-1", fix="patch"),  # the digit rule narrowed

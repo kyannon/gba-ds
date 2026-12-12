@@ -466,6 +466,9 @@ void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf);
 /* After emu_hud_grab: that grab keeps the game's backdrop colour (palette 0) line
  * by line instead of the clear colour, a sky the game paints there (Banjo-Pilot) */
 void emu_hud_grab_sky(Emu* e);
+/* hud.redraw (the racing games): the backdrop's take draws every line, and a layer the split turns on or off
+ * has the game's lines drawn again. Off: lines nothing changed on are kept, as before */
+void emu_hud_redraw(bool on);
 /* While split: the HUD is the BG layers at a priority below p as each frame
  * is drawn, instead of bgMask (0: bgMask again; -1: no layer). */
 void emu_hud_by_priority(int prioBelow);

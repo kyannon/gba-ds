@@ -2948,6 +2948,11 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabSky = false;
 }
 
+/* (armGBA draws a grab whole, and every line each frame, already) */
+void emu_hud_redraw(bool on) {
+	(void) on;
+}
+
 void emu_hud_grab_sky(Emu* e) {
 	(void) e;
 	if (split.grabBuf) split.grabSky = true;

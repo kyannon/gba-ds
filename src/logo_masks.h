@@ -69,4 +69,8 @@ extern const LogoMask logoMaskAPL;
  * with the yellow it shows through its letters, cut from the title picture */
 extern const LogoMask logoMaskSFA3E, logoMaskSFA3P, logoMaskSFA3J;
 
+/* GT Advance Championship Racing (USA, Europe) */
+extern const LogoMask logoMaskGT1;
+extern const LogoMask logoMaskGT1J;
+
 #endif

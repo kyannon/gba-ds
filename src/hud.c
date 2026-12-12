@@ -164,7 +164,8 @@ static void hud_hold(const typeof(hud.hudProf->hud)* h) {
 
 /* hud.freeze, held hud.freezeTail frames after its probes stop matching */
 static bool hud_frozen(const typeof(hud.hudProf->hud)* h) {
-	if (memprobes_match(h->freeze, 2, sec.emu)) {
+	if ((h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) ||
+	    (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu))) {
 		run.freezeLeft = h->freezeTail;
 		return true;
 	}
@@ -921,7 +922,8 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 			/* (hud.moves' scale: placed by its size as drawn; dx / dy say where its own left and top go) */
 			int s = mv->scale, w = (hi - lo + 1) * s, hh = (bot - top + 1) * s;
 			ms->dx[m] = (mv->how == 'C' ? mv->x - w / 2 : mv->how == 'R' ? mv->x - w + 1 : mv->how == 'L' ? mv->x : lo) - lo;
-			ms->dy[m] = (mv->vhow == 'M' ? mv->y - hh / 2 : mv->vhow == 'B' ? mv->y - hh + 1 : mv->vhow == 'T' ? mv->y : top) - top;
+			ms->dy[m] = (mv->vhow == 'M' ? mv->y - hh / 2 : mv->vhow == 'B' ? mv->y - hh + 1 : mv->vhow == 'T' ? mv->y :
+			             mv->vhow == 'F' ? top + mv->y : top) - top;
 		}
 		ms->lo[m] = lo, ms->top[m] = top;
 		pieceLo[m] = lo, pieceTop[m] = top;
@@ -2241,8 +2243,7 @@ void update_hud(void) {
 		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
-		} else if ((h->freeze[0].addr && !fromState && hud_frozen(h)) ||
-		           (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu)) ||
+		} else if (((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h)) ||
 		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
@@ -2768,6 +2769,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hudProf = lp && lp->hud.on[0].addr && screens > 1 ? lp : NULL;
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
+	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;
 	hud.combatOn = hud.combatMade = false;

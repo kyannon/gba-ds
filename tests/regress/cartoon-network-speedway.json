@@ -1,0 +1,1789 @@
+{
+ "game": "Cartoon Network Speedway",
+ "rules": "docs/games/cartoon-network-speedway.md",
+ "cases": [
+  {
+   "id": "cns-logo-anre",
+   "kind": "logo",
+   "rom": "ANRE",
+   "desc": "the logo from the title: the CARTOON NETWORK block, speedway and its loop",
+   "rules": [
+    "CNS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cns-us-menu",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-main-menu.ss",
+   "desc": "the main menu: the logo",
+   "rules": [
+    "CNS-1",
+    "CNS-6"
+   ],
+   "shots": {
+    "menu": 30
+   },
+   "checks": [
+    {
+     "rule": "CNS-6",
+     "what": "the logo on its own (idle grey round it)",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cns-us-race-start",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-track-menu.ss",
+   "desc": "Big City started from Quick Race's course menu: the fade-in, the countdown and GO",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fadein": 75,
+    "countdown": 200,
+    "go": 420
+   },
+   "checks": [
+    {
+     "rule": "CNS-2",
+     "what": "the logo gone while the race fades in (the second screen black)",
+     "type": "not_uniform",
+     "shot": "fadein",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-4",
+     "what": "the course's scenery behind the HUD, not dark (taken once the race has faded in)",
+     "type": "not_uniform",
+     "shot": "countdown",
+     "screen": "second",
+     "rect": [
+      832,
+      304,
+      972,
+      504
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cns-us-hud-report",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-hud-report.ss",
+   "desc": "the owner's report \"Hud\" (the track menu to Big City's start): the HUD is never on the game screen, and comes in on the second screen with the scenery once the race has faded in",
+   "rules": [
+    "CNS-2",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     57,
+     "RIGHT"
+    ],
+    [
+     63,
+     "-"
+    ],
+    [
+     74,
+     "LEFT"
+    ],
+    [
+     81,
+     "-"
+    ],
+    [
+     84,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     183,
+     "DOWN"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     207,
+     "-"
+    ],
+    [
+     221,
+     "A"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     328,
+     "RIGHT"
+    ],
+    [
+     332,
+     "-"
+    ],
+    [
+     356,
+     "RIGHT"
+    ],
+    [
+     362,
+     "-"
+    ],
+    [
+     426,
+     "A"
+    ],
+    [
+     435,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 492,
+    "fade": 497,
+    "lit": 505,
+    "scenery": 540
+   },
+   "checks": [
+    {
+     "rule": "CNS-2",
+     "what": "the logo is gone from the second screen in the fade's first frames",
+     "type": "not_uniform",
+     "shot": "first",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-2",
+     "what": "the points and star score aren't on the game screen as the fade ends (they were there for the fade's 16 frames)",
+     "type": "not_pixels",
+     "shot": "lit",
+     "screen": "game",
+     "probes": [
+      [
+       442,
+       106,
+       "F8F8F8"
+      ],
+      [
+       490,
+       106,
+       "F8F8F8"
+      ],
+      [
+       538,
+       106,
+       "F8F8F8"
+      ],
+      [
+       586,
+       106,
+       "F8F8F8"
+      ],
+      [
+       762,
+       106,
+       "F8F8F8"
+      ],
+      [
+       810,
+       106,
+       "F8F8F8"
+      ],
+      [
+       858,
+       106,
+       "F8F8F8"
+      ],
+      [
+       938,
+       106,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 30
+    },
+    {
+     "rule": "CNS-2",
+     "what": "nor yet on the second screen (black till the scenery is taken)",
+     "type": "not_pixels",
+     "shot": "lit",
+     "screen": "second",
+     "probes": [
+      [
+       442,
+       106,
+       "F8F8F8"
+      ],
+      [
+       490,
+       106,
+       "F8F8F8"
+      ],
+      [
+       538,
+       106,
+       "F8F8F8"
+      ],
+      [
+       586,
+       106,
+       "F8F8F8"
+      ],
+      [
+       762,
+       106,
+       "F8F8F8"
+      ],
+      [
+       810,
+       106,
+       "F8F8F8"
+      ],
+      [
+       858,
+       106,
+       "F8F8F8"
+      ],
+      [
+       938,
+       106,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 30
+    },
+    {
+     "rule": "CNS-2",
+     "what": "they are on the second screen with the scenery after",
+     "type": "pixels",
+     "shot": "scenery",
+     "screen": "second",
+     "probes": [
+      [
+       442,
+       106,
+       "F8F8F8"
+      ],
+      [
+       490,
+       106,
+       "F8F8F8"
+      ],
+      [
+       538,
+       106,
+       "F8F8F8"
+      ],
+      [
+       586,
+       106,
+       "F8F8F8"
+      ],
+      [
+       762,
+       106,
+       "F8F8F8"
+      ],
+      [
+       810,
+       106,
+       "F8F8F8"
+      ],
+      [
+       858,
+       106,
+       "F8F8F8"
+      ],
+      [
+       938,
+       106,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 30,
+     "min": 6
+    }
+   ]
+  },
+  {
+   "id": "cns-us-cn-report",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-cn-report.ss",
+   "desc": "the owner's report \"Cn\" (Big City from the course menu): the second screen is black while the race fades in, then the HUD and the scenery come in together over 16 frames, the HUD never on black in front of the scenery",
+   "rules": [
+    "CNS-2",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     95,
+     "-"
+    ],
+    [
+     145,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     188,
+     "A"
+    ],
+    [
+     191,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fading": 250,
+    "start": 262,
+    "half": 268,
+    "in": 282
+   },
+   "checks": [
+    {
+     "rule": "CNS-2",
+     "what": "nothing on the second screen while the race fades in",
+     "type": "uniform",
+     "shot": "fading",
+     "screen": "second",
+     "rect": [
+      64,
+      64,
+      960,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "CNS-4",
+     "what": "the HUD is on the second screen once it has come in",
+     "type": "pixels",
+     "shot": "in",
+     "screen": "second",
+     "probes": [
+      [
+       442,
+       106,
+       "F8F8F8"
+      ],
+      [
+       490,
+       106,
+       "F8F8F8"
+      ],
+      [
+       538,
+       106,
+       "F8F8F8"
+      ],
+      [
+       586,
+       106,
+       "F8F8F8"
+      ],
+      [
+       762,
+       106,
+       "F8F8F8"
+      ],
+      [
+       810,
+       106,
+       "F8F8F8"
+      ],
+      [
+       858,
+       106,
+       "F8F8F8"
+      ],
+      [
+       938,
+       106,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 30,
+     "min": 6
+    },
+    {
+     "rule": "CNS-4",
+     "what": "with the scenery behind it",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      64,
+      300,
+      960,
+      420
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cns-us-countdown",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-countdown.ss",
+   "desc": "the countdown on Big City: the traffic light stays on the game screen",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "shots": {
+    "lights": 30,
+    "go": 240
+   }
+  },
+  {
+   "id": "cns-us-race",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race.ss",
+   "desc": "Big City's first lap in sixth place, no item, driving on",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 60,
+    "later": 300
+   }
+  },
+  {
+   "id": "cns-us-race-item",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race-item.ss",
+   "desc": "Big City's last lap in fourth place holding an item",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 60,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "CNS-3",
+     "what": "the item box in the game screen's top-right corner",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       162,
+       "4A1000"
+      ],
+      [
+       950,
+       162,
+       "4A1000"
+      ],
+      [
+       898,
+       102,
+       "FFCE21"
+      ],
+      [
+       898,
+       218,
+       "FFCE21"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cns-us-offroad",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-offroad.ss",
+   "desc": "stuck off the road: OFF ROAD where the place was, in the game screen's corner",
+   "rules": [
+    "CNS-3"
+   ],
+   "shots": {
+    "offroad": 30
+   }
+  },
+  {
+   "id": "cns-us-paused",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race.ss",
+   "desc": "paused and continued: the pause menu on the game screen, the HUD on the second",
+   "rules": [
+    "CNS-3",
+    "CNS-6"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "racing": 50,
+    "paused": 200,
+    "paused2": 280,
+    "resumed": 400
+   },
+   "checks": [
+    {
+     "rule": "CNS-6",
+     "what": "the pause menu on the game screen",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "game",
+     "probes": [
+      [
+       394,
+       306,
+       "FFCE21"
+      ],
+      [
+       634,
+       306,
+       "FFCE21"
+      ],
+      [
+       514,
+       530,
+       "FFCE21"
+      ],
+      [
+       354,
+       506,
+       "FFCE21"
+      ]
+     ]
+    },
+    {
+     "rule": "CNS-6",
+     "what": "the HUD on the second screen while paused, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-6",
+     "what": "the same HUD all through the pause",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused2",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "cns-us-pause-restart",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race.ss",
+   "desc": "Restart from the pause menu: the logo until the race begins to fade in again",
+   "rules": [
+    "CNS-2",
+    "CNS-6"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "restart": 190,
+    "black": 230,
+    "fadein": 245,
+    "again": 330
+   },
+   "checks": [
+    {
+     "rule": "CNS-6",
+     "what": "the logo while the race starts again",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-6",
+     "what": "the logo gone as the race fades in again",
+     "type": "not_uniform",
+     "shot": "fadein",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cns-us-pause-quit",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race.ss",
+   "desc": "Quit from the pause menu: the main menu and the logo",
+   "rules": [
+    "CNS-6"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     210,
+     "A"
+    ],
+    [
+     214,
+     "-"
+    ]
+   ],
+   "shots": {
+    "quit": 215,
+    "menu": 330
+   },
+   "checks": [
+    {
+     "rule": "CNS-6",
+     "what": "the logo in the menus after Quit",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cns-us-finish",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-last-lap.ss",
+   "desc": "the finish on Big City's last lap: You have placed, the fade to white, RESULTS and SUMMARY",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-5"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     704,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lastlap": 40,
+    "placed": 200,
+    "fading": 345,
+    "results": 650,
+    "summary": 800
+   },
+   "checks": [
+    {
+     "rule": "CNS-5",
+     "what": "the logo as the game turns to white",
+     "type": "uniform",
+     "shot": "fading",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-5",
+     "what": "the logo on RESULTS",
+     "type": "uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-5",
+     "what": "the logo on SUMMARY",
+     "type": "uniform",
+     "shot": "summary",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cns-us-results",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-results.ss",
+   "desc": "RESULTS after a race: the logo",
+   "rules": [
+    "CNS-5"
+   ],
+   "shots": {
+    "results": 30
+   },
+   "checks": [
+    {
+     "rule": "CNS-5",
+     "what": "the logo on RESULTS",
+     "type": "uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cns-us-playground-start",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-track-menu-playground.ss",
+   "desc": "Playground started from the course menu: its clouds and hills behind the HUD",
+   "rules": [
+    "CNS-2",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "countdown": 200,
+    "go": 420
+   }
+  },
+  {
+   "id": "cns-us-playground",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-playground.ss",
+   "desc": "Playground's first lap",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 60,
+    "later": 240
+   }
+  },
+  {
+   "id": "cns-us-bravo-burbs",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-bravo-burbs.ss",
+   "desc": "Bravo Burbs' first lap in first place holding an item",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 60
+   }
+  },
+  {
+   "id": "cns-us-smoke",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-smoke-report.ss",
+   "desc": "the owner's report \"Smoke\" (Bravo Burbs, last lap): another racer's attack draws green smoke over the view; it stays on the game screen, not over the second screen's map",
+   "rules": [
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     9,
+     "A+LEFT"
+    ],
+    [
+     15,
+     "A"
+    ],
+    [
+     31,
+     "A+RIGHT"
+    ],
+    [
+     55,
+     "A"
+    ],
+    [
+     97,
+     "A+LEFT"
+    ],
+    [
+     124,
+     "A+LEFT+L"
+    ],
+    [
+     133,
+     "A"
+    ],
+    [
+     153,
+     "A+LEFT"
+    ],
+    [
+     159,
+     "A"
+    ],
+    [
+     167,
+     "A+RIGHT"
+    ],
+    [
+     175,
+     "A"
+    ],
+    [
+     187,
+     "A+RIGHT"
+    ],
+    [
+     197,
+     "A"
+    ],
+    [
+     212,
+     "A+RIGHT"
+    ],
+    [
+     228,
+     "A"
+    ],
+    [
+     240,
+     "A+LEFT"
+    ],
+    [
+     267,
+     "A"
+    ],
+    [
+     296,
+     "A+RIGHT"
+    ],
+    [
+     303,
+     "A"
+    ],
+    [
+     352,
+     "A+LEFT"
+    ],
+    [
+     365,
+     "A"
+    ],
+    [
+     383,
+     "A+LEFT"
+    ],
+    [
+     402,
+     "A"
+    ],
+    [
+     407,
+     "A+LEFT"
+    ],
+    [
+     417,
+     "A"
+    ],
+    [
+     433,
+     "A+LEFT"
+    ],
+    [
+     438,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 300,
+    "smoke": 380,
+    "smoke2": 430
+   },
+   "checks": [
+    {
+     "rule": "CNS-4",
+     "what": "nothing over the scenery between the top row and the map while the smoke is up",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       320,
+       164,
+       772,
+       290
+      ]
+     },
+     "b": {
+      "shot": "smoke",
+      "rect": [
+       320,
+       164,
+       772,
+       290
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "CNS-4",
+     "what": "nor later in the smoke",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       320,
+       164,
+       772,
+       290
+      ]
+     },
+     "b": {
+      "shot": "smoke2",
+      "rect": [
+       320,
+       164,
+       772,
+       290
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "cns-us-sidekick",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-sidekick-report.ss",
+   "desc": "the owner's report \"Sidekick unlock\" (Johnny Bravo, Big City): the sidekick's picture box comes up over the portrait's lower-left corner; it stays whole there with the portrait, its bottom on the game screen's bottom edge, none of it left on the second screen",
+   "rules": [
+    "CNS-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     20,
+     "LEFT"
+    ],
+    [
+     51,
+     "-"
+    ],
+    [
+     56,
+     "RIGHT"
+    ],
+    [
+     65,
+     "-"
+    ],
+    [
+     70,
+     "RIGHT"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     123,
+     "RIGHT"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     156,
+     "-"
+    ],
+    [
+     171,
+     "LEFT"
+    ],
+    [
+     195,
+     "-"
+    ],
+    [
+     203,
+     "LEFT"
+    ],
+    [
+     207,
+     "-"
+    ],
+    [
+     240,
+     "LEFT"
+    ],
+    [
+     257,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 190,
+    "box": 200,
+    "later": 277
+   },
+   "checks": [
+    {
+     "rule": "CNS-3",
+     "what": "nothing of the box at its place on the edge before the sidekick is picked up",
+     "type": "not_pixels",
+     "shot": "before",
+     "screen": "game",
+     "probes": [
+      [
+       70,
+       650,
+       "EF8439"
+      ],
+      [
+       78,
+       666,
+       "EF8439"
+      ],
+      [
+       86,
+       662,
+       "EF8439"
+      ],
+      [
+       94,
+       650,
+       "EF8439"
+      ],
+      [
+       102,
+       674,
+       "EF8439"
+      ],
+      [
+       142,
+       650,
+       "EF8439"
+      ]
+     ],
+     "tol": 12
+    },
+    {
+     "rule": "CNS-3",
+     "what": "the whole box is there after, its bottom on the edge",
+     "type": "pixels",
+     "shot": "later",
+     "screen": "game",
+     "probes": [
+      [
+       70,
+       650,
+       "EF8439"
+      ],
+      [
+       78,
+       666,
+       "EF8439"
+      ],
+      [
+       86,
+       662,
+       "EF8439"
+      ],
+      [
+       94,
+       650,
+       "EF8439"
+      ],
+      [
+       102,
+       674,
+       "EF8439"
+      ],
+      [
+       142,
+       650,
+       "EF8439"
+      ]
+     ],
+     "tol": 12,
+     "min": 6
+    },
+    {
+     "rule": "CNS-3",
+     "what": "nothing of it is left on the second screen",
+     "type": "not_pixels",
+     "shot": "later",
+     "screen": "second",
+     "probes": [
+      [
+       70,
+       362,
+       "EF8439"
+      ],
+      [
+       78,
+       378,
+       "EF8439"
+      ],
+      [
+       86,
+       374,
+       "EF8439"
+      ],
+      [
+       94,
+       362,
+       "EF8439"
+      ],
+      [
+       102,
+       386,
+       "EF8439"
+      ],
+      [
+       142,
+       362,
+       "EF8439"
+      ]
+     ],
+     "tol": 12
+    }
+   ]
+  },
+  {
+   "id": "cns-us-championship",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-championship.ss",
+   "desc": "the Championship's first race (Big City)",
+   "rules": [
+    "CNS-2"
+   ],
+   "shots": {
+    "start": 60
+   }
+  },
+  {
+   "id": "cns-us-challenge",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-challenge.ss",
+   "desc": "a Challenge race (Big City)",
+   "rules": [
+    "CNS-2"
+   ],
+   "shots": {
+    "start": 60
+   }
+  },
+  {
+   "id": "cns-us-edopolis-start",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-track-menu-edopolis.ss",
+   "desc": "Edopolis started from Quick Race's course menu (everything unlocked): its mode switch a line lower (54)",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ]
+   ],
+   "shots": {
+    "countdown": 200,
+    "go": 420
+   },
+   "checks": [
+    {
+     "rule": "CNS-4",
+     "what": "the course's scenery behind the HUD, not dark",
+     "type": "not_uniform",
+     "shot": "countdown",
+     "screen": "second",
+     "rect": [
+      832,
+      304,
+      972,
+      504
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cns-us-alpine-antics-start",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-track-menu-alpine-antics.ss",
+   "desc": "Alpine Antics started from Quick Race's course menu (everything unlocked): the widest course map",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ]
+   ],
+   "shots": {
+    "countdown": 200,
+    "go": 420
+   },
+   "checks": [
+    {
+     "rule": "CNS-4",
+     "what": "the course's scenery behind the HUD, not dark",
+     "type": "not_uniform",
+     "shot": "countdown",
+     "screen": "second",
+     "rect": [
+      832,
+      304,
+      972,
+      504
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cns-us-desert-drive-start",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-track-menu-desert-drive.ss",
+   "desc": "Desert Drive started from Quick Race's course menu (everything unlocked): the tallest course map, its sky on BG2, the mode switch at 54",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ]
+   ],
+   "shots": {
+    "countdown": 200,
+    "go": 420
+   },
+   "checks": [
+    {
+     "rule": "CNS-4",
+     "what": "the course's scenery behind the HUD, not dark",
+     "type": "not_uniform",
+     "shot": "countdown",
+     "screen": "second",
+     "rect": [
+      832,
+      304,
+      972,
+      504
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cns-us-movie-mayhem-start",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-track-menu-movie-mayhem.ss",
+   "desc": "Movie Mayhem started from Quick Race's course menu (everything unlocked): its horizon a row lower",
+   "rules": [
+    "CNS-2",
+    "CNS-3",
+    "CNS-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ]
+   ],
+   "shots": {
+    "countdown": 200,
+    "go": 420
+   },
+   "checks": [
+    {
+     "rule": "CNS-4",
+     "what": "the course's scenery behind the HUD, not dark",
+     "type": "not_uniform",
+     "shot": "countdown",
+     "screen": "second",
+     "rect": [
+      832,
+      304,
+      972,
+      504
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cns-us-championship-failed",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-championship-last-lap.ss",
+   "desc": "the Championship's first race lost: You have placed, then FAILED TO QUALIFY (Retry, Quit) and the tries left, all on the game screen",
+   "rules": [
+    "CNS-3",
+    "CNS-5"
+   ],
+   "shots": {
+    "placed": 120,
+    "failed": 400
+   },
+   "checks": [
+    {
+     "rule": "CNS-3",
+     "what": "the tries left not on the second screen",
+     "type": "same",
+     "a": {
+      "shot": "placed",
+      "rect": [
+       352,
+       600,
+       700,
+       668
+      ]
+     },
+     "b": {
+      "shot": "failed",
+      "rect": [
+       352,
+       600,
+       700,
+       668
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "cns-us-championship-between",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-championship-results.ss",
+   "desc": "between the Championship's races: its results and Get ready for: Playground (the logo), then the second race's HUD",
+   "rules": [
+    "CNS-2",
+    "CNS-6"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     170,
+     "A"
+    ],
+    [
+     174,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 5,
+    "ready": 160,
+    "countdown": 330,
+    "go": 520
+   },
+   "checks": [
+    {
+     "rule": "CNS-6",
+     "what": "the logo on the Championship's results",
+     "type": "uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "CNS-6",
+     "what": "the logo on Get ready for",
+     "type": "uniform",
+     "shot": "ready",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      200,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cns-us-single",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race.ss",
+   "desc": "one screen: the HUD where the game draws it",
+   "rules": [
+    "CNS-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "start": 60
+   }
+  },
+  {
+   "id": "cns-us-rewind",
+   "rom": "ANRE",
+   "state": "cartoon-network-speedway/us-race.ss",
+   "desc": "Cartoon Network Speedway: a few seconds back (rewound, L2) in a race: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "CNS-8"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 330
+   },
+   "checks": [
+    {
+     "rule": "CNS-8",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       472,
+       144,
+       712,
+       304
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       472,
+       144,
+       712,
+       304
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  }
+ ]
+}

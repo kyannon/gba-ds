@@ -110,14 +110,14 @@ typedef struct {
 	 * Dungeon's black left edge back onto the game screen, its status
 	 * line centred) */
 	bool always;
-	/* With toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place (how / vhow) and
-	 * stay where they are too. It owns nothing, so list it after the moves that own its box (Digimon Racing: a bit of
-	 * the frame's own plain edge over a notch the game cuts in it, by its LAP pipe) */
-	bool copy;
 	/* The piece drawn this many second-screen pixels to each of its own (0 or 1: its own size; 2: twice
 	 * as big), placed by how / vhow as it is then (its right edge at x for 'R'); on the second screen
 	 * only, not with toGame (Max Payne's HUD, MP-3: an exception) */
 	int scale;
+	/* With toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place (how / vhow) and
+	 * stay where they are too. It owns nothing, so list it after the moves that own its box (Digimon Racing: a bit of
+	 * the frame's own plain edge over a notch the game cuts in it, by its LAP pipe) */
+	bool copy;
 } HudMove;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
@@ -834,6 +834,13 @@ typedef struct MapProfile {
 		/* the backdrop's sky the game's backdrop colour (palette 0) as it's written
 		 * line by line, not black: Banjo-Pilot paints its skies there */
 		bool backdropSky;
+		/* the renderer's lines drawn again, where mGBA would keep a line nothing it reads changed on: every line of
+		 * a backdrop's take (a still scene's came out black but for the lines that moved: GT Advance's grid), and the
+		 * game's lines when the split turns a layer on or off (a state loaded paused writes nothing, so the old
+		 * layers stayed). The racing games only: other games' pictures were made, and their rules written, with
+		 * the kept lines (Crash Nitro Kart's hub, Pokemon Mystery Dungeon's menus, Super Mario Advance 2's
+		 * message boxes) */
+		bool redraw;
 		/* the backdrop's first row: the rows above it are the game's own blanking (GT Advance 2's two black
 		 * rows), not its sky */
 		int backdropTop;
@@ -918,12 +925,12 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
-		/* frames it stays frozen after they stop matching (GT Advance: its
-		 * pause flag clears a frame before the HUD's sprites are back) */
-		int freezeTail;
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];
+		/* frames it stays frozen after they stop matching (GT Advance: its
+		 * pause flag clears a frame before the HUD's sprites are back) */
+		int freezeTail;
 		/* The HUD split draws some of its sprites with other tiles each frame (Cruis'n Velocity's time
 		 * box, the race's total once it's over): fills oamIndex / tile (up to 8), returns how many. */
 		int (*retile)(Emu* e, int* oamIndex, uint16_t* tile);

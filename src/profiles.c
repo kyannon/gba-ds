@@ -15856,6 +15856,56 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Nicktoons Racing (docs/games/nicktoons-racing.md), Mario Kart's
+		 * second screen: the race HUD is BG1 (mode 1), which the fly-over, the
+		 * pause menu and the results draw on too; told apart below */
+		.codes = { "ANQE" },
+		.title = "Nicktoons Racing",
+		.logoOnly = true,
+		/* START in the intro; the sign is BG0 and BG1 (NTR-1) */
+		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x3 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* racing: the LAP label at BG1's top left (Europe's tile is 0x20 on); not the title's demo (0x03004820 set) */
+			.on = { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x0400000A, 0xFFFF, 0x1808, 2 },
+			        { 0x0600C040, 0xFFDF, 0xC081, 2 }, { 0x03004820, 0xFF, 0, 1 } },
+			/* paused (0x030047C0, set a frame before the darkening): the last HUD
+			 * stays, but not through Try Again's or Quit's fade to white (NTR-5) */
+			.stay = { { 0x030047C0, 0xFF, 1, 1 }, { 0x04000050, 0xFFFF, 0x00FD, 2, true, 0x05C5 } },
+			.freeze = { { 0x030047C0, 0xFF, 1, 1 } },
+			.statePic = true, /* the game has no HUD in memory while paused: a state saved then keeps the picture (NTR-10) */
+			/* RACE RESULTS and CUP RANKINGS (the race's state 3), as drawn (NTR-6); onOr: the fly-over's
+			 * last frame, as the game draws its HUD after line 0 of the next, so BG1 is all HUD (NTR-2) */
+			.alt = { .on = { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x0400000A, 0xFFFF, 0x1808, 2 }, { 0x03004874, 0xFF, 3, 1 } },
+			         .bgMask = 2,
+			         .onOr = { { { 0x04000000, 0xFFFF, 0x9741, 2 }, { 0x03005600, 0xFFFF, 200, 2 },
+			                     { 0x0600C040, 0xFFFF, 0, 2 } } } },
+			/* BG1 only on frames that start with the LAP label or the results, so the
+			 * pause menu stays on the game screen and nothing flashes there first */
+			.memLayers = { .when = { { 0x0600C040, 0xFFDF, 0xC081, 2 }, { 0x03004874, 0xFF, 3, 1 } }, .bgMask = 2, .any = true },
+			.objs = { { -512, -256, 511, 255, 976, 1023, 0, 1u << 15 } },
+			.layout = { { 0x0600C040, 0xFFDF, 0xC081, 2 } },
+			/* the course map, not the meter under it */
+			.map = { 188, 98, 236, 142 },
+			/* the sky (BG0) and scenery (BG2) above the road, in whole pixels (NTR-4) */
+			.backdrop = 0x5,
+			.backdropRows = 73,
+			/* once the race has started (a flag set with the HUD, kept through the results): the second
+			 * screen black till then, the HUD fading in with the scenery; the flag stays set into a
+			 * Cup's next course, so the last scenery is dropped as the HUD comes on (NTR-4) */
+			.backdropWhen = { { 0x03004EE8, 0xFF, 1, 1 } },
+			.backdropHud = true,
+			.backdropHudGame = true,
+			.backdropFresh = true,
+			.black = true,
+			/* item, place and the meter to the corners, as Mario Kart's; the middle (countdown,
+			 * FINAL LAP!) and PRESS START! stay (NTR-3, NTR-6) */
+			.moves = { { 108, 4, 139, 35, 'L', 4, 'T', 4, true }, { 4, 125, 44, 147, 'R', 235, 'T', 4, true },
+			           { 40, 42, 190, 126, 0, 0, 0, 0, true }, { 196, 143, 235, 156, 'R', 235, 'B', 155, true },
+			           { 46, 140, 194, 156, 0, 0, 0, 0, true, .always = true } },
+		},
+	},
+	{
 		/* F-Zero: GP Legend (docs/games/f-zero-gp-legend.md). The race HUD is
 		 * all sprites, priority 0 (the track and scenery are BG2 / BG3 in
 		 * mode 2): POWER (palette 8, tiles 353-374) top right, SPARE MACHINE,
@@ -15921,6 +15971,60 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Konami Krazy Racers (docs/games/konami-krazy-racers.md). Racing is mode 1 with the HUD on BG0 (BG0CNT 0x0F00) and
+		 * priority-0 sprites: the faces (tiles 416-447), the place (996-1023), the map's dots (993, 995) */
+		.codes = { "AKWE", "AKWP" },
+		.title = "Konami Krazy Racers",
+		.logoOnly = true,
+		.logo = { .wait = 720, .pressStart = true, .wait2 = 60, .layer = 0, .maxY = 125,
+		          .holes = { { 211, 88, 235, 103 } } },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* the race's registers from the fly-over's first frame, where the game draws its
+			 * HUD; LAP at the top right rules out Time Attack's and Mini Battle's */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0xFFFF, 0x0F00, 2 }, { 0x0600792C, 0xFFFF, 0xD071, 2 } },
+			/* through the finish and the TIME and POINT tables */
+			.stay = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0xFFFF, 0x0F00, 2 } },
+			.bgMask = 1,
+			/* the faces (the tables' left column too), the map's dots, the tables' right column, the
+			 * frame round your face (on any row), the item in the holder and your place (at 40,112; 26-40,80-94 as it
+			 * pops bigger) */
+			.objs = { { 0, 20, 32, 159, 416, 447, 0 }, { 168, 28, 239, 130, 990, 995, 0 },
+			          { 128, 20, 144, 159, 992, 1023, 0 }, { 0, 20, 32, 159, 448, 451, 0, 1u << 2 },
+			          { 0, 0, 16, 16, 448, 463, 0, 1u << 13 }, { 24, 76, 44, 116, 996, 1023, 0 } },
+			/* racing: the LAP and POWER labels (not the TIME and POINT tables) */
+			.layout = { { 0x0600792C, 0xFFFF, 0xD071, 2 }, { 0x060078CC, 0xFFFF, 0xD074, 2 } },
+			/* the course map: BG0's 8x10-tile block (cells 22-29 x 5-14), drawn
+			 * right of the faces and under the top row; its room from row 13, as
+			 * only the measured box's 2-pixel margin reaches LAP's rows (KKR-4) */
+			.map = { 176, 36, 239, 115 },
+			.mapFit = { 42, 13, 239, 159 },
+			/* the sky (BG1) and the scenery along the horizon (BG3), above row
+			 * 40 where the track (BG2) starts on every course */
+			.backdrop = 0xA,
+			.backdropRows = 40,
+			/* once the fly-over's camera has settled behind the player (its swing counter,
+			 * -27 up to 0), not on the grass; till then the second screen is black, and the
+			 * HUD fades in with the scenery */
+			.backdropWhen = { { 0x0201BF26, 0xFFFF, 0, 2 } },
+			.backdropHud = true,
+			.black = true,
+			/* the replay after the POINT table (no LAP label, the tables'
+			 * heading, tile 0x95, back to plain chequers): the logo, till the
+			 * next course's fly-over (display mode 0 between) */
+			.offAfter = { { 0x0600792C, 0xFFFF, 0xD000, 2 }, { 0x060012A0, 0xFFFFFFFF, 0x8888EEEE, 4 } },
+			/* on the game screen: the item box with POWER and the turn signs, the lap time and messages (before
+			 * the place, whose pop never reaches their pixels: KKR-3), the speedometer and your place
+			 * bottom left; coins (the coin from row 132), LAP and time along the second screen's top */
+			.moves = { { 0, 0, 134, 35, 0, 0, 0, 0, true },
+			           { 72, 36, 165, 95, 0, 0, 0, 0, true },
+			           { 176, 116, 239, 159, 0, 0, 'B', 155, true },
+			           { 36, 132, 95, 159, 'L', 4, 'T', 0 },
+			           { 176, 18, 235, 35, 'C', 108, 'T', 0 },
+			           { 38, 78, 104, 131, 'L', 8, 'B', 155, true } },
+		},
+	},
+	{
 		/* F-Zero Climax (docs/games/f-zero-climax.md): GP Legend's engine, its
 		 * own tiles. HUD sprites, priority 0: RANK 666-668 and LAST 655-657
 		 * (palette 15, digits 970-980), POWER 339-357 (12, 13), the time
@@ -15951,6 +16055,55 @@ static const MapProfile profiles[] = {
 			           { 150, 0, 239, 11, 'C', 120, 'T', 2 },
 			           { 0, 13, 100, 30, 'L', 2, 'T', 2 },
 			           { 150, 12, 239, 56, 0, 0, 'T', 2 } },
+		},
+	},
+	{
+		/* Banjo-Pilot (docs/games/banjo-pilot.md). The HUD is plain sprites of priority 0, as the world's are, with tiles
+		 * and palettes handed out afresh each frame, so its pieces are told by shape and place. Boss duels are mode 2: not
+		 * split (BP-9). */
+		.codes = { "BAJE", "BAJP" },
+		.title = "Banjo-Pilot",
+		.logoOnly = true,
+		.logo = { .wait = 1580, .layers = 0x10 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* the race's state (0x0201749C, both releases): 5 GET READY, 6 GO!,
+			 * 7 racing and paused, 8 FINISH!; 9 after it, the place alone */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0201749C, 0xFF, 5, 1, true, 8, true } },
+			/* once the map has slid into its corner; while it slides in at GET READY it's
+			 * hidden from the game screen, so it shows only on the second (BP-8) */
+			.onWith = { 172, 92, 172, 92, 0, 1023, 0, 0, 0, 1u << 3 },
+			.onLost = 30,
+			.hideBefore = { { 0x04000000, 0x0007, 1, 2 }, { 0x0201749C, 0xFF, 5, 1 } },
+			/* FINISH!: LAP and the map slide off, the last picture stays (BP-8) */
+			.freeze = { { 0x0201749C, 0xFF, 8, 1 } },
+			.objs = { /* LAP, sliding in from the left at GO! (the lap number as far
+			           * as x 82: Spanish VUELTA) */
+			          { -64, 4, 100, 4, 0, 1023, 0, 0, 0, 1u << 1, .plain = true },
+			          /* Time Trial's time, the Jiggy Challenge's puzzle (BP-4) */
+			          { 136, 4, 239, 4, 0, 1023, 0, 0, 0, 1u << 1 | 1u << 8, .plain = true },
+			          { 0, 68, 8, 108, 0, 1023, 0, 0, 0, 1u << 2 | 1u << 6, .plain = true },
+			          /* the map and the heads: plain sprites (the rotated effects aren't) in tiles 44-255,
+			           * above the dust and stars' fixed tiles, below the world's plain pieces; the
+			           * heads' tiles move with the effects drawn before them (BP-10) */
+			          { 172, 92, 239, 92, 0, 1023, 0, 0, 0, 1u << 3, .plain = true },
+			          { 164, 84, 239, 159, 44, 255, 0, 0, 0, 1u << 0, .plain = true } },
+			/* the map twice as big, centred below LAP (BP-4) */
+			.map = { 164, 84, 239, 159 },
+			.mapAt = { 2, 120, 156 },
+			/* the scenery (BG0, BG1, BG2's upper rows) down to row 61 (the track
+			 * from 64); the sky is the backdrop colour, written on every line */
+			.backdrop = 0x7,
+			.backdropRows = 62,
+			/* taken with the plane level (the pitch halfword near its start value, the horizon at row 60-66):
+			 * climbing or diving the track's sand would be in the band */
+			.backdropWhen = { { 0x020024C0, 0xFFFF, 740, 2, true, 1000, true } },
+			/* each race's own scenery fades in over black: not the last race's for the first frames (BP-4) */
+			.backdropFresh = true,
+			.backdropHud = true,
+			.backdropHudMax = 6,
+			.black = true,
+			.backdropSky = true,
 		},
 	},
 	{
@@ -16041,6 +16194,47 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Cartoon Network Speedway (docs/games/cartoon-network-speedway.md), Mario Kart's second screen. A race is mode 1
+		 * (DISPCNT 0x1741), the HUD on BG0 (BG0CNT 0x0700), switching to mode 0 above the road (row 57); menus and RESULTS:
+		 * mode 0. The map's dots are the only priority-0 sprites (8x8; tiles and palette change per course). */
+		.codes = { "ANRE" },
+		.title = "Cartoon Network Speedway",
+		.logoOnly = true,
+		/* the main menu's logo, its sprites alone in rows 0-49 (the icons start
+		 * at row 56): START at the title, then twice its size (CNS-1) */
+		.logo = { .wait = 700, .pressStart = true, .wait2 = 120, .layers = 0x10, .maxY = 50, .maxX = 100, .zoom = 2, .rev = 1 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* racing, from the first frame of the race's fade-in: the game
+			 * draws the HUD then, so it mustn't show on the game screen (CNS-2) */
+			.on = { { 0x04000000, 0xFFFF, 0x1741, 2 }, { 0x04000008, 0xFFFF, 0x0700, 2 } },
+			.bgMask = 1,
+			.objs = { { 180, 108, 239, 159, 0, 1023, 0, 0, 0, 1u << 0 } },
+			/* the course map (185-230 x 116-156 on the twelve courses),
+			 * measured as the race starts and twice as big right of the
+			 * portrait (CNS-4) */
+			.map = { 181, 108, 239, 159 },
+			/* the sky and scenery (BG3, BG1, Playground's clouds on BG2)
+			 * above the ground's flat band at rows 54-56 and the road from
+			 * 57: 54 rows, about 3x */
+			.backdrop = 0xE,
+			.backdropRows = 54,
+			/* taken once the fade-in is done, not dark (CNS-4); the HUD fades in with it,
+			 * the second screen black till then (CNS-2) */
+			.backdropWhen = { { 0x04000054, 0x1F, 0, 2 } },
+			.backdropHud = true,
+			.black = true,
+			/* onto the game screen, 8 pixels in as the game draws its HUD: the item box, the place (or OFF ROAD) and the
+			 * portrait with the sidekick's box over its corner, 72 rows down whatever is lit so it never moves; the middle
+			 * (pause menu, "You have placed", an attack's smoke, FAILED TO QUALIFY) back where it is (CNS-3, CNS-6) */
+			.moves = { { 198, 24, 234, 58, 'R', 231, 'T', 8, true }, { 6, 100, 44, 122, 'L', 8, 'T', 8, true },
+			           { 6, 16, 71, 87, 0, 0, 'F', 72, true }, { 72, 24, 179, 159, 0, 0, 0, 0, true } },
+			/* the registers hold every frame of a race (a whole one logged):
+			 * the logo is back as the game leaves it, not 20 frames on */
+			.goneAfter = 4,
+		},
+	},
+	{
 		/* Crash Nitro Kart (docs/games/crash-nitro-kart.md), Mario Kart's
 		 * second screen. Driving (races, Time Trial, the Adventure hub),
 		 * the end-of-race menus and the pause all use display mode 1 with
@@ -16109,6 +16303,60 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Digimon Racing (docs/games/digimon-racing.md): a race is mode 1 with the HUD alone on BG0, a frame
+		 * round the screen; the pause box and YOUR RESULTS are on BG0 too, with the same registers. Japan
+		 * (BDJJ) in variants[]: dr_jpn */
+		.codes = { "BDGE", "BDGP" },
+		.title = "Digimon Racing",
+		.logoOnly = true,
+		/* the language list (A: English), then the title from ~1170 frames:
+		 * DIGIMON Racing alone on BG0, the menu and its kart sprites (DR-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1100 } }, .layer = 0 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* 0x030061D0: 0 through the zoom into the course, 1 racing, 5-7 finishing, 8 the results; 0x030061D8:
+			 * 2 paused (0x030061D4 goes to 1 at the first pause and stays). Toy Town has no BG1; BG0 is off for
+			 * two frames as the results replace the HUD, so the last picture is held then (DR-2, DR-6, DR-7) */
+			.on = { { 0x04000000, 0xFCFF, 0x1C41, 2 }, { 0x04000008, 0xFFFF, 0x1704, 2 },
+			        { 0x030061D0, 0xFF, 1, 1, true, 8, true }, { 0x030061D8, 0xFF, 0, 1 } },
+			.keep = { { 0x04000000, 0xFCFF, 0x1C41, 2 }, { 0x030061D8, 0xFF, 2, 1 } },
+			/* the game redraws its HUD in the frame the pause closes, so that frame is the pause's last picture
+			 * instead; its sprites (the map's dots) come two frames later, the map keeps its dots till then; and the
+			 * scenery stays (DR-4, DR-7) */
+			.resumeHold = true,
+			.resumeWith = { 170, 90, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 0 },
+			.backdropKeep = true,
+			.freeze = { { 0x04000000, 0x0100, 0, 2 } },
+			.bgMask = 1,
+			/* priority 0: the map's dots (8x8, the results' arrows too), the items (16x16, the Digimon's own in palette
+			 * 14), the results' faces and their frame (32x32, below the countdown's lights, FINISH and the wrong-way sign);
+			 * a boss battle's dots in the place's badge (32x16, palette 3), back on the game screen with it (DR-3, DR-6) */
+			.objs = { { -16, 24, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 0 },
+			          { 8, 32, 40, 88, 0, 1023, 0, 1u << 9 | 1u << 14, 0, 1u << 1 },
+			          { -32, 36, 239, 159, 0, 1023, 0, 1u << 9, 0, 1u << 2 },
+			          { -16, 24, 239, 159, 0, 1023, 0, 0x7Eu },
+			          { -8, -8, 44, 32, 0, 1023, 0, 1u << 3, 0, 1u << 6 } },
+			/* racing: the frame's top bar (tile 1 at row 0, column 5); pause and results fill BG0 with tile 0xB7 */
+			.layout = { { 0x0600B80A, 0x03FF, 0x001, 2 } },
+			/* the course map without the frame (x 234 on, row 157 on), measured and twice as big, centred on the second
+			 * screen (every course's and arena's fits 2x: the largest is 57x61) (DR-4) */
+			.map = { 176, 96, 233, 156 },
+			.mapFit = { 0, 0, 239, 159 },
+			/* the sky, the horizon and the near palms, above row 56 where the
+			 * track starts on every course */
+			.backdrop = 0xE,
+			.backdropRows = 56,
+			/* LAP and the pipe it hangs on the frame by (one piece, x 202-234: the frame's edge starts at 235) go to the
+			 * second screen's top right, five down as the frame's bar is thick (DR-4); the rest of the frame goes back
+			 * where it is on the game screen (DR-3), in boxes round them and the map's (an earlier box owns its pixels) */
+			.moves = { { 202, 74, 234, 95, 'R', 239, 'T', 5 }, { 0, 0, 239, 95, 0, 0, 0, 0, true },
+			           { 0, 96, 175, 159, 0, 0, 0, 0, true }, { 234, 96, 239, 159, 0, 0, 0, 0, true },
+			           { 176, 157, 233, 159, 0, 0, 0, 0, true },
+			           { .x0 = 235, .y0 = 71, .x1 = 239, .y1 = 77, .how = 'L', .x = 235, .vhow = 'T', .y = 82, .toGame = true,
+			             .copy = true } },
+		},
+	},
+	{
 		/* V-Rally 3 (docs/games/v-rally-3.md), the racing games' second
 		 * screen. A stage is a bitmap (mode 4, DISPCNT 0x1444 / 0x1454 as
 		 * the game flips its frames) with the HUD, sky and scenery as
@@ -16160,6 +16408,65 @@ static const MapProfile profiles[] = {
 			 * LAP up into POS's place on the second screen (VR3-4) */
 			.moves = { { 0, 26, 80, 39, 'L', 7, 'T', 6, true },
 			           { 0, 42, 80, 55, 'L', 7, 'T', 30 } },
+		},
+	},
+	{
+		/* GT Advance Championship Racing (docs/games/gt-advance-championship-racing.md), on GT Advance 3's MTO race engine:
+		 * mode 1 split by line, BG1 the HUD's bottom bar at priority 0 from line 80 (BG1CNT 0x5E48), the rest priority-0
+		 * sprites in palettes 7-11. Japan's (AG7J): gt1_jpn. */
+		.codes = { "ACAE" },
+		.title = "GT Advance Championship Racing",
+		.logoOnly = true,
+		/* the title's lettering along its outline (GT1-1) */
+		.logo = { .wait = 840, .mask = &logoMaskGT1 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race, not Practice, which has only the rev counter (the
+			 * mode, 0x03001220: 3 Practice; GT1-2, GT1-9) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0400000A, 0xFFFF, 0x5E48, 2 },
+			        { 0x03001220, 0xFF, 0, 1, true, 2, true } },
+			.emptyIsOff = true,
+			/* (on black till the course's backdrop is taken, GT1-4) */
+			.black = true,
+			/* paused (0x03005D0C), a frame longer: the game clears it a
+			 * frame before its HUD is back (GT1-5) */
+			.freeze = { { 0x03005D0C, 0xFF, 1, 1 } },
+			.freezeTail = 1,
+			/* the bottom bar: BG1 where it's priority 0 (from line 80; on
+			 * some lines above it the game makes other layers priority 0) */
+			.bgMask = 2,
+			.bgPrioBelow = 1,
+			.objs = { /* the top bar (palette 8) and its figures (7) */
+			          { -8, -8, 239, 16, 660, 770, 0, (1u << 7) | (1u << 8) },
+			          /* the course map (palette 10) and its dots (11), also
+			           * as it slides in from the left */
+			          { -256, 8, 72, 88, 780, 860, 0, (1u << 10) | (1u << 11) },
+			          /* LAPTIME's figures */
+			          { -8, 130, 139, 160, 660, 710, 0, 1u << 7 },
+			          /* the rev counter's needle (9), the speed and gear (7),
+			           * back onto the game screen (GT1-3) */
+			          { 140, 100, 239, 160, 660, 780, 0, (1u << 7) | (1u << 9) } },
+			/* the map's 64x64 sprite, twice as big in the middle, centred between
+			 * TOTALTIME (to row 14) and LAPTIME (from row 143), sliding in whole
+			 * as the game's does (GT1-4) */
+			.map = { 0, 16, 63, 79 },
+			.mapAt = { .scale = 2, .cx = 120, .top = 15, .bottom = 142, .with = { 0, 16, 0, 16, 788, 788, 0, 1u << 10 },
+			           /* sliding in whole from the second screen's left edge as the
+			            * game slides it in, its dots under the HUD's panels */
+			           .slide = { -256, 8, 72, 88, 780, 860, 0, (1u << 10) | (1u << 11) }, .under = true },
+			/* the course behind it all: the sky (BG0) and the treeline (BG1) above row 64, where the road starts, once the
+			 * race has faded in and the camera has come round behind the car (0x03005628, 1 in a Championship's fly-round;
+			 * GT1-4) */
+			.backdrop = 0x3,
+			.backdropRows = 64,
+			.backdropWhen = { { 0x03005628, 0xFF, 0, 1 }, { 0x04000054, 0x1F, 0, 2 } },
+			/* the HUD black till then, fading in with it (GT1-4) */
+			.backdropHud = true,
+			/* POSITION (x 118-178) into the game screen's top-left corner,
+			 * where TOTALTIME was; the rev counter with the speed and gear
+			 * where they are (GT1-3) */
+			.moves = { { 117, 0, 179, 15, 'L', 0, 0, 0, true },
+			           { 140, 100, 239, 159, 0, 0, 0, 0, true } },
 		},
 	},
 	{
@@ -16217,6 +16524,60 @@ static const MapProfile profiles[] = {
 			 * and gear where they were (GT3-3) */
 			.moves = { { 119, 0, 183, 20, 'L', 0, 0, 0, true },
 			           { 150, 100, 239, 159, 0, 0, 0, 0, true } },
+		},
+	},
+	{
+		/* GT Advance 2: Rally Racing (docs/games/gt-advance-2-rally-racing.md), on the same MTO race engine as GT Advance
+		 * and GT Advance 3: mode 1 split by line, BG1 the bottom bar at priority 0 from line 80 (BG1CNT 0x5E48), the rest
+		 * priority-0 sprites in palettes 13-15. Europe's has the same RAM; Japan's (AR7J): gt2_jpn. */
+		.codes = { "AGWE", "AGWP" },
+		.title = "GT Advance 2: Rally Racing",
+		.logoOnly = true,
+		/* the title's lettering, sprites above PRESS START (GT2-1) */
+		.logo = { .wait = 1200, .layers = 0x10, .maxY = 85 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a stage, not Practice, which has only the rev bar (the mode,
+			 * 0x03001A42: 4 Practice; GT2-2, GT2-9) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x0400000A, 0xFFFF, 0x5E48, 2 },
+			        { 0x03001A42, 0xFF, 0, 1, true, 3, true } },
+			.emptyIsOff = true,
+			/* (on black till the stage's backdrop is taken, GT2-4) */
+			.black = true,
+			/* paused (0x03000950), a frame longer: the game clears it a
+			 * frame before its HUD is back (GT2-5) */
+			.freeze = { { 0x03000950, 0xFF, 1, 1 } },
+			.freezeTail = 1,
+			/* the bottom bar: BG1 where it's priority 0 (from line 80; on
+			 * some lines above it the game makes other layers priority 0) */
+			.bgMask = 2,
+			.bgPrioBelow = 1,
+			.objs = { /* the top row: Total-Time, Position */
+			          { -8, -8, 239, 16, 640, 995, 0, (1u << 14) | (1u << 15) },
+			          /* the stage gauge and your car's dot */
+			          { 0, 60, 24, 128, 635, 650, 0, 1u << 13 },
+			          /* Stage-Time's (Time Limit's) figures, the speed and
+			           * gear (back onto the game screen, GT2-3) */
+			          { 50, 120, 239, 160, 890, 995, 0, 1u << 15 } },
+			/* the gauge (x 8-15, y 67-118), twice as big down the middle,
+			 * between the clocks (GT2-4) */
+			.map = { 4, 64, 19, 123 },
+			.mapAt = { 2, 120, 130 },
+			/* the stage behind it all: the sky (BG0, from row 2: rows 0-1 are black) and the scenery (BG1) above row 66,
+			 * where the verge and the road start, from the stage's phase 7 (0x030069EC: faded in, the World Rally's country
+			 * banner gone, the camera behind the car; GT2-4) */
+			.backdrop = 0x3,
+			.backdropRows = 66,
+			.backdropTop = 2,
+			.backdropWhen = { { 0x030069EC, 0xFF, 7, 1, true, 0xFF, true } },
+			/* the HUD black till then, fading in with it (GT2-4) */
+			.backdropHud = true,
+			/* Position (x 152-236) into the game screen's top-left corner, the rev bar with the speed and gear where they
+			 * are (GT2-3); Total-Time and Stage-Time centred above and below the gauge (GT2-4) */
+			.moves = { { 148, 0, 239, 16, 'L', 0, 0, 0, true },
+			           { 148, 120, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 0, 140, 16, 'C', 120, 0, 0 },
+			           { 0, 136, 140, 159, 'C', 120, 0, 0 } },
 		},
 	},
 	{
@@ -19107,6 +19468,12 @@ static void fzm_chn(MapProfile* p) {
 	p->logo.steps[0].frames = 1100;
 }
 
+/* Konami Wai Wai Racing Advance, Krazy Racers' Japanese release: its race
+ * data 4 bytes lower (the fly-over's swing counter, KKR-4) */
+static void kkr_jpn(MapProfile* p) {
+	p->hud.backdropWhen[0].addr = 0x0201BF22;
+}
+
 /* Crash Nitro Kart in Japan: the player's block 0x30 higher (its pause byte
  * 0x030045D1), the BG0 cells and registers the same; its own title, shown
  * from frame ~1050 to ~1170 before its menu comes up by itself */
@@ -19117,11 +19484,26 @@ static void cnk_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskCNKJ;
 }
 
+/* Digimon Racing in Japan: no language list, its own title (デジモンレーシング
+ * on a chequered flag, BG0 alone) up by frame ~900; the races the same (DR-1) */
+static void dr_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* V-Rally 3 in Japan: no language screen, so the main menu (the logo's
  * place, VR3-1) is up three presses sooner; the HUD the same */
 static void vr3_jpn(MapProfile* p) {
 	p->logo.steps[13].frames = 0;
 	p->logo.mask = &logoMaskVR3J;
+}
+
+static void gt1_jpn(MapProfile* p) {
+	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J };
+	/* (its RAM from 0x03005000 0x130 lower, round 0x03001200 0x50) */
+	p->hud.on[2].addr = 0x030011D0;
+	p->hud.freeze[0].addr = 0x03005BDC;
+	p->hud.backdropWhen[0].addr = 0x030054F8;
 }
 
 /* Advance GT2, GT Advance 3's Japanese release: its own title, Advance GT2,
@@ -19131,10 +19513,26 @@ static void gt3_jpn(MapProfile* p) {
 	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J };
 }
 
+/* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
+static void gt2_jpn(MapProfile* p) {
+	p->hud.on[2].addr = 0x030019E2;
+	p->hud.backdropWhen[0].addr = 0x0300626C;
+}
+
 /* Ninja Cop (Europe): its title's NINJA COP to its white outline, without
  * the black and purple rim round it or the blue screen (NFO-1) */
 static void nfo_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskNFOP;
+}
+
+/* Nicktoons Racing in Europe: its language menu first (English), up by ~360; its fly-over timer, race flag and race state
+ * byte elsewhere */
+static void ntr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1200 }, { K_START, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->hud.alt.onOr[0][1].addr = 0x03005310;
+	p->hud.alt.on[2].addr = p->hud.memLayers.when[1].addr = 0x03004888;
+	p->hud.backdropWhen[0].addr = 0x03004BE0;
 }
 
 /* Spider-Man: Mysterio's Menace in Japan: the screen's handler 0x34 lower
@@ -19560,17 +19958,22 @@ static const Variant variants[] = {
 	{ "BFZP", "BFZE", 0, lang_menu },
 	{ "AFZC", "AFZE", 0, fzm_chn },
 	{ "BCNJ", "BCNE", 0, cnk_jpn },
+	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
+	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },
 	{ "A2CJ", "A2CE", -0x30, NULL },
 	{ "ACHP", "ACHE", 0, NULL },
+	{ "AR7J", "AGWE", 0, gt2_jpn },
 	{ "ACHJ", "ACHE", -0x30, NULL },
 	{ "AAMP", "AAME", 0, NULL },
 	{ "AAMJ", "AAME", 0, NULL },
+	{ "BDJJ", "BDGE", 0, dr_jpn },
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },
 	{ "AMTP", "AMTE", 0, lang_menu },
+	{ "ANQP", "ANQE", 0, ntr_eur },
 	{ "AMTJ", "AMTE", 0x34, mf_jpn },
 	{ "AZLP", "AZLE", 0, zelda_eur },
 	{ "AZLJ", "AZLE", 0, zelda_jpn },
