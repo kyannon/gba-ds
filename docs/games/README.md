@@ -103,6 +103,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Cartoon Network Speedway](cartoon-network-speedway.md) | CNS | `ANRE` |
 | [Digimon Racing](digimon-racing.md) | DR | `BDGE` + 2 |
 | [Nicktoons Racing](nicktoons-racing.md) | NTR | `ANQE` + 1 |
+| [WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan)](warioware-inc.md) | WWI | `AZWE` + 2 |
 
 ## General rules
 
