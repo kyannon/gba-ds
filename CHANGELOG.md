@@ -18,6 +18,9 @@
 - **Kurukuru Kururin's second-screen HUD fades with the picture** as a level opens, and stays while the picture is held at a level's end.
 - On real hardware these have only been tried by their contributor so far, on a New 2DS XL (all 81 games). Thanks to cmyksoda (pull request #131).
 
+### Fixes
+- Mario Power Tennis: after loading a state, rewinding or restarting, the band under the court no longer shows the score from before; it stays black until the game next shows a score.
+
 ### Known issues
 - Konami Krazy Racers: a state loaded during the TIME and POINT tables shows them on the game screen, with the logo below.
 - Digimon Racing: on Underwater, the scenery behind the HUD comes out dark and speckled (the game pales its sky line by line, and the picture doesn't follow that).

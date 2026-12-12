@@ -1025,6 +1025,130 @@
    ]
   },
   {
+   "id": "mpt-us-band-after-load",
+   "rom": "BTME",
+   "state": "mario-power-tennis/us-game-end.ss",
+   "desc": "a state loaded without leaving the game: the game-end case's 0 - 1 kept in the band; the 30 - 30 point (us-device-wrap) loaded at 140: the logo for a moment (after10), then the court with the band black, the 0 - 1 from before the load not kept (after60; found on the device in code cleanup round 27)",
+   "rules": [
+    "MPT-4"
+   ],
+   "input": [
+    [
+     3,
+     "A+UP"
+    ],
+    [
+     9,
+     "B"
+    ],
+    [
+     15,
+     "-"
+    ],
+    [
+     21,
+     "B"
+    ],
+    [
+     27,
+     "A"
+    ],
+    [
+     33,
+     "B"
+    ],
+    [
+     39,
+     "RIGHT"
+    ],
+    [
+     45,
+     "LEFT"
+    ],
+    [
+     51,
+     "-"
+    ],
+    [
+     57,
+     "LEFT"
+    ],
+    [
+     63,
+     "-"
+    ],
+    [
+     69,
+     "LEFT"
+    ],
+    [
+     75,
+     "RIGHT"
+    ],
+    [
+     81,
+     "A"
+    ],
+    [
+     87,
+     "-"
+    ],
+    [
+     93,
+     "A+UP"
+    ],
+    [
+     99,
+     "LEFT"
+    ],
+    [
+     105,
+     "LEFT"
+    ],
+    [
+     111,
+     "A"
+    ],
+    [
+     117,
+     "RIGHT"
+    ],
+    [
+     123,
+     "A"
+    ],
+    [
+     129,
+     "B"
+    ],
+    [
+     140,
+     "LOAD:mario-power-tennis/us-device-wrap.ss"
+    ]
+   ],
+   "shots": {
+    "kept": 130,
+    "after10": 150,
+    "after60": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      40,
+      640,
+      980,
+      750
+     ],
+     "color": "000000",
+     "rule": "MPT-4",
+     "what": "the band still black 60 frames after the load",
+     "shot": "after60"
+    }
+   ]
+  },
+  {
    "id": "mpt-eu-serve",
    "rom": "BTMP",
    "state": "mario-power-tennis/eu-serve.ss",
