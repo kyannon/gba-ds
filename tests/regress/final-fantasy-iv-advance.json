@@ -184,7 +184,8 @@
    "state": "final-fantasy-iv-advance/us-field.ss",
    "desc": "USA: on the world map near the start, two characters (the hacked save, Rosa's spells listed by number): the world map from Sight, as in Japan",
    "rules": [
-    "FF4-8"
+    "FF4-8",
+    "FF4-7"
    ],
    "shots": {
     "start": 150
@@ -514,7 +515,8 @@
    "desc": "USA: START's menu open on the world map: the world map, as walking about",
    "rules": [
     "FF4-6",
-    "FF4-8"
+    "FF4-8",
+    "FF4-7"
    ],
    "shots": {
     "start": 300
@@ -606,7 +608,8 @@
    "state": "final-fantasy-iv-advance/us-field.ss",
    "desc": "USA: the map and the party taken on the world map, then a battle starts: the party screen stays",
    "rules": [
-    "FF4-4"
+    "FF4-4",
+    "FF4-7"
    ],
    "input": [
     [
@@ -724,7 +727,8 @@
    "state": "final-fantasy-iv-advance/eu-late-menu.ss",
    "desc": "Europe: START's menu open in the game: the party screen",
    "rules": [
-    "FF4-6"
+    "FF4-6",
+    "FF4-7"
    ],
    "shots": {
     "start": 300

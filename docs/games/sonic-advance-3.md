@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list sonic-advance-3`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The model is Sonic Advance 2: the game's own act card kept on the second screen, the HUD moved over it. Sonic Advance 3's card is plainer (a white band with the zone's name across a black screen) and the game draws its HUD over the card, so the HUD goes to the same places on the second screen as on the card: the second screen reads as the game's card come alive. The card it keeps is the band as it settles at the bottom, with the team and the act, on black.
 

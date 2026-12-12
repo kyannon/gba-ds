@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list harvest-moon-friends-of-mineral-town`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 Why the town map: the game has three screens of its own that a second screen could hold, the town map (L+START), the farm map (L+SELECT) and the status pages (SELECT: the farm's money and animals, the Harvest Sprites, the earnings, the tools' levels). The town map is the one that follows the player everywhere: where they are, where the dog is, what the place they're in has, with the time, date and weather beside it. It's the game's map, the thing GBA DS puts on its second screen first. The farm map (only part of the farm at a time, and only on the farm) and the status pages (they change once a day, when the produce is sold) were left for later.
 

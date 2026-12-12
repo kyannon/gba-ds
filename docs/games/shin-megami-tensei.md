@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list shin-megami-tensei`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-13).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The game came out only in Japan (the 2003 port of the Super Famicom game). Most players play it in English with Gymzatan's translation, which brings the iOS version's English text to the Japanese ROM (a 16 MB ROM, or a patch for the Japanese one, GEN-9), with or without a font hack that changes how the text is drawn. The rules hold for all of them (SMT-7).
 

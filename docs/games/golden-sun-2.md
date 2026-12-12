@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list golden-sun-2`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6). The rules are [Golden Sun](golden-sun.md)'s, the game's menus being the same; what The Lost Age adds is a party of up to eight (four fighting, the others "in the back"), so the Status screens turn through more members.
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward). The rules are [Golden Sun](golden-sun.md)'s, the game's menus being the same; what The Lost Age adds is a party of up to eight (four fighting, the others "in the back"), so the Status screens turn through more members.
 
 ## Rules
 

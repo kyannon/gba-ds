@@ -30,7 +30,8 @@
    "desc": "Ignition table at the plunger (lower view): copy on top screen with LED DMD bar, game on bottom",
    "rules": [
     "PCD-2",
-    "PCD-3"
+    "PCD-3",
+    "PCD-7"
    ],
    "shots": {
     "lower": 45
@@ -57,7 +58,8 @@
    "desc": "Ignition table in the upper view (camY = -16): game on top screen, copy on bottom",
    "rules": [
     "PCD-2",
-    "PCD-3"
+    "PCD-3",
+    "PCD-7"
    ],
    "shots": {
     "upper": 45

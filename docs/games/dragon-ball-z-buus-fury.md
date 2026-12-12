@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list dragon-ball-z-buus-fury`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7). The model is [The Legacy of Goku II](dragon-ball-z-legacy-of-goku-2.md), whose engine this game shares: its Scouter's map of the area you're in (SELECT here, R there) is what a two-screen GBA would have shown, so it's the second screen, and flying's small world map moves over as it does there. Unlike The Legacy of Goku II, the Scouter works from the start of the game, so there's no Status page before it.
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward). The model is [The Legacy of Goku II](dragon-ball-z-legacy-of-goku-2.md), whose engine this game shares: its Scouter's map of the area you're in (SELECT here, R there) is what a two-screen GBA would have shown, so it's the second screen, and flying's small world map moves over as it does there. Unlike The Legacy of Goku II, the Scouter works from the start of the game, so there's no Status page before it.
 
 ## Rules
 

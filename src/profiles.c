@@ -1027,9 +1027,9 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
  * Status) showing: while a unit moves or acts, on the enemy's turn and in
  * scenes the last ones stay. (The earlier versions: the game's menus and
  * dialogue moved to the second screen with a ROM patch tagging its UI
- * sprites, on the branch archive/ffta-hud; the Status, Mission, Laws and
- * turn order in the corners of a bigger picture, until v1.3.2's later test
- * builds, in git history.) */
+ * sprites, until v1.3.1; the Status, Mission, Laws and turn order in the
+ * corners of a bigger picture, until v1.3.2's later test builds: both in
+ * git history.) */
 #define FT_MAP_CNT 0x4C03    /* BG0CNT on the battle map */
 #define FT_STATUS_CNT 0x8E0B /* BG0CNT on a unit's Status screen */
 #define FT_CURSOR 0x0200F6A4 /* the map cursor's x, y (Japan: 0x30 lower) */

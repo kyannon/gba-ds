@@ -80,10 +80,7 @@ it lives here:
   release time, fast-forwarded to the release commit. The owner creates
   GitHub releases and tags by hand (sessions get HTTP 403 on releases and
   can't push tags).
-  Other branches are kept only as `archive/<name>` (work worth keeping that
-  isn't in `dev`: `archive/ffta-hud`, the first FFTA second screen;
-  `archive/pokedaisy-poc`, the PokeDaisy companion proof of concept); a
-  finished topic branch is deleted once merged. Sessions can create branches
+  A finished topic branch is deleted once merged. Sessions can create branches
   but get HTTP 403 deleting them: the owner deletes them on GitHub (the
   "Block force pushes" ruleset blocks deletion and updates on every branch
   for everyone but the owner and the Claude app).
@@ -170,8 +167,8 @@ it lives here:
   ref=BRANCH`); link the run.
 - **Widescreen and other aspect-ratio patches: send the IPS, not a test
   build** (the owner's rule, Nov 27, 2026). When the work is a game's patch
-  under `widescreen/` (with its build source in `tools/widepatches/`, rule,
-  case and fixtures) and changes nothing the app is built from (`src/`, the
+  under `widescreen/` (docs/WIDESCREEN.md, "Adding a game's patches":
+  with its rule, case and fixtures) and changes nothing the app is built from (`src/`, the
   Makefile, `scripts/`, `dist/`, `web/`: check with `git diff --stat
   <last release> -- src Makefile scripts dist web`), the released app (v1.6.5
   on) already applies it, so a test build adds nothing: send the `.ips` file
@@ -307,7 +304,7 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
   branch, run `tools/regress.py <slug>`, then merge the branch into `dev` in
   one step. In that same merge, the changelog line goes under the open
   version, the game into `wiki/Supported-games.md` (table and section) and
-  the README's count, and the "For the merge" heading comes out of the rules
+  `docs/games/README.md`'s table (title, prefix, releases), and the README's count, and the "For the merge" heading comes out of the rules
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
   against the merge's first parent), never the full suite (that runs once,
@@ -635,9 +632,9 @@ release zip, which replaces the main install.
   GitHub run keeps). By
   default regress.py also runs the app unpaced (`GBADS_NOPACE=1`) and
   drawing only screenshot and touch frames (`GBADS_DRAW_SHOTS_ONLY=1`),
-  the CPU count + 1 cases at a time: the full suite takes about 27 minutes
-  on a session's 2 cores (1421 cases, Nov 16, 2026; it grows with the
-  cases; more drawing every frame). `--paced` runs as
+  the CPU count + 1 cases at a time: the full suite took about 27 minutes
+  on a session's 2 cores (1421 cases, Nov 16, 2026; there are 3354 on Dec 11,
+  2026, so expect longer; more drawing every frame). `--paced` runs as
   players do. The container's disk can fill up: clear `build/regress` and
   old `dist/` zips. A check that a screen shows nothing there (GEN-1): on
   a live second screen (a HUD over the logo, a card, a podium) it looks
@@ -707,9 +704,7 @@ release zip, which replaces the main install.
   loaded / not loaded (KIND)`; bug reports' info.txt has a "Save states:"
   line (shared or not, the folder).
 - `profiles.c/.h` everything game-specific (MapProfile; Advance Wars 1 and
-  2 share their code, addresses in `awRegions`; Final Fantasy Tactics
-  Advance's first second screen, with its UI-sprite tagging ROM patch, is
-  kept on the branch `archive/ffta-hud`): how to open the
+  2 share their code, addresses in `awRegions`): how to open the
   map, screen and memory probes, crops, captureHide/underHide sprite rules,
   logo extraction, regional variants (`variants[]` + patch functions), and
   for logo-only games (Tony Hawk's Pro Skater 2) the `snap` screen copy and

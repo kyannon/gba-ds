@@ -8,7 +8,7 @@ When there's a problem, the log reports it every 5 seconds: audio underruns, slo
 
 **More detail:** on ROCKNIX, add a line `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh` (after the `#!` line). The log then also records every button, key and touch (with raw joystick button numbers), map captures, control-scheme switches and HUD changes. Remove the line afterwards; the log grows quickly.
 
-When reporting a bug, attach `gba-ds.log` from a run where it happened, and say which game and region. If it happened in a game, a bug report from the quick bar helps most: swipe up from the bottom of the touchscreen right after it happens and press the bug button (or pause and choose Extras > Submit a Bug Report), then attach the `.zip` from `bug-reports` too (see [Playing](Playing#the-quick-bar-and-bug-reports)).
+When reporting a bug, attach `gba-ds.log` from a run where it happened, and say which game and region. If it happened in a game, a bug report from the quick bar helps most: swipe up from the bottom of the touchscreen right after it happens and press the bug button (or pause and choose Submit a Bug Report on the Game tab), then attach the `.zip` from `bug-reports` too (see [Playing](Playing#the-quick-bar-and-bug-reports)).
 
 ## GBA DS closes straight away, with no log
 
@@ -26,24 +26,24 @@ If there's a `gba-ds-error.log` next to `GBA DS.sh` instead, the `gba-ds` folder
 
 **Taps land in the wrong place.** Try `touch_map = screen` in `gba-ds.cfg`. If the menu is on the wrong screen, set `touch_screen` to `first` or `second` (see [Settings](Settings#screens)).
 
-**Buttons do the wrong thing.** Use **Map Buttons** in the game list's Settings (see [Playing](Playing#mapping-the-buttons)).
+**Buttons do the wrong thing.** Use **Map Buttons** in the game list's Settings > Controls (see [Playing](Playing#mapping-the-buttons)).
 
 **HOME doesn't open the menu.** Map it with **Map Buttons**, or turn on the debug log (above), press HOME, and look for "raw joystick ... button N" in the log; put that number in `home_button`. Tapping the touchscreen always opens the menu, and `menu_combo = select+start` adds SELECT + START.
 
 ## Sound crackles
 
-- Raise `audio_latency` (default 64 ms) to 96 or 128. GBA DS also does this itself, one step at a time, when the sound keeps breaking up (it says so on screen and in the log; `audio_auto = 0` turns that off). A low battery can slow a device down enough to need it (seen on BananaOS).
-- Set `map_interval = 180` in `gba-ds.cfg` (a map refresh every 3 seconds). Each map refresh runs a second copy of the game for a moment; on a slower device very short intervals crackle.
+- Raise **Sound delay** (Settings > Speed and sound; `audio_latency`, default 64 ms) to 96 or 128. GBA DS also does this itself, one step at a time, when the sound keeps breaking up (it says so on screen and in the log; `audio_auto = 0` turns that off). A low battery can slow a device down enough to need it (seen on BananaOS).
+- Set **Map refresh** to every 3 s (Settings > Second screen, or `map_interval = 180` in `gba-ds.cfg`). Each map refresh runs a second copy of the game for a moment; on a slower device very short intervals crackle.
 - On the first run, the game list's thumbnails are still being made ("Loading thumbnail..."); starting a game waits only for its own, and the rest carry on when you're back in the game list.
-- **Frame Buffer** (pause menu → Display) smooths out occasional slow frames, at the cost of one frame of input delay.
+- **Frame buffer** (pause menu → Speed) smooths out occasional slow frames, at the cost of one frame of input delay.
 
 The log's every-5-seconds report says whether the sound ran out (underruns) and why.
 
 ## Small stutters
 
-**A tiny hitch about every 3-4 seconds, like clockwork:** the GBA runs at 59.73 frames a second and the screen at 60 Hz, so now and then a frame has to be shown twice. Turn on **Match Display Rate** (pause menu → Display). The log's `frame pacing:` line, near the start of each game, shows both rates.
+**A tiny hitch about every 3-4 seconds, like clockwork:** the GBA runs at 59.73 frames a second and the screen at 60 Hz, so now and then a frame has to be shown twice. Turn on **Match display rate** (pause menu → Speed). The log's `frame pacing:` line, near the start of each game, shows both rates.
 
-**Hitches at irregular moments:** the log lists frames that took too long ("slow frames"), each with what took the time (emulating, drawing which screen, the map capture). With the debug log on (see above) it lists every one; send that log with a note of the game and roughly when the stutters happened. **Frame Buffer** (pause menu → Display) smooths out occasional slow frames at the cost of a frame of input delay.
+**Hitches at irregular moments:** the log lists frames that took too long ("slow frames"), each with what took the time (emulating, drawing which screen, the map capture). With the debug log on (see above) it lists every one; send that log with a note of the game and roughly when the stutters happened. **Frame buffer** (pause menu → Speed) smooths out occasional slow frames at the cost of a frame of input delay.
 
 ## The map
 
@@ -51,7 +51,7 @@ The log's every-5-seconds report says whether the sound ran out (underruns) and 
 
 **The map is from an older moment.** Lower `map_interval` in `gba-ds.cfg` (frames between refreshes; 60 by default), or wait for the next room change, which refreshes it straight away.
 
-**A game isn't in the list.** Only supported games are listed by default; check the game's code against [[Supported games]], or set `show_all = 1`. Hacks and translations with a changed header code aren't recognised: keep the unchanged ROM instead, put the patch in its folder in `gba-ds/patches` (see [Playing](Playing#patches)) and switch it on in Extras > Patches.
+**A game isn't in the list.** Only supported games are listed by default; check the game's code against [[Supported games]], or set `show_all = 1`. Hacks and translations with a changed header code aren't recognised: keep the unchanged ROM instead, put the patch in its folder in `gba-ds/patches` (see [Playing](Playing#patches)) and switch it on in the pause menu's Patches.
 
 ## Logos and thumbnails
 
@@ -82,5 +82,5 @@ The log's every-5-seconds report says whether the sound ran out (underruns) and 
 ## RetroAchievements
 
 - **Not signing in:** check the username and password (ROCKNIX: EmulationStation's RetroAchievements settings, or `ra_username` / `ra_password`). Delete `states/ra/login.cfg` to forget the stored token and sign in again.
-- **No achievements for a game:** RetroAchievements recognises a game by its ROM's checksum; hacks, translations and bad dumps aren't recognised. The second screen says so as the game starts. With a patch on (Extras > Patches), RetroAchievements are off for that game.
-- **Unlocked offline:** unlocks are sent when the connection comes back, while GBA DS is running.
+- **No achievements for a game:** RetroAchievements recognises a game by its ROM's checksum; hacks, translations and bad dumps aren't recognised. The second screen says so as the game starts. With a patch on (the pause menu's Patches), RetroAchievements are off for that game.
+- **Unlocked offline:** unlocks are sent when the connection comes back; if GBA DS was closed first, they wait in `states/ra/pending.txt` and go out at the next sign-in.

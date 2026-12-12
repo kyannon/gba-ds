@@ -179,7 +179,8 @@
    "state": "boktai-the-sun-is-in-your-hand/us-forest.ss",
    "desc": "the quick bar's Sun row: Dark empties the game's sun gauge, Full fills it",
    "rules": [
-    "BT-9"
+    "BT-9",
+    "BT-7"
    ],
    "input": [
     [

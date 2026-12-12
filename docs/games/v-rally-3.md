@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list v-rally-3`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The second screen follows the other racing games' ([F-Zero: Maximum Velocity](f-zero-maximum-velocity.md), [Crash Nitro Kart](crash-nitro-kart.md), [Mario Kart: Super Circuit](mario-kart-super-circuit.md)): the stage's HUD moves there, the course map twice as big, and what you watch while you drive (the rev counter with your gear and speed, your place, the pace notes) stays on the game screen.
 
