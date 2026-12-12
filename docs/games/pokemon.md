@@ -54,7 +54,6 @@ Checked with the owner's collection (Nov 19, 2026); `tools/pokemon/saves.py` doe
 ## Not covered yet
 
 - `AXVF` (Version Rubis): only its Rev 1 dump is a fixture (`AXVF+rev1`), so `tools/regress.py --uncovered` lists the release as having no case.
-- PK-5 (game screen untouched) isn't cited by a case: the cases' pictures show the game screen, but none says it checks it.
 - A battle's party screen (START isn't available in a fight, so the logo stays; the game's party screen in a fight could be taken another way).
 - Real saves for the Japanese Rev 1 releases, the Pokémon Box and debug dumps, the Switch Online dumps and a Korean release (no ROM). Every other release has a mid-game state from a real save (see below); the romhacks have states from real play or a real save (Radical Red, Super MarioMon, Rogue EX, Unbound, Glazed, Theta, Fuligin, Saiph, Flora Sky) except Gaia and Light Platinum, which have a ROM in the fixtures and no state yet.
 - Super MarioMon's map (it hasn't shown one), and the rest of both hacks (what a player meets later on). A map for Unbound, Glazed, Theta, Fuligin and Flora Sky (their states are before the Town Map), and any state for Gaia and Light Platinum.

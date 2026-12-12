@@ -43,7 +43,6 @@ Asked what the game would have put on a second GBA screen: the one screen a play
 
 ## Not covered yet
 
-- FF6-8 (game screen untouched) isn't cited by a case: the cases' pictures show the game screen, but none says it checks it.
 - **The minimap in the Europe and Japan releases**: the cases reach the world map only in the USA release (the owner's save); the Europe and Japan saves are in dungeons. The sprites and addresses are expected to be the same (the profile is shared); if the minimap doesn't come up there, the second screen shows the party screen and the corner minimap stays on the game screen.
 - **The World of Ruin and the airship**: the cases play the World of Balance on foot (the owner's save; the Ruin and the airship's minimaps are expected to be the same sprites). Chocobos, the Falcon and the other vehicles: the same.
 - **Characters in other parties**: where the story splits the party (the Narshe defence, the floating continent, the final dungeon), the party screen shows whichever party the menu shows; the game-over rule only looks at the characters in the battle.

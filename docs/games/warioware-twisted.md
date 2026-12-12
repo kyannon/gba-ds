@@ -59,7 +59,6 @@ The title and the main menu were reached in the harness from power-on: A pressed
 
 ## Not covered yet
 
-- WWT-10 (the exceptions) is a statement, not a behaviour of its own: its parts are WWT-5 and WWT-6's, which have cases.
 - Europe (`RZWP`): no dump to test; it is not in the profile.
 - The gyro of the RG DS Plus (and of any other device) has not been read yet: the first device test says whether Gyro mode finds a sensor, and which way is left.
 - The US title screen has no state (the harness reaches it only past the health and safety screen's timing); the logo case covers it.

@@ -39,7 +39,6 @@ The game has no map the second screen could show; making one would be drawing so
 
 ## Not covered yet
 
-- FF4-7 (game screen untouched) isn't cited by a case: the cases' pictures show the game screen, but none says it checks it.
 - **Game over (known issue)**: the owner asked for the logo from the moment the party falls, as in Dawn of Souls (FF-13). It can't be told reliably: the game keeps its battle memory in a heap, so the party's HP is at a different address in each battle (seen at 0x020240B0 in one Europe battle and near 0x02024A2C in a USA one), and nothing else found tells a wipe. So the party stays through "The party was defeated." and the fade (a few seconds), then the title shows the logo (FF4-2). Case `ff4-eu-gameover`.
 - **The map's cost**: the hidden copy gives Rosa level 99, 800 MP and a white magic list that starts with Sight in the place the keys press (the lists are 24 bytes each from the party table + 0x3DE, in every release; the hacked two-character save, `ff4-us-field`, lists the spells by number and had Sight near the end, so the party screen showed there until the lists were set). Checked on the world map in USA and Japan; the Europe and Japan Rev 1 addresses by their menus. The map is taken from the overworld only (the cave case `ff4-us-cave` keeps the party screen), each time the second screen is refreshed, so it costs the hidden copy about 500 frames per capture.
 - **Bosses, the airship and other vehicles, the Lunar Subterrane's rooms**: the same START menu works there; only some are in the cases.

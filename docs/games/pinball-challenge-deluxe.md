@@ -37,7 +37,7 @@ PCD-2 (the table over both screens, from copies of the game) is the same excepti
 
 ## Not covered yet
 
-- PCD-7 (the score bar's words only on the score bar) has no case: a state while paused and one while the table scrolls with SHOOT THE BALL up would cover it.
+- PCD-7's cases see the bar at the plunger and in the upper view; a state while paused (QUIT GAME / YES / NO) would cover the rest.
 
 Speed on the device to be checked.
 

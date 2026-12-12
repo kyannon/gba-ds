@@ -97,7 +97,8 @@
     "WWT-3",
     "WWT-4",
     "WWT-7",
-    "WWT-9"
+    "WWT-9",
+    "WWT-10"
    ],
    "input": [
     [
@@ -204,7 +205,8 @@
    "state": "warioware-twisted/us-menu.ss",
    "desc": "the dial is turned round the wheel: top of the white circle to its bottom (clockwise) is half a turn, the console upside down, and it stays there when let go; a quarter back counter-clockwise; five quarters on clockwise (no end stop) is upside down again; within the centre the dial holds; three quick turns in 12 frames stop the moment the finger lifts",
    "rules": [
-    "WWT-5"
+    "WWT-5",
+    "WWT-10"
    ],
    "input": [
     [
