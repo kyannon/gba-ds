@@ -3587,7 +3587,7 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 		       : !strcmp(it->id, "@hotkeys")     ? N_("Sets the shortcuts: the hotkey button held with another.")
 		       : !strcmp(it->id, "@bezelcolors") ? N_("The generated bezel's inner and outer colors.")
 		       : !strcmp(it->id, "@saves")       ? N_("Save states (GBA DS's own or shared with RetroArch) and GBA DS's folders.")
-		       : !strcmp(it->id, "@setup")       ? N_("Asks the first-time questions again. For now: the language.")
+		       : !strcmp(it->id, "@setup")       ? N_("Goes through first-time setup again: language, controls, screens, look and pages.")
 		       : !strcmp(it->id, "@bezelreset")  ? N_("Back to GBA DS's own bezel colors.")
 		                                         : N_("What each of the device's buttons and D-pad directions does in games.");
 	}

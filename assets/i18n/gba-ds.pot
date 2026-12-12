@@ -534,10 +534,6 @@ msgstr ""
 msgid "As the game started"
 msgstr ""
 
-#: src/library.c:3590
-msgid "Asks the first-time questions again. For now: the language."
-msgstr ""
-
 #: src/game.c:882 src/game.c:6351
 msgid "Aug"
 msgstr ""
@@ -1686,6 +1682,10 @@ msgstr ""
 
 #: src/game.c:1145
 msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
+msgstr ""
+
+#: src/library.c:3590
+msgid "Goes through first-time setup again: language, controls, screens, look and pages."
 msgstr ""
 
 #: src/config.c:635
