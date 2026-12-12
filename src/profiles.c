@@ -13879,6 +13879,7 @@ static const StillArea kkkStill[] = {
  * its screen, so in the HUD split's picture. Taken once its box has held
  * still for 4 frames, shown once it has gone from the top screen, kept until
  * the next; emptied when the points and games are all 0 (a new set or match),
+ * when the game jumps (a state loaded, a rewind, a restart: mpt_band(NULL...))
  * and by profiles_shutdown (another game's score isn't this one's). */
 #define MPT_SCORE 0x020002BC /* points P1, P2, then games P1, P2 */
 /* the rows the score is looked for in, from MPT_ROW0: the box is never taller */
@@ -13894,6 +13895,10 @@ static void mpt_forget(void) {
 	mptBand.have = false, mptBand.still = 0, mptBand.lw = 0;
 }
 static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows) {
+	if (!g) { /* the game jumped (twins_jump): the score kept is another moment's (MPT-4) */
+		mpt_forget();
+		return;
+	}
 	if (!emu_read32(g, MPT_SCORE)) mptBand.have = false;
 	/* (the score's rows, about 70-110: from 60, below a stat board (rows
 	 * 0-56), to 120, above the point counter (rows 128-159); with the players'
