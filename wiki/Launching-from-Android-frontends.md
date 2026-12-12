@@ -41,7 +41,7 @@ Daijisho uses the same template language as GammaOS, so the GammaOS template abo
 
 ## ES-DE
 
-In GBA DS's game list, open **Settings** and switch on **GBA DS in ES-DE**. Then quit ES-DE and open it again: Game Boy Advance games start in GBA DS.
+In GBA DS's game list, open **Settings** > **System** and switch on **GBA DS in ES-DE**. Then quit ES-DE and open it again: Game Boy Advance games start in GBA DS.
 
 ES-DE keeps its other emulators in the list. For a game GBA DS doesn't support, choose another one in ES-DE: open the game's metadata editor, then **Alternative emulator**.
 

@@ -8,7 +8,7 @@ The app uses the network in two cases only, both of which you can switch off.
 
 ## RetroAchievements (off unless you sign in)
 
-If you sign in to [RetroAchievements](https://retroachievements.org) (on ROCKNIX and BananaOS, an account already set up in the system; on Android, **Settings > RetroAchievements: Sign In**), GBA DS talks to RetroAchievements' servers for the games you play. It sends:
+If you sign in to [RetroAchievements](https://retroachievements.org) (on ROCKNIX and BananaOS, an account already set up in the system; on Android, **Settings > System > RetroAchievements: Sign In**), GBA DS talks to RetroAchievements' servers for the games you play. It sends:
 
 - **Your user name and password**, once, to sign in. GBA DS keeps the token RetroAchievements answers with, not the password, and uses the token from then on.
 - **The checksum of the game's ROM file** (an MD5 of the whole file), to find the game's achievements. The ROM itself is never sent. A game played with a patch sends nothing: RetroAchievements is off for it.
@@ -33,7 +33,7 @@ If you put `ra_username` and `ra_password` in `gba-ds.cfg`, that file holds your
 
 Once a day, when the game list opens, GBA DS asks GitHub (`api.github.com`) which release is the latest. If there's a newer one it asks you before downloading anything, and the download comes from GitHub too. GitHub sees your IP address and the app's name and version (`GBA-DS/<version>`), as any website does; see [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
-Switch the check off with **Settings > Updates > Automatic checks**, or `update_check = 0` in `gba-ds.cfg`.
+Switch the check off with **Settings > System > Updates > Automatic checks**, or `update_check = 0` in `gba-ds.cfg`.
 
 ## Logs and bug reports
 
