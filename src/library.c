@@ -1598,7 +1598,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
-	int footH; /* the help bar at the bottom (GEN-28) */
+	int footH; /* the help bar at the bottom (GEN-29) */
 	int wellH; /* a grid tile's logo well (its name under it) */
 	int barH; /* the sort bar above the first row: part of the list, it scrolls away (0 with no games) */
 } ListGeom;
@@ -1695,7 +1695,7 @@ static const char* const sortNames[2] = { N_("A to Z"), N_("Recently played") };
 static bool barFocus; /* the D-pad is on the bar (Up from the first game) */
 static int barSel;    /* and on this button */
 
-/* Recently played first, then A to Z (GEN-28): which is sortMode's number (0 A to Z, 1 Recently played) */
+/* Recently played first, then A to Z (GEN-29): which is sortMode's number (0 A to Z, 1 Recently played) */
 static SDL_Rect sort_button(int scr, const ListGeom* g, int scroll, int which) {
 	float px = ui_px(scr);
 	int h = px * 13, x = g->m, gap = px * 3;
@@ -1762,7 +1762,7 @@ static void draw_sort_bar(int scr, const ListGeom* g, int scroll) {
 	if (right - hw > last.x + last.w + px * 4) ui_label(scr, right - hw / 2, cy, px * 4, hint, C_DIM);
 }
 
-/* The header's buttons, right to left (GEN-28): Settings, the theme, View; each an icon and its word */
+/* The header's buttons, right to left (GEN-29): Settings, the theme, View; each an icon and its word */
 static const char* hdr_word(int i) {
 	return i == 0 ? tr("Settings") : i == 1 ? (ui_theme_light() ? tr("Light") : tr("Dark")) : tr("View");
 }
@@ -2003,7 +2003,7 @@ static void draw_logo_in(int scr, int s, SDL_Rect box) {
 	ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
 }
 
-/* When a game was last played, for its row (GEN-28): "Today", "Yesterday", "3 days ago", "Nov 2" */
+/* When a game was last played, for its row (GEN-29): "Today", "Yesterday", "3 days ago", "Nov 2" */
 static void played_text(long long t, char* out, size_t n) {
 	if (!t) {
 		snprintf(out, n, "%s", tr("Not played yet"));
@@ -2023,7 +2023,7 @@ static void played_text(long long t, char* out, size_t n) {
 	else strftime(out, n, "%b %-d, %Y", &a);
 }
 
-/* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-28) */
+/* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-29) */
 static void two_lines(const char* name, int font, int cap, int maxW, char* l1, char* l2, size_t n) {
 	l2[0] = 0;
 	snprintf(l1, n, "%s", name);
@@ -2045,7 +2045,7 @@ static void two_lines(const char* name, int font, int cap, int maxW, char* l1, c
 	fit_text(l2, n, font, cap, name + best + 1, maxW);
 }
 
-/* the help bar's prompts (GEN-28), tappable: X Change view, SELECT Settings, B Quit */
+/* the help bar's prompts (GEN-29), tappable: X Change view, SELECT Settings, B Quit */
 static SDL_Rect footHit[3];
 static int draw_pill_btn(int scr, int x, int y, int h, const char* word) {
 	int cap = h * 2 / 5, w = ui_label_width(scr, cap, word) + h * 3 / 4;
@@ -2195,8 +2195,10 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	ui_fill(scr, (SDL_Rect) { 0, g.headerH - SDL_max(1, (int) (px / 2)), r.w, SDL_max(1, (int) (px / 2)) }, C_EDGE);
 	load_brand();
 	{
-		int lh = px * 14;
-		draw_brand(scr, BRAND_LOGO, g.m, (g.headerH - lh) / 2, lh);
+		/* (as large as the room left of the buttons allows: a narrow list screen gets a smaller one, or none) */
+		int lh = px * 14, room = view_button(scr).x - (int) (px * 3) - g.m;
+		if (brandH[BRAND_LOGO] && brandW[BRAND_LOGO] * lh / brandH[BRAND_LOGO] > room) lh = room * brandH[BRAND_LOGO] / brandW[BRAND_LOGO];
+		if (lh >= px * 6) draw_brand(scr, BRAND_LOGO, g.m, (g.headerH - lh) / 2, lh);
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
@@ -3119,7 +3121,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	                 "brightness_top", "brightness_bottom", "#Game Boy games", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border",
 	                 "gb_correction", "gb_ghosting", "gb_shader" },
 	/* (Layout and DS together, Dec 7: the one-display rows stand in for Gameplay screen on one display) */
-	[GR_LAYOUT] = { "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "pinball_live", "|",
+	[GR_LAYOUT] = { "one_screen", "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "pinball_live", "|",
 	                "screen_placement", "toggle_button", "screen_match", "@bezelcolors", "bezel_logo", "overlay_screens", "@secondbg",
 	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
 	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
@@ -3178,7 +3180,13 @@ static bool screens_differ(void) {
 static bool set_hidden(const char* id) {
 	bool one = nScreens < 2;
 	if (!strcmp(id, "cpu_boost") && !setHost) return true; /* (only in a game that has it) */
-	if (!strcmp(id, "@hardcore") && !setHost) return true; /* (only in a game, and only where the game's host shows it: GEN-16) */
+	if (!strcmp(id, "@hardcore") && !setHost) return true;
+	/* One screen (GEN-28, issue #159): for all games, from the next start: not in a game's own; the web
+	 * player picks its screens itself */
+	if (!strcmp(id, "one_screen") && setHost) return true;
+#ifdef __wasi__
+	if (!strcmp(id, "one_screen")) return true;
+#endif /* (only in a game, and only where the game's host shows it: GEN-16) */
 	if (setHost) {
 		/* in a game: the screens of the game list's own, and rows this game can't use */
 		if (!strcmp(id, "@hotkeys") || !strcmp(id, "@map") || !strcmp(id, "show_all_options")) return true;
@@ -6132,7 +6140,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 		if (barFocus) {
 			/* on the sort bar: Left / Right pick a button, A applies it, Down goes back to the games */
-			/* (Recently played (1) is on the left, A to Z (0) on the right: GEN-28) */
+			/* (Recently played (1) is on the left, A to Z (0) on the right: GEN-29) */
 			if (btn_pressed(B_LEFT)) barSel = 1;
 			if (btn_pressed(B_RIGHT)) barSel = 0;
 			if (btn_pressed(B_DOWN)) barFocus = false;

@@ -49,7 +49,9 @@ rules must not change what it does. BananaOS also runs on the RG DS.
 - `dist/launch.sh`, the `/etc/banana` branch: KMSDRM with a window per panel
   (`SDL_KMSDRM_FIRST`, `--touch-map=screen`), backlight back on, Banana's
   paths, `.srm` saves in `/data/saves/gba` (CLAUDE.md, "Device facts").
-  `GBADS_BANANA_VIDEO=evdev / offscreen` are the slow fallbacks.
+  `GBADS_BANANA_VIDEO=evdev / offscreen` are the slow fallbacks. With Settings >
+  Layout > Screens used: One screen (`one_screen`, GEN-28, issue #159) the bottom panel's
+  backlight stays off and `--layout=dual` isn't passed (`one_screen` in launch.sh).
 - `dist/gamecontrollerdb.txt`: `retrogame_joypad` (Banana ships no SDL
   mapping).
 - `esinteg.c` `banana_*` and `dist/banana-play.sh`: Banana's GBA list; `ra.c`
@@ -111,7 +113,7 @@ assume), but not the one the owner tests on since v1.4.
 - `dist/screens.sh` (run by launch.sh): powers DSI-1 (stock ROCKNIX keeps it
   off), places it right of DSI-2, maps touch to the whole layout, puts it all
   back on exit; its `"Anbernic RG DS" | "Anbernic RG DS Plus"` case (also
-  HW-2). CLAUDE.md, "Device facts".
+  HW-2). CLAUDE.md, "Device facts". Not run with Layout: One screen (GEN-28).
 - `dist/launch.sh`: services that get in the way and the system's clocks while
   GBA DS runs (issue #50); Performance setting (`clocks.c`).
 - Must work on stock ROCKNIX on its own, not only ROCKNIXDS.

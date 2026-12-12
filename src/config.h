@@ -46,6 +46,7 @@ enum { CL_PIXELATED, CL_FULL, CL_OFF };
 
 typedef struct Config {
 	char layout[16];   /* auto | span-h | span-v | dual | single */
+	bool oneScreen;    /* Settings > Layout > Screens used: One screen: layout single from the next start, whatever the command line or gba-ds.cfg say (issue #159; main.c) */
 	bool swap;         /* map on the first (left/top) screen instead of the second */
 	char scale[16];    /* game: integer | fit | stretch */
 	char mapScale[16]; /* map:  same (as the game screen's scale) | integer | fit | stretch */

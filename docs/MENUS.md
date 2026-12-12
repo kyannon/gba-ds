@@ -62,7 +62,7 @@ Per-game keys: `swap`, `scale`, `map_scale`, `smooth`, `border_color`,
 `brightness_bottom`, `left_stick_dpad`, `pause_menu`, `turbo_rate`, `rumble_strength`, `game_boy_player`, `button_right`,
 `button_bottom`, `button_top`, `button_left`, `button_l`, `button_r`, `button_dpad_up`,
 `button_dpad_down`, `button_dpad_left`, `button_dpad_right`. For all games only: folders,
-accounts, updates, `layout`, `touch_*`, `sway`, `vsync`, hotkeys,
+accounts, updates, `layout`, `one_screen`, `touch_*`, `sway`, `vsync`, hotkeys,
 `performance`, `show_all`, `name_tags`, the game list's view,
 EmulationStation / BananaOS integration.
 
