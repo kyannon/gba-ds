@@ -56,6 +56,7 @@ ROUNDS = {
 		("2026-12-03", "side build 2", 1),  # Change Court taken for a score (ccc0336b)
 		("2026-12-03", "side build 3", 0),  # the game is good
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
+		("2026-12-11", "side build code-cleanup-10 (d02e5ef1)", 0),  # "tests pass on device": the band after a state load (MPT-4)
 	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
