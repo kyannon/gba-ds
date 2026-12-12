@@ -529,7 +529,9 @@ typedef struct MapProfile {
 		/* (with live.fixed) the band under the view, rows `rows` tall: px is
 		 * the bottom screen's rows from live.fixed.band down (black to start
 		 * with), hud the HUD split's picture of the game's screen (its fixed
-		 * sprites only), clear its backdrop (0xRRGGBB) */
+		 * sprites only), clear its backdrop (0xRRGGBB). Called with game NULL
+		 * (and nothing else) when the game jumped (a state loaded, a rewind, a
+		 * restart: twins_jump): what it kept is another moment's, forget it */
 		void (*band)(Emu* game, const uint32_t* hud, uint32_t clear, uint32_t* px, int rows);
 	} tall;
 	/* Logo-only games whose levels are climbs (climb.c, game.c update_climb): in a
