@@ -15,6 +15,7 @@
 - **[[Install on Stock Linux OS]]**: the same zip as a port on the RG DS Plus's Stock Linux OS (experimental).
 - **[[Install on Armada OS]]**: the AYN Thor's own system: in Game Mode the second screen goes on the bottom panel, with its touchscreen (experimental).
 - **[[Install on Android]]**: the APK, permissions and the `GBA DS` folder.
+- **[[Install on Nintendo 3DS]]**: the New Nintendo 3DS and New 2DS XL build, from the Homebrew Launcher or the HOME Menu (experimental).
 - **[[Launching from Android frontends]]**: GammaOS, Daijisho, ES-DE and other launchers, with the intent arguments they need.
 - **[[RetroArch core]]**: GBA DS as a libretro core, to play with its second screen in RetroArch on Linux, ROCKNIX or Android.
 - **[Play in your web browser](https://kyannon.github.io/gba-ds/)** (beta): GBA DS with both screens on a computer, a tablet or a phone, with nothing to install.
@@ -26,7 +27,7 @@
 - **[[Supported hardware]]**: the devices and systems GBA DS supports, what it does for each, and the last version tried on each.
 - **[[Game Boy games]]**: playing Game Boy and Game Boy Color games, and their display options (size, palette, colour correction, ghosting, shader).
 - **[[Overlays]]**: GBA DS's bezel round the picture, and your own overlay images.
-- **[[Settings]]**: every option in `gba-ds.cfg`, explained.
+- **[[Settings]]**: every option in `gba-ds.cfg` and the menus, explained.
 - **[[Languages]]**: the interface's languages, and how to fix or add one.
 - **[[Troubleshooting]]**: logs, and what to do when something doesn't work.
 - **[[Philosophy]]**: what GBA DS is meant to be, and why some feature requests get a no.

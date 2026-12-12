@@ -84,14 +84,17 @@ The second screen is a 480×320 canvas (2× GBA pixels), so moved and scaled pie
 | `tap KEYS [COUNT]` | press and release (3 frames down, 9 up), COUNT times |
 | `wait N` | run N frames |
 | `shot NAME` / `seq NAME N STEP` | screenshot / N screenshots STEP frames apart |
-| `save NAME` / `load NAME` | save states in OUTDIR (`NAME.ss`); GBA DS's own `.state` files load too when renamed |
+| `save NAME` / `load NAME` | save states in OUTDIR (`NAME.ss`), or the path itself when NAME has a `/` in it (GBA DS's own `.state` files load too) |
 | `layershot NAME` | each BG layer and the sprites alone, transparent as magenta |
 | `peek ADDR LEN` / `poke ADDR LEN VAL` | read / write memory |
+| `pokes ADDR HEXBYTES` | write a run of bytes given as hex digits |
+| `io OFFSET N` | N 16-bit I/O registers from OFFSET, as the renderer sees them (DISPCNT is `0`) |
 | `dumpram NAME` | EWRAM then IWRAM to `NAME.ram`, for `ramdiff.py` |
 | `watch ADDR LEN` then `diff` | what changed in a range since `watch` |
 | `map NAME` | run the real map capture against the profile (prints why it failed) |
 | `logo NAME` | run the logo extraction |
 | `split BGMASK PRIO` / `split off` / `hudshot NAME` | try a HUD split: BG layers and sprites of one priority |
+| `gyro COUNTS` / `rumble` | the cartridge's gyro reading (WarioWare: Twisted!) / print the rumble motor's level |
 
 ### The app, headless
 
@@ -100,22 +103,26 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy GBADS_WINDOW=1024x1536 GBADS_DEB
   build/host/gba-ds --state-dir=/tmp/st --load-state=race.ss --input-script=test.txt ROM
 ```
 
-Script lines: `TICK BUTTONS` (`A`, `B+UP`, `-`), `TICK SHOT:file.bmp` (both screens), `TICK TAP:x,y` (fractions of the window), `TICK QUIT`. Check how it looks on both screens before trying it on a device.
+Script lines: `TICK BUTTONS` (`A`, `B+UP`, `-`), `TICK SHOT:file.bmp` (both screens), `TICK TAP:x,y` (fractions of the window), `TICK SWIPE:x0,y0,x1,y1`, `TICK LOAD:file.ss`, `TICK QUIT`. Add `--quick_bar_hint=0` for exact pictures. Check how it looks on both screens before trying it on a device.
+
+The harness writes the game's battery save beside the ROM (`ROM.sav`): work on a copy of the ROM. `HARNESS_BIOS=FILE` runs it with a GBA BIOS, `HARNESS_SAVE=PATH` with that battery save.
 
 ### Python helpers
 
 - **`tools/ramdiff.py --on a.ram b.ram --off c.ram d.ram`**: addresses whose value is the same in every "on" dump (map open) and different from all "off" dumps (gameplay). Take dumps in several places of the game to narrow it down.
 - **`tools/explore_bits.py a.ram b.ram c.ram ...`**: bytes whose bits are only ever set across an ordered series of dumps (progress flags, collected items).
 - **`tools/sheet.py OUT.png [--cols N] [--scale S] FILES...`**: tiles screenshots into a contact sheet.
+- **`tools/oam.py ROM STATE`**: lists the sprites on screen in a state, for sprite rules.
+- **`tools/romxref.py FROM.gba TO.gba ADDR...`**: maps RAM addresses between regional releases (or sequels on the same engine) by matching the code that reads them.
 - **`tools/ra_mock.py`**: a stand-in RetroAchievements server on 127.0.0.1:8099, for testing without an account. It has a Rich Presence script and a leaderboard for game 777, and `touch /tmp/ra_mock_down` makes unlocks fail as if the connection were lost.
 
 ## A typical workflow
 
-0. Write what the game should show as numbered rules in `docs/games/<slug>.md` (see `docs/games/README.md`), with its Releases row: the rules come first, then the profile, then the tests. Fill its **Toggle** row too (GEN-14): `pages` if the second screen turns through several pages, `views` (with `HELD` if the other view is already kept, else `ONPRESS`) if there's another picture to show by hand, `none` if neither. The first page is what shows with the toggle off, and the pages come in a stable order.
+0. Write what the game should show as numbered rules in `docs/games/<slug>.md` (see `docs/games/README.md`, and add the game to the table at its top), with its Releases row: the rules come first, then the profile, then the tests. Fill its **Toggle** row too (GEN-14): `pages` if the second screen turns through several pages, `views` (with `HELD` if the other view is already kept, else `ONPRESS`) if there's another picture to show by hand, `none` if neither. The first page is what shows with the toggle off, and the pages come in a stable order.
 1. Play to a point where the map can be opened and make a save state in GBA DS; copy it into the harness's OUTDIR as `NAME.ss` and `load NAME`.
 2. With the harness, `hold` the map button, `shot` until the map is up, and note how many frames it takes.
 3. `dumpram` with the map open and closed in a few places; `ramdiff.py` gives the `mem` candidates. Check them with `peek`.
 4. Pick `probes` from the screenshots: frame or background pixels that never change.
 5. Write the profile, then `map NAME` in the harness until captures pass, and try it from a title screen and a cutscene too, where captures must fail.
 6. Add `logo`, test the other regions (`variants`), run the app headless, and send it for testing on the device.
-7. Add cases in `tests/regress/<slug>.json` and run `tools/regress.py <slug>`; run `tools/make_dumps.py` so GBA DS knows each release's dumps. For a romhack or patch of the game, `tools/romhack.py` tries it (see `docs/patches.md`).
+7. Add cases in `tests/regress/<slug>.json` (each citing the rules it checks; [docs/TESTING.md](https://github.com/kyannon/gba-ds/blob/dev/docs/TESTING.md) has the format) and run `tools/regress.py <slug>`; run `tools/make_dumps.py --dat DAT` so GBA DS knows each release's dumps (it fills the rules file's Dumps row and `src/dumps_data.h`), and after approving a logo case's golden, `tools/make_logo_prints.py`. For a romhack or patch of the game, `tools/romhack.py` tries it (see `docs/patches.md`).
