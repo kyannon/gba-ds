@@ -1,0 +1,2350 @@
+{
+ "game": "Banjo-Pilot",
+ "rules": "docs/games/banjo-pilot.md",
+ "cases": [
+  {
+   "id": "bp-us-logo",
+   "kind": "logo",
+   "rom": "BAJE",
+   "desc": "USA winged BANJO-PILOT logo extracted from OBJ sprites",
+   "rules": [
+    "BP-1"
+   ]
+  },
+  {
+   "id": "bp-eu-logo",
+   "kind": "logo",
+   "rom": "BAJP",
+   "desc": "Europe winged BANJO-PILOT logo extracted from OBJ sprites",
+   "rules": [
+    "BP-1"
+   ]
+  },
+  {
+   "id": "bp-us-menu",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-menu.ss",
+   "desc": "main menu shows idle logo on the second screen",
+   "rules": [
+    "BP-6"
+   ],
+   "input": [
+    [
+     10,
+     "DOWN"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 40
+   },
+   "checks": [
+    {
+     "rule": "BP-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-6",
+     "what": "no HUD in menus",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "bp-us-start",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-start.ss",
+   "desc": "Spiral Mountain: the camera swings round (logo), GET READY with the map kept off the game screen as it slides in, then the map and LAP on the second screen over the course's sky",
+   "rules": [
+    "BP-2",
+    "BP-4",
+    "BP-8"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     260,
+     "-"
+    ]
+   ],
+   "shots": {
+    "swing": 20,
+    "slide": 52,
+    "ready": 90,
+    "go": 140,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "what": "the logo while the camera swings round",
+     "type": "pixels",
+     "shot": "swing",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-8",
+     "what": "the logo while the map slides in, off the game screen",
+     "type": "pixels",
+     "shot": "slide",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-8",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "ready",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "race",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-getready",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-start.ss",
+   "desc": "Spiral Mountain's GET READY: the map the game slides into its corner never shows on the game screen (frames 42-60), the logo stays on the second screen until it's in place",
+   "rules": [
+    "BP-8"
+   ],
+   "input": [
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "enter": 44,
+    "half": 52,
+    "nearly": 59
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "what": "no map on the game screen while it slides in",
+     "type": "not_uniform",
+     "shot": "enter",
+     "screen": "game",
+     "rect": [
+      672,
+      400,
+      992,
+      704
+     ],
+     "color": "FFFFFF",
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-8",
+     "what": "no map on the game screen while it slides in",
+     "type": "not_uniform",
+     "shot": "half",
+     "screen": "game",
+     "rect": [
+      672,
+      400,
+      992,
+      704
+     ],
+     "color": "FFFFFF",
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-8",
+     "what": "no map on the game screen while it slides in",
+     "type": "not_uniform",
+     "shot": "nearly",
+     "screen": "game",
+     "rect": [
+      672,
+      400,
+      992,
+      704
+     ],
+     "color": "FFFFFF",
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-8",
+     "what": "the logo while it slides in",
+     "type": "pixels",
+     "shot": "half",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-8",
+     "what": "kept off the game screen from GET READY",
+     "type": "log",
+     "match": "HUD sprites hidden before it's on: on"
+    },
+    {
+     "rule": "BP-8",
+     "what": "then the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "bp-us-race",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "racing on Spiral Mountain: the place on the game screen, LAP and the 2x map over the course's sky on the second screen",
+   "rules": [
+    "BP-2",
+    "BP-3",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 140
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-2",
+     "what": "HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty|HUD off"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "drive",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "later",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-item",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-item.ss",
+   "desc": "holding the golden feather: the item stays in the game screen's bottom-left corner",
+   "rules": [
+    "BP-3"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ]
+   ],
+   "shots": {
+    "item": 20,
+    "later": 80
+   }
+  },
+  {
+   "id": "bp-us-pause",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "pause menu stays on game screen while second screen keeps LAP and 2x course map",
+   "rules": [
+    "BP-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     25,
+     "START"
+    ],
+    [
+     29,
+     "-"
+    ]
+   ],
+   "shots": {
+    "driving": 15,
+    "paused": 55
+   },
+   "checks": [
+    {
+     "rule": "BP-5",
+     "what": "HUD kept while paused",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty|HUD off"
+    },
+    {
+     "rule": "BP-5",
+     "what": "the HUD, not the logo, while paused",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-quit",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "quitting from pause returns to track select and idle logo",
+   "rules": [
+    "BP-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     20,
+     "START"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     45,
+     "DOWN"
+    ],
+    [
+     49,
+     "-"
+    ],
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     75,
+     "A"
+    ],
+    [
+     79,
+     "-"
+    ],
+    [
+     100,
+     "UP"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     115,
+     "A"
+    ],
+    [
+     119,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 35,
+    "menu": 260
+   },
+   "checks": [
+    {
+     "rule": "BP-6",
+     "what": "HUD leaves after quitting",
+     "type": "log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "BP-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bp-us-finish",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-lap3.ss",
+   "desc": "the last lap's end: FINISH! with the last picture kept, the logo while the final place shows alone, then RACE RESULTS",
+   "rules": [
+    "BP-6",
+    "BP-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     380,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     404,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lap3": 60,
+    "finish": 130,
+    "after": 230,
+    "results": 520
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "what": "the HUD goes once the map has slid away",
+     "type": "log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "BP-8",
+     "what": "the last picture kept at FINISH!",
+     "type": "not_uniform",
+     "shot": "finish",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "BP-8",
+     "what": "the logo after FINISH!",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bp-us-timetrial",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-timetrial.ss",
+   "desc": "Time Trial: LAP and the time along the second screen's top over the map; BEST LAP and BEST TIME stay on the game screen",
+   "rules": [
+    "BP-2",
+    "BP-3",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ],
+   "shots": {
+    "tt": 30,
+    "later": 120
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "tt",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-jiggy",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-jiggy.ss",
+   "desc": "Jiggy Challenge: the jiggies on the 2x map and the puzzle down the second screen's left side",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ],
+   "shots": {
+    "jiggy": 30,
+    "later": 120
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "jiggy",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-boss",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-boss.ss",
+   "desc": "the Bottles Grand Prix's boss duel stays on the game screen, the logo on the second",
+   "rules": [
+    "BP-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "duel": 30,
+    "later": 180
+   },
+   "checks": [
+    {
+     "rule": "BP-9",
+     "what": "no split in a duel",
+     "type": "no_log",
+     "match": "HUD on"
+    },
+    {
+     "rule": "BP-9",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bp-us-freezeezy-start",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-freezeezy-start.ss",
+   "desc": "Freezeezy Peak's start: its pink and purple sky (the backdrop colour) behind the snowman on the second screen",
+   "rules": [
+    "BP-4",
+    "BP-8"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     260,
+     "-"
+    ]
+   ],
+   "shots": {
+    "swing": 10,
+    "ready": 90,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "what": "the logo while the camera swings round",
+     "type": "pixels",
+     "shot": "swing",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "ready",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "race",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-single",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "single-screen layout keeps the HUD on the game screen",
+   "rules": [
+    "BP-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 40
+   },
+   "checks": [
+    {
+     "rule": "BP-7",
+     "what": "no HUD split on single screen",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "bp-eu-start",
+   "rom": "BAJP",
+   "state": "banjo-pilot/eu-start.ss",
+   "desc": "Europe: Spiral Mountain's start after a restart, the logo while the camera swings round, then the HUD over the course's sky",
+   "rules": [
+    "BP-2",
+    "BP-4",
+    "BP-8"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     260,
+     "-"
+    ]
+   ],
+   "shots": {
+    "swing": 10,
+    "ready": 90,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "what": "the logo while the camera swings round",
+     "type": "pixels",
+     "shot": "swing",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "BP-8",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "ready",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-eu-race",
+   "rom": "BAJP",
+   "state": "banjo-pilot/eu-race.ss",
+   "desc": "Europe: active racing on Spiral Mountain",
+   "rules": [
+    "BP-2",
+    "BP-3",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 110
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the course's sky behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "drive",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-eu-race-fr",
+   "rom": "BAJP",
+   "state": "banjo-pilot/eu-race-fr.ss",
+   "desc": "Europe in French: the lap's word and its number both on the second screen, nothing of them left on the game screen",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "bp-eu-race-de",
+   "rom": "BAJP",
+   "state": "banjo-pilot/eu-race-de.ss",
+   "desc": "Europe in German: the lap's word and its number both on the second screen, nothing of them left on the game screen",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "bp-eu-race-es",
+   "rom": "BAJP",
+   "state": "banjo-pilot/eu-race-es.ss",
+   "desc": "Europe in Spanish: the lap's word and its number both on the second screen, nothing of them left on the game screen",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "bp-eu-race-it",
+   "rom": "BAJP",
+   "state": "banjo-pilot/eu-race-it.ss",
+   "desc": "Europe in Italian: the lap's word and its number both on the second screen, nothing of them left on the game screen",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "bp-us-crash",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-crash.ss",
+   "desc": "a crash (the owner's Boom report): the stars and dust the plane scatters stay on the game screen, and the second screen's map neither shows them nor moves",
+   "rules": [
+    "BP-2",
+    "BP-10"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "calm": 26,
+    "stars": 28,
+    "dust": 40
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-10",
+     "what": "no stars or dust on the second screen, the map in place",
+     "type": "same",
+     "a": {
+      "shot": "calm",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "b": {
+      "shot": "stars",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "BP-10",
+     "what": "no stars or dust on the second screen, the map in place",
+     "type": "same",
+     "a": {
+      "shot": "calm",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "b": {
+      "shot": "dust",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "bp-us-item-touch",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-item-touch.ss",
+   "desc": "flying into an item box (the owner's Item report): the burst and its sparks stay on the game screen, and the second screen's map neither shows them nor moves",
+   "rules": [
+    "BP-2",
+    "BP-10"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "calm": 16,
+    "touch": 20,
+    "touch2": 21
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-10",
+     "what": "no sparks on the second screen, the map in place",
+     "type": "same",
+     "a": {
+      "shot": "calm",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "b": {
+      "shot": "touch",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "BP-10",
+     "what": "no sparks on the second screen, the map in place",
+     "type": "same",
+     "a": {
+      "shot": "calm",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "b": {
+      "shot": "touch2",
+      "screen": "second",
+      "rect": [
+       200,
+       100,
+       820,
+       700
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "bp-us-item-blast",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-item-blast.ss",
+   "desc": "an item's blast beside the plane (the owner's Item report): it and its sparks stay on the game screen, and the second screen's map and the left side beside it neither show them nor move",
+   "rules": [
+    "BP-2",
+    "BP-10"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 28,
+    "blast": 31
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-10",
+     "what": "no sparks on the second screen, the map in place",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       300,
+       170,
+       760,
+       700
+      ]
+     },
+     "b": {
+      "shot": "blast",
+      "screen": "second",
+      "rect": [
+       300,
+       170,
+       760,
+       700
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "BP-10",
+     "what": "no part of the blast at the second screen's left edge (the Jiggy puzzle's place)",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       0,
+       150,
+       330,
+       700
+      ]
+     },
+     "b": {
+      "shot": "blast",
+      "screen": "second",
+      "rect": [
+       0,
+       150,
+       330,
+       700
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "bp-us-mini",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-mini.ss",
+   "desc": "a music note drawn ahead of the HUD (the owner's Mini report) moves the HUD's tiles up by 64: the racers' heads stay with the map on the second screen, none are left on the game screen",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 24,
+    "note": 26,
+    "note2": 32
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the racers' heads on the map, not left on the game screen",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       600,
+       360,
+       720,
+       620
+      ]
+     },
+     "b": {
+      "shot": "note",
+      "screen": "second",
+      "rect": [
+       600,
+       360,
+       720,
+       620
+      ]
+     },
+     "frac": 0.1
+    },
+    {
+     "rule": "BP-4",
+     "what": "the racers' heads on the map, not left on the game screen",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       600,
+       360,
+       720,
+       620
+      ]
+     },
+     "b": {
+      "shot": "note2",
+      "screen": "second",
+      "rect": [
+       600,
+       360,
+       720,
+       620
+      ]
+     },
+     "frac": 0.1
+    }
+   ]
+  },
+  {
+   "id": "bp-us-pitched",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-item.ss",
+   "desc": "loaded mid-race while the plane is climbing (the horizon high, the track's sand where the scenery should be): black for a few frames, then the lap and the map over black, then, once the plane is level, the sky and scenery fading in under them without the sand, kept while it dives on",
+   "rules": [
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A+DOWN"
+    ],
+    [
+     16,
+     "A"
+    ]
+   ],
+   "shots": {
+    "waiting": 4,
+    "shown": 16,
+    "fading": 22,
+    "level": 48,
+    "after": 90
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "type": "log",
+     "match": "HUD on the second screen",
+     "what": "the HUD on the second screen"
+    },
+    {
+     "type": "uniform",
+     "shot": "waiting",
+     "rect": [
+      40,
+      100,
+      1000,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.999,
+     "what": "black, no HUD yet, in the first frames",
+     "rule": "BP-4"
+    },
+    {
+     "type": "pixels",
+     "shot": "shown",
+     "probes": [
+      [
+       642,
+       500,
+       "FFFFFF"
+      ]
+     ],
+     "what": "then the lap and the map over black while the plane still climbs",
+     "rule": "BP-4"
+    },
+    {
+     "type": "uniform",
+     "shot": "shown",
+     "rect": [
+      40,
+      450,
+      330,
+      700
+     ],
+     "color": "000000",
+     "what": "black behind them while it climbs",
+     "rule": "BP-4"
+    },
+    {
+     "type": "pixels",
+     "shot": "fading",
+     "probes": [
+      [
+       642,
+       500,
+       "FFFFFF"
+      ]
+     ],
+     "what": "the map stays bright as the scenery fades in under it",
+     "rule": "BP-4"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "level",
+     "rect": [
+      40,
+      450,
+      330,
+      700
+     ],
+     "color": "000000",
+     "what": "the scenery behind the HUD once the plane is level",
+     "rule": "BP-4"
+    },
+    {
+     "rule": "BP-4",
+     "what": "no sand of the track in the band behind the HUD",
+     "type": "not_pixels",
+     "shot": "level",
+     "probes": [
+      [
+       720,
+       660,
+       "4A3711"
+      ],
+      [
+       780,
+       660,
+       "513E14"
+      ],
+      [
+       840,
+       668,
+       "513C13"
+      ],
+      [
+       900,
+       676,
+       "513F18"
+      ],
+      [
+       960,
+       684,
+       "51411B"
+      ]
+     ],
+     "tol": 24
+    },
+    {
+     "rule": "BP-4",
+     "what": "no sand of the track in the band behind the HUD",
+     "type": "not_pixels",
+     "shot": "after",
+     "probes": [
+      [
+       720,
+       660,
+       "4A3711"
+      ],
+      [
+       780,
+       660,
+       "513E14"
+      ],
+      [
+       840,
+       668,
+       "513C13"
+      ],
+      [
+       900,
+       676,
+       "513F18"
+      ],
+      [
+       960,
+       684,
+       "51411B"
+      ]
+     ],
+     "tol": 24
+    }
+   ]
+  },
+  {
+   "id": "bp-us-resume",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "pause, then resume: the split stays on through both and the scenery behind the HUD is exactly the one before (nothing dropped and fetched again)",
+   "rules": [
+    "BP-4",
+    "BP-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     25,
+     "START"
+    ],
+    [
+     29,
+     "-"
+    ],
+    [
+     70,
+     "START"
+    ],
+    [
+     74,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 24,
+    "paused": 55,
+    "resumed": 100,
+    "later": 130
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-5",
+     "what": "the split stays on through the pause (one turn-on)",
+     "type": "no_log",
+     "match": "HUD on the second screen[\\s\\S]*HUD on the second screen"
+    },
+    {
+     "rule": "BP-5",
+     "what": "the same scenery while paused",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-5",
+     "what": "the same scenery while paused",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-5",
+     "what": "the same scenery after resuming",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-5",
+     "what": "the same scenery after resuming",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-5",
+     "what": "the same scenery later",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-5",
+     "what": "the same scenery later",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "bp-us-load",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "a state loaded mid-race (the same race's third lap, further round the course): the split stays on, the scenery is taken again from the loaded moment (not the one from before), then kept",
+   "rules": [
+    "BP-2",
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "LOAD:banjo-pilot/us-lap3.ss"
+    ],
+    [
+     41,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 36,
+    "after": 44,
+    "later": 80
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the split stays on through the load (one turn-on)",
+     "type": "no_log",
+     "match": "HUD on the second screen[\\s\\S]*HUD on the second screen"
+    },
+    {
+     "rule": "BP-4",
+     "what": "the scenery of the loaded moment, not the one from before",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "frac": 0.3
+    },
+    {
+     "rule": "BP-4",
+     "what": "the scenery of the loaded moment, not the one from before",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "frac": 0.3
+    },
+    {
+     "rule": "BP-4",
+     "what": "and then kept as it is",
+     "type": "same",
+     "a": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "screen": "second",
+      "rect": [
+       720,
+       150,
+       990,
+       700
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "BP-4",
+     "what": "and then kept as it is",
+     "type": "same",
+     "a": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "screen": "second",
+      "rect": [
+       40,
+       170,
+       330,
+       700
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "bp-us-next-race",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "the next race's start (Freezeezy Peak's, loaded in a Spiral Mountain race): the HUD comes on over black, not over the last race's scenery, and the new course's scenery fades in",
+   "rules": [
+    "BP-4",
+    "BP-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     30,
+     "LOAD:banjo-pilot/us-freezeezy-start.ss"
+    ],
+    [
+     31,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 60,
+    "fading": 66,
+    "done": 100
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "what": "the HUD on over black, none of the last race's scenery",
+     "type": "uniform",
+     "shot": "first",
+     "rect": [
+      720,
+      150,
+      990,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "BP-8",
+     "what": "the HUD on over black, none of the last race's scenery",
+     "type": "uniform",
+     "shot": "first",
+     "rect": [
+      40,
+      170,
+      330,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "BP-4",
+     "what": "then the new course's scenery",
+     "type": "not_uniform",
+     "shot": "done",
+     "rect": [
+      720,
+      150,
+      990,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "bp-us-start-fade",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-start.ss",
+   "desc": "a race's start (Spiral Mountain's): as the map settles the HUD comes on with the scenery, both fading in from black together, not the HUD bright over black first",
+   "rules": [
+    "BP-4",
+    "BP-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 62,
+    "mid": 66,
+    "done": 90
+   },
+   "checks": [
+    {
+     "rule": "BP-8",
+     "type": "uniform",
+     "shot": "black",
+     "rect": [
+      200,
+      100,
+      820,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.999,
+     "what": "nothing on the second screen but black as the split comes on"
+    },
+    {
+     "type": "pixels",
+     "shot": "mid",
+     "probes": [
+      [
+       642,
+       500,
+       "3F3F3F"
+      ]
+     ],
+     "tol": 40,
+     "what": "then the map part way up",
+     "rule": "BP-4"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "mid",
+     "probes": [
+      [
+       800,
+       300,
+       "000000"
+      ]
+     ],
+     "tol": 3,
+     "what": "with the scenery part way up beside it",
+     "rule": "BP-4"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "mid",
+     "probes": [
+      [
+       800,
+       300,
+       "201B1A"
+      ]
+     ],
+     "tol": 4,
+     "what": "and not yet all of it",
+     "rule": "BP-4"
+    },
+    {
+     "type": "pixels",
+     "shot": "done",
+     "probes": [
+      [
+       642,
+       500,
+       "FFFFFF"
+      ],
+      [
+       800,
+       300,
+       "201B1A"
+      ]
+     ],
+     "tol": 6,
+     "what": "the map and the scenery up",
+     "rule": "BP-4"
+    }
+   ]
+  },
+  {
+   "id": "bp-us-load-course",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "a state of another course (Freezeezy Peak, mid-race) loaded in a Spiral Mountain race: the split stays on, and the scenery behind the HUD is the loaded course's at once, not Spiral Mountain's cliffs",
+   "rules": [
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "LOAD:banjo-pilot/us-freezeezy-race.ss"
+    ],
+    [
+     41,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 36,
+    "after": 44,
+    "later": 130
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "type": "log",
+     "match": "HUD on the second screen",
+     "what": "the HUD on the second screen"
+    },
+    {
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       800,
+       200,
+       "153824"
+      ]
+     ],
+     "what": "the race's own scenery before",
+     "rule": "BP-4"
+    },
+    {
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       800,
+       200,
+       "3F1242"
+      ],
+      [
+       850,
+       260,
+       "45173D"
+      ]
+     ],
+     "what": "the loaded course's scenery at once, not the last one's",
+     "rule": "BP-4"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "after",
+     "probes": [
+      [
+       800,
+       200,
+       "153824"
+      ]
+     ],
+     "what": "the loaded course's scenery at once, not the last one's",
+     "rule": "BP-4"
+    },
+    {
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       800,
+       200,
+       "3F1242"
+      ]
+     ],
+     "what": "and it stays",
+     "rule": "BP-4"
+    }
+   ]
+  },
+  {
+   "id": "bp-us-load-pitched",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "a state loaded mid-race while the plane is climbing: the last scenery dropped (black, no HUD for a few frames), then the lap and the map over black, and once the plane is level the scenery fades in under them without the sand",
+   "rules": [
+    "BP-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     40,
+     "LOAD:banjo-pilot/us-item.ss"
+    ],
+    [
+     41,
+     "A+DOWN"
+    ],
+    [
+     57,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 36,
+    "black": 42,
+    "shown": 52,
+    "level": 100
+   },
+   "checks": [
+    {
+     "rule": "BP-2",
+     "type": "log",
+     "match": "HUD on the second screen",
+     "what": "the HUD on the second screen"
+    },
+    {
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       800,
+       300,
+       "201B1A"
+      ]
+     ],
+     "tol": 14,
+     "what": "the race's scenery before",
+     "rule": "BP-4"
+    },
+    {
+     "type": "uniform",
+     "shot": "black",
+     "rect": [
+      40,
+      100,
+      1000,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.999,
+     "what": "black, no HUD, right after the load",
+     "rule": "BP-4"
+    },
+    {
+     "type": "pixels",
+     "shot": "shown",
+     "probes": [
+      [
+       642,
+       500,
+       "FFFFFF"
+      ]
+     ],
+     "what": "then the lap and the map over black while it climbs",
+     "rule": "BP-4"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "level",
+     "rect": [
+      40,
+      450,
+      330,
+      700
+     ],
+     "color": "000000",
+     "what": "then the scenery under them without the sand once level",
+     "rule": "BP-4"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "level",
+     "probes": [
+      [
+       720,
+       660,
+       "4A3711"
+      ],
+      [
+       780,
+       660,
+       "513E14"
+      ],
+      [
+       840,
+       668,
+       "513C13"
+      ],
+      [
+       900,
+       676,
+       "513F18"
+      ],
+      [
+       960,
+       684,
+       "51411B"
+      ]
+     ],
+     "tol": 24,
+     "what": "no sand of the track in the band behind the HUD",
+     "rule": "BP-4"
+    }
+   ]
+  },
+  {
+   "id": "bp-us-rewind",
+   "rom": "BAJE",
+   "state": "banjo-pilot/us-race.ss",
+   "desc": "Banjo-Pilot: a few seconds back (rewound, L2) in a race: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "BP-11"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 330
+   },
+   "checks": [
+    {
+     "rule": "BP-11",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       72,
+       504,
+       312,
+       664
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       72,
+       504,
+       312,
+       664
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  }
+ ]
+}

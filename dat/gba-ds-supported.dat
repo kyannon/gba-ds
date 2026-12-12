@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 474 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 494 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -25,6 +25,27 @@ game (
 	language "English"
 	serial "A2GJ"
 	rom ( name "Advance GT2 (Japan) (En).gba" size 8388608 crc EDCB7D46 md5 B1CA40E6E5815DA256890ECAAB1B5D73 sha1 C3988CDA910F181AD989D3E157F4EBDC405ECDA3 serial "A2GJ" )
+)
+game (
+	name "Advance GTA (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "AG7J"
+	rom ( name "Advance GTA (Japan) (En).gba" size 8388608 crc FDC82E98 md5 65FB37341BB23E897DEAA49E17EE3BC0 sha1 9D8C6C6242F4C61886AAFCAAB602CE80DFF3A226 serial "AG7J" )
+)
+game (
+	name "Advance GTA (Japan) (En) (Rev 1)"
+	region "Japan"
+	language "English"
+	serial "AG7J"
+	rom ( name "Advance GTA (Japan) (En) (Rev 1).gba" size 8388608 crc FCA59484 md5 266DA549741DBC9B9C902C113B13B4B6 sha1 D93ABA5E7F1195F357578106940E2BD916DCF02D serial "AG7J" )
+)
+game (
+	name "Advance Rally (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "AR7J"
+	rom ( name "Advance Rally (Japan) (En).gba" size 8388608 crc 86ED2599 md5 A822DD94AD89EA5FE660A2564D6558A5 sha1 020FB5BD11D39AEE583FB0E2FEA848ED2BBE0BF2 serial "AR7J" )
 )
 game (
 	name "Advance Wars (Europe) (En,Fr,De,Es)"
@@ -139,6 +160,19 @@ game (
 	region "Spain"
 	serial "BKZS"
 	rom ( name "Banjo-Kazooie - La Venganza de Grunty (Spain).gba" size 8388608 crc 32544634 md5 656B49E4DB1A3AD6475B29C347A4FEFC sha1 3B948A1CB1790C16C7A3FFF9C0CFBF95A973200D serial "BKZS" )
+)
+game (
+	name "Banjo-Pilot (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BAJP"
+	rom ( name "Banjo-Pilot (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc B98DE3A4 md5 3AC5633408CB7AC50247CDBA396C5536 sha1 5203F49C3B372B49DCB5C23F0DCBBB8432336081 serial "BAJP" )
+)
+game (
+	name "Banjo-Pilot (USA)"
+	region "USA"
+	serial "BAJE"
+	rom ( name "Banjo-Pilot (USA).gba" size 16777216 crc 6E4030A1 md5 1D55A0E331301A7D36AC326F3D8DC007 sha1 58551D404C46B14CE3611DBFB70848E05BEC2DAC serial "BAJE" )
 )
 game (
 	name "Battle Network - Rockman EXE (Japan)"
@@ -298,6 +332,12 @@ game (
 	region "USA"
 	serial "ACBE"
 	rom ( name "Car Battler Joe (USA).gba" size 8388608 crc EA0A1B94 md5 37A569F4B2EE0818F89117A5CC958E83 sha1 5C9982A230EBF6C93B1706A242D2149FC052A37C serial "ACBE" )
+)
+game (
+	name "Cartoon Network Speedway (USA)"
+	region "USA"
+	serial "ANRE"
+	rom ( name "Cartoon Network Speedway (USA).gba" size 4194304 crc 066A2705 md5 B3F65540EEA88983C63E454B34D3028E sha1 26AFA157C527DCAA5A4FA0ECCC772426156320D8 serial "ANRE" )
 )
 game (
 	name "Castlevania (Europe)"
@@ -507,6 +547,26 @@ game (
 	region "Japan"
 	serial "B3DJ"
 	rom ( name "Densetsu no Stafy 3 (Japan) (Rev 1) (Virtual Console).gba" size 16777216 crc 59CA95C6 md5 4133D617F0A38053682FEFB3AE752F6B sha1 5506CBCFA1A275441F365099822A583C80397FDE serial "B3DJ" )
+)
+game (
+	name "Digimon Racing (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BDGP"
+	rom ( name "Digimon Racing (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 4F1B0157 md5 2AF323F1B5A498D3060B5B8FB94410ED sha1 39A54C21E881634C8587496DC36FD5BB871AD4EB serial "BDGP" )
+)
+game (
+	name "Digimon Racing (Japan)"
+	region "Japan"
+	serial "BDJJ"
+	rom ( name "Digimon Racing (Japan).gba" size 8388608 crc C50468A8 md5 BC1769F39636FCA6E05EFDF0B2431B35 sha1 F8C5729A75D1A76919F19AA867B26559650DD109 serial "BDJJ" )
+)
+game (
+	name "Digimon Racing (USA) (En,Fr,De,Es,It)"
+	region "USA"
+	language "English / French / German / Spanish / Italian"
+	serial "BDGE"
+	rom ( name "Digimon Racing (USA) (En,Fr,De,Es,It).gba" size 8388608 crc DADD4C10 md5 0B8E817C956BF56035C3A5C73174F81B sha1 37C0BC3C8FC1B79EFD18121FEC6F2DF97DDB3BDF serial "BDGE" )
 )
 game (
 	name "Downtown - Nekketsu Monogatari EX (Japan)"
@@ -925,6 +985,24 @@ game (
 	rom ( name "Fire Emblem - The Sacred Stones (USA, Australia).gba" size 16777216 crc A47246AE md5 005531FEF9EFBB642095FB8F64645236 sha1 C25B145E37456171ADA4B0D440BF88A19F4D509F serial "BE8E" )
 )
 game (
+	name "GT Advance - Championship Racing (USA, Europe)"
+	region "USA / Europe"
+	serial "ACAE"
+	rom ( name "GT Advance - Championship Racing (USA, Europe).gba" size 8388608 crc 8C411ACC md5 1CE4441B3142B480E03CFFE290B00CE6 sha1 3A85E462D002FF5577E4434110B17459FE6867D6 serial "ACAE" )
+)
+game (
+	name "GT Advance 2 - Rally Racing (Europe)"
+	region "Europe"
+	serial "AGWP"
+	rom ( name "GT Advance 2 - Rally Racing (Europe).gba" size 8388608 crc 73411578 md5 93C6A92B841B2F3CAD5CDC4E62112E61 sha1 8185C05C709B2E1CEADEDD905F7F38107DECBDCD serial "AGWP" )
+)
+game (
+	name "GT Advance 2 - Rally Racing (USA)"
+	region "USA"
+	serial "AGWE"
+	rom ( name "GT Advance 2 - Rally Racing (USA).gba" size 8388608 crc F335DB88 md5 C0B296EFEA186B82F921CF0E9A6A6EF4 sha1 7A7C2A76BC5C7995B5186D90C5FDD7BC303F0E85 serial "AGWE" )
+)
+game (
 	name "GT Advance 3 - Pro Concept Racing (Europe)"
 	region "Europe"
 	serial "A2GP"
@@ -1189,6 +1267,42 @@ game (
 	region "USA"
 	serial "A7KE"
 	rom ( name "Kirby - Nightmare in Dream Land (USA) (Virtual Console).gba" size 8388608 crc 1AF07AC8 md5 C702F8DA946F5A50DF244151DD7F9E6A sha1 3D142008D50A64C315FD2D7CBD86BA94DFFA2E12 serial "A7KE" )
+)
+game (
+	name "Konami Krazy Racers (Europe)"
+	region "Europe"
+	serial "AKWP"
+	rom ( name "Konami Krazy Racers (Europe).gba" size 4194304 crc CFEC0650 md5 CE7BB230439440AB28EA9D5D6B19CC01 sha1 90A0035818BA0AB2A0C6EA45DC7EFF2EB7296970 serial "AKWP" )
+)
+game (
+	name "Konami Krazy Racers (Europe) (Virtual Console)"
+	region "Europe"
+	serial "AKWP"
+	rom ( name "Konami Krazy Racers (Europe) (Virtual Console).gba" size 4194304 crc 922D805A md5 B529DF3EEFF903B24A6D6F4F5541EC99 sha1 3D031266129FC1A115E764DCC0A4FB51BC2D5D7F serial "AKWP" )
+)
+game (
+	name "Konami Krazy Racers (USA)"
+	region "USA"
+	serial "AKWE"
+	rom ( name "Konami Krazy Racers (USA).gba" size 4194304 crc C80D4F5C md5 C1D1BB9DA3A5566A34A92DAC25E6BC04 sha1 B64D437582526642A0D7AA83419A1367A10C91A9 serial "AKWE" )
+)
+game (
+	name "Konami Krazy Racers (USA) (Virtual Console)"
+	region "USA"
+	serial "AKWE"
+	rom ( name "Konami Krazy Racers (USA) (Virtual Console).gba" size 4194304 crc 95CCC956 md5 6055DEB1D8E3CF3DF590588A89C24975 sha1 D12E61908CFFCC368F4E54026E37EFD831C9377F serial "AKWE" )
+)
+game (
+	name "Konami Wai Wai Racing Advance (Japan)"
+	region "Japan"
+	serial "AKWJ"
+	rom ( name "Konami Wai Wai Racing Advance (Japan).gba" size 4194304 crc AA039A8A md5 D7010827EC2382C727B9AA565E842ABE sha1 E3549B9B7D7208B88E368E7B7A59E31EEC8B1DA6 serial "AKWJ" )
+)
+game (
+	name "Konami Wai Wai Racing Advance (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AKWJ"
+	rom ( name "Konami Wai Wai Racing Advance (Japan) (Virtual Console).gba" size 4194304 crc F424858F md5 DDCE88B0EE51535FB422BABFFB1B3C6C sha1 29F850EA1A9900446A0E1CE8EF1C2FD85341F242 serial "AKWJ" )
 )
 game (
 	name "Kurukuru Kururin (Europe)"
@@ -1844,6 +1958,19 @@ game (
 	region "USA"
 	serial "AMWE"
 	rom ( name "Muppet Pinball Mayhem (USA).gba" size 4194304 crc 58575F65 md5 8FEEE07008288E4DF451D639168BF1D0 sha1 CBF381536AB8D8EA02814A77F46DB13CB625C72F serial "AMWE" )
+)
+game (
+	name "Nicktoons Racing (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ANQP"
+	rom ( name "Nicktoons Racing (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc BABCCEFD md5 10EAEB09B2A583574FD0C7F416C68F82 sha1 55B145DE1810A4A6A8B5716EF4C9E9333A93E3BA serial "ANQP" )
+)
+game (
+	name "Nicktoons Racing (USA)"
+	region "USA"
+	serial "ANQE"
+	rom ( name "Nicktoons Racing (USA).gba" size 4194304 crc 50AB9BB6 md5 CC25621658169B41ADA436EF99C078E8 sha1 AD53FDC15C3E68A4ADA8F4D902BFD579C6313025 serial "ANQE" )
 )
 game (
 	name "Ninja Cop (Europe)"
