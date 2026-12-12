@@ -2246,6 +2246,33 @@
    "Muppet Pinball Mayhem (Europe)": {
     "1": ["eu-kermit-play.ss", "Europe, Kermit's table in play: the same (MPM-2)."]
    }
+  },
+  "warioware-inc": {
+   "WarioWare, Inc. - Mega Microgame$! (USA)": {
+    "1": ["us-game0.ss", "A microgame with the logo below (1 s); then its in-between: the boombox below, the frame held on top (4 s), Catch! over the frame (5.7 s), the next microgame with the last boombox kept below (7.7 s) (WWI-2, 3, 4, 7). Load again and press START at about 8 s: PAUSE on the game screen, the boombox kept below (WWI-6). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "2": ["us-first-stage.ss", "The first stage's boombox arriving and its first in-between: the boombox stays below through the hand-off, no piece of it on the game screen, the frame on top (3-4 s) (WWI-2, 12); as a microgame ends, the held frame on the game screen (8 s) (WWI-10); under the next microgame the boombox goes on moving below, its last moments over and over (11.7-12.1 s) (WWI-13). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "3": ["us-jimmy-between.ss", "Jimmy's first stage: the phone below through the Swim! microgame (2 s) and the next in-between (5 s), the game screen dark around the frame (WWI-2, 4). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "4": ["us-react-win.ss", "After a won microgame: the frame empty while Wario's face is still (0.4 s), his grin over it at twice its size while he reacts (1 s), empty again before the command word (2 s) (WWI-11). Load again and press START at about 0.8 s: the PAUSE menu alone over the frame, no face behind it; START again, the grin back (WWI-6)."],
+    "5": ["us-crygor-first.ss", "Dr. Crygor's stage after Cut!: between microgames the frame keeps Cut!'s colours and white inner line (3.3 s), then takes the next microgame's (Reflect!: black, a grey line) once loaded (4.7-5.3 s) (WWI-14); through the game's fades either side of the next in-between the frame keeps its colours (9 s and 13 s) (WWI-14, 4). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "6": ["us-dribble-between.ss", "Dribble's taxi: the steady dashboard held below through the zoom out and zoom in (5 s), the next microgame on top, not in the windshield below (10.7 s) (WWI-10, 4); later the windscreen goes back and forth below under the microgame, the needle where it was (17-18 s) (WWI-13). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "7": ["us-9volt-clear-before.ss", "9-Volt's boss just beaten: the Game Boy closing round the microgame and its red static stay off the game screen (0.7-1 s) (WWI-15); 'Power restored!' live on the second screen (1.5 s). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "8": ["us-gameover.ss", "Game over: Retry and Exit on the game screen, the grey boombox below (1 s) (WWI-5). Press A (Retry): the boombox powers on again below, then Stop me! over the frame (WWI-9). Load again and press B (Exit): the boombox fades out, the logo comes back below, the menu on top (WWI-5, 8)."],
+    "9": ["us-wario-desktop.ss", "Wario's last stage: the desktop below with its icons, the frame and Stop me! on top (0.5 s) (WWI-2, 3); the microgame on top as soon as the window zoom clears (1 s); the zoom out after it not shown, the desktop held below (4 s) (WWI-10, 4). Don't press anything unless the line says to (a microgame missed is fine)."]
+   },
+   "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-first.ss", "Europe (English): the story before the first stage with the logo below (0.3 s); the boombox arriving and landing on the second screen, the game screen dark (3.3 s) (WWI-2, 8, 12); under the stage's second microgame the boombox goes on moving below (7-7.5 s) (WWI-13). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "2": ["eu-speedup.ss", "Europe: the first stage's in-between after a microgame: the empty frame held on top (0.3 s), Wario's face reacting over it (2 s), then SPEED UP in its middle at twice its size, the boombox below (4 s) (WWI-2, 3, 11). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "3": ["eu-gameover.ss", "Europe: out of lives: the boombox greys out on the second screen and stays, Retry and Exit on the game screen (5 s) (WWI-5). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "4": ["eu-jimmy-prearrival.ss", "Europe: Jimmy's first arrival from black: the hand with the phone slides in from the game screen (0.4 s) and lands on the second screen (1 s) (WWI-12). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "5": ["eu-jimmy-between.ss", "Europe: Jimmy's first stage: the phone below through a microgame (1.7 s) and the in-between after it, its frown over the frame after a loss at twice its size (6.7 s) (WWI-2, 4, 11). Don't press anything unless the line says to (a microgame missed is fine)."]
+   },
+   "Made in Wario (Japan)": {
+    "1": ["jp-first.ss", "Japan: the story before the first stage with the logo below (0.3 s); the boombox arriving and landing on the second screen, the game screen dark (3.3 s) (WWI-2, 8, 12); under the stage's second microgame the boombox goes on moving below (7-7.5 s) (WWI-13). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "2": ["jp-speedup.ss", "Japan: the first stage's in-between after a microgame: the empty frame held on top (0.3 s), Wario's face reacting over it (2 s), then SPEED UP in its middle at twice its size, the boombox below (4 s) (WWI-2, 3, 11). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "3": ["jp-gameover.ss", "Japan: out of lives: the boombox greys out on the second screen and stays, Retry and Exit on the game screen (5 s) (WWI-5). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "4": ["jp-jimmy-prearrival.ss", "Japan: Jimmy's first arrival from black: the hand with the phone slides in from the game screen (0.4 s) and lands on the second screen (1 s) (WWI-12). Don't press anything unless the line says to (a microgame missed is fine)."],
+    "5": ["jp-jimmy-between.ss", "Japan: Jimmy's first stage: the phone below through a microgame (1.7 s) and the in-between after it, its frown over the frame after a loss at twice its size (6.7 s) (WWI-2, 4, 11). Don't press anything unless the line says to (a microgame missed is fine)."]
+   }
   }
  }
 }
