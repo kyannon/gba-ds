@@ -531,6 +531,9 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
  *   SNAP the screen copied there (THPS2's goal sheet)
  *   TITL the level name kept above the HUD (Super Mario Advance 2)
  *   CARD the title card taken (Sonic Advance)
+ *   HELD, HNUM  the HUD's held rows and the number over them (hud.held)
+ *   HUDP the HUD picture of a pause (hud.statePic: Nicktoons Racing), GBA_W x GBA_H pixels; 153,608 bytes
+ *        in every game's largest block
  * Put back at the next frame after the load (second_frame_start), where
  * the game's code is the same; anything else of the second screen comes
  * back from the loaded game as usual. */
@@ -594,15 +597,18 @@ void* second_state_save(size_t* n) {
 		if (c.p) blob_section(&b, "CARD", c.p, c.n);
 		free(c.p);
 	}
+	const uint32_t* hudPic = hud_state_picture(); /* (hud.statePic: a pause's HUD, which the game doesn't keep) */
+	if (hudPic) blob_section(&b, "HUDP", hudPic, sizeof(hud.hudPx));
 	*n = b.n;
 	return b.p;
 }
 
 /* the header, then MAP or SNAP (never together: the larger), TITL (32 rows at
- * most), HELD, HNUM and CARD at their largest (crops are inside the GBA frame) */
+ * most), HELD, HNUM, CARD and HUDP at their largest (crops are inside the GBA frame) */
 size_t second_state_max_size(void) {
 	size_t pic = (size_t) GBA_W * GBA_H * 4, map = 8 + 16 + pic * MAP_MAX_FRAMES, snap = 8 + sizeof(sec.snapShown);
-	return 12 + (map > snap ? map : snap) + (8 + 4 + (size_t) GBA_W * 32 * 4) + (8 + 4 + pic) + (8 + 8 + pic) + (8 + 4 + sizeof(hud.cardBest));
+	return 12 + (map > snap ? map : snap) + (8 + 4 + (size_t) GBA_W * 32 * 4) + (8 + 4 + pic) + (8 + 8 + pic) +
+	       (8 + 4 + sizeof(hud.cardBest)) + (8 + pic);
 }
 
 static const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size) {
@@ -693,9 +699,11 @@ void second_state_load(const uint8_t* b, size_t n) {
 		memcpy(hud.cardBest, d + 4, sizeof(hud.cardBest));
 		card_backdrop();
 	}
-	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
+	if (hud.hudProf && hud.hudProf->hud.statePic && (d = blob_find(b, n, "HUDP", &sz)) && sz == sizeof(hud.hudPx))
+		hud_state_picture_loaded(d);
+	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "", blob_find(b, n, "TITL", &sz) ? " title" : "", blob_find(b, n, "CARD", &sz) ? " card" : "",
-	                   blob_find(b, n, "HELD", &sz) ? " held" : "");
+	                   blob_find(b, n, "HELD", &sz) ? " held" : "", blob_find(b, n, "HUDP", &sz) ? " HUD" : "");
 }
 
 static void update_snapshot(void) {
@@ -890,7 +898,10 @@ void second_run_frame(uint32_t keys) {
 	emu_frame(sec.emu, keys & 0x3FF);
 	if (sec.climbProf) climb_end(sec.emu);
 	twins_after(live);
+	++hud.hudAge;
 }
+
+static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
 
 /* the game jumped (a state loaded, a rewind, a restart): what the Pinball
  * copies and the climb copy kept is another moment's. (Was in game.c's
@@ -900,6 +911,7 @@ void second_jump(void) {
 	twinSeq += 2;
 	twins_jump();
 	climb_reset();
+	jumped = true;
 }
 
 /* A state was loaded into the game (after second_jump): its second-screen
@@ -912,6 +924,7 @@ static void second_restore_drop(void) {
 }
 void second_state_loaded(uint8_t* block, size_t n) {
 	trace_loaded(block, n);
+	jumped = false;
 	free(restoreBlock);
 	restoreBlock = block, restoreN = n;
 	restorePending = true;
@@ -920,6 +933,7 @@ void second_state_loaded(uint8_t* block, size_t n) {
 	hud.mirrorHave = false; /* (hud.mirror: the picture from before is another moment's) */
 	hud.hudOffLatch = false; /* (hud.offAfter: found again from the loaded game) */
 	hud.onWithAt = 0; /* (hud.onWith: a sprite seen before the load doesn't hold the HUD on after it) */
+	hud_state_loaded();
 	if (hud.hudProf && hud.hudProf->hud.place) hud.hudProf->hud.place(sec.emu, sec.romPath, false); /* (hud.place: worked out again from the loaded game) */
 }
 
@@ -960,6 +974,7 @@ int second_shown(bool* dim) {
  * (Was in game.c's restart_game.) */
 void second_restarted(void) {
 	trace("restarted"); /* (the host reset the game, emu_reset: a replay resets it here) */
+	jumped = false;
 	sec.mapShownIdx = -1; /* back to the logo until the next map */
 	loadStale = false;
 	tall_reset(hud.hudPx);
@@ -1181,6 +1196,7 @@ static void update_climb(void) {
  * climb), the HUD split, the fights' picture. (Was inline in game.c's frame loop.) */
 void second_step(int screens) {
 	trace("step %d %llu", screens, (unsigned long long) sec.frame);
+	if (jumped) jumped = false, hud_rewound();
 	map_refresh_step();
 	if (liveOnlyProf) live_view_step(liveOnlyProf);
 
@@ -1233,6 +1249,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	if (!sec.hooks.logoLoad(&lg, &s)) return IDLE_NONE;
 	*sub = s;
 	bool big = lg.w > GBA_W * s || lg.h > GBA_H * s;
+	int lw = lg.w, lh = lg.h;
 	sec.hooks.logoFree(&lg);
 	if (big) return IDLE_NOPIC;
 	/* (hud.logoScale: the logo keeps its size as a level starts; at 2x a logo pixel of 1.5 is whole pixels) */
@@ -1240,11 +1257,13 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	const typeof(lp->hud.logoScale)* sc = lp && lp->hud.logoBelow && lp->hud.logoScale.den && !lp->hud.logoScaleHud ? &lp->hud.logoScale : NULL;
 	bool twice = sc && s == 1;
 	if (twice) s = *sub = HUD_CW / GBA_W;
+	/* (logo.zoom: whole blocks, where the zoomed logo fits the picture) */
+	int zoom = lp && lp->logo.zoom > 1 && s == 1 && lw * lp->logo.zoom <= GBA_W && lh * lp->logo.zoom <= GBA_H ? lp->logo.zoom : 0;
 	int cw = GBA_W * s, ch = GBA_H * s;
 	uint32_t* pic = malloc((size_t) cw * ch * 4);
 	if (!pic) return IDLE_NOPIC;
 	for (int i = 0; i < cw * ch; ++i) pic[i] = second_idle_back();
-	logo_draw_scaled(pic, cw, ch, s, 0, LOGO_IDLE, sc ? sc->num : 1, sc ? sc->den : 1);
+	logo_draw_scaled(pic, cw, ch, s, 0, LOGO_IDLE, zoom ? zoom : sc ? sc->num : 1, zoom ? 1 : sc ? sc->den : 1);
 	*px = pic, *w = cw, *h = ch;
 	return twice ? IDLE_PIC_2X : IDLE_PIC;
 }

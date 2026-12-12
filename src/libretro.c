@@ -292,7 +292,7 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 	uint32_t* game = dst + (cfg.swap ? CORE_HALF * pitchPx : 0);
 	uint32_t* other = dst + (cfg.swap ? 0 : CORE_HALF * pitchPx);
 	const CorePic* p = NULL;
-	core_put(game, pitchPx, emu_fb(&emu), GBA_W, GBA_H, 2, 0, false);
+	core_put(game, pitchPx, hud.gameShown ? hud.gameShown : emu_fb(&emu), GBA_W, GBA_H, 2, 0, false); /* (hud.slide) */
 	if (shownKind == SHOWN_COMBAT) p = &combatPic;
 	else if (shownKind == SHOWN_HUD) p = &hudPic;
 	else if (shownKind == SHOWN_MAP) p = &mapPic;

@@ -115,6 +115,9 @@ ROUNDS = {
 	"metroid-zero-mission": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 	],
+	"warioware-inc": [
+		("2026-12-11", "side build warioware-inc (6fa38ab9) + 19 test states", 0),  # "all tests pass on device": every slot of the three releases on the RG DS Plus (BananaOS)
+	],
 	"warioware-twisted": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 	],
@@ -189,5 +192,26 @@ ROUNDS = {
 	],
 	"mario-party-advance": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+	],
+	"gt-advance-championship-racing": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
+	],
+	"gt-advance-2-rally-racing": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
+	],
+	"konami-krazy-racers": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
+	],
+	"banjo-pilot": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
+	],
+	"cartoon-network-speedway": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
+	],
+	"digimon-racing": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
+	],
+	"nicktoons-racing": [
+		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
 	],
 }

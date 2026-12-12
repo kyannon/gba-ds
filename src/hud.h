@@ -82,16 +82,33 @@ typedef struct {
 	/* Mario Kart: the race HUD on the second screen (profile .hud) */
 	const MapProfile* hudProf;
 	uint32_t hudPx[GBA_W * GBA_H];
+	/* hud.statePic: the last live HUD picture, or a loaded state's (made by hud_setup for such a profile only) */
+	uint32_t* statePx;
+	bool statePxHave, stateLoaded; /* ... it holds one; a state was loaded and its paused moment is still being put up */
+	int stateFrames, stateSettled; /* frames of that; the frames since the backdrop finished fading in under it */
 	bool hudOn; /* the frame being emulated is split */
 	bool composed; /* the last update_hud made the HUD's picture (hud_compose), its pieces on the game picture too */
 	unsigned long long onWithAt; /* hud.onWith: when a sprite like it last showed */
+	bool hideBeforeOn; /* hud.hideBefore: its sprites hidden from the game screen now */
+	/* hud.slide: the game screen's picture this frame (GBA_W x GBA_H) instead of the game's; NULL: the game's */
+	const uint32_t* gameShown;
+	int hudAge; /* the game's frames since the HUD picture was last drawn, less two for each rewind step (hud.keepNotRewound) */
 	uint32_t hudCanvas[HUD_CW * HUD_CH], hudBack[HUD_CW * HUD_CH], hudGrab[GBA_W * GBA_H];
 	uint32_t hudHeld[HUD_CW * HUD_CH]; /* hud.alt.rows: the picture from before the other layer came on */
 	bool hudHeldOk;
 	bool hudBackValid;
+	bool backdropTaken; /* hud.backdropWhen: this race's backdrop is taken */
+	bool hudNoBack; /* hud.backdropHudMax: the HUD is shown with no backdrop yet */
+	int hudWait; /* hud.backdropHudMax: HUD pictures made with no backdrop */
+	/* hud.backdropWhen: a state was loaded (RETAKE_LOADED: the scenery is taken again) or the game rewound
+	 * (RETAKE_REWOUND: the same race's stays, dropped only where backdropWhen fails) */
+	enum { RETAKE_NONE, RETAKE_REWOUND, RETAKE_LOADED } retakeBack;
 	int hudFrames; /* split frames since the race (re)started */
 	int mapX0, mapY0, mapX1, mapY1; /* the map's box on the HUD, measured over the first frames */
 	bool mapFound;
+	/* hud.mapAt.with: the map's place, kept from its first frame in place (its box then, and where it went) */
+	bool mapPlaced;
+	int mapPlX0, mapPlY0, mapPlTx, mapPlTy;
 	int mapFoundAt; /* (hudFrames it was first seen, if after the first 8) */
 	SpriteRule hudWorldObjs[4]; /* hud.world.objs, the same way */
 	SpriteRule hudObjs[12]; /* hudProf's hud.objs, as used (see romPatch) */
@@ -164,6 +181,15 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+/* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
+ * loaded nor a restart) */
+void hud_rewound(void);
+/* a state was loaded (second_state_loaded): what the HUD kept of the game's moments is another moment's */
+void hud_state_loaded(void);
+/* hud.statePic: the HUD picture a state saved now keeps (NULL: none), and, from a loaded state, the one update_hud puts
+ * up while the game is still paused */
+const uint32_t* hud_state_picture(void);
+void hud_state_picture_loaded(const void* px);
 /* what update_hud put onto the game picture, onto this frame's: a frame the
  * module doesn't step (second_game_pieces) */
 void hud_game_pieces(void);

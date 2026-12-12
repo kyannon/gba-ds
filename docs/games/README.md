@@ -96,6 +96,14 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Madagascar](madagascar.md) | MDG | `BGZE` + 6 |
 | [Max Payne (Max Payne Advance in Europe)](max-payne.md) | MP | `BMEE` + 1 |
 | [Slime Morimori Dragon Quest: Shougeki no Shippo Dan](slime-morimori-dragon-quest.md) | SLM | `A9KJ` |
+| [GT Advance Championship Racing (Advance GTA in Japan)](gt-advance-championship-racing.md) | GT1 | `ACAE` + 1 |
+| [GT Advance 2: Rally Racing (Advance Rally in Japan)](gt-advance-2-rally-racing.md) | GT2 | `AGWE` + 2 |
+| [Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan)](konami-krazy-racers.md) | KKR | `AKWE` + 2 |
+| [Banjo-Pilot](banjo-pilot.md) | BP | `BAJE` + 1 |
+| [Cartoon Network Speedway](cartoon-network-speedway.md) | CNS | `ANRE` |
+| [Digimon Racing](digimon-racing.md) | DR | `BDGE` + 2 |
+| [Nicktoons Racing](nicktoons-racing.md) | NTR | `ANQE` + 1 |
+| [WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan)](warioware-inc.md) | WWI | `AZWE` + 2 |
 
 ## General rules
 

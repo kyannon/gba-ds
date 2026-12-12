@@ -2350,7 +2350,9 @@ static bool rules_match(const ArmCore* c, uint16_t a, uint16_t b, uint16_t attrC
 		const SpriteRule* r = &c->rules[i];
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
-		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1))) {
+		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) &&
+		    (!r->modes || (r->modes >> ((a >> 10) & 3) & 1)) &&
+		    (!r->plain || !transformed)) {
 			return true;
 		}
 	}
@@ -2528,6 +2530,7 @@ static struct {
 	unsigned grabMask;
 	uint16_t grabCnt;
 	bool grabbing, grabbed;
+	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	uint32_t grabNeed; /* (hooks.secondCount the grab's picture has) */
 	uint32_t hudNeed; /* (and the first HUD picture after the split changed) */
 	int prioBelow;
@@ -2615,7 +2618,9 @@ static bool second_hidden(void* context, uint16_t a, uint16_t b, uint16_t attrC)
 		const SpriteRule* r = &split.objs[i];
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
-		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1))) {
+		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) &&
+		    (!r->modes || (r->modes >> ((a >> 10) & 3) & 1)) &&
+		    (!r->plain || !transformed)) {
 			return false;
 		}
 	}
@@ -2696,6 +2701,7 @@ static void split_line(void* context, struct RenderLine* l) {
 		/* the game moves its map and menus between layers (between frames
 		 * and, as a panel slides, between lines): picked for each line */
 		unsigned m = bgs_below(io, split.prioBelow) & ~split.keepBgs;
+		if (split.baseMask) m &= split.baseMask;
 		if (m != split.bgMask) {
 			split.bgMask = m;
 			split.gameHide = m;
@@ -2735,6 +2741,11 @@ static void split_line(void* context, struct RenderLine* l) {
 		if (!split.grabbing) split.grabNeed = split.core->hooks.secondCount + (SPLIT_LATE ? 2 : 1);
 		split.grabbing = true;
 		split_layers(split.grabMask, false);
+	}
+	/* (emu_hud_grab_sky: the second picture's backdrop the game's own on each line of the grab, a sky painted there) */
+	if (split.grabSky && split.grabbing) {
+		const struct GBA* g = (const struct GBA*) (l->vram - offsetof(struct GBA, vram));
+		c->hooks.secondBackdrop = (uint16_t) (g->palette[0] | g->palette[1] << 8);
 	}
 	if (bandOn && !split.prioBelow) {
 		/* the band: lines with sprites off (the rest of the screen has them
@@ -2791,6 +2802,7 @@ static void split_frame(ArmCore* c) {
 		split.grabBuf = NULL;
 		split.grabbed = true;
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
+		if (split.grabSky) c->hooks.secondBackdrop = HUD_CLEAR_555, split.grabSky = false;
 	}
 }
 
@@ -2910,6 +2922,12 @@ void emu_hud_game_reg(uint32_t addr, uint16_t bits) {
 	gameRegBits = bits;
 }
 
+/* (not on armGBA yet: the game screen keeps its own backdrop, so hud.gameBack stays off there) */
+bool emu_hud_game_backdrop(Emu* e, bool on) {
+	(void) e, (void) on;
+	return false;
+}
+
 uint32_t emu_hud_clear(void) {
 	/* exactly what the second picture's backdrop comes out as */
 	return split.core ? colour_8888(HUD_CLEAR_555) & 0xFFFFFF : 0xFF00FF;
@@ -2940,6 +2958,27 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
+	split.grabSky = false;
+}
+
+/* (armGBA draws a grab whole, and every line each frame, already) */
+void emu_hud_redraw(bool on) {
+	(void) on;
+}
+
+void emu_hud_grab_sky(Emu* e) {
+	(void) e;
+	if (split.grabBuf) split.grabSky = true;
+}
+
+/* (armGBA draws no shifted copy of a sliding map: it comes up once it's in its place) */
+void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
+	(void) anchor, (void) x, (void) group;
+}
+
+bool emu_hud_slid(int* dx, int* w) {
+	*dx = 0, *w = 1;
+	return false;
 }
 
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {

@@ -1,0 +1,5302 @@
+{
+ "game": "Digimon Racing",
+ "rules": "docs/games/digimon-racing.md",
+ "cases": [
+  {
+   "id": "dr-logo-bdge",
+   "kind": "logo",
+   "rom": "BDGE",
+   "desc": "BDGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "DR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dr-logo-bdgp",
+   "kind": "logo",
+   "rom": "BDGP",
+   "desc": "BDGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "DR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dr-logo-bdjj",
+   "kind": "logo",
+   "rom": "BDJJ",
+   "desc": "BDJJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "DR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dr-us-menu",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-title.ss",
+   "desc": "the title, then START to the game modes",
+   "rules": [
+    "DR-8"
+   ],
+   "input": [
+    [
+     120,
+     "START"
+    ],
+    [
+     126,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 30,
+    "modes": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      60,
+      90,
+      160,
+      150
+     ],
+     "color": "303030",
+     "rule": "DR-8",
+     "what": "the logo on the title",
+     "shot": "title"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      60,
+      90,
+      160,
+      150
+     ],
+     "color": "303030",
+     "rule": "DR-8",
+     "what": "the logo on the game modes",
+     "shot": "modes"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-race-start",
+   "driver": true,
+   "rom": "BDGE",
+   "state": "digimon-racing/us-course-preview.ss",
+   "desc": "Desert Oasis from the Western Cup's preview: the zoom into the course, the countdown, GO",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     8,
+     "-"
+    ]
+   ],
+   "shots": {
+    "zoom": 90,
+    "countdown": 200,
+    "go": 480
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      60,
+      90,
+      160,
+      150
+     ],
+     "color": "303030",
+     "rule": "DR-8",
+     "what": "the logo through the zoom",
+     "shot": "zoom"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the course map over the scenery on the second screen",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the game's whole blue frame on the game screen (top bar, right edge, corner, time panel, gauge)",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "LAP and the course map are not on the game screen too",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "none of the frame on the second screen",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       666,
+       "B5EF42"
+      ],
+      [
+       234,
+       666,
+       "B5EF42"
+      ],
+      [
+       354,
+       666,
+       "B5EF42"
+      ],
+      [
+       474,
+       666,
+       "B5EF42"
+      ],
+      [
+       594,
+       666,
+       "B5EF42"
+      ],
+      [
+       714,
+       666,
+       "B5EF42"
+      ],
+      [
+       834,
+       666,
+       "B5EF42"
+      ],
+      [
+       114,
+       678,
+       "B5EF42"
+      ],
+      [
+       234,
+       678,
+       "B5EF42"
+      ],
+      [
+       354,
+       678,
+       "B5EF42"
+      ],
+      [
+       474,
+       678,
+       "B5EF42"
+      ],
+      [
+       594,
+       678,
+       "B5EF42"
+      ],
+      [
+       714,
+       678,
+       "B5EF42"
+      ],
+      [
+       834,
+       678,
+       "B5EF42"
+      ],
+      [
+       114,
+       690,
+       "B5EF42"
+      ],
+      [
+       234,
+       690,
+       "B5EF42"
+      ],
+      [
+       354,
+       690,
+       "B5EF42"
+      ],
+      [
+       474,
+       690,
+       "B5EF42"
+      ],
+      [
+       594,
+       690,
+       "B5EF42"
+      ],
+      [
+       714,
+       690,
+       "B5EF42"
+      ],
+      [
+       834,
+       690,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "the course map is centred, not down against the bottom edge",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "no LAP, no pipe and no stray bit of the frame in the second screen's top corners before the race starts",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "countdown"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-digivolve",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-digivolve.ss",
+   "desc": "an item held, Agumon Digivolving to Greymon, then L: the item used, a full gauge and Greymon's own item",
+   "rules": [
+    "DR-3",
+    "DR-4",
+    "DR-5"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     80,
+     "A+L"
+    ],
+    [
+     86,
+     "A"
+    ]
+   ],
+   "shots": {
+    "item": 10,
+    "flash": 32,
+    "greymon": 60,
+    "own-item": 150
+   }
+  },
+  {
+   "id": "dr-us-pause",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-race.ss",
+   "desc": "pause, RESUME RACE (the HUD goes back to the second screen), pause again and QUIT RACE",
+   "rules": [
+    "DR-7",
+    "DR-8"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     230,
+     "DOWN"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 80,
+    "resumed": 170,
+    "quit": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-7",
+     "what": "the last LAP and map under the pause menu",
+     "shot": "paused"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      60,
+      90,
+      160,
+      150
+     ],
+     "color": "303030",
+     "rule": "DR-8",
+     "what": "the logo after QUIT RACE",
+     "shot": "quit"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the game's whole blue frame on the game screen (top bar, right edge, corner, time panel, gauge)",
+     "shot": "resumed"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "LAP and the course map are not on the game screen too",
+     "shot": "resumed"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "resumed"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "resumed"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "the scenery behind LAP and the map is the same after RESUME RACE"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-finish",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-last-lap.ss",
+   "desc": "over the line on the last lap (the lap counter set in the state): FINISH, the HUD held as the results replace it, YOUR RESULTS",
+   "rules": [
+    "DR-3",
+    "DR-4",
+    "DR-6"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ]
+   ],
+   "shots": {
+    "finish": 200,
+    "held": 209,
+    "results": 300
+   }
+  },
+  {
+   "id": "dr-us-results",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-results-all-in.ss",
+   "desc": "YOUR RESULTS with every racer in, opened with UP, then A to RACE RESULTS",
+   "rules": [
+    "DR-6",
+    "DR-8"
+   ],
+   "input": [
+    [
+     60,
+     "UP"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     160,
+     "A"
+    ],
+    [
+     164,
+     "-"
+    ]
+   ],
+   "shots": {
+    "tab": 30,
+    "opened": 140,
+    "race-results": 320
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      60,
+      90,
+      160,
+      150
+     ],
+     "color": "303030",
+     "rule": "DR-8",
+     "what": "the logo on RACE RESULTS",
+     "shot": "race-results"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-toy-town",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-toy-town-start.ss",
+   "desc": "a Quick Race on Toy Town (no BG1): the zoom, the countdown, GO",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "shots": {
+    "zoom": 20,
+    "countdown": 150,
+    "go": 300
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the HUD on the second screen",
+     "shot": "go"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-desert-cliffs",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-desert-cliffs-start.ss",
+   "desc": "a Quick Race on Desert Cliffs: the zoom, the countdown, GO",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "shots": {
+    "zoom": 20,
+    "countdown": 150,
+    "go": 300
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the HUD on the second screen",
+     "shot": "go"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-swamp-bog",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-swamp-bog-start.ss",
+   "desc": "a Quick Race on Swamp Bog: the zoom, the countdown, GO",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "shots": {
+    "zoom": 20,
+    "countdown": 150,
+    "go": 300
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the HUD on the second screen",
+     "shot": "go"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-the-factory",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-the-factory-start.ss",
+   "desc": "a boss battle in The Factory: the whole frame with its dots in the place's badge on the game screen; the arena's map and the factory behind it on the second screen; pause and resume",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-7"
+   ],
+   "shots": {
+    "countdown": 150,
+    "go": 300,
+    "paused": 360,
+    "resumed": 500
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the arena's map over the factory on the second screen",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the game's whole blue frame on the game screen (top bar, right edge, corner, time panel, gauge)",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       74,
+       110,
+       "FFD652"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the boss battle's dots in the place's corner",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       934,
+       514,
+       "B5EF42"
+      ],
+      [
+       794,
+       666,
+       "B5EF42"
+      ],
+      [
+       934,
+       666,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "the arena's map is not on the game screen too",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "none of the frame on the second screen",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the whole frame again on the game screen after RESUME RACE",
+     "shot": "resumed"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       934,
+       514,
+       "B5EF42"
+      ],
+      [
+       794,
+       666,
+       "B5EF42"
+      ],
+      [
+       934,
+       666,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "the arena's map is back on the second screen only after RESUME RACE",
+     "shot": "resumed"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       666,
+       "B5EF42"
+      ],
+      [
+       234,
+       666,
+       "B5EF42"
+      ],
+      [
+       354,
+       666,
+       "B5EF42"
+      ],
+      [
+       474,
+       666,
+       "B5EF42"
+      ],
+      [
+       594,
+       666,
+       "B5EF42"
+      ],
+      [
+       714,
+       666,
+       "B5EF42"
+      ],
+      [
+       834,
+       666,
+       "B5EF42"
+      ],
+      [
+       114,
+       678,
+       "B5EF42"
+      ],
+      [
+       234,
+       678,
+       "B5EF42"
+      ],
+      [
+       354,
+       678,
+       "B5EF42"
+      ],
+      [
+       474,
+       678,
+       "B5EF42"
+      ],
+      [
+       594,
+       678,
+       "B5EF42"
+      ],
+      [
+       714,
+       678,
+       "B5EF42"
+      ],
+      [
+       834,
+       678,
+       "B5EF42"
+      ],
+      [
+       114,
+       690,
+       "B5EF42"
+      ],
+      [
+       234,
+       690,
+       "B5EF42"
+      ],
+      [
+       354,
+       690,
+       "B5EF42"
+      ],
+      [
+       474,
+       690,
+       "B5EF42"
+      ],
+      [
+       594,
+       690,
+       "B5EF42"
+      ],
+      [
+       714,
+       690,
+       "B5EF42"
+      ],
+      [
+       834,
+       690,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "the course map is centred, not down against the bottom edge",
+     "shot": "go"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "the scenery behind LAP and the map is the same after RESUME RACE"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "a boss battle has no LAP: nothing in the second screen's top corners",
+     "shot": "countdown"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "a boss battle has no LAP: nothing in the second screen's top corners",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "go"
+    }
+   ],
+   "input": [
+    [
+     320,
+     "START"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     404,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "dr-us-time-trial",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-time-trial-preview.ss",
+   "desc": "Time Trial on Desert Oasis from its preview: the clock where the place is, the whole frame on the game screen, LAP and the map on the second; pause and resume",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-7"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     8,
+     "-"
+    ],
+    [
+     520,
+     "START"
+    ],
+    [
+     524,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "countdown": 150,
+    "go": 480,
+    "paused": 560,
+    "resumed": 700
+   },
+   "checks": [
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the game's whole blue frame on the game screen (top bar, right edge, corner, time panel, gauge)",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "LAP and the course map are not on the game screen too",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "none of the frame on the second screen",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the whole frame again on the game screen after RESUME RACE",
+     "shot": "resumed"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "LAP and the course map are not on the game screen too",
+     "shot": "resumed"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "resumed"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       114,
+       666,
+       "B5EF42"
+      ],
+      [
+       234,
+       666,
+       "B5EF42"
+      ],
+      [
+       354,
+       666,
+       "B5EF42"
+      ],
+      [
+       474,
+       666,
+       "B5EF42"
+      ],
+      [
+       594,
+       666,
+       "B5EF42"
+      ],
+      [
+       714,
+       666,
+       "B5EF42"
+      ],
+      [
+       834,
+       666,
+       "B5EF42"
+      ],
+      [
+       114,
+       678,
+       "B5EF42"
+      ],
+      [
+       234,
+       678,
+       "B5EF42"
+      ],
+      [
+       354,
+       678,
+       "B5EF42"
+      ],
+      [
+       474,
+       678,
+       "B5EF42"
+      ],
+      [
+       594,
+       678,
+       "B5EF42"
+      ],
+      [
+       714,
+       678,
+       "B5EF42"
+      ],
+      [
+       834,
+       678,
+       "B5EF42"
+      ],
+      [
+       114,
+       690,
+       "B5EF42"
+      ],
+      [
+       234,
+       690,
+       "B5EF42"
+      ],
+      [
+       354,
+       690,
+       "B5EF42"
+      ],
+      [
+       474,
+       690,
+       "B5EF42"
+      ],
+      [
+       594,
+       690,
+       "B5EF42"
+      ],
+      [
+       714,
+       690,
+       "B5EF42"
+      ],
+      [
+       834,
+       690,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "the course map is centred, not down against the bottom edge",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "go"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "the scenery behind LAP and the map is the same after RESUME RACE"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-load-paused",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-desert-cliffs-start.ss",
+   "desc": "a state saved while paused on Toy Town loaded into a Desert Cliffs race (found in review): after RESUME RACE the scenery is Toy Town's, taken for it, not Desert Cliffs' kept",
+   "rules": [
+    "DR-4"
+   ],
+   "input": [
+    [
+     425,
+     "LOAD:digimon-racing/us-toy-town-paused.ss"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     453,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 420,
+    "paused": 445,
+    "resumed": 505
+   },
+   "golden": [
+    "resumed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "(?s)backdrop from.*backdrop from",
+     "rule": "DR-4",
+     "what": "a new backdrop is taken for the loaded race, the first race's isn't kept"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       820,
+       250,
+       "27511F"
+      ],
+      [
+       900,
+       400,
+       "37152A"
+      ],
+      [
+       800,
+       480,
+       "1F0D0D"
+      ],
+      [
+       940,
+       300,
+       "08434F"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "the scenery after the resume is Toy Town's, dimmed (the first race's was pale desert)",
+     "shot": "resumed"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-single",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-race.ss",
+   "desc": "racing with layout = single",
+   "rules": [
+    "DR-9"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "input": [
+    [
+     1,
+     "A"
+    ]
+   ],
+   "shots": {
+    "single": 60
+   }
+  },
+  {
+   "id": "dr-eu-race-start",
+   "rom": "BDGP",
+   "state": "digimon-racing/eu-course-preview.ss",
+   "desc": "Desert Oasis from the Western Cup's preview: the zoom, the countdown, GO",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     8,
+     "-"
+    ]
+   ],
+   "shots": {
+    "zoom": 90,
+    "countdown": 200,
+    "go": 480
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the course map over the scenery on the second screen",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the game's whole blue frame on the game screen (top bar, right edge, corner, time panel, gauge)",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "LAP and the course map are not on the game screen too",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "none of the frame on the second screen",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "no LAP, no pipe and no stray bit of the frame in the second screen's top corners before the race starts",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "countdown"
+    }
+   ]
+  },
+  {
+   "id": "dr-eu-pause",
+   "rom": "BDGP",
+   "state": "digimon-racing/eu-race.ss",
+   "desc": "the pause menu over a race",
+   "rules": [
+    "DR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 80
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-7",
+     "what": "the last HUD under the pause menu",
+     "shot": "paused"
+    }
+   ]
+  },
+  {
+   "id": "dr-jp-race-start",
+   "rom": "BDJJ",
+   "state": "digimon-racing/jp-course-preview.ss",
+   "desc": "Desert Oasis from the Western Cup's preview: the zoom, the countdown, GO",
+   "rules": [
+    "DR-2",
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     8,
+     "-"
+    ]
+   ],
+   "shots": {
+    "zoom": 90,
+    "countdown": 200,
+    "go": 480
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-4",
+     "what": "the course map over the scenery on the second screen",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the game's whole blue frame on the game screen (top bar, right edge, corner, time panel, gauge)",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-2",
+     "what": "LAP and the course map are not on the game screen too",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "none of the frame on the second screen",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "go"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "no LAP, no pipe and no stray bit of the frame in the second screen's top corners before the race starts",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "countdown"
+    }
+   ]
+  },
+  {
+   "id": "dr-jp-pause",
+   "rom": "BDJJ",
+   "state": "digimon-racing/jp-race.ss",
+   "desc": "the pause menu over a race",
+   "rules": [
+    "DR-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 80
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      300,
+      200,
+      720,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.97,
+     "rule": "DR-7",
+     "what": "the last HUD under the pause menu",
+     "shot": "paused"
+    }
+   ]
+  },
+  {
+   "id": "dr-jp-resume",
+   "driver": true,
+   "rom": "BDJJ",
+   "state": "digimon-racing/jp-pause-resume.ss",
+   "desc": "Japan: pause (START) and RESUME RACE (A), from the owner's bug report 'Flash': in the frame the pause closes, the game's own LAP and map weren't to be on the game screen",
+   "rules": [
+    "DR-3",
+    "DR-4",
+    "DR-7"
+   ],
+   "input": [
+    [
+     7,
+     "START"
+    ],
+    [
+     9,
+     "-"
+    ],
+    [
+     17,
+     "A"
+    ],
+    [
+     28,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 19,
+    "resumed": 20,
+    "split": 21
+   },
+   "checks": [
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "no LAP or map on the game screen in the frame the pause closes",
+     "shot": "resumed"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       434,
+       74,
+       "00A5E7"
+      ],
+      [
+       986,
+       226,
+       "00C6FF"
+      ],
+      [
+       986,
+       546,
+       "00C6FF"
+      ],
+      [
+       934,
+       698,
+       "006B9C"
+      ],
+      [
+       698,
+       106,
+       "006B9C"
+      ],
+      [
+       46,
+       246,
+       "292929"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the whole frame on the game screen from the first frame of the race again",
+     "shot": "split"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ],
+      [
+       862,
+       506,
+       "B5EF42"
+      ],
+      [
+       814,
+       534,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "LAP and the map are on the second screen only, from the first frame of the race again",
+     "shot": "split"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP in the second screen's top-right corner",
+     "shot": "split"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "split"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "split",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "the scenery behind LAP and the map is the same after RESUME RACE"
+    }
+   ]
+  },
+  {
+   "id": "dr-jp-flash",
+   "driver": true,
+   "rom": "BDJJ",
+   "state": "digimon-racing/jp-pause-resume.ss",
+   "desc": "Japan, the owner's report Flash replayed whole (seven pauses and resumes): no HUD on the game screen, the same scenery, the map's dots in every frame, LAP and its pipe on the second screen",
+   "rules": [
+    "DR-3",
+    "DR-4",
+    "DR-7"
+   ],
+   "input": [
+    [
+     7,
+     "START"
+    ],
+    [
+     9,
+     "-"
+    ],
+    [
+     17,
+     "A"
+    ],
+    [
+     28,
+     "-"
+    ],
+    [
+     53,
+     "START"
+    ],
+    [
+     57,
+     "-"
+    ],
+    [
+     117,
+     "A"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     143,
+     "START"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     159,
+     "A"
+    ],
+    [
+     169,
+     "-"
+    ],
+    [
+     192,
+     "START"
+    ],
+    [
+     193,
+     "-"
+    ],
+    [
+     277,
+     "START"
+    ],
+    [
+     278,
+     "-"
+    ],
+    [
+     304,
+     "A"
+    ],
+    [
+     312,
+     "-"
+    ],
+    [
+     332,
+     "START"
+    ],
+    [
+     336,
+     "-"
+    ],
+    [
+     362,
+     "A"
+    ],
+    [
+     372,
+     "-"
+    ],
+    [
+     387,
+     "START"
+    ],
+    [
+     388,
+     "-"
+    ],
+    [
+     421,
+     "START"
+    ],
+    [
+     423,
+     "-"
+    ],
+    [
+     440,
+     "A"
+    ],
+    [
+     450,
+     "-"
+    ],
+    [
+     474,
+     "START"
+    ],
+    [
+     479,
+     "-"
+    ],
+    [
+     495,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     522,
+     "START"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     561,
+     "A"
+    ],
+    [
+     569,
+     "-"
+    ]
+   ],
+   "shots": {
+    "pause1": 17,
+    "flash1": 20,
+    "held_a1": 21,
+    "held_b1": 22,
+    "live1": 23,
+    "later1": 30,
+    "pause2": 117,
+    "flash2": 120,
+    "held_a2": 121,
+    "held_b2": 122,
+    "live2": 123,
+    "later2": 130,
+    "pause3": 304,
+    "flash3": 307,
+    "held_a3": 308,
+    "held_b3": 309,
+    "live3": 310,
+    "later3": 317,
+    "pause4": 362,
+    "flash4": 365,
+    "held_a4": 366,
+    "held_b4": 367,
+    "live4": 368,
+    "later4": 375,
+    "pause5": 440,
+    "flash5": 443,
+    "held_a5": 444,
+    "held_b5": 445,
+    "live5": 446,
+    "later5": 453,
+    "pause6": 495,
+    "flash6": 498,
+    "held_a6": 499,
+    "held_b6": 500,
+    "live6": 501,
+    "later6": 508,
+    "pause7": 561,
+    "flash7": 564,
+    "held_a7": 565,
+    "held_b7": 566,
+    "live7": 567,
+    "later7": 574
+   },
+   "golden": [
+    "pause1",
+    "flash1",
+    "held_a1",
+    "held_b1",
+    "live1",
+    "later1"
+   ],
+   "checks": [
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 1: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash1"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 1: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a1"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 1: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b1"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 1: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live1"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 1: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a1"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      462,
+      230,
+      486,
+      254
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 1: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a1"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 1: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b1"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      462,
+      230,
+      486,
+      254
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 1: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b1"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 1: the map's red dot is there (not bare track) in every frame",
+     "shot": "live1"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      462,
+      230,
+      486,
+      254
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 1: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live1"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause1",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a1",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 1: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause1",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later1",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 1: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live1"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 1: LAP with its pipe, top right",
+     "shot": "live1"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 2: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash2"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 2: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a2"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 2: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b2"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 2: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live2"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 2: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a2"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      466,
+      238,
+      490,
+      262
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 2: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a2"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 2: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b2"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      466,
+      238,
+      490,
+      262
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 2: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b2"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 2: the map's red dot is there (not bare track) in every frame",
+     "shot": "live2"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      466,
+      238,
+      490,
+      262
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 2: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live2"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause2",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a2",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 2: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause2",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later2",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 2: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live2"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 2: LAP with its pipe, top right",
+     "shot": "live2"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 3: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash3"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 3: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a3"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 3: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b3"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 3: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live3"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 3: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a3"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      507,
+      251,
+      531,
+      275
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 3: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a3"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 3: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b3"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      507,
+      251,
+      531,
+      275
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 3: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b3"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 3: the map's red dot is there (not bare track) in every frame",
+     "shot": "live3"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      507,
+      251,
+      531,
+      275
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 3: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live3"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause3",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a3",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 3: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause3",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later3",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 3: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live3"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 3: LAP with its pipe, top right",
+     "shot": "live3"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 4: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash4"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 4: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a4"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 4: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b4"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 4: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live4"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 4: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a4"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      515,
+      247,
+      539,
+      271
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 4: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a4"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 4: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b4"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      515,
+      247,
+      539,
+      271
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 4: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b4"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 4: the map's red dot is there (not bare track) in every frame",
+     "shot": "live4"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      515,
+      247,
+      539,
+      271
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 4: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live4"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause4",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a4",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 4: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause4",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later4",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 4: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live4"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 4: LAP with its pipe, top right",
+     "shot": "live4"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 5: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash5"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 5: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a5"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 5: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b5"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 5: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live5"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 5: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a5"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      529,
+      236,
+      553,
+      260
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 5: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a5"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 5: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b5"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      529,
+      236,
+      553,
+      260
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 5: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b5"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 5: the map's red dot is there (not bare track) in every frame",
+     "shot": "live5"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      529,
+      236,
+      553,
+      260
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 5: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live5"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause5",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a5",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 5: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause5",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later5",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 5: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live5"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 5: LAP with its pipe, top right",
+     "shot": "live5"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 6: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash6"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 6: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a6"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 6: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b6"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 6: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live6"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 6: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a6"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      533,
+      234,
+      557,
+      258
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 6: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a6"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 6: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b6"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      533,
+      234,
+      557,
+      258
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 6: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b6"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 6: the map's red dot is there (not bare track) in every frame",
+     "shot": "live6"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      533,
+      234,
+      557,
+      258
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 6: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live6"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause6",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a6",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 6: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause6",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later6",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 6: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live6"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 6: LAP with its pipe, top right",
+     "shot": "live6"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 7: no LAP or map on the game screen, not even in the first frames",
+     "shot": "flash7"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 7: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_a7"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 7: no LAP or map on the game screen, not even in the first frames",
+     "shot": "held_b7"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       842,
+       362,
+       "FFFFFF"
+      ],
+      [
+       830,
+       458,
+       "B5EF42"
+      ],
+      [
+       902,
+       470,
+       "B5EF42"
+      ]
+     ],
+     "rule": "DR-7",
+     "what": "resume 7: no LAP or map on the game screen, not even in the first frames",
+     "shot": "live7"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 7: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_a7"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      543,
+      232,
+      567,
+      256
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 7: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_a7"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 7: the map's red dot is there (not bare track) in every frame",
+     "shot": "held_b7"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      543,
+      232,
+      567,
+      256
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 7: the map's blue dot is there (not bare track) in every frame",
+     "shot": "held_b7"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      429,
+      205,
+      453,
+      229
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 7: the map's red dot is there (not bare track) in every frame",
+     "shot": "live7"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      543,
+      232,
+      567,
+      256
+     ],
+     "color": "B5EF42",
+     "frac": 0.85,
+     "rule": "DR-7",
+     "what": "resume 7: the map's blue dot is there (not bare track) in every frame",
+     "shot": "live7"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause7",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "held_a7",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 7: the scenery is the same as before the pause"
+    },
+    {
+     "type": "same",
+     "a": {
+      "shot": "pause7",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "later7",
+      "screen": "second",
+      "rect": [
+       780,
+       64,
+       990,
+       700
+      ]
+     },
+     "rule": "DR-4",
+     "what": "resume 7: the scenery is the same as before the pause"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "live7"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "resume 7: LAP with its pipe, top right",
+     "shot": "live7"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-bug-a",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-bug-a-rewound.ss",
+   "desc": "the owner's report A (Dec 9, 14:42) replayed: from the Western Cup's selection to the race, the countdown (second screen: the map alone, no stray line where LAP will go) and GO (LAP with its pipe, top right)",
+   "rules": [
+    "DR-3",
+    "DR-4",
+    "DR-8"
+   ],
+   "input": [
+    [
+     222,
+     "A"
+    ],
+    [
+     231,
+     "-"
+    ],
+    [
+     317,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     379,
+     "A"
+    ],
+    [
+     388,
+     "-"
+    ]
+   ],
+   "shots": {
+    "countdown": 631,
+    "countdown2": 700,
+    "go": 760
+   },
+   "golden": [
+    "countdown",
+    "go"
+   ],
+   "checks": [
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "no LAP, no pipe and no stray bit of the frame in the second screen's top corners before the race starts",
+     "shot": "countdown"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ],
+      [
+       170,
+       118,
+       "006B9C"
+      ],
+      [
+       170,
+       126,
+       "006B9C"
+      ],
+      [
+       170,
+       122,
+       "0084C6"
+      ],
+      [
+       982,
+       118,
+       "006B9C"
+      ],
+      [
+       982,
+       126,
+       "006B9C"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "no LAP, no pipe and no stray bit of the frame in the second screen's top corners before the race starts",
+     "shot": "countdown2"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "countdown"
+    },
+    {
+     "type": "pixels",
+     "screen": "game",
+     "probes": [
+      [
+       974,
+       402,
+       "006B9C"
+      ],
+      [
+       978,
+       402,
+       "0084C6"
+      ],
+      [
+       982,
+       402,
+       "00A5E7"
+      ]
+     ],
+     "rule": "DR-3",
+     "what": "the frame's right edge is plain where LAP's pipe socket was: no socket, no stub",
+     "shot": "go"
+    },
+    {
+     "type": "pixels",
+     "screen": "second",
+     "probes": [
+      [
+       862,
+       86,
+       "FFFFFF"
+      ],
+      [
+       866,
+       90,
+       "848484"
+      ],
+      [
+       918,
+       110,
+       "FFA542"
+      ],
+      [
+       982,
+       122,
+       "848484"
+      ]
+     ],
+     "rule": "DR-4",
+     "what": "LAP's box and its pipe in the second screen's top-right corner",
+     "shot": "go"
+    }
+   ]
+  },
+  {
+   "id": "dr-us-rewind",
+   "rom": "BDGE",
+   "state": "digimon-racing/us-race.ss",
+   "desc": "Digimon Racing: a few seconds back (rewound, L2) in a race, then paused and resumed: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "DR-10"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     340,
+     "A"
+    ],
+    [
+     344,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 430
+   },
+   "checks": [
+    {
+     "rule": "DR-10",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       32,
+       104,
+       272,
+       264
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       32,
+       104,
+       272,
+       264
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  }
+ ]
+}

@@ -159,7 +159,9 @@ void second_new_subject(void);
  * again. A state loaded (after second_jump): its GBA DS block (malloc'd,
  * taken over; NULL: none) is put back by the next second_frame_start, called
  * at the start of each frame before the game's; a later load's before then
- * replaces it (freed). Then second_new_subject. */
+ * replaces it (freed). Then second_new_subject. A jump with neither a state
+ * loaded nor a restart after it by the next second_step is a step back of the
+ * app's rewind buffer, two frames (hud.keepNotRewound). */
 void second_jump(void);
 /* the game restarted (after second_jump), and the logo changed (the host's
  * logoLoad now gives another: extracted at last, or switched) */
