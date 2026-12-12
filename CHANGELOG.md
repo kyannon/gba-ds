@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.9.2 (not yet released)
+## v1.9.2 (2026-12-12)
 
 ### New games
 - **Banjo-Pilot** (USA, Europe): while racing, your place and the item you hold stay on the game screen, and the lap and the course map with every racer's head, twice as big, are on the second screen, over a dimmed picture of the course's sky and scenery. The pause menu stays on the game screen; the menus, the course's fly-over and the results show the logo. Thanks to cmyksoda (pull requests #148 and #152).
