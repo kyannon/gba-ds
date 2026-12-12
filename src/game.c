@@ -1559,6 +1559,49 @@ static SDL_Rect tab_rect(int scr, int t) {
 	return top_box(scr, t, 2);
 }
 
+/* A page of the pause menu in the issue #112 look (the save-state grid's): the backdrop, "‹  Title"
+ * at the top (a tap on it goes back), the content, and the help bar (the logo, the prompts) */
+typedef struct { SDL_Rect r, head, body, help; float u; } PgGeom;
+static PgGeom pg_geom(int scr) {
+	PgGeom g;
+	g.r = screens[scr].rect;
+	g.r.x = g.r.y = 0;
+	g.u = SDL_min(g.r.h / 768.0f, g.r.w / 600.0f);
+	float u = g.u;
+	int side = (int) (16 * u), gap = (int) (8 * u), helpH = (int) (58 * u);
+	g.help = (SDL_Rect) { 0, g.r.h - helpH, g.r.w, helpH };
+	g.head = (SDL_Rect) { side, (int) (8 * u), g.r.w - side * 2, (int) (48 * u) };
+	int top = g.head.y + g.head.h + gap;
+	g.body = (SDL_Rect) { side, top, g.r.w - side * 2, g.help.y - gap - top };
+	return g;
+}
+/* the back arrow and title's half of the heading */
+static bool pg_back_at(int scr, int x, int y) {
+	PgGeom g = pg_geom(scr);
+	return y >= 0 && y < g.head.y + g.head.h && x < g.r.w / 2;
+}
+static int hint_width(int scr, int cap, const char* btn, const char* words);
+static int draw_btn_hint(int scr, int x, int cy, int cap, const char* btn, const char* words);
+static void pg_draw(int scr, const char* title, int nHints, const char* const* btns, const char* const* words) {
+	PgGeom g = pg_geom(scr);
+	float u = g.u;
+	ui_backdrop(scr, g.r);
+	char t[160];
+	snprintf(t, sizeof(t), "\u2039  %s", tr(title));
+	ui_font_text_as_is(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), t, C_TEXT, -1);
+	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
+	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
+	static SDL_Texture* logoT[2];
+	static int logoW, logoH;
+	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
+	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
+	if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
+	int tw = 0;
+	for (int i = 0; i < nHints; ++i) tw += hint_width(scr, hc, btns[i], words[i]);
+	int x = g.r.w - (int) (14 * u) - tw;
+	for (int i = 0; i < nHints; ++i) x = draw_btn_hint(scr, x, cy, hc, btns[i], words[i]);
+}
+
 /* ---------------------------------------------------------------- bug report note
  *
  * After the bug button (the quick bar's, or Extras > Submit a Bug Report),
@@ -1603,17 +1646,17 @@ static int note_key_units(int r, int c) {
 }
 typedef struct { SDL_Rect field; int top, rowH, gap; } NoteGeom;
 static NoteGeom note_geom(int scr) {
-	MenuGeom mg = menu_geom(scr);
-	SDL_Rect r = screens[scr].rect;
+	PgGeom pg = pg_geom(scr);
 	NoteGeom g;
-	g.gap = mg.gap;
-	g.field = (SDL_Rect) { mg.margin, mg.top, mg.w, mg.h * 9 / 4 };
-	g.top = g.field.y + g.field.h + mg.gap * 2;
-	g.rowH = (r.h - mg.margin - g.top - g.gap * (NOTE_ROWS - 1)) / NOTE_ROWS;
+	g.gap = (int) (8 * pg.u);
+	g.field = (SDL_Rect) { pg.body.x, pg.body.y, pg.body.w, pg.body.h / 4 };
+	g.top = g.field.y + g.field.h + g.gap * 2;
+	g.rowH = (pg.body.y + pg.body.h - g.top - g.gap * (NOTE_ROWS - 1)) / NOTE_ROWS;
 	return g;
 }
 static SDL_Rect note_key_rect(int scr, int r, int c) {
-	MenuGeom mg = menu_geom(scr);
+	PgGeom pg = pg_geom(scr);
+	struct { int margin, w; } mg = { pg.body.x, pg.body.w };
 	NoteGeom g = note_geom(scr);
 	int n = note_row_len(r), units = 0, before = 0;
 	for (int i = 0; i < n; ++i) units += note_key_units(r, i), before += i < c ? note_key_units(r, i) : 0;
@@ -1679,19 +1722,17 @@ static void note_move(int scr, int dr, int dc) {
 	noteCol = best;
 }
 static void draw_note(int scr) {
-	MenuGeom mg = menu_geom(scr);
+	PgGeom pg = pg_geom(scr);
 	NoteGeom g = note_geom(scr);
-	int rad = mg.rad, cap = mg.cap;
-	/* (on a plain backdrop: the game's picture behind the keys made them hard to read) */
-	ui_fill(scr, (SDL_Rect) { 0, 0, screens[scr].rect.w, screens[scr].rect.h }, (SDL_Color) { 12, 10, 22, 255 });
-	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
-	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Skip", C_TEXT);
-	ui_fill_round(scr, t, C_BTN_EDGE, rad);
-	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Bug Report", (SDL_Color) { 20, 16, 36, 255 });
-	/* the note so far, with a cursor; the hint while it's empty */
-	ui_fill_round(scr, g.field, (SDL_Color) { 30, 26, 50, 255 }, rad);
-	int tc = SDL_max(4, g.field.h / 6), pad = mg.pad;
+	float u = pg.u;
+	int rad = (int) (12 * u), cap = (int) (19 * u);
+	/* the page: "‹  Bug report" (a tap skips the note), the prompts */
+	static const char* const hb[4] = { "A", "X", "B", "START" };
+	static const char* const hw[4] = { N_("type"), N_("space"), N_("delete"), N_("done") };
+	pg_draw(scr, N_("Bug report"), 4, hb, hw);
+	/* the note so far, with a cursor; the hint while it's empty: a sunken well */
+	ui_fill_round(scr, g.field, ui_accent_color(AC_ROW), rad);
+	int tc = SDL_max(4, (int) (16 * u)), pad = (int) (14 * u);
 	SDL_Rect clip = { screens[scr].rect.x + g.field.x, screens[scr].rect.y + g.field.y, g.field.w, g.field.h };
 	ui_clip(scr, &clip);
 	if (!noteLen) {
@@ -1711,7 +1752,7 @@ static void draw_note(int scr) {
 			bool sel = r == noteRow && c == noteCol;
 			bool lit = noteKeys[r][c][0] == '\x01' && noteShift; /* (the special keys look like the others, Shift lit while on) */
 			ui_key(scr, k, rad, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
-			ui_label(scr, k.x + k.w / 2, k.y + k.h / 2, kc, note_key_label(r, c), lit ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT);
+			ui_label(scr, k.x + k.w / 2, k.y + k.h / 2, kc, note_key_label(r, c), C_TEXT);
 		}
 	}
 }
@@ -3176,13 +3217,9 @@ static void draw_menu(void) {
 	int cap = px * 11 / 2;   /* Futura capital height */
 	int rad = px * 3;        /* box corner radius */
 	if (achOpen) {
-		cap = menu_geom(scr).cap;
-		rad = menu_geom(scr).rad;
-		SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
-		ui_fill_round(scr, b, C_BTN, rad);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
-		ui_fill_round(scr, t, C_BTN_EDGE, rad);
-		ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Achievements", (SDL_Color) { 20, 16, 36, 255 });
+		static const char* const hb[2] = { "L1/R1", "B" };
+		static const char* const hw[2] = { N_("page"), N_("back") };
+		pg_draw(scr, "Achievements", 2, hb, hw);
 		ra_list_draw(scr, ach_area(scr));
 		if (nScreens > 1) {
 			int o = ui_other_screen();
@@ -5328,9 +5365,7 @@ static void close_ach(void) {
 
 /* the list's area: below the Back / title boxes */
 static SDL_Rect ach_area(int scr) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	return (SDL_Rect) { px * 4, px * 25, r.w - px * 8, r.h - px * 27 };
+	return pg_geom(scr).body;
 }
 
 /* the pause menu, sliding up while it opens (or down while it closes, drawn over the game running) */
@@ -7632,7 +7667,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			if (achOpen) {
 				if (p.kind == 1) {
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+					if (pg_back_at(p.screen, p.x, p.y)) {
 						close_ach(); /* Back */
 						ignorePointerUp = true;
 						continue;
@@ -7653,7 +7688,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (p.kind == 1) {
 					ignorePointerUp = false;
 					notePressKey = -1;
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+					if (pg_back_at(p.screen, p.x, p.y)) {
 						note_done(false); /* Skip */
 						ignorePointerUp = true;
 						continue;

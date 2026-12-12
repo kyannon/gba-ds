@@ -1889,6 +1889,11 @@ void ra_list_set_scroll(int scr, int y) {
 	ra_list_scroll(scr, y);
 }
 
+/* gold that reads on either theme's backdrop and keys */
+static SDL_Color ra_gold(void) {
+	return ui_theme_light() ? (SDL_Color) { 150, 108, 16, 255 } : P_GOLD;
+}
+
 void ra_list_draw(int s, SDL_Rect a) {
 	float px = ui_px(s);
 	SDL_Rect sr = screens[s].rect;
@@ -1909,7 +1914,7 @@ void ra_list_draw(int s, SDL_Rect a) {
 		                       : tr("%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual"),
 		         sum.num_unlocked_achievements, sum.num_core_achievements, sum.points_unlocked, sum.points_core);
 	}
-	ui_font_text(s, TF_BODY, a.x + a.w / 2, a.y + px * 5, px * 4, line, P_GOLD, 0);
+	ui_font_text(s, TF_BODY, a.x + a.w / 2, a.y + px * 5, px * 4, line, ra_gold(), 0);
 	int top = a.y + px * 12;
 	/* Rich Presence: what the server shows on the player's profile, from the game's own script */
 	char rp[160] = "";
@@ -1936,13 +1941,13 @@ void ra_list_draw(int s, SDL_Rect a) {
 		}
 		if (r->heading) {
 			fit(line, sizeof(line), TF_BOLD, px * 4, r->heading, a.w - px * 4);
-			ui_font_text(s, TF_BOLD, a.x + px * 2, y + px * 8, px * 4, line, P_GOLD, -1);
+			ui_font_text(s, TF_BOLD, a.x + px * 2, y + px * 8, px * 4, line, ra_gold(), -1);
 			y += h;
 			continue;
 		}
 		const rc_client_achievement_t* ach = r->ach;
 		SDL_Rect box = { a.x, y + px, a.w, h - px * 2 };
-		ui_fill_round(s, box, (SDL_Color) { 34, 30, 58, 240 }, px * 3);
+		ui_key(s, box, px * 3, KEY_PLAIN); /* (issue #112's keys, either theme) */
 		/* badge */
 		int b = px * 17, bx = box.x + px * 2, by = box.y + (box.h - b) / 2;
 		if (ach->unlocked) ui_fill_round(s, (SDL_Rect) { bx - px / 2 - 1, by - px / 2 - 1, b + px + 2, b + px + 2 }, P_GOLD, px * 2);
@@ -1974,10 +1979,10 @@ void ra_list_draw(int s, SDL_Rect a) {
 		/* points, then unlocked / progress */
 		int rx = box.x + box.w - px * 5;
 		snprintf(line, sizeof(line), "%u", ach->points);
-		ui_font_text(s, TF_BOLD, rx, box.y + px * 13 / 2, px * 6, line, ach->unlocked ? P_GOLD : P_DIM, 1);
+		ui_font_text(s, TF_BOLD, rx, box.y + px * 13 / 2, px * 6, line, ach->unlocked ? ra_gold() : P_DIM, 1);
 		const char* sub = ach->unlocked ? N_("Unlocked"): ach->measured_progress[0] ? ach->measured_progress : ach->points == 1 ? N_("point"): N_("points");
 		ui_font_text(s, TF_BODY, rx, box.y + px * 14, px * 3, sub,
-		             ach->unlocked ? (SDL_Color) { 120, 210, 150, 255 } : P_DIM, 1);
+		             ach->unlocked ? (ui_theme_light() ? (SDL_Color) { 30, 120, 60, 255 } : (SDL_Color) { 120, 210, 150, 255 }) : P_DIM, 1);
 		y += h;
 	}
 	ui_clip(s, NULL);
@@ -1986,7 +1991,7 @@ void ra_list_draw(int s, SDL_Rect a) {
 	if (maxS > 0) {
 		int bh = SDL_max(px * 6, listViewH * listViewH / total);
 		int byy = top + (listViewH - bh) * listScroll / maxS;
-		ui_fill_round(s, (SDL_Rect) { sr.w - px * 3, byy, px * 2, bh }, P_EDGE, px);
+		ui_fill_round(s, (SDL_Rect) { a.x + a.w + px, byy, px * 2, bh }, P_EDGE, px);
 	}
 }
 
