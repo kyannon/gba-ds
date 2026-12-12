@@ -6132,8 +6132,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 		if (barFocus) {
 			/* on the sort bar: Left / Right pick a button, A applies it, Down goes back to the games */
-			if (btn_pressed(B_LEFT)) barSel = 0;
-			if (btn_pressed(B_RIGHT)) barSel = 1;
+			/* (Recently played (1) is on the left, A to Z (0) on the right: GEN-28) */
+			if (btn_pressed(B_LEFT)) barSel = 1;
+			if (btn_pressed(B_RIGHT)) barSel = 0;
 			if (btn_pressed(B_DOWN)) barFocus = false;
 			if (btn_pressed(B_A) || btn_pressed(B_START)) sel = set_sort(cfg, barSel, sel);
 		} else if (nGames) {
