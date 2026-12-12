@@ -39,6 +39,16 @@ void logo_cache_path(const char* stateDir, const char* code, uint32_t romCrc, ui
 /* Background queue: extracts outPng if it doesn't exist yet, from the known
  * mod with that CRC32, or (0) from any ROM but a known mod (GEN-20). */
 void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const char* outPng);
+/* The logo just made for outPng, if it is the last one made and hasn't been dropped: a copy of its RGBA pixels (w x h, the caller
+ * frees them), the same as reading the file back. */
+bool logo_fresh_copy(const char* outPng, unsigned char** rgba, int* w, int* h);
+/* The file name of the kept logo if it was made from this ROM file (romPath as extracted from): so a per-ROM logo's name is known
+ * without asking the card for the ROM's checksum. */
+bool logo_fresh_name(const char* romPath, char* out, size_t n);
+/* The kept logo let go (the game thread's pickup of it is done). */
+void logo_fresh_drop(void);
+/* The kept logo let go if it is outPng's (the file was deleted: GEN-24's vet). */
+void logo_fresh_forget(const char* outPng);
 /* The web build: the next queued job (one a frame; it has no thread to do them). */
 void logo_step(void);
 /* Changes every time a queued logo finishes; compare to know when to reload. */

@@ -1,0 +1,69 @@
+From 173de46fa98598653e189f19429d4314782939fb Mon Sep 17 00:00:00 2001
+From: cmyksoda <cmyksoda@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 09:24:08 -0500
+Subject: [PATCH] armGBA: the interpreter's tables are published with their
+ first entry stored last, so a copy of the game starting on another core can't
+ run a half-filled table and jump to 0 (a fix for armGBA 2.1.1 itself)
+
+---
+ src/cpu/lean.c | 19 +++++++++++++------
+ 1 file changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/src/cpu/lean.c b/src/cpu/lean.c
+index b320a43..42612e8 100644
+--- a/src/cpu/lean.c
++++ b/src/cpu/lean.c
+@@ -1129,13 +1129,20 @@ static LeanHandler thumbHandler(int i) {
+ 	}
+ }
+ 
++// Every copy of the game shares these tables, and copies run on other cores: armTable[0] is stored
++// last, so a copy never sees it set while the rest are still empty.
+ static void fillTables(void) {
+-	for (int i = 0; i < 4096; ++i) {
+-		armTable[i] = armHandler(i);
+-	}
+ 	for (int i = 0; i < 1024; ++i) {
+ 		thumbTable[i] = thumbHandler(i);
+ 	}
++	for (int i = 1; i < 4096; ++i) {
++		armTable[i] = armHandler(i);
++	}
++	__atomic_store_n(&armTable[0], armHandler(0), __ATOMIC_RELEASE);
++}
++
++static inline bool tablesFilled(void) {
++	return __atomic_load_n(&armTable[0], __ATOMIC_ACQUIRE) != NULL;
+ }
+ 
+ // One instruction, as step.c's step() runs it: tracing or a cheat cartridge's trigger go through
+@@ -1169,7 +1176,7 @@ static inline void leanOne(struct GBA* gba) {
+ // An instruction compiled code leaves to the CPU, with its fetch counted and its condition passed:
+ // an ARM one at address, or a Thumb one at address - 1. As step.c's stepExecute() runs it.
+ void leanExecute(struct GBA* gba, uint32_t opcode, uint32_t address) {
+-	if (!armTable[0]) {
++	if (!tablesFilled()) {
+ 		fillTables();
+ 	}
+ 	if (address & 1) {
+@@ -1180,7 +1187,7 @@ void leanExecute(struct GBA* gba, uint32_t opcode, uint32_t address) {
+ }
+ 
+ void leanStep(struct GBA* gba) {
+-	if (!armTable[0]) {
++	if (!tablesFilled()) {
+ 		fillTables();
+ 	}
+ 	leanOne(gba);
+@@ -1188,7 +1195,7 @@ void leanStep(struct GBA* gba) {
+ 
+ // Instructions until the frame ends, something asks for control back or the CPU halts.
+ void leanRun(struct GBA* gba) {
+-	if (!armTable[0]) {
++	if (!tablesFilled()) {
+ 		fillTables();
+ 	}
+ 	struct CPU* cpu = &gba->cpu;
+-- 
+2.56.1
+

@@ -71,7 +71,7 @@ Game Boy ones (`gb_size`, `gb_scale`, `gb_palette`, `gb_dual`, `gb_border`,
 `game_boy_player`, `button_right`, `button_bottom`, `button_top`,
 `button_left`, `button_l`, `button_r`, `button_dpad_up`,
 `button_dpad_down`, `button_dpad_left`, `button_dpad_right`. For all games only: folders,
-accounts, updates, `layout`, `touch_*`, `sway`, `vsync`, hotkeys,
+accounts, updates, `layout`, `one_screen`, `touch_*`, `sway`, `vsync`, hotkeys,
 `performance`, `show_all`, `name_tags`, the game list's view,
 EmulationStation / BananaOS integration.
 
@@ -109,7 +109,7 @@ work as before. As built (library.c `setPages`, in this order):
 |---|---|
 | **Games** | Games shown (Supported games only / All games, #54), Game names (tags), Save on quit, Auto-load, Custom logos, Quick bar hint |
 | **Display** | Game screen scale, Second screen scale, the Game Boy rows (size, scale, palette, dual-mode games, border, color correction, ghosting, shader), Shader, Pattern strength, Color correction, LCD ghosting, Scaling filter (Sharp, Smooth, Scale2x, Scale4x, hq2x, MMPX, xBR-lv2, xBR-lv3, OmniScale: issue #89), Light/dark mode, Color |
-| **Screens** | Screens (game on top / below), One display, Second screen size, Controller over the screen, Screen shapes, Screen placement, Overlays, Overlays on, Bezel logo, Top / Bottom screen brightness (#56) |
+| **Screens** | Layout (Automatic / One screen, issue #159; not in the web player), Screens (game on top / below), One display, Second screen size, Controller over the screen, Screen shapes, Screen placement, Overlays, Overlays on, Bezel logo, Top / Bottom screen brightness (#56) |
 | **Controls** | Map buttons, Hotkeys, Left stick as D-pad (#57), A and B buttons, the ten button rows (#55), Turbo speed, Rumble strength (#83), Game Boy Player, In-game pause menu (#114) |
 | **Speed and sound** | Show FPS, Match display rate, Frame buffer, Rewind, Rewind length, Fast forward (and its speed), Mute while fast forwarding (#109), Sound delay, Performance (only where it can be set), Faster CPU |
 | **Second screen** | Second screen (on/off), Logo background, Map refresh, Contextual toggle, Auto-rotate, Toggle button, Pinball two-screen view |

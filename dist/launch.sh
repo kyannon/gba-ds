@@ -86,6 +86,21 @@ fi
 DATA=$(sed -n 's/^[[:space:]]*data_dir[[:space:]]*=[[:space:]]*//p' "$DIR/data-folder.cfg" 2>/dev/null | tail -n 1 | sed 's:/*[[:space:]]*$::')
 case "$DATA" in /*) [ -d "$(dirname "$DATA")" ] || DATA="$DIR" ;; *) DATA="$DIR" ;; esac
 
+# Settings > Screens > Layout: One screen (issue #159; HW-1, HW-3): the app
+# uses one screen, so the second panel is left as the system had it. Chosen
+# in the app (prefs.cfg in the states folder) or one_screen = 1 in gba-ds.cfg.
+one_screen() {
+	local st f v one=""
+	st=$(sed -n 's/^state_dir *= *//p' "$DIR/gba-ds.cfg" 2>/dev/null | tail -n 1)
+	# (later wins, as in the app: gba-ds.cfg, then prefs.cfg)
+	for f in "$DIR/gba-ds.cfg" "${st:-$DATA/states}/prefs.cfg"; do
+		v=$(sed -n 's/^one_screen *= *//p' "$f" 2>/dev/null | tail -n 1 | tr -d '[:space:]')
+		[ -n "$v" ] && one="$v"
+	done
+	case "$one" in 1|on|true|yes) return 0 ;; esac
+	return 1
+}
+
 # First run after upgrading from gbadual (the app's old name): bring over
 # save states, resume points, menu settings and any custom logos/overlays.
 OLD="$DIR/../gbadual"
@@ -117,7 +132,7 @@ if [ -d /etc/banana ]; then
 		export SDL_VIDEODRIVER=kmsdrm SDL_KMSDRM_FIRST=${BANANA_TOP:-DSI-2}
 		unset SDL_BANANA_PANELS
 		# a window on each panel; touches are the bottom panel's own
-		case "$(cfgval layout)" in auto|"") B+=(--layout=dual) ;; esac
+		one_screen || case "$(cfgval layout)" in auto|"") B+=(--layout=dual) ;; esac
 		case "$(cfgval touch_map)" in window|"") B+=(--touch-map=screen) ;; esac
 	else
 		export SDL_VIDEODRIVER=$VIDEO SDL_BANANA_PANELS=side SDL_BANANA_TOP=${BANANA_TOP:-DSI-2}
@@ -125,7 +140,8 @@ if [ -d /etc/banana ]; then
 	fi
 	# the ports launcher switched the bottom panel's backlight off (and
 	# bananad keeps it off while /run/banana/panel-off names it): on for us
-	if [ -f /run/banana/panel-off ]; then
+	# (with Layout: One screen it stays off: nothing is drawn there)
+	if [ -f /run/banana/panel-off ] && ! one_screen; then
 		BL=$(cat /run/banana/panel-off)
 		rm -f /run/banana/panel-off
 		[ -w "$BL/bl_power" ] && echo 0 > "$BL/bl_power"
@@ -282,7 +298,11 @@ fi
 
 # Second screen on and in place for the run (stock ROCKNIX keeps it off),
 # put back afterwards; see screens.sh. The trap also covers being killed.
-bash "$DIR/screens.sh" on >> "$DIR/gba-ds.log" 2>&1
+if one_screen; then
+	echo "screens: one screen (Settings > Screens > Layout): the second screen left as it is" >> "$DIR/gba-ds.log"
+else
+	bash "$DIR/screens.sh" on >> "$DIR/gba-ds.log" 2>&1
+fi
 [ -n "$EXEC_NOTE" ] && echo "$EXEC_NOTE" >> "$DIR/gba-ds.log"
 # what the sound goes through, for reports of no sound
 {

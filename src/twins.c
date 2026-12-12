@@ -1907,6 +1907,8 @@ void twins_jump(void) {
 	twinSweep = twinSweepRan = false, sweepHold = 0;
 	twinShakeNow = twinShakeNext = 0;
 	twinArmed = 0;
+	/* the profile's band keeps a picture from before the jump (MPT-4's last score) */
+	if (tallProf && tallProf->tall.band) tallProf->tall.band(NULL, NULL, 0, NULL, 0);
 }
 
 void twins_second_start(uint32_t keys) {

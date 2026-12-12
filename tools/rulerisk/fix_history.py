@@ -51,6 +51,7 @@ FIXES = {
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
 	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
+	"c3282202": ("mario-power-tennis", "COPY", "STICKY"),  # headless (code cleanup round 27): the band kept the score from before a state load
 	"9167efed": ("mario-golf-advance", "OAM", "RACE"),  # device: the strokes, which the game blinks, blinked on the second screen
 	"00242f6a": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Select course's emblem taken for PAR / PIN
 	"51ad2202": ("mario-golf-advance", "REG", "INCOMPLETE"),  # device: the player's own layout view (window 0 on) not taken for the course: the HUD stayed on the game screen
@@ -301,6 +302,7 @@ FIX_DETAIL = {
 	# method was widened, narrowed or extended; a region's own address is a patch with a /region part.
 	# Rules with no part where the fixes were to the same thing, so a later one makes an earlier fragile.
 	"ccc0336b": dict(rule="MPT-4", fix="patch"),  # the pixel test narrowed to want the heads at both edges
+	"c3282202": dict(rule="MPT-4", fix="sturdy"),  # the band forgets its score on every jump (twins_jump)
 	"7626b01c": dict(rule="MPT-5", fix="patch"),  # the court's layer added to the register check
 	"7626b01c/2": dict(rule="MPT-2", fix="sturdy"),  # a copy off its row now noticed, the last picture kept
 	"7626b01c/3": dict(rule="MPT-2", fix="sturdy"),  # the top copy cut by the game's own window copy

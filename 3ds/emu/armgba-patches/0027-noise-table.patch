@@ -1,0 +1,54 @@
+From 9e13cb27361fd2ac73200a07c364d449a2a4b2a4 Mon Sep 17 00:00:00 2001
+From: cmyksoda <cmyksoda@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:06:05 -0500
+Subject: [PATCH] armGBA: the noise channel's step table is made an entry at a
+ time and published after, so two copies of the game filling it at once can't
+ count its bits twice (a fix for armGBA 2.1.1 itself)
+
+---
+ src/audio/psg.c | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/src/audio/psg.c b/src/audio/psg.c
+index b068788..2e442c5 100644
+--- a/src/audio/psg.c
++++ b/src/audio/psg.c
+@@ -228,13 +228,15 @@ struct NoiseSteps {
+ 
+ // The 7-bit noise LFSR's state after eight steps from each state, with the bits it put out (oldest
+ // lowest).
++// Every copy of the game shares the table, and copies run on other cores: each entry is made whole before it's
++// stored, so two filling it at once store the same, and ready is published after them.
+ static const struct NoiseSteps* noise7Steps(void) {
+ 	static struct NoiseSteps table[128];
+ 	static bool ready;
+-	if (!ready) {
++	if (!__atomic_load_n(&ready, __ATOMIC_ACQUIRE)) {
+ 		for (int start = 0; start < 128; ++start) {
+ 			unsigned lfsr = start;
+-			struct NoiseSteps* steps = &table[start];
++			struct NoiseSteps steps = { 0 };
+ 			for (int i = 0; i < 8; ++i) {
+ 				int lsb = (lfsr ^ (lfsr >> 1) ^ 1) & 1;
+ 				lfsr >>= 1;
+@@ -243,12 +245,13 @@ static const struct NoiseSteps* noise7Steps(void) {
+ 				} else {
+ 					lfsr &= ~0x40u;
+ 				}
+-				steps->outputs |= lsb << i;
+-				steps->positive += lsb;
++				steps.outputs |= lsb << i;
++				steps.positive += lsb;
+ 			}
+-			steps->state = lfsr & 0x7F;
++			steps.state = lfsr & 0x7F;
++			table[start] = steps;
+ 		}
+-		ready = true;
++		__atomic_store_n(&ready, true, __ATOMIC_RELEASE);
+ 	}
+ 	return table;
+ }
+-- 
+2.56.1
+

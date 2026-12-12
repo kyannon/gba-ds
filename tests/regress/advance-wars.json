@@ -2448,6 +2448,129 @@
      70
     ]
    ]
+  },
+  {
+   "id": "aw-one-screen-settings",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "the game list's Settings > Screens: Layout is the first row, Automatic, with its note; the device's two screens are used as before (issue #159)",
+   "rules": [
+    "GEN-28"
+   ],
+   "input": [
+    [
+     30,
+     "SELECT"
+    ],
+    [
+     36,
+     "-"
+    ],
+    [
+     44,
+     "DOWN"
+    ],
+    [
+     48,
+     "-"
+    ],
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "screens-layout": 110
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "screens: one window, 1024x1536 span-v",
+     "rule": "GEN-28",
+     "what": "Automatic: two screens, as before"
+    }
+   ],
+   "golden_mask": [
+    [
+     870,
+     725,
+     1010,
+     750
+    ]
+   ]
+  },
+  {
+   "id": "aw-one-screen-on",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "Layout: One screen with layout = dual given on the command line too, as launch.sh does on BananaOS: One screen wins, the window over two screens is one screen, the game list as on a single display (the list under the strip), and Settings > Screens says One screen (issue #159)",
+   "rules": [
+    "GEN-28"
+   ],
+   "config": {
+    "layout": "dual",
+    "one_screen": "1"
+   },
+   "input": [
+    [
+     20,
+     "-"
+    ],
+    [
+     30,
+     "SELECT"
+    ],
+    [
+     36,
+     "-"
+    ],
+    [
+     44,
+     "DOWN"
+    ],
+    [
+     48,
+     "-"
+    ],
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 20,
+    "screens-layout-one": 110
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "screens: one screen \\(Settings > Screens > Layout\\), not layout dual",
+     "rule": "GEN-28",
+     "what": "One screen wins over layout"
+    },
+    {
+     "type": "log",
+     "match": "screens: one window, 1024x1536 single",
+     "rule": "GEN-28",
+     "what": "one screen"
+    }
+   ],
+   "golden_mask": [
+    [
+     900,
+     255,
+     1010,
+     280
+    ]
+   ]
   }
  ]
 }
