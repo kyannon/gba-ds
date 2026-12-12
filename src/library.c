@@ -2367,7 +2367,6 @@ typedef struct {
 	float px;
 } SettingsGeom;
 
-static SDL_Rect set_panel(int scr);
 /* the Updates row's text: this version, and what the row does */
 static const char* update_blurb(void) {
 	static char blurb[160];
@@ -2375,8 +2374,6 @@ static const char* update_blurb(void) {
 	return blurb;
 }
 
-static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon);
-static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2);
 /* System's layout: Language | Updates side by side, a little room, the rows (Save States | RetroArch's
  * State Folder side by side, RetroAchievements | RAOfflineProxy on Android, then the OS's integration), a little room, Reset | Delete side by side. A
  * row that shares the one before's slot is its second half. */
@@ -2414,26 +2411,6 @@ static const char* set_row_off(const Config* cfg, const Setting* st) {
 
 /* System's panel, its buttons (labels[i] on row i; sel == nRows is Back). */
 
-/* a page's helper text: beside Back (to its left, wrapped), the block centred on Back's height;
- * a second part (bold) goes under the first */
-static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2) {
-	int px = (int) ui_px(scr), cap = px * 4;
-	int x = panel.x + px * 8, w = back.x - px * 4 - x;
-	int gap = t1 && t2 ? px * 3 : 0;
-	/* (the block is centred on Back's height and may use the room down to the panel's edge: a longer text,
-	 * as in German, is set smaller until it fits, then wrapped) */
-	int room = 2 * (panel.y + panel.h - px * 4 - (back.y + back.h / 2));
-	int h1 = 0, h2 = 0;
-	for (int c = cap; ; c = c * 9 / 10) {
-		cap = c;
-		h1 = t1 ? ui_font_wrap_height(f1, w, cap, t1) : 0;
-		h2 = t2 ? ui_font_wrap_height(f2, w, cap, t2) : 0;
-		if (h1 + gap + h2 <= room || c * 100 < px * 4 * 55) break;
-	}
-	int y = back.y + back.h / 2 - (h1 + gap + h2) / 2;
-	if (t1) y = ui_font_wrap(scr, f1, x, y, w, cap, t1, c1) + gap;
-	if (t2) ui_font_wrap(scr, f2, x, y, w, cap, t2, c2);
-}
 
 
 /* ---- Settings: a page of categories, each a page of rows (docs/MENUS.md).
@@ -2464,12 +2441,6 @@ static void page_action(Config* cfg, const char* id) {
 	ui_set_backdrop(NULL, NULL);
 }
 
-/* the panel, as the older Settings has it */
-static SDL_Rect set_panel(int scr) {
-	SDL_Rect r = screens[scr].rect;
-	int m = (int) ui_px(scr) * 6;
-	return (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
-}
 
 /* home: 2 x 4 tiles, the categories, System, Back */
 
@@ -2478,21 +2449,6 @@ static SDL_Rect set_panel(int scr) {
  * before its first row under Language and Updates, and before Reset settings);
  * set_row_gap gives one such row (or -1, none), set_row none */
 
-/* the heading of every Settings page: large, filling the strip above the rows */
-static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
-	int px = (int) ui_px(scr), cap = px * 10;
-	int w = ui_label_width(scr, cap, title), maxW = p.w - px * 12;
-	if (w > maxW) cap = cap * maxW / w;
-	int tx = p.x + p.w / 2;
-	if (icon >= 0) {
-		/* the pause menu's picture for the page, before the title */
-		int is = cap * 2, gap = cap / 2, tw = ui_label_width(scr, cap, title);
-		SDL_Rect ib = { tx - (tw + gap + is) / 2, p.y + px * 11 - is / 2, is, is };
-		game_page_icon(scr, icon, ib, C_TEXT, C_HEADER);
-		tx = ib.x + is + gap + tw / 2;
-	}
-	ui_label(scr, tx, p.y + px * 11, cap, title, C_TEXT);
-}
 
 /* The settings home's tall buttons (issue #108): one size for all eight, from
  * the buttons' width (px follows the display's height, too big for a narrow
@@ -4309,8 +4265,7 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 			if (setHost) setHost->applied("logo_folder");
 		}
 		else if (!strcmp(it->id, "@setup")) {
-			/* (first-time setup isn't built yet: its first step, the language) */
-			library_language_ask(cfg);
+			library_setup(cfg);
 			setRescan = true;
 		} else if (!strcmp(it->id, "@bezelreset")) {
 			snprintf(cfg->bezelInner, sizeof(cfg->bezelInner), "%06X", BEZEL_INNER_DEFAULT);
@@ -5487,15 +5442,10 @@ static int keep_visible(int scr, int sel, int scroll) {
 }
 
 /* ---- the first-run language question (issue #92) ----
- * A first install asks which language the menus are in before the game list
- * (or, launched straight into a game, before the first pause menu): a
- * system can report a language its player doesn't read (the RG DS Plus's
- * stock OS says Chinese), and then the Language row is in that language too.
- * The top screen says "Language" in every language; the touch screen lists
- * Automatic (with the system's language), English and every catalogue by its
- * own name. A picks (both screens redraw in it at once); A on the language
- * already picked, START or Continue keeps it; B puts back the one it opened
- * with. language_asked = 1 in prefs.cfg once kept.
+ * A first install runs first-time setup (library_setup, GEN-18) before the game
+ * list (or, launched straight into a game, before the first pause menu); its
+ * first step is the language: a system can report a language its player
+ * doesn't read (the RG DS Plus's stock OS says Chinese).
  * Which builds ask (the owner's rule, Nov 25, 2026): releases (a version
  * without -dev, the APK included) and builds made with GBADS_LANG_ASK=1 (the
  * main session's final dev build); never other test builds, nor the web
@@ -5517,38 +5467,45 @@ bool library_language_ask_built(void) {
 }
 
 #define LA_MAX 24
+
+/* First-time setup (GEN-18; issue #112's boards 01-08): eight steps, every
+ * choice an ordinary all-games setting, written as Next leaves its step. */
+enum { SU_STEPS = 8 };
+enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT };
+enum { SU_PLAY_BUTTONS, SU_PLAY_PAD, SU_PLAY_TOUCH };
+#define SU_ITEMS (LA_MAX + 4)
+
 typedef struct {
-	int n;                    /* items: 0 Automatic, then English and the catalogues; n is Continue */
+	SDL_Rect r;
+	int kind, group, value;
+} SuItem;
+
+typedef struct {
+	Config* cfg;
+	bool firstRun;
+	int step;
+	/* the languages (step 1): 0 Automatic, then English and the catalogues */
+	int nLang;
 	const char* code[LA_MAX];
 	int lang[LA_MAX];         /* index into i18nLangs (-1: Automatic, English) */
-	int chosen, sel;
-} LangAsk;
-
-static SDL_Rect la_rect(int scr, const LangAsk* a, int i) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 2;
-	int backW = px * 40, backH = px * 14;
-	if (i >= a->n) return (SDL_Rect) { p.x + p.w - px * 6 - backW, p.y + p.h - px * 5 - backH, backW, backH };
-	int rows = 1 + a->n / 2; /* (Automatic's row, then items 1 to n - 1 two to a row) */
-	int avail = p.y + p.h - px * 5 - backH - px * 4 - top;
-	int h = SDL_min((int) (ui_px(scr) * 19), avail / rows - gap); /* (the unit unrounded: the RG DS's 640x480 screens have 2.67) */
-	int w = p.w - px * 12, half = (w - px * 3) / 2;
-	if (i == 0) return (SDL_Rect) { p.x + px * 6, top, w, h };
-	int row = 1 + (i - 1) / 2, col = (i - 1) % 2;
-	return (SDL_Rect) { p.x + px * 6 + col * (half + px * 3), top + row * (h + gap), half, h };
-}
+	int langStart;
+	/* each step's choice per group (-1: none of them, the settings left as they are) */
+	int choice[SU_STEPS][2];
+	bool offered[3];          /* step 2: buttons, controller, on-screen controls */
+	char padName[64];         /* step 2: an external controller's name, when one is connected */
+	SuItem items[SU_ITEMS];
+	int nItems, sel;
+	/* step 3's picture, made again when its choices change */
+	SDL_Texture* scrTex[2][2];
+	int scrW[2], scrH[2], scrKey;
+	SDL_Rect topHit[2];       /* the other screen's Dark / Light and colour buttons, for taps */
+} Setup;
 
 /* the language a choice puts in use, as a code ("en" for Automatic on a system none of them matches) */
-static const char* la_code_in_use(const LangAsk* a, int i) {
+static const char* la_code_in_use(const Setup* a, int i) {
 	if (i != 0) return a->code[i];
 	int s = i18n_system_index();
 	return s >= 0 ? i18nLangs[s].code : "en";
-}
-
-static void la_apply(const LangAsk* a) {
-	i18n_set(a->code[a->chosen]);
-	ui_language_changed();
 }
 
 /* "Language" in every language, a line at a time across the screen; the one in use brighter */
@@ -5564,7 +5521,7 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 		if (!dup) words[nw++] = w;
 	}
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), gap = px * 8, lineH = cap * 2;
+	int px = (int) ui_px(scr), gap = px * 6, lineH = cap * 2;
 	const char* here = tr("Language");
 	int k = 0;
 	while (k < nw) {
@@ -5578,7 +5535,7 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 			int x = r.w / 2 - lw / 2;
 			for (int j = k; j < end; ++j) {
 				bool on = !strcmp(words[j], here);
-				ui_font_text_as_is(scr, TF_BOLD, x, y + lineH / 2, cap, words[j], on ? C_TEXT : (SDL_Color) { 93, 90, 114, 255 }, -1);
+				ui_font_text_as_is(scr, TF_BOLD, x, y + lineH / 2, cap, words[j], on ? C_TEXT : C_DIM, -1);
 				x += ui_font_width_as_is(TF_BOLD, cap, words[j]) + gap;
 			}
 		}
@@ -5587,149 +5544,622 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 	return y;
 }
 
-/* a line set smaller until it fits maxW, centred */
-static void la_line(int scr, int font, int cx, int cy, int cap, int maxW, const char* text, SDL_Color c, bool asIs) {
-	int w = asIs ? ui_font_width_as_is(font, cap, text) : ui_font_width(font, cap, text);
-	if (w > maxW && w > 0) cap = cap * maxW / w;
-	if (asIs) ui_font_text_as_is(scr, font, cx, cy, cap, text, c, 0);
-	else ui_font_text(scr, font, cx, cy, cap, text, c, 0);
+/* text broken into lines no wider than maxW, each centred on cx; returns the y under the last */
+static int su_wrap_centred(int scr, int font, int cx, int y, int maxW, int cap, const char* text, SDL_Color c, bool draw) {
+	char line[400], word[200];
+	const char* p = text;
+	int lineH = cap * 9 / 5;
+	line[0] = 0;
+	while (*p) {
+		int n = 0;
+		while (*p == ' ') ++p;
+		while (*p && *p != ' ' && n < (int) sizeof(word) - 1) word[n++] = *p++;
+		word[n] = 0;
+		if (!n) break;
+		char tryLine[600];
+		snprintf(tryLine, sizeof(tryLine), "%s%s%s", line, line[0] ? " " : "", word);
+		if (line[0] && ui_font_width_as_is(font, cap, tryLine) > maxW) {
+			if (draw) ui_font_text_as_is(scr, font, cx, y + lineH / 2, cap, line, c, 0);
+			y += lineH;
+			snprintf(line, sizeof(line), "%s", word);
+		} else {
+			snprintf(line, sizeof(line), "%s", tryLine);
+		}
+	}
+	if (line[0]) {
+		if (draw) ui_font_text_as_is(scr, font, cx, y + lineH / 2, cap, line, c, 0);
+		y += lineH;
+	}
+	return y;
 }
 
-static void la_draw_top(int scr) {
+/* "HOME + UP": a hotkey as two pills; returns the width (0: the action has no hotkey) */
+static int su_hotkey(int scr, int x, int cy, int h, const Config* cfg, int action, bool draw) {
+	int mod, btn[HK_COUNT];
+	hotkeys_resolve(cfg, &mod, btn, false);
+	if (mod < 0 || btn[action] < 0) return 0;
+	char a[16], b[16];
+	snprintf(a, sizeof(a), "%s", hotkeyBtnNames[mod]);
+	snprintf(b, sizeof(b), "%s", hotkeyBtnNames[btn[action]]);
+#ifdef __ANDROID__
+	if (mod == B_HOME) snprintf(a, sizeof(a), "back");
+#endif
+	for (char* q = a; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	for (char* q = b; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	int x0 = x, cap = h * 2 / 5, plus = ui_font_width_as_is(TF_BOLD, cap, "+") + h / 2;
+	if (draw) x += draw_pill_btn(scr, x, cy - h / 2, h, a);
+	else x += ui_label_width(scr, cap, a) + h * 3 / 4;
+	if (draw) ui_font_text_as_is(scr, TF_BOLD, x + plus / 2, cy, cap, "+", C_TEXT, 0);
+	x += plus;
+	if (draw) x += draw_pill_btn(scr, x, cy - h / 2, h, b);
+	else x += ui_label_width(scr, cap, b) + h * 3 / 4;
+	return x - x0;
+}
+
+/* a line of words then a hotkey, from x */
+static void su_hint(int scr, int x, int cy, int cap, const Config* cfg, int action, const char* words) {
+	int px = (int) ui_px(scr);
+	if (!su_hotkey(scr, 0, cy, px * 7, cfg, action, false)) return;
+	ui_font_text(scr, TF_BODY, x, cy, cap, words, C_DIM, -1);
+	x += ui_font_width(TF_BODY, cap, words) + px * 2;
+	su_hotkey(scr, x, cy, px * 7, cfg, action, true);
+}
+
+/* marks drawn straight on the backdrop (not text, which follows the theme by itself) */
+static SDL_Color su_ink(void) {
+	return ui_theme_light() ? (SDL_Color) { 22, 28, 80, 255 } : C_TEXT;
+}
+
+static const char* su_title(const Setup* s) {
+	static const char* const t[SU_STEPS] = { N_("Choose your language"), N_("How do you play?"), N_("Your screens"),
+		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"),
+		                                     N_("The quick bar"), N_("Settings for one game") };
+	return t[s->step];
+}
+
+/* the settings as they are, as each step's choices (-1: none of them) */
+static void su_read(Setup* s) {
+	const Config* c = s->cfg;
+	s->choice[1][0] = s->offered[SU_PLAY_BUTTONS] ? SU_PLAY_BUTTONS : s->offered[SU_PLAY_TOUCH] ? SU_PLAY_TOUCH : SU_PLAY_PAD;
+	s->choice[2][0] = c->overlayMode == OVM_OFF ? 0 : c->overlayMode == OVM_GENERATED ? 1 : -1;
+	if (ui_one_display()) s->choice[2][1] = !strcmp(c->singleLayout, "off") ? 0 : !strcmp(c->singleLayout, "auto") ? 1 : -1;
+	else s->choice[2][1] = !strcmp(c->screenPlace, "center") ? 0 : !strcmp(c->screenPlace, "no_gap") ? 1 : -1;
+	bool integer = !strcmp(c->scale, "integer"), sharp = c->filter == FILTER_SHARP;
+	if (integer && sharp && c->shader == SH_OFF && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 0;
+	else if (integer && sharp && c->shader == SH_GRID && c->lcdStrength == 25 && c->colorCorrection && c->ghosting) s->choice[3][0] = 1;
+	else if (!strcmp(c->scale, "fit") && c->filter == FILTER_XBR_LV2 && c->shader == SH_OFF && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 2;
+	else s->choice[3][0] = -1;
+	s->choice[4][0] = turning_preset(c);
+	s->choice[5][0] = c->menuHomeOnly ? 1 : 0;
+}
+
+static void su_set(Config* cfg, const char* key, const char* val) {
+	const Setting* st = config_setting(key);
+	char before[2][2][24], after[2][2][24];
+	memset(before, 0, sizeof(before)), memset(after, 0, sizeof(after));
+	int nb = st ? config_setting_lines(cfg, st, before) : 0;
+	if (!st || !config_set(cfg, key, val)) {
+		fprintf(stderr, "setup: %s = %s not taken\n", key, val);
+		return;
+	}
+	int na = config_setting_lines(cfg, st, after);
+	if (na == nb && !memcmp(before, after, sizeof(before))) return; /* (as it was: nothing written, so a default stays a default) */
+	setting_changed(cfg, st);
+	fprintf(stderr, "setup: %s = %s\n", key, val);
+}
+
+/* the step's choices, written (Next) */
+static void su_write(Setup* s) {
+	Config* c = s->cfg;
+	int v = s->choice[s->step][0], w = s->choice[s->step][1];
+	switch (s->step) {
+	case 1:
+		if (v == SU_PLAY_BUTTONS) su_set(c, "left_stick_dpad", "1");
+		if (v == SU_PLAY_TOUCH) su_set(c, "quick_bar_hint", "1");
+		s->choice[5][0] = v == SU_PLAY_PAD ? 1 : 0; /* (what step 6 starts on) */
+		break;
+	case 2:
+		if (v >= 0) su_set(c, "overlays", v ? "generated" : "off");
+		if (w >= 0 && ui_one_display()) su_set(c, "single_layout", w ? "auto" : "off");
+		else if (w >= 0) su_set(c, "screen_placement", w ? "no_gap" : "center");
+		break;
+	case 3:
+		if (v < 0) break;
+		su_set(c, "scale", v == 2 ? "fit" : "integer");
+		su_set(c, "smooth", v == 2 ? "xbr-lv2" : "0");
+		su_set(c, "shader", v == 1 ? "grid" : "off");
+		if (v == 1) su_set(c, "lcd_strength", "25");
+		su_set(c, "color_correction", v == 1 ? "1" : "0");
+		su_set(c, "lcd_ghosting", v == 1 ? "1" : "0");
+		break;
+	case 4:
+		if (v < 0) break;
+		su_set(c, "toggle", v == 1 ? "1" : "0");
+		su_set(c, "auto_rotate", v == 0 ? "1" : "0");
+		break;
+	case 5:
+		if (s->offered[SU_PLAY_BUTTONS] || s->offered[SU_PLAY_PAD]) su_set(c, "pause_menu", v == 1 ? "home" : "tap");
+		break;
+	}
+}
+
+/* the bottom of the touch screen: Back (Skip setup) and Next (Done) */
+static void su_buttons(Setup* s, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr), h = px * 14, w = px * 40, m = px * 6;
+	int y = r.h - m - h;
+	s->items[s->nItems++] = (SuItem) { { r.w - m - w * 2 - px * 3, y, w, h }, SU_ITEM_BACK, -1, 0 };
+	s->items[s->nItems++] = (SuItem) { { r.w - m - w, y, w, h }, SU_ITEM_NEXT, -1, 0 };
+}
+
+/* the choices' keys, laid out for the step */
+static void su_layout(Setup* s, int scr, bool oneScreen) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr), m = px * 6, gap = px * 3;
+	int top = px * 18 + (oneScreen ? px * 14 + (s->step == 4 ? px * 30 : 0) : 0), bottom = r.h - m - px * 14 - px * 6;
+	int w = r.w - m * 2;
+	s->nItems = 0;
+	switch (s->step) {
+	case 0: {
+		int rows = 1 + (s->nLang - 1 + 1) / 2;
+		int h = SDL_min(px * 19, (bottom - top) / rows - gap), half = (w - gap) / 2;
+		s->items[s->nItems++] = (SuItem) { { m, top, w, h }, SU_ITEM_CHOICE, 0, 0 };
+		for (int i = 1; i < s->nLang; ++i) {
+			int row = 1 + (i - 1) / 2, col = (i - 1) % 2;
+			s->items[s->nItems++] = (SuItem) { { m + col * (half + gap), top + row * (h + gap), half, h }, SU_ITEM_CHOICE, 0, i };
+		}
+		break;
+	}
+	case 1: case 4: case 5: {
+		int vals[3], n = 0;
+		if (s->step == 1) {
+			for (int i = 0; i < 3; ++i)
+				if (s->offered[i]) vals[n++] = i;
+		} else if (s->step == 5 && !(s->offered[SU_PLAY_BUTTONS] || s->offered[SU_PLAY_PAD])) {
+			n = 0; /* (a touch screen: a card, no choice) */
+		} else {
+			vals[0] = 0, vals[1] = 1, n = 2;
+		}
+		int cw = n ? (w - gap * (n - 1)) / n : 0, ch = SDL_min(bottom - top - px * 10, px * 90);
+		for (int i = 0; i < n; ++i)
+			s->items[s->nItems++] = (SuItem) { { m + i * (cw + gap), top, cw, ch }, SU_ITEM_CHOICE, 0, vals[i] };
+		break;
+	}
+	case 2: {
+		int h = px * 18, half = (w - gap) / 2, y = top + px * 8;
+		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 0, 0 };
+		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 0, 1 };
+		y += h + px * 16;
+		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 1, 0 };
+		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 1, 1 };
+		break;
+	}
+	case 3: {
+		int h = SDL_min(px * 20, (bottom - top - px * 12) / 3 - gap);
+		for (int i = 0; i < 3; ++i) s->items[s->nItems++] = (SuItem) { { m, top + i * (h + gap), w, h }, SU_ITEM_CHOICE, 0, i };
+		break;
+	}
+	}
+	su_buttons(s, scr);
+	if (s->sel >= s->nItems) s->sel = s->nItems - 1;
+}
+
+/* the item nearest in a direction (dx, dy), by the keys' centres */
+static void su_move(Setup* s, int dx, int dy) {
+	SDL_Rect a = s->items[s->sel].r;
+	int ax = a.x + a.w / 2, ay = a.y + a.h / 2, best = -1;
+	long bestD = 0;
+	for (int i = 0; i < s->nItems; ++i) {
+		if (i == s->sel) continue;
+		SDL_Rect b = s->items[i].r;
+		int bx = b.x + b.w / 2, by = b.y + b.h / 2;
+		int along = dx ? (bx - ax) * dx : (by - ay) * dy;
+		int across = dx ? abs(by - ay) : abs(bx - ax);
+		/* (in that direction: past this key's edge that way, or overlapping it across) */
+		bool ahead = dx ? (dx > 0 ? b.x >= a.x + a.w - 1 : b.x + b.w <= a.x + 1) : (dy > 0 ? b.y >= a.y + a.h - 1 : b.y + b.h <= a.y + 1);
+		if (!ahead || along <= 0) continue;
+		long d = (long) along + (long) across * 3;
+		if (best < 0 || d < bestD || (d == bestD && b.x < s->items[best].r.x)) best = i, bestD = d; /* (a tie: the left one) */
+	}
+	if (best >= 0) s->sel = best;
+}
+
+/* the item that shows the step's choice (or Next), for the focus as a step opens */
+static int su_first(const Setup* s) {
+	for (int i = 0; i < s->nItems; ++i) {
+		const SuItem* it = &s->items[i];
+		if (it->kind == SU_ITEM_CHOICE && it->group == 0 && it->value == s->choice[s->step][0]) return i;
+	}
+	for (int i = 0; i < s->nItems; ++i)
+		if (s->items[i].kind == SU_ITEM_NEXT) return i;
+	return 0;
+}
+
+static const char* su_choice_name(const Setup* s, int group, int value, const char** note) {
+	*note = NULL;
+	switch (s->step) {
+	case 1:
+		if (value == SU_PLAY_BUTTONS) return *note = N_("Found on this device"), N_("Buttons on this device");
+		if (value == SU_PLAY_PAD) return *note = s->padName[0] ? s->padName : N_("via USB or Bluetooth"), N_("External controller");
+		return N_("On-screen controls");
+	case 2:
+		if (group == 0) return value ? N_("GBA DS bezel") : N_("No frame");
+		if (ui_one_display()) return value ? N_("Both screens") : N_("Game only");
+		return value ? N_("Close to the hinge") : N_("Centered");
+	case 3:
+		if (value == 1) *note = N_("LCD grid, color correction and ghosting");
+		return value == 0 ? N_("Crisp pixels") : value == 1 ? N_("Like a GBA screen") : N_("Smooth");
+	case 4: return value ? N_("Let me turn them") : N_("Turn on their own");
+	case 5: return value ? N_("HOME only") : N_("Tap or HOME");
+	}
+	return "";
+}
+
+/* a card's little picture (steps 2, 5, 6), centred on cx, cy */
+static void su_card_icon(Setup* s, int scr, int cx, int cy, int value, bool onAccent) {
+	int px = (int) ui_px(scr);
+	SDL_Color ink = onAccent ? C_TEXT : su_ink();
+	if (s->step == 4) {
+		if (value == 0) {
+			/* three pages and the dots under them, the first lit */
+			for (int i = 0; i < 3; ++i)
+				ui_fill_round(scr, (SDL_Rect) { cx - px * 13 + i * px * 9, cy - px * 2, px * 4, px * 4 }, i == 0 ? ink : C_DIM, px * 2);
+		} else {
+			int w = ui_label_width(scr, px * 4, tr("Turn")) + px * 8;
+			ui_key(scr, (SDL_Rect) { cx - w / 2, cy - px * 6, w, px * 12 }, px * 3, KEY_PLAIN);
+			ui_label(scr, cx, cy, px * 4, tr("Turn"), C_TEXT);
+		}
+	} else if (s->step == 5) {
+		if (value == 0) {
+			ui_font_text(scr, TF_BOLD, cx - px * 3, cy, px * 6, tr("Tap"), ink, 1);
+			draw_pill_btn(scr, cx + px * 3, cy - px * 4, px * 8, "HOME");
+		} else {
+			int w = ui_label_width(scr, px * 3, "HOME") + px * 6;
+			draw_pill_btn(scr, cx - w / 2, cy - px * 4, px * 8, "HOME");
+		}
+	}
+}
+
+static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	int px = (int) ui_px(scr), m = px * 6;
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-	load_brand();
-	draw_brand(scr, BRAND_LOGO, m, m, px * 21);
-	int maxW = r.w - px * 32;
-	/* the words and the lines, centred between the logo and the buttons */
-	bool en = !strcmp(i18n_code(), "en");
-	int blockH = la_words(scr, 0, px * 9, maxW, false) + px * 8 + px * (en ? 14 : 36);
-	int y0 = px * 30 + (r.h - px * 16 - px * 30 - blockH) / 2;
-	int y = la_words(scr, y0, px * 9, maxW, true) + px * 8;
-	la_line(scr, TF_BOLD, r.w / 2, y, px * 6, r.w - px * 16, N_("Choose the language for GBA DS's menus."), C_TEXT, false);
-	la_line(scr, TF_BODY, r.w / 2, y + px * 11, px * 4, r.w - px * 16, N_("You can change it later in Settings > System."), C_DIM, false);
-	if (!en) {
-		/* and in English, which most players read some of */
-		la_line(scr, TF_BODY, r.w / 2, y + px * 25, px * 4, r.w - px * 16, "Choose the language for GBA DS's menus.", (SDL_Color) { 120, 117, 142, 255 }, true);
-		la_line(scr, TF_BODY, r.w / 2, y + px * 33, px * 4, r.w - px * 16, "You can change it later in Settings > System.", (SDL_Color) { 96, 94, 116, 255 }, true);
-	}
-	/* the buttons: A picks, START keeps it */
-	int ty = r.h - px * 11, d = px * 10, bx = m;
-	int gy = ty + px * 7 / 2 - d / 2, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	int ww = SDL_max(wordW, ui_label_width(scr, cap, "Choose"));
-	ui_label(scr, bx + ww / 2, cy, cap, "Choose", C_TEXT);
-	bx += ww + px * 8;
-	int pw = ui_font_width_as_is(TF_BOLD, px * 3, "START") + px * 5;
-	ui_fill_round(scr, (SDL_Rect) { bx, cy - px * 4, pw, px * 8 }, C_TEXT, px * 4);
-	ui_font_text_as_is(scr, TF_BOLD, bx + pw / 2, cy, px * 3, "START", (SDL_Color) { 16, 16, 26, 255 }, 0);
-	bx += pw + px * 2;
-	ww = SDL_max(wordW, ui_label_width(scr, cap, "Continue"));
-	ui_label(scr, bx + ww / 2, cy, cap, "Continue", C_TEXT);
-	int vpx = SDL_max(1, px / 2);
-	const char* v = "V" GBADS_VERSION;
-	ui_text(scr, r.w - m - ui_text_width(v, vpx), cy - vpx * 7 / 2, vpx, v, C_DIM);
-}
-
-static void la_draw_list(int scr, const LangAsk* a, bool oneScreen) {
-	int px = (int) ui_px(scr);
-	SDL_Rect r = screens[scr].rect;
-	SDL_Rect p = set_panel(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 7, 6, 12, 255 });
-	ui_fill_round(scr, p, C_HEADER, px * 4);
-	if (oneScreen) {
-		/* (no other screen for "Language" in every language: it goes in the heading's strip, smaller) */
-		la_words(scr, p.y + px * 2, px * 4, p.w - px * 12, true);
-	} else {
-		draw_set_heading(scr, p, "Language", -1);
-	}
-	for (int i = 0; i <= a->n; ++i) {
-		SDL_Rect b = la_rect(scr, a, i);
-		bool sel = i == a->sel, lit = i == a->chosen;
+	Config* cfg = s->cfg;
+	/* the step's choices */
+	for (int i = 0; i < s->nItems; ++i) {
+		SuItem* it = &s->items[i];
+		SDL_Rect b = it->r;
+		bool sel = i == s->sel;
+		if (it->kind != SU_ITEM_CHOICE) {
+			bool next = it->kind == SU_ITEM_NEXT;
+			ui_key(scr, b, px * 3, sel ? KEY_SEL : next ? KEY_LIT : KEY_PLAIN);
+			const char* word = next ? (s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
+			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, word, C_TEXT);
+			continue;
+		}
+		bool lit = it->value == s->choice[s->step][it->group];
 		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
 		int cy = b.y + b.h / 2;
-		if (i == a->n) {
-			ui_label(scr, b.x + b.w / 2, cy, px * 5, "Continue", C_TEXT);
-		} else if (i == 0) {
-			int s = i18n_system_index();
-			char sys[120];
-			snprintf(sys, sizeof(sys), tr("System: %s"), s >= 0 ? i18nLangs[s].autonym : "English");
-			ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
-			ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
-		} else {
-			const I18nLang* L = a->lang[i] >= 0 ? &i18nLangs[a->lang[i]] : NULL;
-			const char* name = L ? L->autonym : "English";
-			int room = b.w - px * 12, cap = px * 5;
-			if (L && L->status == I18N_MACHINE) {
-				const char* note = i18n_tr_in(L->code, "machine translated");
-				ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 35 / 100, cap, name, C_TEXT, -1);
-				int nc = px * 7 / 2, nw = ui_font_width_as_is(TF_BOLD, nc, note);
-				if (nw > room) nc = nc * room / nw;
-				ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 72 / 100, nc, note, sel || lit ? C_TEXT : C_DIM, -1);
+		if (s->step == 0) {
+			int i2 = it->value;
+			if (i2 == 0) {
+				int sy = i18n_system_index();
+				char sys[120];
+				snprintf(sys, sizeof(sys), tr("System: %s"), sy >= 0 ? i18nLangs[sy].autonym : "English");
+				ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
+				ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
 			} else {
-				ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, cap, name, C_TEXT, -1);
+				const I18nLang* L = s->lang[i2] >= 0 ? &i18nLangs[s->lang[i2]] : NULL;
+				const char* name = L ? L->autonym : "English";
+				if (L && L->status == I18N_MACHINE) {
+					const char* note = i18n_tr_in(L->code, "machine translated");
+					int room = b.w - px * 12, nc = px * 7 / 2, nw = ui_font_width_as_is(TF_BOLD, nc, note);
+					if (nw > room) nc = nc * room / nw;
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 35 / 100, px * 5, name, C_TEXT, -1);
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 72 / 100, nc, note, sel || lit ? C_TEXT : C_DIM, -1);
+				} else {
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
+				}
 			}
+			continue;
+		}
+		const char* note;
+		const char* name = su_choice_name(s, it->group, it->value, &note);
+		bool card = s->step == 1 || s->step == 4 || s->step == 5;
+		if (card) {
+			/* a tall card: a mark top right when chosen, the picture, the name and its note at the bottom */
+			int d = px * 6;
+			ui_fill_round(scr, (SDL_Rect) { b.x + b.w - px * 4 - d, b.y + px * 4, d, d }, lit ? C_TEXT : (SDL_Color) { 0, 0, 0, 60 }, d / 2);
+			su_card_icon(s, scr, b.x + b.w / 2, b.y + b.h * 2 / 5, it->value, lit && !(sel && !ui_theme_light()));
+			int ny = b.y + b.h - px * (note ? 18 : 12);
+			ui_font_wrap(scr, TF_BOLD, b.x + px * 6, ny - px * 3, b.w - px * 12, px * 5, tr(name), C_TEXT);
+			if (note) {
+				bool own = s->step == 1 && it->value == SU_PLAY_PAD && s->padName[0];
+				SDL_Color nc = sel || lit ? C_TEXT : C_DIM;
+				if (own) ui_font_text_as_is(scr, TF_BODY, b.x + px * 6, b.y + b.h - px * 7, px * 4, note, nc, -1);
+				else ui_font_text(scr, TF_BODY, b.x + px * 6, b.y + b.h - px * 7, px * 4, note, nc, -1);
+			}
+			if (s->step == 4 && it->value == 1) {
+				int hy = b.y + b.h * 2 / 5 + px * 14;
+				int hw = su_hotkey(scr, 0, hy, px * 7, cfg, HK_TOGGLE, false);
+				if (hw) su_hotkey(scr, b.x + b.w / 2 - hw / 2, hy, px * 7, cfg, HK_TOGGLE, true);
+			}
+		} else if (note) {
+			ui_label(scr, b.x + b.w / 2, b.y + b.h * 2 / 5, px * 5, name, C_TEXT);
+			ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h * 3 / 4, px * 4, note, sel || lit ? C_TEXT : C_DIM, 0);
+		} else {
+			ui_label(scr, b.x + b.w / 2, cy, px * 5, name, C_TEXT);
 		}
 	}
-	set_notes(scr, p, la_rect(scr, a, a->n), "Automatic follows the system. Text that isn't translated yet stays in English.", C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
-}
-
-static void la_move(LangAsk* a, int dx, int dy) {
-	int i = a->sel, n = a->n;
-	if (dy) {
-		if (i == n) i = dy < 0 ? n - 1 : 0;
-		else if (i == 0) i = dy > 0 ? 1 : n;
-		else {
-			int j = i + dy * 2;
-			if (j < 1) j = 0;
-			else if (j >= n) j = dy > 0 ? n : n - 1;
-			i = j;
+	/* what goes round them */
+	int cap = px * 4;
+	if (s->step == 2) {
+		SDL_Rect a = s->items[0].r, c = s->items[2].r;
+		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
+		ui_font_text(scr, TF_BOLD, m, c.y - px * 5, cap, ui_one_display() ? tr("Screens") : tr("Where the pictures sit"), C_TEXT, -1);
+		if (!ui_one_display()) su_hint(scr, m, c.y + c.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens any time:"));
+	} else if (s->step == 3) {
+		SDL_Rect a = s->items[2].r;
+		su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look any time:"));
+	} else if (s->step == 5 && s->nItems == 2) {
+		ui_font_wrap(scr, TF_BOLD, m, px * 40, r.w - m * 2, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT);
+	} else if (s->step == 6) {
+		/* the quick bar, drawn small: five keys on a panel, an arrow over it */
+		int bw = SDL_min(r.w - m * 4, px * 120), bh = px * 22, bx = r.w / 2 - bw / 2, by = px * 62;
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_HEADER, px * 3);
+		for (int i = 0; i < 5; ++i) {
+			int kw = (bw - px * 6 * 2 - px * 3 * 4) / 5;
+			ui_key(scr, (SDL_Rect) { bx + px * 6 + i * (kw + px * 3), by + px * 5, kw, bh - px * 10 }, px * 2, KEY_PLAIN);
 		}
-	} else if (dx && i >= 1 && i < n) {
-		int j = (i - 1) % 2 == 0 ? i + 1 : i - 1;
-		if (j >= 1 && j < n) i = j;
-	} else if (dx && i == n && dx < 0) {
-		i = n - 1;
+		int ay = by - px * 12;
+		for (int k = 0; k < px * 6; ++k) ui_fill(scr, (SDL_Rect) { r.w / 2 - k, ay + k, k * 2 + 1, 1 }, su_ink());
+		ui_fill(scr, (SDL_Rect) { r.w / 2 - px, ay + px * 6, px * 2, px * 4 }, su_ink());
+		int hw = su_hotkey(scr, 0, 0, px * 7, cfg, HK_BAR, false);
+		if (hw) {
+			int ow = ui_font_width(TF_BODY, cap, tr("Or press")) + px * 2;
+			int x = r.w / 2 - (ow + hw) / 2, y = by + bh + px * 12;
+			ui_font_text(scr, TF_BODY, x, y, cap, tr("Or press"), C_DIM, -1);
+			su_hotkey(scr, x + ow, y, px * 7, cfg, HK_BAR, true);
+		}
+	} else if (s->step == 7) {
+		/* a game on the list, and Y */
+		int kw = SDL_min(r.w - m * 4, px * 110), kh = px * 18, kx = r.w / 2 - kw / 2, ky = px * 58;
+		ui_key(scr, (SDL_Rect) { kx, ky, kw, kh }, px * 3, KEY_LIT);
+		ui_font_text(scr, TF_BOLD, kx + px * 6, ky + kh / 2, px * 5, tr("Your game"), C_TEXT, -1);
+		ui_key(scr, (SDL_Rect) { kx, ky + kh + px * 3, kw, kh }, px * 3, KEY_PLAIN);
+		ui_font_text(scr, TF_BOLD, kx + px * 6, ky + kh * 3 / 2 + px * 3, px * 5, tr("Another game"), C_DIM, -1);
+		int d = px * 10;
+		draw_letter_btn(scr, r.w / 2 - d / 2, ky + kh * 2 + px * 12, d, "Y");
 	}
-	a->sel = i;
+	if (oneScreen) {
+		/* (no other screen: the title over the choices) */
+		ui_font_text(scr, TF_BOLD, m, px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
+		if (s->step == 4) {
+			int y = su_wrap_centred(scr, TF_BODY, r.w / 2, px * 30, r.w - m * 4, cap,
+			                        tr("Some games turn through pages of information on their second screen: a map and party information, or each member of your RPG party."), C_DIM, true);
+			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 2, r.w - m * 4, cap,
+			                tr("Choose whether you turn them yourself, with an on-screen button or a hotkey, or GBA DS turns them on its own."), C_DIM, true);
+		}
+		if (s->step == 6 || s->step == 7)
+			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 34, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its own settings."), C_DIM, true);
+	}
 }
 
-/* Asks, until the player keeps a language (prefs.cfg: language, language_asked = 1). */
-void library_language_ask(Config* cfg) {
-	LangAsk a;
-	memset(&a, 0, sizeof(a));
-	a.code[a.n] = "auto", a.lang[a.n++] = -1;
-	a.code[a.n] = "en", a.lang[a.n++] = -1;
-	for (int i = 0; i < i18nLangCount && a.n < LA_MAX - 1; ++i) {
+static void su_theme_buttons(Setup* s, int scr, int by);
+static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr), m = px * 6;
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
+	/* a dot per step, then "First-time setup: Step N of 8" */
+	int cy = px * 9, d = px * 2, x = m;
+	for (int i = 0; i < SU_STEPS; ++i) {
+		int dd = i == s->step ? d * 2 : d;
+		ui_fill_round(scr, (SDL_Rect) { x, cy - dd / 2, dd, dd }, i <= s->step ? su_ink() : C_DIM, dd / 2);
+		x += dd + px * 2;
+	}
+	char head[120];
+	snprintf(head, sizeof(head), tr("First-time setup: Step %d of %d"), s->step + 1, SU_STEPS);
+	ui_font_text(scr, TF_BOLD, x + px * 3, cy, px * 4, head, C_TEXT, -1);
+	if (oneScreen) su_theme_buttons(s, scr, cy); /* (no other screen for them) */
+	su_draw_keys(s, scr, oneScreen);
+}
+
+/* step 3's picture: this device's two screens, the bezel round each as the choices put it */
+static void su_screens_picture(Setup* s, int scr, SDL_Rect box) {
+	int frame = s->choice[2][0] == 1, place = s->choice[2][1] == 1;
+	int key = 1 + frame * 2 + place * 4 + (ui_theme_light() ? 8 : 0);
+	int tw = screens[0].rect.w + screens[1].rect.w, th = SDL_max(screens[0].rect.h, screens[1].rect.h);
+	(void) tw;
+	/* stacked as on the device: the top screen over the bottom one */
+	int sh0 = screens[0].rect.h, sh1 = screens[1].rect.h;
+	float k = SDL_min((float) box.h / (sh0 + sh1 + box.h / 16), (float) box.w / SDL_max(screens[0].rect.w, screens[1].rect.w));
+	(void) th;
+	if (key != s->scrKey) {
+		for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]);
+		for (int i = 0; i < 2; ++i) {
+			int w = (int) (screens[i].rect.w * k), h = (int) (screens[i].rect.h * k);
+			if (w < 8 || h < 8) continue;
+			/* the game's picture at the largest whole multiple that leaves the bezel room, else 3:2 at 80% */
+			int pw = w * 4 / 5, ph = pw * 2 / 3;
+			if (ph > h * 4 / 5) ph = h * 4 / 5, pw = ph * 3 / 2;
+			int py = (h - ph) / 2;
+			if (place) py = i == 0 ? h - ph - h / 40 : h / 40; /* (against the hinge) */
+			SDL_Rect pic = { (w - pw) / 2, py, pw, ph };
+			SDL_Surface* sf = NULL;
+			uint32_t inner = (uint32_t) strtoul(s->cfg->bezelInner, NULL, 16), outer = (uint32_t) strtoul(s->cfg->bezelOuter, NULL, 16);
+			if (frame) sf = bezel_surface(w, h, pic, i == 1, inner, outer, s->cfg->bezelLogo);
+			if (!sf) {
+				sf = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+				if (!sf) continue;
+				SDL_FillRect(sf, NULL, SDL_MapRGBA(sf->format, 0, 0, 0, 255));
+			}
+			/* the picture: sky and ground on the game's screen, a plain field on the other (not any game's graphics) */
+			SDL_Rect sky = pic, ground = pic;
+			bool gameHere = (i == 0) != (s->cfg->swap != 0);
+			if (gameHere) {
+				sky.h = pic.h * 2 / 3, ground.y = pic.y + sky.h, ground.h = pic.h - sky.h;
+				SDL_FillRect(sf, &sky, SDL_MapRGBA(sf->format, 104, 176, 240, 255));
+				SDL_FillRect(sf, &ground, SDL_MapRGBA(sf->format, 96, 168, 72, 255));
+			} else {
+				SDL_FillRect(sf, &pic, SDL_MapRGBA(sf->format, 72, 140, 88, 255));
+			}
+			ui_load_surface(sf, s->scrTex[i], &s->scrW[i], &s->scrH[i], true);
+		}
+		s->scrKey = key;
+	}
+	int gap = box.h / 16, total = (int) (sh0 * k) + gap + (int) (sh1 * k);
+	int y = box.y + (box.h - total) / 2;
+	for (int i = 0; i < 2; ++i) {
+		int w = (int) (screens[i].rect.w * k), h = (int) (screens[i].rect.h * k);
+		SDL_Rect a = { box.x + (box.w - w) / 2, y, w, h };
+		ui_fill_round(scr, (SDL_Rect) { a.x - 3, a.y - 3, a.w + 6, a.h + 6 }, (SDL_Color) { 40, 40, 48, 255 }, 6);
+		if (s->scrTex[i][0] || s->scrTex[i][1]) ui_image(scr, s->scrTex[i], s->scrW[i], s->scrH[i], "stretch", &a);
+		y += h + gap;
+	}
+}
+
+/* Dark / Light (Y) and the menu colour (X), from the right edge, centred on by */
+static void su_theme_buttons(Setup* s, int scr, int by) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr), m = px * 6, h = px * 9;
+	int d = h, x = r.w - m - d;
+	SDL_Color acc = ui_accent_color(AC_LIT_MID);
+	ui_fill_round(scr, (SDL_Rect) { x - px / 2, by - d / 2 - px / 2, d + px, d + px }, C_TEXT, (d + px) / 2);
+	ui_fill_round(scr, (SDL_Rect) { x, by - d / 2, d, d }, acc, d / 2);
+	s->topHit[1] = (SDL_Rect) { x - px * 2, by - d / 2 - px * 2, d + px * 4, d + px * 4 };
+	x -= px * 2 + d * 3 / 4;
+	draw_letter_btn(scr, x, by - d * 3 / 8, d * 3 / 4, "X");
+	const char* th = ui_theme_light() ? tr("Light") : tr("Dark");
+	int tw = ui_label_width(scr, px * 4, th) + px * 8;
+	x -= px * 5 + tw;
+	ui_key(scr, (SDL_Rect) { x, by - h / 2, tw, h }, h / 2, KEY_PLAIN);
+	ui_label(scr, x + tw / 2, by, px * 4, th, C_TEXT);
+	s->topHit[0] = (SDL_Rect) { x, by - h / 2, tw, h };
+	x -= px * 2 + d * 3 / 4;
+	draw_letter_btn(scr, x, by - d * 3 / 8, d * 3 / 4, "Y");
+}
+
+static void su_draw_top(Setup* s, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr), m = px * 6;
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
+	load_brand();
+	bool pic = s->step == 2;
+	int logoH = px * (pic ? 26 : 40);
+	int lw = brandW[BRAND_LOGO] && brandH[BRAND_LOGO] ? brandW[BRAND_LOGO] * logoH / brandH[BRAND_LOGO] : logoH * 3;
+	int cx = pic ? m + lw / 2 + px * 4 : r.w / 2;
+	int ly = s->step == 0 ? px * 16 : s->step == 4 ? px * 24 : px * 40;
+	if (pic) ly = px * 48;
+	draw_brand(scr, BRAND_LOGO, cx - lw / 2, ly, logoH);
+	int ty = ly + logoH + px * 4;
+	if (pic) {
+		ui_font_text(scr, TF_BOLD, cx - lw / 2 + px * 2, ty + px * 4, px * 7, tr(su_title(s)), C_TEXT, -1);
+		su_screens_picture(s, scr, (SDL_Rect) { cx + lw / 2 + px * 8, px * 8, r.w - (cx + lw / 2 + px * 8) - m, r.h - px * 30 });
+	} else {
+		int maxW = r.w - m * 4;
+		const char* t = s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar")
+		              : s->step == 7 ? tr("Press Y on a game for its own settings") : tr(su_title(s));
+		int y = su_wrap_centred(scr, TF_BOLD, r.w / 2, ty, maxW, px * 8, t, C_TEXT, true);
+		if (s->step == 0) {
+			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
+		} else if (s->step == 4) {
+			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, px * 4,
+			                    tr("Some games turn through pages of information on their second screen: a map and party information, or each member of your RPG party."), C_DIM, true);
+			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, px * 4,
+			                tr("Choose whether you turn them yourself, with an on-screen button or a hotkey, or GBA DS turns them on its own."), C_DIM, true);
+		}
+	}
+	/* the bottom: the GitHub address, then Dark / Light (Y) and the menu colour (X) */
+	int by = r.h - px * 10;
+	{
+		int vpx = SDL_max(1, px / 2);
+		const char* gh = "github.com/kyannon/gba-ds";
+		pix_line(scr, r.w / 2 - pixfont_width(&pixfont_large, gh) * vpx / 2, by - vpx * pixfont_large.cap / 2, vpx, gh, C_DIM, false);
+	}
+	su_theme_buttons(s, scr, by);
+}
+
+static void su_open_step(Setup* s, int step, int scr, bool oneScreen) {
+	s->step = step;
+	su_layout(s, scr, oneScreen);
+	s->sel = su_first(s);
+	fprintf(stderr, "setup: step %d\n", step + 1);
+}
+
+static void su_finish(Setup* s, bool skipped) {
+	Config* cfg = s->cfg;
+	snprintf(cfg->language, sizeof(cfg->language), "%s", s->code[s->choice[0][0]]);
+	cfg->languageAsked = true;
+	char path[1100];
+	mkdirs(cfg->stateDir);
+	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
+	const char* kv[2][2] = { { "language", cfg->language }, { "language_asked", "1" } };
+	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 2, kv);
+	fprintf(stderr, "language: kept %s (%s)\n", cfg->language, la_code_in_use(s, s->choice[0][0]));
+	fprintf(stderr, "setup: %s\n", skipped ? "skipped" : "done");
+}
+
+/* First-time setup (GEN-18): a first install, before the game list or the first pause,
+ * and System > Run setup again. Until it ends, language_asked = 0 stays in prefs.cfg. */
+void library_setup(Config* cfg) {
+	static Setup st;
+	Setup* s = &st;
+	for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]);
+	memset(s, 0, sizeof(*s));
+	s->cfg = cfg;
+	s->firstRun = !cfg->languageAsked;
+	s->code[s->nLang] = "auto", s->lang[s->nLang++] = -1;
+	s->code[s->nLang] = "en", s->lang[s->nLang++] = -1;
+	for (int i = 0; i < i18nLangCount && s->nLang < LA_MAX - 1; ++i) {
 		if (i18nLangs[i].status == I18N_TEST) continue;
-		a.code[a.n] = i18nLangs[i].code, a.lang[a.n++] = i;
+		s->code[s->nLang] = i18nLangs[i].code, s->lang[s->nLang++] = i;
 	}
-	int start = 0;
-	for (int i = 0; i < a.n; ++i)
-		if (!strcmp(a.code[i], cfg->language)) start = i;
-	a.chosen = a.sel = start;
+	for (int i = 0; i < s->nLang; ++i)
+		if (!strcmp(s->code[i], cfg->language)) s->langStart = i;
+	s->choice[0][0] = s->langStart;
+	/* step 2: what this device offers (GEN-18) */
+#if defined(__wasi__)
+	s->offered[SU_PLAY_PAD] = s->offered[SU_PLAY_TOUCH] = true;
+	int own = 0;
+#else
+	s->offered[SU_PLAY_BUTTONS] = s->offered[SU_PLAY_PAD] = true;
+	int own = 1;
+#endif
+	for (int i = SDL_NumJoysticks() - 1; i >= own; --i) {
+		const char* nm = SDL_IsGameController(i) ? SDL_GameControllerNameForIndex(i) : SDL_JoystickNameForIndex(i);
+		if (nm && nm[0]) {
+			snprintf(s->padName, sizeof(s->padName), "%s", nm);
+			break;
+		}
+	}
+	su_read(s);
+	fprintf(stderr, "setup: started (%s), language %s (%s)\n", s->firstRun ? "first run" : "run again", cfg->language, i18n_code());
 	fprintf(stderr, "language: asking (first run), now %s (%s)\n", cfg->language, i18n_code());
 
-	bool done = false, waitRelease = true;
+	bool done = false, skipped = false, waitRelease = true;
 	Uint32 releasedAt = 0;
 	enum UiFace faceWas = ui_face_now();
 	ui_face(UI_FACE_MENU); /* (GEN-19: a menu, over the whole of one display) */
+	int scr = ui_touch_screen(), top = ui_other_screen();
+	su_open_step(s, 0, scr, top == scr);
 	while (!done) {
 		if (!ui_events()) break;
 		ui_tick();
 		ui_read_buttons();
 		Uint32 now = SDL_GetTicks();
-		int scr = ui_touch_screen(), top = ui_other_screen();
+		scr = ui_touch_screen(), top = ui_other_screen();
 		bool oneScreen = top == scr;
-		int act = -1; /* an item pressed (n: Continue) */
+		su_layout(s, scr, oneScreen);
+		int act = -1, go = 0; /* act: an item pressed; go: +1 Next, -1 Back */
+		bool themeTap = false, colorTap = false;
 		Pointer pt;
 		while (ui_next_pointer(&pt)) {
-			if (pt.screen != scr || pt.kind != 1) continue;
+			if (pt.kind != 1) continue;
 			SDL_Point q = { pt.x, pt.y };
-			for (int i = 0; i <= a.n; ++i) {
-				SDL_Rect b = la_rect(scr, &a, i);
-				if (SDL_PointInRect(&q, &b)) a.sel = i, act = i;
+			if (pt.screen == top && SDL_PointInRect(&q, &s->topHit[0])) themeTap = true;
+			else if (pt.screen == top && SDL_PointInRect(&q, &s->topHit[1])) colorTap = true;
+			else if (pt.screen == scr) {
+				for (int i = 0; i < s->nItems; ++i)
+					if (SDL_PointInRect(&q, &s->items[i].r)) s->sel = i, act = i;
 			}
 		}
 		if (waitRelease) {
@@ -5739,43 +6169,65 @@ void library_language_ask(Config* cfg) {
 			else if (!releasedAt) releasedAt = now;
 			if (releasedAt && now - releasedAt > 150) waitRelease = false;
 		} else {
-			if (btn_pressed(B_UP)) la_move(&a, 0, -1);
-			if (btn_pressed(B_DOWN)) la_move(&a, 0, 1);
-			if (btn_pressed(B_LEFT)) la_move(&a, -1, 0);
-			if (btn_pressed(B_RIGHT)) la_move(&a, 1, 0);
-			if (btn_pressed(B_A)) act = a.sel;
-			if (btn_pressed(B_START)) act = a.n;
-			if (btn_pressed(B_B) && a.chosen != start) a.chosen = a.sel = start, la_apply(&a);
+			if (btn_pressed(B_UP)) su_move(s, 0, -1);
+			if (btn_pressed(B_DOWN)) su_move(s, 0, 1);
+			if (btn_pressed(B_LEFT)) su_move(s, -1, 0);
+			if (btn_pressed(B_RIGHT)) su_move(s, 1, 0);
+			if (btn_pressed(B_A)) act = s->sel;
+			if (btn_pressed(B_START)) go = 1;
+			if (btn_pressed(B_B) && s->step > 0) go = -1;
+			if (btn_pressed(B_Y)) themeTap = true;
+			if (btn_pressed(B_X)) colorTap = true;
 		}
-		if (act >= 0) {
-			if (act == a.n || act == a.chosen) {
-				done = true;
+		if (themeTap) {
+			cfg->lightTheme = !cfg->lightTheme;
+			setting_changed(cfg, config_setting("theme"));
+		}
+		if (colorTap) {
+			const Setting* sa = config_setting("accent");
+			config_setting_step(cfg, sa, 1);
+			setting_changed(cfg, sa);
+		}
+		if (act >= 0 && act < s->nItems) {
+			SuItem* it = &s->items[act];
+			if (it->kind == SU_ITEM_NEXT) go = 1;
+			else if (it->kind == SU_ITEM_BACK) go = s->step == 0 ? 2 : -1;
+			else if (s->step == 0) {
+				if (it->value == s->choice[0][0]) go = 1; /* (A on the language picked keeps it) */
+				else {
+					s->choice[0][0] = it->value;
+					i18n_set(s->code[it->value]);
+					ui_language_changed();
+				}
 			} else {
-				a.chosen = act;
-				la_apply(&a);
+				s->choice[s->step][it->group] = it->value;
 			}
 		}
+		if (go == 2) {
+			done = skipped = true;
+		} else if (go == 1) {
+			su_write(s);
+			if (s->step == SU_STEPS - 1) done = true;
+			else su_open_step(s, s->step + 1, scr, oneScreen);
+		} else if (go == -1 && s->step > 0) {
+			su_open_step(s, s->step - 1, scr, oneScreen);
+		}
+		if (done) break;
 		ui_clear();
-		if (!oneScreen) la_draw_top(top);
-		la_draw_list(scr, &a, oneScreen);
+		if (!oneScreen) su_draw_top(s, top);
+		su_draw_bottom(s, scr, oneScreen);
 		ui_present();
 		SDL_Delay(15);
 	}
 	ui_face(faceWas);
+	for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]);
 	if (!done) { /* (the app closed: asked again next time) */
 		i18n_set(cfg->language);
 		ui_language_changed();
 		return;
 	}
-	snprintf(cfg->language, sizeof(cfg->language), "%s", a.code[a.chosen]);
-	cfg->languageAsked = true;
-	char path[1100];
-	mkdirs(cfg->stateDir);
-	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
-	const char* kv[2][2] = { { "language", cfg->language }, { "language_asked", "1" } };
-	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 2, kv);
-	fprintf(stderr, "language: kept %s (%s)\n", cfg->language, la_code_in_use(&a, a.chosen));
-	/* the press that kept it shouldn't do anything after */
+	su_finish(s, skipped);
+	/* the press that ended it shouldn't do anything after */
 	ui_read_buttons();
 	ui_read_buttons();
 }
@@ -5855,7 +6307,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	double tLib = trace_ms();
 	trace("library: opening the game list");
 	path_size(cfg->romPath); /* (the preview's room for the ROM path, GEN-21) */
-	if (!cfg->languageAsked) library_language_ask(cfg); /* (a first install, issue #92) */
+	if (!cfg->languageAsked) library_setup(cfg); /* (a first install, issue #92) */
 #ifdef __ANDROID__
 	gammaos_note(cfg);
 #endif

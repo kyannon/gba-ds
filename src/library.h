@@ -38,6 +38,6 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0
 /* the pause menu's Cheats or Patches: Game options' page for the running game; true when the patches on changed */
 bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, bool patches);
 bool library_language_ask_built(void);
-void library_language_ask(Config* cfg);
+void library_setup(Config* cfg); /* first-time setup (GEN-18) */
 
 #endif

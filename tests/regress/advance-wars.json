@@ -2065,7 +2065,7 @@
    "id": "aw-lang-first-run",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "a first install on a system that reports Chinese (issue #92): before the game list, the language screen in Chinese, Automatic picked; English picked, both screens redraw in English; A again keeps it and the game list opens in English",
+   "desc": "a first install on a system that reports Chinese (issues #92, #112): before the game list, first-time setup's language step in Chinese, Automatic picked; English picked, both screens redraw in English; A again keeps it and goes on; START through the steps, Like a GBA screen picked at step 4 (shader grid written), Done; the game list opens in English",
    "rules": [
     "GEN-18"
    ],
@@ -2100,25 +2100,111 @@
     [
      84,
      "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "START"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     148,
+     "A"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     170,
+     "START"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     190,
+     "START"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     210,
+     "START"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     230,
+     "START"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     250,
+     "START"
+    ],
+    [
+     254,
+     "-"
     ]
    ],
    "shots": {
     "lang-ask": 30,
     "lang-ask-english": 70,
-    "lang-kept": 110
+    "setup-step2": 95,
+    "setup-step4-gba": 145,
+    "lang-kept": 310
    },
    "checks": [
     {
      "type": "log",
      "rule": "GEN-18",
-     "what": "asked on a first install",
-     "match": "^language: asking \\(first run\\), now auto \\(zh_CN\\)"
+     "what": "setup on a first install",
+     "match": "^setup: started \\(first run\\), language auto \\(zh_CN\\)"
     },
     {
      "type": "log",
      "rule": "GEN-18",
      "what": "English kept",
      "match": "^language: kept en \\(en\\)"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "step 4's choice written",
+     "match": "^setup: shader = grid"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done",
+     "match": "^setup: done"
     }
    ],
    "golden_mask": [
@@ -2133,7 +2219,7 @@
   {
    "id": "aw-lang-first-pause",
    "rom": "AWRE",
-   "desc": "a first install launched straight into a game (issue #92): the game starts at once; the first pause asks the language before the menu, and A on the language picked (Automatic, Chinese) keeps it and opens the pause menu",
+   "desc": "a first install launched straight into a game (issues #92, #112): the game starts at once; the first pause runs first-time setup before the menu; A on the language picked (Automatic, Chinese) keeps it, START through the other steps, and the pause menu opens",
    "rules": [
     "GEN-18"
    ],
@@ -2160,25 +2246,87 @@
     [
      264,
      "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     284,
+     "-"
+    ],
+    [
+     296,
+     "START"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     312,
+     "START"
+    ],
+    [
+     316,
+     "-"
+    ],
+    [
+     328,
+     "START"
+    ],
+    [
+     332,
+     "-"
+    ],
+    [
+     344,
+     "START"
+    ],
+    [
+     348,
+     "-"
+    ],
+    [
+     360,
+     "START"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     376,
+     "START"
+    ],
+    [
+     380,
+     "-"
     ]
    ],
    "shots": {
     "lang-game": 190,
     "lang-pause-ask": 250,
-    "lang-pause-menu": 290
+    "lang-pause-menu": 422
    },
    "checks": [
     {
      "type": "log",
      "rule": "GEN-18",
-     "what": "asked at the first pause",
-     "match": "^language: asking \\(first run\\)"
+     "what": "setup at the first pause",
+     "match": "^setup: started \\(first run\\)"
     },
     {
      "type": "log",
      "rule": "GEN-18",
      "what": "Automatic kept",
      "match": "^language: kept auto \\(zh_CN\\)"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done",
+     "match": "^setup: done"
     }
    ],
    "golden_mask": [
@@ -2200,7 +2348,7 @@
    "id": "aw-lang-not-asked",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "a test build (no GBADS_LANG_ASK) on a fresh install: no language question, the game list straight away (issue #92: only releases and the final dev build ask)",
+   "desc": "a test build (no GBADS_LANG_ASK) on a fresh install: no first-time setup, the game list straight away (issue #92: only releases and the final dev build run it)",
    "rules": [
     "GEN-18"
    ],
@@ -2218,7 +2366,7 @@
      "type": "no_log",
      "rule": "GEN-18",
      "what": "not asked",
-     "match": "^language: asking"
+     "match": "^setup: started"
     }
    ],
    "golden": []

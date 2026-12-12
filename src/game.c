@@ -8015,7 +8015,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				SDL_PauseAudioDevice(audio, 1);
 				SDL_ClearQueuedAudio(audio);
 			}
-			library_language_ask(cfg);
+			library_setup(cfg);
 			suppress_held();
 		}
 		if (menuOpen != wasMenu) {

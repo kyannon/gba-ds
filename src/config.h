@@ -186,7 +186,7 @@ typedef struct Config {
 	char rom[512];        /* launch straight into this game (skips the library) */
 	char language[16];    /* the interface's language (i18n.h): auto (the system's), en or a catalogue's code */
 	bool languageAsked;   /* language_asked (prefs.cfg): 0 on a first install until the player has confirmed the
-	                       * language (library_language_ask, issue #92); absent (every older install) is 1 */
+	                       * language: first-time setup ended (library_setup, GEN-18; issue #92); absent (every older install) is 1 */
 
 	/* testing / automation */
 	char loadState[512];

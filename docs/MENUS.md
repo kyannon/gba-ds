@@ -239,6 +239,19 @@ menu. Game options' **Patches** are read on a thread while the page slides in
 (`opt_patches_open` / `opt_patches_done`); "Reading the patches..." shows only
 if that outlasts the slide by 250 ms.
 
+**First-time setup** (GEN-18; boards 01-08): library.c `library_setup`, run by
+`library_run` and game.c's first pause while `language_asked` is 0, and by
+System > Run setup again (`@setup`). Eight steps (`Setup`, `su_*`): the other
+screen draws the logo, the step's title, the GitHub address and Dark / Light (Y)
+and the menu colour (X) (`su_draw_top`; step 3 also this device's two screens
+with `bezel_surface`, `su_screens_picture`); the touch screen draws the step
+counter, the choices as keys and Back / Next (`su_draw_bottom`, laid out by
+`su_layout`, the D-pad moving by the keys' centres in `su_move`). `su_read` puts
+each step's choices where the settings are; `su_write` writes a step's choices
+as Next leaves it, through `su_set`, which skips a value that is already so
+(a default stays a default in prefs.cfg). `su_finish` writes `language` and
+`language_asked = 1`.
+
 ## What each issue becomes
 
 - **#53** the per-game file and the A / Y scope, above. Screen layout (scale,
