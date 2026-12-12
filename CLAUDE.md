@@ -80,10 +80,7 @@ it lives here:
   release time, fast-forwarded to the release commit. The owner creates
   GitHub releases and tags by hand (sessions get HTTP 403 on releases and
   can't push tags).
-  Other branches are kept only as `archive/<name>` (work worth keeping that
-  isn't in `dev`: `archive/ffta-hud`, the first FFTA second screen;
-  `archive/pokedaisy-poc`, the PokeDaisy companion proof of concept); a
-  finished topic branch is deleted once merged. Sessions can create branches
+  A finished topic branch is deleted once merged. Sessions can create branches
   but get HTTP 403 deleting them: the owner deletes them on GitHub (the
   "Block force pushes" ruleset blocks deletion and updates on every branch
   for everyone but the owner and the Claude app).
@@ -707,9 +704,7 @@ release zip, which replaces the main install.
   loaded / not loaded (KIND)`; bug reports' info.txt has a "Save states:"
   line (shared or not, the folder).
 - `profiles.c/.h` everything game-specific (MapProfile; Advance Wars 1 and
-  2 share their code, addresses in `awRegions`; Final Fantasy Tactics
-  Advance's first second screen, with its UI-sprite tagging ROM patch, is
-  kept on the branch `archive/ffta-hud`): how to open the
+  2 share their code, addresses in `awRegions`): how to open the
   map, screen and memory probes, crops, captureHide/underHide sprite rules,
   logo extraction, regional variants (`variants[]` + patch functions), and
   for logo-only games (Tony Hawk's Pro Skater 2) the `snap` screen copy and
