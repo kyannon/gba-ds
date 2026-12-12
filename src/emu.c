@@ -1662,6 +1662,7 @@ static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 		    (!r->tagged || (!GBAObjAttributesAIsTransformed(obj->a) && (obj->b & r->tagged))) &&
 		    (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+		    (!r->modes || (r->modes >> GBAObjAttributesAGetMode(obj->a) & 1)) &&
 		    (!r->plain || !GBAObjAttributesAIsTransformed(obj->a))) {
 			return !s->keepOnly;
 		}
@@ -1742,6 +1743,7 @@ static bool obj_in_rule(const SpriteRule* r, const struct GBAObj* obj) {
 	return x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 	       (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+	       (!r->modes || (r->modes >> GBAObjAttributesAGetMode(obj->a) & 1)) &&
 	       (!r->plain || !GBAObjAttributesAIsTransformed(obj->a));
 }
 static void slide_table(const struct GBAObj* table, struct GBAObj* out) {
@@ -1958,6 +1960,7 @@ typedef struct {
 	uint16_t map0[4]; /* and the tile map entry each text BG showed at its top left then */
 	bool vofs0Have;
 	bool grabbing, grabbed;
+	bool gameBackOn; /* emu_hud_game_backdrop */
 	uint32_t* hudBuf;
 	/* emu_hud_bg: a third renderer with nothing taken off the game, drawing one BG layer alone from its own copy of VRAM */
 	struct GBAVideoSoftwareRenderer bg;
@@ -2015,6 +2018,10 @@ static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 		/* both renderers without those bits; the register keeps them */
 		out = split.writeVideoRegister(r, a, v & ~gameRegBits) | (v & gameRegBits);
 		hv = v & ~gameRegBits;
+	} else if (split.gameBackOn && a == 0x50) {
+		/* (the backdrop kept exact, still a second target: semi-transparent sprites blend over it as over the layers
+		 * they left) */
+		out = split.writeVideoRegister(r, a, v & ~0x0020) | (v & 0x0020);
 	} else {
 		out = split.writeVideoRegister(r, a, v);
 	}
@@ -2028,7 +2035,7 @@ static void split_vram(struct GBAVideoRenderer* r, uint32_t a) {
 	if (split.bgOn) split.bg.d.writeVRAM(&split.bg.d, a);
 }
 static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
-	split.writePalette(r, a, v);
+	split.writePalette(r, a, split.gameBackOn && a == 0 ? HUD_CLEAR_555 : v);
 	split.hud.d.writePalette(&split.hud.d, a, a == 0 ? HUD_CLEAR_555 : v); /* backdrop: the 'nothing here' colour */
 	/* (emu_hud_grab_sky: the game's own in that grab, a sky painted line by line) */
 	if (a == 0 && split.grabSky && split.grabbing) split.hud.d.writePalette(&split.hud.d, 0, v);
@@ -2508,6 +2515,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		split.installed = true;
 		split_resync(e);
 	}
+	if (!on) emu_hud_game_backdrop(e, false);
 	split.bgMask = split.baseMask = bgMask;
 	split.lineHud = split.lineGame = bgMask;
 	if (!on) lastBandY0 = 0, lastBandY1 = -1;
@@ -2717,6 +2725,17 @@ bool emu_hud_band_rows(int* y0, int* y1) {
 void emu_hud_game_reg(uint32_t addr, uint16_t bits) {
 	gameRegAddr = addr;
 	gameRegBits = bits;
+}
+
+bool emu_hud_game_backdrop(Emu* e, bool on) {
+	struct GBA* gba = gba_of(e);
+	if (!gba) return false;
+	if (!split.installed || on == split.gameBackOn) return true;
+	split.gameBackOn = on;
+	split.writePalette(split.main, 0, on ? HUD_CLEAR_555 : gba->video.palette[0]);
+	uint16_t bld = gba->memory.io[0x50 >> 1];
+	split.writeVideoRegister(split.main, 0x50, on ? bld & ~0x0020 : bld);
+	return true;
 }
 
 uint32_t emu_hud_clear(void) {

@@ -7941,6 +7941,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (tallLive) shownFb = cfg->swap ? tallBot : tallTop, shownPitch = GBA_W; /* (profile.tall: the table's upper half on the top screen) */
 		if (ghost_mode() != GH_OFF) shownFb = ghost_frame(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu), ghost_mode()), shownPitch = GBA_W;
 		if (dots_on()) shownFb = dots_filter(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu)), shownPitch = GBA_W;
+		if (hud.gameShown) shownFb = hud.gameShown, shownPitch = GBA_W; /* (hud.slide: the picture moving across the seam) */
 #ifdef __3DS__
 		emu_fb_to_gpu(&emu, ff || rewinding);
 #endif

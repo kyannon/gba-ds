@@ -14371,6 +14371,42 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* WarioWare, Inc.: the microgame's frame (BG1, with BG2 before SPEED UP) behind the call-outs, once BG1 holds it
+ * empty; the first stage's SPEED UP and BOSS STAGE twice as big in its middle (the command words stay where the
+ * game has them on into the microgame, or they'd hop) */
+static const HudGameBack wwiGameBack = {
+	/* (0x03000C0A: 0 but while paused, as the game blanks the frame's colours) */
+	.take = { { 0x0400000A, 0xFFFF, 0x1D09, 2 }, { 0x04000000, 0x0200, 0x0200, 2 },
+	          { 0x03000C0A, 0xFF, 0, 1 } },
+	.bgMask = 6, .empty = { 40, 40, 200, 120 }, .liftTo = { 21, 13, 218, 146 },
+	.lift = { { { 80, 12, 136, 56, 0, 255, 0, 0x7 }, 2 },
+	          /* the other stages': Wario's, Dr. Crygor's (its GAME OVER too), Mona's, Kat's */
+	          { { 48, 116, 192, 116, 0, 255, 0, 0x3 }, 2 }, { { 59, 84, 171, 84, 0, 255, 0, 0x8000 }, 2 },
+	          { { 36, 114, 201, 135, 0, 255, 0, 0x70 }, 2 }, { { 72, 72, 136, 92, 0, 255, 0, 0x3 }, 2 } },
+	/* the faces that react after a microgame, twice as big: the first stage's TV (a sprite under it),
+	 * Jimmy's phone (0x0200098A: 0x01FF or 0x0001 while it shows a face, 0x7FFF for a typed message) and
+	 * Wario's desktop portrait (two palette bytes the game loads with it); not while PAUSE is up (0x03000C0A) */
+	.hudBox = { { .x0 = 93, .y0 = 20, .x1 = 146, .y1 = 59, .scale = 2, .minColour = 12,
+	              .when = { { 0x02000A80, 0xFF, 0x3D, 1 }, { 0x03000C0A, 0xFF, 0, 1 } },
+	              .with = { { 88, 52, 88, 52, 0, 918, 0, 0x1000 },
+	                        { 88, 52, 88, 52, 920, 1023, 0, 0x1000 } } },
+	            /* (only in Jimmy's stages, 1 and 9-10: his engine leaves 0x03004AC4 at 5 into the stages
+	             * after) */
+	            { .x0 = 78, .y0 = 66, .x1 = 161, .y1 = 104, .scale = 2, .minColour = 40,
+	              .when = { { 0x03003848, 0xFF, 1, 1 }, { 0x03004AC4, 0xFF, 5, 1 },
+	                        { 0x0200098A, 0xFFFF, 0x01FF, 2, true, 0x0001 }, { 0x03000C0A, 0xFF, 0, 1 } } },
+	            { .x0 = 78, .y0 = 66, .x1 = 161, .y1 = 104, .scale = 2, .minColour = 40,
+	              .when = { { 0x03003848, 0xFF, 9, 1, true, 10, true }, { 0x03004AC4, 0xFF, 5, 1 },
+	                        { 0x0200098A, 0xFFFF, 0x01FF, 2, true, 0x0001 }, { 0x03000C0A, 0xFF, 0, 1 } } },
+	            { .x0 = 100, .y0 = 62, .x1 = 147, .y1 = 101, .scale = 2,
+	              .when = { { 0x03003848, 0xFF, 8, 1 }, { 0x0200F0E0, 0xFF, 100, 1, true, 255, true },
+	                        { 0x0200F05E, 0xFF, 60, 1, true, 200, true }, { 0x03000C0A, 0xFF, 0, 1 } } } },
+	/* Dr. Crygor's stage (6) fades the frame all into its in-between's cyan: its own tiles instead, in the
+	 * last microgame's colours blending to the next one's (0x03004054: the game's copy of those to come) */
+	.tint = { .when = { { 0x03003848, 0xFF, 6, 1 }, { 0x0400000A, 0xFFFF, 0x1D09, 2 } },
+	          .pal = 0x03004054, .frames = 24, .fade = 0x6746 },
+};
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -16787,6 +16823,89 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):
+		 * each stage's in-betweens, the scene on the second screen */
+		.codes = { "AZWE" },
+		.title = "WarioWare, Inc.: Mega Microgame$!",
+		.logoOnly = true,
+		/* the title's lettering and bomb (BG2), after the opening plays out */
+		.logo = { .wait = 6200, .layer = 2 },
+		.hud = {
+			/* an in-between, its zooms too: the scene on BG0 (0x1C08 in every stage; microgames
+			 * leave BG0 off) once its own sprites have shown, not the stories drawn on BG0 alike.
+			 * Its whole picture and every sprite but the call-outs go down. */
+			.on = { { 0x04000008, 0xFFFF, 0x1C08, 2 }, { 0x04000000, 0x0100, 0x0100, 2 },
+			        /* (not a game over's high scores, which Wario's and Kat's draw on the scene) */
+			        { 0x03003A9C, 0xFF, 0, 1, true, 0xFE, true }, { 0x03000004, 0xFFFFFFFF, 0x08008941, 4 } },
+			.onWith = { -64, -64, 255, 191, 768, 1023, 0, 0x7000 }, .onAgain = 1200, .onLost = 40,
+			/* the microgames' frame (BG1CNT 0x1D09, 0x1D03 in Dr. Crygor's boss) or a boss's own layer (BG2) up:
+			 * a zoom out of one, not a story drawn on BG0 (Mona's panel has 0x1D01) */
+			.onCold = { { 0x0400000A, 0xFFFF, 0x1D09, 2, true, 0x1D03 }, { 0x04000000, 0x0600, 0x0200, 2, true, 0x0600, true } },
+			/* the first stage's zoom step (0x03003A58: 7 at rest there, another number in the other stages,
+			 * whose bosses would flicker) leaves 7 a frame before BG0 comes on */
+			.onSoon = { { 0x04000008, 0xFFFF, 0x1C08, 2 }, { 0x03003A58, 0xFF, 0, 1, true, 6, true },
+			            { 0x03000004, 0xFFFFFFFF, 0x08008941, 4 },
+			            /* (not a game over's results, drawn on the scene) */
+			            { 0x03003A9C, 0xFF, 0, 1, true, 0xFE, true }, { 0x02000A80, 0xFF, 0x3D, 1 } },
+			/* and on through Jimmy's game over, its phone's layer at priority 1 (0x1C09: also
+			 * a story scene of his, so it only keeps the split) */
+			.stay = { { 0x04000008, 0xFFFF, 0x1C09, 2 }, { 0x04000000, 0x0100, 0x0100, 2 } },
+			.bgMask = 0xF,
+			/* the boombox on BG1 alone (scene 0x3D: the first stage): as the stage's
+			 * first in-between starts, its sprites then in the call-outs' tiles, and
+			 * grey at game over. Every sprite goes down but Retry and Exit (palette 15). */
+			.alt = { .on = { { 0x0400000A, 0xFFFF, 0x1D01, 2 }, { 0x04000000, 0x1F00, 0x1200, 2 },
+			                 { 0x02000C54, 0xFF, 0x20, 1, true, 0x60 }, { 0x02000A80, 0xFF, 0x3D, 1 } },
+			         .bgMask = 0xF, .objs = { { -64, -64, 255, 191, 0, 1023, -1, 0x7FFF } },
+			         /* the other stages' arrivals: their last story scene (0x03006520) in the stage (0x03003848: 9-Volt 2,
+			          * Dribble 3, Kat 4, Mona 5, Dr. Crygor 6, Orbulon 7, Wario 8); Jimmy's three in their own engine (0x03004AC4
+			          * 6-7), the phone's layer set, in his stages (it leaves 6 after a game over's Exit, into the next stage) */
+			         .onOr = { { { 0x03003848, 0xFF, 2, 1 }, { 0x03006520, 0xFF, 0x28, 1 } },
+			                   { { 0x03003848, 0xFF, 3, 1 }, { 0x03006520, 0xFF, 0x64, 1 } },
+			                   { { 0x03003848, 0xFF, 4, 1 }, { 0x03006520, 0xFF, 0x96, 1 } },
+			                   { { 0x03003848, 0xFF, 5, 1 }, { 0x03006520, 0xFF, 0xDC, 1 } },
+			                   { { 0x03003848, 0xFF, 6, 1 }, { 0x03006520, 0xFF, 0x5A, 1 } },
+			                   { { 0x03003848, 0xFF, 7, 1 }, { 0x03006520, 0xFF, 0x46, 1 } },
+			                   { { 0x03003848, 0xFF, 8, 1 }, { 0x03006520, 0xFF, 0x50, 1 } },
+			                   { { 0x03004AC4, 0xFF, 6, 1, true, 7, true }, { 0x04000008, 0xFFFF, 0x1C08, 2 },
+			                     { 0x03003848, 0xFF, 1, 1 } },
+			                   { { 0x03004AC4, 0xFF, 6, 1, true, 7, true }, { 0x04000008, 0xFFFF, 0x1C08, 2 },
+			                     { 0x03003848, 0xFF, 9, 1, true, 10, true } } },
+			         .onOrHold = 40 },
+			/* behind the scene's layer (the microgames' pieces left or waiting), its own
+			 * sprites (palettes 12-15) and Dribble's glove; the call-outs are the rest.
+			 * Sprite-window ones stay (they shape the next microgame's window). */
+			.objs = { { -64, -64, 255, 191, 0, 1023, 1, 0, 0, 0, 3 }, { -64, -64, 255, 191, 0, 1023, 2, 0, 0, 0, 3 },
+			          { -64, -64, 255, 191, 0, 1023, 3, 0, 0, 0, 3 }, { -64, -64, 255, 191, 768, 1023, 0, 0xF000, 0, 0, 3 },
+			          { -64, -64, 255, 191, 0, 255, 0, 0x8, 0, 0, 3 },
+			          /* and the call-outs the game draws on the scene's own display: Jimmy's phone,
+			           * Orbulon's TV, Dribble's taxi LCD (9-Volt's Game Boy's are its own sprites) */
+			          { -16, 32, 239, 80, 0, 255, 0, 0xF000, 0, 0, 3 }, { 130, 126, 162, 131, 150, 204, 0, 0x5, 0, 0, 3 } },
+			/* the scene's own sprites are gone through its zooms: the steady picture
+			 * stays below, so no zoom shows on either screen */
+			.drawWith = { -64, -64, 255, 191, 768, 1023, 0, 0xF000 },
+			/* nor while the scene's layer has holes (some stages' zooms start and end with its
+			 * sprites up: the next microgame would show through them below); all clear, it's gone */
+			.holdClear = { 0, 16, GBA_W * GBA_H },
+			/* each stage's arrival slides down to the second screen, not at a game over's results (0xFF) */
+			.slide = { .frames = 24, .lit = 8, .unless = { { 0x03003A9C, 0xFF, 0xFF, 1 } } },
+			/* the last scene through the microgame: in a stage (the game's main loop; the
+			 * menu's on the title and menus), a life left, not on a game over's screens (0xFF) */
+			.keep = { { 0x03000004, 0xFFFFFFFF, 0x08008941, 4 }, { 0x030039D5, 0xFF, 1, 1, true, 4, true },
+			          { 0x03003A9C, 0xFF, 0, 1, true, 0xFE, true } },
+			.keepNotRewound = true,
+			/* the scene goes on below (not paused, a life left); Dribble's taxi never comes round to the same
+			 * picture, so its windscreen goes back and forth over the dashboard (rows 114 on, needle under 124) */
+			.replay = { .frames = 64, .when = { { 0x03000C0A, 0xFF, 0, 1 }, { 0x030039D5, 0xFF, 1, 1, true, 4, true } },
+			            .swing = { .when = { { 0x03003848, 0xFF, 3, 1 } }, .y = 114, .frames = 64, .x0 = 90, .x1 = 230 } },
+			/* and those are sure: the logo 4 frames after (Dribble's dashboard stays a second
+			 * into its game over's results, so 20 would have it on both screens) */
+			.goneAfter = 4,
+			/* the microgames' frame held behind the call-outs, and what is lifted over it (wwiGameBack) */
+			.gameBack = &wwiGameBack,
+		},
+	},
+	{
 		/* WarioWare: Twisted! (USA; Japan, Mawaru Made in Wario: the RZWJ variant: no health
 		 * and safety screen first). A button press at power-on gets past the health and safety
 		 * screen (USA) and the intro, and the title is up some 500 frames in; its lettering is
@@ -19036,6 +19155,44 @@ static void ww_jpn(MapProfile* p) {
 static void lang_menu(MapProfile* p) {
 	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, LANGUAGE_A, 2);
 }
+/* WarioWare, Inc. in Europe and Japan: IWRAM from 0x03003844 on 0x10 further (tools/romxref.py), the rest as the
+ * USA's, but for the stage's main loop (0x03000004: 0x08008941 in the USA), a function of each ROM's own */
+static void wwi_shift(MemProbe* list, int n, uint32_t loop) {
+	for (int i = 0; i < n && list[i].addr; ++i) {
+		if (list[i].addr >= 0x03003844 && list[i].addr < 0x03008000) list[i].addr += 0x10;
+		else if (list[i].addr == 0x03000004 && list[i].value == 0x08008941) list[i].value = loop;
+	}
+}
+/* (each variant its own copy of wwiGameBack, with its addresses moved) */
+static HudGameBack wwiEurFrame, wwiJpnFrame;
+static void wwi_moved(MapProfile* p, uint32_t loop, HudGameBack* frame) {
+#define WWI_SHIFT(list) wwi_shift(list, (int) COUNT(list), loop)
+	WWI_SHIFT(p->hud.on);
+	WWI_SHIFT(p->hud.keep);
+	WWI_SHIFT(p->hud.stay);
+	WWI_SHIFT(p->hud.onCold);
+	WWI_SHIFT(p->hud.onSoon);
+	WWI_SHIFT(p->hud.alt.on);
+	WWI_SHIFT(p->hud.slide.unless);
+	WWI_SHIFT(p->hud.replay.when);
+	WWI_SHIFT(p->hud.replay.swing.when);
+	for (size_t i = 0; i < COUNT(p->hud.alt.onOr); ++i) WWI_SHIFT(p->hud.alt.onOr[i]);
+	*frame = *p->hud.gameBack;
+	p->hud.gameBack = frame;
+	WWI_SHIFT(frame->take);
+	for (size_t i = 0; i < COUNT(frame->hudBox); ++i) WWI_SHIFT(frame->hudBox[i].when);
+	WWI_SHIFT(frame->tint.when);
+	frame->tint.pal += 0x10;
+#undef WWI_SHIFT
+}
+/* Europe: the language menu (A: English, as it comes up) comes before the opening (WWI-1) */
+static void wwi_eur(MapProfile* p) {
+	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, LANGUAGE_A, 2);
+	wwi_moved(p, 0x08008A11, &wwiEurFrame);
+}
+static void wwi_jpn(MapProfile* p) {
+	wwi_moved(p, 0x080088D1, &wwiJpnFrame);
+}
 /* The Nightmare Before Christmas in Japan: no language list, the title up
  * by ~600; its lettering down to the katakana under it (rows to 119)
  * (NBC-1). The RAM it reads is found by the game code: nbc_virt */
@@ -19846,6 +20003,8 @@ static const Variant variants[] = {
 	{ "BKZS", "BKZE", 0, bk_eu },
 	{ "ANXP", "ANXE", 0, nfo_eur },
 	{ "AWAJ", "AWAE", 0, NULL },
+	{ "AZWP", "AZWE", 0, wwi_eur },
+	{ "AZWJ", "AZWE", 0, wwi_jpn },
 	{ "RZWJ", "RZWE", 0, ww_jpn }, /* (its title is up ~250 frames in, its lettering BG0 and BG2 above the copyright box: WWT-1) */
 	{ "BM5P", "BM5E", 0, mvdk_eur }, /* (its state moved: mvdk_eur, mvdk_state) */
 	{ "BM5J", "BM5E", 0, mvdk_jpn },

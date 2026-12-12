@@ -2338,6 +2338,7 @@ static bool rules_match(const ArmCore* c, uint16_t a, uint16_t b, uint16_t attrC
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) &&
+		    (!r->modes || (r->modes >> ((a >> 10) & 3) & 1)) &&
 		    (!r->plain || !transformed)) {
 			return true;
 		}
@@ -2605,6 +2606,7 @@ static bool second_hidden(void* context, uint16_t a, uint16_t b, uint16_t attrC)
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 		    (!r->tagged || (!transformed && (b & r->tagged))) && (!r->shapes || (r->shapes >> (shape * 4 + size) & 1)) &&
+		    (!r->modes || (r->modes >> ((a >> 10) & 3) & 1)) &&
 		    (!r->plain || !transformed)) {
 			return false;
 		}
@@ -2905,6 +2907,12 @@ bool emu_hud_band_rows(int* y0, int* y1) {
 void emu_hud_game_reg(uint32_t addr, uint16_t bits) {
 	gameRegAddr = addr;
 	gameRegBits = bits;
+}
+
+/* (not on armGBA yet: the game screen keeps its own backdrop, so hud.gameBack stays off there) */
+bool emu_hud_game_backdrop(Emu* e, bool on) {
+	(void) e, (void) on;
+	return false;
 }
 
 uint32_t emu_hud_clear(void) {

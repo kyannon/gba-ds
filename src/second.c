@@ -898,6 +898,7 @@ void second_run_frame(uint32_t keys) {
 	emu_frame(sec.emu, keys & 0x3FF);
 	if (sec.climbProf) climb_end(sec.emu);
 	twins_after(live);
+	++hud.hudAge;
 }
 
 static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
