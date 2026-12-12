@@ -51,6 +51,7 @@ FIXES = {
 	"7626b01c": ("mario-power-tennis", "REG", "INCOMPLETE"),  # device: the pause menu kept the live view (black)
 	"7626b01c/2": ("mario-power-tennis", "COPY", "RACE"),  # device: a long frame, copies off their rows (flicker)
 	"7626b01c/3": ("mario-power-tennis", "COPY", "RANGE"),  # device: the ball wrapped into the top copy's rows
+	"c3282202": ("mario-power-tennis", "COPY", "STICKY"),  # headless (code cleanup round 27): the band kept the score from before a state load
 	"9167efed": ("mario-golf-advance", "OAM", "RACE"),  # device: the strokes, which the game blinks, blinked on the second screen
 	"00242f6a": ("mario-golf-advance", "OAM", "OVERLOAD"),  # device: Select course's emblem taken for PAR / PIN
 	"51ad2202": ("mario-golf-advance", "REG", "INCOMPLETE"),  # device: the player's own layout view (window 0 on) not taken for the course: the HUD stayed on the game screen
@@ -242,6 +243,8 @@ FIXES = {
 	"5b9e16b0": ("sonic-pinball-party", "COPY", "OVERLOAD"),  # issue #127 (device): a copy's own sideways pan carried
 	"b1c46146": ("sonic-pinball-party", "COPY", "RACE"),  # issue #127 (device): a copy taken mid-frame placed the game's sprites
 	"a37795d6": ("sonic-pinball-party", "COPY", "RACE"),  # issue #127 (device): long frames after SHOOT BONUS, the copy's scroll and sprites the game's
+	"608d9f35": ("warioware-inc", "REG", "INCOMPLETE"),  # tester's report, Dec 9: a beaten 9-Volt boss draws on BG2, never BG1, so onCold's BG1 probe missed it: the Game Boy's closing zoom and red static showed on the game screen for ~32 frames
+	"f236591d": ("warioware-inc", "REG", "INCOMPLETE"),  # found beside it, Dec 10: Dr. Crygor's boss frame is BG1CNT 0x1D03, not the 0x1D09 of every other microgame, so his clear's toilet zoom showed for ~15 frames when the boss ran long or was loaded into
 	"6f84e216": ("007-everything-or-nothing", "RAM", "WRONGVAR"),  # device, Dec 3: the "mission loaded" bit was a level-1 object in EWRAM (other values in the Cairo Casino)
 	"6f84e216/2": ("007-everything-or-nothing", "RAM", "OVERLOAD"),  # device, Dec 3: screen 0x11 is also Mission Complete! and the Briefing, not only the pause menu's Objectives
 	"6f84e216/3": ("007-everything-or-nothing", "MAC", "RACE"),  # device, Dec 3: the hidden copy's START let pass by the game for a moment after a prompt
@@ -299,6 +302,7 @@ FIX_DETAIL = {
 	# method was widened, narrowed or extended; a region's own address is a patch with a /region part.
 	# Rules with no part where the fixes were to the same thing, so a later one makes an earlier fragile.
 	"ccc0336b": dict(rule="MPT-4", fix="patch"),  # the pixel test narrowed to want the heads at both edges
+	"c3282202": dict(rule="MPT-4", fix="sturdy"),  # the band forgets its score on every jump (twins_jump)
 	"7626b01c": dict(rule="MPT-5", fix="patch"),  # the court's layer added to the register check
 	"7626b01c/2": dict(rule="MPT-2", fix="sturdy"),  # a copy off its row now noticed, the last picture kept
 	"7626b01c/3": dict(rule="MPT-2", fix="sturdy"),  # the top copy cut by the game's own window copy
@@ -481,6 +485,8 @@ FIX_DETAIL = {
 	"5b9e16b0": dict(rule="SPP-2", fix="sturdy"),  # only the vertical scroll carried
 	"b1c46146": dict(rule="SPP-2", fix="patch"),  # a mid-frame copy gets its own sprite table back
 	"a37795d6": dict(rule="SPP-2", fix="patch"),  # long frames handled
+	"608d9f35": dict(rule="WWI-15", fix="patch"),  # onCold's second probe takes BG1 or BG2 up, not BG1 alone
+	"f236591d": dict(rule="WWI-15", fix="patch"),  # onCold's first probe takes BG1CNT 0x1D09 or 0x1D03
 	"6f84e216": dict(rule="EON-2", fix="sturdy"),  # the game's level pointer and who plays
 	"6f84e216/2": dict(rule="EON-5", fix="patch"),  # screen 0x11 only with who == 2
 	"6f84e216/3": dict(rule="EON-4", fix="patch"),  # the hidden copy's START timing

@@ -307,6 +307,10 @@ What `second_shown(&dim)` returns, and what to show:
 255 over it (the last map kept while the game has none, A Link to the Past
 indoors). A picture smaller than 240 x 160 is centred, on black.
 
+The game screen is the game's picture (`emu_fb`), but while `hud.gameShown`
+isn't NULL (set by the last `second_step`) it is that picture instead, 240 x 160:
+a stage's arrival in WarioWare, Inc. moving across the seam (`hud.slide`).
+
 The idle picture comes from `second_idle_picture(&px, &w, &h, &sub)` (malloc'd,
 the core's to free), asked for after `second_open` and after each
 `second_logo_changed`: `IDLE_PIC` gives it (240 x 160 with `sub` 1: the logo
