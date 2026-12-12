@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list dragon-ball-z-legacy-of-goku-2`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7). The model is [The Legacy of Goku](dragon-ball-z-legacy-of-goku.md) (a screen of the game's own, opened on the hidden copy about once a second while walking about; the last picture kept where it can't be opened), but this game has something the first didn't: the Scouter's map of the area you're in (R), which follows you. That's what a two-screen GBA would have shown, so it's the second screen here, with the pause menu's Status page only until you have the Scouter.
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward). The model is [The Legacy of Goku](dragon-ball-z-legacy-of-goku.md) (a screen of the game's own, opened on the hidden copy about once a second while walking about; the last picture kept where it can't be opened), but this game has something the first didn't: the Scouter's map of the area you're in (R), which follows you. That's what a two-screen GBA would have shown, so it's the second screen here, with the pause menu's Status page only until you have the Scouter.
 
 ## Rules
 

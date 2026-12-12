@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list final-fantasy-1-2-dawn-of-souls`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-11).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The cartridge holds two games, Final Fantasy and Final Fantasy II (with its extra chapter, Soul of Rebirth), chosen on its Title Select screen, and a Bestiary for each. Each game has its own memory layout; the rules say which game they're for.
 

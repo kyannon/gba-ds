@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list konami-krazy-racers`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The second screen follows [Mario Kart: Super Circuit](mario-kart-super-circuit.md): the race's HUD moves there over a dimmed picture of the course's own sky and scenery, the course map twice as big, and what you glance at while you drive (the item box with its POWER gauge, your place, the speedometer, the turn signs and the game's messages) stays on the game screen.
 

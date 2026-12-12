@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pac-man-pinball-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 Both main tables (Pac Village, 388 rows tall, and Haunted Board, 406 rows tall) are shown over both screens, live, as on the other pinball games ([pokemon-pinball.md](pokemon-pinball.md), [sonic-pinball-party.md](sonic-pinball-party.md), [muppet-pinball-mayhem.md](muppet-pinball-mayhem.md), [the-pinball-of-the-dead.md](the-pinball-of-the-dead.md)): two more copies of the game, taken from yours every frame, draw the rows your game's view doesn't. Because each table fits completely inside GBA's 256×512 tilemaps without tile streaming, the copies jump straight to their rows in a single frame.
 

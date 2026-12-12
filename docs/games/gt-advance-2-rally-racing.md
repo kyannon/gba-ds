@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list gt-advance-2-rally-racing`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The second screen follows the other racing games' ([Mario Kart: Super Circuit](mario-kart-super-circuit.md), [GT Advance Championship Racing](gt-advance-championship-racing.md), [V-Rally 3](v-rally-3.md)): the stage's HUD moves there, over the stage's own scenery, dimmed, as Mario Kart's is, and what you watch while you drive (the rev bar with your speed and gear, your position, the co-driver's pace notes) stays on the game screen. A rally stage has no course map: its "map" is the stage gauge, a bar up which your car's dot climbs from the start to the finish. Twice as big, it's the second screen's centrepiece, with the two clocks centred above and below it.
 

@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list gt-advance-championship-racing`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The second screen follows the other racing games' ([Mario Kart: Super Circuit](mario-kart-super-circuit.md), [GT Advance 3: Pro Concept Racing](gt-advance-3-pro-concept-racing.md), [V-Rally 3](v-rally-3.md)): the race's HUD moves there, the course map twice as big, over the course's own scenery, dimmed, as Mario Kart's is; what you watch while you drive (the rev counter with your speed and gear, your place) stays on the game screen. It's laid out as GT Advance 3's, the same series' and engine's: the times and the lap along the top and bottom edges, as the game draws them, and the map in the middle.
 

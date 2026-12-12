@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pinball-challenge-deluxe`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 All pinball tables (512 or 576 rows tall, the height at `0x02001BFC`: `BG0VOFS` `-16..352` or `-16..416` + 160 screen rows, with the 16-row LED DMD score bar on BG1 at the top) are shown over both screens, live, as on the other pinball games ([pokemon-pinball.md](pokemon-pinball.md), [sonic-pinball-party.md](sonic-pinball-party.md), [muppet-pinball-mayhem.md](muppet-pinball-mayhem.md), [the-pinball-of-the-dead.md](the-pinball-of-the-dead.md), [pac-man-pinball-advance.md](pac-man-pinball-advance.md)): two more copies of the game, taken from yours every frame, draw the rows your game's view doesn't.
 
@@ -36,6 +36,8 @@ All pinball tables (512 or 576 rows tall, the height at `0x02001BFC`: `BG0VOFS` 
 PCD-2 (the table over both screens, from copies of the game) is the same exception to the philosophy's GBA screen (a GBA has one 240×160 screen) and cost rules as the other pinball games', with `pinball_live = 0` as the way back.
 
 ## Not covered yet
+
+- PCD-7 (the score bar's words only on the score bar) has no case: a state while paused and one while the table scrolls with SHOOT THE BALL up would cover it.
 
 Speed on the device to be checked.
 

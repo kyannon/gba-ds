@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list wario-land-4`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 Modelled on Lady Sia ([LS rules](lady-sia.md)): the game's own pause screen, opened on the hidden copy and kept up to date while Wario is in a level, its menu left out, and the HUD taken off the game screen as it's on the second. In the boss fights, which have no such pause screen, the HUD moves over as in Super Mario Advance 2 ([SMA rules](super-mario-advance-2.md)). The game has no map; its pause screen is the one place that shows what's still to find in a level, which is what the player would otherwise pause to check.
 

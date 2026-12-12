@@ -11,7 +11,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list the-pinball-of-the-dead`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The three main tables (Wondering, Movement and Speculation) are twice as tall over both screens, live, as Pokémon Pinball's, Sonic Pinball Party's and Muppet Pinball Mayhem's are (their rules: [pokemon-pinball.md](pokemon-pinball.md), [sonic-pinball-party.md](sonic-pinball-party.md), [muppet-pinball-mayhem.md](muppet-pinball-mayhem.md)): two more copies of the game, taken from yours every frame, draw the rows your game's view doesn't. Every table is 478 rows tall (`camera_y` 0..318 + 160 screen rows), so the two screens show two-thirds of it at once.
 
