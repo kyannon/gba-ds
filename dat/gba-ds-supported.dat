@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 494 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 500 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1398,6 +1398,18 @@ game (
 	region "USA"
 	serial "BGZE"
 	rom ( name "Madagascar (USA).gba" size 8388608 crc 7503F71B md5 97AF9C00A5718832B7E5E46F9E434820 sha1 3F1E8C5ECEA68CF812ACFFA4670F0F30266C5952 serial "BGZE" )
+)
+game (
+	name "Made in Wario (Japan)"
+	region "Japan"
+	serial "AZWJ"
+	rom ( name "Made in Wario (Japan).gba" size 8388608 crc 87A0EEA0 md5 A7589564716D173192E290E9C97E040A sha1 1776D55134D373F71404E818B236462AEDFCE9E7 serial "AZWJ" )
+)
+game (
+	name "Made in Wario (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AZWJ"
+	rom ( name "Made in Wario (Japan) (Virtual Console).gba" size 8388608 crc EE98906F md5 03795F6F703D32D889D97548B2ED70AA sha1 B3ABD619AA358873C8E56E0499B526E7DF4BB725 serial "AZWJ" )
 )
 game (
 	name "Mario & Luigi - Superstar Saga (Europe) (En,Fr,De,Es,It)"
@@ -2991,6 +3003,32 @@ game (
 	region "USA / Australia"
 	serial "RZWE"
 	rom ( name "WarioWare - Twisted! (USA, Australia).gba" size 16777216 crc CB4E844B md5 89579F4DFE1ED24A7CD16A6A61A72A17 sha1 F0102D0D6F7596FE853D5D0A94682718278E083A serial "RZWE" )
+)
+game (
+	name "WarioWare, Inc. - Mega Microgame$! (USA)"
+	region "USA"
+	serial "AZWE"
+	rom ( name "WarioWare, Inc. - Mega Microgame$! (USA).gba" size 8388608 crc 785D8B8C md5 A2D26DC774CEC9A0B47388A5DD727B03 sha1 3F556448D290FA5406D6ED367FEE16CC02387AD3 serial "AZWE" )
+)
+game (
+	name "WarioWare, Inc. - Mega Microgame$! (USA) (Virtual Console)"
+	region "USA"
+	serial "AZWE"
+	rom ( name "WarioWare, Inc. - Mega Microgame$! (USA) (Virtual Console).gba" size 8388608 crc B0182907 md5 212CD9B15124251D8B08602D607C7865 sha1 C07AEEE46D7368A0914E9E5F0F5B108256C0D867 serial "AZWE" )
+)
+game (
+	name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AZWP"
+	rom ( name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 500CA178 md5 31C33A781F3A6BD3AF3A4497E6D88C3C sha1 AAD81E722AA88F98913C0354E559F845C4689CCE serial "AZWP" )
+)
+game (
+	name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It) (Virtual Console)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AZWP"
+	rom ( name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It) (Virtual Console).gba" size 8388608 crc 1FE34E43 md5 19183A3438256A96B07026BC9C2265BF sha1 DCA921C60B3686BE6B3A5FEEEC7A4F37A921AEE3 serial "AZWP" )
 )
 game (
 	name "Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It)"

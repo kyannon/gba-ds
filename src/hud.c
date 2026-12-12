@@ -7,6 +7,8 @@
 #include "hud.h"
 #include "second.h"
 #include "toggle.h"
+#include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +27,9 @@ static struct {
 	int darkRun; /* update_hud: frames of a dark game screen (a scene change) */
 	int goneFor; /* update_hud: frames since the HUD went */
 	bool splitting; /* update_hud: the HUD split is on in emu.c */
+	unsigned long long onOffAt; /* update_hud: when the split last went off (hud.onAgain) */
+	bool onAgainOk; /* ... and an onWith sprite has shown since it last came on, so `on` may bring it back */
+	int altOrLeft; /* update_hud: frames the other layer has left after it stopped (hud.alt.onOrHold) */
 	int streak; /* hud_combat_step: frames the fights' state has differed */
 	int freezeLeft; /* update_hud: frames hud.freezeTail still holds */
 	/* hud.resumeHold / backdropKeep: the last frame was a kept one (`keep` matched, the split off); resumeFb is its picture */
@@ -41,6 +46,46 @@ static uint32_t* resume_buf(uint32_t** b) {
 	if (!*b) *b = calloc(GBA_W * GBA_H, sizeof(uint32_t));
 	return *b;
 }
+static int seeMin = INT_MAX; /* update_hud: the fewest see-through pixels since the HUD showed (hud.holdClear) */
+static bool keepStale; /* hud.keepNotRewound: the HUD picture is from after where a rewind went back to */
+/* hud.gameBack's held picture. drawn: the frame just made had the split on; lifted: a lift sprite is up; sig: the frame
+ * layer's checksum when taken; stale (with staleSig): the next microgame's frame isn't loaded since the split came on;
+ * streak: frames `take` has matched; cands: takes so far that differed from the one before */
+static struct {
+	uint32_t *px, *cand, *out; /* GBA_W x GBA_H each, made by hud_setup where ok: a profile with one, a core that draws it */
+	bool ok, have, drawn, grab, fresh, lifted, stale;
+	uint32_t sig, staleSig;
+	int streak, cands;
+} gb;
+/* hud.gameBack.tint: bank 0's colours blending from `from` to `to`, `step` frames in (-1: none followed yet); trusted:
+ * `to` came in play, not with a layer just up; loaded: a state was loaded, so the colours are its moment's; idx: the
+ * frame layer's pixels as palette entries (0 see-through); live: bank 0 as the game has it, this frame and the one before */
+static struct {
+	uint32_t from[16], to[16];
+	int step;
+	bool trusted, loaded;
+	uint8_t* idx;
+	uint32_t live[2][16];
+} tint = { .step = -1 };
+/* hud.replay: pic, the last pictures drawn (a ring of cap 1x ones, n of them, the next at head) then the 2x one shown;
+ * mode: 0 not looked at since the last drawn, -1 nothing to replay, 1 a loop of len, 2 back and forth over len (shift:
+ * each one's rows below swing.y moved to match); pos, dir: the one shown; brk: a picture was held, a new run begins */
+#define REPLAY_MAX 64
+static struct {
+	uint32_t* pic;
+	int cap, n, head;
+	int mode, len, pos, dir;
+	int8_t shift[REPLAY_MAX];
+	bool brk;
+} rp;
+/* hud.slide: step, the frames moved (-1: not sliding); down: the second screen is below; fresh: it began this frame; live:
+ * the live HUD picture slides (the game screen was dark); made at the first slide: held (as it began), back (the logo),
+ * pic (this frame's) and canvas (the second screen's), all at its size, and game (the game screen's) */
+static struct {
+	int step;
+	bool down, fresh, live;
+	uint32_t *held, *back, *pic, *canvas, *game;
+} slide = { .step = -1 };
 
 /* How bright each of the first 8 BG palettes is (the map's; the menus use
  * the others): games that fade the screen by scaling their palettes. */
@@ -460,8 +505,8 @@ static bool oam_has_tile_pal(int tile, int tileMax, int pal, int prio1) {
 	return false;
 }
 
-/* A sprite's attributes (a0-a2) match r: shown, in r's box, tiles, priority, palettes and shapes (not the sprite
- * window; `tagged` isn't read) */
+/* A sprite's attributes (a0-a2) match r: shown, in r's box, tiles, priority, palettes, shapes and modes (not the
+ * sprite window; `tagged` isn't read) */
 static bool oam_rule_match(const SpriteRule* r, uint16_t a0, uint16_t a1, uint16_t a2) {
 	if ((a0 & 0x300) == 0x200 || a0 >> 14 == 3 || ((a0 >> 10) & 3) == 2) return false;
 	int x = (int) ((uint32_t) a1 << 23) >> 23, y = a0 & 0xFF, tile = a2 & 0x3FF, prio = (a2 >> 10) & 3, pal = a2 >> 12;
@@ -469,17 +514,68 @@ static bool oam_rule_match(const SpriteRule* r, uint16_t a0, uint16_t a1, uint16
 	return !(x < r->x0 || x > r->x1 || y < r->y0 || y > r->y1 || tile < r->tileMin || tile > r->tileMax ||
 	         (r->prio >= 0 && prio != r->prio) || (r->palMask && !(r->palMask >> pal & 1)) ||
 	         (r->shapes && !(r->shapes >> ((a0 >> 14) * 4 + (a1 >> 14)) & 1)) ||
+	         (r->modes && !(r->modes >> ((a0 >> 10) & 3) & 1)) ||
 	         (r->plain && (a0 & 0x100)));
 }
 
-/* A shown sprite matching r's box, tiles, priority, palettes and shapes (not the sprite window; `tagged` isn't read) */
-static bool oam_rule_shown(const SpriteRule* r) {
+/* A shown sprite matching r's box, tiles, priority, palettes, shapes and modes (not the sprite window; `tagged` isn't
+ * read); with box, the union of their boxes (x0, y0, x1, y1), double-size affine ones doubled */
+static bool oam_rule_box(const SpriteRule* r, int box[4]) {
+	static const uint8_t dim[3][4][2] = { { { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 } },
+	                                      { { 16, 8 }, { 32, 8 }, { 32, 16 }, { 64, 32 } },
+	                                      { { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } } };
+	bool any = false;
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = emu_read16(sec.emu, 0x07000000 + i * 8), a1 = emu_read16(sec.emu, 0x07000002 + i * 8);
 		uint16_t a2 = emu_read16(sec.emu, 0x07000004 + i * 8);
-		if (oam_rule_match(r, a0, a1, a2)) return true;
+		if (!oam_rule_match(r, a0, a1, a2)) continue;
+		if (!box) return true;
+		int x = (int) ((uint32_t) a1 << 23) >> 23, y = a0 & 0xFF;
+		if (y >= 160) y -= 256;
+		int w = dim[a0 >> 14][a1 >> 14][0], h = dim[a0 >> 14][a1 >> 14][1];
+		if ((a0 & 0x300) == 0x300) w *= 2, h *= 2;
+		if (!any) box[0] = x, box[1] = y, box[2] = x + w - 1, box[3] = y + h - 1;
+		else box[0] = S_MIN(box[0], x), box[1] = S_MIN(box[1], y),
+		     box[2] = S_MAX(box[2], x + w - 1), box[3] = S_MAX(box[3], y + h - 1);
+		any = true;
 	}
-	return false;
+	return any;
+}
+static bool oam_rule_shown(const SpriteRule* r) {
+	return oam_rule_box(r, NULL);
+}
+
+/* Text BG `bg`'s pixels in x0-x1, y0-y1 from its own map and tiles, scrolled (windows and mosaic aside): how many
+ * are see-through, and with out, each one's palette entry (GBA_W wide, 0 see-through); -1: not a text BG */
+static int bg_pixels(int bg, int x0, int y0, int x1, int y1, uint8_t* out) {
+	Emu* e = sec.emu;
+	const uint8_t* vram = (const uint8_t*) emu_vram(e);
+	if (!vram) return -1;
+	uint16_t cnt = emu_read16(e, 0x04000008 + bg * 2);
+	int hofs = emu_read16(e, 0x04000010 + bg * 4) & 0x1FF, vofs = emu_read16(e, 0x04000012 + bg * 4) & 0x1FF;
+	int wide = (cnt >> 14) & 1, tall = cnt >> 15, sb = (cnt >> 8) & 0x1F;
+	uint32_t chars = ((cnt >> 2) & 3) * 0x4000;
+	bool bpp8 = cnt & 0x80;
+	int mode = emu_read16(e, 0x04000000) & 7;
+	if (mode > 1 || (mode == 1 && bg == 2)) return -1;
+	int n = 0;
+	x0 = S_MAX(x0, 0), x1 = S_MIN(x1, GBA_W - 1);
+	y0 = S_MAX(y0, 0), y1 = S_MIN(y1, GBA_H - 1);
+	for (int y = y0; y <= y1; ++y) {
+		int sy = (y + vofs) & (tall ? 511 : 255);
+		for (int x = x0; x <= x1; ++x) {
+			int sx = (x + hofs) & (wide ? 511 : 255);
+			int block = sb + (sx >> 8) + ((sy >> 8) << wide);
+			uint16_t m = ((const uint16_t*) vram)[(block * 0x400 + ((sy & 255) >> 3) * 32 + ((sx & 255) >> 3)) & 0x7FFF];
+			int px = (m & 0x400) ? 7 - (sx & 7) : sx & 7, py = (m & 0x800) ? 7 - (sy & 7) : sy & 7;
+			uint32_t a = chars + (m & 0x3FF) * (bpp8 ? 64 : 32) + py * (bpp8 ? 8 : 4) + (bpp8 ? px : px >> 1);
+			/* (BG tiles past BG VRAM aren't drawn) */
+			int v = a >= 0x10000 ? 0 : bpp8 ? vram[a] : (px & 1) ? vram[a] >> 4 : vram[a] & 15;
+			n += !v;
+			if (out) out[y * GBA_W + x] = v && !bpp8 ? (m >> 12) << 4 | v : v;
+		}
+	}
+	return n;
 }
 
 /* hud.card: this frame's card (hudPx) as a take: kept if its name (dark
@@ -1490,6 +1586,403 @@ static bool hud_take_pieces(const typeof(hud.hudProf->hud)* h) {
 	return changed;
 }
 
+/* A checksum of text BG `bg`'s map (its first screen block) and the colours it uses */
+static uint32_t bg_hash(int bg) {
+	const uint16_t* vram = emu_vram(sec.emu);
+	if (!vram) return 0;
+	uint16_t cnt = emu_read16(sec.emu, 0x04000008 + bg * 2);
+	const uint16_t* map = vram + ((cnt >> 8) & 0x1F) * 0x400;
+	uint32_t h = 2166136261u, banks = 0;
+	for (int i = 0; i < 0x400; ++i) h = (h ^ map[i]) * 16777619u, banks |= 1u << (map[i] >> 12);
+	for (int c = 0; c < 256; ++c) {
+		if ((cnt & 0x80) || (banks >> (c >> 4) & 1)) h = (h ^ emu_read16(sec.emu, 0x05000000 + c * 2)) * 16777619u;
+	}
+	return h;
+}
+
+/* hud.gameBack: a take is kept if almost nothing is drawn inside `empty` and it's the same as the one before (the colours
+ * can come a few frames after the tiles), or after four that differ (three when stale) so a layer that never settles
+ * still gets one */
+static void game_back_take(void) {
+	uint32_t clear = emu_hud_clear();
+	const typeof(hud.hudProf->hud.gameBack->empty)* b = &hud.hudProf->hud.gameBack->empty;
+	gb.grab = false;
+	int drawn = 0;
+	for (int y = b->y0; y <= b->y1 && b->x1 > b->x0; ++y) {
+		for (int x = b->x0; x <= b->x1; ++x) drawn += (hud.hudGrab[y * GBA_W + x] & 0xFFFFFF) != clear;
+	}
+	if (drawn > (b->x1 - b->x0 + 1) * (b->y1 - b->y0 + 1) / 50) {
+		if (sec.debug)
+			fprintf(stderr, "frame %llu: game backdrop not taken: %d pixels inside\n", (unsigned long long) sec.frame, drawn);
+		return;
+	}
+	for (int i = 0; i < GBA_W * GBA_H; ++i) hud.hudGrab[i] = (hud.hudGrab[i] & 0xFFFFFF) == clear ? 0xFF000000 : hud.hudGrab[i];
+	bool same = gb.cands && !memcmp(hud.hudGrab, gb.cand, sizeof(hud.hudGrab));
+	memcpy(gb.cand, hud.hudGrab, sizeof(hud.hudGrab));
+	if (!same && ++gb.cands < (gb.stale ? 3 : 4)) return;
+	memcpy(gb.px, hud.hudGrab, sizeof(hud.hudGrab));
+	gb.have = gb.fresh = true;
+	if (sec.debug) fprintf(stderr, "frame %llu: game backdrop taken\n", (unsigned long long) sec.frame);
+}
+
+/* The gameBack layers to take: the lowest (the frame) with nothing inside `empty`, and those above it alike (not one
+ * already holding the next microgame's picture) */
+static unsigned game_back_layers(void) {
+	const HudGameBack* g = hud.hudProf->hud.gameBack;
+	int area = (g->empty.x1 - g->empty.x0 + 1) * (g->empty.y1 - g->empty.y0 + 1);
+	unsigned m = 0;
+	for (int bg = 0; bg < 4; ++bg) {
+		if (!(g->bgMask >> bg & 1)) continue;
+		int see = bg_pixels(bg, g->empty.x0, g->empty.y0, g->empty.x1, g->empty.y1, NULL);
+		bool empty = see >= 0 && area - see <= area / 50;
+		if (!m && !empty) return 0;
+		if (empty) m |= 1u << bg;
+	}
+	return m;
+}
+
+static uint32_t rgb555(uint16_t c) {
+	uint32_t r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+	return 0xFF000000 | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+
+static uint32_t tint_colour(int i) {
+	int n = hud.hudProf->hud.gameBack->tint.frames;
+	float t = n > 0 ? S_CLAMP((float) tint.step / n, 0.0f, 1.0f) : 1.0f;
+	t = t * t * (3 - 2 * t);
+	uint32_t c = 0xFF000000;
+	for (int sh = 0; sh < 24; sh += 8) {
+		float a = tint.from[i] >> sh & 0xFF, b = tint.to[i] >> sh & 0xFF;
+		c |= (uint32_t) lroundf(a + (b - a) * t) << sh;
+	}
+	return c;
+}
+
+/* the game fades the frame's colours with the whole picture: follow its copy of them at `pal` and blend each change in */
+static void game_back_tint_step(void) {
+	const typeof(hud.hudProf->hud.gameBack->tint)* t = &hud.hudProf->hud.gameBack->tint;
+	if (!t->pal) return;
+	if (!memprobes_match(t->when, 2, sec.emu)) {
+		tint.step = -1, tint.loaded = false;
+		return;
+	}
+	uint32_t now[16];
+	memcpy(tint.live[1], tint.live[0], sizeof(tint.live[0]));
+	for (int i = 0; i < 16; ++i)
+		now[i] = rgb555(emu_read16(sec.emu, t->pal + i * 2)),
+		tint.live[0][i] = rgb555(emu_read16(sec.emu, 0x05000000 + i * 2));
+	if (tint.step < 0) memcpy(tint.to, now, sizeof(now)), tint.step = t->frames, tint.trusted = tint.loaded, tint.loaded = false;
+	if (memcmp(now, tint.to, sizeof(now))) {
+		/* (the first colours as the frame's layer comes up in play are the arrival's or the boss's: from `fade`, as
+		 * the game's own frame is until then) */
+		for (int i = 0; i < 16; ++i) tint.from[i] = tint.trusted ? tint_colour(i) : rgb555(t->fade);
+		memcpy(tint.to, now, sizeof(now));
+		tint.step = 0;
+		tint.trusted = true;
+	} else {
+		tint.step = S_MIN(tint.step + 1, t->frames);
+	}
+}
+
+/* (a layer already holding the next microgame's picture isn't the frame: that has nothing inside `empty`) */
+static bool tint_frame(void) {
+	const HudGameBack* g = hud.hudProf->hud.gameBack;
+	if (!g->tint.pal || tint.step < 0 || !tint.trusted) return false;
+	if (bg_pixels(__builtin_ctz(g->bgMask), 0, 0, GBA_W - 1, GBA_H - 1, tint.idx) < 0) return false;
+	int inside = 0, outside = 0, in = 0, out = 0;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			bool drawn = tint.idx[y * GBA_W + x] != 0;
+			if (x >= g->empty.x0 && x <= g->empty.x1 && y >= g->empty.y0 && y <= g->empty.y1) ++in, inside += drawn;
+			else if (x < g->liftTo.x0 || x > g->liftTo.x1 || y < g->liftTo.y0 || y > g->liftTo.y1) ++out, outside += drawn;
+		}
+	}
+	return inside <= in / 50 && out - outside <= out / 50;
+}
+
+static void game_back_tint_draw(void) {
+	if (!tint_frame()) return;
+	uint32_t pal[16];
+	for (int i = 0; i < 16; ++i) pal[i] = tint_colour(i);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		int c = tint.idx[i];
+		gb.px[i] = !c ? 0xFF000000 : c < 16 ? pal[c] : rgb555(emu_read16(sec.emu, 0x05000000 + c * 2));
+	}
+	gb.have = true;
+}
+
+/* The game's own fade into or out of an in-between (bank 0 on its way between `pal` and `fade`): the frame's colours
+ * held there, so it doesn't dip into `fade` either side of the held picture (mid-frame, so this frame's or the last's) */
+static void game_back_tint_hold(void) {
+	const typeof(hud.hudProf->hud.gameBack->tint)* t = &hud.hudProf->hud.gameBack->tint;
+	if (!t->fade || tint.step < 0 || !tint.trusted) return;
+	uint32_t f = rgb555(t->fade), held[16];
+	bool moved = false, faded = true;
+	for (int i = 0; i < 16; ++i) {
+		moved |= tint.live[0][i] != tint.to[i], faded &= tint.live[0][i] == f;
+		for (int sh = 0; sh < 24; sh += 8) {
+			int l = tint.live[0][i] >> sh & 0xFF, a = tint.to[i] >> sh & 0xFF, b = f >> sh & 0xFF;
+			if (l < S_MIN(a, b) || l > S_MAX(a, b)) return;
+		}
+	}
+	if (!moved || faded || !tint_frame()) return;
+	unsigned used = 0; /* (the frame's own colours: not the microgame's picture where it comes into that band) */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) used |= tint.idx[i] < 16 ? 1u << tint.idx[i] : 0;
+	for (int i = 0; i < 16; ++i) held[i] = tint_colour(i);
+	const uint32_t* fb = emu_fb(sec.emu);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		if (!tint.idx[i]) continue;
+		uint32_t px = fb[i] & 0xFFFFFF;
+		for (int c = 1; c < 16; ++c) {
+			if (!(used >> c & 1) || (px != (tint.live[0][c] & 0xFFFFFF) && px != (tint.live[1][c] & 0xFFFFFF))) continue;
+			emu_fb_put(sec.emu, i % GBA_W, i / GBA_W, held[c]);
+			break;
+		}
+	}
+}
+
+/* hud.gameBack: the held picture where the game screen drew nothing (or black, none taken yet), and the `lift`
+ * sprites over it, centred and scaled */
+static void game_back_apply(void) {
+	const HudGameBack* g = hud.hudProf->hud.gameBack;
+	const uint32_t* fb = emu_fb(sec.emu);
+	uint32_t clear = emu_hud_clear();
+	enum { LIFTS = sizeof g->lift / sizeof g->lift[0] };
+	int box[LIFTS][4], n = 0;
+	for (; n < LIFTS && rule_count(&g->lift[n].which, 1); ++n) {
+		int* b = box[n];
+		if (!oam_rule_box(&g->lift[n].which, b)) {
+			b[2] = -1;
+			continue;
+		}
+		/* (grown by 8 pixels, OAM being maybe a frame ahead of the picture, then shrunk to what's drawn) */
+		int x0 = S_MAX(b[0] - 8, 0), y0 = S_MAX(b[1] - 8, 0), x1 = S_MIN(b[2] + 8, GBA_W - 1), y1 = S_MIN(b[3] + 8, GBA_H - 1);
+		b[0] = GBA_W, b[1] = GBA_H, b[2] = b[3] = -1;
+		for (int y = y0; y <= y1; ++y) {
+			for (int x = x0; x <= x1; ++x) {
+				if ((fb[y * GBA_W + x] & 0xFFFFFF) == clear) continue;
+				b[0] = S_MIN(b[0], x), b[1] = S_MIN(b[1], y), b[2] = S_MAX(b[2], x), b[3] = S_MAX(b[3], y);
+			}
+		}
+	}
+	uint32_t* out = gb.out;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		int x = i % GBA_W, y = i / GBA_W;
+		bool lifted = false;
+		for (int k = 0; k < n && !lifted; ++k) lifted = x >= box[k][0] && x <= box[k][2] && y >= box[k][1] && y <= box[k][3];
+		out[i] = (fb[i] & 0xFFFFFF) != clear && !lifted ? fb[i] : gb.have ? gb.px[i] : 0xFF000000;
+	}
+	for (int k = 0; k < n; ++k) {
+		if (box[k][2] < 0) continue;
+		int w = box[k][2] - box[k][0] + 1, h = box[k][3] - box[k][1] + 1;
+		int s = S_MAX(S_MIN(g->lift[k].scale,
+		                    S_MIN((g->liftTo.x1 - g->liftTo.x0 + 1) / w, (g->liftTo.y1 - g->liftTo.y0 + 1) / h)),
+		              1);
+		int ox = g->liftTo.x0 + (g->liftTo.x1 - g->liftTo.x0 + 1 - w * s) / 2,
+		    oy = g->liftTo.y0 + (g->liftTo.y1 - g->liftTo.y0 + 1 - h * s) / 2;
+		for (int y = 0; y < h * s; ++y) {
+			for (int x = 0; x < w * s; ++x) {
+				uint32_t c = fb[(box[k][1] + y / s) * GBA_W + box[k][0] + x / s];
+				if ((c & 0xFFFFFF) != clear && ox + x >= 0 && ox + x < GBA_W && oy + y >= 0 && oy + y < GBA_H)
+					out[(oy + y) * GBA_W + ox + x] = c;
+			}
+		}
+	}
+	emu_fb_set(sec.emu, out);
+	gb.lifted = false;
+	for (int k = 0; k < n; ++k) gb.lifted |= box[k][2] >= 0;
+}
+
+/* the faces that react are drawn on the scene: a copy of their box, as just composed, goes over the held picture,
+ * where the player looks */
+static void game_hud_box_apply(void) {
+	const HudGameBack* g = hud.hudProf->hud.gameBack;
+	/* (the app's layers have the HUD's pieces apart from hudCanvas) */
+	if (!gb.drawn || !gb.have || gb.lifted || !hud.hudShown || sec.logoForced || hud.hooks.layers) return;
+	for (size_t n = 0; n < sizeof(g->hudBox) / sizeof(g->hudBox[0]); ++n) {
+		const typeof(g->hudBox[0])* b = &g->hudBox[n];
+		if (!b->scale || !memprobes_match(b->when, 4, sec.emu)) continue;
+		bool with = !rule_count(b->with, 2);
+		for (int i = 0; i < rule_count(b->with, 2) && !with; ++i) with = oam_rule_shown(&b->with[i]);
+		if (!with) continue;
+		int w = b->x1 - b->x0 + 1, h = b->y1 - b->y0 + 1, s = b->scale;
+		int ox = g->liftTo.x0 + (g->liftTo.x1 - g->liftTo.x0 + 1 - w * s) / 2,
+		    oy = g->liftTo.y0 + (g->liftTo.y1 - g->liftTo.y0 + 1 - h * s) / 2;
+		for (int y = 0; y < h * s; ++y) {
+			for (int x = 0; x < w * s; ++x) {
+				uint32_t c = hud.hudCanvas[(b->y0 + y / s) * 2 * HUD_CW + (b->x0 + x / s) * 2]; /* (a GBA pixel is 2x2 there) */
+				int lo = S_MIN(S_MIN(c & 0xFF, c >> 8 & 0xFF), c >> 16 & 0xFF),
+				    hi = S_MAX(S_MAX(c & 0xFF, c >> 8 & 0xFF), c >> 16 & 0xFF);
+				if (hi - lo < b->minColour || ox + x < 0 || ox + x >= GBA_W || oy + y < 0 || oy + y >= GBA_H) continue;
+				emu_fb_put(sec.emu, ox + x, oy + y, c | 0xFF000000);
+			}
+		}
+		return;
+	}
+}
+
+/* the game screen's picture as the other layer comes on is what moves (or the live one, if that is dark): keep it before
+ * the HUD takes the scene over */
+static void slide_begin(void) {
+	if (!sec.cfg->map || hud.hooks.layers) return; /* (the app's layers: the plain cut) */
+	if (!slide.held) {
+		const size_t n = (size_t) HUD_CW * HUD_CH;
+		slide.held = malloc((4 * n + GBA_W * GBA_H) * sizeof(uint32_t));
+		if (!slide.held) return;
+		slide.back = slide.held + n, slide.pic = slide.back + n, slide.canvas = slide.pic + n, slide.game = slide.canvas + n;
+	}
+	const uint32_t* fb = emu_fb(sec.emu);
+	int lit = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) lit += S_MAX(S_MAX(fb[i] & 0xFF, fb[i] >> 8 & 0xFF), fb[i] >> 16 & 0xFF) > 16;
+	/* (a dark picture: the arrival begins from black, so the live picture is what slides) */
+	slide.live = lit < GBA_W * GBA_H / 8;
+	if (sec.debug)
+		fprintf(stderr, "frame %llu: slide begins: %d of %d pixels lit\n", (unsigned long long) sec.frame, lit, GBA_W * GBA_H);
+	for (int y = 0; y < HUD_CH; ++y) {
+		for (int x = 0; x < HUD_CW; ++x) slide.held[y * HUD_CW + x] = fb[y / 2 * GBA_W + x / 2] | 0xFF000000;
+	}
+	for (int i = 0; i < HUD_CW * HUD_CH; ++i) slide.back[i] = second_idle_back();
+	logo_draw(slide.back, HUD_CW, HUD_CH, HUD_CW / GBA_W, 0, LOGO_IDLE);
+	slide.down = !sec.cfg->swap;
+	slide.step = 0;
+	slide.fresh = true;
+}
+
+/* (the two screens' pictures of one moving picture are made together, so it crosses the seam in step) */
+static void slide_step(void) {
+	const typeof(hud.hudProf->hud.slide)* sl = &hud.hudProf->hud.slide;
+	if (!hud.hudOn || !hud.hudShown || sec.logoForced) {
+		if (sec.debug)
+			fprintf(stderr, "frame %llu: slide: cut (HUD %d shown %d logo %d)\n", (unsigned long long) sec.frame, hud.hudOn,
+			        hud.hudShown, sec.logoForced);
+		slide.step = -1; /* (the HUD went, or the logo came back: the plain cut) */
+		return;
+	}
+	int n = sl->frames, k = ++slide.step;
+	float u = 1.0f - (float) k / n;
+	int off = (int) lroundf(GBA_H * (1.0f - u * u * u)); /* GBA pixels moved, easing out */
+	/* the live picture's share, 256ths */
+	int a = slide.live ? 256 : sl->lit ? S_CLAMP((k - (n - sl->lit)) * 256 / sl->lit, 0, 256) : 0;
+	for (int i = 0; i < HUD_CW * HUD_CH; ++i) {
+		uint32_t h = slide.held[i], l = hud.hudCanvas[i], c = 0xFF000000;
+		for (int sh = 0; sh < 24; sh += 8) c |= (((h >> sh & 0xFF) * (256 - a) + (l >> sh & 0xFF) * a) >> 8) << sh;
+		slide.pic[i] = c;
+	}
+	for (int y = 0; y < GBA_H; ++y) {
+		int p = slide.down ? y - off : y + off;
+		for (int x = 0; x < GBA_W; ++x)
+			slide.game[y * GBA_W + x] = p >= 0 && p < GBA_H ? slide.pic[p * 2 * HUD_CW + x * 2] : 0xFF000000;
+	}
+	for (int y = 0; y < HUD_CH; ++y) {
+		int p = slide.down ? y + HUD_CH - off * 2 : y + off * 2 - HUD_CH;
+		memcpy(&slide.canvas[y * HUD_CW], p >= 0 && p < HUD_CH ? &slide.pic[p * HUD_CW] : &slide.back[y * HUD_CW], HUD_CW * 4);
+	}
+	hud.hooks.presentHud(slide.canvas);
+	hud.gameShown = slide.game;
+	if (k >= n) slide.step = -1;
+}
+
+static const uint32_t* replay_at(int k) {
+	return rp.pic + (size_t) ((rp.head - rp.n + k + rp.cap) % rp.cap) * GBA_W * GBA_H;
+}
+
+static void replay_record(const typeof(hud.hudProf->hud)* h) {
+	if (hud.hooks.layers) return; /* (the app's layers have the HUD's pieces apart from hudCanvas) */
+	if (!rp.pic) {
+		rp.cap = S_MIN(h->replay.frames, REPLAY_MAX);
+		rp.pic = malloc(((size_t) rp.cap * GBA_W * GBA_H + HUD_CW * HUD_CH) * 4);
+		if (!rp.pic) return;
+		rp.head = rp.n = 0;
+	}
+	if (rp.brk) rp.n = 0, rp.brk = false;
+	/* (the top byte is the renderer's layer flags: the same colour can differ there) */
+	uint32_t* p = rp.pic + (size_t) rp.head * GBA_W * GBA_H;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) p[y * GBA_W + x] = hud.hudCanvas[y * 2 * HUD_CW + x * 2] | 0xFF000000;
+	}
+	rp.head = (rp.head + 1) % rp.cap;
+	rp.n = S_MIN(rp.n + 1, rp.cap);
+	rp.mode = 0;
+}
+
+/* a scene that came round to the same picture loops; one that never does (rain) goes back and forth, if the profile says so */
+static void replay_arm(const typeof(hud.hudProf->hud)* h) {
+	const size_t sz = (size_t) GBA_W * GBA_H * 4;
+	const uint32_t* last = replay_at(rp.n - 1);
+	const typeof(h->replay.swing)* sw = &h->replay.swing;
+	rp.mode = -1;
+	if (sw->when[0].addr && memprobes_match(sw->when, 1, sec.emu)) {
+		int w = S_MIN(sw->frames, rp.n);
+		if (w < 8) return;
+		for (int k = 0; k < w; ++k) {
+			const uint32_t* p = replay_at(rp.n - w + k);
+			int best = INT_MAX;
+			for (int d = -2; d <= 2; ++d) {
+				int miss = 0;
+				for (int y = sw->y + 2; y < GBA_H - 2; ++y) {
+					for (int x = sw->x0; x <= sw->x1; ++x) miss += p[y * GBA_W + x] != last[(y - d) * GBA_W + x];
+				}
+				if (miss < best) best = miss, rp.shift[k] = (int8_t) d;
+			}
+		}
+		rp.mode = 2, rp.len = w, rp.pos = w - 1, rp.dir = -1;
+	} else {
+		/* (where the last picture came before, the frames after it lead back to it) */
+		for (int p = 2; p < rp.n && rp.mode < 0; ++p) {
+			if (memcmp(replay_at(rp.n - 1 - p), last, sz)) continue;
+			bool moves = false;
+			for (int k = rp.n - p; k < rp.n - 1 && !moves; ++k) moves = memcmp(replay_at(k), last, sz) != 0;
+			if (moves) rp.mode = 1, rp.len = p, rp.pos = p - 1;
+		}
+	}
+	if (sec.debug) {
+		if (rp.mode == 1)
+			fprintf(stderr, "frame %llu: scene replayed: a loop of %d frames\n", (unsigned long long) sec.frame, rp.len);
+		else if (rp.mode == 2)
+			fprintf(stderr, "frame %llu: scene replayed: back and forth over %d frames\n", (unsigned long long) sec.frame,
+			        rp.len);
+		else
+			fprintf(stderr, "frame %llu: scene replayed: no loop in %d frames, held\n", (unsigned long long) sec.frame, rp.n);
+	}
+}
+
+/* (a state load or a rewind step: the pictures kept are another moment's, and a replayed one mustn't stay on the screen) */
+static void replay_reset(void) {
+	if (rp.mode > 0 && hud.hudShown && !hud.hooks.layers) hud.hooks.presentHud(hud.hudCanvas);
+	rp.n = 0, rp.mode = 0;
+}
+
+/* while the game holds the HUD picture the scene would freeze: show the next replayed one instead */
+static void replay_step(const typeof(hud.hudProf->hud)* h) {
+	if (!h->replay.frames || hud.composed || hud.hooks.layers) return;
+	if (!hud.hudShown) {
+		rp.n = 0, rp.mode = 0;
+		return;
+	}
+	rp.brk = true;
+	if (!rp.pic || !rp.n || !memprobes_match(h->replay.when, 2, sec.emu)) return;
+	if (rp.mode == 0) replay_arm(h);
+	if (rp.mode < 0) return;
+	if (rp.mode == 1) {
+		rp.pos = (rp.pos + 1) % rp.len;
+	} else {
+		if (rp.pos + rp.dir < 0 || rp.pos + rp.dir >= rp.len) rp.dir = -rp.dir;
+		rp.pos += rp.dir;
+	}
+	const uint32_t* last = replay_at(rp.n - 1);
+	const uint32_t* p = replay_at(rp.n - rp.len + rp.pos);
+	uint32_t* c = rp.pic + (size_t) rp.cap * GBA_W * GBA_H;
+	for (int y = 0; y < GBA_H; ++y) {
+		const uint32_t* row = p + y * GBA_W;
+		if (rp.mode == 2 && y >= h->replay.swing.y) row = last + S_CLAMP(y - rp.shift[rp.pos], 0, GBA_H - 1) * GBA_W;
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t* o = &c[y * 2 * HUD_CW + x * 2];
+			o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = row[x];
+		}
+	}
+	hud.hooks.presentHud(c);
+}
+
 /* After each frame: show the HUD it drew, and decide whether the next
  * one is split. A frame is shown only if it was split and still looks like
  * racing (the first pause-menu frame is split too, and is dropped). */
@@ -1497,6 +1990,7 @@ static bool hud_take_pieces(const typeof(hud.hudProf->hud)* h) {
 void update_hud(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	hud.composed = false;
+	hud.gameShown = NULL;
 	if (h->bgLive.layers) {
 		emu_hud_bg_still_hold(hud.kbgT >= KBG_FULL); /* (picked as the level's picture fades in, then kept) */
 		const StillPick* pick = NULL;
@@ -1504,6 +1998,12 @@ void update_hud(void) {
 			if (memprobes_match(&a->when, 1, sec.emu)) pick = &a->pick;
 		}
 		emu_hud_bg_still_pick(pick);
+	}
+	/* hud.gameBack: the frame just made, drawn with the split on, with the held picture where the game drew nothing */
+	if (h->gameBack && gb.ok) {
+		game_back_tint_step();
+		if (gb.drawn) game_back_tint_draw(), game_back_apply();
+		else game_back_tint_hold(), gb.lifted = false;
 	}
 	/* hud.held: taken from the game screen the first frame it's shown in place */
 	if (h->held.y1) {
@@ -1580,22 +2080,35 @@ void update_hud(void) {
 		}
 	}
 	bool main = memprobes_match(h->on, 4, sec.emu);
+	if (!main && !hud.hudOn && h->onSoon[0].addr && memprobes_match(h->onSoon, 5, sec.emu)) main = true;
 	/* hud.alt.onOr: the other layer's moments that the main one mustn't take */
 	bool altOr = false;
 	for (int i = 0; !altOr && i < (int) (sizeof h->alt.onOr / sizeof h->alt.onOr[0]) && h->alt.onOr[i][0].addr; ++i)
 		altOr = memprobes_match(h->alt.onOr[i], (int) (sizeof h->alt.onOr[0] / sizeof h->alt.onOr[0][0]), sec.emu);
-	if (altOr) main = false;
+	if (altOr) main = false, run.altOrLeft = h->alt.onOrHold;
+	else if (main) run.altOrLeft = 0;
+	else if (run.altOrLeft > 0) altOr = true, --run.altOrLeft;
+	int see = h->holdClear.over && main ? bg_pixels(h->holdClear.bg, 0, 0, GBA_W - 1, GBA_H - 1, NULL) : -1;
+	if (h->holdClear.gone && see >= h->holdClear.gone) main = false;
 	if (rule_count(&h->onWith, 1)) {
 		bool with = main && oam_rule_shown(&h->onWith);
 		if (with) hud.onWithAt = sec.frame;
-		if (main && (!hud.hudOn || hud.hudAlt)) main = with;
-		else if (main && sec.frame - hud.onWithAt > (unsigned long long) h->onLost) {
-			main = false;
+		if (main && (!hud.hudOn || hud.hudAlt)) {
+			main = with || (h->onAgain && run.onAgainOk && sec.frame - run.onOffAt <= (unsigned long long) h->onAgain) ||
+			       (h->onCold[0].addr && memprobes_match(h->onCold, 2, sec.emu));
+			if (main) hud.onWithAt = sec.frame;
+		} else if (main && sec.frame - hud.onWithAt > (unsigned long long) h->onLost) {
+			main = false, run.onAgainOk = false;
 			if (sec.debug) fprintf(stderr, "frame %llu: HUD off: no onWith sprite\n", (unsigned long long) sec.frame);
 		}
+		if (with) run.onAgainOk = true;
+		if (!main && hud.hudOn && !hud.hudAlt) run.onOffAt = sec.frame;
 	}
 	bool altOn = altOr || (!main && h->alt.on[0].addr &&
 	                       memprobes_match(h->alt.on, (int) (sizeof h->alt.on / sizeof h->alt.on[0]), sec.emu));
+	if (altOn && !altOr) run.altOrLeft = h->alt.onOrHold;
+	/* (the other layer counts as the split just gone: `on` alone takes over from it) */
+	if (h->onAgain && altOn && rule_count(&h->onWith, 1)) run.onAgainOk = true, run.onOffAt = sec.frame;
 	bool race = main || altOn || (hud.hudOn && h->stay[0].addr && memprobes_match(h->stay, 2, sec.emu));
 	/* hud.statePic: a state loaded while paused puts its HUD picture up at once, till the backdrop has faded in under it
 	 * (200 frames at most); `freeze` holds it from there */
@@ -1722,12 +2235,18 @@ void update_hud(void) {
 			for (int i = 0; i < GBA_W * GBA_H && empty; ++i) empty = (hud.hudPx[i] & 0xFFFFFF) == clear;
 			run.emptyFor = empty ? run.emptyFor + 1 : 0;
 		}
+		bool seeHeld = false;
+		if (see >= 0 && !alt) {
+			seeMin = S_MIN(see, seeMin);
+			seeHeld = see > seeMin + h->holdClear.over;
+		}
 		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
-		} else if ((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h)) {
+		} else if (((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h)) ||
+		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
-			 * sliding away as the inventory opens, and back, SM4-8) */
+			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
 		} else if (!(empty && !hud.hudShown)) {
 			if (fromState) {
 				/* (an old state has none: the scenery alone) */
@@ -1736,7 +2255,9 @@ void update_hud(void) {
 				memcpy(hud.statePx, hud.hudPx, sizeof(hud.hudPx)), hud.statePxHave = true;
 			}
 			bool grabbed = emu_hud_grabbed();
-			if (grabbed) hud_make_backdrop(); /* (that frame drew no HUD: the last one is reused) */
+			/* (that frame drew no HUD: the last one is reused) */
+			if (grabbed && gb.grab) game_back_take();
+			else if (grabbed) hud_make_backdrop();
 			if (h->bgLive.layers && kbgp && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
 				hud.kbgT = S_MIN(KBG_FULL, hud.kbgT + (KBG_FULL + h->bgLive.fadeIn - 1) / h->bgLive.fadeIn);
 			/* (the picture made again only when there's a new one to make it
@@ -1776,6 +2297,7 @@ void update_hud(void) {
 			hud.hooks.presentHud(hud.hudCanvas);
 #endif
 			}
+			if (h->replay.frames) replay_record(h);
 			if (sec.logoForced && !(hud.hudProf->logoIf[0].addr && memprobes_match(hud.hudProf->logoIf, 2, sec.emu)) &&
 			    !(hud.hudProf->logoIfOr[0].addr && memprobes_match(hud.hudProf->logoIfOr, 2, sec.emu))) {
 				/* (a new HUD picture: the logo's hold is over) */
@@ -1783,7 +2305,7 @@ void update_hud(void) {
 				if (sec.debug) fprintf(stderr, "frame %llu: logo only off: a new HUD picture\n", (unsigned long long) sec.frame);
 			}
 			if (!hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD on the second screen\n", (unsigned long long) sec.frame);
-			hud.hudShown = true;
+			hud.hudShown = true, keepStale = false, hud.hudAge = 0;
 			if (!hud.hudAlt && h->alt.rows && memprobes_match(h->alt.heldWhen, 2, sec.emu)) memcpy(hud.hudHeld, hud.hudCanvas, sizeof(hud.hudHeld)), hud.hudHeldOk = true;
 		}
 	}
@@ -1822,14 +2344,22 @@ void update_hud(void) {
 		else if (hud.cardScore >= 0 && !hud.hudBackValid) card_backdrop();
 		if (sec.debug) fprintf(stderr, "frame %llu: title card %s\n", (unsigned long long) sec.frame, card ? "up" : "gone");
 	}
+	/* hud.slide: the game screen's picture as the other layer comes on over the logo is held to slide across */
+	if (h->slide.frames && race && !hud.hudOn && alt && !hud.hudShown &&
+	    !(h->slide.unless[0].addr && memprobes_match(h->slide.unless, 1, sec.emu)))
+		slide_begin();
+	else if (slide.step >= 0 && !race) slide.step = -1;
 	const bool wasOn = hud.hudOn;
 	if (race != hud.hudOn || scene != hud.hudScene || world != hud.hudWorld || alt != hud.hudAlt || card != hud.hudCard) {
 		/* (hud.card.hideTillTake: the HUD split off as usual, but not shown
 		 * till the take) */
 		bool cardObjs = card && !h->card.hideTillTake;
-		const SpriteRule* objs = cardObjs ? h->card.objs : scene ? h->scene.objs : world ? hud.hudWorldObjs : hud.hudObjs;
+		const int altMax = (int) (sizeof h->alt.objs / sizeof h->alt.objs[0]);
+		bool altObjs = alt && rule_count(h->alt.objs, altMax);
+		const SpriteRule* objs =
+		    cardObjs ? h->card.objs : scene ? h->scene.objs : world ? hud.hudWorldObjs : altObjs ? h->alt.objs : hud.hudObjs;
 		unsigned mask = alt ? h->alt.bgMask : h->bgMask;
-		int nObjs = rule_count(objs, cardObjs || scene || world ? 4 : 12);
+		int nObjs = rule_count(objs, cardObjs || scene || world ? 4 : altObjs ? altMax : 12);
 		/* (nothing split off: only the logo behind the map picture, as
 		 * for Fire Emblem and Final Fantasy Tactics Advance; no second
 		 * renderer) */
@@ -1857,6 +2387,15 @@ void update_hud(void) {
 		}
 		hud.hudKeep = 0;
 		if (sec.debug && race && scene != hud.hudScene) fprintf(stderr, "frame %llu: HUD scene %s\n", (unsigned long long) sec.frame, scene ? "on" : "off");
+		if (race && !hud.hudOn && h->gameBack && gb.ok)
+			gb.stale = true, gb.staleSig = bg_hash(__builtin_ctz(h->gameBack->bgMask));
+		/* (hud.gameBack: the frame the split comes on with is the game's own, the scene on both screens: the held
+		 * picture instead) */
+		if (race && !hud.hudOn && !alt && h->gameBack && gb.ok) {
+			game_back_tint_draw();
+			for (int i = 0; i < GBA_W * GBA_H; ++i) gb.out[i] = gb.have ? gb.px[i] : 0xFF000000;
+			emu_fb_set(sec.emu, gb.out);
+		}
 		/* (hud.resumeHold: this frame was drawn before the split was on, the game's HUD in it: the last kept picture
 		 * instead) */
 		if (h->resumeHold && race && !hud.hudOn && run.kept && resumeFb) emu_fb_set(sec.emu, resumeFb);
@@ -1912,6 +2451,22 @@ void update_hud(void) {
 		SpriteRule anchor = h->mapAt.with;
 		anchor.x0 -= 256;
 		emu_hud_slide(hud.hudOn ? &anchor : NULL, h->mapAt.with.x0, &h->mapAt.slide);
+	}
+	/* hud.gameBack: taken a few frames into each time `take` matches, then used while on */
+	if (h->gameBack && gb.ok) {
+		int frame = __builtin_ctz(h->gameBack->bgMask);
+		if (gb.grab && emu_hud_grabbed()) game_back_take();
+		gb.streak = hud.hudOn && memprobes_match(h->gameBack->take, 3, sec.emu) ? gb.streak + 1 : 0;
+		if (gb.streak == 1) gb.fresh = false, gb.cands = 0;
+		uint32_t sig = gb.streak ? bg_hash(frame) : 0;
+		if (gb.fresh && gb.streak && sig != gb.sig) gb.fresh = false, gb.cands = 0;
+		if (gb.stale && gb.streak && sig != gb.staleSig) gb.stale = false;
+		/* (until the next microgame's frame is loaded, the layers above the frame still hold the last one's floor) */
+		unsigned layers = gb.streak % (gb.stale ? 2 : 8) == (gb.stale ? 0 : 4) && !gb.grab && !gb.fresh ? game_back_layers() : 0;
+		if (gb.stale) layers &= 1u << frame;
+		if (layers) emu_hud_grab(sec.emu, layers, hud.hudGrab), gb.grab = true, gb.sig = sig;
+		emu_hud_game_backdrop(sec.emu, hud.hudOn);
+		gb.drawn = hud.hudOn;
 	}
 	/* the course's backdrop, as each race starts (not for the scene) */
 	if (hud.hudOn && ++hud.hudFrames == 2 && h->backdrop && !hud.hudScene && !h->backdropWhen[0].addr && !run.backdropKept) {
@@ -1979,10 +2534,10 @@ void update_hud(void) {
 	 * second (not for a moment between rooms); no keep probes: never kept */
 	/* (not while the game screen is blank between scenes: the second
 	 * screen stays as dark, or as white, as the fade left it) */
-	bool gone = !race && hud.hudShown && !(h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu)) &&
+	bool gone = !race && hud.hudShown && !(h->keep[0].addr && !keepStale && memprobes_match(h->keep, 4, sec.emu)) &&
 	            !(h->mapCnt && frame_is_flat(sec.emu, NULL));
 	if (h->resumeHold || h->backdropKeep) {
-		run.kept = !hud.hudOn && h->keep[0].addr && memprobes_match(h->keep, 4, sec.emu);
+		run.kept = !hud.hudOn && h->keep[0].addr && !keepStale && memprobes_match(h->keep, 4, sec.emu);
 		if (run.kept && h->resumeHold && resume_buf(&resumeFb)) emu_fb_copy(sec.emu, resumeFb);
 	}
 	if (hud.hudOn && h->resumeHold && rule_count(&h->resumeWith, 1) && oam_rule_shown(&h->resumeWith) && resume_buf(&resumeMap)) {
@@ -1998,7 +2553,18 @@ void update_hud(void) {
 		hud.hudShown = false;
 		hud.hudHeldOk = false;
 		run.goneFor = 0;
+		seeMin = INT_MAX;
+		/* (hud.gameBack: the next stage's frame is its own, not this one's) */
+		gb.have = gb.drawn = gb.grab = gb.fresh = false, gb.streak = gb.cands = 0;
+		slide.step = -1;
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
+	}
+	replay_step(h);
+	if (h->gameBack) game_hud_box_apply();
+	/* (hud.slide: the frame that began it is the game's own: it moves from the next) */
+	if (slide.step >= 0 && hud.hudOn) {
+		if (slide.fresh) slide.fresh = false;
+		else slide_step();
 	}
 	/* hud.bgLive: the live picture held and faded back to the idle grey, as the game's own exit goes on */
 	if (h->bgLive.layers && kbgp && !hud.hudShown && hud.kbgT > 0) {
@@ -2171,6 +2737,10 @@ void make_combat_canvas(void) {
 /* The HUD's pictures freed as the game ends (second_close): the fights'
  * picture and hud_over_map's. */
 void hud_close(void) {
+	free(slide.held);
+	slide.held = NULL, slide.step = -1, hud.gameShown = NULL;
+	free(rp.pic);
+	rp.pic = NULL, rp.n = 0, rp.mode = 0;
 	free(hud.combatPx);
 	hud.combatPx = NULL, hud.combatMade = false;
 	free(over), free(orig);
@@ -2179,6 +2749,8 @@ void hud_close(void) {
 	resumeFb = resumeMap = NULL, run.kept = run.mapSaved = false;
 	free(hud.statePx);
 	hud.statePx = NULL, hud.statePxHave = hud.stateLoaded = false;
+	free(gb.px);
+	gb.px = gb.cand = gb.out = NULL, tint.idx = NULL, gb.ok = false;
 }
 
 /* The HUD split's and the fights' picture's set-up for a game (lp: its
@@ -2253,11 +2825,28 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hideBeforeOn = false;
 	hud.hudKeep = 0;
 	run = (typeof(run)) { .lastRacing = -1 };
+	seeMin = INT_MAX;
+	keepStale = false, hud.hudAge = 0;
+	gb.have = gb.drawn = gb.grab = gb.fresh = gb.stale = gb.lifted = false, gb.streak = gb.cands = 0;
+	tint.step = -1, tint.loaded = tint.trusted = false;
+	/* (hud.gameBack: its pictures only for a profile with one, on a core that draws the backdrop it needs) */
+	free(gb.px);
+	gb.px = gb.cand = gb.out = NULL, tint.idx = NULL, gb.ok = false;
+	if (hud.hudProf && hud.hudProf->hud.gameBack && emu_hud_game_backdrop(sec.emu, false)) {
+		const size_t n = (size_t) GBA_W * GBA_H;
+		gb.px = malloc(3 * n * sizeof(uint32_t) + n);
+		if (gb.px) gb.cand = gb.px + n, gb.out = gb.cand + n, tint.idx = (uint8_t*) (gb.out + n), gb.ok = true;
+	}
+	slide.step = -1, hud.gameShown = NULL;
+	rp.n = 0, rp.mode = 0;
 }
 
 void hud_state_loaded(void) {
 	hud.statePxHave = false, hud.stateFrames = hud.stateSettled = 0;
 	hud.stateLoaded = hud.statePx != NULL; /* (the next update_hud drops it unless the game is paused) */
+	tint.step = -1, tint.loaded = true; /* (hud.gameBack.tint: the colours followed are the loaded moment's) */
+	gb.have = gb.fresh = false, gb.cands = 0; /* (and the frame held is another moment's: black till taken again) */
+	replay_reset(); /* (hud.replay: the pictures kept are another moment's) */
 	run.kept = run.backdropKept = run.backGrabbed = run.mapSaved = false, run.resumeLeft = 0;
 	hud.retakeBack = RETAKE_LOADED;
 	/* (hud.mapAt.with: the loaded moment's map measured and placed afresh: another course's, maybe) */
@@ -2278,9 +2867,13 @@ void hud_state_picture_loaded(const void* px) {
 }
 
 void hud_rewound(void) {
+	replay_reset();
 	/* (run.backGrabbed stays: a rewind is in the same race) */
 	run.kept = run.backdropKept = run.mapSaved = false, run.resumeLeft = 0;
 	if (!hud.retakeBack) hud.retakeBack = RETAKE_REWOUND;
+	hud.hudAge -= 2;
+	if (hud.hudProf && hud.hudProf->hud.keepNotRewound && hud.hudAge < 0) keepStale = true;
+	run.altOrLeft = 0; /* (hud.alt.onOrHold is for after an arrival, not before it) */
 }
 
 /* A game with fights shown as their own picture (profile .combat), once a

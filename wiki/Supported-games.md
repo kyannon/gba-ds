@@ -116,6 +116,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
+| WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan) | `BYWE` `BYWP` `BY3J` | Card View of the card under the cursor | |
@@ -1260,6 +1261,19 @@ The USA and European release and the Japanese one (Wario Land Advance), tried in
 - In **boss fights,** the fight's opening plays on the game screen; once the countdown has settled at the top, the **hearts, the countdown and the boss's health bar** move to the top of the second screen, above the logo, until CLEAR!. TIME UP!! stays on the game screen.
 - On the title, the hub, a passage's level select, the Item Shop, the mini-games and the Sound Room, and from the moment Wario loses his last heart, the second screen shows the logo.
 - Not tried yet: Hard difficulty and the ending.
+
+## WarioWare, Inc.: Mega Microgame$!
+
+The USA release, tried in every stage's in-betweens and in 9-Volt's and Dr. Crygor's boss clears; Europe (Minigame Mania, in English) and Japan (Made in Wario), tried in the first stage and Jimmy's first.
+
+- **In the in-betweens,** the stage's own scene moves to the second screen, live: the boombox in the first stage, Jimmy's phones, 9-Volt's Game Boy, Dribble's taxi, Kat's room, Orbulon's console, Dr. Crygor's toilet, Wario's desktop. It stays there through each microgame; where it was still moving as the microgame started (the boombox, the lights on Jimmy's phone, 9-Volt's Game Boy and Wario's desktop, the rain and wipers on Dribble's taxi), it goes on moving.
+- The **call-outs** (the command word, SPEED UP, BOSS STAGE) stay on the game screen, over the empty microgame frame, and the **faces that react** after a microgame (Wario's on the boombox's TV, the one on Jimmy's phone, the portrait on Wario's desktop) show over the frame at twice their size while they react.
+- Each stage's **arrival** slides down from the game screen to the second screen. The game's zooms into and out of the scene are left out.
+- In **Dr. Crygor's stage** the frame keeps its microgame's colours and white line between microgames, where the game fades it all into cyan, changing to the next one's.
+- **Game over:** the scene stays on the second screen (the first stage's boombox greying out) with Retry and Exit or the high scores on the game screen. **Paused:** PAUSE on the game screen, the scene kept below.
+- The title, the menus and the stories show the logo.
+- Known: with fast forward on, a frame of the zoom's corners can show as a microgame ends; Wario's desktop portrait stays about half a second into the next microgame. On the New Nintendo 3DS the frame isn't kept between microgames and the faces, the slide and the moving scene are left out.
+- Not tried yet: the other stages' bosses, the endings, the minigames and toys, and Europe's other four languages.
 
 ## WarioWare: Twisted!
 
