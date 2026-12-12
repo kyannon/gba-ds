@@ -18,6 +18,9 @@
 - **Kurukuru Kururin's second-screen HUD fades with the picture** as a level opens, and stays while the picture is held at a level's end.
 - On real hardware these have only been tried by their contributor so far, on a New 2DS XL (all 81 games). Thanks to cmyksoda (pull request #131).
 
+### Menus
+- **One screen, on any device** (Settings > Screens > Layout): GBA DS uses only one screen, so it can be played as an ordinary one-screen emulator, on a one-screen device whose shape GBA DS used to cut in two (a very wide display, or a phone held upright) or on a two-screen one (on the RG DS Plus the bottom screen stays dark). It counts from the next start of GBA DS. With Second screen: Off and Games shown: All too, every game plays as on a plain GBA. (#159)
+
 ### Fixes
 - Mario Power Tennis: after loading a state, rewinding or restarting, the band under the court no longer shows the score from before; it stays black until the game next shows a score.
 
