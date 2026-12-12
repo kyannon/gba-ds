@@ -1,0 +1,4500 @@
+{
+ "game": "Konami Krazy Racers",
+ "rules": "docs/games/konami-krazy-racers.md",
+ "cases": [
+  {
+   "id": "kkr-us-logo",
+   "kind": "logo",
+   "rom": "AKWE",
+   "desc": "USA title logo from BG0, without the floating TM",
+   "rules": [
+    "KKR-1"
+   ]
+  },
+  {
+   "id": "kkr-eu-logo",
+   "kind": "logo",
+   "rom": "AKWP",
+   "desc": "Europe title logo from BG0, without the floating TM",
+   "rules": [
+    "KKR-1"
+   ]
+  },
+  {
+   "id": "kkr-jp-logo",
+   "kind": "logo",
+   "rom": "AKWJ",
+   "desc": "Japan (Konami Wai Wai Racing Advance) title logo from BG0",
+   "rules": [
+    "KKR-1"
+   ]
+  },
+  {
+   "id": "kkr-us-menu",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-menu.ss",
+   "desc": "Race Menu shows the idle logo on the second screen",
+   "rules": [
+    "KKR-6"
+   ],
+   "input": [
+    [
+     10,
+     "DOWN"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 30
+   },
+   "checks": [
+    {
+     "rule": "KKR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-6",
+     "what": "no HUD in menus",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-fly-over",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-cupsel.ss",
+   "desc": "Krazy Cup from the cup select: the HUD leaves the game screen as the fly-over begins and fades in on the second screen with the scenery as the camera settles on the grid; countdown, GO, driving",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4",
+    "KKR-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     4,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "cup-select": 10,
+    "fly-over": 150,
+    "fade-in": 270,
+    "grid": 300,
+    "countdown": 380,
+    "driving": 560
+   },
+   "checks": [
+    {
+     "rule": "KKR-6",
+     "what": "the idle logo in the cup select",
+     "type": "pixels",
+     "shot": "cup-select",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "the HUD moves from the fly-over's first frame",
+     "type": "log",
+     "match": "frame [0-9]{2}: HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the fly-over: the HUD fades in with the scenery, not on a dark screen",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "grid",
+     "probes": [
+      [
+       382,
+       396,
+       "FFFFFF"
+      ],
+      [
+       472,
+       630,
+       "FFFFFF"
+      ],
+      [
+       820,
+       324,
+       "7359FF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "none of the HUD left on the game screen in the fly-over",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "fly-over",
+     "probes": [
+      [
+       848,
+       240,
+       "FFFFFF"
+      ],
+      [
+       772,
+       400,
+       "FFFFFF"
+      ],
+      [
+       928,
+       472,
+       "FFFFFF"
+      ],
+      [
+       744,
+       184,
+       "FFFFFF"
+      ],
+      [
+       804,
+       184,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles, not before",
+     "type": "log",
+     "match": "frame 2[0-9]{2}: backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "grid",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "grid",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-4",
+     "what": "no 1x copy of the map's top under LAP",
+     "type": "not_pixels",
+     "shot": "driving",
+     "probes": [
+      [
+       832,
+       240,
+       "F8F8F8"
+      ],
+      [
+       892,
+       244,
+       "F8F8F8"
+      ],
+      [
+       952,
+       240,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 24
+    },
+    {
+     "rule": "KKR-2",
+     "what": "the HUD stays up from the grid on",
+     "type": "no_log",
+     "match": "HUD gone|HUD held off"
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-woah",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-woah.ss",
+   "desc": "the owner's report Woah: Krazy Cup's fly-over from the cup select's fade-out; the whole HUD leaves the game screen from the fly-over's first frame, not once the camera has settled, and fades in on the second screen with the scenery",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "fly-over": 180,
+    "fade-in": 270,
+    "grid": 300
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD moves from the fly-over's first frame",
+     "type": "log",
+     "match": "frame [0-9]{2}: HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black at the start of the fly-over: the HUD fades in with the scenery",
+     "type": "uniform",
+     "shot": "start",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "grid",
+     "probes": [
+      [
+       382,
+       396,
+       "FFFFFF"
+      ],
+      [
+       472,
+       630,
+       "FFFFFF"
+      ],
+      [
+       820,
+       324,
+       "7359FF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "none of the HUD left on the game screen at the start of the fly-over",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "start",
+     "probes": [
+      [
+       848,
+       240,
+       "FFFFFF"
+      ],
+      [
+       772,
+       400,
+       "FFFFFF"
+      ],
+      [
+       928,
+       472,
+       "FFFFFF"
+      ],
+      [
+       744,
+       184,
+       "FFFFFF"
+      ],
+      [
+       804,
+       184,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the corner from the start of the fly-over",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "start",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "start",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles",
+     "type": "log",
+     "match": "frame 2[0-9]{2}: backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-race",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "desc": "driving on Ganbare Dochu: the map 2x, coins, LAP and time along the top",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 140
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "no 1x copy of the map's top under LAP",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       240,
+       "F8F8F8"
+      ],
+      [
+       892,
+       244,
+       "F8F8F8"
+      ],
+      [
+       952,
+       240,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 24
+    },
+    {
+     "rule": "KKR-2",
+     "what": "HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "the speedometer 4 pixels up from the bottom edge, as the item box is from the top",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       806,
+       670,
+       "FFFFFF"
+      ],
+      [
+       814,
+       670,
+       "FFFFFF"
+      ],
+      [
+       906,
+       682,
+       "FFFFFF"
+      ],
+      [
+       914,
+       682,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-sky-bridge",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-sky-bridge.ss",
+   "desc": "Sky Bridge, one of the tallest maps: 1.5x",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 60
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       106,
+       650,
+       "FF0052"
+      ],
+      [
+       186,
+       658,
+       "FF0052"
+      ],
+      [
+       78,
+       670,
+       "FF0052"
+      ],
+      [
+       82,
+       678,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       234,
+       550,
+       "FF0052"
+      ],
+      [
+       314,
+       558,
+       "FF0052"
+      ],
+      [
+       206,
+       570,
+       "FF0052"
+      ],
+      [
+       210,
+       578,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-place-pop",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-start-power-stadium.ss",
+   "desc": "Power Stadium, passing a kart on the way: your place (8th to 7th) pops bigger and back in the bottom-left corner, growing up and right from it, and nothing of it is left on the second screen",
+   "rules": [
+    "KKR-3"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 185,
+    "peak": 199,
+    "after": 225
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the corner before it pops",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "before",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "before",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "at its biggest it grows up and right from the corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "peak",
+     "probes": [
+      [
+       90,
+       554,
+       "FF0052"
+      ],
+      [
+       130,
+       602,
+       "FF0052"
+      ],
+      [
+       286,
+       618,
+       "FF0052"
+      ],
+      [
+       98,
+       634,
+       "FF0052"
+      ],
+      [
+       298,
+       646,
+       "FF0052"
+      ],
+      [
+       94,
+       666,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "none of the pop left on the second screen",
+     "type": "not_pixels",
+     "shot": "peak",
+     "probes": [
+      [
+       226,
+       402,
+       "FF0052"
+      ],
+      [
+       254,
+       402,
+       "FF0052"
+      ],
+      [
+       282,
+       402,
+       "FF0052"
+      ],
+      [
+       350,
+       450,
+       "FF0052"
+      ],
+      [
+       398,
+       454,
+       "FF0052"
+      ],
+      [
+       390,
+       462,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-item",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-item.ss",
+   "desc": "the owner's report Item: the item you hold shows in the item holder at the game screen's top left, over its black inside",
+   "rules": [
+    "KKR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     21,
+     "A"
+    ]
+   ],
+   "shots": {
+    "holder": 60,
+    "later": 120
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "the item you hold shows in the holder (the missile's red)",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "holder",
+     "probes": [
+      [
+       90,
+       102,
+       "BD0000"
+      ],
+      [
+       134,
+       114,
+       "BD0000"
+      ],
+      [
+       94,
+       130,
+       "FF0818"
+      ],
+      [
+       106,
+       142,
+       "FF0818"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "and stays there as you drive",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "later",
+     "probes": [
+      [
+       90,
+       102,
+       "BD0000"
+      ],
+      [
+       134,
+       114,
+       "BD0000"
+      ],
+      [
+       94,
+       130,
+       "FF0818"
+      ],
+      [
+       106,
+       142,
+       "FF0818"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-square",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-square.ss",
+   "desc": "the owner's report Square: finishing 2nd, the red square round your face in the TIME table is on the second screen with the faces, not on the game screen",
+   "rules": [
+    "KKR-2",
+    "KKR-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     42,
+     "-"
+    ]
+   ],
+   "shots": {
+    "swing": 60,
+    "time": 400
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-8",
+     "what": "the red square round your face on the second screen, with the faces",
+     "type": "pixels",
+     "shot": "time",
+     "probes": [
+      [
+       86,
+       294,
+       "FF0000"
+      ],
+      [
+       162,
+       298,
+       "FF0000"
+      ],
+      [
+       166,
+       338,
+       "FF0000"
+      ],
+      [
+       106,
+       374,
+       "FF0000"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-8",
+     "what": "none of it left on the game screen",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "time",
+     "probes": [
+      [
+       86,
+       294,
+       "FF0000"
+      ],
+      [
+       142,
+       298,
+       "FF0000"
+      ],
+      [
+       86,
+       330,
+       "FF0000"
+      ],
+      [
+       94,
+       374,
+       "FF0000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-pause",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "desc": "the pause menu stays on the game screen, the HUD below",
+   "rules": [
+    "KKR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     25,
+     "START"
+    ],
+    [
+     29,
+     "-"
+    ]
+   ],
+   "shots": {
+    "driving": 15,
+    "paused": 55,
+    "paused2": 90
+   },
+   "checks": [
+    {
+     "rule": "KKR-5",
+     "what": "HUD kept while paused",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    },
+    {
+     "rule": "KKR-5",
+     "what": "the HUD picture held while paused",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused2",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-quit",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "desc": "pausing in a race, then QUIT: back to the Race Menu and the idle logo",
+   "rules": [
+    "KKR-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     25,
+     "START"
+    ],
+    [
+     29,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 45,
+    "quit": 65,
+    "menu": 300
+   },
+   "checks": [
+    {
+     "rule": "KKR-6",
+     "what": "HUD leaves after quitting",
+     "type": "log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "KKR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-single",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "desc": "one screen: the HUD stays where the game draws it",
+   "rules": [
+    "KKR-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 40
+   },
+   "checks": [
+    {
+     "rule": "KKR-7",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-final-lap",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-final-lap.ss",
+   "desc": "crossing the line into the final lap (lap counter set on the grid): the lap time and FINAL LAP! stay on the game screen, LAP 3/3 below",
+   "rules": [
+    "KKR-3",
+    "KKR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "line": 20,
+    "final-lap": 70
+   },
+   "checks": [
+    {
+     "rule": "KKR-3",
+     "what": "the HUD stays up over the line",
+     "type": "no_log",
+     "match": "HUD gone|HUD layout plain"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place (1st) in the corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "final-lap",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       86,
+       650,
+       "FF0052"
+      ],
+      [
+       134,
+       658,
+       "FF0052"
+      ],
+      [
+       134,
+       666,
+       "FF0052"
+      ],
+      [
+       166,
+       674,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "final-lap",
+     "probes": [
+      [
+       230,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       550,
+       "FF0052"
+      ],
+      [
+       270,
+       558,
+       "FF0052"
+      ],
+      [
+       270,
+       566,
+       "FF0052"
+      ],
+      [
+       302,
+       574,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "FINAL LAP! whole on the game screen, even where the place's box meets it",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "final-lap",
+     "probes": [
+      [
+       362,
+       378,
+       "FF0000"
+      ],
+      [
+       370,
+       386,
+       "FF0000"
+      ],
+      [
+       370,
+       394,
+       "FF0000"
+      ],
+      [
+       434,
+       402,
+       "FF0000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-finish",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-finish.ss",
+   "desc": "crossing the line on the last lap (lap counter set on the grid): the lap time on the game screen, the camera's swing, the TIME and POINT tables on the second screen, then the replay with the logo",
+   "rules": [
+    "KKR-3",
+    "KKR-6",
+    "KKR-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     800,
+     "-"
+    ],
+    [
+     1200,
+     "A"
+    ],
+    [
+     1204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "line": 60,
+    "swing": 200,
+    "time": 420,
+    "point": 950,
+    "replay": 1300
+   },
+   "checks": [
+    {
+     "rule": "KKR-8",
+     "what": "the HUD stays up through the camera's swing, till the tables",
+     "type": "no_log",
+     "match": "HUD gone[\\s\\S]*HUD layout plain"
+    },
+    {
+     "rule": "KKR-8",
+     "what": "the tables drawn as they are",
+     "type": "log",
+     "match": "HUD layout plain"
+    },
+    {
+     "rule": "KKR-6",
+     "what": "the replay after the tables: the logo",
+     "type": "log",
+     "match": "HUD layout plain[\\s\\S]*HUD held off"
+    },
+    {
+     "rule": "KKR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "replay",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place (1st) in the corner as you cross the line",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "line",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       86,
+       650,
+       "FF0052"
+      ],
+      [
+       134,
+       658,
+       "FF0052"
+      ],
+      [
+       134,
+       666,
+       "FF0052"
+      ],
+      [
+       166,
+       674,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-time-attack",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-time-attack.ss",
+   "desc": "Time Attack: its HUD on the game screen, the logo below",
+   "rules": [
+    "KKR-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "driving": 40
+   },
+   "checks": [
+    {
+     "rule": "KKR-9",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "driving",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-9",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-mini-battle",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-mini-battle.ss",
+   "desc": "Mini Battle (Bomb Chaser): its HUD on the game screen, the logo below",
+   "rules": [
+    "KKR-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "driving": 40
+   },
+   "checks": [
+    {
+     "rule": "KKR-9",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "driving",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-9",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "kkr-eu-fly-over",
+   "rom": "AKWP",
+   "state": "konami-krazy-racers/eu-cupsel.ss",
+   "desc": "Europe: the HUD leaves the game screen as the fly-over begins and fades in on the second screen with the scenery on the grid",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4",
+    "KKR-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     4,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     560,
+     "-"
+    ]
+   ],
+   "shots": {
+    "cup-select": 10,
+    "fly-over": 150,
+    "countdown": 380,
+    "driving": 540
+   },
+   "checks": [
+    {
+     "rule": "KKR-6",
+     "what": "the idle logo in the cup select",
+     "type": "pixels",
+     "shot": "cup-select",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "the HUD moves from the fly-over's first frame",
+     "type": "log",
+     "match": "frame [0-9]{2}: HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the fly-over: the HUD fades in with the scenery, not on a dark screen",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "countdown",
+     "probes": [
+      [
+       382,
+       396,
+       "FFFFFF"
+      ],
+      [
+       472,
+       630,
+       "FFFFFF"
+      ],
+      [
+       820,
+       324,
+       "7359FF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "none of the HUD left on the game screen in the fly-over",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "fly-over",
+     "probes": [
+      [
+       848,
+       240,
+       "FFFFFF"
+      ],
+      [
+       772,
+       400,
+       "FFFFFF"
+      ],
+      [
+       928,
+       472,
+       "FFFFFF"
+      ],
+      [
+       744,
+       184,
+       "FFFFFF"
+      ],
+      [
+       804,
+       184,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles, not before",
+     "type": "log",
+     "match": "frame 2[0-9]{2}: backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "countdown",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "countdown",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-eu-race",
+   "rom": "AKWP",
+   "state": "konami-krazy-racers/eu-race.ss",
+   "desc": "Europe: driving, the map 2x",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 110
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "no 1x copy of the map's top under LAP",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       240,
+       "F8F8F8"
+      ],
+      [
+       892,
+       244,
+       "F8F8F8"
+      ],
+      [
+       952,
+       240,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 24
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-jp-fly-over",
+   "rom": "AKWJ",
+   "state": "konami-krazy-racers/jp-cupsel.ss",
+   "desc": "Japan: the HUD leaves the game screen as the fly-over begins and fades in on the second screen with the scenery on the grid",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4",
+    "KKR-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     4,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     560,
+     "-"
+    ]
+   ],
+   "shots": {
+    "cup-select": 10,
+    "fly-over": 150,
+    "countdown": 380,
+    "driving": 540
+   },
+   "checks": [
+    {
+     "rule": "KKR-6",
+     "what": "the idle logo in the cup select",
+     "type": "pixels",
+     "shot": "cup-select",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "the HUD moves from the fly-over's first frame",
+     "type": "log",
+     "match": "frame [0-9]{2}: HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the fly-over: the HUD fades in with the scenery, not on a dark screen",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "countdown",
+     "probes": [
+      [
+       382,
+       396,
+       "FFFFFF"
+      ],
+      [
+       472,
+       630,
+       "FFFFFF"
+      ],
+      [
+       820,
+       324,
+       "7359FF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-2",
+     "what": "none of the HUD left on the game screen in the fly-over",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "fly-over",
+     "probes": [
+      [
+       848,
+       240,
+       "FFFFFF"
+      ],
+      [
+       772,
+       400,
+       "FFFFFF"
+      ],
+      [
+       928,
+       472,
+       "FFFFFF"
+      ],
+      [
+       744,
+       184,
+       "FFFFFF"
+      ],
+      [
+       804,
+       184,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles, not before",
+     "type": "log",
+     "match": "frame 2[0-9]{2}: backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "countdown",
+     "probes": [
+      [
+       94,
+       622,
+       "FF0052"
+      ],
+      [
+       82,
+       638,
+       "FF0052"
+      ],
+      [
+       138,
+       650,
+       "FF0052"
+      ],
+      [
+       106,
+       658,
+       "FF0052"
+      ],
+      [
+       154,
+       682,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "countdown",
+     "probes": [
+      [
+       222,
+       522,
+       "FF0052"
+      ],
+      [
+       222,
+       546,
+       "FF0052"
+      ],
+      [
+       266,
+       550,
+       "FF0052"
+      ],
+      [
+       230,
+       570,
+       "FF0052"
+      ],
+      [
+       298,
+       574,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-jp-race",
+   "rom": "AKWJ",
+   "state": "konami-krazy-racers/jp-race.ss",
+   "desc": "Japan (Konami Wai Wai Racing Advance): driving, the map 2x",
+   "rules": [
+    "KKR-2",
+    "KKR-3",
+    "KKR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 110
+   },
+   "checks": [
+    {
+     "rule": "KKR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "no 1x copy of the map's top under LAP",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       240,
+       "F8F8F8"
+      ],
+      [
+       892,
+       244,
+       "F8F8F8"
+      ],
+      [
+       952,
+       240,
+       "F8F8F8"
+      ]
+     ],
+     "tol": 24
+    },
+    {
+     "rule": "KKR-3",
+     "what": "your place in the game screen's bottom-left corner",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       78,
+       622,
+       "FF0052"
+      ],
+      [
+       142,
+       646,
+       "FF0052"
+      ],
+      [
+       90,
+       658,
+       "FF0052"
+      ],
+      [
+       90,
+       666,
+       "FF0052"
+      ],
+      [
+       162,
+       674,
+       "FF0052"
+      ]
+     ]
+    },
+    {
+     "rule": "KKR-3",
+     "what": "not where the game draws it",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "drive",
+     "probes": [
+      [
+       210,
+       522,
+       "FF0052"
+      ],
+      [
+       274,
+       546,
+       "FF0052"
+      ],
+      [
+       222,
+       558,
+       "FF0052"
+      ],
+      [
+       222,
+       566,
+       "FF0052"
+      ],
+      [
+       294,
+       574,
+       "FF0052"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-retry",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-start-ganbare-dochu-2.ss",
+   "rules": [
+    "KKR-4"
+   ],
+   "desc": "Free Run: RETRY in the pause menu starts the course's fly-over again: the second screen black through it, the scenery taken as the camera settles and the HUD fading in with it",
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     220,
+     "START"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fly-over": 400,
+    "settled": 580
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the new fly-over, the HUD with it",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles",
+     "type": "log",
+     "match": "frame (49[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "not taken as the fly-over starts (the wrong scenery for the whole race)",
+     "type": "no_log",
+     "match": "frame (3[0-9]{2}|4[0-8][0-9]): backdrop from"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "settled",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-new-race",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-start-ganbare-dochu-2.ss",
+   "rules": [
+    "KKR-4",
+    "KKR-6"
+   ],
+   "desc": "Free Run: quitting a race (pause, QUIT) and starting the same course from the Race Menu: the new fly-over has the black second screen, then the scenery and the HUD fade in as the camera settles",
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     220,
+     "START"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     250,
+     "DOWN"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     264,
+     "DOWN"
+    ],
+    [
+     268,
+     "-"
+    ],
+    [
+     278,
+     "DOWN"
+    ],
+    [
+     282,
+     "-"
+    ],
+    [
+     292,
+     "A"
+    ],
+    [
+     296,
+     "-"
+    ],
+    [
+     356,
+     "A"
+    ],
+    [
+     360,
+     "-"
+    ],
+    [
+     374,
+     "A"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     392,
+     "A"
+    ],
+    [
+     396,
+     "-"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     428,
+     "A"
+    ],
+    [
+     432,
+     "-"
+    ],
+    [
+     446,
+     "A"
+    ],
+    [
+     450,
+     "-"
+    ],
+    [
+     464,
+     "A"
+    ],
+    [
+     468,
+     "-"
+    ],
+    [
+     482,
+     "A"
+    ],
+    [
+     486,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     518,
+     "A"
+    ],
+    [
+     522,
+     "-"
+    ],
+    [
+     536,
+     "A"
+    ],
+    [
+     540,
+     "-"
+    ],
+    [
+     554,
+     "A"
+    ],
+    [
+     558,
+     "-"
+    ],
+    [
+     572,
+     "A"
+    ],
+    [
+     576,
+     "-"
+    ],
+    [
+     590,
+     "A"
+    ],
+    [
+     594,
+     "-"
+    ],
+    [
+     608,
+     "A"
+    ],
+    [
+     612,
+     "-"
+    ],
+    [
+     626,
+     "A"
+    ],
+    [
+     630,
+     "-"
+    ],
+    [
+     644,
+     "A"
+    ],
+    [
+     648,
+     "-"
+    ],
+    [
+     662,
+     "A"
+    ],
+    [
+     666,
+     "-"
+    ],
+    [
+     680,
+     "A"
+    ],
+    [
+     684,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     702,
+     "-"
+    ],
+    [
+     716,
+     "A"
+    ],
+    [
+     720,
+     "-"
+    ],
+    [
+     734,
+     "A"
+    ],
+    [
+     738,
+     "-"
+    ],
+    [
+     752,
+     "A"
+    ],
+    [
+     756,
+     "-"
+    ],
+    [
+     770,
+     "A"
+    ],
+    [
+     774,
+     "-"
+    ],
+    [
+     788,
+     "A"
+    ],
+    [
+     792,
+     "-"
+    ],
+    [
+     806,
+     "A"
+    ],
+    [
+     810,
+     "-"
+    ],
+    [
+     824,
+     "A"
+    ],
+    [
+     828,
+     "-"
+    ],
+    [
+     842,
+     "A"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     860,
+     "A"
+    ],
+    [
+     864,
+     "-"
+    ],
+    [
+     878,
+     "A"
+    ],
+    [
+     882,
+     "-"
+    ],
+    [
+     896,
+     "A"
+    ],
+    [
+     900,
+     "-"
+    ],
+    [
+     914,
+     "A"
+    ],
+    [
+     918,
+     "-"
+    ],
+    [
+     932,
+     "A"
+    ],
+    [
+     936,
+     "-"
+    ],
+    [
+     950,
+     "A"
+    ],
+    [
+     954,
+     "-"
+    ],
+    [
+     968,
+     "A"
+    ],
+    [
+     972,
+     "-"
+    ],
+    [
+     986,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1004,
+     "A"
+    ],
+    [
+     1008,
+     "-"
+    ],
+    [
+     1022,
+     "A"
+    ],
+    [
+     1026,
+     "-"
+    ],
+    [
+     1040,
+     "A"
+    ],
+    [
+     1044,
+     "-"
+    ],
+    [
+     1058,
+     "A"
+    ],
+    [
+     1062,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fly-over": 800,
+    "settled": 960
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the new fly-over, the HUD with it",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles",
+     "type": "log",
+     "match": "frame (86[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "not taken as the fly-over starts (the wrong scenery for the whole race)",
+     "type": "no_log",
+     "match": "frame (6[89][0-9]|7[0-9]{2}|8[0-5][0-9]): backdrop from"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "settled",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-new-race-moon",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-start-moon-road.ss",
+   "rules": [
+    "KKR-4",
+    "KKR-6"
+   ],
+   "desc": "Free Run on Moon Road, a new race after a QUIT: the same, on a course whose scenery has no word of its own in RAM (the second screen was black for the whole race once)",
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     220,
+     "START"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     250,
+     "DOWN"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     264,
+     "DOWN"
+    ],
+    [
+     268,
+     "-"
+    ],
+    [
+     278,
+     "DOWN"
+    ],
+    [
+     282,
+     "-"
+    ],
+    [
+     292,
+     "A"
+    ],
+    [
+     296,
+     "-"
+    ],
+    [
+     356,
+     "A"
+    ],
+    [
+     360,
+     "-"
+    ],
+    [
+     374,
+     "A"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     392,
+     "A"
+    ],
+    [
+     396,
+     "-"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     428,
+     "A"
+    ],
+    [
+     432,
+     "-"
+    ],
+    [
+     446,
+     "A"
+    ],
+    [
+     450,
+     "-"
+    ],
+    [
+     464,
+     "A"
+    ],
+    [
+     468,
+     "-"
+    ],
+    [
+     482,
+     "A"
+    ],
+    [
+     486,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     518,
+     "A"
+    ],
+    [
+     522,
+     "-"
+    ],
+    [
+     536,
+     "A"
+    ],
+    [
+     540,
+     "-"
+    ],
+    [
+     554,
+     "A"
+    ],
+    [
+     558,
+     "-"
+    ],
+    [
+     572,
+     "A"
+    ],
+    [
+     576,
+     "-"
+    ],
+    [
+     590,
+     "A"
+    ],
+    [
+     594,
+     "-"
+    ],
+    [
+     608,
+     "A"
+    ],
+    [
+     612,
+     "-"
+    ],
+    [
+     626,
+     "A"
+    ],
+    [
+     630,
+     "-"
+    ],
+    [
+     644,
+     "A"
+    ],
+    [
+     648,
+     "-"
+    ],
+    [
+     662,
+     "A"
+    ],
+    [
+     666,
+     "-"
+    ],
+    [
+     680,
+     "A"
+    ],
+    [
+     684,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     702,
+     "-"
+    ],
+    [
+     716,
+     "A"
+    ],
+    [
+     720,
+     "-"
+    ],
+    [
+     734,
+     "A"
+    ],
+    [
+     738,
+     "-"
+    ],
+    [
+     752,
+     "A"
+    ],
+    [
+     756,
+     "-"
+    ],
+    [
+     770,
+     "A"
+    ],
+    [
+     774,
+     "-"
+    ],
+    [
+     788,
+     "A"
+    ],
+    [
+     792,
+     "-"
+    ],
+    [
+     806,
+     "A"
+    ],
+    [
+     810,
+     "-"
+    ],
+    [
+     824,
+     "A"
+    ],
+    [
+     828,
+     "-"
+    ],
+    [
+     842,
+     "A"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     860,
+     "A"
+    ],
+    [
+     864,
+     "-"
+    ],
+    [
+     878,
+     "A"
+    ],
+    [
+     882,
+     "-"
+    ],
+    [
+     896,
+     "A"
+    ],
+    [
+     900,
+     "-"
+    ],
+    [
+     914,
+     "A"
+    ],
+    [
+     918,
+     "-"
+    ],
+    [
+     932,
+     "A"
+    ],
+    [
+     936,
+     "-"
+    ],
+    [
+     950,
+     "A"
+    ],
+    [
+     954,
+     "-"
+    ],
+    [
+     968,
+     "A"
+    ],
+    [
+     972,
+     "-"
+    ],
+    [
+     986,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1004,
+     "A"
+    ],
+    [
+     1008,
+     "-"
+    ],
+    [
+     1022,
+     "A"
+    ],
+    [
+     1026,
+     "-"
+    ],
+    [
+     1040,
+     "A"
+    ],
+    [
+     1044,
+     "-"
+    ],
+    [
+     1058,
+     "A"
+    ],
+    [
+     1062,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fly-over": 800,
+    "settled": 960
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the new fly-over, the HUD with it",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles",
+     "type": "log",
+     "match": "frame (86[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "not taken as the fly-over starts (the wrong scenery for the whole race)",
+     "type": "no_log",
+     "match": "frame (6[89][0-9]|7[0-9]{2}|8[0-5][0-9]): backdrop from"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "settled",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-start-moon-road",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-start-moon-road.ss",
+   "rules": [
+    "KKR-4"
+   ],
+   "desc": "Moon Road's start state loaded: the HUD and the scenery come in as the camera settles",
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "loading": 4,
+    "settled": 60
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black until the camera has settled",
+     "type": "uniform",
+     "shot": "loading",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as it settles",
+     "type": "log",
+     "match": "frame (2[0-9]|3[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "settled",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-start-cyber-field-2",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-start-cyber-field-2.ss",
+   "rules": [
+    "KKR-4"
+   ],
+   "desc": "Cyber Field 2's start state loaded: the HUD and the scenery come in as the camera settles",
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "loading": 4,
+    "settled": 60
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black until the camera has settled",
+     "type": "uniform",
+     "shot": "loading",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as it settles",
+     "type": "log",
+     "match": "frame (2[0-9]|3[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "settled",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-next-cup-race",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-finish.ss",
+   "rules": [
+    "KKR-4",
+    "KKR-6"
+   ],
+   "desc": "Krazy GP: the next cup race after the tables, from the first race's finish: the new fly-over has the black second screen, then the scenery and the HUD fade in as the camera settles",
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     28,
+     "A"
+    ],
+    [
+     32,
+     "-"
+    ],
+    [
+     46,
+     "A"
+    ],
+    [
+     50,
+     "-"
+    ],
+    [
+     64,
+     "A"
+    ],
+    [
+     68,
+     "-"
+    ],
+    [
+     82,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     100,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     118,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     136,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     154,
+     "A"
+    ],
+    [
+     158,
+     "-"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     208,
+     "A"
+    ],
+    [
+     212,
+     "-"
+    ],
+    [
+     226,
+     "A"
+    ],
+    [
+     230,
+     "-"
+    ],
+    [
+     244,
+     "A"
+    ],
+    [
+     248,
+     "-"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     280,
+     "A"
+    ],
+    [
+     284,
+     "-"
+    ],
+    [
+     298,
+     "A"
+    ],
+    [
+     302,
+     "-"
+    ],
+    [
+     316,
+     "A"
+    ],
+    [
+     320,
+     "-"
+    ],
+    [
+     334,
+     "A"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     352,
+     "A"
+    ],
+    [
+     356,
+     "-"
+    ],
+    [
+     370,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     388,
+     "A"
+    ],
+    [
+     392,
+     "-"
+    ],
+    [
+     406,
+     "A"
+    ],
+    [
+     410,
+     "-"
+    ],
+    [
+     424,
+     "A"
+    ],
+    [
+     428,
+     "-"
+    ],
+    [
+     442,
+     "A"
+    ],
+    [
+     446,
+     "-"
+    ],
+    [
+     460,
+     "A"
+    ],
+    [
+     464,
+     "-"
+    ],
+    [
+     478,
+     "A"
+    ],
+    [
+     482,
+     "-"
+    ],
+    [
+     496,
+     "A"
+    ],
+    [
+     500,
+     "-"
+    ],
+    [
+     514,
+     "A"
+    ],
+    [
+     518,
+     "-"
+    ],
+    [
+     532,
+     "A"
+    ],
+    [
+     536,
+     "-"
+    ],
+    [
+     550,
+     "A"
+    ],
+    [
+     554,
+     "-"
+    ],
+    [
+     568,
+     "A"
+    ],
+    [
+     572,
+     "-"
+    ],
+    [
+     586,
+     "A"
+    ],
+    [
+     590,
+     "-"
+    ],
+    [
+     604,
+     "A"
+    ],
+    [
+     608,
+     "-"
+    ],
+    [
+     622,
+     "A"
+    ],
+    [
+     626,
+     "-"
+    ],
+    [
+     640,
+     "A"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     658,
+     "A"
+    ],
+    [
+     662,
+     "-"
+    ],
+    [
+     676,
+     "A"
+    ],
+    [
+     680,
+     "-"
+    ],
+    [
+     694,
+     "A"
+    ],
+    [
+     698,
+     "-"
+    ],
+    [
+     712,
+     "A"
+    ],
+    [
+     716,
+     "-"
+    ],
+    [
+     730,
+     "A"
+    ],
+    [
+     734,
+     "-"
+    ],
+    [
+     748,
+     "A"
+    ],
+    [
+     752,
+     "-"
+    ],
+    [
+     766,
+     "A"
+    ],
+    [
+     770,
+     "-"
+    ],
+    [
+     784,
+     "A"
+    ],
+    [
+     788,
+     "-"
+    ],
+    [
+     802,
+     "A"
+    ],
+    [
+     806,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     824,
+     "-"
+    ],
+    [
+     838,
+     "A"
+    ],
+    [
+     842,
+     "-"
+    ],
+    [
+     856,
+     "A"
+    ],
+    [
+     860,
+     "-"
+    ],
+    [
+     874,
+     "A"
+    ],
+    [
+     878,
+     "-"
+    ],
+    [
+     892,
+     "A"
+    ],
+    [
+     896,
+     "-"
+    ],
+    [
+     910,
+     "A"
+    ],
+    [
+     914,
+     "-"
+    ],
+    [
+     928,
+     "A"
+    ],
+    [
+     932,
+     "-"
+    ],
+    [
+     946,
+     "A"
+    ],
+    [
+     950,
+     "-"
+    ],
+    [
+     964,
+     "A"
+    ],
+    [
+     968,
+     "-"
+    ],
+    [
+     982,
+     "A"
+    ],
+    [
+     986,
+     "-"
+    ],
+    [
+     1000,
+     "A"
+    ],
+    [
+     1004,
+     "-"
+    ],
+    [
+     1018,
+     "A"
+    ],
+    [
+     1022,
+     "-"
+    ],
+    [
+     1036,
+     "A"
+    ],
+    [
+     1040,
+     "-"
+    ],
+    [
+     1054,
+     "A"
+    ],
+    [
+     1058,
+     "-"
+    ],
+    [
+     1072,
+     "A"
+    ],
+    [
+     1076,
+     "-"
+    ],
+    [
+     1090,
+     "A"
+    ],
+    [
+     1094,
+     "-"
+    ],
+    [
+     1108,
+     "A"
+    ],
+    [
+     1112,
+     "-"
+    ],
+    [
+     1126,
+     "A"
+    ],
+    [
+     1130,
+     "-"
+    ],
+    [
+     1144,
+     "A"
+    ],
+    [
+     1148,
+     "-"
+    ],
+    [
+     1162,
+     "A"
+    ],
+    [
+     1166,
+     "-"
+    ],
+    [
+     1180,
+     "A"
+    ],
+    [
+     1184,
+     "-"
+    ],
+    [
+     1198,
+     "A"
+    ],
+    [
+     1202,
+     "-"
+    ],
+    [
+     1216,
+     "A"
+    ],
+    [
+     1220,
+     "-"
+    ],
+    [
+     1234,
+     "A"
+    ],
+    [
+     1238,
+     "-"
+    ],
+    [
+     1252,
+     "A"
+    ],
+    [
+     1256,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fly-over": 780,
+    "settled": 960
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the new fly-over, the HUD with it",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles",
+     "type": "log",
+     "match": "frame (85[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "not taken as the fly-over starts (the wrong scenery for the whole race)",
+     "type": "no_log",
+     "match": "frame (6[6-9][0-9]|7[0-9]{2}|8[0-4][0-9]): backdrop from"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "settled",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-second-race",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "rules": [
+    "KKR-4",
+    "KKR-6"
+   ],
+   "desc": "Krazy GP: quitting a race from the pause menu and starting another: the new fly-over has the black second screen, and the HUD fades in with its scenery as the camera settles",
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     20,
+     "START"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     54,
+     "DOWN"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     74,
+     "A"
+    ],
+    [
+     78,
+     "-"
+    ],
+    [
+     178,
+     "A"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     196,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ],
+    [
+     214,
+     "A"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     232,
+     "A"
+    ],
+    [
+     236,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     268,
+     "A"
+    ],
+    [
+     272,
+     "-"
+    ],
+    [
+     286,
+     "A"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     304,
+     "A"
+    ],
+    [
+     308,
+     "-"
+    ],
+    [
+     322,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     340,
+     "A"
+    ],
+    [
+     344,
+     "-"
+    ],
+    [
+     358,
+     "A"
+    ],
+    [
+     362,
+     "-"
+    ],
+    [
+     376,
+     "A"
+    ],
+    [
+     380,
+     "-"
+    ],
+    [
+     394,
+     "A"
+    ],
+    [
+     398,
+     "-"
+    ],
+    [
+     412,
+     "A"
+    ],
+    [
+     416,
+     "-"
+    ],
+    [
+     430,
+     "A"
+    ],
+    [
+     434,
+     "-"
+    ],
+    [
+     448,
+     "A"
+    ],
+    [
+     452,
+     "-"
+    ],
+    [
+     466,
+     "A"
+    ],
+    [
+     470,
+     "-"
+    ],
+    [
+     484,
+     "A"
+    ],
+    [
+     488,
+     "-"
+    ],
+    [
+     502,
+     "A"
+    ],
+    [
+     506,
+     "-"
+    ],
+    [
+     520,
+     "A"
+    ],
+    [
+     524,
+     "-"
+    ],
+    [
+     538,
+     "A"
+    ],
+    [
+     542,
+     "-"
+    ],
+    [
+     556,
+     "A"
+    ],
+    [
+     560,
+     "-"
+    ],
+    [
+     574,
+     "A"
+    ],
+    [
+     578,
+     "-"
+    ],
+    [
+     592,
+     "A"
+    ],
+    [
+     596,
+     "-"
+    ],
+    [
+     610,
+     "A"
+    ],
+    [
+     614,
+     "-"
+    ],
+    [
+     628,
+     "A"
+    ],
+    [
+     632,
+     "-"
+    ],
+    [
+     646,
+     "A"
+    ],
+    [
+     650,
+     "-"
+    ],
+    [
+     664,
+     "A"
+    ],
+    [
+     668,
+     "-"
+    ],
+    [
+     682,
+     "A"
+    ],
+    [
+     686,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     718,
+     "A"
+    ],
+    [
+     722,
+     "-"
+    ],
+    [
+     736,
+     "A"
+    ],
+    [
+     740,
+     "-"
+    ],
+    [
+     754,
+     "A"
+    ],
+    [
+     758,
+     "-"
+    ],
+    [
+     772,
+     "A"
+    ],
+    [
+     776,
+     "-"
+    ],
+    [
+     790,
+     "A"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     808,
+     "A"
+    ],
+    [
+     812,
+     "-"
+    ],
+    [
+     826,
+     "A"
+    ],
+    [
+     830,
+     "-"
+    ],
+    [
+     844,
+     "A"
+    ],
+    [
+     848,
+     "-"
+    ],
+    [
+     862,
+     "A"
+    ],
+    [
+     866,
+     "-"
+    ],
+    [
+     880,
+     "A"
+    ],
+    [
+     884,
+     "-"
+    ],
+    [
+     898,
+     "A"
+    ],
+    [
+     902,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fly-over": 560,
+    "grid": 720
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the second screen black through the new fly-over, the HUD with it",
+     "type": "uniform",
+     "shot": "fly-over",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the scenery taken as the camera settles",
+     "type": "log",
+     "match": "frame (67[0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "not taken as the fly-over starts (the wrong scenery for the whole race)",
+     "type": "no_log",
+     "match": "frame (4[89][0-9]|5[0-9]{2}|6[0-6][0-9]): backdrop from"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the HUD on the second screen once the scenery is in",
+     "type": "pixels",
+     "shot": "grid",
+     "probes": [
+      [
+       58,
+       89,
+       "FFFF73"
+      ],
+      [
+       58,
+       101,
+       "FFFF73"
+      ],
+      [
+       59,
+       100,
+       "FFFF73"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-live-load",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "rules": [
+    "KKR-4"
+   ],
+   "desc": "a state of another course loaded over a running race: its scenery is taken again, not the first course's kept",
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     110,
+     "LOAD:konami-krazy-racers/us-start-poppin-beach-2.ss"
+    ],
+    [
+     111,
+     "A"
+    ]
+   ],
+   "shots": {
+    "before": 100,
+    "after": 170
+   },
+   "checks": [
+    {
+     "rule": "KKR-4",
+     "what": "the new course's scenery taken once its camera settles, not the first course's kept",
+     "type": "log",
+     "match": "frame (1[34][0-9]): backdrop from 40 rows"
+    },
+    {
+     "rule": "KKR-4",
+     "what": "the second screen's scenery changed with the course",
+     "type": "differs",
+     "frac": 0.05,
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       720,
+       120,
+       990,
+       700
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       720,
+       120,
+       990,
+       700
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "kkr-us-rewind",
+   "rom": "AKWE",
+   "state": "konami-krazy-racers/us-race.ss",
+   "desc": "Konami Krazy Racers: a few seconds back (rewound, L2) in a race: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "KKR-10"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 330
+   },
+   "checks": [
+    {
+     "rule": "KKR-10",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       752,
+       144,
+       992,
+       304
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       752,
+       144,
+       992,
+       304
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  }
+ ]
+}

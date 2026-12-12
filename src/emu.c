@@ -1661,7 +1661,8 @@ static bool hidden(const HideSlot* s, const struct GBAObj* obj) {
 		if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
 		    (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
 		    (!r->tagged || (!GBAObjAttributesAIsTransformed(obj->a) && (obj->b & r->tagged))) &&
-		    (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1))) {
+		    (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+		    (!r->plain || !GBAObjAttributesAIsTransformed(obj->a))) {
 			return !s->keepOnly;
 		}
 	}
@@ -1725,6 +1726,40 @@ static const struct GBAVideoRenderer* placeRenderer;
 static uint8_t placeHow[128];
 static uint16_t placeAB[128][2];
 
+/* emu_hud_slide: while the anchor sprite (its rule's box) is left of x, the HUD renderer draws the group's sprites
+ * that much further right, so a map the game slides in from off the screen's left edge is drawn whole */
+static struct {
+	bool on, found;
+	const struct GBAVideoRenderer* renderer; /* the HUD's */
+	SpriteRule anchor, group;
+	int x, dx, w;
+} slide;
+static bool obj_in_rule(const SpriteRule* r, const struct GBAObj* obj) {
+	int x = (int) ((uint32_t) GBAObjAttributesBGetX(obj->b) << 23) >> 23, y = GBAObjAttributesAGetY(obj->a);
+	if (y >= 160) y -= 256;
+	int tile = GBAObjAttributesCGetTile(obj->c), prio = GBAObjAttributesCGetPriority(obj->c),
+	    pal = GBAObjAttributesCGetPalette(obj->c);
+	return x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && tile >= r->tileMin && tile <= r->tileMax &&
+	       (r->prio < 0 || prio == r->prio) && (!r->palMask || (r->palMask >> pal & 1)) &&
+	       (!r->shapes || (r->shapes >> (GBAObjAttributesAGetShape(obj->a) * 4 + GBAObjAttributesBGetSize(obj->b)) & 1)) &&
+	       (!r->plain || !GBAObjAttributesAIsTransformed(obj->a));
+}
+static void slide_table(const struct GBAObj* table, struct GBAObj* out) {
+	slide.found = false, slide.dx = 0;
+	for (int i = 0; i < 128 && !slide.found; ++i) {
+		if (GBAObjAttributesAIsDisable(table[i].a) && !GBAObjAttributesAIsTransformed(table[i].a)) continue;
+		if (!obj_in_rule(&slide.anchor, &table[i])) continue;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(table[i].b) << 23) >> 23;
+		slide.found = true, slide.dx = x < slide.x ? slide.x - x : 0;
+		slide.w = GBAVideoObjSizes[GBAObjAttributesAGetShape(table[i].a) * 4 + GBAObjAttributesBGetSize(table[i].b)][0];
+	}
+	for (int i = 0; i < 128 && slide.dx; ++i) {
+		if (!obj_in_rule(&slide.group, &table[i])) continue;
+		int x = (int) ((uint32_t) GBAObjAttributesBGetX(out[i].b) << 23) >> 23;
+		out[i].b = (uint16_t) ((out[i].b & ~0x1FF) | ((x + slide.dx) & 0x1FF));
+	}
+}
+
 /* Runs before the software renderer's own scanline code: when the sprite table
  * has changed, build the renderer's sprite list the way it would, minus the
  * hidden sprites, and mark it clean so the renderer uses ours. */
@@ -1732,7 +1767,7 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) renderer;
 	HideSlot* s = slot_for(renderer);
 	if (!s) return;
-	if ((s->n || s->keepOnly || s->nExact || s->nRetile) && sw->oamDirty) {
+	if ((s->n || s->keepOnly || s->nExact || s->nRetile || (slide.on && renderer == slide.renderer)) && sw->oamDirty) {
 		struct GBAObj* table = sw->d.oam->obj;
 		static struct GBAObj placed[128];
 		if (renderer == placeRenderer) {
@@ -1741,6 +1776,11 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 				if (placeHow[i] == 1) placed[i].a = placeAB[i][0], placed[i].b = placeAB[i][1];
 				else if (placeHow[i] == 2) placed[i].a = (uint16_t) ((placed[i].a & ~0x0300) | 0x0200);
 			}
+			table = placed;
+		}
+		if (slide.on && renderer == slide.renderer) {
+			if (table != placed) memcpy(placed, table, sizeof(placed));
+			slide_table(sw->d.oam->obj, placed);
 			table = placed;
 		}
 		int n = GBAVideoRendererCleanOAM(table, sw->sprites, sw->objOffsetY);
@@ -1769,6 +1809,8 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 
 /* (a list changed: its lines drawn again too. The renderer keeps a line until
  * something it reads is written, so a paused game's screen kept the old list) */
+static bool splitRedraw; /* emu_hud_redraw */
+
 static void sw_redraw(struct GBAVideoRenderer* r) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) r;
 	sw->oamDirty = true;
@@ -1897,6 +1939,7 @@ typedef struct {
 	uint32_t* grabBuf;
 	unsigned grabMask;
 	uint16_t grabCnt; /* instead of grabMask: the BG with this BGxCNT then */
+	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	/* the HUD's layers by priority, taken as each frame starts (0: bgMask) */
 	int prioBelow;
 	unsigned keepBgs; /* never in the HUD (emu_hud_keep_bgs) */
@@ -1987,6 +2030,8 @@ static void split_vram(struct GBAVideoRenderer* r, uint32_t a) {
 static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	split.writePalette(r, a, v);
 	split.hud.d.writePalette(&split.hud.d, a, a == 0 ? HUD_CLEAR_555 : v); /* backdrop: the 'nothing here' colour */
+	/* (emu_hud_grab_sky: the game's own in that grab, a sky painted line by line) */
+	if (a == 0 && split.grabSky && split.grabbing) split.hud.d.writePalette(&split.hud.d, 0, v);
 	/* (the held picture's BG palette is its own: still_take) */
 	if (split.bgOn && !(split.stillKey && a < 0x200)) split.bg.d.writePalette(&split.bg.d, a, a == 0 ? HUD_CLEAR_555 : v);
 }
@@ -2283,6 +2328,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			 * frames and, as a panel slides, between lines): pick them for
 			 * each line as it's drawn */
 			unsigned m = bgs_below(split.prioBelow) & ~split.keepBgs;
+			if (split.baseMask) m &= split.baseMask;
 			if (m != split.bgMask) {
 				split.bgMask = m;
 				for (int i = 0; i < 4; ++i) r->disableBG[i] = (m >> i) & 1;
@@ -2324,7 +2370,11 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			/* this frame: the grab layers into grabBuf, no sprites */
 			split.grabbing = true;
 			split.hud.outputBuffer = (mColor*) split.grabBuf;
+			/* (hud.redraw: every line; the renderer skips one unchanged since last frame, which left the grab black there) */
+			if (splitRedraw) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
 			split_layers(split.grabMask, false);
+			/* (line 0's, set before the grab) */
+			if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, split.gba->video.palette[0]);
 		}
 		if (bandOn && !split.prioBelow) {
 			/* the band: lines with sprites off (the rest of the screen has
@@ -2375,7 +2425,9 @@ static void split_finish(struct GBAVideoRenderer* r) {
 		split.grabBuf = NULL;
 		split.grabbed = true;
 		split.hud.outputBuffer = (mColor*) split.hudBuf;
+		memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty)); /* (and the HUD's again next frame) */
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
+		if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, HUD_CLEAR_555), split.grabSky = false;
 	}
 }
 static void split_reset(struct GBAVideoRenderer* r) {
@@ -2451,6 +2503,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 			s->orig = h->drawScanline;
 			s->n = 0, s->nRetile = 0;
 		}
+		slide.on = false; /* (not the last game's) */
 		pthread_mutex_unlock(&hideLock);
 		split.installed = true;
 		split_resync(e);
@@ -2473,7 +2526,13 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 	pthread_mutex_unlock(&hideLock);
 	split.hud.oamDirty = true;
 	/* the game: without them (the rules can change while on: another scene) */
-	for (int i = 0; i < 4; ++i) r->disableBG[i] = on && ((bgMask >> i) & 1);
+	bool layers = false;
+	for (int i = 0; i < 4; ++i) {
+		bool off = on && ((bgMask >> i) & 1);
+		layers |= r->disableBG[i] != off;
+		r->disableBG[i] = off;
+	}
+	if (layers && splitRedraw) sw_redraw(r); /* (hud.redraw: a paused game writes nothing, so its lines would keep the old layers) */
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {
@@ -2490,7 +2549,13 @@ void emu_hud_copy(Emu* e, bool copy) {
 	struct GBAVideoRenderer* r = gba ? gba->video.renderer : NULL;
 	if (!r || !split.installed || !split.active) return;
 	splitCopying = copy;
-	for (int i = 0; i < 4; ++i) r->disableBG[i] = !copy && ((split.bgMask >> i) & 1);
+	bool layers = false;
+	for (int i = 0; i < 4; ++i) {
+		bool off = !copy && ((split.bgMask >> i) & 1);
+		layers |= r->disableBG[i] != off;
+		r->disableBG[i] = off;
+	}
+	if (layers && splitRedraw) sw_redraw(r);
 	emu_hide_sprites(e, copy ? NULL : split.objs, copy ? 0 : split.nObjs);
 }
 
@@ -2592,6 +2657,24 @@ void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]) {
 	}
 	pthread_mutex_unlock(&hideLock);
 	if (changed) split.hud.oamDirty = true;
+}
+
+void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
+	if (!split.installed) return;
+	pthread_mutex_lock(&hideLock);
+	bool on = anchor && group;
+	bool changed = on != slide.on || (on && (memcmp(&slide.anchor, anchor, sizeof(*anchor)) ||
+	                                         memcmp(&slide.group, group, sizeof(*group)) || slide.x != x));
+	if (changed) slide.on = on, slide.found = false, slide.dx = 0, slide.renderer = &split.hud.d;
+	if (changed && on) slide.anchor = *anchor, slide.group = *group, slide.x = x;
+	pthread_mutex_unlock(&hideLock);
+	if (changed) split.hud.oamDirty = true;
+}
+
+bool emu_hud_slid(int* dx, int* w) {
+	*dx = slide.on && slide.found ? slide.dx : 0;
+	*w = slide.w > 0 ? slide.w : 1;
+	return slide.on && slide.found;
 }
 
 void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n) {
@@ -2706,11 +2789,22 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
+	split.grabSky = false;
 }
 
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
 	emu_hud_grab(e, 0, buf);
 	split.grabCnt = cnt;
+}
+
+/* hud.redraw: lines drawn again for the backdrop's take and when the split turns a layer on or off */
+void emu_hud_redraw(bool on) {
+	splitRedraw = on;
+}
+
+void emu_hud_grab_sky(Emu* e) {
+	(void) e;
+	if (split.grabBuf) split.grabSky = true;
 }
 
 bool emu_hud_grabbed(void) {
@@ -2747,7 +2841,8 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	uint32_t* grabBuf = split.grabBuf;
 	unsigned grabMask = split.grabMask;
 	uint16_t grabCnt = split.grabCnt;
-	bool grabbed = split.grabbed;
+	bool grabbed = split.grabbed, grabSky = split.grabSky;
+	const typeof(slide) slideBefore = slide;
 	int bandY0 = lastBandY0, bandY1 = lastBandY1;
 	uint16_t normal[4];
 	memcpy(normal, bandNormal, sizeof(normal));
@@ -2766,7 +2861,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	/* (the HUD renderer draws only the lines that changed: those it drew
 	 * into that buffer are drawn again into the real one) */
 	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
-	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed;
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed, split.grabSky = grabSky;
 	lastBandY0 = bandY0, lastBandY1 = bandY1;
 	memcpy(bandNormal, normal, sizeof(normal));
 	if (held && split.stillKey != stillKey) memcpy(split.stillVram, asideVram, sizeof(asideVram));
@@ -2774,6 +2869,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	split.stillBack = stillBack, split.stillKey = stillKey, split.bgAny = bgAny, split.stillLoaded = stillLoaded;
 	memcpy(split.stillBlk, asideBlk, sizeof(asideBlk));
 	memcpy(split.stillPal, asidePal, sizeof(asidePal));
+	slide = slideBefore; /* (this frame's sprites measured their own slide, not the real frame's) */
 	split.bgDrawn[0] = 0; /* (its picture drawn again into the real one) */
 }
 

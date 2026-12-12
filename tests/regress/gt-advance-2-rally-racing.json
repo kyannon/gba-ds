@@ -1,0 +1,1408 @@
+{
+ "game": "GT Advance 2: Rally Racing",
+ "rules": "docs/games/gt-advance-2-rally-racing.md",
+ "cases": [
+  {
+   "id": "gt2-us-logo",
+   "kind": "logo",
+   "rom": "AGWE",
+   "desc": "USA title logo extracted from the sprite layer",
+   "rules": [
+    "GT2-1"
+   ]
+  },
+  {
+   "id": "gt2-eu-logo",
+   "kind": "logo",
+   "rom": "AGWP",
+   "desc": "Europe title logo extracted from the sprite layer",
+   "rules": [
+    "GT2-1"
+   ]
+  },
+  {
+   "id": "gt2-jp-logo",
+   "kind": "logo",
+   "rom": "AR7J",
+   "desc": "Japan (Advance Rally) title logo extracted from the sprite layer",
+   "rules": [
+    "GT2-1"
+   ]
+  },
+  {
+   "id": "gt2-us-menu",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-title.ss",
+   "desc": "the title, then START to the game modes and across them: the logo",
+   "rules": [
+    "GT2-7"
+   ],
+   "input": [
+    [
+     5,
+     "START"
+    ],
+    [
+     9,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 3,
+    "modes": 90,
+    "right": 140
+   },
+   "checks": [
+    {
+     "rule": "GT2-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "modes",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-7",
+     "what": "no HUD in the menus",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-start",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-go.ss",
+   "desc": "World Rally: GO RACE, loading (the logo), the second screen black through the fade-in and the AUSTRALIA banner's fly-round, the HUD fading in with the stage's backdrop as the camera settles behind the car, 3-2-1-GO",
+   "rules": [
+    "GT2-2",
+    "GT2-3",
+    "GT2-4",
+    "GT2-7"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ]
+   ],
+   "shots": {
+    "loading": 40,
+    "banner": 280,
+    "fading": 336,
+    "countdown": 400,
+    "go": 560,
+    "drive": 700
+   },
+   "checks": [
+    {
+     "rule": "GT2-7",
+     "what": "the logo while loading",
+     "type": "pixels",
+     "shot": "loading",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "black, nothing of the HUD yet, through the banner's fly-round",
+     "type": "uniform",
+     "shot": "banner",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the HUD fading in with the backdrop: Total-Time dimmed",
+     "type": "differs",
+     "a": {
+      "shot": "fading",
+      "rect": [
+       256,
+       64,
+       768,
+       128
+      ]
+     },
+     "b": {
+      "shot": "countdown",
+      "rect": [
+       256,
+       64,
+       768,
+       128
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-race",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-race.ss",
+   "desc": "World Rally, Australia leg 1: driving, the pace notes on the game screen",
+   "rules": [
+    "GT2-2",
+    "GT2-3",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-coast",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-race.ss",
+   "desc": "World Rally: braking and coasting without A (the HUD keeps up: A isn't the pause)",
+   "rules": [
+    "GT2-2",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     0,
+     "B"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "brake": 30,
+    "coast": 90
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the times running on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "brake",
+      "rect": [
+       200,
+       64,
+       824,
+       128
+      ]
+     },
+     "b": {
+      "shot": "coast",
+      "rect": [
+       200,
+       64,
+       824,
+       128
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-pause",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-race.ss",
+   "desc": "World Rally paused: the pause menu on the game screen, the HUD kept on the second as it was, and as the pause closes (the game's flag clears a frame before its HUD is back)",
+   "rules": [
+    "GT2-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ]
+   ],
+   "shots": {
+    "driving": 20,
+    "paused": 60,
+    "closing": 91,
+    "back": 92,
+    "after": 120
+   },
+   "checks": [
+    {
+     "rule": "GT2-5",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    },
+    {
+     "rule": "GT2-5",
+     "what": "the HUD held still while paused",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GT2-5",
+     "what": "held as the pause closes (no frame without the gauge and the clocks' figures)",
+     "type": "same",
+     "a": {
+      "shot": "closing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-retire",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-race.ss",
+   "desc": "World Rally: paused, then Retire: the HUD kept through the pause menu, then the RESULTS: the logo",
+   "rules": [
+    "GT2-5",
+    "GT2-6",
+    "GT2-7"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     75,
+     "DOWN"
+    ],
+    [
+     79,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 50,
+    "retire": 85,
+    "results": 260
+   },
+   "checks": [
+    {
+     "rule": "GT2-5",
+     "what": "the HUD kept with the cursor on Retire",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "retire",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GT2-6",
+     "what": "the HUD goes after retiring",
+     "type": "log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "GT2-7",
+     "what": "the logo on the results",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-tt-start",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-tt-go.ss",
+   "desc": "Time Trial: GO RACE, the stage fading in (no banner), the backdrop taken once it has; no Position",
+   "rules": [
+    "GT2-2",
+    "GT2-3",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ]
+   ],
+   "shots": {
+    "fadein": 140,
+    "countdown": 260,
+    "drive": 560
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-sr",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-sr-race.ss",
+   "desc": "Single Race: Position 8/8 in the game screen's top-left corner",
+   "rules": [
+    "GT2-2",
+    "GT2-3",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-license",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-license.ss",
+   "desc": "License class B chapter 1: Time Limit under the gauge, no Total-Time; driven into the bushes: YOU FAILED over the road, then the RESULT and the License menu: the logo",
+   "rules": [
+    "GT2-3",
+    "GT2-4",
+    "GT2-6",
+    "GT2-7"
+   ],
+   "input": [
+    [
+     0,
+     "A+RIGHT"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     20,
+     "A+RIGHT"
+    ],
+    [
+     22,
+     "A"
+    ],
+    [
+     40,
+     "A+RIGHT"
+    ],
+    [
+     42,
+     "A"
+    ],
+    [
+     60,
+     "A+RIGHT"
+    ],
+    [
+     62,
+     "A"
+    ],
+    [
+     80,
+     "A+RIGHT"
+    ],
+    [
+     82,
+     "A"
+    ],
+    [
+     100,
+     "A+RIGHT"
+    ],
+    [
+     102,
+     "A"
+    ],
+    [
+     120,
+     "A+RIGHT"
+    ],
+    [
+     122,
+     "A"
+    ],
+    [
+     140,
+     "A+RIGHT"
+    ],
+    [
+     142,
+     "A"
+    ],
+    [
+     160,
+     "A+RIGHT"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     180,
+     "A+RIGHT"
+    ],
+    [
+     182,
+     "A"
+    ],
+    [
+     200,
+     "A+RIGHT"
+    ],
+    [
+     202,
+     "A"
+    ],
+    [
+     220,
+     "A+RIGHT"
+    ],
+    [
+     222,
+     "A"
+    ],
+    [
+     240,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     606,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "failed": 160,
+    "result": 420,
+    "menu": 700
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-6",
+     "what": "the HUD goes after the test",
+     "type": "log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "GT2-6",
+     "what": "the logo on the RESULT",
+     "type": "pixels",
+     "shot": "result",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-7",
+     "what": "the logo in the License menu",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-practice",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-practice.ss",
+   "desc": "Practice: only the rev bar, on the game screen as drawn; the logo on the second",
+   "rules": [
+    "GT2-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 150
+   },
+   "checks": [
+    {
+     "rule": "GT2-9",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-9",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-single",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-race.ss",
+   "desc": "one screen: the HUD where the game draws it",
+   "rules": [
+    "GT2-8"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 40
+   },
+   "checks": [
+    {
+     "rule": "GT2-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "gt2-eu-start",
+   "rom": "AGWP",
+   "state": "gt-advance-2-rally-racing/eu-go.ss",
+   "desc": "Europe: World Rally's start, on black through the banner, the stage's backdrop as the camera settles",
+   "rules": [
+    "GT2-2",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ]
+   ],
+   "shots": {
+    "banner": 280,
+    "countdown": 400,
+    "drive": 700
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "black, nothing of the HUD yet, through the banner's fly-round",
+     "type": "uniform",
+     "shot": "banner",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-eu-race",
+   "rom": "AGWP",
+   "state": "gt-advance-2-rally-racing/eu-race.ss",
+   "desc": "Europe: World Rally, Australia leg 1, as the USA's",
+   "rules": [
+    "GT2-2",
+    "GT2-3",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 110
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt2-jp-start",
+   "rom": "AR7J",
+   "state": "gt-advance-2-rally-racing/jp-go.ss",
+   "desc": "Japan (Advance Rally): World Rally's start, on black through the banner, the stage's backdrop as the camera settles",
+   "rules": [
+    "GT2-2",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ]
+   ],
+   "shots": {
+    "banner": 280,
+    "countdown": 400,
+    "drive": 700
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "black, nothing of the HUD yet, through the banner's fly-round",
+     "type": "uniform",
+     "shot": "banner",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "countdown",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-jp-race",
+   "rom": "AR7J",
+   "state": "gt-advance-2-rally-racing/jp-race.ss",
+   "desc": "Japan (Advance Rally): World Rally, Australia leg 1, its own spellings (StageTime, km/h) in the same places",
+   "rules": [
+    "GT2-2",
+    "GT2-3",
+    "GT2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 110
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 66 rows"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's sky behind the HUD, right of the gauge",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT2-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt2-jp-practice",
+   "rom": "AR7J",
+   "state": "gt-advance-2-rally-racing/jp-practice.ss",
+   "desc": "Japan (Advance Rally): Practice, the logo on the second screen",
+   "rules": [
+    "GT2-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "later": 150
+   },
+   "checks": [
+    {
+     "rule": "GT2-9",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-9",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-eu-report-hud",
+   "rom": "AGWP",
+   "state": "gt-advance-2-rally-racing/eu-report-hud.ss",
+   "desc": "the owner's report (Dec 9, 2026), Europe: World Rally's start replayed; the second screen black (nothing of the HUD on black) through the fade-in and the banner, then the HUD and the stage fading in together",
+   "rules": [
+    "GT2-4"
+   ],
+   "input": [
+    [
+     93,
+     "A"
+    ],
+    [
+     105,
+     "-"
+    ],
+    [
+     273,
+     "A"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hudon": 380,
+    "banner": 520,
+    "fading": 600,
+    "taken": 640
+   },
+   "checks": [
+    {
+     "rule": "GT2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "black as the stage fades in",
+     "type": "uniform",
+     "shot": "hudon",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "black through the banner",
+     "type": "uniform",
+     "shot": "banner",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the stage's backdrop taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "GT2-4",
+     "what": "the HUD with the stage behind it",
+     "type": "not_pixels",
+     "shot": "taken",
+     "probes": [
+      [
+       832,
+       184,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt2-us-rewind",
+   "rom": "AGWE",
+   "state": "gt-advance-2-rally-racing/us-race.ss",
+   "desc": "GT Advance 2: a few seconds back (rewound, L2) in a race: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "GT2-10"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 330
+   },
+   "checks": [
+    {
+     "rule": "GT2-10",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       32,
+       304,
+       272,
+       464
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       32,
+       304,
+       272,
+       464
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  }
+ ]
+}

@@ -834,6 +834,43 @@ def apl(a):
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
 
 
+def gt1_jpn(a):
+    """Advance GTA (AG7J): crisp cutout of the Advance GTA emblem (y<56)
+    stopping cleanly at its dark outer outline, removing all white/light-grey
+    anti-aliased fringe from the white title background (GT1-1)."""
+    sub = a[:56, :]
+    # Background is pure white (255,255,255) plus light-grey outer halo (>140 neutral)
+    light = (sub[:, :, 0] > 140) & (sub[:, :, 1] > 140) & (sub[:, :, 2] > 140) & (
+        np.max(sub, axis=2) - np.min(sub, axis=2) < 30
+    )
+    # Flood-fill from the outer border of the y<56 strip
+    seed = np.zeros_like(light)
+    seed[0, :] = light[0, :]
+    seed[-1, :] = light[-1, :]
+    seed[:, 0] = light[:, 0]
+    seed[:, -1] = light[:, -1]
+    bg = ndimage.binary_propagation(seed, mask=light)
+    m = np.zeros((H, W), dtype=bool)
+    m[:56, :] = ~bg
+    return m
+
+
+def gt1(a):
+    """GT Advance Championship Racing (USA, Europe): yellow/silver GT ADVANCE
+    CHAMPIONSHIP RACING lettering over the car windshield/roof (GT1-1)."""
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    lum = (r * 77 + g * 150 + b * 29) >> 8
+    yy, xx = np.mgrid[:H, :W]
+    box = (xx >= 2) & (xx <= 145) & (yy >= 6) & (yy <= 54)
+    yellow = box & (r > 125) & (g > 125) & (r - b > 35) & (g - b > 35)
+    dark = box & (lum < 48)
+    dark &= ~((yy >= 34) & (yy <= 39) & ((xx < 14) | (xx > 135)))
+    lab, _ = ndimage.label(dark)
+    touch = np.unique(lab[ndimage.binary_dilation(yellow, iterations=2) & (lab > 0)])
+    outline = np.isin(lab, touch)
+    return ndimage.binary_fill_holes(outline | yellow) & box
+
+
 def sfa3(a):
     """Street Fighter Alpha 3 (USA, Europe) and Street Fighter Zero 3 Upper (Japan): the lettering, the
     3 and its arrow over the title's plain yellow (its backdrop, 0xFFCE18). Inside the outline the
@@ -865,7 +902,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
-         ("VR3", vr3), ("VR3J", vr3), ("GT3", gt3), ("GT3J", gt3_jpn),
+         ("VR3", vr3), ("VR3J", vr3), ("GT1", gt1), ("GT1J", gt1_jpn), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
          ("MVDK", mvdk), ("MVDKJ", mvdk_jpn), ("BGD", bgd), ("RS", rs), ("SAR", sar), ("CRV", crv),
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),

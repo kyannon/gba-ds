@@ -1,0 +1,2068 @@
+{
+ "game": "GT Advance Championship Racing",
+ "rules": "docs/games/gt-advance-championship-racing.md",
+ "cases": [
+  {
+   "id": "gt1-us-logo",
+   "kind": "logo",
+   "rom": "ACAE",
+   "desc": "USA/Europe title logo extracted from the title screen",
+   "rules": [
+    "GT1-1"
+   ]
+  },
+  {
+   "id": "gt1-jp-logo",
+   "kind": "logo",
+   "rom": "AG7J",
+   "desc": "Japan (Advance GTA) title logo extracted from the title screen",
+   "rules": [
+    "GT1-1"
+   ]
+  },
+  {
+   "id": "gt1-us-menu",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-title.ss",
+   "desc": "the title, then START to the mode menu and down it: the logo",
+   "rules": [
+    "GT1-7"
+   ],
+   "input": [
+    [
+     5,
+     "START"
+    ],
+    [
+     9,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 3,
+    "modes": 90,
+    "down": 130
+   },
+   "checks": [
+    {
+     "rule": "GT1-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "modes",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-7",
+     "what": "no HUD in the menus",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-start",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-go.ss",
+   "desc": "Championship: GO TO RACE, loading (the logo), the second screen black through the fade-in and the fly-round, the HUD fading in with the course's backdrop as the camera settles behind the car, the lights, green, and the map once it has slid into its place",
+   "rules": [
+    "GT1-2",
+    "GT1-3",
+    "GT1-4",
+    "GT1-7"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     430,
+     "A"
+    ]
+   ],
+   "shots": {
+    "loading": 60,
+    "flyround": 180,
+    "fading": 294,
+    "lights": 360,
+    "green": 470,
+    "map": 640
+   },
+   "checks": [
+    {
+     "rule": "GT1-7",
+     "what": "the logo while loading",
+     "type": "pixels",
+     "shot": "loading",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "black, nothing of the HUD yet, while the camera turns round the car",
+     "type": "uniform",
+     "shot": "flyround",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 64 rows"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the HUD fading in with the backdrop: TOTALTIME's panel dimmed",
+     "type": "differs",
+     "a": {
+      "shot": "fading",
+      "rect": [
+       32,
+       64,
+       480,
+       128
+      ]
+     },
+     "b": {
+      "shot": "lights",
+      "rect": [
+       32,
+       64,
+       480,
+       128
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-race",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-race.ss",
+   "desc": "Championship, Hornet, lap 1: driving among the rivals",
+   "rules": [
+    "GT1-2",
+    "GT1-3",
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 64 rows"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-coast",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-race.ss",
+   "desc": "Championship, Hornet: coasting and braking without A (the HUD keeps up: A isn't the pause)",
+   "rules": [
+    "GT1-2",
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "B"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "brake": 30,
+    "coast": 90
+   },
+   "checks": [
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the times running on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "brake",
+      "rect": [
+       0,
+       64,
+       480,
+       128
+      ]
+     },
+     "b": {
+      "shot": "coast",
+      "rect": [
+       0,
+       64,
+       480,
+       128
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-pause",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-race.ss",
+   "desc": "Championship paused: the pause menu on the game screen, the HUD kept on the second as it was, and as the pause closes (the game's flag clears a frame before its HUD is back)",
+   "rules": [
+    "GT1-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ]
+   ],
+   "shots": {
+    "driving": 20,
+    "paused": 60,
+    "closing": 93,
+    "back": 94,
+    "after": 120
+   },
+   "checks": [
+    {
+     "rule": "GT1-5",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    },
+    {
+     "rule": "GT1-5",
+     "what": "the HUD held still while paused",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GT1-5",
+     "what": "held as the pause closes (no frame without the map and top row)",
+     "type": "same",
+     "a": {
+      "shot": "closing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-retire",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-race.ss",
+   "desc": "Championship: paused, then RETIRE: the HUD kept through the pause menu, then the RESULTS: the logo",
+   "rules": [
+    "GT1-5",
+    "GT1-6",
+    "GT1-7"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     75,
+     "DOWN"
+    ],
+    [
+     79,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 50,
+    "retire": 85,
+    "results": 260
+   },
+   "checks": [
+    {
+     "rule": "GT1-5",
+     "what": "the HUD kept with the cursor on RETIRE",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "retire",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "GT1-6",
+     "what": "the HUD goes after retiring",
+     "type": "log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "GT1-7",
+     "what": "the logo on the results",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-qr-start",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-qr-go.ss",
+   "desc": "Quick Race: GO TO RACE, the race fading in (no fly-round), the course's backdrop taken once it has, the lights and green",
+   "rules": [
+    "GT1-2",
+    "GT1-3",
+    "GT1-4"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ]
+   ],
+   "shots": {
+    "fadein": 115,
+    "lights": 220,
+    "race": 460
+   },
+   "checks": [
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 64 rows"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-ta",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-ta-race.ss",
+   "desc": "Time Attack, Hornet: no POSITION; the times, LAP and the map on the second screen",
+   "rules": [
+    "GT1-2",
+    "GT1-3",
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 64 rows"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-practice",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-practice.ss",
+   "desc": "Practice: only the rev counter, on the game screen as drawn; the logo on the second",
+   "rules": [
+    "GT1-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 150
+   },
+   "checks": [
+    {
+     "rule": "GT1-9",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-9",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-single",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-race.ss",
+   "desc": "one screen: the HUD where the game draws it",
+   "rules": [
+    "GT1-8"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 40
+   },
+   "checks": [
+    {
+     "rule": "GT1-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "gt1-jp-start",
+   "rom": "AG7J",
+   "state": "gt-advance-championship-racing/jp-go.ss",
+   "desc": "Japan (Advance GTA): Championship's start, the fly-round on black, the course's backdrop as the camera settles",
+   "rules": [
+    "GT1-2",
+    "GT1-4",
+    "GT1-7"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     430,
+     "A"
+    ]
+   ],
+   "shots": {
+    "loading": 60,
+    "flyround": 180,
+    "lights": 360,
+    "map": 640
+   },
+   "checks": [
+    {
+     "rule": "GT1-7",
+     "what": "the logo while loading",
+     "type": "pixels",
+     "shot": "loading",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "black, nothing of the HUD yet, while the camera turns round the car",
+     "type": "uniform",
+     "shot": "flyround",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 64 rows"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-jp-race",
+   "rom": "AG7J",
+   "state": "gt-advance-championship-racing/jp-race.ss",
+   "desc": "Japan (Advance GTA): Championship, Hornet, its own spellings (km/h) in the same places",
+   "rules": [
+    "GT1-2",
+    "GT1-3",
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 30,
+    "later": 140
+   },
+   "checks": [
+    {
+     "rule": "GT1-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's backdrop taken",
+     "type": "log",
+     "match": "backdrop from 64 rows"
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the course's sky behind the HUD, between TOTALTIME and LAP",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       512,
+       148,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    }
+   ]
+  },
+  {
+   "id": "gt1-jp-pause",
+   "rom": "AG7J",
+   "state": "gt-advance-championship-racing/jp-race.ss",
+   "desc": "Japan (Advance GTA) paused: the HUD kept on the second screen, and as the pause closes",
+   "rules": [
+    "GT1-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ]
+   ],
+   "shots": {
+    "paused": 60,
+    "closing": 93,
+    "back": 94,
+    "after": 120
+   },
+   "checks": [
+    {
+     "rule": "GT1-5",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone|HUD empty"
+    },
+    {
+     "rule": "GT1-5",
+     "what": "the HUD held still while paused and as it closes",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gt1-jp-practice",
+   "rom": "AG7J",
+   "state": "gt-advance-championship-racing/jp-practice.ss",
+   "desc": "Japan (Advance GTA): Practice, the logo on the second screen",
+   "rules": [
+    "GT1-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "later": 150
+   },
+   "checks": [
+    {
+     "rule": "GT1-9",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GT1-9",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-report-map",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-report-map.ss",
+   "desc": "the owner's report (Dec 9, 2026): Championship's start replayed; the map, sliding in from the left on the GBA, never cut off at a fixed place on the second screen: whole in its place once in",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     38,
+     "A"
+    ],
+    [
+     45,
+     "-"
+    ],
+    [
+     55,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     487,
+     "UP"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     492,
+     "A"
+    ],
+    [
+     586,
+     "-"
+    ]
+   ],
+   "shots": {
+    "sliding": 548,
+    "slid": 600
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the whole map, in its place, once it's in",
+     "type": "pixels",
+     "shot": "slid",
+     "probes": [
+      [
+       300,
+       488,
+       "FFFFFF"
+      ],
+      [
+       580,
+       408,
+       "FFFFFF"
+      ],
+      [
+       716,
+       248,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-report-moved",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-report-moved.ss",
+   "desc": "the owner's report (Dec 9, 2026, \"It moved\"): Championship, lap 1 replayed; the cars' dots go past the track's bottom edge on the last straight, and the map stays where it came up (it moved up a pixel each time)",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     3,
+     "A"
+    ],
+    [
+     306,
+     "A+LEFT"
+    ],
+    [
+     308,
+     "LEFT"
+    ],
+    [
+     327,
+     "A+LEFT"
+    ],
+    [
+     359,
+     "A"
+    ],
+    [
+     493,
+     "A+LEFT"
+    ],
+    [
+     501,
+     "A"
+    ],
+    [
+     607,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 152,
+    "before": 494,
+    "after": 566,
+    "later": 608
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the map's top, right and bottom edges where it came up (first)",
+     "type": "pixels",
+     "shot": "first",
+     "probes": [
+      [
+       572,
+       570,
+       "FFFFFF"
+      ],
+      [
+       632,
+       188,
+       "FFFFFF"
+      ],
+      [
+       722,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the map's top, right and bottom edges where it came up (before)",
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       572,
+       570,
+       "FFFFFF"
+      ],
+      [
+       632,
+       188,
+       "FFFFFF"
+      ],
+      [
+       722,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the map's top, right and bottom edges where it came up (after)",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       572,
+       570,
+       "FFFFFF"
+      ],
+      [
+       632,
+       188,
+       "FFFFFF"
+      ],
+      [
+       722,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "the map's top, right and bottom edges where it came up (later)",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       572,
+       570,
+       "FFFFFF"
+      ],
+      [
+       632,
+       188,
+       "FFFFFF"
+      ],
+      [
+       722,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-report-slide",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-report-slide.ss",
+   "desc": "the owner's report (Dec 9, 2026, \"Gt\"): Championship's start replayed; the map slides in whole on the second screen, in step with the game's slide, from the screen's left edge to its place, not popping in",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "none": 112,
+    "edge": 120,
+    "in": 128,
+    "whole": 136,
+    "near": 144,
+    "placed": 160
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the map's top, right and bottom edges, whole, 196 px left of its place",
+     "type": "pixels",
+     "shot": "whole",
+     "probes": [
+      [
+       376,
+       570,
+       "FFFFFF"
+      ],
+      [
+       436,
+       188,
+       "FFFFFF"
+      ],
+      [
+       526,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "... 20 px left of its place",
+     "type": "pixels",
+     "shot": "near",
+     "probes": [
+      [
+       552,
+       570,
+       "FFFFFF"
+      ],
+      [
+       612,
+       188,
+       "FFFFFF"
+      ],
+      [
+       702,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "... in its place",
+     "type": "pixels",
+     "shot": "placed",
+     "probes": [
+      [
+       572,
+       570,
+       "FFFFFF"
+      ],
+      [
+       632,
+       188,
+       "FFFFFF"
+      ],
+      [
+       722,
+       240,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "moving in from the left edge",
+     "type": "differs",
+     "a": {
+      "shot": "edge",
+      "rect": [
+       32,
+       160,
+       512,
+       640
+      ]
+     },
+     "b": {
+      "shot": "in",
+      "rect": [
+       32,
+       160,
+       512,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-report-dots",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-report-dots.ss",
+   "desc": "the owner's report (Dec 9, 2026, \"Y\"): Championship, off the track (WRONG WAY) replayed; your dot, below the map, went over LAPTIME's figures. With the map centred (her choice the same day) it sits whole above LAPTIME, the figures as they are",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     63,
+     "A+LEFT"
+    ],
+    [
+     165,
+     "A"
+    ],
+    [
+     249,
+     "A+RIGHT"
+    ],
+    [
+     279,
+     "A"
+    ],
+    [
+     393,
+     "A+LEFT"
+    ],
+    [
+     402,
+     "A"
+    ],
+    [
+     441,
+     "A+LEFT"
+    ],
+    [
+     462,
+     "A"
+    ],
+    [
+     614,
+     "-"
+    ]
+   ],
+   "shots": {
+    "above": 542,
+    "under": 590,
+    "later": 638
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "LAPTIME's figure as it is (under)",
+     "type": "pixels",
+     "shot": "under",
+     "probes": [
+      [
+       272,
+       648,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "LAPTIME's figure as it is (later)",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       272,
+       648,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "your dot whole, above LAPTIME (under)",
+     "type": "pixels",
+     "shot": "under",
+     "probes": [
+      [
+       262,
+       598,
+       "FF0000"
+      ],
+      [
+       281,
+       617,
+       "FF0000"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "your dot whole, above LAPTIME (later)",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       262,
+       598,
+       "FF0000"
+      ],
+      [
+       281,
+       617,
+       "FF0000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-course-winding-2-speedstar",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-course-winding-2-speedstar.ss",
+   "desc": "Winding-2 Speedstar, the tallest map, 3.35 s into a Championship race: the 2x map centred between TOTALTIME and LAPTIME, as much room above it as below (the owner's choice, Dec 9, 2026)",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 60
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the map's top row at 17 and its bottom row at 140 (of 160): 2 free rows under TOTALTIME, 2 over LAPTIME",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       330,
+       134,
+       "848484"
+      ],
+      [
+       386,
+       626,
+       "848484"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-16): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      280,
+      124,
+      752,
+      132
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 141-142): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      280,
+      628,
+      752,
+      636
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-16): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      280,
+      124,
+      752,
+      132
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 141-142): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      280,
+      628,
+      752,
+      636
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-course-dirt-3-dirt-park",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-course-dirt-3-dirt-park.ss",
+   "desc": "Dirt-3 Dirt Park, 3.35 s into a Championship race: the 2x map centred between TOTALTIME and LAPTIME, as much room above it as below (the owner's choice, Dec 9, 2026)",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 60
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the map's top row at 20 and its bottom row at 137 (of 160): 5 free rows under TOTALTIME, 5 over LAPTIME",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       374,
+       146,
+       "848484"
+      ],
+      [
+       446,
+       614,
+       "848484"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-19): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      284,
+      124,
+      748,
+      144
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 138-142): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      284,
+      616,
+      748,
+      636
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-19): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      284,
+      124,
+      748,
+      144
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 138-142): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      284,
+      616,
+      748,
+      636
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-course-circuit-1-hornet",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-course-circuit-1-hornet.ss",
+   "desc": "Circuit-1 Hornet, 3.35 s into a Championship race: the 2x map centred between TOTALTIME and LAPTIME, as much room above it as below (the owner's choice, Dec 9, 2026)",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 60
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the map's top row at 29 and its bottom row at 128 (of 160): 14 free rows under TOTALTIME, 14 over LAPTIME",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       478,
+       182,
+       "848484"
+      ],
+      [
+       350,
+       578,
+       "848484"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-28): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      292,
+      124,
+      732,
+      180
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 129-142): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      292,
+      580,
+      732,
+      636
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-28): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      292,
+      124,
+      732,
+      180
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 129-142): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      292,
+      580,
+      732,
+      636
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-course-city-4-yellow-post",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-course-city-4-yellow-post.ss",
+   "desc": "City-4 Yellow Post, the shortest map, 3.35 s into a Championship race: the 2x map centred between TOTALTIME and LAPTIME, as much room above it as below (the owner's choice, Dec 9, 2026)",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 60
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "the map's top row at 33 and its bottom row at 124 (of 160): 18 free rows under TOTALTIME, 18 over LAPTIME",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       406,
+       198,
+       "848484"
+      ],
+      [
+       310,
+       562,
+       "848484"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-32): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      308,
+      124,
+      724,
+      196
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 125-142): no the map's white",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      308,
+      564,
+      724,
+      636
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map above it, under TOTALTIME (rows 15-32): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      308,
+      124,
+      724,
+      196
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "nothing of the map below it, over LAPTIME (rows 125-142): no a dot",
+     "type": "not_uniform",
+     "shot": "race",
+     "rect": [
+      308,
+      564,
+      724,
+      636
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-course-load-short-after-tall",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-course-winding-2-speedstar.ss",
+   "desc": "Winding-2 Speedstar's race, then a state of City-4 Yellow Post's loaded over it: its map centred for its own height, not kept on the tall map's row",
+   "rules": [
+    "GT1-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     70,
+     "LOAD:gt-advance-championship-racing/us-course-city-4-yellow-post.ss"
+    ]
+   ],
+   "shots": {
+    "tall": 60,
+    "short": 130
+   },
+   "checks": [
+    {
+     "rule": "GT1-4",
+     "what": "Winding-2 Speedstar: the map's top row at 17 and its bottom row at 140 (of 160): 2 free rows under TOTALTIME, 2 over LAPTIME",
+     "type": "pixels",
+     "shot": "tall",
+     "probes": [
+      [
+       330,
+       134,
+       "848484"
+      ],
+      [
+       386,
+       626,
+       "848484"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "Winding-2 Speedstar: nothing of the map above it, under TOTALTIME (rows 15-16): no the map's white",
+     "type": "not_uniform",
+     "shot": "tall",
+     "rect": [
+      280,
+      124,
+      752,
+      132
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "Winding-2 Speedstar: nothing of the map below it, over LAPTIME (rows 141-142): no the map's white",
+     "type": "not_uniform",
+     "shot": "tall",
+     "rect": [
+      280,
+      628,
+      752,
+      636
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "Winding-2 Speedstar: nothing of the map above it, under TOTALTIME (rows 15-16): no a dot",
+     "type": "not_uniform",
+     "shot": "tall",
+     "rect": [
+      280,
+      124,
+      752,
+      132
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "Winding-2 Speedstar: nothing of the map below it, over LAPTIME (rows 141-142): no a dot",
+     "type": "not_uniform",
+     "shot": "tall",
+     "rect": [
+      280,
+      628,
+      752,
+      636
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "City-4 Yellow Post, loaded over it: the map's top row at 33 and its bottom row at 124 (of 160): 18 free rows under TOTALTIME, 18 over LAPTIME",
+     "type": "pixels",
+     "shot": "short",
+     "probes": [
+      [
+       406,
+       198,
+       "848484"
+      ],
+      [
+       310,
+       562,
+       "848484"
+      ]
+     ]
+    },
+    {
+     "rule": "GT1-4",
+     "what": "City-4 Yellow Post, loaded over it: nothing of the map above it, under TOTALTIME (rows 15-32): no the map's white",
+     "type": "not_uniform",
+     "shot": "short",
+     "rect": [
+      308,
+      124,
+      724,
+      196
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "City-4 Yellow Post, loaded over it: nothing of the map below it, over LAPTIME (rows 125-142): no the map's white",
+     "type": "not_uniform",
+     "shot": "short",
+     "rect": [
+      308,
+      564,
+      724,
+      636
+     ],
+     "color": "FFFFFF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "City-4 Yellow Post, loaded over it: nothing of the map above it, under TOTALTIME (rows 15-32): no a dot",
+     "type": "not_uniform",
+     "shot": "short",
+     "rect": [
+      308,
+      124,
+      724,
+      196
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    },
+    {
+     "rule": "GT1-4",
+     "what": "City-4 Yellow Post, loaded over it: nothing of the map below it, over LAPTIME (rows 125-142): no a dot",
+     "type": "not_uniform",
+     "shot": "short",
+     "rect": [
+      308,
+      564,
+      724,
+      636
+     ],
+     "color": "0000FF",
+     "frac": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "gt1-us-rewind",
+   "rom": "ACAE",
+   "state": "gt-advance-championship-racing/us-race.ss",
+   "desc": "GT Advance: a few seconds back (rewound, L2) in a race: the scenery behind the HUD is the same, not taken again from the rewound moment (the owner's report, Dec 9, 2026)",
+   "rules": [
+    "GT1-10"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     210,
+     "L2"
+    ],
+    [
+     290,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "after": 330
+   },
+   "checks": [
+    {
+     "rule": "GT1-10",
+     "what": "the scenery behind the HUD the same after the rewind",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       112,
+       144,
+       352,
+       304
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       112,
+       144,
+       352,
+       304
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  }
+ ]
+}
