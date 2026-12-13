@@ -724,7 +724,8 @@
    "rules": [
     "PK-2",
     "PK-6",
-    "PK-8"
+    "PK-8",
+    "PK-5"
    ],
    "shots": {
     "party": 420
@@ -3286,7 +3287,8 @@
    "desc": "Emerald (USA, Europe): a wild battle from the owner's own save (device bug report, Nov 20, 2026): the Party stays on the second screen, never the map",
    "rules": [
     "PK-2",
-    "PK-4"
+    "PK-4",
+    "PK-5"
    ],
    "shots": {
     "party": 100,
@@ -3332,7 +3334,8 @@
    "desc": "FireRed (USA, Europe): a wild battle from the owner's own save (device bug report, Nov 20, 2026): the Party stays on the second screen, never the map",
    "rules": [
     "PK-2",
-    "PK-4"
+    "PK-4",
+    "PK-5"
    ],
    "shots": {
     "party": 100,
@@ -3424,7 +3427,8 @@
    "desc": "Ruby (USA, Europe): a wild battle from the owner's own save (device bug report, Nov 20, 2026): the Party stays on the second screen, never the map",
    "rules": [
     "PK-2",
-    "PK-4"
+    "PK-4",
+    "PK-5"
    ],
    "shots": {
     "party": 100,

@@ -1,6 +1,6 @@
 #!/bin/bash
 # BananaOS: its Game Boy Advance list runs this for every game once GBA DS is
-# switched on there (GBA DS's game list > Settings > GBA DS in BananaOS's GBA
+# switched on there (GBA DS's game list > Settings > System > GBA DS in BananaOS's GBA
 # list, which edits /data/banana/systems.conf). Games GBA DS has second-screen
 # support for start in GBA DS; every other game goes to the list's own
 # emulator, the run line kept in systems.conf as "# gba-ds: run = ...".

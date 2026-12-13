@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list super-mario-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 Modelled on Super Mario Advance 2 and 4 ([SMA rules](super-mario-advance-2.md), [SM4 rules](super-mario-advance-4.md)): in a level the status bar leaves the game screen for the top of the second screen. Super Mario Bros. 2 has no world map and no menu that opens from a level with anything worth a second screen (its pause box holds only the overall Ace Coin percentage and four choices), so there's no capture on the hidden copy. Its nearest thing to a map is the course board the game shows before each level, kept from the game screen as it's shown and put under the status bar (SMB2-8).
 

@@ -12,7 +12,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list fire-emblem-fuuin-no-tsurugi`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-12).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The game came out only in Japan. Most players play it in English with the FE6 Localization fan translation (a UPS patch for the Japanese ROM, the English title The Binding Blade): the rules hold for it as for the Japanese game (FE6-6).
 

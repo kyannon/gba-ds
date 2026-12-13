@@ -156,7 +156,8 @@
    "desc": "the World of Balance, Gogo and Umaro (the owner's GameShark save): the minimap twice as big on the second screen, the corner minimap off the game screen",
    "rules": [
     "FF6-10",
-    "FF6-11"
+    "FF6-11",
+    "FF6-8"
    ],
    "shots": {
     "start": 90
@@ -217,7 +218,8 @@
    "desc": "START's menu open in the game, on the world map: closed on the hidden copy, the minimap",
    "rules": [
     "FF6-5",
-    "FF6-10"
+    "FF6-10",
+    "FF6-8"
    ],
    "shots": {
     "start": 90
@@ -251,7 +253,8 @@
    "desc": "the Items screen open in the game, on the world map: closed on the hidden copy, the minimap",
    "rules": [
     "FF6-5",
-    "FF6-10"
+    "FF6-10",
+    "FF6-8"
    ],
    "shots": {
     "start": 90
@@ -329,7 +332,8 @@
    "state": "final-fantasy-vi-advance/us-wob.ss",
    "desc": "walking on the world map (the minimap shown, the party kept), then a battle loaded: the party kept",
    "rules": [
-    "FF6-7"
+    "FF6-7",
+    "FF6-8"
    ],
    "input": [
     [

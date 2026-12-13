@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list harry-potter-and-the-prisoner-of-azkaban`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 How it fits the [philosophy](../../wiki/Philosophy.md): the game is an RPG with no map. What the player looks things up for in START's menu is the party's state (level, experience, Stamina and Magic) on its Status/Equip screen, and what to do next: the task line at the bottom of the menu itself ("Talk to Cornelius Fudge", "Find the Rat Tonic"). With a second screen, both are always in view (principle 2: information otherwise found in a pause menu). Both are the game's own screens, opened on the hidden copy (principles 3 and 4); two of the game's windows placed together, the summary cut from its screen without the heading bar above it (allowed small changes: cropping, two windows together). The wand cursor is left out (principle 2). In battles, the game screen already shows the Stamina and Magic of whoever's turn it is, and the menu can't be opened there, so the second screen is idle rather than showing numbers from before the battle.
 

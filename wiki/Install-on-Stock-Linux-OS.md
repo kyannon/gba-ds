@@ -6,7 +6,7 @@ The RG DS Plus ships with Anbernic's **Stock Linux OS**. GBA DS runs on it from 
 2. Unzip it into the `Ports` folder on the games card (on the device: `/mnt/mmc/Ports`). You get a `gba-ds/` folder, a `GBA DS.sh` entry and `images/`.
 3. Keep your Game Boy Advance games in `Roms/GBA` on the same card, where the Stock Linux OS's own GBA list finds them too.
 4. Open **Ports** in the Stock Linux OS's menu and start **GBA DS**.
-5. The built-in buttons are mapped already. If you use another controller, or a button does the wrong thing, use **Map Buttons** in the game list's **Settings** (tap it, top right; see [Playing](Playing#mapping-the-buttons)).
+5. The built-in buttons are mapped already. If you use another controller, or a button does the wrong thing, use **Map Buttons** in the game list's **Settings** > **Controls** (tap Settings, top right; see [Playing](Playing#mapping-the-buttons)).
 
 ## How it fits in
 
@@ -19,7 +19,7 @@ The RG DS Plus ships with Anbernic's **Stock Linux OS**. GBA DS runs on it from 
 
 ## Upgrading
 
-In GBA DS's game list, **Settings** > **Updates** > **Check now**, then **Update now** (see [Playing](Playing#updates)). Or unzip the new release over the old one in `Ports`.
+In GBA DS's game list, **Settings** > **System** > **Updates** > **Check now**, then **Update now** (see [Playing](Playing#updates)). Or unzip the new release over the old one in `Ports`.
 
 ## Known issues
 

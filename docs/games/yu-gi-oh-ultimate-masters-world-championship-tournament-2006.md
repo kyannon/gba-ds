@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yu-gi-oh-ultimate-masters-world-championship-tournament-2006`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-13).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](yu-gi-oh-the-eternal-duelist-soul.md), and its second screen follows that game's: on the GBA, the duel field shows a coloured card back for each card in the hand and, for the card under the cursor, a small picture with its level, attribute, ATK and DEF at the left and its name in the bar at the bottom. What the card does, its full picture and its type are on its **Card View**, a full screen the game opens from the card's commands (A on the card, then Card View, the first command). A two-screen GBA would have kept Card View up beside the field, so that's the second screen here.
 

@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list sonic-pinball-party`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The tables are twice as tall over both screens, live, as Pokémon Pinball's are (its rules: [pokemon-pinball.md](pokemon-pinball.md)): two more copies of the game, taken from yours every frame, draw the rows your game's view doesn't.
 

@@ -20,7 +20,7 @@ The game is a maze of rooms over nine areas, with a map of each area on its paus
 
 **KAM-2. In an area: its Area map.** While Kirby is in a room of one of the areas, the second screen shows the pause screen's Area map of that area, opened on the hidden copy (on the Area map page whichever page the player last looked at) and taken again as Kirby goes into another room and about once a second: the rooms Kirby has been through (every room once the area's map, its big chest, has been found), the paths between them, the four Kirbys' marker with its pulsing bar, and the area's name at the top.
 
-**KAM-3. No prompts.** The pause screen's prompts are left out of the map: SELECT SWITCH, R ZOOM and B QUIT along the bottom, the L and R tabs in the top corners once the area's map has been found, and the white arrows at the map's edges that say it scrolls further; the map's own picture and rooms show there instead. With `map_crop = 0` (gba-ds.cfg) the whole pause screen is shown, prompts too.
+**KAM-3. No prompts.** The pause screen's prompts are left out of the map: SELECT SWITCH, R ZOOM and B QUIT along the bottom, the L and R tabs in the top corners once the area's map has been found, and the white arrows at the map's edges that say it scrolls further; the map's own picture and rooms show there instead.
 
 **KAM-4. The game screen as the game draws it.** The HUD (the copy ability, lives, health, an enemy's health and the area's name along the bottom, the phone's battery at the top left) stays where the game draws it.
 

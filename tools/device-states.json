@@ -2273,6 +2273,141 @@
     "4": ["jp-jimmy-prearrival.ss", "Japan: Jimmy's first arrival from black: the hand with the phone slides in from the game screen (0.4 s) and lands on the second screen (1 s) (WWI-12). Don't press anything unless the line says to (a microgame missed is fine)."],
     "5": ["jp-jimmy-between.ss", "Japan: Jimmy's first stage: the phone below through a microgame (1.7 s) and the in-between after it, its frown over the frame after a loss at twice its size (6.7 s) (WWI-2, 4, 11). Don't press anything unless the line says to (a microgame missed is fine)."]
    }
+  },
+  "banjo-pilot": {
+   "Banjo-Pilot (USA)": {
+    "1": ["us-menu.ss", "The main menu: the logo, the winged BANJO-PILOT emblem (BP-1, BP-6)."],
+    "2": ["us-start.ss", "Spiral Mountain's start: the logo while the camera swings round behind your plane; at GET READY the course map never shows on the game screen as it slides in, then it comes up on the second screen with LAP, both fading in with the course's dimmed sky and scenery (BP-2, BP-4, BP-8)."],
+    "3": ["us-race.ss", "Racing on Spiral Mountain: your place top right and your item bottom left on the game screen; LAP top left and the 2x course map with every racer's head on the second, over the course's scenery (BP-2, BP-3, BP-4). Press START: PAUSE OPTIONS on the game screen, the second screen unchanged; continue, then pause again and quit: the logo (BP-5, BP-6)."],
+    "4": ["us-timetrial.ss", "Time Trial: LAP top left and the race's time top right over the map on the second screen; BEST LAP and BEST TIME stay on the game screen (BP-3, BP-4)."],
+    "5": ["us-jiggy.ss", "A Jiggy Challenge: the jiggies on the 2x map and the puzzle down the second screen's left side, nothing of them on the game screen (BP-2, BP-4)."],
+    "6": ["us-boss.ss", "The Bottles Grand Prix's boss duel: the game as it is, both health bars on the game screen, the logo on the second (BP-9)."],
+    "7": ["us-lap3.ss", "The last lap's end: FINISH! with the second screen's last picture held while LAP and the map slide away, then the logo while your final place shows alone, then RACE RESULTS with the logo (BP-6, BP-8)."],
+    "8": ["us-crash.ss", "A crash: the stars and dust stay on the game screen where they happen, nothing of them on the second screen's map (BP-10). Then hold rewind a second or two and let go: the scenery behind the HUD doesn't change (BP-11)."],
+    "9": ["us-freezeezy-start.ss", "Freezeezy Peak's start: its pink and purple sky behind the snowman on the second screen once the HUD fades in (BP-4)."]
+   },
+   "Banjo-Pilot (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-start.ss", "Europe: Spiral Mountain's start after a restart: the logo while the camera swings round, then the HUD over the course's sky (BP-2, BP-4, BP-8)."],
+    "2": ["eu-race.ss", "Europe in English: racing on Spiral Mountain, as the USA's slot 3 (BP-2, BP-3, BP-4)."],
+    "3": ["eu-race-fr.ss", "Europe in French: the lap's word and its number both on the second screen, nothing of them left on the game screen (BP-4)."],
+    "4": ["eu-race-de.ss", "Europe in German: the same (BP-4)."],
+    "5": ["eu-race-es.ss", "Europe in Spanish: the same, the lap number furthest right (BP-4)."],
+    "6": ["eu-race-it.ss", "Europe in Italian: the same (BP-4)."]
+   }
+  },
+  "cartoon-network-speedway": {
+   "Cartoon Network Speedway (USA)": {
+    "1": ["us-main-menu.ss", "The main menu: the logo, CARTOON NETWORK speedway at twice its size (CNS-1, CNS-6)."],
+    "2": ["us-track-menu.ss", "Quick Race's course menu on Big City: press A. The second screen black while the race fades in, then the HUD and the dimmed scenery come in together; the traffic light, countdown and GO stay on the game screen; the HUD never on the game screen (CNS-2, CNS-3, CNS-4)."],
+    "3": ["us-race.ss", "Big City, first lap in sixth: the place top left and the portrait bottom left on the game screen; the time, points and star score along the top, the stars and lap bottom left and the 2x map in the middle of the second screen (CNS-2, CNS-3, CNS-4). Press START: the pause menu on the game screen, the HUD kept below; Restart: the logo until the race fades in again (CNS-6)."],
+    "4": ["us-race-item.ss", "Big City's last lap in fourth, holding an item: the item in the game screen's top-right corner (CNS-3)."],
+    "5": ["us-offroad.ss", "Stuck off the road: OFF ROAD where the place was, in the game screen's top-left corner (CNS-3)."],
+    "6": ["us-last-lap.ss", "Over the line on the last lap: You have placed on the game screen with the HUD still below; as the game turns white, the logo, through RESULTS and SUMMARY (CNS-5)."],
+    "7": ["us-sidekick-report.ss", "Your Sidekick unlock report: drive on, steering to stay on the road; when the sidekick is picked up (about 3 s) its box comes up over the portrait's corner and stays whole on the game screen (CNS-3)."],
+    "8": ["us-track-menu-desert-drive.ss", "Quick Race's course menu on Desert Drive (everything unlocked): press A (and A again if asked); the tallest course map, whole, with its sky behind (CNS-4)."],
+    "9": ["us-championship-last-lap.ss", "The Championship's first race, last lap, losing: You have placed, then FAILED TO QUALIFY (Retry, Quit) and the tries left, all on the game screen (CNS-3, CNS-5)."]
+   }
+  },
+  "digimon-racing": {
+   "Digimon Racing (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-title.ss", "The title: the logo, DIGIMON Racing's lettering (DR-1, DR-8). START: the game modes, still the logo."],
+    "2": ["us-course-preview.ss", "Desert Oasis's preview in the Western Cup: press A. The logo through the zoom into the course; from the countdown only LAP (top right) and the 2x map move to the second screen, over the dimmed scenery; the blue frame stays whole on the game screen (DR-2, DR-3, DR-4, DR-8)."],
+    "3": ["us-race.ss", "Racing: the blue frame with the place, time, energy gauge and items on the game screen, LAP and the map below (DR-2, DR-3, DR-4). Press START: the pause menu on the game screen, LAP and the map kept below; RESUME RACE: nothing of them flashes on the game screen (DR-7). Then hold rewind a moment: the scenery stays the same (DR-10)."],
+    "4": ["us-digivolve.ss", "An item held: hold A, then press L to Digivolve (Agumon to Greymon): the frame on top and LAP and the map below flash white together, laid out the same after (DR-5)."],
+    "5": ["us-last-lap.ss", "Over the line on the last lap: FINISH, the HUD held, then YOUR RESULTS on the second screen over the scenery while the fireworks go off on the game screen; RACE RESULTS after it: the logo (DR-6, DR-8)."],
+    "6": ["us-the-factory-start.ss", "A boss battle in The Factory: the whole frame on the game screen, the arena's map and the factory behind it on the second (DR-2, DR-4)."],
+    "7": ["us-time-trial-preview.ss", "Time Trial on Desert Oasis from its preview: the clock where the place is, the frame on the game screen, LAP and the map on the second (DR-2, DR-3, DR-4)."],
+    "8": ["us-toy-town-start.ss", "A Quick Race on Toy Town: the zoom with the logo, then the HUD over Toy Town's own scenery (DR-4)."],
+    "9": ["us-swamp-bog-start.ss", "A Quick Race on Swamp Bog: the same, over Swamp Bog's scenery (DR-4)."]
+   },
+   "Digimon Racing (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-course-preview.ss", "Europe: Desert Oasis from the Western Cup's preview, as the USA's slot 2 (DR-2, DR-3, DR-4, DR-8)."],
+    "2": ["eu-race.ss", "Europe racing: press START, the pause menu on the game screen, LAP and the map below (DR-7)."]
+   },
+   "Digimon Racing (Japan)": {
+    "1": ["jp-course-preview.ss", "Japan: Desert Oasis from the Western Cup's preview, as the USA's slot 2 (DR-2, DR-3, DR-4, DR-8). The logo is デジモンレーシング on its chequered flag (DR-1)."],
+    "2": ["jp-race.ss", "Japan racing: press START, the pause menu on the game screen (DR-7)."],
+    "3": ["jp-pause-resume.ss", "Your Flash report: pause and resume a few times (START, then A): no LAP or map on the game screen even for a frame, the same scenery below each time (DR-3, DR-4, DR-7)."]
+   }
+  },
+  "gt-advance-championship-racing": {
+   "GT Advance - Championship Racing (USA, Europe)": {
+    "1": ["us-title.ss", "The title: the logo, GT ADVANCE CHAMPIONSHIP RACING cut out along its outline (GT1-1, GT1-7). START and the menus: the logo."],
+    "2": ["us-go.ss", "Championship's GO TO RACE: press A (and A again when the race is ready to start). The logo while loading, the second screen black through the fade-in and the fly-round, then the HUD fading in with the course's dimmed backdrop; the start lights stay on the game screen; the map slides in whole on the second screen (GT1-2, GT1-4, GT1-7)."],
+    "3": ["us-race.ss", "Hornet, lap 1: the rev counter, speed and gear bottom right and POSITION top left on the game screen; TOTALTIME, LAP, LAPTIME and the 2x map centred between them on the second (GT1-2, GT1-3, GT1-4). Press START: the pause menu on the game screen, the HUD kept below as it was, and as the pause closes (GT1-5). RETIRE: the logo once RESULTS comes (GT1-6)."],
+    "4": ["us-qr-go.ss", "Quick Race's GO TO RACE: press A (and A again when asked); the race fades in with no fly-round, the backdrop taken once it has, then the lights and green (GT1-2, GT1-4)."],
+    "5": ["us-ta-race.ss", "Time Attack on Hornet: no POSITION; the times, LAP and the map on the second screen (GT1-3, GT1-4)."],
+    "6": ["us-practice.ss", "Practice: only the rev counter, on the game screen as drawn; the logo on the second (GT1-9)."],
+    "7": ["us-course-winding-2-speedstar.ss", "Winding-2 Speedstar, the tallest map: the 2x map centred between TOTALTIME and LAPTIME, as much room above as below (GT1-4)."],
+    "8": ["us-course-city-4-yellow-post.ss", "City-4 Yellow Post, the shortest map: the same (GT1-4). Load slot 7 then this one: the map centred for its own height."],
+    "9": ["us-report-dots.ss", "Your Y report: off the track (WRONG WAY): your dot below the map doesn't go over LAPTIME's figures (GT1-4)."]
+   },
+   "Advance GTA (Japan) (En)": {
+    "1": ["jp-go.ss", "Japan (Advance GTA): Championship's start, the fly-round on black, then the course's backdrop as the camera settles (GT1-2, GT1-4, GT1-7). The logo is Advance GTA with its bar and katakana (GT1-1)."],
+    "2": ["jp-race.ss", "Japan: Championship, Hornet, its own spellings (km/h) in the same places (GT1-3, GT1-4). Press START: the HUD kept below (GT1-5)."],
+    "3": ["jp-practice.ss", "Japan: Practice, the logo on the second screen (GT1-9)."]
+   }
+  },
+  "gt-advance-2-rally-racing": {
+   "GT Advance 2 - Rally Racing (USA)": {
+    "1": ["us-title.ss", "The title: the logo, GT ADVANCE 2 RALLY RACING (GT2-1, GT2-7). START and across the game modes: the logo."],
+    "2": ["us-go.ss", "World Rally's GO RACE: press A (and A again when asked). The logo while loading, the second screen black through the fade-in and the AUSTRALIA banner, then the HUD fading in with the stage's dimmed scenery (GT2-2, GT2-4, GT2-7)."],
+    "3": ["us-race.ss", "Australia leg 1: the rev bar, speed and gear bottom right, Position top left and the pace notes on the game screen; Total-Time at the top, the stage gauge with your dot in the middle and Stage-Time at the bottom of the second (GT2-2, GT2-3, GT2-4). Press START: the pause menu on top, the HUD kept below, and as it closes (GT2-5). Retire: the logo once the RESULT comes (GT2-6)."],
+    "4": ["us-tt-go.ss", "Time Trial's GO RACE: press A (and A again when asked); the stage fades in (no banner), no Position (GT2-2, GT2-4)."],
+    "5": ["us-sr-race.ss", "Single Race: Position 8/8 in the game screen's top-left corner (GT2-3)."],
+    "6": ["us-license.ss", "License class B chapter 1: Time Limit at the bottom of the second screen, no Total-Time; drive into the bushes: YOU FAILED on the game screen, then the RESULT with the logo (GT2-4, GT2-6)."],
+    "7": ["us-practice.ss", "Practice: only the rev bar, on the game screen; the logo on the second (GT2-9)."]
+   },
+   "GT Advance 2 - Rally Racing (Europe)": {
+    "1": ["eu-go.ss", "Europe: World Rally's start: black through the banner, then the stage's backdrop as the camera settles; nothing of the HUD on black (GT2-2, GT2-4)."],
+    "2": ["eu-race.ss", "Europe: Australia leg 1, as the USA's slot 3 (GT2-2, GT2-3, GT2-4)."]
+   },
+   "Advance Rally (Japan) (En)": {
+    "1": ["jp-go.ss", "Japan (Advance Rally): World Rally's start, as Europe's slot 1 (GT2-2, GT2-4). The logo is Advance RALLY with its katakana (GT2-1)."],
+    "2": ["jp-race.ss", "Japan: Australia leg 1, its own spellings (StageTime, km/h) in the same places (GT2-3, GT2-4)."],
+    "3": ["jp-practice.ss", "Japan: Practice, the logo on the second screen (GT2-9)."]
+   }
+  },
+  "konami-krazy-racers": {
+   "Konami Krazy Racers (USA)": {
+    "1": ["us-menu.ss", "The Race Menu: the logo, KONAMI KRAZY RACERS without the TM (KKR-1, KKR-6)."],
+    "2": ["us-cupsel.ss", "The cup select on Krazy Cup: press A. From the fly-over's first frame the whole HUD leaves the game screen; it fades in on the second screen with the course's dimmed scenery as the camera settles (KKR-2, KKR-3, KKR-4)."],
+    "3": ["us-race.ss", "Ganbare Dochu: the item box and POWER top left and the speedometer bottom right on the game screen; coins, LAP and time along the top, the top-four faces and the 2x map on the second (KKR-2, KKR-3, KKR-4). Press START: CONTINUE / QUIT on the game screen, the HUD below (KKR-5); QUIT: the logo (KKR-6)."],
+    "4": ["us-sky-bridge.ss", "Sky Bridge, one of the tallest maps: the map 1.5x, whole (KKR-4)."],
+    "5": ["us-item.ss", "Your Item report: the item you hold in the item holder at the game screen's top left (KKR-3)."],
+    "6": ["us-final-lap.ss", "Into the final lap: the lap time and FINAL LAP! on the game screen, LAP 3/3 below (KKR-3, KKR-4)."],
+    "7": ["us-finish.ss", "Hold A: over the line on the last lap, the lap time on the game screen while the camera swings round, then the TIME and POINT tables on the second screen; the next race's fly-over has the black second screen, then the scenery and the HUD (KKR-4, KKR-6, KKR-8). Known: a state loaded during the tables shows them on the game screen, with the logo below."],
+    "8": ["us-time-attack.ss", "Time Attack: its own HUD on the game screen, the logo below (KKR-9)."],
+    "9": ["us-mini-battle.ss", "Mini Battle (Bomb Chaser): its HUD on the game screen, the logo below (KKR-9)."]
+   },
+   "Konami Krazy Racers (Europe)": {
+    "1": ["eu-cupsel.ss", "Europe's cup select: press A: the HUD leaves the game screen as the fly-over begins and fades in below with the scenery (KKR-2, KKR-4)."],
+    "2": ["eu-race.ss", "Europe: driving, the map 2x (KKR-2, KKR-3, KKR-4)."]
+   },
+   "Konami Wai Wai Racing Advance (Japan)": {
+    "1": ["jp-cupsel.ss", "Japan's cup select: press A: as Europe's slot 1 (KKR-2, KKR-4). The logo is Konami Wai Wai Racing Advance on its silver plaque (KKR-1)."],
+    "2": ["jp-race.ss", "Japan: driving, the map 2x (KKR-2, KKR-3, KKR-4)."]
+   }
+  },
+  "nicktoons-racing": {
+   "Nicktoons Racing (USA)": {
+    "1": ["us-main-menu.ss", "The main menu: the logo, the NICKTOONS RACING sign (NTR-1, NTR-6)."],
+    "2": ["us-cup-menu.ss", "Select Cup on Cup 1: press A. The fly-over with the logo; from its last frame the HUD never on the game screen, the second screen black till the scenery is taken, then the HUD fades in; the countdown and GO on the game screen (NTR-2, NTR-3, NTR-4)."],
+    "3": ["us-race.ss", "Lap 2 holding an item: the item top left, your place top right and the Speedburst meter bottom right on the game screen; the lap, times, three leaders' portraits and the 2x map on the second (NTR-2, NTR-3, NTR-4). Press START: the pause menu on top, the last HUD below; Try Again: its question on top, then the white fade and the fly-over with the logo (NTR-5)."],
+    "4": ["us-paused.ss", "A state saved on the pause menu: the HUD on the second screen at once, fading in over the scenery, nothing of it on the game screen (NTR-10)."],
+    "5": ["us-final-lap.ss", "FINAL LAP! and the lap time in the middle of the game screen (NTR-3, NTR-4)."],
+    "6": ["us-last-stretch.ss", "The finish: RACE RESULTS on the second screen over the scenery, filling in as racers cross; PRESS START! on the game screen; then CUP RANKINGS and the next course's fly-over (NTR-6)."],
+    "7": ["us-time-trial.ss", "Time Trial: the HUD without portraits or place (NTR-4)."],
+    "8": ["us-title.ss", "The title: leave it about a minute, until the game plays a race by itself: its HUD stays on the game screen, the logo on the second (NTR-9)."],
+    "9": ["us-flyover-end.ss", "The fly-over's end: hold rewind back into the fly-over, then let go: the HUD goes with it, and the scenery is taken again as the race starts and fades in (NTR-11)."]
+   },
+   "Nicktoons Racing (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-main-menu.ss", "Europe's main menu: the logo (NTR-1, NTR-7)."],
+    "2": ["eu-race.ss", "Europe racing, as the USA's slot 3; press START: the pause menu on top (NTR-3, NTR-4, NTR-5, NTR-7)."],
+    "3": ["eu-paused.ss", "Europe: a state saved on the pause menu: the HUD below at once, as it was (NTR-10)."],
+    "4": ["eu-last-stretch.ss", "Europe's finish in 4th: RACE RESULTS below, PRESS START! on top, then FAILED TO QUALIFY; the retry's fly-over and countdown (NTR-6, NTR-7)."],
+    "5": ["fr-last-stretch.ss", "In French: RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen (NTR-6, NTR-7)."]
+   }
   }
  }
 }

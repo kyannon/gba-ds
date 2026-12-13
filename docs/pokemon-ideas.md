@@ -4,7 +4,7 @@ Investigated with the USA/Europe base ROMs, all rev 0: FireRed (BPRE, CRC32 dd88
 
 ## The position: what GBA DS can be that a companion app isn't
 
-PokeDaisy-style companions read the game's memory and draw their own screens, so they win on breadth (type charts, encounter lists, guides) and lose on upkeep: every game and every romhack needs its own tables of addresses, species, moves and maps (the archived `archive/pokedaisy-poc` shows the size: ~10,000 lines of core, and "ROM hacks aren't supported"). That's the road the Philosophy closes (principles 3 and 4). GBA DS's version of the same idea is narrower and sturdier:
+PokeDaisy-style companions read the game's memory and draw their own screens, so they win on breadth (type charts, encounter lists, guides) and lose on upkeep: every game and every romhack needs its own tables of addresses, species, moves and maps (the PokeDaisy proof of concept tried here showed the size: ~10,000 lines of core, and "ROM hacks aren't supported"). That's the road the Philosophy closes (principles 3 and 4). GBA DS's version of the same idea is narrower and sturdier:
 
 - the second screen is **the game's own screens**, opened on the hidden copy: pixels the game drew, in the game's own look, in any hack that kept them;
 - **no per-hack data**: what it needs to know is learned from the screen (a menu panel, which screen is up) or found in RAM by what a Pokémon *is*, not where a ROM keeps it;

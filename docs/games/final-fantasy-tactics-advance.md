@@ -11,11 +11,11 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list final-fantasy-tactics-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-6).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 ## Rules
 
-The first version (v1.2-v1.3.1: the game's dialogue, menus and banners moved to the second screen over a grey still of the battle, with a ROM patch tagging the game's UI sprites; FT-1 to FT-6) is kept on the branch `archive/ffta-hud`.
+The first version (v1.2-v1.3.1: the game's dialogue, menus and banners moved to the second screen over a grey still of the battle, with a ROM patch tagging the game's UI sprites; FT-1 to FT-6) is in git history (up to v1.3.1).
 
 **FT-1 to FT-6.** *Retired in v1.3.2* with that version (battle overlays moved, the still behind them, the game screen keeping the battle, the Status kept whole, the world map's overlays, the logo elsewhere).
 

@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yu-gi-oh-the-eternal-duelist-soul`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The game is played through its cards, and on a GBA most of what a card does is a press or two away: the duel field shows only a coloured card back for each card in the hand and a one-line bar (name, level, ATK and DEF) for the card under the cursor; the card's picture, type and text are on its **Card View**, a full screen the game opens from the card's commands. A two-screen GBA would have kept Card View up beside the field, as the DS Yu-Gi-Oh! games later did on their top screen, so that's the second screen here.
 

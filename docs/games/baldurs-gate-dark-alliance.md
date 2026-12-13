@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list baldurs-gate-dark-alliance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 The game has no map. The second screen shows one, made from the game's own screens by a copy of the game (BGD-10). Until Nov 13, 2026 it showed the hero's sheet from START's menu instead (BGD-1 to BGD-4, BGD-8, retired).
 

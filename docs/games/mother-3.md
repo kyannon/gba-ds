@@ -12,7 +12,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mother-3`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-9).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 MOTHER 3 came out only in Japan. Most players play it in English with the fan translation (Chewy, Jeffman, Tomato and others; a UPS patch for the Japanese ROM), often with MusicTheorist's HQ audio mix: the rules hold for those as for the Japanese game (M3-8, M3-9).
 

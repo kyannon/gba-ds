@@ -46,7 +46,7 @@ Paths are relative to the Ports folder. Upgrading GBA DS replaces the image file
 
 GBA DS can also be one of the emulators for the **Game Boy Advance** system, so you can start a game from EmulationStation's own GBA list instead of opening GBA DS first.
 
-1. Open GBA DS's game list and go to **Settings** (tap it, top right, or press **SELECT**).
+1. Open GBA DS's game list and go to **Settings** (tap it, top right, or press **SELECT**) > **System**.
 2. Switch **GBA DS in EmulationStation** on.
 3. Restart EmulationStation (Start → Quit → Restart EmulationStation).
 4. Pick GBA DS:
@@ -63,7 +63,7 @@ GBA DS rewrites the copied emulator list each time it starts, so it keeps up wit
 
 ## Upgrading
 
-The easiest way: in the game list, **Settings** > **Updates** > **Check now**, then **Update now** (GBA DS also offers new versions by itself once a day; see [[Playing#updates]]). That keeps your `gba-ds.cfg` too.
+The easiest way: in the game list, **Settings** > **System** > **Updates** > **Check now**, then **Update now** (GBA DS also offers new versions by itself once a day; see [[Playing#updates]]). That keeps your `gba-ds.cfg` too.
 
 By hand: unzip the new release over the old one, into `/storage/roms/ports/`.
 
@@ -85,7 +85,7 @@ The next time GBA DS starts, it moves its files there (the program, `gba-ds.cfg`
 
 ## Uninstalling
 
-1. If you switched **GBA DS in EmulationStation** on, switch it off first (game list → Settings).
+1. If you switched **GBA DS in EmulationStation** on, switch it off first (game list → Settings → System).
 2. Delete `gba-ds/`, `GBA DS.sh` and `images/GBA DS.png` from `/storage/roms/ports/`. If you moved GBA DS's files with `data-folder.cfg`, delete that folder too.
 
 Battery saves (`.sav`, next to your ROMs) stay; other emulators can use them.

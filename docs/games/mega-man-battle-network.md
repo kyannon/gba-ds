@@ -10,7 +10,7 @@
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mega-man-battle-network`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-Every game also follows the [general rules](README.md#general-rules) (GEN-1 to GEN-7).
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
 How it fits the [philosophy](../../wiki/Philosophy.md): MegaMan's level, HP, armor and buster are shown outside a battle only on the PET's MegaMan screen, a few button presses away (principle 2: information the player would otherwise find in a menu); it's the game's own screen, with the PET menu's money counter, opened on the hidden copy (principles 3 and 4). Battles are left as the game plays them, on the game screen. Two exceptions (see Exceptions): the money counter and the MegaMan screen's panel put together in one frame made from the counter's own orange edge, as Final Fantasy Tactics Advance's turn order and Laws are; and on the net, a map of the area, which the game doesn't have.
 

@@ -2,7 +2,8 @@
 
 Status: released in v1.1 (milestones 1-3). Starting games from frontends
 and the pause menu on returning to the app are experimental (untested on a
-device). The APK ships with the ROCKNIX zip (CLAUDE.md, Release).
+device). The APK is a release file of its own beside the Linux zip,
+built and signed by the Android workflow (CLAUDE.md, Release).
 See "Progress" at the end.
 
 ## Goal

@@ -139,7 +139,7 @@ GBA DS knows a game by its code, which romhacks and patches of a supported game 
 - **Tested romhacks and patches** (colour restorations, voice removals...) are in the table's last column, on the row of the game they're made from, with what's different in the game's section. GBA DS knows them by their checksum, and they're tested like the games. They aren't counted as games of their own.
 - **Any other patched or modified ROM** runs with the game's second screen, untested. The game list says so under the game's logo ("Romhack: ..." for one GBA DS knows, "Modified ROM" for any other), once it has read the ROM the first time you select it, and bug reports say the same, so if the second screen goes wrong in a mod, send one. To ask for a romhack to be supported, open an issue with a link to it.
 - **Patches GBA DS knows:** besides the tested ones, GBA DS knows a list of colour, voice and translation patches for other games too (some not supported yet), so the Patches menu can name them and say when one is made for another version of the game (a `.ips` file can't say which version it's for, so this is the only warning you'll get).
-- **Patch files:** put the patch (`.ips`, `.ups`, `.bps` or `.xdelta`) in the game's folder in GBA DS's `patches` folder (GBA DS makes it, named after the game: `patches/Mario & Luigi - Superstar Saga (USA)`) and switch it on in the pause menu's Extras → Patches, which says whether it's a tested romhack (see [Patches](Playing#patches)). A ROM you've already patched works too.
+- **Patch files:** put the patch (`.ips`, `.ups`, `.bps` or `.xdelta`) in the game's folder in GBA DS's `patches` folder (GBA DS makes it, named after the game: `patches/Mario & Luigi - Superstar Saga (USA)`) and switch it on in the pause menu's Patches (Game tab), which says whether it's a tested romhack (see [Patches](Playing#patches)). A ROM you've already patched works too.
 - Save states made on the unchanged game shouldn't be loaded into a mod of it, or the other way round.
 - A romhack GBA DS doesn't know shares its game's logo, made from whichever of them is started first; a tested one has its own.
 
@@ -415,7 +415,7 @@ The same second screen as F-Zero: GP Legend's: the HUD is moved off the game scr
 - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 - Past the finish line and through GIVE UP's YOU LOST the HUD stays; the logo comes back with the RESULTS and stays through the standings, and in the menus, on the course card and in the course fly-in.
 - With one screen (`layout = single`), the HUD stays where the game draws it.
-- It works the same on the **English Patch 1.1** (switched on in Extras > Patches, or as a patched ROM), with that translation's own title as the logo.
+- It works the same on the **English Patch 1.1** (switched on in the pause menu's Patches, or as a patched ROM), with that translation's own title as the logo.
 - Grand Prix at Novice has been tried (Mute City to the finish, Sand Ocean and Big Blue). Time Attack, Survival (which open late in the story) and Course Edit's test run have been tried by the player who contributed the game support, and work well; any HUD piece of their own would stay on the game screen.
 
 ## F-Zero: GP Legend
@@ -498,7 +498,7 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 
 - It works as in **Fire Emblem**: with the cursor on a unit, yours or an enemy's, the second screen is that unit's **status screen**, turning through its three pages every 5 seconds; otherwise (no unit there, a unit selected, fights, the other armies' turns, story scenes, the preparations, the title and menus) the game's logo.
 - Nothing leaves the game screen.
-- The translation works as a ROM already patched, or with its `.ups` patch on the Japanese ROM (beside the ROM, or switched on in Extras → Patches); its status screens are in English.
+- The translation works as a ROM already patched, or with its `.ups` patch on the Japanese ROM (beside the ROM, or switched on in the pause menu's Patches); its status screens are in English.
 - The logo is made once, from whichever of the Japanese game and the translation you start first, so both then show that one's title.
 - Not tried yet: the early chapters, fog of war and the trial maps.
 
@@ -645,7 +645,7 @@ The USA, European and Japanese releases, tried in Traverse Town.
 
 ## Kirby & The Amazing Mirror
 
-- **In an area** the second screen shows the pause screen's Area map of that area: the rooms Kirby has been through (every room once the area's map has been found), the paths between them, the four Kirbys' marker and the area's name. It's taken again as Kirby goes into another room and about once a second. The map's prompts (SELECT SWITCH, R ZOOM, B QUIT, the L and R tabs and the scroll arrows) are left out, so the art shows there instead; `map_crop = 0` shows the whole pause screen.
+- **In an area** the second screen shows the pause screen's Area map of that area: the rooms Kirby has been through (every room once the area's map has been found), the paths between them, the four Kirbys' marker and the area's name. It's taken again as Kirby goes into another room and about once a second. The map's prompts (SELECT SWITCH, R ZOOM, B QUIT, the L and R tabs and the scroll arrows) are left out, so the art shows there instead.
 - The game screen keeps its HUD where the game draws it.
 - **The game's own pause screen** is left as the game draws it, with its Help, Area map and World map pages. While it's open the second screen shows the logo, at half strength, so the same page is never on both screens; when it closes the map is back at once. The second screen doesn't fade with the game's pause screen.
 - Before the first map (the title, the file select and the tutorial at the start, where the pause screen has no map yet) the second screen shows the logo, at half strength. Where the pause screen has no Area map later on (the Dimension Mirror and the rooms outside the areas' maps), the last map stays.
@@ -1021,7 +1021,7 @@ Every release in every language (English, Japanese, German, French, Italian and 
 - **The logo.** On the title, in a new game before your first Pokémon and in the intro, the second screen shows the game's title logo (taken from your own ROM file's title screen, so a romhack has its own).
 - Your game screen is never touched: the START menu, the Bag, scenes and fights stay where the game draws them.
 - **Each game has its own map.** Starting another Pokémon game, or loading its save state, never shows the map of the game you played before.
-- **Romhacks** built on these games show the Party and the map the same way, as ROMs of their own or as patches (Extras > Patches). Super MarioMon and Emerald Rogue EX are rebuilt from Emerald's source: the Party and, in Rogue EX, its map; Super MarioMon shows only the Party.
+- **Romhacks** built on these games show the Party and the map the same way, as ROMs of their own or as patches (the pause menu's Patches). Super MarioMon and Emerald Rogue EX are rebuilt from Emerald's source: the Party and, in Rogue EX, its map; Super MarioMon shows only the Party.
 - **The first start of a ROM file** may show an "Initializing game..." screen for a second while its checksum is read and its logo made. A game with RetroAchievements shows "Loading achievements..." for a few seconds first.
 - Known issues: **Saiph and Super MarioMon show only the Party, no map.** Gaia's Party screen has black bars of its own (seen on a PC, not re-checked on the device). The map's marker can lag a few seconds. A battle's own party screen isn't shown (the Party stays as it was before the battle).
 - **Saves:** a Ruby save works on Sapphire and the other way round, and so do FireRed and LeafGreen; an Emerald save doesn't work on Ruby or Sapphire. Japanese FireRed and LeafGreen need a Japanese-format save to load one made elsewhere. Romhacks take the saves of the game they are built on (Fuligin: FireRed or LeafGreen saves; Flora Sky: Emerald saves).
@@ -1073,7 +1073,7 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 
 ## Shantae Advance: Risky Revolution
 
-Limited Run Games' 2024 cartridge (the game's only release). Its header has no game code, so GBA DS knows the ROM by its checksum: a copy changed in the file itself plays as an unsupported game, while a patch switched on in Extras > Patches keeps the game supported. Added by cmyksoda (pull request #103).
+Limited Run Games' 2024 cartridge (the game's only release). Its header has no game code, so GBA DS knows the ROM by its checksum: a copy changed in the file itself plays as an unsupported game, while a patch switched on in the pause menu's Patches keeps the game supported. Added by cmyksoda (pull request #103).
 
 - **In play,** the second screen shows the HUD in the same corners as on the game screen, on black, with the game's logo in the middle: the held item's circle with the magic bar below it and the hearts at the top left, the gems with the dance indicator at the top right. The game screen has none of it.
 - **Talks:** for a signpost or a character, the HUD slides off the top of the second screen as the game slides it away, and back down after; while it's gone, the second screen shows the logo.
@@ -1089,7 +1089,7 @@ The Japanese release and Gymzatan's English translation (v1.3b, with or without 
 
 ## Shin Megami Tensei II
 
-The Japanese release and the English translation (a port of the Super Famicom game's), as a patched ROM or with its `.xdelta` beside the ROM or switched on in Extras > Patches; the game list says "Romhack: English (port of the Super Famicom translation)" for it. As in Shin Megami Tensei, the second screen shows the game's automap, which you open with L, with the compass, the floor's name and your map markers, kept up to date as you walk and turn. The party panels are left off, so nothing is on both screens. Where a floor is taller than the game's window (Valhalla's streets), the second screen shows four scroll steps above and below it, over the game's own grid; the scroll arrows the game draws beside its window are left out. Fights, menus, conversations and the rooms between dungeons (the training room, the Virtual Battler's room) keep the last map; the title and a new game's training room show the logo. Tried in the training room, the Virtual trainer, Valhalla's first street, the Virtual Battler's first level and Virtual Space. Known issues: a step that starts a conversation (the Virtual trainer's exit, the Virtual Battler's door) keeps the map from before that step; with the translation, the Virtual Battler's levels keep their Japanese names (the patch leaves them); stairs, the overworld, shops, the name entry and later dungeons haven't been tried yet.
+The Japanese release and the English translation (a port of the Super Famicom game's), as a patched ROM or with its `.xdelta` beside the ROM or switched on in the pause menu's Patches; the game list says "Romhack: English (port of the Super Famicom translation)" for it. As in Shin Megami Tensei, the second screen shows the game's automap, which you open with L, with the compass, the floor's name and your map markers, kept up to date as you walk and turn. The party panels are left off, so nothing is on both screens. Where a floor is taller than the game's window (Valhalla's streets), the second screen shows four scroll steps above and below it, over the game's own grid; the scroll arrows the game draws beside its window are left out. Fights, menus, conversations and the rooms between dungeons (the training room, the Virtual Battler's room) keep the last map; the title and a new game's training room show the logo. Tried in the training room, the Virtual trainer, Valhalla's first street, the Virtual Battler's first level and Virtual Space. Known issues: a step that starts a conversation (the Virtual trainer's exit, the Virtual Battler's door) keeps the map from before that step; with the translation, the Virtual Battler's levels keep their Japanese names (the patch leaves them); stairs, the overworld, shops, the name entry and later dungeons haven't been tried yet.
 
 ## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
 

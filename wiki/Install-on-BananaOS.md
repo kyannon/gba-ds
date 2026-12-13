@@ -31,13 +31,13 @@ To keep GBA DS's own files (states, cheats, overlays, logos, patches, bug report
 
 ## Upgrading
 
-In GBA DS's game list, **Settings** > **Updates** > **Check now**, then **Update now** (see [Playing](Playing#updates)). Or unzip the new release over the old one in `roms/ports`.
+In GBA DS's game list, **Settings** > **System** > **Updates** > **Check now**, then **Update now** (see [Playing](Playing#updates)). Or unzip the new release over the old one in `roms/ports`.
 
 ## Starting games from Banana's Game Boy Advance list
 
 GBA DS can take over the second-screen games in Banana's own **Game Boy Advance** list, so you don't have to open GBA DS first:
 
-1. Start GBA DS from Ports, open **Settings** in its game list (tap it, top right, or press SELECT) and switch **GBA DS in BananaOS's GBA list** on.
+1. Start GBA DS from Ports, open **Settings** > **System** in its game list (tap Settings, top right, or press SELECT) and switch **GBA DS in BananaOS's GBA list** on.
 2. Restart BananaOS (Settings → System), since Banana reads its systems list when it starts.
 
 Then a game picked in Banana's Game Boy Advance list starts in GBA DS when GBA DS has second-screen support for it (see [[Supported games]]), and closing it goes back to Banana's menu. Every other game plays in RetroArch (gpSP) as before, but on its own: without Banana's own second screen beside it (its game panel, touch tiles and the Pokémon and game companions). Banana decides how to share the two screens from the list's start line before the game starts, and with this on that line is GBA DS's, which needs both screens. If you use Banana's second screen with GBA games GBA DS doesn't support, leave this off and start GBA DS from Apps or Ports instead. (A way for Banana to pick the line game by game, which would end this, has been asked of its developers.)
