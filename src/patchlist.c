@@ -115,11 +115,11 @@ static bool patch_overlap(const PatchInfo* a, const PatchInfo* b) {
 static void patch_result_text(const uint8_t* out, size_t outN, char* note, size_t size) {
 	const char* name = NULL;
 	switch (profile_dump(plCode, doCrc32(out, outN), &name)) {
-	case DUMP_MOD_TESTED: snprintf(note, size, tr("Tested romhack: %s"), name); break;
-	case DUMP_MOD: snprintf(note, size, tr("Known romhack: %s, untested"), name); break;
+	case DUMP_MOD_TESTED: snprintf(note, size, tr("Tested romhack (%s)"), name); break;
+	case DUMP_MOD: snprintf(note, size, tr("Known romhack (%s), untested"), name); break;
 	case DUMP_TESTED:
-	case DUMP_OFFICIAL: snprintf(note, size, tr("Turns this ROM into another official release: %s"), name ? name : ""); break;
-	default: snprintf(note, size, tr("Untested: the second screen may not work with it")); break;
+	case DUMP_OFFICIAL: snprintf(note, size, tr("Turns this ROM into another official release (%s)"), name ? name : ""); break;
+	default: snprintf(note, size, tr("Untested, so the second screen may not work with it")); break;
 	}
 }
 
@@ -127,8 +127,8 @@ static void patch_result_text(const uint8_t* out, size_t outN, char* note, size_
 static void patch_known_text(const KnownPatch* k, const uint8_t* out, size_t outN, char* note, size_t size) {
 	const char* name = NULL;
 	DumpKind d = out ? profile_dump(plCode, doCrc32(out, outN), &name) : DUMP_MODIFIED;
-	if (d == DUMP_MOD_TESTED) snprintf(note, size, tr("Known %s patch, tested: %s"), k->kind, k->name);
-	else snprintf(note, size, tr("Known %s patch, untested: %s. The second screen may not work with it"), k->kind, k->name);
+	if (d == DUMP_MOD_TESTED) snprintf(note, size, tr("Known %s patch, tested (%s)"), k->kind, k->name);
+	else snprintf(note, size, tr("Known %s patch, untested (%s). The second screen may not work with it"), k->kind, k->name);
 }
 
 /* what a patch does to this ROM, on its own */
@@ -154,18 +154,18 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 	pi->usable = r == PATCH_APPLIED;
 	if (pi->known && r == PATCH_APPLIED) patch_known_text(pi->known, out, outN, pi->okNote, sizeof(pi->okNote));
 	if (r == PATCH_WRONG_ROM && pi->known) {
-		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch: %s, made for %s: it can't be switched on for this ROM"), pi->known->kind,
+		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch (%s), made for %s, so it can't be switched on for this ROM"), pi->known->kind,
 		         pi->known->name, pi->known->baseName);
 	} else if (r == PATCH_WRONG_ROM) {
-		snprintf(pi->note, sizeof(pi->note), tr("Made for another version of the game: it can't be switched on for this ROM"));
+		snprintf(pi->note, sizeof(pi->note), tr("Made for another version of the game, so it can't be switched on for this ROM"));
 	} else if (r != PATCH_APPLIED && compressed) {
 		snprintf(pi->note, sizeof(pi->note),
-		         tr("An xdelta made with compression, which GBA DS can't read: patch the ROM with it beforehand, or make it again without (xdelta3 -S none)"));
+		         tr("This xdelta is compressed, which GBA DS can't read. Patch the ROM with it first, or make it again without compression (xdelta3 -S none)"));
 	} else if (r != PATCH_APPLIED) {
-		snprintf(pi->note, sizeof(pi->note), tr("Can't be read: not a patch, or damaged"));
+		snprintf(pi->note, sizeof(pi->note), tr("Can't be read. It's not a patch, or it's damaged"));
 	} else if (pi->known && !pi->baseOk) {
 		/* an IPS can't say which ROM it's for: the list knows */
-		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch: %s, made for %s. This ROM is another version: it may break the game"),
+		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch (%s), made for %s. This ROM is another version, so it may break the game"),
 		         pi->known->kind, pi->known->name, pi->known->baseName);
 	} else if (pi->known) {
 		snprintf(pi->note, sizeof(pi->note), "%s", pi->okNote);
@@ -175,7 +175,7 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 	if (r == PATCH_APPLIED) patch_ranges(rom, romN, out, outN, pi);
 	memset(&pi->wide, 0, sizeof(pi->wide));
 	if (r == PATCH_APPLIED && emu_wide_parse(out, outN, &pi->wide) && !pi->known) {
-		snprintf(pi->note, sizeof(pi->note), tr("GBA DS widescreen patch: the game at %d:%d (%d x %d). One widescreen patch is on at a time"),
+		snprintf(pi->note, sizeof(pi->note), tr("GBA DS widescreen patch, the game at %d:%d (%d x %d). Only one widescreen patch can be on at a time"),
 		         pi->wide.num, pi->wide.den, pi->wide.w, pi->wide.h);
 	}
 	free(out);
@@ -231,11 +231,11 @@ void patchlist_rebuild(void) {
 	nPatchRows = 0;
 	if (!patch_choice_same(&patchChoice, &patchStarted))
 		patch_row_add(PR_RESTART, NULL, "Patches changed since the game started",
-		              "The patches aren't as the game started: restart it to play with them (or they're used from the next start)", true);
+		              "The patches have changed since the game started. Restart to play with them, or they're used from the next start", true);
 	patch_row_add(PR_SAVE, NULL, "Separate battery save",
-	              "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", true);
+	              "With a patch on, the game keeps a separate battery save (\"<game> + <patch>\"). Off, it shares the original's", true);
 	patch_row_add(PR_STATES, NULL, "Separate save states",
-	              "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", true);
+	              "With a patch on, the game keeps separate save states. Off, it shares the original's (a state can come out garbled in the other)", true);
 	char folder[300];
 	const char* slash = strrchr(patchDir, '/');
 	snprintf(folder, sizeof(folder), tr("In patches/%s"), slash ? slash + 1 : patchDir);
@@ -247,7 +247,7 @@ void patchlist_rebuild(void) {
 		PatchInfo* pi = &patchInfo[0];
 		char label[300], full[600];
 		snprintf(label, sizeof(label), tr("%s (beside the ROM)"), pi->file);
-		snprintf(full, sizeof(full), tr("Always on, applied first (RetroArch's way: a patch named as the ROM). %s"), pi->note);
+		snprintf(full, sizeof(full), tr("Always on and applied first, RetroArch's way (a patch with the ROM's name). %s"), pi->note);
 		patch_row_add(PR_BESIDE, pi->file, label, full, false);
 	}
 	/* the ones on, in order */
@@ -258,7 +258,7 @@ void patchlist_rebuild(void) {
 		if (nApply > 1) snprintf(label, sizeof(label), "%d. %s", i + 1, t);
 		else snprintf(label, sizeof(label), "%s", t);
 		PatchRow* r = patch_row_add(PR_PATCH, patchChoice.on[i], label,
-		                            pi ? pi->note : "Not in the folder any more: it's left out", pi && pi->usable);
+		                            pi ? pi->note : "No longer in the folder, so it's left out", pi && pi->usable);
 		if (r) r->order = i;
 	}
 	/* the rest, by name */
@@ -280,10 +280,10 @@ void patchlist_rebuild(void) {
 			if (nWideOffer == 1 && !strcmp(wideOffer[0].file, e->file)) continue;
 			wideOffer[nWideOffer++] = *e;
 			char label[300], note[600];
-			snprintf(label, sizeof(label), tr("Widescreen %d:%d: download"), e->num, e->den);
+			snprintf(label, sizeof(label), tr("Download widescreen %d:%d"), e->num, e->den);
 			snprintf(note, sizeof(note),
-			         k == 0 ? tr("GBA DS's widescreen patch for this game, at the shape of the game's screen (%d:%d). A: download it, switch it on and restart")
-			                : tr("GBA DS's widescreen patch for this game, at the shape of the other screen (%d:%d). A: download it, switch it on and restart"),
+			         k == 0 ? tr("GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, switch it on and restart")
+			                : tr("GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, switch it on and restart."),
 			         e->num, e->den);
 			patch_row_add(PR_DOWNLOAD, e->file, label, note, true);
 		}
@@ -340,7 +340,7 @@ void patchlist_rebuild(void) {
 					if (appliedName[a]) patch_title_type(appliedName[a], other, sizeof(other));
 					else snprintf(other, sizeof(other), tr("the patch beside the ROM"));
 					snprintf(row->note, sizeof(row->note),
-					         tr("Changes some of the same bytes as %s, and goes over it there: they may not work together"), other);
+					         tr("Changes some of the same bytes as %s and overwrites it there, so they may not work together"), other);
 					break;
 				}
 				appliedInfo[nApplied] = pi;
@@ -350,7 +350,7 @@ void patchlist_rebuild(void) {
 				if (row && pi && pi->usable) {
 					row->chain = 2;
 					snprintf(row->note, sizeof(row->note),
-					         tr("Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch "
+					         tr("Left out here. It's made for the unchanged ROM, so it has to be first (only one such patch "
 					         "can be on). Move it up with X"));
 				} else if (row) {
 					row->chain = 2;
@@ -360,7 +360,7 @@ void patchlist_rebuild(void) {
 		char res[300] = "";
 		if (rom) patch_result_text(rom, romN, res, sizeof(res));
 		free(rom);
-		snprintf(patchRows[summaryAt].label, sizeof(patchRows[0].label), tr("Together: %s"), res);
+		snprintf(patchRows[summaryAt].label, sizeof(patchRows[0].label), tr("Together with %s"), res);
 		snprintf(patchRows[summaryAt].note, sizeof(patchRows[0].note), "%s", res);
 	}
 	/* the selection where it was */

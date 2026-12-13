@@ -864,7 +864,7 @@ Issue #65 (second screen on a USB-C display): its line is in CHANGELOG.md's v1.6
   mode in memory.
 
 - **Performance setting on Android.** Settings > Speed and sound > Performance:
-  **Let the System Decide** (the default) or **Set to Max**, the same setting
+  **Let the system decide** (the default) or **Max**, the same setting
   as on ROCKNIX. Android doesn't let an app set the processor's speed, so Max
   asks for it: it keeps the processor at a high clock while GBA DS runs, for
   a smoother game and steadier sound, at the cost of a warmer device and a

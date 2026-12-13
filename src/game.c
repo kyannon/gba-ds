@@ -625,9 +625,9 @@ static double traceGameT0; /* trace_ms() when game_run_inner began (the load's m
 enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_SHAPES, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_PLACE, M_HARDCORE };
 static const char* menuLabels[] = {
 	/* title case: drawn in Futura from the built-in images (tools/make_brand.py) */
-	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap Screens"), [M_SAVE] = N_("Save State"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart Game"),
-	[M_LOAD] = N_("Load State"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_HARDCORE] = "", [M_SHOT] = N_("Take Screenshot"), [M_LIBRARY] = N_("Close Game"), [M_EXIT] = N_("Close GBA DS"),
-	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a Bug Report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_PLACE] = "",
+	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap screens"), [M_SAVE] = N_("Save state"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart game"),
+	[M_LOAD] = N_("Load state"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_HARDCORE] = "", [M_SHOT] = N_("Take screenshot"), [M_LIBRARY] = N_("Close game"), [M_EXIT] = N_("Close GBA DS"),
+	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a bug report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_PLACE] = "",
 };
 static int menuItems[MENU_MAX_ITEMS], nMenuItems;
 /* Some buttons are half as wide, two to a row (Save State | Load State):
@@ -754,14 +754,14 @@ static SDL_Rect ach_area(int scr);
 /* Every label a pause-menu button can show, for sizing the text so the
  * widest fits (menu_geom). */
 static const char* const allLabels[] = {
-	N_("Resume"), N_("Restart Game"), N_("Are You Sure?"), N_("Save State"), N_("Load State"), "Cheats", "Patches", "Achievements",
-	N_("Take Screenshot"), N_("Close Game"), N_("Close GBA DS"), N_("Submit a Bug Report"),
+	N_("Resume"), N_("Restart game"), N_("Are you sure?"), N_("Save state"), N_("Load state"), "Cheats", "Patches", "Achievements",
+	N_("Take screenshot"), N_("Close game"), N_("Close GBA DS"), N_("Submit a bug report"),
 	"\u2039   Slot 0: Sep 30, 12:59 PM   \u203A", /* (the slot row, with its arrows) */
 };
 /* the labels of the half-width buttons, which fit in half the width */
 static const char* const halfLabels[] = {
-	N_("Save State"), N_("Load State"), "Save State 0", "Load State 0", N_("Resume"), N_("Restart Game"), N_("Are You Sure?"),
-	"Cheats", "Patches", N_("Take Screenshot"), N_("Submit a Bug Report"),
+	N_("Save state"), N_("Load state"), "Save State 0", "Load State 0", N_("Resume"), N_("Restart game"), N_("Are you sure?"),
+	"Cheats", "Patches", N_("Take screenshot"), N_("Submit a bug report"),
 };
 
 /* The pause menu's layout: buttons across the whole screen (a small margin
@@ -808,7 +808,7 @@ static MenuGeom menu_geom(int scr) {
 		widest = SDL_max(widest, ui_label_width(scr, ref, halfLabels[i]));
 	for (int k = 0; k < 2; ++k) { /* (the slot buttons: "Save State 0", "Load State 0" in the language's words) */
 		char b[96];
-		snprintf(b, sizeof(b), k ? tr("Load State %d") : tr("Save State %d"), 0);
+		snprintf(b, sizeof(b), k ? tr("Load state %d") : tr("Save state %d"), 0);
 		widest = SDL_max(widest, ui_label_width(scr, ref, b));
 	}
 	g.cap = SDL_min(g.cap, ((g.w - g.gap) / 2 - g.pad * 2) * ref / widest);
@@ -862,7 +862,7 @@ static const char* slot_label(void) {
 	static char buf[80];
 	struct stat st;
 	if (stat(gp.slot[stateSlot], &st) != 0) {
-		snprintf(buf, sizeof(buf), tr("Slot %d: Empty"), stateSlot);
+		snprintf(buf, sizeof(buf), tr("Slot %d is empty"), stateSlot);
 		return buf;
 	}
 	const char* by = "";
@@ -870,7 +870,7 @@ static const char* slot_label(void) {
 		bool fromGbads;
 		StateFileKind k = slot_kind(&st, &fromGbads);
 		if (k == STATE_FILE_OTHER_CORE || k == STATE_FILE_UNREADABLE) {
-			snprintf(buf, sizeof(buf), tr("Slot %d: %s"), stateSlot, k == STATE_FILE_OTHER_CORE ? tr("Another emulator's"): tr("Can't be read"));
+			snprintf(buf, sizeof(buf), tr("Slot %d, %s"), stateSlot, k == STATE_FILE_OTHER_CORE ? tr("Another emulator's"): tr("Can't be read"));
 			return buf;
 		}
 		if (!fromGbads) by = N_(", RetroArch");
@@ -880,8 +880,8 @@ static const char* slot_label(void) {
 	localtime_r(&st.st_mtime, &t);
 	localtime_r(&n, &now);
 	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"), N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec")};
-	if (t.tm_year != now.tm_year) snprintf(buf, sizeof(buf), tr("Slot %d: %s %d, %d%s"), stateSlot, mon[t.tm_mon], t.tm_mday, t.tm_year + 1900, by);
-	else snprintf(buf, sizeof(buf), tr("Slot %d: %s %d, %d:%02d %s%s"), stateSlot, mon[t.tm_mon], t.tm_mday, (t.tm_hour + 11) % 12 + 1, t.tm_min, t.tm_hour < 12 ? tr("AM"): tr("PM"), by);
+	if (t.tm_year != now.tm_year) snprintf(buf, sizeof(buf), tr("Slot %d, %s %d, %d%s"), stateSlot, mon[t.tm_mon], t.tm_mday, t.tm_year + 1900, by);
+	else snprintf(buf, sizeof(buf), tr("Slot %d, %s %d, %d:%02d %s%s"), stateSlot, mon[t.tm_mon], t.tm_mday, (t.tm_hour + 11) % 12 + 1, t.tm_min, t.tm_hour < 12 ? tr("AM"): tr("PM"), by);
 	return buf;
 }
 static void slot_step(int d) {
@@ -1038,7 +1038,7 @@ static void cheats_download(void) {
 		cheatSel = 0;
 		cheatScroll = 0;
 		if (err[0]) snprintf(cheatNote, sizeof(cheatNote), "%s", tr(err));
-		else snprintf(cheatNote, sizeof(cheatNote), tr("Done: %d cheats for this game"), cheats.n);
+		else snprintf(cheatNote, sizeof(cheatNote), tr("Done. %d cheats for this game"), cheats.n);
 	} else if (n == 0) {
 		snprintf(cheatNote, sizeof(cheatNote), "%s", tr("libretro has no cheats for this game"));
 	} else {
@@ -1142,7 +1142,7 @@ static void draw_cheats(int scr) {
 	if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
 		const char* note = cheatNote[0] ? cheatNote
 		                   : cheatDlHave ? tr("Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)")
-		                                 : tr("Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)");
+		                                 : tr("Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)");
 		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, note, C_GOLD);
 	} else if (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] >= 0 &&
 	    ui_font_width(TF_BODY, tcap, cheats.items[cheatRows[cheatSel]].desc) > nameW) {
@@ -1278,7 +1278,7 @@ static void patch_pick_up(void) {
 		return;
 	}
 	patchMoving = true;
-	snprintf(patchNote, sizeof(patchNote), tr("Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"));
+	snprintf(patchNote, sizeof(patchNote), tr("Moving it. Press Up or Down, or tap where it goes, then A (or tap it again). Patches lower in the list are applied later"));
 }
 
 /* Can the game carry on from this moment with the patches as chosen (GEN-9)?
@@ -1335,7 +1335,7 @@ static bool patch_choose(int row, bool later) {
 		if (patchArmed != row) {
 			patchArmed = row;
 			snprintf(patchNote, sizeof(patchNote), "%s",
-			         patch_live_ok() ? tr("Are you sure? A: use them now and carry on from here. B: call it off"): tr("Are you sure? Save your game first. A: restart now. B: call it off"));
+			         patch_live_ok() ? tr("Are you sure? Press A to use them now and carry on from here, or B to cancel"): tr("Are you sure? Save your game first. Press A to restart now, or B to cancel"));
 			return false;
 		}
 		patchArmed = -1;
@@ -1345,7 +1345,7 @@ static bool patch_choose(int row, bool later) {
 		if (later) return false;
 		if (patchArmed != row) {
 			patchArmed = row;
-			snprintf(patchNote, sizeof(patchNote), "%s", tr("Are you sure? Save your game first. A: download it, switch it on and restart. B: call it off"));
+			snprintf(patchNote, sizeof(patchNote), "%s", tr("Are you sure? Save your game first. Press A to download it, switch it on and restart, or B to cancel"));
 			return false;
 		}
 		patchArmed = -1;
@@ -1364,12 +1364,12 @@ static bool patch_choose(int row, bool later) {
 		open_patches(); /* (the new file read like the others) */
 		PatchInfo* pi = patch_info(file);
 		if (!pi || !pi->usable || !pi->wide.found) {
-			snprintf(patchNote, sizeof(patchNote), "%s", tr("Downloaded, but it doesn't fit this ROM: it's left off"));
+			snprintf(patchNote, sizeof(patchNote), "%s", tr("Downloaded, but it doesn't fit this ROM, so it's left off"));
 			return false;
 		}
 		patch_wide_alone(file);
 		if (patchChoice.nOn >= PATCH_ON_MAX) {
-			snprintf(patchNote, sizeof(patchNote), tr("Downloaded. Up to %d patches can be on at once: switch one off first"), PATCH_ON_MAX);
+			snprintf(patchNote, sizeof(patchNote), tr("Downloaded. Up to %d patches can be on at once, so switch one off first"), PATCH_ON_MAX);
 			patch_rebuild();
 			return false;
 		}
@@ -1403,11 +1403,11 @@ static bool patch_choose(int row, bool later) {
 		bool live = patch_live_ok();
 		patchChoice = keep;
 		if (live)
-			snprintf(patchNote, sizeof(patchNote), tr("Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"),
+			snprintf(patchNote, sizeof(patchNote), tr("Are you sure? Press A to switch it %s now and carry on from here, Y to make more changes first, or B to cancel"),
 			         on ? tr("off"): tr("on"));
 		else
 			snprintf(patchNote, sizeof(patchNote),
-			         tr("Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"),
+			         tr("Are you sure? Save your game first. Press A to restart %s it now, Y to make more changes first, or B to cancel"),
 			         on ? tr("without"): tr("with"));
 		return false;
 	}
@@ -1428,7 +1428,7 @@ static bool patch_choose(int row, bool later) {
 	if (later) {
 		patch_rebuild();
 		patch_keep_visible(ui_touch_screen());
-		snprintf(patchNote, sizeof(patchNote), "%s", patch_choice_same(&patchChoice, &patchStarted) ? tr("As the game started"): tr("Restart from the top row to play with it (or it's used from the next start)"));
+		snprintf(patchNote, sizeof(patchNote), "%s", patch_choice_same(&patchChoice, &patchStarted) ? tr("As the game started"): tr("Restart from the top row to play with it, or it's used from the next start"));
 		return false;
 	}
 	return patch_restart();
@@ -1671,7 +1671,7 @@ static const char* note_key_label(int r, int c) {
 	case '\x01': return noteShift ? "ABC" : "abc";
 	case '\x02': return N_("Del");
 	case '\x03': return N_("Space");
-	case '\x04': return noteLen ? N_("Done"): N_("Done (No Note)");
+	case '\x04': return noteLen ? N_("Done"): N_("Done (no note)");
 	}
 	if (!noteShift) return k;
 	if (r == 0) return noteShifted[c];
@@ -1737,7 +1737,7 @@ static void draw_note(int scr) {
 	ui_clip(scr, &clip);
 	if (!noteLen) {
 		ui_font_wrap(scr, TF_BODY, g.field.x + pad, g.field.y + pad / 2, g.field.w - pad * 2, tc,
-		             "Add a note (optional): what happened, and what you expected to happen.", C_DIS);
+		             "Add a note if you like. What happened, and what did you expect?", C_DIS);
 	} else {
 		char shown[sizeof(noteText) + 4];
 		snprintf(shown, sizeof(shown), "%s%s", noteText, (SDL_GetTicks() / 500) & 1 ? "|" : "");
@@ -2502,7 +2502,7 @@ static void draw_hint(void) {
 	if (hintShown <= 0) return;
 	int s = ui_touch_screen();
 	float px = ui_px(s);
-	static const char* text = N_("Swipe up for quick menu");
+	static const char* text = N_("Swipe up for the quick menu");
 	int cap = px * 7, tw = ui_font_width(TF_BOLD, cap, text);
 	int padX = px * 6, padY = px * 4, aw = px * 7, ah = px * 6, m = px * 6;
 	int w = tw + padX * 2, h = cap + padY * 2;
@@ -2732,8 +2732,8 @@ static bool dots_on(void) {
 }
 #define SHADER_ON (shader_now() != SH_OFF)
 static const char* const shaderLabels[SH_COUNT] = {
-	N_("Shader: Off"), N_("Shader: LCD Grid"), N_("Shader: Scanlines"), N_("Shader: Soft Cells"),
-	N_("Shader: Subpixels (Light)"), N_("Shader: Subpixels"), N_("Shader: Subpixels (Strong)"),
+	N_("Shader: Off"), N_("Shader: LCD grid"), N_("Shader: Scanlines"), N_("Shader: Soft cells"),
+	N_("Shader: Subpixels (light)"), N_("Shader: Subpixels"), N_("Shader: Subpixels (strong)"),
 };
 static const char* shader_label(int sh) {
 	return shaderLabels[sh >= 0 && sh < SH_COUNT ? sh : 0];
@@ -2933,10 +2933,10 @@ static uint32_t fb_keys_in(const bool* now, bool faces) {
 
 
 static const char* scale_label(const char* scale) {
-	return !strcmp(scale, "fit")       ? N_("Scale: Full Width"):
+	return !strcmp(scale, "fit")       ? N_("Scale: Full width"):
 	       !strcmp(scale, "zoom")      ? N_("Scale: Zoom"):
 	       !strcmp(scale, "stretch")   ? N_("Scale: Stretch"):
-	       !strcmp(scale, "edges")     ? N_("Scale: Edge stretch"): N_("Scale: Pixel Perfect");
+	       !strcmp(scale, "edges")     ? N_("Scale: Edge stretch"): N_("Scale: Pixel perfect");
 }
 
 /* ---------------------------------------------------------------- settings pages
@@ -2990,26 +2990,26 @@ static bool toggle_supported(void) {
 
 /* why a row can't be changed here, or NULL */
 static const char* row_disabled(const char* key) {
-	if (!strcmp(key, "pinball_live") && !tallSupported) return N_("Not available in this game: only the pinball games have a table to show on both screens");
-	if (!strcmp(key, "cpu_boost") && !cpuBoostSupported) return N_("Not available in this game: only games tested with a faster CPU have it");
+	if (!strcmp(key, "pinball_live") && !tallSupported) return N_("Not available in this game. Only the pinball games can use both screens as one");
+	if (!strcmp(key, "cpu_boost") && !cpuBoostSupported) return N_("Not available in this game. Only games tested with a faster CPU have it");
 	if ((!strcmp(key, "toggle") || !strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !toggle_supported())
-		return N_("Not available in this game: its second screen has nothing to turn");
-	if (!strcmp(key, "gb_dual") && emu_gb_kind(&emu) != 1) return N_("Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both");
-	if (!strcmp(key, "gb_border") && !emu_gb_sgb_header(&emu)) return N_("Not available in this game: it does not support the Super Game Boy");
-	if (!strcmp(key, "gb_border") && emu_gb_kind(&emu) == 1 && strcmp(cfg->gbDual, "mono")) return N_("Not available while this game plays in color: choose In monochrome under Dual-mode games");
-	if (!strcmp(key, "gb_palette") && emu_gb_border(&emu)) return N_("Not available with the Super Game Boy border: the colors are the Super Game Boy's");
-	if (!strcmp(key, "gb_palette") && emu_gb_kind(&emu) == 2) return N_("Not available in this game: it is made for the Game Boy Color, with colors of its own");
-	if (!strcmp(key, "gb_palette") && emu_gb_kind(&emu) == 1 && strcmp(cfg->gbDual, "mono")) return N_("Not available while this game plays in color: choose In monochrome under Dual-mode games");
+		return N_("Not available in this game, which has no pages on its second screen");
+	if (!strcmp(key, "gb_dual") && emu_gb_kind(&emu) != 1) return N_("Not available in this game, which is made for Game Boy or Game Boy Color, not both");
+	if (!strcmp(key, "gb_border") && !emu_gb_sgb_header(&emu)) return N_("Not available in this game, which doesn't support the Super Game Boy");
+	if (!strcmp(key, "gb_border") && emu_gb_kind(&emu) == 1 && strcmp(cfg->gbDual, "mono")) return N_("Not available while this game plays in color. Choose In black and white under Dual-mode games");
+	if (!strcmp(key, "gb_palette") && emu_gb_border(&emu)) return N_("Not available with the Super Game Boy border, which brings its own colors");
+	if (!strcmp(key, "gb_palette") && emu_gb_kind(&emu) == 2) return N_("Not available in this game, which is made for Game Boy Color with its own colors");
+	if (!strcmp(key, "gb_palette") && emu_gb_kind(&emu) == 1 && strcmp(cfg->gbDual, "mono")) return N_("Not available while this game plays in color. Choose In black and white under Dual-mode games");
 	if ((!strcmp(key, "shader") || !strcmp(key, "lcd_strength") || !strcmp(key, "gb_shader")) && ui_upscaling())
-		return N_("Off while an upscaling filter is on");
-	if (!strcmp(key, "frame_buffer") && (tallProf || sec.climbProf)) return N_("Always on in this game: it needs it for full speed");
-	if (!strcmp(key, "screen_match") && !ui_screens_differ()) return N_("Your screens are the same shape: nothing to match");
-	if (!strcmp(key, "screen_placement") && nScreens != 2) return N_("Only one screen: nothing to move");
-	if ((!strcmp(key, "single_layout") || !strcmp(key, "single_size")) && !ui_one_display()) return N_("Only for a single display: this device has two");
-	if (!strcmp(key, "pad_cover") && nViews == 2) return N_("Only for a single display: this device has two");
+		return N_("Off while a smoothing filter is on");
+	if (!strcmp(key, "frame_buffer") && (tallProf || sec.climbProf)) return N_("Always on in this game, which needs it for full speed");
+	if (!strcmp(key, "screen_match") && !ui_screens_differ()) return N_("Your screens are the same shape, so there's nothing to match");
+	if (!strcmp(key, "screen_placement") && nScreens != 2) return N_("Only one screen, so nothing to move");
+	if ((!strcmp(key, "single_layout") || !strcmp(key, "single_size")) && !ui_one_display()) return N_("Only with a single display. This device has two");
+	if (!strcmp(key, "pad_cover") && nViews == 2) return N_("Only with a single display. This device has two");
 	if (!strcmp(key, "single_size") && !strcmp(cfg->singleLayout, "off")) return N_("Choose how to show both screens first");
 	if ((!strcmp(key, "auto_rotate") || !strcmp(key, "toggle_button")) && !cfg->toggle) return N_("Turn on Turn pages by hand first");
-	if (!strcmp(key, "brightness_bottom") && cfg->brightMatch) return N_("Matched to the top screen: turn off Match screen brightness to set it on its own");
+	if (!strcmp(key, "brightness_bottom") && cfg->brightMatch) return N_("Uses the top screen's brightness. Turn off Match screen brightness to set it separately");
 	if (!strcmp(key, "ff_mute") && !cfg->fastForward) return N_("Turn on fast forward first");
 	return NULL;
 }
@@ -3035,9 +3035,9 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		const char* key = rowKeys[curPage][i - 1];
 		int cy = r.y + r.h / 2, lc = cap * 9 / 10;
 		if (key[0] == '@') {
-			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, "Overlay colors and logo", C_TEXT, -1);
+			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, "Bezel colors and logo", C_TEXT, -1);
 			ui_font_text(scr, TF_BOLD, r.x + r.w - mg->pad, cy, cap, "›", sel ? C_TEXT : C_DIS, 1);
-			if (sel) note = N_("Opens the bezel's own page, for whichever the game or all games have");
+			if (sel) note = N_("Opens the bezel's colors, for the game or for all games");
 			continue;
 		}
 		const Setting* st = config_setting(key);
@@ -3086,8 +3086,8 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			ui_font_text(scr, TF_BOLD, pr.x + tw / 2, cy, tc, txt, (SDL_Color) { 20, 16, 36, 255 }, 0);
 		}
 		if (sel) {
-			const char* ctl = (!strncmp(key, "button_", 7) && ctlProf) ? (ctlProf->controls.snes.bottom ? N_("With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."): N_("With Four buttons picked under Controls in the quick bar, the four-button layout replaces these.")) : NULL;
-			note = off ? off : fNote ? fNote : has ? N_("This game has its own value. X, or going on past the last choice: same as all games"): ctl ? ctl : st->note;
+			const char* ctl = (!strncmp(key, "button_", 7) && ctlProf) ? (ctlProf->controls.snes.bottom ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."): N_("With Four buttons picked under Controls in the quick bar, the four-button layout is used instead.")) : NULL;
+			note = off ? off : fNote ? fNote : has ? N_("This game has its own value. Press X, or go past the last choice, to use the all-games value"): ctl ? ctl : st->note;
 		}
 	}
 	if (menuNote[0]) note = menuNote, noteGold = true;
@@ -3328,35 +3328,35 @@ static void draw_menu(void) {
 		const char* label = menuLabels[menuItems[i]];
 		if (menuItems[i] == M_SCALE) label = scale_label(cfg->scale);
 		if (menuItems[i] == M_LCD) label = shader_label(ui_upscaling() ? SH_OFF : cfg->shader);
-		if (menuItems[i] == M_COLOR) label = cfg->colorCorrection ? N_("Color Correction: On"): N_("Color Correction: Off");
-		if (menuItems[i] == M_GHOST) label = cfg->ghosting ? N_("LCD Ghosting: On"): N_("LCD Ghosting: Off");
-		if (menuItems[i] == M_AUTOSAVE) label = cfg->autoSave ? N_("Save on Quit: On"): N_("Save on Quit: Off");
-		if (menuItems[i] == M_AUTOLOAD) label = cfg->autoLoad ? N_("Auto-Load: On"): N_("Auto-Load: Off");
+		if (menuItems[i] == M_COLOR) label = cfg->colorCorrection ? N_("Color correction: On"): N_("Color correction: Off");
+		if (menuItems[i] == M_GHOST) label = cfg->ghosting ? N_("LCD ghosting: On"): N_("LCD ghosting: Off");
+		if (menuItems[i] == M_AUTOSAVE) label = cfg->autoSave ? N_("Save on quit: On"): N_("Save on quit: Off");
+		if (menuItems[i] == M_AUTOLOAD) label = cfg->autoLoad ? N_("Auto-load: On"): N_("Auto-load: Off");
 		if (menuItems[i] == M_FPS) label = cfg->showFps ? N_("Show FPS: On"): N_("Show FPS: Off");
-		if (menuItems[i] == M_FRAMEBUF) label = tallProf || sec.climbProf ? N_("Frame Buffer: Always on here"): cfg->frameBuffer ? N_("Frame Buffer: On"): N_("Frame Buffer: Off");
+		if (menuItems[i] == M_FRAMEBUF) label = tallProf || sec.climbProf ? N_("Frame buffer: Always on here"): cfg->frameBuffer ? N_("Frame buffer: On"): N_("Frame buffer: Off");
 		if (menuItems[i] == M_REWIND) label = ra_hardcore() ? N_("Rewind: Off in hardcore"): cfg->rewind ? N_("Rewind: On"): N_("Rewind: Off");
 		if (menuItems[i] == M_HARDCORE) label = ra_hardcore() ? N_("Hardcore: On"): N_("Hardcore: Off");
 		if (menuItems[i] == M_FF) {
 			static char ffLabel[32];
-			if (cfg->fastForward && cfg->ffSpeed <= 0) snprintf(ffLabel, sizeof(ffLabel), tr("Fast Forward: Max"));
-			else if (cfg->fastForward) snprintf(ffLabel, sizeof(ffLabel), tr("Fast Forward: %dx"), cfg->ffSpeed);
-			label = ra_hardcore() ? N_("Fast Forward: Off in hardcore") : cfg->fastForward ? ffLabel : N_("Fast Forward: Off");
+			if (cfg->fastForward && cfg->ffSpeed <= 0) snprintf(ffLabel, sizeof(ffLabel), tr("Fast forward: Max"));
+			else if (cfg->fastForward) snprintf(ffLabel, sizeof(ffLabel), tr("Fast forward: %dx"), cfg->ffSpeed);
+			label = ra_hardcore() ? N_("Fast forward: Off in hardcore") : cfg->fastForward ? ffLabel : N_("Fast forward: Off");
 		}
-		if (menuItems[i] == M_MATCH) label = !cfg->matchDisplay ? N_("Match Display Rate: Off"): pacedFallback ? N_("Match Display Rate: Off for now"): N_("Match Display Rate: On");
-		if (menuItems[i] == M_SHAPES) label = !en || !strcmp(cfg->screenMatch, "keep") ? N_("Keep device aspect ratios"):
-		                                      !strcmp(cfg->screenMatch, "aspect") ? N_("Match screen aspect ratios"): N_("Match screen sizes and aspect ratios");
-		if (menuItems[i] == M_PLACE) label = en && !strcmp(cfg->screenPlace, "no_gap") ? N_("Screen Placement: Closest to Gap"): N_("Screen Placement: Centered");
-		if (menuItems[i] == M_PIXLOGO) label = cfg->customLogos == CL_OFF ? N_("Custom Logos: Do Not Use"): cfg->customLogos == CL_FULL ? N_("Custom Logos: Full Detail"): N_("Custom Logos: Pixelated");
+		if (menuItems[i] == M_MATCH) label = !cfg->matchDisplay ? N_("Match display rate: Off"): pacedFallback ? N_("Match display rate: Off for now"): N_("Match display rate: On");
+		if (menuItems[i] == M_SHAPES) label = !en || !strcmp(cfg->screenMatch, "keep") ? N_("Keep device shapes"):
+		                                      !strcmp(cfg->screenMatch, "aspect") ? N_("Match aspect ratios"): N_("Match sizes and shapes");
+		if (menuItems[i] == M_PLACE) label = en && !strcmp(cfg->screenPlace, "no_gap") ? N_("Screen placement: Close to the hinge"): N_("Screen placement: Centered");
+		if (menuItems[i] == M_PIXLOGO) label = cfg->customLogos == CL_OFF ? N_("Custom logos: Not used"): cfg->customLogos == CL_FULL ? N_("Custom logos: Full detail"): N_("Custom logos: Pixelated");
 		if (menuItems[i] == M_OVERLAY) {
 			static const char* const ovl[3] = { N_("Overlays: Off"), N_("Overlays: Generated"), N_("Overlays: Custom")};
 			label = ovl[SDL_clamp(cfg->overlayMode, 0, 2)];
 		}
-		if (menuItems[i] == armedItem) label = N_("Are You Sure?");
+		if (menuItems[i] == armedItem) label = N_("Are you sure?");
 		/* (the slot they use: "Save State 3", "Load State 3") */
 		static char slotBtn[2][24];
 		if (menuItems[i] == M_SAVE || menuItems[i] == M_LOAD) {
 			int k = menuItems[i] == M_LOAD;
-			snprintf(slotBtn[k], sizeof(slotBtn[k]), k ? tr("Load State %d") : tr("Save State %d"), stateSlot);
+			snprintf(slotBtn[k], sizeof(slotBtn[k]), k ? tr("Load state %d") : tr("Save state %d"), stateSlot);
 			label = slotBtn[k];
 		}
 		if (menuItems[i] == M_SLOT) {
@@ -3755,11 +3755,11 @@ static void state_rom_check(const char* path) {
 		/* (an official dump: the unchanged game, if this one's changed) */
 		DumpKind now = profile_dump(emu.gameCode, emu.romCrc, NULL);
 		bool changed = patched || now == DUMP_MOD || now == DUMP_MOD_TESTED || now == DUMP_MODIFIED;
-		snprintf(what, sizeof(what), changed ? tr("with the unchanged game (%s)"): tr("with another dump of the game (%s)"), name);
+		snprintf(what, sizeof(what), changed ? tr("with the unchanged game (%s)"): tr("with another copy of the game (%s)"), name);
 	}
 	else snprintf(what, sizeof(what), tr("with another version of the game (other patches, or another ROM)"));
 	fprintf(stderr, "load state: %s was saved %s (ROM CRC32 %08x, playing %08x)\n", path, what, crc, emu.romCrc);
-	ui_osd_long("This state was saved %s: it may not work", what);
+	ui_osd_long("This state was saved %s, so it may not work", what);
 	stateWarned = true;
 }
 
@@ -3772,7 +3772,7 @@ static bool state_load(const char* path) {
 		fprintf(stderr, "load state: %s: refused in hardcore mode\n", path);
 		stateLoadKind = STATE_FILE_NONE;
 		stateLoadBios = BIOS_REFUSAL_NONE;
-		ui_osd("Not in hardcore mode (Achievements)"); /* (the pause menu's words) */
+		ui_osd("Not in hardcore mode (achievements)"); /* (the pause menu's words) */
 		return false;
 	}
 	bool fromGbads = false;
@@ -3816,8 +3816,8 @@ static bool state_load(const char* path) {
 /* the quick bar's and the hotkey's word for a load that failed */
 static const char* load_failed_osd(void) {
 	/* (N_: ui_osd translates its format; without the marks they never reached the .pot) */
-	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return N_("Saved with a GBA BIOS: see Settings > System > GBA BIOS.");
-	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return N_("Saved without a GBA BIOS: switch yours off in Settings > System.");
+	if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) return N_("Saved with a GBA BIOS. See Settings > System > GBA BIOS.");
+	if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) return N_("Saved without a GBA BIOS. Turn yours off in Settings > System.");
 	return N_("Load failed.");
 }
 
@@ -5484,7 +5484,7 @@ static void setting_applied(const Setting* st) {
 	} else if (!strcmp(k, "ab_swap") || !strncmp(k, "button_", 7)) {
 		fb_default();
 	} else if (!strcmp(k, "pinball_live")) {
-		snprintf(menuNote, sizeof(menuNote), tr("Takes effect after you close and restart GBA DS"));
+		snprintf(menuNote, sizeof(menuNote), tr("Takes effect after you restart GBA DS"));
 	} else if (!strcmp(k, "cpu_boost")) {
 		second_cpu_speed_apply(); /* (at once: GTA-8) */
 	}
@@ -5492,7 +5492,7 @@ static void setting_applied(const Setting* st) {
 
 static void rows_note(const char* what, bool all, bool kept) {
 	if (menuNote[0] && !strncmp(menuNote, "Takes", 5)) return;
-	snprintf(menuNote, sizeof(menuNote), "%s%s", all ? tr("Saved for all games"): tr("Saved for this game"), kept ? ": this game keeps its own value" : "");
+	snprintf(menuNote, sizeof(menuNote), "%s%s", all ? tr("Saved for all games"): tr("Saved as a per-game setting"), kept ? ": this game keeps its own value" : "");
 	(void) what;
 }
 
@@ -5550,7 +5550,7 @@ static void row_reset(const char* key) {
 	const Setting* st = config_setting(key);
 	if (!st) return;
 	if (!game_has(st)) {
-		snprintf(menuNote, sizeof(menuNote), tr("Already the value for all games"));
+		snprintf(menuNote, sizeof(menuNote), tr("Already the all-games value"));
 		return;
 	}
 	char lines[2][2][24];
@@ -5561,7 +5561,7 @@ static void row_reset(const char* key) {
 	game_keys_reload();
 	config_setting_copy(cfg, &uniCfg, st);
 	setting_applied(st);
-	snprintf(menuNote, sizeof(menuNote), tr("Same as all games again"));
+	snprintf(menuNote, sizeof(menuNote), tr("Back to the all-games value"));
 }
 
 /* ---- the pause menu's All settings (issue #112): library.c's tabbed Settings,
@@ -5863,9 +5863,9 @@ static bool activate(int item, enum GameExit* exitTo) {
 	if (confirm_item(item) && armedItem != item) {
 		armedItem = item;
 		const char* lost = cfg->autoSave ? N_("your place is saved"): N_("unsaved progress is lost");
-		if (item == M_HARDCORE) snprintf(menuNote, sizeof(menuNote), ra_hardcore() ? tr("Again for casual: the game restarts") : tr("Again for hardcore: restarts, no cheats, loads or fast forward"));
+		if (item == M_HARDCORE) snprintf(menuNote, sizeof(menuNote), ra_hardcore() ? tr("Choose it again to switch to casual. The game restarts.") : tr("Choose it again for hardcore. The game restarts, without cheats, loading or fast forward."));
 		else if (item == M_RESTART) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to restart: unsaved progress is lost"));
-		else snprintf(menuNote, sizeof(menuNote), tr("Choose it again to close %s: %s"), item == M_EXIT ? "GBA DS" : tr("the game"), tr(lost));
+		else snprintf(menuNote, sizeof(menuNote), tr("Choose it again to close %s (%s)"), item == M_EXIT ? "GBA DS" : tr("the game"), tr(lost));
 		return false;
 	}
 	armedItem = -1;
@@ -5883,8 +5883,8 @@ static bool activate(int item, enum GameExit* exitTo) {
 		achPressed = false;
 		break;
 	case M_CHEATS:
-		if (ra_hardcore()) snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (Achievements)"));
-		else if (!cheats.n && !chtdl_built()) snprintf(menuNote, sizeof(menuNote), tr("No cheats found (see Cheats in the wiki)"));
+		if (ra_hardcore()) snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (achievements)"));
+		else if (!cheats.n && !chtdl_built()) snprintf(menuNote, sizeof(menuNote), tr("No cheats found. See Cheats in the wiki"));
 		else pause_page(false, exitTo);
 		break;
 	case M_PATCHES:
@@ -5904,7 +5904,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		break;
 	case M_LOAD:
 		if (ra_hardcore()) {
-			snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (Achievements)"));
+			snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (achievements)"));
 		} else if (!item_enabled(M_LOAD)) {
 			snprintf(menuNote, sizeof(menuNote), tr("Nothing saved in slot %d yet"), stateSlot);
 		} else if (state_load(gp.slot[stateSlot])) {
@@ -5916,14 +5916,14 @@ static bool activate(int item, enum GameExit* exitTo) {
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's, from another of its GBA cores: issue #39) */
 			/* (Settings > Save States says RetroArch's core has to be mGBA) */
-			snprintf(menuNote, sizeof(menuNote), tr("Saved by another emulator: can't load it"));
+			snprintf(menuNote, sizeof(menuNote), tr("Saved by another emulator, so it can't be loaded"));
 		} else if (stateLoadKind == STATE_FILE_UNREADABLE) {
 			snprintf(menuNote, sizeof(menuNote), tr("This state can't be read"));
 		} else if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) {
 			/* (a RetroArch state from its core with a BIOS file: issue #78; Settings > System has the option) */
-			snprintf(menuNote, sizeof(menuNote), tr("Saved with a GBA BIOS: see Settings > System"));
+			snprintf(menuNote, sizeof(menuNote), tr("Saved with a GBA BIOS. See Settings > System"));
 		} else if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) {
-			snprintf(menuNote, sizeof(menuNote), tr("Saved without a GBA BIOS: see Settings > System"));
+			snprintf(menuNote, sizeof(menuNote), tr("Saved without a GBA BIOS. See Settings > System"));
 		} else {
 			snprintf(menuNote, sizeof(menuNote), tr("Load failed"));
 		}
@@ -5931,7 +5931,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 	case M_BUG: {
 		/* the moment the menu opened, and the 10 seconds before it */
 		char what[200];
-		if (ra_hardcore()) snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (Achievements)"));
+		if (ra_hardcore()) snprintf(menuNote, sizeof(menuNote), tr("Not in hardcore mode (achievements)"));
 		else if (bug_report(what, sizeof(what))) note_open(false); /* (a note, then it's saved) */
 		else snprintf(menuNote, sizeof(menuNote), "%s", what);
 		break;
@@ -5996,14 +5996,14 @@ static int fit_cap_px(int face, int cap, int maxW, const char* text) {
 /* the shader hotkey and the quick panel's Shader: off, or back to the last one */
 static void shader_switch(bool osd) {
 	if (ui_upscaling()) { /* (every shader is off while an upscaler is the scaling filter) */
-		if (osd) ui_osd("%s", tr("Shader: Off (scaling filter)"));
+		if (osd) ui_osd("%s", tr("Shader off (a smoothing filter is on)"));
 		return;
 	}
 	if (emu_is_gb(&emu) && strcmp(cfg->gbShader, "same")) { /* (this game has its own pattern: it turns that off and on) */
 		snprintf(cfg->gbShader, sizeof(cfg->gbShader), "%s", shader_now() != SH_OFF ? "off" : "dots");
 		ui_shader(shader_now());
 		commit_current("gb_shader");
-		if (osd) ui_osd("%s", shader_now() != SH_OFF ? tr("Shader: On") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
+		if (osd) ui_osd("%s", shader_now() != SH_OFF ? tr("Shader on") : tr("Shader: Off")); /* (ui_osd translates its format, not a "%s" argument) */
 		return;
 	}
 	set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
@@ -6234,7 +6234,7 @@ static void qp_draw(int scr) {
 		qp_stack(scr, r, u, sel && actEn[i], art[i], -1, acts[i], (int) (14 * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
 	}
 	/* All settings, Restart, Close */
-	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart: sure?") : N_("Restart"), N_("Close") };
+	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart? Are you sure?") : N_("Restart"), N_("Close") };
 	for (int i = 0; i < 3; ++i) {
 		SDL_Rect r = qp_cell(&g, QP_FOOT, i);
 		ui_key(scr, r, rad, qpRow == QP_FOOT && qpCol == i ? KEY_SEL : KEY_PLAIN);
@@ -6269,7 +6269,7 @@ static void qp_draw(int scr) {
 		ui_fill_round(scr, (SDL_Rect) { b.x + 2, b.y + 2, b.w - 4, b.h - 4 }, (SDL_Color) { 30, 26, 52, 255 }, rad);
 		snprintf(t, sizeof(t), tr("Close %s?"), game_title());
 		ui_font_text(scr, TF_BOLD, b.x + (int) (22 * u), b.y + (int) (34 * u), fit_cap_px(TF_BOLD, (int) (22 * u), b.w - (int) (44 * u), t), t, C_TEXT, -1);
-		const char* why = cfg->autoSave ? N_("Your place is saved to the resume point first (Save on quit is on).") : N_("Unsaved progress is lost.");
+		const char* why = cfg->autoSave ? N_("Your place is saved first, because Save on quit is on.") : N_("Unsaved progress is lost.");
 		ui_font_text(scr, TF_BODY, b.x + (int) (22 * u), b.y + (int) (72 * u), fit_cap_px(TF_BODY, (int) (14 * u), b.w - (int) (44 * u), why), why, C_DIS, -1);
 		/* Keep playing, Close game (from the list only), Close GBA DS (the owner's order, Dec 8) */
 		const char* opt[3] = { N_("Keep playing"), qp_ask_n() == 3 ? N_("Close game") : N_("Close GBA DS"), N_("Close GBA DS") };
@@ -6387,7 +6387,7 @@ static void st_draw(int scr) {
 	int rad = (int) (12 * u);
 	ui_backdrop(scr, g.r);
 	ui_font_text(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), "‹  Save states", C_TEXT, -1);
-	const char* where = gp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's own folder");
+	const char* where = gp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's folder");
 	ui_font_text(scr, TF_BODY, g.head.x + g.head.w, g.head.y + g.head.h / 2, (int) (13 * u), where, C_DIS, 1);
 	for (int i = 0; i < 10; ++i) {
 		SDL_Rect t = g.tile[i];
@@ -6405,7 +6405,7 @@ static void st_draw(int scr) {
 		ui_fill_round(scr, (SDL_Rect) { pic.x + (int) (4 * u), pic.y + (int) (4 * u), nb, nb }, (SDL_Color) { 0, 0, 0, 170 }, (int) (5 * u));
 		ui_font_text(scr, TF_BOLD, pic.x + (int) (4 * u) + nb / 2, pic.y + (int) (4 * u) + nb / 2, (int) (14 * u), num, i == stateSlot ? C_GOLD : C_TEXT, 0);
 		char d[48];
-		if (stDelArmed == i) snprintf(d, sizeof(d), "%s", tr("X again: delete"));
+		if (stDelArmed == i) snprintf(d, sizeof(d), "%s", tr("Press X again to delete"));
 		else st_date(i, d, sizeof(d));
 		/* shared with RetroArch: who saved it too (GEN-13) */
 		const char* who = "";
@@ -6569,13 +6569,13 @@ static bool qp_choose(int row, int col, enum GameExit* exitTo) {
 	case QP_SWITCHES:
 		if (col == 0) {
 			if (ra_hardcore()) {
-				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (Achievements)"));
+				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (achievements)"));
 				break;
 			}
 			qp_step("fast_forward"); /* (off, 2x ... 5x, Max, off) */
 		} else if (col == 1) {
 			if (ra_hardcore()) {
-				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (Achievements)"));
+				snprintf(menuNote, sizeof(menuNote), "%s", tr("Not in hardcore mode (achievements)"));
 				break;
 			}
 			qp_step("rewind");
@@ -6931,7 +6931,7 @@ static void health_frame(Health* h, const HealthFrame* in) {
 					        (unsigned long long) frameNow, h->dryEvents, (double) (frameNow - h->dryWindowStart) / 60.0, h->audioMs, to);
 					h->audioMs = to;
 					h->targetQueued = in->freq * h->audioMs / 1000;
-					ui_osd_long("Sound delay raised to %d ms: the sound kept breaking up", h->audioMs);
+					ui_osd_long("Sound delay raised to %d ms because the sound kept cutting out", h->audioMs);
 				}
 				h->dryEvents = 0;
 				h->quietUntil = frameNow + 150; /* (the queue climbs to the new level first) */
@@ -7376,19 +7376,19 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		stateNoCheck = false;
 		remove(patchHandoff);
 		patchHandoff[0] = 0;
-		if (!stateWarned) ui_osd(ok ? "Patches changed: carrying on from where you were" : "Patches changed");
+		if (!stateWarned) ui_osd(ok ? "Patches changed. Carrying on from where you were" : "Patches changed");
 	} else if (autoLoadNow && !patchReload && file_exists(gp.autoState) && !gb_resume_matches()) {
-		ui_osd("Starting over: the colors were changed since the game was last played"); /* (GB-6, GB-7: a new start) */
+		ui_osd("Starting over, because the colors changed since the game was last played"); /* (GB-6, GB-7: a new start) */
 	} else if (autoLoadNow && !patchReload && file_exists(gp.autoState)) { /* (not right after switching a patch) */
 		if (state_load(gp.autoState)) {
-			if (!stateWarned) ui_osd(cfg->raHardcore && ra_enabled() && !ra_hardcore() && !ra_host_override_active() ? "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu": "Resumed. Tap or HOME for the menu");
+			if (!stateWarned) ui_osd(cfg->raHardcore && ra_enabled() && !ra_hardcore() && !ra_host_override_active() ? "Resumed in casual mode (hardcore resumes from the menu). Tap or press HOME for the menu": "Resumed. Tap or press HOME for the menu");
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's automatic state, from another of its GBA cores) */
-			ui_osd_long("Not resumed: RetroArch's automatic state is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA.");
+			ui_osd_long("Not resumed. RetroArch's auto save is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA.");
 		} else if (stateLoadBios == BIOS_REFUSAL_STATE_HAS_BIOS) {
-			ui_osd_long("Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS.");
+			ui_osd_long("Not resumed. The auto save was made with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS.");
 		} else if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) {
-			ui_osd_long("Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS.");
+			ui_osd_long("Not resumed. The auto save was made without a GBA BIOS, and GBA DS is set to use yours. Turn it off in Settings > System > GBA BIOS.");
 		}
 	} else {
 		ui_osd("Tap the screen or press HOME for the menu");
@@ -7615,7 +7615,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							ui_osd(ok ? "State saved." : "Save failed.");
 							if (ok) barLit = bb, barLitAt = barSince;
 						} else if (bb == BB_LOAD) {
-							if (ra_hardcore()) ui_osd("Not in hardcore mode (Achievements)"); /* (as the pause menu's Load State says, before anything else) */
+							if (ra_hardcore()) ui_osd("Not in hardcore mode (achievements)"); /* (as the pause menu's Load State says, before anything else) */
 							else if (!file_exists(gp.quick)) ui_osd("No quick state saved yet.");
 							else if (state_load(gp.quick)) { if (!stateWarned) ui_osd("State loaded."); second_new_subject(), barLit = bb, barLitAt = barSince; }
 							else ui_osd(load_failed_osd());
@@ -7641,7 +7641,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							cfg->barPinned = !cfg->barPinned;
 							barSince = SDL_GetTicks();
 							save_prefs();
-							ui_osd(cfg->barPinned ? "Pinned: the bar stays up." : "Unpinned: the bar hides after 5 seconds.");
+							ui_osd(cfg->barPinned ? "Pinned. The bar stays up." : "Unpinned. The bar hides after 5 seconds.");
 						}
 					} else if (g == G_TRACK) {
 						/* a tap, not a swipe: with the bar up, it goes away (pinned,
@@ -7895,7 +7895,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				/* (the quick state, as the quick bar's buttons) */
 				case HK_SAVE: ui_osd(state_save(gp.quick) ? "State saved." : "Save failed."); break;
 				case HK_LOAD:
-					if (ra_hardcore()) ui_osd("Not in hardcore mode (Achievements)");
+					if (ra_hardcore()) ui_osd("Not in hardcore mode (achievements)");
 					else if (!file_exists(gp.quick)) ui_osd("No quick state saved yet.");
 					else if (state_load(gp.quick)) { if (!stateWarned) ui_osd("State loaded."); second_new_subject(); }
 					else ui_osd(load_failed_osd());

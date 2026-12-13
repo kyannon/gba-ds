@@ -187,7 +187,7 @@ static void draw(int scr, const Pick* p) {
 	snprintf(hv, sizeof(hv), "#%06X", (unsigned) now);
 	ui_fill_round(scr, g.hex, C_WELL, rad);
 	ui_font_text(scr, TF_BOLD, g.hex.x + g.hex.w / 2, g.hex.y + g.hex.h / 2, SDL_min(cap, g.hex.h * 2 / 5), hv, C_TEXT, 0);
-	ui_font_text(scr, TF_BODY, r.w / 2, g.hintY, small, N_("D-pad: color   L1 / R1: hue   X: presets   Y: hex"), C_DIM, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, g.hintY, small, N_("D-pad picks a color   L1 / R1 hue   X presets   Y hex"), C_DIM, 0);
 	ui_key(scr, g.cancel, rad, p->sel == 1 ? KEY_SEL : KEY_PLAIN);
 	ui_font_text(scr, TF_BOLD, g.cancel.x + g.cancel.w / 2, g.cancel.y + g.cancel.h / 2, cap, N_("Cancel"), C_TEXT, 0);
 	ui_key(scr, g.ok, rad, p->sel != 1 ? KEY_SEL : KEY_PLAIN);

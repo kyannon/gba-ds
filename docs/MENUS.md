@@ -160,7 +160,7 @@ for all games. The layers and files are as above.
 
 HOME (or a tap) opens the **quick panel** (game.c `qp_*`), the pause menu's
 front page: the game's name with "n changes" (its own settings, plus its
-patches and cheats when any are on; it opens "This game's changes"), Resume,
+patches and cheats when any are on; it opens "Per-game settings"), Resume,
 Save state / Load state (the slot and when it was saved under them; L1 / R1,
 or a tap on a state's left edge, change the slot), five switches, each a tap
 to the next value and kept for this game (Fast forward: off, 2x to 5x, Max;
@@ -192,7 +192,7 @@ A on a slot picks it, A on a button does it, a second tap on the slot in use
 does what the grid was opened for, X deletes a slot (twice), L1 / R1 step the
 slot, B goes back to the quick panel.
 
-**This game's changes** (`GR_CHANGES`) lists every setting this game has its
+**Per-game settings** (`GR_CHANGES`) lists every setting this game has its
 own of, each with all games' value under it, then its patches and cheats when
 any are on (opening their pages) and "Use all-games values for everything"
 (chosen twice: every setting above goes back to all games').

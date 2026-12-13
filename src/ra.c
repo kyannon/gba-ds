@@ -1413,7 +1413,7 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 	case RC_CLIENT_EVENT_LEADERBOARD_SUBMITTED: {
 		fprintf(stderr, "ra: leaderboard entry submitted: %s (%s)\n", ev->leaderboard->title, ev->leaderboard->tracker_value ? ev->leaderboard->tracker_value : "");
 		char desc[120];
-		snprintf(desc, sizeof(desc), tr("Score: %s"), ev->leaderboard->tracker_value ? ev->leaderboard->tracker_value : "");
+		snprintf(desc, sizeof(desc), tr("Score %s"), ev->leaderboard->tracker_value ? ev->leaderboard->tracker_value : "");
 		popup_add(POP_NOTE, tr("LEADERBOARD SUBMITTED"), ev->leaderboard->title, desc, 0, NULL);
 		break;
 	}

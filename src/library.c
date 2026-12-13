@@ -1372,21 +1372,21 @@ static void game_note(GameEntry* g, char* line, size_t n) {
 	const char* name;
 	const char* from = patch == PATCH_APPLIED ? tr(" (patch)") : "";
 	if (patch == PATCH_PARTIAL) {
-		snprintf(line, n, tr("Patched, but a patch was left out: see Patches in the game's menu"));
+		snprintf(line, n, tr("Patched, but one patch was left out. Check Patches in the game's menu."));
 	} else if (patch == PATCH_WRONG_ROM) {
-		snprintf(line, n, tr("Patch not applied: %s is for another ROM"), g->patch);
+		snprintf(line, n, tr("Patch not applied because %s is for another ROM"), g->patch);
 	} else if (patch == PATCH_UNREADABLE) {
-		snprintf(line, n, tr("Patch not applied: %s can't be read"), g->patch);
+		snprintf(line, n, tr("Patch not applied because %s can't be read"), g->patch);
 	} else if (profile_code_is_gb(g->code)) {
 		/* (a Game Boy game: no second screen to lose, GB-14) */
-		if (!profile_gb_dump_known(crc)) snprintf(line, n, "%s", patch == PATCH_APPLIED ? tr("Patched ROM: not a known dump") : tr("Modified ROM: not a known dump"));
+		if (!profile_gb_dump_known(crc)) snprintf(line, n, "%s", patch == PATCH_APPLIED ? tr("Patched ROM, not a known copy") : tr("Modified ROM, not a known copy"));
 	} else {
 		switch (profile_dump(g->code, crc, &name)) {
-		case DUMP_MOD_TESTED: snprintf(line, n, tr("Romhack: %s%s"), name, from); break;
-		case DUMP_MOD: snprintf(line, n, tr("Romhack: %s%s, untested"), name, from); break;
+		case DUMP_MOD_TESTED: snprintf(line, n, tr("Romhack %s%s"), name, from); break;
+		case DUMP_MOD: snprintf(line, n, tr("Romhack %s%s, untested"), name, from); break;
 		case DUMP_MODIFIED:
-			if (patch == PATCH_APPLIED) snprintf(line, n, tr("Patched: the second screen may not work"));
-			else snprintf(line, n, tr("Modified ROM: the second screen may not work"));
+			if (patch == PATCH_APPLIED) snprintf(line, n, tr("Patched, so the second screen may not work"));
+			else snprintf(line, n, tr("Modified ROM, so the second screen may not work"));
 			break;
 		default: break;
 		}
@@ -1463,14 +1463,14 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 		const MapProfile* prof = profile_find(g->code);
 		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT, 0);
 	}
-	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
+	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "This game uses one screen", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
 	 * picture), a romhack / modified ROM note on the right */
 	int ly = (m + gameH + gy) / 2 + px;
 	char note[400];
 	game_note(g, note, sizeof(note));
 	bool has = thumbTex[0] || thumbTex[1];
-	ui_font_text(scr, TF_BODY, m, ly, px * 5, has ? "Save state: picks up where you left off" : "No save state yet", has ? C_TEXT : C_DIM, -1);
+	ui_font_text(scr, TF_BODY, m, ly, px * 5, has ? "Picks up where you left off" : "No save state yet", has ? C_TEXT : C_DIM, -1);
 	if (note[0]) ui_font_text(scr, TF_BODY, r.w - m, ly, px * 4, note, C_DIM, 1);
 }
 
@@ -1534,7 +1534,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	int d = px * 10, gy = r.h - m - d, nameCap = px * 8, lineCap = px * 5, noteCap = px * 4, badgeCap = px * 4;
 	char note[400];
 	game_note(g, note, sizeof(note));
-	if (!g->supported) snprintf(note, sizeof(note), "%s", tr("Single screen only: plays normally"));
+	if (!g->supported) snprintf(note, sizeof(note), "%s", tr("This game uses one screen"));
 	char badge[3][64];
 	int nb = 0;
 	if (prevInfo.own) snprintf(badge[nb++], 64, trn("%d custom setting", "%d custom settings", prevInfo.own), prevInfo.own);
@@ -1580,8 +1580,8 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	if (prevInfo.hasState) {
 		char when[64];
 		opt_when(prevInfo.time, when, sizeof(when));
-		if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume: where you left off, %s"), when);
-		else snprintf(resume, sizeof(resume), tr("Resume: slot %d, %s"), prevInfo.slot, when);
+		if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume where you left off, %s"), when);
+		else snprintf(resume, sizeof(resume), tr("Resume from slot %d, %s"), prevInfo.slot, when);
 	} else {
 		snprintf(resume, sizeof(resume), "%s", tr("No save state yet"));
 	}
@@ -1976,7 +1976,7 @@ static void storage_check(const Config* cfg) {
 	fprintf(stderr, "storage: can't write in %s\n", cfg->stateDir);
 	/* (on Android without All files access the app's own folder is used,
 	 * which is always writable: this is something else, so no advice) */
-	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here: no states, logos or screenshots"));
+	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here, so no states, logos or screenshots"));
 }
 
 /* game i's logo for the list and grids, loaded on first sight: its slot, or -1 with none (yet) */
@@ -2111,8 +2111,8 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		char dir[300];
 		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
 		ui_font_text(scr, TF_BODY, r.w / 2, cy, px * 5, dir, C_GOLD, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with a map screen are listed.", C_DIM, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "Settings > System > Games shown lists every game.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with second-screen support are listed.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "To list every game, go to Settings > System > Games shown.", C_DIM, 0);
 	}
 	int done, total;
 	logo_progress(&done, &total);
@@ -2140,10 +2140,10 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				right -= fw + px * 4;
 			}
 			if (single) {
-				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
+				int tagW = ui_label_width(scr, px * 4, "One screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
 				ui_fill_round(scr, tg, C_TAG, px * 2);
-				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
+				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "One screen only", C_TEXT);
 				right -= tagW + px * 4;
 			}
 			int tx = well.x + well.w + (int) (px * 4), maxW = right - tx;
@@ -2175,10 +2175,10 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			draw_brand(scr, games[i].flag, well.x + well.w - fw - px * 2, well.y + well.h - fh - px * 2, fh);
 		}
 		if (single) {
-			int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
+			int tagW = ui_label_width(scr, px * 4, "One screen only") + px * 6;
 			SDL_Rect tg = { well.x + well.w - tagW - px * 2, well.y + px * 2, tagW, px * 11 };
 			ui_fill_round(scr, tg, C_TAG, px * 2);
-			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
+			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "One screen only", C_TEXT);
 		}
 		char l1[300], l2[300];
 		const MapProfile* prof = profile_find(games[i].code);
@@ -2251,7 +2251,7 @@ static void bios_switch(Config* cfg) {
 	bios_file(cfg, file, sizeof(file));
 	if (cfg->gbaBios) {
 		cfg->gbaBios = false;
-		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Off: games start with GBA DS's built-in BIOS again."));
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Off. Games start with GBA DS's built-in BIOS again."));
 	} else {
 		char dir[1100];
 		snprintf(dir, sizeof(dir), "%s/bios", cfg->assetDir);
@@ -2259,29 +2259,29 @@ static void bios_switch(Config* cfg) {
 		BiosFile st = emu_bios_check(file);
 		if (st == BIOS_FILE_OK) {
 			cfg->gbaBios = true;
-			snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("On: games start with your BIOS from now on. A state saved with the other BIOS may not load."));
+			snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("On. Games start with your BIOS from now on. A state saved with the other BIOS may not load."));
 		} else {
 			snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-			         st == BIOS_FILE_MISSING ? tr("Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin.")
-			         : st == BIOS_FILE_SIZE  ? tr("Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB).")
-			         : st == BIOS_FILE_BROKEN ? tr("Still off: that is a known broken BIOS dump.")
-			                                  : tr("Still off: gba_bios.bin isn't a GBA BIOS."));
+			         st == BIOS_FILE_MISSING ? tr("Still off. Put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin.")
+			         : st == BIOS_FILE_SIZE  ? tr("Still off, because gba_bios.bin isn't a GBA BIOS (it should be 16 KB).")
+			         : st == BIOS_FILE_BROKEN ? tr("Still off, because that's a known bad BIOS dump.")
+			                                  : tr("Still off, because gba_bios.bin isn't a GBA BIOS."));
 		}
 	}
 	library_bios_apply(cfg);
 	save_library_cfg(cfg);
 	fprintf(stderr, "library: GBA BIOS %s\n", cfg->gbaBios ? "on" : "off");
 }
-static const char* bios_label(const Config* cfg) { return cfg->gbaBios ? N_("GBA BIOS: Your Own") : N_("GBA BIOS: Built-in"); }
+static const char* bios_label(const Config* cfg) { return cfg->gbaBios ? N_("GBA BIOS: Your own") : N_("GBA BIOS: Built-in"); }
 static const char* bios_note(const Config* cfg, SDL_Color* col) {
 	if (cfg->gbaBios) {
 		char file[1100];
 		bios_file(cfg, file, sizeof(file));
 		if (emu_bios_check(file) != BIOS_FILE_OK) {
 			*col = C_GOLD;
-			return tr("gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder.");
+			return tr("gba_bios.bin can't be used right now, so games run with the built-in BIOS. Put it back in the bios folder.");
 		}
-		return tr("Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder.");
+		return tr("Games start with your GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder).");
 	}
 	return tr("Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one.");
 }
@@ -2289,12 +2289,12 @@ static const char* bios_note(const Config* cfg, SDL_Color* col) {
 /* System's Show ROM Path row: the selected game's file under the preview's hints (draw_path_text), and the
  * game's own at the bottom of the pause menu's other screen (library_rom_path_band) */
 static const char* rompath_label(const Config* cfg) {
-	static const char* const label[5] = { N_("Show ROM Path: Off"), N_("Show ROM Path: On (Font size: 1x)"),
-	                                      N_("Show ROM Path: On (Font size: 2x)"), N_("Show ROM Path: On (Font size: 3x)"),
-	                                      N_("Show ROM Path: On (Font size: 4x)") };
+	static const char* const label[5] = { N_("Show ROM path: Off"), N_("Show ROM path: On (font size 1x)"),
+	                                      N_("Show ROM path: On (font size 2x)"), N_("Show ROM path: On (font size 3x)"),
+	                                      N_("Show ROM path: On (font size 4x)") };
 	return label[SDL_clamp(cfg->romPath, 0, 4)];
 }
-static const char* rompath_note(void) { return N_("Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."); }
+static const char* rompath_note(void) { return N_("Shows the game's folder and file name at the bottom of the other screen, on the game list and in the pause menu."); }
 static void rompath_switch(Config* cfg) {
 	/* Off, then On at 1x, 2x, 3x, 4x, then Off again */
 	cfg->romPath = (SDL_clamp(cfg->romPath, 0, 4) + 1) % 5;
@@ -2370,7 +2370,7 @@ typedef struct {
 /* the Updates row's text: this version, and what the row does */
 static const char* update_blurb(void) {
 	static char blurb[160];
-	snprintf(blurb, sizeof(blurb), tr("This is v%s. Look for a new version, and download and install it."), GBADS_VERSION);
+	snprintf(blurb, sizeof(blurb), tr("You have v%s. Check for a new version, then download and install it."), GBADS_VERSION);
 	return blurb;
 }
 
@@ -2403,9 +2403,9 @@ static const char* set_row_off(const Config* cfg, const Setting* st) {
 		const char* d = setHost->disabled(st->key);
 		if (d) return d;
 	}
-	if (shader_row_off(st)) return N_("Off while an upscaling filter is on");
-	if (!strcmp(st->key, "brightness_bottom") && cfg->brightMatch) return N_("Matched to the top screen: turn off Match screen brightness to set it on its own");
-	if (!strcmp(st->key, "toggle_button") && !cfg->toggle) return N_("Only when you turn the pages: set Turning second screen pages to Let me turn them");
+	if (shader_row_off(st)) return N_("Off while a smoothing filter is on");
+	if (!strcmp(st->key, "brightness_bottom") && cfg->brightMatch) return N_("Uses the top screen's brightness. Turn off Match screen brightness to set it separately");
+	if (!strcmp(st->key, "toggle_button") && !cfg->toggle) return N_("Only when you turn the pages yourself. Set Turning second screen pages to Let me turn them.");
 	return NULL;
 }
 
@@ -2536,8 +2536,8 @@ static void system_action(Config* cfg, int row) {
 	if (confirmRow != row) {
 		confirmRow = row;
 		snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-		         rowKind[row] == ROW_RESET ? tr("Are you sure? Touch it again to put every setting back to its default. Anything else cancels.")
-		                                   : tr("Are you sure? Touch it again to delete every game's own settings. Anything else cancels."));
+		         rowKind[row] == ROW_RESET ? tr("Are you sure? Tap it again to put every setting back to its default. Anything else cancels.")
+		                                   : tr("Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."));
 		return;
 	}
 	confirmRow = -1;
@@ -2547,7 +2547,7 @@ static void system_action(Config* cfg, int row) {
 		fprintf(stderr, "settings: reset to defaults (%d settings)\n", n);
 	} else {
 		int n = delete_game_settings(cfg);
-		snprintf(settingsMsg, sizeof(settingsMsg), n == 0 ? tr("No game has settings of its own."): n == 1 ? tr("Deleted the settings of 1 game."): tr("Deleted the settings of %d games."), n);
+		snprintf(settingsMsg, sizeof(settingsMsg), n == 0 ? tr("No game has per-game settings."): n == 1 ? tr("Deleted the settings of 1 game."): tr("Deleted the settings of %d games."), n);
 		fprintf(stderr, "settings: deleted %d per-game settings files\n", n);
 	}
 }
@@ -2580,11 +2580,11 @@ static void states_text(const Config* cfg, char* out, size_t n) {
 	bool compress;
 	bool found = retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress);
 	if (!found)
-		snprintf(out, n, tr("Slots 0-9 and the resume point are GBA DS's own. To share them, choose RetroArch's state folder."));
+		snprintf(out, n, tr("Slots 0-9 and the auto save are GBA DS's. To share them, choose RetroArch's state folder."));
 	else if (strcmp(cfg->stateFolder, "retroarch"))
-		snprintf(out, n, tr("Slots 0-9 and the resume point are GBA DS's own. Shared, they're RetroArch's: %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the auto save are GBA DS's. When shared, they're RetroArch's (%s)."), path_tail(dir));
 	else
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroArch's (its GBA core set to mGBA): %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the auto save are RetroArch's, with its GBA core set to mGBA (%s)."), path_tail(dir));
 }
 /* Settings > RetroArch's Folder: its state folder chosen by hand (kept as
  * retroarch_state_dir in library.cfg), or found from its settings again
@@ -2599,7 +2599,7 @@ static void states_dir_pick(Config* cfg) {
 	DIR* top = opendir("/storage/emulated/0");
 	if (!top) {
 		snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-		         tr("GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."));
+		         tr("GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."));
 		return;
 	}
 	closedir(top);
@@ -2608,7 +2608,7 @@ static void states_dir_pick(Config* cfg) {
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
 #endif
-	FolderPick r = folder_pick("RetroArch's State Folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
+	FolderPick r = folder_pick("RetroArch's state folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
 	                           sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
@@ -2627,14 +2627,14 @@ static void states_dir_pick(Config* cfg) {
 #endif
 		snprintf(cfg->raStateDir, sizeof(cfg->raStateDir), "%s", chosen);
 		snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "retroarch");
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the automatic state are now shared with RetroArch, in %s."), path_tail(chosen));
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the auto save are now shared with RetroArch, in %s."), path_tail(chosen));
 	} else {
 		cfg->raStateDir[0] = 0;
 		if (retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress)) {
-			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's state folder is found from its settings again: %s."), path_tail(dir));
+			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's state folder is found from its settings again (%s)."), path_tail(dir));
 		} else {
 			snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "gbads");
-			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the automatic state are GBA DS's own again."));
+			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the auto save are GBA DS's again."));
 		}
 	}
 	save_library_cfg(cfg);
@@ -2651,11 +2651,11 @@ static void states_dir_text(const Config* cfg, char* out, size_t n) {
 		         tr("RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your "
 		            "storage (not in Android/data), then choose it here."));
 #else
-		snprintf(out, n, tr("RetroArch's settings weren't found here: choose the folder where it keeps its save states."));
+		snprintf(out, n, tr("RetroArch's settings weren't found here. Choose the folder where it keeps its save states."));
 #endif
 	else
-		snprintf(out, n, tr("%s %s. Choose another if RetroArch keeps its states somewhere else."),
-		         cfg->raStateDir[0] ? tr("Chosen here:"): tr("From RetroArch's settings:"), path_tail(dir));
+		snprintf(out, n, tr("%s %s. Choose another folder if RetroArch keeps its states somewhere else."),
+		         cfg->raStateDir[0] ? tr("Chosen here"): tr("From RetroArch's settings"), path_tail(dir));
 }
 static void states_switch(Config* cfg) {
 	char dir[1024];
@@ -2670,7 +2670,7 @@ static void states_switch(Config* cfg) {
 	save_library_cfg(cfg);
 	fprintf(stderr, "library: save states %s\n", shared ? "in GBA DS's own folder" : "shared with RetroArch");
 	snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-	         shared ? tr("Slots 0-9 and the automatic state are GBA DS's own again. The states saved in RetroArch's folder stay there."): tr("Slots 0-9 and the automatic state are now RetroArch's. GBA DS's own states stay in its folder, for when this is switched back."));
+	         shared ? tr("Slots 0-9 and the auto save are GBA DS's again. States saved in RetroArch's folder stay there."): tr("Slots 0-9 and the auto save are now RetroArch's. GBA DS's states stay in its folder for when you switch back."));
 }
 
 #ifdef __ANDROID__
@@ -2697,24 +2697,24 @@ static bool srm_saves(const Config* cfg) {
  * request, so the note says another app could ask too. */
 static const char* proxy_label(int row) {
 	char server[256];
-	if (ra_proxy_server(server, sizeof(server))) return N_("RAOfflineProxy: In Use");
+	if (ra_proxy_server(server, sizeof(server))) return N_("RAOfflineProxy: In use");
 	if (ra_proxy_allowed()) return N_("RAOfflineProxy: Allowed");
 	return confirmRow == row ? N_("Are you sure? Allow RAOfflineProxy") : N_("RAOfflineProxy: Off");
 }
 static void proxy_note(char* line, size_t n) {
 	char server[256];
 	if (ra_proxy_server(server, sizeof(server)))
-		snprintf(line, n, tr("RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."), server);
+		snprintf(line, n, tr("RAOfflineProxy is handling GBA DS's RetroAchievements requests (%s). Choose this to stop using it."), server);
 	else if (ra_proxy_allowed())
-		snprintf(line, n, "%s", tr("RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."));
+		snprintf(line, n, "%s", tr("RAOfflineProxy can now ask GBA DS to use it, but hasn't yet. Choose this to turn it off."));
 	else
-		snprintf(line, n, "%s", tr("Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."));
+		snprintf(line, n, "%s", tr("Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while it's allowed another app could too, so only allow it if you trust your apps."));
 }
 static void proxy_switch(int row) {
 	if (ra_proxy_allowed()) {
 		bool used = ra_proxy_server(NULL, 0);
 		if (ra_proxy_allow(false))
-			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped: RetroAchievements goes to retroachievements.org from the next game.") : tr("Off: RAOfflineProxy can't set the server."));
+			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped. RetroAchievements goes to retroachievements.org from the next game.") : tr("Off. RAOfflineProxy can't set the server."));
 		return;
 	}
 	if (confirmRow != row) {
@@ -2722,7 +2722,7 @@ static void proxy_switch(int row) {
 		return;
 	}
 	confirmRow = -1;
-	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."));
+	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed. RAOfflineProxy can now set the server. You can turn it off here at any time."));
 	else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't keep that choice."));
 }
 
@@ -2734,8 +2734,8 @@ static void folders_text(const Config* cfg, char* line, size_t n) {
 		if (*p == ':') *p = ' ';
 	}
 	const char* type = srm_saves(cfg) ? ".srm" : ".sav";
-	if (cfg->saveDir[0]) snprintf(line, n, tr("Games are read from %s (subfolders too). Saves (%s) are kept in %s."), dirs, type, cfg->saveDir);
-	else snprintf(line, n, tr("Games are read from %s (subfolders too). Saves (%s) are kept next to the games."), dirs, type);
+	if (cfg->saveDir[0]) snprintf(line, n, tr("Games are read from %s and its subfolders. Saves (%s) are kept in %s."), dirs, type, cfg->saveDir);
+	else snprintf(line, n, tr("Games are read from %s and its subfolders. Saves (%s) are kept next to the games."), dirs, type);
 }
 
 
@@ -2840,15 +2840,15 @@ static void data_folder_picked(const char* path) {
 		kv_set(record, "data_dir", to, "# GBA DS's data folder");
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("GBA DS's files are kept there already."));
 	} else if (home && !strncmp(to, home, hn) && to[hn] == '/') {
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("That's inside GBA DS's own folder: choose one outside it."));
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("That's inside GBA DS's folder. Choose one outside it."));
 	} else if (!can_write_in(path)) {
 		snprintf(settingsMsg, sizeof(settingsMsg),
-		         tr("GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."));
+		         tr("GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."));
 	} else if (!kv_set(record, "data_dir", to, "# GBA DS's data folder")) {
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't keep that choice."));
 	} else {
 		snprintf(settingsMsg, sizeof(settingsMsg),
-		         tr("GBA DS's files go to %s the next time it starts: close GBA DS and open it again."), to);
+		         tr("GBA DS's files move to %s the next time it starts. Close GBA DS and open it again."), to);
 		fprintf(stderr, "library: data folder to %s at the next start\n", to);
 	}
 }
@@ -2882,7 +2882,7 @@ static bool settings_poll(Config* cfg) {
 	if (pickFor == PICK_SAVES) {
 		if (!can_write_in(path)) {
 			snprintf(settingsMsg, sizeof(settingsMsg),
-			         tr("GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."));
+			         tr("GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."));
 			return false;
 		}
 		snprintf(cfg->saveDir, sizeof(cfg->saveDir), "%s", path);
@@ -2941,8 +2941,8 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
 	for (int i = 0; i < nb; ++i) {
 		SDL_Rect b = g.btn[i];
-		const char* label = ids[i] == FB_ROMS   ? N_("Choose ROM folder"): ids[i] == FB_SAVES  ? N_("Choose save folder"): ids[i] == FB_BESIDE ? N_("Keep saves next to the games"): ids[i] == FB_TYPE   ? (srm_saves(cfg) ? N_("Save files: .srm (RetroArch's)"): N_("Save files: .sav"))
-		                  : ids[i] == FB_DATA   ? N_("Choose GBA DS folder"): "Back";
+		const char* label = ids[i] == FB_ROMS   ? N_("Choose a ROM folder"): ids[i] == FB_SAVES  ? N_("Choose a save folder"): ids[i] == FB_BESIDE ? N_("Keep saves next to the games"): ids[i] == FB_TYPE   ? (srm_saves(cfg) ? N_("Save files: .srm (RetroArch's)"): N_("Save files: .sav"))
+		                  : ids[i] == FB_DATA   ? N_("Choose GBA DS's folder"): "Back";
 		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
 	}
@@ -2958,15 +2958,15 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	const char* home = android_home();
 	if (home) {
 		if (data_folder_wanted(want, sizeof(want)) && strcmp(want, home))
-			snprintf(line, sizeof(line), tr("GBA DS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."), home, want);
+			snprintf(line, sizeof(line), tr("GBA DS's files (states, settings, cheats, overlays) are in %s and move to %s at the next start."), home, want);
 		else
-			snprintf(line, sizeof(line), tr("GBA DS's own files (states, settings, cheats, overlays) are in %s."), home);
+			snprintf(line, sizeof(line), tr("GBA DS's files (states, settings, cheats, overlays) are in %s."), home);
 		y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_TEXT);
 	}
 	if (settingsMsg[0]) y = draw_wrapped(scr, tx, y + px * 3, tw, px, settingsMsg, C_GOLD);
 	draw_wrapped(scr, tx, y + px * 3, tw, px,
-	             "A game's save already next to it, or in the other type, is copied over the first time you play it. "
-	             ".srm is the type RetroArch uses: choose its saves folder too to share each game's save with it.",
+	             "A save already next to a game, or in the other type, is copied over the first time you play "
+	             "it. .srm is RetroArch's type. Choose its saves folder too to share saves with it.",
 	             C_DIM);
 	ui_clip(scr, NULL);
 }
@@ -3060,7 +3060,7 @@ static bool settings_poll(Config* cfg) {
 /* the tabs, then pages opened from a row (each with the tab it belongs to: gr_parent) */
 enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_OPTIONS, GR_PATCHES, GR_CHEATS, GR_ALL };
 static const char* const grName[GR_ALL] = { N_("Display"), N_("Layout"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout"),
-	                                        N_("Saves and folders"), N_("Bezel colors"), N_("This game's changes"), N_("Game options"), "Patches", "Cheats" };
+	                                        N_("Saves and folders"), N_("Bezel colors"), N_("Per-game settings"), N_("Game options"), "Patches", "Cheats" };
 static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1, 1, 1, 1 };
 /* Game options and its pages: a heading in the tabs' place, no tabs */
 static bool opt_page(int g) {
@@ -3082,7 +3082,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
 	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute",
-	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only for this game", "cpu_boost" },
+	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only in this game", "cpu_boost" },
 	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
 	                "show_all_options", "#This device", "!banana", "!es", "!esde", "!ra", "!raproxy", "!rotation", "#Start over",
 	                "@setup", "!reset", "!delcfg" },
@@ -3207,7 +3207,7 @@ static int set_items(const Config* cfg, int group, SetItem* out, int max) {
 		static const char* const extras[2] = { "@patches", "@cheats" };
 		for (int i = 0; i < 2 && n < max - 2; ++i) {
 			if (!setHost || !setHost->extra(extras[i], v, sizeof(v))) continue;
-			if (!head) out[n++] = (SetItem) { .type = IT_HEAD, .id = N_("Also only for this game") }, head = true;
+			if (!head) out[n++] = (SetItem) { .type = IT_HEAD, .id = N_("Also per-game") }, head = true;
 			out[n++] = (SetItem) { .type = IT_ACT, .id = extras[i] };
 		}
 		if (own && n < max) out[n++] = (SetItem) { .type = IT_ACT, .id = "@resetall" };
@@ -3315,8 +3315,8 @@ static const char* act_label(const char* id) {
 		{ "@bezelreset", N_("Reset bezel colors") }, { "@inner", N_("Inner bezel color") }, { "@outer", N_("Outer bezel color") },
 		{ "@secondbg", N_("Second screen background") }, { "@patches", "Patches" }, { "@cheats", "Cheats" },
 		{ "@hardcore", N_("Hardcore achievements") },
-		{ "@resetall", N_("Use all-games values for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
-		{ "@gamesettings", N_("This game's settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset this game's settings") },
+		{ "@resetall", N_("Use the all-games settings for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
+		{ "@gamesettings", N_("Per-game settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset per-game settings") },
 		{ "@loadstate", N_("Load from save state") },
 	};
 	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
@@ -3422,7 +3422,7 @@ static void sys_text(const Config* cfg, int row, char* lab, size_t nl, char* val
 	switch (k) {
 	case ROW_BIOS: s = bios_label(cfg); break;
 	case ROW_ROMPATH: s = rompath_label(cfg); break;
-	case ROW_STATES: s = shared ? N_("Save States: Shared with RetroArch") : N_("Save States: GBA DS's Own"); break;
+	case ROW_STATES: s = shared ? N_("Save states: Shared with RetroArch") : N_("Save states: GBA DS only"); break;
 	case ROW_STATES_DIR: s = "RetroArch's State Folder"; break;
 	case ROW_RESET: s = confirmRow == row ? N_("Are you sure? Reset settings") : N_("Reset settings to defaults"); break;
 	case ROW_DELCFG: s = confirmRow == row ? N_("Are you sure? Delete them") : N_("Delete per-game settings"); break;
@@ -3436,10 +3436,10 @@ static void sys_text(const Config* cfg, int row, char* lab, size_t nl, char* val
 	case ROW_RA: {
 		char user[128], err[256];
 		int ra = ra_account(user, sizeof(user), err, sizeof(err));
-		s = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign Out")
-		    : ra == RA_ACCOUNT_BUSY ? N_("RetroAchievements: Signing In...")
+		s = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign out")
+		    : ra == RA_ACCOUNT_BUSY ? N_("RetroAchievements: Signing in...")
 		    : ra == RA_ACCOUNT_OFF  ? N_("RetroAchievements: Off")
-		                            : N_("RetroAchievements: Sign In");
+		                            : N_("RetroAchievements: Sign in");
 		break;
 	}
 #else
@@ -3475,13 +3475,13 @@ static const char* sys_note(const Config* cfg, int row, char* line, size_t n, SD
 	case ROW_STATES_DIR: states_dir_text(cfg, line, n); return line;
 #ifdef __ANDROID__
 	case ROW_ESDE:
-		return N_("Makes GBA DS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, "
-		          "choose another in ES-DE (the game's metadata > Alternative emulator).");
+		return N_("Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, "
+		          "pick another in ES-DE (the game's metadata > Alternative emulator).");
 	case ROW_RA_PROXY: proxy_note(line, n); return line;
 	case ROW_ROTATION:
-		return android_rotation_get() == 1 ? N_("Held upright: the two screens one above the other. Either way up.")
-		       : android_rotation_get() == 2 ? N_("Held on its side: the two screens side by side. Either way round.")
-		                                     : N_("Follows how you hold the phone, and Android's own rotation lock.");
+		return android_rotation_get() == 1 ? N_("Held upright, the two screens sit one above the other. Either way up.")
+		       : android_rotation_get() == 2 ? N_("Held sideways, the two screens sit side by side. Either way round.")
+		                                     : N_("Follows how you hold the phone, and Android's rotation lock.");
 	case ROW_FOLDERS:
 		return cfg->saveDir[0] ? N_("Where games are read from, and the folder their saves are kept in.") : N_("Where games are read from. Their saves are kept next to them.");
 	case ROW_RA: {
@@ -3495,19 +3495,20 @@ static const char* sys_note(const Config* cfg, int row, char* line, size_t n, SD
 			while (e && (err[e - 1] == '.' || err[e - 1] == ' ')) err[--e] = 0;
 			snprintf(line, n, tr("Couldn't sign in as %s%s%s. Sign in to try again."), user, err[0] ? ": " : "", err);
 			*col = C_GOLD;
-		} else if (ra == RA_ACCOUNT_OFF) snprintf(line, n, "%s", tr("Switched off in gba-ds.cfg (retroachievements = 0)."));
+		} else if (ra == RA_ACCOUNT_OFF) snprintf(line, n, "%s", tr("Turned off in gba-ds.cfg (retroachievements = 0)."));
 		else
 			snprintf(line, n, "%s", tr("Earn achievements in casual mode with your retroachievements.org account. GBA DS keeps a sign-in token, not your password."));
 		return line;
 	}
 #else
 	case ROW_BANANA:
-		return N_("Games picked in BananaOS's own Game Boy Advance list start in GBA DS when it has second-screen support for them. "
-		          "Restart BananaOS after switching this. Unsupported games play in RetroArch, without BananaOS's own second screen.");
+		return N_("Games picked in BananaOS's Game Boy Advance list start in GBA DS when it supports them. "
+		          "Restart BananaOS after switching this. Other games play in RetroArch, without BananaOS's "
+		          "second screen.");
 	case ROW_ES:
-		return N_("Adds GBA DS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game "
-		          "(its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). "
-		          "The other emulators keep working as before.");
+		return N_("Adds GBA DS to EmulationStation's emulators for Game Boy Advance games. Pick it for one "
+		          "game (Advanced Game Options > Emulator) or for all of them (the system's advanced "
+		          "settings). Your other emulators keep working.");
 #endif
 	default: return update_blurb();
 	}
@@ -3547,13 +3548,21 @@ static int note_h(const SetGeom* g, const char* note) {
 	return ui_font_wrap_height(TF_BODY, w, (int) (15 * g->u), note) + (int) (6 * g->u);
 }
 
+/* a note with the player's own hotkeys put in ({toggle}, {ff}...: hotkeys_text), translated */
+static const char* note_hk(const Config* cfg, const char* r) {
+	static char buf[800];
+	if (!r) return r;
+	const char* t = tr(r);
+	return strchr(t, '{') ? hotkeys_text(cfg, t, buf, sizeof(buf)) : r;
+}
+
 static const char* item_note(const Config* cfg, const SetItem* it, char* line, size_t n, SDL_Color* col) {
 	*col = C_DIM;
 	if (it->type == IT_SYS) return sys_note(cfg, it->sys, line, n, col);
-	if (it->type == IT_TURN) return N_("Second screens with pages (a map and the party, each member...): turned for you, or by you with HOME + A or the turn button.");
+	if (it->type == IT_TURN) return note_hk(cfg, N_("Some games show pages on the second screen, like a map and your party. GBA DS can turn them for you, or you can turn them with {toggle} or the turn button."));
 	if (it->type == IT_COLOR)
-		return !strcmp(it->id, "@secondbg") ? N_("Around the map or logo on the second screen, where the picture doesn't fill it.")
-		                                    : N_("GBA DS's generated bezel, round the picture.");
+		return !strcmp(it->id, "@secondbg") ? N_("The color around the map or logo on the second screen.")
+		                                    : N_("GBA DS's own bezel around the picture.");
 	if (it->type == IT_RESUME) return NULL; /* (written inside it) */
 	if (it->type == IT_PROW) return patchRows[it->sys].note[0] ? patchRows[it->sys].note : NULL;
 	if (it->type == IT_CHEAT) {
@@ -3567,36 +3576,36 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 				*col = C_GOLD;
 				return optCheatNote;
 			}
-			return N_("Gets this game's cheats from libretro-database (CC BY-SA 4.0); the ones you have on stay on.");
+			return N_("Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on.");
 		}
 		if (!strcmp(it->id, "@logofolder")) {
-			if (!cfg->logoFolder[0]) return N_("A folder of logos, found by each ROM's file name (as scrapers name them). None chosen.");
+			if (!cfg->logoFolder[0]) return N_("A folder of logos named like your ROM files, as scrapers save them. None chosen yet.");
 			snprintf(line, n, "%s", cfg->logoFolder);
 			return line;
 		}
 		if (!strcmp(it->id, "@resetall")) return N_("Every setting above goes back to the value for all games. Patches and cheats stay as they are.");
-		if (optSel >= 0 && !strcmp(it->id, "@patches")) return N_("The game's patches: which are on, and in what order. Used the next time it starts.");
-		if (optSel >= 0 && !strcmp(it->id, "@cheats")) return N_("The game's cheats: which are on when it starts.");
-		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens its page in the pause menu.");
+		if (optSel >= 0 && !strcmp(it->id, "@patches")) return N_("Which patches are on, and in what order. Used the next time the game starts.");
+		if (optSel >= 0 && !strcmp(it->id, "@cheats")) return N_("Which cheats are on when the game starts.");
+		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens it in the pause menu.");
 		if (!strcmp(it->id, "@hardcore")) return N_("No save states, rewind, cheats or fast forward. Switching it starts the game over.");
-		if (!strcmp(it->id, "@restart")) return N_("Starts the game from the beginning, without loading a save state.");
-		if (!strcmp(it->id, "@gamesettings")) return N_("Settings only for this game, over the ones for all games. They're used the next time it starts.");
+		if (!strcmp(it->id, "@restart")) return N_("Starts the game from the beginning, without a save state.");
+		if (!strcmp(it->id, "@gamesettings")) return N_("Settings for just this game, used the next time it starts.");
 		if (!strcmp(it->id, "@favourite")) return N_("Favorites are listed first.");
-		if (!strcmp(it->id, "@resetgame")) return opt_own_count() ? N_("This game goes back to the settings for all games. Patches and cheats stay as they are.") : N_("This game has no settings of its own.");
-		return !strcmp(it->id, "@map")           ? N_("Sets which of this device's buttons does what.")
-		       : !strcmp(it->id, "@hotkeys")     ? N_("Sets the shortcuts: the hotkey button held with another.")
-		       : !strcmp(it->id, "@bezelcolors") ? N_("The generated bezel's inner and outer colors.")
-		       : !strcmp(it->id, "@saves")       ? N_("Save states (GBA DS's own or shared with RetroArch) and GBA DS's folders.")
-		       : !strcmp(it->id, "@setup")       ? N_("Goes through first-time setup again: language, controls, screens, look and pages.")
+		if (!strcmp(it->id, "@resetgame")) return opt_own_count() ? N_("This game goes back to the settings for all games. Patches and cheats stay as they are.") : N_("This game has no per-game settings.");
+		return !strcmp(it->id, "@map")           ? N_("Choose what each of this device's buttons does.")
+		       : !strcmp(it->id, "@hotkeys")     ? N_("Shortcuts you use in a game by holding the hotkey button and pressing another.")
+		       : !strcmp(it->id, "@bezelcolors") ? N_("The inner and outer colors of GBA DS's bezel.")
+		       : !strcmp(it->id, "@saves")       ? N_("Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders.")
+		       : !strcmp(it->id, "@setup")       ? N_("Go through first-time setup again (language, controls, screens, look and pages).")
 		       : !strcmp(it->id, "@bezelreset")  ? N_("Back to GBA DS's own bezel colors.")
-		                                         : N_("What each of the device's buttons and D-pad directions does in games.");
+		                                         : N_("What each button and D-pad direction does in games.");
 	}
 	if (it->type != IT_SET) return NULL;
 	if (setGroup == GR_CHANGES) return set_row_off(cfg, it->st); /* (the row's second line says all games' value instead) */
 	bool fGrey = false;
 	const char* f = !strcmp(it->st->key, "smooth") ? ui_filter_note(cfg->filter, &fGrey) : NULL;
 	const char* off = set_row_off(cfg, it->st);
-	return f ? f : off ? off : it->st->note;
+	return f ? f : off ? off : note_hk(cfg, it->st->note);
 }
 
 /* rows from the top one (setTop) that fit, the selected one with its note */
@@ -3711,7 +3720,7 @@ static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const 
 	ui_fill_round(scr, p, C_EDGE, (int) (16 * u));
 	ui_fill_round(scr, (SDL_Rect) { p.x + 2, p.y + 2, p.w - 4, p.h - 4 }, C_HEADER, (int) (15 * u));
 	char t[160];
-	snprintf(t, sizeof(t), tr("Change setting for all games: %s"), tr(it->st->label));
+	snprintf(t, sizeof(t), tr("Change for all games (%s)"), tr(it->st->label));
 	ui_font_text(scr, TF_BOLD, p.x + (int) (20 * u), p.y + (int) (28 * u), fit_cap(TF_BOLD, (int) (19 * u), p.w - (int) (40 * u), t), t, C_TEXT, -1);
 	static const char* const names[3] = { N_("Default"), N_("All games"), N_("This game") };
 	int inUse = setHost->layer(it->st);
@@ -3746,7 +3755,7 @@ static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
 	} else {
 		char line[240], when[64];
 		opt_when(optResumeTime, when, sizeof(when));
-		if (optResumeSlot < 0) snprintf(line, sizeof(line), tr("Starts the game from the auto-saved state, saved %s."), when);
+		if (optResumeSlot < 0) snprintf(line, sizeof(line), tr("Starts the game from the auto save, saved %s."), when);
 		else snprintf(line, sizeof(line), tr("Starts the game from slot %d, saved %s."), optResumeSlot, when);
 		/* the name with its state, and the line under it: one block, centred top to bottom */
 		int hc = (int) (16 * u), lgap = (int) (12 * u);
@@ -3889,7 +3898,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
 		char t[200];
-		snprintf(t, sizeof(t), tr("Changes here are for %s. A (or hold a row): change it for all games."), setHost->game);
+		snprintf(t, sizeof(t), tr("Changes here are for %s. Press A, or hold a row, to change it for all games instead."), setHost->game);
 		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
 	} else {
 		const char* chip = "All games";
@@ -3897,7 +3906,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 		SDL_Rect c = { g.side, sy - (int) (13 * u), cw, (int) (26 * u) };
 		ui_fill_round(scr, c, (SDL_Color) { 64, 120, 220, 255 }, (int) (7 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, C_TEXT, 0);
-		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, (int) (13 * u), "Changes here are for every game. A game's own are in its pause menu.", C_DIM, -1);
+		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, (int) (13 * u), "Changes here are for every game. Per-game settings are in each game's pause menu.", C_DIM, -1);
 	}
 	/* the rows (Button layout: the device's picture instead) */
 	int y = g.listY, k = setGroup == GR_BUTTONS ? 0 : set_fit(cfg, &g, items, n, setTop, setSel);
@@ -3978,7 +3987,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 				sw = true;
 				swOn = optSel >= 0 && games[optSel].fav;
 			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@resetgame")) {
-				if (resetArmed) label = N_("Sure? Choose it again");
+				if (resetArmed) label = N_("Are you sure? Choose it again");
 				dim = !opt_own_count();
 				chev = !dim;
 			} else if (!strcmp(it->id, "@logofolder")) {
@@ -3986,7 +3995,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats") || !strcmp(it->id, "@hardcore"))) {
 				if (!setHost->extra(it->id, val, sizeof(val))) chev = true;
 			} else if (!strcmp(it->id, "@resetall") && resetArmed) {
-				label = N_("Sure? Choose it again");
+				label = N_("Are you sure? Choose it again");
 			} else {
 				chev = true;
 			}
@@ -4044,8 +4053,8 @@ static void set_draw_page(const Config* cfg, int scr) {
 			/* what every game has instead */
 			char v[96], line2[140];
 			setHost->value_at(it->st, 1, v, sizeof(v));
-			if (v[0]) snprintf(line2, sizeof(line2), tr("All games: %s"), v);
-			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games: %s (the default)"), v);
+			if (v[0]) snprintf(line2, sizeof(line2), tr("All games use %s"), v);
+			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games use %s (the default)"), v);
 			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, sel ? (dim ? C_DIM : C_TEXT) : C_DIM, -1);
 		}
 		int layer = setHost && it->type == IT_SET ? setHost->layer(it->st) : 0;
@@ -4079,7 +4088,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 	}
 	}
 	if (setGroup == GR_CHANGES && n == 0)
-		ui_font_text(scr, TF_BODY, g.r.w / 2, g.listY + (int) (60 * u), (int) (16 * u), "No changes: this game uses the settings for all games.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, g.r.w / 2, g.listY + (int) (60 * u), (int) (16 * u), "No changes. This game uses the settings for all games.", C_DIM, 0);
 	if (n > k && setGroup != GR_BUTTONS) {
 		/* more rows than fit: a bar down the right edge */
 		int bx = g.r.w - g.side - (int) (5 * u), bw = SDL_max(2, (int) (5 * u));
@@ -4808,7 +4817,7 @@ static void opt_patch_choose(int row, int d) {
 		patchlist_scan(optLib); /* (the new file read like the others) */
 		PatchInfo* pi = patch_info(file);
 		if (!pi || !pi->usable || !pi->wide.found) {
-			snprintf(note, sizeof(note), "%s", tr("Downloaded, but it doesn't fit this ROM: it's left off"));
+			snprintf(note, sizeof(note), "%s", tr("Downloaded, but it doesn't fit this ROM, so it's left off"));
 		} else {
 			patch_wide_alone(file);
 			if (patchChoice.nOn < PATCH_ON_MAX) snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
@@ -4849,7 +4858,7 @@ static void opt_cheats_download(void) {
 		cheats_free(&optCheats);
 		cheats_load(&optCheats, optLib, g->path, g->code, optGp.cheats);
 		if (err[0]) snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr(err));
-		else snprintf(optCheatNote, sizeof(optCheatNote), tr("Done: %d cheats for this game"), optCheats.n);
+		else snprintf(optCheatNote, sizeof(optCheatNote), tr("Done. %d cheats for this game"), optCheats.n);
 	} else if (n == 0) {
 		snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr("libretro has no cheats for this game"));
 	} else {
@@ -4906,7 +4915,7 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 	char head[200];
 	snprintf(head, sizeof(head), "‹  %s", tr("Load from save state"));
 	ui_font_text(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), head, C_TEXT, -1);
-	const char* where = optGp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's own folder");
+	const char* where = optGp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's folder");
 	ui_font_text(scr, TF_BODY, g.head.x + g.head.w, g.head.y + g.head.h / 2, (int) (13 * u), where, C_DIM, 1);
 	for (int i = 0; i < LS_N; ++i) {
 		SDL_Rect t = g.tile[i];
@@ -5284,12 +5293,12 @@ static void draw_updates(int scr, int sel) {
 	switch (u.state) {
 	case UPD_AVAILABLE:
 #ifdef __ANDROID__
-		snprintf(line, sizeof(line), tr("GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and install "
-		         "it: Android asks you to confirm. Your games, saves, states and settings are kept."), u.version,
+		snprintf(line, sizeof(line), tr("GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and install it. "
+		         "Android asks you to confirm. Your games, saves, states and settings are kept."), u.version,
 		         GBADS_VERSION, u.size / 1048576.0);
 #else
-		snprintf(line, sizeof(line), tr("GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart "
-		         "into it; your games, saves, states and settings are kept."), u.version, GBADS_VERSION, u.size / 1048576.0);
+		snprintf(line, sizeof(line), tr("GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and restart into it. "
+		         "Your games, saves, states and settings are kept."), u.version, GBADS_VERSION, u.size / 1048576.0);
 #endif
 		y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT) + px * 2;
 		/* the release notes: a heading or a bullet point a line */
@@ -5310,8 +5319,8 @@ static void draw_updates(int scr, int sel) {
 		if (u.state == UPD_DONE) {
 			/* Android's installer is asking; it closes GBA DS while it installs */
 			snprintf(line, sizeof(line),
-			         tr("Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it "
-			         "again afterwards. If Android asks first, allow GBA DS to install apps."), u.version);
+			         tr("Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs, "
+			         "so open it again afterwards. If Android asks, allow GBA DS to install apps."), u.version);
 			draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
 			break;
 		}
@@ -5344,8 +5353,8 @@ static void draw_updates(int scr, int sel) {
 			y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_DIM);
 		}
 		draw_wrapped(scr, tx, y + px * 3, tw, px,
-		             "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks "
-		             "before downloading anything. Updates come from the releases on github.com/kyannon/gba-ds.",
+		             "With automatic checks on, GBA DS looks for a new version once a day when the game list "
+		             "opens, and asks before downloading anything. Updates come from github.com/kyannon/gba-ds.",
 		             C_DIM);
 	}
 	}
@@ -5409,7 +5418,7 @@ static void draw_wait(int scr, const char* name) {
 	char line[200];
 	fit_text(line, sizeof(line), TF_BODY, px * 4, name, r.w - px * 16);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 2, px * 4, line, C_DIM, 0);
-	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "First run only. B: back", C_DIM, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Asked only the first time. B goes back.", C_DIM, 0);
 }
 
 /* The logos (and map borders) still to make, in the order they'll be seen:
@@ -5613,7 +5622,7 @@ static SDL_Color su_ink(void) {
 static const char* su_title(const Setup* s) {
 	static const char* const t[SU_STEPS] = { N_("Choose your language"), N_("How do you play?"), N_("Your screens"),
 		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"),
-		                                     N_("The quick bar"), N_("Settings for one game") };
+		                                     N_("The quick bar"), N_("Per-game settings") };
 	return t[s->step];
 }
 
@@ -5787,7 +5796,7 @@ static const char* su_choice_name(const Setup* s, int group, int value, const ch
 		if (ui_one_display()) return value ? N_("Both screens") : N_("Game only");
 		return value ? N_("Close to the hinge") : N_("Centered");
 	case 3:
-		if (value == 1) *note = N_("LCD grid, color correction and ghosting");
+		if (value == 1) *note = N_("LCD grid, GBA colors and a little blur");
 		return value == 0 ? N_("Crisp pixels") : value == 1 ? N_("Like a GBA screen") : N_("Smooth");
 	case 4: return value ? N_("Let me turn them") : N_("Turn on their own");
 	case 5: return value ? N_("HOME only") : N_("Tap or HOME");
@@ -5844,7 +5853,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 			if (i2 == 0) {
 				int sy = i18n_system_index();
 				char sys[120];
-				snprintf(sys, sizeof(sys), tr("System: %s"), sy >= 0 ? i18nLangs[sy].autonym : "English");
+				snprintf(sys, sizeof(sys), tr("System language %s"), sy >= 0 ? i18nLangs[sy].autonym : "English");
 				ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
 				ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
 			} else {
@@ -5896,10 +5905,10 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		SDL_Rect a = s->items[0].r, c = s->items[2].r;
 		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
 		ui_font_text(scr, TF_BOLD, m, c.y - px * 5, cap, ui_one_display() ? tr("Screens") : tr("Where the pictures sit"), C_TEXT, -1);
-		if (!ui_one_display()) su_hint(scr, m, c.y + c.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens any time:"));
+		if (!ui_one_display()) su_hint(scr, m, c.y + c.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
 	} else if (s->step == 3) {
 		SDL_Rect a = s->items[2].r;
-		su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look any time:"));
+		su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with"));
 	} else if (s->step == 5 && s->nItems == 2) {
 		ui_font_wrap(scr, TF_BOLD, m, px * 40, r.w - m * 2, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT);
 	} else if (s->step == 6) {
@@ -5935,12 +5944,12 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		ui_font_text(scr, TF_BOLD, m, px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
 		if (s->step == 4) {
 			int y = su_wrap_centred(scr, TF_BODY, r.w / 2, px * 30, r.w - m * 4, cap,
-			                        tr("Some games turn through pages of information on their second screen: a map and party information, or each member of your RPG party."), C_DIM, true);
+			                        tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
 			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 2, r.w - m * 4, cap,
-			                tr("Choose whether you turn them yourself, with an on-screen button or a hotkey, or GBA DS turns them on its own."), C_DIM, true);
+			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
 		}
 		if (s->step == 6 || s->step == 7)
-			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 34, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its own settings."), C_DIM, true);
+			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 34, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
 	}
 }
 
@@ -5957,7 +5966,7 @@ static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 		x += dd + px * 2;
 	}
 	char head[120];
-	snprintf(head, sizeof(head), tr("First-time setup: Step %d of %d"), s->step + 1, SU_STEPS);
+	snprintf(head, sizeof(head), tr("First-time setup, step %d of %d"), s->step + 1, SU_STEPS);
 	ui_font_text(scr, TF_BOLD, x + px * 3, cy, px * 4, head, C_TEXT, -1);
 	if (oneScreen) su_theme_buttons(s, scr, cy); /* (no other screen for them) */
 	su_draw_keys(s, scr, oneScreen);
@@ -6057,15 +6066,15 @@ static void su_draw_top(Setup* s, int scr) {
 	} else {
 		int maxW = r.w - m * 4;
 		const char* t = s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar")
-		              : s->step == 7 ? tr("Press Y on a game for its own settings") : tr(su_title(s));
+		              : s->step == 7 ? tr("Press Y on a game for its per-game settings") : tr(su_title(s));
 		int y = su_wrap_centred(scr, TF_BOLD, r.w / 2, ty, maxW, px * 8, t, C_TEXT, true);
 		if (s->step == 0) {
 			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
 		} else if (s->step == 4) {
 			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, px * 4,
-			                    tr("Some games turn through pages of information on their second screen: a map and party information, or each member of your RPG party."), C_DIM, true);
+			                    tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
 			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, px * 4,
-			                tr("Choose whether you turn them yourself, with an on-screen button or a hotkey, or GBA DS turns them on its own."), C_DIM, true);
+			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
 		}
 	}
 	/* the bottom: the GitHub address, then Dark / Light (Y) and the menu colour (X) */
@@ -6275,7 +6284,7 @@ static void gammaos_note(Config* cfg) { /* HW-5 */
 			ui_font_wrap(scr, TF_BODY, (r.w - w) / 2, r.h / 2 - px * 20, w, (int) (px * 4),
 			             tr("GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. "
 			                "Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."), C_DIM);
-			ui_label(scr, r.w / 2, r.h / 2 + px * 30, px * 4, tr("A: OK"), C_TEXT);
+			ui_label(scr, r.w / 2, r.h / 2 + px * 30, px * 4, tr("Press A for OK"), C_TEXT);
 		}
 		ui_present();
 		SDL_Delay(15);

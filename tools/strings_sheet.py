@@ -153,3 +153,62 @@ def okey(r):
 rows.sort(key=okey)
 json.dump(rows, open(os.path.join(OUT, "rows.json"), "w"), ensure_ascii=False, indent=0)
 import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.table import Table
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.table import Table
+
+wb = openpyxl.Workbook()
+ws = wb.active; ws.title = "Strings"
+cols = [("ID", "id", 11), ("Where", "area", 30), ("Kind", "kind", 15), ("Text now", "text", 46), ("Your edit", None, 46), ("Notes", None, 30),
+        ("Setting key", "key", 20), ("Setting name", "label", 24), ("Placeholders", "ph", 13), ("Plural form", "plural", 26),
+        ("Context", "ctx", 14), ("Also shown in", "also", 30), ("Source", "src", 30), ("Function", "fn", 26)]
+ws.append([c[0] for c in cols])
+for r in rows:
+    vals = []
+    for _, k, _ in cols:
+        v = r.get(k, "") if k else ""
+        vals.append(v if v != "" else None)
+    ws.append(vals)
+n = len(rows) + 1
+for i, (h, k, w) in enumerate(cols, 1):
+    L = openpyxl.utils.get_column_letter(i)
+    ws.column_dimensions[L].width = w
+    for c in ws[L][1:]:
+        c.alignment = Alignment(wrap_text=h in ("Text now", "Your edit", "Notes", "Plural form"), vertical="top")
+        c.number_format = "@"
+for c in ws[1]:
+    c.fill = PatternFill("solid", fgColor="F3F3F3")
+for c in ws["E"][1:]:
+    c.fill = PatternFill("solid", fgColor="FFF8E1")
+ws.freeze_panes = "B2"
+t = Table(displayName="Strings", ref="A1:%s%d" % (openpyxl.utils.get_column_letter(len(cols)), n))
+ws.add_table(t)
+ws2 = wb.create_sheet("How to use")
+lines = [
+ ["How to use this sheet"],
+ [None],
+ ["Every text the GBA DS interface shows, one row per string, from the app's translation catalogue (made by tools/strings_sheet.py)."],
+ ["To change a string, type the new text in Your edit. Leave it empty to keep the text as it is. Notes is for anything else (where it reads oddly, a question)."],
+ ["Don't change ID or Text now: they are how your edits are matched to the code when the sheet comes back. Rows can be sorted, filtered or reordered freely."],
+ [None],
+ ["Columns"],
+ ["Where: the screen it appears on. Settings rows say their tab, and (advanced) for rows under More options."],
+ ["Kind: Setting name, Setting help (the line under a setting), Setting value (one of its choices), Row name / Row help (a Settings row that opens a page or acts), Label, Help / message, Message (with values filled in)."],
+ ["Setting key / Setting name: the gba-ds.cfg key the string belongs to, and that setting's name."],
+ ["Placeholders: %d, %s and the like are filled in by the app (a number, a name). Keep them, in the same order, in an edit."],
+ ["Plural form: the form used when the number isn't 1; edit it in Notes if it should change too."],
+ ["Also shown in: other screens that use the same string. One edit changes it everywhere."],
+ ["Source / Function: where it is in the code."],
+ [None],
+ ["Known gaps"],
+ ["Pause menu (older pages): strings of the pause menu's pages from before the rework. Some may no longer be shown; the screen-by-screen review will settle which."],
+ ["Not listed: button names drawn as prompts (A, B, HOME, START), the GitHub address, game names, and text from the games or from RetroAchievements' server."],
+ ["Where is worked out from the code and may be broad for shared messages (Menus (shared), Settings)."],
+]
+for l in lines: ws2.append(l)
+ws2.column_dimensions["A"].width = 120
+for c in ws2["A"]: c.alignment = Alignment(wrap_text=True, vertical="top")
+for r in (1, 7, 16): ws2.cell(r, 1).font = Font(bold=True, size=13 if r == 1 else 11)
+wb.save(os.path.join(OUT, "gba-ds-interface-text.xlsx"))
+print(len(rows), "strings ->", OUT)

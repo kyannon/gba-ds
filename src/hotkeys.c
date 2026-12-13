@@ -3,6 +3,7 @@
 
 #include "ui.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,8 +23,8 @@ static const char* const btnTitles[B_COUNT] = { "A", "B", "X", "Y", "Start", "Se
 	                                            N_("D-pad up"), N_("D-pad down"), N_("D-pad left"), N_("D-pad right"), "R3",
 	                                            N_("Left stick up"), N_("Left stick down"), N_("Left stick left"), N_("Left stick right"),
 	                                            N_("Right stick up"), N_("Right stick down"), N_("Right stick left"), N_("Right stick right") };
-static const char* const actionTitles[HK_COUNT] = { N_("Close emulator"), N_("Close game"), N_("Quick save state"), N_("Quick load state"), N_("Open quick menu"), N_("Swap screens"),
-                                                    N_("Toggle selected shader"), N_("Turn second screen"), N_("Rewind on/off"), N_("Fast forward on/off")};
+static const char* const actionTitles[HK_COUNT] = { N_("Close GBA DS"), N_("Close game"), N_("Save quick state"), N_("Load quick state"), N_("Open the quick menu"), N_("Swap screens"),
+                                                    N_("Switch the shader on or off"), N_("Turn the second screen's pages"), N_("Rewind on/off"), N_("Fast forward on/off")};
 static const char* const holdTitles[HOLD_COUNT] = { N_("Rewind (hold)"), N_("Fast forward (hold)")};
 
 static int btn_by_name(const char* s) {
@@ -197,13 +198,13 @@ static void draw(int scr, const View_* v) {
 		else if (listOrder[v->listen] == E_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start, L3 or R3. Tap to keep it as it is"), HOME_TITLE), foot = line;
 		else foot = N_("Tap to set none");
 	} else if (selE == E_MOD) {
-		foot = N_("Select or Start still reach the game when tapped on their own, L3 still opens the quick menu");
+		foot = N_("Select and Start still reach the game when tapped alone, and L3 still opens the quick menu");
 	} else if (selE >= E_HOLD) {
-		foot = N_("Held on its own or with the hotkey button. The game doesn't get this button");
+		foot = N_("Works alone or with the hotkey button. The game doesn't get this button");
 	} else if (selE == E_ACT + HK_REWIND_TOGGLE || selE == E_ACT + HK_FF_TOGGLE) {
-		foot = N_("Press once to start, again to stop");
+		foot = N_("Press once to start and again to stop");
 	} else if (v->sel == P_RESET) {
-		snprintf(line, sizeof(line), tr("%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"), HOME_TITLE), foot = line;
+		snprintf(line, sizeof(line), tr("%s is the hotkey button, with Start, B, R1, L1, X, Up, Down and A. L2 and R2 are held"), HOME_TITLE), foot = line;
 	} else if (v->sel == P_DONE) {
 		foot = N_("Kept for every game");
 	}
@@ -215,7 +216,7 @@ static void draw(int scr, const View_* v) {
 		ui_key(scr, box, px * 4, KEY_PLAIN);
 		ui_fill(scr, (SDL_Rect) { box.x + (int) px, box.y + (int) px, box.w - (int) (px * 2), box.h - (int) (px * 2) }, C_BG);
 		char q[160];
-		snprintf(q, sizeof(q), tr("%s doesn't reach the game. Use it for %s:"), tr(btnTitles[v->askBtn]), tr(entry_title(listOrder[v->ask])));
+		snprintf(q, sizeof(q), tr("%s doesn't reach the game. Use it for %s"), tr(btnTitles[v->askBtn]), tr(entry_title(listOrder[v->ask])));
 		ui_font_text(scr, TF_BOLD, r.w / 2, box.y + px * 14, px * 4, q, C_TEXT, 0);
 		for (int k = 0; k < 2; ++k) {
 			SDL_Rect b = ask_rect(scr, k);
@@ -285,11 +286,11 @@ static bool assign(View_* v, int pos, int b) {
 		return true;
 	}
 	if (b == B_HOME) {
-		snprintf(v->note, sizeof(v->note), tr("%s opens the menu: press another button"), HOME_TITLE);
+		snprintf(v->note, sizeof(v->note), tr("%s opens the menu. Press another button"), HOME_TITLE);
 		return false;
 	}
 	if (b == v->mod) {
-		snprintf(v->note, sizeof(v->note), tr("That's the hotkey button: press another"));
+		snprintf(v->note, sizeof(v->note), tr("That's the hotkey button. Press another"));
 		return false;
 	}
 	/* (actions and held buttons are kept apart: a button can be one action's
@@ -299,7 +300,7 @@ static bool assign(View_* v, int pos, int b) {
 		for (int i = 0; i < HOLD_COUNT; ++i) {
 			if (i != h && v->hold[i] == b) {
 				v->hold[i] = -1;
-				snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), btnTitles[b], tr(holdTitles[i]));
+				snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), btnTitles[b], tr(holdTitles[i]));
 			}
 		}
 		v->hold[h] = b;
@@ -309,7 +310,7 @@ static bool assign(View_* v, int pos, int b) {
 	for (int i = 0; i < HK_COUNT; ++i) {
 		if (i != a && v->btn[i] == b) {
 			v->btn[i] = -1, v->alone[i] = false;
-			snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), btnTitles[b], tr(actionTitles[i]));
+			snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), btnTitles[b], tr(actionTitles[i]));
 		}
 	}
 	v->btn[a] = b;
@@ -325,7 +326,7 @@ static void set_alone(View_* v, int pos, bool alone) {
 	for (int i = 0; i < HOLD_COUNT; ++i) {
 		if (v->hold[i] != v->btn[a]) continue;
 		v->hold[i] = -1;
-		snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), tr(btnTitles[v->btn[a]]), tr(holdTitles[i]));
+		snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), tr(btnTitles[v->btn[a]]), tr(holdTitles[i]));
 	}
 }
 
@@ -523,4 +524,73 @@ void hotkeys_run(Config* cfg) {
 	ui_read_buttons();
 #undef BLOCK_HELD
 #undef PRESSED
+}
+
+/* a button as help text names it: "HOME", "A", "D-pad up", "left stick up" */
+const char* hotkeys_button_name(int b, char* out, size_t n) {
+	if (b < 0) {
+		snprintf(out, n, "%s", tr("a button set in Hotkeys (none yet)"));
+		return out;
+	}
+	const char* nm = hotkeyBtnNames[b];
+#ifdef __ANDROID__
+	if (b == B_HOME) nm = "back";
+#endif
+	static const char* const dirs[4][2] = { { "up", N_("D-pad up") }, { "down", N_("D-pad down") }, { "left", N_("D-pad left") }, { "right", N_("D-pad right") } };
+	static const char* const sticks[8][2] = { { "ls_up", N_("left stick up") }, { "ls_down", N_("left stick down") }, { "ls_left", N_("left stick left") },
+		                                      { "ls_right", N_("left stick right") }, { "rs_up", N_("right stick up") }, { "rs_down", N_("right stick down") },
+		                                      { "rs_left", N_("right stick left") }, { "rs_right", N_("right stick right") } };
+	const char* word = NULL;
+	for (int i = 0; i < 4; ++i)
+		if (!strcmp(nm, dirs[i][0])) word = dirs[i][1];
+	for (int i = 0; i < 8; ++i)
+		if (!strcmp(nm, sticks[i][0])) word = sticks[i][1];
+	if (word) {
+		snprintf(out, n, "%s", tr(word));
+	} else {
+		snprintf(out, n, "%s", nm);
+		for (char* q = out; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	}
+	return out;
+}
+
+/* A help text with the player's own hotkeys in it (issue #112): {toggle}, {swap}, {shader}, {bar},
+ * {save}, {load}, {quit}, {game} become the hotkey button and the action's ("HOME + A", or
+ * "no hotkey set"), {ff} and {rewind} the button held for them. The text is translated first. */
+const char* hotkeys_text(const Config* cfg, const char* in, char* out, size_t n) {
+	static const struct { const char* tok; int act; } acts[] = {
+		{ "{toggle}", HK_TOGGLE }, { "{swap}", HK_SWAP }, { "{shader}", HK_SHADER }, { "{bar}", HK_BAR },
+		{ "{save}", HK_SAVE }, { "{load}", HK_LOAD }, { "{quit}", HK_QUIT }, { "{game}", HK_GAME },
+	};
+	if (!in || !strchr(in, '{')) return in;
+	int mod, btn[HK_COUNT], hold[HOLD_COUNT];
+	hotkeys_resolve(cfg, &mod, btn, false);
+	hotkeys_resolve_holds(cfg, mod, hold, false);
+	size_t o = 0;
+	out[0] = 0;
+	for (const char* p = in; *p && o + 1 < n;) {
+		char word[64] = "";
+		size_t used = 0;
+		if (*p == '{') {
+			for (size_t i = 0; i < sizeof(acts) / sizeof(acts[0]) && !used; ++i) {
+				size_t l = strlen(acts[i].tok);
+				if (strncmp(p, acts[i].tok, l)) continue;
+				used = l;
+				char a[24], b[24];
+				if (mod < 0 || btn[acts[i].act] < 0) snprintf(word, sizeof(word), "%s", tr("a hotkey (none set yet)"));
+				else snprintf(word, sizeof(word), "%s + %s", hotkeys_button_name(mod, a, sizeof(a)), hotkeys_button_name(btn[acts[i].act], b, sizeof(b)));
+			}
+			if (!used && !strncmp(p, "{ff}", 4)) used = 4, hotkeys_button_name(hold[HOLD_FF], word, sizeof(word));
+			if (!used && !strncmp(p, "{rewind}", 8)) used = 8, hotkeys_button_name(hold[HOLD_REWIND], word, sizeof(word));
+		}
+		if (used) {
+			o += (size_t) snprintf(out + o, n - o, "%s", word);
+			if (o >= n) o = n - 1;
+			p += used;
+		} else {
+			out[o++] = *p++;
+			out[o] = 0;
+		}
+	}
+	return out;
 }

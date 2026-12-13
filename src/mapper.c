@@ -43,8 +43,8 @@ static const Step steps[] = {
 	{ "guide", N_("Home"), N_("the button that opens GBA DS's menu (Home, Menu or Function)"), false },
 	{ "leftstick", "L3", N_("press the left stick in"), false },
 	{ "rightstick", "R3", N_("press the right stick in"), false },
-	{ "lefty", N_("Left stick: up"), N_("push the left stick up"), true },
-	{ "leftx", N_("Left stick: left"), N_("push the left stick left"), true },
+	{ "lefty", N_("Left stick up"), N_("push the left stick up"), true },
+	{ "leftx", N_("Left stick left"), N_("push the left stick left"), true },
 };
 #define N_STEPS ((int) (sizeof(steps) / sizeof(*steps)))
 
@@ -257,7 +257,7 @@ static void draw(int scr, const View_* v, bool touch) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
-	ui_label(scr, r.w / 2, px * 14, px * 6, "Map Buttons", C_TEXT);
+	ui_label(scr, r.w / 2, px * 14, px * 6, "Map buttons", C_TEXT);
 	bool here = scr == ui_touch_screen();
 	int tw = r.w - px * 24;
 	if (v->done) {
@@ -373,11 +373,11 @@ void mapper_run(const Config* cfg) {
 							break;
 						}
 						if (locked >= 0) {
-							v.note = N_("That's a keyboard key, and this is setting a controller's buttons. Tap to skip.");
+							v.note = N_("That's a keyboard key, but this sets a controller's buttons. Tap to skip.");
 							continue;
 						}
 						if (st->stick) {
-							v.note = N_("Push the stick: keys don't count for this one.");
+							v.note = N_("Push the stick. Keys don't count for this one.");
 							continue;
 						}
 						keys = v.keys = true;
@@ -388,7 +388,7 @@ void mapper_run(const Config* cfg) {
 						binding(st, &r, b, sizeof(b));
 					}
 					if (!b[0]) {
-						if (st->stick && r.kind != 'a') v.note = N_("Push the stick: buttons don't count for this one.");
+						if (st->stick && r.kind != 'a') v.note = N_("Push the stick. Buttons don't count for this one.");
 						continue;
 					}
 					int dup = -1;
@@ -452,8 +452,8 @@ void mapper_run(const Config* cfg) {
 					}
 					if (v.saved) {
 						snprintf(v.doneText, sizeof(v.doneText),
-						         trn("%d key set, kept in keys.txt beside GBA DS's save states. "
-						             "It's in gba-ds.log too: send it in to have it built into GBA DS for this device.",
+						         trn("%d key set and saved in keys.txt next to GBA DS's save states. It's also in gba-ds.log, so "
+						             "you can send it in to have it built into GBA DS for this device.",
 						             "%d keys set, kept in keys.txt beside GBA DS's save states. "
 						             "They're in gba-ds.log too: send them in to have them built into GBA DS for this device.", n),
 						         n);
@@ -494,8 +494,8 @@ void mapper_run(const Config* cfg) {
 				fprintf(stderr, "button mapping (%s):\n%s\n", comment, line);
 				if (v.saved) {
 					snprintf(v.doneText, sizeof(v.doneText),
-					         tr("%d of %d set for %s, kept in controllers.txt beside GBA DS's save states. "
-					         "The line for it is in gba-ds.log too: send it in to have it built into GBA DS for this device."),
+					         tr("%d of %d set for %s and saved in controllers.txt next to GBA DS's save states. It's also in "
+					         "gba-ds.log, so you can send it in to have it built into GBA DS for this device."),
 					         n, N_STEPS, name);
 				} else {
 					snprintf(v.doneText, sizeof(v.doneText), tr("Set for now, but %s couldn't be written."), path);

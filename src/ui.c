@@ -2011,9 +2011,9 @@ int ui_filter_fit(int filter) {
 const char* ui_filter_note(int filter, bool* grey) {
 	int fit = ui_filter_fit(filter);
 	*grey = fit == UPSCALE_TOO_HEAVY || fit == UPSCALE_NO_GL;
-	if (fit == UPSCALE_TOO_HEAVY) return N_("Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it.");
-	if (fit == UPSCALE_NO_GL) return N_("Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp.");
-	if (fit == UPSCALE_UNTRIED) return N_("Heavy: not yet tried on this device's graphics chip, so it may not run at full speed.");
+	if (fit == UPSCALE_TOO_HEAVY) return N_("Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it.");
+	if (fit == UPSCALE_NO_GL) return N_("Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp.");
+	if (fit == UPSCALE_UNTRIED) return N_("Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed.");
 	return NULL;
 }
 bool ui_upscaling(void) {
@@ -3893,7 +3893,7 @@ void ui_game_prepare(const Config* c, const char* rom) {
 	if (!needCrc && ui_logo_source(c, rom, code, 0, logoFile, sizeof(logoFile)) == LOGO_EXTRACTED) needLogo = !file_there(logoFile) && !logo_failed(logoFile);
 	if (!needCrc && !needLogo) return;
 	trace("game prepare: first start of this ROM file (checksum %s, logo %s)", needCrc ? "needed" : "known", needLogo ? "needed" : "there");
-	ui_notice("Initializing game...", tr("Only the first time for each game"));
+	ui_notice("Starting the game...", tr("Only the first time for each game"));
 	if (needCrc) {
 		fprintf(stderr, "initializing %s: reading the ROM for its checksum\n", rom);
 		rom_file_crc(c, rom, true);
