@@ -42,6 +42,10 @@ int host_core_now(void);
 bool host_icache_invalidate(void);
 /* The name the next thread made is listed under (host_threads_describe), once. */
 void host_next_thread_name(const char* name);
+/* The next pthread_create's thread at its creator's priority, not a step below it, once: on the side core that step is
+ * shared with long jobs (a logo's extraction), which a thread there waits out whole, as threads of one priority take turns
+ * only when one waits. */
+void host_next_thread_level(void);
 /* The bench: a job begins (ended threads are forgotten) / one line with the core each thread found itself on and
  * whether the core asked for was refused. */
 void host_threads_job_start(void);
