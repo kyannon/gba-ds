@@ -2,6 +2,9 @@
 
 ## v1.9.3 (not yet released)
 
+### New Nintendo 3DS
+- **A battery save no longer waits while a game's logo is being made.** On a game's first start, a save the game made while its logo was being made beside it could take a few seconds to reach the SD card (2.4 s in Pokémon Pinball on a New 2DS XL); it now starts straight away. On real hardware this has only been tried by its contributor so far, on a New 2DS XL. Thanks to cmyksoda (pull request #162).
+
 ## v1.9.2 (2026-12-12)
 
 ### New games
