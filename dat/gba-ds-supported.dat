@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 512 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 515 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2562,6 +2562,25 @@ game (
 	region "Japan"
 	serial "BR5J"
 	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console).gba" size 8388608 crc D0FDBEFB md5 DE2F2CA8F0D03A8A2E14258DAC2581FD sha1 678787C7D7CBEE119EB524211487FB5DCD01426B serial "BR5J" )
+)
+game (
+	name "SEGA Rally Championship (Europe)"
+	region "Europe"
+	serial "AYLP"
+	rom ( name "SEGA Rally Championship (Europe).gba" size 8388608 crc D125A6BB md5 8C40604A9A39F081408CBE3991AC0626 sha1 BFBF823E2979E122B984AC04A9EA7FA996AFAE28 serial "AYLP" )
+)
+game (
+	name "SEGA Rally Championship (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "AYLJ"
+	rom ( name "SEGA Rally Championship (Japan) (En).gba" size 8388608 crc E57C16F7 md5 BF1D31E4558E574C751E9886DAA5C23D sha1 3F65A322F562D5B2D74A608FDE0D068B90C63B67 serial "AYLJ" )
+)
+game (
+	name "SEGA Rally Championship (USA)"
+	region "USA"
+	serial "AYLE"
+	rom ( name "SEGA Rally Championship (USA).gba" size 8388608 crc 1AE3EB16 md5 F4326BDE4B5E9F53F5FC58CE24D7B137 sha1 5EC86056CCEF168B57BE8E609AADA2B1DA11F733 serial "AYLE" )
 )
 game (
 	name "SK8 - Tony Hawk's Pro Skater 2 (Japan)"

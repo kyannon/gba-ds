@@ -2512,6 +2512,29 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "sega-rally-championship": {
+   "SEGA Rally Championship (USA)": {
+    "1": ["us-title.ss", "Title menu: the idle logo, the red SEGA RALLY CHAMPIONSHIP badge (SR-1, SR-7)."],
+    "2": ["us-ready.ss", "ARE YOU READY?: the logo. A, A (START RALLY): the fade-in and the camera's swing with the HUD over black, then at the 3 the stage's sky and land fade in behind it (SR-2, SR-4)."],
+    "3": ["us-race.ss", "Desert, racing: the whole HUD on the second screen, the rev dial (with its needle), gear and speed twice as big at the bottom right, over the dimmed scenery; the turn signs on the game screen, nothing of the HUD there (SR-2, SR-3, SR-4)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD and scenery kept on the second; CONTINUE: racing on (SR-5)."],
+    "5": ["us-snow-ta.ss", "Time Attack on Snow: TOTAL TIME and RECORD on the second screen; the falling snow on the game screen (SR-3, SR-4)."],
+    "6": ["us-timeup.ss", "Desert, the countdown about to run out: hold A. TIME IS UP: the logo comes back, and stays on YOU RETIRED (SR-6)."],
+    "7": ["us-results.ss", "The results (YOU RETIRED, RANK): the idle logo (SR-6)."],
+    "8": ["us-demo.ss", "The attract mode's DEMO race: the idle logo, no HUD (SR-7)."],
+    "9": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture in it): the logo while paused; CONTINUE brings the HUD up (SR-5, GEN-7)."]
+   },
+   "SEGA Rally Championship (Japan) (En)": {
+    "1": ["jp-ready.ss", "Japan, ARE YOU READY?: the logo; A, A: the race starts with the HUD, the scenery from the 3 (SR-2, SR-4)."],
+    "2": ["jp-race.ss", "Japan, Desert: the HUD on the second screen, the dial, gear and km/h twice as big at the bottom right (SR-4)."],
+    "3": ["jp-race.ss", "Japan, racing, then START: the pause box on the game screen, the HUD kept on the second (SR-5)."]
+   },
+   "SEGA Rally Championship (Europe)": {
+    "1": ["eu-ready.ss", "Europe, ARE YOU READY?: the logo; A, A: the race starts with the HUD, the scenery from the 3 (SR-2, SR-4)."],
+    "2": ["eu-race.ss", "Europe, Desert: the HUD on the second screen, the dial, gear and km/h twice as big at the bottom right (SR-4)."],
+    "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept on the second (SR-5)."]
+   }
   }
  }
 }
