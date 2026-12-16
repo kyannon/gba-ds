@@ -5,6 +5,7 @@ full-screen title picture rather than drawn on a layer of their own.
     GBADS_LOGO_DEBUG=1 build/host/harness THPS2.gba out logo.txt   # 'logo logo'
     (writes out/logo.png.fg.png: the exact title frame GBA DS renders)
     tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
+    tools/make_logo_masks.py AR6=T_L2.png  (Rainbow Six: Rogue Spear: BG2 at frame 500)
     tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
     tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
@@ -909,6 +910,36 @@ def sfa3(a):
     return logo, np.where(logo & soft, 0, -1)
 
 
+def ar6(a):
+    """Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe: the same title): the lettering painted
+    into the title picture with the soldier and the sky. ROGUE SPEAR: its white letters and,
+    within 4 pixels of them, their black and red outlines, with the small gaps left inside
+    filled (the letters' counters); the red crosshair with the black touching it; RAINBOW SIX's
+    red with its outline; Tom Clancy's white with its outline. The soldier's white suit left of
+    the R and the gun below the lettering stay out."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    red = (r > 140) & (g < 90) & (b < 90)
+    dark = mx < 70
+    white = mn > 200
+    box = (ys >= 48) & (ys <= 108) & (xs >= 42)
+    let = white & box & (xs >= 44)
+    rs = let | (ndimage.binary_dilation(let, iterations=4) & (dark | red))
+    lab, n = ndimage.label(~rs)
+    sizes = ndimage.sum(~rs, lab, range(1, n + 1))
+    for i, sz in enumerate(sizes):
+        if sz < 60:
+            rs |= lab == (i + 1)
+    cross = red & (xs < 70)
+    cross = largest(ndimage.binary_dilation(cross, iterations=1) & (red | dark)) | cross
+    rb = (ys >= 42) & (ys <= 62) & (xs >= 68) & (xs <= 145)
+    rbm = ndimage.binary_dilation(red & rb, iterations=1) & (red | dark) & rb
+    tc = (ys >= 32) & (ys <= 46) & (xs >= 76) & (xs <= 145)
+    tcm = ndimage.binary_dilation(white & tc, iterations=1) & (white | dark | (mn > 150)) & tc
+    return rs | cross | rbm | tcm
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -924,7 +955,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
          ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
-         ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga))
+         ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
+         ("AR6", ar6))
 
 
 def runs(mask):

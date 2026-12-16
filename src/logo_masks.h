@@ -70,6 +70,9 @@ extern const LogoMask logoMaskAPL;
 /* Street Fighter Alpha 3 (USA, Europe) and Street Fighter Zero 3 Upper (Japan): the title's lettering
  * with the yellow it shows through its letters, cut from the title picture */
 extern const LogoMask logoMaskSFA3E, logoMaskSFA3P, logoMaskSFA3J;
+/* Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe): the title's lettering and crosshair, cut from the
+ * title picture */
+extern const LogoMask logoMaskAR6;
 
 /* GT Advance Championship Racing (USA, Europe) */
 extern const LogoMask logoMaskGT1;

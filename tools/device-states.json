@@ -2429,6 +2429,26 @@
     "5": ["eu-pause.ss", "Europe, paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
     "6": ["eu-lastline.ss", "Europe, last lap just before the line: hold A. FINISHED!, then RACE RANKINGS with the logo (RGA-7)."]
    }
+  },
+  "tom-clancys-rainbow-six-rogue-spear": {
+   "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-menu.ss", "The main menu: the logo at half strength on dark grey (RSP-1, RSP-2). Wrong: anything else on the second screen, or the soldier or sky round the lettering."],
+    "2": ["us-team.ss", "The team screen (Press START): the logo. Press START: the mission starts and within a second or two its map comes up on the second screen (RSP-2, RSP-3). Wrong: the logo stays in play."],
+    "3": ["us-play.ss", "Flying Gate in play: the mission map on the second screen (blue plan, green team dots, red box, yellow dots). Walk around for a few seconds: the dots follow (RSP-3). Wrong: the logo, a half-drawn map, or the game screen changed."],
+    "4": ["us-map.ss", "The map open on the game screen: the objectives on the second screen (Rescue hostages / Neutralize all terrorists, Not achieved), right half, on dark blue, no Pause / Resume / Quit. SELECT: the map back on the second screen (RSP-4). Wrong: the map on both screens."],
+    "5": ["us-pause.ss", "Paused: the map on the second screen, the objectives on the game screen. START: play goes on, the map stays (RSP-6). Wrong: the logo, or the objectives on both screens."],
+    "6": ["us-quit.ss", "Paused with Quit's No / Yes question open: the map on the second screen (RSP-6). Wrong: the logo or the pause screen."],
+    "7": ["us-play.ss", "Turn on Settings > Second screen > Contextual toggle, then HOME + A (or the button): the picture fades, then the objectives; again: the map. Press SELECT: the button goes dim (RSP-5). Wrong: no fade, nothing changes, or the map on both screens."],
+    "8": ["us-play2.ss", "Renegade Thorn (mission 2) in play: its own, bigger map, cut where the game cuts it (RSP-3). Then START, L, R, Down, Down (the level skip): Mission Complete, the logo back (RSP-2)."],
+    "9": ["us-complete.ss", "Mission Complete: the logo; A for the debriefing: the logo (RSP-2). Wrong: a map or objectives."]
+   },
+   "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-menu.ss", "Europe's main menu: the logo (RSP-1, RSP-2)."],
+    "2": ["eu-play.ss", "Europe, Flying Gate in play: the mission map, the dots following the team (RSP-3)."],
+    "3": ["eu-map.ss", "Europe, the map open: the objectives on the second screen; SELECT: the map back (RSP-4)."],
+    "4": ["eu-pause.ss", "Europe, paused: the map kept (RSP-6)."],
+    "5": ["eu-play2.ss", "Europe, Renegade Thorn in play: its map (RSP-3). With the toggle on, HOME + A: the objectives (RSP-5)."]
+   }
   }
  }
 }

@@ -250,4 +250,7 @@ ROUNDS = {
 	"racing-gears-advance": [
 		("2026-12-15", "side build 1 (8ea5a211), both releases", 0),  # "all tests pass on device"
 	],
+	"tom-clancys-rainbow-six-rogue-spear": [
+		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
+	],
 }

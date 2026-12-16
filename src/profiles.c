@@ -14450,6 +14450,147 @@ static const HudGameBack wwiGameBack = {
 	          .pal = 0x03004054, .frames = 24, .fade = 0x6746 },
 };
 
+/* ---------------------------------------------------------- Tom Clancy's Rainbow Six: Rogue Spear
+ *
+ * docs/games/tom-clancys-rainbow-six-rogue-spear.md. In a mission the second screen is the
+ * game's own mission map (SELECT), opened on the hidden copy; with the map open on the
+ * game screen, START's list of objectives instead (RSP-3, RSP-4). Europe's addresses
+ * (romxref and RAM diffs) are 0x10 higher; the pause's screen mark 8 higher (r6s_pause).
+ *
+ * The mission's own routine (R6S_MISSION): a pointer into the ROM from the frame a mission
+ * starts until it ends, 0 in every menu, briefing and debriefing (checked in 12 missions).
+ * The screen mark (R6S_SCREEN): a word the game sets as each screen is set up, one value
+ * for play, the map and the pause, the same in every mission (checked in 12 missions,
+ * and every 10 frames through play, moving and shooting). */
+#define R6S_MISSION 0x02004610u
+#define R6S_SCREEN 0x02004B84u
+#define R6S_EU(e) ((e)->gameCode[3] == 'P' ? 0x10u : 0u)
+#define R6S_SC_PLAY 0x020025B0u
+#define R6S_SC_MAP 0x02002618u
+#define R6S_V_PLAY 0xF0000110u /* in a mission, playing (the map can be opened) */
+#define R6S_V_MAP 0xF0000111u  /* in a mission, the map open on the game screen */
+#define R6S_V_TAKE 0xF0000112u /* any of those, or paused: a picture can be taken (RSP-3, RSP-4, RSP-6) */
+#define R6S_V_OUT 0xF0000113u  /* no mission: the logo, the pictures forgotten (RSP-2) */
+#define R6S_V_SCREEN 0xF0000114u /* in a mission: 1 the map open, 2 paused, 0 anything else (a new subject: RSP-4, RSP-6) */
+/* the objectives' column on the pause screen: from here right (Pause, Resume and Quit,
+ * the menu you act on, are left of it: RSP-4) */
+#define R6S_OBJ_X0 100
+
+static uint32_t r6s_pause(Emu* e) {
+	return e->gameCode[3] == 'P' ? 0x02002918u : 0x02002910u;
+}
+
+static uint32_t r6s_screen(Emu* e) {
+	return emu_read32(e, R6S_SCREEN + R6S_EU(e));
+}
+
+static bool r6s_in_mission(Emu* e) {
+	return emu_read32(e, R6S_MISSION + R6S_EU(e)) != 0;
+}
+
+static uint32_t r6s_virt(Emu* e, uint32_t addr) {
+	bool in = r6s_in_mission(e);
+	uint32_t sc = r6s_screen(e);
+	switch (addr) {
+	case R6S_V_PLAY: return in && sc == R6S_SC_PLAY;
+	case R6S_V_MAP: return in && sc == R6S_SC_MAP;
+	case R6S_V_TAKE: return in && (sc == R6S_SC_PLAY || sc == R6S_SC_MAP || sc == r6s_pause(e));
+	case R6S_V_SCREEN: return !in ? 0 : sc == R6S_SC_MAP ? 1 : sc == r6s_pause(e) ? 2 : 0;
+	case R6S_V_OUT: return !in;
+	}
+	return 0;
+}
+
+/* the toggle's other view (GEN-14): only in play; with the map open on the game screen
+ * the objectives are already the second screen's, and the map has no second place */
+static bool r6s_alt_here(Emu* live) {
+	return r6s_virt(live, R6S_V_PLAY) != 0;
+}
+
+/* frames until the screen mark says `want` (the game takes a button only now and then:
+ * pressed again after 20 frames, up to 4 times); false if it never does */
+static bool r6s_open(Emu* s, uint32_t keys, uint32_t want) {
+	for (int t = 0; t < 4 && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, keys, 4);
+		for (int f = 0; f < 20 && !emu_cancelled(s); ++f) {
+			if (r6s_screen(s) == want) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return r6s_screen(s) == want;
+}
+
+/* drawn frames until two in a row are the same (the map's and the pause's pictures are
+ * drawn over 3 or 4 frames, then stand still: the game waits for a button) */
+static bool r6s_still(Emu* s, uint32_t* prev) {
+	emu_frame(s, 0);
+	for (int f = 0; f < 30 && !emu_cancelled(s); ++f) {
+		memcpy(prev, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
+		emu_frame(s, 0);
+		if (!memcmp(prev, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t))) return true;
+	}
+	return false;
+}
+
+/* The mission map (RSP-3) or the objectives (RSP-4), opened on the hidden copy: SELECT
+ * from play for the map; START from play for the pause screen (SELECT first, to close
+ * the map, when the player has it open). Taken once the screen mark says so and the
+ * picture stands still, with the screen's own layer up (GEN-3): the map is BG3 from
+ * screen block 0x1B, the pause screen's text BG3 from 0x1A. */
+static const char* r6s_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!r6s_in_mission(s)) return "not in a mission";
+	uint32_t sc = r6s_screen(s);
+	bool objectives;
+	if (sc == R6S_SC_MAP) {
+		/* the player has the map open: the objectives (RSP-4); the map closed first */
+		if (!r6s_open(s, K_SELECT, R6S_SC_PLAY)) return "the map didn't close";
+		aw_run_blind(s, 0, 10);
+		objectives = true;
+	} else if (sc == R6S_SC_PLAY) {
+		objectives = mapcap_alt_view(); /* (the toggle's other view, GEN-14) */
+	} else if (sc == r6s_pause(s)) {
+		/* paused (a state loaded on the pause screen too): the map, from play again; the
+		 * objectives are on the game screen (RSP-6) */
+		if (!r6s_open(s, K_START, R6S_SC_PLAY)) {
+			/* (Quit's No / Yes question up, on No: A puts it away first; on Yes the copy leaves the
+			 * mission, and nothing is taken) */
+			aw_run_blind(s, K_A, 4);
+			aw_run_blind(s, 0, 10);
+			if (!r6s_open(s, K_START, R6S_SC_PLAY)) return "the pause didn't close";
+		}
+		aw_run_blind(s, 0, 10);
+		objectives = false;
+	} else {
+		return "not playing";
+	}
+	uint32_t want = objectives ? r6s_pause(s) : R6S_SC_MAP;
+	if (!r6s_open(s, objectives ? K_START : K_SELECT, want)) return objectives ? "the pause didn't open" : "the map didn't open";
+	uint32_t* prev = malloc(GBA_W * GBA_H * sizeof(uint32_t));
+	if (!prev) return "out of memory";
+	bool still = r6s_still(s, prev);
+	free(prev);
+	if (!still) return "picture not still";
+	if (r6s_screen(s) != want) return "screen changed";
+	uint16_t disp = emu_io16(s, 0x00), bg3 = emu_io16(s, 0x0E);
+	if (!(disp & 0x0800)) return "BG3 off";
+	if (((bg3 >> 8) & 0x1F) != (objectives ? 0x1A : 0x1B)) return "not the screen's layer";
+	const uint32_t* fb = emu_fb(s);
+	if (!objectives) {
+		for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = fb[i] | 0xFF000000;
+		return NULL;
+	}
+	/* the objectives' column as the game draws it, the menu's column (Pause, Resume and
+	 * Quit) cleared to the screen's own colour (its bottom right corner: nothing written
+	 * there in any mission's list) */
+	uint32_t back = fb[(GBA_H - 1) * GBA_W + GBA_W - 1] | 0xFF000000;
+	for (int y = 0; y < GBA_H; ++y)
+		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = x < R6S_OBJ_X0 ? back : fb[y * GBA_W + x] | 0xFF000000;
+	return NULL;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -18926,6 +19067,32 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
+		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
+		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
+		 * The toggle swaps the two, the other captured on the press (GEN-14, RSP-5) */
+		.codes = { "AR6E" },
+		.title = "Tom Clancy's Rainbow Six: Rogue Spear",
+		.compose = r6s_compose,
+		.virt = r6s_virt,
+		.onPress = true,
+		.altHere = r6s_alt_here,
+		.crop_w = GBA_W, /* a GBA screen, the map or the pause screen as the game draws them */
+		.crop_h = GBA_H,
+		/* taken in play, with the map open or paused, about every two seconds (the team's dots move) */
+		.live = { { R6S_V_TAKE, 0xFF, 1, 4 } },
+		.interval = 120,
+		/* and at once when the map opens or closes on the game screen, or the game pauses or
+		 * comes back (RSP-4, RSP-6: the toggle's view back to the map then, GEN-14) */
+		.room = { { R6S_V_SCREEN, 0xFF, 0, 4 } },
+		/* no mission (menus, the briefing, the team, Mission Complete, the debriefing): the logo,
+		 * the pictures forgotten (RSP-2) */
+		.menu = { { R6S_V_OUT, 0xFF, 1, 4 } },
+		/* the title's lettering (RSP-1): painted into the title picture with the soldier and the
+		 * sky (BG2), so cut out by its shape (tools/make_logo_masks.py, ar6) */
+		.logo = { .steps = { { 0, 500 } }, .mask = &logoMaskAR6 },
+	},
+	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
 		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
 		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
@@ -20181,6 +20348,7 @@ static const Variant variants[] = {
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
 	{ "BMEP", "BMEE", 0, mp_eur },
+	{ "AR6P", "AR6E", 0, NULL }, /* (Rainbow Six: Rogue Spear's addresses: r6s_virt, r6s_pause) */
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */
 	{ "BMGF", "BMGE", 0, NULL },

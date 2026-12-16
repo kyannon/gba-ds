@@ -4,6 +4,7 @@
 
 ### New games
 - **Racing Gears Advance** (USA, Europe): in a race (Championship, Quick Run and Practice), the whole HUD moves to the second screen as the game draws it: your place and damage along the top, laps and speed along the bottom, and the course map with every racer's dot in the middle, twice as big. The game's messages (THIS WAY!, FINAL LAP!, FINISHED!), the music's name and the pause menu stay on the game screen; the title, the menus, the starting grid and the race rankings show the logo. Not yet tried: link play.
+- **Tom Clancy's Rainbow Six: Rogue Spear** (USA, Europe): in a mission, the game's own mission map on the second screen, kept up to date as the team moves; with the map open on the game screen, the mission's objectives instead, as the pause screen lists them. The contextual toggle turns between the two. The logo everywhere else. Not yet tried: Mission Failed, the ending, Multiplayer and Lone Wolf.
 
 ## v1.9.2 (2026-12-12)
 
