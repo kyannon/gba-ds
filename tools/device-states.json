@@ -2418,8 +2418,8 @@
     "5": ["us-chow-scene.ss", "Chow Castle's opening talk: the logo; skip it (START): the boss fight, the collectibles screen with the health bar dropping as the boss hits; on the game screen the boss's bar at the top centre, no score (DBA-8, DBA-5, DBA-12)."],
     "6": ["us-nimbus.ss", "Above City on the Nimbus: the collectibles screen with the health bar and ki meter; the boss's bar at the top centre of the game screen (DBA-2, DBA-5)."],
     "7": ["us-fight.ss", "The one-on-one fight with Piccolo: the logo (DBA-9)."],
-    "8": ["us-gameover.ss", "GAME OVER, then the game menu: the logo (DBA-9)."],
-    "9": ["us-map.ss", "The world map: the logo; walk left to Goku's House and press A: the story's telling (logo), then the stage: the collectibles screen as play begins (DBA-9, DBA-2)."]
+    "8": ["us-report-hits.ss", "Your first bug report: a 4-hit combo in Goku's House: 4 HITS x1.0 whole at the top right of the game screen, nothing of it at the top centre (DBA-5)."],
+    "9": ["us-report-go.ss", "Your second bug report: the stretch cleared, GO! with its ! and arrow whole at the right as it blinks, no pieces at the top centre (DBA-5)."]
    },
    "Dragon Ball - Advance Adventure (Japan)": {
     "1": ["jp-chow.ss", "King Castle: the collectibles screen in Japanese, pages turning; the score off the HUD (DBA-11)."],
