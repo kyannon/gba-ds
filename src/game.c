@@ -4676,6 +4676,55 @@ static void draw_toggle_btn(void) {
 }
 
 
+/* ---- First-time setup's pictures (game.h): the bar and the turn button as a game draws them */
+void game_preview_bar(Config* c, uint32_t* px) {
+	Config* was = cfg;
+	float shownWas = barShown;
+	if (!cfg) cfg = c;
+	barShown = 1.0f;
+	cvBuf = px, cvRows = GBA_H;
+	memset(px, 0, sizeof(uint32_t) * GBA_W * GBA_H);
+	SDL_Rect b = bar_rect_g();
+	cv_round((SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, 4, G_EDGE);
+	cv_round(b, 3, G_BG);
+	static const char* const status[3] = { "12:00", "60.0 FPS", "100%" };
+	SDL_Rect row = bar_cell_g(0);
+	int cy = row.y + row.h / 2, x = b.x + 7;
+	for (int i = 0; i < 3; ++i) {
+		int w = cv_label_w(status[i]);
+		cv_label(x + w / 2, cy, true, status[i], G_TEXT, 0);
+		x += w + 12;
+	}
+	static const char* const* const art[BB_COUNT] = { icon_save, icon_load, icon_gear, icon_bug, icon_exit };
+	for (int i = 0; i < BB_COUNT; ++i) {
+		SDL_Rect r = bar_button_g(i);
+		cv_key(r, KEY_PLAIN);
+		cv_icon(art[i], r.x + r.w / 2, r.y + r.h / 2, ui_key_ink());
+	}
+	SDL_Rect pin = bar_pin_g();
+	cv_key(pin, KEY_PLAIN);
+	cv_icon(icon_pin, pin.x + pin.w / 2, pin.y + pin.h / 2, G_DIS);
+	cvBuf = barPx, cvRows = GBA_H;
+	barShown = shownWas;
+	cfg = was;
+}
+void game_preview_turn(Config* c, uint32_t* px, int* w, int* h) {
+	(void) c;
+	cvBuf = px, cvRows = 16;
+	memset(px, 0, sizeof(uint32_t) * GBA_W * 16);
+	SDL_Rect key = { 1, 1, TB_W, TB_H };
+	cv_key(key, KEY_PLAIN);
+	cv_icon(icon_toggle, key.x + key.w / 2, key.y + key.h / 2, ui_key_ink());
+	cvBuf = barPx, cvRows = GBA_H;
+	*w = TB_W + 2, *h = TB_H + 3;
+}
+void game_preview_text(uint32_t* px, int cx, int cy, bool big, const char* text, SDL_Color col) {
+	cvBuf = px, cvRows = GBA_H;
+	cv_label(cx, cy, big, text, col, GBA_W - 8);
+	cvBuf = barPx, cvRows = GBA_H;
+}
+
+
 static int game_screen(void) {
 	if (nScreens < 2) return 0;
 	return cfg->swap ? 1 : 0;

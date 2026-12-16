@@ -3289,6 +3289,50 @@ bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h) {
 	return textures_from(image_load_mem(brandImages[id].png, brandImages[id].size), out, w, h, true);
 }
 
+SDL_Surface* ui_brand_surface(int id) {
+	return image_load_mem(brandImages[id].png, brandImages[id].size);
+}
+
+/* The device's name, for first-time setup (GEN-18): Android's maker and model; the Linux device tree's
+ * model; else a dual-screen handheld known by its two screens (not on a desktop). NULL: not known. */
+const char* ui_device_name(void) {
+	static char name[128];
+	name[0] = 0;
+#ifdef __ANDROID__
+	char maker[PROP_VALUE_MAX] = "", model[PROP_VALUE_MAX] = "";
+	__system_property_get("ro.product.manufacturer", maker);
+	__system_property_get("ro.product.model", model);
+	if (model[0]) {
+		if (maker[0] && SDL_strncasecmp(model, maker, strlen(maker))) {
+			snprintf(name, sizeof(name), "%s %s", maker, model);
+			name[0] = (char) toupper((unsigned char) name[0]);
+		} else {
+			snprintf(name, sizeof(name), "%s", model);
+		}
+		return name;
+	}
+#elif defined(__linux__)
+	FILE* f = fopen("/proc/device-tree/model", "r");
+	if (f) {
+		size_t k = fread(name, 1, sizeof(name) - 1, f);
+		name[k] = 0;
+		name[strcspn(name, "\r\n")] = 0;
+		fclose(f);
+		if (name[0] && strchr(name, ' ')) return name;
+		name[0] = 0;
+	}
+#endif
+#if defined(__ANDROID__) || defined(__aarch64__) || defined(__arm__)
+	if (nScreens == 2) {
+		for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i)
+			if (same_res(screens[0].rect.w, screens[0].rect.h, knownDevices[i].tw, knownDevices[i].th) &&
+			    same_res(screens[1].rect.w, screens[1].rect.h, knownDevices[i].bw, knownDevices[i].bh))
+				return knownDevices[i].name;
+	}
+#endif
+	return NULL;
+}
+
 void ui_free_image(SDL_Texture* tex[2]) {
 	for (int v = 0; v < 2; ++v) {
 		if (tex[v]) SDL_DestroyTexture(tex[v]);
