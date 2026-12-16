@@ -19408,10 +19408,13 @@ static const MapProfile profiles[] = {
 		 * the bar's black top line row 144) going into the collectibles screen, live, where the
 		 * purple bar was: the health bar in the top left corner from row 0, the ki meter in the
 		 * top right from row 8, so the two bars' top lines share row 16 (the owner's layout,
-		 * Dec 16, 2026). START's pause box
-		 * (x 72-176, rows 60-88) goes back onto the game screen where it is, and a boss's bar
-		 * (from x 128, rows 11-28, under the score's rows 1-8) centred (DBA-2, DBA-5, DBA-7,
-		 * DBA-12) */
+		 * Dec 16, 2026). Everything else BG0 holds goes back onto the game screen where it is
+		 * (START's pause box, x 72-176, rows 60-88; the hit counter's HITS, x 185-221, rows
+		 * 36-52; the GO! arrow, x 157-239, rows 35-69), and a boss's bar (from x 128, rows
+		 * 11-28, under the score's rows 1-8) centred, its box no lower than row 31 (found on
+		 * the device, Dec 16, 2026: HITS and GO! went with the bar's box when it reached row
+		 * 40, and only the pause box's area came back, so their right ends were missing)
+		 * (DBA-2, DBA-5, DBA-7, DBA-12) */
 		.hud = {
 			/* (paused too: START's pause box, on BG0 in the middle, goes back onto the game
 			 * screen, the HUD staying off it: DBA-7) */
@@ -19424,11 +19427,15 @@ static const MapProfile profiles[] = {
 			.mapClear = 0x000000,
 			.moves = { { 0, 0, 115, 34, 'L', 0, 'T', 0, .top = true },
 			           { 0, 120, 100, 159, 'R', 239, 'T', 8, .top = true },
-			           { 32, 36, 207, 120, 0, 0, 0, 0, true },
+			           /* everything else BG0 holds below the health bar's rows back where it
+			            * is (START's pause box, the hit counter's HITS, the GO! arrow, and
+			            * whatever else the game draws there): the ki meter's box, earlier,
+			            * keeps its own pixels */
+			           { 0, 32, 239, 159, 0, 0, 0, 0, true },
 			           /* (a toGame move with a place: after the first four, which are the
 			            * second screen's pieces) the boss's bar centred, where the health
 			            * bar was (the owner's request, Dec 15, 2026) */
-			           { 116, 9, 239, 40, 'C', 119, 0, 0, true } },
+			           { 116, 9, 239, 31, 'C', 119, 0, 0, true } },
 		},
 	},
 };
