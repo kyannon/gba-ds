@@ -249,5 +249,6 @@ ROUNDS = {
 	],
 	"lord-of-the-rings-the-return-of-the-king": [
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
+		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 2 (b02b1377)", 1),  # a pickup didn't always show (LOTR-10, not reproduced); the forge asked for (LOTR-11)
 	],
 }
