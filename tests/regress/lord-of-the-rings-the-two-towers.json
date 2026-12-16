@@ -287,16 +287,16 @@
    "id": "tt-us-narration",
    "rom": "ALPE",
    "state": "lord-of-the-rings-the-two-towers/us-narration.ss",
-   "desc": "a level's opening narration (Caradhras): the logo, no capture",
+   "desc": "a level's opening narration (Caradhras), nothing taken yet: no capture, the logo as before any picture",
    "rules": [
-    "TT-5"
+    "TT-8"
    ],
    "shots": {
     "start": 200
    },
    "checks": [
     {
-     "rule": "TT-5",
+     "rule": "TT-8",
      "what": "no capture tried",
      "type": "no_log",
      "match": "capture:"
@@ -588,16 +588,16 @@
    "id": "tt-jp-narration",
    "rom": "ALPJ",
    "state": "lord-of-the-rings-the-two-towers/jp-narration.ss",
-   "desc": "a level's opening narration (Caradhras): the logo, no capture",
+   "desc": "a level's opening narration (Caradhras), nothing taken yet: no capture, the logo as before any picture",
    "rules": [
-    "TT-5"
+    "TT-8"
    ],
    "shots": {
     "start": 200
    },
    "checks": [
     {
-     "rule": "TT-5",
+     "rule": "TT-8",
      "what": "no capture tried",
      "type": "no_log",
      "match": "capture:"
@@ -848,6 +848,84 @@
       ]
      },
      "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "tt-us-snow-report",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-snow-report.state",
+   "desc": "the owner's bug report (Dec 16, 2026): Caradhras' second stretch, in the snow, where the game's scene word reads 0: Aragorn's Statistics, not the logo",
+   "rules": [
+    "TT-1",
+    "TT-5"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "TT-5",
+     "what": "not sent back to the logo",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-narration-held",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",
+   "desc": "the Statistics up, then the narration that opens Caradhras: the picture kept, not the logo",
+   "rules": [
+    "TT-8"
+   ],
+   "shots": {
+    "before": 290,
+    "held": 700
+   },
+   "input": [
+    [
+     300,
+     "LOAD:lord-of-the-rings-the-two-towers/us-narration.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-8",
+     "what": "the picture kept through the narration",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "held",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "TT-8",
+     "what": "not sent back to the logo",
+     "type": "no_log",
+     "match": "second screen back to the logo"
     }
    ]
   },

@@ -14600,9 +14600,9 @@ static const char* r6s_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * Japanese release 0x98 bytes further on), each a screen's object while it's up:
  *   pause (word) SELECT's Game Paused menu, 0 otherwise
  *   menu  (word) START's menu, 0 otherwise (the word before it: the page's own object)
- *   scene (word) 0 off-game (the title and its menus, the hero's choice, the films and a level's
- *         opening narration), 1 and 4 a level being played (1 in the prologue at Helm's Deep), 2 a
- *         conversation in a level, 3 a level loading (black)
+ * (a word after them, `scene`, looked like the game's state but isn't: 0 in Caradhras' second stretch,
+ * the owner's bug report, Dec 16, 2026; it isn't read.) Whether a level is up is told by its map's
+ * layers (tt_level_layers), and a conversation's box by window 0.
  * START's menu turns through three pages with R (L back): the Backpack (where it opens), the Skills,
  * the Statistics, and round again (L from the Backpack is the Statistics). Each page draws one layer
  * on character base 2 (BGxCNT bits 2-3 = 2), a different one per page: BG1 the Backpack's (its
@@ -14613,13 +14613,13 @@ static const char* r6s_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * (two halfwords, both the same), and while there are points to spend, the chosen ability's colours
  * (BG palette 0's 1-3) turn every 4 frames; the abilities' own yellow is colours 4-6. */
 typedef struct {
-	uint32_t pause, page, menu, scene; /* the words above */
-	uint32_t scroll[2];                /* the Statistics' background scroll, the game's copies */
+	uint32_t pause, page, menu; /* the words above */
+	uint32_t scroll[2];         /* the Statistics' background scroll, the game's copies */
 } TtAddrs;
-static const TtAddrs ttE = { 0x03003298, 0x030032A0, 0x030032A4, 0x030032AC, { 0x03003362, 0x0300336A } };
-static const TtAddrs ttJ = { 0x03003330, 0x03003338, 0x0300333C, 0x03003344, { 0x030033F2, 0x030033FA } };
+static const TtAddrs ttE = { 0x03003298, 0x030032A0, 0x030032A4, { 0x03003362, 0x0300336A } };
+static const TtAddrs ttJ = { 0x03003330, 0x03003338, 0x0300333C, { 0x030033F2, 0x030033FA } };
 #define TT_V_LIVE 0xF00000B0 /* a level, START's menu open or not: captures (TT-1) */
-#define TT_V_OFF 0xF00000B1  /* no level: the title, its menus, the films, a level's narration: the logo (TT-5) */
+#define TT_V_OFF 0xF00000B1  /* no level: the title, its menus, the hero's choice, the films: the logo (TT-5) */
 #define TT_V_PAGE 0xF00000B2 /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats */
 enum { TT_NONE, TT_BACKPACK, TT_SKILLS, TT_STATS };
 enum { TT_OFF = -1, TT_HOLD = 0, TT_PLAY = 1, TT_MENU = 2 };
@@ -14632,16 +14632,30 @@ static int tt_page_drawn(Emu* e) {
 	return TT_NONE;
 }
 
+/* a level's map drawn: the four BG layers on the screen and character blocks every level of the
+ * game has used (BGxCNT bits 2-3 and 8-12: BG0 screen 0x1C char 3, BG1 0x1E char 2, BG2 0x1F char 0,
+ * BG3 0x1D char 3), through play, a conversation, a level's narration and its loading; the title,
+ * its menus, the hero's choice, the language screen, START's and SELECT's menus draw with others */
+static bool tt_level_layers(Emu* e) {
+	static const uint16_t want[4] = { 0x1C0C, 0x1E08, 0x1F00, 0x1D0C };
+	for (int i = 0; i < 4; ++i)
+		if ((emu_read16(e, 0x04000008 + i * 2) & 0x1F0C) != want[i]) return false;
+	return true;
+}
+
 static int tt_state(Emu* e, const TtAddrs* a) {
-	uint32_t scene = emu_read32(e, a->scene);
-	/* off-game: the title, its menus, the hero's choice, the films, a level's narration (TT-5) */
-	if (scene == 0) return TT_OFF;
 	/* START's menu: its pointer set (TT-3) */
 	if (emu_read32(e, a->menu) != 0) return TT_MENU;
-	/* in a level, SELECT's Game Paused menu, a conversation (2) or a level loading (3): the last
-	 * picture held, no captures (TT-8) */
-	if (emu_read32(e, a->pause) != 0 || scene == 2 || scene == 3) return TT_HOLD;
-	/* anything else is play: 4 in a level, 1 in the prologue at Helm's Deep */
+	/* SELECT's Game Paused menu and the screens it opens (Save Game, Options, Objectives,
+	 * Artifacts): its pointer set; the last picture held, no captures (TT-8) */
+	if (emu_read32(e, a->pause) != 0) return TT_HOLD;
+	/* off-game: no level's map (TT-5) */
+	if (!tt_level_layers(e)) return TT_OFF;
+	/* a conversation's or a level's narration's box (window 0 on, DISPCNT bit 13): the last picture
+	 * held, no captures (TT-8) */
+	if (emu_read16(e, 0x04000000) & 0x2000) return TT_HOLD;
+	/* anything else is play (walking, fighting, a stretch loading: a capture that can't open START's
+	 * menu keeps the last picture) */
 	return TT_PLAY;
 }
 
@@ -19572,7 +19586,7 @@ static const MapProfile profiles[] = {
 		.virt = tt_virt_e,
 		/* in a level, the menu open or not: taken at every refresh (TT-1, TT-3) */
 		.live = { { TT_V_LIVE, 0xFF, 1, 4 } },
-		/* the title and its menus, the hero's choice, the films, a level's narration: the logo, the
+		/* the title and its menus, the hero's choice, the films (no level's map): the logo, the
 		 * pictures dropped (TT-5) */
 		.menu = { { TT_V_OFF, 0xFF, 1, 4 } },
 		/* START's menu opened, turned or closed: taken again at once (TT-3) */
