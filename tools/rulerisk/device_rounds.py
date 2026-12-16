@@ -253,4 +253,7 @@ ROUNDS = {
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
 	],
+	"lord-of-the-rings-the-two-towers": [
+		("2026-12-16", "side build lord-of-the-rings-the-two-towers 1 (a79000fa)", 1),  # bug report: the logo for good in Caradhras' second stretch (TT-5)
+	],
 }
