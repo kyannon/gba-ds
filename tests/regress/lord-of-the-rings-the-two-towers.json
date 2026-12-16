@@ -879,6 +879,229 @@
    ]
   },
   {
+   "id": "tt-us-shrine",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-shrine-report.state",
+   "desc": "the owner's bug report (Dec 16, 2026): Aragorn at a shrine in Caradhras, its shop open: his Statistics alone on the second screen, not the logo",
+   "rules": [
+    "TT-11"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-11",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "TT-11",
+     "what": "one picture (the toggle has nothing to turn to)",
+     "type": "no_log",
+     "match": "toggle: page 2 of 2"
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     400,
+     "HOME+A"
+    ],
+    [
+     404,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "tt-us-shrine-open",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-shrine-report-rewound.state",
+   "desc": "the bug report's last 10 seconds played back: walking up to the shrine (the Statistics), R, its shop opening and open: the Statistics stay, no logo between",
+   "rules": [
+    "TT-8",
+    "TT-11"
+   ],
+   "shots": {
+    "walking": 340,
+    "shop": 700
+   },
+   "input": [
+    [
+     0,
+     "RIGHT"
+    ],
+    [
+     33,
+     "-"
+    ],
+    [
+     34,
+     "UP"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     156,
+     "LEFT"
+    ],
+    [
+     181,
+     "LEFT+UP"
+    ],
+    [
+     225,
+     "UP"
+    ],
+    [
+     231,
+     "B+UP"
+    ],
+    [
+     245,
+     "UP"
+    ],
+    [
+     248,
+     "-"
+    ],
+    [
+     256,
+     "UP"
+    ],
+    [
+     264,
+     "LEFT+UP"
+    ],
+    [
+     277,
+     "B+LEFT+UP"
+    ],
+    [
+     288,
+     "LEFT+UP"
+    ],
+    [
+     291,
+     "LEFT"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     303,
+     "LEFT"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     322,
+     "DOWN"
+    ],
+    [
+     327,
+     "LEFT+DOWN"
+    ],
+    [
+     332,
+     "LEFT"
+    ],
+    [
+     337,
+     "-"
+    ],
+    [
+     357,
+     "R"
+    ],
+    [
+     366,
+     "-"
+    ],
+    [
+     373,
+     "LEFT"
+    ],
+    [
+     382,
+     "-"
+    ],
+    [
+     484,
+     "RIGHT"
+    ],
+    [
+     492,
+     "-"
+    ],
+    [
+     519,
+     "LEFT"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     532,
+     "DOWN"
+    ],
+    [
+     540,
+     "-"
+    ],
+    [
+     546,
+     "UP"
+    ],
+    [
+     553,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-8",
+     "what": "not sent back to the logo as the shop opens",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    },
+    {
+     "rule": "TT-11",
+     "what": "the Statistics in the shop",
+     "type": "same",
+     "a": {
+      "shot": "walking",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "shop",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
    "id": "tt-us-narration-held",
    "rom": "ALPE",
    "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",

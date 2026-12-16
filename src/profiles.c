@@ -14620,13 +14620,27 @@ static const TtAddrs ttE = { 0x03003298, 0x030032A0, 0x030032A4, { 0x03003362, 0
 static const TtAddrs ttJ = { 0x03003330, 0x03003338, 0x0300333C, { 0x030033F2, 0x030033FA } };
 #define TT_V_LIVE 0xF00000B0 /* a level, START's menu open or not: captures (TT-1) */
 #define TT_V_OFF 0xF00000B1  /* no level: the title, its menus, the hero's choice, the films: the logo (TT-5) */
-#define TT_V_PAGE 0xF00000B2 /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats */
-enum { TT_NONE, TT_BACKPACK, TT_SKILLS, TT_STATS };
+#define TT_V_PAGE 0xF00000B2 /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats, 4 a shrine's shop */
+enum { TT_NONE, TT_BACKPACK, TT_SKILLS, TT_STATS, TT_SHRINE };
 enum { TT_OFF = -1, TT_HOLD = 0, TT_PLAY = 1, TT_MENU = 2 };
 
-/* the page START's menu draws: the one whose layer is on character base 2 */
+/* the left one of the corner arrows every page of START's menu draws: a sprite at row 3, palette 15,
+ * in the top left corner (a shrine, drawn with the Backpack's layers, has none) */
+static bool tt_corner_arrow(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (hidden) */
+		if ((a0 & 0xFF) == 3 && (a2 >> 12) == 15 && ((a1 & 0x1FF) < 16 || (a1 & 0x1FF) >= 0x1F0)) return true;
+	}
+	return false;
+}
+
+/* the page START's menu draws: the one whose layer is on character base 2; a shrine's shop (R beside
+ * one in a level: the Forge, the Shrine, the Ent Water pool) is the same menu object drawn with the
+ * Backpack's layers, without the corner arrows */
 static int tt_page_drawn(Emu* e) {
-	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return TT_BACKPACK;
+	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return tt_corner_arrow(e) ? TT_BACKPACK : TT_SHRINE;
 	if ((emu_read16(e, 0x0400000C) & 0x000C) == 0x0008) return TT_STATS;
 	if ((emu_read16(e, 0x0400000E) & 0x000C) == 0x0008) return TT_SKILLS;
 	return TT_NONE;
@@ -14649,6 +14663,10 @@ static int tt_state(Emu* e, const TtAddrs* a) {
 	/* SELECT's Game Paused menu and the screens it opens (Save Game, Options, Objectives,
 	 * Artifacts): its pointer set; the last picture held, no captures (TT-8) */
 	if (emu_read32(e, a->pause) != 0) return TT_HOLD;
+	/* faded to black (BLDCNT's darken on, BLDY 15 or 16): a screen going or coming, a shrine's
+	 * opening or closing among them, whose first frames have its layers before its menu's pointer is
+	 * set: the last picture held, no captures (TT-8) */
+	if ((emu_read16(e, 0x04000050) & 0x00C0) == 0x00C0 && (emu_read16(e, 0x04000054) & 0x1F) >= 15) return TT_HOLD;
 	/* off-game: no level's map (TT-5) */
 	if (!tt_level_layers(e)) return TT_OFF;
 	/* a conversation's or a level's narration's box (window 0 on, DISPCNT bit 13): the last picture
@@ -14741,14 +14759,15 @@ static bool tt_wait_page(Emu* s, const TtAddrs* a, int page, int max) {
 static bool tt_turn_to(Emu* s, const TtAddrs* a, int page) {
 	for (int turns = 0; turns < 3 && tt_page_drawn(s) != page; ++turns) {
 		int from = tt_page_drawn(s);
-		if (from == TT_NONE) return false;
+		if (from == TT_NONE || from == TT_SHRINE) return false;
 		uint32_t key = (page - from + 3) % 3 == 1 ? K_R : K_L;
 		bool moved = false;
 		for (int tries = 0; tries < 8 && !moved && !emu_cancelled(s); ++tries) {
 			tt_press(s, key);
 			for (int f = 0; f < 30 && !moved; ++f) {
 				emu_frame(s, 0);
-				moved = tt_page_drawn(s) != from && tt_page_drawn(s) != TT_NONE;
+				/* (mid-turn the arrows go with the old page: its layers alone read as a shrine) */
+				moved = tt_page_drawn(s) != from && tt_page_drawn(s) != TT_NONE && tt_page_drawn(s) != TT_SHRINE;
 			}
 		}
 		if (!moved) return false;
@@ -14789,6 +14808,16 @@ static bool tt_open_menu(Emu* s, const TtAddrs* a) {
 	return open && tt_settle(s, a, TT_BACKPACK, 240);
 }
 
+/* out of a shrine's shop (B), back to the level (TT-11) */
+static bool tt_leave_shrine(Emu* s, const TtAddrs* a) {
+	for (int tries = 0; tries < 6 && !emu_cancelled(s); ++tries) {
+		if (tt_state(s, a) == TT_PLAY) return true;
+		if (tt_state(s, a) == TT_MENU) tt_press(s, K_B);
+		for (int f = 0; f < 60 && tt_state(s, a) != TT_PLAY; ++f) emu_frame(s, 0);
+	}
+	return tt_state(s, a) == TT_PLAY;
+}
+
 static const char* tt_pages_at(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h,
                                const TtAddrs* a) {
 	int most = *n;
@@ -14800,6 +14829,24 @@ static const char* tt_pages_at(Emu* s, const void* state, uint32_t* const* out, 
 	int st = tt_state(s, a);
 	if (st != TT_PLAY && st != TT_MENU) return "map button did nothing";
 	emu_hide_sprites(s, ttHide, 1);
+	/* (a shrine told only once it has gone 20 frames without the corner arrows: START's menu may draw
+	 * them a moment after its layers as it opens) */
+	bool shrine = st == TT_MENU && tt_page_drawn(s) == TT_SHRINE;
+	for (int f = 0; f < 20 && shrine; ++f) {
+		emu_frame(s, 0);
+		shrine = tt_state(s, a) == TT_MENU && tt_page_drawn(s) == TT_SHRINE;
+	}
+	if (shrine) {
+		/* a shrine's shop: it shows the items itself, so the Statistics alone: out of the shop, then
+		 * START's menu and its Statistics as in play (TT-11) */
+		if (!tt_leave_shrine(s, a)) return "map button did nothing (the shrine didn't close)";
+		if (!tt_open_menu(s, a)) return "map button did nothing (START's menu didn't open)";
+		if (!tt_turn_to(s, a, TT_STATS)) return "map button did nothing (the stats page didn't open)";
+		if (emu_cancelled(s)) return "called off";
+		tt_put_rows(s, out[0], w, h, 0);
+		*n = 1;
+		return NULL;
+	}
 	if (st == TT_MENU) {
 		/* START's menu open in the game: the page it isn't showing, alone (TT-3) */
 		if (!tt_wait_page(s, a, tt_page_drawn(s), 60) || tt_page_drawn(s) == TT_NONE)
