@@ -2409,6 +2409,25 @@
     "5": ["fr-last-stretch.ss", "In French: RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen (NTR-6, NTR-7)."]
    }
   },
+  "lord-of-the-rings-the-return-of-the-king": {
+   "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-isengard.ss", "A new game, Aragorn in Isengard: his stats page (Aragorn - Level 1) on the second screen, no L / R buttons or arrows in its header (LOTR-1, LOTR-4). Walk right until Aragorn speaks of the crebain: the stats stay through the conversation, no logo (LOTR-8)."],
+    "2": ["us-menu-backpack.ss", "START's menu open on the Backpack: the stats on the second screen (LOTR-3). Press R (skills): the stats stay; R again (stats): the backpack comes up, no orange slot cursor (LOTR-3, LOTR-4)."],
+    "3": ["us-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4). Press B: the backpack stays as the menu closes (no logo), then the stats come back (LOTR-8, LOTR-1)."],
+    "4": ["us-orthanc-gandalf-points.ss", "Your bug report's moment: Aragorn with Gandalf at Orthanc, 5 points to spend: his stats, Strength yellow like the rest (LOTR-12). Press R on the Sloppy Buckler: it goes on his arm, Shield Block changes on the stats within two seconds; with the toggle on, the backpack shows it (LOTR-10)."],
+    "5": ["us-rohan.ss", "Your save: Eowyn, level 101, at Rohan's campsite in a fight: her stats (LOTR-1). With the contextual toggle on: HOME + A shows her full backpack at once, without the item text under the slots, again back to the stats (LOTR-2, LOTR-6, LOTR-9)."],
+    "6": ["us-rohan-menu-stats.ss", "Eowyn's stats open in the game: her backpack on the second screen, no slot cursor, and no item name or lines under the slots, the grey panel there (LOTR-3, LOTR-4, LOTR-9)."],
+    "7": ["us-story.ss", "A story picture before the first level: the logo at half strength (LOTR-5). Press A through them: the stats once the level starts."],
+    "8": ["us-title.ss", "The title: the logo (LOTR-5, LOTR-7), no ™."],
+    "9": ["us-rohan-at-forge.ss", "Eowyn beside the Rune Forge (\"Rune Forge\" in the HUD): her stats. Press R: the forge opens on the game screen, the stats stay on the second, taken again as her spirit points fill (LOTR-11, LOTR-10)."]
+   },
+   "Lord of the Rings, The - Ou no Kikan (Japan)": {
+    "1": ["jp-isengard.ss", "A new game, Aragorn in Isengard: his stats page in Japanese on the second screen, no L / R buttons (LOTR-1, LOTR-4). With the toggle on, HOME + A: the backpack (LOTR-2)."],
+    "2": ["jp-menu-backpack.ss", "START's menu open on the backpack: the stats on the second screen (LOTR-3)."],
+    "3": ["jp-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4)."],
+    "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (LOTR-5, LOTR-7)."]
+   }
+  },
   "racing-gears-advance": {
    "Racing Gears Advance (USA)": {
     "1": ["us-title.ss", "Title: the idle logo, RACING GEARS ADVANCE with its flag (RGA-1, RGA-6)."],

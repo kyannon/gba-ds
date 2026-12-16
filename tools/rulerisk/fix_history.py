@@ -254,6 +254,9 @@ FIXES = {
 	"1509c959/3": ("max-payne", "TIM", "RACE"),  # device: one frame of HUD on the game screen as the pause ended (the split off till onWith)
 	"1509c959/4": ("max-payne", "PIX", "INCOMPLETE"),  # device: a doorway's palette fade dimmed the HUD on the second screen
 	"6ceef940": ("max-payne", "OAM", "OVERLOAD"),  # device: the floor's guns and a body (priority 0 in the HUD's rows) went to the second screen
+	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
+	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
+	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 }
 
@@ -502,4 +505,7 @@ FIX_DETAIL = {
 	"68476e1d": dict(rule="DMS-3", fix="sturdy"),  # the duel told by its screen
 	"313d9693": dict(rule="DMS-1", fix="sturdy"),  # read only while the bar is up (BG1VOFS bit 8)
 	"4fbaeaa3": dict(rule="KKK-7", fix="patch"),  # the HUD kept on through those frames (stay)
+	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
+	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
+	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
 }

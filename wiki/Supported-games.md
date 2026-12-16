@@ -61,6 +61,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
+| The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
 | Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
@@ -704,6 +705,17 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The second screen is the game's own Map tab: the map of Hyrule with your region marked and named, in the open and under a roof; in a dungeon, the dungeon's map. It's taken from a hidden copy of the game each time you change region, room or floor and about every few seconds, so the game you play isn't touched.
 - The page arrows and the "Choose" prompt (which warps to a Wind Crest) aren't on it. The red marks round your region blink as in the game; Link's head stays on.
 - Until you have the map, it shows the game's Quest Status tab instead, without its cursor, the SLEEP and SAVE buttons or the name bar. On the title and file screens, after a game over and in the credits, it shows the logo. Where the game's menu won't open (conversations, cutscenes, boss entrances), the last picture stays.
+
+## The Lord of the Rings: The Return of the King
+
+The USA and Europe release (one cartridge, in English, French, German, Spanish and Italian) and the Japanese one (Ou no Kikan).
+
+- **In a level:** your hero's stats page from the START menu (level, experience, hit and spirit points, armour, the abilities and points to spend), taken again about once a second, so pickups, level-ups and equipment changes show by themselves. When you have points to spend, the ability the game would have you raise isn't picked out.
+- **With the START menu open:** the page you're not looking at. The backpack (your equipment and the items you carry, without the chosen item's description) while you read the stats; the stats while you're in the backpack or the skills. In the Rune Forge, the stats.
+- **The contextual toggle:** in a level, a press turns the second screen between the stats and the backpack, at once.
+- In conversations during a level and on the SELECT menu, the last picture stays. The title, the menus and the story's pictures before a level show the game's logo.
+
+Known limitations: dying, the end of a level, the story's pictures between levels, the credits and multiplayer haven't been tried yet.
 
 ## Madagascar
 

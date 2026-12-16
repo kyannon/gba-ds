@@ -127,6 +127,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [WarioWare: Twisted! (Mawaru: Made in Wario in Japan)](warioware-twisted.md) | WWT | `RZWE` + 1 |
 | [Racing Gears Advance](racing-gears-advance.md) | RGA | `BRAE` + 1 |
 | [Tom Clancy's Rainbow Six: Rogue Spear](tom-clancys-rainbow-six-rogue-spear.md) | RSP | `AR6E` + 1 |
+| [The Lord of the Rings: The Return of the King (Ou no Kikan in Japan)](lord-of-the-rings-the-return-of-the-king.md) | LOTR | `BLRE` + 1 |
 
 ## General rules
 
