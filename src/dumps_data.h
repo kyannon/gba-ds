@@ -391,6 +391,8 @@ static const KnownDump knownDumps[] = {
 	{ "BKZI", 0x67ad698f, true, false, "Banjo-Kazooie - La Vendetta di Grunty (Italy)" },
 	{ "BKZS", 0x32544634, true, false, "Banjo-Kazooie - La Venganza de Grunty (Spain)" },
 	{ "BKZX", 0xfb4f38e2, true, false, "Banjo-Kazooie - Grunty's Revenge (Europe) (En,Fr,De)" },
+	{ "BLRE", 0x7590ebfa, true, false, "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)" },
+	{ "BLRJ", 0x465f2753, true, false, "Lord of the Rings, The - Ou no Kikan (Japan)" },
 	{ "BM5E", 0x25c394d1, true, false, "Mario vs. Donkey Kong (USA, Australia)" },
 	{ "BM5J", 0x7c2b5269, true, false, "Mario vs. Donkey Kong (Japan)" },
 	{ "BM5P", 0xca030d61, true, false, "Mario vs. Donkey Kong (Europe) (En,Fr,De,Es,It)" },

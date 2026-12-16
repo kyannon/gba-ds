@@ -1,0 +1,847 @@
+{
+ "game": "lord-of-the-rings-the-return-of-the-king",
+ "rules": "docs/games/lord-of-the-rings-the-return-of-the-king.md",
+ "cases": [
+  {
+   "id": "lotr-us-isengard",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-isengard.ss",
+   "desc": "a new game, Aragorn in Isengard: his stats page, without the header's L / R buttons",
+   "rules": [
+    "LOTR-1",
+    "LOTR-4"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no L / R button or arrow in the header's corners",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       94,
+       "BDBDBD"
+      ],
+      [
+       882,
+       94,
+       "BDBDBD"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-menu-stats",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-menu-stats.ss",
+   "desc": "START's menu open on the stats: the backpack on the second screen",
+   "rules": [
+    "LOTR-3",
+    "LOTR-4"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no L / R button or arrow in the header's corners",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       94,
+       "BDBDBD"
+      ],
+      [
+       882,
+       94,
+       "BDBDBD"
+      ]
+     ],
+     "tol": 8
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no orange slot cursor on the first slot",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       522,
+       190,
+       "FF5A00"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-menu-backpack",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-menu-backpack.ss",
+   "desc": "START's menu open on the backpack: the stats on the second screen",
+   "rules": [
+    "LOTR-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-toggle",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-isengard.ss",
+   "desc": "the toggle on, in a level: a press turns from the stats to the backpack, a second back",
+   "rules": [
+    "GEN-14",
+    "LOTR-2",
+    "LOTR-6"
+   ],
+   "shots": {
+    "before": 290,
+    "after": 340,
+    "back": 420
+   },
+   "checks": [
+    {
+     "rule": "LOTR-2",
+     "what": "a press shows the other picture",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "LOTR-6",
+     "what": "a second press turns back",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "LOTR-6",
+     "what": "the turn is logged",
+     "type": "log",
+     "match": "toggle: page 2 of 2"
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     380,
+     "HOME+A"
+    ],
+    [
+     384,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "lotr-us-title",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-title.ss",
+   "desc": "the title screen: the logo, no captures",
+   "rules": [
+    "LOTR-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "LOTR-5",
+     "what": "no capture is tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "lotr-jp-isengard",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-isengard.ss",
+   "desc": "a new game, Aragorn in Isengard: his stats page, without the header's L / R buttons",
+   "rules": [
+    "LOTR-1",
+    "LOTR-4"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no L / R button or arrow in the header's corners",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       94,
+       "BDBDBD"
+      ],
+      [
+       882,
+       94,
+       "BDBDBD"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-jp-menu-stats",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-menu-stats.ss",
+   "desc": "START's menu open on the stats: the backpack on the second screen",
+   "rules": [
+    "LOTR-3",
+    "LOTR-4"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no L / R button or arrow in the header's corners",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       94,
+       "BDBDBD"
+      ],
+      [
+       882,
+       94,
+       "BDBDBD"
+      ]
+     ],
+     "tol": 8
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no orange slot cursor on the first slot",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       522,
+       190,
+       "FF5A00"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-jp-menu-backpack",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-menu-backpack.ss",
+   "desc": "START's menu open on the backpack: the stats on the second screen",
+   "rules": [
+    "LOTR-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "lotr-jp-toggle",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-isengard.ss",
+   "desc": "the toggle on, in a level: a press turns from the stats to the backpack, a second back",
+   "rules": [
+    "GEN-14",
+    "LOTR-2",
+    "LOTR-6"
+   ],
+   "shots": {
+    "before": 290,
+    "after": 340,
+    "back": 420
+   },
+   "checks": [
+    {
+     "rule": "LOTR-2",
+     "what": "a press shows the other picture",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "LOTR-6",
+     "what": "a second press turns back",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "LOTR-6",
+     "what": "the turn is logged",
+     "type": "log",
+     "match": "toggle: page 2 of 2"
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     380,
+     "HOME+A"
+    ],
+    [
+     384,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "lotr-jp-title",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-title.ss",
+   "desc": "the title screen: the logo, no captures",
+   "rules": [
+    "LOTR-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "LOTR-5",
+     "what": "no capture is tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-menu-skills",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-menu-skills.ss",
+   "desc": "START's menu open on the skills: the stats on the second screen",
+   "rules": [
+    "LOTR-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-rohan",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-rohan.ss",
+   "desc": "the owner's save, Eowyn at level 101 at Rohan's campsite, in a fight: her stats",
+   "rules": [
+    "LOTR-1",
+    "LOTR-4"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no L / R button or arrow in the header's corners",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       94,
+       "BDBDBD"
+      ],
+      [
+       882,
+       94,
+       "BDBDBD"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-rohan-menu-stats",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-rohan-menu-stats.ss",
+   "desc": "Eowyn's stats open in the game: her backpack, full, no slot cursor, the first slot's item described",
+   "rules": [
+    "LOTR-3",
+    "LOTR-4"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no L / R button or arrow in the header's corners",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       54,
+       94,
+       "BDBDBD"
+      ],
+      [
+       882,
+       94,
+       "BDBDBD"
+      ]
+     ],
+     "tol": 8
+    },
+    {
+     "rule": "LOTR-4",
+     "what": "no orange slot cursor on the first slot",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       522,
+       190,
+       "FF5A00"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-rohan-menu-backpack",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-rohan-menu-backpack.ss",
+   "desc": "Eowyn's backpack open in the game: her stats",
+   "rules": [
+    "LOTR-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-rohan-toggle",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-rohan.ss",
+   "desc": "the toggle on, Eowyn in a fight: a press shows her full backpack",
+   "rules": [
+    "GEN-14",
+    "LOTR-2",
+    "LOTR-4"
+   ],
+   "shots": {
+    "before": 290,
+    "after": 340
+   },
+   "checks": [
+    {
+     "rule": "LOTR-2",
+     "what": "a press shows the other picture",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "lotr-us-open-menu",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-isengard.ss",
+   "desc": "START pressed in a level: the menu opens on the backpack, the stats stay; R twice to the stats in the game: the backpack on the second screen",
+   "rules": [
+    "LOTR-1",
+    "LOTR-3"
+   ],
+   "shots": {
+    "before": 290,
+    "open": 440,
+    "stats": 740
+   },
+   "checks": [
+    {
+     "rule": "LOTR-3",
+     "what": "the menu on the backpack: the stats stay",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "open",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "LOTR-3",
+     "what": "the menu turned to the stats: the backpack",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "stats",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     450,
+     "R"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     560,
+     "R"
+    ],
+    [
+     564,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "lotr-us-close-menu",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-menu-stats.ss",
+   "desc": "the menu closed from the stats: the backpack held as it closes, no logo, then the stats again",
+   "rules": [
+    "LOTR-3",
+    "LOTR-8",
+    "LOTR-1"
+   ],
+   "shots": {
+    "held": 330,
+    "after": 700
+   },
+   "checks": [
+    {
+     "rule": "LOTR-8",
+     "what": "no logo as the menu closes: the second screen isn't idle",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     300,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "lotr-us-story",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-story.ss",
+   "desc": "a story picture between levels: the logo, no captures",
+   "rules": [
+    "LOTR-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "LOTR-5",
+     "what": "no capture is tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-language",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-language.ss",
+   "desc": "the language screen: the logo, no captures",
+   "rules": [
+    "LOTR-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "LOTR-5",
+     "what": "no capture is tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "lotr-logo-blre",
+   "kind": "logo",
+   "rom": "BLRE",
+   "desc": "BLRE logo extraction",
+   "rules": [
+    "GEN-1",
+    "LOTR-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "lotr-logo-blrj",
+   "kind": "logo",
+   "rom": "BLRJ",
+   "desc": "BLRJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "LOTR-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

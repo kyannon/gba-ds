@@ -8230,6 +8230,158 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	return NULL;
 }
 
+/* ---------------------------------------------------------------- The Lord of the Rings: The Return of the King
+ *
+ * docs/games/lord-of-the-rings-the-return-of-the-king.md. In a level, the hero's stats page from
+ * START's menu, with the backpack as the other view (Toggle `views`, HELD); with START's menu open
+ * in the game, the page it isn't showing: the backpack while it shows the stats, else the stats
+ * (LOTR-2, LOTR-3); the logo off-game (LOTR-5). The game's own state, per release:
+ *   mode  (byte) 1 in a level, 3 with START's menu open (and on the language screen, the hero's
+ *         choice and for ~30 frames as the menu closes, with the menu's pointer 0), 9 on the studio
+ *         logos and the title, 0 in the story's pictures and the loading between them
+ *   menu  (word) START's menu object while it's open, 0 otherwise
+ * START's menu turns through three pages with R (L back): Backpack (where it opens), the skills, the
+ * stats ("Hero - Level N"), and round again (L from the backpack is the stats). The game keeps the page only on its stack, so the page
+ * up is told by the BG layers it draws with (masked BGxCNT bits): the stats page alone has BG3 in
+ * 256 colours, the backpack alone BG1 on character base 2. Every page's header has the L and R
+ * buttons with arrows, sprites in palette 1 along the top; the backpack's slot cursor is palette 3
+ * over the slots (the items there are palettes 8 and up). */
+#define LOTR_MODE_E 0x03001B5C
+#define LOTR_MENU_E 0x0300321C
+#define LOTR_MODE_J 0x03001C00
+#define LOTR_MENU_J 0x030032BC
+#define LOTR_IN_LEVEL 1
+#define LOTR_PAUSED 3
+#define LOTR_V_LIVE 0xF0000090  /* a level, START's menu open or not: captures (LOTR-1) */
+#define LOTR_V_OFF 0xF0000091   /* the title, its menus, the story's pictures: the logo (LOTR-5) */
+#define LOTR_V_PAGE 0xF0000092  /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats */
+enum { LOTR_NONE, LOTR_BACKPACK, LOTR_SKILLS, LOTR_STATS };
+
+static int lotr_page_drawn(Emu* e) {
+	if (emu_read16(e, 0x0400000E) & 0x0080) return LOTR_STATS;
+	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return LOTR_BACKPACK;
+	return LOTR_SKILLS;
+}
+
+static int lotr_state(Emu* e, uint32_t modeAt, uint32_t menuAt) {
+	int mode = emu_read8(e, modeAt);
+	if (mode == LOTR_IN_LEVEL) return LOTR_IN_LEVEL;
+	if (mode == LOTR_PAUSED && emu_read32(e, menuAt) != 0) return LOTR_PAUSED;
+	/* -1: off-game (the logos and the title, the story's pictures); 0: anything else, the last picture
+	 * held: 3 with no menu is the language screen and the hero's choice, but also the half second as
+	 * START's menu closes (after the title has dropped the pictures, so nothing stale comes back) */
+	return mode == 0 || mode == 9 ? -1 : 0;
+}
+
+static uint32_t lotr_virt_at(Emu* e, uint32_t addr, uint32_t modeAt, uint32_t menuAt) {
+	int st = lotr_state(e, modeAt, menuAt);
+	if (addr == LOTR_V_LIVE) return st == LOTR_IN_LEVEL || st == LOTR_PAUSED;
+	if (addr == LOTR_V_OFF) return st < 0;
+	if (addr == LOTR_V_PAGE) return st == LOTR_PAUSED ? lotr_page_drawn(e) : LOTR_NONE;
+	return 0;
+}
+static uint32_t lotr_virt_e(Emu* e, uint32_t addr) { return lotr_virt_at(e, addr, LOTR_MODE_E, LOTR_MENU_E); }
+static uint32_t lotr_virt_j(Emu* e, uint32_t addr) { return lotr_virt_at(e, addr, LOTR_MODE_J, LOTR_MENU_J); }
+
+/* left out of the pictures: the header's L / R buttons and arrows, and the backpack's slot cursor
+ * (LOTR-4) */
+static const SpriteRule lotrHide[2] = {
+	{ -64, -16, 255, 15, 0, 1023, 0, 1u << 1 },
+	{ 96, 16, 255, 159, 0, 1023, 1, 1u << 3 },
+};
+
+/* a press the menu takes */
+static void lotr_press(Emu* s, uint32_t key) {
+	aw_run(s, key, 4);
+	aw_run(s, 0, 4);
+}
+
+/* runs frames until START's menu shows `page` and the picture has held still for 16 frames (its
+ * fade and slide done; the backpack's and the stats' pictures have nothing moving once the cursor
+ * is left out); false if not within max */
+static bool lotr_settle(Emu* s, uint32_t modeAt, uint32_t menuAt, int page, int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		bool up = lotr_state(s, modeAt, menuAt) == LOTR_PAUSED && lotr_page_drawn(s) == page;
+		if (held_still(s, up, &still, 16)) return true;
+	}
+	return false;
+}
+
+/* runs frames until START's menu shows `page` (the skills' cursor blinks: no still picture) */
+static bool lotr_wait_page(Emu* s, uint32_t modeAt, uint32_t menuAt, int page, int max) {
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		if (lotr_state(s, modeAt, menuAt) == LOTR_PAUSED && lotr_page_drawn(s) == page) return true;
+		emu_frame(s, 0);
+	}
+	return false;
+}
+
+/* turns START's menu to `page` and waits for it to settle: R forward round the three pages
+ * (backpack, skills, stats, backpack...), L back, whichever is one step; pressed again while the
+ * menu hasn't taken it (it ignores presses for a while after each turn) */
+static bool lotr_turn_to(Emu* s, uint32_t modeAt, uint32_t menuAt, int page) {
+	for (int turns = 0; turns < 3 && lotr_page_drawn(s) != page; ++turns) {
+		int from = lotr_page_drawn(s);
+		uint32_t key = (page - from + 3) % 3 == 1 ? K_R : K_L;
+		bool moved = false;
+		for (int tries = 0; tries < 8 && !moved && !emu_cancelled(s); ++tries) {
+			lotr_press(s, key);
+			for (int f = 0; f < 30 && !moved; ++f) {
+				emu_frame(s, 0);
+				moved = lotr_page_drawn(s) != from;
+			}
+		}
+		if (!moved) return false;
+		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return false;
+	}
+	return lotr_settle(s, modeAt, menuAt, page, 240);
+}
+
+static void lotr_put(Emu* s, uint32_t* out, int w, int h) {
+	int cw = w < GBA_W ? w : GBA_W;
+	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
+}
+
+static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h,
+                                 uint32_t modeAt, uint32_t menuAt) {
+	int most = *n;
+	*n = 0, *step = 1;
+	emu_hide_sprites(s, NULL, 0);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int st = lotr_state(s, modeAt, menuAt);
+	if (st != LOTR_IN_LEVEL && st != LOTR_PAUSED) return "map button did nothing";
+	emu_hide_sprites(s, lotrHide, 2);
+	if (st == LOTR_PAUSED) {
+		/* START's menu open in the game: the page it isn't showing, alone (LOTR-3) */
+		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return "the menu didn't settle";
+		int want = lotr_page_drawn(s) == LOTR_STATS ? LOTR_BACKPACK : LOTR_STATS;
+		if (!lotr_turn_to(s, modeAt, menuAt, want)) return "the menu didn't turn";
+		if (emu_cancelled(s)) return "called off";
+		lotr_put(s, out[0], w, h);
+		*n = 1;
+		return NULL;
+	}
+	/* in a level: START opens the menu on the backpack; L from there is the stats (LOTR-1, LOTR-2) */
+	lotr_press(s, K_START);
+	if (!lotr_settle(s, modeAt, menuAt, LOTR_BACKPACK, 240)) return "START's menu didn't open";
+	if (most < 2) return "no room";
+	lotr_put(s, out[1], w, h);
+	if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "the stats page didn't open";
+	if (emu_cancelled(s)) return "called off";
+	lotr_put(s, out[0], w, h);
+	*n = 2;
+	return NULL;
+}
+static const char* lotr_pages_e(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return lotr_pages_at(s, state, out, n, step, w, h, LOTR_MODE_E, LOTR_MENU_E);
+}
+static const char* lotr_pages_j(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return lotr_pages_at(s, state, out, n, step, w, h, LOTR_MODE_J, LOTR_MENU_J);
+}
+
 /* ---------------------------------------------------------------- The Nightmare Before Christmas: The Pumpkin King
  *
  * docs/games/nightmare-before-xmas.md. In play, the area map (SELECT);
@@ -19128,6 +19280,50 @@ static const MapProfile profiles[] = {
 		 * that yellow in the clear pixels, or it shows at the edges drawn smoothly scaled (SFA-1) */
 		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E, .clearBlack = true,
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
+	},
+	{
+		/* The Lord of the Rings: The Return of the King (USA and Europe in one ROM): in a level the
+		 * stats page from START's menu, the backpack the other view; with the menu open, the page it
+		 * isn't showing; the logo off-game. See lotr_pages_at
+		 * (docs/games/lord-of-the-rings-the-return-of-the-king.md) */
+		.codes = { "BLRE" },
+		.title = "The Lord of the Rings: The Return of the King",
+		.composePages = lotr_pages_e,
+		.views = true, /* GEN-14, HELD (LOTR-6) */
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.virt = lotr_virt_e,
+		/* in a level, the menu open or not: taken at every refresh (LOTR-1, LOTR-3) */
+		.live = { { LOTR_V_LIVE, 0xFF, 1, 4 } },
+		/* the language screen, the logos, the title and its menus, the story's pictures: the logo,
+		 * the pictures dropped (LOTR-5) */
+		.menu = { { LOTR_V_OFF, 0xFF, 1, 4 } },
+		/* START's menu opened, turned or closed: taken again at once (LOTR-3) */
+		.room = { { LOTR_V_PAGE, 0xFF, 0, 4 } },
+		/* the title's lettering, BG1 alone: English on the language screen (A), then past the
+		 * notice and the studio logos (START), the title faded in (LOTR-7) */
+		.logo = { .steps = { { 0, 850 }, { K_A, 4 }, { 0, 330 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 300 } },
+		          .layers = 0x02, .holes = { { 225, 71, 235, 78 } } /* (the ™) */ },
+	},
+	{
+		/* the same for Japan (Ou no Kikan): no language screen, its own lettering, the same game
+		 * state a little further on in IWRAM */
+		.codes = { "BLRJ" },
+		.title = "The Lord of the Rings: The Return of the King",
+		.composePages = lotr_pages_j,
+		.views = true,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = lotr_virt_j,
+		.live = { { LOTR_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { LOTR_V_OFF, 0xFF, 1, 4 } },
+		.room = { { LOTR_V_PAGE, 0xFF, 0, 4 } },
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 300 } },
+		          .layers = 0x02, .holes = { { 222, 59, 232, 67 } } /* (the ™) */ },
 	},
 };
 

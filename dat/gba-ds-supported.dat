@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 500 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 502 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1355,6 +1355,19 @@ game (
 	region "USA"
 	serial "BZME"
 	rom ( name "Legend of Zelda, The - The Minish Cap (USA).gba" size 16777216 crc ABCEBBB1 md5 A104896DA0047ABE8BEE2A6E3F4C7290 sha1 B4BD50E4131B027C334547B4524E2DBBD4227130 serial "BZME" )
+)
+game (
+	name "Lord of the Rings, The - Ou no Kikan (Japan)"
+	region "Japan"
+	serial "BLRJ"
+	rom ( name "Lord of the Rings, The - Ou no Kikan (Japan).gba" size 16777216 crc 465F2753 md5 555821A2C6E7E91A712EACBE92922FF5 sha1 ACA8E3DDCE987EE072B54D06A3C563E3C84F9964 serial "BLRJ" )
+)
+game (
+	name "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BLRE"
+	rom ( name "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 7590EBFA md5 53DCB149B4593FBA9955F842889445B4 sha1 EC3D126D37EA6E2AD7030D8A99CF87C6E46C03FD serial "BLRE" )
 )
 game (
 	name "Madagascar (Europe)"

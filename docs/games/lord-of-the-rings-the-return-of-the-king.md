@@ -1,0 +1,71 @@
+# The Lord of the Rings: The Return of the King (Ou no Kikan in Japan)
+
+| | |
+|---|---|
+| Releases | `BLRE` USA and Europe (English, French, German, Italian, Spanish; a language screen before the logos the first time, then Options > Language Select) · `BLRJ` Japan. Not covered: "Lord of the Rings, The - The Return of the King (USA)", which No-Intro lists as an unlicensed 4 MB cartridge with no game code (`5a5ef8e3`, "(Unl)"): not in the fixtures, and not this game's code, so GBA DS treats it as a game it doesn't know |
+| Dumps | `BLRE` cartridge `7590ebfa` (tested) · `BLRJ` cartridge `465f2753` (tested) |
+| Profile | `src/profiles.c`: the `BLRE` and `BLRJ` entries (`lotr_pages_at`; the same code, each release's own two addresses) |
+| Tests | `tests/regress/lord-of-the-rings-the-return-of-the-king.json` (`tools/regress.py lord-of-the-rings-the-return-of-the-king`) |
+| Toggle | `views`, `HELD`: the hero's stats page (LOTR-1) and the backpack (LOTR-2), in a level with START's menu closed; with the menu open, one picture (LOTR-3) · GEN-14 |
+| Status | new, on its branch (`game/lord-of-the-rings-the-return-of-the-king`) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list lord-of-the-rings-the-return-of-the-king`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
+
+The game is played in levels, each a stretch of Middle-earth fought through with one hero (Aragorn, Gandalf, Frodo and the others), with the story told between them in pictures from the film. START opens a menu of three pages, turned with R (L back, and round from the first to the last): the **Backpack** (the hero's equipment and the items carried; the menu opens on it), the **skills**, and the **stats** ("Aragorn - Level 1": experience, hit and spirit points, armour, the five abilities, the hero's portrait). The second screen shows the stats while you play and the backpack when you're looking at the stats yourself.
+
+## Rules
+
+**LOTR-1. In a level: the hero's stats.** While a level is being played (walking about, fighting, talking), the second screen shows the stats page from START's menu, the whole screen at the game screen's size as the game draws it: the hero's name and level along the top, experience, hit points, spirit points, damage, armour, to hit, dodge and shield block, the five abilities and points to spend, the hero's portrait, and the counters at the bottom right. It's opened on the hidden copy at every refresh (START, then L), so it stays up to date without the player opening it.
+
+**LOTR-2. The backpack, by hand (optional).** With the contextual toggle on (GEN-14), in a level, a press turns the second screen to the Backpack page, as the game draws it: the hero's equipment on the left, the items carried in their slots, and the line about the item in the first slot (the one the page opens on). Another press brings the stats back. Both are taken in the same capture, so a press shows the other at once (`HELD`). The stats are what shows by default; with the toggle off, the backpack shows only under LOTR-3.
+
+**LOTR-3. START's menu open: the page it isn't showing.** While the player has START's menu open on the game screen, the second screen shows the page that isn't up there, so the same page is never on both screens: the **backpack** while the game shows the **stats**, and the **stats** while it shows the **backpack** or the **skills**. It follows each turn of the menu (taken again once the new page is up, on the hidden copy from the moment as it is, the backpack's slot and the item's line as the player left them). While the menu is open there's one picture, so the toggle's button is inactive. As the menu closes the last picture stays until the next refresh brings the stats back.
+
+**LOTR-4. No prompts.** The pages' header buttons (L and R with their arrows, at the top corners) and the backpack's orange slot cursor are left out of the second screen's pictures: they're for the hidden copy, not the player (Philosophy, "nothing there should make you look twice"). Everything else is as the game draws it.
+
+**LOTR-5. Off-game: the logo.** On the language screen, the notice and the studio logos, the title screen and its menus (Load Game, Options, the hero's choice), and in the story's pictures between levels, the second screen shows the logo (GEN-1), and no captures are tried there. A picture from before is dropped once the title or a story picture comes up.
+
+**LOTR-6. Toggle.** The Toggle row is `views`, `HELD` (GEN-14): the stats and the backpack, in a level with START's menu closed.
+
+**LOTR-7. Logo.** The logo is the title's lettering (BG1 alone): "THE LORD OF THE RINGS" and "THE RETURN OF THE KING" in English, "ロード・オブ・ザ・リング 王の帰還" in Japan, without the ™ beside it and without the volcano, the clouds or PRESS START. The USA and Europe release is extracted with English chosen on the language screen, so it's the English lettering whatever language a player's save has.
+
+**LOTR-8. Anything else in a level: the last picture.** Wherever neither applies (the half second as START's menu closes, and anything the game puts up between a level's parts), the last picture stays (GEN-3).
+
+## Addresses
+
+The game keeps its state in two places in IWRAM, the Japanese release 0xA4 / 0xA0 bytes further on:
+
+| | `BLRE` | `BLRJ` | |
+|---|---|---|---|
+| mode (byte) | `0x03001B5C` | `0x03001C00` | 1 in a level; 3 with START's menu open, and on the language screen, the hero's choice and for about 30 frames as the menu closes; 9 on the studio logos and the title; 0 in the story's pictures |
+| menu (word) | `0x0300321C` | `0x030032BC` | START's menu object while it's open, 0 otherwise |
+
+`romxref.py` maps neither (the code that reads them differs a little); both were found by RAM differences between play and the menu in each release, and checked in a new game (Aragorn, Isengard) and the owner's save (Eowyn, level 101, Rohan's campsite).
+
+START's menu keeps its page only on the stack, so which page is up is told by the BG layers it's drawn with (masked BGxCNT bits, the same in both releases): the stats page alone has BG3 in 256 colours (BG3CNT bit 7), the backpack alone BG1 on character base 2 (BG1CNT bits 2-3 = 2); anything else in the menu is the skills. The header's L and R buttons and arrows are sprites in palette 1 along the top rows (priority 0); the backpack's slot cursor is palette 3, priority 1, over the slots, where the items carried are palettes 8 and up. The menu takes no R for a while after each turn, so the hidden copy presses again until the page changes, and takes a picture once it has held still for 16 frames.
+
+The cheats file (`.cht`) the owner gave has the hero's stats from `0x03003CC6` (strength) and the equipment slots from `0x03003C5C` (USA and Europe), not used by the profile.
+
+## Not covered yet
+
+- **Dying and the game's end of a level** (a GAME OVER, the level's results, saving between levels): not reached yet; the mode byte's value there is unknown, so the profile's reading of it (the logo for 0 and 9, the last picture for anything else) is a guess there.
+- **Multiplayer, GCN Link, Bonus Maps and the credits** (Options > Credits): menus off-game, expected to be the logo (LOTR-5), not shot.
+- **Other heroes' pages** in a case of their own: Aragorn (new game) and Eowyn (the owner's save) are covered; Gandalf's, Frodo's and the others' pages are drawn by the same code.
+- **The European languages other than English and French** on the stats page: the same pages, other words.
+- **The unlicensed USA cartridge** No-Intro lists (4 MB, no game code): not in the fixtures and not handled (no profile for it, so no second screen).
+
+## For the merge
+
+**Changelog line** (New games):
+
+- The Lord of the Rings: The Return of the King (USA and Europe, Japan): in a level, the hero's stats page on the second screen, and the backpack while you look at the stats in START's menu yourself; with the contextual toggle on, a press turns between the stats and the backpack.
+
+**Wiki** (`wiki/Supported-games.md`, table and section):
+
+### The Lord of the Rings: The Return of the King
+
+While you play a level, the second screen shows your hero's stats page from the START menu (level, hit and spirit points, armour and abilities), kept up to date. Open the START menu yourself and the second screen shows the page you're not looking at: the backpack while you read the stats, the stats while you're in the backpack or the skills. With the contextual toggle on, a press turns the second screen between the stats and the backpack. The title, the menus and the story's pictures between levels show the game's logo.
+
+Known limitations: dying, the end of a level and the credits haven't been tested yet.
