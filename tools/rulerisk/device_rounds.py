@@ -247,4 +247,7 @@ ROUNDS = {
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"dragon-ball-advanced-adventure": [
+		("2026-12-15", "side build 1 (776ebca2)", 0),  # "rules work on device"; then a layout change asked for (side build 2)
+	],
 }

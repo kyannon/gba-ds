@@ -2162,6 +2162,16 @@ void update_hud(void) {
 			for (int m = 0; m < 4; ++m) changed |= hud.pieces[m].valid, hud.pieces[m].valid = false;
 		} else if (hud.hudOn && race) {
 			changed = hud_take_pieces(h);
+			/* moves whose pieces stay on the game screen (toGame): what the split's layers hold that
+			 * isn't moved, put back every frame (Dragon Ball: Advanced Adventure's portrait and a
+			 * boss's bar, on the HUD's layer with the health bar it moves: DBA-5) */
+			bool back = false;
+			for (int m = 0; m < HUD_MOVES; ++m) back |= h->moves[m].toGame;
+			if (back) {
+				hud.composed = true;
+				++hud.hudPicSerial; /* (a new HUD picture: where its pieces lie is found again, hud_moves) */
+				hud_game_pieces();
+			}
 		} else {
 			/* the split's off: a piece that goes alone (a conversation)
 			 * isn't up any more */
