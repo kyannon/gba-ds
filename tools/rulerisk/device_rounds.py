@@ -247,4 +247,7 @@ ROUNDS = {
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"tom-clancys-rainbow-six-rogue-spear": [
+		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
+	],
 }
