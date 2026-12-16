@@ -2569,6 +2569,19 @@
     "3": ["eu-drive.ss", "Europe, driving: the HUD on the second screen (SMR-4)."],
     "4": ["eu-drive.ss", "Europe, driving, then START: the pager on the game screen, the HUD kept on the second (SMR-5)."]
    }
+  },
+  "toca-world-touring-cars": {
+   "TOCA World Touring Cars (Europe)": {
+    "1": ["eu-title.ss", "Title: the idle logo, TOCA World Touring Cars in its blue pill (TOCA-1, TOCA-7)."],
+    "2": ["eu-menu.ss", "Main menu: the idle logo; A on through the menus: still the logo (TOCA-7)."],
+    "3": ["eu-pressa.ss", "PRESS A: the logo. A: the race loads, the start lights on the game screen; LAP, POS, the dial on the second over black, the scenery fading in (TOCA-2, TOCA-3, TOCA-4)."],
+    "4": ["eu-race.ss", "Racing: LAP, POS, TIME along the top of the second screen, the dial bottom left, the course map twice as big bottom right, over the dimmed scenery; nothing of the HUD on the game screen (TOCA-2, TOCA-4)."],
+    "5": ["eu-race.ss", "Racing, then START: the pause box on the game screen, no LAP or POS there; the HUD with its map and dial kept on the second (TOCA-5)."],
+    "6": ["eu-lights.ss", "The start lights: on the game screen; the HUD on the second (TOCA-3)."],
+    "7": ["eu-ending.ss", "The race over (its laps set to the end): the HUD, then the results with the logo (TOCA-6)."],
+    "8": ["eu-results.ss", "The results: the idle logo (TOCA-6)."],
+    "9": ["eu-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; START, A: the HUD as the race goes on (TOCA-5, GEN-7)."]
+   }
   }
  }
 }

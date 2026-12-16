@@ -1,0 +1,541 @@
+{
+ "game": "TOCA World Touring Cars",
+ "rules": "docs/games/toca-world-touring-cars.md",
+ "cases": [
+  {
+   "id": "toca-logo-atqp",
+   "kind": "logo",
+   "rom": "ATQP",
+   "desc": "ATQP logo extraction, from the main menu",
+   "rules": [
+    "GEN-1",
+    "TOCA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "toca-eu-title",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-title.ss",
+   "desc": "the title, START: the idle logo",
+   "rules": [
+    "TOCA-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "next": 120
+   },
+   "checks": [
+    {
+     "rule": "TOCA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-menu",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-menu.ss",
+   "desc": "the main menu, A (QUICK RACE) on to the track: the idle logo",
+   "rules": [
+    "TOCA-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 10,
+    "track": 120
+   },
+   "checks": [
+    {
+     "rule": "TOCA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "track",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-start",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-pressa.ss",
+   "desc": "PRESS A (the logo), A: the race loads (black), the start lights on the game screen, the HUD on the second, the scenery fading in behind it",
+   "rules": [
+    "TOCA-2",
+    "TOCA-3",
+    "TOCA-4",
+    "TOCA-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "pressa": 10,
+    "lights": 45,
+    "later": 120
+   },
+   "checks": [
+    {
+     "rule": "TOCA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "pressa",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-lights",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-lights.ss",
+   "desc": "a state loaded at the start lights: the HUD on the second screen, the lights on the game screen; then the race",
+   "rules": [
+    "TOCA-2",
+    "TOCA-3"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 380
+   },
+   "checks": [
+    {
+     "rule": "TOCA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-race",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-race.ss",
+   "desc": "racing: LAP, POS and TIME on the second screen, the dial bottom left, the map twice as big bottom right, over the scenery",
+   "rules": [
+    "TOCA-2",
+    "TOCA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "TOCA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TOCA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-pause",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-race.ss",
+   "desc": "racing, START: the pause box on the game screen with nothing of the HUD, the HUD with its map and dial kept on the second; START: racing on",
+   "rules": [
+    "TOCA-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     160,
+     "START"
+    ],
+    [
+     170,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "continued": 260
+   },
+   "checks": [
+    {
+     "rule": "TOCA-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TOCA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TOCA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-pause-loaded",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-pause.ss",
+   "desc": "a state saved by another emulator while paused: the idle logo (it has no HUD picture); START: the HUD as the race goes on",
+   "rules": [
+    "TOCA-5",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     30,
+     "-"
+    ],
+    [
+     40,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 10,
+    "continued": 150
+   },
+   "checks": [
+    {
+     "rule": "TOCA-5",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "continued",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TOCA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-ending",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-ending.ss",
+   "desc": "the race over (its laps set to the end): the HUD till the game leaves the race, then the results with the logo",
+   "rules": [
+    "TOCA-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "racing": 5,
+    "results": 600
+   },
+   "checks": [
+    {
+     "rule": "TOCA-6",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "racing",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TOCA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-6",
+     "what": "the HUD gone",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-results",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-results.ss",
+   "desc": "the results: the idle logo",
+   "rules": [
+    "TOCA-6",
+    "TOCA-7"
+   ],
+   "input": [],
+   "shots": {
+    "results": 30
+   },
+   "checks": [
+    {
+     "rule": "TOCA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-6",
+     "what": "no HUD on the results",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "toca-eu-single",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-race.ss",
+   "desc": "racing with layout = single: the HUD where the game draws it",
+   "rules": [
+    "TOCA-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 60
+   },
+   "checks": [
+    {
+     "rule": "TOCA-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ],
+   "config": {
+    "layout": "single"
+   }
+  }
+ ]
+}

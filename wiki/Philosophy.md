@@ -110,6 +110,7 @@ What this means in practice:
   - Konami Krazy Racers' race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big (1.5x on the tallest maps);
   - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out;
   - Banjo-Pilot's lap and course map on the second screen over the course's own sky and scenery, dimmed, the map drawn twice as big;
+  - TOCA World Touring Cars' race HUD on the second screen over the track's own scenery, dimmed, with its rev dial and course map swapped between the bottom corners and the map drawn twice as big;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.
   - Cartoon Network Speedway's race HUD on the second screen over the course's own scenery, dimmed, with its course map drawn twice as big, and its main menu's logo drawn twice its size;
   - Breath of Fire's and Breath of Fire II's party overview kept on the second screen through a battle, taken from before it, though the battle's own boxes on the game screen have the live numbers.

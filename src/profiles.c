@@ -17577,6 +17577,51 @@ static const MapProfile profiles[] = {
 		                 { 167, 143, 170, 146, 0, 1023, -1, 0, 0, LS_SHAPE(1, 0) | LS_SHAPE(0, 1) } },
 	},
 	{
+		/* TOCA World Touring Cars (docs/games/toca-world-touring-cars.md; Europe only). A race is display mode 1
+		 * (DISPCNT 0x3741): BG0 the sky (BG0CNT 0x1F0E), BG3 the hills, BG2 the trees and the road (affine, BG2CNT
+		 * 0xBC81), BG1 the kerbs (BG1CNT 0x1E04; 0x1E08 with START's pause box). The HUD is all priority-0 sprites in
+		 * palettes 13-15: LAP and POS at the top left (rows 4-55), TIME at the top right, the course map (a
+		 * semi-transparent 64x64 disc at 4,88 with the cars' dots) at the bottom left, the rev dial with the gear and
+		 * the speed (x 160-239, rows 107-159) at the bottom right. The cars are priority-0 sprites too, in palettes
+		 * 0-5; the start lights are palette 14, in the top middle (x 64-160). */
+		.codes = { "ATQP" },
+		.title = "TOCA World Touring Cars",
+		.logoOnly = true,
+		/* the main menu's TOCA World Touring Cars in its blue pill (BG1 over BG2), past the title (START) and its
+		 * first screen (A); the title's own lettering is painted into its busy picture (TOCA-1) */
+		.logo = { .steps = { { 0, 900 }, { K_START, 20 }, { 0, 60 }, { K_A, 20 }, { 0, 60 } }, .layers = 0x6,
+		          .maxY = 31, .maxX = 116 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 1, BG0-BG2 the race's (the sky, the kerbs, the road) (TOCA-2, TOCA-7) */
+			.on = { { 0x04000000, 0x1F07, 0x1701, 2 }, { 0x04000008, 0xFFFF, 0x1F0E, 2 },
+			        { 0x0400000A, 0xFFFF, 0x1E04, 2 }, { 0x0400000C, 0xFFFF, 0xBC81, 2 } },
+			/* START's pause box (BG1CNT 0x1E08; the game hides the map and the dial meanwhile): the split stays on,
+			 * so LAP, POS and TIME stay off the game screen (TOCA-5) */
+			.stay = { { 0x0400000A, 0xFFFF, 0x1E08, 2 }, { 0x0400000C, 0xFFFF, 0xBC81, 2 } },
+			/* drawn again only while the rev dial shows (tile 72, palette 14, 64x64 at 160,107): through the pause the
+			 * second screen keeps the HUD as it was, the map and the dial too (TOCA-5) */
+			.drawWith = { 144, 90, 176, 124, 72, 72, 0, 1u << 14 },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			/* the HUD's sprites by their corners (the start lights, palette 14 too, in the top middle, stay) */
+			.objs = { { -16, -16, 47, 56, 0, 1023, 0, (1u << 14) | (1u << 15) },
+			          { 176, -16, 247, 30, 0, 1023, 0, (1u << 14) | (1u << 15) },
+			          { -16, 80, 100, 167, 0, 1023, 0, (1u << 13) | (1u << 14) | (1u << 15) },
+			          { 150, 96, 247, 167, 0, 1023, 0, (1u << 14) | (1u << 15) } },
+			/* the sky, the hills and the trees above the road (BG0, BG2, BG3 above row 48), as the race comes up:
+			 * once its colours are in (the race's first ~18 frames have them all black, palette entry 1 0) (TOCA-4) */
+			.backdrop = 0xD,
+			.backdropRows = 48,
+			.backdropWhen = { { 0x05000002, 0xFFFF, 1, 2, true, 0xFFFF, true } },
+			/* the rev dial with the gear and the speed to the bottom-left corner; the course map to the bottom-right
+			 * corner, twice as big (TOCA-4: the owner's layout, Dec 16, 2026) */
+			.moves = { { 150, 96, 239, 159, 'L', 0, 'B', 159 },
+			           { 0, 80, 100, 159, 'R', 239, 'B', 159, .scale = 2 } },
+		},
+	},
+	{
 		/* Banjo-Kazooie: Grunty's Revenge (USA and Europe; Europe's
 		 * English, French and German BKZX, Italy's BKZI and Spain's BKZS
 		 * are variants, the same RAM). See bk_compose. */
