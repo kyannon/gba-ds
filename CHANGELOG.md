@@ -2,6 +2,9 @@
 
 ## v1.9.3 (not yet released)
 
+### New games
+- **Racing Gears Advance** (USA, Europe): in a race (Championship, Quick Run and Practice), the whole HUD moves to the second screen as the game draws it: your place and damage along the top, laps and speed along the bottom, and the course map with every racer's dot in the middle, twice as big. The game's messages (THIS WAY!, FINAL LAP!, FINISHED!), the music's name and the pause menu stay on the game screen; the title, the menus, the starting grid and the race rankings show the logo. Not yet tried: link play.
+
 ## v1.9.2 (2026-12-12)
 
 ### New games

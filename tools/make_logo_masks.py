@@ -392,6 +392,17 @@ def vr3(a):
     return _from_edges((b >= r + 12) | (ys >= 44))
 
 
+def rga(a):
+    """Racing Gears Advance (USA, Europe): RACING GEARS ADVANCE in white
+    and orange with a dark brown outline, and the chequered flag behind it,
+    painted into the title picture over a night sky (blue at least 12 above
+    red); the strip of small lettering along the top (rows 0-15), the car
+    left of x 70 and everything below row 84 left out."""
+    r, b = a[..., 0], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    return largest(_from_edges((b >= r + 12) | (ys < 16) | (ys > 84) | (xs < 70)))
+
+
 def gt3(a):
     """GT Advance 3: Pro Concept Racing (USA, Europe): GT3 ADVANCE PRO
     CONCEPT RACING painted over a highway and white sky, the GT3 silver
@@ -944,7 +955,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
          ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
-         ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("AR6", ar6))
+         ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
+         ("AR6", ar6))
 
 
 def runs(mask):

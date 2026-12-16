@@ -2409,6 +2409,27 @@
     "5": ["fr-last-stretch.ss", "In French: RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen (NTR-6, NTR-7)."]
    }
   },
+  "racing-gears-advance": {
+   "Racing Gears Advance (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, RACING GEARS ADVANCE with its flag (RGA-1, RGA-6)."],
+    "2": ["us-grid.ss", "Starting grid: the logo; seconds later the race starts and the whole HUD comes up on the second screen, nothing of it on the game screen (RGA-2, RGA-6)."],
+    "3": ["us-race.ss", "Autobahn, racing: POS, DAM, LAP and MPH on the second screen where the game draws them, the map with the racers' dots twice as big in the middle; THIS WAY! on the game screen (RGA-3, RGA-4). Press SELECT: the music's name on the game screen, whole (RGA-3)."],
+    "4": ["us-pause.ss", "Paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
+    "5": ["us-lastline.ss", "Last lap, just before the line (the lap counter set): hold A. FINISHED! and the lap time on the game screen, the HUD below; then black and RACE RANKINGS with the logo (RGA-7)."],
+    "6": ["us-rankings.ss", "RACE RANKINGS: the logo; A on through Saving and the next track's menus: still the logo (RGA-6)."],
+    "7": ["us-practice.ss", "Practice: the HUD as in a race, WEAPONS ENABLED on the game screen (RGA-3, RGA-4)."],
+    "8": ["us-monastery.ss", "Quick Run, Monastery: a short, wide map, twice as big in the middle (RGA-4)."],
+    "9": ["us-icewalk.ss", "Quick Run, Icewalk: a tall, narrow map, twice as big in the middle (RGA-4)."]
+   },
+   "Racing Gears Advance (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-language.ss", "Europe's language list: the idle logo; A: the Saving screen, still the logo (RGA-6)."],
+    "2": ["eu-title.ss", "Europe's title: the same logo as the USA's (RGA-1)."],
+    "3": ["eu-grid.ss", "Europe's starting grid: the logo, then the HUD as the race starts (RGA-2)."],
+    "4": ["eu-race.ss", "Europe, Autobahn: the HUD on the second screen, the map twice as big (RGA-4)."],
+    "5": ["eu-pause.ss", "Europe, paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
+    "6": ["eu-lastline.ss", "Europe, last lap just before the line: hold A. FINISHED!, then RACE RANKINGS with the logo (RGA-7)."]
+   }
+  },
   "tom-clancys-rainbow-six-rogue-spear": {
    "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)": {
     "1": ["us-menu.ss", "The main menu: the logo at half strength on dark grey (RSP-1, RSP-2). Wrong: anything else on the second screen, or the soldier or sky round the lettering."],

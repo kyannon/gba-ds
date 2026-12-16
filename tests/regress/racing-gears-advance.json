@@ -1,0 +1,1023 @@
+{
+ "game": "Racing Gears Advance",
+ "rules": "docs/games/racing-gears-advance.md",
+ "cases": [
+  {
+   "id": "rga-logo-brae",
+   "kind": "logo",
+   "rom": "BRAE",
+   "desc": "BRAE logo extraction",
+   "rules": [
+    "GEN-1",
+    "RGA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rga-logo-brap",
+   "kind": "logo",
+   "rom": "BRAP",
+   "desc": "BRAP logo extraction, past the language list and the first Saving screen",
+   "rules": [
+    "GEN-1",
+    "RGA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rga-us-title",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-title.ss",
+   "desc": "the title, then START to the start menu: the idle logo",
+   "rules": [
+    "RGA-6"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "rga-us-grid",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-grid.ss",
+   "desc": "the starting grid (the logo), then the race's countdown and start: the HUD on the second screen from the first frame",
+   "rules": [
+    "RGA-2",
+    "RGA-4",
+    "RGA-6"
+   ],
+   "input": [],
+   "shots": {
+    "grid": 5,
+    "race": 400
+   },
+   "checks": [
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "grid",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rga-us-race",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-race.ss",
+   "desc": "Autobahn: a state loaded in a race, then driving: the HUD on the second screen with the map twice as big, the game's messages on the game screen",
+   "rules": [
+    "RGA-2",
+    "RGA-3",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "loaded",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rga-us-pause",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-pause.ss",
+   "desc": "a state loaded with the pause box up, DOWN to EXIT GAME, then UP and CONTINUE: the pause box on the game screen, the HUD on the second",
+   "rules": [
+    "RGA-5",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     20,
+     "DOWN"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     50,
+     "UP"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 10,
+    "exit": 40,
+    "continued": 120
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "continued",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rga-us-finish",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-lastline.ss",
+   "desc": "just before the line on the last lap (the lap counter set), through FINISHED!, the fade to black and RACE RANKINGS",
+   "rules": [
+    "RGA-7",
+    "RGA-3",
+    "RGA-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "finished": 40,
+    "rankings": 400
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-7",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "finished",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "rankings",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-7",
+     "what": "the logo back after the race",
+     "type": "log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rga-us-music",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-race.ss",
+   "desc": "SELECT in a race: the next music's name slides up over the bottom bar's middle, on the game screen",
+   "rules": [
+    "RGA-3",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     10,
+     "A+SELECT"
+    ],
+    [
+     14,
+     "A"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "music": 40
+   },
+   "checks": [
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "music",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rga-us-rankings",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-rankings.ss",
+   "desc": "RACE RANKINGS, then A to Saving (saving, then its hint waiting for A) and on to RACE! for the next track: the idle logo",
+   "rules": [
+    "RGA-6"
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ]
+   ],
+   "shots": {
+    "rankings": 5,
+    "saving": 120,
+    "saved": 260,
+    "next": 520
+   },
+   "checks": [
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "rankings",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "saving",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "saved",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "rga-us-practice",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-practice.ss",
+   "desc": "Practice on Autobahn, WEAPONS ENABLED on the game screen: the HUD as in a race",
+   "rules": [
+    "RGA-2",
+    "RGA-3",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "practice": 10
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "practice",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rga-us-monastery",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-monastery.ss",
+   "desc": "Quick Run, Monastery (Delta): a short map (32 rows), twice as big in the middle",
+   "rules": [
+    "RGA-4"
+   ],
+   "input": [],
+   "shots": {
+    "race": 20
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rga-us-icewalk",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-icewalk.ss",
+   "desc": "Quick Run, Icewalk (Epsilon): a narrow map (41 pixels), twice as big in the middle",
+   "rules": [
+    "RGA-4"
+   ],
+   "input": [],
+   "shots": {
+    "race": 20
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rga-us-single",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-race.ss",
+   "desc": "layout = single: the HUD stays where the game draws it",
+   "rules": [
+    "RGA-8"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "input": [],
+   "shots": {
+    "single": 20
+   },
+   "checks": [
+    {
+     "rule": "RGA-8",
+     "what": "no HUD split",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "rga-eu-language",
+   "rom": "BRAP",
+   "state": "racing-gears-advance/eu-language.ss",
+   "desc": "Europe's language list, A (English) to its Saving screen: the idle logo",
+   "rules": [
+    "RGA-6"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "language": 10,
+    "saving": 150
+   },
+   "checks": [
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "language",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "saving",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "rga-eu-title",
+   "rom": "BRAP",
+   "state": "racing-gears-advance/eu-title.ss",
+   "desc": "the title, then START to the start menu: the idle logo",
+   "rules": [
+    "RGA-6"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-6",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "rga-eu-grid",
+   "rom": "BRAP",
+   "state": "racing-gears-advance/eu-grid.ss",
+   "desc": "the starting grid (the logo), then the race's countdown and start: the HUD on the second screen from the first frame",
+   "rules": [
+    "RGA-2",
+    "RGA-4",
+    "RGA-6"
+   ],
+   "input": [],
+   "shots": {
+    "grid": 5,
+    "race": 400
+   },
+   "checks": [
+    {
+     "rule": "RGA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "grid",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "race",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rga-eu-race",
+   "rom": "BRAP",
+   "state": "racing-gears-advance/eu-race.ss",
+   "desc": "Autobahn: a state loaded in a race, then driving: the HUD on the second screen with the map twice as big, the game's messages on the game screen",
+   "rules": [
+    "RGA-2",
+    "RGA-3",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "loaded",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rga-eu-pause",
+   "rom": "BRAP",
+   "state": "racing-gears-advance/eu-pause.ss",
+   "desc": "a state loaded with the pause box up, DOWN to EXIT GAME, then UP and CONTINUE: the pause box on the game screen, the HUD on the second",
+   "rules": [
+    "RGA-5",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     20,
+     "DOWN"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     50,
+     "UP"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 10,
+    "exit": 40,
+    "continued": 120
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-4",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "continued",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rga-eu-finish",
+   "rom": "BRAP",
+   "state": "racing-gears-advance/eu-lastline.ss",
+   "desc": "just before the line on the last lap (the lap counter set), through FINISHED!, the fade to black and RACE RANKINGS",
+   "rules": [
+    "RGA-7",
+    "RGA-3",
+    "RGA-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "finished": 40,
+    "rankings": 400
+   },
+   "checks": [
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RGA-7",
+     "what": "the second screen live, on black",
+     "type": "pixels",
+     "shot": "finished",
+     "probes": [
+      [
+       480,
+       80,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "rankings",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-7",
+     "what": "the logo back after the race",
+     "type": "log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  }
+ ]
+}

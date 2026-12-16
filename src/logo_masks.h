@@ -33,6 +33,8 @@ extern const LogoMask logoMaskBF;
 /* Muppet Pinball Mayhem (USA, Europe): the name on its badge, top left */
 extern const LogoMask logoMaskAMW;
 extern const LogoMask logoMaskVR3, logoMaskVR3J;
+/* Racing Gears Advance (USA, Europe) */
+extern const LogoMask logoMaskRGA;
 /* Ninja Five-O (USA), and Ninja Cop (Europe) */
 extern const LogoMask logoMaskNFO, logoMaskNFOP;
 /* GT Advance 3: Pro Concept Racing (USA, Europe), and Japan's Advance GT2 */
