@@ -19129,6 +19129,45 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E, .clearBlack = true,
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
 	},
+	{
+		/* Racing Gears Advance (docs/games/racing-gears-advance.md), the racing games' second screen, the HUD as it
+		 * is. A race is display mode 0 with BG0 the HUD at priority 0 (BG0CNT 0x1F08: its map in screen block 31,
+		 * 0x0600F800): POS and DAM along the top (rows 0-15), LAP, the $ sign and MPH along the bottom (rows
+		 * 152-159), the course map in a fixed corner (x 8-71, y 88-151 on every track) and the game's messages
+		 * (THIS WAY!, WEAPONS ENABLED, FINAL LAP!, FINISHED!, the pause box, the music's name) in the middle. The
+		 * racers' dots on the map are priority-0 sprites (tiles 942-956, 8x8); THIS WAY's arrow (630), the
+		 * countdown and the cars are other sprites. Every menu, the title and the tables after a race are mode-4
+		 * bitmaps. Europe's (BRAP): rga_eur. */
+		.codes = { "BRAE" },
+		.title = "Racing Gears Advance",
+		.logoOnly = true,
+		/* the title's RACING GEARS ADVANCE and its flag, cut from the title picture along their outline
+		 * (tools/make_logo_masks.py, rga), up by frame ~660 with no button pressed (RGA-1) */
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA },
+		.hud = {
+			/* a race: mode 0, BG0 the HUD's (its screen block, character block and priority), and the HUD's own
+			 * POS and LAP labels in BG0's top-left and bottom-left cells (tile 0x2ED, 0x2E5, palette 14), which
+			 * the pause box and the messages leave alone (RGA-2, RGA-6) */
+			.on = { { 0x04000000, 0x0007, 0, 2 }, { 0x04000008, 0x1F0F, 0x1F08, 2 },
+			        { 0x0600F800, 0xF3FF, 0xE2ED, 2 }, { 0x0600FCC0, 0xF3FF, 0xE2E5, 2 } },
+			/* the black screen between FINISHED! and the tables (RGA-7) */
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 1,
+			/* the racers' dots on the course map */
+			.objs = { { -64, 64, 96, 159, 942, 957, 0, 0x1, 0, 0x1 } },
+			.layout = { { 0x0600F800, 0xF3FF, 0xE2ED, 2 }, { 0x0600FCC0, 0xF3FF, 0xE2E5, 2 } },
+			/* the course map (its dots a little past it), measured as each race starts and drawn twice as big
+			 * (1.5x if it doesn't fit) in the middle of the room between the top and bottom bars (RGA-4) */
+			.map = { 4, 84, 75, 151 },
+			.mapFit = { 0, 16, 239, 151 },
+			/* the middle of BG0 goes back onto the game screen where it is: the game's messages, the pause box and
+			 * the music's name, which slides up over the bottom bar's empty middle (x 64-178) as a race starts or
+			 * SELECT changes the music (RGA-3, RGA-5); the bars and the map stay on the second screen (RGA-4) */
+			.moves = { { 0, 16, 239, 83, 0, 0, 0, 0, true }, { 76, 84, 239, 151, 0, 0, 0, 0, true },
+			           { 64, 152, 178, 159, 0, 0, 0, 0, true }, { 0, 84, 3, 151, 0, 0, 0, 0, true } },
+		},
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -19966,6 +20005,13 @@ static void potd_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Racing Gears Advance in Europe: its language list (A: English) and its first save (A at "SAVING", which waits
+ * for it, accepted once it has saved) before the title, the same title; the races and their addresses the same (RGA-1) */
+static void rga_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 900 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 300 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 static const Variant variants[] = {
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
@@ -20003,6 +20049,7 @@ static const Variant variants[] = {
 	{ "BCNJ", "BCNE", 0, cnk_jpn },
 	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
+	{ "BRAP", "BRAE", 0, rga_eur },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },

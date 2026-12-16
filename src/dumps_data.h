@@ -464,6 +464,8 @@ static const KnownDump knownDumps[] = {
 	{ "BR6J", 0x36c9dd6f, false, false, "Rockman EXE 6 - Dennoujuu Falzar (Japan) (Virtual Console)" },
 	{ "BR6P", 0x13183967, true, false, "Megaman - Battle Network 6 - Cybeast Falzar (Europe)" },
 	{ "BR6P", 0x8104e85a, false, false, "Megaman - Battle Network 6 - Cybeast Falzar (Europe) (Virtual Console)" },
+	{ "BRAE", 0xbf648e5c, true, false, "Racing Gears Advance (USA)" },
+	{ "BRAP", 0x49a88e52, true, false, "Racing Gears Advance (Europe) (En,Fr,De,Es,It)" },
 	{ "BRLE", 0xfb6c590f, true, false, "Rebelstar - Tactical Command (USA)" },
 	{ "BRLP", 0xe448c5d4, true, false, "Rebelstar - Tactical Command (Europe) (En,Fr,De,Es,It)" },
 	{ "BSKE", 0x1eac1f48, true, false, "Summon Night - Swordcraft Story 2 (USA)" },

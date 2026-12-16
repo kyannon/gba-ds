@@ -92,6 +92,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
+| Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
@@ -1051,6 +1052,15 @@ The USA, European and Japanese releases (the Japanese one's Rev 1 too), all the 
 - On the title and menus, the second screen shows the logo.
 - The **bonus stages** play on one screen, with the logo on the other.
 - The frame buffer is always on in this game: it needs it to run at full speed.
+
+## Racing Gears Advance
+
+The USA and European releases.
+
+- **In a race** (Championship, Quick Run and Practice): the whole HUD is on the second screen as the game draws it: your place and damage along the top, laps and speed along the bottom, and the course map with every racer's dot in the middle, twice as big. The game's messages (THIS WAY!, FINAL LAP!, FINISHED!), the music's name and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the menus, the starting grid, the race rankings): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## Rebelstar: Tactical Command
 
