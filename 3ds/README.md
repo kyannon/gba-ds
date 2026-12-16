@@ -339,7 +339,9 @@ gets its races to 60 frames a second on a New 3DS:
   for blocks events fall in often and in at most a third of the code
   memory, and a full part of a stretch's leftover room used as a stretch of
   its own; a race's code levels off at about 8 of its 13 MiB.
-- The game's battery save written to the SD card on a thread of its own.
+- The game's battery save written to the SD card on a thread of its own, at
+  the game's priority (a step below, it waited out a logo being made beside
+  the game: 2.4 s, PR #162).
 - The HUD's backdrop scaled in whole numbers (floats took 76 ms).
 
 A race still has the odd frame of 18-22 ms here and there, in busy stretches

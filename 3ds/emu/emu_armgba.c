@@ -641,6 +641,7 @@ static bool saver_start(void) {
 	saver.quit = false;
 #ifdef __3DS__
 	host_next_thread_name("battery save");
+	host_next_thread_level(); /* (a step below the game it waited behind a logo being made: 2.4 s to start, a first start's save) */
 #endif
 	saver.started = pthread_create(&saver.thread, NULL, saver_main, NULL) == 0;
 	return saver.started;

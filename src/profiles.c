@@ -8230,6 +8230,292 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	return NULL;
 }
 
+/* ---------------------------------------------------------------- The Lord of the Rings: The Return of the King
+ *
+ * docs/games/lord-of-the-rings-the-return-of-the-king.md. In a level, the hero's stats page from
+ * START's menu, with the backpack as the other view (Toggle `views`, HELD); with START's menu open
+ * in the game, the page it isn't showing: the backpack while it shows the stats, else the stats
+ * (LOTR-2, LOTR-3); the logo off-game (LOTR-5). The game's own state, per release:
+ *   mode  (byte) play in a level: 1 in most, 12 in some (any value but those below); 3 with START's
+ *         menu open (and on SELECT's menu, the language screen, the hero's choice and for ~30
+ *         frames as the menu closes, with the menu's pointer 0), 9 on the studio logos and the
+ *         title, 0 in the story's pictures and a level's conversations
+ *   menu  (word) START's menu object while it's open, 0 otherwise
+ *   level (word, 0x18 on from menu) the level's object: set from a level's start to its end, through
+ *         its conversations (mode 0 there, as in the story's pictures), 0 on the title, its menus and
+ *         in the story's pictures
+ * START's menu turns through three pages with R (L back): Backpack (where it opens), the skills, the
+ * stats ("Hero - Level N"), and round again (L from the backpack is the stats). The game keeps the page only on its stack, so the page
+ * up is told by the BG layers it draws with (masked BGxCNT bits): the stats page alone has BG3 in
+ * 256 colours, the backpack alone BG1 on character base 2 (and the Rune Forge, a smith's menu opened
+ * with R beside a forge in a level, the same menu object, drawn with the backpack's layers but no
+ * header buttons). Every page's header has the L and R buttons with arrows, sprites in palette 1
+ * along the top; the backpack's slot cursor is palette 3
+ * over the slots (the items there are palettes 8 and up). */
+#define LOTR_MODE_E 0x03001B5C
+#define LOTR_MENU_E 0x0300321C
+#define LOTR_MODE_J 0x03001C00
+#define LOTR_MENU_J 0x030032BC
+#define LOTR_LEVEL_OFF 0x18 /* the level's object: 0x18 bytes on from the menu's pointer, both releases */
+#define LOTR_IN_LEVEL 1
+#define LOTR_PAUSED 3
+#define LOTR_V_LIVE 0xF0000090  /* a level, START's menu open or not: captures (LOTR-1) */
+#define LOTR_V_OFF 0xF0000091   /* no level: the title, its menus, the story's pictures: the logo (LOTR-5) */
+#define LOTR_V_PAGE 0xF0000092  /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats */
+enum { LOTR_NONE, LOTR_BACKPACK, LOTR_SKILLS, LOTR_STATS, LOTR_FORGE };
+
+/* the header's L button, as every page of START's menu draws it: a sprite at row 3, palette 1, in
+ * the top left corner (the Rune Forge, drawn with the backpack's layers, has no header buttons) */
+static bool lotr_header_buttons(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (hidden) */
+		if ((a0 & 0xFF) == 3 && (a2 >> 12) == 1 && (a1 & 0x1FF) < 16) return true;
+	}
+	return false;
+}
+
+static int lotr_page_drawn(Emu* e) {
+	if (emu_read16(e, 0x0400000E) & 0x0080) return LOTR_STATS;
+	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return lotr_header_buttons(e) ? LOTR_BACKPACK : LOTR_FORGE;
+	return LOTR_SKILLS;
+}
+
+static int lotr_state(Emu* e, uint32_t modeAt, uint32_t menuAt) {
+	/* off-game: no level (the language screen, the logos, the title and its menus, the story's
+	 * pictures): -1 */
+	if (emu_read32(e, menuAt + LOTR_LEVEL_OFF) == 0) return -1;
+	int mode = emu_read8(e, modeAt);
+	bool menu = emu_read32(e, menuAt) != 0;
+	if (mode == LOTR_PAUSED && menu) return LOTR_PAUSED;
+	/* in a level, a conversation (0), SELECT's menu or START's closing (3 with no menu): 0, the last
+	 * picture held, no captures (LOTR-8) */
+	if (mode == 0 || mode == LOTR_PAUSED || mode == 9 || menu) return 0;
+	/* anything else is play: 1 in most of it, 12 in other parts (Aragorn with Gandalf at Orthanc's
+	 * foot: the owner's bug report, Dec 16, 2026), the full set not known */
+	return LOTR_IN_LEVEL;
+}
+
+static uint32_t lotr_virt_at(Emu* e, uint32_t addr, uint32_t modeAt, uint32_t menuAt) {
+	int st = lotr_state(e, modeAt, menuAt);
+	if (addr == LOTR_V_LIVE) return st == LOTR_IN_LEVEL || st == LOTR_PAUSED;
+	if (addr == LOTR_V_OFF) return st < 0;
+	if (addr == LOTR_V_PAGE) return st == LOTR_PAUSED ? lotr_page_drawn(e) : LOTR_NONE;
+	return 0;
+}
+static uint32_t lotr_virt_e(Emu* e, uint32_t addr) { return lotr_virt_at(e, addr, LOTR_MODE_E, LOTR_MENU_E); }
+static uint32_t lotr_virt_j(Emu* e, uint32_t addr) { return lotr_virt_at(e, addr, LOTR_MODE_J, LOTR_MENU_J); }
+
+/* left out of the pictures: the header's L / R buttons and arrows, and the backpack's slot cursor
+ * (LOTR-4) */
+static const SpriteRule lotrHide[2] = {
+	{ -64, -16, 255, 15, 0, 1023, 0, 1u << 1 },
+	{ 96, 16, 255, 159, 0, 1023, 1, 1u << 3 },
+};
+
+/* a press the menu takes */
+static void lotr_press(Emu* s, uint32_t key) {
+	aw_run(s, key, 4);
+	aw_run(s, 0, 4);
+}
+
+/* runs frames until START's menu shows `page` and the picture has held still for 16 frames (its
+ * fade and slide done; the backpack's and the stats' pictures have nothing moving once the cursor
+ * is left out); false if not within max */
+static bool lotr_settle(Emu* s, uint32_t modeAt, uint32_t menuAt, int page, int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		bool up = lotr_state(s, modeAt, menuAt) == LOTR_PAUSED && lotr_page_drawn(s) == page;
+		if (held_still(s, up, &still, 16)) return true;
+	}
+	return false;
+}
+
+static bool lotr_settle_stats(Emu* s, uint32_t modeAt, uint32_t menuAt, int max);
+
+/* runs frames until START's menu shows `page` (the skills' cursor blinks: no still picture) */
+static bool lotr_wait_page(Emu* s, uint32_t modeAt, uint32_t menuAt, int page, int max) {
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		if (lotr_state(s, modeAt, menuAt) == LOTR_PAUSED && lotr_page_drawn(s) == page) return true;
+		emu_frame(s, 0);
+	}
+	return false;
+}
+
+/* turns START's menu to `page` and waits for it to settle: R forward round the three pages
+ * (backpack, skills, stats, backpack...), L back, whichever is one step; pressed again while the
+ * menu hasn't taken it (it ignores presses for a while after each turn) */
+static bool lotr_turn_to(Emu* s, uint32_t modeAt, uint32_t menuAt, int page) {
+	for (int turns = 0; turns < 3 && lotr_page_drawn(s) != page; ++turns) {
+		int from = lotr_page_drawn(s);
+		uint32_t key = (page - from + 3) % 3 == 1 ? K_R : K_L;
+		bool moved = false;
+		for (int tries = 0; tries < 8 && !moved && !emu_cancelled(s); ++tries) {
+			lotr_press(s, key);
+			for (int f = 0; f < 30 && !moved; ++f) {
+				emu_frame(s, 0);
+				moved = lotr_page_drawn(s) != from;
+			}
+		}
+		if (!moved) return false;
+		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return false;
+	}
+	return page == LOTR_STATS ? lotr_settle_stats(s, modeAt, menuAt, 240) : lotr_settle(s, modeAt, menuAt, page, 240);
+}
+
+/* the stats page settled: up and its left column (the figures and the portrait, which nothing
+ * animates) unchanged for 16 frames; the column of abilities on the right has a cursor whose colours
+ * turn every 4 frames while there are points to spend (LOTR-12), and the header a line that
+ * shimmers */
+#define LOTR_STATS_STILL_W 104
+#define LOTR_HEADER_ROWS 18
+static bool lotr_settle_stats(Emu* s, uint32_t modeAt, uint32_t menuAt, int max) {
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false;
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (lotr_state(s, modeAt, menuAt) != LOTR_PAUSED || lotr_page_drawn(s) != LOTR_STATS) {
+			still = 0;
+			continue;
+		}
+		bool same = still > 0;
+		for (int y = 16; y < GBA_H && same; ++y)
+			same = !memcmp(&prev[y * GBA_W], &emu_fb(s)[y * GBA_W], sizeof(uint32_t) * LOTR_STATS_STILL_W);
+		still = same ? still + 1 : 1;
+		if (still >= 16) return true;
+		for (int y = 16; y < GBA_H; ++y)
+			memcpy(&prev[y * GBA_W], &emu_fb(s)[y * GBA_W], sizeof(uint32_t) * LOTR_STATS_STILL_W);
+	}
+	return false;
+}
+
+static void lotr_put_rows(Emu* s, uint32_t* out, int w, int h, int y0) {
+	int cw = w < GBA_W ? w : GBA_W;
+	for (int y = y0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
+}
+static void lotr_put(Emu* s, uint32_t* out, int w, int h) {
+	lotr_put_rows(s, out, w, h, 0);
+}
+
+/* the stats: the header as drawn, and below it the page drawn on a frame with BG palette 0's colours
+ * 1-3 (which the game turns every 4 frames, the chosen ability's when there are points to spend)
+ * set to colours 4-6 (the other abilities' yellow), so no ability stands out (LOTR-12): tried on
+ * frames until the game hasn't turned them in the frame drawn */
+static void lotr_put_stats(Emu* s, uint32_t* out, int w, int h) {
+	lotr_put(s, out, w, h);
+	for (int tries = 0; tries < 8 && !emu_cancelled(s); ++tries) {
+		uint16_t want[3];
+		for (int i = 0; i < 3; ++i) {
+			want[i] = emu_read16(s, 0x05000008 + i * 2);
+			emu_write16(s, 0x05000002 + i * 2, want[i]);
+		}
+		emu_frame(s, 0);
+		bool kept = true;
+		for (int i = 0; i < 3; ++i) kept = kept && emu_read16(s, 0x05000002 + i * 2) == want[i];
+		if (kept) {
+			lotr_put_rows(s, out, w, h, LOTR_HEADER_ROWS);
+			return;
+		}
+	}
+	lotr_put_rows(s, out, w, h, LOTR_HEADER_ROWS); /* (the game turned them every frame: as drawn) */
+}
+
+/* the backpack: its header as drawn, and below it the page drawn again without BG1, which holds
+ * only the header's title and the chosen item's name and lines, so the panel behind them shows
+ * there instead (LOTR-9) */
+static void lotr_put_backpack(Emu* s, uint32_t* out, int w, int h) {
+	lotr_put(s, out, w, h);
+	emu_layers(s, 0x1F & ~0x02);
+	emu_frame(s, 0);
+	lotr_put_rows(s, out, w, h, LOTR_HEADER_ROWS);
+	emu_layers(s, 0x1F);
+	emu_frame(s, 0);
+}
+
+/* START in a level until the game's menu is up (pressed again while it isn't: the game takes no
+ * START for a moment after its menu closes), then the backpack settled */
+static bool lotr_open_menu(Emu* s, uint32_t modeAt, uint32_t menuAt) {
+	bool open = false;
+	for (int tries = 0; tries < 6 && !open && !emu_cancelled(s); ++tries) {
+		if (lotr_state(s, modeAt, menuAt) == LOTR_IN_LEVEL) lotr_press(s, K_START);
+		for (int f = 0; f < 40 && !open; ++f) {
+			emu_frame(s, 0);
+			open = lotr_state(s, modeAt, menuAt) == LOTR_PAUSED;
+		}
+	}
+	return open && lotr_settle(s, modeAt, menuAt, LOTR_BACKPACK, 240);
+}
+
+/* out of the Rune Forge (B), back to the level (LOTR-11) */
+static bool lotr_leave_forge(Emu* s, uint32_t modeAt, uint32_t menuAt) {
+	for (int tries = 0; tries < 6 && !emu_cancelled(s); ++tries) {
+		if (lotr_state(s, modeAt, menuAt) == LOTR_IN_LEVEL) return true;
+		if (lotr_state(s, modeAt, menuAt) == LOTR_PAUSED) lotr_press(s, K_B);
+		for (int f = 0; f < 60 && lotr_state(s, modeAt, menuAt) != LOTR_IN_LEVEL; ++f) emu_frame(s, 0);
+	}
+	return lotr_state(s, modeAt, menuAt) == LOTR_IN_LEVEL;
+}
+
+static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h,
+                                 uint32_t modeAt, uint32_t menuAt) {
+	int most = *n;
+	*n = 0, *step = 1;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int st = lotr_state(s, modeAt, menuAt);
+	if (st != LOTR_IN_LEVEL && st != LOTR_PAUSED) return "map button did nothing";
+	emu_hide_sprites(s, lotrHide, 2);
+	/* (the forge told only once it has gone 20 frames without the header's buttons: START's menu
+	 * draws them a moment after its layers as it opens) */
+	bool forge = st == LOTR_PAUSED && lotr_page_drawn(s) == LOTR_FORGE;
+	for (int f = 0; f < 20 && forge; ++f) {
+		emu_frame(s, 0);
+		forge = lotr_state(s, modeAt, menuAt) == LOTR_PAUSED && lotr_page_drawn(s) == LOTR_FORGE;
+	}
+	if (forge) {
+		/* the Rune Forge: it shows the items itself, so the stats, alone: out of the forge, then
+		 * START's menu and its stats page as in play (LOTR-11) */
+		if (!lotr_leave_forge(s, modeAt, menuAt)) return "map button did nothing (the forge didn't close)";
+		if (!lotr_open_menu(s, modeAt, menuAt)) return "map button did nothing (START's menu didn't open)";
+		if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "map button did nothing (the stats page didn't open)";
+		if (emu_cancelled(s)) return "called off";
+		lotr_put_stats(s, out[0], w, h);
+		*n = 1;
+		return NULL;
+	}
+	if (st == LOTR_PAUSED) {
+		/* START's menu open in the game: the page it isn't showing, alone (LOTR-3) */
+		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return "map button did nothing (the menu didn't settle)";
+		int want = lotr_page_drawn(s) == LOTR_STATS ? LOTR_BACKPACK : LOTR_STATS;
+		if (!lotr_turn_to(s, modeAt, menuAt, want)) return "map button did nothing (the menu didn't turn)";
+		if (emu_cancelled(s)) return "called off";
+		if (want == LOTR_BACKPACK) lotr_put_backpack(s, out[0], w, h);
+		else lotr_put_stats(s, out[0], w, h);
+		*n = 1;
+		return NULL;
+	}
+	/* in a level: START opens the menu on the backpack; L from there is the stats (LOTR-1, LOTR-2) */
+	if (!lotr_open_menu(s, modeAt, menuAt)) return "map button did nothing (START's menu didn't open)";
+	if (most < 2) return "no room";
+	lotr_put_backpack(s, out[1], w, h);
+	if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "map button did nothing (the stats page didn't open)";
+	if (emu_cancelled(s)) return "called off";
+	lotr_put_stats(s, out[0], w, h);
+	*n = 2;
+	return NULL;
+}
+static const char* lotr_pages_e(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return lotr_pages_at(s, state, out, n, step, w, h, LOTR_MODE_E, LOTR_MENU_E);
+}
+static const char* lotr_pages_j(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return lotr_pages_at(s, state, out, n, step, w, h, LOTR_MODE_J, LOTR_MENU_J);
+}
+
 /* ---------------------------------------------------------------- The Nightmare Before Christmas: The Pumpkin King
  *
  * docs/games/nightmare-before-xmas.md. In play, the area map (SELECT);
@@ -14450,6 +14736,147 @@ static const HudGameBack wwiGameBack = {
 	          .pal = 0x03004054, .frames = 24, .fade = 0x6746 },
 };
 
+/* ---------------------------------------------------------- Tom Clancy's Rainbow Six: Rogue Spear
+ *
+ * docs/games/tom-clancys-rainbow-six-rogue-spear.md. In a mission the second screen is the
+ * game's own mission map (SELECT), opened on the hidden copy; with the map open on the
+ * game screen, START's list of objectives instead (RSP-3, RSP-4). Europe's addresses
+ * (romxref and RAM diffs) are 0x10 higher; the pause's screen mark 8 higher (r6s_pause).
+ *
+ * The mission's own routine (R6S_MISSION): a pointer into the ROM from the frame a mission
+ * starts until it ends, 0 in every menu, briefing and debriefing (checked in 12 missions).
+ * The screen mark (R6S_SCREEN): a word the game sets as each screen is set up, one value
+ * for play, the map and the pause, the same in every mission (checked in 12 missions,
+ * and every 10 frames through play, moving and shooting). */
+#define R6S_MISSION 0x02004610u
+#define R6S_SCREEN 0x02004B84u
+#define R6S_EU(e) ((e)->gameCode[3] == 'P' ? 0x10u : 0u)
+#define R6S_SC_PLAY 0x020025B0u
+#define R6S_SC_MAP 0x02002618u
+#define R6S_V_PLAY 0xF0000110u /* in a mission, playing (the map can be opened) */
+#define R6S_V_MAP 0xF0000111u  /* in a mission, the map open on the game screen */
+#define R6S_V_TAKE 0xF0000112u /* any of those, or paused: a picture can be taken (RSP-3, RSP-4, RSP-6) */
+#define R6S_V_OUT 0xF0000113u  /* no mission: the logo, the pictures forgotten (RSP-2) */
+#define R6S_V_SCREEN 0xF0000114u /* in a mission: 1 the map open, 2 paused, 0 anything else (a new subject: RSP-4, RSP-6) */
+/* the objectives' column on the pause screen: from here right (Pause, Resume and Quit,
+ * the menu you act on, are left of it: RSP-4) */
+#define R6S_OBJ_X0 100
+
+static uint32_t r6s_pause(Emu* e) {
+	return e->gameCode[3] == 'P' ? 0x02002918u : 0x02002910u;
+}
+
+static uint32_t r6s_screen(Emu* e) {
+	return emu_read32(e, R6S_SCREEN + R6S_EU(e));
+}
+
+static bool r6s_in_mission(Emu* e) {
+	return emu_read32(e, R6S_MISSION + R6S_EU(e)) != 0;
+}
+
+static uint32_t r6s_virt(Emu* e, uint32_t addr) {
+	bool in = r6s_in_mission(e);
+	uint32_t sc = r6s_screen(e);
+	switch (addr) {
+	case R6S_V_PLAY: return in && sc == R6S_SC_PLAY;
+	case R6S_V_MAP: return in && sc == R6S_SC_MAP;
+	case R6S_V_TAKE: return in && (sc == R6S_SC_PLAY || sc == R6S_SC_MAP || sc == r6s_pause(e));
+	case R6S_V_SCREEN: return !in ? 0 : sc == R6S_SC_MAP ? 1 : sc == r6s_pause(e) ? 2 : 0;
+	case R6S_V_OUT: return !in;
+	}
+	return 0;
+}
+
+/* the toggle's other view (GEN-14): only in play; with the map open on the game screen
+ * the objectives are already the second screen's, and the map has no second place */
+static bool r6s_alt_here(Emu* live) {
+	return r6s_virt(live, R6S_V_PLAY) != 0;
+}
+
+/* frames until the screen mark says `want` (the game takes a button only now and then:
+ * pressed again after 20 frames, up to 4 times); false if it never does */
+static bool r6s_open(Emu* s, uint32_t keys, uint32_t want) {
+	for (int t = 0; t < 4 && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, keys, 4);
+		for (int f = 0; f < 20 && !emu_cancelled(s); ++f) {
+			if (r6s_screen(s) == want) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return r6s_screen(s) == want;
+}
+
+/* drawn frames until two in a row are the same (the map's and the pause's pictures are
+ * drawn over 3 or 4 frames, then stand still: the game waits for a button) */
+static bool r6s_still(Emu* s, uint32_t* prev) {
+	emu_frame(s, 0);
+	for (int f = 0; f < 30 && !emu_cancelled(s); ++f) {
+		memcpy(prev, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t));
+		emu_frame(s, 0);
+		if (!memcmp(prev, emu_fb(s), GBA_W * GBA_H * sizeof(uint32_t))) return true;
+	}
+	return false;
+}
+
+/* The mission map (RSP-3) or the objectives (RSP-4), opened on the hidden copy: SELECT
+ * from play for the map; START from play for the pause screen (SELECT first, to close
+ * the map, when the player has it open). Taken once the screen mark says so and the
+ * picture stands still, with the screen's own layer up (GEN-3): the map is BG3 from
+ * screen block 0x1B, the pause screen's text BG3 from 0x1A. */
+static const char* r6s_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!r6s_in_mission(s)) return "not in a mission";
+	uint32_t sc = r6s_screen(s);
+	bool objectives;
+	if (sc == R6S_SC_MAP) {
+		/* the player has the map open: the objectives (RSP-4); the map closed first */
+		if (!r6s_open(s, K_SELECT, R6S_SC_PLAY)) return "the map didn't close";
+		aw_run_blind(s, 0, 10);
+		objectives = true;
+	} else if (sc == R6S_SC_PLAY) {
+		objectives = mapcap_alt_view(); /* (the toggle's other view, GEN-14) */
+	} else if (sc == r6s_pause(s)) {
+		/* paused (a state loaded on the pause screen too): the map, from play again; the
+		 * objectives are on the game screen (RSP-6) */
+		if (!r6s_open(s, K_START, R6S_SC_PLAY)) {
+			/* (Quit's No / Yes question up, on No: A puts it away first; on Yes the copy leaves the
+			 * mission, and nothing is taken) */
+			aw_run_blind(s, K_A, 4);
+			aw_run_blind(s, 0, 10);
+			if (!r6s_open(s, K_START, R6S_SC_PLAY)) return "the pause didn't close";
+		}
+		aw_run_blind(s, 0, 10);
+		objectives = false;
+	} else {
+		return "not playing";
+	}
+	uint32_t want = objectives ? r6s_pause(s) : R6S_SC_MAP;
+	if (!r6s_open(s, objectives ? K_START : K_SELECT, want)) return objectives ? "the pause didn't open" : "the map didn't open";
+	uint32_t* prev = malloc(GBA_W * GBA_H * sizeof(uint32_t));
+	if (!prev) return "out of memory";
+	bool still = r6s_still(s, prev);
+	free(prev);
+	if (!still) return "picture not still";
+	if (r6s_screen(s) != want) return "screen changed";
+	uint16_t disp = emu_io16(s, 0x00), bg3 = emu_io16(s, 0x0E);
+	if (!(disp & 0x0800)) return "BG3 off";
+	if (((bg3 >> 8) & 0x1F) != (objectives ? 0x1A : 0x1B)) return "not the screen's layer";
+	const uint32_t* fb = emu_fb(s);
+	if (!objectives) {
+		for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = fb[i] | 0xFF000000;
+		return NULL;
+	}
+	/* the objectives' column as the game draws it, the menu's column (Pause, Resume and
+	 * Quit) cleared to the screen's own colour (its bottom right corner: nothing written
+	 * there in any mission's list) */
+	uint32_t back = fb[(GBA_H - 1) * GBA_W + GBA_W - 1] | 0xFF000000;
+	for (int y = 0; y < GBA_H; ++y)
+		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = x < R6S_OBJ_X0 ? back : fb[y * GBA_W + x] | 0xFF000000;
+	return NULL;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -18926,6 +19353,32 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
+		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
+		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
+		 * The toggle swaps the two, the other captured on the press (GEN-14, RSP-5) */
+		.codes = { "AR6E" },
+		.title = "Tom Clancy's Rainbow Six: Rogue Spear",
+		.compose = r6s_compose,
+		.virt = r6s_virt,
+		.onPress = true,
+		.altHere = r6s_alt_here,
+		.crop_w = GBA_W, /* a GBA screen, the map or the pause screen as the game draws them */
+		.crop_h = GBA_H,
+		/* taken in play, with the map open or paused, about every two seconds (the team's dots move) */
+		.live = { { R6S_V_TAKE, 0xFF, 1, 4 } },
+		.interval = 120,
+		/* and at once when the map opens or closes on the game screen, or the game pauses or
+		 * comes back (RSP-4, RSP-6: the toggle's view back to the map then, GEN-14) */
+		.room = { { R6S_V_SCREEN, 0xFF, 0, 4 } },
+		/* no mission (menus, the briefing, the team, Mission Complete, the debriefing): the logo,
+		 * the pictures forgotten (RSP-2) */
+		.menu = { { R6S_V_OUT, 0xFF, 1, 4 } },
+		/* the title's lettering (RSP-1): painted into the title picture with the soldier and the
+		 * sky (BG2), so cut out by its shape (tools/make_logo_masks.py, ar6) */
+		.logo = { .steps = { { 0, 500 } }, .mask = &logoMaskAR6 },
+	},
+	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
 		 * variants). On the course its HUD moves to the second screen, over the hole's layout. The HUD is all
 		 * sprites, at the same places, sizes and priorities in every view of the course (from above,
@@ -19128,6 +19581,89 @@ static const MapProfile profiles[] = {
 		 * that yellow in the clear pixels, or it shows at the edges drawn smoothly scaled (SFA-1) */
 		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E, .clearBlack = true,
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
+	},
+	{
+		/* The Lord of the Rings: The Return of the King (USA and Europe in one ROM): in a level the
+		 * stats page from START's menu, the backpack the other view; with the menu open, the page it
+		 * isn't showing; the logo off-game. See lotr_pages_at
+		 * (docs/games/lord-of-the-rings-the-return-of-the-king.md) */
+		.codes = { "BLRE" },
+		.title = "The Lord of the Rings: The Return of the King",
+		.composePages = lotr_pages_e,
+		.views = true, /* GEN-14, HELD (LOTR-6) */
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.virt = lotr_virt_e,
+		/* in a level, the menu open or not: taken at every refresh (LOTR-1, LOTR-3) */
+		.live = { { LOTR_V_LIVE, 0xFF, 1, 4 } },
+		/* the language screen, the logos, the title and its menus, the story's pictures: the logo,
+		 * the pictures dropped (LOTR-5) */
+		.menu = { { LOTR_V_OFF, 0xFF, 1, 4 } },
+		/* START's menu opened, turned or closed: taken again at once (LOTR-3) */
+		.room = { { LOTR_V_PAGE, 0xFF, 0, 4 } },
+		/* the title's lettering, BG1 alone: English on the language screen (A), then past the
+		 * notice and the studio logos (START), the title faded in (LOTR-7) */
+		.logo = { .steps = { { 0, 850 }, { K_A, 4 }, { 0, 330 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 300 } },
+		          .layers = 0x02, .holes = { { 225, 71, 235, 78 } } /* (the ™) */ },
+	},
+	{
+		/* the same for Japan (Ou no Kikan): no language screen, its own lettering, the same game
+		 * state a little further on in IWRAM */
+		.codes = { "BLRJ" },
+		.title = "The Lord of the Rings: The Return of the King",
+		.composePages = lotr_pages_j,
+		.views = true,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = lotr_virt_j,
+		.live = { { LOTR_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { LOTR_V_OFF, 0xFF, 1, 4 } },
+		.room = { { LOTR_V_PAGE, 0xFF, 0, 4 } },
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 }, { 0, 100 }, { K_START, 4 },
+		                     { 0, 100 }, { K_START, 4 }, { 0, 300 } },
+		          .layers = 0x02, .holes = { { 222, 59, 232, 67 } } /* (the ™) */ },
+	},
+	{
+		/* Racing Gears Advance (docs/games/racing-gears-advance.md), the racing games' second screen, the HUD as it
+		 * is. A race is display mode 0 with BG0 the HUD at priority 0 (BG0CNT 0x1F08: its map in screen block 31,
+		 * 0x0600F800): POS and DAM along the top (rows 0-15), LAP, the $ sign and MPH along the bottom (rows
+		 * 152-159), the course map in a fixed corner (x 8-71, y 88-151 on every track) and the game's messages
+		 * (THIS WAY!, WEAPONS ENABLED, FINAL LAP!, FINISHED!, the pause box, the music's name) in the middle. The
+		 * racers' dots on the map are priority-0 sprites (tiles 942-956, 8x8); THIS WAY's arrow (630), the
+		 * countdown and the cars are other sprites. Every menu, the title and the tables after a race are mode-4
+		 * bitmaps. Europe's (BRAP): rga_eur. */
+		.codes = { "BRAE" },
+		.title = "Racing Gears Advance",
+		.logoOnly = true,
+		/* the title's RACING GEARS ADVANCE and its flag, cut from the title picture along their outline
+		 * (tools/make_logo_masks.py, rga), up by frame ~660 with no button pressed (RGA-1) */
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA },
+		.hud = {
+			/* a race: mode 0, BG0 the HUD's (its screen block, character block and priority), and the HUD's own
+			 * POS and LAP labels in BG0's top-left and bottom-left cells (tile 0x2ED, 0x2E5, palette 14), which
+			 * the pause box and the messages leave alone (RGA-2, RGA-6) */
+			.on = { { 0x04000000, 0x0007, 0, 2 }, { 0x04000008, 0x1F0F, 0x1F08, 2 },
+			        { 0x0600F800, 0xF3FF, 0xE2ED, 2 }, { 0x0600FCC0, 0xF3FF, 0xE2E5, 2 } },
+			/* the black screen between FINISHED! and the tables (RGA-7) */
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 1,
+			/* the racers' dots on the course map */
+			.objs = { { -64, 64, 96, 159, 942, 957, 0, 0x1, 0, 0x1 } },
+			.layout = { { 0x0600F800, 0xF3FF, 0xE2ED, 2 }, { 0x0600FCC0, 0xF3FF, 0xE2E5, 2 } },
+			/* the course map (its dots a little past it), measured as each race starts and drawn twice as big
+			 * (1.5x if it doesn't fit) in the middle of the room between the top and bottom bars (RGA-4) */
+			.map = { 4, 84, 75, 151 },
+			.mapFit = { 0, 16, 239, 151 },
+			/* the middle of BG0 goes back onto the game screen where it is: the game's messages, the pause box and
+			 * the music's name, which slides up over the bottom bar's empty middle (x 64-178) as a race starts or
+			 * SELECT changes the music (RGA-3, RGA-5); the bars and the map stay on the second screen (RGA-4) */
+			.moves = { { 0, 16, 239, 83, 0, 0, 0, 0, true }, { 76, 84, 239, 151, 0, 0, 0, 0, true },
+			           { 64, 152, 178, 159, 0, 0, 0, 0, true }, { 0, 84, 3, 151, 0, 0, 0, 0, true } },
+		},
 	},
 };
 
@@ -19966,6 +20502,13 @@ static void potd_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Racing Gears Advance in Europe: its language list (A: English) and its first save (A at "SAVING", which waits
+ * for it, accepted once it has saved) before the title, the same title; the races and their addresses the same (RGA-1) */
+static void rga_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 900 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 300 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 static const Variant variants[] = {
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
@@ -20003,6 +20546,7 @@ static const Variant variants[] = {
 	{ "BCNJ", "BCNE", 0, cnk_jpn },
 	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
+	{ "BRAP", "BRAE", 0, rga_eur },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },
@@ -20134,6 +20678,7 @@ static const Variant variants[] = {
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
 	{ "BMEP", "BMEE", 0, mp_eur },
+	{ "AR6P", "AR6E", 0, NULL }, /* (Rainbow Six: Rogue Spear's addresses: r6s_virt, r6s_pause) */
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */
 	{ "BMGF", "BMGE", 0, NULL },

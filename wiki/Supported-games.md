@@ -61,6 +61,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
+| The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
 | Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
@@ -92,6 +93,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
+| Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
@@ -112,6 +114,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
+| Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big | |
@@ -703,6 +706,17 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The page arrows and the "Choose" prompt (which warps to a Wind Crest) aren't on it. The red marks round your region blink as in the game; Link's head stays on.
 - Until you have the map, it shows the game's Quest Status tab instead, without its cursor, the SLEEP and SAVE buttons or the name bar. On the title and file screens, after a game over and in the credits, it shows the logo. Where the game's menu won't open (conversations, cutscenes, boss entrances), the last picture stays.
 
+## The Lord of the Rings: The Return of the King
+
+The USA and Europe release (one cartridge, in English, French, German, Spanish and Italian) and the Japanese one (Ou no Kikan).
+
+- **In a level:** your hero's stats page from the START menu (level, experience, hit and spirit points, armour, the abilities and points to spend), taken again about once a second, so pickups, level-ups and equipment changes show by themselves. When you have points to spend, the ability the game would have you raise isn't picked out.
+- **With the START menu open:** the page you're not looking at. The backpack (your equipment and the items you carry, without the chosen item's description) while you read the stats; the stats while you're in the backpack or the skills. In the Rune Forge, the stats.
+- **The contextual toggle:** in a level, a press turns the second screen between the stats and the backpack, at once.
+- In conversations during a level and on the SELECT menu, the last picture stays. The title, the menus and the story's pictures before a level show the game's logo.
+
+Known limitations: dying, the end of a level, the story's pictures between levels, the credits and multiplayer haven't been tried yet.
+
 ## Madagascar
 
 All seven releases: the USA, Europe's English release, Europe's French, German and Portuguese release, Italy, the Netherlands, Spain and Japan.
@@ -1052,6 +1066,15 @@ The USA, European and Japanese releases (the Japanese one's Rev 1 too), all the 
 - The **bonus stages** play on one screen, with the logo on the other.
 - The frame buffer is always on in this game: it needs it to run at full speed.
 
+## Racing Gears Advance
+
+The USA and European releases.
+
+- **In a race** (Championship, Quick Run and Practice): the whole HUD is on the second screen as the game draws it: your place and damage along the top, laps and speed along the bottom, and the course map with every racer's dot in the middle, twice as big. The game's messages (THIS WAY!, FINAL LAP!, FINISHED!), the music's name and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the menus, the starting grid, the race rankings): the game's logo.
+
+Known issues: link play hasn't been tried.
+
 ## Rebelstar: Tactical Command
 
 The USA and European releases (the European one in English, French, German, Spanish and Italian).
@@ -1225,6 +1248,18 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - **In Organize**, the details of the unit under your cursor, their three pages in turn.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
+
+## Tom Clancy's Rainbow Six: Rogue Spear
+
+The USA and European releases (both in English, French, German, Spanish and Italian).
+
+- **In a mission:** the mission map (the one SELECT opens), updated every couple of seconds so your team's dots follow you.
+- **With the map open** on the game screen: the mission's objectives instead, as the pause screen lists them (without its Resume and Quit).
+- **Paused:** the map stays.
+- With the **contextual toggle** on, its button (or HOME + A) switches between the map and the objectives in play.
+- **Everywhere else** (menus, briefings, the team screen, Mission Complete, the debriefing): the game's logo.
+
+Known issues: Mission Failed, the ending, Multiplayer and Lone Wolf haven't been tried.
 
 ## Tony Hawk's Pro Skater 2
 
