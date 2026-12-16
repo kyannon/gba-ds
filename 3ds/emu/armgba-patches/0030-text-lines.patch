@@ -1,0 +1,159 @@
+diff --git a/src/video/render.c b/src/video/render.c
+index 9989c5e..7588a36 100644
+--- a/src/video/render.c
++++ b/src/video/render.c
+@@ -289,6 +289,7 @@
+ // The object window's variants draw pixel by pixel as before.
+ #if defined(__ARM_NEON)
+ #define TILE_16_FAST_NO_OBJWIN(BLEND)
++#define TILE_16_EVEN_NO_OBJWIN(BLEND)
+ #else
+ #define TILE_16_PUT_NoBlend(F) (F)
+ #define TILE_16_PUT_Blend(F) ((F) & ~FLAG_TARGET_2)
+@@ -333,14 +334,59 @@
+ 			continue; \
+ 		} \
+ 	}
++
++// The tile's eight pixels without a branch each: every row pixel is stored, as it was where the tile's pixel is clear.
++// A final row pixel needs no test of its own: this one's flags are above it, so it comes out as it was. A first-target
++// pixel under this one's blend is mixed apart.
++#define TILE_16_NEXT_NoBlend(I) \
++	{ \
++		uint32_t const cur = row8[I]; \
++		unsigned const nib = (tileData >> (4 * (I))) & 0xF; \
++		uint32_t const col = (variant && (cur & (FLAG_IS_BACKGROUND | FLAG_REBLEND)) == FLAG_REBLEND ? normalPalette : palette)[paletteData | nib] | flags; \
++		uint32_t v = col >= cur ? (cur & (0x00FFFFFF | FLAG_REBLEND | FLAG_OBJWIN)) : col; \
++		row8[I] = nib ? v : cur; \
++	}
++#define TILE_16_NEXT_Blend(I) \
++	{ \
++		uint32_t const cur = row8[I]; \
++		unsigned const nib = (tileData >> (4 * (I))) & 0xF; \
++		uint32_t const col = (variant && (cur & (FLAG_IS_BACKGROUND | FLAG_REBLEND)) == FLAG_REBLEND ? normalPalette : palette)[paletteData | nib] | flags; \
++		if (UNLIKELY(col >= cur && (cur & FLAG_TARGET_1) && nib)) { \
++			row8[I] = mix5(renderer->blda, cur, renderer->bldb, col); \
++		} else { \
++			uint32_t v = col >= cur ? (cur & (0x00FFFFFF | FLAG_REBLEND | FLAG_OBJWIN)) : (col & ~FLAG_TARGET_2); \
++			row8[I] = nib ? v : cur; \
++		} \
++	}
++#define TILE_16_EVEN_NO_OBJWIN(BLEND) \
++	{ \
++		uint32_t* row8 = &renderer->row[pixel]; \
++		TILE_16_NEXT_##BLEND(0) \
++		TILE_16_NEXT_##BLEND(1) \
++		TILE_16_NEXT_##BLEND(2) \
++		TILE_16_NEXT_##BLEND(3) \
++		TILE_16_NEXT_##BLEND(4) \
++		TILE_16_NEXT_##BLEND(5) \
++		TILE_16_NEXT_##BLEND(6) \
++		TILE_16_NEXT_##BLEND(7) \
++		pixel += 8; \
++		continue; \
++	}
+ #endif
+ #define TILE_16_FAST_OBJWIN(BLEND)
++#define TILE_16_EVEN_OBJWIN(BLEND)
+ 
+-// The whole tiles in between, eight pixels at a time; a flipped tile is read from its other end.
++// The whole tiles in between, eight pixels at a time; a flipped tile is read from its other end. (A tile is one
++// cache line: the one two tiles on is asked for ahead.)
+ #define DRAW_BACKGROUND_MODE_0_TILES_16(BLEND, OBJWIN) \
+ 	for (; tileX < tileEnd; ++tileX) { \
++		__builtin_prefetch(&vram[background->charBase + (TEXT_MAP_TILE(background->mapCache[((localX >> 3) + 2) & 0x3F]) << 5)]); \
+ 		mapData = background->mapCache[(localX >> 3) & 0x3F]; \
+ 		localX += 8; \
++		if (mapData == blankMap) { \
++			pixel += 8; \
++			continue; \
++		} \
+ 		localY = inY & 0x7; \
+ 		if (TEXT_MAP_VFLIP(mapData)) { \
+ 			localY = 7 - localY; \
+@@ -357,8 +403,11 @@
+ 			tileData = __builtin_bswap32(load32(vram, charBase)); \
+ 			tileData = ((tileData & 0xF0F0F0F0) >> 4) | ((tileData & 0x0F0F0F0F) << 4); \
+ 		} \
+-		if (tileData) { \
++		if (!tileData) { \
++			blankMap = mapData; \
++		} else { \
+ 			TILE_16_FAST_##OBJWIN(BLEND) \
++			TILE_16_EVEN_##OBJWIN(BLEND) \
+ 			BACKGROUND_DRAW_PIXEL_16(BLEND, OBJWIN, 0); \
+ 			BACKGROUND_DRAW_PIXEL_16(BLEND, OBJWIN, 1); \
+ 			BACKGROUND_DRAW_PIXEL_16(BLEND, OBJWIN, 2); \
+@@ -743,7 +792,8 @@ static void drawBackgroundMode0Reference(struct GBA* gba, struct RenderBackgroun
+ 	struct Renderer* renderer = &gba->renderer;
+ 	int inX = (renderer->start + background->x) & 0x1FF;
+ 	int length = renderer->end - renderer->start;
+-	if (background->mosaic) {
++	// (a block one line high leaves y as it is, without a division, which the ARM11 does in software)
++	if (background->mosaic && MOSAIC_BG_V(renderer->mosaic)) {
+ 		int mosaicV = MOSAIC_BG_V(renderer->mosaic) + 1;
+ 		y -= y % mosaicV;
+ 	}
+@@ -784,14 +834,15 @@ static void drawBackgroundMode0Reference(struct GBA* gba, struct RenderBackgroun
+ 	int paletteData;
+ 	int tileX;
+ 	int tileEnd = ((length + inX) >> 3) - (inX >> 3);
++	// (the last map entry whose tile row on this line was found clear: the same entry again is clear too)
++	uint32_t blankMap = UINT32_MAX;
++	(void) blankMap;
+ 	const uint8_t* vram = gba->vram;
+ 
+ 	if (background->yCache != inY >> 3) {
+-		localX = 0;
+-		for (tileX = 0; tileX < 64; ++tileX, localX += 8) {
+-			BACKGROUND_TEXT_SELECT_CHARACTER;
+-			background->mapCache[tileX] = mapData;
+-		}
++		// (the row's 64 entries are two runs of 32 in a row: the second screen's, or the first's again)
++		memcpy(&background->mapCache[0], &vram[yBase << 1], 64);
++		memcpy(&background->mapCache[32], &vram[(yBase + (background->size & 1 ? 0x400 : 0)) << 1], 64);
+ 		background->yCache = inY >> 3;
+ 	}
+ 
+@@ -2009,7 +2060,7 @@ static int preprocessSpriteLayer(struct GBA* gba, int y) {
+ 			}
+ 		}
+ 		int mosaicV = MOSAIC_OBJ_V(renderer->mosaic) + 1;
+-		int mosaicY = y - (y % mosaicV);
++		int mosaicY = mosaicV > 1 ? y - (y % mosaicV) : y;
+ 		int lastIndex = 0;
+ 		// Only the sprites on this line. The cycles the others took come from the gaps between OAM
+ 		// indices, so the limit can only be reached sooner, never skipped.
+@@ -2472,7 +2523,7 @@ static uint64_t linePages(struct GBA* gba, int y) {
+ 			pages |= pageRange(0, 0x14000);
+ 		} else if (mode == 0 || (mode == 1 && i < 2)) {
+ 			int inY = y;
+-			if (bg->mosaic) {
++			if (bg->mosaic && MOSAIC_BG_V(renderer->mosaic)) {
+ 				inY -= y % (MOSAIC_BG_V(renderer->mosaic) + 1);
+ 			}
+ 			inY += bg->y;
+@@ -2909,11 +2960,6 @@ static void oneScanlineInner(struct GBA* gba, int y) {
+ 		renderer->paletteDirty = true;
+ 	}
+ 	renderer->memoryChanged = 0;
+-	// mGBA drops the map rows whenever VRAM changes; rebuilding them every line gives the same
+-	// result.
+-	for (int i = 0; i < 4; ++i) {
+-		renderer->bg[i].yCache = -1;
+-	}
+ 
+ 	// The line is also dirty if its registers, affine coordinates or windows differ from last time.
+ 	bool dirty = renderer->scanlineDirty[y >> 5] & (1U << (y & 0x1F));
+@@ -2966,6 +3012,11 @@ static void oneScanlineInner(struct GBA* gba, int y) {
+ 		return;
+ 	}
+ 	CLEAN_SCANLINE(renderer, y);
++	// mGBA drops the map rows whenever VRAM changes; rebuilding them on every line drawn gives the same result (only a
++	// drawn line reads them).
++	for (int i = 0; i < 4; ++i) {
++		renderer->bg[i].yCache = -1;
++	}
+ 	if (renderer->copy == 1) {
+ 		renderThreadDrew(y);
+ 	}

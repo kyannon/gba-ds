@@ -343,6 +343,11 @@ gets its races to 60 frames a second on a New 3DS:
   the game's priority (a step below, it waited out a logo being made beside
   the game: 2.4 s, PR #162).
 - The HUD's backdrop scaled in whole numbers (floats took 76 ms).
+- armGBA's scalar renderer (the ARM11 has no NEON) doing less work for the
+  same picture: sprites a tile row at a time, sprite merges over the columns
+  sprites wrote, branch-light text tiles, the frame row written four words a
+  store (`emu/armgba-patches` 0028-0031, PR #163: the render worker 2-9%
+  quicker a frame in most scenes that draw a lot, on a New 2DS XL).
 
 A race still has the odd frame of 18-22 ms here and there, in busy stretches
 (about 9 ms of emulating on average, the HUD 2-4, drawing 2.5).

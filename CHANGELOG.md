@@ -9,6 +9,7 @@
 
 ### New Nintendo 3DS
 - **A battery save no longer waits while a game's logo is being made.** On a game's first start, a save the game made while its logo was being made beside it could take a few seconds to reach the SD card (2.4 s in Pokémon Pinball on a New 2DS XL); it now starts straight away. On real hardware this has only been tried by its contributor so far, on a New 2DS XL. Thanks to cmyksoda (pull request #162).
+- **Games that wait for their picture to be drawn run a little smoother.** The 3DS build draws the same pictures with less work: on a New 2DS XL the drawing takes 2-9% less time in most scenes that draw a lot, and in levels and races where the game waits for it, frames are 0.2-0.5 ms shorter; Harvest Moon: Friends of Mineral Town's slow frames in its tutorial and shipping scenes are gone. Games held up by the emulation itself, such as Final Fantasy VI in Narshe and GT Advance 3's races, are no faster. On real hardware this has only been tried by its contributor so far, on a New 2DS XL. Thanks to cmyksoda (pull request #163).
 
 ### Changes
 - **With one screen, rewind and fast forward show a small icon in a top corner** instead of a box in the middle of the game: rewind's at the top left, fast forward's at the top right. A new setting, **Rewind/Fast Forward on-screen indicators** (Settings > Speed and sound, and the pause menu's Speed tab), turns them off, on one screen or two. Thanks to b1 on Discord for the report.

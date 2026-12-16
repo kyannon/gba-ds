@@ -1,0 +1,97 @@
+diff --git a/src/video/render.c b/src/video/render.c
+index 9c3986b..9989c5e 100644
+--- a/src/video/render.c
++++ b/src/video/render.c
+@@ -1696,15 +1696,60 @@ static void postprocessSprite(struct GBA* gba, unsigned priority) {
+ 		return;
+ 	}
+ #endif
+-	for (x = renderer->start; x < renderer->end; ++x, ++pixel) {
++	int from = renderer->start;
++	int to = renderer->end;
++	// (outside the columns sprites wrote on this line the layer is unwritten)
++	if (from < renderer->spriteFrom) {
++		from = renderer->spriteFrom;
++	}
++	if (to > renderer->spriteTo) {
++		to = renderer->spriteTo;
++	}
++	for (x = from, pixel = from; x < to; ++x, ++pixel) {
+ 		uint32_t color = renderer->spriteLayer[x] & ~FLAG_OBJWIN;
+-		uint32_t current = rowGet(renderer, pixel);
+ 		if ((color & FLAG_UNWRITTEN) != FLAG_UNWRITTEN && (color & FLAG_PRIORITY) >> OFFSET_PRIORITY == priority) {
+-			compositeBlendNoObjwin(renderer, pixel, color | flags, current);
++			compositeBlendNoObjwin(renderer, pixel, color | flags, rowGet(renderer, pixel));
+ 		}
+ 	}
+ }
+ 
++#if !RENDER_SIMD
++// With one window, no object window and sprites at more than one priority, the sprite layer's columns are sorted by
++// priority once, and each priority's merge goes over its own columns (as postprocessSprite would, in the same order).
++static _Thread_local struct SpriteColumns {
++	int n[4];
++	uint8_t x[4][SCREEN_WIDTH];
++} spriteColumns;
++
++static struct SpriteColumns* sortSpriteColumns(struct Renderer* renderer) {
++	struct SpriteColumns* columns = &spriteColumns;
++	int n[4] = { 0 };
++	int const to = renderer->spriteTo < SCREEN_WIDTH ? renderer->spriteTo : SCREEN_WIDTH;
++	for (int x = renderer->spriteFrom; x < to; ++x) {
++		uint32_t const color = renderer->spriteLayer[x];
++		if ((color & FLAG_UNWRITTEN) != FLAG_UNWRITTEN) {
++			unsigned const priority = color >> OFFSET_PRIORITY;
++			columns->x[priority][n[priority]++] = (uint8_t) x;
++		}
++	}
++	memcpy(columns->n, n, sizeof(n));
++	return columns;
++}
++
++static void mergeSpriteColumns(struct GBA* gba, unsigned priority, const struct SpriteColumns* columns) {
++	struct Renderer* renderer = &gba->renderer;
++	if (!WIN_OBJ_ENABLE(renderer->currentWindow.packed)) {
++		return;
++	}
++	uint32_t const flags = FLAG_TARGET_2 * renderer->target2Obj;
++	const uint8_t* xs = columns->x[priority];
++	for (int i = 0; i < columns->n[priority]; ++i) {
++		int const x = xs[i];
++		compositeBlendNoObjwin(renderer, x, (renderer->spriteLayer[x] & ~FLAG_OBJWIN) | flags, rowGet(renderer, x));
++	}
++}
++#endif
++
+ // The sprites OAM describes, as common.c's GBAVideoRendererCleanOAM lists them.
+ static uint64_t pageRange(uint32_t from, uint32_t size);
+ 
+@@ -2584,6 +2629,12 @@ static inline bool layerStep(int* step, int from, int to) {
+ static inline __attribute__((always_inline)) void drawLayers(struct GBA* gba, int y, int spriteLayers, int mode, int from, int to, unsigned affine, int* firstAffine) {
+ 	struct Renderer* renderer = &gba->renderer;
+ 	int step = 0;
++#if !RENDER_SIMD
++	struct SpriteColumns* columns = NULL;
++	if (renderer->nWindows == 1 && !DISPCNT_OBJWIN_ENABLE(renderer->dispcnt) && (spriteLayers & (spriteLayers - 1)) && from == 0 && to == INT_MAX) {
++		columns = sortSpriteColumns(renderer);
++	}
++#endif
+ 	renderer->end = 0;
+ 	for (int w = 0; w < renderer->nWindows; ++w) {
+ 		renderer->start = renderer->end;
+@@ -2593,7 +2644,14 @@ static inline __attribute__((always_inline)) void drawLayers(struct GBA* gba, in
+ 		for (unsigned priority = 0; priority < 4; ++priority) {
+ 			if (spriteLayers & (1 << priority)) {
+ 				if (layerStep(&step, from, to)) {
+-					postprocessSprite(gba, priority);
++#if !RENDER_SIMD
++					if (columns) {
++						mergeSpriteColumns(gba, priority, columns);
++					} else
++#endif
++					{
++						postprocessSprite(gba, priority);
++					}
+ 				}
+ 			}
+ 			if (TEST_LAYER_ENABLED(0) && mode < 2) {
