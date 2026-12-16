@@ -1,0 +1,866 @@
+{
+ "game": "Moto Racer Advance",
+ "rules": "docs/games/moto-racer-advance.md",
+ "cases": [
+  {
+   "id": "mra-logo-a9me",
+   "kind": "logo",
+   "rom": "A9ME",
+   "desc": "A9ME logo extraction",
+   "rules": [
+    "GEN-1",
+    "MRA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mra-logo-a9mp",
+   "kind": "logo",
+   "rom": "A9MP",
+   "desc": "A9MP logo extraction, its title after its own licence screen",
+   "rules": [
+    "GEN-1",
+    "MRA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mra-us-title",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-title.ss",
+   "desc": "the title, START to the language list: the idle logo",
+   "rules": [
+    "MRA-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "language": 120
+   },
+   "checks": [
+    {
+     "rule": "MRA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "language",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "mra-us-language",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-language.ss",
+   "desc": "the language list, A (English) to the main menu: the idle logo",
+   "rules": [
+    "MRA-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "language": 10,
+    "menu": 100
+   },
+   "checks": [
+    {
+     "rule": "MRA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "language",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mra-us-start",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-bike.ss",
+   "desc": "the bike (the logo), A: the start lights with the HUD over black, then the race with the sky behind it",
+   "rules": [
+    "MRA-2",
+    "MRA-3",
+    "MRA-4",
+    "MRA-7"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     25,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     520,
+     "-"
+    ]
+   ],
+   "shots": {
+    "bike": 3,
+    "lights": 100,
+    "race": 500
+   },
+   "checks": [
+    {
+     "rule": "MRA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "bike",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "mra-us-race",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-race.ss",
+   "desc": "Kenya, a state loaded racing: the top bar on the second screen, the meter, LAP and speedometer twice as big, over the sky; the turn arrows on the game screen",
+   "rules": [
+    "MRA-2",
+    "MRA-3",
+    "MRA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "MRA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "mra-us-pause",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-race.ss",
+   "desc": "racing, START: the pause box on the game screen, the HUD on the second; DOWN, UP, A (CONTINUE): racing on",
+   "rules": [
+    "MRA-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     160,
+     "UP"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 100,
+    "restart": 150,
+    "continued": 330
+   },
+   "checks": [
+    {
+     "rule": "MRA-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "mra-us-finish",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-fin.ss",
+   "desc": "the race over (its phase set to the end): the lap times slide in on the game screen, the HUD on the second; then Try again with the logo",
+   "rules": [
+    "MRA-3",
+    "MRA-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "laptimes": 20,
+    "tryagain": 300
+   },
+   "checks": [
+    {
+     "rule": "MRA-6",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "laptimes",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "tryagain",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the HUD gone as the game leaves the race",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "mra-eu-start",
+   "rom": "A9MP",
+   "state": "moto-racer-advance/eu-bike.ss",
+   "desc": "the bike (the logo), A: the start lights with the HUD over black, then the race with the sky behind it",
+   "rules": [
+    "MRA-2",
+    "MRA-3",
+    "MRA-4",
+    "MRA-7"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     25,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     520,
+     "-"
+    ]
+   ],
+   "shots": {
+    "bike": 3,
+    "lights": 100,
+    "race": 500
+   },
+   "checks": [
+    {
+     "rule": "MRA-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "bike",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "mra-eu-race",
+   "rom": "A9MP",
+   "state": "moto-racer-advance/eu-race.ss",
+   "desc": "Kenya, a state loaded racing: the top bar on the second screen, the meter, LAP and speedometer twice as big, over the sky; the turn arrows on the game screen",
+   "rules": [
+    "MRA-2",
+    "MRA-3",
+    "MRA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "MRA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "mra-eu-pause",
+   "rom": "A9MP",
+   "state": "moto-racer-advance/eu-race.ss",
+   "desc": "racing, START: the pause box on the game screen, the HUD on the second; DOWN, UP, A (CONTINUE): racing on",
+   "rules": [
+    "MRA-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     160,
+     "UP"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 100,
+    "restart": 150,
+    "continued": 330
+   },
+   "checks": [
+    {
+     "rule": "MRA-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "mra-eu-finish",
+   "rom": "A9MP",
+   "state": "moto-racer-advance/eu-fin.ss",
+   "desc": "the race over (its phase set to the end): the lap times slide in on the game screen, the HUD on the second; then Try again with the logo",
+   "rules": [
+    "MRA-3",
+    "MRA-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "laptimes": 20,
+    "tryagain": 300
+   },
+   "checks": [
+    {
+     "rule": "MRA-6",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "laptimes",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "tryagain",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the HUD gone as the game leaves the race",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "mra-us-lights",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-lights.ss",
+   "desc": "a state loaded at the start lights: the HUD on the second screen at once, the lights on the game screen",
+   "rules": [
+    "MRA-2",
+    "MRA-3"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "go": 250
+   },
+   "checks": [
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "mra-us-pause-loaded",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-pause.ss",
+   "desc": "a state loaded paused: the HUD and the sky at once (the race's phase says racing), the pause box on the game screen",
+   "rules": [
+    "MRA-5"
+   ],
+   "input": [],
+   "shots": {
+    "paused": 10
+   },
+   "checks": [
+    {
+     "rule": "MRA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "MRA-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "mra-us-tryagain",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-tryagain.ss",
+   "desc": "the last frames of a finished race as the game blanks the screen: the HUD gone with it, then Try again with the idle logo",
+   "rules": [
+    "MRA-6"
+   ],
+   "input": [],
+   "shots": {
+    "blank": 14,
+    "tryagain": 60,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "MRA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "blank",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "tryagain",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MRA-6",
+     "what": "the HUD gone",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "mra-us-single",
+   "rom": "A9ME",
+   "state": "moto-racer-advance/us-race.ss",
+   "desc": "racing with layout = single: the HUD where the game draws it",
+   "rules": [
+    "MRA-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 60
+   },
+   "checks": [
+    {
+     "rule": "MRA-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ],
+   "config": {
+    "layout": "single"
+   }
+  }
+ ]
+}

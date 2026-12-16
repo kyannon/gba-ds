@@ -19979,6 +19979,50 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Moto Racer Advance (docs/games/moto-racer-advance.md; USA; Europe the A9MP variant, mr_eur: the same screens, its RAM
+		 * 0x208 lower). A race
+		 * is display mode 1 with BG0 the HUD at priority 0 (BG0CNT 0x1E0C: its map in screen block 30, 0x0600F000) and
+		 * BG2 the sky and the track (affine); the riders and the scenery are sprites. BG0's rows: the top bar (the time,
+		 * the riders' places along the course, POS), rows 8-15; the nitro meter, x 2-7, rows 101-138; LAP, x 0-31,
+		 * rows 151-159; the speed, the gear and the rev bar, x 176-239, rows 135-159. The start lights, the pause box
+		 * and the lap times at the finish are BG0 too, in its middle. Every menu is mode 0 or a mode-4 bitmap. */
+		.codes = { "A9ME" },
+		.title = "Moto Racer Advance",
+		.logoOnly = true,
+		/* the title's MRA and Motoracer Advance, the mode-4 picture alone (PRESS START is a sprite), its white ground
+		 * clear; up from frame ~1560, from power-on with no button pressed (MRA-1) */
+		.logo = { .steps = { { 0, 1640 } }, .layer = 2, .maxY = 150, .lightEdgeClear = true },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 3, priority 0), and the top bar's left
+			 * end in BG0's first cell of row 1 (tile 0x078, palette 15), from the start lights to the finish's lap
+			 * times, paused too (MRA-2, MRA-6) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0x1F0F, 0x1E0C, 2 },
+			        { 0x0600F040, 0xF3FF, 0xF078, 2 } },
+			/* the logo back a few frames after that stops, not a third of a second: the game blanks the screen
+			 * (DISPCNT 0) as it leaves the race, its registers otherwise racing's (MRA-6) */
+			.goneAfter = 4,
+			.black = true,
+			.bgMask = 1,
+			/* the sky and the land along the horizon (BG2 above the track), taken once the race is on (0x0201A55B: 3
+			 * the start lights, the camera coming down behind the bike; 4 racing; 7 the finish) (MRA-4) */
+			.backdrop = 0x4,
+			.backdropRows = 68,
+			/* (the sky is the backdrop colour, written line by line: its gradient) */
+			.backdropSky = true,
+			.backdropWhen = { { 0x0201A55B, 0xFF, 4, 1, true, 7, true } },
+			/* the bottom pieces twice as big: the nitro meter up the left edge, LAP in the bottom-left corner, the speed
+			 * with the gear and the rev bar in the bottom-right corner; the top bar where it is (MRA-4: the owner's
+			 * layout, Dec 16, 2026). The rest of BG0 goes back onto the game screen where it is: the start lights, the
+			 * pause box, the lap times at the finish (MRA-3, MRA-5) */
+			.moves = { { 0, 95, 9, 140, 'L', 2, 'B', 138, .scale = 2 },
+			           { 0, 141, 47, 159, 'L', 0, 'B', 159, .scale = 2 },
+			           { 170, 128, 239, 159, 'R', 239, 'B', 159, .scale = 2 },
+			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 0, 16, 239, 94, 0, 0, 0, 0, true },
+			           { 10, 95, 239, 127, 0, 0, 0, 0, true } },
+		},
+	},
+	{
 		/* Dragon Ball: Advanced Adventure (USA, Japan, Korea, Europe: the
 		 * same addresses and screens, one entry). In a stage, SELECT's
 		 * collectibles screen on the second screen and the score off the
@@ -20958,6 +21002,17 @@ static void rga_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
+ * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
+ * than the USA's (MRA-1, MRA-2, MRA-4) */
+static void mr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 2100 } };
+	SET_LOGO_STEPS(p, steps);
+	p->hud.on[1].addr = 0x0400000A;
+	p->hud.bgMask = 0x2;
+	p->hud.backdropWhen[0].addr = 0x0201A353;
+}
+
 static const Variant variants[] = {
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
@@ -20996,6 +21051,7 @@ static const Variant variants[] = {
 	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "A9MP", "A9ME", 0, mr_eur },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },
