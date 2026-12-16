@@ -1,0 +1,1091 @@
+{
+ "game": "SEGA Rally Championship",
+ "rules": "docs/games/sega-rally-championship.md",
+ "cases": [
+  {
+   "id": "sr-logo-ayle",
+   "kind": "logo",
+   "rom": "AYLE",
+   "desc": "AYLE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sr-logo-aylj",
+   "kind": "logo",
+   "rom": "AYLJ",
+   "desc": "AYLJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "SR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sr-logo-aylp",
+   "kind": "logo",
+   "rom": "AYLP",
+   "desc": "AYLP logo extraction",
+   "rules": [
+    "GEN-1",
+    "SR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sr-us-title",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-title.ss",
+   "desc": "the title menu (SINGLE PLAY), then A to MODE SELECT: the idle logo",
+   "rules": [
+    "SR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-demo",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-demo.ss",
+   "desc": "the attract mode's DEMO race, with no HUD: the idle logo",
+   "rules": [
+    "SR-7"
+   ],
+   "input": [],
+   "shots": {
+    "demo": 60,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "demo",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-7",
+     "what": "no HUD in the demo",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-start",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-ready.ss",
+   "desc": "ARE YOU READY? (the logo), A to INFORMATION, A to START RALLY: the fade-in and the camera's swing with the HUD over black, then the countdown with the scenery behind it, then driving",
+   "rules": [
+    "SR-2",
+    "SR-4",
+    "SR-7"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 10,
+    "swing": 300,
+    "count": 500,
+    "drive": 780
+   },
+   "checks": [
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "ready",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the stage behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "sr-us-race",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-race.ss",
+   "desc": "Desert, a state loaded racing: the HUD on the second screen at once, the rev dial, gear and speed twice as big at the bottom right, over the scenery; the turn sign on the game screen",
+   "rules": [
+    "SR-2",
+    "SR-3",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the stage behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-pause",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-race.ss",
+   "desc": "racing, START: the pause box on the game screen, the HUD and scenery kept on the second; DOWN to RESTART, UP, then A on CONTINUE: racing on",
+   "rules": [
+    "SR-5",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     160,
+     "UP"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 100,
+    "restart": 150,
+    "continued": 330
+   },
+   "checks": [
+    {
+     "rule": "SR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "restart",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-jp-start",
+   "rom": "AYLJ",
+   "state": "sega-rally-championship/jp-ready.ss",
+   "desc": "ARE YOU READY? (the logo), A to INFORMATION, A to START RALLY: the fade-in and the camera's swing with the HUD over black, then the countdown with the scenery behind it, then driving",
+   "rules": [
+    "SR-2",
+    "SR-4",
+    "SR-7"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 10,
+    "swing": 300,
+    "count": 500,
+    "drive": 780
+   },
+   "checks": [
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "ready",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the stage behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "sr-jp-race",
+   "rom": "AYLJ",
+   "state": "sega-rally-championship/jp-race.ss",
+   "desc": "Desert, a state loaded racing: the HUD on the second screen at once, the rev dial, gear and speed twice as big at the bottom right, over the scenery; the turn sign on the game screen",
+   "rules": [
+    "SR-2",
+    "SR-3",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the stage behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-jp-pause",
+   "rom": "AYLJ",
+   "state": "sega-rally-championship/jp-race.ss",
+   "desc": "racing, START: the pause box on the game screen, the HUD and scenery kept on the second; DOWN to RESTART, UP, then A on CONTINUE: racing on",
+   "rules": [
+    "SR-5",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     160,
+     "UP"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 100,
+    "restart": 150,
+    "continued": 330
+   },
+   "checks": [
+    {
+     "rule": "SR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "restart",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-eu-start",
+   "rom": "AYLP",
+   "state": "sega-rally-championship/eu-ready.ss",
+   "desc": "ARE YOU READY? (the logo), A to INFORMATION, A to START RALLY: the fade-in and the camera's swing with the HUD over black, then the countdown with the scenery behind it, then driving",
+   "rules": [
+    "SR-2",
+    "SR-4",
+    "SR-7"
+   ],
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 10,
+    "swing": 300,
+    "count": 500,
+    "drive": 780
+   },
+   "checks": [
+    {
+     "rule": "SR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "ready",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the stage behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "sr-eu-race",
+   "rom": "AYLP",
+   "state": "sega-rally-championship/eu-race.ss",
+   "desc": "Desert, a state loaded racing: the HUD on the second screen at once, the rev dial, gear and speed twice as big at the bottom right, over the scenery; the turn sign on the game screen",
+   "rules": [
+    "SR-2",
+    "SR-3",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-4",
+     "what": "the stage behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-eu-pause",
+   "rom": "AYLP",
+   "state": "sega-rally-championship/eu-race.ss",
+   "desc": "racing, START: the pause box on the game screen, the HUD and scenery kept on the second; DOWN to RESTART, UP, then A on CONTINUE: racing on",
+   "rules": [
+    "SR-5",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     160,
+     "UP"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 100,
+    "restart": 150,
+    "continued": 330
+   },
+   "checks": [
+    {
+     "rule": "SR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "restart",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-pause-loaded",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-pause.ss",
+   "desc": "a state saved by another emulator while paused: the idle logo (it has no HUD picture), then A on CONTINUE: the HUD as racing goes on",
+   "rules": [
+    "SR-5",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ],
+    [
+     60,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 10,
+    "continued": 200
+   },
+   "checks": [
+    {
+     "rule": "SR-5",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "continued",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-snow",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-snow-ta.ss",
+   "desc": "Time Attack on Snow: TOTAL TIME and RECORD on the second screen, the falling snow (BG0) on the game screen",
+   "rules": [
+    "SR-3",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "snow": 150
+   },
+   "checks": [
+    {
+     "rule": "SR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-timeup",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-timeup.ss",
+   "desc": "the checkpoint countdown running out: the HUD till TIME IS UP, then the logo, and the results (YOU RETIRED) with the logo",
+   "rules": [
+    "SR-6",
+    "SR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     500,
+     "-"
+    ]
+   ],
+   "shots": {
+    "racing": 200,
+    "timeup": 480,
+    "results": 800
+   },
+   "checks": [
+    {
+     "rule": "SR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "racing",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "timeup",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-6",
+     "what": "the HUD gone at TIME IS UP",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-results",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-results.ss",
+   "desc": "a state loaded on the results (YOU RETIRED, RANK): the idle logo",
+   "rules": [
+    "SR-6",
+    "SR-7"
+   ],
+   "input": [],
+   "shots": {
+    "results": 30
+   },
+   "checks": [
+    {
+     "rule": "SR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       100,
+       532,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SR-6",
+     "what": "no HUD on the results",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "sr-us-single",
+   "rom": "AYLE",
+   "state": "sega-rally-championship/us-race.ss",
+   "desc": "racing with layout = single: the HUD where the game draws it",
+   "rules": [
+    "SR-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 60
+   },
+   "checks": [
+    {
+     "rule": "SR-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ],
+   "config": {
+    "layout": "single"
+   }
+  }
+ ]
+}
