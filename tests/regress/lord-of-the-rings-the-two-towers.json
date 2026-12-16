@@ -1,0 +1,963 @@
+{
+ "game": "lord-of-the-rings-the-two-towers",
+ "rules": "docs/games/lord-of-the-rings-the-two-towers.md",
+ "cases": [
+  {
+   "id": "tt-us-foothills",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",
+   "desc": "a new game, Aragorn in Caradhras' foothills: his Statistics page, without the corner arrows",
+   "rules": [
+    "TT-1",
+    "TT-4",
+    "TT-10"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       70,
+       82,
+       "FF5200"
+      ],
+      [
+       954,
+       82,
+       "FF5200"
+      ],
+      [
+       66,
+       86,
+       "FF5200"
+      ],
+      [
+       958,
+       86,
+       "FF5200"
+      ]
+     ],
+     "tol": 8,
+     "rule": "TT-4",
+     "what": "no red arrow in the page's top corners"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-menu-stats",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-menu-stats.ss",
+   "desc": "START's menu open on the Statistics: the Backpack on the second screen, without its cursor",
+   "rules": [
+    "TT-3",
+    "TT-4",
+    "TT-9"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       70,
+       82,
+       "FF5200"
+      ],
+      [
+       954,
+       82,
+       "FF5200"
+      ],
+      [
+       66,
+       86,
+       "FF5200"
+      ],
+      [
+       958,
+       86,
+       "FF5200"
+      ]
+     ],
+     "tol": 8,
+     "rule": "TT-4",
+     "what": "no red arrow in the page's top corners"
+    },
+    {
+     "rule": "TT-4",
+     "what": "no slot cursor on the first slot",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       478,
+       126,
+       "73EF00"
+      ],
+      [
+       478,
+       130,
+       "73EF00"
+      ],
+      [
+       478,
+       134,
+       "EFD600"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "tt-us-menu-backpack",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-menu-backpack.ss",
+   "desc": "START's menu open on the Backpack: the Statistics on the second screen",
+   "rules": [
+    "TT-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-menu-skills",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-menu-skills.ss",
+   "desc": "START's menu open on the Skills: the Statistics on the second screen",
+   "rules": [
+    "TT-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-toggle",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",
+   "desc": "the toggle on: a press turns to the Backpack, another back to the Statistics",
+   "rules": [
+    "TT-2",
+    "TT-6"
+   ],
+   "shots": {
+    "before": 290,
+    "after": 340,
+    "back": 420
+   },
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     380,
+     "HOME+A"
+    ],
+    [
+     384,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-2",
+     "what": "the press turned the picture",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "TT-2",
+     "what": "the second press brought the Statistics back",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "TT-6",
+     "what": "two views",
+     "type": "log",
+     "match": "toggle: page 2 of 2"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-title",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-title.ss",
+   "desc": "the title screen: the logo, no capture",
+   "rules": [
+    "TT-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "TT-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-narration",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-narration.ss",
+   "desc": "a level's opening narration (Caradhras): the logo, no capture",
+   "rules": [
+    "TT-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "TT-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-foothills",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-foothills.ss",
+   "desc": "a new game, Aragorn in Caradhras' foothills: his Statistics page, without the corner arrows",
+   "rules": [
+    "TT-1",
+    "TT-4",
+    "TT-10"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       70,
+       82,
+       "FF5200"
+      ],
+      [
+       954,
+       82,
+       "FF5200"
+      ],
+      [
+       66,
+       86,
+       "FF5200"
+      ],
+      [
+       958,
+       86,
+       "FF5200"
+      ]
+     ],
+     "tol": 8,
+     "rule": "TT-4",
+     "what": "no red arrow in the page's top corners"
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-menu-stats",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-menu-stats.ss",
+   "desc": "START's menu open on the Statistics: the Backpack on the second screen, without its cursor",
+   "rules": [
+    "TT-3",
+    "TT-4",
+    "TT-9"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       70,
+       82,
+       "FF5200"
+      ],
+      [
+       954,
+       82,
+       "FF5200"
+      ],
+      [
+       66,
+       86,
+       "FF5200"
+      ],
+      [
+       958,
+       86,
+       "FF5200"
+      ]
+     ],
+     "tol": 8,
+     "rule": "TT-4",
+     "what": "no red arrow in the page's top corners"
+    },
+    {
+     "rule": "TT-4",
+     "what": "no slot cursor on the first slot",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       478,
+       126,
+       "73EF00"
+      ],
+      [
+       478,
+       130,
+       "73EF00"
+      ],
+      [
+       478,
+       134,
+       "EFD600"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-menu-backpack",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-menu-backpack.ss",
+   "desc": "START's menu open on the Backpack: the Statistics on the second screen",
+   "rules": [
+    "TT-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-menu-skills",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-menu-skills.ss",
+   "desc": "START's menu open on the Skills: the Statistics on the second screen",
+   "rules": [
+    "TT-3"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-toggle",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-foothills.ss",
+   "desc": "the toggle on: a press turns to the Backpack, another back to the Statistics",
+   "rules": [
+    "TT-2",
+    "TT-6"
+   ],
+   "shots": {
+    "before": 290,
+    "after": 340,
+    "back": 420
+   },
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     380,
+     "HOME+A"
+    ],
+    [
+     384,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-2",
+     "what": "the press turned the picture",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "TT-2",
+     "what": "the second press brought the Statistics back",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "TT-6",
+     "what": "two views",
+     "type": "log",
+     "match": "toggle: page 2 of 2"
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-title",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-title.ss",
+   "desc": "the title screen: the logo, no capture",
+   "rules": [
+    "TT-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "TT-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "tt-jp-narration",
+   "rom": "ALPJ",
+   "state": "lord-of-the-rings-the-two-towers/jp-narration.ss",
+   "desc": "a level's opening narration (Caradhras): the logo, no capture",
+   "rules": [
+    "TT-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "TT-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-language",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-language.ss",
+   "desc": "the language screen at power-on: the logo",
+   "rules": [
+    "TT-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "TT-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-hero-choice",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-hero-choice.ss",
+   "desc": "the hero's choice: the logo",
+   "rules": [
+    "TT-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "TT-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-prologue",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-prologue.ss",
+   "desc": "the prologue at Helm's Deep (Aragorn on the stairs, scene word 1): the Statistics",
+   "rules": [
+    "TT-1"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-menu-stats-item",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-menu-stats-item.ss",
+   "desc": "START's menu on the Statistics, the Backpack's cursor left on the sword: the Backpack without the sword's name and lines",
+   "rules": [
+    "TT-3",
+    "TT-9"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "TT-9",
+     "what": "the panel under the slots empty (black)",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      456,
+      416,
+      952,
+      656
+     ],
+     "color": "000008",
+     "frac": 0.95
+    }
+   ]
+  },
+  {
+   "id": "tt-us-mantle",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-mantle.ss",
+   "desc": "the Mantle just picked up and worn: Defense 25 in green on the Statistics",
+   "rules": [
+    "TT-1"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tt-us-points",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-points.ss",
+   "desc": "5 points to spend (the cheat file's Infinite Attribute Points): every ability and Points in yellow, the background still (a state made with the owner's .cht: its Infinite Attribute Points line set the 5 points; otherwise real play)",
+   "rules": [
+    "TT-1",
+    "TT-10"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "TT-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "TT-10",
+     "what": "Strength not white or grey (the chosen ability's colours)",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       530,
+       342,
+       "FFFFFF"
+      ],
+      [
+       530,
+       342,
+       "C6B5AD"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "tt-us-conversation",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",
+   "desc": "the Statistics up, then a conversation at Helm's Deep: the picture kept",
+   "rules": [
+    "TT-8"
+   ],
+   "shots": {
+    "before": 290,
+    "held": 700
+   },
+   "input": [
+    [
+     300,
+     "LOAD:lord-of-the-rings-the-two-towers/us-conversation.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-8",
+     "what": "the picture kept through the conversation",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "held",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "tt-us-pause",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",
+   "desc": "the Statistics up, then SELECT's Game Paused menu: the picture kept",
+   "rules": [
+    "TT-8"
+   ],
+   "shots": {
+    "before": 290,
+    "held": 700
+   },
+   "input": [
+    [
+     300,
+     "LOAD:lord-of-the-rings-the-two-towers/us-pause.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-8",
+     "what": "the picture kept on the pause menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "held",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "tt-us-open-menu",
+   "rom": "ALPE",
+   "state": "lord-of-the-rings-the-two-towers/us-foothills.ss",
+   "desc": "START opened in play (the Backpack: the Statistics stay), then L to the Statistics: the Backpack comes up",
+   "rules": [
+    "TT-3"
+   ],
+   "shots": {
+    "before": 290,
+    "open": 440,
+    "stats": 760
+   },
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     460,
+     "L"
+    ],
+    [
+     464,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TT-3",
+     "what": "the Statistics stay with the Backpack open",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "open",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "TT-3",
+     "what": "the Backpack once the game shows the Statistics",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "stats",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "tt-logo-alpe",
+   "kind": "logo",
+   "rom": "ALPE",
+   "desc": "ALPE logo extraction",
+   "rules": [
+    "GEN-1",
+    "TT-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tt-logo-alpj",
+   "kind": "logo",
+   "rom": "ALPJ",
+   "desc": "ALPJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "TT-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

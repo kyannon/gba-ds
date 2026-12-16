@@ -162,6 +162,8 @@ static const KnownDump knownDumps[] = {
 	{ "ALFP", 0x20684433, true, false, "Dragon Ball Z - The Legacy of Goku II (Europe) (En,Fr,De,Es,It)" },
 	{ "ALGE", 0xd47ccff4, true, false, "Dragon Ball Z - The Legacy of Goku (USA)" },
 	{ "ALGP", 0xca6e149c, true, false, "Dragon Ball Z - The Legacy of Goku (Europe) (En,Fr,De,Es,It)" },
+	{ "ALPE", 0xa1e3bf33, true, false, "Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl)" },
+	{ "ALPJ", 0xdc8d4667, true, false, "Lord of the Rings, The - Futatsu no Tou (Japan)" },
 	{ "AM2P", 0x66341f3b, true, false, "Megaman - Battle Network 2 (Europe)" },
 	{ "AMAE", 0x1e4c6d6a, true, false, "Super Mario Advance (USA, Europe)" },
 	{ "AMAE", 0x5251f2bf, false, false, "Super Mario Advance (USA, Europe) (Virtual Console)" },
