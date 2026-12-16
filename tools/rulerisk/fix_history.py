@@ -257,6 +257,7 @@ FIXES = {
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
+	"b469ffcf": ("dragon-ball-advanced-adventure", "TIM", "STICKY"),  # device, Dec 16: slot 6 (a stage) loaded from slot 7 (a fight) kept the fight's HUD picture: it came down only after 20 frames off, which a load never gives
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -506,4 +507,5 @@ FIX_DETAIL = {
 	"4fbaeaa3": dict(rule="KKK-7", fix="patch"),  # the HUD kept on through those frames (stay)
 	"8bf89480": dict(rule="DBA-7", fix="sturdy"),  # the stage's own hold byte (pause, collectibles screen, down)
 	"ac9c9c6c": dict(rule="DBA-5", fix="sturdy"),  # all of BG0 below the health bar back on the game screen, the boss bar's box to its own rows
+	"b469ffcf": dict(rule="DBA-13", fix="sturdy"),  # the other layer's picture down as soon as the piece layout is back, whatever came between
 }

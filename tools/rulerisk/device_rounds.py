@@ -251,5 +251,6 @@ ROUNDS = {
 		("2026-12-15", "side build 1 (776ebca2)", 0),  # "rules work on device"; then a layout change asked for (side build 2)
 		("2026-12-16", "side build 3 (d5f3c220)", 1),  # HITS and GO! cut and moved by the boss bar's box (ac9c9c6c)
 		("2026-12-16", "side build 4 (d3d6c17d)", 0),  # "all tests pass on device"; then the fights' HUD asked for (DBA-13)
+		("2026-12-16", "side build 5 (207be05a)", 1),  # slot 6 loaded from slot 7 kept the fight's HUD (b469ffcf)
 	],
 }
