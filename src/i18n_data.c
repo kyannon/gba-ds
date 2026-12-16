@@ -604,12 +604,12 @@ static const char* const lang_de_f599[] = { "Der Spielstandordner von RetroArch 
 static const char* const lang_de_f600[] = { "Die Spielst\303\244nde von RetroArch wurden nicht gefunden. Stelle in RetroArch unter Settings > Directory > Save States einen Ordner auf deinem Speicher ein (nicht in Android/data) und w\303\244hle ihn dann hier." };
 static const char* const lang_de_f601[] = { "Zur\303\274ckspulen" };
 static const char* const lang_de_f602[] = { "Zur\303\274ckspulen (halten)" };
-static const char* const lang_de_f603[] = { "Zur\303\274ck- und Vorspulanzeige" };
-static const char* const lang_de_f604[] = { "Zur\303\274ckspulen ist in den Einstellungen aus." };
-static const char* const lang_de_f605[] = { "Zur\303\274ckspulen gibt es im Hardcore-Modus nicht." };
-static const char* const lang_de_f606[] = { "L\303\244nge des Zur\303\274ckspulens" };
-static const char* const lang_de_f607[] = { "Zur\303\274ckspulen an/aus" };
-static const char* const lang_de_f608[] = { "Zur\303\274ckspulen, Vorspulen" };
+static const char* const lang_de_f603[] = { "Zur\303\274ckspulen ist in den Einstellungen aus." };
+static const char* const lang_de_f604[] = { "Zur\303\274ckspulen gibt es im Hardcore-Modus nicht." };
+static const char* const lang_de_f605[] = { "L\303\244nge des Zur\303\274ckspulens" };
+static const char* const lang_de_f606[] = { "Zur\303\274ckspulen an/aus" };
+static const char* const lang_de_f607[] = { "Zur\303\274ckspulen, Vorspulen" };
+static const char* const lang_de_f608[] = { "Zur\303\274ck-/Vorspul-Anzeigen auf dem Bildschirm" };
 static const char* const lang_de_f609[] = { "Zur\303\274ckspulen: Aus" };
 static const char* const lang_de_f610[] = { "Zur\303\274ckspulen: Aus im Hardcore-Modus" };
 static const char* const lang_de_f611[] = { "Zur\303\274ckspulen: An" };
@@ -1519,12 +1519,12 @@ static const I18nEntry lang_de_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_de_f600, 1 },
 	{ "Rewind", lang_de_f601, 1 },
 	{ "Rewind (hold)", lang_de_f602, 1 },
-	{ "Rewind and fast forward signs", lang_de_f603, 1 },
-	{ "Rewind is off in the settings.", lang_de_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_de_f605, 1 },
-	{ "Rewind length", lang_de_f606, 1 },
-	{ "Rewind on/off", lang_de_f607, 1 },
-	{ "Rewind, fast forward", lang_de_f608, 1 },
+	{ "Rewind is off in the settings.", lang_de_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_de_f604, 1 },
+	{ "Rewind length", lang_de_f605, 1 },
+	{ "Rewind on/off", lang_de_f606, 1 },
+	{ "Rewind, fast forward", lang_de_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_de_f608, 1 },
 	{ "Rewind: Off", lang_de_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_de_f610, 1 },
 	{ "Rewind: On", lang_de_f611, 1 },
@@ -2435,12 +2435,12 @@ static const char* const lang_es_f599[] = { "La carpeta de estados de RetroArch 
 static const char* const lang_es_f600[] = { "No se encontraron los estados de RetroArch. En RetroArch, pon Settings > Directory > Save States en una carpeta de tu almacenamiento (no en Android/data) y luego el\303\255gela aqu\303\255." };
 static const char* const lang_es_f601[] = { "Rebobinar" };
 static const char* const lang_es_f602[] = { "Rebobinar (mantener)" };
-static const char* const lang_es_f603[] = { "Indicadores de rebobinado y avance r\303\241pido" };
-static const char* const lang_es_f604[] = { "Rebobinar est\303\241 desactivado en los ajustes." };
-static const char* const lang_es_f605[] = { "Rebobinar no est\303\241 disponible en modo hardcore." };
-static const char* const lang_es_f606[] = { "Duraci\303\263n del rebobinado" };
-static const char* const lang_es_f607[] = { "Rebobinar s\303\255/no" };
-static const char* const lang_es_f608[] = { "Rebobinado, avance r\303\241pido" };
+static const char* const lang_es_f603[] = { "Rebobinar est\303\241 desactivado en los ajustes." };
+static const char* const lang_es_f604[] = { "Rebobinar no est\303\241 disponible en modo hardcore." };
+static const char* const lang_es_f605[] = { "Duraci\303\263n del rebobinado" };
+static const char* const lang_es_f606[] = { "Rebobinar s\303\255/no" };
+static const char* const lang_es_f607[] = { "Rebobinado, avance r\303\241pido" };
+static const char* const lang_es_f608[] = { "Indicadores en pantalla de rebobinado/avance r\303\241pido" };
 static const char* const lang_es_f609[] = { "Rebobinado: No" };
 static const char* const lang_es_f610[] = { "Rebobinar: No en hardcore" };
 static const char* const lang_es_f611[] = { "Rebobinado: S\303\255" };
@@ -3350,12 +3350,12 @@ static const I18nEntry lang_es_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_es_f600, 1 },
 	{ "Rewind", lang_es_f601, 1 },
 	{ "Rewind (hold)", lang_es_f602, 1 },
-	{ "Rewind and fast forward signs", lang_es_f603, 1 },
-	{ "Rewind is off in the settings.", lang_es_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_es_f605, 1 },
-	{ "Rewind length", lang_es_f606, 1 },
-	{ "Rewind on/off", lang_es_f607, 1 },
-	{ "Rewind, fast forward", lang_es_f608, 1 },
+	{ "Rewind is off in the settings.", lang_es_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_es_f604, 1 },
+	{ "Rewind length", lang_es_f605, 1 },
+	{ "Rewind on/off", lang_es_f606, 1 },
+	{ "Rewind, fast forward", lang_es_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_es_f608, 1 },
 	{ "Rewind: Off", lang_es_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_es_f610, 1 },
 	{ "Rewind: On", lang_es_f611, 1 },
@@ -4266,12 +4266,12 @@ static const char* const lang_fr_f599[] = { "Le dossier des \303\251tats de Retr
 static const char* const lang_fr_f600[] = { "Les \303\251tats de RetroArch sont introuvables. Dans RetroArch, r\303\251glez Settings > Directory > Save States sur un dossier de votre stockage (pas dans Android/data), puis choisissez-le ici." };
 static const char* const lang_fr_f601[] = { "Retour arri\303\250re" };
 static const char* const lang_fr_f602[] = { "Retour arri\303\250re (maintenir)" };
-static const char* const lang_fr_f603[] = { "Indicateurs de retour arri\303\250re et d'avance rapide" };
-static const char* const lang_fr_f604[] = { "Le retour arri\303\250re est d\303\251sactiv\303\251 dans les r\303\251glages." };
-static const char* const lang_fr_f605[] = { "Le retour arri\303\250re n'est pas disponible en mode hardcore." };
-static const char* const lang_fr_f606[] = { "Dur\303\251e du retour arri\303\250re" };
-static const char* const lang_fr_f607[] = { "Retour arri\303\250re oui/non" };
-static const char* const lang_fr_f608[] = { "Retour arri\303\250re, avance rapide" };
+static const char* const lang_fr_f603[] = { "Le retour arri\303\250re est d\303\251sactiv\303\251 dans les r\303\251glages." };
+static const char* const lang_fr_f604[] = { "Le retour arri\303\250re n'est pas disponible en mode hardcore." };
+static const char* const lang_fr_f605[] = { "Dur\303\251e du retour arri\303\250re" };
+static const char* const lang_fr_f606[] = { "Retour arri\303\250re oui/non" };
+static const char* const lang_fr_f607[] = { "Retour arri\303\250re, avance rapide" };
+static const char* const lang_fr_f608[] = { "Indicateurs \303\240 l'\303\251cran de retour arri\303\250re/avance rapide" };
 static const char* const lang_fr_f609[] = { "Retour arri\303\250re : Non" };
 static const char* const lang_fr_f610[] = { "Retour arri\303\250re : Non en hardcore" };
 static const char* const lang_fr_f611[] = { "Retour arri\303\250re : Oui" };
@@ -5181,12 +5181,12 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_fr_f600, 1 },
 	{ "Rewind", lang_fr_f601, 1 },
 	{ "Rewind (hold)", lang_fr_f602, 1 },
-	{ "Rewind and fast forward signs", lang_fr_f603, 1 },
-	{ "Rewind is off in the settings.", lang_fr_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_fr_f605, 1 },
-	{ "Rewind length", lang_fr_f606, 1 },
-	{ "Rewind on/off", lang_fr_f607, 1 },
-	{ "Rewind, fast forward", lang_fr_f608, 1 },
+	{ "Rewind is off in the settings.", lang_fr_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_fr_f604, 1 },
+	{ "Rewind length", lang_fr_f605, 1 },
+	{ "Rewind on/off", lang_fr_f606, 1 },
+	{ "Rewind, fast forward", lang_fr_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_fr_f608, 1 },
 	{ "Rewind: Off", lang_fr_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_fr_f610, 1 },
 	{ "Rewind: On", lang_fr_f611, 1 },
@@ -6097,12 +6097,12 @@ static const char* const lang_it_f599[] = { "La cartella degli stati di RetroArc
 static const char* const lang_it_f600[] = { "Stati di RetroArch non trovati. In RetroArch, imposta Settings > Directory > Save States su una cartella della memoria (non in Android/data), poi sceglila qui." };
 static const char* const lang_it_f601[] = { "Riavvolgimento" };
 static const char* const lang_it_f602[] = { "Riavvolgimento (tieni premuto)" };
-static const char* const lang_it_f603[] = { "Indicatori di riavvolgimento e avanzamento rapido" };
-static const char* const lang_it_f604[] = { "Il riavvolgimento \303\250 disattivato nelle impostazioni." };
-static const char* const lang_it_f605[] = { "Il riavvolgimento non \303\250 disponibile in modalit\303\240 hardcore." };
-static const char* const lang_it_f606[] = { "Durata del riavvolgimento" };
-static const char* const lang_it_f607[] = { "Riavvolgimento s\303\254/no" };
-static const char* const lang_it_f608[] = { "Riavvolgimento, avanzamento rapido" };
+static const char* const lang_it_f603[] = { "Il riavvolgimento \303\250 disattivato nelle impostazioni." };
+static const char* const lang_it_f604[] = { "Il riavvolgimento non \303\250 disponibile in modalit\303\240 hardcore." };
+static const char* const lang_it_f605[] = { "Durata del riavvolgimento" };
+static const char* const lang_it_f606[] = { "Riavvolgimento s\303\254/no" };
+static const char* const lang_it_f607[] = { "Riavvolgimento, avanzamento rapido" };
+static const char* const lang_it_f608[] = { "Indicatori a schermo di riavvolgimento/avanzamento rapido" };
 static const char* const lang_it_f609[] = { "Riavvolgimento: No" };
 static const char* const lang_it_f610[] = { "Riavvolgimento: No in hardcore" };
 static const char* const lang_it_f611[] = { "Riavvolgimento: S\303\254" };
@@ -7012,12 +7012,12 @@ static const I18nEntry lang_it_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_it_f600, 1 },
 	{ "Rewind", lang_it_f601, 1 },
 	{ "Rewind (hold)", lang_it_f602, 1 },
-	{ "Rewind and fast forward signs", lang_it_f603, 1 },
-	{ "Rewind is off in the settings.", lang_it_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_it_f605, 1 },
-	{ "Rewind length", lang_it_f606, 1 },
-	{ "Rewind on/off", lang_it_f607, 1 },
-	{ "Rewind, fast forward", lang_it_f608, 1 },
+	{ "Rewind is off in the settings.", lang_it_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_it_f604, 1 },
+	{ "Rewind length", lang_it_f605, 1 },
+	{ "Rewind on/off", lang_it_f606, 1 },
+	{ "Rewind, fast forward", lang_it_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_it_f608, 1 },
 	{ "Rewind: Off", lang_it_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_it_f610, 1 },
 	{ "Rewind: On", lang_it_f611, 1 },
@@ -7928,12 +7928,12 @@ static const char* const lang_ja_f599[] = { "RetroArch \343\201\256\343\202\271\
 static const char* const lang_ja_f600[] = { "RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202RetroArch \343\201\256 Settings > Directory > Save States \343\202\222\343\202\271\343\203\210\343\203\254\343\203\274\343\202\270\344\270\212\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\357\274\210Android/data \344\273\245\345\244\226\357\274\211\343\201\253\350\250\255\345\256\232\343\201\227\343\201\246\343\201\213\343\202\211\343\200\201\343\201\223\343\201\223\343\201\247\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
 static const char* const lang_ja_f601[] = { "\345\267\273\343\201\215\346\210\273\343\201\227" };
 static const char* const lang_ja_f602[] = { "\345\267\273\343\201\215\346\210\273\343\201\227 (\346\212\274\343\201\227\343\201\246\343\201\204\343\202\213\351\226\223)" };
-static const char* const lang_ja_f603[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\203\273\346\227\251\351\200\201\343\202\212\343\201\256\350\241\250\347\244\272" };
-static const char* const lang_ja_f604[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\257\350\250\255\345\256\232\343\201\247\343\202\252\343\203\225\343\201\253\343\201\252\343\201\243\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f605[] = { "\343\203\217\343\203\274\343\203\211\343\202\263\343\202\242\343\203\242\343\203\274\343\203\211\343\201\247\343\201\257\345\267\273\343\201\215\346\210\273\343\201\227\343\201\257\344\275\277\343\201\210\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f606[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\256\351\225\267\343\201\225" };
-static const char* const lang_ja_f607[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\256\343\202\252\343\203\263/\343\202\252\343\203\225" };
-static const char* const lang_ja_f608[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\200\201\346\227\251\351\200\201\343\202\212" };
+static const char* const lang_ja_f603[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\257\350\250\255\345\256\232\343\201\247\343\202\252\343\203\225\343\201\253\343\201\252\343\201\243\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f604[] = { "\343\203\217\343\203\274\343\203\211\343\202\263\343\202\242\343\203\242\343\203\274\343\203\211\343\201\247\343\201\257\345\267\273\343\201\215\346\210\273\343\201\227\343\201\257\344\275\277\343\201\210\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f605[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\256\351\225\267\343\201\225" };
+static const char* const lang_ja_f606[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\256\343\202\252\343\203\263/\343\202\252\343\203\225" };
+static const char* const lang_ja_f607[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\200\201\346\227\251\351\200\201\343\202\212" };
+static const char* const lang_ja_f608[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\203\273\346\227\251\351\200\201\343\202\212\343\201\256\347\224\273\351\235\242\350\241\250\347\244\272" };
 static const char* const lang_ja_f609[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\202\252\343\203\225" };
 static const char* const lang_ja_f610[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\203\217\343\203\274\343\203\211\343\202\263\343\202\242\343\201\247\343\201\257\343\202\252\343\203\225" };
 static const char* const lang_ja_f611[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\202\252\343\203\263" };
@@ -8843,12 +8843,12 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_ja_f600, 1 },
 	{ "Rewind", lang_ja_f601, 1 },
 	{ "Rewind (hold)", lang_ja_f602, 1 },
-	{ "Rewind and fast forward signs", lang_ja_f603, 1 },
-	{ "Rewind is off in the settings.", lang_ja_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_ja_f605, 1 },
-	{ "Rewind length", lang_ja_f606, 1 },
-	{ "Rewind on/off", lang_ja_f607, 1 },
-	{ "Rewind, fast forward", lang_ja_f608, 1 },
+	{ "Rewind is off in the settings.", lang_ja_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_ja_f604, 1 },
+	{ "Rewind length", lang_ja_f605, 1 },
+	{ "Rewind on/off", lang_ja_f606, 1 },
+	{ "Rewind, fast forward", lang_ja_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_ja_f608, 1 },
 	{ "Rewind: Off", lang_ja_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_ja_f610, 1 },
 	{ "Rewind: On", lang_ja_f611, 1 },
@@ -9759,12 +9759,12 @@ static const char* const lang_ko_f599[] = { "RetroArch \354\203\201\355\203\234 
 static const char* const lang_ko_f600[] = { "RetroArch \354\203\201\355\203\234\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244. RetroArch\354\227\220\354\204\234 Settings > Directory > Save States\353\245\274 \354\240\200\354\236\245\354\206\214\354\235\230 \355\217\264\353\215\224(Android/data \353\260\226)\353\241\234 \354\204\244\354\240\225\355\225\234 \353\213\244\354\235\214 \354\227\254\352\270\260\354\204\234 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224." };
 static const char* const lang_ko_f601[] = { "\353\220\230\352\260\220\352\270\260" };
 static const char* const lang_ko_f602[] = { "\353\220\230\352\260\220\352\270\260(\353\210\204\353\245\264\353\212\224 \353\217\231\354\225\210)" };
-static const char* const lang_ko_f603[] = { "\353\220\230\352\260\220\352\270\260\302\267\353\271\250\353\246\254 \352\260\220\352\270\260 \355\221\234\354\213\234" };
-static const char* const lang_ko_f604[] = { "\353\220\230\352\260\220\352\270\260\352\260\200 \354\204\244\354\240\225\354\227\220\354\204\234 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f605[] = { "\355\225\230\353\223\234\354\275\224\354\226\264 \353\252\250\353\223\234\354\227\220\354\204\234\353\212\224 \353\220\230\352\260\220\352\270\260\353\245\274 \354\223\270 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f606[] = { "\353\220\230\352\260\220\352\270\260 \352\270\270\354\235\264" };
-static const char* const lang_ko_f607[] = { "\353\220\230\352\260\220\352\270\260 \354\274\234\352\270\260/\353\201\204\352\270\260" };
-static const char* const lang_ko_f608[] = { "\353\220\230\352\260\220\352\270\260, \353\271\250\353\246\254 \352\260\220\352\270\260" };
+static const char* const lang_ko_f603[] = { "\353\220\230\352\260\220\352\270\260\352\260\200 \354\204\244\354\240\225\354\227\220\354\204\234 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f604[] = { "\355\225\230\353\223\234\354\275\224\354\226\264 \353\252\250\353\223\234\354\227\220\354\204\234\353\212\224 \353\220\230\352\260\220\352\270\260\353\245\274 \354\223\270 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f605[] = { "\353\220\230\352\260\220\352\270\260 \352\270\270\354\235\264" };
+static const char* const lang_ko_f606[] = { "\353\220\230\352\260\220\352\270\260 \354\274\234\352\270\260/\353\201\204\352\270\260" };
+static const char* const lang_ko_f607[] = { "\353\220\230\352\260\220\352\270\260, \353\271\250\353\246\254 \352\260\220\352\270\260" };
+static const char* const lang_ko_f608[] = { "\353\220\230\352\260\220\352\270\260/\353\271\250\353\246\254 \352\260\220\352\270\260 \355\231\224\353\251\264 \355\221\234\354\213\234" };
 static const char* const lang_ko_f609[] = { "\353\220\230\352\260\220\352\270\260: \353\201\224" };
 static const char* const lang_ko_f610[] = { "\353\220\230\352\260\220\352\270\260: \355\225\230\353\223\234\354\275\224\354\226\264\354\227\220\354\204\234 \353\201\224" };
 static const char* const lang_ko_f611[] = { "\353\220\230\352\260\220\352\270\260: \354\274\254" };
@@ -10674,12 +10674,12 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_ko_f600, 1 },
 	{ "Rewind", lang_ko_f601, 1 },
 	{ "Rewind (hold)", lang_ko_f602, 1 },
-	{ "Rewind and fast forward signs", lang_ko_f603, 1 },
-	{ "Rewind is off in the settings.", lang_ko_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_ko_f605, 1 },
-	{ "Rewind length", lang_ko_f606, 1 },
-	{ "Rewind on/off", lang_ko_f607, 1 },
-	{ "Rewind, fast forward", lang_ko_f608, 1 },
+	{ "Rewind is off in the settings.", lang_ko_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_ko_f604, 1 },
+	{ "Rewind length", lang_ko_f605, 1 },
+	{ "Rewind on/off", lang_ko_f606, 1 },
+	{ "Rewind, fast forward", lang_ko_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_ko_f608, 1 },
 	{ "Rewind: Off", lang_ko_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_ko_f610, 1 },
 	{ "Rewind: On", lang_ko_f611, 1 },
@@ -11590,12 +11590,12 @@ static const char* const lang_pt_f599[] = { "A pasta de estados do RetroArch vol
 static const char* const lang_pt_f600[] = { "Os estados do RetroArch n\303\243o foram encontrados. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui." };
 static const char* const lang_pt_f601[] = { "Retroceder" };
 static const char* const lang_pt_f602[] = { "Retroceder (segurar)" };
-static const char* const lang_pt_f603[] = { "Indicadores de retrocesso e avan\303\247o r\303\241pido" };
-static const char* const lang_pt_f604[] = { "Retroceder est\303\241 desativado nas configura\303\247\303\265es." };
-static const char* const lang_pt_f605[] = { "Retroceder n\303\243o est\303\241 dispon\303\255vel no modo hardcore." };
-static const char* const lang_pt_f606[] = { "Dura\303\247\303\243o do retrocesso" };
-static const char* const lang_pt_f607[] = { "Retroceder sim/n\303\243o" };
-static const char* const lang_pt_f608[] = { "Retroceder, avan\303\247o r\303\241pido" };
+static const char* const lang_pt_f603[] = { "Retroceder est\303\241 desativado nas configura\303\247\303\265es." };
+static const char* const lang_pt_f604[] = { "Retroceder n\303\243o est\303\241 dispon\303\255vel no modo hardcore." };
+static const char* const lang_pt_f605[] = { "Dura\303\247\303\243o do retrocesso" };
+static const char* const lang_pt_f606[] = { "Retroceder sim/n\303\243o" };
+static const char* const lang_pt_f607[] = { "Retroceder, avan\303\247o r\303\241pido" };
+static const char* const lang_pt_f608[] = { "Indicadores na tela de retrocesso/avan\303\247o r\303\241pido" };
 static const char* const lang_pt_f609[] = { "Retroceder: N\303\243o" };
 static const char* const lang_pt_f610[] = { "Retroceder: N\303\243o no hardcore" };
 static const char* const lang_pt_f611[] = { "Retroceder: Sim" };
@@ -12505,12 +12505,12 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_pt_f600, 1 },
 	{ "Rewind", lang_pt_f601, 1 },
 	{ "Rewind (hold)", lang_pt_f602, 1 },
-	{ "Rewind and fast forward signs", lang_pt_f603, 1 },
-	{ "Rewind is off in the settings.", lang_pt_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_pt_f605, 1 },
-	{ "Rewind length", lang_pt_f606, 1 },
-	{ "Rewind on/off", lang_pt_f607, 1 },
-	{ "Rewind, fast forward", lang_pt_f608, 1 },
+	{ "Rewind is off in the settings.", lang_pt_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_pt_f604, 1 },
+	{ "Rewind length", lang_pt_f605, 1 },
+	{ "Rewind on/off", lang_pt_f606, 1 },
+	{ "Rewind, fast forward", lang_pt_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_pt_f608, 1 },
 	{ "Rewind: Off", lang_pt_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_pt_f610, 1 },
 	{ "Rewind: On", lang_pt_f611, 1 },
@@ -13421,12 +13421,12 @@ static const char* const lang_zh_CN_f599[] = { "\345\217\210\346\214\211 RetroAr
 static const char* const lang_zh_CN_f600[] = { "\346\262\241\346\211\276\345\210\260 RetroArch \347\232\204\345\215\263\346\227\266\345\255\230\346\241\243\343\200\202\350\257\267\345\234\250 RetroArch \351\207\214\346\212\212 Settings > Directory > Save States \350\256\276\344\270\272\345\255\230\345\202\250\347\251\272\351\227\264\351\207\214\347\232\204\344\270\200\344\270\252\346\226\207\344\273\266\345\244\271\357\274\210\344\270\215\350\246\201\345\234\250 Android/data \351\207\214\357\274\211\357\274\214\345\206\215\345\234\250\350\277\231\351\207\214\351\200\211\346\213\251\345\256\203\343\200\202" };
 static const char* const lang_zh_CN_f601[] = { "\345\200\222\345\270\246" };
 static const char* const lang_zh_CN_f602[] = { "\345\200\222\345\270\246\357\274\210\346\214\211\344\275\217\357\274\211" };
-static const char* const lang_zh_CN_f603[] = { "\345\200\222\345\270\246\345\222\214\345\277\253\350\277\233\346\240\207\345\277\227" };
-static const char* const lang_zh_CN_f604[] = { "\345\200\222\345\270\246\345\267\262\345\234\250\350\256\276\347\275\256\344\270\255\345\205\263\351\227\255\343\200\202" };
-static const char* const lang_zh_CN_f605[] = { "\347\241\254\346\240\270\346\250\241\345\274\217\344\270\213\344\270\215\350\203\275\345\200\222\345\270\246\343\200\202" };
-static const char* const lang_zh_CN_f606[] = { "\345\200\222\345\270\246\346\227\266\351\225\277" };
-static const char* const lang_zh_CN_f607[] = { "\345\200\222\345\270\246\345\274\200/\345\205\263" };
-static const char* const lang_zh_CN_f608[] = { "\345\200\222\345\270\246\343\200\201\345\277\253\350\277\233" };
+static const char* const lang_zh_CN_f603[] = { "\345\200\222\345\270\246\345\267\262\345\234\250\350\256\276\347\275\256\344\270\255\345\205\263\351\227\255\343\200\202" };
+static const char* const lang_zh_CN_f604[] = { "\347\241\254\346\240\270\346\250\241\345\274\217\344\270\213\344\270\215\350\203\275\345\200\222\345\270\246\343\200\202" };
+static const char* const lang_zh_CN_f605[] = { "\345\200\222\345\270\246\346\227\266\351\225\277" };
+static const char* const lang_zh_CN_f606[] = { "\345\200\222\345\270\246\345\274\200/\345\205\263" };
+static const char* const lang_zh_CN_f607[] = { "\345\200\222\345\270\246\343\200\201\345\277\253\350\277\233" };
+static const char* const lang_zh_CN_f608[] = { "\345\200\222\345\270\246/\345\277\253\350\277\233\345\261\217\345\271\225\346\217\220\347\244\272" };
 static const char* const lang_zh_CN_f609[] = { "\345\200\222\345\270\246\357\274\232\345\205\263" };
 static const char* const lang_zh_CN_f610[] = { "\345\200\222\345\270\246\357\274\232\347\241\254\346\240\270\346\250\241\345\274\217\344\270\213\345\205\263\351\227\255" };
 static const char* const lang_zh_CN_f611[] = { "\345\200\222\345\270\246\357\274\232\345\274\200" };
@@ -14336,12 +14336,12 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_zh_CN_f600, 1 },
 	{ "Rewind", lang_zh_CN_f601, 1 },
 	{ "Rewind (hold)", lang_zh_CN_f602, 1 },
-	{ "Rewind and fast forward signs", lang_zh_CN_f603, 1 },
-	{ "Rewind is off in the settings.", lang_zh_CN_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_zh_CN_f605, 1 },
-	{ "Rewind length", lang_zh_CN_f606, 1 },
-	{ "Rewind on/off", lang_zh_CN_f607, 1 },
-	{ "Rewind, fast forward", lang_zh_CN_f608, 1 },
+	{ "Rewind is off in the settings.", lang_zh_CN_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_zh_CN_f604, 1 },
+	{ "Rewind length", lang_zh_CN_f605, 1 },
+	{ "Rewind on/off", lang_zh_CN_f606, 1 },
+	{ "Rewind, fast forward", lang_zh_CN_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_zh_CN_f608, 1 },
 	{ "Rewind: Off", lang_zh_CN_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_zh_CN_f610, 1 },
 	{ "Rewind: On", lang_zh_CN_f611, 1 },
@@ -15252,12 +15252,12 @@ static const char* const lang_zh_TW_f599[] = { "\345\217\210\346\214\211 RetroAr
 static const char* const lang_zh_TW_f600[] = { "\346\262\222\346\211\276\345\210\260 RetroArch \347\232\204\345\215\263\346\231\202\345\255\230\346\252\224\343\200\202\350\253\213\345\234\250 RetroArch \350\243\241\346\212\212 Settings > Directory > Save States \350\250\255\347\202\272\345\204\262\345\255\230\347\251\272\351\226\223\350\243\241\347\232\204\344\270\200\345\200\213\350\263\207\346\226\231\345\244\276\357\274\210\344\270\215\350\246\201\345\234\250 Android/data \350\243\241\357\274\211\357\274\214\345\206\215\345\234\250\351\200\231\350\243\241\351\201\270\346\223\207\345\256\203\343\200\202" };
 static const char* const lang_zh_TW_f601[] = { "\345\200\222\345\270\266" };
 static const char* const lang_zh_TW_f602[] = { "\345\200\222\345\270\266\357\274\210\346\214\211\344\275\217\357\274\211" };
-static const char* const lang_zh_TW_f603[] = { "\345\200\222\345\270\266\345\222\214\345\277\253\351\200\262\346\250\231\350\252\214" };
-static const char* const lang_zh_TW_f604[] = { "\345\200\222\345\270\266\345\267\262\345\234\250\350\250\255\345\256\232\344\270\255\351\227\234\351\226\211\343\200\202" };
-static const char* const lang_zh_TW_f605[] = { "\347\241\254\346\240\270\346\250\241\345\274\217\344\270\213\344\270\215\350\203\275\345\200\222\345\270\266\343\200\202" };
-static const char* const lang_zh_TW_f606[] = { "\345\200\222\345\270\266\346\231\202\351\225\267" };
-static const char* const lang_zh_TW_f607[] = { "\345\200\222\345\270\266\351\226\213/\351\227\234" };
-static const char* const lang_zh_TW_f608[] = { "\345\200\222\345\270\266\343\200\201\345\277\253\351\200\262" };
+static const char* const lang_zh_TW_f603[] = { "\345\200\222\345\270\266\345\267\262\345\234\250\350\250\255\345\256\232\344\270\255\351\227\234\351\226\211\343\200\202" };
+static const char* const lang_zh_TW_f604[] = { "\347\241\254\346\240\270\346\250\241\345\274\217\344\270\213\344\270\215\350\203\275\345\200\222\345\270\266\343\200\202" };
+static const char* const lang_zh_TW_f605[] = { "\345\200\222\345\270\266\346\231\202\351\225\267" };
+static const char* const lang_zh_TW_f606[] = { "\345\200\222\345\270\266\351\226\213/\351\227\234" };
+static const char* const lang_zh_TW_f607[] = { "\345\200\222\345\270\266\343\200\201\345\277\253\351\200\262" };
+static const char* const lang_zh_TW_f608[] = { "\345\200\222\345\270\266/\345\277\253\351\200\262\350\236\242\345\271\225\346\217\220\347\244\272" };
 static const char* const lang_zh_TW_f609[] = { "\345\200\222\345\270\266\357\274\232\351\227\234" };
 static const char* const lang_zh_TW_f610[] = { "\345\200\222\345\270\266\357\274\232\347\241\254\346\240\270\346\250\241\345\274\217\344\270\213\351\227\234\351\226\211" };
 static const char* const lang_zh_TW_f611[] = { "\345\200\222\345\270\266\357\274\232\351\226\213" };
@@ -16167,12 +16167,12 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here.", lang_zh_TW_f600, 1 },
 	{ "Rewind", lang_zh_TW_f601, 1 },
 	{ "Rewind (hold)", lang_zh_TW_f602, 1 },
-	{ "Rewind and fast forward signs", lang_zh_TW_f603, 1 },
-	{ "Rewind is off in the settings.", lang_zh_TW_f604, 1 },
-	{ "Rewind isn't available in hardcore mode.", lang_zh_TW_f605, 1 },
-	{ "Rewind length", lang_zh_TW_f606, 1 },
-	{ "Rewind on/off", lang_zh_TW_f607, 1 },
-	{ "Rewind, fast forward", lang_zh_TW_f608, 1 },
+	{ "Rewind is off in the settings.", lang_zh_TW_f603, 1 },
+	{ "Rewind isn't available in hardcore mode.", lang_zh_TW_f604, 1 },
+	{ "Rewind length", lang_zh_TW_f605, 1 },
+	{ "Rewind on/off", lang_zh_TW_f606, 1 },
+	{ "Rewind, fast forward", lang_zh_TW_f607, 1 },
+	{ "Rewind/Fast Forward on-screen indicators", lang_zh_TW_f608, 1 },
 	{ "Rewind: Off", lang_zh_TW_f609, 1 },
 	{ "Rewind: Off in hardcore", lang_zh_TW_f610, 1 },
 	{ "Rewind: On", lang_zh_TW_f611, 1 },

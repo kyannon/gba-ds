@@ -2776,8 +2776,8 @@ msgid "Not available in this game: only games tested with a faster CPU have it"
 msgstr "In diesem Spiel nicht verfügbar: Nur mit schnellerer CPU getestete Spiele haben es"
 
 # ff_rewind_signs: the rewind / fast-forward sign (one screen: a corner)
-msgid "Rewind and fast forward signs"
-msgstr "Zurück- und Vorspulanzeige"
+msgid "Rewind/Fast Forward on-screen indicators"
+msgstr "Zurück-/Vorspul-Anzeigen auf dem Bildschirm"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "Was beim Zurück- oder Vorspulen erscheint. Mit zwei Bildschirmen ein Kasten in der Mitte des zweiten Bildschirms. Mit einem ein kleines Zeichen in einer oberen Ecke."

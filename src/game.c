@@ -2666,9 +2666,10 @@ static void draw_hint(void) {
  * fast-forwarding (R2) the same box says "Fast forwarding..." after two
  * arrows pointing right. It fades as rewinding or fast-forwarding stops.
  * With one screen the box would sit over the game, so only the sign shows,
- * small, on a key in a top corner: fast forward's at the top left, rewind's
- * at the top right (greyed at the buffer's start). Settings > Speed and
- * sound's "Rewind and fast forward signs" (ff_rewind_signs) turns both off. */
+ * small, on a key in a top corner: rewind's at the top left (greyed at the
+ * buffer's start), fast forward's at the top right. Settings > Speed and
+ * sound's "Rewind/Fast Forward on-screen indicators" (ff_rewind_signs) turns
+ * both off. */
 static int game_screen(void);
 static int rewindBox;       /* 0 none, 1 rewinding, 2 at the buffer's start (this frame) */
 static bool ffBox;          /* fast-forwarding (this frame) */
@@ -2708,13 +2709,13 @@ static void draw_rewind(void) {
 	if (rewindShown < 0.35f) return; /* (a key doesn't fade: it goes) */
 	SDL_Color fg = ui_key_ink();
 	if (nScreens < 2) {
-		/* one screen: the sign alone on a small key, in the top left (fast forward) or top right (rewind) corner */
+		/* one screen: the sign alone on a small key, in the top left (rewind) or top right (fast forward) corner */
 		int s = 0;
 		float px = ui_px(s);
 		int ih = px * 7, pad = px * 3, m = px * 4;
 		int w = ih + pad * 2, h = ih + pad * 2;
 		SDL_Rect r = screens[s].rect;
-		SDL_Rect b = { rewindRight ? m : r.w - m - w, m, w, h };
+		SDL_Rect b = { rewindRight ? r.w - m - w : m, m, w, h };
 		ui_key(s, b, px * 3, KEY_PLAIN);
 		draw_rewind_sign(s, b.x + pad, b.y + b.h / 2, ih, rewindRight, rewindEnd ? G_DIS : fg);
 		return;
