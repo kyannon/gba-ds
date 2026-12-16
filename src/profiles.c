@@ -8246,8 +8246,10 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * START's menu turns through three pages with R (L back): Backpack (where it opens), the skills, the
  * stats ("Hero - Level N"), and round again (L from the backpack is the stats). The game keeps the page only on its stack, so the page
  * up is told by the BG layers it draws with (masked BGxCNT bits): the stats page alone has BG3 in
- * 256 colours, the backpack alone BG1 on character base 2. Every page's header has the L and R
- * buttons with arrows, sprites in palette 1 along the top; the backpack's slot cursor is palette 3
+ * 256 colours, the backpack alone BG1 on character base 2 (and the Rune Forge, a smith's menu opened
+ * with R beside a forge in a level, the same menu object, drawn with the backpack's layers but no
+ * header buttons). Every page's header has the L and R buttons with arrows, sprites in palette 1
+ * along the top; the backpack's slot cursor is palette 3
  * over the slots (the items there are palettes 8 and up). */
 #define LOTR_MODE_E 0x03001B5C
 #define LOTR_MENU_E 0x0300321C
@@ -8259,11 +8261,23 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 #define LOTR_V_LIVE 0xF0000090  /* a level, START's menu open or not: captures (LOTR-1) */
 #define LOTR_V_OFF 0xF0000091   /* no level: the title, its menus, the story's pictures: the logo (LOTR-5) */
 #define LOTR_V_PAGE 0xF0000092  /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats */
-enum { LOTR_NONE, LOTR_BACKPACK, LOTR_SKILLS, LOTR_STATS };
+enum { LOTR_NONE, LOTR_BACKPACK, LOTR_SKILLS, LOTR_STATS, LOTR_FORGE };
+
+/* the header's L button, as every page of START's menu draws it: a sprite at row 3, palette 1, in
+ * the top left corner (the Rune Forge, drawn with the backpack's layers, has no header buttons) */
+static bool lotr_header_buttons(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (hidden) */
+		if ((a0 & 0xFF) == 3 && (a2 >> 12) == 1 && (a1 & 0x1FF) < 16) return true;
+	}
+	return false;
+}
 
 static int lotr_page_drawn(Emu* e) {
 	if (emu_read16(e, 0x0400000E) & 0x0080) return LOTR_STATS;
-	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return LOTR_BACKPACK;
+	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return lotr_header_buttons(e) ? LOTR_BACKPACK : LOTR_FORGE;
 	return LOTR_SKILLS;
 }
 
@@ -8366,6 +8380,30 @@ static void lotr_put_backpack(Emu* s, uint32_t* out, int w, int h) {
 	emu_frame(s, 0);
 }
 
+/* START in a level until the game's menu is up (pressed again while it isn't: the game takes no
+ * START for a moment after its menu closes), then the backpack settled */
+static bool lotr_open_menu(Emu* s, uint32_t modeAt, uint32_t menuAt) {
+	bool open = false;
+	for (int tries = 0; tries < 6 && !open && !emu_cancelled(s); ++tries) {
+		if (lotr_state(s, modeAt, menuAt) == LOTR_IN_LEVEL) lotr_press(s, K_START);
+		for (int f = 0; f < 40 && !open; ++f) {
+			emu_frame(s, 0);
+			open = lotr_state(s, modeAt, menuAt) == LOTR_PAUSED;
+		}
+	}
+	return open && lotr_settle(s, modeAt, menuAt, LOTR_BACKPACK, 240);
+}
+
+/* out of the Rune Forge (B), back to the level (LOTR-11) */
+static bool lotr_leave_forge(Emu* s, uint32_t modeAt, uint32_t menuAt) {
+	for (int tries = 0; tries < 6 && !emu_cancelled(s); ++tries) {
+		if (lotr_state(s, modeAt, menuAt) == LOTR_IN_LEVEL) return true;
+		if (lotr_state(s, modeAt, menuAt) == LOTR_PAUSED) lotr_press(s, K_B);
+		for (int f = 0; f < 60 && lotr_state(s, modeAt, menuAt) != LOTR_IN_LEVEL; ++f) emu_frame(s, 0);
+	}
+	return lotr_state(s, modeAt, menuAt) == LOTR_IN_LEVEL;
+}
+
 static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h,
                                  uint32_t modeAt, uint32_t menuAt) {
 	int most = *n;
@@ -8377,11 +8415,29 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 	int st = lotr_state(s, modeAt, menuAt);
 	if (st != LOTR_IN_LEVEL && st != LOTR_PAUSED) return "map button did nothing";
 	emu_hide_sprites(s, lotrHide, 2);
+	/* (the forge told only once it has gone 20 frames without the header's buttons: START's menu
+	 * draws them a moment after its layers as it opens) */
+	bool forge = st == LOTR_PAUSED && lotr_page_drawn(s) == LOTR_FORGE;
+	for (int f = 0; f < 20 && forge; ++f) {
+		emu_frame(s, 0);
+		forge = lotr_state(s, modeAt, menuAt) == LOTR_PAUSED && lotr_page_drawn(s) == LOTR_FORGE;
+	}
+	if (forge) {
+		/* the Rune Forge: it shows the items itself, so the stats, alone: out of the forge, then
+		 * START's menu and its stats page as in play (LOTR-11) */
+		if (!lotr_leave_forge(s, modeAt, menuAt)) return "map button did nothing (the forge didn't close)";
+		if (!lotr_open_menu(s, modeAt, menuAt)) return "map button did nothing (START's menu didn't open)";
+		if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "map button did nothing (the stats page didn't open)";
+		if (emu_cancelled(s)) return "called off";
+		lotr_put(s, out[0], w, h);
+		*n = 1;
+		return NULL;
+	}
 	if (st == LOTR_PAUSED) {
 		/* START's menu open in the game: the page it isn't showing, alone (LOTR-3) */
-		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return "the menu didn't settle";
+		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return "map button did nothing (the menu didn't settle)";
 		int want = lotr_page_drawn(s) == LOTR_STATS ? LOTR_BACKPACK : LOTR_STATS;
-		if (!lotr_turn_to(s, modeAt, menuAt, want)) return "the menu didn't turn";
+		if (!lotr_turn_to(s, modeAt, menuAt, want)) return "map button did nothing (the menu didn't turn)";
 		if (emu_cancelled(s)) return "called off";
 		if (want == LOTR_BACKPACK) lotr_put_backpack(s, out[0], w, h);
 		else lotr_put(s, out[0], w, h);
@@ -8389,11 +8445,10 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 		return NULL;
 	}
 	/* in a level: START opens the menu on the backpack; L from there is the stats (LOTR-1, LOTR-2) */
-	lotr_press(s, K_START);
-	if (!lotr_settle(s, modeAt, menuAt, LOTR_BACKPACK, 240)) return "START's menu didn't open";
+	if (!lotr_open_menu(s, modeAt, menuAt)) return "map button did nothing (START's menu didn't open)";
 	if (most < 2) return "no room";
 	lotr_put_backpack(s, out[1], w, h);
-	if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "the stats page didn't open";
+	if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "map button did nothing (the stats page didn't open)";
 	if (emu_cancelled(s)) return "called off";
 	lotr_put(s, out[0], w, h);
 	*n = 2;

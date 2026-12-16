@@ -2419,7 +2419,7 @@
     "6": ["us-rohan-menu-stats.ss", "Eowyn's stats open in the game: her backpack on the second screen, no slot cursor, and no item name or lines under the slots, the grey panel there (LOTR-3, LOTR-4, LOTR-9)."],
     "7": ["us-story.ss", "A story picture before the first level: the logo at half strength (LOTR-5). Press A through them: the stats once the level starts."],
     "8": ["us-title.ss", "The title: the logo (LOTR-5, LOTR-7), no ™."],
-    "9": ["us-language.ss", "The language screen: the logo (LOTR-5)."]
+    "9": ["us-rohan-at-forge.ss", "Eowyn beside the Rune Forge (\"Rune Forge\" in the HUD): her stats. Press R: the forge opens on the game screen, the stats stay on the second, taken again as her spirit points fill (LOTR-11, LOTR-10)."]
    },
    "Lord of the Rings, The - Ou no Kikan (Japan)": {
     "1": ["jp-isengard.ss", "A new game, Aragorn in Isengard: his stats page in Japanese on the second screen, no L / R buttons (LOTR-1, LOTR-4). With the toggle on, HOME + A: the backpack (LOTR-2)."],
