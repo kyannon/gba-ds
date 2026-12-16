@@ -253,4 +253,10 @@ ROUNDS = {
 		("2026-12-16", "side build lord-of-the-rings-the-return-of-the-king 3 (2eff2558)", 2),  # bug report: no captures where the mode reads 12; stats with points never still
 		("2026-12-16", "side build lord-of-the-rings-the-return-of-the-king 4 (ecdc0f7c)", 0),  # "all tests are now passing on device"
 	],
+	"racing-gears-advance": [
+		("2026-12-15", "side build 1 (8ea5a211), both releases", 0),  # "all tests pass on device"
+	],
+	"tom-clancys-rainbow-six-rogue-spear": [
+		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
+	],
 }
