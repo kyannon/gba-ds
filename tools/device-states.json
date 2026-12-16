@@ -2409,6 +2409,31 @@
     "5": ["fr-last-stretch.ss", "In French: RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen (NTR-6, NTR-7)."]
    }
   },
+  "dragon-ball-advanced-adventure": {
+   "Dragon Ball - Advanced Adventure (USA)": {
+    "1": ["us-house.ss", "Goku's House, playing: the collectibles screen with no purple bar or name box; the health bar (with Goku's face) in the top left corner, the ki meter in the top right, the health bar's and ki bar's top lines on one row; the lives bottom left, SCORE 00400 bottom right; no RETURN, cursor or arrows; its three pages turning every 5 s; no HUD on the game screen (DBA-2 to DBA-5, DBA-12)."],
+    "2": ["us-house-page1.ss", "Five collectibles found, all on the first page: that page alone, never turning; with the toggle on, its button dim (DBA-4, DBA-10)."],
+    "3": ["us-house-select.ss", "Saved with SELECT's collectibles screen open: the logo at half strength; press B: the collectibles screen on the second screen once it's taken. Then press SELECT yourself: the logo again while it's open (DBA-6)."],
+    "4": ["us-house-paused.ss", "Saved paused (Back to game / Back to map): the logo; press START: the collectibles screen. Pause again: it stays, the pause box on the game screen with no HUD there. Back to map: the logo (DBA-7, DBA-9)."],
+    "5": ["us-chow-scene.ss", "Chow Castle's opening talk: the logo; skip it (START): the boss fight, the collectibles screen with the health bar dropping as the boss hits; on the game screen the boss's bar at the top centre, no score (DBA-8, DBA-5, DBA-12)."],
+    "6": ["us-nimbus.ss", "Above City on the Nimbus: the collectibles screen with the health bar and ki meter; the boss's bar at the top centre of the game screen (DBA-2, DBA-5)."],
+    "7": ["us-fight.ss", "The story's one-on-one fight with Piccolo (K.O.): the fight's HUD on the second screen, the portraits, names, health bars and timer along the top, the two ki gauges along the bottom, the logo centred between them; on the game screen no HUD, the hit counter and K.O. kept. Press A on: as the game fades to white the second screen keeps the HUD as it was and the game screen shows none; YOU LOSE, then the scene with Yajirobe: the logo (DBA-13, DBA-9)."],
+    "8": ["us-oneone.ss", "One-on-One mode, Goku against Krillin: the fight's HUD on the second screen as in slot 7, the logo between; the hit counter on the game screen. Pause (START): the game's pause box on the game screen, the second screen as it was. Quit to the menus: the logo (DBA-13, DBA-9)."],
+    "9": ["us-report-go.ss", "Your second bug report: the stretch cleared, GO! with its ! and arrow whole at the right as it blinks, no pieces at the top centre (DBA-5)."]
+   },
+   "Dragon Ball - Advance Adventure (Japan)": {
+    "1": ["jp-chow.ss", "King Castle: the collectibles screen in Japanese, pages turning; the score off the HUD (DBA-11)."],
+    "2": ["jp-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+   },
+   "Dragon Ball - Advance Adventure (Korea)": {
+    "1": ["kr-house.ss", "A new game's first stage: the collectibles screen with nothing found, the first page alone, not turning (DBA-4, DBA-11)."],
+    "2": ["kr-house-select.ss", "Saved with the collectibles screen open: the logo; B: the empty first page (DBA-6)."]
+   },
+   "Dragon Ball - Advanced Adventure (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-chow.ss", "Chow Castle (English): the collectibles screen, pages turning; the score off the HUD (DBA-11)."],
+    "2": ["eu-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+   }
+  },
   "lord-of-the-rings-the-return-of-the-king": {
    "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)": {
     "1": ["us-isengard.ss", "A new game, Aragorn in Isengard: his stats page (Aragorn - Level 1) on the second screen, no L / R buttons or arrows in its header (LOTR-1, LOTR-4). Walk right until Aragorn speaks of the crebain: the stats stay through the conversation, no logo (LOTR-8)."],

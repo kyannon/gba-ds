@@ -14621,6 +14621,244 @@ static const char* r6s_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------ Dragon Ball: Advanced Adventure
+ *
+ * docs/games/dragon-ball-advanced-adventure.md. Every release (USA, Japan,
+ * Korea, Europe) keeps what the profile reads at the same addresses, found
+ * by comparing RAM dumps (the owner's two saves, a new game in Korea) and
+ * checked in each:
+ * - DBA_FLAGS, the word at 0x02028118: the stage's state, a set of bits.
+ *   Bit 5 (0x20) while the player plays a stage (on foot, a boss, on the
+ *   Nimbus), bit 6 (0x40) through a stage's scenes (its talk, its opening),
+ *   bit 18 (0x40000) while SELECT's collectibles screen is up (from the
+ *   frame it's asked for to the one it closes). Bit 0 stays set on the
+ *   world map, in the story's fights and on GAME OVER, where bits 5 and 6
+ *   are clear; the title and its menus clear the word. Bit 7 is set when a
+ *   stage already cleared is played again, bits 1, 2, 4, 10-12 while hurt,
+ *   knocked down, walking in, on the Nimbus or held in a fight's arena.
+ * - DBA_HOLD, the byte at 0x02020682: why the stage stands still: bit 3
+ *   (0x08) START's pause box up, bit 2 (0x04) the collectibles screen up,
+ *   bit 4 (0x10) Goku down for good (to GAME OVER); 0 in play. (The first
+ *   build's 0x03002202 was 4 in one pause and 0 in another.)
+ * - DBA_SCORE, the word at 0x02020660 (the score a tenth of what's shown),
+ *   DBA_STAGE the byte at 0x02029F34 (the stage, 0 Goku's House) and
+ *   DBA_LIVES the byte at 0x02029F36.
+ * SELECT's collectibles screen: the lives, the score and 18 of the 54
+ * collectibles in a grid, three pages of them, with the name of the one
+ * under the cursor below. It opens with no cursor, a dragon ball beside
+ * RETURN at the top; a direction pressed brings the cursor (palette 5,
+ * 32x32, on the first item) and the L and R arrows (palette 1, at the left
+ * and right edges: R on the first page, both on the second, L on the
+ * third), and L and R turn the pages. The items are sprites in palettes 6
+ * and up in the grid; a collectible not found yet is an empty cell. */
+#define DBA_FLAGS 0x02028118
+#define DBA_IN_PLAY 0x20u
+#define DBA_SCENE 0x40u
+#define DBA_MENU 0x40000u
+#define DBA_HOLD 0x02020682
+#define DBA_PAUSED 0x08u
+#define DBA_SCORE 0x02020660
+#define DBA_STAGE 0x02029F34
+#define DBA_LIVES 0x02029F36
+
+/* what the second screen leaves out of the collectibles screen as taken
+ * (DBA-3): everything on the purple bar (RETURN with its dragon ball; the
+ * lives and the score, put back at the bottom by dba_rearrange), the name
+ * in the name box, the cursor, the page arrows */
+static const SpriteRule dbaMenuHide[] = {
+	{ -32, -8, 239, 44, 0, 1023, -1, 0 },
+	{ -32, 134, 239, 159, 0, 1023, -1, 0 },
+	{ -32, -32, 239, 159, 0, 1023, -1, 1 << 5, 0, LS_SHAPE(0, 2) },
+	{ -32, 56, 16, 112, 0, 1023, -1, 1 << 1 },
+	{ 200, 56, 239, 112, 0, 1023, -1, 1 << 1 },
+};
+/* the lives (Goku's head from x 31, the count to x 87) and the score (SCORE:
+ * from x 136) on the purple bar, rows 18-41; RETURN's dragon ball (x 82, 98)
+ * and RETURN (rows 1-20) left out */
+static const SpriteRule dbaLivesKeep[] = { { 24, 14, 81, 44, 0, 1023, -1, 0 } };
+static const SpriteRule dbaScoreKeep[] = { { 120, 21, 239, 44, 0, 1023, -1, 0 } };
+#define DBA_BAR_ROWS 44 /* the purple bar's rows (2-41) and its shadow (42-43): the checkerboard there */
+#define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
+
+static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
+
+/* the page arrows shown: bit 0 L (the left edge), bit 1 R (the right) */
+static int dba_arrows(Emu* s) {
+	int r = 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(s, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200 || a2 >> 12 != 1) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (y < 56 || y > 112) continue;
+		if (x < 16) r |= 1;
+		else if (x >= 200 && x < 240) r |= 2;
+	}
+	return r;
+}
+
+/* items drawn in the grid (sprites in palettes 6 and up, x 30-215, rows 44-135) */
+static int dba_items(Emu* s) {
+	int n = 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(s, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200 || a2 >> 12 < 6) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (x >= 30 && x <= 215 && y >= 44 && y <= 135) ++n;
+	}
+	return n;
+}
+
+/* the collectibles screen as it's drawn: the checkerboard, the header's
+ * purple and the grid's frame (every release alike) */
+static bool dba_looks(const uint32_t* fb) {
+	return smt_px(fb, 4, 4, 0x6BDEE7) && smt_px(fb, 12, 4, 0x00A5C6) && smt_px(fb, 200, 40, 0x52316B) &&
+	       smt_px(fb, 32, 50, 0x423100) && smt_px(fb, 62, 74, 0x423100);
+}
+
+/* frames until the picture (without the left-out sprites) has held still
+ * for 8 with the screen up; false if it goes, or doesn't settle in limit */
+static bool dba_settle(Emu* s, int limit) {
+	int still = 0;
+	for (int f = 0; f < limit; ++f) {
+		emu_frame(s, 0);
+		if (!dba_menu_up(s)) return false;
+		if (held_still(s, true, &still, 8)) return true;
+	}
+	return false;
+}
+
+static void dba_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* the picture as the game draws it with only the sprites `keep` matches
+ * (the purple bar's lives or score: what shows of them, a sprite the bar
+ * covers left out) */
+static void dba_only(Emu* s, void* st, const SpriteRule* keep, uint32_t* dst) {
+	emu_keep_sprites(s, keep, 1);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	memcpy(dst, emu_fb(s), sizeof(uint32_t) * GBA_W * GBA_H);
+	emu_keep_sprites(s, NULL, 0);
+	emu_state_load(s, st);
+}
+
+/* the pixels of `pic` that differ from `bare` (the same picture without
+ * them) inside a box, laid onto every page with that box's left or right
+ * edge at x (right: x is the right edge) and its bottom at row `foot` */
+static void dba_lay(uint32_t* const* out, int n, int w, const uint32_t* pic, const uint32_t* bare, int x0, int y0, int x1, int y1,
+                    bool right, int x, int foot) {
+	int lo = GBA_W, hi = -1, top = GBA_H, bot = -1;
+	for (int y = y0; y <= y1; ++y)
+		for (int xx = x0; xx <= x1; ++xx)
+			if (pic[y * GBA_W + xx] != bare[y * GBA_W + xx]) {
+				if (xx < lo) lo = xx;
+				if (xx > hi) hi = xx;
+				if (y < top) top = y;
+				if (y > bot) bot = y;
+			}
+	if (hi < 0) return;
+	int dx = (right ? x - hi : x - lo), dy = foot - bot;
+	for (int y = top; y <= bot; ++y)
+		for (int xx = lo; xx <= hi; ++xx)
+			if (pic[y * GBA_W + xx] != bare[y * GBA_W + xx])
+				for (int p = 0; p < n; ++p) out[p][(y + dy) * w + xx + dx] = pic[y * GBA_W + xx];
+}
+
+/* The pages laid out around the HUD (DBA-2, DBA-3): the checkerboard (BG2
+ * alone) over the name box's rows and the purple bar's, the lives in the
+ * bottom left corner and the score in the bottom right, their numbers on
+ * one line; the top rows left for the HUD's pieces (hud.moves): the health
+ * bar at the top left, the ki meter at the top right */
+static void dba_rearrange(Emu* s, uint32_t* const* out, int n, int w) {
+	void* st = malloc(emu_state_size(s));
+	BIG(uint32_t, pic, GBA_W * GBA_H);
+	BIG(uint32_t, band, GBA_W * GBA_H);
+	BIG(uint32_t, bare, GBA_W * GBA_H);
+	if (!st || !pic || !band || !bare) {
+		free(st);
+		return;
+	}
+	/* the first page as taken, kept aside: its purple bar has neither the lives nor the
+	 * score, to tell their pixels by */
+	memcpy(bare, out[0], sizeof(uint32_t) * GBA_W * GBA_H);
+	emu_hide_sprites(s, NULL, 0);
+	emu_state_save(s, st);
+	emu_layers(s, 0x4);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	memcpy(band, emu_fb(s), sizeof(uint32_t) * GBA_W * GBA_H);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	/* the checkerboard (BG2 alone) over the name box's rows, and over the purple bar's
+	 * (rows 0-43, with its shadow): its rows repeat every 14, so each comes from the
+	 * name box's rows at the same place in the repeat */
+	for (int p = 0; p < n; ++p) {
+		for (int y = DBA_BAND_Y; y < GBA_H; ++y) memcpy(&out[p][y * w], &band[y * GBA_W], GBA_W * 4);
+		for (int y = 0; y < DBA_BAR_ROWS; ++y) {
+			int from = y + (DBA_BAND_Y - y + 13) / 14 * 14;
+			memcpy(&out[p][y * w], &band[from * GBA_W], GBA_W * 4);
+		}
+	}
+	/* the lives in the screen's bottom left corner (from x 4), the score in its bottom
+	 * right (to x 235), their feet on row 157, as each shows on the purple bar */
+	dba_only(s, st, dbaLivesKeep, pic);
+	dba_lay(out, n, w, pic, bare, 24, 14, 100, 41, false, 4, 157);
+	dba_only(s, st, dbaScoreKeep, pic);
+	dba_lay(out, n, w, pic, bare, 120, 14, 226, 41, true, 235, 157);
+	free(st);
+}
+
+/* The pages (DBA-2, DBA-4): SELECT's collectibles screen as it opens (the
+ * first 18), then, with the cursor brought up by a press of DOWN, each
+ * later page R turns to that has a collectible on it, 5 seconds each.
+ * Only in play: in a scene, paused, or with the screen already up, nothing
+ * is taken (the last picture stays). */
+static const char* dba_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	uint32_t f = emu_read32(s, DBA_FLAGS);
+	if (f & DBA_MENU) return "screen already looks like the map";
+	if ((f & (DBA_IN_PLAY | DBA_SCENE)) != DBA_IN_PLAY || (emu_read8(s, DBA_HOLD) & DBA_PAUSED)) return "not in play";
+	aw_run(s, K_SELECT, 4);
+	int n = 0;
+	while (n < 30 && !dba_menu_up(s)) emu_frame(s, 0), ++n;
+	if (!dba_menu_up(s)) return "map button did nothing";
+	const char* why = NULL;
+	emu_hide_sprites(s, dbaMenuHide, COUNT(dbaMenuHide));
+	if (!dba_settle(s, 150)) why = "the collectibles screen didn't settle";
+	else if (!dba_looks(emu_fb(s))) why = "not the collectibles screen";
+	if (why) {
+		emu_hide_sprites(s, NULL, 0);
+		return why;
+	}
+	dba_copy(s, out[0], w);
+	*nOut = 1;
+	if (max >= 2) {
+		/* the cursor up (the first press only brings it), then R page by page */
+		aw_run(s, K_DOWN, 4);
+		aw_run(s, 0, 12);
+		for (int page = 2; page <= 3 && *nOut < max; ++page) {
+			int want = page == 2 ? 3 : 1; /* (the arrows on that page) */
+			for (int tries = 0; tries < 3 && dba_arrows(s) != want; ++tries) {
+				aw_run(s, K_R, 4);
+				for (n = 0; n < 30 && dba_menu_up(s) && dba_arrows(s) != want; ++n) emu_frame(s, 0);
+			}
+			if (dba_arrows(s) != want || !dba_settle(s, 90) || !dba_looks(emu_fb(s))) break;
+			if (dba_items(s) > 0) dba_copy(s, out[(*nOut)++], w);
+		}
+	}
+	dba_rearrange(s, out, *nOut, w);
+	emu_hide_sprites(s, NULL, 0);
+	return NULL;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -19407,6 +19645,102 @@ static const MapProfile profiles[] = {
 			 * SELECT changes the music (RGA-3, RGA-5); the bars and the map stay on the second screen (RGA-4) */
 			.moves = { { 0, 16, 239, 83, 0, 0, 0, 0, true }, { 76, 84, 239, 151, 0, 0, 0, 0, true },
 			           { 64, 152, 178, 159, 0, 0, 0, 0, true }, { 0, 84, 3, 151, 0, 0, 0, 0, true } },
+		},
+	},
+	{
+		/* Dragon Ball: Advanced Adventure (USA, Japan, Korea, Europe: the
+		 * same addresses and screens, one entry). In a stage, SELECT's
+		 * collectibles screen on the second screen and the score off the
+		 * HUD: see dba_pages (docs/games/dragon-ball-advanced-adventure.md) */
+		.codes = { "BDVE", "BDVJ", "BDVK", "BDVP" },
+		.title = "Dragon Ball: Advanced Adventure",
+		/* the title's lettering, BG0 alone (the copyright lines and PRESS
+		 * START are sprites); A at frame 200 is English on Europe's language
+		 * screen and nothing in the others, whose titles are up from about
+		 * frame 1300 and stay (DBA-1) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1500 } }, .layers = 0x1 },
+		/* the collectibles screen's pages, those with something on them (DBA-2, DBA-4) */
+		.composePages = dba_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* playing a stage: not in a scene, not paused, the screen not up (DBA-2, DBA-6) */
+		.live = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
+		/* out of a stage (the title and its menus, the world map, the
+		 * story's fights, GAME OVER): the logo, the picture dropped (DBA-7) */
+		.menu = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
+		/* the player's own collectibles screen up: the logo, not the same
+		 * screen twice; the picture back as it closes (DBA-5) */
+		.logoIf = { { DBA_FLAGS, DBA_MENU, DBA_MENU, 4 } },
+		.logoIfLast = true,
+		/* the score, the stage or the lives changed: taken again at once (DBA-2) */
+		.room = { { DBA_SCORE, 0, 0, 4 }, { DBA_STAGE, 0, 0, 1 }, { DBA_LIVES, 0, 0, 1 } },
+		/* the score at the HUD's top right (8x8 figures in palette 4, row 1,
+		 * from x 164 for 9 figures to 228) leaves the game screen while a
+		 * stage is played (DBA-3) */
+		.hideSprites = { { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
+		.hideWhen = { { DBA_FLAGS, DBA_IN_PLAY, DBA_IN_PLAY, 4 } },
+		/* While a stage is played: the HUD's layer (BG0) and the ki meter's 武 sign (palette 1,
+		 * from x 3, rows 136-154 lit) leave the game screen, the health bar (the portrait, the
+		 * cloud, the bar and the name, x 0-111, rows 0-31; the bar inside the cloud from its
+		 * black top line, row 16) and the ki meter (the sign and its bar, x 3-92, rows 136-154;
+		 * the bar's black top line row 144) going into the collectibles screen, live, where the
+		 * purple bar was: the health bar in the top left corner from row 0, the ki meter in the
+		 * top right from row 8, so the two bars' top lines share row 16 (the owner's layout,
+		 * Dec 16, 2026). Everything else BG0 holds goes back onto the game screen where it is
+		 * (START's pause box, x 72-176, rows 60-88; the hit counter's HITS, x 185-221, rows
+		 * 36-52; the GO! arrow, x 157-239, rows 35-69), and a boss's bar (from x 128, rows
+		 * 11-28, under the score's rows 1-8) centred, its box no lower than row 31 (found on
+		 * the device, Dec 16, 2026: HITS and GO! went with the bar's box when it reached row
+		 * 40, and only the pause box's area came back, so their right ends were missing)
+		 * (DBA-2, DBA-5, DBA-7, DBA-12) */
+		.hud = {
+			/* (paused too: START's pause box, on BG0 in the middle, goes back onto the game
+			 * screen, the HUD staying off it: DBA-7) */
+			.on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, DBA_IN_PLAY, 4 } },
+			.bgMask = 0x1,
+			/* (the score too, which goes nowhere: hideSprites doesn't reach the game screen
+			 * while the split is on) */
+			.objs = { { -32, 120, 48, 159, 0, 1023, 0, 1 << 1 }, { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
+			.overMap = true,
+			.mapClear = 0x000000,
+			/* One-on-one fights (DBA-13): the display in mode 1 (the fight's stage; nothing else
+			 * uses it) with no stage played (bits 5 and 6 clear): the fight's HUD, all sprites, on
+			 * the second screen whole, where the game puts it (alt.plain: not into the map
+			 * picture), the logo between its rows: along the top (rows 0-31) the portraits (32x32,
+			 * tiles 896-936), the frames (832-871), bars (800-821), names (944-964) and the timer
+			 * (968), palettes 0, 1, 9, 10, 13, priority 3, the tiles from 800; along the bottom
+			 * (rows 136-159) the ki gauges (tiles 288-304, palettes 7 and 8), their 武 signs (976-
+			 * 984, palettes 14 and 15) and ends (1006, 1007), priority 1. The hit counter (palette
+			 * 14, priority 1, rows 28-48), K.O. and the fighters stay on the game screen. (The fight's
+			 * own block at 0x02029900 stays filled after it: not used.) */
+			.alt = { .on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
+			         .bgMask = 0,
+			         .plain = true,
+			         .objs = { { -64, -64, 255, 31, 800, 1023, 3, 0 },
+			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
+			         /* (its own moves, not the stage's: nothing moved) */
+			         .moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } } },
+			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
+			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
+			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
+			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
+			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
+			.logoBelow = true,
+			.logoTop = 32,
+			.logoAbove = 136,
+			.moves = { { 0, 0, 115, 34, 'L', 0, 'T', 0, .top = true },
+			           { 0, 120, 100, 159, 'R', 239, 'T', 8, .top = true },
+			           /* everything else BG0 holds below the health bar's rows back where it
+			            * is (START's pause box, the hit counter's HITS, the GO! arrow, and
+			            * whatever else the game draws there): the ki meter's box, earlier,
+			            * keeps its own pixels */
+			           { 0, 32, 239, 159, 0, 0, 0, 0, true },
+			           /* (a toGame move with a place: after the first four, which are the
+			            * second screen's pieces) the boss's bar centred, where the health
+			            * bar was (the owner's request, Dec 15, 2026) */
+			           { 116, 9, 239, 31, 'C', 119, 0, 0, true } },
 		},
 	},
 };

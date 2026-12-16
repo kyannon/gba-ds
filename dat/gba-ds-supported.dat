@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 506 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 510 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -573,6 +573,31 @@ game (
 	region "Japan"
 	serial "BDTJ"
 	rom ( name "Downtown - Nekketsu Monogatari EX (Japan).gba" size 4194304 crc 32E9A0BD md5 B0CB6DC69206ED9B20496E49AE2840CC sha1 9F5CB4E49F6B724FB5D907D291C5F179FCF1C360 serial "BDTJ" )
+)
+game (
+	name "Dragon Ball - Advance Adventure (Japan)"
+	region "Japan"
+	serial "BDVJ"
+	rom ( name "Dragon Ball - Advance Adventure (Japan).gba" size 16777216 crc 8A06337A md5 DDA55EE90530B82555F0F37CBAA90B9F sha1 BBD47A73717729183F4516E7F2F4AFA6756ACE44 serial "BDVJ" )
+)
+game (
+	name "Dragon Ball - Advance Adventure (Korea)"
+	region "Korea"
+	serial "BDVK"
+	rom ( name "Dragon Ball - Advance Adventure (Korea).gba" size 16777216 crc 4E2CC84D md5 6DDC7F2D8949448C198FC1183BCBCB0B sha1 642D6D5ED9D1C9DCACD59B2F11C07CF54B9CD0E7 serial "BDVK" )
+)
+game (
+	name "Dragon Ball - Advanced Adventure (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BDVP"
+	rom ( name "Dragon Ball - Advanced Adventure (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 6C135820 md5 CB14DF09EA41694532A9327510BB28C1 sha1 E49AE836B14F84DC8CD817BF912FCDCE82D8A587 serial "BDVP" )
+)
+game (
+	name "Dragon Ball - Advanced Adventure (USA)"
+	region "USA"
+	serial "BDVE"
+	rom ( name "Dragon Ball - Advanced Adventure (USA).gba" size 16777216 crc 7D7306DF md5 442BAB94B7B3BA7E4A8799D18DE52731 sha1 1338584D8CFA57402603197E65D2E2FF0184D24F serial "BDVE" )
 )
 game (
 	name "Dragon Ball Z - Buu's Fury (USA)"

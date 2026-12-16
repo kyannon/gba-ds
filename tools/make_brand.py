@@ -144,6 +144,37 @@ def flag(kind, w=60, h=40):
         # the civil flag: red, yellow twice as tall, red (the arms wouldn't read at this size)
         d.rectangle((0, 0, W, H), fill=(170, 21, 27, 255))
         d.rectangle((0, H / 4, W, H * 3 / 4), fill=(241, 191, 0, 255))
+    elif kind == "kr":
+        # white, the taegeuk (half the height across, red over blue, its line along the diagonal) and the
+        # four trigrams (geon top left, gam top right, ri bottom left, gon bottom right) facing it
+        import math
+        d.rectangle((0, 0, W, H), fill=(255, 255, 255, 255))
+        red, blue, black = (205, 46, 58, 255), (0, 71, 160, 255), (0, 0, 0, 255)
+        cx, cy, r = W / 2, H / 2, H / 4
+        tk = Image.new("RGBA", (int(2 * r) + 2, int(2 * r) + 2), (0, 0, 0, 0))
+        t = ImageDraw.Draw(tk)
+        o = 1
+        t.pieslice((o, o, o + 2 * r, o + 2 * r), 180, 360, fill=red)
+        t.pieslice((o, o, o + 2 * r, o + 2 * r), 0, 180, fill=blue)
+        t.ellipse((o, o + r / 2, o + r, o + 1.5 * r), fill=red)
+        t.ellipse((o + r, o + r / 2, o + 2 * r, o + 1.5 * r), fill=blue)
+        ang = math.degrees(math.atan2(2, 3))
+        tk = tk.rotate(-ang, resample=Image.BICUBIC)
+        img.alpha_composite(tk, (int(cx - tk.width / 2), int(cy - tk.height / 2)))
+        # trigrams: three bars (solid, or broken in two), across the diagonal from the centre
+        bw, bh, gap = r, H / 24, H / 48
+        for (sx, sy), bars in (((-1, -1), (1, 1, 1)), ((1, -1), (0, 1, 0)), ((-1, 1), (1, 0, 1)), ((1, 1), (0, 0, 0))):
+            ux, uy = sx * 3 / math.hypot(3, 2), sy * 2 / math.hypot(3, 2)
+            dist = r * 1.5 + 1.5 * bh + gap
+            for b, solid in enumerate(bars):
+                dd = dist + (b - 1) * (bh + gap) * (1 if sx * sy > 0 else 1)
+                mx, my = cx + ux * dd, cy + uy * dd
+                bar = Image.new("RGBA", (int(bw), max(1, int(bh))), black)
+                if not solid:
+                    ImageDraw.Draw(bar).rectangle((bw / 2 - bw / 12, 0, bw / 2 + bw / 12, bh), fill=(0, 0, 0, 0))
+                ra = math.degrees(math.atan2(uy, ux)) + 90
+                bar = bar.rotate(-ra, resample=Image.BICUBIC, expand=True)
+                img.alpha_composite(bar, (int(mx - bar.width / 2), int(my - bar.height / 2)))
     elif kind == "jp":
         d.rectangle((0, 0, W, H), fill=(255, 255, 255, 255))
         r = H * 3 / 10
@@ -193,6 +224,7 @@ def main():
         "flag_it": flag("it"),
         "flag_nl": flag("nl"),
         "flag_es": flag("es"),
+        "flag_kr": flag("kr"),
         "btn_l": button(futura, "L"),
         "btn_r": button(futura, "R"),
         "pill_l": pill(futura, "L"),

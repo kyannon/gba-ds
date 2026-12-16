@@ -626,6 +626,7 @@ static int region_flag(char c) {
 	if (c == 'I') return BRAND_FLAG_IT;
 	if (c == 'H') return BRAND_FLAG_NL;
 	if (c == 'S') return BRAND_FLAG_ES;
+	if (c == 'K') return BRAND_FLAG_KR;
 	if (c && strchr("PXYZU", c)) return BRAND_FLAG_EU; /* (D, F, I, H and S: above) */
 	return -1;
 }

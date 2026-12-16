@@ -2153,15 +2153,33 @@ void update_hud(void) {
 	if (h->drop) {
 		/* (only left out of the game screen: the second screen keeps
 		 * its map picture or logo) */
-	} else if (h->overMap) {
+	} else if (h->overMap && !(alt && h->alt.plain)) {
 		/* into the map picture: each piece as last seen, kept while the
 		 * HUD is hidden (menus, moves, fights) until it shows again; all
 		 * gone off the battle map (the first `on` probe) */
 		bool changed = false;
+		if (h->alt.plain && hud.hudShown) {
+			/* (hud.alt.plain: its whole picture isn't this layout's; gone at once, not after the HUD's been off a
+			 * while, which a state loaded from the other layer straight into this one never is: Dragon Ball:
+			 * Advanced Adventure's fight to a stage, DBA-13) */
+			hud.hudShown = false, hud.hudHeldOk = false, run.goneFor = 0;
+			changed = true;
+			if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (its other layer's picture)\n", (unsigned long long) sec.frame);
+		}
 		if (!memprobes_match(h->on, 1, sec.emu)) {
 			for (int m = 0; m < 4; ++m) changed |= hud.pieces[m].valid, hud.pieces[m].valid = false;
 		} else if (hud.hudOn && race) {
 			changed = hud_take_pieces(h);
+			/* moves whose pieces stay on the game screen (toGame): what the split's layers hold that
+			 * isn't moved, put back every frame (Dragon Ball: Advanced Adventure's portrait and a
+			 * boss's bar, on the HUD's layer with the health bar it moves: DBA-5) */
+			bool back = false;
+			for (int m = 0; m < HUD_MOVES; ++m) back |= h->moves[m].toGame;
+			if (back) {
+				hud.composed = true;
+				++hud.hudPicSerial; /* (a new HUD picture: where its pieces lie is found again, hud_moves) */
+				hud_game_pieces();
+			}
 		} else {
 			/* the split's off: a piece that goes alone (a conversation)
 			 * isn't up any more */
