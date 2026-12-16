@@ -17,6 +17,17 @@
 - **Korean releases get their flag on the game list** when you have the same game from more than one region (they had none).
 - **With one screen, rewind and fast forward show a small icon in a top corner** instead of a box in the middle of the game: rewind's at the top left, fast forward's at the top right. A new setting, **Rewind/Fast Forward on-screen indicators** (Settings > Speed and sound, and the pause menu's Speed tab), turns them off, on one screen or two. Thanks to b1 on Discord for the report.
 
+### Known issues
+- Konami Krazy Racers: a state loaded during the TIME and POINT tables shows them on the game screen, with the logo below.
+- Digimon Racing: on Underwater, the scenery behind the HUD comes out dark and speckled (the game pales its sky line by line, and the picture doesn't follow that).
+- WarioWare, Inc.: with fast forward on, a frame of the zoom's corners can show on the game screen as a microgame ends.
+- WarioWare, Inc.: Wario's portrait on his desktop stays over the frame for about half a second into the next microgame.
+- WarioWare, Inc.: on the New Nintendo 3DS the microgame frame isn't kept between microgames (the game's own green shows there, with the call-outs at their own size), and the reacting faces, the arrivals' slide and the scene moving under a microgame are left out.
+- New Nintendo 3DS: if the launch forces the console's older memory mode, MOTHER 3 starts without its map, and loading a save state in it may fail. The first time a big folder of games is read, it still takes a few seconds (once). A game started within a few seconds of moving through the list, whose logo isn't made yet, takes longer to start the first time. v1.9's 3DS changes haven't been tried on a console yet.
+- Mario Power Tennis: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet with the two-screen court. A very high lob disappears for a moment at the top of the top screen. After loading a state mid-match the second screen shows the logo for a moment, and the score under the court is empty until the game next shows one.
+- RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
+
 ## v1.9.2 (2026-12-12)
 
 ### New games
