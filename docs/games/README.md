@@ -129,6 +129,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Tom Clancy's Rainbow Six: Rogue Spear](tom-clancys-rainbow-six-rogue-spear.md) | RSP | `AR6E` + 1 |
 | [The Lord of the Rings: The Return of the King (Ou no Kikan in Japan)](lord-of-the-rings-the-return-of-the-king.md) | LOTR | `BLRE` + 1 |
 | [Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea)](dragon-ball-advanced-adventure.md) | DBA | `BDVE` + 3 |
+| [The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan)](lord-of-the-rings-the-two-towers.md) | TT | `ALPE` + 1 |
 
 ## General rules
 

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 510 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 512 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1382,6 +1382,12 @@ game (
 	rom ( name "Legend of Zelda, The - The Minish Cap (USA).gba" size 16777216 crc ABCEBBB1 md5 A104896DA0047ABE8BEE2A6E3F4C7290 sha1 B4BD50E4131B027C334547B4524E2DBBD4227130 serial "BZME" )
 )
 game (
+	name "Lord of the Rings, The - Futatsu no Tou (Japan)"
+	region "Japan"
+	serial "ALPJ"
+	rom ( name "Lord of the Rings, The - Futatsu no Tou (Japan).gba" size 16777216 crc DC8D4667 md5 19C9594B78D51C9B24F5FB79E463756F sha1 93B4AD2379FCF3354B07D8847A99428D45DD3699 serial "ALPJ" )
+)
+game (
 	name "Lord of the Rings, The - Ou no Kikan (Japan)"
 	region "Japan"
 	serial "BLRJ"
@@ -1393,6 +1399,13 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "BLRE"
 	rom ( name "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 7590EBFA md5 53DCB149B4593FBA9955F842889445B4 sha1 EC3D126D37EA6E2AD7030D8A99CF87C6E46C03FD serial "BLRE" )
+)
+game (
+	name "Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ALPE"
+	rom ( name "Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl).gba" size 16777216 crc A1E3BF33 md5 E3BEBB876BF45CA598800E3A90D6B2F0 sha1 82B3B4AFB0ED0D3FCA646AA266E0BFC5BFFD49D9 serial "ALPE" )
 )
 game (
 	name "Madagascar (Europe)"

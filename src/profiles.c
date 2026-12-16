@@ -14859,6 +14859,291 @@ static const char* dba_pages(Emu* s, const void* state, uint32_t* const* out, in
 	return NULL;
 }
 
+/* ---------------------------------------------------------------- The Lord of the Rings: The Two Towers
+ *
+ * docs/games/lord-of-the-rings-the-two-towers.md. In a level, the hero's Statistics page from
+ * START's menu, with the Backpack as the other view (Toggle `views`, HELD); with START's menu open in
+ * the game, the page it isn't showing: the Backpack while it shows the Statistics, else the
+ * Statistics (TT-2, TT-3); the logo off-game (TT-5). The game keeps a row of words in IWRAM (the
+ * Japanese release 0x98 bytes further on), each a screen's object while it's up:
+ *   pause (word) SELECT's Game Paused menu, 0 otherwise
+ *   menu  (word) START's menu, 0 otherwise (the word before it: the page's own object)
+ * (a word after them, `scene`, looked like the game's state but isn't: 0 in Caradhras' second stretch,
+ * the owner's bug report, Dec 16, 2026; it isn't read.) Whether a level is up is told by its map's
+ * layers (tt_level_layers), and a conversation's box by window 0.
+ * START's menu turns through three pages with R (L back): the Backpack (where it opens), the Skills,
+ * the Statistics, and round again (L from the Backpack is the Statistics). Each page draws one layer
+ * on character base 2 (BGxCNT bits 2-3 = 2), a different one per page: BG1 the Backpack's (its
+ * title and the chosen item's name and lines), BG2 the Statistics', BG3 the Skills'. Every page has
+ * a red arrow in each top corner, and the Backpack a slot cursor: sprites in palette 15 at priority
+ * 0 (the items and the equipment are other palettes, priority 1). The Statistics page's teal
+ * background is BG1, scrolled down a pixel every few frames from the game's own copy of its scroll
+ * (two halfwords, both the same), and while there are points to spend, the chosen ability's colours
+ * (BG palette 0's 1-3) turn every 4 frames; the abilities' own yellow is colours 4-6. */
+typedef struct {
+	uint32_t pause, page, menu; /* the words above */
+	uint32_t scroll[2];         /* the Statistics' background scroll, the game's copies */
+} TtAddrs;
+static const TtAddrs ttE = { 0x03003298, 0x030032A0, 0x030032A4, { 0x03003362, 0x0300336A } };
+static const TtAddrs ttJ = { 0x03003330, 0x03003338, 0x0300333C, { 0x030033F2, 0x030033FA } };
+#define TT_V_LIVE 0xF00000B0 /* a level, START's menu open or not: captures (TT-1) */
+#define TT_V_OFF 0xF00000B1  /* no level: the title, its menus, the hero's choice, the films: the logo (TT-5) */
+#define TT_V_PAGE 0xF00000B2 /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats, 4 a shrine's shop */
+enum { TT_NONE, TT_BACKPACK, TT_SKILLS, TT_STATS, TT_SHRINE };
+enum { TT_OFF = -1, TT_HOLD = 0, TT_PLAY = 1, TT_MENU = 2 };
+
+/* the left one of the corner arrows every page of START's menu draws: a sprite at row 3, palette 15,
+ * in the top left corner (a shrine, drawn with the Backpack's layers, has none) */
+static bool tt_corner_arrow(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000000 + i * 8 + 2);
+		uint16_t a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (hidden) */
+		if ((a0 & 0xFF) == 3 && (a2 >> 12) == 15 && ((a1 & 0x1FF) < 16 || (a1 & 0x1FF) >= 0x1F0)) return true;
+	}
+	return false;
+}
+
+/* the page START's menu draws: the one whose layer is on character base 2; a shrine's shop (R beside
+ * one in a level: the Forge, the Shrine, the Ent Water pool) is the same menu object drawn with the
+ * Backpack's layers, without the corner arrows */
+static int tt_page_drawn(Emu* e) {
+	if ((emu_read16(e, 0x0400000A) & 0x000C) == 0x0008) return tt_corner_arrow(e) ? TT_BACKPACK : TT_SHRINE;
+	if ((emu_read16(e, 0x0400000C) & 0x000C) == 0x0008) return TT_STATS;
+	if ((emu_read16(e, 0x0400000E) & 0x000C) == 0x0008) return TT_SKILLS;
+	return TT_NONE;
+}
+
+/* a level's map drawn: the four BG layers on the screen and character blocks every level of the
+ * game has used (BGxCNT bits 2-3 and 8-12: BG0 screen 0x1C char 3, BG1 0x1E char 2, BG2 0x1F char 0,
+ * BG3 0x1D char 3), through play, a conversation, a level's narration and its loading; the title,
+ * its menus, the hero's choice, the language screen, START's and SELECT's menus draw with others */
+static bool tt_level_layers(Emu* e) {
+	static const uint16_t want[4] = { 0x1C0C, 0x1E08, 0x1F00, 0x1D0C };
+	for (int i = 0; i < 4; ++i)
+		if ((emu_read16(e, 0x04000008 + i * 2) & 0x1F0C) != want[i]) return false;
+	return true;
+}
+
+static int tt_state(Emu* e, const TtAddrs* a) {
+	/* START's menu: its pointer set (TT-3) */
+	if (emu_read32(e, a->menu) != 0) return TT_MENU;
+	/* SELECT's Game Paused menu and the screens it opens (Save Game, Options, Objectives,
+	 * Artifacts): its pointer set; the last picture held, no captures (TT-8) */
+	if (emu_read32(e, a->pause) != 0) return TT_HOLD;
+	/* faded to black (BLDCNT's darken on, BLDY 15 or 16): a screen going or coming, a shrine's
+	 * opening or closing among them, whose first frames have its layers before its menu's pointer is
+	 * set: the last picture held, no captures (TT-8) */
+	if ((emu_read16(e, 0x04000050) & 0x00C0) == 0x00C0 && (emu_read16(e, 0x04000054) & 0x1F) >= 15) return TT_HOLD;
+	/* off-game: no level's map (TT-5) */
+	if (!tt_level_layers(e)) return TT_OFF;
+	/* a conversation's or a level's narration's box (window 0 on, DISPCNT bit 13): the last picture
+	 * held, no captures (TT-8) */
+	if (emu_read16(e, 0x04000000) & 0x2000) return TT_HOLD;
+	/* anything else is play (walking, fighting, a stretch loading: a capture that can't open START's
+	 * menu keeps the last picture) */
+	return TT_PLAY;
+}
+
+static uint32_t tt_virt_at(Emu* e, uint32_t addr, const TtAddrs* a) {
+	int st = tt_state(e, a);
+	if (addr == TT_V_LIVE) return st == TT_PLAY || st == TT_MENU;
+	if (addr == TT_V_OFF) return st == TT_OFF;
+	if (addr == TT_V_PAGE) return st == TT_MENU ? tt_page_drawn(e) : TT_NONE;
+	return 0;
+}
+static uint32_t tt_virt_e(Emu* e, uint32_t addr) { return tt_virt_at(e, addr, &ttE); }
+static uint32_t tt_virt_j(Emu* e, uint32_t addr) { return tt_virt_at(e, addr, &ttJ); }
+
+/* left out of the pictures: the pages' corner arrows and the Backpack's slot cursor (TT-4) */
+static const SpriteRule ttHide[1] = {
+	{ -64, -64, 255, 159, 0, 1023, 0, 1u << 15 },
+};
+
+/* a press the menu takes */
+static void tt_press(Emu* s, uint32_t key) {
+	aw_run(s, key, 4);
+	aw_run(s, 0, 4);
+}
+
+/* one frame of START's menu with the Statistics page held still: its background's scroll set back to
+ * the top and the chosen ability's colours (1-3) set to the abilities' yellow (4-6), so no ability
+ * reads as chosen (TT-12); the game sets both again in its next frame. Elsewhere a plain frame. */
+static bool tt_frame(Emu* s, const TtAddrs* a) {
+	if (tt_page_drawn(s) != TT_STATS) {
+		emu_frame(s, 0);
+		return true;
+	}
+	uint16_t want[3];
+	for (int i = 0; i < 2; ++i) emu_write16(s, a->scroll[i], 0);
+	for (int i = 0; i < 3; ++i) emu_write16(s, 0x05000002 + i * 2, want[i] = emu_read16(s, 0x05000008 + i * 2));
+	emu_frame(s, 0);
+	/* false: the game turned the colours again in the frame drawn (every 4 frames, one in a few of
+	 * them before the picture was drawn) */
+	bool kept = true;
+	for (int i = 0; i < 3; ++i) kept = kept && emu_read16(s, 0x05000002 + i * 2) == want[i];
+	return kept;
+}
+
+/* runs frames until START's menu shows `page` with its fade done (BLDY's level 0) for 8 frames running:
+ * the menu fades in over 32 frames as it opens and as it turns, and draws its page whole before its
+ * fade starts. A state the game keeps, not the picture held still: the Statistics never hold still
+ * on their own (TT-10), and the Backpack's cursor and arrows blink. */
+static bool tt_settle(Emu* s, const TtAddrs* a, int page, int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		bool up = tt_state(s, a) == TT_MENU && tt_page_drawn(s) == page && (emu_read16(s, 0x04000054) & 0x1F) == 0;
+		still = up ? still + 1 : 0;
+		if (still >= 8) return true;
+	}
+	return false;
+}
+
+/* the Statistics' picture: frames drawn as tt_frame says until one the game didn't turn the colours
+ * in (TT-10) */
+static bool tt_stats_frame(Emu* s, const TtAddrs* a) {
+	for (int tries = 0; tries < 12 && !emu_cancelled(s); ++tries) {
+		/* (two frames: the first with the scroll set back draws the background where it was; the
+		 * game takes the copies' 0 from its next frame) */
+		tt_frame(s, a);
+		if (tt_frame(s, a)) return true;
+	}
+	return false;
+}
+
+/* runs frames until START's menu shows `page` */
+static bool tt_wait_page(Emu* s, const TtAddrs* a, int page, int max) {
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		if (tt_state(s, a) == TT_MENU && tt_page_drawn(s) == page) return true;
+		emu_frame(s, 0);
+	}
+	return false;
+}
+
+/* turns START's menu to `page` and waits for it to settle: R forward round the three pages
+ * (backpack, skills, stats, backpack...), L back, whichever is one step; pressed again while the
+ * menu hasn't taken it (it ignores presses for a while after each turn) */
+static bool tt_turn_to(Emu* s, const TtAddrs* a, int page) {
+	for (int turns = 0; turns < 3 && tt_page_drawn(s) != page; ++turns) {
+		int from = tt_page_drawn(s);
+		if (from == TT_NONE || from == TT_SHRINE) return false;
+		uint32_t key = (page - from + 3) % 3 == 1 ? K_R : K_L;
+		bool moved = false;
+		for (int tries = 0; tries < 8 && !moved && !emu_cancelled(s); ++tries) {
+			tt_press(s, key);
+			for (int f = 0; f < 30 && !moved; ++f) {
+				emu_frame(s, 0);
+				/* (mid-turn the arrows go with the old page: its layers alone read as a shrine) */
+				moved = tt_page_drawn(s) != from && tt_page_drawn(s) != TT_NONE && tt_page_drawn(s) != TT_SHRINE;
+			}
+		}
+		if (!moved) return false;
+		if (!tt_wait_page(s, a, tt_page_drawn(s), 60)) return false;
+	}
+	return tt_settle(s, a, page, 240) && (page != TT_STATS || tt_stats_frame(s, a));
+}
+
+static void tt_put_rows(Emu* s, uint32_t* out, int w, int h, int y0) {
+	int cw = w < GBA_W ? w : GBA_W;
+	for (int y = y0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
+}
+
+/* the Backpack: its header (the title) as drawn, and below it the page drawn again without BG1, which
+ * holds only the title and the chosen item's name and lines, so its black panel shows there
+ * empty (TT-9) */
+#define TT_HEADER_ROWS 18
+static void tt_put_backpack(Emu* s, uint32_t* out, int w, int h) {
+	tt_put_rows(s, out, w, h, 0);
+	emu_layers(s, 0x1F & ~0x02);
+	emu_frame(s, 0);
+	tt_put_rows(s, out, w, h, TT_HEADER_ROWS);
+	emu_layers(s, 0x1F);
+	emu_frame(s, 0);
+}
+
+/* START in a level until the game's menu is up (pressed again while it isn't: the game takes no
+ * START for a moment after its menu closes), then the Backpack settled */
+static bool tt_open_menu(Emu* s, const TtAddrs* a) {
+	bool open = false;
+	for (int tries = 0; tries < 6 && !open && !emu_cancelled(s); ++tries) {
+		if (tt_state(s, a) == TT_PLAY) tt_press(s, K_START);
+		for (int f = 0; f < 40 && !open; ++f) {
+			emu_frame(s, 0);
+			open = tt_state(s, a) == TT_MENU;
+		}
+	}
+	return open && tt_settle(s, a, TT_BACKPACK, 240);
+}
+
+/* out of a shrine's shop (B), back to the level (TT-11) */
+static bool tt_leave_shrine(Emu* s, const TtAddrs* a) {
+	for (int tries = 0; tries < 6 && !emu_cancelled(s); ++tries) {
+		if (tt_state(s, a) == TT_PLAY) return true;
+		if (tt_state(s, a) == TT_MENU) tt_press(s, K_B);
+		for (int f = 0; f < 60 && tt_state(s, a) != TT_PLAY; ++f) emu_frame(s, 0);
+	}
+	return tt_state(s, a) == TT_PLAY;
+}
+
+static const char* tt_pages_at(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h,
+                               const TtAddrs* a) {
+	int most = *n;
+	*n = 0, *step = 1;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int st = tt_state(s, a);
+	if (st != TT_PLAY && st != TT_MENU) return "map button did nothing";
+	emu_hide_sprites(s, ttHide, 1);
+	/* (a shrine told only once it has gone 20 frames without the corner arrows: START's menu may draw
+	 * them a moment after its layers as it opens) */
+	bool shrine = st == TT_MENU && tt_page_drawn(s) == TT_SHRINE;
+	for (int f = 0; f < 20 && shrine; ++f) {
+		emu_frame(s, 0);
+		shrine = tt_state(s, a) == TT_MENU && tt_page_drawn(s) == TT_SHRINE;
+	}
+	if (shrine) {
+		/* a shrine's shop: it shows the items itself, so the Statistics alone: out of the shop, then
+		 * START's menu and its Statistics as in play (TT-11) */
+		if (!tt_leave_shrine(s, a)) return "map button did nothing (the shrine didn't close)";
+		if (!tt_open_menu(s, a)) return "map button did nothing (START's menu didn't open)";
+		if (!tt_turn_to(s, a, TT_STATS)) return "map button did nothing (the stats page didn't open)";
+		if (emu_cancelled(s)) return "called off";
+		tt_put_rows(s, out[0], w, h, 0);
+		*n = 1;
+		return NULL;
+	}
+	if (st == TT_MENU) {
+		/* START's menu open in the game: the page it isn't showing, alone (TT-3) */
+		if (!tt_wait_page(s, a, tt_page_drawn(s), 60) || tt_page_drawn(s) == TT_NONE)
+			return "map button did nothing (the menu didn't settle)";
+		int want = tt_page_drawn(s) == TT_STATS ? TT_BACKPACK : TT_STATS;
+		if (!tt_turn_to(s, a, want)) return "map button did nothing (the menu didn't turn)";
+		if (emu_cancelled(s)) return "called off";
+		if (want == TT_BACKPACK) tt_put_backpack(s, out[0], w, h);
+		else tt_put_rows(s, out[0], w, h, 0);
+		*n = 1;
+		return NULL;
+	}
+	/* in a level: START opens the menu on the Backpack; L from there is the Statistics (TT-1, TT-2) */
+	if (!tt_open_menu(s, a)) return "map button did nothing (START's menu didn't open)";
+	if (most < 2) return "no room";
+	tt_put_backpack(s, out[1], w, h);
+	if (!tt_turn_to(s, a, TT_STATS)) return "map button did nothing (the stats page didn't open)";
+	if (emu_cancelled(s)) return "called off";
+	tt_put_rows(s, out[0], w, h, 0);
+	*n = 2;
+	return NULL;
+}
+static const char* tt_pages_e(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return tt_pages_at(s, state, out, n, step, w, h, &ttE);
+}
+static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -19742,6 +20027,46 @@ static const MapProfile profiles[] = {
 			            * bar was (the owner's request, Dec 15, 2026) */
 			           { 116, 9, 239, 31, 'C', 119, 0, 0, true } },
 		},
+	},
+	{
+		/* The Lord of the Rings: The Two Towers (USA and Europe in one ROM): in a level the Statistics page
+		 * from START's menu, the Backpack the other view; with the menu open, the page it isn't showing;
+		 * the logo off-game. See tt_pages_at (docs/games/lord-of-the-rings-the-two-towers.md) */
+		.codes = { "ALPE" },
+		.title = "The Lord of the Rings: The Two Towers",
+		.composePages = tt_pages_e,
+		.views = true, /* GEN-14, HELD (TT-6) */
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.virt = tt_virt_e,
+		/* in a level, the menu open or not: taken at every refresh (TT-1, TT-3) */
+		.live = { { TT_V_LIVE, 0xFF, 1, 4 } },
+		/* the title and its menus, the hero's choice, the films (no level's map): the logo, the
+		 * pictures dropped (TT-5) */
+		.menu = { { TT_V_OFF, 0xFF, 1, 4 } },
+		/* START's menu opened, turned or closed: taken again at once (TT-3) */
+		.room = { { TT_V_PAGE, 0xFF, 0, 4 } },
+		/* the title's lettering: the fire (sprites) through the holes in BG2, its dark red cleared
+		 * from the edges; English on the language screen (A), past the notice and the studio logos
+		 * (START) (TT-7) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1000 }, { K_START, 4 }, { 0, 150 } },
+		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 224, 106, 235, 112 } } /* (the ™) */ },
+	},
+	{
+		/* the same for Japan (Futatsu no Tou): no language screen, its own lettering, the same words
+		 * 0x98 bytes further on in IWRAM */
+		.codes = { "ALPJ" },
+		.title = "The Lord of the Rings: The Two Towers",
+		.composePages = tt_pages_j,
+		.views = true,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = tt_virt_j,
+		.live = { { TT_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { TT_V_OFF, 0xFF, 1, 4 } },
+		.room = { { TT_V_PAGE, 0xFF, 0, 4 } },
+		.logo = { .steps = { { 0, 1100 } },
+		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
 	},
 };
 

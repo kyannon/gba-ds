@@ -274,6 +274,11 @@ ROUNDS = {
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
 	],
+	"lord-of-the-rings-the-two-towers": [
+		("2026-12-16", "side build lord-of-the-rings-the-two-towers 1 (a79000fa)", 1),  # bug report: the logo for good in Caradhras' second stretch (TT-5)
+		("2026-12-16", "side build lord-of-the-rings-the-two-towers 2 (6e857146)", 1),  # "all current rules work"; bug report: shrines showed the logo (TT-11 asked for)
+		("2026-12-16", "side build lord-of-the-rings-the-two-towers 3 (4ecc528d)", 0),  # "all tests work on device"
+	],
 	"duel-masters-kaijudo-showdown": [
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
