@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 512 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 514 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2597,6 +2597,19 @@ game (
 	region "Japan"
 	serial "A9KJ"
 	rom ( name "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan).gba" size 8388608 crc 1194D33B md5 3608B6CA5D044759903C08C8206F8EE4 sha1 2AED7C064911CD726CBFCCF0131DA69CAA27F48F serial "A9KJ" )
+)
+game (
+	name "Smuggler's Run (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ASGP"
+	rom ( name "Smuggler's Run (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 3AE0AFC8 md5 3FDA0C02E17C83B4B71487B13780816C sha1 E87067719DA93F0D7C8136CDF5717612A6C15034 serial "ASGP" )
+)
+game (
+	name "Smuggler's Run (USA)"
+	region "USA"
+	serial "ASGE"
+	rom ( name "Smuggler's Run (USA).gba" size 8388608 crc 1A6AEA5E md5 E639EF65C3638C0B5927A4D3FC947E3D sha1 A14EFB987BFCF3F547DB2650CD2CC6DCA3ADCF73 serial "ASGE" )
 )
 game (
 	name "Sonic Advance (Europe) (En,Ja,Fr,De,Es)"

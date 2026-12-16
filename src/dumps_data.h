@@ -203,6 +203,8 @@ static const KnownDump knownDumps[] = {
 	{ "ARJJ", 0xf533dc13, true, false, "Custom Robo GX (Japan)" },
 	{ "ASEE", 0x6e135b4d, true, false, "Spider-Man - Mysterio's Menace (USA, Europe)" },
 	{ "ASEJ", 0xf8125c4b, true, false, "Spider-Man - Mysterio no Kyoui (Japan)" },
+	{ "ASGE", 0x1a6aea5e, true, false, "Smuggler's Run (USA)" },
+	{ "ASGP", 0x3ae0afc8, true, false, "Smuggler's Run (Europe) (En,Fr,De,Es,It)" },
 	{ "ASOE", 0x63f70fd8, true, false, "Sonic Advance (USA) (En,Ja)" },
 	{ "ASOJ", 0x431e55ac, false, false, "Sonic Advance (Japan) (En,Ja) (Rev 1) (Virtual Console)" },
 	{ "ASOJ", 0x5f512223, false, false, "Sonic Advance (Japan) (En,Ja)" },

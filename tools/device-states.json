@@ -2512,6 +2512,22 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "smugglers-run": {
+   "Smuggler's Run (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, the orange SMUGGLER'S RUN lettering (SMR-1, SMR-7)."],
+    "2": ["us-garage.ss", "The garage: the logo. A, the briefing: still the logo. A: READY!, SET!, GO! on the game screen; the HUD on the second, at its own size and place, over the dimmed scenery (SMR-2, SMR-3, SMR-4)."],
+    "3": ["us-drive.ss", "Forest Stage, driving: the time, arrow, money, rev dial, speed, contraband and damage on the second screen; nothing of the HUD on the game screen (SMR-2, SMR-4)."],
+    "4": ["us-drive.ss", "Driving, then START: the pager on the game screen, the HUD with its figures on the second; START: a blank moment, the HUD still there, then driving (SMR-5)."],
+    "5": ["us-timeout.ss", "The time running out: TIME RUNNING OUT on the game screen, then GAME OVER and the logo (SMR-3, SMR-6)."],
+    "6": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; START brings the HUD up (SMR-5, GEN-7)."]
+   },
+   "Smuggler's Run (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title: the same logo (SMR-1)."],
+    "2": ["eu-garage.ss", "Europe, the level list: the logo; A, A, A (garage, briefing): the mission with the HUD on the second screen (SMR-2, SMR-4)."],
+    "3": ["eu-drive.ss", "Europe, driving: the HUD on the second screen (SMR-4)."],
+    "4": ["eu-drive.ss", "Europe, driving, then START: the pager on the game screen, the HUD kept on the second (SMR-5)."]
+   }
   }
  }
 }
