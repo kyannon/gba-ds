@@ -9,6 +9,9 @@
 ### New Nintendo 3DS
 - **A battery save no longer waits while a game's logo is being made.** On a game's first start, a save the game made while its logo was being made beside it could take a few seconds to reach the SD card (2.4 s in Pokémon Pinball on a New 2DS XL); it now starts straight away. On real hardware this has only been tried by its contributor so far, on a New 2DS XL. Thanks to cmyksoda (pull request #162).
 
+### Changes
+- **With one screen, rewind and fast forward show a small icon in a top corner** instead of a box in the middle of the game: rewind's at the top left, fast forward's at the top right. A new setting, **Rewind/Fast Forward on-screen indicators** (Settings > Speed and sound, and the pause menu's Speed tab), turns them off, on one screen or two. Thanks to b1 on Discord for the report.
+
 ## v1.9.2 (2026-12-12)
 
 ### New games

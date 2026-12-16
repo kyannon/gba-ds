@@ -96,6 +96,7 @@ void config_defaults(Config* c) {
 #endif
 	c->fastForward = true;
 	c->ffMute = true;
+	c->ffRewindSigns = true;
 	c->pinCores = false; /* tried on the RG DS Plus: no better (docs/ANDROID.md) */
 	c->autoSave = true;
 	c->autoLoad = true;
@@ -330,6 +331,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("render_workers", renderWorkers)
 	BOOL("fast_forward", fastForward)
 	BOOL("ff_mute", ffMute)
+	BOOL("ff_rewind_signs", ffRewindSigns)
 	STR("save_dir", saveDir)
 	STR("save_ext", saveExt)
 	STR("save_from", saveFrom)
@@ -443,7 +445,7 @@ static const char* const perGameKeys[] = {
 	"swap", "scale", "map_scale", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "smooth", "border_color", "overlays", "overlay_screens", "bezel_logo", "bezel_inner",
 	"bezel_outer", "shader", "lcd_strength", "color_correction", "lcd_ghosting", "frame_buffer", "match_display", "map",
 	"map_interval", "logo_background", "custom_logos", "pinball_live", "toggle", "auto_rotate", "toggle_button", "rewind", "rewind_seconds",
-	"fast_forward", "ff_speed", "ff_mute", "cpu_boost", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
+	"fast_forward", "ff_speed", "ff_mute", "ff_rewind_signs", "cpu_boost", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
 	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
 };
@@ -730,6 +732,7 @@ static const Setting settingsTable[] = {
 	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold R2 to play faster." },
 #endif
 	{ "ff_mute", "Mute while fast forwarding", SF_BOOL, OFFB(ffMute), ARR(chOnOff), 0, 0, 0, NULL, "No sound while the game is fast-forwarded." },
+	{ "ff_rewind_signs", "Rewind/Fast Forward on-screen indicators", SF_BOOL, OFFB(ffRewindSigns), ARR(chOnOff), 0, 0, 0, NULL, "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },
 	{ "cpu_boost", "Faster CPU", SF_BOOL, OFFB(cpuBoost), ARR(chOnOff), 0, 0, 0, NULL, "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to." },
