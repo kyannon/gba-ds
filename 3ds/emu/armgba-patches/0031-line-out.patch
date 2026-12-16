@@ -1,0 +1,65 @@
+diff --git a/src/video/render.c b/src/video/render.c
+index 7588a36..f8b01d8 100644
+--- a/src/video/render.c
++++ b/src/video/render.c
+@@ -2294,9 +2294,20 @@ static void fill16(uint16_t* restrict p, uint16_t value, int n) {
+ }
+ #endif
+ 
++// (two words a store once the address is 8-byte aligned)
+ static void fill32(uint32_t* restrict p, uint32_t value, int n) {
+-	for (int i = 0; i < n; ++i) {
+-		p[i] = value;
++	if (n > 0 && ((uintptr_t) p & 4)) {
++		*p++ = value;
++		--n;
++	}
++	typedef uint64_t __attribute__((may_alias, aligned(8))) Pair;
++	Pair const pair = (uint64_t) value << 32 | value;
++	Pair* q = (Pair*) p;
++	for (int i = 0; i < n >> 1; ++i) {
++		q[i] = pair;
++	}
++	if (n & 1) {
++		p[n - 1] = value;
+ 	}
+ }
+ 
+@@ -3022,6 +3033,10 @@ static void oneScanlineInner(struct GBA* gba, int y) {
+ 	}
+ 
+ 	uint16_t* out = renderer->frame[y];
++	// (the row's cache lines, written last a frame ago, asked for now: filled while the layers are drawn)
++	for (int i = 0; i < (int) sizeof(renderer->frame[y]); i += 32) {
++		__builtin_prefetch((const uint8_t*) out + i);
++	}
+ 	if (DISPCNT_FORCED_BLANK(renderer->lineDispcnt)) {
+ 		for (int x = 0; x < SCREEN_WIDTH; ++x) {
+ 			out[x] = renderer->rgb565 ? toRgb565(COLOR_WHITE) : COLOR_WHITE;
+@@ -3083,9 +3098,26 @@ static void oneScanlineInner(struct GBA* gba, int y) {
+ 			out[x] = toRgb565(rowColorAt(renderer, x));
+ 		}
+ 	} else {
++#if !defined(__ARM_NEON)
++		// (two pixels a word, four words a store: the colors are the row's low halves; a frame row is word-aligned)
++		typedef uint32_t __attribute__((may_alias)) Word;
++		const uint32_t* row = renderer->row;
++		Word* o = (Word*) out;
++		for (int x = 0; x < SCREEN_WIDTH; x += 8, o += 4) {
++			uint32_t const a = (row[x] & 0xFFFF) | row[x + 1] << 16;
++			uint32_t const b = (row[x + 2] & 0xFFFF) | row[x + 3] << 16;
++			uint32_t const c = (row[x + 4] & 0xFFFF) | row[x + 5] << 16;
++			uint32_t const d = (row[x + 6] & 0xFFFF) | row[x + 7] << 16;
++			o[0] = a;
++			o[1] = b;
++			o[2] = c;
++			o[3] = d;
++		}
++#else
+ 		for (int x = 0; x < SCREEN_WIDTH; ++x) {
+ 			out[x] = rowColorAt(renderer, x);
+ 		}
++#endif
+ 	}
+ 	if (hdOn) {
+ 		hdLine(gba, y, spriteLayers, mode, out);

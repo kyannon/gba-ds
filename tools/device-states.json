@@ -1682,7 +1682,7 @@
   "007-everything-or-nothing": {
    "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
     "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],
-    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the logo (no objectives yet). Press A through the call: the HUD comes back with the objectives below it within a second (EON-7, EON-2, EON-4, EON-6)"],
+    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the HUD of those first frames held on black, nothing on the game screen's top (no objectives yet). Press A through the call: the objectives come below the HUD within a second (EON-7, EON-2, EON-4, EON-6)"],
     "3": ["us-play.ss", "On foot: the HUD at the top of the other screen, Primary 100 pts and 'Escape facility before detonator explodes.' with its box below it; the game screen shows no HUD. Walk about, shoot: Bond, enemies and explosions stay on the game screen even at its top (EON-2, EON-6)"],
     "4": ["us-moscow.ss", "Moscow, the tank chase (driving; a save edited to unlock it): the driving HUD's bars at the top of the other screen, off the game screen, over Defeat Diavolo and Find Hidden Data Disc [0 of 2]; START: both kept; Continue: driving again (EON-3, EON-5)"],
     "5": ["us-objectives.ss", "The game's own Objectives page open (loaded there): the logo. B, then Continue: the HUD and the objectives. Pause again and open Objectives: the other screen keeps the HUD and the list, the same list on both screens (EON-5, EON-6)"],
@@ -2407,6 +2407,50 @@
     "3": ["eu-paused.ss", "Europe: a state saved on the pause menu: the HUD below at once, as it was (NTR-10)."],
     "4": ["eu-last-stretch.ss", "Europe's finish in 4th: RACE RESULTS below, PRESS START! on top, then FAILED TO QUALIFY; the retry's fly-over and countdown (NTR-6, NTR-7)."],
     "5": ["fr-last-stretch.ss", "In French: RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen (NTR-6, NTR-7)."]
+   }
+  },
+  "dragon-ball-advanced-adventure": {
+   "Dragon Ball - Advanced Adventure (USA)": {
+    "1": ["us-house.ss", "Goku's House, playing: the collectibles screen with no purple bar or name box; the health bar (with Goku's face) in the top left corner, the ki meter in the top right, the health bar's and ki bar's top lines on one row; the lives bottom left, SCORE 00400 bottom right; no RETURN, cursor or arrows; its three pages turning every 5 s; no HUD on the game screen (DBA-2 to DBA-5, DBA-12)."],
+    "2": ["us-house-page1.ss", "Five collectibles found, all on the first page: that page alone, never turning; with the toggle on, its button dim (DBA-4, DBA-10)."],
+    "3": ["us-house-select.ss", "Saved with SELECT's collectibles screen open: the logo at half strength; press B: the collectibles screen on the second screen once it's taken. Then press SELECT yourself: the logo again while it's open (DBA-6)."],
+    "4": ["us-house-paused.ss", "Saved paused (Back to game / Back to map): the logo; press START: the collectibles screen. Pause again: it stays, the pause box on the game screen with no HUD there. Back to map: the logo (DBA-7, DBA-9)."],
+    "5": ["us-chow-scene.ss", "Chow Castle's opening talk: the logo; skip it (START): the boss fight, the collectibles screen with the health bar dropping as the boss hits; on the game screen the boss's bar at the top centre, no score (DBA-8, DBA-5, DBA-12)."],
+    "6": ["us-nimbus.ss", "Above City on the Nimbus: the collectibles screen with the health bar and ki meter; the boss's bar at the top centre of the game screen (DBA-2, DBA-5)."],
+    "7": ["us-fight.ss", "The story's one-on-one fight with Piccolo (K.O.): the fight's HUD on the second screen, the portraits, names, health bars and timer along the top, the two ki gauges along the bottom, the logo centred between them; on the game screen no HUD, the hit counter and K.O. kept. Press A on: as the game fades to white the second screen keeps the HUD as it was and the game screen shows none; YOU LOSE, then the scene with Yajirobe: the logo (DBA-13, DBA-9)."],
+    "8": ["us-oneone.ss", "One-on-One mode, Goku against Krillin: the fight's HUD on the second screen as in slot 7, the logo between; the hit counter on the game screen. Pause (START): the game's pause box on the game screen, the second screen as it was. Quit to the menus: the logo (DBA-13, DBA-9)."],
+    "9": ["us-report-go.ss", "Your second bug report: the stretch cleared, GO! with its ! and arrow whole at the right as it blinks, no pieces at the top centre (DBA-5)."]
+   },
+   "Dragon Ball - Advance Adventure (Japan)": {
+    "1": ["jp-chow.ss", "King Castle: the collectibles screen in Japanese, pages turning; the score off the HUD (DBA-11)."],
+    "2": ["jp-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+   },
+   "Dragon Ball - Advance Adventure (Korea)": {
+    "1": ["kr-house.ss", "A new game's first stage: the collectibles screen with nothing found, the first page alone, not turning (DBA-4, DBA-11)."],
+    "2": ["kr-house-select.ss", "Saved with the collectibles screen open: the logo; B: the empty first page (DBA-6)."]
+   },
+   "Dragon Ball - Advanced Adventure (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-chow.ss", "Chow Castle (English): the collectibles screen, pages turning; the score off the HUD (DBA-11)."],
+    "2": ["eu-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+   }
+  },
+  "lord-of-the-rings-the-return-of-the-king": {
+   "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-isengard.ss", "A new game, Aragorn in Isengard: his stats page (Aragorn - Level 1) on the second screen, no L / R buttons or arrows in its header (LOTR-1, LOTR-4). Walk right until Aragorn speaks of the crebain: the stats stay through the conversation, no logo (LOTR-8)."],
+    "2": ["us-menu-backpack.ss", "START's menu open on the Backpack: the stats on the second screen (LOTR-3). Press R (skills): the stats stay; R again (stats): the backpack comes up, no orange slot cursor (LOTR-3, LOTR-4)."],
+    "3": ["us-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4). Press B: the backpack stays as the menu closes (no logo), then the stats come back (LOTR-8, LOTR-1)."],
+    "4": ["us-orthanc-gandalf-points.ss", "Your bug report's moment: Aragorn with Gandalf at Orthanc, 5 points to spend: his stats, Strength yellow like the rest (LOTR-12). Press R on the Sloppy Buckler: it goes on his arm, Shield Block changes on the stats within two seconds; with the toggle on, the backpack shows it (LOTR-10)."],
+    "5": ["us-rohan.ss", "Your save: Eowyn, level 101, at Rohan's campsite in a fight: her stats (LOTR-1). With the contextual toggle on: HOME + A shows her full backpack at once, without the item text under the slots, again back to the stats (LOTR-2, LOTR-6, LOTR-9)."],
+    "6": ["us-rohan-menu-stats.ss", "Eowyn's stats open in the game: her backpack on the second screen, no slot cursor, and no item name or lines under the slots, the grey panel there (LOTR-3, LOTR-4, LOTR-9)."],
+    "7": ["us-story.ss", "A story picture before the first level: the logo at half strength (LOTR-5). Press A through them: the stats once the level starts."],
+    "8": ["us-title.ss", "The title: the logo (LOTR-5, LOTR-7), no ™."],
+    "9": ["us-rohan-at-forge.ss", "Eowyn beside the Rune Forge (\"Rune Forge\" in the HUD): her stats. Press R: the forge opens on the game screen, the stats stay on the second, taken again as her spirit points fill (LOTR-11, LOTR-10)."]
+   },
+   "Lord of the Rings, The - Ou no Kikan (Japan)": {
+    "1": ["jp-isengard.ss", "A new game, Aragorn in Isengard: his stats page in Japanese on the second screen, no L / R buttons (LOTR-1, LOTR-4). With the toggle on, HOME + A: the backpack (LOTR-2)."],
+    "2": ["jp-menu-backpack.ss", "START's menu open on the backpack: the stats on the second screen (LOTR-3)."],
+    "3": ["jp-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4)."],
+    "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (LOTR-5, LOTR-7)."]
    }
   },
   "racing-gears-advance": {

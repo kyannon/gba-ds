@@ -23,6 +23,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 3 English v1.0.5 |
 | Digimon Racing | `BDGE` `BDGP` `BDJJ` | the whole blue frame on the game screen, LAP and the course map (twice as big) on the second; the results | |
 | DK: King of Swing (Bura Bura Donkey in Japan) | `BBKE` `BBKP` `BBKJ` | in a level: the level above the game's screen | |
+| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD and the logo | |
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
@@ -61,6 +62,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
+| The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
 | Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
@@ -330,6 +332,17 @@ All three releases: the USA, Europe (in each of its five languages) and Japan's 
 - The in-game settings' Pinball two-screen view (Off) turns the tall view off for this game too: the game on the top screen, the logo on the other. Playing on one screen, the game plays as it is.
 - While you hold rewind, the top screen holds still; after a second and a half the game goes back to the top screen and the logo to the other until you let go.
 - Not tried yet: the end of a level and its score screen, a death by damage, Time Attack and Jungle Jam played from their menus, and multiplayer.
+
+## Dragon Ball: Advanced Adventure
+
+Dragon Ball: Advance Adventure in Japan and Korea. The USA, European, Japanese and Korean releases.
+
+- **While you play a stage,** the second screen shows the game's collectibles screen (the one SELECT opens) with the collectibles you've found, and around it your health bar and ki meter (moving as they do in play), your lives and the score, so the game screen is left with the action alone. In a boss fight the boss's health bar moves to the top centre of the game screen.
+- The collectibles screen's pages turn every few seconds when the later ones have something on them. With the contextual toggle on, a press turns them.
+- Open the collectibles screen yourself and the second screen shows the logo, so it isn't on both.
+- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen: the fighters' portraits, names, health bars and the timer at the top, the ki gauges at the bottom, the logo between them. The hit counter and K.O. stay on the game screen.
+- The title, the menus, the world map, the story's scenes and GAME OVER show the game's logo.
+- Not tried yet: the end of a stage, continuing after GAME OVER, Krillin's story and the credits.
 
 ## Dragon Ball Z: Buu's Fury
 
@@ -704,6 +717,17 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The second screen is the game's own Map tab: the map of Hyrule with your region marked and named, in the open and under a roof; in a dungeon, the dungeon's map. It's taken from a hidden copy of the game each time you change region, room or floor and about every few seconds, so the game you play isn't touched.
 - The page arrows and the "Choose" prompt (which warps to a Wind Crest) aren't on it. The red marks round your region blink as in the game; Link's head stays on.
 - Until you have the map, it shows the game's Quest Status tab instead, without its cursor, the SLEEP and SAVE buttons or the name bar. On the title and file screens, after a game over and in the credits, it shows the logo. Where the game's menu won't open (conversations, cutscenes, boss entrances), the last picture stays.
+
+## The Lord of the Rings: The Return of the King
+
+The USA and Europe release (one cartridge, in English, French, German, Spanish and Italian) and the Japanese one (Ou no Kikan).
+
+- **In a level:** your hero's stats page from the START menu (level, experience, hit and spirit points, armour, the abilities and points to spend), taken again about once a second, so pickups, level-ups and equipment changes show by themselves. When you have points to spend, the ability the game would have you raise isn't picked out.
+- **With the START menu open:** the page you're not looking at. The backpack (your equipment and the items you carry, without the chosen item's description) while you read the stats; the stats while you're in the backpack or the skills. In the Rune Forge, the stats.
+- **The contextual toggle:** in a level, a press turns the second screen between the stats and the backpack, at once.
+- In conversations during a level and on the SELECT menu, the last picture stays. The title, the menus and the story's pictures before a level show the game's logo.
+
+Known limitations: dying, the end of a level, the story's pictures between levels, the credits and multiplayer haven't been tried yet.
 
 ## Madagascar
 

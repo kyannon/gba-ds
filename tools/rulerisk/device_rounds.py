@@ -27,11 +27,13 @@ ROUNDS = {
 		("2026-12-07", "side build 6, every release", 0),  # "all rules and checks pass on all regions"
 		("2026-12-07", "side builds 7 and 8, every release", 0),  # "now working as intended for all test across all regions"
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	# From the games' progress docs (recorded Dec 7, 2026, branch rule-risk-records)
 	"mmbn6": [
 		("2026-12-07", "side build 1, every release", 0),  # every state passes in all six releases
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
@@ -67,6 +69,7 @@ ROUNDS = {
 	"nightmare-before-xmas": [
 		("2026-12-03", "build 1", 0),  # the owner: every device test worked as described
 		("2026-12-03", "build 2", 0),  # every test worked; the tunnel's logo agreed (the work between was more cases, not fixes)
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	"grand-theft-auto": [
 		("2026-12-03", "side build", 0),  # "all working well on device"
@@ -78,6 +81,7 @@ ROUNDS = {
 		("2026-12-03", "build 2", 1),  # the rope on both screens
 		("2026-12-03", "build 3", 1),  # the rope again, fixed after this check (91f3b37b)
 		("2026-12-03", "build 4", 0),  # passed every check
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	# The pinball pull requests #133-#141 (branch pinball-133-to-141)
 	"pinball-tycoon": [
@@ -116,9 +120,11 @@ ROUNDS = {
 	# The v1.9 final dev build (69668266), Dec 8, 2026: the owner's "all tests pass on this build"
 	"golden-sun": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	"golden-sun-2": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	"metroid-fusion": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -168,6 +174,7 @@ ROUNDS = {
 		("2026-12-10", "side build 3 (12327487)", 0),  # "all tests pass on device for this build"
 		("2026-12-10", "side build 4 (46daa927)", 0),  # Map & Objective: "all tests pass on device for this build"
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	"mario-kart-super-circuit": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -186,6 +193,7 @@ ROUNDS = {
 		("2026-12-10", "side build 3 (4b1f0fc7)", 1),  # slot 9 DOWN: Rikabu never came (captures called off); every other slot passed
 		("2026-12-10", "side build 4 (b0df081f)", 0),  # every slot, the winning attack and the duel's end: as the rules say
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 	"muppet-pinball-mayhem": [
 		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
@@ -247,6 +255,19 @@ ROUNDS = {
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"dragon-ball-advanced-adventure": [
+		("2026-12-15", "side build 1 (776ebca2)", 0),  # "rules work on device"; then a layout change asked for (side build 2)
+		("2026-12-16", "side build 3 (d5f3c220)", 1),  # HITS and GO! cut and moved by the boss bar's box (ac9c9c6c)
+		("2026-12-16", "side build 4 (d3d6c17d)", 0),  # "all tests pass on device"; then the fights' HUD asked for (DBA-13)
+		("2026-12-16", "side build 5 (207be05a)", 1),  # slot 6 loaded from slot 7 kept the fight's HUD (b469ffcf)
+		("2026-12-16", "side build 6 (29baa43f)", 0),  # "story mode and one-on-one tested and working on all regions"
+	],
+	"lord-of-the-rings-the-return-of-the-king": [
+		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
+		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 2 (b02b1377)", 1),  # a pickup didn't always show (LOTR-10, not reproduced); the forge asked for (LOTR-11)
+		("2026-12-16", "side build lord-of-the-rings-the-return-of-the-king 3 (2eff2558)", 2),  # bug report: no captures where the mode reads 12; stats with points never still
+		("2026-12-16", "side build lord-of-the-rings-the-return-of-the-king 4 (ecdc0f7c)", 0),  # "all tests are now passing on device"
+	],
 	"racing-gears-advance": [
 		("2026-12-15", "side build 1 (8ea5a211), both releases", 0),  # "all tests pass on device"
 	],
@@ -257,5 +278,11 @@ ROUNDS = {
 		("2026-12-16", "side build lord-of-the-rings-the-two-towers 1 (a79000fa)", 1),  # bug report: the logo for good in Caradhras' second stretch (TT-5)
 		("2026-12-16", "side build lord-of-the-rings-the-two-towers 2 (6e857146)", 1),  # "all current rules work"; bug report: shrines showed the logo (TT-11 asked for)
 		("2026-12-16", "side build lord-of-the-rings-the-two-towers 3 (4ecc528d)", 0),  # "all tests work on device"
+	],
+	"duel-masters-kaijudo-showdown": [
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
+	],
+	"mega-man-battle-network-4": [
+		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
 }
