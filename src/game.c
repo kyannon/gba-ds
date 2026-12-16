@@ -2524,50 +2524,74 @@ static void draw_hint(void) {
 
 /* While rewinding (L2): "Rewinding..." after a rewind sign (two arrows
  * pointing left) in a box like the hint's, larger, in the middle of the
- * second screen (with one screen, of the game screen); "Can't rewind
- * further" at the rewind buffer's start. While fast-forwarding (R2) the
- * same box says "Fast forwarding..." after two arrows pointing right. It
- * fades as rewinding or fast-forwarding stops. */
+ * second screen; "Can't rewind further" at the rewind buffer's start. While
+ * fast-forwarding (R2) the same box says "Fast forwarding..." after two
+ * arrows pointing right. It fades as rewinding or fast-forwarding stops.
+ * With one screen the box would sit over the game, so only the sign shows,
+ * small, on a key in a top corner: rewind's at the top left (greyed at the
+ * buffer's start), fast forward's at the top right. Settings > Speed and
+ * sound's "Rewind/Fast Forward on-screen indicators" (ff_rewind_signs) turns
+ * both off. */
 static int game_screen(void);
 static int rewindBox;       /* 0 none, 1 rewinding, 2 at the buffer's start (this frame) */
 static bool ffBox;          /* fast-forwarding (this frame) */
 static float rewindShown;   /* 0 .. 1 */
 static bool rewindRight;    /* the sign shown points right (fast-forward) */
+static bool rewindEnd;      /* the sign shown is at the rewind buffer's start */
 static const char* rewindText = N_("Rewinding...");
+
+/* the sign: two triangles side by side, pointing left (rewind) or right (fast-forward), ih high from ix, centred on cy */
+static void draw_rewind_sign(int s, int ix, int cy, int ih, bool right, SDL_Color fg) {
+	int half = ih / 2, tri = ih / 2;
+	for (int t = 0; t < 2; ++t) {
+		int x0 = ix + t * tri;
+		for (int i = 0; i < tri; ++i) {
+			int hh = half * (i + 1) / tri;
+			int x = right ? x0 + tri - 1 - i : x0 + i;
+			ui_fill(s, (SDL_Rect) { x, cy - hh, 1, hh * 2 }, fg);
+		}
+	}
+}
 
 static void draw_rewind(void) {
 	if (rewindBox) {
 		rewindShown = 1;
 		rewindRight = false;
-		rewindText = rewindBox == 2 ? N_("Can't rewind further"): N_("Rewinding...");
+		rewindEnd = rewindBox == 2;
+		rewindText = rewindEnd ? N_("Can't rewind further"): N_("Rewinding...");
 	} else if (ffBox) {
 		rewindShown = 1;
 		rewindRight = true;
+		rewindEnd = false;
 		rewindText = N_("Fast forwarding...");
 	} else {
 		rewindShown = SDL_max(0.0f, rewindShown - 0.15f);
 	}
-	if (rewindShown <= 0) return;
-	int s = nScreens > 1 ? 1 - game_screen() : 0;
+	if (rewindShown <= 0 || !cfg->ffRewindSigns) return;
+	if (rewindShown < 0.35f) return; /* (a key doesn't fade: it goes) */
+	SDL_Color fg = ui_key_ink();
+	if (nScreens < 2) {
+		/* one screen: the sign alone on a small key, in the top left (rewind) or top right (fast forward) corner */
+		int s = 0;
+		float px = ui_px(s);
+		int ih = px * 7, pad = px * 3, m = px * 4;
+		int w = ih + pad * 2, h = ih + pad * 2;
+		SDL_Rect r = screens[s].rect;
+		SDL_Rect b = { rewindRight ? r.w - m - w : m, m, w, h };
+		ui_key(s, b, px * 3, KEY_PLAIN);
+		draw_rewind_sign(s, b.x + pad, b.y + b.h / 2, ih, rewindRight, rewindEnd ? G_DIS : fg);
+		return;
+	}
+	int s = 1 - game_screen();
 	float px = ui_px(s);
 	int cap = px * 10, tw = ui_font_width(TF_BOLD, cap, rewindText);
 	int padX = px * 8, padY = px * 6, ih = cap * 3 / 2, iw = ih, gap = px * 6;
 	int w = padX + iw + gap + tw + padX, h = SDL_max(cap, ih) + padY * 2;
 	SDL_Rect r = screens[s].rect;
 	SDL_Rect b = { (r.w - w) / 2, (r.h - h) / 2, w, h };
-	if (rewindShown < 0.35f) return; /* (a key doesn't fade: it goes) */
-	SDL_Color fg = ui_key_ink();
 	ui_key(s, b, px * 4, KEY_PLAIN);
-	/* the sign: two triangles side by side, pointing left (rewind) or right (fast-forward) */
-	int ix = b.x + padX, cy = b.y + b.h / 2, half = ih / 2, tri = iw / 2;
-	for (int t = 0; t < 2; ++t) {
-		int x0 = ix + t * tri;
-		for (int i = 0; i < tri; ++i) {
-			int hh = half * (i + 1) / tri;
-			int x = rewindRight ? x0 + tri - 1 - i : x0 + i;
-			ui_fill(s, (SDL_Rect) { x, cy - hh, 1, hh * 2 }, fg);
-		}
-	}
+	int ix = b.x + padX, cy = b.y + b.h / 2;
+	draw_rewind_sign(s, ix, cy, ih, rewindRight, fg);
 	ui_font_text(s, TF_BOLD, ix + iw + gap + tw / 2, cy, cap, rewindText, fg, 0);
 }
 
@@ -7347,6 +7371,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_SPEED, "rewind_seconds");
 	ROW(PG_SPEED, "fast_forward");
 	ROW(PG_SPEED, "ff_mute");
+	ROW(PG_SPEED, "ff_rewind_signs");
 	ROW(PG_SPEED, "cpu_boost");
 	ROW(PG_SPEED, "save_on_quit");
 	ROW(PG_SPEED, "auto_load");

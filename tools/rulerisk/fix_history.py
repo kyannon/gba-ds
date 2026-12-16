@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"e4556ad4": ("lord-of-the-rings-the-two-towers", "REG", "INCOMPLETE"),  # device (the owner's bug report): a shrine's shop opening (faded black, its own layers before the menu word) read as off-game: the logo for good; the shop taken for the Backpack
+	"79b3d920": ("lord-of-the-rings-the-two-towers", "RAM", "WRONGVAR"),  # device (the owner's bug report): the scene word read 0 in Caradhras' second stretch, in play, as on the title: the logo, no captures
 	"4fbaeaa3": ("kurukuru-kururin", "RAM", "INCOMPLETE"),  # tests (v1.9.1's final dev build): Play Again's frames with the course let go turned the HUD off with its sprites still drawn: on the game screen
 	"56396bcc": ("the-pinball-of-the-dead", "COPY", "RACE"),  # tests (flaky on GitHub): both copies' tile queues in one buffer, from two threads (Sonic Pinball Party and Muppet Pinball Mayhem too)
 	"d7a10be2": ("slime-morimori-dragon-quest", "RAM", "WRONGVAR"),  # device: 0x0200460F was a task slot's byte, not the pause flag: other rooms read 8, no pages
@@ -254,7 +256,13 @@ FIXES = {
 	"1509c959/3": ("max-payne", "TIM", "RACE"),  # device: one frame of HUD on the game screen as the pause ended (the split off till onWith)
 	"1509c959/4": ("max-payne", "PIX", "INCOMPLETE"),  # device: a doorway's palette fade dimmed the HUD on the second screen
 	"6ceef940": ("max-payne", "OAM", "OVERLOAD"),  # device: the floor's guns and a body (priority 0 in the HUD's rows) went to the second screen
+	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
+	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
+	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
+	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
+	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
+	"b469ffcf": ("dragon-ball-advanced-adventure", "TIM", "STICKY"),  # device, Dec 16: slot 6 (a stage) loaded from slot 7 (a fight) kept the fight's HUD picture: it came down only after 20 frames off, which a load never gives
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -284,6 +292,8 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"e4556ad4": dict(rule="TT-11", fix="sturdy"),  # the shop told by its missing corner arrows over 20 frames; faded black held
+	"79b3d920": dict(rule="TT-5", fix="sturdy"),  # a level told by its map's layers, a conversation by window 0; the word not read
 	"56396bcc": dict(rule="POTD-2", fix="sturdy"),  # a buffer for each copy
 	"d7a10be2": dict(rule="SLM-2", fix="sturdy"),  # the sub-scene alone, checked across rooms
 	"d7a10be2/2": dict(rule="SLM-6", fix="sturdy"),  # the logo only away from play
@@ -502,4 +512,10 @@ FIX_DETAIL = {
 	"68476e1d": dict(rule="DMS-3", fix="sturdy"),  # the duel told by its screen
 	"313d9693": dict(rule="DMS-1", fix="sturdy"),  # read only while the bar is up (BG1VOFS bit 8)
 	"4fbaeaa3": dict(rule="KKK-7", fix="patch"),  # the HUD kept on through those frames (stay)
+	"8bf89480": dict(rule="DBA-7", fix="sturdy"),  # the stage's own hold byte (pause, collectibles screen, down)
+	"ac9c9c6c": dict(rule="DBA-5", fix="sturdy"),  # all of BG0 below the health bar back on the game screen, the boss bar's box to its own rows
+	"b469ffcf": dict(rule="DBA-13", fix="sturdy"),  # the other layer's picture down as soon as the piece layout is back, whatever came between
+	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
+	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
+	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
 }

@@ -1682,7 +1682,7 @@
   "007-everything-or-nothing": {
    "007 - Everything or Nothing (USA, Europe) (En,Fr,De)": {
     "1": ["us-title.ss", "The title: the 007 EVERYTHING OR NOTHING lettering with its red star on the other screen at half strength on dark grey; no START bar, Brosnan, woman or Earth (EON-1, EON-7)"],
-    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the logo (no objectives yet). Press A through the call: the HUD comes back with the objectives below it within a second (EON-7, EON-2, EON-4, EON-6)"],
+    "2": ["us-opening.ss", "The end of the opening film (logo), the fade into the first mission: the HUD (health dial, timer, meters, gun) moves to the top of the other screen on black and leaves the game screen; M's radio call a moment later: the HUD of those first frames held on black, nothing on the game screen's top (no objectives yet). Press A through the call: the objectives come below the HUD within a second (EON-7, EON-2, EON-4, EON-6)"],
     "3": ["us-play.ss", "On foot: the HUD at the top of the other screen, Primary 100 pts and 'Escape facility before detonator explodes.' with its box below it; the game screen shows no HUD. Walk about, shoot: Bond, enemies and explosions stay on the game screen even at its top (EON-2, EON-6)"],
     "4": ["us-moscow.ss", "Moscow, the tank chase (driving; a save edited to unlock it): the driving HUD's bars at the top of the other screen, off the game screen, over Defeat Diavolo and Find Hidden Data Disc [0 of 2]; START: both kept; Continue: driving again (EON-3, EON-5)"],
     "5": ["us-objectives.ss", "The game's own Objectives page open (loaded there): the logo. B, then Continue: the HUD and the objectives. Pause again and open Objectives: the other screen keeps the HUD and the list, the same list on both screens (EON-5, EON-6)"],
@@ -1783,7 +1783,7 @@
       "4": ["us-green-bunker.ss", "By the green, the ball landing in a bunker: Bunker in the middle of the game screen; SW, Approach and PIN 9y on the second screen (MGA-2, MGA-4)."],
       "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the HUD over the logo on the second (the layout isn't opened behind the golfer) (MGA-2, MGA-7)."],
       "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the aim comes up: the HUD in its corners over the hole's layout (MGA-5, MGA-2, MGA-7)."],
-      "7": ["us-pause.ss", "The pause menu in a round: the logo, idle (MGA-5). Press B: the HUD and the layout again on the second screen within a moment."],
+      "7": ["us-pause.ss", "SELECT's Game Paused menu open over Caradhras: no capture, the second screen keeps what it had (the logo if nothing yet). Press B: the Statistics come up; SELECT again: they stay while it's open (TT-8)."],
       "8": ["us-putt.ss", "On the green, a putt to aim (your state): the HUD in its corners over the hole's layout, with the ball's small mark on the green by the pin. Putt: once the ball stops and the next putt can be aimed, the layout is taken again, the mark where the ball now lies (MGA-7)."],
       "9": ["us-select-course.ss", "Quickgame's Select course (your state from the device): the logo, idle, as you turn through the courses with LEFT / RIGHT; nothing of the screen on the second (MGA-5). Choose one and go on: the logo through the setup and the fly-over, then the HUD (MGA-2)."]
     },
@@ -2407,6 +2407,110 @@
     "3": ["eu-paused.ss", "Europe: a state saved on the pause menu: the HUD below at once, as it was (NTR-10)."],
     "4": ["eu-last-stretch.ss", "Europe's finish in 4th: RACE RESULTS below, PRESS START! on top, then FAILED TO QUALIFY; the retry's fly-over and countdown (NTR-6, NTR-7)."],
     "5": ["fr-last-stretch.ss", "In French: RESULTATS on the second screen, APPUIE SUR START ! whole on the game screen (NTR-6, NTR-7)."]
+   }
+  },
+  "dragon-ball-advanced-adventure": {
+   "Dragon Ball - Advanced Adventure (USA)": {
+    "1": ["us-house.ss", "Goku's House, playing: the collectibles screen with no purple bar or name box; the health bar (with Goku's face) in the top left corner, the ki meter in the top right, the health bar's and ki bar's top lines on one row; the lives bottom left, SCORE 00400 bottom right; no RETURN, cursor or arrows; its three pages turning every 5 s; no HUD on the game screen (DBA-2 to DBA-5, DBA-12)."],
+    "2": ["us-house-page1.ss", "Five collectibles found, all on the first page: that page alone, never turning; with the toggle on, its button dim (DBA-4, DBA-10)."],
+    "3": ["us-house-select.ss", "Saved with SELECT's collectibles screen open: the logo at half strength; press B: the collectibles screen on the second screen once it's taken. Then press SELECT yourself: the logo again while it's open (DBA-6)."],
+    "4": ["us-house-paused.ss", "Saved paused (Back to game / Back to map): the logo; press START: the collectibles screen. Pause again: it stays, the pause box on the game screen with no HUD there. Back to map: the logo (DBA-7, DBA-9)."],
+    "5": ["us-chow-scene.ss", "Chow Castle's opening talk: the logo; skip it (START): the boss fight, the collectibles screen with the health bar dropping as the boss hits; on the game screen the boss's bar at the top centre, no score (DBA-8, DBA-5, DBA-12)."],
+    "6": ["us-nimbus.ss", "Above City on the Nimbus: the collectibles screen with the health bar and ki meter; the boss's bar at the top centre of the game screen (DBA-2, DBA-5)."],
+    "7": ["us-fight.ss", "The story's one-on-one fight with Piccolo (K.O.): the fight's HUD on the second screen, the portraits, names, health bars and timer along the top, the two ki gauges along the bottom, the logo centred between them; on the game screen no HUD, the hit counter and K.O. kept. Press A on: as the game fades to white the second screen keeps the HUD as it was and the game screen shows none; YOU LOSE, then the scene with Yajirobe: the logo (DBA-13, DBA-9)."],
+    "8": ["us-oneone.ss", "One-on-One mode, Goku against Krillin: the fight's HUD on the second screen as in slot 7, the logo between; the hit counter on the game screen. Pause (START): the game's pause box on the game screen, the second screen as it was. Quit to the menus: the logo (DBA-13, DBA-9)."],
+    "9": ["us-report-go.ss", "Your second bug report: the stretch cleared, GO! with its ! and arrow whole at the right as it blinks, no pieces at the top centre (DBA-5)."]
+   },
+   "Dragon Ball - Advance Adventure (Japan)": {
+    "1": ["jp-chow.ss", "King Castle: the collectibles screen in Japanese, pages turning; the score off the HUD (DBA-11)."],
+    "2": ["jp-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+   },
+   "Dragon Ball - Advance Adventure (Korea)": {
+    "1": ["kr-house.ss", "A new game's first stage: the collectibles screen with nothing found, the first page alone, not turning (DBA-4, DBA-11)."],
+    "2": ["kr-house-select.ss", "Saved with the collectibles screen open: the logo; B: the empty first page (DBA-6)."]
+   },
+   "Dragon Ball - Advanced Adventure (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-chow.ss", "Chow Castle (English): the collectibles screen, pages turning; the score off the HUD (DBA-11)."],
+    "2": ["eu-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+   }
+  },
+  "lord-of-the-rings-the-return-of-the-king": {
+   "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)": {
+    "1": ["us-isengard.ss", "A new game, Aragorn in Isengard: his stats page (Aragorn - Level 1) on the second screen, no L / R buttons or arrows in its header (LOTR-1, LOTR-4). Walk right until Aragorn speaks of the crebain: the stats stay through the conversation, no logo (LOTR-8)."],
+    "2": ["us-menu-backpack.ss", "START's menu open on the Backpack: the stats on the second screen (LOTR-3). Press R (skills): the stats stay; R again (stats): the backpack comes up, no orange slot cursor (LOTR-3, LOTR-4)."],
+    "3": ["us-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4). Press B: the backpack stays as the menu closes (no logo), then the stats come back (LOTR-8, LOTR-1)."],
+    "4": ["us-orthanc-gandalf-points.ss", "Your bug report's moment: Aragorn with Gandalf at Orthanc, 5 points to spend: his stats, Strength yellow like the rest (LOTR-12). Press R on the Sloppy Buckler: it goes on his arm, Shield Block changes on the stats within two seconds; with the toggle on, the backpack shows it (LOTR-10)."],
+    "5": ["us-rohan.ss", "Your save: Eowyn, level 101, at Rohan's campsite in a fight: her stats (LOTR-1). With the contextual toggle on: HOME + A shows her full backpack at once, without the item text under the slots, again back to the stats (LOTR-2, LOTR-6, LOTR-9)."],
+    "6": ["us-rohan-menu-stats.ss", "Eowyn's stats open in the game: her backpack on the second screen, no slot cursor, and no item name or lines under the slots, the grey panel there (LOTR-3, LOTR-4, LOTR-9)."],
+    "7": ["us-story.ss", "A story picture before the first level: the logo at half strength (LOTR-5). Press A through them: the stats once the level starts."],
+    "8": ["us-title.ss", "The title: the logo (LOTR-5, LOTR-7), no ™."],
+    "9": ["us-rohan-at-forge.ss", "Eowyn beside the Rune Forge (\"Rune Forge\" in the HUD): her stats. Press R: the forge opens on the game screen, the stats stay on the second, taken again as her spirit points fill (LOTR-11, LOTR-10)."]
+   },
+   "Lord of the Rings, The - Ou no Kikan (Japan)": {
+    "1": ["jp-isengard.ss", "A new game, Aragorn in Isengard: his stats page in Japanese on the second screen, no L / R buttons (LOTR-1, LOTR-4). With the toggle on, HOME + A: the backpack (LOTR-2)."],
+    "2": ["jp-menu-backpack.ss", "START's menu open on the backpack: the stats on the second screen (LOTR-3)."],
+    "3": ["jp-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4)."],
+    "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (LOTR-5, LOTR-7)."]
+   }
+  },
+  "racing-gears-advance": {
+   "Racing Gears Advance (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, RACING GEARS ADVANCE with its flag (RGA-1, RGA-6)."],
+    "2": ["us-grid.ss", "Starting grid: the logo; seconds later the race starts and the whole HUD comes up on the second screen, nothing of it on the game screen (RGA-2, RGA-6)."],
+    "3": ["us-race.ss", "Autobahn, racing: POS, DAM, LAP and MPH on the second screen where the game draws them, the map with the racers' dots twice as big in the middle; THIS WAY! on the game screen (RGA-3, RGA-4). Press SELECT: the music's name on the game screen, whole (RGA-3)."],
+    "4": ["us-pause.ss", "Paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
+    "5": ["us-lastline.ss", "Last lap, just before the line (the lap counter set): hold A. FINISHED! and the lap time on the game screen, the HUD below; then black and RACE RANKINGS with the logo (RGA-7)."],
+    "6": ["us-rankings.ss", "RACE RANKINGS: the logo; A on through Saving and the next track's menus: still the logo (RGA-6)."],
+    "7": ["us-practice.ss", "Practice: the HUD as in a race, WEAPONS ENABLED on the game screen (RGA-3, RGA-4)."],
+    "8": ["us-monastery.ss", "Quick Run, Monastery: a short, wide map, twice as big in the middle (RGA-4)."],
+    "9": ["us-icewalk.ss", "Quick Run, Icewalk: a tall, narrow map, twice as big in the middle (RGA-4)."]
+   },
+   "Racing Gears Advance (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-language.ss", "Europe's language list: the idle logo; A: the Saving screen, still the logo (RGA-6)."],
+    "2": ["eu-title.ss", "Europe's title: the same logo as the USA's (RGA-1)."],
+    "3": ["eu-grid.ss", "Europe's starting grid: the logo, then the HUD as the race starts (RGA-2)."],
+    "4": ["eu-race.ss", "Europe, Autobahn: the HUD on the second screen, the map twice as big (RGA-4)."],
+    "5": ["eu-pause.ss", "Europe, paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
+    "6": ["eu-lastline.ss", "Europe, last lap just before the line: hold A. FINISHED!, then RACE RANKINGS with the logo (RGA-7)."]
+   }
+  },
+  "tom-clancys-rainbow-six-rogue-spear": {
+   "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-menu.ss", "The main menu: the logo at half strength on dark grey (RSP-1, RSP-2). Wrong: anything else on the second screen, or the soldier or sky round the lettering."],
+    "2": ["us-team.ss", "The team screen (Press START): the logo. Press START: the mission starts and within a second or two its map comes up on the second screen (RSP-2, RSP-3). Wrong: the logo stays in play."],
+    "3": ["us-play.ss", "Flying Gate in play: the mission map on the second screen (blue plan, green team dots, red box, yellow dots). Walk around for a few seconds: the dots follow (RSP-3). Wrong: the logo, a half-drawn map, or the game screen changed."],
+    "4": ["us-map.ss", "The map open on the game screen: the objectives on the second screen (Rescue hostages / Neutralize all terrorists, Not achieved), right half, on dark blue, no Pause / Resume / Quit. SELECT: the map back on the second screen (RSP-4). Wrong: the map on both screens."],
+    "5": ["us-pause.ss", "Paused: the map on the second screen, the objectives on the game screen. START: play goes on, the map stays (RSP-6). Wrong: the logo, or the objectives on both screens."],
+    "6": ["us-quit.ss", "Paused with Quit's No / Yes question open: the map on the second screen (RSP-6). Wrong: the logo or the pause screen."],
+    "7": ["us-play.ss", "Turn on Settings > Second screen > Contextual toggle, then HOME + A (or the button): the picture fades, then the objectives; again: the map. Press SELECT: the button goes dim (RSP-5). Wrong: no fade, nothing changes, or the map on both screens."],
+    "8": ["us-play2.ss", "Renegade Thorn (mission 2) in play: its own, bigger map, cut where the game cuts it (RSP-3). Then START, L, R, Down, Down (the level skip): Mission Complete, the logo back (RSP-2)."],
+    "9": ["us-complete.ss", "Mission Complete: the logo; A for the debriefing: the logo (RSP-2). Wrong: a map or objectives."]
+   },
+   "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-menu.ss", "Europe's main menu: the logo (RSP-1, RSP-2)."],
+    "2": ["eu-play.ss", "Europe, Flying Gate in play: the mission map, the dots following the team (RSP-3)."],
+    "3": ["eu-map.ss", "Europe, the map open: the objectives on the second screen; SELECT: the map back (RSP-4)."],
+    "4": ["eu-pause.ss", "Europe, paused: the map kept (RSP-6)."],
+    "5": ["eu-play2.ss", "Europe, Renegade Thorn in play: its map (RSP-3). With the toggle on, HOME + A: the objectives (RSP-5)."]
+   }
+  },
+  "lord-of-the-rings-the-two-towers": {
+   "Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["us-foothills.ss", "A new game, Aragorn in Caradhras' foothills: his Statistics page (Aragorn, Level 1) on the second screen, no red arrows in its top corners, the teal background still (TT-1, TT-4, TT-10). Press R on the Mantle a little down the path (or fight): it shows on the Statistics within two seconds."],
+    "2": ["us-menu-backpack.ss", "START's menu open on the Backpack: the Statistics on the second screen (TT-3). Press L: the Backpack comes up there, no slot cursor, no arrows (TT-3, TT-4). Press B: it stays as the menu closes, then the Statistics come back (TT-1)."],
+    "3": ["us-menu-stats-item.ss", "START's menu open on the Statistics, the Backpack's cursor left on the Shortsword: the Backpack on the second screen without \"Shortsword\" and \"3-7 Damage\", its black panel empty (TT-3, TT-9)."],
+    "4": ["us-shrine-report.state", "Your bug report's moment: Aragorn at the Shrine in Caradhras, its shop open: his Statistics alone on the second screen, the toggle's button dim (TT-11). Press B and walk off, then R at the shrine again: the Statistics stay as it opens and closes, no logo (TT-8)."],
+    "5": ["us-points.ss", "5 points to spend (set with your .cht's Infinite Attribute Points): Strength, the other abilities and Points all the same yellow on the second screen, not blinking white, and the picture doesn't jump at each refresh (TT-10)."],
+    "6": ["us-conversation.ss", "The prologue at Helm's Deep, Aragorn and Eowyn talking: no capture during the conversation, the second screen keeps what it had (the logo if nothing yet) (TT-8). Press A through the lines: black, then the narration that opens Caradhras with the logo, then Aragorn's Statistics once play starts (TT-5, TT-1)."],
+    "7": ["us-pause.ss", "SELECT's Game Paused menu open over Caradhras: no capture; it shows the logo after a load from the slot (nothing to keep yet). Press B: the Statistics come up; SELECT again: they stay (TT-8)."],
+    "8": ["us-title.ss", "The title: the logo, THE LORD OF THE RINGS / THE TWO TOWERS in fire, no ™ (TT-5, TT-7). Press START, then START (New Game): the hero's choice and the film clips keep the logo."],
+    "9": ["us-snow-report.state", "Your bug report's moment: Caradhras' second stretch, in the snow, Aragorn level 2 with 5 points: his Statistics on the second screen (was the logo for good), refreshed as you walk and fight (TT-1, TT-5). Walk back to the first stretch and on again: the Statistics stay."]
+   },
+   "Lord of the Rings, The - Futatsu no Tou (Japan)": {
+    "1": ["jp-foothills.ss", "A new game in Japanese, Aragorn in Caradhras' foothills: his Statistics page in Japanese, no arrows (TT-1, TT-4). With the toggle on, HOME + A: the Backpack, again: the Statistics (TT-2)."],
+    "2": ["jp-menu-backpack.ss", "START's menu open on the Backpack: the Statistics on the second screen (TT-3)."],
+    "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
+    "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
   }
  }

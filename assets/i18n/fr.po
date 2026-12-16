@@ -2775,3 +2775,10 @@ msgstr "Pour un jeu qui ramait sur GBA : son processeur tourne plus vite, il est
 
 msgid "Not available in this game: only games tested with a faster CPU have it"
 msgstr "Indisponible dans ce jeu : seuls les jeux testés avec un processeur plus rapide l'ont"
+
+# ff_rewind_signs: the rewind / fast-forward sign (one screen: a corner)
+msgid "Rewind/Fast Forward on-screen indicators"
+msgstr "Indicateurs à l'écran de retour arrière/avance rapide"
+
+msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
+msgstr "Ce qui s'affiche pendant le retour arrière ou l'avance rapide. Avec deux écrans, un encadré au milieu du second écran. Avec un seul, un petit symbole dans un coin en haut."

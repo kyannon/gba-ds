@@ -1,0 +1,80 @@
+diff --git a/src/video/render.c b/src/video/render.c
+index 4aa4fe2..9c3986b 100644
+--- a/src/video/render.c
++++ b/src/video/render.c
+@@ -1279,6 +1279,57 @@ static void drawBackgroundMode5(struct GBA* gba, struct RenderBackground* backgr
+ 		} \
+ 	}
+ 
++// SPRITE_NORMAL_LOOP for an ordinary sprite drawn as itself, a tile row at a time: the row's pixels are one aligned
++// word (16 colors) or two (256), where the loop above reads each pixel's halfword (the same bytes: the row's
++// offsets differ only in bits the masks keep).
++#define SPRITE_ROWS_16 \
++	{ \
++		unsigned const yBase = (inY & ~0x7) * stride + (inY & 0x7) * 4 + maskHi; \
++		while (outX < condition) { \
++			__builtin_prefetch(&vramBase[(yBase + ((((inX & ~0x7) + 8 * xOffset) * 4 + charBase) & maskLo)) & 0x7FFC]); \
++			unsigned const row = load32(vramBase, (yBase + (((inX & ~0x7) * 4 + charBase) & maskLo)) & 0x7FFC); \
++			int n = xOffset > 0 ? 8 - (inX & 7) : (inX & 7) + 1; \
++			if (n > condition - outX) { \
++				n = condition - outX; \
++			} \
++			for (int const stop = outX + n; outX < stop; ++outX, inX += xOffset) { \
++				unsigned const texel = (row >> ((inX & 7) << 2)) & 0xF; \
++				current = renderer->spriteLayer[outX]; \
++				if ((current & FLAG_ORDER_MASK) > flags) { \
++					if (texel) { \
++						renderer->spriteLayer[outX] = palette[texel] | flags; \
++					} else if (current != FLAG_UNWRITTEN) { \
++						renderer->spriteLayer[outX] = (current & ~SPRITE_OTHER_FLAGS) | (flags & SPRITE_OTHER_FLAGS); \
++					} \
++				} \
++			} \
++		} \
++	}
++
++#define SPRITE_ROWS_256 \
++	{ \
++		unsigned const yBase = (inY & ~0x7) * stride + (inY & 0x7) * 8 + maskHi; \
++		while (outX < condition) { \
++			unsigned const at = (yBase + (((inX & ~0x7) * 8 + charBase) & maskLo)) & 0x7FF8; \
++			uint32_t const half[2] = { load32(vramBase, at), load32(vramBase, at + 4) }; \
++			int n = xOffset > 0 ? 8 - (inX & 7) : (inX & 7) + 1; \
++			if (n > condition - outX) { \
++				n = condition - outX; \
++			} \
++			for (int const stop = outX + n; outX < stop; ++outX, inX += xOffset) { \
++				unsigned const texel = (half[(inX >> 2) & 1] >> ((inX & 3) << 3)) & 0xFF; \
++				current = renderer->spriteLayer[outX]; \
++				if ((current & FLAG_ORDER_MASK) > flags) { \
++					if (texel) { \
++						renderer->spriteLayer[outX] = palette[texel] | flags; \
++					} else if (current != FLAG_UNWRITTEN) { \
++						renderer->spriteLayer[outX] = (current & ~SPRITE_OTHER_FLAGS) | (flags & SPRITE_OTHER_FLAGS); \
++					} \
++				} \
++			} \
++		} \
++	}
++
+ #if RENDER_SIMD
+ // Draws a run of pixels with the SIMD path where there is one, otherwise with the given loop.
+ #define SPRITE_RUN(RUN, REFERENCE) \
+@@ -1537,7 +1588,7 @@ static int preprocessSprite(struct GBA* gba, const struct RenderSprite* sprite,
+ 				} else
+ #endif
+ 				{
+-					SPRITE_NORMAL_LOOP(16, NORMAL);
++					SPRITE_ROWS_16;
+ 				}
+ 			}
+ 		} else {
+@@ -1553,7 +1604,7 @@ static int preprocessSprite(struct GBA* gba, const struct RenderSprite* sprite,
+ 				} else
+ #endif
+ 				{
+-					SPRITE_NORMAL_LOOP(256, NORMAL);
++					SPRITE_ROWS_256;
+ 				}
+ 			}
+ 		}
