@@ -2153,7 +2153,7 @@ void update_hud(void) {
 	if (h->drop) {
 		/* (only left out of the game screen: the second screen keeps
 		 * its map picture or logo) */
-	} else if (h->overMap) {
+	} else if (h->overMap && !(alt && h->alt.plain)) {
 		/* into the map picture: each piece as last seen, kept while the
 		 * HUD is hidden (menus, moves, fights) until it shows again; all
 		 * gone off the battle map (the first `on` probe) */

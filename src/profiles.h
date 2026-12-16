@@ -699,8 +699,13 @@ typedef struct MapProfile {
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
 			/* the sprites that go with it on this layer instead of hud.objs (none: the same; WarioWare, Inc.: the
-			 * boombox arriving on BG1, its sprites then in the call-outs' tiles) */
-			SpriteRule objs[1];
+			 * boombox arriving on BG1, its sprites then in the call-outs' tiles; Dragon Ball: Advanced Adventure:
+			 * its fights' HUD, all sprites, along the top and the bottom) */
+			SpriteRule objs[4];
+			/* hud.overMap: on this layer the HUD is drawn as for a profile without overMap (whole, as a picture over
+			 * the logo, logoBelow and its fields), not cut into pieces in the map picture (Dragon Ball: Advanced
+			 * Adventure: its fights' HUD over the logo, its stages' pieces in the collectibles screen) */
+			bool plain;
 			/* or while every probe of any of these matches (up to 3 each), ahead of the main layer (WarioWare,
 			 * Inc.: each stage's arrival, drawn on the in-between's own layer in some stages) */
 			MemProbe onOr[9][3];

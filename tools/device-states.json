@@ -2417,8 +2417,8 @@
     "4": ["us-house-paused.ss", "Saved paused (Back to game / Back to map): the logo; press START: the collectibles screen. Pause again: it stays, the pause box on the game screen with no HUD there. Back to map: the logo (DBA-7, DBA-9)."],
     "5": ["us-chow-scene.ss", "Chow Castle's opening talk: the logo; skip it (START): the boss fight, the collectibles screen with the health bar dropping as the boss hits; on the game screen the boss's bar at the top centre, no score (DBA-8, DBA-5, DBA-12)."],
     "6": ["us-nimbus.ss", "Above City on the Nimbus: the collectibles screen with the health bar and ki meter; the boss's bar at the top centre of the game screen (DBA-2, DBA-5)."],
-    "7": ["us-fight.ss", "The one-on-one fight with Piccolo: the logo (DBA-9)."],
-    "8": ["us-report-hits.ss", "Your first bug report: a 4-hit combo in Goku's House: 4 HITS x1.0 whole at the top right of the game screen, nothing of it at the top centre (DBA-5)."],
+    "7": ["us-fight.ss", "The story's one-on-one fight with Piccolo (K.O.): the fight's HUD on the second screen, the portraits, names, health bars and timer along the top, the two ki gauges along the bottom, the logo centred between them; on the game screen no HUD, the hit counter and K.O. kept. Press A on: as the game fades to white the second screen keeps the HUD as it was and the game screen shows none; YOU LOSE, then the scene with Yajirobe: the logo (DBA-13, DBA-9)."],
+    "8": ["us-oneone.ss", "One-on-One mode, Goku against Krillin: the fight's HUD on the second screen as in slot 7, the logo between; the hit counter on the game screen. Pause (START): the game's pause box on the game screen, the second screen as it was. Quit to the menus: the logo (DBA-13, DBA-9)."],
     "9": ["us-report-go.ss", "Your second bug report: the stretch cleared, GO! with its ! and arrow whole at the right as it blinks, no pieces at the top centre (DBA-5)."]
    },
    "Dragon Ball - Advance Adventure (Japan)": {

@@ -35,13 +35,15 @@ The game is Goku's story (and Krillin's) told in stages picked on a world map: s
 
 **DBA-8. A stage's scenes: the last picture.** Through a stage's own scenes (its opening talk, a boss's words before a fight), where SELECT does nothing, the last picture stays (GEN-3); with none taken yet in the stage, the logo.
 
-**DBA-9. Out of a stage: the logo.** On the boot logos, the title and its menus (the data and game menus, the options, the extras, link mode, One-on-One, the minigames), the story's telling before a stage, the world map, the story's one-on-one fights (Piccolo at Yajirobe's Prairie...) and GAME OVER, the second screen shows the logo (GEN-1), and the last stage's picture is dropped.
+**DBA-9. Out of a stage: the logo.** On the boot logos, the title and its menus (the data and game menus, the options, the extras, link mode, the minigames), the story's telling before a stage and its scenes between fights, the world map and GAME OVER, the second screen shows the logo (GEN-1), and the last stage's picture is dropped. One-on-one fights are DBA-13.
 
 **DBA-10. Toggle.** The Toggle row is `pages` (GEN-14): a press turns to the next page DBA-4 shows, the last back to the first. With one page (DBA-4), or anywhere else, the button is inactive.
 
 **DBA-11. Every release.** The USA, Japanese, Korean and European releases keep the same addresses and screens, so every rule holds in each, the collectibles screen in its own language (Europe in the language chosen on its language screen).
 
 **DBA-12. The health bar and the ki meter, live.** The health bar and the ki meter on the second screen (DBA-2) are the game's own, taken from the game screen every frame, so they move as they would there (a hit, a charge), not once a second as the rest of the picture. Paused, they're as the pause box leaves them; with the player's collectibles screen open (DBA-6) and out of a stage (DBA-9), they go with the picture.
+
+**DBA-13. One-on-one fights: the HUD on the second screen.** In a one-on-one fight (the story's, such as Piccolo at Yajirobe's Prairie, and One-on-One mode's), from its first frame to its last, the fight's HUD leaves the game screen and is on the second screen, at its own size, each piece where the game puts it: along the top the two fighters' portraits, names and health bars and the round timer between them, along the bottom the two ki gauges with their 武 signs; between them the logo, centred, at its own size (every release's fits there; a bigger one would be made smaller to fit, never over the HUD) (the owner's request after side build 4, Dec 16, 2026, as Street Fighter Alpha 3's fights, SFA-3). What the game writes in the middle (the hit counter, K.O.) stays on the game screen. The game screen shows the stage and the fighters without the HUD, the game's own pause box included (it stays on the game screen). Before the HUD comes up (READY) the second screen is the logo alone; when the game fades the fight out to white, the HUD's last picture stays as it was until the story's scene (DBA-9: the logo) or the menus come up. A fight is told by the game's own display: its stage drawn in the display's mode 1, which only fights use, with no stage being played (DBA-2); the character select, its VS screen and the scenes use other modes.
 
 ## Addresses
 

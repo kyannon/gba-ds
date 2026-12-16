@@ -19425,6 +19425,31 @@ static const MapProfile profiles[] = {
 			.objs = { { -32, 120, 48, 159, 0, 1023, 0, 1 << 1 }, { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
 			.overMap = true,
 			.mapClear = 0x000000,
+			/* One-on-one fights (DBA-13): the display in mode 1 (the fight's stage; nothing else
+			 * uses it) with no stage played (bits 5 and 6 clear): the fight's HUD, all sprites, on
+			 * the second screen whole, where the game puts it (alt.plain: not into the map
+			 * picture), the logo between its rows: along the top (rows 0-31) the portraits (32x32,
+			 * tiles 896-936), the frames (832-871), bars (800-821), names (944-964) and the timer
+			 * (968), palettes 0, 1, 9, 10, 13, priority 3, the tiles from 800; along the bottom
+			 * (rows 136-159) the ki gauges (tiles 288-304, palettes 7 and 8), their 武 signs (976-
+			 * 984, palettes 14 and 15) and ends (1006, 1007), priority 1. The hit counter (palette
+			 * 14, priority 1, rows 28-48), K.O. and the fighters stay on the game screen. (The fight's
+			 * own block at 0x02029900 stays filled after it: not used.) */
+			.alt = { .on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
+			         .bgMask = 0,
+			         .plain = true,
+			         .objs = { { -64, -64, 255, 31, 800, 1023, 3, 0 },
+			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
+			         /* (its own moves, not the stage's: nothing moved) */
+			         .moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } } },
+			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
+			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
+			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
+			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
+			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
+			.logoBelow = true,
+			.logoTop = 32,
+			.logoAbove = 136,
 			.moves = { { 0, 0, 115, 34, 'L', 0, 'T', 0, .top = true },
 			           { 0, 120, 100, 159, 'R', 239, 'T', 8, .top = true },
 			           /* everything else BG0 holds below the health bar's rows back where it
