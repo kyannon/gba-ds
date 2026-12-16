@@ -5259,6 +5259,144 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Crash Bandicoot: The Huge Adventure
+ *
+ * docs/games/crash-bandicoot-the-huge-adventure.md. In a level (boss fights
+ * too), the second screen is the game's own pause screen (START), opened on
+ * the hidden copy, with its list of choices (RESUME, MUSIC, SOUND, WARP
+ * ROOM) left out, and its bottom-right panel turning through the pages the
+ * game turns through itself while paused (CRYSTALS, POWERS, GEMS, RELICS,
+ * TIME TRIAL: CHA-3, CHA-4); elsewhere the logo (CHA-2). Europe's and
+ * Japan's RAM is laid out as the USA's; only the pause object's code
+ * pointer differs.
+ *   CHA_IN_LEVEL  1 in a level, paused or not (boss fights too); 0 on the
+ *                 title, the menus, the story, the Warp Room and its
+ *                 Load-Save screen (USA; Europe's 0x20 further on, Japan's
+ *                 0x38: their IWRAM is laid out differently)
+ *   CHA_LEVEL     the level chosen in the Warp Room (its number less one:
+ *                 17 is level 18, No-Fly Zone; 23 Neo Cortex), kept through
+ *                 the level (EWRAM, the same in every release)
+ * The pause screen is an object the game makes in its heap when START is
+ * pressed (and frees when it closes): its first word the code pointer
+ * below, +8 the last page's number (4: five pages), +0x10 the page up,
+ * +0x14 the frames left before the next page (180 each). Its place moves
+ * with the level, so it's found by that pointer and those fields. */
+#define CHA_IN_LEVEL 0x03001712
+#define CHA_IN_LEVEL_EUR 0x03001732
+#define CHA_IN_LEVEL_JPN 0x0300174A
+#define CHA_LEVEL 0x020000E8
+#define CHA_PAGE_FRAMES 180
+
+/* the list of choices: 8x16 and 16x16 lettering in the left panel (Japan's
+ * too), x 2-92, rows 66-120; the level's name (row 14), LEVEL nn (38) and
+ * the percentage (135) are outside it, and the panel's face is BG0 */
+static const SpriteRule chaChoices = { 0, 56, 96, 124, 0, 1023, -1, 0, 0, 0 };
+
+static uint32_t cha_in_level(const Emu* s) {
+	return s->gameCode[3] == 'P' ? CHA_IN_LEVEL_EUR : s->gameCode[3] == 'J' ? CHA_IN_LEVEL_JPN : CHA_IN_LEVEL;
+}
+
+static uint32_t cha_pause_code(const Emu* s) {
+	switch (s->gameCode[3]) {
+	case 'P': return 0x0816B298;
+	case 'J': return 0x0816D01C;
+	default: return 0x0816ADD8;
+	}
+}
+
+/* The pause object's address, 0 when there's none. Closing the pause
+ * leaves the object's words in the heap as they were, so one that looks
+ * right may be an old one: the live one counts its timer down (or turns its
+ * page) over a frame, which this runs. */
+static uint32_t cha_pause(Emu* s) {
+	size_t size = 0;
+	const uint8_t* ram = emu_memory(s, 2, &size);
+	if (!ram || size < 0x40000) return 0;
+	const uint32_t code = cha_pause_code(s);
+	uint32_t at[8], was[8];
+	int n = 0;
+	for (size_t i = 0; i + 0x18 <= 0x40000 && n < 8; i += 4) {
+		uint32_t w;
+		memcpy(&w, ram + i, 4);
+		if (w != code) continue;
+		uint32_t last, page, left;
+		memcpy(&last, ram + i + 8, 4), memcpy(&page, ram + i + 0x10, 4), memcpy(&left, ram + i + 0x14, 4);
+		if (last >= 1 && last <= 7 && page <= last && left <= CHA_PAGE_FRAMES) {
+			at[n] = 0x02000000 + (uint32_t) i, was[n++] = page << 16 | left;
+		}
+	}
+	if (!n) return 0;
+	emu_frame_blind(s, 0);
+	for (int k = 0; k < n; ++k) {
+		if ((emu_read32(s, at[k] + 0x10) << 16 | emu_read32(s, at[k] + 0x14)) != was[k]) return at[k];
+	}
+	return 0;
+}
+
+/* The pause screen's pages, from the first (CRYSTALS): the hidden copy
+ * paused (START, unless the state is paused already), faded in, then each
+ * page in turn, the game's own timer cut short to turn it (CHA-3, CHA-4) */
+static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 1;
+	*step = CHA_PAGE_FRAMES; /* (as long as the game shows each) */
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_hide_sprites(s, &chaChoices, 1);
+	emu_frame_blind(s, 0);
+	if (emu_read8(s, cha_in_level(s)) != 1) return "not in a level";
+	uint32_t pz = cha_pause(s);
+	if (!pz) {
+		aw_run_blind(s, K_START, 2);
+		for (int f = 0; f < 60 && !pz; ++f) {
+			emu_frame_blind(s, 0);
+			pz = cha_pause(s);
+		}
+		if (!pz) return "map button did nothing"; /* (a scene, the level's end: CHA-5) */
+	}
+	/* faded in (BLDY down to 0 over about 22 frames) */
+	int f = 0;
+	while (f < 60 && (emu_io16(s, 0x54) & 0x1F)) emu_frame_blind(s, 0), ++f;
+	if (f >= 60) return "the pause didn't fade in";
+	int last = (int) emu_read32(s, pz + 8);
+	if (last + 1 < max) max = last + 1;
+	/* the first page: from the last, the timer at its end */
+	if (emu_read32(s, pz + 0x10) != 0) {
+		emu_write32(s, pz + 0x10, (uint32_t) last);
+		emu_write32(s, pz + 0x14, 1);
+	}
+	int n = 0;
+	for (int k = 0; k < max; ++k) {
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) != (uint32_t) k; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
+		aw_run(s, 0, 6); /* (the page's sprites drawn) */
+		if (emu_cancelled(s)) return "called off";
+		if (emu_read32(s, pz) != cha_pause_code(s) || emu_read8(s, cha_in_level(s)) != 1) return "the pause closed";
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+		++n;
+		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
+	}
+	if (!n) return "no page came up";
+	*nOut = n;
+	return NULL;
+}
+
+/* Europe: the language list (A: English) after the Vicarious Visions logo,
+ * then the story, skipped as in the USA (CHA-1) */
+static void cha_in_level_at(MapProfile* p, uint32_t addr) {
+	p->live[0].addr = p->menu[0].addr = p->room[0].addr = addr;
+}
+static void cha_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+	cha_in_level_at(p, CHA_IN_LEVEL_EUR);
+}
+/* Japan: Konami's logo first, the story later (CHA-1) */
+static void cha_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1300 }, { K_START, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+	cha_in_level_at(p, CHA_IN_LEVEL_JPN);
+}
+
 /* ---------------------------------------------------------- Lady Sia
  *
  * The level the game is in or loading, the byte at 0x03000B50
@@ -17490,6 +17628,27 @@ static const MapProfile profiles[] = {
 		                 { 167, 143, 170, 146, 0, 1023, -1, 0, 0, LS_SHAPE(1, 0) | LS_SHAPE(0, 1) } },
 	},
 	{
+		/* the pause screen's pages, captured on the hidden copy: see
+		 * cha_pages (docs/games/crash-bandicoot-the-huge-adventure.md) */
+		.codes = { "ACQE" },
+		.title = "Crash Bandicoot: The Huge Adventure",
+		.composePages = cha_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST, /* (Map Animations off: CRYSTALS) */
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* in a level, paused or not; the title, the menus, the story, the
+		 * Warp Room: the logo (CHA-2) */
+		.live = { { CHA_IN_LEVEL, 0xFF, 1, 1 } },
+		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 } },
+		/* a new level: a capture at once (GEN-6) */
+		.room = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_LEVEL, 0xFF, 0, 1 } },
+		/* the title's lettering and its banner (BG2, the sprites above the
+		 * menu), START at frame 1100 skipping the story to it (CHA-1) */
+		.logo = { .steps = { { 0, 1100 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x14, .maxY = 122, .objMaxY = 123 },
+	},
+	{
 		/* Banjo-Kazooie: Grunty's Revenge (USA and Europe; Europe's
 		 * English, French and German BKZX, Italy's BKZI and Spain's BKZS
 		 * are variants, the same RAM). See bk_compose. */
@@ -20980,6 +21139,8 @@ static const Variant variants[] = {
 	{ "AT3D", "AT3E", 0, thps3_ger },
 	{ "ASEJ", "ASEE", 0, smm_jpn },
 	{ "ALDP", "ALDE", 0, NULL },
+	{ "ACQP", "ACQE", 0, cha_eur },
+	{ "ACUJ", "ACQE", 0, cha_jpn },
 	{ "BNCJ", "BNCE", 0, nbc_jpn },
 	/* Banjo-Kazooie: Grunty's Revenge: the same RAM but the pause byte
 	 * (bk_eu); Europe's English, French and German release asks for a
