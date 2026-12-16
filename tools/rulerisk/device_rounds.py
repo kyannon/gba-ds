@@ -249,5 +249,6 @@ ROUNDS = {
 	],
 	"dragon-ball-advanced-adventure": [
 		("2026-12-15", "side build 1 (776ebca2)", 0),  # "rules work on device"; then a layout change asked for (side build 2)
+		("2026-12-16", "side build 3 (d5f3c220)", 1),  # HITS and GO! cut and moved by the boss bar's box (ac9c9c6c)
 	],
 }
