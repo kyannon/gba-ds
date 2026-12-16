@@ -2411,10 +2411,10 @@
   },
   "dragon-ball-advanced-adventure": {
    "Dragon Ball - Advanced Adventure (USA)": {
-    "1": ["us-house.ss", "Goku's House, playing: the collectibles screen, the ki meter at the top of the purple bar, the lives (bottom left), health bar (bottom centre) and SCORE 00400 (bottom right) along the bottom, no name box, RETURN, cursor or arrows; its three pages turning every 5 s; on the game screen only Goku's face of the HUD (DBA-2 to DBA-5, DBA-12)."],
+    "1": ["us-house.ss", "Goku's House, playing: the collectibles screen with no purple bar or name box; the health bar (with Goku's face) in the top left corner, the ki meter in the top right, the health bar's and ki bar's top lines on one row; the lives bottom left, SCORE 00400 bottom right; no RETURN, cursor or arrows; its three pages turning every 5 s; no HUD on the game screen (DBA-2 to DBA-5, DBA-12)."],
     "2": ["us-house-page1.ss", "Five collectibles found, all on the first page: that page alone, never turning; with the toggle on, its button dim (DBA-4, DBA-10)."],
     "3": ["us-house-select.ss", "Saved with SELECT's collectibles screen open: the logo at half strength; press B: the collectibles screen on the second screen once it's taken. Then press SELECT yourself: the logo again while it's open (DBA-6)."],
-    "4": ["us-house-paused.ss", "Saved paused (Back to game / Back to map): the logo; press START: the collectibles screen. Pause again: it stays, the pause box on the game screen with no health bar, ki meter or score there. Back to map: the logo (DBA-7, DBA-9)."],
+    "4": ["us-house-paused.ss", "Saved paused (Back to game / Back to map): the logo; press START: the collectibles screen. Pause again: it stays, the pause box on the game screen with no HUD there. Back to map: the logo (DBA-7, DBA-9)."],
     "5": ["us-chow-scene.ss", "Chow Castle's opening talk: the logo; skip it (START): the boss fight, the collectibles screen with the health bar dropping as the boss hits; on the game screen the boss's bar at the top centre, no score (DBA-8, DBA-5, DBA-12)."],
     "6": ["us-nimbus.ss", "Above City on the Nimbus: the collectibles screen with the health bar and ki meter; the boss's bar at the top centre of the game screen (DBA-2, DBA-5)."],
     "7": ["us-fight.ss", "The one-on-one fight with Piccolo: the logo (DBA-9)."],

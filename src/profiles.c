@@ -14506,6 +14506,7 @@ static const SpriteRule dbaMenuHide[] = {
  * and RETURN (rows 1-20) left out */
 static const SpriteRule dbaLivesKeep[] = { { 24, 14, 81, 44, 0, 1023, -1, 0 } };
 static const SpriteRule dbaScoreKeep[] = { { 120, 21, 239, 44, 0, 1023, -1, 0 } };
+#define DBA_BAR_ROWS 44 /* the purple bar's rows (2-41) and its shadow (42-43): the checkerboard there */
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
 
 static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
@@ -14596,18 +14597,22 @@ static void dba_lay(uint32_t* const* out, int n, int w, const uint32_t* pic, con
 }
 
 /* The pages laid out around the HUD (DBA-2, DBA-3): the checkerboard (BG2
- * alone) over the name box's rows, the lives in the bottom left corner and
- * the score in the bottom right, their numbers on one line; the purple bar
- * left empty (for the ki meter) and the room between them (for the health
- * bar): the HUD's pieces, hud.moves */
+ * alone) over the name box's rows and the purple bar's, the lives in the
+ * bottom left corner and the score in the bottom right, their numbers on
+ * one line; the top rows left for the HUD's pieces (hud.moves): the health
+ * bar at the top left, the ki meter at the top right */
 static void dba_rearrange(Emu* s, uint32_t* const* out, int n, int w) {
 	void* st = malloc(emu_state_size(s));
 	BIG(uint32_t, pic, GBA_W * GBA_H);
 	BIG(uint32_t, band, GBA_W * GBA_H);
-	if (!st || !pic || !band) {
+	BIG(uint32_t, bare, GBA_W * GBA_H);
+	if (!st || !pic || !band || !bare) {
 		free(st);
 		return;
 	}
+	/* the first page as taken, kept aside: its purple bar has neither the lives nor the
+	 * score, to tell their pixels by */
+	memcpy(bare, out[0], sizeof(uint32_t) * GBA_W * GBA_H);
 	emu_hide_sprites(s, NULL, 0);
 	emu_state_save(s, st);
 	emu_layers(s, 0x4);
@@ -14616,15 +14621,22 @@ static void dba_rearrange(Emu* s, uint32_t* const* out, int n, int w) {
 	memcpy(band, emu_fb(s), sizeof(uint32_t) * GBA_W * GBA_H);
 	emu_layers(s, 0x1F);
 	emu_state_load(s, st);
-	for (int p = 0; p < n; ++p)
+	/* the checkerboard (BG2 alone) over the name box's rows, and over the purple bar's
+	 * (rows 0-43, with its shadow): its rows repeat every 14, so each comes from the
+	 * name box's rows at the same place in the repeat */
+	for (int p = 0; p < n; ++p) {
 		for (int y = DBA_BAND_Y; y < GBA_H; ++y) memcpy(&out[p][y * w], &band[y * GBA_W], GBA_W * 4);
-	/* the lives at the left (their foot on row 157, 4 in), the score at the right (to 235),
-	 * its figures' foot on the count's; each as it shows on the purple bar, against the bar
-	 * without it (the first page as taken, out[0]: its purple bar has neither) */
+		for (int y = 0; y < DBA_BAR_ROWS; ++y) {
+			int from = y + (DBA_BAND_Y - y + 13) / 14 * 14;
+			memcpy(&out[p][y * w], &band[from * GBA_W], GBA_W * 4);
+		}
+	}
+	/* the lives in the screen's bottom left corner (from x 4), the score in its bottom
+	 * right (to x 235), their feet on row 157, as each shows on the purple bar */
 	dba_only(s, st, dbaLivesKeep, pic);
-	dba_lay(out, n, w, pic, out[0], 24, 14, 100, 41, false, 4, 157);
+	dba_lay(out, n, w, pic, bare, 24, 14, 100, 41, false, 4, 157);
 	dba_only(s, st, dbaScoreKeep, pic);
-	dba_lay(out, n, w, pic, out[0], 120, 14, 226, 41, true, 235, 157);
+	dba_lay(out, n, w, pic, bare, 120, 14, 226, 41, true, 235, 157);
 	free(st);
 }
 
@@ -19390,14 +19402,16 @@ static const MapProfile profiles[] = {
 		.hideSprites = { { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
 		.hideWhen = { { DBA_FLAGS, DBA_IN_PLAY, DBA_IN_PLAY, 4 } },
 		/* While a stage is played: the HUD's layer (BG0) and the ki meter's 武 sign (palette 1,
-		 * from x 3, rows 134-158) leave the game screen, the health bar (the cloud, the bar
-		 * and the name, x 32-111, rows 6-31) and the ki meter (x 3-92, rows 134-158) going
-		 * into the collectibles screen, live: the health bar at the bottom centre between
-		 * the lives and the score, the ki meter at the top centre of the purple bar (rows
-		 * 4-39 inside). The portrait (x 0-31, with the cloud's first curl over it) and a boss's bar (from x 128, rows 11-28, under the score's rows 1-8),
-		 * also on BG0, go back onto the game screen, the portrait where it is, the boss's
-		 * bar centred; and START's pause box (x 72-176, rows 60-88) where it is (DBA-2,
-		 * DBA-5, DBA-7, DBA-12) */
+		 * from x 3, rows 136-154 lit) leave the game screen, the health bar (the portrait, the
+		 * cloud, the bar and the name, x 0-111, rows 0-31; the bar inside the cloud from its
+		 * black top line, row 16) and the ki meter (the sign and its bar, x 3-92, rows 136-154;
+		 * the bar's black top line row 144) going into the collectibles screen, live, where the
+		 * purple bar was: the health bar in the top left corner from row 0, the ki meter in the
+		 * top right from row 8, so the two bars' top lines share row 16 (the owner's layout,
+		 * Dec 16, 2026). START's pause box
+		 * (x 72-176, rows 60-88) goes back onto the game screen where it is, and a boss's bar
+		 * (from x 128, rows 11-28, under the score's rows 1-8) centred (DBA-2, DBA-5, DBA-7,
+		 * DBA-12) */
 		.hud = {
 			/* (paused too: START's pause box, on BG0 in the middle, goes back onto the game
 			 * screen, the HUD staying off it: DBA-7) */
@@ -19408,9 +19422,8 @@ static const MapProfile profiles[] = {
 			.objs = { { -32, 120, 48, 159, 0, 1023, 0, 1 << 1 }, { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
 			.overMap = true,
 			.mapClear = 0x000000,
-			.moves = { { 32, 0, 115, 34, 'C', 110, 'B', 159, .top = true },
-			           { 0, 120, 100, 159, 'C', 119, 'T', 6, .top = true },
-			           { 0, 0, 31, 34, 0, 0, 0, 0, true },
+			.moves = { { 0, 0, 115, 34, 'L', 0, 'T', 0, .top = true },
+			           { 0, 120, 100, 159, 'R', 239, 'T', 8, .top = true },
 			           { 32, 36, 207, 120, 0, 0, 0, 0, true },
 			           /* (a toGame move with a place: after the first four, which are the
 			            * second screen's pieces) the boss's bar centred, where the health
