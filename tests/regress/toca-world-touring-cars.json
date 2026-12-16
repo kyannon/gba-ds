@@ -127,7 +127,7 @@
    "id": "toca-eu-start",
    "rom": "ATQP",
    "state": "toca-world-touring-cars/eu-pressa.ss",
-   "desc": "PRESS A (the logo), A: the race loads (black), the start lights on the game screen, the HUD on the second, the scenery fading in behind it",
+   "desc": "the race loading after PRESS A (black: the logo), then the start lights on the game screen, the HUD on the second, the scenery fading in behind it",
    "rules": [
     "TOCA-2",
     "TOCA-3",
