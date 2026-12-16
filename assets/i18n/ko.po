@@ -2770,3 +2770,10 @@ msgstr "GBA에서 느리게 돌던 게임용: CPU를 더 빠르게 돌려 원래
 
 msgid "Not available in this game: only games tested with a faster CPU have it"
 msgstr "이 게임에서는 사용할 수 없음: CPU 가속으로 테스트한 게임에서만 사용할 수 있습니다"
+
+# ff_rewind_signs: the rewind / fast-forward sign (one screen: a corner)
+msgid "Rewind and fast forward signs"
+msgstr "되감기·빨리 감기 표시"
+
+msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
+msgstr "되감기나 빨리 감기 중에 보이는 표시. 화면이 두 개면 두 번째 화면 가운데에 상자, 하나면 위쪽 모서리에 작은 표시."

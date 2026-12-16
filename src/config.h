@@ -79,6 +79,7 @@ typedef struct Config {
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */
 	bool fastForward;  /* hold R2 to fast-forward */
+	bool ffRewindSigns; /* the rewind / fast-forward sign while either runs (ff_rewind_signs); on */
 	bool ffMute;       /* no sound while fast-forwarding (ff_mute, issue #109); on */
 	bool matchDisplay; /* run at the display's refresh rate (if close to the GBA's) instead of 59.73 Hz */
 	bool hudLayers;     /* hud_layers: the HUD's second screen is a backdrop with its pieces put on it by the GPU (the 3DS's default) */
