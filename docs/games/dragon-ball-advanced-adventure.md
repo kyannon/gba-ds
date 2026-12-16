@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BDVE` entry, for all four codes (`dba_pages`) |
 | Tests | `tests/regress/dragon-ball-advanced-adventure.json` (`tools/regress.py dragon-ball-advanced-adventure`) |
 | Toggle | `pages`: the collectibles screen's pages that have something on them (DBA-4) · GEN-14 |
-| Status | supported (merged into dev Dec 16, 2026, for v1.9.3); tested on the device in six side builds, the last (story mode and One-on-One in every region) Dec 16, 2026 |
+| Status | supported since v1.9.3 (merged Dec 16, 2026); tested on the device in six side builds, the last (story mode and One-on-One in every region) Dec 16, 2026 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list dragon-ball-advanced-adventure`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
