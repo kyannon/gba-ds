@@ -2460,7 +2460,7 @@
     "6": ["us-conversation.ss", "The prologue at Helm's Deep, Aragorn and Eowyn talking: no capture during the conversation, the second screen keeps what it had (the logo if nothing yet) (TT-8). Press A through the lines: black, then the narration that opens Caradhras with the logo, then Aragorn's Statistics once play starts (TT-5, TT-1)."],
     "7": ["us-pause.ss", "SELECT's Game Paused menu open over Caradhras: no capture; it shows the logo after a load from the slot (nothing to keep yet). Press B: the Statistics come up; SELECT again: they stay (TT-8)."],
     "8": ["us-title.ss", "The title: the logo, THE LORD OF THE RINGS / THE TWO TOWERS in fire, no ™ (TT-5, TT-7). Press START, then START (New Game): the hero's choice and the film clips keep the logo."],
-    "9": ["us-language.ss", "The language screen at power-on: the logo (TT-5)."]
+    "9": ["us-snow-report.state", "Your bug report's moment: Caradhras' second stretch, in the snow, Aragorn level 2 with 5 points: his Statistics on the second screen (was the logo for good), refreshed as you walk and fight (TT-1, TT-5). Walk back to the first stretch and on again: the Statistics stay."]
    },
    "Lord of the Rings, The - Futatsu no Tou (Japan)": {
     "1": ["jp-foothills.ss", "A new game in Japanese, Aragorn in Caradhras' foothills: his Statistics page in Japanese, no arrows (TT-1, TT-4). With the toggle on, HOME + A: the Backpack, again: the Statistics (TT-2)."],
