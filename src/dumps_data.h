@@ -218,6 +218,7 @@ static const KnownDump knownDumps[] = {
 	{ "ATHJ", 0x91f93500, true, false, "SK8 - Tony Hawk's Pro Skater 2 (Japan)" },
 	{ "ATOE", 0x6649d2ce, true, false, "Tactics Ogre - The Knight of Lodis (USA)" },
 	{ "ATOJ", 0x0167a878, true, false, "Tactics Ogre Gaiden - The Knight of Lodis (Japan)" },
+	{ "ATQP", 0xd8125874, true, false, "TOCA World Touring Cars (Europe)" },
 	{ "AVFJ", 0xbb1370f1, false, false, "Densetsu no Stafy 2 (Japan) (Virtual Console)" },
 	{ "AVFJ", 0xea73eb54, true, false, "Densetsu no Stafy 2 (Japan)" },
 	{ "AVRE", 0xd3ae3d37, true, false, "V-Rally 3 (USA) (En,Fr,Es)" },
