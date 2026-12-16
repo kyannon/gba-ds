@@ -1,0 +1,1428 @@
+{
+ "game": "Top Gear Rally",
+ "rules": "docs/games/top-gear-rally.md",
+ "cases": [
+  {
+   "id": "tgr-logo-btge",
+   "kind": "logo",
+   "rom": "BTGE",
+   "desc": "BTGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "TGR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tgr-logo-btgx",
+   "kind": "logo",
+   "rom": "BTGX",
+   "desc": "BTGX logo extraction, past its language list",
+   "rules": [
+    "GEN-1",
+    "TGR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tgr-logo-btgp",
+   "kind": "logo",
+   "rom": "BTGP",
+   "desc": "BTGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "TGR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tgr-logo-ayej",
+   "kind": "logo",
+   "rom": "AYEJ",
+   "desc": "AYEJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "TGR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tgr-us-title",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-title.ss",
+   "desc": "the USA: the title, START: the idle logo",
+   "rules": [
+    "TGR-1",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "next": 120
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-start",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-track.ss",
+   "desc": "the USA: the track (the logo), A: the points screen (the logo), then the start lights with the HUD on the second screen over the sky",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "track": 10,
+    "points": 100,
+    "lights": 450
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "track",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "points",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-race",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-lights.ss",
+   "desc": "the USA: the start lights, then racing: pos and the rev dial where they are, the clock top right, the map twice as big, over the sky; the lights and the rain on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-pause",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-race.ss",
+   "desc": "the USA: racing, START: the pause box on the game screen, the HUD kept on the second; A (resume): the HUD back as the race goes on",
+   "rules": [
+    "TGR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "resumed": 300
+   },
+   "checks": [
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "resumed",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-eu-title",
+   "rom": "BTGX",
+   "state": "top-gear-rally/eu-title.ss",
+   "desc": "Europe (Top Gear Rally): the title, START: the idle logo",
+   "rules": [
+    "TGR-1",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "next": 120
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "tgr-eu-start",
+   "rom": "BTGX",
+   "state": "top-gear-rally/eu-track.ss",
+   "desc": "Europe (Top Gear Rally): the track (the logo), A: the points screen (the logo), then the start lights with the HUD on the second screen over the sky",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "track": 10,
+    "points": 100,
+    "lights": 450
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "track",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "points",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-eu-race",
+   "rom": "BTGX",
+   "state": "top-gear-rally/eu-lights.ss",
+   "desc": "Europe (Top Gear Rally): the start lights, then racing: pos and the rev dial where they are, the clock top right, the map twice as big, over the sky; the lights and the rain on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-eu-pause",
+   "rom": "BTGX",
+   "state": "top-gear-rally/eu-race.ss",
+   "desc": "Europe (Top Gear Rally): racing, START: the pause box on the game screen, the HUD kept on the second; A (resume): the HUD back as the race goes on",
+   "rules": [
+    "TGR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "resumed": 300
+   },
+   "checks": [
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "resumed",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-tg-title",
+   "rom": "BTGP",
+   "state": "top-gear-rally/tg-title.ss",
+   "desc": "Europe (TG Rally): the title, START: the idle logo",
+   "rules": [
+    "TGR-1",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "next": 120
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "tgr-tg-start",
+   "rom": "BTGP",
+   "state": "top-gear-rally/tg-track.ss",
+   "desc": "Europe (TG Rally): the track (the logo), A: the points screen (the logo), then the start lights with the HUD on the second screen over the sky",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "track": 10,
+    "points": 100,
+    "lights": 450
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "track",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "points",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-tg-race",
+   "rom": "BTGP",
+   "state": "top-gear-rally/tg-lights.ss",
+   "desc": "Europe (TG Rally): the start lights, then racing: pos and the rev dial where they are, the clock top right, the map twice as big, over the sky; the lights and the rain on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-tg-pause",
+   "rom": "BTGP",
+   "state": "top-gear-rally/tg-race.ss",
+   "desc": "Europe (TG Rally): racing, START: the pause box on the game screen, the HUD kept on the second; A (resume): the HUD back as the race goes on",
+   "rules": [
+    "TGR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "resumed": 300
+   },
+   "checks": [
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "resumed",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-jp-title",
+   "rom": "AYEJ",
+   "state": "top-gear-rally/jp-title.ss",
+   "desc": "Japan: the title, START: the idle logo",
+   "rules": [
+    "TGR-1",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "next": 120
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "no HUD outside a race",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "tgr-jp-start",
+   "rom": "AYEJ",
+   "state": "top-gear-rally/jp-track.ss",
+   "desc": "Japan: the track (the logo), A: the points screen (the logo), then the start lights with the HUD on the second screen over the sky",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4",
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "track": 10,
+    "points": 100,
+    "lights": 450
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "track",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "points",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-jp-race",
+   "rom": "AYEJ",
+   "state": "top-gear-rally/jp-lights.ss",
+   "desc": "Japan: the start lights, then racing: pos and the rev dial where they are, the clock top right, the map twice as big, over the sky; the lights and the rain on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the sky behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-jp-pause",
+   "rom": "AYEJ",
+   "state": "top-gear-rally/jp-race.ss",
+   "desc": "Japan: racing, START: the pause box on the game screen, the HUD kept on the second; A (resume): the HUD back as the race goes on",
+   "rules": [
+    "TGR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "resumed": 300
+   },
+   "checks": [
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "resumed",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-demo",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-demo.ss",
+   "desc": "the attract mode's DEMO race (no HUD of its own): the idle logo",
+   "rules": [
+    "TGR-7"
+   ],
+   "input": [],
+   "shots": {
+    "demo": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "demo",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "no HUD in the demo",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-name",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-name.ss",
+   "desc": "name entry, START, the menus: the idle logo",
+   "rules": [
+    "TGR-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "name": 10,
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "name",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-pause-loaded",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-pause.ss",
+   "desc": "a state saved by another emulator while paused: the idle logo; A (resume): the HUD as the race goes on",
+   "rules": [
+    "TGR-5",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     30,
+     "-"
+    ],
+    [
+     32,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 10,
+    "resumed": 200
+   },
+   "checks": [
+    {
+     "rule": "TGR-5",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "resumed",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-exit",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-race.ss",
+   "desc": "racing, START, UP to exit, A, UP to yes, A: the HUD kept through the pause and the question, then the logo as the game leaves the race for the track menu",
+   "rules": [
+    "TGR-5",
+    "TGR-6"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     110,
+     "UP"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     180,
+     "UP"
+    ],
+    [
+     190,
+     "-"
+    ],
+    [
+     210,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "sure": 200,
+    "left": 500
+   },
+   "checks": [
+    {
+     "rule": "TGR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "sure",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TGR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "left",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TGR-6",
+     "what": "the HUD gone",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-single",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-race.ss",
+   "desc": "racing with layout = single: the HUD where the game draws it",
+   "rules": [
+    "TGR-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 60
+   },
+   "checks": [
+    {
+     "rule": "TGR-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ],
+   "config": {
+    "layout": "single"
+   }
+  }
+ ]
+}
