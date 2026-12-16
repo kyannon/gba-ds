@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 504 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 510 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1382,6 +1382,19 @@ game (
 	rom ( name "Legend of Zelda, The - The Minish Cap (USA).gba" size 16777216 crc ABCEBBB1 md5 A104896DA0047ABE8BEE2A6E3F4C7290 sha1 B4BD50E4131B027C334547B4524E2DBBD4227130 serial "BZME" )
 )
 game (
+	name "Lord of the Rings, The - Ou no Kikan (Japan)"
+	region "Japan"
+	serial "BLRJ"
+	rom ( name "Lord of the Rings, The - Ou no Kikan (Japan).gba" size 16777216 crc 465F2753 md5 555821A2C6E7E91A712EACBE92922FF5 sha1 ACA8E3DDCE987EE072B54D06A3C563E3C84F9964 serial "BLRJ" )
+)
+game (
+	name "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BLRE"
+	rom ( name "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 7590EBFA md5 53DCB149B4593FBA9955F842889445B4 sha1 EC3D126D37EA6E2AD7030D8A99CF87C6E46C03FD serial "BLRE" )
+)
+game (
 	name "Madagascar (Europe)"
 	region "Europe"
 	serial "BGZP"
@@ -2452,6 +2465,19 @@ game (
 	rom ( name "Pokemon Pinball - Ruby & Sapphire (USA).gba" size 8388608 crc B992A3C0 md5 BA6D0FBFF297B8937D3C8E7F2C25FA0F sha1 9FEC81CE2C5DF589E0371A0BF2F92A5FE8DB730B serial "BPPE" )
 )
 game (
+	name "Racing Gears Advance (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BRAP"
+	rom ( name "Racing Gears Advance (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 49A88E52 md5 072F378E3AE2D271F384B886BE067031 sha1 E5D3ABAA47A3527CF2EC148D724AD9AC8ED6F827 serial "BRAP" )
+)
+game (
+	name "Racing Gears Advance (USA)"
+	region "USA"
+	serial "BRAE"
+	rom ( name "Racing Gears Advance (USA).gba" size 8388608 crc BF648E5C md5 1DAC1484F1D66158B1CFAE3DA7C79AF9 sha1 3F053865F9A687A75927172CD281390B2560201C serial "BRAE" )
+)
+game (
 	name "Rebelstar - Tactical Command (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -2942,6 +2968,20 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "BNCE"
 	rom ( name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 3C247C14 md5 2DE53BF040953AD79CC8135C37B47AA0 sha1 8E713FA3E3CC5AA8C1836FBA9D81BBF80DE20638 serial "BNCE" )
+)
+game (
+	name "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AR6P"
+	rom ( name "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 6863CE1A md5 E58339B1D1426D9B51AD0B8BAD3E87C3 sha1 092179CD51657A4572FA855EB3E5BC3F46C1D76F serial "AR6P" )
+)
+game (
+	name "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)"
+	region "USA"
+	language "English / French / German / Spanish / Italian"
+	serial "AR6E"
+	rom ( name "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It).gba" size 8388608 crc 23575BF2 md5 509E3A1FE6284A75C84315A64BD33F43 sha1 6862D369DAF3709A5DE9458CEB3F8200B78B8160 serial "AR6E" )
 )
 game (
 	name "Tony Hawk's Pro Skater 2 (France)"

@@ -104,8 +104,10 @@ void toggle_press(void) {
 }
 
 /* a new subject (a unit, a room, a loaded state): the pages start again at
- * the first; a turn under way ends, no fade. Nothing at all with the toggle
- * off: the pages go on turning through new captures as they always did. */
+ * the first; a turn under way ends, no fade. With the toggle off the pages
+ * go on turning through new captures as they always did, but for a profile
+ * with pagesRestart (Golden Sun's battle Status: the one choosing first,
+ * GS-7), whose pages start again at the first too. */
 void toggle_new_subject(void) {
 	if (sec.tgState != TG_IDLE) sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.overDirty = true;
 	const MapProfile* hp = sec.mc ? mapcap_profile(sec.mc) : NULL;

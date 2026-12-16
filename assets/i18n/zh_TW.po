@@ -2770,3 +2770,10 @@ msgstr "適用於在 GBA 上執行緩慢的遊戲：讓它的 CPU 跑得更快�
 
 msgid "Not available in this game: only games tested with a faster CPU have it"
 msgstr "此遊戲不可用：只有用 CPU 加速測試過的遊戲才有"
+
+# ff_rewind_signs: the rewind / fast-forward sign (one screen: a corner)
+msgid "Rewind/Fast Forward on-screen indicators"
+msgstr "倒帶/快進螢幕提示"
+
+msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
+msgstr "倒帶或快進時顯示的內容。兩個螢幕時，第二螢幕中間顯示一個框；一個螢幕時，在上方角落顯示一個小標誌。"
