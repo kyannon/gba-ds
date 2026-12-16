@@ -251,5 +251,6 @@ ROUNDS = {
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 2 (b02b1377)", 1),  # a pickup didn't always show (LOTR-10, not reproduced); the forge asked for (LOTR-11)
 		("2026-12-16", "side build lord-of-the-rings-the-return-of-the-king 3 (2eff2558)", 2),  # bug report: no captures where the mode reads 12; stats with points never still
+		("2026-12-16", "side build lord-of-the-rings-the-return-of-the-king 4 (ecdc0f7c)", 0),  # "all tests are now passing on device"
 	],
 }
