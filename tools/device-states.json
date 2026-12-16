@@ -1783,7 +1783,7 @@
       "4": ["us-green-bunker.ss", "By the green, the ball landing in a bunker: Bunker in the middle of the game screen; SW, Approach and PIN 9y on the second screen (MGA-2, MGA-4)."],
       "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the HUD over the logo on the second (the layout isn't opened behind the golfer) (MGA-2, MGA-7)."],
       "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the aim comes up: the HUD in its corners over the hole's layout (MGA-5, MGA-2, MGA-7)."],
-      "7": ["us-pause.ss", "The pause menu in a round: the logo, idle (MGA-5). Press B: the HUD and the layout again on the second screen within a moment."],
+      "7": ["us-pause.ss", "SELECT's Game Paused menu open over Caradhras: no capture, the second screen keeps what it had (the logo if nothing yet). Press B: the Statistics come up; SELECT again: they stay while it's open (TT-8)."],
       "8": ["us-putt.ss", "On the green, a putt to aim (your state): the HUD in its corners over the hole's layout, with the ball's small mark on the green by the pin. Putt: once the ball stops and the next putt can be aimed, the layout is taken again, the mark where the ball now lies (MGA-7)."],
       "9": ["us-select-course.ss", "Quickgame's Select course (your state from the device): the logo, idle, as you turn through the courses with LEFT / RIGHT; nothing of the screen on the second (MGA-5). Choose one and go on: the logo through the setup and the fly-over, then the HUD (MGA-2)."]
     },
@@ -2492,6 +2492,25 @@
     "3": ["eu-map.ss", "Europe, the map open: the objectives on the second screen; SELECT: the map back (RSP-4)."],
     "4": ["eu-pause.ss", "Europe, paused: the map kept (RSP-6)."],
     "5": ["eu-play2.ss", "Europe, Renegade Thorn in play: its map (RSP-3). With the toggle on, HOME + A: the objectives (RSP-5)."]
+   }
+  },
+  "lord-of-the-rings-the-two-towers": {
+   "Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["us-foothills.ss", "A new game, Aragorn in Caradhras' foothills: his Statistics page (Aragorn, Level 1) on the second screen, no red arrows in its top corners, the teal background still (TT-1, TT-4, TT-10). Press R on the Mantle a little down the path (or fight): it shows on the Statistics within two seconds."],
+    "2": ["us-menu-backpack.ss", "START's menu open on the Backpack: the Statistics on the second screen (TT-3). Press L: the Backpack comes up there, no slot cursor, no arrows (TT-3, TT-4). Press B: it stays as the menu closes, then the Statistics come back (TT-1)."],
+    "3": ["us-menu-stats-item.ss", "START's menu open on the Statistics, the Backpack's cursor left on the Shortsword: the Backpack on the second screen without \"Shortsword\" and \"3-7 Damage\", its black panel empty (TT-3, TT-9)."],
+    "4": ["us-shrine-report.state", "Your bug report's moment: Aragorn at the Shrine in Caradhras, its shop open: his Statistics alone on the second screen, the toggle's button dim (TT-11). Press B and walk off, then R at the shrine again: the Statistics stay as it opens and closes, no logo (TT-8)."],
+    "5": ["us-points.ss", "5 points to spend (set with your .cht's Infinite Attribute Points): Strength, the other abilities and Points all the same yellow on the second screen, not blinking white, and the picture doesn't jump at each refresh (TT-10)."],
+    "6": ["us-conversation.ss", "The prologue at Helm's Deep, Aragorn and Eowyn talking: no capture during the conversation, the second screen keeps what it had (the logo if nothing yet) (TT-8). Press A through the lines: black, then the narration that opens Caradhras with the logo, then Aragorn's Statistics once play starts (TT-5, TT-1)."],
+    "7": ["us-pause.ss", "SELECT's Game Paused menu open over Caradhras: no capture; it shows the logo after a load from the slot (nothing to keep yet). Press B: the Statistics come up; SELECT again: they stay (TT-8)."],
+    "8": ["us-title.ss", "The title: the logo, THE LORD OF THE RINGS / THE TWO TOWERS in fire, no ™ (TT-5, TT-7). Press START, then START (New Game): the hero's choice and the film clips keep the logo."],
+    "9": ["us-snow-report.state", "Your bug report's moment: Caradhras' second stretch, in the snow, Aragorn level 2 with 5 points: his Statistics on the second screen (was the logo for good), refreshed as you walk and fight (TT-1, TT-5). Walk back to the first stretch and on again: the Statistics stay."]
+   },
+   "Lord of the Rings, The - Futatsu no Tou (Japan)": {
+    "1": ["jp-foothills.ss", "A new game in Japanese, Aragorn in Caradhras' foothills: his Statistics page in Japanese, no arrows (TT-1, TT-4). With the toggle on, HOME + A: the Backpack, again: the Statistics (TT-2)."],
+    "2": ["jp-menu-backpack.ss", "START's menu open on the Backpack: the Statistics on the second screen (TT-3)."],
+    "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
+    "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
   }
  }

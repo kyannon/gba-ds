@@ -63,6 +63,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
+| The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan) | `ALPE` (USA and Europe) `ALPJ` | in a level: the hero's Statistics page; with the START menu open, the page you're not looking at | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
 | Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
@@ -728,6 +729,19 @@ The USA and Europe release (one cartridge, in English, French, German, Spanish a
 - In conversations during a level and on the SELECT menu, the last picture stays. The title, the menus and the story's pictures before a level show the game's logo.
 
 Known limitations: dying, the end of a level, the story's pictures between levels, the credits and multiplayer haven't been tried yet.
+
+## The Lord of the Rings: The Two Towers
+
+The USA and Europe release (in English, Dutch, French, German, Italian and Spanish) and the Japanese one (Futatsu no Tou).
+
+- **In a level:** your hero's Statistics page from the START menu (level, experience, hit and spirit points, damage, armour, the five abilities and points to spend, foes slain and gems), kept up to date as you play.
+- **With the START menu open:** the page you're not looking at: the Backpack while you read the Statistics, the Statistics while you're in the Backpack or the Skills.
+- **At a shrine** (the Shrine, and the Forge and the Ent Water pool by the same screen): the Statistics, since the shop already shows your items.
+- With the **contextual toggle** on, its button (or HOME + A) switches between the Statistics and the Backpack in a level.
+- **Conversations, a level's narration and the pause menu** keep the last picture.
+- **Everywhere else** (the language screen, the title and its menus, the hero's choice, the clips from the film): the game's logo.
+
+Known issues: dying, the end of a level, the credits, the Forge and the Ent Water pool haven't been tried yet.
 
 ## Madagascar
 
