@@ -255,5 +255,6 @@ ROUNDS = {
 	],
 	"lord-of-the-rings-the-two-towers": [
 		("2026-12-16", "side build lord-of-the-rings-the-two-towers 1 (a79000fa)", 1),  # bug report: the logo for good in Caradhras' second stretch (TT-5)
+		("2026-12-16", "side build lord-of-the-rings-the-two-towers 2 (6e857146)", 1),  # "all current rules work"; bug report: shrines showed the logo (TT-11 asked for)
 	],
 }
