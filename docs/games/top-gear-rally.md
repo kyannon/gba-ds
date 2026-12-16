@@ -1,0 +1,62 @@
+# Top Gear Rally
+
+| | |
+|---|---|
+| Releases | `BTGE` USA · `BTGX` Europe (Top Gear Rally) · `BTGP` Europe (TG Rally) · `AYEJ` Japan |
+| Dumps | `BTGE` cartridge `4dd90762` (tested) · `BTGX` cartridge `86ad4007` (tested) · `BTGP` cartridge `be67d878` (tested) · `AYEJ` cartridge `c457c5db` (tested) |
+| Profile | `src/profiles.c`: the `BTGE` entry (`BTGX`, `BTGP`, `AYEJ` variants: `tgr_eur`, none, `tgr_jpn`) |
+| Tests | `tests/regress/top-gear-rally.json` (`tools/regress.py top-gear-rally`) |
+| Toggle | none |
+| Status | in progress (branch `game/top-gear-rally`) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list top-gear-rally`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
+
+Japan's release has its own code (`AYEJ`); the USA's and Europe's are `BTG`. Europe has two: Top Gear Rally (`BTGX`, 8 MB, with a language list first) and the later TG Rally (`BTGP`, 4 MB). All four have the same races, registers and HUD. The second screen follows the other racing games' ([GT Advance 2: Rally Racing](gt-advance-2-rally-racing.md), [Racing Gears Advance](racing-gears-advance.md)): the race's HUD moves there, over the stage's own sky and hills, dimmed. As the owner asked (Dec 16, 2026), the position, the map and the speedometer keep their places, the map twice as big, and the clock moves to the top-right corner.
+
+## Rules
+
+**TGR-1. Logo.** The logo is the title screen's TOP GEAR rally lettering (TG rally in TG Rally), without the car's picture, the red glow behind the lettering, press START or the copyright. The USA's, Europe's and Japan's are the same; Europe's Top Gear Rally's title comes after its language list.
+
+**TGR-2. HUD moved, not copied.** From the first frame of a race (the start lights) to the moment the game takes the HUD down, in every mode (Championship, Arcade, Time Trial), each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's pieces in its corners and the clock. The cars, the start lights, the rain, the roadside things and the turn signs stay on the game screen.
+
+**TGR-3. Racing: game screen.** The game screen keeps the start lights (the squares in the middle), the rain's drops and the turn signs where the game draws them.
+
+**TGR-4. Racing: second screen.** On the second screen: pos and your place in the top-left corner and the rev dial with the gear and the speed in the bottom-right corner, where the game draws them; the clock in the top-right corner; the map dial in the bottom-left corner, twice as big. Behind them is the stage's own sky and hills, without the road, taken as the race comes up, smoothed to fill the screen and dimmed.
+
+**TGR-5. Pause.** The pause box (paused, resume, restart, exit; PAUSE, CONTINUE, RESTART, RETIRE in Japan's) stays on the game screen; the second screen keeps the HUD as it was before the pause (the game takes it down while paused), and the HUD is back as the race goes on.
+
+**TGR-6. Leaving a race.** When the game takes the HUD down for good (the race's end, exit), the logo comes back on the second screen.
+
+**TGR-7. Logo elsewhere.** Everywhere outside a race the second screen shows the idle logo: the intro, Europe's language list, the title, the attract mode's DEMO race, the file select and name entry, every menu (the modes, the league, the track, the garage, the setup), the "please wait" and points screens before a race, and the results.
+
+**TGR-8. One screen.** With `layout = single` the HUD stays where the game draws it.
+
+## How it's told apart
+
+A race is display mode 2 (`DISPCNT 0x9C42`; the sky and the hills above the road are drawn with a mode change part way down the screen), BG2 the roadside, BG3 the road (`BG2CNT 0x5089`, `BG3CNT 0xFC82`). The HUD is priority-0 sprites: pos (32x16 at 5,6) and your place at the top left, the clock (x 91-155, rows 5-20; 16x16 and 8x16 figures and two 8x8 marks at 101,8 and 126,12) at the top middle, with the turn signs (32x32, from row 29) under it, the map dial (32x32 at 8,121) at the bottom left, the rev dial with the gear and the speed (x 181-239, from row 93) at the bottom right. The rain's drops are priority-0 8x8 sprites in the HUD's palette, all over the screen, and the start lights are priority-0 16x16 sprites in row 40; the cars and the roadside things are priority 1-2. So the HUD's sprites are told apart by their places and shapes: after a pause the game loads them again in other tiles and another palette (15, then 13). The attract mode's DEMO race has the same registers and no pos sprite: the split needs pos to come on. While paused the game takes the HUD's sprites down and darkens the screen (`BLDY` 8).
+
+## Not covered yet
+
+- Link play wasn't tried: it needs a link cable.
+- A race's end wasn't reached in the harness (the stages are long and the harness can't drive them); the HUD goes when the game takes it down, as it does for the pause.
+- Stages tried: Overland Valley's first stage (Championship, Amateur League), in every release.
+
+## Exceptions
+
+- TGR-4's map dial drawn twice as big (as the racing games' course maps are): a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution.
+- TGR-4's clock moved from the top middle to the top-right corner (the owner's choice, Dec 16, 2026).
+- The stage's own sky and hills behind the HUD, smoothed and dimmed (as the other racing games'): the game's own pixels, only ever behind the HUD.
+
+## For the merge
+
+Changelog (New games): Top Gear Rally (USA, Europe, Japan) and TG Rally (Europe): in a race, the HUD moves to the second screen over the stage's own sky and hills, dimmed, with the clock in the top-right corner and the map twice as big; the start lights, the rain and the pause menu stay on the game screen.
+
+Wiki (`wiki/Supported-games.md`):
+
+### Top Gear Rally (TG Rally)
+
+- **In a race**: the HUD is on the second screen: your position in the top-left corner, the clock in the top-right, the map twice as big in the bottom-left and the speedometer in the bottom-right, over the stage's own sky and hills, dimmed. The start lights, the rain and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
+- **Not tried:** link play.

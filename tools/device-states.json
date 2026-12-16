@@ -2582,6 +2582,33 @@
     "8": ["eu-results.ss", "The results: the idle logo (TOCA-6)."],
     "9": ["eu-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; START, A: the HUD as the race goes on (TOCA-5, GEN-7)."]
    }
+  },
+  "top-gear-rally": {
+   "Top Gear Rally (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, TOP GEAR rally (TGR-1, TGR-7)."],
+    "2": ["us-track.ss", "The track menu: the logo. A: the points screen (the logo), then the start lights on the game screen and the HUD on the second, over the dimmed sky (TGR-2, TGR-3, TGR-4)."],
+    "3": ["us-lights.ss", "The start lights, then racing: pos top left, the clock top right, the map twice as big bottom left, the rev dial bottom right on the second screen; the rain and the turn signs on the game screen (TGR-3, TGR-4)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD kept on the second; resume: the HUD back, nothing of it on the game screen (TGR-5)."],
+    "5": ["us-race.ss", "Racing, START, exit, yes: the logo as the game leaves for the track menu (TGR-6)."],
+    "6": ["us-demo.ss", "The attract mode's DEMO race: the idle logo, no HUD (TGR-7)."],
+    "7": ["us-name.ss", "Name entry and the menus: the idle logo (TGR-7)."],
+    "8": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; resume: the HUD (TGR-5, GEN-7)."]
+   },
+   "Top Gear Rally (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (after its language list): the same logo (TGR-1)."],
+    "2": ["eu-track.ss", "Europe, the track menu: the logo; A: the race with the HUD on the second screen (km/h) (TGR-2, TGR-4)."],
+    "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."]
+   },
+   "TG Rally (Europe)": {
+    "1": ["tg-title.ss", "TG Rally's title: its own TG rally logo (TGR-1)."],
+    "2": ["tg-track.ss", "TG Rally, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
+    "3": ["tg-race.ss", "TG Rally, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."]
+   },
+   "Top Gear Rally (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the same TOP GEAR rally logo (TGR-1)."],
+    "2": ["jp-track.ss", "Japan, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
+    "3": ["jp-race.ss", "Japan, racing, then START: the pause box (PAUSE, CONTINUE) on the game screen, the HUD kept; CONTINUE: back (TGR-5)."]
+   }
   }
  }
 }
