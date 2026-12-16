@@ -116,6 +116,7 @@ What this means in practice:
   - Digimon Racing's LAP and course map on the second screen over the course's own scenery, dimmed, the map drawn twice as big;
   - Custom Robo GX's arena map in a battle, the game's own Holosseum info screen taken before it, with the YOU and ENEMY lettering from the battle's own HP bars moved to where each robo is, though the map has no markers of its own.
   - Nicktoons Racing's race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big;
+  - Moto Racer Advance's whole race HUD on the second screen over the course's own sky, dimmed, with its nitro meter, lap counter and speedometer drawn twice as big;
   - Racing Gears Advance's whole race HUD on the second screen as the game draws it, its place and speed too, with its course map drawn twice as big;
   - Street Fighter Alpha 3's VS screen in a fight: the one the game shows before it, kept behind the health bars and the -ism gauges for the fight (its VERSUS lettering and -ism names left out), where the HUD's own small portraits and names already say who's fighting.
   - widescreen patches: for a game that has one, the game screen shown wider (16:9, 16:10) or taller (4:3) to fit your screen's shape, the margins drawn from the game's own graphics past its screen's edges (the patch makes the game draw them properly). It's off unless you switch the patch on, game by game, and the second screen stays a 240×160 GBA screen;

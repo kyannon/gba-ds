@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 512 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 514 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2009,6 +2009,20 @@ game (
 	region "Japan"
 	serial "A3UJ"
 	rom ( name "Mother 3 (Japan) (Virtual Console).gba" size 33554432 crc C704A567 md5 125CDF912A55210D086D73BBD4B40F5B sha1 A9FB9C36DF3B0FB24B266826F5853C56122F9D36 serial "A3UJ" )
+)
+game (
+	name "Moto Racer Advance (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "A9MP"
+	rom ( name "Moto Racer Advance (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc 8CB19DA0 md5 D3B2AB65C92E18DF21788C4B30128041 sha1 B91BAD8EE04652D71E0610F8D1A5DEAEBD4C1FD0 serial "A9MP" )
+)
+game (
+	name "Moto Racer Advance (USA) (En,Fr,De,Es,It)"
+	region "USA"
+	language "English / French / German / Spanish / Italian"
+	serial "A9ME"
+	rom ( name "Moto Racer Advance (USA) (En,Fr,De,Es,It).gba" size 4194304 crc 2FDBE7A8 md5 77FDFC944C31CCB0270C73E801CC20B0 sha1 351414650E6969C270B1339ADA7B3565CE80374C serial "A9ME" )
 )
 game (
 	name "Muppet Pinball Mayhem (Europe)"
