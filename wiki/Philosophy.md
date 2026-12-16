@@ -114,6 +114,7 @@ What this means in practice:
   - Cartoon Network Speedway's race HUD on the second screen over the course's own scenery, dimmed, with its course map drawn twice as big, and its main menu's logo drawn twice its size;
   - Breath of Fire's and Breath of Fire II's party overview kept on the second screen through a battle, taken from before it, though the battle's own boxes on the game screen have the live numbers.
   - Digimon Racing's LAP and course map on the second screen over the course's own scenery, dimmed, the map drawn twice as big;
+  - Smuggler's Run's mission HUD on the second screen, at its own size and place, over the mission's own scenery, dimmed;
   - Custom Robo GX's arena map in a battle, the game's own Holosseum info screen taken before it, with the YOU and ENEMY lettering from the battle's own HP bars moved to where each robo is, though the map has no markers of its own.
   - Nicktoons Racing's race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big;
   - Moto Racer Advance's whole race HUD on the second screen over the course's own sky, dimmed, with its nitro meter, lap counter and speedometer drawn twice as big;
