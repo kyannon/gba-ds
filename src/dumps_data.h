@@ -189,6 +189,8 @@ static const KnownDump knownDumps[] = {
 	{ "APDE", 0x0a09c517, true, false, "Pinball of the Dead, The (USA)" },
 	{ "APDP", 0xa9dd7efa, true, false, "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It)" },
 	{ "APLP", 0xbcb204b7, true, false, "Pinball Challenge Deluxe (Europe)" },
+	{ "AR6E", 0x23575bf2, true, false, "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)" },
+	{ "AR6P", 0x6863ce1a, true, false, "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It)" },
 	{ "AR7J", 0x86ed2599, true, false, "Advance Rally (Japan) (En)" },
 	{ "AREE", 0x1d347971, true, false, "Mega Man - Battle Network (USA)" },
 	{ "AREE", 0x1d5d0cb6, false, false, "Mega Man - Battle Network (USA) (Virtual Console)" },

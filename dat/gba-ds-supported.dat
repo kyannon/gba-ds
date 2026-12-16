@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 500 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 502 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2917,6 +2917,20 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "BNCE"
 	rom ( name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 3C247C14 md5 2DE53BF040953AD79CC8135C37B47AA0 sha1 8E713FA3E3CC5AA8C1836FBA9D81BBF80DE20638 serial "BNCE" )
+)
+game (
+	name "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AR6P"
+	rom ( name "Tom Clancy's Rainbow Six - Rogue Spear (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 6863CE1A md5 E58339B1D1426D9B51AD0B8BAD3E87C3 sha1 092179CD51657A4572FA855EB3E5BC3F46C1D76F serial "AR6P" )
+)
+game (
+	name "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)"
+	region "USA"
+	language "English / French / German / Spanish / Italian"
+	serial "AR6E"
+	rom ( name "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It).gba" size 8388608 crc 23575BF2 md5 509E3A1FE6284A75C84315A64BD33F43 sha1 6862D369DAF3709A5DE9458CEB3F8200B78B8160 serial "AR6E" )
 )
 game (
 	name "Tony Hawk's Pro Skater 2 (France)"
