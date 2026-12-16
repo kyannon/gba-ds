@@ -1242,6 +1242,114 @@
      "frac": 0.005
     }
    ]
+  },
+  {
+   "id": "lotr-us-mode12",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-orthanc-gandalf-points.ss",
+   "desc": "the owner's bug report (Dec 16, 2026): Aragorn with Gandalf at Orthanc's foot, where the game's mode reads 12, not 1, standing on a Sloppy Buckler, 5 points to spend: his stats, Strength yellow like the other abilities (no cursor)",
+   "rules": [
+    "LOTR-1",
+    "LOTR-10",
+    "LOTR-12"
+   ],
+   "shots": {
+    "start": 300
+   },
+   "checks": [
+    {
+     "rule": "LOTR-1",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "LOTR-12",
+     "what": "Strength in the abilities' yellow, not the cursor's white or grey",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       490,
+       146,
+       "FFFF00"
+      ],
+      [
+       494,
+       146,
+       "FFFF00"
+      ],
+      [
+       498,
+       146,
+       "FFFF00"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-pickup",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-orthanc-gandalf-points.ss",
+   "desc": "the owner's bug report: R picks up the Sloppy Buckler, which goes on his arm: with the toggle on and turned to the backpack, the buckler shows in its slot within two seconds, with no menu opened",
+   "rules": [
+    "LOTR-10",
+    "LOTR-2"
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "shots": {
+    "before": 290,
+    "after": 440
+   },
+   "input": [
+    [
+     200,
+     "HOME+A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     300,
+     "R"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LOTR-10",
+     "what": "the backpack picture changes",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
   }
  ]
 }

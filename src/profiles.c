@@ -8236,9 +8236,10 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * START's menu, with the backpack as the other view (Toggle `views`, HELD); with START's menu open
  * in the game, the page it isn't showing: the backpack while it shows the stats, else the stats
  * (LOTR-2, LOTR-3); the logo off-game (LOTR-5). The game's own state, per release:
- *   mode  (byte) 1 in a level, 3 with START's menu open (and on the language screen, the hero's
- *         choice and for ~30 frames as the menu closes, with the menu's pointer 0), 9 on the studio
- *         logos and the title, 0 in the story's pictures and the loading between them
+ *   mode  (byte) play in a level: 1 in most, 12 in some (any value but those below); 3 with START's
+ *         menu open (and on SELECT's menu, the language screen, the hero's choice and for ~30
+ *         frames as the menu closes, with the menu's pointer 0), 9 on the studio logos and the
+ *         title, 0 in the story's pictures and a level's conversations
  *   menu  (word) START's menu object while it's open, 0 otherwise
  *   level (word, 0x18 on from menu) the level's object: set from a level's start to its end, through
  *         its conversations (mode 0 there, as in the story's pictures), 0 on the title, its menus and
@@ -8286,11 +8287,14 @@ static int lotr_state(Emu* e, uint32_t modeAt, uint32_t menuAt) {
 	 * pictures): -1 */
 	if (emu_read32(e, menuAt + LOTR_LEVEL_OFF) == 0) return -1;
 	int mode = emu_read8(e, modeAt);
-	if (mode == LOTR_IN_LEVEL) return LOTR_IN_LEVEL;
-	if (mode == LOTR_PAUSED && emu_read32(e, menuAt) != 0) return LOTR_PAUSED;
-	/* in a level but neither: a conversation (mode 0), the half second as START's menu closes (3
-	 * with no menu), anything else: 0, the last picture held, no captures (LOTR-8) */
-	return 0;
+	bool menu = emu_read32(e, menuAt) != 0;
+	if (mode == LOTR_PAUSED && menu) return LOTR_PAUSED;
+	/* in a level, a conversation (0), SELECT's menu or START's closing (3 with no menu): 0, the last
+	 * picture held, no captures (LOTR-8) */
+	if (mode == 0 || mode == LOTR_PAUSED || mode == 9 || menu) return 0;
+	/* anything else is play: 1 in most of it, 12 in other parts (Aragorn with Gandalf at Orthanc's
+	 * foot: the owner's bug report, Dec 16, 2026), the full set not known */
+	return LOTR_IN_LEVEL;
 }
 
 static uint32_t lotr_virt_at(Emu* e, uint32_t addr, uint32_t modeAt, uint32_t menuAt) {
@@ -8329,6 +8333,8 @@ static bool lotr_settle(Emu* s, uint32_t modeAt, uint32_t menuAt, int page, int 
 	return false;
 }
 
+static bool lotr_settle_stats(Emu* s, uint32_t modeAt, uint32_t menuAt, int max);
+
 /* runs frames until START's menu shows `page` (the skills' cursor blinks: no still picture) */
 static bool lotr_wait_page(Emu* s, uint32_t modeAt, uint32_t menuAt, int page, int max) {
 	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
@@ -8356,7 +8362,34 @@ static bool lotr_turn_to(Emu* s, uint32_t modeAt, uint32_t menuAt, int page) {
 		if (!moved) return false;
 		if (!lotr_wait_page(s, modeAt, menuAt, lotr_page_drawn(s), 60)) return false;
 	}
-	return lotr_settle(s, modeAt, menuAt, page, 240);
+	return page == LOTR_STATS ? lotr_settle_stats(s, modeAt, menuAt, 240) : lotr_settle(s, modeAt, menuAt, page, 240);
+}
+
+/* the stats page settled: up and its left column (the figures and the portrait, which nothing
+ * animates) unchanged for 16 frames; the column of abilities on the right has a cursor whose colours
+ * turn every 4 frames while there are points to spend (LOTR-12), and the header a line that
+ * shimmers */
+#define LOTR_STATS_STILL_W 104
+#define LOTR_HEADER_ROWS 18
+static bool lotr_settle_stats(Emu* s, uint32_t modeAt, uint32_t menuAt, int max) {
+	BIG(uint32_t, prev, GBA_W * GBA_H);
+	if (!prev) return false;
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (lotr_state(s, modeAt, menuAt) != LOTR_PAUSED || lotr_page_drawn(s) != LOTR_STATS) {
+			still = 0;
+			continue;
+		}
+		bool same = still > 0;
+		for (int y = 16; y < GBA_H && same; ++y)
+			same = !memcmp(&prev[y * GBA_W], &emu_fb(s)[y * GBA_W], sizeof(uint32_t) * LOTR_STATS_STILL_W);
+		still = same ? still + 1 : 1;
+		if (still >= 16) return true;
+		for (int y = 16; y < GBA_H; ++y)
+			memcpy(&prev[y * GBA_W], &emu_fb(s)[y * GBA_W], sizeof(uint32_t) * LOTR_STATS_STILL_W);
+	}
+	return false;
 }
 
 static void lotr_put_rows(Emu* s, uint32_t* out, int w, int h, int y0) {
@@ -8367,10 +8400,32 @@ static void lotr_put(Emu* s, uint32_t* out, int w, int h) {
 	lotr_put_rows(s, out, w, h, 0);
 }
 
+/* the stats: the header as drawn, and below it the page drawn on a frame with BG palette 0's colours
+ * 1-3 (which the game turns every 4 frames, the chosen ability's when there are points to spend)
+ * set to colours 4-6 (the other abilities' yellow), so no ability stands out (LOTR-12): tried on
+ * frames until the game hasn't turned them in the frame drawn */
+static void lotr_put_stats(Emu* s, uint32_t* out, int w, int h) {
+	lotr_put(s, out, w, h);
+	for (int tries = 0; tries < 8 && !emu_cancelled(s); ++tries) {
+		uint16_t want[3];
+		for (int i = 0; i < 3; ++i) {
+			want[i] = emu_read16(s, 0x05000008 + i * 2);
+			emu_write16(s, 0x05000002 + i * 2, want[i]);
+		}
+		emu_frame(s, 0);
+		bool kept = true;
+		for (int i = 0; i < 3; ++i) kept = kept && emu_read16(s, 0x05000002 + i * 2) == want[i];
+		if (kept) {
+			lotr_put_rows(s, out, w, h, LOTR_HEADER_ROWS);
+			return;
+		}
+	}
+	lotr_put_rows(s, out, w, h, LOTR_HEADER_ROWS); /* (the game turned them every frame: as drawn) */
+}
+
 /* the backpack: its header as drawn, and below it the page drawn again without BG1, which holds
  * only the header's title and the chosen item's name and lines, so the panel behind them shows
  * there instead (LOTR-9) */
-#define LOTR_HEADER_ROWS 18
 static void lotr_put_backpack(Emu* s, uint32_t* out, int w, int h) {
 	lotr_put(s, out, w, h);
 	emu_layers(s, 0x1F & ~0x02);
@@ -8429,7 +8484,7 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 		if (!lotr_open_menu(s, modeAt, menuAt)) return "map button did nothing (START's menu didn't open)";
 		if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "map button did nothing (the stats page didn't open)";
 		if (emu_cancelled(s)) return "called off";
-		lotr_put(s, out[0], w, h);
+		lotr_put_stats(s, out[0], w, h);
 		*n = 1;
 		return NULL;
 	}
@@ -8440,7 +8495,7 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 		if (!lotr_turn_to(s, modeAt, menuAt, want)) return "map button did nothing (the menu didn't turn)";
 		if (emu_cancelled(s)) return "called off";
 		if (want == LOTR_BACKPACK) lotr_put_backpack(s, out[0], w, h);
-		else lotr_put(s, out[0], w, h);
+		else lotr_put_stats(s, out[0], w, h);
 		*n = 1;
 		return NULL;
 	}
@@ -8450,7 +8505,7 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 	lotr_put_backpack(s, out[1], w, h);
 	if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "map button did nothing (the stats page didn't open)";
 	if (emu_cancelled(s)) return "called off";
-	lotr_put(s, out[0], w, h);
+	lotr_put_stats(s, out[0], w, h);
 	*n = 2;
 	return NULL;
 }
