@@ -2411,12 +2411,12 @@
   },
   "lord-of-the-rings-the-return-of-the-king": {
    "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)": {
-    "1": ["us-isengard.ss", "A new game, Aragorn in Isengard: his stats page (Aragorn - Level 1) on the second screen, no L / R buttons or arrows in its header (LOTR-1, LOTR-4). Walk and fight: it stays, taken again every few seconds."],
+    "1": ["us-isengard.ss", "A new game, Aragorn in Isengard: his stats page (Aragorn - Level 1) on the second screen, no L / R buttons or arrows in its header (LOTR-1, LOTR-4). Walk right until Aragorn speaks of the crebain: the stats stay through the conversation, no logo (LOTR-8)."],
     "2": ["us-menu-backpack.ss", "START's menu open on the Backpack: the stats on the second screen (LOTR-3). Press R (skills): the stats stay; R again (stats): the backpack comes up, no orange slot cursor (LOTR-3, LOTR-4)."],
     "3": ["us-menu-stats.ss", "START's menu open on the stats: the backpack on the second screen, no slot cursor (LOTR-3, LOTR-4). Press B: the backpack stays as the menu closes (no logo), then the stats come back (LOTR-8, LOTR-1)."],
     "4": ["us-menu-skills.ss", "START's menu open on the skills: the stats on the second screen (LOTR-3)."],
-    "5": ["us-rohan.ss", "Your save: Eowyn, level 101, at Rohan's campsite in a fight: her stats (LOTR-1). With the contextual toggle on: HOME + A shows her full backpack at once, again back to the stats (LOTR-2, LOTR-6)."],
-    "6": ["us-rohan-menu-stats.ss", "Eowyn's stats open in the game: her backpack on the second screen, every slot without the cursor, the first item's line under them (LOTR-3, LOTR-4)."],
+    "5": ["us-rohan.ss", "Your save: Eowyn, level 101, at Rohan's campsite in a fight: her stats (LOTR-1). With the contextual toggle on: HOME + A shows her full backpack at once, without the item text under the slots, again back to the stats (LOTR-2, LOTR-6, LOTR-9)."],
+    "6": ["us-rohan-menu-stats.ss", "Eowyn's stats open in the game: her backpack on the second screen, no slot cursor, and no item name or lines under the slots, the grey panel there (LOTR-3, LOTR-4, LOTR-9)."],
     "7": ["us-story.ss", "A story picture before the first level: the logo at half strength (LOTR-5). Press A through them: the stats once the level starts."],
     "8": ["us-title.ss", "The title: the logo (LOTR-5, LOTR-7), no ™."],
     "9": ["us-language.ss", "The language screen: the logo (LOTR-5)."]

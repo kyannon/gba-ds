@@ -8240,6 +8240,9 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
  *         choice and for ~30 frames as the menu closes, with the menu's pointer 0), 9 on the studio
  *         logos and the title, 0 in the story's pictures and the loading between them
  *   menu  (word) START's menu object while it's open, 0 otherwise
+ *   level (word, 0x18 on from menu) the level's object: set from a level's start to its end, through
+ *         its conversations (mode 0 there, as in the story's pictures), 0 on the title, its menus and
+ *         in the story's pictures
  * START's menu turns through three pages with R (L back): Backpack (where it opens), the skills, the
  * stats ("Hero - Level N"), and round again (L from the backpack is the stats). The game keeps the page only on its stack, so the page
  * up is told by the BG layers it draws with (masked BGxCNT bits): the stats page alone has BG3 in
@@ -8250,10 +8253,11 @@ static const char* er_compose(Emu* s, const void* state, uint32_t* out, int w, i
 #define LOTR_MENU_E 0x0300321C
 #define LOTR_MODE_J 0x03001C00
 #define LOTR_MENU_J 0x030032BC
+#define LOTR_LEVEL_OFF 0x18 /* the level's object: 0x18 bytes on from the menu's pointer, both releases */
 #define LOTR_IN_LEVEL 1
 #define LOTR_PAUSED 3
 #define LOTR_V_LIVE 0xF0000090  /* a level, START's menu open or not: captures (LOTR-1) */
-#define LOTR_V_OFF 0xF0000091   /* the title, its menus, the story's pictures: the logo (LOTR-5) */
+#define LOTR_V_OFF 0xF0000091   /* no level: the title, its menus, the story's pictures: the logo (LOTR-5) */
 #define LOTR_V_PAGE 0xF0000092  /* START's page in the game: 0 none, 1 backpack, 2 skills, 3 stats */
 enum { LOTR_NONE, LOTR_BACKPACK, LOTR_SKILLS, LOTR_STATS };
 
@@ -8264,13 +8268,15 @@ static int lotr_page_drawn(Emu* e) {
 }
 
 static int lotr_state(Emu* e, uint32_t modeAt, uint32_t menuAt) {
+	/* off-game: no level (the language screen, the logos, the title and its menus, the story's
+	 * pictures): -1 */
+	if (emu_read32(e, menuAt + LOTR_LEVEL_OFF) == 0) return -1;
 	int mode = emu_read8(e, modeAt);
 	if (mode == LOTR_IN_LEVEL) return LOTR_IN_LEVEL;
 	if (mode == LOTR_PAUSED && emu_read32(e, menuAt) != 0) return LOTR_PAUSED;
-	/* -1: off-game (the logos and the title, the story's pictures); 0: anything else, the last picture
-	 * held: 3 with no menu is the language screen and the hero's choice, but also the half second as
-	 * START's menu closes (after the title has dropped the pictures, so nothing stale comes back) */
-	return mode == 0 || mode == 9 ? -1 : 0;
+	/* in a level but neither: a conversation (mode 0), the half second as START's menu closes (3
+	 * with no menu), anything else: 0, the last picture held, no captures (LOTR-8) */
+	return 0;
 }
 
 static uint32_t lotr_virt_at(Emu* e, uint32_t addr, uint32_t modeAt, uint32_t menuAt) {
@@ -8339,9 +8345,25 @@ static bool lotr_turn_to(Emu* s, uint32_t modeAt, uint32_t menuAt, int page) {
 	return lotr_settle(s, modeAt, menuAt, page, 240);
 }
 
-static void lotr_put(Emu* s, uint32_t* out, int w, int h) {
+static void lotr_put_rows(Emu* s, uint32_t* out, int w, int h, int y0) {
 	int cw = w < GBA_W ? w : GBA_W;
-	for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
+	for (int y = y0; y < h && y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], (size_t) cw * 4);
+}
+static void lotr_put(Emu* s, uint32_t* out, int w, int h) {
+	lotr_put_rows(s, out, w, h, 0);
+}
+
+/* the backpack: its header as drawn, and below it the page drawn again without BG1, which holds
+ * only the header's title and the chosen item's name and lines, so the panel behind them shows
+ * there instead (LOTR-9) */
+#define LOTR_HEADER_ROWS 18
+static void lotr_put_backpack(Emu* s, uint32_t* out, int w, int h) {
+	lotr_put(s, out, w, h);
+	emu_layers(s, 0x1F & ~0x02);
+	emu_frame(s, 0);
+	lotr_put_rows(s, out, w, h, LOTR_HEADER_ROWS);
+	emu_layers(s, 0x1F);
+	emu_frame(s, 0);
 }
 
 static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h,
@@ -8349,6 +8371,7 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 	int most = *n;
 	*n = 0, *step = 1;
 	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	int st = lotr_state(s, modeAt, menuAt);
@@ -8360,7 +8383,8 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 		int want = lotr_page_drawn(s) == LOTR_STATS ? LOTR_BACKPACK : LOTR_STATS;
 		if (!lotr_turn_to(s, modeAt, menuAt, want)) return "the menu didn't turn";
 		if (emu_cancelled(s)) return "called off";
-		lotr_put(s, out[0], w, h);
+		if (want == LOTR_BACKPACK) lotr_put_backpack(s, out[0], w, h);
+		else lotr_put(s, out[0], w, h);
 		*n = 1;
 		return NULL;
 	}
@@ -8368,7 +8392,7 @@ static const char* lotr_pages_at(Emu* s, const void* state, uint32_t* const* out
 	lotr_press(s, K_START);
 	if (!lotr_settle(s, modeAt, menuAt, LOTR_BACKPACK, 240)) return "START's menu didn't open";
 	if (most < 2) return "no room";
-	lotr_put(s, out[1], w, h);
+	lotr_put_backpack(s, out[1], w, h);
 	if (!lotr_turn_to(s, modeAt, menuAt, LOTR_STATS)) return "the stats page didn't open";
 	if (emu_cancelled(s)) return "called off";
 	lotr_put(s, out[0], w, h);

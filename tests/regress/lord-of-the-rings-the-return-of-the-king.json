@@ -530,7 +530,8 @@
    "desc": "Eowyn's stats open in the game: her backpack, full, no slot cursor, the first slot's item described",
    "rules": [
     "LOTR-3",
-    "LOTR-4"
+    "LOTR-4",
+    "LOTR-9"
    ],
    "shots": {
     "start": 300
@@ -576,6 +577,46 @@
       ]
      ],
      "tol": 8
+    },
+    {
+     "rule": "LOTR-9",
+     "what": "none of the item's name (blue), its level (green) or its lines (yellow) under the slots",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       522,
+       486,
+       "FFFF00"
+      ],
+      [
+       538,
+       486,
+       "FFFF00"
+      ],
+      [
+       518,
+       454,
+       "00FF00"
+      ],
+      [
+       534,
+       454,
+       "00FF00"
+      ],
+      [
+       522,
+       410,
+       "6394FF"
+      ],
+      [
+       534,
+       410,
+       "6394FF"
+      ]
+     ],
+     "tol": 4
     }
    ]
   },
@@ -607,7 +648,8 @@
    "rules": [
     "GEN-14",
     "LOTR-2",
-    "LOTR-4"
+    "LOTR-4",
+    "LOTR-9"
    ],
    "shots": {
     "before": 290,
@@ -841,6 +883,158 @@
    ],
    "golden": [
     "logo"
+   ]
+  },
+  {
+   "id": "lotr-us-walk-into-dialogue",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-isengard.ss",
+   "desc": "walking right in Isengard until Aragorn speaks of the crebain: the stats stay on the second screen through the conversation, no logo, no captures while it's up",
+   "rules": [
+    "LOTR-8",
+    "LOTR-1"
+   ],
+   "shots": {
+    "before": 290,
+    "talk": 700
+   },
+   "input": [
+    [
+     300,
+     "RIGHT"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LOTR-8",
+     "what": "the stats held through the conversation",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.01
+    },
+    {
+     "rule": "LOTR-8",
+     "what": "not the logo",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "lotr-us-dialogue-loaded",
+   "rom": "BLRE",
+   "state": "lord-of-the-rings-the-return-of-the-king/us-dialogue.ss",
+   "desc": "a state loaded in the middle of Aragorn's conversation: no capture tried until play goes on (the logo until then, GEN-7)",
+   "rules": [
+    "LOTR-8"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "LOTR-8",
+     "what": "no capture during the conversation",
+     "type": "no_log",
+     "match": "capture:"
+    }
+   ]
+  },
+  {
+   "id": "lotr-jp-walk-into-dialogue",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-isengard.ss",
+   "desc": "walking right in Isengard until Aragorn speaks of the crebain: the stats stay on the second screen through the conversation, no logo, no captures while it's up",
+   "rules": [
+    "LOTR-8",
+    "LOTR-1"
+   ],
+   "shots": {
+    "before": 290,
+    "talk": 700
+   },
+   "input": [
+    [
+     300,
+     "RIGHT"
+    ],
+    [
+     400,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LOTR-8",
+     "what": "the stats held through the conversation",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.01
+    },
+    {
+     "rule": "LOTR-8",
+     "what": "not the logo",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "lotr-jp-dialogue-loaded",
+   "rom": "BLRJ",
+   "state": "lord-of-the-rings-the-return-of-the-king/jp-dialogue.ss",
+   "desc": "a state loaded in the middle of Aragorn's conversation: no capture tried until play goes on (the logo until then, GEN-7)",
+   "rules": [
+    "LOTR-8"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "LOTR-8",
+     "what": "no capture during the conversation",
+     "type": "no_log",
+     "match": "capture:"
+    }
    ]
   }
  ]
