@@ -13640,6 +13640,17 @@ static void mpl_take(bool on) {
 	else mplLayout.retry = 60;
 }
 
+/* Moto Racer Advance: in a race the game's first row is garbage (its affine track layer drawn there with the last
+ * line's place: the road's texture over the sky), plainer with the split's lines drawn again; while the split is on,
+ * that row is drawn as the row under it (MRA-3: the owner's report from the device, Dec 16, 2026) */
+static void mr_place(Emu* live, const char* rom, bool on) {
+	(void) rom;
+	if (!on) return;
+	uint32_t row[GBA_W];
+	for (int x = 0; x < GBA_W; ++x) row[x] = emu_pixel(live, x, 1);
+	emu_fb_put_run(live, 0, 0, row, GBA_W);
+}
+
 static void mpl_place(Emu* live, const char* rom, bool on) {
 	if (work_state(&mplWork) == WORK_READY) mpl_take(on);
 	if (!on) {
@@ -20148,6 +20159,8 @@ static const MapProfile profiles[] = {
 			/* the logo back a few frames after that stops, not a third of a second: the game blanks the screen
 			 * (DISPCNT 0) as it leaves the race, its registers otherwise racing's (MRA-6) */
 			.goneAfter = 4,
+			/* the game's first row, garbage in a race, drawn as the row under it (MRA-3) */
+			.place = mr_place,
 			.black = true,
 			.bgMask = 1,
 			/* the sky and the land along the horizon (BG2 above the track), taken once the race is on (0x0201A55B: 3
