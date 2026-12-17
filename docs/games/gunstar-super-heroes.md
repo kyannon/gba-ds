@@ -19,7 +19,7 @@ The game is a run-and-gun: its HUD is a bar along the top of the screen (the pla
 
 ## Rules
 
-**GSH-1. Logo.** The logo is the title's GUNSTAR SUPER HEROES plaque (GUNSTAR FUTURE HEROES in Europe), BG2, as the title draws it, tilted back, with the title's orange behind it, without Created by TREASURE under it. (*A known issue: the plaque is drawn in perspective on the title; the upright logo of the menus behind them may be a better source.*)
+**GSH-1. Logo.** The logo is the title's GUNSTAR SUPER HEROES plaque (GUNSTAR FUTURE HEROES in Europe), BG2, taken as it turns to face the player, at the moment it's closest to square (its top as wide as its bottom: 184 frames after the last START past the opening; the owner's request, Dec 16, 2026), without the burning stage round it.
 
 **GSH-2. In a stage: the HUD off the game screen.** While a stage is played, the HUD's top 15 rows (BG0: health, the weapon slots and their bar, the score; with the weapons' icons, sprites) leave the game screen and go to the second screen, where the game draws them, at the top. The rest of BG0, the stage's far background, stays on the game screen. (*A known issue: the rows the HUD leaves on the game screen show the stage's nearer layers and black where the far background would be: the game draws its far background on the HUD's layer, and only from row 15 down; drawing it up into those rows needs a change to the emulator's renderer.*)
 
@@ -35,7 +35,7 @@ None in RAM: the screens are told apart by BG0's map (BG0CNT masked `0xFF03`), t
 
 - Stages past the first (Earth: Nakano Station), the bosses' rooms, the vehicle and shooter stages: their BG0 may be set up differently (the HUD found by BG0CNT `0x1B03`).
 - Europe's HUD has its own layout (a heart for PLAYER): only the first stage is tried.
-- The far background in the HUD's rows (GSH-2) and the upright logo (GSH-1).
+- The far background in the HUD's rows (GSH-2).
 
 ## For the merge
 
