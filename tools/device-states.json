@@ -2522,7 +2522,8 @@
     "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
     "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
     "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
-    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"]
+    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"],
+    "9": ["us-time-trial.ss", "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL (CHA-3)"]
    },
    "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
@@ -2541,7 +2542,8 @@
     "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS (CB2-3, CB2-4)"],
     "5": ["us-paused.ss", "King Too Uncommon paused by the player: the same pages on the second screen, turning (CB2-3, CB2-4, CB2-6)"],
     "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
-    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"]
+    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
+    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"]
    },
    "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
@@ -2559,13 +2561,16 @@
     "3": ["us-play.ss", "The station's first area, playing: the HUD along the top over the logo; none on the game screen (CBP-3, CBP-4)"],
     "4": ["us-paused.ss", "A state loaded paused: the same picture (the hidden copy closes the pause first) (CBP-3)"],
     "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-3, CBP-4)"],
-    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"]
+    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"],
+    "7": ["us-talk.ss", "Talking to Moneybags: his box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"],
+    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"]
    },
    "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
     "2": ["eu-story.ss", "Europe, the story's pictures before a new game: the logo (CBP-2)"],
     "3": ["eu-play.ss", "Europe, a new game's first area: the HUD over the logo (CBP-3, CBP-4)"],
-    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-3)"]
+    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-3)"],
+    "5": ["eu-talk.ss", "Talking to Coco: her box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"]
    },
    "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)": {
     "1": ["jp-title.ss", "Japan's title: the logo (CBP-2)"],
