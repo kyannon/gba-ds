@@ -14368,10 +14368,12 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_V_LOGO 0xF0000001u
 #define GSH_HUD_ROWS 15
 #define GSH_BLUE_TO 141 /* the pause screen's last row of plain blue before the lines along its bottom */
-/* the title's plaque once START has passed the opening's screens (GSH-1) */
-#define GSH_LOGO_US { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 } }, .layer = 2, .maxY = 96 }
-#define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 } }, .layer = 2, .maxY = 96 }
-#define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 } }, .layer = 2, .maxY = 96 }
+/* the title's plaque once START has passed the opening's screens, 184 frames after the last press, as it
+ * turns to face the player: where it's closest to square, its top as wide as its bottom (the owner's
+ * request, Dec 16, 2026) (GSH-1) */
+#define GSH_LOGO_US { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
+#define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
+#define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
 
 static bool gsh_stage(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x1B03; }
 static bool gsh_paused(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x1D00; }
@@ -20380,15 +20382,15 @@ static const MapProfile profiles[] = {
 	},
 	/* Gunstar Super Heroes (Japan, USA) and Gunstar Future Heroes (Europe): the HUD over the pause
 	 * screen's blue with the logo, in a stage; see gsh_compose (docs/games/gunstar-super-heroes.md). The
-	 * logo is the title's plaque (BG2, tilted back) once START has passed the opening's screens: seven
+	 * logo is the title's plaque (BG2, square on) once START has passed the opening's screens: seven
 	 * presses in the USA, five in Japan (no "licensed by" screen), eight in Europe (its language screen
 	 * first) (GSH-1) */
 #define GSH_PROFILE(LOGO, ...) \
 	{ \
 		.codes = { __VA_ARGS__ }, \
 		.title = "Gunstar Super Heroes", \
-		/* the title's GUNSTAR SUPER HEROES plaque (BG2, tilted back, without Created by TREASURE under \
-		 * it or the burning stage round it), START past the opening (GSH-1) */ \
+		/* the title's GUNSTAR SUPER HEROES plaque (BG2, as it turns to face the player, without the \
+		 * burning stage round it) (GSH-1) */ \
 		.logo = LOGO, \
 		.compose = gsh_compose, \
 		.virt = gsh_virt, \
