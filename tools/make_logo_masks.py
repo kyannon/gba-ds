@@ -1014,7 +1014,8 @@ def dk_jpn(a, light=True):
     """Shin Megami Tensei: Devil Children, Hikari no Sho and Yami no Sho (Japan): the title picture's
     gold katakana (デビルチルドレン) with their thick black outline, and below them, where the title has
     them, the book's name (光の書 in black with a white outline, 闇の書 in white with a black one);
-    not the red 真・女神転生 above, the wings or the emblem between (the owner's request, Dec 17, 2026)."""
+    not the red 真・女神転生 above, the wings or the emblem between (the owner's request, Dec 17, 2026), the
+    book's name moved up to sit just under the katakana."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     mx, mn = a.max(axis=2), a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
@@ -1039,7 +1040,14 @@ def dk_jpn(a, light=True):
         filled = ndimage.binary_fill_holes(ndimage.binary_closing(dark, np.ones((3, 3)), iterations=2)) & bbox
         book = dark | (filled & ((b - r) < 25))
     book = largest_n(_dk_small_holes(book, 6), 40)
-    return kata | book
+    # the book's name moved up to sit just under the katakana (the owner's request, Dec 17, 2026: the
+    # emblem between them is left out, so the gap closes), drawn by the mask there
+    dy = np.nonzero(kata.any(axis=1))[0].max() + 2 - np.nonzero(book.any(axis=1))[0].min()
+    patch = np.full((H, W), -1, dtype=np.int64)
+    py, px = np.nonzero(book)
+    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    patch[py + dy, px] = rgb[py, px]
+    return kata | (patch >= 0), patch
 
 
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),

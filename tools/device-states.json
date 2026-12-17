@@ -2529,10 +2529,10 @@
     "1": ["us-light-title.ss", "The title: the logo cut out of it, DemiKids over the red sphere, just above Light Version; no kanji (DK-1, DK-7)."]
    },
    "Shin Megami Tensei Devil Children - Hikari no Sho (Japan)": {
-    "1": ["jp-light-title.ss", "The title: the logo, the gold デビルチルドレン with its black outline and 光の書 below it, black outlined in white; no wings, no emblem (DK-1, DK-7)."]
+    "1": ["jp-light-title.ss", "The title: the logo, the gold デビルチルドレン with its black outline and 光の書 just below it, black outlined in white; no wings, no emblem (DK-1, DK-7)."]
    },
    "Shin Megami Tensei Devil Children - Yami no Sho (Japan)": {
-    "1": ["jp-dark-title.ss", "The title: the logo, the gold デビルチルドレン with its black outline and 闇の書 below it, white outlined in black; no wings, no emblem (DK-1, DK-7)."]
+    "1": ["jp-dark-title.ss", "The title: the logo, the gold デビルチルドレン with its black outline and 闇の書 just below it, white outlined in black; no wings, no emblem (DK-1, DK-7)."]
    }
   }
  }
