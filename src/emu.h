@@ -429,6 +429,11 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
  * pattern the layer repeats every 16 tiles (front to back); none: the
  * backdrop colour alone. layers 0: off. Text BGs of 32 x 32 tiles. */
 void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf);
+/* While split (call after emu_hud_split): BG layer bg's pixels in palette entries lo..hi, inside x0..x1, y0..y1, go
+ * the other way from the rest of the layer: toHud, a layer the game keeps, to the HUD (what's behind them on the game
+ * instead, drawn without sprites: TOCA World Touring Cars' rev needle, drawn into its kerbs' layer); else, a layer in
+ * bgMask, back onto the game over everything there (SEGA Rally Championship's snow on its HUD's layer). bg < 0: off */
+void emu_hud_key(Emu* e, int bg, int lo, int hi, int x0, int y0, int x1, int y1, bool toHud);
 /* emu_hud_bg has drawn a frame since it was turned on */
 bool emu_hud_bg_drawn(void);
 /* 1 a block, 0 the backdrop (none repeats), -1 no scenery on screen (a level restarting) */
