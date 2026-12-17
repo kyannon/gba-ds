@@ -101,6 +101,7 @@ struct SDL_Thread {
 	Thread t;
 	SDL_ThreadFunction fn;
 	void* data;
+	int done; /* (set when fn returns: SDL_WaitThread waits for it) */
 };
 struct SDL_mutex {
 	RecursiveLock lock;
@@ -109,6 +110,7 @@ struct SDL_mutex {
 static void thread_main(void* arg) {
 	SDL_Thread* t = arg;
 	t->fn(t->data);
+	__atomic_store_n(&t->done, 1, __ATOMIC_SEQ_CST); /* (t isn't touched after this: SDL_WaitThread frees it) */
 }
 
 /* The app's own side threads (a save written, a file read): on the system's
@@ -128,6 +130,14 @@ SDL_Thread* SDL_CreateThread(SDL_ThreadFunction fn, const char* name, void* data
 		return NULL;
 	}
 	return t;
+}
+
+/* The threads are made detached, so this waits for the function to return, then frees the SDL_Thread. */
+void SDL_WaitThread(SDL_Thread* thread, int* status) {
+	if (status) *status = 0;
+	if (!thread) return;
+	while (!__atomic_load_n(&thread->done, __ATOMIC_SEQ_CST)) svcSleepThread(1000000LL);
+	free(thread);
 }
 
 void SDL_DetachThread(SDL_Thread* thread) {
@@ -185,6 +195,22 @@ void SDL_FreeSurface(SDL_Surface* s) {
 	if (!s) return;
 	if (s->ownsPixels) free(s->pixels);
 	free(s);
+}
+
+int SDL_FillRect(SDL_Surface* s, const SDL_Rect* rect, Uint32 color) {
+	if (!s || !s->pixels) return -1;
+	SDL_Rect all = { 0, 0, s->w, s->h }, r = all;
+	if (rect && !SDL_IntersectRect(rect, &all, &r)) return 0;
+	int bpp = s->format->BytesPerPixel;
+	for (int y = r.y; y < r.y + r.h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + y * s->pitch + r.x * bpp;
+		for (int x = 0; x < r.w; ++x) {
+			if (bpp == 4) ((Uint32*) row)[x] = color;
+			else if (bpp == 2) ((Uint16*) row)[x] = (Uint16) color;
+			else memset(row + x * bpp, (int) color, (size_t) bpp);
+		}
+	}
+	return 0;
 }
 
 SDL_Surface* SDL_DuplicateSurface(SDL_Surface* s) {
@@ -2235,6 +2261,10 @@ SDL_GameController* SDL_GameControllerOpen(int index) {
 	return index == 0 ? &thePad : NULL;
 }
 
+const char* SDL_GameControllerNameForIndex(int index) {
+	return index == 0 ? "Nintendo 3DS" : NULL;
+}
+
 const char* SDL_GameControllerName(SDL_GameController* c) {
 	(void) c;
 	return "Nintendo 3DS";
@@ -2497,6 +2527,21 @@ static void pump(void) {
 		push_finger(SDL_FINGERUP, &lastTouch);
 		touching = false;
 	}
+}
+
+void SDL_PumpEvents(void) {
+	pump();
+}
+
+/* the queued events of types minType to maxType dropped */
+void SDL_FlushEvents(Uint32 minType, Uint32 maxType) {
+	int kept = 0;
+	for (int i = 0; i < queueCount; ++i) {
+		SDL_Event ev = queue[(queueHead + i) % EVENTS];
+		if (ev.type >= minType && ev.type <= maxType) continue;
+		queue[(queueHead + kept++) % EVENTS] = ev;
+	}
+	queueCount = kept;
 }
 
 int SDL_PollEvent(SDL_Event* ev) {
