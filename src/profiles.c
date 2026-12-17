@@ -13539,12 +13539,24 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
 /* Its pieces' shapes: digits 16x16 and 8x16, the wumpa fruit's and the
  * crystal's icons 16x32, the gem's 32x16 or 32x32 (x 135). Scenery the game
  * lends those tiles to near the top, such as the shop's tent top (32x32 at x
- * 176), isn't the HUD: 32x32 only where the gem is. The crystal's icon
- * glints now and then as two 16x16 pieces, one at row 25 (CBP-4) */
+ * 176, or at x 10, its flag), isn't the HUD: 32x32 only where the gem's
+ * icon is (palette 12, from x 56 as it comes in). The crystal's icon glints now and then as two 16x16 pieces, one
+ * at row 25; the gem shows a 16x8 piece at row 22 as SELECT turns it. A
+ * fruit picked up flies to the counter as a 16x16 in palette 11, hidden only
+ * in its last rows at the icon (Aku Aku and the fruit still to pick up are
+ * in palette 11 too, and can be up there), with a 32x32 sparkle in palette
+ * 10 at the icon (x 17, row 21; a crate below it is in palette 10 too), and
+ * the icon squashes as it lands (32x16 and an 8x8 at row 22, palette 14):
+ * the HUD's too (CBP-4) */
 #define CBP_HUD_RULES \
 	{ -64, -64, 240, CBP_HUD_TOP, 0, 115, -1, 0xF800, 0, 1 << 1 | 1 << 6 | 1 << 8 | 1 << 10, 0, 0 }, \
+	{ 40, -64, 150, CBP_HUD_TOP, 0, 115, -1, 1 << 12, 0, 1 << 2, 0, 0 }, \
 	{ 120, -64, 150, CBP_HUD_TOP, 0, 115, -1, 0xF800, 0, 1 << 2, 0, 0 }, \
-	{ 200, -64, 240, 28, 0, 115, -1, 1 << 13, 0, 1 << 1, 0, 0 }
+	{ 130, -64, 150, 28, 0, 115, -1, 1 << 12, 0, 1 << 4, 0, 0 }, \
+	{ 200, -64, 240, 28, 0, 115, -1, 1 << 13, 0, 1 << 1, 0, 0 }, \
+	{ -16, -64, 30, 16, 0, 115, -1, 1 << 11, 0, 1 << 1, 0, 0 }, \
+	{ 0, -64, 24, 24, 0, 115, -1, 1 << 10, 0, 1 << 2, 0, 0 }, \
+	{ -16, -64, 40, 28, 0, 115, -1, 1 << 14, 0, 1 << 0 | 1 << 6 | 1 << 10, 0, 0 }
 static const SpriteRule cbpHud[] = { CBP_HUD_RULES };
 
 /* the HUD's sprites, all where they settle: the sum and count of their
