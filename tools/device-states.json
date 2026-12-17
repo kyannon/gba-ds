@@ -2525,6 +2525,59 @@
    "Medabots - Rokusho (Europe)": {
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
+  },
+  "goodboy-galaxy": {
+   "Goodboy Galaxy": {
+    "1": ["play.ss", "In play outside the Observatory: the MAP page, then TASKS, turning every 5 s; no L/R/START, no ITEMS icon, no arrows on the map's frame (GG-2)."],
+    "2": ["paused-map.ss", "Paused in the game on MAP: the logo (GG-3). START to close: the pages back."],
+    "3": ["paused-tasks.ss", "Paused in the game on TASKS: the logo (GG-3)."],
+    "4": ["dialogue.ss", "The Professor's conversation, nothing taken yet: the logo (GG-5). Load slot 1 first, wait for the pages, then this: they stay."],
+    "5": ["scene.ss", "The opening's ship landing: the logo (GG-4)."],
+    "6": ["title.ss", "The title and its file box: the logo (GG-4)."]
+   }
+  },
+  "demikids": {
+   "DemiKids - Dark Version (USA)": {
+    "1": ["us-dark-classroom.ss", "The classroom, no Vinecom yet: START's menu, Akira's panel, no Item/Save or hexagons (DK-2)."],
+    "2": ["us-dark-vinecom.ss", "Walking with the Vinecom, four allies: its Status, an ally at a time every 5 s, no hand, no Select (DK-3)."],
+    "3": ["us-dark-battle.ss", "A battle, the commands up: the battle's Status, Gale (DK-4)."],
+    "4": ["us-dark-battle-message.ss", "A battle loaded on its first message: the logo; A, the commands up: the Status (DK-4)."],
+    "5": ["us-dark-talk.ss", "Amy's line with her portrait: the logo (DK-5). Load slot 1 first, wait for START's menu, then this: the logo; A to close the box: the menu back."],
+    "6": ["us-dark-pause-open.ss", "START's menu open in the game: the logo (DK-6)."],
+    "7": ["us-dark-vinecom-open.ss", "The Vinecom's Status open in the game: the logo (DK-6)."],
+    "8": ["us-dark-battle-status-open.ss", "The battle's Status open in the game: the logo (DK-6)."],
+    "9": ["us-dark-title.ss", "The title: the logo, with the title's sky behind it (DK-7, a known issue for DK-1)."]
+   }
+  },
+  "jet-grind-radio": {
+   "Jet Grind Radio (USA)": {
+    "1": ["us-tutorial.ss", "Skating the tutorial's street: the pause map (no SLEEP/RADIO/RESUME/RETRY) with the meter, cans and countdown below it, off the game screen (JGR-2, JGR-3)."],
+    "2": ["us-paused.ss", "The pause screen open in the game: the logo (JGR-4); START: the map and HUD back."],
+    "3": ["us-comic.ss", "The opening's comic: the logo (JGR-5)."],
+    "4": ["us-title.ss", "The title: the logo (JGR-5)."]
+   },
+   "Jet Set Radio (Europe)": {
+    "1": ["eu-tutorial.ss", "Skating the tutorial's street: the map with the HUD below it (JGR-2, JGR-3)."],
+    "2": ["eu-paused.ss", "The pause screen open in the game: the logo (JGR-4)."],
+    "3": ["eu-title.ss", "The title: the logo, JET SET RADIO (JGR-5)."]
+   }
+  },
+  "gunstar-super-heroes": {
+   "Gunstar Super Heroes (USA)": {
+    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). Expect: the top rows of the game screen without the far background (a known issue)."],
+    "2": ["us-paused.ss", "Paused in the game: the logo (GSH-4); START: the HUD back."],
+    "3": ["us-stage-select.ss", "EARTH's stage card: the logo (GSH-4)."],
+    "4": ["us-story.ss", "The story's scene before the stage: the logo (GSH-4)."],
+    "5": ["us-title.ss", "The title: the logo, the tilted plaque (GSH-1, GSH-4)."]
+   },
+   "Gunstar Super Heroes (Japan)": {
+    "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["jp-paused.ss", "Paused in the game: the logo (GSH-4)."]
+   },
+   "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["eu-paused.ss", "Paused in the game (French): the logo (GSH-4)."]
+   }
   }
  }
 }

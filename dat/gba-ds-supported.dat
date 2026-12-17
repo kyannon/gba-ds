@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 527 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 536 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -511,6 +511,18 @@ game (
 	region "USA"
 	serial "BBKE"
 	rom ( name "DK - King of Swing (USA).gba" size 8388608 crc D610B239 md5 054223E916F9A4F543812AE795145CB5 sha1 8F8B10B09D5169B097840DF36CCA5C67C216BEDA serial "BBKE" )
+)
+game (
+	name "DemiKids - Dark Version (USA)"
+	region "USA"
+	serial "AC5E"
+	rom ( name "DemiKids - Dark Version (USA).gba" size 8388608 crc 1BAB58BD md5 4A28DAA8F0C619AD90CA97B3B941353D sha1 F3DBC8C6D58C33B88C28306F54FF742DA1C8D6C9 serial "AC5E" )
+)
+game (
+	name "DemiKids - Light Version (USA)"
+	region "USA"
+	serial "AL4E"
+	rom ( name "DemiKids - Light Version (USA).gba" size 8388608 crc DC4357C4 md5 F87A7DC67415D1F4C16CC430FCF98D9D sha1 8BC80EB5F08BFA83597483390B18092D9A12700D serial "AL4E" )
 )
 game (
 	name "Densetsu no Stafy (Japan)"
@@ -1156,6 +1168,25 @@ game (
 	rom ( name "Grand Theft Auto (USA).gba" size 16777216 crc 1FA131E8 md5 2C8EF9CCE9F46B55247468EA449AEADE sha1 742FC0062AD930253FFEA449953061381577649E serial "BGTE" )
 )
 game (
+	name "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)"
+	region "Europe"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "BHGP"
+	rom ( name "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It).gba" size 8388608 crc 8C541D13 md5 5A3DB0C384D089BDA397E395DF4270F8 sha1 F30AB501B09026AE045FAF8573220D4F9C113376 serial "BHGP" )
+)
+game (
+	name "Gunstar Super Heroes (Japan)"
+	region "Japan"
+	serial "BGXJ"
+	rom ( name "Gunstar Super Heroes (Japan).gba" size 8388608 crc 6D4307F7 md5 ED09ECF8C9D1AE485CF3C12CF2184756 sha1 6894ED29AF5A1603C72E3B55047A5C9F5D5DDB6B serial "BGXJ" )
+)
+game (
+	name "Gunstar Super Heroes (USA)"
+	region "USA"
+	serial "BHGE"
+	rom ( name "Gunstar Super Heroes (USA).gba" size 8388608 crc 7CD86B02 md5 A5B75829DEBC9262B08076A94C8473EB sha1 5F3CE44716754BF0423AEDDE7CB1693CEA328A0D serial "BHGE" )
+)
+game (
 	name "Hardcore Pinball (USA, Europe)"
 	region "USA / Europe"
 	serial "AH6E"
@@ -1221,6 +1252,18 @@ game (
 	region "Japan"
 	serial "A7KJ"
 	rom ( name "Hoshi no Kirby - Yume no Izumi Deluxe (Japan) (Virtual Console).gba" size 8388608 crc 15235965 md5 EA3F88E07FF1C9D6BBBAD20E0C7EFA8E sha1 03D0EE2DD5365606B4539EA5707BA6B42E4B7CB9 serial "A7KJ" )
+)
+game (
+	name "Jet Grind Radio (USA)"
+	region "USA"
+	serial "AJRE"
+	rom ( name "Jet Grind Radio (USA).gba" size 8388608 crc AE4142B5 md5 FF50E8973ADF12604CA70E15ACB108DB sha1 8F10E828DFE6387BE8A1BADB1104698C54163411 serial "AJRE" )
+)
+game (
+	name "Jet Set Radio (Europe)"
+	region "Europe"
+	serial "AJRP"
+	rom ( name "Jet Set Radio (Europe).gba" size 8388608 crc 716DC010 md5 7506C14AF1C1E6B6E64A3AC393C4004D sha1 4210E8A4225A076C01C39239941E2AFF1C056F71 serial "AJRP" )
 )
 game (
 	name "Jisu F-Zero Weilai Saiche (China)"
@@ -2669,6 +2712,18 @@ game (
 	region "Japan"
 	serial "AAUJ"
 	rom ( name "Shin Megami Tensei (Japan).gba" size 8388608 crc B857C3C5 md5 25B2D758E9ABC435441414AAB6D43431 sha1 7851F7F061693D664672F47F2D2D714829CF52AC serial "AAUJ" )
+)
+game (
+	name "Shin Megami Tensei Devil Children - Hikari no Sho (Japan)"
+	region "Japan"
+	serial "AL4J"
+	rom ( name "Shin Megami Tensei Devil Children - Hikari no Sho (Japan).gba" size 8388608 crc 5D7EE5AF md5 F69CED586DC3DFB4705B69F42ADE2B06 sha1 9B32F90AE40C33AE3405928DF9AAFC86248DC90B serial "AL4J" )
+)
+game (
+	name "Shin Megami Tensei Devil Children - Yami no Sho (Japan)"
+	region "Japan"
+	serial "AC5J"
+	rom ( name "Shin Megami Tensei Devil Children - Yami no Sho (Japan).gba" size 8388608 crc E0E153B7 md5 8A8DC5DC9BC9A49D35BA263E1BA9F4A7 sha1 236FD0E7C14F5D6DB7FA2083766324341B9E5B39 serial "AC5J" )
 )
 game (
 	name "Shin Megami Tensei II (Japan)"
