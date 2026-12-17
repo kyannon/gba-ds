@@ -913,7 +913,7 @@
    "id": "sr-us-snow",
    "rom": "AYLE",
    "state": "sega-rally-championship/us-snow-ta.ss",
-   "desc": "Time Attack on Snow: TOTAL TIME and RECORD on the second screen, the falling snow (BG0) on the game screen",
+   "desc": "Time Attack on Snow: TOTAL TIME and RECORD on the second screen, all of the falling snow (BG0) on the game screen, none on the second (the owner's device report, Dec 16, 2026)",
    "rules": [
     "SR-3",
     "SR-4"
@@ -943,6 +943,35 @@
      "what": "the HUD stays up",
      "type": "no_log",
      "match": "HUD (gone|empty)"
+    },
+    {
+     "rule": "SR-3",
+     "what": "a flake in the HUD's top-left corner on the game screen",
+     "type": "pixels",
+     "shot": "snow",
+     "screen": "game",
+     "probes": [
+      [
+       76,
+       200,
+       "D6CEFF"
+      ]
+     ],
+     "tol": 8
+    },
+    {
+     "rule": "SR-3",
+     "what": "no flake on the second screen where one fell in the HUD's corner",
+     "type": "not_pixels",
+     "shot": "snow",
+     "probes": [
+      [
+       364,
+       232,
+       "D6CEFF"
+      ]
+     ],
+     "tol": 8
     }
    ]
   },
