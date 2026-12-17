@@ -13499,22 +13499,31 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
  *              too; the title, the file and main menus, the shops and the
  *              minigames have others
  *   CBP_PAUSE  1 while the pause (RESUME / OPTIONS / QUIT) is up
+ *   CBP_MODE   what Crash is doing: 1 free (in play: no pause, no
+ *              conversation), 0x14 paused, 0x12 in a conversation, 4 the
+ *              title, 0x16 the story
  * The HUD: sprites in the first tiles (0-115, palettes 11-15), slid down
- * from above the screen to rows 1-9; two sets of its icons (one per buffer). */
+ * from above the screen to rows 1-10; two sets of its icons (one per
+ * buffer). A conversation's box and the pause's choices are in the same
+ * tiles and palettes, the box's corners in the HUD's rows too: hence
+ * CBP_MODE (CBP-4, CBP-5). */
 #define CBP_STATE 0x030016E4
 #define CBP_PLAY 0x08205870
 #define CBP_TITLE 0x082052AC
 #define CBP_FILES 0x08205224
 #define CBP_PAUSE 0x03000F6F
+#define CBP_MODE 0x0200F10C
 #define CBP_WUMPA 0x02006E4C /* the wumpa fruit's count */
 /* Europe (Crash Bandicoot Fusion) and Japan: the same, other code */
 #define CBP_PLAY_EU 0x0821E548
 #define CBP_TITLE_EU 0x0822024C /* (the title and the file menu alike) */
 #define CBP_PAUSE_EU 0x03000F1F
+#define CBP_MODE_EU 0x0200F1F4
 #define CBP_WUMPA_EU 0x02006F2C
 #define CBP_PLAY_JP 0x082079BC
 #define CBP_TITLE_JP 0x082096C0
 #define CBP_PAUSE_JP 0x03000F1F
+#define CBP_MODE_JP 0x0200F6F4
 #define CBP_WUMPA_JP 0x02006F6C
 #define CBP_CLEAR 0xFF7A1A5Cu /* the picture where the logo goes (no HUD colour) */
 /* The picture: the HUD's rows (its pieces reach row 40) along the top of
@@ -13522,29 +13531,61 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
 #define CBP_HUD_ROWS 44
 #define CBP_H 192
 
-#define CBP_HUD_RULES { -64, -64, 240, 40, 0, 115, -1, 0xF800, 0, 0, 0, 0 }
+#define CBP_HUD_TOP 12 /* the HUD's sprites settle at rows 1-10 */
+#define CBP_HUD_RULES { -64, -64, 240, CBP_HUD_TOP, 0, 115, -1, 0xF800, 0, 0, 0, 0 }
 static const SpriteRule cbpHud[] = { CBP_HUD_RULES };
 
 /* the HUD's sprites, all where they settle: the sum and count of their
  * places held 4 frames (their tiles turn: two sets of the icons, one shown
- * a frame) */
-static void cbp_hud_still(Emu* s, uint32_t* was, int* still) {
+ * a frame), none of them above the screen (CBP-3) */
+static uint32_t cbp_hud_key(Emu* s, bool* sliding) {
 	uint16_t now[512];
 	emu_oam_read(s, now);
 	uint32_t n = 0, sum = 0;
-	bool sliding = false;
+	bool right = false;
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = now[i * 4], a1 = now[i * 4 + 1], a2 = now[i * 4 + 2];
 		if ((a0 & 0x0300) == 0x0200) continue; /* (hidden) */
 		if ((a2 & 0x3FF) > 115 || (a2 >> 12) < 11) continue;
 		int y = a0 & 0xFF;
-		if (y >= 64 && y < 160) continue; /* (Japan: Coco, in the same tiles' palettes) */
-		if (y >= 160) y -= 256, sliding = true;
+		if (y > CBP_HUD_TOP && y < 160) continue; /* (not the HUD) */
+		if (y >= 160) y -= 256, *sliding = true;
+		if (a0 & 0x0C00) *sliding = true; /* (see-through: a death's flash) */
+		if ((a1 & 0x1FF) >= 205 && (a1 & 0x1FF) < 240) right = true;
 		++n, sum += (uint32_t) (y + 64) * 512 + (a1 & 0x1FF);
 	}
-	uint32_t key = n << 24 ^ sum;
-	*still = n && !sliding && key == *was ? *still + 1 : 0;
+	/* (all of it: the crystals at the right too, not a piece come down
+	 * alone, as the wumpa fruit's at a death) */
+	if (!right) *sliding = true;
+	return n ? n << 24 ^ sum : 0;
+}
+static void cbp_hud_still(Emu* s, uint32_t* was, int* still) {
+	bool sliding = false;
+	uint32_t key = cbp_hud_key(s, &sliding);
+	*still = key && !sliding && key == *was ? *still + 1 : 0;
 	*was = key;
+}
+
+/* the HUD's colours (sprite palettes 11-15), summed */
+static uint32_t cbp_hud_pal(Emu* s) {
+	uint32_t h = 0;
+	for (uint32_t a = 0x05000200 + 11 * 32; a < 0x05000400; a += 2) h = h * 31 + emu_read16(s, a);
+	return h;
+}
+
+/* the game's own screen faded (a death's white flash, a door's black):
+ * most of it one near-white or near-black (CBP-5) */
+static bool cbp_faded(Emu* s) {
+	const uint32_t* fb = emu_fb(s);
+	int white = 0, black = 0;
+	for (int i = 0; i < GBA_W * GBA_H; i += 7) {
+		uint32_t p = fb[i];
+		int r = (int) (p & 0xFF), g = (int) (p >> 8 & 0xFF), b = (int) (p >> 16 & 0xFF);
+		white += r > 0xE0 && g > 0xE0 && b > 0xE0;
+		black += r < 0x18 && g < 0x18 && b < 0x18;
+	}
+	int n = GBA_W * GBA_H / 7;
+	return white * 2 > n || black * 10 > n * 9;
 }
 
 /* The HUD opened whole with SELECT on the hidden copy, along the top of a
@@ -13558,6 +13599,7 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	char region = (char) emu_read8(s, 0x080000AF);
 	const uint32_t play = region == 'J' ? CBP_PLAY_JP : region == 'P' ? CBP_PLAY_EU : CBP_PLAY;
 	const uint32_t pause = region == 'E' ? CBP_PAUSE : CBP_PAUSE_EU;
+	const uint32_t mode = region == 'J' ? CBP_MODE_JP : region == 'P' ? CBP_MODE_EU : CBP_MODE;
 	if (emu_read32(s, CBP_STATE) != play) return "not in play";
 	if (emu_read8(s, pause)) {
 		/* (paused: closed first, as the HUD only opens in play: the
@@ -13568,57 +13610,79 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		if (f >= 60) return "the pause didn't close";
 		for (f = 0; f < 10; ++f) emu_frame_blind(s, 0);
 	}
+	/* (a conversation, a fade: the last picture stays, CBP-5) */
+	if (emu_read8(s, mode) != 1) return "a conversation";
+	emu_frame(s, 0);
+	if (cbp_faded(s)) return "a fade";
 	aw_run_blind(s, K_SELECT, 4);
-	uint32_t was = 0;
+	uint32_t was = 0, pal = 0;
 	int still = 0, f = 0;
 	for (; f < 90 && still < 4; ++f) {
 		emu_frame_blind(s, 0);
 		cbp_hud_still(s, &was, &still);
+		/* (and their colours held: a death's fade to white changes them) */
+		uint32_t now = cbp_hud_pal(s);
+		if (still && now != pal) still = 0;
+		pal = now;
 		if (emu_cancelled(s)) return "called off";
 	}
 	if (still < 4) return "map button did nothing"; /* (a fade, a conversation: CBP-5) */
 	if (emu_read32(s, CBP_STATE) != play) return "not in play";
+	if (emu_read8(s, mode) != 1) return "a conversation";
 	/* the HUD alone, on a backdrop that marks where it isn't */
 	emu_write16(s, 0x05000000, 0x7C1F);
 	emu_keep_sprites(s, cbpHud, (int) COUNT(cbpHud));
 	emu_layers(s, 0x10);
 	emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
 	emu_frame(s, 0);
+	{
+		/* (the HUD still where it settled: not going back up, as at a
+		 * death, CBP-5) */
+		bool sliding = false;
+		if (cbp_hud_key(s, &sliding) != was || sliding || cbp_hud_pal(s) != pal) {
+			emu_layers(s, 0x1F);
+			emu_keep_sprites(s, NULL, 0);
+			return "the HUD moved";
+		}
+	}
 	const uint32_t* fb = emu_fb(s);
 	const uint32_t key = fb[120 * GBA_W + 120];
-	int found = 0;
+	int found = 0, white = 0;
 	for (int i = 0; i < GBA_W * CBP_H; ++i) out[i] = CBP_CLEAR;
 	for (int i = 0; i < GBA_W * CBP_HUD_ROWS; ++i) {
 		bool hud = fb[i] != key;
 		found += hud;
 		if (hud) out[i] = fb[i] | 0xFF000000u;
+		if (hud && (fb[i] & 0xF0F0F0) == 0xF0F0F0) ++white;
 	}
 	emu_layers(s, 0x1F);
 	emu_keep_sprites(s, NULL, 0);
 	if (!found) return "no HUD";
+	/* (the HUD flashing white, as at a death: CBP-5) */
+	if (white * 2 > found) return "a flash";
 	return NULL;
 }
 
 /* Europe (Crash Bandicoot Fusion; its fan translations too) and Japan: the
  * same screens at their own code's addresses (CBP-1 to CBP-5) */
-static void cbp_region(MapProfile* p, uint32_t play, uint32_t title, uint32_t pause, uint32_t wumpa) {
+static void cbp_region(MapProfile* p, uint32_t play, uint32_t title, uint32_t pause, uint32_t mode, uint32_t wumpa) {
 	const MemProbe inPlay = { CBP_STATE, 0xFFFFFFFF, play, 4 };
 	p->live[0] = inPlay, p->hideWhen[0] = inPlay, p->hud.on[0] = inPlay;
 	p->menu[0] = (MemProbe) { CBP_STATE, 0xFFFFFFFF, title, 4 };
 	p->logoIf[0] = (MemProbe) { CBP_STATE, 0xFFFFFFFF, 0, 4, true, play - 1, true };
 	p->logoIfOr[0] = (MemProbe) { CBP_STATE, 0xFFFFFFFF, play + 1, 4, true, 0xFFFFFFFF, true };
 	p->room[0].addr = wumpa;
-	p->hideWhen[1].addr = pause;
+	p->hideWhen[1].addr = mode;
 	p->combat[0].addr = pause;
 }
 static void cbp_eur(MapProfile* p) {
-	cbp_region(p, CBP_PLAY_EU, CBP_TITLE_EU, CBP_PAUSE_EU, CBP_WUMPA_EU);
+	cbp_region(p, CBP_PLAY_EU, CBP_TITLE_EU, CBP_PAUSE_EU, CBP_MODE_EU, CBP_WUMPA_EU);
 	/* (the language list first: A, English) */
 	static const MacroStep steps[] = { { 0, 600 }, { K_A, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
 }
 static void cbp_jpn(MapProfile* p) {
-	cbp_region(p, CBP_PLAY_JP, CBP_TITLE_JP, CBP_PAUSE_JP, CBP_WUMPA_JP);
+	cbp_region(p, CBP_PLAY_JP, CBP_TITLE_JP, CBP_PAUSE_JP, CBP_MODE_JP, CBP_WUMPA_JP);
 	/* (its lettering slides in for longer) */
 	static const MacroStep steps[] = { { 0, 900 } };
 	SET_LOGO_STEPS(p, steps);
@@ -19462,10 +19526,11 @@ static const MapProfile profiles[] = {
 		.logoIfOr = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY + 1, 4, true, 0xFFFFFFFF, true } },
 		/* a count's change: taken again at once (CBP-3) */
 		.room = { { CBP_WUMPA, 0, 0, 2 } },
-		/* in play, the HUD's pieces off the game screen (CBP-4); not
-		 * paused: the pause's RESUME is in the same tiles and places */
+		/* in play, the HUD's pieces off the game screen (CBP-4); only
+		 * while Crash is free: a conversation's box and the pause's
+		 * choices are in the same tiles */
 		.hideSprites = { CBP_HUD_RULES },
-		.hideWhen = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY, 4 }, { CBP_PAUSE, 0xFF, 0, 1 } },
+		.hideWhen = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY, 4 }, { CBP_MODE, 0xFF, 1, 1 } },
 		.hud = {
 			/* nothing split off; for the logo where the picture has
 			 * CBP_CLEAR, below the HUD (CBP-3), as Fire Emblem's */

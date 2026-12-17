@@ -530,6 +530,164 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cbp-eu-talk",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-play.ss",
+   "desc": "Europe: the HUD up in play, then talking to Coco: her box whole on the game screen, the HUD's picture kept on the second",
+   "rules": [
+    "CBP-4",
+    "CBP-5"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:crash-bandicoot-purple/eu-talk.ss"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "during": 200,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken first",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CBP-5",
+     "what": "the HUD's picture stays",
+     "type": "same",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-talk",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-play.ss",
+   "desc": "the HUD up in play, then talking to Moneybags: his box whole on the game screen, the HUD's picture kept",
+   "rules": [
+    "CBP-4",
+    "CBP-5"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:crash-bandicoot-purple/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "during": 200,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken first",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CBP-5",
+     "what": "the HUD's picture stays",
+     "type": "same",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-death",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-play.ss",
+   "desc": "the HUD up in play, then a death (the wumpa piece flashing white, the platform coming down): the HUD's picture kept through it, never the flash or the platform; after the respawn, the fruit lost",
+   "rules": [
+    "CBP-5"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:crash-bandicoot-purple/us-death.ss"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "during": 200,
+    "later": 400
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken first",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CBP-5",
+     "what": "the HUD's picture stays",
+     "type": "same",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "b": {
+      "shot": "during",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
   }
  ]
 }
