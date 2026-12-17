@@ -2512,6 +2512,19 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "jet-grind-radio": {
+   "Jet Grind Radio (USA)": {
+    "1": ["us-tutorial.ss", "Skating the tutorial's street: the pause map (no SLEEP/RADIO/RESUME/RETRY) with the meter, cans and countdown below it, off the game screen (JGR-2, JGR-3)."],
+    "2": ["us-paused.ss", "The pause screen open in the game: the logo (JGR-4); START: the map and HUD back."],
+    "3": ["us-comic.ss", "The opening's comic: the logo (JGR-5)."],
+    "4": ["us-title.ss", "The title: the logo (JGR-5)."]
+   },
+   "Jet Set Radio (Europe)": {
+    "1": ["eu-tutorial.ss", "Skating the tutorial's street: the map with the HUD below it (JGR-2, JGR-3)."],
+    "2": ["eu-paused.ss", "The pause screen open in the game: the logo (JGR-4)."],
+    "3": ["eu-title.ss", "The title: the logo, JET SET RADIO (JGR-5)."]
+   }
   }
  }
 }
