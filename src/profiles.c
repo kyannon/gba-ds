@@ -14434,9 +14434,11 @@ static uint32_t jg_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
-/* the pause screen's SLEEP and RADIO (icons in palette 3, words in palette 6) and RESUME and RETRY
- * (palette 5), its commands, left out (JGR-2) */
-static const SpriteRule jgPauseHide[] = { { -64, -64, 239, 159, 0, 1023, -1, (1 << 3) | (1 << 5) | (1 << 6) } };
+/* the pause screen's SLEEP and RADIO (icons in palette 3, words in palette 6, from row 52 down) and RESUME
+ * and RETRY (palette 5), its commands, left out (JGR-2); GRAFFITI LEFT above them (its count and words also
+ * in palette 6, rows 24-55, on its box in palette 11) stays (the owner's bug report, Dec 17, 2026) */
+static const SpriteRule jgPauseHide[] = { { -64, 52, 239, 159, 0, 1023, -1, (1 << 3) | (1 << 6) },
+                                          { -64, -64, 239, 159, 0, 1023, -1, 1 << 5 } };
 
 /* the map's arrow, an 8x8 sprite in palette 2 among its pieces, shown (it blinks) */
 static bool jg_arrow(Emu* s) {
