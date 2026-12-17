@@ -17615,6 +17615,10 @@ static const MapProfile profiles[] = {
 			/* drawn again only while the rev dial shows (tile 72, palette 14, 64x64 at 160,107): through the pause the
 			 * second screen keeps the HUD as it was, the map and the dial too (TOCA-5) */
 			.drawWith = { 144, 90, 176, 124, 72, 72, 0, 1u << 14 },
+			/* the rev dial's needle: BG1's black (palette entry 242, nothing else there uses it), drawn into the kerbs'
+			 * layer, to the second screen with the dial; the road behind it on the game screen (TOCA-2, TOCA-4: the
+			 * owner's request, Dec 16, 2026) */
+			.key = { 2, 242, 242, 150, 96, 239, 159 },
 			.emptyIsOff = true,
 			.black = true,
 			.bgMask = 0,

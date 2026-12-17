@@ -270,6 +270,34 @@
      "what": "the HUD stays up",
      "type": "no_log",
      "match": "HUD (gone|empty)"
+    },
+    {
+     "rule": "TOCA-2",
+     "what": "the rev needle not on the game screen (the grass behind it there)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "screen": "game",
+     "probes": [
+      [
+       736,
+       584,
+       "000000"
+      ]
+     ],
+     "tol": 8
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the rev needle in the dial on the second screen",
+     "type": "pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       60,
+       596,
+       "000000"
+      ]
+     ]
     }
    ]
   },
