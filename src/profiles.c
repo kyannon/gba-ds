@@ -13640,6 +13640,17 @@ static void mpl_take(bool on) {
 	else mplLayout.retry = 60;
 }
 
+/* Moto Racer Advance: in a race the game's first row is garbage (its affine track layer drawn there with the last
+ * line's place: the road's texture over the sky), plainer with the split's lines drawn again; while the split is on,
+ * that row is drawn as the row under it (MRA-3: the owner's report from the device, Dec 16, 2026) */
+static void mr_place(Emu* live, const char* rom, bool on) {
+	(void) rom;
+	if (!on) return;
+	uint32_t row[GBA_W];
+	for (int x = 0; x < GBA_W; ++x) row[x] = emu_pixel(live, x, 1);
+	emu_fb_put_run(live, 0, 0, row, GBA_W);
+}
+
 static void mpl_place(Emu* live, const char* rom, bool on) {
 	if (work_state(&mplWork) == WORK_READY) mpl_take(on);
 	if (!on) {
@@ -17318,6 +17329,57 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* SEGA Rally Championship (docs/games/sega-rally-championship.md; USA, Japan, Europe: the same RAM and
+		 * screens, one entry). A race is display mode 1: BG0 the HUD at priority 0 (BG0CNT 0x1E08: its map in screen
+		 * block 30, 0x0600F000), BG1 the sky and the land behind (priority 2), BG2 the road (affine, priority 1). The
+		 * HUD's rows: TOTAL TIME, the checkpoint countdown and POSITION along the top (rows 8-29), LAP TIME under
+		 * TOTAL TIME (rows 32-47), the rev dial (x 0-46, rows 96-141) and the gear box with the speed (x 0-63 with km/h, rows
+		 * 143-159) in the bottom-left corner. The turn signs, the 3-2-1 and the cars are sprites. The title and every
+		 * menu are mode 1 with other registers; START's pause clears BG0 and darkens the rest (BLDCNT 0x3EFE). */
+		.codes = { "AYLE", "AYLJ", "AYLP" },
+		.title = "SEGA Rally Championship",
+		.logoOnly = true,
+		/* the title's SEGA RALLY CHAMPIONSHIP badge, BG0 above the car, its white ground clear (SR-1) */
+		/* (the badge's lower corners reach row 67; the car's roof, rows 61-67 under its middle, left out) */
+		.logo = { .steps = { { 0, 900 } }, .layer = 0, .maxY = 67, .lightEdgeClear = true,
+		          .holes = { { 64, 61, 176, 67 } } },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 2, priority 0), and TOTAL TIME's T in
+			 * BG0's first cell of row 1 (tile 0x138, palette 11), which the game clears for the pause, TIME IS UP,
+			 * the finish and the results; the attract mode's DEMO race has none (SR-2, SR-7) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0x1F0F, 0x1E08, 2 },
+			        { 0x0600F040, 0xF3FF, 0xB138, 2 } },
+			/* START's pause: the same layers, BG0 cleared, the rest darkened (BLDCNT's targets without BG0, the
+			 * darken effect): the HUD's last picture kept (SR-5) */
+			.keep = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0x1F0F, 0x1E08, 2 },
+			          { 0x04000050, 0x00C1, 0x00C0, 2 } },
+			.black = true,
+			.bgMask = 1,
+			/* the stage behind it all: BG1 (the sky, the hills and the land) above the road's horizon, from the
+			 * countdown (0x03001BB8 bit 0x20: set at the 3, after the fade-in and the camera's swing round the car)
+			 * (SR-4) */
+			.backdrop = 0x2,
+			.backdropRows = 84,
+			.backdropWhen = { { 0x03001BB8, 0x20, 0x20, 1 } },
+			/* the rev dial's needle: a rotated sprite (tile 270, palette 5, priority 0) over BG0's dial; the 3-2-1
+			 * (priority 0 too, tile 278, palette 7, in the middle) stays on the game screen (SR-2, SR-3) */
+			.objs = { { -32, 72, 72, 150, 270, 277, 0, 1u << 5 } },
+			/* the snow stages' falling snow, on the HUD's layer in palette 15 (the HUD's own is 11 and 12): back onto
+			 * the game screen everywhere, the HUD's corners too (SR-3: the owner's device report, Dec 16, 2026) */
+			.key = { 1, 240, 255, 0, 0, 239, 159 },
+			/* twice as big: the rev dial with RPM x1000 to the bottom-right corner, the gear box and the speed in the
+			 * bottom-left corner where the game has them (SR-4: the owner's layout, Dec 16, 2026, changed after the
+			 * first device test the same day). The dial's box ends at its right edge and RPM x1000's last row, which
+			 * is where its place is measured from: the snow falling inside it doesn't move it */
+			.moves = { { 0, 90, 46, 140, 'R', 239, 'B', 159, .scale = 2 },
+			           { 0, 143, 67, 159, 'L', 0, 'B', 159, .scale = 2 },
+			           /* the rest of BG0 back onto the game screen where it is (SR-3) */
+			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 96, 30, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 48, 95, 87, 0, 0, 0, 0, true }, { 68, 88, 95, 159, 0, 0, 0, 0, true } },
+		},
+	},
+	{
 		/* Summon Night: Swordcraft Story 2 (USA; in Japan Craft Sword
 		 * Monogatari 2, the same RAM and menus). Walking about: DISPCNT
 		 * 0x1F40; START's menu and its Status screen 0x3F40, the Status with
@@ -17340,6 +17402,47 @@ static const MapProfile profiles[] = {
 		.live = { { 0x04000000, 0xFFFF, 0x1F40, 2 } },
 		/* the title: the logo (SN2-3) */
 		.menu = { { 0x04000000, 0xFFFF, 0x3740, 2 }, { 0x0400000C, 0xFFFF, 0x1F0A, 2 } },
+	},
+	{
+		/* Smuggler's Run (docs/games/smugglers-run.md; USA, Europe: the same screens, one entry). A mission is display mode 0 with every layer on
+		 * (DISPCNT 0x1F40): BG3 the HUD's frames at priority 0 (BG3CNT 0x1688: its map in screen block 22,
+		 * 0x0600B000), BG1 the sky and the hills, BG0 and BG2 the ground; the HUD's figures, the arrow, the rev
+		 * needle and the damage bar are priority-0 sprites in palettes 13 and 15 along the top (rows 0-20) and the
+		 * bottom (from row 100); the vehicles and the scenery are priority 1-2 sprites. The messages over the
+		 * ground (READY!, CONTRABAND RECEIVED...) are priority-0 sprites in the middle rows. START's pause and the
+		 * briefings are the pager, BG3 a full-screen picture with other registers. */
+		.codes = { "ASGE", "ASGP" },
+		.title = "Smuggler's Run",
+		.logoOnly = true,
+		/* the title's SMUGGLER'S RUN lettering (rows 64-87 of the title picture, BG1), its black ground clear;
+		 * without the eye, PRESS START or the buggy (SMR-1) */
+		.logo = { .steps = { { 0, 700 } }, .layer = 1, .minY = 62, .maxY = 88, .blackIsClear = true },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a mission: mode 0 with every layer, BG3 the HUD's (screen block 22, character block 2, priority 0),
+			 * and the time's frame in BG3's first cell (tile 0x164, palette 0) (SMR-2, SMR-6) */
+			.on = { { 0x04000000, 0x1F07, 0x1F00, 2 }, { 0x0400000E, 0x1F0F, 0x1608, 2 },
+			        { 0x0600B000, 0xF3FF, 0x0164, 2 } },
+			/* START's pause, the pager over the whole screen (BG0 alone with the sprites, BG0CNT 0x5F83), and the
+			 * blank screen after it (every layer off, ~18 frames), BG1-BG3 still the mission's: the HUD's last
+			 * picture kept (SMR-5) */
+			.keep = { { 0x04000000, 0x0E07, 0x0000, 2 }, { 0x0400000A, 0xFFFF, 0x548B, 2 },
+			          { 0x0400000C, 0xFFFF, 0x1382, 2 }, { 0x0400000E, 0x1F0F, 0x1608, 2 } },
+			/* drawn again only while the rev needle shows (tile 126, palette 15, 8x32): the game hides the HUD's
+			 * sprites a frame before the pager comes up, and the picture of that frame isn't kept (SMR-5) */
+			.drawWith = { -16, 90, 40, 140, 126, 126, 0, 1u << 15 },
+			.black = true,
+			.bgMask = 0x8,
+			/* the HUD's sprites, along the top and the bottom: the time, the arrow and the money, the rev needle, the
+			 * speed, the gear and the damage bar (the messages in the middle rows stay: SMR-3) */
+			.objs = { { -16, -16, 255, 22, 0, 1023, 0, (1u << 13) | (1u << 15) },
+			          { -16, 100, 255, 175, 0, 1023, 0, (1u << 13) | (1u << 15) } },
+			/* behind it the whole picture's layers (the sky, the hills and the ground; no sprites), as the mission's
+			 * HUD comes up, and kept through the pauses (SMR-4) */
+			.backdrop = 0x7,
+			.backdropRows = 160,
+			.backdropKeep = true,
+		},
 	},
 	{
 		/* Spider-Man: Mysterio's Menace (USA and Europe; Japan: the ASEJ
@@ -17488,6 +17591,61 @@ static const MapProfile profiles[] = {
 		                 { 51, 152, 53, 154, 0, 1023, -1, 0, 0, LS_SHAPE(1, 1) },
 		                 { 164, 130, 171, 133, 0, 1023, -1, 0, 0, LS_SHAPE(0, 1) | LS_SHAPE(2, 0) },
 		                 { 167, 143, 170, 146, 0, 1023, -1, 0, 0, LS_SHAPE(1, 0) | LS_SHAPE(0, 1) } },
+	},
+	{
+		/* TOCA World Touring Cars (docs/games/toca-world-touring-cars.md; Europe only). A race is display mode 1
+		 * (DISPCNT 0x3741): BG0 the sky (BG0CNT 0x1F0E), BG3 the hills, BG2 the trees and the road (affine, BG2CNT
+		 * 0xBC81), BG1 the kerbs (BG1CNT 0x1E04; 0x1E08 with START's pause box). The HUD is all priority-0 sprites in
+		 * palettes 13-15: LAP and POS at the top left (rows 4-55), TIME at the top right, the course map (a
+		 * semi-transparent 64x64 disc at 4,88 with the cars' dots) at the bottom left, the rev dial with the gear and
+		 * the speed (x 160-239, rows 107-159) at the bottom right. The cars are priority-0 sprites too, in palettes
+		 * 0-5; the start lights are palette 14, in the top middle (x 64-160). */
+		.codes = { "ATQP" },
+		.title = "TOCA World Touring Cars",
+		.logoOnly = true,
+		/* the main menu's TOCA World Touring Cars in its blue pill (BG1 over BG2), past the title (START) and its
+		 * first screen (A); the title's own lettering is painted into its busy picture (TOCA-1) */
+		.logo = { .steps = { { 0, 900 }, { K_START, 20 }, { 0, 60 }, { K_A, 20 }, { 0, 60 } }, .layers = 0x6,
+		          .maxY = 31, .maxX = 116 },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 1, BG0-BG2 the race's (the sky, the kerbs, the road) (TOCA-2, TOCA-7). BG1 is a picture the
+			 * game draws itself, two of them in turn (BG1CNT 0x1E04 and 0x1E08, each kept up a few frames); START's
+			 * pause box is drawn into one too, so the split stays on through the pause (TOCA-5) */
+			.on = { { 0x04000000, 0x1F07, 0x1701, 2 }, { 0x04000008, 0xFFFF, 0x1F0E, 2 },
+			        { 0x0400000A, 0xFFF3, 0x1E00, 2 }, { 0x0400000C, 0xFFFF, 0xBC81, 2 } },
+			/* drawn again only while the rev dial shows (tile 72, palette 14, 64x64 at 160,107): through the pause the
+			 * second screen keeps the HUD as it was, the map and the dial too (TOCA-5) */
+			.drawWith = { 144, 90, 176, 124, 72, 72, 0, 1u << 14 },
+			/* the rev dial's needle: BG1's black (palette entry 242, nothing else there uses it), drawn into the kerbs'
+			 * layer, to the second screen with the dial; the road behind it on the game screen (TOCA-2, TOCA-4: the
+			 * owner's request, Dec 16, 2026) */
+			.key = { 2, 242, 242, 150, 96, 239, 159 },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			/* the HUD's sprites by their corners and their tiles (64-127: the digits, the dial, the map's dots; 880-1023:
+			 * the labels, the boxes, the gear disc). The course's own sprites in the same palettes (the floodlights,
+			 * 681-697) stay on the game screen, as do the start lights in the top middle (TOCA-4: the owner's device
+			 * test, Dec 16, 2026) */
+			.objs = { { -16, -16, 47, 56, 64, 127, 0, (1u << 14) | (1u << 15) },
+			          { -16, -16, 47, 56, 880, 1023, 0, (1u << 14) | (1u << 15) },
+			          { 176, -16, 247, 30, 64, 127, 0, (1u << 14) | (1u << 15) },
+			          { 176, -16, 247, 30, 880, 1023, 0, (1u << 14) | (1u << 15) },
+			          { -16, 80, 100, 167, 64, 127, 0, (1u << 13) | (1u << 14) | (1u << 15) },
+			          { -16, 80, 100, 167, 880, 1023, 0, (1u << 13) | (1u << 14) | (1u << 15) },
+			          { 150, 96, 247, 167, 64, 127, 0, (1u << 14) | (1u << 15) },
+			          { 150, 96, 247, 167, 880, 1023, 0, (1u << 14) | (1u << 15) } },
+			/* the sky, the hills and the trees above the road (BG0, BG2, BG3 above row 48), as the race comes up:
+			 * once its colours are in (the race's first ~18 frames have them all black, palette entry 1 0) (TOCA-4) */
+			.backdrop = 0xD,
+			.backdropRows = 48,
+			.backdropWhen = { { 0x05000002, 0xFFFF, 1, 2, true, 0xFFFF, true } },
+			/* the rev dial with the gear and the speed to the bottom-left corner; the course map to the bottom-right
+			 * corner, twice as big (TOCA-4: the owner's layout, Dec 16, 2026) */
+			.moves = { { 150, 96, 239, 159, 'L', 0, 'B', 159 },
+			           { 0, 80, 100, 159, 'R', 239, 'B', 159, .scale = 2 } },
+		},
 	},
 	{
 		/* Banjo-Kazooie: Grunty's Revenge (USA and Europe; Europe's
@@ -19620,6 +19778,66 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Top Gear Rally (docs/games/top-gear-rally.md; USA BTGE, Europe's Top Gear Rally BTGX and TG Rally BTGP, and
+		 * Japan's AYEJ). A race is display mode 2 (DISPCNT 0x9C42; the sky and the hills above the road are drawn by a
+		 * mode change part way down: BG1 there), BG2 the roadside, BG3 the road (BG2CNT 0x5089, BG3CNT 0xFC82). The
+		 * HUD is priority-0 sprites in palette 15: pos and your place at the top left, the clock at the top middle
+		 * (x 91-150, rows 5-20), the map dial (32x32, tile 544, at 8,121) at the bottom left, the rev dial with the
+		 * gear and the speed (x 181-239, from row 93) at the bottom right; the turn signs (32x32, from row 29) under
+		 * the clock stay. The rain's drops are priority-0 palette-15
+		 * sprites too (tiles 586-592, everywhere), and so are the start lights (row 40, in the middle); the cars and
+		 * the roadside things are priority 1-2. The attract mode's DEMO race has no HUD (its own words in palette 14). */
+		.codes = { "BTGE" },
+		.title = "Top Gear Rally",
+		.logoOnly = true,
+		/* the title's TOP GEAR rally lettering, its palette-13 sprites alone (the red glow behind it, the car's
+		 * picture, press START and the copyright are other palettes) (TGR-1) */
+		/* its clear pixels stored black, not the sprites' magenta backdrop, which showed round the lettering wherever
+		 * the logo is drawn smoothly scaled (rev 1: the owner's report from the device, Dec 16, 2026) */
+		.logo = { .steps = { { 0, 700 } }, .layers = 0x10, .clearBlack = true, .rev = 1,
+		          .hide = { { -64, -64, 300, 220, 0, 1023, -1, 0xFFFF & ~(1u << 13) } } },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 2 with the race's road layers (TGR-2, TGR-7) ... */
+			.on = { { 0x04000000, 0x0F07, 0x0C02, 2 }, { 0x0400000C, 0xFFFF, 0x5089, 2 },
+			        { 0x0400000E, 0xFFFF, 0xFC82, 2 } },
+			/* ... with the HUD's "pos" up (32x16 at 5,6): not the DEMO race (TGR-7) */
+			.onWith = { 0, 0, 12, 12, 0, 1023, 0, 0, 0, 1u << 5 },
+			.onLost = 8,
+			/* START's pause (the HUD's sprites gone, the screen darkened: BLDY 8): the HUD's last picture kept (TGR-5) */
+			.keep = { { 0x04000000, 0x0F07, 0x0C02, 2 }, { 0x04000054, 0x001F, 0x0008, 2 } },
+			.drawWith = { 0, 0, 12, 12, 0, 1023, 0, 0, 0, 1u << 5 },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			/* the HUD's sprites by their places and shapes, not their tiles or palettes (after a pause the game loads
+			 * them again elsewhere, in palette 13): the rain's drops are 8x8 (the clock's two 8x8 marks are taken by
+			 * their exact places), the start lights are in row 40 */
+			.objs = { { -16, -16, 40, 30, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 5) | (1u << 8) },
+			          /* (the clock's 16x16 and 8x16 figures, Arcade's "timer" label, 32x16; the turn signs, 32x32 from
+			           * row 29 under it, stay) */
+			          { 80, -16, 165, 20, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 6) | (1u << 8) },
+			          /* Arcade's checkpoint flag (32x32 from 212,-6) and its count (0/8) at the top right */
+			          { 196, -16, 247, 30, 0, 1023, 0, 0, 0, ~1u & 0xFFFF },
+			          { 101, 8, 101, 8, 0, 1023, 0, 0, 0, 1u }, { 126, 12, 126, 12, 0, 1023, 0, 0, 0, 1u },
+			          { -16, 110, 48, 167, 0, 1023, 0, 0, 0, ~1u & 0xFFFF },
+			          { 170, 85, 247, 167, 0, 1023, 0, 0, 0, ~1u & 0xFFFF } },
+			/* the whole picture's layers (the sky, the hills, the roadside and the road; the cars and the HUD are
+			 * sprites), once the race has faded in (BLDY 0: Arcade's start fades in from
+			 * its black "race to each checkpoint" screen with the HUD already up, and the scenery was taken black:
+			 * the owner's report from the device, Dec 16, 2026) (TGR-4) */
+			.backdrop = 0xE,
+			.backdropRows = 160,
+			.backdropWhen = { { 0x04000054, 0x001F, 0, 2 } },
+			/* the clock to the top-right corner; the map dial twice as big in the bottom-left corner; pos and the rev
+			 * dial where they are (TGR-4: the owner's layout, Dec 16, 2026) */
+			.moves = { { 80, 0, 165, 30, 'R', 237, 'T', 4 },
+			           /* Arcade's checkpoint flag and count under the clock, against the right edge */
+			           { 196, -8, 239, 33, 'R', 239, 'T', 34 },
+			           { 0, 110, 60, 159, 'L', 4, 'B', 157, .scale = 2 } },
+		},
+	},
+	{
 		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
 		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
 		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
@@ -19934,6 +20152,52 @@ static const MapProfile profiles[] = {
 			.moves = { { 0, 24, 239, 83, 0, 0, 0, 0, true }, { 0, 16, 71, 23, 0, 0, 0, 0, true },
 			           { 112, 16, 239, 23, 0, 0, 0, 0, true }, { 76, 84, 239, 151, 0, 0, 0, 0, true },
 			           { 64, 152, 178, 159, 0, 0, 0, 0, true }, { 0, 84, 3, 151, 0, 0, 0, 0, true } },
+		},
+	},
+	{
+		/* Moto Racer Advance (docs/games/moto-racer-advance.md; USA; Europe the A9MP variant, mr_eur: the same screens, its RAM
+		 * 0x208 lower). A race
+		 * is display mode 1 with BG0 the HUD at priority 0 (BG0CNT 0x1E0C: its map in screen block 30, 0x0600F000) and
+		 * BG2 the sky and the track (affine); the riders and the scenery are sprites. BG0's rows: the top bar (the time,
+		 * the riders' places along the course, POS), rows 8-15; the nitro meter, x 2-7, rows 101-138; LAP, x 0-31,
+		 * rows 151-159; the speed, the gear and the rev bar, x 176-239, rows 135-159. The start lights, the pause box
+		 * and the lap times at the finish are BG0 too, in its middle. Every menu is mode 0 or a mode-4 bitmap. */
+		.codes = { "A9ME" },
+		.title = "Moto Racer Advance",
+		.logoOnly = true,
+		/* the title's MRA and Motoracer Advance, the mode-4 picture alone (PRESS START is a sprite), its white ground
+		 * clear; up from frame ~1560, from power-on with no button pressed (MRA-1) */
+		.logo = { .steps = { { 0, 1640 } }, .layer = 2, .maxY = 150, .lightEdgeClear = true },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 3, priority 0), and the top bar's left
+			 * end in BG0's first cell of row 1 (tile 0x078, palette 15), from the start lights to the finish's lap
+			 * times, paused too (MRA-2, MRA-6) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0x1F0F, 0x1E0C, 2 },
+			        { 0x0600F040, 0xF3FF, 0xF078, 2 } },
+			/* the logo back a few frames after that stops, not a third of a second: the game blanks the screen
+			 * (DISPCNT 0) as it leaves the race, its registers otherwise racing's (MRA-6) */
+			.goneAfter = 4,
+			/* the game's first row, garbage in a race, drawn as the row under it (MRA-3) */
+			.place = mr_place,
+			.black = true,
+			.bgMask = 1,
+			/* the sky and the land along the horizon (BG2 above the track), taken once the race is on (0x0201A55B: 3
+			 * the start lights, the camera coming down behind the bike; 4 racing; 7 the finish) (MRA-4) */
+			.backdrop = 0x4,
+			.backdropRows = 68,
+			/* (the sky is the backdrop colour, written line by line: its gradient) */
+			.backdropSky = true,
+			.backdropWhen = { { 0x0201A55B, 0xFF, 4, 1, true, 7, true } },
+			/* the bottom pieces twice as big: the nitro meter up the left edge, LAP in the bottom-left corner, the speed
+			 * with the gear and the rev bar in the bottom-right corner; the top bar where it is (MRA-4: the owner's
+			 * layout, Dec 16, 2026). The rest of BG0 goes back onto the game screen where it is: the start lights, the
+			 * pause box, the lap times at the finish (MRA-3, MRA-5) */
+			.moves = { { 0, 95, 9, 140, 'L', 2, 'B', 138, .scale = 2 },
+			           { 0, 141, 47, 159, 'L', 0, 'B', 159, .scale = 2 },
+			           { 170, 128, 239, 159, 'R', 239, 'B', 159, .scale = 2 },
+			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 0, 16, 239, 94, 0, 0, 0, 0, true },
+			           { 10, 95, 239, 127, 0, 0, 0, 0, true } },
 		},
 	},
 	{
@@ -20916,6 +21180,29 @@ static void rga_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Top Gear Rally's other releases: the same races, registers and HUD; their titles come at other times (TGR-1) */
+static void tgr_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 700 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* Europe's Top Gear Rally (BTGX): its language list first (A: English), then the title */
+static void tgr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 700 }, { K_A, 20 }, { 0, 300 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
+ * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
+ * than the USA's (MRA-1, MRA-2, MRA-4) */
+static void mr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 2100 } };
+	SET_LOGO_STEPS(p, steps);
+	p->hud.on[1].addr = 0x0400000A;
+	p->hud.bgMask = 0x2;
+	p->hud.backdropWhen[0].addr = 0x0201A353;
+}
+
 static const Variant variants[] = {
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
@@ -20954,6 +21241,10 @@ static const Variant variants[] = {
 	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "AYEJ", "BTGE", 0, tgr_jpn },
+	{ "BTGP", "BTGE", 0, NULL },
+	{ "BTGX", "BTGE", 0, tgr_eur },
+	{ "A9MP", "A9ME", 0, mr_eur },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },
