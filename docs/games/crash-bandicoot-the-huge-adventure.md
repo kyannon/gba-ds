@@ -15,10 +15,10 @@ Every game also follows the [general rules](README.md#general-rules).
 
 ## Why these screens
 
-The game is played in levels chosen from a Warp Room. START in a level opens its pause screen: the level's name and number at the top, a panel of choices at the left (RESUME, MUSIC, SOUND, WARP ROOM), Crash's face and the game's percentage in the middle, and at the right a panel that turns by itself every three seconds through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL, the player's progress. Boss fights have the same screen, without the level number.
+The game is played in levels chosen from a Warp Room. START in a level opens its pause screen: the level's name and number at the top, a panel of choices at the left (RESUME, MUSIC, SOUND, WARP ROOM, and RESTART TRIAL once a time trial is on), Crash's face and the game's percentage in the middle, and at the right a panel that turns by itself every three seconds through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL, the player's progress. Boss fights have the same screen, without the level number.
 
 - **The pause screen's progress, live (Philosophy 1 and 2).** The owner asked for the pause screen on the second screen, without its choices, its right-hand panel turning through its pages (Dec 16, 2026). It's the game's own record of what's been collected, which the player otherwise has to pause to see.
-- **Only what's to look at (Philosophy 2).** RESUME, MUSIC, SOUND and WARP ROOM are choices to act on; they're left out, their panel left empty as the game draws it.
+- **Only what's to look at (Philosophy 2).** RESUME, MUSIC, SOUND, WARP ROOM and RESTART TRIAL are choices to act on; they're left out, their panel left empty as the game draws it.
 - **The game's own pages, at the game's own pace (Philosophy 4).** The pages are the game's, turned on the game's own three-second timer.
 - **Outside the levels, the logo (Philosophy 2).** The owner asked for the logo outside the levels: the Warp Room shows the level's name and records of its own on the game screen.
 
@@ -28,7 +28,7 @@ The game is played in levels chosen from a Warp Room. START in a level opens its
 
 **CHA-2. Outside the levels: the logo.** From power-on through the logos, the story, the title, the language list, the Warp Room, its Load-Save screen (START there) and the screens between, the second screen shows the logo, idle. Leaving a level for the Warp Room, the logo is back within a frame.
 
-**CHA-3. In a level: the pause screen.** In a level (every kind: on foot, flying, underwater, a boss fight), the second screen shows the game's pause screen, as START would show it on the game screen: the level's name and LEVEL n (a boss: its name only), Crash's face and the percentage, and the right-hand panel; the left-hand panel is empty, without RESUME, MUSIC, SOUND and WARP ROOM. It's taken from the hidden copy, and taken again every second (the Second screen setting's map refresh), so a crystal, gem or relic picked up shows within it. Entering a level, it comes up as soon as the pause screen can be opened there.
+**CHA-3. In a level: the pause screen.** In a level (every kind: on foot, flying, underwater, a boss fight), the second screen shows the game's pause screen, as START would show it on the game screen: the level's name and LEVEL n (a boss: its name only), Crash's face and the percentage, and the right-hand panel; the left-hand panel is empty, without RESUME, MUSIC, SOUND and WARP ROOM, nor RESTART TRIAL during a time trial (once its timer is picked up). It's taken from the hidden copy, and taken again every second (the Second screen setting's map refresh), so a crystal, gem or relic picked up shows within it. Entering a level, it comes up as soon as the pause screen can be opened there.
 
 **CHA-4. Its pages.** The right-hand panel turns, every 3 seconds as in the game, through the pages the game has: CRYSTALS (the crystals found, of 20), POWERS, GEMS (the gems and the coloured ones, of 28), RELICS (of 20) and TIME TRIAL (the level's record and its relic; 00:00:00 in a boss fight, as the game shows it), back to CRYSTALS. With the contextual toggle on, a press turns to the next one (Toggle `pages`, GEN-14).
 
@@ -43,7 +43,7 @@ The game is played in levels chosen from a Warp Room. START in a level opens its
 The rest of the RAM below is the same in the three releases:
 - `0x020000E8`: the level chosen in the Warp Room, its number less one (Air Supply, level 17: 16; No-Fly Zone 17; Drip, Drip, Drip 18; Final Countdown 19; Neo Cortex 23); kept through the level.
 - The pause screen is an object the game makes in its heap when START is pressed: its first word a code pointer (USA `0x0816ADD8`, Europe `0x0816B298`, Japan `0x0816D01C`), +8 the last page's number (4: five pages), +0x10 the page up, +0x14 the frames left before the next page (180 each, counted down). Its place moves from level to level. Closing the pause leaves its words in the heap unchanged, so the profile takes the one whose timer moves.
-- The pause fades in with `BLDY` from 16 to 0 over about 22 frames; its choices (RESUME, MUSIC, SOUND, WARP ROOM) are 8x16 sprites (Japan's 16x16 and 8x16) at x 2-92, rows 66-120; the level's name is sprites at row 14, LEVEL n at 38, the percentage at 135; the panels and Crash's face are BG0.
+- The pause fades in with `BLDY` from 16 to 0 over about 22 frames; its choices (RESUME, MUSIC, SOUND, WARP ROOM) are 8x16 sprites (Japan's 16x16 and 8x16) at x 2-92, rows 66-120, and RESTART TRIAL at row 130 in a time trial; the level's name is sprites at row 14, LEVEL n at 38, the percentage at 135; the panels and Crash's face are BG0.
 - The pause object and the paused flag `0x02002FB4` (0x01CA paused, USA and Europe; Japan's differs) aren't needed beyond that.
 - From the cheat file (USA), the same block of globals: Wumpa fruit `0x02000090`, boxes `0x02000094`, lives `0x02000098`, the mask `0x0200009C`, each level's record from `0x02000174` (4 bytes a level). Not read by the profile.
 

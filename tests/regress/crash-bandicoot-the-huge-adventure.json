@@ -516,6 +516,26 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cha-us-time-trial",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-time-trial.ss",
+   "desc": "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL",
+   "rules": [
+    "CHA-3"
+   ],
+   "shots": {
+    "crystals": 60
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
   }
  ]
 }
