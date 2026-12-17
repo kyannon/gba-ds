@@ -277,6 +277,7 @@ ROUNDS = {
 	"racing-gears-advance": [
 		("2026-12-15", "side build 1 (8ea5a211), both releases", 0),  # "all tests pass on device"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
+		("2026-12-17", "side build 2 (972ba9e3), USA", 0),  # the weapon's icon (RGA-4): "works"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
