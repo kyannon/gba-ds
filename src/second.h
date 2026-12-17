@@ -58,6 +58,7 @@ typedef struct {
 	 * without a map): keep showing the last map, dimmed. */
 	bool mapInactive;
 	bool logoForced;        /* the profile's logoIf matches (or held): the logo for now */
+	int blackLevel;         /* the profile's blackIf: the second screen this dark, 0 (as it is) to 255 (black) */
 	int logoHolding;        /* frames logoIf's logo is held after it stops matching */
 	bool overOn, overDirty; /* the HUD's pieces over the map (hud.overMap); the picture to be uploaded again */
 	bool liveOn;            /* a profile's own live picture is up (liveView): drawn as it is */
