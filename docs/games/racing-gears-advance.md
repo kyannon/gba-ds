@@ -59,3 +59,7 @@ Other addresses (from the `.cht` files, the same in both releases; for tests): t
 ## Exceptions
 
 - RGA-4's course map drawn twice as big, as Mario Kart: Super Circuit's is: a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution.
+
+## For the merge
+
+- Changelog, Fixes: "Racing Gears Advance: the weapon you hold is now shown whole on the second screen, beside your place; part of it showed on the game screen."
