@@ -297,5 +297,6 @@ ROUNDS = {
 	"crash-bandicoot-purple": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
 		("2026-12-17", "side build crash-spyro 2 (74daf257)", 2),  # the picture cropped by the frame (CBP-3); the crystal's glint on the game screen with SELECT (CBP-4)
+		("2026-12-17", "side build crash-spyro 3 (6ae0eef6)", 2),  # a fruit landing at the counter; the gem turning with SELECT (CBP-4)
 	],
 }
