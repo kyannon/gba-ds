@@ -536,6 +536,106 @@
    "config": {
     "layout": "single"
    }
+  },
+  {
+   "id": "toca-eu-report",
+   "rom": "ATQP",
+   "state": "toca-world-touring-cars/eu-report-rewound.state",
+   "desc": "the owner's bug report (Dec 16, 2026): racing past the floodlights by the track, then START. The floodlights (the course's own sprites, in the HUD's palettes) stay on the game screen, out of the HUD; paused, the HUD is kept",
+   "rules": [
+    "TOCA-4",
+    "TOCA-5"
+   ],
+   "input": [
+    [
+     90,
+     "A"
+    ],
+    [
+     98,
+     "RIGHT"
+    ],
+    [
+     109,
+     "-"
+    ],
+    [
+     120,
+     "RIGHT"
+    ],
+    [
+     153,
+     "-"
+    ],
+    [
+     159,
+     "START"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "racing": 120,
+    "paused": 300
+   },
+   "checks": [
+    {
+     "rule": "TOCA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TOCA-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    },
+    {
+     "rule": "TOCA-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "the floodlight pole on the game screen",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "game",
+     "probes": [
+      [
+       138,
+       300,
+       "cecece"
+      ]
+     ]
+    },
+    {
+     "rule": "TOCA-4",
+     "what": "no floodlight pole on the second screen",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       138,
+       300,
+       "cecece"
+      ]
+     ],
+     "tol": 8
+    }
+   ]
   }
  ]
 }

@@ -19,7 +19,7 @@ The game came out in Europe only. Its second screen follows the other racing gam
 
 **TOCA-1. Logo.** The logo is TOCA World Touring Cars in its blue pill, from the top of the main menu (the title screen's own lettering is painted into its busy, moving picture).
 
-**TOCA-2. HUD moved, not copied.** From the first frame of a race (the start lights) to the moment the game leaves it for the results, in Quick Race, Free Race, Time Trial and the championships, each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's sprites in its four corners. The cars, the start lights and the track's signs stay on the game screen.
+**TOCA-2. HUD moved, not copied.** From the first frame of a race (the start lights) to the moment the game leaves it for the results, in Quick Race, Free Race, Time Trial and the championships, each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's sprites in its four corners (told apart by their tiles too). The cars, the start lights, the track's signs and the course's own sprites in the HUD's colours (the floodlights beside the track) stay on the game screen, even where they pass through a corner (the owner's device test, Dec 16, 2026: they went to the second screen). The rev dial's needle is the exception, for now: see Known issues.
 
 **TOCA-3. Racing: game screen.** The game screen keeps the start lights (top middle), the cars and the corner signs where the game draws them.
 
@@ -35,7 +35,7 @@ The game came out in Europe only. Its second screen follows the other racing gam
 
 ## How it's told apart
 
-A race is display mode 1 (`DISPCNT 0x3741`): BG0 the sky (`BG0CNT 0x1F0E`), BG3 the hills, BG2 the trees and the road (affine, `BG2CNT 0xBC81`), BG1 the kerbs (`BG1CNT 0x1E04`; `0x1E08` with the pause box, and on the black frames as a race loads). The HUD is all priority-0 sprites in palettes 13-15: LAP and POS at the top left (rows 4-55), TIME at the top right (from x 184, rows 4-20), the course map (a semi-transparent 64x64 disc, tile 960, at 4,88, with the cars' dots) at the bottom left, the rev dial (64x64, tile 72, palette 14, at 160,107) with the gear and the speed at the bottom right. The cars are priority-0 sprites in palettes 0-5; the start lights are palette 14, in the top middle (x 64-160, row 24), so the HUD's sprites are told apart by their corners. While paused the game hides the map and the dial, and keeps LAP, POS and TIME.
+A race is display mode 1 (`DISPCNT 0x3741`): BG0 the sky (`BG0CNT 0x1F0E`), BG3 the hills, BG2 the trees and the road (affine, `BG2CNT 0xBC81`), BG1 a picture the game draws itself (the kerbs, the rev dial's needle, the pause box): two of them in turn, `BG1CNT 0x1E04` and `0x1E08`, each kept up a few frames, so a race is told by `0x1E00` with those bits masked. The HUD is all priority-0 sprites in palettes 13-15: LAP and POS at the top left (rows 4-55), TIME at the top right (from x 184, rows 4-20), the course map (a semi-transparent 64x64 disc, tile 960, at 4,88, with the cars' dots) at the bottom left, the rev dial (64x64, tile 72, palette 14, at 160,107) with the gear and the speed at the bottom right. The cars are priority-0 sprites in palettes 0-5; the start lights are palette 14, in the top middle (x 64-160, row 24), so the HUD's sprites are told apart by their corners and their tiles: 64-127 (the digits, the dial, the map's dots) and 880-1023 (the labels, the boxes, the map's disc, the gear). The course's floodlights by the track are palettes 14 and 15 too, tiles 681-697, and pass through the top corners. While paused the game hides the map and the dial, and keeps LAP, POS and TIME.
 
 A race's first ~18 frames are drawn with every colour black (palette entry 1, `0x05000002`, is 0 then); the scenery is taken once it isn't.
 
@@ -46,6 +46,10 @@ Addresses (from the `.cht` file, for tests): `0x030040CE` is the race's laps (3 
 - Link play (MULTI-PAK LINK) wasn't tried: it needs a link cable.
 - The race's end was reached by setting the laps (`0x030040CE`), not by racing to the line.
 - Tracks tried: the Quick Race's first track.
+
+## Known issues
+
+- The rev dial's needle stays on the game screen, by the dial's old place (bottom right), while the dial is on the second screen without it. The game draws the needle (a thin black line) into its own picture of the kerbs (BG1), not as a sprite, so it can't be split off by layer without taking the kerbs that pass that corner with it. Being asked about (Dec 16, 2026).
 
 ## Exceptions
 

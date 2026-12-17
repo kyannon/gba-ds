@@ -17506,23 +17506,29 @@ static const MapProfile profiles[] = {
 		          .maxY = 31, .maxX = 116 },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
-			/* a race: mode 1, BG0-BG2 the race's (the sky, the kerbs, the road) (TOCA-2, TOCA-7) */
+			/* a race: mode 1, BG0-BG2 the race's (the sky, the kerbs, the road) (TOCA-2, TOCA-7). BG1 is a picture the
+			 * game draws itself, two of them in turn (BG1CNT 0x1E04 and 0x1E08, each kept up a few frames); START's
+			 * pause box is drawn into one too, so the split stays on through the pause (TOCA-5) */
 			.on = { { 0x04000000, 0x1F07, 0x1701, 2 }, { 0x04000008, 0xFFFF, 0x1F0E, 2 },
-			        { 0x0400000A, 0xFFFF, 0x1E04, 2 }, { 0x0400000C, 0xFFFF, 0xBC81, 2 } },
-			/* START's pause box (BG1CNT 0x1E08; the game hides the map and the dial meanwhile): the split stays on,
-			 * so LAP, POS and TIME stay off the game screen (TOCA-5) */
-			.stay = { { 0x0400000A, 0xFFFF, 0x1E08, 2 }, { 0x0400000C, 0xFFFF, 0xBC81, 2 } },
+			        { 0x0400000A, 0xFFF3, 0x1E00, 2 }, { 0x0400000C, 0xFFFF, 0xBC81, 2 } },
 			/* drawn again only while the rev dial shows (tile 72, palette 14, 64x64 at 160,107): through the pause the
 			 * second screen keeps the HUD as it was, the map and the dial too (TOCA-5) */
 			.drawWith = { 144, 90, 176, 124, 72, 72, 0, 1u << 14 },
 			.emptyIsOff = true,
 			.black = true,
 			.bgMask = 0,
-			/* the HUD's sprites by their corners (the start lights, palette 14 too, in the top middle, stay) */
-			.objs = { { -16, -16, 47, 56, 0, 1023, 0, (1u << 14) | (1u << 15) },
-			          { 176, -16, 247, 30, 0, 1023, 0, (1u << 14) | (1u << 15) },
-			          { -16, 80, 100, 167, 0, 1023, 0, (1u << 13) | (1u << 14) | (1u << 15) },
-			          { 150, 96, 247, 167, 0, 1023, 0, (1u << 14) | (1u << 15) } },
+			/* the HUD's sprites by their corners and their tiles (64-127: the digits, the dial, the map's dots; 880-1023:
+			 * the labels, the boxes, the gear disc). The course's own sprites in the same palettes (the floodlights,
+			 * 681-697) stay on the game screen, as do the start lights in the top middle (TOCA-4: the owner's device
+			 * test, Dec 16, 2026) */
+			.objs = { { -16, -16, 47, 56, 64, 127, 0, (1u << 14) | (1u << 15) },
+			          { -16, -16, 47, 56, 880, 1023, 0, (1u << 14) | (1u << 15) },
+			          { 176, -16, 247, 30, 64, 127, 0, (1u << 14) | (1u << 15) },
+			          { 176, -16, 247, 30, 880, 1023, 0, (1u << 14) | (1u << 15) },
+			          { -16, 80, 100, 167, 64, 127, 0, (1u << 13) | (1u << 14) | (1u << 15) },
+			          { -16, 80, 100, 167, 880, 1023, 0, (1u << 13) | (1u << 14) | (1u << 15) },
+			          { 150, 96, 247, 167, 64, 127, 0, (1u << 14) | (1u << 15) },
+			          { 150, 96, 247, 167, 880, 1023, 0, (1u << 14) | (1u << 15) } },
 			/* the sky, the hills and the trees above the road (BG0, BG2, BG3 above row 48), as the race comes up:
 			 * once its colours are in (the race's first ~18 frames have them all black, palette entry 1 0) (TOCA-4) */
 			.backdrop = 0xD,
