@@ -497,6 +497,26 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cb2-us-time-trial",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-time-trial.ss",
+   "desc": "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL",
+   "rules": [
+    "CB2-3"
+   ],
+   "shots": {
+    "crystals": 60
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
   }
  ]
 }
