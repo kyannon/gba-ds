@@ -1,6 +1,14 @@
 # Changelog
 
-## v1.9.3 (not yet released)
+## v1.9.4 (not yet released)
+
+### New games
+- **Moto Racer Advance** (USA, Europe): in a race, the whole HUD moves to the second screen over the course's own sky, dimmed: the top bar with your time and place along the top, and the nitro meter, lap counter and speedometer twice as big along the bottom. The start lights, the turn arrows, the lap times at the finish and the pause menu stay on the game screen; the title, the menus and the screens after a race show the logo. Not yet tried: link play.
+- **SEGA Rally Championship** (USA, Japan, Europe): in a race (Championship and Time Attack), the whole HUD moves to the second screen over the stage's own sky and land, dimmed: the times, the checkpoint countdown and your position along the top, the rev dial twice as big in the bottom-right corner, and the gear and speed twice as big in the bottom-left. The turn signs, the 3-2-1, the falling snow and the pause menu stay on the game screen; the title, the demo, the menus and the results show the logo. Not yet tried: link play.
+- **Smuggler's Run** (USA, Europe): in a mission, the HUD moves to the second screen as the game draws it (the time, the arrow, the money, the rev dial and speed, the contraband and the damage), over the mission's own scenery, dimmed. READY!, CONTRABAND RECEIVED and the game's other messages, and the pause pager, stay on the game screen; the title, the menus, the briefings and GAME OVER show the logo. Not yet tried: link play.
+- **TOCA World Touring Cars** (Europe): in a race, the HUD moves to the second screen over the track's own sky and scenery, dimmed: lap, position and time along the top, the rev dial with its needle, the gear and speed in the bottom-left corner, and the course map twice as big in the bottom-right. The start lights, the course's floodlights and the pause menu stay on the game screen; the title, the menus and the results show the logo. Not yet tried: link play.
+
+## v1.9.3 (2026-12-16)
 
 ### New games
 - **Dragon Ball: Advanced Adventure** (USA, Europe, Japan, Korea): in a stage, the collectibles screen (SELECT's: the collectibles found, lives and score) on the second screen with the health bar and ki meter, live, above the grid; the game screen keeps the action alone, a boss's bar centred at its top. The collectibles screen's pages turn when there's something on the later ones, and with the contextual toggle on, a press turns them. In one-on-one fights (the story's and One-on-One mode's), the whole fight HUD moves to the second screen, the fighters' portraits, health bars and the timer above the logo and the ki gauges below it.

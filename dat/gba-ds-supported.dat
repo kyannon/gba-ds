@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 516 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 524 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2011,6 +2011,20 @@ game (
 	rom ( name "Mother 3 (Japan) (Virtual Console).gba" size 33554432 crc C704A567 md5 125CDF912A55210D086D73BBD4B40F5B sha1 A9FB9C36DF3B0FB24B266826F5853C56122F9D36 serial "A3UJ" )
 )
 game (
+	name "Moto Racer Advance (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "A9MP"
+	rom ( name "Moto Racer Advance (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc 8CB19DA0 md5 D3B2AB65C92E18DF21788C4B30128041 sha1 B91BAD8EE04652D71E0610F8D1A5DEAEBD4C1FD0 serial "A9MP" )
+)
+game (
+	name "Moto Racer Advance (USA) (En,Fr,De,Es,It)"
+	region "USA"
+	language "English / French / German / Spanish / Italian"
+	serial "A9ME"
+	rom ( name "Moto Racer Advance (USA) (En,Fr,De,Es,It).gba" size 4194304 crc 2FDBE7A8 md5 77FDFC944C31CCB0270C73E801CC20B0 sha1 351414650E6969C270B1339ADA7B3565CE80374C serial "A9ME" )
+)
+game (
 	name "Muppet Pinball Mayhem (Europe)"
 	region "Europe"
 	serial "AMWP"
@@ -2564,6 +2578,25 @@ game (
 	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console).gba" size 8388608 crc D0FDBEFB md5 DE2F2CA8F0D03A8A2E14258DAC2581FD sha1 678787C7D7CBEE119EB524211487FB5DCD01426B serial "BR5J" )
 )
 game (
+	name "SEGA Rally Championship (Europe)"
+	region "Europe"
+	serial "AYLP"
+	rom ( name "SEGA Rally Championship (Europe).gba" size 8388608 crc D125A6BB md5 8C40604A9A39F081408CBE3991AC0626 sha1 BFBF823E2979E122B984AC04A9EA7FA996AFAE28 serial "AYLP" )
+)
+game (
+	name "SEGA Rally Championship (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "AYLJ"
+	rom ( name "SEGA Rally Championship (Japan) (En).gba" size 8388608 crc E57C16F7 md5 BF1D31E4558E574C751E9886DAA5C23D sha1 3F65A322F562D5B2D74A608FDE0D068B90C63B67 serial "AYLJ" )
+)
+game (
+	name "SEGA Rally Championship (USA)"
+	region "USA"
+	serial "AYLE"
+	rom ( name "SEGA Rally Championship (USA).gba" size 8388608 crc 1AE3EB16 md5 F4326BDE4B5E9F53F5FC58CE24D7B137 sha1 5EC86056CCEF168B57BE8E609AADA2B1DA11F733 serial "AYLE" )
+)
+game (
 	name "SK8 - Tony Hawk's Pro Skater 2 (Japan)"
 	region "Japan"
 	serial "ATHJ"
@@ -2597,6 +2630,19 @@ game (
 	region "Japan"
 	serial "A9KJ"
 	rom ( name "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan).gba" size 8388608 crc 1194D33B md5 3608B6CA5D044759903C08C8206F8EE4 sha1 2AED7C064911CD726CBFCCF0131DA69CAA27F48F serial "A9KJ" )
+)
+game (
+	name "Smuggler's Run (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ASGP"
+	rom ( name "Smuggler's Run (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 3AE0AFC8 md5 3FDA0C02E17C83B4B71487B13780816C sha1 E87067719DA93F0D7C8136CDF5717612A6C15034 serial "ASGP" )
+)
+game (
+	name "Smuggler's Run (USA)"
+	region "USA"
+	serial "ASGE"
+	rom ( name "Smuggler's Run (USA).gba" size 8388608 crc 1A6AEA5E md5 E639EF65C3638C0B5927A4D3FC947E3D sha1 A14EFB987BFCF3F547DB2650CD2CC6DCA3ADCF73 serial "ASGE" )
 )
 game (
 	name "Sonic Advance (Europe) (En,Ja,Fr,De,Es)"
@@ -2962,6 +3008,12 @@ game (
 	region "Europe"
 	serial "BTGP"
 	rom ( name "TG Rally (Europe).gba" size 4194304 crc BE67D878 md5 5B8EB6080AE3DE50D9734DAACD6B92FE sha1 051FD2B0D38D293583BF76A1DCE7C4FA532F6EC5 serial "BTGP" )
+)
+game (
+	name "TOCA World Touring Cars (Europe)"
+	region "Europe"
+	serial "ATQP"
+	rom ( name "TOCA World Touring Cars (Europe).gba" size 8388608 crc D8125874 md5 BCF9DCACA7C0BAB4D75184D900D27D50 sha1 6E4360B9D123ED9784DB40E7B07E7941D3DF5401 serial "ATQP" )
 )
 game (
 	name "Tactics Ogre - The Knight of Lodis (USA)"
