@@ -21,19 +21,21 @@ The game is a run-and-gun: its HUD is a bar along the top of the screen (the pla
 
 **GSH-1. Logo.** The logo is the title's GUNSTAR SUPER HEROES plaque (GUNSTAR FUTURE HEROES in Europe), BG2, taken as it turns to face the player, at the moment it's closest to square (its top as wide as its bottom: 184 frames after the last START past the opening; the owner's request, Dec 16, 2026), without the burning stage round it.
 
-**GSH-2. In a stage: the HUD off the game screen.** While a stage is played, the HUD's top 15 rows (BG0: health, the weapon slots and their bar, the score; with the weapons' icons, sprites) leave the game screen and go to the second screen, where the game draws them, at the top. The rest of BG0, the stage's far background, stays on the game screen. (*A known issue: the rows the HUD leaves on the game screen show the stage's nearer layers and black where the far background would be: the game draws its far background on the HUD's layer, and only from row 15 down; drawing it up into those rows needs a change to the emulator's renderer.*)
+**GSH-2. In a stage: the HUD off the game screen.** While a stage is played, in each of its areas (the first stage's second and third areas too, past the first moving left: the owner's note, Dec 17, 2026, found the HUD back on the top screen there), the HUD's top 15 rows (BG0: health, the weapon slots and their bar, the score; with the weapons' icons, sprites) leave the game screen and go to the second screen, where the game draws them, at the top. The rest of BG0, the stage's far background, stays on the game screen. (*A known issue: the rows the HUD leaves on the game screen show the stage's nearer layers and black where the far background would be: the game draws its far background on the HUD's layer, and only from row 15 down; drawing it up into those rows needs a change to the emulator's renderer.*)
 
 **GSH-3. Behind the HUD: the pause screen's blue and the logo.** *An exception (the owner's request, Dec 16, 2026).* The second screen behind the HUD is the pause screen's own background, taken on the hidden copy: its blue, the PAUSE and menu bars painted over in the blue itself, the lines along its bottom kept; and in the blue between the HUD and those lines, the logo, centred, made smaller if it doesn't fit there. The HUD is live over it.
 
-**GSH-4. Off a stage: the logo.** Paused in a stage (the pause screen has the HUD too), on the title and its menus, the stage cards, the story's scenes and the results, the second screen shows the logo; the HUD and the blue come back as play goes on.
+**GSH-4. Off a stage: the logo.** On the title and its menus, the stage cards, the story's scenes, the results and the moment between a stage's areas, the second screen shows the logo; the HUD and the blue come back as play goes on.
+
+**GSH-5. Paused: the second screen fades to black.** From the moment the player presses START in a stage, as the game screen fades into the pause screen, the whole second screen (the HUD and the blue with the logo) fades to black and stays black while the pause screen is open (it has the HUD too); it comes back as the pause screen closes (the owner's request, Dec 17, 2026; until then the pause showed the logo). A state saved paused comes up black.
 
 ## Addresses
 
-None in RAM: the screens are told apart by BG0's map (BG0CNT masked `0xFF03`), the same in every release: `0x1B03` a stage, `0x1D00` the pause screen. The weapons' icons are sprites from tile 600, priority 0, at x 40-160 in the top 12 rows (the boss's top, also up there, is from tile 384). The pause screen's blue is painted from row 15 to row 141; the lines along its bottom are from row 142.
+The game's mode byte, `0x020291B0` (USA and Europe; Japan `0x020291A0`): `6` playing a stage, `7` the pause screen coming up (the game fading out), `8` open, `9` closing, `5` play coming back, `4` between a stage's areas, `0` the title, the stage select and the story's scenes. Found by comparing play, pause and the other screens in the first stage's three areas; BG0CNT, used before, changes from area to area (`0x1B03`, `0x1B08`, `0x9802` in the first stage), while BG0 is always the HUD's layer (and the pause screen's). The weapons' icons are sprites from tile 600, priority 0, at x 40-160 in the top 12 rows (the boss's top, also up there, is from tile 384). The pause screen's blue is painted from row 15 to row 141; the lines along its bottom are from row 142.
 
 ## Not covered yet
 
-- Stages past the first (Earth: Nakano Station), the bosses' rooms, the vehicle and shooter stages: their BG0 may be set up differently (the HUD found by BG0CNT `0x1B03`).
+- Stages past the first (the bosses' rooms, the vehicle and shooter stages): the mode byte is taken to mean the same there; the first stage's three areas are tried (`us-area2`, `us-area3`), in the USA only.
 - Europe's HUD has its own layout (a heart for PLAYER): only the first stage is tried.
 - The far background in the HUD's rows (GSH-2).
 
@@ -47,10 +49,10 @@ Wiki section (Supported games):
 
 ### Gunstar Super Heroes
 
-In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and the stage takes the whole game screen. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and the stage takes the whole game screen. Pausing fades the second screen to black until you go on playing. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
 
 Exception for Philosophy's list: Gunstar Super Heroes' HUD on the second screen over the pause screen's blue, its bars painted out and the logo in the blue, made smaller if it doesn't fit there.
 
 ## How the states were made
 
-All from power-on in the harness, START every 100 frames (Europe: English first) into the first stage, RIGHT held a second: `stage1`, then START: `paused`. In the USA also `title` (the plaque settled), `stage-select` (EARTH's card) and `story` (the scene before the stage).
+All from power-on in the harness, START every 100 frames (Europe: English first) into the first stage, RIGHT held a second: `stage1`, then START: `paused`. In the USA also `title` (the plaque settled), `stage-select` (EARTH's card) and `story` (the scene before the stage), and from `stage1`, LEFT and B held 40 frames at a time: `area2` (after 30 of them, the second area's orb room) and `area3` (after 50, the factory).

@@ -14375,8 +14375,13 @@ static void gzd_jpn(MapProfile* p) {
  * goes to the second screen, over the pause screen's blue (its bars painted out, the lines along its
  * bottom kept) with the logo in the blue between them (an exception: GSH-3). BG0 also draws the
  * stage's far background below the HUD's rows: that part stays on the game screen. The game's
- * screens are told apart by BG0's map (BG0CNT masked 0xFF03): 0x1B03 a stage, 0x1D00 the pause screen. */
+ * screens are told apart by its mode byte (0x020291B0, Japan 0x020291A0): 6 playing a stage (each
+ * of its areas: BG0CNT changes from area to area, 0x1B03, 0x1B08, 0x9802...), 7 the pause screen
+ * coming up, 8 open, 9 closing, 5 play coming back, 4 between areas, 0 the title, the stage select and the story's scenes. */
 #define GSH_V_LOGO 0xF0000001u
+#define GSH_V_STAGE 0xF0000002u
+#define GSH_V_PAUSED 0xF0000003u /* coming up or open: the fade to black (GSH-5) */
+#define GSH_V_PAUSE 0xF0000004u /* any part of the pause, its closing too: the HUD picture held */
 #define GSH_HUD_ROWS 15
 #define GSH_BLUE_TO 141 /* the pause screen's last row of plain blue before the lines along its bottom */
 /* the title's plaque once START has passed the opening's screens, 184 frames after the last press, as it
@@ -14386,10 +14391,20 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
 #define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
 
-static bool gsh_stage(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x1B03; }
-static bool gsh_paused(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x1D00; }
+static uint8_t gsh_mode(Emu* s) { return emu_read8(s, strncmp(s->gameCode, "BGXJ", 4) ? 0x020291B0 : 0x020291A0); }
+static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6; }
+static bool gsh_paused(Emu* s) { return gsh_mode(s) == 8; }
+/* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
+static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
+static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m >= 7 && m <= 9); }
 
-static uint32_t gsh_virt(Emu* e, uint32_t addr) { return addr == GSH_V_LOGO && !gsh_stage(e); }
+static uint32_t gsh_virt(Emu* e, uint32_t addr) {
+	if (addr == GSH_V_LOGO) return !gsh_stage(e) && !gsh_in_pause(e);
+	if (addr == GSH_V_STAGE) return gsh_stage(e);
+	if (addr == GSH_V_PAUSED) return gsh_pausing(e);
+	if (addr == GSH_V_PAUSE) return gsh_in_pause(e);
+	return 0;
+}
 
 /* The pause screen's blue (GSH-3): START on the hidden copy, its BG0 alone (the PAUSE and menu bars,
  * the HUD at its top; its words are sprites), the rows from under the HUD down to the lines along the
@@ -20053,17 +20068,20 @@ static const MapProfile profiles[] = {
 		.virt = gsh_virt, \
 		.crop_w = GBA_W, \
 		.crop_h = GBA_H, \
-		.live = { { 0x04000008, 0xFF03, 0x1B03, 2 } }, \
-		/* off a stage (paused, the title, the stage select, the story's scenes, results): the logo, \
-		 * the HUD back as play goes on (GSH-4) */ \
+		.live = { { GSH_V_STAGE, 0, 1, 4 } }, \
+		/* off a stage (the title, the stage select, the story's scenes, between areas): the logo, \
+		 * the HUD back as play goes on (GSH-4); paused: the whole second screen fading to black, \
+		 * the HUD picture held (GSH-5) */ \
 		.logoIf = { { GSH_V_LOGO, 0, 1, 4 } }, \
 		.logoIfLast = true, \
+		.blackIf = { { GSH_V_PAUSED, 0, 1, 4 } }, \
 		/* In a stage, BG0's top 15 rows (PLAYER and its health, the weapons' rings and bar, SCORE) \
 		 * with the weapons' icons (sprites from tile 600, priority 0, in the rings) leave the game screen for \
 		 * the second screen, where the game draws them, over the pause screen's blue with the logo in \
 		 * it (GSH-2, GSH-3) */ \
 		.hud = { \
-			.on = { { 0x04000008, 0xFF03, 0x1B03, 2 } }, \
+			.on = { { GSH_V_STAGE, 0, 1, 4 } }, \
+			.keep = { { GSH_V_PAUSE, 0, 1, 4 } }, \
 			.bgMask = 0x1, \
 			.rows = GSH_HUD_ROWS, \
 			.objs = { { 40, -4, 160, 12, 600, 1023, 0, 0 } }, \

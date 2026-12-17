@@ -2614,18 +2614,20 @@
   "gunstar-super-heroes": {
    "Gunstar Super Heroes (USA)": {
     "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). Expect: the top rows of the game screen without the far background (a known issue)."],
-    "2": ["us-paused.ss", "Paused in the game: the logo (GSH-4); START: the HUD back."],
+    "2": ["us-paused.ss", "Paused in the game: the second screen black (GSH-5); START: the HUD back. From slot 1, START: the HUD and blue fade to black with the game screen."],
     "3": ["us-stage-select.ss", "EARTH's stage card: the logo (GSH-4)."],
     "4": ["us-story.ss", "The story's scene before the stage: the logo (GSH-4)."],
-    "5": ["us-title.ss", "The title: the logo, the tilted plaque (GSH-1, GSH-4)."]
+    "5": ["us-title.ss", "The title: the logo, the plaque closest to square (GSH-1, GSH-4)."],
+    "6": ["us-area2.ss", "The first stage's second area (the orb room, past the first moving left): the HUD on the second screen, not the game screen (GSH-2)."],
+    "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; the ceiling lamps stay on the game screen (GSH-2)."]
    },
    "Gunstar Super Heroes (Japan)": {
     "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
-    "2": ["jp-paused.ss", "Paused in the game: the logo (GSH-4)."]
+    "2": ["jp-paused.ss", "Paused in the game: the second screen black (GSH-5)."]
    },
    "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
     "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
-    "2": ["eu-paused.ss", "Paused in the game (French): the logo (GSH-4)."]
+    "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
    }
   }
  }
