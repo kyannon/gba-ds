@@ -285,4 +285,7 @@ ROUNDS = {
 	"mega-man-battle-network-4": [
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
+	"smugglers-run": [
+		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
+	],
 }
