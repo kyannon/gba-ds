@@ -296,10 +296,13 @@ ROUNDS = {
 	],
 	"top-gear-rally": [
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 3),  # the logo's purple fringe (TGR-1); Arcade's timer label and checkpoint flag on the game screen, its scenery black (TGR-4)
+	],
 	"moto-racer-advance": [
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 1),  # garbage in the game screen's first row in a race (MRA-3)
+	],
 	"sega-rally-championship": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 0),  # no fault: the owner asked for the rev dial alone in the bottom-right corner, the gear and speed back bottom-left (SR-4)
+	],
 	"toca-world-touring-cars": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 2),  # the floodlights by the track on the second screen (TOCA-2); the rev dial's needle left on the game screen (a known issue for now)
 	],
