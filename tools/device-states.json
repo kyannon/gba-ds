@@ -2548,6 +2548,24 @@
     "2": ["eu-race.ss", "Europe, Desert: the HUD on the second screen, the rev dial twice as big at the bottom right, the gear and km/h twice as big at the bottom left (SR-4)."],
     "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept on the second (SR-5)."]
    }
+  },
+  "moto-racer-advance": {
+   "Moto Racer Advance (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-title.ss", "Title: the idle logo, the big MRA with Motoracer Advance (MRA-1, MRA-7)."],
+    "2": ["us-bike.ss", "The bike: the logo. A: the start lights on the game screen, the HUD over black on the second; once the race is on, the dimmed sky behind it (MRA-2, MRA-3, MRA-4)."],
+    "3": ["us-race.ss", "Kenya, racing: the top bar along the top of the second screen; the nitro meter, LAP and speedometer twice as big along its bottom; the turn arrows on the game screen, nothing of the HUD there, and no band of stray pixels along its top row (MRA-2, MRA-3, MRA-4)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD on the second; CONTINUE: on (MRA-5)."],
+    "5": ["us-lights.ss", "The start lights: the lights on the game screen, the HUD on the second (MRA-3)."],
+    "6": ["us-fin.ss", "The race over (set with the cheat's End Race): the lap times slide in on the game screen, the HUD below; then Try again with the logo (MRA-3, MRA-6)."],
+    "7": ["us-language.ss", "The language list: the idle logo; A, then the menus: still the logo (MRA-7)."]
+   },
+   "Moto Racer Advance (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title: the same logo (MRA-1)."],
+    "2": ["eu-bike.ss", "Europe, the bike: the logo; A: the lights, then the race with the HUD on the second screen (its HUD is another layer in this release) (MRA-2, MRA-4)."],
+    "3": ["eu-race.ss", "Europe, racing (km/h): the HUD on the second screen, the bottom pieces twice as big; no stray pixels along the game screen's top row (MRA-3, MRA-4)."],
+    "4": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD on the second (MRA-5)."],
+    "5": ["eu-fin.ss", "Europe, the race over: the lap times on the game screen, then Try again with the logo (MRA-6)."]
+   }
   }
  }
 }

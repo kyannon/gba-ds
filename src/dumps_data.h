@@ -64,6 +64,8 @@ static const KnownDump knownDumps[] = {
 	{ "A88P", 0x170cc574, true, false, "Mario & Luigi - Superstar Saga (Europe) (En,Fr,De,Es,It)" },
 	{ "A88P", 0x6a5bd4f0, false, false, "Mario & Luigi - Superstar Saga (Europe) (En,Fr,De,Es,It) (Virtual Console)" },
 	{ "A9KJ", 0x1194d33b, true, false, "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)" },
+	{ "A9ME", 0x2fdbe7a8, true, false, "Moto Racer Advance (USA) (En,Fr,De,Es,It)" },
+	{ "A9MP", 0x8cb19da0, true, false, "Moto Racer Advance (Europe) (En,Fr,De,Es,It)" },
 	{ "AA2E", 0x5206880a, true, false, "Super Mario Advance 2 - Super Mario World (USA, Australia)" },
 	{ "AA2J", 0x901ce373, true, false, "Super Mario Advance 2 - Super Mario World + Mario Brothers (Japan)" },
 	{ "AA2P", 0xfcfef343, true, false, "Super Mario Advance 2 - Super Mario World (Europe) (En,Fr,De,Es)" },

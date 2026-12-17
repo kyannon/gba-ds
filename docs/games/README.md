@@ -132,6 +132,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan)](lord-of-the-rings-the-two-towers.md) | TT | `ALPE` + 1 |
 | [TOCA World Touring Cars](toca-world-touring-cars.md) | TOCA | `ATQP` |
 | [SEGA Rally Championship](sega-rally-championship.md) | SR | `AYLE` + 2 |
+| [Moto Racer Advance](moto-racer-advance.md) | MRA | `A9ME` + 1 |
 
 ## General rules
 

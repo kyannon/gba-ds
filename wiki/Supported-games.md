@@ -82,6 +82,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
+| Moto Racer Advance | `A9ME` `A9MP` (no Japanese release) | in a race: the whole HUD, with the nitro meter, lap counter and speedometer twice as big | |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
@@ -943,6 +944,15 @@ Japan only; the English fan translation (v1.3 or v1.3a, as a patched ROM or with
 - Elsewhere it shows the Status screen, turning through the party every 5 seconds, without its L / R badges and its help line.
 - In battles, scenes, chapter cards and on the title, the logo; in a conversation you start, the last picture stays.
 - Known issues: the translation and the HQ audio mix can't both be switched on as patches (each is made for one exact ROM): use a ROM patched with both. Battles have only been tried on the English translation.
+
+## Moto Racer Advance
+
+The USA and European releases (both in English, French, German, Spanish and Italian).
+
+- **In a race**: the whole HUD is on the second screen: the top bar with your time and place along the top, and the nitro meter, lap counter and speedometer twice as big along the bottom, over the course's own sky, dimmed. The start lights, the turn arrows, the lap times at the finish and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the menus, the screens after a race): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## Muppet Pinball Mayhem
 
