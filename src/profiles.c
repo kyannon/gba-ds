@@ -14641,13 +14641,25 @@ static bool gg_settle(Emu* s, bool (*up)(Emu*), int limit) {
 }
 
 /* what the second screen leaves out of the pages (GG-2): the L and R prompts at the bottom bar's
- * ends, the START icon (its exit door and START), and the ITEMS page's briefcase (palette 12,
- * tile 60, whichever page is up) */
+ * ends, the START icon (its exit door and START), and the other pages' small icons (palette 12, 16x16:
+ * MAP's pin tile 56, ITEMS' briefcase 60, TASKS' list 64; the one beside the shown page's, half cut
+ * off at the screen's edge on TASKS: the owner's note, Dec 17, 2026) */
 static const SpriteRule ggHide[] = {
 	{ -8, 128, 16, 145, 8, 11, -1, 1 << 11 },
 	{ 96, 128, 120, 145, 12, 15, -1, 1 << 11 },
 	{ 196, 116, 239, 159, 80, 95, -1, 1 << 11 },
-	{ -32, 110, 120, 159, 60, 63, -1, 1 << 12 },
+	{ -32, 110, 120, 159, 56, 67, -1, 1 << 12, 0, 1 << 1 },
+};
+/* and, for the picture under them, the shown page's big icon (palette 12, tile 32, 32x32) and its name
+ * below the bar (palette 10, tiles 16 and 68-75, 16x8) too (gg_take) */
+static const SpriteRule ggHideIcon[] = {
+	{ -8, 128, 16, 145, 8, 11, -1, 1 << 11 },
+	{ 96, 128, 120, 145, 12, 15, -1, 1 << 11 },
+	{ 196, 116, 239, 159, 80, 95, -1, 1 << 11 },
+	{ -32, 110, 120, 159, 56, 67, -1, 1 << 12, 0, 1 << 1 },
+	{ -32, 110, 120, 135, 32, 47, -1, 1 << 12, 0, 1 << 2 },
+	{ -16, 146, 130, 159, 16, 17, -1, 1 << 10, 0, 1 << 4 },
+	{ -16, 146, 130, 159, 68, 79, -1, 1 << 10, 0, 1 << 4 },
 };
 
 /* the map pane's arrows (its frame's four tabs, which the D-pad scrolls by: prompts) painted in their
@@ -14662,6 +14674,60 @@ static void gg_arrows(uint32_t* out, int w) {
 
 static void gg_copy(Emu* s, uint32_t* out, int w) {
 	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* the bottom bar's dim strip (palette 10, tile 48, 32x16 pieces in rows 130-145): its left and right
+ * edges; the shown page's big icon's left edge; false if either isn't there */
+static bool gg_bar(Emu* s, int* barL, int* barR, int* iconX) {
+	*barL = 999, *barR = -999, *iconX = -999;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF, sz = (a0 >> 14) * 4 + (a1 >> 14);
+		if (x >= 256) x -= 512;
+		if ((a2 & 0x3FF) == 48 && a2 >> 12 == 10 && sz == 6 && y >= 130 && y <= 145 && x < 130)
+			{ if (x < *barL) *barL = x; if (x + 32 > *barR) *barR = x + 32; }
+		if ((a2 & 0x3FF) == 32 && a2 >> 12 == 12 && sz == 2 && y >= 110 && y <= 135 && x < 120) *iconX = x;
+	}
+	return *barL < *barR && *iconX > -999;
+}
+
+/* The page's picture (GG-2) with its big icon and name centred on the bar's dim strip: the page drawn
+ * twice from the same moment, with and without them; what differs (them, in the bar's rows and below)
+ * put back moved across by the strip's middle less the icon's (the owner's note, Dec 17, 2026: on the
+ * MAP page the pin sat at the strip's left) */
+static void gg_take(Emu* s, uint32_t* out, int w) {
+	size_t n = emu_state_size(s);
+	void* st = malloc(n);
+	uint32_t* with = malloc((size_t) GBA_W * GBA_H * 4);
+	int barL, barR, iconX;
+	if (!st || !with || !gg_bar(s, &barL, &barR, &iconX)) {
+		gg_copy(s, out, w);
+		free(st), free(with);
+		return;
+	}
+	emu_state_save(s, st);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	memcpy(with, emu_fb(s), (size_t) GBA_W * GBA_H * 4);
+	emu_hide_sprites(s, ggHideIcon, COUNT(ggHideIcon));
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	gg_copy(s, out, w);
+	emu_hide_sprites(s, ggHide, COUNT(ggHide));
+	emu_state_load(s, st);
+	free(st);
+	int dx = (barL + barR) / 2 - (iconX + 16);
+	/* (`out` holds the page without them; the moved pixels gathered first, then put down) */
+	static struct { short x, y; uint32_t c; } px[130 * (GBA_H - 110)];
+	int np = 0;
+	for (int y = 110; y < GBA_H; ++y)
+		for (int x = 0; x < 130; ++x) {
+			uint32_t c = with[y * GBA_W + x];
+			if (c != out[y * w + x] && x + dx >= 0 && x + dx < GBA_W) px[np].x = (short) (x + dx), px[np].y = (short) y, px[np++].c = c;
+		}
+	for (int i = 0; i < np; ++i) out[px[i].y * w + px[i].x] = px[i].c;
+	free(with);
 }
 
 /* The pages (GG-2): START on the hidden copy, L to MAP (the game opens on the page last left), its
@@ -14688,7 +14754,7 @@ static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int
 	const char* why = NULL;
 	if (!gg_settle(s, gg_map_up, 90)) why = "the MAP page didn't come up";
 	else {
-		gg_copy(s, out[0], w);
+		gg_take(s, out[0], w);
 		gg_arrows(out[0], w);
 		*nOut = 1;
 		if (max >= 2) {
@@ -14697,7 +14763,7 @@ static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int
 				aw_run(s, 0, 30);
 			}
 			if (gg_settle(s, gg_tasks_up, 90)) {
-				gg_copy(s, out[1], w);
+				gg_take(s, out[1], w);
 				*nOut = 2;
 			}
 		}
