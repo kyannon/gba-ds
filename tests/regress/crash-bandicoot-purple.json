@@ -688,6 +688,135 @@
      "frac": 0.02
     }
    ]
+  },
+  {
+   "id": "cbp-us-select-frame",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-select.ss",
+   "config": {
+    "overlays": "generated"
+   },
+   "desc": "with the generated frame round both screens (the second screen's picture in its 3:2 window): the HUD whole at the top and the logo below it, nothing cropped",
+   "rules": [
+    "CBP-3"
+   ],
+   "shots": {
+    "frame": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-select-again",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-select.ss",
+   "desc": "SELECT pressed again and again with the HUD down: none of it on the game screen, the crystal's glint (16x16 pieces, one at row 25) included; the shop's tent top not hidden",
+   "rules": [
+    "CBP-4"
+   ],
+   "input": [
+    [
+     20,
+     "SELECT"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     32,
+     "SELECT"
+    ],
+    [
+     38,
+     "-"
+    ],
+    [
+     44,
+     "SELECT"
+    ],
+    [
+     50,
+     "-"
+    ],
+    [
+     56,
+     "SELECT"
+    ],
+    [
+     62,
+     "-"
+    ],
+    [
+     68,
+     "SELECT"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     80,
+     "SELECT"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     92,
+     "SELECT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     104,
+     "SELECT"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     116,
+     "SELECT"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     128,
+     "SELECT"
+    ],
+    [
+     134,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 30,
+    "b": 53,
+    "c": 75,
+    "d": 101,
+    "e": 131
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
   }
  ]
 }

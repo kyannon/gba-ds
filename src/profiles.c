@@ -13527,12 +13527,24 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
 #define CBP_WUMPA_JP 0x02006F6C
 #define CBP_CLEAR 0xFF7A1A5Cu /* the picture where the logo goes (no HUD colour) */
 /* The picture: the HUD's rows (its pieces reach row 40) along the top of
- * one taller than the GBA's, so the logo, centred in it, is below them */
+ * one bigger than the GBA's in its shape (3:2, so a frame round the second
+ * screen crops none of it; 3x fills the RG DS Plus's 960x640), with the HUD
+ * in the middle of its width and the logo, centred in it, below it */
 #define CBP_HUD_ROWS 44
-#define CBP_H 192
+#define CBP_W 320
+#define CBP_H 212
+#define CBP_X ((CBP_W - GBA_W) / 2)
 
 #define CBP_HUD_TOP 12 /* the HUD's sprites settle at rows 1-10 */
-#define CBP_HUD_RULES { -64, -64, 240, CBP_HUD_TOP, 0, 115, -1, 0xF800, 0, 0, 0, 0 }
+/* Its pieces' shapes: digits 16x16 and 8x16, the wumpa fruit's and the
+ * crystal's icons 16x32, the gem's 32x16 or 32x32 (x 135). Scenery the game
+ * lends those tiles to near the top, such as the shop's tent top (32x32 at x
+ * 176), isn't the HUD: 32x32 only where the gem is. The crystal's icon
+ * glints now and then as two 16x16 pieces, one at row 25 (CBP-4) */
+#define CBP_HUD_RULES \
+	{ -64, -64, 240, CBP_HUD_TOP, 0, 115, -1, 0xF800, 0, 1 << 1 | 1 << 6 | 1 << 8 | 1 << 10, 0, 0 }, \
+	{ 120, -64, 150, CBP_HUD_TOP, 0, 115, -1, 0xF800, 0, 1 << 2, 0, 0 }, \
+	{ 200, -64, 240, 28, 0, 115, -1, 1 << 13, 0, 1 << 1, 0, 0 }
 static const SpriteRule cbpHud[] = { CBP_HUD_RULES };
 
 /* the HUD's sprites, all where they settle: the sum and count of their
@@ -13591,7 +13603,7 @@ static bool cbp_faded(Emu* s) {
 /* The HUD opened whole with SELECT on the hidden copy, along the top of a
  * picture of CBP_CLEAR, which the logo shows through (CBP-3) */
 static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (w != GBA_W || h != CBP_H) return "unexpected size";
+	if (w != CBP_W || h != CBP_H) return "unexpected size";
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_layers(s, 0x1F);
 	emu_keep_sprites(s, NULL, 0);
@@ -13648,11 +13660,11 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	const uint32_t* fb = emu_fb(s);
 	const uint32_t key = fb[120 * GBA_W + 120];
 	int found = 0, white = 0;
-	for (int i = 0; i < GBA_W * CBP_H; ++i) out[i] = CBP_CLEAR;
+	for (int i = 0; i < CBP_W * CBP_H; ++i) out[i] = CBP_CLEAR;
 	for (int i = 0; i < GBA_W * CBP_HUD_ROWS; ++i) {
 		bool hud = fb[i] != key;
 		found += hud;
-		if (hud) out[i] = fb[i] | 0xFF000000u;
+		if (hud) out[i / GBA_W * CBP_W + CBP_X + i % GBA_W] = fb[i] | 0xFF000000u;
 		if (hud && (fb[i] & 0xF0F0F0) == 0xF0F0F0) ++white;
 	}
 	emu_layers(s, 0x1F);
@@ -19514,7 +19526,7 @@ static const MapProfile profiles[] = {
 		.codes = { "BD4E" },
 		.title = "Crash Bandicoot Purple: Ripto's Rampage",
 		.compose = cbp_compose,
-		.crop_w = GBA_W,
+		.crop_w = CBP_W,
 		.crop_h = CBP_H,
 		/* in play, paused too; elsewhere the logo (CBP-2) */
 		.live = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY, 4 } },
