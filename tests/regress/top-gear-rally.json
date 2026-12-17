@@ -1392,6 +1392,105 @@
    ]
   },
   {
+   "id": "tgr-us-arcade",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-arcade-report-rewound.state",
+   "desc": "the owner's bug report (Dec 16, 2026): Arcade, the black \"race to each checkpoint\" screen, then the race fading in: the time left with its \"timer\" label in the top-right corner, the checkpoint flag and 0/8 under it, the scenery behind them once faded in (not black)",
+   "rules": [
+    "TGR-4"
+   ],
+   "input": [
+    [
+     368,
+     "A"
+    ],
+    [
+     429,
+     "-"
+    ],
+    [
+     465,
+     "A"
+    ],
+    [
+     478,
+     "-"
+    ],
+    [
+     487,
+     "A"
+    ],
+    [
+     634,
+     "-"
+    ]
+   ],
+   "shots": {
+    "faded": 300,
+    "race": 520,
+    "later": 640
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the scenery taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-arcade-loaded",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-arcade-report.state",
+   "desc": "the owner's bug report (Dec 16, 2026): a state loaded in Arcade: the timer label and the flag on the second screen at once",
+   "rules": [
+    "TGR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 10,
+    "later": 90
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "tgr-us-single",
    "rom": "BTGE",
    "state": "top-gear-rally/us-race.ss",
