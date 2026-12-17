@@ -259,6 +259,8 @@ FIXES = {
 	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
+	"afd7424b": ("crash-bandicoot-purple", "OAM", "OVERLOAD"),  # device (the batch build, Europe and USA slot 3): a conversation's box in the HUD's tiles: broken on the game screen, part of it on the second
+	"afd7424b/2": ("crash-bandicoot-purple", "TIM", "RACE"),  # device (the batch build): the HUD taken part-way down, cut off at the top
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
@@ -518,4 +520,6 @@ FIX_DETAIL = {
 	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
+	"afd7424b": dict(rule="CBP-4", fix="sturdy"),  # the game's own mode byte (free, talking, paused)
+	"afd7424b/2": dict(rule="CBP-3", fix="patch"),  # whole, still, opaque, colours held, checked again on the frame drawn
 }
