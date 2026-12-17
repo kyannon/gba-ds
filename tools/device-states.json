@@ -2512,6 +2512,19 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "medabots": {
+   "Medabots - Metabee (USA)": {
+    "1": ["us-menu-open.ss", "B's menu open in the house: Metabee's BUILD screen, no REBUILD/DETAILS (MB-2)."],
+    "2": ["us-battle-dial.ss", "A battle, the command dial up: Metabee's battle Status, no arrow, no SIDE CHANGE (MB-3)."],
+    "3": ["us-battle-play.ss", "A battle, an attack playing out: the logo (MB-4); when the dial comes back, the Status (MB-3)."],
+    "4": ["us-medawatch-open.ss", "The MEDAWATCH's MEDABOTS list open in the game: the logo; B back out to the field: the BUILD screen (MB-5)."],
+    "5": ["us-title.ss", "The title screen: the logo (MB-6)."],
+    "6": ["us-dialogue.ss", "The network shop's conversation, nothing taken yet: the logo (MB-7). Load slot 1 first, then this: the BUILD screen stays."]
+   },
+   "Medabots - Rokusho (Europe)": {
+    "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
+   }
   }
  }
 }
