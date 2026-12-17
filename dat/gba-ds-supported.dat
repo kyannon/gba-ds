@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 512 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 514 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2714,6 +2714,19 @@ game (
 	region "USA / Europe"
 	serial "ASEE"
 	rom ( name "Spider-Man - Mysterio's Menace (USA, Europe).gba" size 8388608 crc 6E135B4D md5 FBDA16CBC7E3F81AA5B90DA955D3E114 sha1 EF80933054D6BE9532D5D35BEE6F715438301755 serial "ASEE" )
+)
+game (
+	name "Spyro - Attack of the Rhynocs (USA)"
+	region "USA"
+	serial "AOWE"
+	rom ( name "Spyro - Attack of the Rhynocs (USA).gba" size 8388608 crc 13F10A1E md5 4A15B07B4DC292E9003C377C55372287 sha1 286FE14E15BC34E3605186876878E655EF43294C serial "AOWE" )
+)
+game (
+	name "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "AOWP"
+	rom ( name "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 1F62D660 md5 36E7D6E276C0E4F56984A2F8491B9364 sha1 0F4AA43D6E0AD5B5007A6114F679EE0FDF77793F serial "AOWP" )
 )
 game (
 	name "Street Fighter Alpha 3 (Europe)"
