@@ -9,6 +9,9 @@
 - **TOCA World Touring Cars** (Europe): in a race, the HUD moves to the second screen over the track's own sky and scenery, dimmed: lap, position and time along the top, the rev dial with its needle, the gear and speed in the bottom-left corner, and the course map twice as big in the bottom-right. The start lights, the course's floodlights and the pause menu stay on the game screen; the title, the menus and the results show the logo. Not yet tried: link play.
 - **Top Gear Rally** (USA, Europe, Japan) and **TG Rally** (Europe): in a race (Championship, Arcade and Time Trial), the HUD moves to the second screen over the stage's own picture, dimmed: your position in the top-left corner, the clock in the top-right (in Arcade, the time left and the checkpoint flag), the map twice as big in the bottom-left and the rev dial with your gear and speed in the bottom-right. The start lights, the rain, the turn signs and the pause menu stay on the game screen; the title, the demo, the menus and the results show the logo. Not yet tried: link play.
 
+### Fixes
+- Racing Gears Advance: the weapon you hold is now shown whole on the second screen, beside your place; part of it showed on the game screen.
+
 ## v1.9.3 (2026-12-16)
 
 ### New games

@@ -20142,11 +20142,15 @@ static const MapProfile profiles[] = {
 			/* the course map (its dots a little past it), measured as each race starts and drawn twice as big
 			 * (1.5x if it doesn't fit) in the middle of the room between the top and bottom bars (RGA-4) */
 			.map = { 4, 84, 75, 151 },
-			.mapFit = { 0, 16, 239, 151 },
+			/* (the tallest map, rows 88-151, and its box's 2 rows above, 2x: its top row at 24, below the weapon
+			 * you hold, rows 0-23, and its bottom one at 151, above the bottom bar) */
+			.mapFit = { 0, 20, 239, 152 },
 			/* the middle of BG0 goes back onto the game screen where it is: the game's messages, the pause box and
 			 * the music's name, which slides up over the bottom bar's empty middle (x 64-178) as a race starts or
-			 * SELECT changes the music (RGA-3, RGA-5); the bars and the map stay on the second screen (RGA-4) */
-			.moves = { { 0, 16, 239, 83, 0, 0, 0, 0, true }, { 76, 84, 239, 151, 0, 0, 0, 0, true },
+			 * SELECT changes the music (RGA-3, RGA-5); the bars, the weapon you hold (its icon a 4x3-cell block
+			 * and a dot, x 72-111, rows 0-23, past the top bar) and the map stay on the second screen (RGA-4) */
+			.moves = { { 0, 24, 239, 83, 0, 0, 0, 0, true }, { 0, 16, 71, 23, 0, 0, 0, 0, true },
+			           { 112, 16, 239, 23, 0, 0, 0, 0, true }, { 76, 84, 239, 151, 0, 0, 0, 0, true },
 			           { 64, 152, 178, 159, 0, 0, 0, 0, true }, { 0, 84, 3, 151, 0, 0, 0, 0, true } },
 		},
 	},
