@@ -2512,6 +2512,111 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "crash-bandicoot-the-huge-adventure": {
+   "Crash Bandicoot - The Huge Adventure (USA)": {
+    "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
+    "2": ["us-warp-room.ss", "The Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle (CHA-2)"],
+    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
+    "4": ["us-paused.ss", "Final Countdown paused by the player: the same pages on the second screen, turning (CHA-3, CHA-4, CHA-6)"],
+    "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
+    "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
+    "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
+    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"]
+   },
+   "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
+    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4)"]
+   },
+   "Crash Bandicoot Advance (Japan)": {
+    "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
+    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
+   }
+  },
+  "crash-bandicoot-2-n-tranced": {
+   "Crash Bandicoot 2 - N-Tranced (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (CB2-2)"],
+    "2": ["us-warp-zone.ss", "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"],
+    "3": ["us-new-game.ss", "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, four pages (CB2-3, CB2-4)"],
+    "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS (CB2-3, CB2-4)"],
+    "5": ["us-paused.ss", "King Too Uncommon paused by the player: the same pages on the second screen, turning (CB2-3, CB2-4, CB2-6)"],
+    "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
+    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"]
+   },
+   "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
+    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"]
+   },
+   "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
+    "2": ["jp-level.ss", "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out (CB2-3, CB2-4)"]
+   }
+  },
+  "crash-bandicoot-purple": {
+   "Crash Bandicoot Purple - Ripto's Rampage (USA)": {
+    "1": ["us-title.ss", "The title: the logo, idle (CBP-2)"],
+    "2": ["us-main-menu.ss", "The main menu (Story mode...): the logo, idle (CBP-2)"],
+    "3": ["us-play.ss", "The station's first area, playing: the HUD along the top over the logo; none on the game screen (CBP-3, CBP-4)"],
+    "4": ["us-paused.ss", "A state loaded paused: the same picture (the hidden copy closes the pause first) (CBP-3)"],
+    "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-3, CBP-4)"],
+    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"]
+   },
+   "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
+    "2": ["eu-story.ss", "Europe, the story's pictures before a new game: the logo (CBP-2)"],
+    "3": ["eu-play.ss", "Europe, a new game's first area: the HUD over the logo (CBP-3, CBP-4)"],
+    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-3)"]
+   },
+   "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (CBP-2)"],
+    "2": ["jp-play.ss", "Japan, a new game's first area: the HUD over the logo (CBP-3, CBP-4)"],
+    "3": ["jp-paused.ss", "Japan, paused: the same picture (CBP-3)"]
+   }
+  },
+  "spyro-season-of-ice": {
+   "Spyro - Season of Ice (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (SOI-2)"],
+    "2": ["us-home.ss", "Spring Fairy Home, playing (a save with 7010 gems, 67 lives, 101 fairies): the three pieces stacked on the Atlas's turned page (SOI-3, SOI-4)"],
+    "3": ["us-paused.ss", "A state loaded paused: the hidden copy closes the pause for the Atlas's page, then pauses again for the pieces (SOI-3, SOI-4)"],
+    "4": ["us-atlas.ss", "The Atlas open (SELECT): the page taken from it, the pieces from the pause reached by closing it on the hidden copy (SOI-3, SOI-4)"],
+    "5": ["us-arriving.ss", "Arriving through a portal, the HUD coming down: not on the game screen (the level's own 300/300 and 5/5 stay), on the second (SOI-3, SOI-5)"]
+   },
+   "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (SOI-2)"],
+    "2": ["eu-home.ss", "Europe, Spring Fairy Home, playing (its save: 7000 gems, 52 lives, 100 fairies): the pieces on the turned page (SOI-3, SOI-4)"],
+    "3": ["eu-paused.ss", "Europe, a state loaded paused: the hidden copy closes the pause for the Atlas's page, then pauses again for the pieces (SOI-3, SOI-4)"]
+   },
+   "Spyro Advance (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (SOI-2)"],
+    "2": ["jp-home.ss", "Japan, Autumn Fairy Home in a new game: the three pieces stacked on black (its SELECT opens a map, not a book) (SOI-3)"],
+    "3": ["jp-paused.ss", "Japan, paused: the pieces on black (SOI-3)"]
+   }
+  },
+  "spyro-2-season-of-flame": {
+   "Spyro 2 - Season of Flame (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (S2-2)"],
+    "2": ["us-play.ss", "The first area of a new game, playing: the pause screen, still, without its choices or Sparx beside them (S2-3)"],
+    "3": ["us-paused.ss", "A state loaded paused: the same still (S2-3)"],
+    "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the pause can't be opened, the logo stays (S2-5)"]
+   },
+   "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (S2-2)"],
+    "2": ["eu-play.ss", "Europe, the first area of a new game: the pause screen, still (S2-3)"],
+    "3": ["eu-paused.ss", "Europe, paused: the same still (S2-3)"]
+   }
+  },
+  "spyro-attack-of-the-rhynocs": {
+   "Spyro - Attack of the Rhynocs (USA)": {
+    "1": ["us-title.ss", "The title: the logo, idle (AR-2)"],
+    "2": ["us-lab.ss", "The Professor's lab, playing: the book with the corner pieces in its middle; none on the game screen (AR-3, AR-4)"],
+    "3": ["us-paused.ss", "A state loaded paused: the same picture (AR-3)"],
+    "4": ["us-entering.ss", "A place opening (its name, the fade in): the logo (AR-2)"]
+   },
+   "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (AR-2)"],
+    "2": ["eu-play.ss", "Europe, playing: the book with the corner pieces in its middle (AR-3, AR-4)"],
+    "3": ["eu-paused.ss", "Europe, paused: the same picture (AR-3)"]
+   }
   }
  }
 }
