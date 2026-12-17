@@ -5426,6 +5426,131 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Crash Bandicoot 2: N-Tranced
+ *
+ * docs/games/crash-bandicoot-2-n-tranced.md. In a level (boss fights too),
+ * the second screen is the game's own pause screen (START), opened on the
+ * hidden copy, with its list of choices (RESUME, MUSIC, SOUND, WARP ZONE)
+ * left out, and its bottom-right panel turning through the pages the game
+ * turns through itself while paused (CRYSTALS, POWERS, GEMS, GEM SHARDS, RELICS: CB2-3,
+ * CB2-4); elsewhere the logo (CB2-2). The three releases' RAM is laid out
+ * alike for what's read here; only the pause object's code pointer differs.
+ *   C2_LEVEL  a word: the level's world object while a level is up (an EWRAM
+ *             pointer: its top byte, C2_LEVEL + 3, is 2), 0 on the title,
+ *             the menus, the story and in the Warp Zone (before and after
+ *             a level). 0x020001CD, 1 in a level, stays 1 in the Warp Zone
+ *             once one has been played.
+ * The pause screen is an object the game makes in its heap when START is
+ * pressed, as Crash Bandicoot: The Huge Adventure's: its first word the
+ * code pointer below, +8 the last page's number, +0x10 the page up, +0x14
+ * the frames left before the next page (180 each). Closing the pause leaves
+ * its words in the heap unchanged: the live one is the one whose timer
+ * moves. */
+#define C2_LEVEL 0x020001D4
+#define C2_PAGE_FRAMES 180
+
+/* the list of choices: 8x16 lettering (Japan's 16x16 and 8x16) in the left
+ * panel, x 2-92, rows 66-120; Crash's and Coco's faces beside it are 8x8 and
+ * 32x32 sprites, left as they are */
+static const SpriteRule c2Choices = { 0, 56, 96, 124, 0, 1023, -1, 0, 0, 1 << 1 | 1 << 8, 0, 0 };
+
+static uint32_t c2_pause_code(const Emu* s) {
+	switch (s->gameCode[3]) {
+	case 'P': return 0x081CDFA4;
+	case 'J': return 0x081C221C;
+	default: return 0x081D0288;
+	}
+}
+
+static bool c2_in_level(Emu* s) {
+	return emu_read8(s, C2_LEVEL + 3) == 2;
+}
+
+/* the live pause object's address (a frame run to see its timer move), 0
+ * when there's none */
+static uint32_t c2_pause(Emu* s) {
+	size_t size = 0;
+	const uint8_t* ram = emu_memory(s, 2, &size);
+	if (!ram || size < 0x40000) return 0;
+	const uint32_t code = c2_pause_code(s);
+	uint32_t at[8], was[8];
+	int n = 0;
+	for (size_t i = 0; i + 0x18 <= 0x40000 && n < 8; i += 4) {
+		uint32_t w;
+		memcpy(&w, ram + i, 4);
+		if (w != code) continue;
+		uint32_t last, page, left;
+		memcpy(&last, ram + i + 8, 4), memcpy(&page, ram + i + 0x10, 4), memcpy(&left, ram + i + 0x14, 4);
+		if (last >= 1 && last <= 7 && page <= last && left <= C2_PAGE_FRAMES) {
+			at[n] = 0x02000000 + (uint32_t) i, was[n++] = page << 16 | left;
+		}
+	}
+	if (!n) return 0;
+	emu_frame_blind(s, 0);
+	for (int k = 0; k < n; ++k) {
+		if ((emu_read32(s, at[k] + 0x10) << 16 | emu_read32(s, at[k] + 0x14)) != was[k]) return at[k];
+	}
+	return 0;
+}
+
+/* The pause screen's pages, from the first (CRYSTALS): the hidden copy
+ * paused (START, unless the state is paused already), faded in, then each
+ * page in turn, the game's own timer cut short to turn it (CB2-3, CB2-4) */
+static const char* c2_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 1;
+	*step = C2_PAGE_FRAMES; /* (as long as the game shows each) */
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_hide_sprites(s, &c2Choices, 1);
+	emu_frame_blind(s, 0);
+	if (!c2_in_level(s)) return "not in a level";
+	uint32_t pz = c2_pause(s);
+	if (!pz) {
+		aw_run_blind(s, K_START, 2);
+		for (int f = 0; f < 60 && !pz; ++f) {
+			emu_frame_blind(s, 0);
+			pz = c2_pause(s);
+		}
+		if (!pz) return "map button did nothing"; /* (Crash arriving, a scene: CB2-5) */
+	}
+	/* faded in (BLDY down to 0) */
+	int f = 0;
+	while (f < 60 && (emu_io16(s, 0x54) & 0x1F)) emu_frame_blind(s, 0), ++f;
+	if (f >= 60) return "the pause didn't fade in";
+	int last = (int) emu_read32(s, pz + 8);
+	if (last + 1 < max) max = last + 1;
+	/* the first page: from the last, the timer at its end */
+	if (emu_read32(s, pz + 0x10) != 0) {
+		emu_write32(s, pz + 0x10, (uint32_t) last);
+		emu_write32(s, pz + 0x14, 1);
+	}
+	int n = 0;
+	for (int k = 0; k < max; ++k) {
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) != (uint32_t) k; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
+		aw_run(s, 0, 6); /* (the page's sprites drawn) */
+		if (emu_cancelled(s)) return "called off";
+		if (emu_read32(s, pz) != c2_pause_code(s) || !c2_in_level(s)) return "the pause closed";
+		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+		++n;
+		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
+	}
+	if (!n) return "no page came up";
+	*nOut = n;
+	return NULL;
+}
+
+/* Europe: the language list (A: English) before the title (CB2-1) */
+static void c2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 700 }, { K_A, 4 }, { 0, 500 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* Japan: Konami's logo first (CB2-1) */
+static void c2_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* ---------------------------------------------------------- Wario Land 4
  *
  * Both releases: the screen the game is on, 0x03000C3A
@@ -17727,6 +17852,29 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* the pause screen's pages, captured on the hidden copy: see
+		 * c2_pages (docs/games/crash-bandicoot-2-n-tranced.md) */
+		.codes = { "AC8E" },
+		.title = "Crash Bandicoot 2: N-Tranced",
+		.composePages = c2_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST, /* (Map Animations off: CRYSTALS) */
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* in a level, paused or not; the title, the menus, the story, the
+		 * Warp Zone: the logo (CB2-2) */
+		.live = { { C2_LEVEL + 3, 0xFF, 2, 1 } },
+		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 } },
+		/* a new level: a capture at once (GEN-6) */
+		.room = { { C2_LEVEL, 0, 0, 4 } },
+		/* the title's lettering on its red cloud (BG2): the cloud's reds,
+		 * its stars and the black round it left out; PRESS START is a
+		 * sprite (CB2-1) */
+		.logo = { .steps = { { 0, 800 } }, .layer = 2, .maxY = 135, .blackIsClear = true,
+		          .edgeClear = { 0x630000, 0x310000, 0x940000, 0xBD0000, 0xFF0000, 0xA52129, 0xAD5252, 0x632121 } },
+	},
+	{
 		/* Kirby: Nightmare in Dream Land (docs/games/kirby-nightmare-in-dream-land.md):
 		 * no map; the pause page for Kirby's copy ability, as Wario Land 4's pause screen */
 		.codes = { "A7KE" },
@@ -20993,6 +21141,8 @@ static const Variant variants[] = {
 	{ "BKZS", "BKZE", 0, bk_eu },
 	{ "ANXP", "ANXE", 0, nfo_eur },
 	{ "AWAJ", "AWAE", 0, NULL },
+	{ "AC8P", "AC8E", 0, c2_eur },
+	{ "AC8J", "AC8E", 0, c2_jpn },
 	{ "AZWP", "AZWE", 0, wwi_eur },
 	{ "AZWJ", "AZWE", 0, wwi_jpn },
 	{ "RZWJ", "RZWE", 0, ww_jpn }, /* (its title is up ~250 frames in, its lettering BG0 and BG2 above the copyright box: WWT-1) */
