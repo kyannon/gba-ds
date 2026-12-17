@@ -19766,7 +19766,9 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's TOP GEAR rally lettering, its palette-13 sprites alone (the red glow behind it, the car's
 		 * picture, press START and the copyright are other palettes) (TGR-1) */
-		.logo = { .steps = { { 0, 700 } }, .layers = 0x10,
+		/* its clear pixels stored black, not the sprites' magenta backdrop, which showed round the lettering wherever
+		 * the logo is drawn smoothly scaled (rev 1: the owner's report from the device, Dec 16, 2026) */
+		.logo = { .steps = { { 0, 700 } }, .layers = 0x10, .clearBlack = true, .rev = 1,
 		          .hide = { { -64, -64, 300, 220, 0, 1023, -1, 0xFFFF & ~(1u << 13) } } },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
@@ -19786,17 +19788,26 @@ static const MapProfile profiles[] = {
 			 * them again elsewhere, in palette 13): the rain's drops are 8x8 (the clock's two 8x8 marks are taken by
 			 * their exact places), the start lights are in row 40 */
 			.objs = { { -16, -16, 40, 30, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 5) | (1u << 8) },
-			          /* (the clock's 16x16 and 8x16 figures; the turn signs, 32x32 from row 29 under it, stay) */
-			          { 80, -16, 165, 20, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 8) },
+			          /* (the clock's 16x16 and 8x16 figures, Arcade's "timer" label, 32x16; the turn signs, 32x32 from
+			           * row 29 under it, stay) */
+			          { 80, -16, 165, 20, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 6) | (1u << 8) },
+			          /* Arcade's checkpoint flag (32x32 from 212,-6) and its count (0/8) at the top right */
+			          { 196, -16, 247, 30, 0, 1023, 0, 0, 0, ~1u & 0xFFFF },
 			          { 101, 8, 101, 8, 0, 1023, 0, 0, 0, 1u }, { 126, 12, 126, 12, 0, 1023, 0, 0, 0, 1u },
 			          { -16, 110, 48, 167, 0, 1023, 0, 0, 0, ~1u & 0xFFFF },
 			          { 170, 85, 247, 167, 0, 1023, 0, 0, 0, ~1u & 0xFFFF } },
-.backdrop = 0x6,
-			.backdropRows = 74,
-			.backdropKeep = true,
+			/* the whole picture's layers (the sky, the hills, the roadside and the road; the cars and the HUD are
+			 * sprites), once the race has faded in (BLDY 0: Arcade's start fades in from
+			 * its black "race to each checkpoint" screen with the HUD already up, and the scenery was taken black:
+			 * the owner's report from the device, Dec 16, 2026) (TGR-4) */
+			.backdrop = 0xE,
+			.backdropRows = 160,
+			.backdropWhen = { { 0x04000054, 0x001F, 0, 2 } },
 			/* the clock to the top-right corner; the map dial twice as big in the bottom-left corner; pos and the rev
 			 * dial where they are (TGR-4: the owner's layout, Dec 16, 2026) */
 			.moves = { { 80, 0, 165, 30, 'R', 237, 'T', 4 },
+			           /* Arcade's checkpoint flag and count under the clock, against the right edge */
+			           { 196, -8, 239, 33, 'R', 239, 'T', 34 },
 			           { 0, 110, 60, 159, 'L', 4, 'B', 157, .scale = 2 } },
 		},
 	},
