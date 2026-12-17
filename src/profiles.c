@@ -14493,9 +14493,16 @@ static const HudGameBack wwiGameBack = {
  * 0xFF03) a battle. A conversation's box is BG0's map (0x0600E000) with tiles in palette 14. */
 #define DK_V_LOGO 0xF0000001u
 #define DK_BG0MAP 0x0600E000
-#define DK_LOGO_US { .steps = { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }, \
-                     .layer = 3, .maxY = 44 }
-#define DK_LOGO_JP { .steps = { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }, .layer = 3, .maxY = 64 }
+/* The logo (DK-1), cut out of the title picture by a mask (tools/make_logo_masks.py dk, dk_jpn), its
+ * PUSH START (sprites) left out of the picture: in the USA the DemiKids lettering moved down onto the top
+ * of the sphere, just above the version's lettering; in Japan the gold katakana and the book's name */
+#define DK_US_STEPS { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }
+#define DK_JP_STEPS { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }
+#define DK_NO_SPRITES { { -64, -64, 300, 230, 0, 1023, -1, 0 } }
+#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 1 }
 
 static bool dk_field(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D81; }
 static bool dk_battle(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x4C03; }
@@ -19807,8 +19814,10 @@ static const MapProfile profiles[] = {
 	},
 	/* the title's lettering, its top rows (the title is one picture on BG3, DK-1): DemiKids and 真・女神転生;
 	 * in Japan 真・女神転生 and デビルチルドレン (no "licensed by" screen: the title sooner) */
-	DK_PROFILE(DK_LOGO_US, "AL4E", "AC5E")
-	DK_PROFILE(DK_LOGO_JP, "AL4J", "AC5J")
+	DK_PROFILE(DK_LOGO_L, "AL4E")
+	DK_PROFILE(DK_LOGO_D, "AC5E")
+	DK_PROFILE(DK_LOGO_JL, "AL4J")
+	DK_PROFILE(DK_LOGO_JD, "AC5J")
 	{
 		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
 		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;

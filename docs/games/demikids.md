@@ -19,7 +19,7 @@ START opens Akira's menu: his panel (level, experience, Macca, the level to go) 
 
 ## Rules
 
-**DK-1. Logo.** The logo is the title picture's top rows (the title is one picture, on BG3): DemiKids with 真・女神転生 in the USA, 真・女神転生 and デビルチルドレン in Japan, each release its own, with the title's sky behind the lettering (*a known issue: the lettering isn't cut out of its sky yet; it needs a mask, `tools/make_logo_masks.py`*).
+**DK-1. Logo.** The logo is cut out of the title picture (one picture, on BG3), each release its own, with nothing of the sky, the characters or PUSH START. In the USA (*an exception, the owner's request, Dec 17, 2026*): the DemiKids lettering with its outline (without the red 真・女神転生 above Kids), the sphere below it with its Light Version or Dark Version lettering across it, and the DemiKids lettering moved down to sit directly above the version's lettering, over the top of the sphere. In Japan: the gold デビルチルドレン with its black outline, and below it, where the title has it, the book's name with its outline (光の書 black outlined in white, 闇の書 white outlined in black); not the red 真・女神転生, the wings or the emblem between them.
 
 **DK-2. Walking around, no Vinecom yet: START's menu.** While Akira walks around before he has the Vinecom, the second screen shows START's menu, opened on the hidden copy: his panel, without the Item and Save buttons or their hexagons at the right (the owner's request: the menu's commands are for the hidden copy, not the player). It's taken as soon as he walks around, and again every few seconds.
 
@@ -52,7 +52,6 @@ A conversation's box is BG0's map at `0x0600E000` with tiles in palette 14. A St
 
 - Light Version (`AL4E`) and the Japanese releases (`AL4J`, `AC5J`) past their logos: no state of their play; their screens are taken to be the Dark Version's.
 - A battle with more than one ally in it (the battle's Status's pages).
-- The logo without its sky (DK-1).
 
 ## For the merge
 
@@ -64,7 +63,9 @@ Wiki section (Supported games):
 
 ### DemiKids
 
-Walking around, the second screen shows the Vinecom's Status: your allies, one drawn large at a time, turning every 5 seconds (or by hand with the contextual toggle). Before you have the Vinecom, it shows START's menu with Akira's level and experience. In a battle it shows the battle's Status, the same way. In conversations, on the title and with a menu open, it shows the logo. Light and Dark Version in the USA, and Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho in Japan.
+Walking around, the second screen shows the Vinecom's Status: your allies, one drawn large at a time, turning every 5 seconds (or by hand with the contextual toggle). Before you have the Vinecom, it shows START's menu with Akira's level and experience. In a battle it shows the battle's Status, the same way. In conversations, on the title and with a menu open, it shows the logo: DemiKids over the version's sphere (in Japan, デビルチルドレン and the book's name). Light and Dark Version in the USA, and Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho in Japan.
+
+Exception for Philosophy's list: DemiKids' logo (USA) with its DemiKids lettering moved down from the top of the title onto the version's sphere.
 
 ## How the states were made
 
