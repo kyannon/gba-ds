@@ -11518,6 +11518,93 @@ static const LogoFor pkLogos[] = {
 	{ 0x41D07817, "Pokemon Light Platinum", { .steps = PK_S4, .wait = 100, .layers = 0x14, .maxY = 118, .rev = 1 } },
 };
 
+/* ---------------------------------------------------------- Spyro 2: Season of Flame
+ *
+ * docs/games/spyro-2-season-of-flame.md. In the world the second screen is
+ * the game's pause screen (START) on the hidden copy, still, without its
+ * list of choices (BG0) or Sparx beside them: its own lava backdrop with
+ * the HUD along the top (the gems, Spyro's head and the lives, a firefly
+ * and their count), the breath's snowflake or flame at the left and Sparx
+ * at the bottom (S2-3); in play the three HUD pieces are left off the game
+ * screen (S2-4); the title and menus, the logo (S2-2).
+ *   S2_SCENE  USA; Europe 0x03001166: 0 in the world (conversations
+ *             too), 2 paused, 3 the title, its menus and the story
+ * The HUD's pieces are sprites at fixed places once down (they slide in
+ * from above, bounce, and slide back out): the gem 32x32 at x 2, row 5,
+ * its count's 16x16 digits from x 33, row 12; Spyro's head 32x32 at x 96,
+ * row 0, the lives from x 128; the firefly 32x32 at x 192, row 2, with a
+ * one-digit count (further left with more: the count ends at the right
+ * edge), its digits after it. */
+#define S2_SCENE 0x03001156
+#define S2_SCENE_EUR 0x03001166
+
+/* the HUD pieces, sliding or down (their top-left corners), by shape */
+#define S2_HUD_RULES \
+	{ 0, -48, 6, 7, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },      /* the gem */ \
+	{ 20, -48, 92, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 },   /* its count */ \
+	{ 92, -48, 100, 2, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },   /* Spyro's head */ \
+	{ 116, -48, 176, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }, /* the lives */ \
+	{ 150, -48, 196, 4, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },  /* the firefly */ \
+	{ 180, -48, 240, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }  /* its count */
+
+/* Sparx beside the choices, which moves with the choice and now and then
+ * flies about the screen: the pause screen's first sprites, tiles 0-14 in
+ * palette 4, whatever their shapes (the HUD's, the snowflake's and the
+ * bottom Sparx's tiles come after) */
+static const SpriteRule s2Cursor = { -64, -64, 240, 160, 0, 14, -1, 1 << 4, 0, 0, 0, 0 };
+
+static uint32_t s2_scene_at(const Emu* s) {
+	return s->gameCode[3] == 'P' ? S2_SCENE_EUR : S2_SCENE;
+}
+
+static bool s2_fading(Emu* s) {
+	return (emu_io16(s, 0x50) & 0xC0) >= 0x80 && (emu_io16(s, 0x54) & 0x1F);
+}
+
+/* The pause screen, still, without its choices (S2-3): from play, START,
+ * through its fade from black, the counts settled; already paused, as it
+ * is. BG0 (the choices) left out, and Sparx beside them. */
+static const char* s2_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "unexpected size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_layers(s, 0x1F);
+	emu_hide_sprites(s, NULL, 0);
+	emu_frame_blind(s, 0);
+	int scene = emu_read8(s, s2_scene_at(s));
+	if (scene == 0) {
+		aw_run_blind(s, K_START, 4);
+		int f = 0;
+		while (f < 90 && !(emu_read8(s, s2_scene_at(s)) == 2 && emu_io16(s, 0) == 0)) emu_frame_blind(s, 0), ++f;
+		if (f >= 90) return "map button did nothing"; /* (a conversation, a fade: S2-5) */
+		for (f = 0; f < 90 && (emu_io16(s, 0) == 0 || s2_fading(s)); ++f) emu_frame_blind(s, 0);
+		if (f >= 90) return "the pause didn't fade in";
+		aw_run_blind(s, 0, 40); /* (the counts bounce into place as it opens) */
+	} else if (scene == 2) {
+		for (int f = 0; f < 90 && (emu_io16(s, 0) == 0 || s2_fading(s)); ++f) emu_frame_blind(s, 0);
+		aw_run_blind(s, 0, 40); /* (paused just now: the counts still coming down) */
+	} else {
+		return "not in play";
+	}
+	if (emu_read8(s, s2_scene_at(s)) != 2) return "the pause closed";
+	if (emu_cancelled(s)) return "called off";
+	emu_hide_sprites(s, &s2Cursor, 1);
+	emu_layers(s, 0x1E);
+	emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
+	emu_frame(s, 0);
+	memcpy(out, emu_fb(s), (size_t) GBA_W * GBA_H * sizeof(uint32_t));
+	emu_layers(s, 0x1F);
+	emu_hide_sprites(s, NULL, 0);
+	return NULL;
+}
+
+/* Europe: the language list (A: English) after Digital Eclipse's logo
+ * (S2-1); the scene byte 0x10 further on */
+static void s2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 }, { K_A, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+	p->live[0].addr = p->menu[0].addr = p->hideWhen[0].addr = S2_SCENE_EUR;
+}
+
 /* ---------------------------------------------- Boktai: The Sun Is in Your Hand
  *
  * Boktai's second screen (docs/games/boktai-the-sun-is-in-your-hand.md): the
@@ -18939,6 +19026,27 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x8C634A, 0xC68C63, 0x7B524A, 0xDEA542 }, .rev = 1 },
 	},
 	{
+		/* the pause screen, still, without its choices: see s2_compose
+		 * (docs/games/spyro-2-season-of-flame.md) */
+		.codes = { "A2SE" },
+		.title = "Spyro 2: Season of Flame",
+		.compose = s2_compose,
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* in the world, playing or paused; the title, its menus and the
+		 * story: the logo (S2-2) */
+		.live = { { S2_SCENE, 0xFF, 0, 1, true, 2 } },
+		.menu = { { S2_SCENE, 0xFF, 3, 1 } },
+		/* in play, the HUD pieces off the game screen (S2-4); paused, the
+		 * game's own pause screen keeps them */
+		.hideSprites = { S2_HUD_RULES },
+		.hideWhen = { { S2_SCENE, 0xFF, 0, 1 } },
+		/* the title's lettering (BG0), without the lava behind it or PRESS
+		 * START (S2-1) */
+		.logo = { .steps = { { 0, 1300 } }, .layer = 0 },
+	},
+	{
 		/* Final Fantasy I & II: Dawn of Souls (two games, each with its
 		 * own memory): walking about, Final Fantasy's world map or START's
 		 * menu: see ff_compose */
@@ -20963,6 +21071,7 @@ static const Variant variants[] = {
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },
 	{ "AMTP", "AMTE", 0, lang_menu },
+	{ "A2SP", "A2SE", 0, s2_eur },
 	{ "ANQP", "ANQE", 0, ntr_eur },
 	{ "AMTJ", "AMTE", 0x34, mf_jpn },
 	{ "AZLP", "AZLE", 0, zelda_eur },
