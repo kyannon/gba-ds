@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"68d4bb61": ("sega-rally-championship", "GEO", "CONTENT"),  # device (the racing batch's side build): the snow is on the HUD's layer; flakes in the HUD's corners went to the second screen
 	"991d0bfb": ("toca-world-touring-cars", "GEO", "OVERLOAD"),  # device (the racing batch's side build): the rev needle is drawn into the kerbs' layer, so the split by layer left it on the game screen
 	"3200f7ce": ("toca-world-touring-cars", "OAM", "OVERLOAD"),  # device (the owner's bug report, the racing batch's side build): the course's floodlights share the HUD's palettes and passed through its corner boxes
 	"e4556ad4": ("lord-of-the-rings-the-two-towers", "REG", "INCOMPLETE"),  # device (the owner's bug report): a shrine's shop opening (faded black, its own layers before the menu word) read as off-game: the logo for good; the shop taken for the Backpack
@@ -294,6 +295,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"68d4bb61": dict(rule="SR-3", fix="sturdy"),  # the snow told by its palette (hud.key)
 	"991d0bfb": dict(rule="TOCA-2", fix="sturdy"),  # the needle told by its own palette entry (hud.key)
 	"3200f7ce": dict(rule="TOCA-2", fix="sturdy"),  # the HUD's sprites told by their tiles too
 	"e4556ad4": dict(rule="TT-11", fix="sturdy"),  # the shop told by its missing corner arrows over 20 frames; faded black held

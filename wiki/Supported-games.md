@@ -98,6 +98,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
@@ -1120,6 +1121,15 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - At the Story / Manage Data menu, the title card and through a story's opening conversation, the second screen shows the logo.
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - Shops, restaurants and two players haven't been tried yet.
+
+## SEGA Rally Championship
+
+The USA, Japanese (in English) and European releases.
+
+- **In a race** (Championship and Time Attack): the whole HUD is on the second screen: the times, the checkpoint countdown and your position along the top, the rev dial twice as big in the bottom-right corner, and the gear and speed twice as big in the bottom-left, over the stage's own sky and land, dimmed. The turn signs, the 3-2-1, all of the falling snow and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## Shantae Advance: Risky Revolution
 

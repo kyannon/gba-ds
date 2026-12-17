@@ -131,6 +131,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea)](dragon-ball-advanced-adventure.md) | DBA | `BDVE` + 3 |
 | [The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan)](lord-of-the-rings-the-two-towers.md) | TT | `ALPE` + 1 |
 | [TOCA World Touring Cars](toca-world-touring-cars.md) | TOCA | `ATQP` |
+| [SEGA Rally Championship](sega-rally-championship.md) | SR | `AYLE` + 2 |
 
 ## General rules
 

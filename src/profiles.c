@@ -17318,6 +17318,57 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* SEGA Rally Championship (docs/games/sega-rally-championship.md; USA, Japan, Europe: the same RAM and
+		 * screens, one entry). A race is display mode 1: BG0 the HUD at priority 0 (BG0CNT 0x1E08: its map in screen
+		 * block 30, 0x0600F000), BG1 the sky and the land behind (priority 2), BG2 the road (affine, priority 1). The
+		 * HUD's rows: TOTAL TIME, the checkpoint countdown and POSITION along the top (rows 8-29), LAP TIME under
+		 * TOTAL TIME (rows 32-47), the rev dial (x 0-46, rows 96-141) and the gear box with the speed (x 0-63 with km/h, rows
+		 * 143-159) in the bottom-left corner. The turn signs, the 3-2-1 and the cars are sprites. The title and every
+		 * menu are mode 1 with other registers; START's pause clears BG0 and darkens the rest (BLDCNT 0x3EFE). */
+		.codes = { "AYLE", "AYLJ", "AYLP" },
+		.title = "SEGA Rally Championship",
+		.logoOnly = true,
+		/* the title's SEGA RALLY CHAMPIONSHIP badge, BG0 above the car, its white ground clear (SR-1) */
+		/* (the badge's lower corners reach row 67; the car's roof, rows 61-67 under its middle, left out) */
+		.logo = { .steps = { { 0, 900 } }, .layer = 0, .maxY = 67, .lightEdgeClear = true,
+		          .holes = { { 64, 61, 176, 67 } } },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 2, priority 0), and TOTAL TIME's T in
+			 * BG0's first cell of row 1 (tile 0x138, palette 11), which the game clears for the pause, TIME IS UP,
+			 * the finish and the results; the attract mode's DEMO race has none (SR-2, SR-7) */
+			.on = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0x1F0F, 0x1E08, 2 },
+			        { 0x0600F040, 0xF3FF, 0xB138, 2 } },
+			/* START's pause: the same layers, BG0 cleared, the rest darkened (BLDCNT's targets without BG0, the
+			 * darken effect): the HUD's last picture kept (SR-5) */
+			.keep = { { 0x04000000, 0x0007, 1, 2 }, { 0x04000008, 0x1F0F, 0x1E08, 2 },
+			          { 0x04000050, 0x00C1, 0x00C0, 2 } },
+			.black = true,
+			.bgMask = 1,
+			/* the stage behind it all: BG1 (the sky, the hills and the land) above the road's horizon, from the
+			 * countdown (0x03001BB8 bit 0x20: set at the 3, after the fade-in and the camera's swing round the car)
+			 * (SR-4) */
+			.backdrop = 0x2,
+			.backdropRows = 84,
+			.backdropWhen = { { 0x03001BB8, 0x20, 0x20, 1 } },
+			/* the rev dial's needle: a rotated sprite (tile 270, palette 5, priority 0) over BG0's dial; the 3-2-1
+			 * (priority 0 too, tile 278, palette 7, in the middle) stays on the game screen (SR-2, SR-3) */
+			.objs = { { -32, 72, 72, 150, 270, 277, 0, 1u << 5 } },
+			/* the snow stages' falling snow, on the HUD's layer in palette 15 (the HUD's own is 11 and 12): back onto
+			 * the game screen everywhere, the HUD's corners too (SR-3: the owner's device report, Dec 16, 2026) */
+			.key = { 1, 240, 255, 0, 0, 239, 159 },
+			/* twice as big: the rev dial with RPM x1000 to the bottom-right corner, the gear box and the speed in the
+			 * bottom-left corner where the game has them (SR-4: the owner's layout, Dec 16, 2026, changed after the
+			 * first device test the same day). The dial's box ends at its right edge and RPM x1000's last row, which
+			 * is where its place is measured from: the snow falling inside it doesn't move it */
+			.moves = { { 0, 90, 46, 140, 'R', 239, 'B', 159, .scale = 2 },
+			           { 0, 143, 67, 159, 'L', 0, 'B', 159, .scale = 2 },
+			           /* the rest of BG0 back onto the game screen where it is (SR-3) */
+			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 96, 30, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 48, 95, 87, 0, 0, 0, 0, true }, { 68, 88, 95, 159, 0, 0, 0, 0, true } },
+		},
+	},
+	{
 		/* Summon Night: Swordcraft Story 2 (USA; in Japan Craft Sword
 		 * Monogatari 2, the same RAM and menus). Walking about: DISPCNT
 		 * 0x1F40; START's menu and its Status screen 0x3F40, the Status with
