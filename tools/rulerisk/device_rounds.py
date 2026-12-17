@@ -296,12 +296,16 @@ ROUNDS = {
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
+	],
 	"crash-bandicoot-2-n-tranced": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
+	],
 	"crash-bandicoot-purple": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
+	],
 	"spyro-attack-of-the-rhynocs": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the breath off the second screen and on the game screen as SELECT changes it (AR-4, AR-5)
+	],
 	"spyro-2-season-of-flame": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
 	],
