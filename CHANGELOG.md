@@ -1,6 +1,8 @@
 # Changelog
 
-## v1.9.3 (not yet released)
+## v1.9.4 (not yet released)
+
+## v1.9.3 (2026-12-16)
 
 ### New games
 - **Dragon Ball: Advanced Adventure** (USA, Europe, Japan, Korea): in a stage, the collectibles screen (SELECT's: the collectibles found, lives and score) on the second screen with the health bar and ki meter, live, above the grid; the game screen keeps the action alone, a boss's bar centred at its top. The collectibles screen's pages turn when there's something on the later ones, and with the contextual toggle on, a press turns them. In one-on-one fights (the story's and One-on-One mode's), the whole fight HUD moves to the second screen, the fighters' portraits, health bars and the timer above the logo and the ki gauges below it.
