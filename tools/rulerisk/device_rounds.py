@@ -298,5 +298,7 @@ ROUNDS = {
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
 	"crash-bandicoot-2-n-tranced": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
+	"crash-bandicoot-purple": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
 	],
 }

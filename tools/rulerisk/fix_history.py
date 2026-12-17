@@ -261,6 +261,8 @@ FIXES = {
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
 	"49196990": ("crash-bandicoot-the-huge-adventure", "OAM", "RANGE"),  # device (the batch build, USA slot 6): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
 	"6a9943f7": ("crash-bandicoot-2-n-tranced", "OAM", "RANGE"),  # device (the batch build, USA slot 4): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
+	"afd7424b": ("crash-bandicoot-purple", "OAM", "OVERLOAD"),  # device (the batch build, Europe and USA slot 3): a conversation's box in the HUD's tiles: broken on the game screen, part of it on the second
+	"afd7424b/2": ("crash-bandicoot-purple", "TIM", "RACE"),  # device (the batch build): the HUD taken part-way down, cut off at the top
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
@@ -522,4 +524,6 @@ FIX_DETAIL = {
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
 	"49196990": dict(rule="CHA-3", fix="patch"),  # the choices' box down to row 140
 	"6a9943f7": dict(rule="CB2-3", fix="patch"),  # the choices' box down to row 140
+	"afd7424b": dict(rule="CBP-4", fix="sturdy"),  # the game's own mode byte (free, talking, paused)
+	"afd7424b/2": dict(rule="CBP-3", fix="patch"),  # whole, still, opaque, colours held, checked again on the frame drawn
 }
