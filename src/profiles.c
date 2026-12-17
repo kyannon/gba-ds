@@ -5450,9 +5450,9 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 #define C2_PAGE_FRAMES 180
 
 /* the list of choices: 8x16 lettering (Japan's 16x16 and 8x16) in the left
- * panel, x 2-92, rows 66-120; Crash's and Coco's faces beside it are 8x8 and
- * 32x32 sprites, left as they are */
-static const SpriteRule c2Choices = { 0, 56, 96, 124, 0, 1023, -1, 0, 0, 1 << 1 | 1 << 8, 0, 0 };
+ * panel, x 2-92, rows 66-120, RESTART TRIAL at 130 in a time trial; Crash's
+ * and Coco's faces beside it are 8x8 and 32x32 sprites, left as they are */
+static const SpriteRule c2Choices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 1 << 1 | 1 << 8, 0, 0 };
 
 static uint32_t c2_pause_code(const Emu* s) {
 	switch (s->gameCode[3]) {
