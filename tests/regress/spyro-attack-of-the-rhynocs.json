@@ -1,0 +1,315 @@
+{
+ "game": "Spyro: Attack of the Rhynocs",
+ "rules": "docs/games/spyro-attack-of-the-rhynocs.md",
+ "cases": [
+  {
+   "id": "ar-logo-aowe",
+   "kind": "logo",
+   "rom": "AOWE",
+   "desc": "AOWE logo extraction (the title's scroll and lettering, BG0)",
+   "rules": [
+    "GEN-1",
+    "AR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ar-logo-aowp",
+   "kind": "logo",
+   "rom": "AOWP",
+   "desc": "AOWP logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "AR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ar-us-title",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-title.ss",
+   "desc": "the title: the logo, idle",
+   "rules": [
+    "AR-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "logo",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-play",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "the Professor's lab, playing: the book with the corner pieces in its middle; none on the game screen",
+   "rules": [
+    "AR-3",
+    "AR-4"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-pause-and-back",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "START, then A on Continue: the pause on the game screen, the picture kept as it fades out, then play without the corner pieces",
+   "rules": [
+    "AR-3",
+    "AR-4",
+    "AR-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 90,
+    "paused": 220,
+    "closing": 300,
+    "back": 450
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "AR-5",
+     "what": "the picture stays as the pause closes",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "ar-us-paused",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-paused.ss",
+   "desc": "a state loaded paused: the same picture",
+   "rules": [
+    "AR-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-entering",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-entering.ss",
+   "desc": "a place opening (its name, the fade in): the logo",
+   "rules": [
+    "AR-2"
+   ],
+   "shots": {
+    "logo": 20
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "logo",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-entering-then-play",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-entering.ss",
+   "desc": "a place opening, then play: the first try fails as the place starts, the book once it's in play",
+   "rules": [
+    "AR-2",
+    "AR-5",
+    "AR-3"
+   ],
+   "shots": {
+    "opening": 20,
+    "play": 500
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "AR-5",
+     "what": "a try as the place starts fails",
+     "type": "log",
+     "match": "map button did nothing"
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-title",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "AR-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "logo",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-play",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-play.ss",
+   "desc": "Europe, playing: the book with the corner pieces in its middle",
+   "rules": [
+    "AR-3",
+    "AR-4"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-paused",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-paused.ss",
+   "desc": "Europe, paused: the same picture",
+   "rules": [
+    "AR-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

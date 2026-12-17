@@ -12210,6 +12210,127 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Spyro: Attack of the Rhynocs
+ *
+ * docs/games/spyro-attack-of-the-rhynocs.md. In the world the second screen
+ * is the pause screen's book (START), without its choices, with the pieces
+ * the game draws in its corners (the gems and their count at the top left,
+ * Sparx at the top right, the breath at the bottom left) one under another
+ * in the middle of its page (AR-3: the owner's choice, an exception); in
+ * play those pieces are left off the game screen (AR-4); elsewhere the logo
+ * (AR-2).
+ *   AR_MODE  3 playing, 4 paused, 0 the title, its menus, the story and a
+ *            place's name as it opens (the same in both releases)
+ * The pause screen: the book BG1, its choices BG0, the corner pieces
+ * sprites in the last tiles (972-1023): the gem 32x32 at x 3, row 4, its
+ * count's 16x16 digits from x 33, row 12; Sparx 32x32 at x 214, row 5; the
+ * breath 32x32 at x 3, row 124. In play the same pieces, in the same
+ * places. */
+#define AR_MODE 0x0300477C
+
+#define AR_HUD_RULES \
+	{ 0, -40, 8, 8, 960, 1023, -1, 0, 0, 1 << 2, 0, 0 },      /* the gem */ \
+	{ 28, -40, 100, 16, 960, 1023, -1, 0, 0, 1 << 1, 0, 0 },  /* its count */ \
+	{ 200, -40, 240, 10, 960, 1023, -1, 0, 0, 1 << 2, 0, 0 }, /* Sparx */ \
+	{ 0, 116, 8, 160, 960, 1023, -1, 0, 0, 1 << 2, 0, 0 }     /* the breath */
+static const SpriteRule arHud[] = { AR_HUD_RULES };
+
+/* the pieces' boxes on the pause screen (x0, y0, x1, y1, inclusive), in the
+ * order they go down the page: the gems, Sparx, the breath */
+static const int arGroup[3][4] = { { 0, 0, 100, 40 }, { 200, 0, 239, 40 }, { 0, 116, 40, 159 } };
+#define AR_PAGE_CX 127 /* the page's middle, right of the book's green spine (x 0-22) */
+static const int arRowY[3] = { 38, 80, 122 };
+
+/* The book from the pause screen with the corner pieces in a column in the
+ * middle of its page (AR-3) */
+static const char* ar_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "unexpected size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_layers(s, 0x1F);
+	emu_keep_sprites(s, NULL, 0);
+	emu_frame_blind(s, 0);
+	int mode = emu_read8(s, AR_MODE);
+	if (mode == 3) {
+		aw_run_blind(s, K_START, 4);
+		int f = 0;
+		while (f < 90 && !(emu_read8(s, AR_MODE) == 4 && emu_io16(s, 0) != 0)) emu_frame_blind(s, 0), ++f;
+		if (f >= 90) return "map button did nothing"; /* (a portal, a conversation, a fade: AR-5) */
+	} else if (mode == 4) {
+		for (int f = 0; f < 90 && emu_io16(s, 0) == 0; ++f) emu_frame_blind(s, 0);
+	} else {
+		return "not in play";
+	}
+	/* the pause opens through black, then its corner pieces slide in from
+	 * the corners: on once the screen is lit and the first sprites have
+	 * held still for 4 frames */
+	{
+		uint16_t was[16], now[512];
+		memset(was, 0, sizeof(was));
+		int still = 0;
+		for (int f = 0; f < 150 && still < 4; ++f) {
+			emu_frame_blind(s, 0);
+			emu_oam_read(s, now);
+			still = memcmp(was, now, sizeof(was)) || emu_io16(s, 0) == 0 ? 0 : still + 1;
+			memcpy(was, now, sizeof(was));
+		}
+		if (still < 4) return "the pause didn't settle";
+	}
+	if (emu_read8(s, AR_MODE) != 4 || emu_io16(s, 0) == 0) return "the pause didn't open";
+	if (emu_cancelled(s)) return "called off";
+	/* the book alone */
+	emu_layers(s, 0x02);
+	emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
+	emu_frame(s, 0);
+	memcpy(out, emu_fb(s), (size_t) GBA_W * GBA_H * sizeof(uint32_t));
+	{
+		/* lit: the page's brown (0x946B08) in its middle; a pause closing
+		 * fades its colours down (AR-5) */
+		uint32_t px = out[100 * GBA_W + 120];
+		int r = (int) (px & 0xFF), g = (int) (px >> 8 & 0xFF), b = (int) (px >> 16 & 0xFF);
+		if (r < 0x94 - 8 || r > 0x94 + 8 || g < 0x6B - 8 || g > 0x6B + 8 || b > 0x08 + 8) {
+			emu_layers(s, 0x1F);
+			return "the pause isn't lit";
+		}
+	}
+	/* the pieces alone, on a backdrop that marks where they aren't */
+	emu_write16(s, 0x05000000, 0x7C1F);
+	emu_keep_sprites(s, arHud, (int) COUNT(arHud));
+	emu_layers(s, 0x10);
+	emu_write16(s, 0x04000000, emu_io16(s, 0));
+	emu_frame(s, 0);
+	const uint32_t* fb = emu_fb(s);
+	const uint32_t key = fb[80 * GBA_W + 120]; /* (the middle: nothing there) */
+	int found = 0;
+	for (int k = 0; k < 3; ++k) {
+		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
+		for (int y = arGroup[k][1]; y <= arGroup[k][3]; ++y)
+			for (int x = arGroup[k][0]; x <= arGroup[k][2]; ++x)
+				if (fb[y * GBA_W + x] != key) {
+					if (x < x0) x0 = x;
+					if (x > x1) x1 = x;
+					if (y < y0) y0 = y;
+					if (y > y1) y1 = y;
+				}
+		if (x1 < 0) continue;
+		++found;
+		int dx = AR_PAGE_CX - (x0 + x1 + 1) / 2, dy = arRowY[k] - (y0 + y1 + 1) / 2;
+		for (int y = y0; y <= y1; ++y)
+			for (int x = x0; x <= x1; ++x)
+				if (fb[y * GBA_W + x] != key) out[(y + dy) * GBA_W + x + dx] = fb[y * GBA_W + x];
+	}
+	emu_layers(s, 0x1F);
+	emu_keep_sprites(s, NULL, 0);
+	if (!found) return "no corner pieces";
+	return NULL;
+}
+
+/* Europe (Spyro Adventure): the language list (A: English) after Digital
+ * Eclipse's logo (AR-1) */
+static void ar_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 }, { K_A, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* ---------------------------------------------------------- Rebelstar: Tactical Command
  *
  * In a battle, with the field cursor free (the player's turn, no menu), the
@@ -19637,6 +19758,26 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 400, .mask = &logoMaskRS, .rev = 1 },
 	},
 	{
+		/* the pause screen's book with its corner pieces in the middle:
+		 * see ar_compose (docs/games/spyro-attack-of-the-rhynocs.md) */
+		.codes = { "AOWE" },
+		.title = "Spyro: Attack of the Rhynocs",
+		.compose = ar_compose,
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* playing or paused; the title, its menus, the story: the logo (AR-2) */
+		.live = { { AR_MODE, 0xFF, 3, 1, true, 4, true } },
+		.menu = { { AR_MODE, 0xFF, 0, 1 } },
+		/* in play, the corner pieces off the game screen (AR-4); paused,
+		 * the game's own pause screen keeps them */
+		.hideSprites = { AR_HUD_RULES },
+		.hideWhen = { { AR_MODE, 0xFF, 3, 1 } },
+		/* the title's scroll and lettering (BG0), without the water behind
+		 * it or PRESS START (BG1) (AR-1) */
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0 },
+	},
+	{
 		/* Rebelstar: Tactical Command (Europe, in English, French, German,
 		 * Spanish and Italian): the same, at its own addresses (rsEur) */
 		.codes = { "BRLP" },
@@ -21701,6 +21842,7 @@ static const Variant variants[] = {
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
 	{ "BMEP", "BMEE", 0, mp_eur },
+	{ "AOWP", "AOWE", 0, ar_eur },
 	{ "AR6P", "AR6E", 0, NULL }, /* (Rainbow Six: Rogue Spear's addresses: r6s_virt, r6s_pause) */
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */

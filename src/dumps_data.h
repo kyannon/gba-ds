@@ -197,6 +197,8 @@ static const KnownDump knownDumps[] = {
 	{ "ANRE", 0x066a2705, true, false, "Cartoon Network Speedway (USA)" },
 	{ "ANXE", 0xeb3954c6, true, false, "Ninja Five-O (USA)" },
 	{ "ANXP", 0xc14295b1, true, false, "Ninja Cop (Europe)" },
+	{ "AOWE", 0x13f10a1e, true, false, "Spyro - Attack of the Rhynocs (USA)" },
+	{ "AOWP", 0x1f62d660, true, false, "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)" },
 	{ "APDE", 0x0a09c517, true, false, "Pinball of the Dead, The (USA)" },
 	{ "APDP", 0xa9dd7efa, true, false, "Pinball of the Dead, The (Europe) (En,Fr,De,Es,It)" },
 	{ "APLP", 0xbcb204b7, true, false, "Pinball Challenge Deluxe (Europe)" },
