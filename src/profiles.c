@@ -17365,13 +17365,16 @@ static const MapProfile profiles[] = {
 			/* the rev dial's needle: a rotated sprite (tile 270, palette 5, priority 0) over BG0's dial; the 3-2-1
 			 * (priority 0 too, tile 278, palette 7, in the middle) stays on the game screen (SR-2, SR-3) */
 			.objs = { { -32, 72, 72, 150, 270, 277, 0, 1u << 5 } },
-			/* the rev dial with the gear box and the speed, twice as big, from the bottom-left corner to the
-			 * bottom-right (SR-4: the owner's layout, Dec 16, 2026) */
-			.moves = { { 0, 90, 67, 159, 'R', 239, 'B', 159, .scale = 2 },
+			/* twice as big: the rev dial with RPM x1000 to the bottom-right corner, the gear box and the speed in the
+			 * bottom-left corner where the game has them (SR-4: the owner's layout, Dec 16, 2026, changed after the
+			 * first device test the same day). The dial's box ends at its right edge and RPM x1000's last row, which
+			 * is where its place is measured from: the snow falling inside it doesn't move it */
+			.moves = { { 0, 90, 46, 140, 'R', 239, 'B', 159, .scale = 2 },
+			           { 0, 143, 67, 159, 'L', 0, 'B', 159, .scale = 2 },
 			           /* the rest of BG0 back onto the game screen where it is: the snow stages draw their falling
 			            * snow on the HUD's layer (SR-3) */
-			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 96, 30, 239, 47, 0, 0, 0, 0, true },
-			           { 0, 48, 239, 89, 0, 0, 0, 0, true }, { 68, 90, 239, 159, 0, 0, 0, 0, true } },
+			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 96, 30, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 48, 95, 87, 0, 0, 0, 0, true }, { 68, 88, 95, 159, 0, 0, 0, 0, true } },
 		},
 	},
 	{
