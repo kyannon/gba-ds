@@ -21,7 +21,7 @@ The game is a run-and-gun: its HUD is a bar along the top of the screen (the pla
 
 **GSH-1. Logo.** The logo is the title's GUNSTAR SUPER HEROES plaque (GUNSTAR FUTURE HEROES in Europe), BG2, taken as it turns to face the player, at the moment it's closest to square (its top as wide as its bottom: 184 frames after the last START past the opening; the owner's request, Dec 16, 2026), without the burning stage round it.
 
-**GSH-2. In a stage: the HUD off the game screen.** While a stage is played, in each of its areas (the first stage's second and third areas too, past the first moving left: the owner's note, Dec 17, 2026, found the HUD back on the top screen there), the HUD's top 15 rows (BG0: health, the weapon slots and their bar, the score; with the weapons' icons, sprites) leave the game screen and go to the second screen, where the game draws them, at the top. The rest of BG0, the stage's far background, stays on the game screen. (*A known issue: the rows the HUD leaves on the game screen show the stage's nearer layers and black where the far background would be: the game draws its far background on the HUD's layer, and only from row 15 down; drawing it up into those rows needs a change to the emulator's renderer.*)
+**GSH-2. In a stage: the HUD off the game screen.** While a stage is played, in each of its areas (the first stage's second and third areas too, past the first moving left: the owner's note, Dec 17, 2026, found the HUD back on the top screen there), the HUD's top 15 rows (BG0: health, the weapon slots and their bar, the score; with the weapons' icons, sprites) leave the game screen and go to the second screen, where the game draws them, at the top. The rest of BG0, the stage's far background, stays on the game screen. The rows the HUD leaves on the game screen show the stage's far scenery there (the sky, the ally's dropship), drawn from the HUD's own layer as the game sets it up below the HUD, continued up to the top (the owner's note, Dec 17, 2026: they were cut off at the HUD's old place). While the game fades into and out of the pause screen the HUD stays on the second screen; on the pause screen itself its HUD rows are the pause screen's own.
 
 **GSH-3. Behind the HUD: the pause screen's blue and the logo.** *An exception (the owner's request, Dec 16, 2026).* The second screen behind the HUD is the pause screen's own background, taken on the hidden copy: its blue, the PAUSE and menu bars painted over in the blue itself, the lines along its bottom kept; and in the blue between the HUD and those lines, the logo, centred, made smaller if it doesn't fit there. The HUD is live over it.
 
@@ -37,7 +37,6 @@ The game's mode byte, `0x020291B0` (USA and Europe; Japan `0x020291A0`): `6` pla
 
 - Stages past the first (the bosses' rooms, the vehicle and shooter stages): the mode byte is taken to mean the same there; the first stage's three areas are tried (`us-area2`, `us-area3`), in the USA only.
 - Europe's HUD has its own layout (a heart for PLAYER): only the first stage is tried.
-- The far background in the HUD's rows (GSH-2).
 
 ## For the merge
 
