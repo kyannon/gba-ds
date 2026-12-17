@@ -2614,14 +2614,14 @@
   "jet-grind-radio": {
    "Jet Grind Radio (USA)": {
     "1": ["us-tutorial.ss", "Skating the tutorial's street: the pause map (no SLEEP/RADIO/RESUME/RETRY) with the meter, cans and countdown below it, off the game screen (JGR-2, JGR-3)."],
-    "2": ["us-paused.ss", "The pause screen open in the game: the logo (JGR-4); START: the map and HUD back."],
-    "3": ["us-comic.ss", "The opening's comic: the logo (JGR-5)."],
-    "4": ["us-title.ss", "The title: the logo (JGR-5)."]
+    "2": ["us-paused.ss", "The pause screen open in the game: the second screen black (JGR-4); START: the map and HUD back. From slot 1, START: the map and HUD fade to black with the game screen."],
+    "3": ["us-comic.ss", "The opening's comic: the logo, also loaded while skating (JGR-5)."],
+    "4": ["us-title.ss", "The title: the whole graffiti logo, also loaded while skating (JGR-1, JGR-5)."]
    },
    "Jet Set Radio (Europe)": {
     "1": ["eu-tutorial.ss", "Skating the tutorial's street: the map with the HUD below it (JGR-2, JGR-3)."],
-    "2": ["eu-paused.ss", "The pause screen open in the game: the logo (JGR-4)."],
-    "3": ["eu-title.ss", "The title: the logo, JET SET RADIO (JGR-5)."]
+    "2": ["eu-paused.ss", "The pause screen open in the game: the second screen black (JGR-4)."],
+    "3": ["eu-title.ss", "The title: the whole JET SET RADIO graffiti logo (JGR-1, JGR-5)."]
    }
   }
  }

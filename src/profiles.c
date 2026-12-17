@@ -14416,11 +14416,23 @@ static void mdg_jpn(MapProfile* p) {
  * the three windows), 0xF800 the pause screen (BG2 off); the title and the comic scenes have no
  * windows. */
 #define JG_V_PAUSED 0xF0000001u
+#define JG_V_SCENE 0xF0000002u /* neither skating nor paused: the title, the comic scenes, the menus */
 
 static bool jg_skating(Emu* s) { return (emu_read16(s, 0x04000000) & 0xFC00) == 0xFC00; }
 static bool jg_paused(Emu* s) { return (emu_read16(s, 0x04000000) & 0xFC00) == 0xF800; }
+/* START pressed while skating: four bytes the game clears on the frame it takes START, as its screen starts fading
+ * into the pause screen, and sets again as play goes on (the same addresses in both releases); all four, so as
+ * not to be fooled by one of them used for something else */
+static bool jg_pausing(Emu* s) {
+	return emu_read8(s, 0x02002948) == 0 && emu_read8(s, 0x02008E20) == 0 && emu_read8(s, 0x0201DB81) == 0 &&
+	       emu_read8(s, 0x02021AD5) == 0;
+}
 
-static uint32_t jg_virt(Emu* e, uint32_t addr) { return addr == JG_V_PAUSED && jg_paused(e); }
+static uint32_t jg_virt(Emu* e, uint32_t addr) {
+	if (addr == JG_V_PAUSED) return jg_paused(e) || (jg_skating(e) && jg_pausing(e)); /* (from START on, as the game fades) */
+	if (addr == JG_V_SCENE) return !jg_paused(e) && !jg_skating(e);
+	return 0;
+}
 
 /* the pause screen's SLEEP and RADIO (icons in palette 3, words in palette 6) and RESUME and RETRY
  * (palette 5), its commands, left out (JGR-2) */
@@ -20080,22 +20092,25 @@ static const MapProfile profiles[] = {
 		 * screens, its own skate and shadow in the art too (JGR-1) */
 		.logo = { .steps = { { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 },
 		                     { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 260 } },
-		          .layers = 0x10, .maxY = 106 },
+		          .layers = 0x10, .maxY = 128 },
 		.compose = jg_compose,
 		.virt = jg_virt,
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* skating: the map taken; paused in the game: the logo, the map and HUD back as it closes
-		 * (JGR-4) */
+		/* skating: the map taken; paused in the game: the map and HUD kept, the whole second screen
+		 * fading to black, back as the pause closes (JGR-4); the title and the comic scenes: the logo,
+		 * a map from before (a state loaded) put away (JGR-5) */
 		.live = { { 0x04000000, 0xFC00, 0xFC00, 2 } },
-		.logoIf = { { JG_V_PAUSED, 0, 1, 4 } },
+		.logoIf = { { JG_V_SCENE, 0, 1, 4 } },
 		.logoIfLast = true,
+		.blackIf = { { JG_V_PAUSED, 0, 1, 4 } },
 		/* Skating (DISPCNT 0xFC00), the HUD's sprites along the top (the meter at the left, the can
 		 * count under it, the countdown at the right: tiles 270-350 in the top 28 rows) leave the
 		 * game screen for the second screen, in a row below the map (its top on row 112), over the
 		 * map picture (JGR-3); the tutorials' prompts along the bottom stay */
 		.hud = {
 			.on = { { 0x04000000, 0xFC00, 0xFC00, 2 } },
+			.keep = { { JG_V_PAUSED, 0, 1, 4 } }, /* (paused: the HUD picture held as it fades: JGR-4) */
 			.bgMask = 0,
 			.objs = { { -16, -8, 239, 28, 270, 350, 0, 0 } },
 			.mapBelow = true,
