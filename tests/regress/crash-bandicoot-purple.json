@@ -817,6 +817,38 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cbp-us-fall-fruit",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-fall.ss",
+   "desc": "the owner's bug report (Dec 17): running off the edge and falling past fruit: each fruit picked up flies to the counter, squashes it and sparkles, none of it on the game screen's top rows",
+   "rules": [
+    "CBP-4"
+   ],
+   "input": [
+    [
+     53,
+     "RIGHT"
+    ],
+    [
+     93,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flying": 123,
+    "landing": 127,
+    "squash": 138
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
   }
  ]
 }
