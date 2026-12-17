@@ -1182,6 +1182,9 @@ static void hud_compose(int band) {
 				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = mp[y * GBA_W + x] | 0xFF000000;
 			}
 		}
+		/* (hud.logoOverMap: the logo over it, between logoTop and logoAbove) */
+		if (h->logoOverMap && !hud.hudAlt)
+			logo_draw_scaled(hud.hudCanvas, HUD_CW, h->logoAbove ? S_MIN(h->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, h->logoTop * 2, 255, 1, 1);
 		hud_base_changed(0);
 	} else if (h->logoBelow && h->bgLive.layers && kbgp) {
 		if (!hud.kbgLogoDone) kbg_make_logo();
