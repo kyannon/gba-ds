@@ -134,6 +134,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [SEGA Rally Championship](sega-rally-championship.md) | SR | `AYLE` + 2 |
 | [Moto Racer Advance](moto-racer-advance.md) | MRA | `A9ME` + 1 |
 | [Smuggler's Run](smugglers-run.md) | SMR | `ASGE` + 1 |
+| [Top Gear Rally (TG Rally)](top-gear-rally.md) | TGR | `BTGE` + 3 |
 
 ## General rules
 

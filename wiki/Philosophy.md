@@ -113,6 +113,7 @@ What this means in practice:
   - TOCA World Touring Cars' race HUD on the second screen over the track's own scenery, dimmed, with its rev dial and course map swapped between the bottom corners and the map drawn twice as big;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.
   - Cartoon Network Speedway's race HUD on the second screen over the course's own scenery, dimmed, with its course map drawn twice as big, and its main menu's logo drawn twice its size;
+  - Top Gear Rally's race HUD on the second screen over the stage's own sky and hills, dimmed, with its clock moved to the top-right corner and its map dial drawn twice as big;
   - Breath of Fire's and Breath of Fire II's party overview kept on the second screen through a battle, taken from before it, though the battle's own boxes on the game screen have the live numbers.
   - Digimon Racing's LAP and course map on the second screen over the course's own scenery, dimmed, the map drawn twice as big;
   - Smuggler's Run's mission HUD on the second screen, at its own size and place, over the mission's own scenery, dimmed;

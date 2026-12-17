@@ -123,6 +123,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
+| Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
@@ -1336,6 +1337,15 @@ Known issues: Mission Failed, the ending, Multiplayer and Lone Wolf haven't been
 
 - **During a run** the second screen shows the level's goal list (the pause menu's View Goals), on black, brought up in the background like the other games' maps and kept up to date as you go; the game is never paused. Back at the menus, it shows the logo again.
 - The four-button layout under **Controls**: GBA, Four buttons, or Auto (four buttons while skating), as for Tony Hawk's Pro Skater 2.
+
+## Top Gear Rally (TG Rally)
+
+The USA, European, Japanese and TG Rally (Europe) releases.
+
+- **In a race** (Championship, Arcade and Time Trial): the HUD is on the second screen: your position in the top-left corner, the clock in the top-right (in Arcade, the time left with its label and the checkpoint flag under it), the map twice as big in the bottom-left and the rev dial with your gear and speed in the bottom-right, over the stage's own picture, dimmed. The start lights, the rain, the turn signs and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## V-Rally 3
 

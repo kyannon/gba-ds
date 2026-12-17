@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 520 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 524 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3004,6 +3004,12 @@ game (
 	rom ( name "Sword of Mana (USA, Australia).gba" size 16777216 crc 7F1EAC75 md5 C7E5D28E7C430454AEFF766961095561 sha1 A7FF0B4482C7C3B19467AF37C3E277321CD9F1CD serial "AVSE" )
 )
 game (
+	name "TG Rally (Europe)"
+	region "Europe"
+	serial "BTGP"
+	rom ( name "TG Rally (Europe).gba" size 4194304 crc BE67D878 md5 5B8EB6080AE3DE50D9734DAACD6B92FE sha1 051FD2B0D38D293583BF76A1DCE7C4FA532F6EC5 serial "BTGP" )
+)
+game (
 	name "TOCA World Touring Cars (Europe)"
 	region "Europe"
 	serial "ATQP"
@@ -3083,6 +3089,25 @@ game (
 	region "USA / Europe"
 	serial "AT3E"
 	rom ( name "Tony Hawk's Pro Skater 3 (USA, Europe).gba" size 8388608 crc F669A368 md5 36916861E921121015366B7D5EC45F3E sha1 D1D6806AC99A29DD3195491A213BEC9023A3ADB4 serial "AT3E" )
+)
+game (
+	name "Top Gear Rally (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BTGX"
+	rom ( name "Top Gear Rally (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 86AD4007 md5 8D8D61533EE0EBF56AB63ED4BEBF1CCD sha1 5168ED1B2030DF98CD4645A05696E8C5441B5F6F serial "BTGX" )
+)
+game (
+	name "Top Gear Rally (Japan)"
+	region "Japan"
+	serial "AYEJ"
+	rom ( name "Top Gear Rally (Japan).gba" size 4194304 crc C457C5DB md5 2E368F0E94916E946554B8F3ADE01CA5 sha1 B80EC4CDB53DA2297D234F4A9913DF1CDF01A327 serial "AYEJ" )
+)
+game (
+	name "Top Gear Rally (USA)"
+	region "USA"
+	serial "BTGE"
+	rom ( name "Top Gear Rally (USA).gba" size 4194304 crc 4DD90762 md5 53750C05649F7344A5E2FC62C6172C48 sha1 9A6C5D013370E7B3545D5231CFAEE12D0EDC8A7D serial "BTGE" )
 )
 game (
 	name "V-Rally 3 (Europe) (En,Fr,De,Es,It)"

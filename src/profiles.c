@@ -19778,6 +19778,66 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Top Gear Rally (docs/games/top-gear-rally.md; USA BTGE, Europe's Top Gear Rally BTGX and TG Rally BTGP, and
+		 * Japan's AYEJ). A race is display mode 2 (DISPCNT 0x9C42; the sky and the hills above the road are drawn by a
+		 * mode change part way down: BG1 there), BG2 the roadside, BG3 the road (BG2CNT 0x5089, BG3CNT 0xFC82). The
+		 * HUD is priority-0 sprites in palette 15: pos and your place at the top left, the clock at the top middle
+		 * (x 91-150, rows 5-20), the map dial (32x32, tile 544, at 8,121) at the bottom left, the rev dial with the
+		 * gear and the speed (x 181-239, from row 93) at the bottom right; the turn signs (32x32, from row 29) under
+		 * the clock stay. The rain's drops are priority-0 palette-15
+		 * sprites too (tiles 586-592, everywhere), and so are the start lights (row 40, in the middle); the cars and
+		 * the roadside things are priority 1-2. The attract mode's DEMO race has no HUD (its own words in palette 14). */
+		.codes = { "BTGE" },
+		.title = "Top Gear Rally",
+		.logoOnly = true,
+		/* the title's TOP GEAR rally lettering, its palette-13 sprites alone (the red glow behind it, the car's
+		 * picture, press START and the copyright are other palettes) (TGR-1) */
+		/* its clear pixels stored black, not the sprites' magenta backdrop, which showed round the lettering wherever
+		 * the logo is drawn smoothly scaled (rev 1: the owner's report from the device, Dec 16, 2026) */
+		.logo = { .steps = { { 0, 700 } }, .layers = 0x10, .clearBlack = true, .rev = 1,
+		          .hide = { { -64, -64, 300, 220, 0, 1023, -1, 0xFFFF & ~(1u << 13) } } },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a race: mode 2 with the race's road layers (TGR-2, TGR-7) ... */
+			.on = { { 0x04000000, 0x0F07, 0x0C02, 2 }, { 0x0400000C, 0xFFFF, 0x5089, 2 },
+			        { 0x0400000E, 0xFFFF, 0xFC82, 2 } },
+			/* ... with the HUD's "pos" up (32x16 at 5,6): not the DEMO race (TGR-7) */
+			.onWith = { 0, 0, 12, 12, 0, 1023, 0, 0, 0, 1u << 5 },
+			.onLost = 8,
+			/* START's pause (the HUD's sprites gone, the screen darkened: BLDY 8): the HUD's last picture kept (TGR-5) */
+			.keep = { { 0x04000000, 0x0F07, 0x0C02, 2 }, { 0x04000054, 0x001F, 0x0008, 2 } },
+			.drawWith = { 0, 0, 12, 12, 0, 1023, 0, 0, 0, 1u << 5 },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			/* the HUD's sprites by their places and shapes, not their tiles or palettes (after a pause the game loads
+			 * them again elsewhere, in palette 13): the rain's drops are 8x8 (the clock's two 8x8 marks are taken by
+			 * their exact places), the start lights are in row 40 */
+			.objs = { { -16, -16, 40, 30, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 5) | (1u << 8) },
+			          /* (the clock's 16x16 and 8x16 figures, Arcade's "timer" label, 32x16; the turn signs, 32x32 from
+			           * row 29 under it, stay) */
+			          { 80, -16, 165, 20, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 6) | (1u << 8) },
+			          /* Arcade's checkpoint flag (32x32 from 212,-6) and its count (0/8) at the top right */
+			          { 196, -16, 247, 30, 0, 1023, 0, 0, 0, ~1u & 0xFFFF },
+			          { 101, 8, 101, 8, 0, 1023, 0, 0, 0, 1u }, { 126, 12, 126, 12, 0, 1023, 0, 0, 0, 1u },
+			          { -16, 110, 48, 167, 0, 1023, 0, 0, 0, ~1u & 0xFFFF },
+			          { 170, 85, 247, 167, 0, 1023, 0, 0, 0, ~1u & 0xFFFF } },
+			/* the whole picture's layers (the sky, the hills, the roadside and the road; the cars and the HUD are
+			 * sprites), once the race has faded in (BLDY 0: Arcade's start fades in from
+			 * its black "race to each checkpoint" screen with the HUD already up, and the scenery was taken black:
+			 * the owner's report from the device, Dec 16, 2026) (TGR-4) */
+			.backdrop = 0xE,
+			.backdropRows = 160,
+			.backdropWhen = { { 0x04000054, 0x001F, 0, 2 } },
+			/* the clock to the top-right corner; the map dial twice as big in the bottom-left corner; pos and the rev
+			 * dial where they are (TGR-4: the owner's layout, Dec 16, 2026) */
+			.moves = { { 80, 0, 165, 30, 'R', 237, 'T', 4 },
+			           /* Arcade's checkpoint flag and count under the clock, against the right edge */
+			           { 196, -8, 239, 33, 'R', 239, 'T', 34 },
+			           { 0, 110, 60, 159, 'L', 4, 'B', 157, .scale = 2 } },
+		},
+	},
+	{
 		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
 		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
 		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
@@ -21116,6 +21176,18 @@ static void rga_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Top Gear Rally's other releases: the same races, registers and HUD; their titles come at other times (TGR-1) */
+static void tgr_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 700 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* Europe's Top Gear Rally (BTGX): its language list first (A: English), then the title */
+static void tgr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 700 }, { K_A, 20 }, { 0, 300 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
  * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
  * than the USA's (MRA-1, MRA-2, MRA-4) */
@@ -21165,6 +21237,9 @@ static const Variant variants[] = {
 	{ "AKWJ", "AKWE", 0, kkr_jpn },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "AYEJ", "BTGE", 0, tgr_jpn },
+	{ "BTGP", "BTGE", 0, NULL },
+	{ "BTGX", "BTGE", 0, tgr_eur },
 	{ "A9MP", "A9ME", 0, mr_eur },
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },
