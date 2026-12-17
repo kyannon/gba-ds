@@ -29,14 +29,14 @@ Spyro walks the Dragon Realms from above. The HUD is three pieces along the top:
 
 **S2-3. In the world: the pause screen, still.** In the world, playing or paused, the second screen shows the game's pause screen as it is once open and settled: the lava backdrop, the gems, lives and fireflies along the top, the breath's snowflake (or flame) at the left and Sparx's health at the bottom, without the choices (Continue, Atlas, Save Game, Options, Exit Level, Quit Game) and without Sparx beside them, wherever he flies. It's taken on the hidden copy every second (the map refresh), so a count shows its new value within a second; the backdrop is a still of its own moment.
 
-**S2-4. The game screen.** In play, the three HUD pieces never show on the game screen: not as a place loads, not as the pause closes, not when a gem, a life or a firefly is picked up. The pause screen is as the game draws it.
+**S2-4. The game screen.** In play, the three HUD pieces never show on the game screen: not as a place loads, not as the pause closes, not when a gem, a life or a firefly is picked up, at any point as its piece comes in, bounces and goes back. The pause screen is as the game draws it.
 
 **S2-5. Conversations and fades.** While the hidden copy can't open the pause (a conversation, a fade), the last picture stays; at the very start, before any, the logo.
 
 ## Addresses
 
 - `0x03001156` (Europe `0x03001166`): 0 in the world (conversations too), 2 paused, 3 the title, its menus and the story.
-- The HUD's pieces are sprites at fixed places once down (they slide in from above, bounce, and slide back out up): the gem 32x32 at x 2, row 5, its count's 16x16 digits from x 33, row 12; Spyro's head 32x32 at x 96, row 0, the lives from x 128; the firefly 32x32 at x 192, row 2, with a one-digit count (further left with more: the count ends at the right edge). Known by place and shape (their tiles change).
+- The HUD's pieces are sprites at fixed places once down (they slide in from above, bounce, and slide back out up; the gem comes in from the top left corner, x -14 to 2): the gem 32x32 at x 2, row 5, its count's 16x16 digits from x 33, row 12; Spyro's head 32x32 at x 96, row 0, the lives from x 128; the firefly 32x32 at x 192, row 2, with a one-digit count (further left with more: the count ends at the right edge). Known by place and shape (their tiles change).
 - The pause screen: the choices BG0, the lava BG1-BG3; Sparx beside the choices is its first sprites (tiles 0-14, palette 4, pieces of several shapes); it opens through black (DISPCNT 0) and fades in with BLDY, the counts bouncing into place over about 40 frames.
 - From the cheat file (USA): gems `0x03001C58`, lives `0x03001C5E`, health `0x030043C4`, each place's gems from `0x03001650`. Not read by the profile.
 

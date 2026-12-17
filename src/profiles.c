@@ -11530,7 +11530,8 @@ static const LogoFor pkLogos[] = {
  *   S2_SCENE  USA; Europe 0x03001166: 0 in the world (conversations
  *             too), 2 paused, 3 the title, its menus and the story
  * The HUD's pieces are sprites at fixed places once down (they slide in
- * from above, bounce, and slide back out): the gem 32x32 at x 2, row 5,
+ * from above, bounce, and slide back out; the gem from the top left corner,
+ * x -14 to 2): the gem 32x32 at x 2, row 5,
  * its count's 16x16 digits from x 33, row 12; Spyro's head 32x32 at x 96,
  * row 0, the lives from x 128; the firefly 32x32 at x 192, row 2, with a
  * one-digit count (further left with more: the count ends at the right
@@ -11540,11 +11541,11 @@ static const LogoFor pkLogos[] = {
 
 /* the HUD pieces, sliding or down (their top-left corners), by shape */
 #define S2_HUD_RULES \
-	{ 0, -48, 6, 7, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },      /* the gem */ \
+	{ -48, -48, 6, 7, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },    /* the gem (it comes in from the top left) */ \
 	{ 20, -48, 92, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 },   /* its count */ \
 	{ 92, -48, 100, 2, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },   /* Spyro's head */ \
 	{ 116, -48, 176, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }, /* the lives */ \
-	{ 150, -48, 196, 4, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },  /* the firefly */ \
+	{ 150, -48, 240, 4, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },  /* the firefly (as the gem, maybe from its corner) */ \
 	{ 180, -48, 240, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }  /* its count */
 
 /* Sparx beside the choices, which moves with the choice and now and then

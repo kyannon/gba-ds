@@ -283,6 +283,38 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "s2-us-gem-pickup",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "running right over a gem: the gem's piece never on the game screen as it comes in from the top left corner and bounces (only the gem itself flying to where the count would be)",
+   "rules": [
+    "S2-4"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ],
+   "shots": {
+    "coming": 86,
+    "down": 90,
+    "bounce": 95
+   },
+   "checks": [
+    {
+     "rule": "S2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
   }
  ]
 }
