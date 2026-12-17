@@ -14480,6 +14480,171 @@ static const HudGameBack wwiGameBack = {
 	          .pal = 0x03004054, .frames = 24, .fade = 0x6746 },
 };
 
+/* ---------------------------------------------------------------- DemiKids
+ *
+ * docs/games/demikids.md. Light and Dark Version (USA) and Shin Megami Tensei: Devil Children Hikari
+ * no Sho / Yami no Sho (Japan). Walking around: with the Vinecom, its Status screen, a page for each
+ * ally (Toggle `pages`); before it, START's menu without its Item and Save buttons. In a battle, the
+ * battle's Status, a page for each ally. A conversation's box (with its portrait) and everything off
+ * the field and battles: the logo. The screens are told apart by their BG layers' settings (the
+ * same in every release found): BG1CNT 0x1D81 the field (and the title, a picture on the field's
+ * layers); BG1CNT 0x1D09 with BG3CNT 0x1F03 START's menu, 0x1F83 the Vinecom's VINE menu, 0x1F02 a
+ * Status screen (the Vinecom's and the battle's); BG1CNT 0x1D01 the Items screen; BG0CNT 0x4C83 (masked
+ * 0xFF03) a battle. A conversation's box is BG0's map (0x0600E000) with tiles in palette 14. */
+#define DK_V_LOGO 0xF0000001u
+#define DK_BG0MAP 0x0600E000
+#define DK_LOGO_US { .steps = { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }, \
+                     .layer = 3, .maxY = 44 }
+#define DK_LOGO_JP { .steps = { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }, .layer = 3, .maxY = 64 }
+
+static bool dk_field(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D81; }
+static bool dk_battle(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x4C03; }
+static bool dk_menu(Emu* s, uint16_t bg3) { return emu_read16(s, 0x0400000A) == 0x1D09 && emu_read16(s, 0x0400000E) == bg3; }
+static bool dk_pause_up(Emu* s) { return dk_menu(s, 0x1F03); }
+static bool dk_vine_up(Emu* s) { return dk_menu(s, 0x1F83); }
+static bool dk_status_up(Emu* s) { return dk_menu(s, 0x1F02); }
+static bool dk_items_up(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D01; }
+
+/* a conversation's box on the field: BG0's map has tiles in palette 14 (DK-5) */
+static bool dk_box(Emu* s) {
+	for (uint32_t a = DK_BG0MAP; a < DK_BG0MAP + 32 * 20 * 2; a += 2)
+		if ((emu_read16(s, a) >> 12) == 14) return true;
+	return false;
+}
+
+static uint32_t dk_virt(Emu* e, uint32_t addr) {
+	if (addr != DK_V_LOGO) return 0;
+	/* in a battle, its Status stays up (DK-4); walking around, unless a conversation's box is up
+	 * (DK-5); anywhere else (a menu open in the game, the opening, scenes of their own) the logo */
+	if (dk_battle(e)) return 0;
+	if (dk_field(e)) return dk_box(e);
+	return 1;
+}
+
+/* frames until `up` has held for 12 running; false if not in limit */
+static bool dk_settle(Emu* s, bool (*up)(Emu*), int limit) {
+	int held = 0;
+	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+		if (held >= 12) return true;
+	}
+	return false;
+}
+
+/* the Status screen's cursor (its hand, tile 1020 in palette 14): the ally it's on, 0 the top
+ * one (rows 32 apart from row 8), -1 none */
+static int dk_ally(Emu* s) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200 || (a2 & 0x3FF) != 1020 || a2 >> 12 != 14) continue;
+		int y = a0 & 0xFF;
+		if (y >= 160) continue;
+		return (y - 8 + 16) / 32;
+	}
+	return -1;
+}
+
+static void dk_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* rows y0..y1, columns x0..x1 of `out` from the same frame drawn without the layers in `off` */
+static void dk_paint(Emu* s, uint32_t* out, int w, unsigned off, int x0, int y0, int x1, int y1) {
+	void* st = malloc(emu_state_size(s));
+	if (!st) return;
+	emu_state_save(s, st);
+	emu_layers(s, 0x1F & ~off);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &emu_fb(s)[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+}
+
+/* the Status screen's cursor (the hand) left out (DK-3, DK-4) */
+static const SpriteRule dkHand[] = { { -16, -16, 239, 159, 1020, 1023, -1, 1 << 14 } };
+/* START's menu's buttons and their hexagons (the right of the screen, all sprites) left out (DK-2) */
+static const SpriteRule dkPauseHide[] = { { 140, -32, 239, 159, 0, 1023, -1, 0 } };
+
+/* A Status screen, one page per ally (DK-3, DK-4): the cursor brought to the top ally with DOWN
+ * (it goes round), then each in turn, its hand left out and the Select under the picture painted
+ * over (BG0 left out there), till it's back at the top */
+static const char* dk_status_pages(Emu* s, uint32_t* const* out, int* nOut, int max, int w) {
+	for (int i = 0; i < 8 && dk_ally(s) != 0 && !emu_cancelled(s); ++i) {
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 12);
+	}
+	if (dk_ally(s) != 0) return "the Status's cursor didn't reach the top ally";
+	emu_hide_sprites(s, dkHand, COUNT(dkHand));
+	while (*nOut < max && !emu_cancelled(s)) {
+		if (!dk_settle(s, dk_status_up, 60)) break;
+		aw_run(s, 0, 8); /* (the ally's picture drawn in) */
+		dk_copy(s, out[*nOut], w);
+		dk_paint(s, out[*nOut], w, 0x01, 0, 144, 95, GBA_H - 1);
+		++*nOut;
+		int was = dk_ally(s);
+		aw_tap(s, K_DOWN, 1);
+		int f = 0;
+		while (f < 30 && dk_ally(s) == was && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+		if (dk_ally(s) <= 0) break;
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return *nOut ? NULL : "the Status didn't come up";
+}
+
+/* The pages (DK-2, DK-3, DK-4): walking around, START's menu on the hidden copy and A on its first
+ * button: the VINE menu (the Vinecom: A on Status, its pages), or Items (no Vinecom yet: back to
+ * START's menu, its picture without the buttons); in a battle with its commands up, the cursor to
+ * Status and A, its pages. 5 seconds each. */
+static const char* dk_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (dk_battle(s)) {
+		/* the commands' cursor to Status, the bottom right one (its green bar): right along the row,
+		 * down to the other row, as the cursor goes round */
+		for (int i = 0; i < 8 && !aw_px(s, 170, 108, 0x42FF63) && !emu_cancelled(s); ++i) {
+			aw_tap(s, i == 3 ? K_DOWN : K_RIGHT, 1);
+			aw_run(s, 0, 6);
+		}
+		if (!aw_px(s, 170, 108, 0x42FF63)) return "no battle commands up";
+		aw_tap(s, K_A, 1);
+		if (!dk_settle(s, dk_status_up, 120)) return "the battle's Status didn't come up";
+		return dk_status_pages(s, out, nOut, max, w);
+	}
+	if (!dk_field(s) || dk_box(s)) return "not walking around";
+	aw_tap(s, K_START, 1);
+	if (!dk_settle(s, dk_pause_up, 90)) return "START's menu didn't come up";
+	aw_run(s, 0, 20);
+	aw_tap(s, K_A, 1);
+	int f = 0;
+	while (f < 90 && !dk_vine_up(s) && !dk_items_up(s) && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+	if (dk_vine_up(s)) {
+		aw_run(s, 0, 30);
+		aw_tap(s, K_A, 1);
+		if (!dk_settle(s, dk_status_up, 120)) return "the Vinecom's Status didn't come up";
+		return dk_status_pages(s, out, nOut, max, w);
+	}
+	if (!dk_items_up(s) || !dk_settle(s, dk_items_up, 60)) return "neither the Vinecom nor Items";
+	aw_run(s, 0, 20);
+	aw_tap(s, K_B, 1);
+	aw_run(s, 0, 20);
+	emu_hide_sprites(s, dkPauseHide, COUNT(dkPauseHide));
+	bool up = dk_settle(s, dk_pause_up, 90);
+	if (up) {
+		aw_run(s, 0, 20);
+		dk_copy(s, out[0], w);
+		*nOut = 1;
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return up ? NULL : "START's menu didn't come back";
+}
+
 /* ---------------------------------------------------------- Tom Clancy's Rainbow Six: Rogue Spear
  *
  * docs/games/tom-clancys-rainbow-six-rogue-spear.md. In a mission the second screen is the
@@ -19619,6 +19784,31 @@ static const MapProfile profiles[] = {
 			.logoLeft = 4,
 		},
 	},
+	/* DemiKids (Light and Dark Version; Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho
+	 * in Japan): the Vinecom's Status or START's menu walking around, the battle's Status in a battle;
+	 * see dk_pages (docs/games/demikids.md). The same screens in every release; the titles differ */
+#define DK_PROFILE(LOGO, ...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = "DemiKids", \
+		.logo = LOGO, \
+		.composePages = dk_pages, \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, \
+		.virt = dk_virt, \
+		.crop_w = GBA_W, \
+		.crop_h = GBA_H, \
+		/* a conversation's box, a menu open in the game, the opening and scenes of their own: the \
+		 * logo, the pages kept for after (DK-5, DK-6, DK-7) */ \
+		.logoIf = { { DK_V_LOGO, 0, 1, 4 } }, \
+		.logoIfLast = true, \
+		/* into or out of a battle: taken again at once (DK-4) */ \
+		.room = { { 0x04000008, 0, 0, 2 } }, \
+	},
+	/* the title's lettering, its top rows (the title is one picture on BG3, DK-1): DemiKids and 真・女神転生;
+	 * in Japan 真・女神転生 and デビルチルドレン (no "licensed by" screen: the title sooner) */
+	DK_PROFILE(DK_LOGO_US, "AL4E", "AC5E")
+	DK_PROFILE(DK_LOGO_JP, "AL4J", "AC5J")
 	{
 		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
 		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;

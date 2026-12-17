@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 512 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 516 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -511,6 +511,18 @@ game (
 	region "USA"
 	serial "BBKE"
 	rom ( name "DK - King of Swing (USA).gba" size 8388608 crc D610B239 md5 054223E916F9A4F543812AE795145CB5 sha1 8F8B10B09D5169B097840DF36CCA5C67C216BEDA serial "BBKE" )
+)
+game (
+	name "DemiKids - Dark Version (USA)"
+	region "USA"
+	serial "AC5E"
+	rom ( name "DemiKids - Dark Version (USA).gba" size 8388608 crc 1BAB58BD md5 4A28DAA8F0C619AD90CA97B3B941353D sha1 F3DBC8C6D58C33B88C28306F54FF742DA1C8D6C9 serial "AC5E" )
+)
+game (
+	name "DemiKids - Light Version (USA)"
+	region "USA"
+	serial "AL4E"
+	rom ( name "DemiKids - Light Version (USA).gba" size 8388608 crc DC4357C4 md5 F87A7DC67415D1F4C16CC430FCF98D9D sha1 8BC80EB5F08BFA83597483390B18092D9A12700D serial "AL4E" )
 )
 game (
 	name "Densetsu no Stafy (Japan)"
@@ -2579,6 +2591,18 @@ game (
 	region "Japan"
 	serial "AAUJ"
 	rom ( name "Shin Megami Tensei (Japan).gba" size 8388608 crc B857C3C5 md5 25B2D758E9ABC435441414AAB6D43431 sha1 7851F7F061693D664672F47F2D2D714829CF52AC serial "AAUJ" )
+)
+game (
+	name "Shin Megami Tensei Devil Children - Hikari no Sho (Japan)"
+	region "Japan"
+	serial "AL4J"
+	rom ( name "Shin Megami Tensei Devil Children - Hikari no Sho (Japan).gba" size 8388608 crc 5D7EE5AF md5 F69CED586DC3DFB4705B69F42ADE2B06 sha1 9B32F90AE40C33AE3405928DF9AAFC86248DC90B serial "AL4J" )
+)
+game (
+	name "Shin Megami Tensei Devil Children - Yami no Sho (Japan)"
+	region "Japan"
+	serial "AC5J"
+	rom ( name "Shin Megami Tensei Devil Children - Yami no Sho (Japan).gba" size 8388608 crc E0E153B7 md5 8A8DC5DC9BC9A49D35BA263E1BA9F4A7 sha1 236FD0E7C14F5D6DB7FA2083766324341B9E5B39 serial "AC5J" )
 )
 game (
 	name "Shin Megami Tensei II (Japan)"

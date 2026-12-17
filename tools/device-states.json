@@ -2512,6 +2512,19 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "demikids": {
+   "DemiKids - Dark Version (USA)": {
+    "1": ["us-dark-classroom.ss", "The classroom, no Vinecom yet: START's menu, Akira's panel, no Item/Save or hexagons (DK-2)."],
+    "2": ["us-dark-vinecom.ss", "Walking with the Vinecom, four allies: its Status, an ally at a time every 5 s, no hand, no Select (DK-3)."],
+    "3": ["us-dark-battle.ss", "A battle, the commands up: the battle's Status, Gale (DK-4)."],
+    "4": ["us-dark-battle-message.ss", "A battle loaded on its first message: the logo; A, the commands up: the Status (DK-4)."],
+    "5": ["us-dark-talk.ss", "Amy's line with her portrait: the logo (DK-5). Load slot 1 first, wait for START's menu, then this: the logo; A to close the box: the menu back."],
+    "6": ["us-dark-pause-open.ss", "START's menu open in the game: the logo (DK-6)."],
+    "7": ["us-dark-vinecom-open.ss", "The Vinecom's Status open in the game: the logo (DK-6)."],
+    "8": ["us-dark-battle-status-open.ss", "The battle's Status open in the game: the logo (DK-6)."],
+    "9": ["us-dark-title.ss", "The title: the logo, with the title's sky behind it (DK-7, a known issue for DK-1)."]
+   }
   }
  }
 }
