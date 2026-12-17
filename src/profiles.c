@@ -14357,6 +14357,60 @@ static void gzd_jpn(MapProfile* p) {
 	p->hud.logoTop = GZD_LOGO_TOP_J;
 }
 
+/* ---------------------------------------------------------------- Gunstar Super Heroes
+ *
+ * docs/games/gunstar-super-heroes.md. Gunstar Super Heroes (Japan, USA) and Gunstar Future Heroes
+ * (Europe). In a stage, the HUD along the top (BG0's top 15 rows, with the weapons' icons, sprites)
+ * goes to the second screen, over the pause screen's blue (its bars painted out, the lines along its
+ * bottom kept) with the logo in the blue between them (an exception: GSH-3). BG0 also draws the
+ * stage's far background below the HUD's rows: that part stays on the game screen. The game's
+ * screens are told apart by BG0's map (BG0CNT masked 0xFF03): 0x1B03 a stage, 0x1D00 the pause screen. */
+#define GSH_V_LOGO 0xF0000001u
+#define GSH_HUD_ROWS 15
+#define GSH_BLUE_TO 141 /* the pause screen's last row of plain blue before the lines along its bottom */
+/* the title's plaque once START has passed the opening's screens (GSH-1) */
+#define GSH_LOGO_US { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 } }, .layer = 2, .maxY = 96 }
+#define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 } }, .layer = 2, .maxY = 96 }
+#define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 } }, .layer = 2, .maxY = 96 }
+
+static bool gsh_stage(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x1B03; }
+static bool gsh_paused(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x1D00; }
+
+static uint32_t gsh_virt(Emu* e, uint32_t addr) { return addr == GSH_V_LOGO && !gsh_stage(e); }
+
+/* The pause screen's blue (GSH-3): START on the hidden copy, its BG0 alone (the PAUSE and menu bars,
+ * the HUD at its top; its words are sprites), the rows from under the HUD down to the lines along the
+ * bottom painted in the blue itself; the HUD goes over its top rows (hud.mapBelow), the logo in the
+ * blue (hud.logoOverMap) */
+static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!gsh_stage(s)) return "not in a stage";
+	aw_tap(s, K_START, 1);
+	int held = 0;
+	for (int f = 0; f < 90 && held < 20 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = gsh_paused(s) ? held + 1 : 0;
+	}
+	if (held < 20) return "the pause screen didn't come up";
+	void* st = malloc(emu_state_size(s));
+	if (!st) return "no memory";
+	emu_state_save(s, st);
+	emu_layers(s, 0x01);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+	/* the blue, from the screen's left edge halfway down (no bar reaches it) */
+	uint32_t blue = out[(GSH_BLUE_TO - 20) * w];
+	for (int y = GSH_HUD_ROWS; y <= GSH_BLUE_TO; ++y)
+		for (int x = 0; x < GBA_W; ++x) out[y * w + x] = blue;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -19763,6 +19817,45 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x213163, 0x394284, 0x181839, 0x081021, 0x21294A, 0x425294, 0x293973, 0x525A94 },
 		          .rev = 1 },
 	},
+	/* Gunstar Super Heroes (Japan, USA) and Gunstar Future Heroes (Europe): the HUD over the pause
+	 * screen's blue with the logo, in a stage; see gsh_compose (docs/games/gunstar-super-heroes.md). The
+	 * logo is the title's plaque (BG2, tilted back) once START has passed the opening's screens: seven
+	 * presses in the USA, five in Japan (no "licensed by" screen), eight in Europe (its language screen
+	 * first) (GSH-1) */
+#define GSH_PROFILE(LOGO, ...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = "Gunstar Super Heroes", \
+		/* the title's GUNSTAR SUPER HEROES plaque (BG2, tilted back, without Created by TREASURE under \
+		 * it or the burning stage round it), START past the opening (GSH-1) */ \
+		.logo = LOGO, \
+		.compose = gsh_compose, \
+		.virt = gsh_virt, \
+		.crop_w = GBA_W, \
+		.crop_h = GBA_H, \
+		.live = { { 0x04000008, 0xFF03, 0x1B03, 2 } }, \
+		/* off a stage (paused, the title, the stage select, the story's scenes, results): the logo, \
+		 * the HUD back as play goes on (GSH-4) */ \
+		.logoIf = { { GSH_V_LOGO, 0, 1, 4 } }, \
+		.logoIfLast = true, \
+		/* In a stage, BG0's top 15 rows (PLAYER and its health, the weapons' rings and bar, SCORE) \
+		 * with the weapons' icons (sprites from tile 600, priority 0, in the rings) leave the game screen for \
+		 * the second screen, where the game draws them, over the pause screen's blue with the logo in \
+		 * it (GSH-2, GSH-3) */ \
+		.hud = { \
+			.on = { { 0x04000008, 0xFF03, 0x1B03, 2 } }, \
+			.bgMask = 0x1, \
+			.rows = GSH_HUD_ROWS, \
+			.objs = { { 40, -4, 160, 12, 600, 1023, 0, 0 } }, \
+			.mapBelow = true, \
+			.logoOverMap = true, \
+			.logoTop = GSH_HUD_ROWS + 4, \
+			.logoAbove = GSH_BLUE_TO - 2, \
+		}, \
+	},
+	GSH_PROFILE(GSH_LOGO_US, "BHGE")
+	GSH_PROFILE(GSH_LOGO_JP, "BGXJ")
+	GSH_PROFILE(GSH_LOGO_EU, "BHGP")
 	{
 		/* Madagascar (USA; Europe's English release the same; the others variants:
 		 * docs/games/madagascar.md). Logo-only but for its levels, where the whole HUD (the coins,

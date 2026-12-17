@@ -2512,6 +2512,23 @@
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
+  },
+  "gunstar-super-heroes": {
+   "Gunstar Super Heroes (USA)": {
+    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). Expect: the top rows of the game screen without the far background (a known issue)."],
+    "2": ["us-paused.ss", "Paused in the game: the logo (GSH-4); START: the HUD back."],
+    "3": ["us-stage-select.ss", "EARTH's stage card: the logo (GSH-4)."],
+    "4": ["us-story.ss", "The story's scene before the stage: the logo (GSH-4)."],
+    "5": ["us-title.ss", "The title: the logo, the tilted plaque (GSH-1, GSH-4)."]
+   },
+   "Gunstar Super Heroes (Japan)": {
+    "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["jp-paused.ss", "Paused in the game: the logo (GSH-4)."]
+   },
+   "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["eu-paused.ss", "Paused in the game (French): the logo (GSH-4)."]
+   }
   }
  }
 }
