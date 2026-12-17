@@ -13,7 +13,7 @@ What GBA DS does with this game. Each rule is a promise the profile keeps; the r
 
 Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
-The second screen follows the other racing games' ([GT Advance 2: Rally Racing](gt-advance-2-rally-racing.md), [Racing Gears Advance](racing-gears-advance.md)): the race's HUD moves there, over the stage's own scenery, dimmed. As the owner asked (Dec 16, 2026), the whole HUD moves, and the rev dial, the gear box and the speed go from the bottom-left corner to the bottom-right, twice as big.
+The second screen follows the other racing games' ([GT Advance 2: Rally Racing](gt-advance-2-rally-racing.md), [Racing Gears Advance](racing-gears-advance.md)): the race's HUD moves there, over the stage's own scenery, dimmed. As the owner asked (Dec 16, 2026), the whole HUD moves, the rev dial to the bottom-right corner and the gear box with the speed in the bottom-left, both twice as big.
 
 ## Rules
 
@@ -23,7 +23,7 @@ The second screen follows the other racing games' ([GT Advance 2: Rally Racing](
 
 **SR-3. Racing: game screen.** The game screen keeps the turn signs and the 3, 2, 1 where the game draws them, and, on the snow stages, the falling snow (the game draws it on the HUD's layer; the flakes that fall inside the HUD's own boxes go with it).
 
-**SR-4. Racing: second screen.** On the second screen, where the game draws them: TOTAL TIME, the checkpoint countdown and POSITION along the top, LAP TIME under TOTAL TIME (in Time Attack, TOTAL TIME and RECORD). The rev dial with its needle, the gear box (AT or MT and the gear) and the speed are twice as big, in the bottom-right corner. Behind them is the stage's own sky and land, without the road, taken as the countdown starts (once the picture has faded in and the camera has swung round to behind the car), smoothed to fill the screen and dimmed. Until then the HUD is over black, and the scenery fades in under it.
+**SR-4. Racing: second screen.** On the second screen, where the game draws them: TOTAL TIME, the checkpoint countdown and POSITION along the top, LAP TIME under TOTAL TIME (in Time Attack, TOTAL TIME and RECORD). The rev dial with its needle and RPM x1000 is twice as big, in the bottom-right corner; the gear box (AT or MT and the gear) and the speed are twice as big in the bottom-left corner, where the game has them (the owner's layout after the first device test, Dec 16, 2026: at first all three went to the bottom right). Behind them is the stage's own sky and land, without the road, taken as the countdown starts (once the picture has faded in and the camera has swung round to behind the car), smoothed to fill the screen and dimmed. Until then the HUD is over black, and the scenery fades in under it.
 
 **SR-5. Pause.** The pause box (PAUSE, CONTINUE, RESTART, QUIT RACE) stays on the game screen; the second screen keeps the HUD and the scenery as they were before the game cleared them, all through the pause.
 
@@ -53,17 +53,17 @@ Addresses (for the backdrop and the tests):
 
 ## Exceptions
 
-- SR-4's rev dial, gear box and speed drawn twice as big (as the racing games' course maps are, and as Max Payne's HUD is): a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution (the owner's choice, Dec 16, 2026).
+- SR-4's rev dial, gear box and speed drawn twice as big, the dial moved to the bottom-right corner (as the racing games' course maps are, and as Max Payne's HUD is): a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution (the owner's choice, Dec 16, 2026).
 - The stage's own sky and land behind the HUD, smoothed and dimmed (as the other racing games'): the game's own pixels, only ever behind the HUD.
 
 ## For the merge
 
-Changelog (New games): SEGA Rally Championship (USA, Japan, Europe): in a race, the whole HUD moves to the second screen over the stage's own scenery, dimmed, with the rev dial, gear and speed twice as big in the bottom-right corner; the turn signs, the countdown and the pause menu stay on the game screen.
+Changelog (New games): SEGA Rally Championship (USA, Japan, Europe): in a race, the whole HUD moves to the second screen over the stage's own scenery, dimmed, with the rev dial twice as big in the bottom-right corner and the gear and speed twice as big in the bottom-left; the turn signs, the countdown and the pause menu stay on the game screen.
 
 Wiki (`wiki/Supported-games.md`):
 
 ### SEGA Rally Championship
 
-- **In a race** (Championship and Time Attack): the whole HUD is on the second screen: the times, the checkpoint countdown and your position along the top, and the rev dial, gear and speed twice as big in the bottom-right corner, over the stage's own sky and land, dimmed. The turn signs, the 3-2-1, the snow and the pause menu stay on the game screen.
+- **In a race** (Championship and Time Attack): the whole HUD is on the second screen: the times, the checkpoint countdown and your position along the top, and the rev dial (bottom right) and the gear and speed (bottom left) twice as big, over the stage's own sky and land, dimmed. The turn signs, the 3-2-1, the snow and the pause menu stay on the game screen.
 - **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
 - **Not tried:** link play.
