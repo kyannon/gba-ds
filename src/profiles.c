@@ -17404,6 +17404,47 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x04000000, 0xFFFF, 0x3740, 2 }, { 0x0400000C, 0xFFFF, 0x1F0A, 2 } },
 	},
 	{
+		/* Smuggler's Run (docs/games/smugglers-run.md; USA, Europe: the same screens, one entry). A mission is display mode 0 with every layer on
+		 * (DISPCNT 0x1F40): BG3 the HUD's frames at priority 0 (BG3CNT 0x1688: its map in screen block 22,
+		 * 0x0600B000), BG1 the sky and the hills, BG0 and BG2 the ground; the HUD's figures, the arrow, the rev
+		 * needle and the damage bar are priority-0 sprites in palettes 13 and 15 along the top (rows 0-20) and the
+		 * bottom (from row 100); the vehicles and the scenery are priority 1-2 sprites. The messages over the
+		 * ground (READY!, CONTRABAND RECEIVED...) are priority-0 sprites in the middle rows. START's pause and the
+		 * briefings are the pager, BG3 a full-screen picture with other registers. */
+		.codes = { "ASGE", "ASGP" },
+		.title = "Smuggler's Run",
+		.logoOnly = true,
+		/* the title's SMUGGLER'S RUN lettering (rows 64-87 of the title picture, BG1), its black ground clear;
+		 * without the eye, PRESS START or the buggy (SMR-1) */
+		.logo = { .steps = { { 0, 700 } }, .layer = 1, .minY = 62, .maxY = 88, .blackIsClear = true },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
+			/* a mission: mode 0 with every layer, BG3 the HUD's (screen block 22, character block 2, priority 0),
+			 * and the time's frame in BG3's first cell (tile 0x164, palette 0) (SMR-2, SMR-6) */
+			.on = { { 0x04000000, 0x1F07, 0x1F00, 2 }, { 0x0400000E, 0x1F0F, 0x1608, 2 },
+			        { 0x0600B000, 0xF3FF, 0x0164, 2 } },
+			/* START's pause, the pager over the whole screen (BG0 alone with the sprites, BG0CNT 0x5F83), and the
+			 * blank screen after it (every layer off, ~18 frames), BG1-BG3 still the mission's: the HUD's last
+			 * picture kept (SMR-5) */
+			.keep = { { 0x04000000, 0x0E07, 0x0000, 2 }, { 0x0400000A, 0xFFFF, 0x548B, 2 },
+			          { 0x0400000C, 0xFFFF, 0x1382, 2 }, { 0x0400000E, 0x1F0F, 0x1608, 2 } },
+			/* drawn again only while the rev needle shows (tile 126, palette 15, 8x32): the game hides the HUD's
+			 * sprites a frame before the pager comes up, and the picture of that frame isn't kept (SMR-5) */
+			.drawWith = { -16, 90, 40, 140, 126, 126, 0, 1u << 15 },
+			.black = true,
+			.bgMask = 0x8,
+			/* the HUD's sprites, along the top and the bottom: the time, the arrow and the money, the rev needle, the
+			 * speed, the gear and the damage bar (the messages in the middle rows stay: SMR-3) */
+			.objs = { { -16, -16, 255, 22, 0, 1023, 0, (1u << 13) | (1u << 15) },
+			          { -16, 100, 255, 175, 0, 1023, 0, (1u << 13) | (1u << 15) } },
+			/* behind it the whole picture's layers (the sky, the hills and the ground; no sprites), as the mission's
+			 * HUD comes up, and kept through the pauses (SMR-4) */
+			.backdrop = 0x7,
+			.backdropRows = 160,
+			.backdropKeep = true,
+		},
+	},
+	{
 		/* Spider-Man: Mysterio's Menace (USA and Europe; Japan: the ASEJ
 		 * variant). In a level the display is mode 0 with sprites (DISPCNT
 		 * 0x1F40, every layer, the title's too; the Nightclub's 0x1340);

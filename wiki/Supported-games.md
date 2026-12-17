@@ -104,6 +104,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
+| Smuggler's Run | `ASGE` `ASGP` (no Japanese release) | in a mission: the HUD, at its own size and in its place | |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 2 | `A2NE` `A2NP` `A2NJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
@@ -1164,6 +1165,15 @@ The Japanese release and the English translation (a port of the Super Famicom ga
 ## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
 
 The Japanese release and its English fan translation (the pause menu's pages keep their Japanese graphics, as in the game). Once Rocket has the pause menu, walking about the second screen shows two of its pages, five seconds each: the centre page (the area, the gold, the slimes rescued and in town, the hearts) and the map of the room and floor, with Rocket's marker. The button hints along the bottom and the map's hand pointing at Rocket are left out. The map is taken again about once a second, so Rocket's marker on it trails him a little. Paused, as in the Metroid games, the second screen shows the page the game isn't showing: the map beside the centre page, the centre page beside the map, both in turn beside the letters. With the contextual toggle on, the page you choose stays as you walk from room to room, the last room's map showing until the new room's is taken. Talks, scenes and doors keep the last pages; before Rocket has the pause menu, and on the title and file screens, the logo. Known issues: boss fights, the minigames, game over and the credits haven't been tried yet.
+
+## Smuggler's Run
+
+The USA and European releases (the European one in English, French, German, Spanish and Italian).
+
+- **In a mission**: the HUD is on the second screen at its own size and in its place (the time, the arrow, the money, the rev dial and speed, the contraband and the damage), over the mission's own scenery, dimmed. READY!, CONTRABAND RECEIVED and the game's other messages, and the pause pager, stay on the game screen.
+- **Everywhere else** (the title, the menus, the briefings, GAME OVER): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## Sonic Advance
 

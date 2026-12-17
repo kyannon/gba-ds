@@ -133,6 +133,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [TOCA World Touring Cars](toca-world-touring-cars.md) | TOCA | `ATQP` |
 | [SEGA Rally Championship](sega-rally-championship.md) | SR | `AYLE` + 2 |
 | [Moto Racer Advance](moto-racer-advance.md) | MRA | `A9ME` + 1 |
+| [Smuggler's Run](smugglers-run.md) | SMR | `ASGE` + 1 |
 
 ## General rules
 
