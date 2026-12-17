@@ -116,6 +116,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
+| TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
@@ -1274,6 +1275,15 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - **In Organize**, the details of the unit under your cursor, their three pages in turn.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
+
+## TOCA World Touring Cars
+
+The European release (the game came out in Europe only).
+
+- **In a race**: the HUD is on the second screen: lap, position and time along the top, the rev dial with its needle, the gear and speed in the bottom-left corner, and the course map twice as big in the bottom-right, over the track's own sky and scenery, dimmed. The start lights, the course's floodlights and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the menus, the results): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## Tom Clancy's Rainbow Six: Rogue Spear
 
