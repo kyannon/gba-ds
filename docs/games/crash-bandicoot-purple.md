@@ -1,0 +1,67 @@
+# Crash Bandicoot Purple: Ripto's Rampage
+
+| | |
+|---|---|
+| Releases | `BD4E` USA · `BD4P` Europe, as Crash Bandicoot Fusion (English, French, German, Spanish, Italian; a language list at power-on) · `BKDJ` Japan, as Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen!. Not covered: BD4E Rev 1 (not in the fixtures) and the Crash & Spyro Superpack with Spyro Orange (USA, a two-in-one cart with no code of its own) |
+| Dumps | `BD4E` cartridge `fc284e05` (tested), Rev 1 `3ddf07a1` · `BD4P` cartridge `f24c8e77` (tested) · `BKDJ` cartridge `0e6a4fee` (tested) |
+| Mods | `BD4P` Polish translation `7bb8f83e` (tested), Brazilian Portuguese translation 1.0 by Tradu-Gamex `15f796ab` (tested) |
+| Profile | `src/profiles.c`: the `BD4E` entry (`cbp_compose`); `BD4P` and `BKDJ` are variants of it (`cbp_region`: their own code's addresses) |
+| Tests | `tests/regress/crash-bandicoot-purple.json` (`tools/regress.py crash-bandicoot-purple`) |
+| Toggle | `none`: one picture (GEN-14) |
+| Status | new, on its branch (`game/crash-bandicoot-purple`) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list crash-bandicoot-purple`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules).
+
+## Why these screens
+
+Crash runs and jumps across the space station's areas and the worlds beyond. The HUD is a row along the top: the wumpa fruit and their count, the purple crystals and the gems (found of the total). The game shows it whole only while SELECT is held up; otherwise each piece comes down on its own for a moment when its thing is picked up.
+
+- **The HUD, whole and always up, on its own screen (Philosophy 1 and 2).** The owner asked for the HUD SELECT shows along the top of the second screen, kept up to date as things are picked up, and never coming down over the game screen (Dec 16, 2026).
+- **The logo below it (Philosophy 4).** The owner asked for the logo under the HUD (Dec 16, 2026): the game's own title lettering, as on any second screen with nothing else to show.
+- **The title, menus, shops, minigames and the story: the logo alone.**
+
+## Rules
+
+**CBP-1. Logo.** The logo is the title's lettering (sprites), without PRESS START or the fire behind it. USA: taken at frame 600. Europe: A at frame 600 picks English on the language list, taken 400 frames later. Japan: taken at frame 900, once its lettering has slid in.
+
+**CBP-2. Out of play: the logo.** On the title, the file and main menus, the story's pictures, a shop (the Spinning Wheel Shop) and the minigames, the second screen shows the logo, idle. Back from a shop or a minigame, the HUD's last picture comes back until the next is taken.
+
+**CBP-3. In play: the HUD over the logo.** In play (the station's areas and the levels, paused too), the second screen shows the HUD as SELECT opens it, whole, along its top (the wumpa fruit, the purple crystals, the gems, as the game draws them), with the logo below it. The picture is a little taller than the GBA's screen, so the logo has room under the HUD. It's taken on the hidden copy every second (the map refresh) and at once when the wumpa count changes, so a count shows its new value within a second.
+
+**CBP-4. The game screen.** In play, the HUD never shows on the game screen: not as a piece comes down when something is picked up, not with SELECT. The pause screen is as the game draws it.
+
+**CBP-5. Fades and the moment a place opens.** While the hidden copy can't open the HUD (a fade, a door, a death), the last picture stays; at the very start, before any, the logo.
+
+**CBP-6. Europe's fan translations.** The Polish and Brazilian Portuguese translations (mods of Crash Bandicoot Fusion) play as Europe: CBP-1 to CBP-5 hold as written, with their own title lettering's logo (the same lettering).
+
+## Addresses
+
+USA (Europe, Japan where they differ):
+
+- `0x030016E4`: the game's state, a code pointer: `0x08205870` in play, paused too (`0x0821E548`, `0x082079BC`); the title `0x082052AC` and the file menu `0x08205224` (`0x0822024C`, `0x082096C0`, both); the main menu, the story, a shop (0) and the rest others.
+- `0x03000F6F` (`0x03000F1F`): 1 while the pause (RESUME / OPTIONS / QUIT) is up; it opens on RESUME.
+- `0x02006E4C` (`0x02006F2C`, `0x02006F6C`): the wumpa fruit's count.
+- The HUD: sprites in the first tiles (0-115, palettes 11-15), sliding down from above the screen to rows 1-9; two sets of the icons, one shown a frame. Its pixels reach row 40 (the purple crystal's icon at the right edge).
+- The title's lettering: sprites in palette 14; PRESS START in palette 15, tiles 0-47, at row 140.
+
+## Not covered yet
+
+- **The levels beyond the station's first area, the bosses, the minigames' own HUDs, the credits**: not reached (the USA states are from a finished save's first area; Europe's and Japan's from a new game's first).
+- **The Rev 1 cart and the Superpack**: not in the fixtures.
+- **Europe's other languages**: only English tried.
+
+## For the merge
+
+**Changelog line** (New games):
+
+- Crash Bandicoot Purple: Ripto's Rampage (USA), Crash Bandicoot Fusion (Europe, and its Polish and Brazilian Portuguese translations) and Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! (Japan): your wumpa fruit, crystals and gems always up along the top of the second screen, over the logo, and never coming down over the game screen; the logo on the title and menus.
+
+**Wiki** (`wiki/Supported-games.md`, table and section):
+
+### Crash Bandicoot Purple: Ripto's Rampage
+
+In play, the top of the second screen shows the whole HUD that SELECT brings up (your wumpa fruit, purple crystals and gems), kept up to date, with the game's logo below it. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
+
+Known limitations: the later levels, the bosses and the minigames haven't been tested yet.

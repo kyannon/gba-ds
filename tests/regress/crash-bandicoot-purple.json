@@ -1,0 +1,535 @@
+{
+ "game": "Crash Bandicoot Purple: Ripto's Rampage",
+ "rules": "docs/games/crash-bandicoot-purple.md",
+ "cases": [
+  {
+   "id": "cbp-logo-bd4e",
+   "kind": "logo",
+   "rom": "BD4E",
+   "desc": "BD4E logo extraction (the title's lettering, sprites)",
+   "rules": [
+    "GEN-1",
+    "CBP-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cbp-logo-bd4p",
+   "kind": "logo",
+   "rom": "BD4P",
+   "desc": "BD4P logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "CBP-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cbp-logo-bkdj",
+   "kind": "logo",
+   "rom": "BKDJ",
+   "desc": "BKDJ logo extraction (at frame 900)",
+   "rules": [
+    "GEN-1",
+    "CBP-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cbp-logo-bd4p-pl",
+   "kind": "logo",
+   "rom": "BD4P+pl",
+   "desc": "BD4P+pl logo extraction (the Polish translation)",
+   "rules": [
+    "GEN-1",
+    "CBP-1",
+    "CBP-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cbp-logo-bd4p-ptbr",
+   "kind": "logo",
+   "rom": "BD4P+ptbr",
+   "desc": "BD4P+ptbr logo extraction (the Brazilian Portuguese translation)",
+   "rules": [
+    "GEN-1",
+    "CBP-1",
+    "CBP-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cbp-us-title",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-title.ss",
+   "desc": "the title: the logo, idle",
+   "rules": [
+    "CBP-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-main-menu",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-main-menu.ss",
+   "desc": "the main menu (Story mode...): the logo, idle",
+   "rules": [
+    "CBP-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-play",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-play.ss",
+   "desc": "the station's first area, playing: the HUD along the top over the logo; none on the game screen",
+   "rules": [
+    "CBP-3",
+    "CBP-4"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-pickup",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-play.ss",
+   "desc": "running right over wumpa fruit: their count's piece kept off the game screen, then SELECT: the HUD kept off it too",
+   "rules": [
+    "CBP-3",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     200,
+     "SELECT"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "run": 100,
+    "stop": 140,
+    "select": 215
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-paused",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-paused.ss",
+   "desc": "a state loaded paused: the same picture (the hidden copy closes the pause first)",
+   "rules": [
+    "CBP-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-select",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-select.ss",
+   "desc": "a state loaded with the HUD down (SELECT): none of it on the game screen",
+   "rules": [
+    "CBP-3",
+    "CBP-4"
+   ],
+   "shots": {
+    "select": 30
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-shop",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-shop.ss",
+   "desc": "the Spinning Wheel Shop: the logo",
+   "rules": [
+    "CBP-2"
+   ],
+   "shots": {
+    "shop": 60
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-shop-and-back",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-play.ss",
+   "desc": "the HUD up in play, then a state in the shop: the logo; then back in play: the HUD",
+   "rules": [
+    "CBP-2",
+    "CBP-3"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:crash-bandicoot-purple/us-shop.ss"
+    ],
+    [
+     300,
+     "LOAD:crash-bandicoot-purple/us-play.ss"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "shop": 250,
+    "back": 304,
+    "later": 420
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CBP-2",
+     "what": "the HUD's picture comes back at once",
+     "type": "same",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-title",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "CBP-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-story",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-story.ss",
+   "desc": "Europe, the story's pictures before a new game: the logo",
+   "rules": [
+    "CBP-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-play",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-play.ss",
+   "desc": "Europe, a new game's first area: the HUD over the logo",
+   "rules": [
+    "CBP-3",
+    "CBP-4"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-pickup",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-play.ss",
+   "desc": "Europe, running right over wumpa fruit: the count goes up on the second screen, its piece kept off the game screen",
+   "rules": [
+    "CBP-3",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 8,
+    "run": 100,
+    "after": 250
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CBP-3",
+     "what": "the count changed",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       0,
+       992,
+       170
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-paused",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-paused.ss",
+   "desc": "Europe, paused: the same picture",
+   "rules": [
+    "CBP-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-title",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-title.ss",
+   "desc": "Japan's title: the logo",
+   "rules": [
+    "CBP-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-play",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-play.ss",
+   "desc": "Japan, a new game's first area: the HUD over the logo",
+   "rules": [
+    "CBP-3",
+    "CBP-4"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-paused",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-paused.ss",
+   "desc": "Japan, paused: the same picture",
+   "rules": [
+    "CBP-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-pl-play",
+   "rom": "BD4P+pl",
+   "state": "crash-bandicoot-purple/pl-play.ss",
+   "desc": "the Polish translation, a new game's first area: the HUD over the logo",
+   "rules": [
+    "CBP-6",
+    "CBP-3"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cbp-ptbr-play",
+   "rom": "BD4P+ptbr",
+   "state": "crash-bandicoot-purple/ptbr-play.ss",
+   "desc": "the Brazilian Portuguese translation, a new game's first area: the HUD over the logo",
+   "rules": [
+    "CBP-6",
+    "CBP-3"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}
