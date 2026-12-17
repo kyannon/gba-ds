@@ -8090,6 +8090,184 @@ static const char* sm3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return "map button did nothing";
 }
 
+/* ---------------------------------------------------------- Spyro: Season of Ice
+ *
+ * docs/games/spyro-season-of-ice.md. In the world (a Fairy Home, a level),
+ * the three HUD pieces the game shows at the top of the screen as a level
+ * loads, as the pause closes and on the pause screen (the gems, Spyro's
+ * head and lives, a fairy and their count) are on the second screen, one
+ * under another, on the Atlas's open book (SELECT) turned left to right
+ * (SOI-3, SOI-4: the owner's choice, an exception); in play they're left
+ * off the game screen (SOI-5); the title and menus, the logo (SOI-2).
+ *   SOI_SCENE  0 in the world (paused, the Atlas and its conversations
+ *              too), 2 the title and its menus, 3 the flight between a
+ *              portal and the next place (the same in the three releases)
+ *   SOI_MODE   USA; Europe 0x030014E4, Japan 0x03001508: 4 playing, 12
+ *              pausing, 8 paused, 20 the Atlas opening, 22 the Atlas, 0 in
+ *              a conversation
+ * The book's page is BG1 alone (its words BG0); the HUD pieces are sprites,
+ * at fixed places once they're down (they slide in from above and back out
+ * up): the gem 32x32 at x 5, its count's 16x16 digits from x 28 or 30;
+ * Spyro's head 32x32 at x 93, the lives' digits from x 127 or 129; the
+ * fairy 16x32 at x 181 (213 with one digit: the count ends at the right
+ * edge), its digits after it to x 226 (rows: the gem 13, head -1, fairy
+ * 7, digits 12). Their tiles and palettes change from screen to screen. */
+#define SOI_SCENE 0x0200000A
+#define SOI_MODE 0x030014D4
+#define SOI_MODE_EUR 0x030014E4
+#define SOI_MODE_JPN 0x03001508
+
+/* the HUD pieces, sliding or down (their top-left corners), by shape */
+#define SOI_HUD_RULES \
+	{ 0, -48, 8, 15, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },     /* the gem */ \
+	{ 24, -48, 94, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 },   /* its count */ \
+	{ 88, -48, 98, 1, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },    /* Spyro's head */ \
+	{ 120, -48, 178, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }, /* the lives */ \
+	{ 160, -48, 220, 9, 0, 1023, -1, 0, 0, 1 << 10, 0, 0 }, /* the fairy */ \
+	{ 180, -48, 240, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }  /* its count */
+static const SpriteRule soiHud[] = { SOI_HUD_RULES };
+
+static uint32_t soi_mode_at(const Emu* s) {
+	return s->gameCode[3] == 'P' ? SOI_MODE_EUR : s->gameCode[3] == 'J' ? SOI_MODE_JPN : SOI_MODE;
+}
+
+/* runs frames until the mode is `want` and the screen is faded in (DISPCNT
+ * shows something, BLDCNT's fade off or BLDY at 0); false if not within max */
+static bool soi_wait(Emu* s, int want, int max) {
+	for (int f = 0; f < max; ++f) {
+		if (emu_read8(s, soi_mode_at(s)) == want && emu_io16(s, 0) != 0 &&
+		    ((emu_io16(s, 0x50) & 0xC0) < 0x80 || !(emu_io16(s, 0x54) & 0x1F)))
+			return true;
+		emu_frame_blind(s, 0);
+	}
+	return false;
+}
+
+/* The Atlas's page (BG1 alone), turned left to right, kept for the game
+ * it was taken in */
+static uint32_t soiBook[GBA_W * GBA_H];
+static char soiBookFor[5];
+
+static const char* soi_book(Emu* s) {
+	if (s->gameCode[3] == 'J') {
+		/* (Japan's SELECT opens a map of the land, not a book: the pieces
+		 * on black, SOI-3) */
+		for (int i = 0; i < GBA_W * GBA_H; ++i) soiBook[i] = SCREEN_LIVE;
+		memcpy(soiBookFor, s->gameCode, 4);
+		soiBookFor[4] = 0;
+		return NULL;
+	}
+	if (emu_read8(s, soi_mode_at(s)) == 4) aw_run_blind(s, K_SELECT, 4);
+	if (!soi_wait(s, 22, 240)) return "the Atlas didn't open";
+	/* (the cover with its coin on BG1 or BG2 alone, then the page, BG1,
+	 * with its words, BG0, fading in over it: the page is up once those two
+	 * are on and BG2 and BG3 off, and still a little after) */
+	int f = 0;
+	while (f < 240 && (emu_io16(s, 0) & 0x0F00) != 0x0300) emu_frame_blind(s, 0), ++f;
+	if (f >= 240) return "the Atlas didn't settle";
+	aw_run_blind(s, 0, 40);
+	emu_layers(s, 0x02);
+	emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
+	emu_frame(s, 0);
+	const uint32_t* fb = emu_fb(s);
+	for (int y = 0; y < GBA_H; ++y)
+		for (int x = 0; x < GBA_W; ++x) soiBook[y * GBA_W + x] = fb[y * GBA_W + GBA_W - 1 - x];
+	emu_layers(s, 0x1F);
+	memcpy(soiBookFor, s->gameCode, 4);
+	soiBookFor[4] = 0;
+	return NULL;
+}
+
+/* The second screen (SOI-3): the book's turned page, and on it the pause
+ * screen's three HUD pieces, each cut to what it draws and centred on the
+ * page, the gems at the top, the lives below, the fairies at the bottom.
+ * The book is taken once (it doesn't change); the pieces every time. */
+#define SOI_PAGE_CX 115 /* the turned page's middle, between its spine's shading (x 217-239) and the cover's edge (0-7) */
+static const int soiRowY[3] = { 36, 85, 134 }; /* the pieces' middles, the page from row 11 to 159 in three */
+static const int soiGroupX[4] = { 0, 93, 178, GBA_W }; /* the pieces' columns on the pause screen */
+static const char* soi_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "unexpected size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_layers(s, 0x1F);
+	emu_frame_blind(s, 0);
+	if (emu_read8(s, SOI_SCENE) != 0) return "not in play";
+	int mode = emu_read8(s, soi_mode_at(s));
+	if (mode != 4 && mode != 8 && mode != 22) return "map button did nothing"; /* (a conversation, a fade: SOI-6) */
+	if (strncmp(soiBookFor, s->gameCode, 4)) {
+		if (mode == 8 && s->gameCode[3] != 'J') {
+			/* (paused: closed first, the Atlas opened from play) */
+			aw_run_blind(s, K_START, 4);
+			if (!soi_wait(s, 4, 180)) return "the pause didn't close";
+		}
+		const char* err = soi_book(s);
+		if (err) return err;
+		if (emu_cancelled(s)) return "called off";
+		if (s->gameCode[3] != 'J') {
+			if (!emu_state_load(s, state)) return "state load failed";
+			emu_frame_blind(s, 0);
+			mode = emu_read8(s, soi_mode_at(s));
+		}
+	}
+	if (mode == 22) {
+		/* (the Atlas open: B closes it, then the pause) */
+		aw_run_blind(s, K_B, 4);
+		if (!soi_wait(s, 4, 120)) return "the Atlas didn't close";
+	}
+	if (emu_read8(s, soi_mode_at(s)) == 4) aw_run_blind(s, K_START, 4);
+	if (!soi_wait(s, 8, 120)) return "the pause didn't open";
+	aw_run_blind(s, 0, 40); /* (the counts bounce into place as it opens) */
+	if (emu_cancelled(s)) return "called off";
+	/* the HUD's sprites alone (not the pause's sparkles), on a backdrop
+	 * that marks where they aren't */
+	emu_write16(s, 0x05000000, 0x7C1F);
+	emu_keep_sprites(s, soiHud, (int) COUNT(soiHud));
+	emu_layers(s, 0x10);
+	emu_write16(s, 0x04000000, emu_io16(s, 0));
+	emu_frame(s, 0);
+	const uint32_t* fb = emu_fb(s);
+	const uint32_t key = fb[(GBA_H - 1) * GBA_W]; /* (the bottom left corner: nothing there) */
+	memcpy(out, soiBook, sizeof(soiBook));
+	int found = 0;
+	for (int k = 0; k < 3; ++k) {
+		int x0 = GBA_W, y0 = 48, x1 = -1, y1 = -1;
+		for (int y = 0; y < 48; ++y)
+			for (int x = soiGroupX[k]; x < soiGroupX[k + 1]; ++x)
+				if (fb[y * GBA_W + x] != key) {
+					if (x < x0) x0 = x;
+					if (x > x1) x1 = x;
+					if (y < y0) y0 = y;
+					if (y > y1) y1 = y;
+				}
+		if (x1 < 0) continue;
+		++found;
+		int dx = SOI_PAGE_CX - (x0 + x1 + 1) / 2, dy = soiRowY[k] - (y0 + y1 + 1) / 2;
+		for (int y = y0; y <= y1; ++y)
+			for (int x = x0; x <= x1; ++x)
+				if (fb[y * GBA_W + x] != key) out[(y + dy) * GBA_W + x + dx] = fb[y * GBA_W + x];
+	}
+	emu_layers(s, 0x1F);
+	emu_keep_sprites(s, NULL, 0);
+	if (found < 3) return "the HUD pieces weren't all there";
+	return NULL;
+}
+
+/* Europe: the language list (A: English) after Digital Eclipse's logo
+ * (SOI-1); the mode a little further on in IWRAM */
+static void soi_mode_set(MapProfile* p, uint32_t at) {
+	p->hideWhen[0].addr = at;
+}
+static void soi_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+	soi_mode_set(p, SOI_MODE_EUR);
+}
+/* Japan: Konami's logo first (SOI-1) */
+static void soi_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	soi_mode_set(p, SOI_MODE_JPN);
+}
+
 /* ---------------------------------------------------------------- Eragon
  *
  * docs/games/eragon.md. Where L opens the map (the overworld), the map;
@@ -18962,6 +19140,26 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 1000, .mask = &logoMaskER, .rev = 1 },
 	},
 	{
+		/* the HUD pieces on the Atlas's page, turned: see soi_compose
+		 * (docs/games/spyro-season-of-ice.md) */
+		.codes = { "ASYE" },
+		.title = "Spyro: Season of Ice",
+		.compose = soi_compose,
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* in the world; the title and its menus: the logo (SOI-2) */
+		.live = { { SOI_SCENE, 0xFF, 0, 1 } },
+		.menu = { { SOI_SCENE, 0xFF, 2, 1 } },
+		/* in play, the HUD pieces off the game screen (SOI-5); paused,
+		 * the game's own pause screen keeps them */
+		.hideSprites = { SOI_HUD_RULES },
+		.hideWhen = { { SOI_MODE, 0xFF, 4, 1 } },
+		/* the title's lettering (BG0), without the snow behind it or PRESS
+		 * START (SOI-1) */
+		.logo = { .steps = { { 0, 1150 } }, .layer = 0 },
+	},
+	{
 		/* The Nightmare Before Christmas: The Pumpkin King (USA and Europe
 		 * in one ROM; Japan: the BNCJ variant). The area map in play, else
 		 * START's screen: see nbc_compose
@@ -21290,6 +21488,8 @@ static const Variant variants[] = {
 	{ "ACQP", "ACQE", 0, cha_eur },
 	{ "ACUJ", "ACQE", 0, cha_jpn },
 	{ "BNCJ", "BNCE", 0, nbc_jpn },
+	{ "ASYP", "ASYE", 0, soi_eur },
+	{ "A4SJ", "ASYE", 0, soi_jpn },
 	/* Banjo-Kazooie: Grunty's Revenge: the same RAM but the pause byte
 	 * (bk_eu); Europe's English, French and German release asks for a
 	 * language first (BK-1) */

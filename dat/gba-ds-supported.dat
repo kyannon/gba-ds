@@ -2735,6 +2735,25 @@ game (
 	rom ( name "Spider-Man - Mysterio's Menace (USA, Europe).gba" size 8388608 crc 6E135B4D md5 FBDA16CBC7E3F81AA5B90DA955D3E114 sha1 EF80933054D6BE9532D5D35BEE6F715438301755 serial "ASEE" )
 )
 game (
+	name "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ASYP"
+	rom ( name "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc AFD25827 md5 02CA69D4CA90BC8DA7CA48D59BB0035D sha1 854E788E5E1316B7D5CDF6B961D0969E5CD62119 serial "ASYP" )
+)
+game (
+	name "Spyro - Season of Ice (USA)"
+	region "USA"
+	serial "ASYE"
+	rom ( name "Spyro - Season of Ice (USA).gba" size 8388608 crc 2F2389D2 md5 76AAD0726BE3AC24F3C5A7A8E64379D3 sha1 A9768FA99AE74034AB19A45B30004306F1DEFF89 serial "ASYE" )
+)
+game (
+	name "Spyro Advance (Japan)"
+	region "Japan"
+	serial "A4SJ"
+	rom ( name "Spyro Advance (Japan).gba" size 8388608 crc 42DD5DD9 md5 976A59EB7378EB92ED184969CA428DB2 sha1 B6C54447B0256A6E0CA0B6D3DC6FAAE1C1DF54D7 serial "A4SJ" )
+)
+game (
 	name "Street Fighter Alpha 3 (Europe)"
 	region "Europe"
 	serial "AZUP"

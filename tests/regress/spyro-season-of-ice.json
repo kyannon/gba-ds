@@ -1,0 +1,498 @@
+{
+ "game": "Spyro: Season of Ice",
+ "rules": "docs/games/spyro-season-of-ice.md",
+ "cases": [
+  {
+   "id": "soi-logo-asye",
+   "kind": "logo",
+   "rom": "ASYE",
+   "desc": "ASYE logo extraction (the title's lettering, BG0)",
+   "rules": [
+    "GEN-1",
+    "SOI-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "soi-logo-asyp",
+   "kind": "logo",
+   "rom": "ASYP",
+   "desc": "ASYP logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "SOI-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "soi-logo-a4sj",
+   "kind": "logo",
+   "rom": "A4SJ",
+   "desc": "A4SJ logo extraction (SPYRO ADVANCE, after Konami's logo)",
+   "rules": [
+    "GEN-1",
+    "SOI-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "soi-us-title",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-title.ss",
+   "desc": "the title (PRESS START): the logo, idle",
+   "rules": [
+    "SOI-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SOI-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SOI-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-home",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "Spring Fairy Home, playing (a save with 7010 gems, 67 lives, 101 fairies): the three pieces stacked on the Atlas's turned page",
+   "rules": [
+    "SOI-3",
+    "SOI-4"
+   ],
+   "shots": {
+    "home": 90
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SOI-3",
+     "what": "the turned page's cream at the middle of the left half",
+     "type": "pixels",
+     "shot": "home",
+     "screen": "second",
+     "probes": [
+      [
+       300,
+       420,
+       "FFFFDE"
+      ],
+      [
+       300,
+       600,
+       "FFFFDE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "soi-us-pause-and-back",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "START and START again in Spring Fairy Home: the pause screen with its HUD on the game screen, then play with the HUD kept off it as it closes",
+   "rules": [
+    "SOI-3",
+    "SOI-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 200,
+    "closing": 345,
+    "back": 420
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-paused",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-paused.ss",
+   "desc": "a state loaded paused: the hidden copy closes the pause for the Atlas's page, then pauses again for the pieces",
+   "rules": [
+    "SOI-3",
+    "SOI-4"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "SOI-4",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SOI-3",
+     "what": "the turned page's cream at the middle of the left half",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "second",
+     "probes": [
+      [
+       300,
+       420,
+       "FFFFDE"
+      ],
+      [
+       300,
+       600,
+       "FFFFDE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "soi-us-atlas",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-atlas.ss",
+   "desc": "the Atlas open (SELECT): the page taken from it, the pieces from the pause reached by closing it on the hidden copy",
+   "rules": [
+    "SOI-3",
+    "SOI-4"
+   ],
+   "shots": {
+    "atlas": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SOI-3",
+     "what": "the turned page's cream at the middle of the left half",
+     "type": "pixels",
+     "shot": "atlas",
+     "screen": "second",
+     "probes": [
+      [
+       300,
+       420,
+       "FFFFDE"
+      ],
+      [
+       300,
+       600,
+       "FFFFDE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "soi-us-arriving",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-arriving.ss",
+   "desc": "arriving through a portal, the HUD coming down: not on the game screen (the level's own 300/300 and 5/5 stay), on the second",
+   "rules": [
+    "SOI-3",
+    "SOI-5"
+   ],
+   "shots": {
+    "arriving": 5,
+    "later": 90
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-flight",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "the HUD up in Spring Fairy Home, then a state in the flight from a portal: the picture stays",
+   "rules": [
+    "SOI-6"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:spyro-season-of-ice/us-flight.ss"
+    ]
+   ],
+   "shots": {
+    "before": 190,
+    "flight": 260
+   },
+   "checks": [
+    {
+     "rule": "SOI-6",
+     "what": "the last picture stays",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "flight",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "soi-eu-title",
+   "rom": "ASYP",
+   "state": "spyro-season-of-ice/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "SOI-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SOI-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SOI-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-eu-home",
+   "rom": "ASYP",
+   "state": "spyro-season-of-ice/eu-home.ss",
+   "desc": "Europe, Spring Fairy Home, playing (its save: 7000 gems, 52 lives, 100 fairies): the pieces on the turned page",
+   "rules": [
+    "SOI-3",
+    "SOI-4"
+   ],
+   "shots": {
+    "home": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SOI-3",
+     "what": "the turned page's cream at the middle of the left half",
+     "type": "pixels",
+     "shot": "home",
+     "screen": "second",
+     "probes": [
+      [
+       300,
+       420,
+       "FFFFDE"
+      ],
+      [
+       300,
+       600,
+       "FFFFDE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "soi-eu-paused",
+   "rom": "ASYP",
+   "state": "spyro-season-of-ice/eu-paused.ss",
+   "desc": "Europe, a state loaded paused: the hidden copy closes the pause for the Atlas's page, then pauses again for the pieces",
+   "rules": [
+    "SOI-3",
+    "SOI-4"
+   ],
+   "shots": {
+    "paused": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-4",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SOI-3",
+     "what": "the turned page's cream at the middle of the left half",
+     "type": "pixels",
+     "shot": "paused",
+     "screen": "second",
+     "probes": [
+      [
+       300,
+       420,
+       "FFFFDE"
+      ],
+      [
+       300,
+       600,
+       "FFFFDE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-title",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-title.ss",
+   "desc": "Japan's title: the logo",
+   "rules": [
+    "SOI-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SOI-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "SOI-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-home",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-home.ss",
+   "desc": "Japan, Autumn Fairy Home in a new game: the three pieces stacked on black (its SELECT opens a map, not a book)",
+   "rules": [
+    "SOI-3"
+   ],
+   "shots": {
+    "home": 90
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-paused",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-paused.ss",
+   "desc": "Japan, paused: the pieces on black",
+   "rules": [
+    "SOI-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "SOI-3",
+     "what": "the HUD on the page was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}
