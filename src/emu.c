@@ -2317,6 +2317,7 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
+static bool splitRowsFill; /* emu_hud_rows_fill */
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2489,6 +2490,29 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		filtered_draw_scanline(&split.hud.d, y);
 		if (split.bgOn) bg_draw_scanline(y);
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
+	}
+	static uint16_t fillTop[4][3]; /* (emu_hud_rows_fill: each BG's BGxCNT, HOFS and VOFS on line 0) */
+	if (splitRowsFill && y == 0 && split.gba) {
+		for (int i = 0; i < 4; ++i) {
+			const uint16_t* io = split.gba->memory.io;
+			fillTop[i][0] = io[(0x08 >> 1) + i], fillTop[i][1] = io[(0x10 + 4 * i) >> 1], fillTop[i][2] = io[(0x12 + 4 * i) >> 1];
+		}
+	}
+	bool fillSwitched = false; /* (the game set the HUD's layers up otherwise from this row: else they'd draw the HUD again) */
+	for (int i = 0; splitRowsFill && y == splitRows && split.gba && i < 4; ++i) {
+		const uint16_t* io = split.gba->memory.io;
+		if (((split.bgMask >> i) & 1) && (fillTop[i][0] != io[(0x08 >> 1) + i] || fillTop[i][1] != io[(0x10 + 4 * i) >> 1] ||
+		                                  fillTop[i][2] != io[(0x12 + 4 * i) >> 1]))
+			fillSwitched = true;
+	}
+	if (split.active && splitRows && splitRowsFill && fillSwitched && !splitCopying && y == splitRows && !(split.gba->memory.io[0] & 7)) {
+		/* emu_hud_rows_fill: the rows above drawn again, the HUD's layers on, with this row's registers (their map
+		 * and scroll as the game sets them up below the HUD): the scenery on the HUD's layer continued to the top.
+		 * Text modes only (an affine layer's reference point steps on with each line drawn) */
+		for (int i = 0; i < 4; ++i) {
+			if ((split.bgMask >> i) & 1) r->disableBG[i] = false;
+		}
+		for (int yy = 0; yy < splitRows; ++yy) split.drawScanline(r, yy);
 	}
 	split.drawScanline(r, y);
 	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
@@ -2840,6 +2864,10 @@ void emu_hud_copy_above(int row) {
 
 void emu_hud_rows(int rows) {
 	splitRows = rows;
+}
+
+void emu_hud_rows_fill(bool on) {
+	splitRowsFill = on;
 }
 
 void emu_hud_band(bool on, bool copy, bool watch) {

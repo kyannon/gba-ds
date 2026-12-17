@@ -2905,6 +2905,10 @@ void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
 
+void emu_hud_rows_fill(bool on) {
+	(void) on; /* (not on armGBA: its renderer draws whole frames) */
+}
+
 void emu_hud_band(bool on, bool copy, bool watch) {
 	if (on != bandOn) memset(bandNormal, 0, sizeof(bandNormal)), lastBandY0 = 0, lastBandY1 = -1;
 	bandOn = on;

@@ -14382,6 +14382,7 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_V_STAGE 0xF0000002u
 #define GSH_V_PAUSED 0xF0000003u /* coming up or open: the fade to black (GSH-5) */
 #define GSH_V_PAUSE 0xF0000004u /* any part of the pause, its closing too: the HUD picture held */
+#define GSH_V_HUD 0xF0000005u /* the HUD split: in play and while the game fades to and from the pause screen (not on it: its own HUD rows are the pause screen's) */
 #define GSH_HUD_ROWS 15
 #define GSH_BLUE_TO 141 /* the pause screen's last row of plain blue before the lines along its bottom */
 /* the title's plaque once START has passed the opening's screens, 184 frames after the last press, as it
@@ -14403,6 +14404,7 @@ static uint32_t gsh_virt(Emu* e, uint32_t addr) {
 	if (addr == GSH_V_STAGE) return gsh_stage(e);
 	if (addr == GSH_V_PAUSED) return gsh_pausing(e);
 	if (addr == GSH_V_PAUSE) return gsh_in_pause(e);
+	if (addr == GSH_V_HUD) return gsh_stage(e) || (gsh_in_pause(e) && !gsh_paused(e));
 	return 0;
 }
 
@@ -20080,10 +20082,11 @@ static const MapProfile profiles[] = {
 		 * the second screen, where the game draws them, over the pause screen's blue with the logo in \
 		 * it (GSH-2, GSH-3) */ \
 		.hud = { \
-			.on = { { GSH_V_STAGE, 0, 1, 4 } }, \
+			.on = { { GSH_V_HUD, 0, 1, 4 } }, \
 			.keep = { { GSH_V_PAUSE, 0, 1, 4 } }, \
 			.bgMask = 0x1, \
 			.rows = GSH_HUD_ROWS, \
+			.rowsFill = true, /* (the sky and far scenery on the HUD's layer, continued up to the top: GSH-2) */ \
 			.objs = { { 40, -4, 160, 12, 600, 1023, 0, 0 } }, \
 			.mapBelow = true, \
 			.logoOverMap = true, \

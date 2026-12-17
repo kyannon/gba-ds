@@ -964,6 +964,11 @@ typedef struct MapProfile {
 		 * Mario Advance 2: BG3 is the status bar in rows 0-15, and
 		 * message boxes, or in some levels the scenery, below) */
 		int rows;
+		/* With rows: on the game screen, those rows show the HUD's layers as the game sets them up from
+		 * row `rows` on (their map and scroll there), not nothing: the scenery the game draws on the HUD's
+		 * own layer, continued up to the top (Gunstar Super Heroes' sky and the ally's dropship: GSH-2).
+		 * Text modes only; nothing on the 3DS's armGBA */
+		bool rowsFill;
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row
