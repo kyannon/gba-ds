@@ -1,0 +1,288 @@
+{
+ "game": "Spyro 2: Season of Flame",
+ "rules": "docs/games/spyro-2-season-of-flame.md",
+ "cases": [
+  {
+   "id": "s2-logo-a2se",
+   "kind": "logo",
+   "rom": "A2SE",
+   "desc": "A2SE logo extraction (the title's lettering, BG0)",
+   "rules": [
+    "GEN-1",
+    "S2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "s2-logo-a2sp",
+   "kind": "logo",
+   "rom": "A2SP",
+   "desc": "A2SP logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "S2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "s2-us-title",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-title.ss",
+   "desc": "the title (PRESS START): the logo, idle",
+   "rules": [
+    "S2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "S2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-play",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "the first area of a new game, playing: the pause screen, still, without its choices or Sparx beside them",
+   "rules": [
+    "S2-3"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "S2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-pause-and-back",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "START, then A on Continue: the pause screen on the game screen, then play with the HUD kept off it as it closes",
+   "rules": [
+    "S2-3",
+    "S2-4"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 200,
+    "closing": 290,
+    "back": 480
+   },
+   "checks": [
+    {
+     "rule": "S2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-paused",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-paused.ss",
+   "desc": "a state loaded paused: the same still",
+   "rules": [
+    "S2-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "S2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-conversation",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-conversation.ss",
+   "desc": "a conversation in the first area, loaded fresh: the pause can't be opened, the logo stays",
+   "rules": [
+    "S2-5"
+   ],
+   "shots": {
+    "conversation": 60
+   },
+   "checks": [
+    {
+     "rule": "S2-5",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-conversation-kept",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "the still up in play, then a state in a conversation: the picture stays",
+   "rules": [
+    "S2-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:spyro-2-season-of-flame/us-conversation.ss"
+    ]
+   ],
+   "shots": {
+    "before": 190,
+    "conversation": 300
+   },
+   "checks": [
+    {
+     "rule": "S2-5",
+     "what": "the last picture stays",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "conversation",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "s2-eu-title",
+   "rom": "A2SP",
+   "state": "spyro-2-season-of-flame/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "S2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "S2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-eu-play",
+   "rom": "A2SP",
+   "state": "spyro-2-season-of-flame/eu-play.ss",
+   "desc": "Europe, the first area of a new game: the pause screen, still",
+   "rules": [
+    "S2-3"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "S2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "s2-eu-paused",
+   "rom": "A2SP",
+   "state": "spyro-2-season-of-flame/eu-paused.ss",
+   "desc": "Europe, paused: the same still",
+   "rules": [
+    "S2-3"
+   ],
+   "shots": {
+    "paused": 90
+   },
+   "checks": [
+    {
+     "rule": "S2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}
