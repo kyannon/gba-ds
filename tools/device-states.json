@@ -2513,6 +2513,104 @@
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
   },
+  "toca-world-touring-cars": {
+   "TOCA World Touring Cars (Europe)": {
+    "1": ["eu-title.ss", "Title: the idle logo, TOCA World Touring Cars in its blue pill (TOCA-1, TOCA-7)."],
+    "2": ["eu-menu.ss", "Main menu: the idle logo; A on through the menus: still the logo (TOCA-7)."],
+    "3": ["eu-pressa.ss", "The race loading (black, after PRESS A): the logo; then the start lights on the game screen; LAP, POS, the dial on the second over black, the scenery fading in (TOCA-2, TOCA-3, TOCA-4)."],
+    "4": ["eu-race.ss", "Racing: LAP, POS, TIME along the top of the second screen, the dial bottom left, the course map twice as big bottom right, over the dimmed scenery; nothing of the HUD on the game screen. The rev dial's black needle in the dial on the second screen, none on the game screen; the kerbs stay there (TOCA-2, TOCA-4)."],
+    "5": ["eu-race.ss", "Racing, then START: the pause box on the game screen, no LAP or POS there; the HUD with its map and dial kept on the second (TOCA-5)."],
+    "6": ["eu-report-rewound.state", "Your bug report: racing past the floodlights by the track, then START. The floodlights stay on the game screen, never on the second; the pause box on the game screen, the HUD kept on the second (TOCA-2, TOCA-5)."],
+    "7": ["eu-ending.ss", "The race over (its laps set to the end): the HUD, then the results with the logo (TOCA-6)."],
+    "8": ["eu-results.ss", "The results: the idle logo (TOCA-6)."],
+    "9": ["eu-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; START, A: the HUD as the race goes on (TOCA-5, GEN-7)."]
+   }
+  },
+  "sega-rally-championship": {
+   "SEGA Rally Championship (USA)": {
+    "1": ["us-title.ss", "Title menu: the idle logo, the red SEGA RALLY CHAMPIONSHIP badge (SR-1, SR-7)."],
+    "2": ["us-ready.ss", "ARE YOU READY?: the logo. A, A (START RALLY): the fade-in and the camera's swing with the HUD over black, then at the 3 the stage's sky and land fade in behind it (SR-2, SR-4)."],
+    "3": ["us-race.ss", "Desert, racing: the whole HUD on the second screen, the rev dial (with its needle) and RPM x1000 twice as big in the bottom-right corner, the AT / gear box and the speed twice as big in the bottom-left, over the dimmed scenery; the turn signs on the game screen, nothing of the HUD there (SR-2, SR-3, SR-4)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD and scenery kept on the second; CONTINUE: racing on (SR-5)."],
+    "5": ["us-snow-ta.ss", "Time Attack on Snow: TOTAL TIME and RECORD on the second screen; all of the falling snow on the game screen, no flakes on the second, even in the HUD's corners (SR-3, SR-4)."],
+    "6": ["us-timeup.ss", "Desert, the countdown about to run out: hold A. TIME IS UP: the logo comes back, and stays on YOU RETIRED (SR-6)."],
+    "7": ["us-results.ss", "The results (YOU RETIRED, RANK): the idle logo (SR-6)."],
+    "8": ["us-demo.ss", "The attract mode's DEMO race: the idle logo, no HUD (SR-7)."],
+    "9": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture in it): the logo while paused; CONTINUE brings the HUD up (SR-5, GEN-7)."]
+   },
+   "SEGA Rally Championship (Japan) (En)": {
+    "1": ["jp-ready.ss", "Japan, ARE YOU READY?: the logo; A, A: the race starts with the HUD, the scenery from the 3 (SR-2, SR-4)."],
+    "2": ["jp-race.ss", "Japan, Desert: the HUD on the second screen, the rev dial twice as big at the bottom right, the gear and km/h twice as big at the bottom left (SR-4)."],
+    "3": ["jp-race.ss", "Japan, racing, then START: the pause box on the game screen, the HUD kept on the second (SR-5)."]
+   },
+   "SEGA Rally Championship (Europe)": {
+    "1": ["eu-ready.ss", "Europe, ARE YOU READY?: the logo; A, A: the race starts with the HUD, the scenery from the 3 (SR-2, SR-4)."],
+    "2": ["eu-race.ss", "Europe, Desert: the HUD on the second screen, the rev dial twice as big at the bottom right, the gear and km/h twice as big at the bottom left (SR-4)."],
+    "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept on the second (SR-5)."]
+   }
+  },
+  "moto-racer-advance": {
+   "Moto Racer Advance (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-title.ss", "Title: the idle logo, the big MRA with Motoracer Advance (MRA-1, MRA-7)."],
+    "2": ["us-bike.ss", "The bike: the logo. A: the start lights on the game screen, the HUD over black on the second; once the race is on, the dimmed sky behind it (MRA-2, MRA-3, MRA-4)."],
+    "3": ["us-race.ss", "Kenya, racing: the top bar along the top of the second screen; the nitro meter, LAP and speedometer twice as big along its bottom; the turn arrows on the game screen, nothing of the HUD there, and no band of stray pixels along its top row (MRA-2, MRA-3, MRA-4)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD on the second; CONTINUE: on (MRA-5)."],
+    "5": ["us-lights.ss", "The start lights: the lights on the game screen, the HUD on the second (MRA-3)."],
+    "6": ["us-fin.ss", "The race over (set with the cheat's End Race): the lap times slide in on the game screen, the HUD below; then Try again with the logo (MRA-3, MRA-6)."],
+    "7": ["us-language.ss", "The language list: the idle logo; A, then the menus: still the logo (MRA-7)."]
+   },
+   "Moto Racer Advance (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title: the same logo (MRA-1)."],
+    "2": ["eu-bike.ss", "Europe, the bike: the logo; A: the lights, then the race with the HUD on the second screen (its HUD is another layer in this release) (MRA-2, MRA-4)."],
+    "3": ["eu-race.ss", "Europe, racing (km/h): the HUD on the second screen, the bottom pieces twice as big; no stray pixels along the game screen's top row (MRA-3, MRA-4)."],
+    "4": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD on the second (MRA-5)."],
+    "5": ["eu-fin.ss", "Europe, the race over: the lap times on the game screen, then Try again with the logo (MRA-6)."]
+   }
+  },
+  "smugglers-run": {
+   "Smuggler's Run (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, the orange SMUGGLER'S RUN lettering (SMR-1, SMR-7)."],
+    "2": ["us-garage.ss", "The garage: the logo. A, the briefing: still the logo. A: READY!, SET!, GO! on the game screen; the HUD on the second, at its own size and place, over the dimmed scenery (SMR-2, SMR-3, SMR-4)."],
+    "3": ["us-drive.ss", "Forest Stage, driving: the time, arrow, money, rev dial, speed, contraband and damage on the second screen; nothing of the HUD on the game screen (SMR-2, SMR-4)."],
+    "4": ["us-drive.ss", "Driving, then START: the pager on the game screen, the HUD with its figures on the second; START: a blank moment, the HUD still there, then driving (SMR-5)."],
+    "5": ["us-timeout.ss", "The time running out: TIME RUNNING OUT on the game screen, then GAME OVER and the logo (SMR-3, SMR-6)."],
+    "6": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; START brings the HUD up (SMR-5, GEN-7)."]
+   },
+   "Smuggler's Run (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title: the same logo (SMR-1)."],
+    "2": ["eu-garage.ss", "Europe, the level list: the logo; A, A, A (garage, briefing): the mission with the HUD on the second screen (SMR-2, SMR-4)."],
+    "3": ["eu-drive.ss", "Europe, driving: the HUD on the second screen (SMR-4)."],
+    "4": ["eu-drive.ss", "Europe, driving, then START: the pager on the game screen, the HUD kept on the second (SMR-5)."]
+   }
+  },
+  "top-gear-rally": {
+   "Top Gear Rally (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, TOP GEAR rally (TGR-1, TGR-7)."],
+    "2": ["us-track.ss", "The track menu: the logo. A: the points screen (the logo), then the start lights on the game screen and the HUD on the second, over the dimmed sky (TGR-2, TGR-3, TGR-4)."],
+    "3": ["us-lights.ss", "The start lights, then racing: pos top left, the clock top right, the map twice as big bottom left, the rev dial bottom right on the second screen; the rain and the turn signs on the game screen (TGR-3, TGR-4)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD kept on the second; resume: the HUD back, nothing of it on the game screen (TGR-5)."],
+    "5": ["us-race.ss", "Racing, START, exit, yes: the logo as the game leaves for the track menu (TGR-6)."],
+    "6": ["us-demo.ss", "The attract mode's DEMO race: the idle logo, no HUD (TGR-7)."],
+    "7": ["us-name.ss", "Name entry and the menus: the idle logo (TGR-7)."],
+    "8": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; resume: the HUD (TGR-5, GEN-7)."],
+    "9": ["us-arcade-report-rewound.state", "Your bug report: Arcade, the black \"race to each checkpoint\" screen, then the race fading in: the time left with its \"timer\" label top right and the checkpoint flag with 0/8 under it on the second screen, the dimmed scenery behind them, not black (TGR-4)."]
+   },
+   "Top Gear Rally (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (after its language list): the same logo (TGR-1)."],
+    "2": ["eu-track.ss", "Europe, the track menu: the logo; A: the race with the HUD on the second screen (km/h) (TGR-2, TGR-4)."],
+    "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."]
+   },
+   "TG Rally (Europe)": {
+    "1": ["tg-title.ss", "TG Rally's title: its own TG rally logo (TGR-1)."],
+    "2": ["tg-track.ss", "TG Rally, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
+    "3": ["tg-race.ss", "TG Rally, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."]
+   },
+   "Top Gear Rally (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the same TOP GEAR rally logo (TGR-1)."],
+    "2": ["jp-track.ss", "Japan, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
+    "3": ["jp-race.ss", "Japan, racing, then START: the pause box (PAUSE, CONTINUE) on the game screen, the HUD kept; CONTINUE: back (TGR-5)."]
+   }
+  },
   "gunstar-super-heroes": {
    "Gunstar Super Heroes (USA)": {
     "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). Expect: the top rows of the game screen without the far background (a known issue)."],

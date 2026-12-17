@@ -2391,6 +2391,12 @@ void update_hud(void) {
 			++hud.hudPicSerial; /* (it clears hudPx when the split goes on or its layers change, with no new picture) */
 		}
 		if (h->bgLive.layers && kbgp) emu_hud_bg(sec.emu, race && some ? h->bgLive.layers : 0, kbg.px);
+		/* hud.key: a layer's pixels in some colours the other way from the rest of it */
+		if (h->key.bg1) {
+			int kb = h->key.bg1 - 1;
+			emu_hud_key(sec.emu, race && some ? kb : -1, h->key.lo, h->key.hi, h->key.x0, h->key.y0, h->key.x1, h->key.y1,
+			            !((mask >> kb) & 1));
+		}
 		run.splitting = race && some;
 		if (race && some) emu_hud_copy(sec.emu, cardObjs); /* (the card stays on the game screen too) */
 		hud.hudCard = card;
