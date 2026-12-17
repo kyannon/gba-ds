@@ -310,6 +310,88 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "ar-us-power-change",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "SELECT changes the breath (fire to ice): the new breath never on the game screen as it comes up; on the second screen the fire stays until the ice is in place, never neither",
+   "rules": [
+    "AR-3",
+    "AR-4",
+    "AR-5"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "changing": 110,
+    "after": 260
+   },
+   "checks": [
+    {
+     "rule": "AR-3",
+     "what": "the book was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "AR-5",
+     "what": "the picture stays while the breath changes",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "changing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    },
+    {
+     "rule": "AR-3",
+     "what": "the new breath comes up",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
   }
  ]
 }

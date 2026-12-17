@@ -11696,15 +11696,17 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * The pause screen: the book BG1, its choices BG0, the corner pieces
  * sprites in the last tiles (972-1023): the gem 32x32 at x 3, row 4, its
  * count's 16x16 digits from x 33, row 12; Sparx 32x32 at x 214, row 5; the
- * breath 32x32 at x 3, row 124. In play the same pieces, in the same
- * places. */
+ * breath 32x32 at x 3, row 124. In play the pieces slide in and out of
+ * those corners in other tiles and shapes (the breath 32x32 from tile 944,
+ * coming up from below as SELECT changes it; the gem 32x16 and 8x8 from
+ * 1008): all at priority 0, Spyro's own sprites in the same tiles at 1, so
+ * the rules take priority 0 in tiles 940-1023 in each corner (AR-4). */
 #define AR_MODE 0x0300477C
 
 #define AR_HUD_RULES \
-	{ 0, -40, 8, 8, 960, 1023, -1, 0, 0, 1 << 2, 0, 0 },      /* the gem */ \
-	{ 28, -40, 100, 16, 960, 1023, -1, 0, 0, 1 << 1, 0, 0 },  /* its count */ \
-	{ 200, -40, 240, 10, 960, 1023, -1, 0, 0, 1 << 2, 0, 0 }, /* Sparx */ \
-	{ 0, 116, 8, 160, 960, 1023, -1, 0, 0, 1 << 2, 0, 0 }     /* the breath */
+	{ -40, -40, 100, 16, 940, 1023, 0, 0, 0, 0, 0, 0 },  /* the gem and its count */ \
+	{ 200, -40, 240, 10, 940, 1023, 0, 0, 0, 0, 0, 0 },  /* Sparx */ \
+	{ -40, 100, 40, 160, 940, 1023, 0, 0, 0, 0, 0, 0 }   /* the breath */
 static const SpriteRule arHud[] = { AR_HUD_RULES };
 
 /* the pieces' boxes on the pause screen (x0, y0, x1, y1, inclusive), in the
@@ -11736,7 +11738,7 @@ static const char* ar_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	 * the corners: on once the screen is lit and the first sprites have
 	 * held still for 4 frames */
 	{
-		uint16_t was[16], now[512];
+		uint16_t was[32], now[512];
 		memset(was, 0, sizeof(was));
 		int still = 0;
 		for (int f = 0; f < 150 && still < 4; ++f) {
@@ -11773,6 +11775,7 @@ static const char* ar_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	const uint32_t* fb = emu_fb(s);
 	const uint32_t key = fb[80 * GBA_W + 120]; /* (the middle: nothing there) */
 	int found = 0;
+	bool settled = true;
 	for (int k = 0; k < 3; ++k) {
 		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
 		for (int y = arGroup[k][1]; y <= arGroup[k][3]; ++y)
@@ -11785,6 +11788,9 @@ static const char* ar_compose(Emu* s, const void* state, uint32_t* out, int w, i
 				}
 		if (x1 < 0) continue;
 		++found;
+		/* (the gems and Sparx come down from the top, the breath up from the
+		 * bottom left) */
+		if (k < 2 ? y0 == 0 : x0 == 0 || y1 == GBA_H - 1) settled = false;
 		int dx = AR_PAGE_CX - (x0 + x1 + 1) / 2, dy = arRowY[k] - (y0 + y1 + 1) / 2;
 		for (int y = y0; y <= y1; ++y)
 			for (int x = x0; x <= x1; ++x)
@@ -11793,6 +11799,9 @@ static const char* ar_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	emu_layers(s, 0x1F);
 	emu_keep_sprites(s, NULL, 0);
 	if (!found) return "no corner pieces";
+	/* (all three, each where it settles: not the breath still coming up as
+	 * SELECT changes it, nor a piece part-way in, AR-5) */
+	if (found < 3 || !settled) return "a piece is changing";
 	return NULL;
 }
 
