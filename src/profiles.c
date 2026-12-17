@@ -19862,7 +19862,7 @@ static const MapProfile profiles[] = {
 		 * screens, its own skate and shadow in the art too (JGR-1) */
 		.logo = { .steps = { { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 },
 		                     { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 260 } },
-		          .layers = 0x10, .maxY = 128 },
+		          .layers = 0x10, .maxY = 106 },
 		.compose = jg_compose,
 		.virt = jg_virt,
 		.crop_w = GBA_W,
