@@ -285,4 +285,7 @@ ROUNDS = {
 	"mega-man-battle-network-4": [
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 	],
+	"crash-bandicoot-the-huge-adventure": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
+	],
 }
