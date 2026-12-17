@@ -52,6 +52,11 @@ CODE = re.compile(r"`([A-Z0-9]{4})`")
 CODELESS = {
     "31265c5d": "CSAE",  # Shantae Advance: Risky Revolution, the 2024 cartridge: fans' code for it
 }
+# Official releases No-Intro doesn't list (a cartridge or digital release of a game made since),
+# by code: (CRC32, the name GBA DS gives it, the fixture's file name). Never in dat/gba-ds-supported.dat.
+NOT_IN_NO_INTRO = {
+    "2GBP": [("159ff629", "Goodboy Galaxy")],  # the cartridge / digital release (32 MB), version not identified
+}
 
 
 def kind(name):
@@ -227,6 +232,8 @@ def main():
             sys.exit(1)
         return
     by = read_dat(a.dat)
+    for code, dumps in NOT_IN_NO_INTRO.items():
+        by.setdefault(code, []).extend(dumps)
     haveFixtures = os.path.isdir(os.path.join(a.fixtures, "roms"))
 
     table = []
@@ -311,10 +318,12 @@ def main():
         if not a.check:
             open(hdr, "w", encoding="utf-8").write("".join(out))
     dat = os.path.join(ROOT, SUPPORTED_DAT)
-    newDat, n = supported_dat(a.dat, {e[1] for e in table if not e[3]})
-    if n != len({e[1] for e in table if not e[3]}):
+    notListed = {crc for dumps in NOT_IN_NO_INTRO.values() for crc, _ in dumps}
+    listed = {e[1] for e in table if not e[3] and e[1] not in notListed}
+    newDat, n = supported_dat(a.dat, listed)
+    if n != len(listed):
         print("%s: %d entries for %d dumps (a CRC32 in the table that isn't in the list?)" % (
-            SUPPORTED_DAT, n, len({e[1] for e in table if not e[3]})), file=sys.stderr)
+            SUPPORTED_DAT, n, len(listed)), file=sys.stderr)
     oldDat = open(dat, encoding="utf-8").read() if os.path.exists(dat) else ""
     if oldDat != newDat:
         changed.append(dat)

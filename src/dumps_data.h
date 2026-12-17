@@ -3,6 +3,7 @@
  * each supported release, then the mods in their Mods rows; tested: the
  * ones the regression tests run on. */
 static const KnownDump knownDumps[] = {
+	{ "2GBP", 0x159ff629, true, false, "Goodboy Galaxy" },
 	{ "A2CE", 0x28baa30e, false, false, "Castlevania - Aria of Sorrow (USA) (Virtual Console)" },
 	{ "A2CE", 0x35536183, true, false, "Castlevania - Aria of Sorrow (USA)" },
 	{ "A2CE", 0xca9b82dd, false, false, "Castlevania - Aria of Sorrow (USA) (Castlevania Advance Collection)" },
