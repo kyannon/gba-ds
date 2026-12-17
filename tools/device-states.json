@@ -2563,7 +2563,8 @@
     "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-3, CBP-4)"],
     "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"],
     "7": ["us-talk.ss", "Talking to Moneybags: his box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"],
-    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"]
+    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"],
+    "9": ["us-fall.ss", "Your bug report's fall: hold right to run off and fall past the fruit; nothing at the top left of the game screen as each lands at the counter (CBP-4)"]
    },
    "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
