@@ -2515,7 +2515,7 @@
   },
   "goodboy-galaxy": {
    "Goodboy Galaxy": {
-    "1": ["play.ss", "In play outside the Observatory: the MAP page, then TASKS, turning every 5 s; no L/R/START, no ITEMS icon, no arrows on the map's frame (GG-2)."],
+    "1": ["play.ss", "In play outside the Observatory: the MAP page, then TASKS, turning every 5 s; no L/R/START, no arrows on the map's frame; on the bar only the shown page's icon and name, centred on the dim strip, no other page's icon (GG-2)."],
     "2": ["paused-map.ss", "Paused in the game on MAP: the logo (GG-3). START to close: the pages back."],
     "3": ["paused-tasks.ss", "Paused in the game on TASKS: the logo (GG-3)."],
     "4": ["dialogue.ss", "The Professor's conversation, nothing taken yet: the logo (GG-5). Load slot 1 first, wait for the pages, then this: they stay."],
