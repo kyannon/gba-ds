@@ -14445,8 +14445,9 @@ static void sfa3_jpn(MapProfile* p) {
  * (Toggle `pages`), without the bottom bar's L, R and START prompts, the ITEMS page's icon or the
  * arrows on the map pane's frame. The game (a modern build, its objects on a heap) keeps nothing
  * found at a fixed address for its screens, so they're known by their sprites: the pause screen by
- * its START icon at the bottom right (tile 80 in palette 11, 32x32); the page by where its icon,
- * the bottom bar's one 32x32 sprite in palette 12 (tile 32), sits: x 26 MAP, x 43 TASKS. */
+ * its START icon at the bottom right (palette 11, 32x32); the page by where its icon, the bottom
+ * bar's one 32x32 sprite in palette 12, sits: x 26 MAP, x 43 TASKS. Never by tile: the game hands
+ * its sprites' tiles out as it goes, other ones from area to area. */
 #define GG_V_PAUSED 0xF0000001u
 
 /* a sprite shown (not hidden or off the screen) like this: its tile, palette and size, at x0..x1, y0..y1 */
@@ -14456,19 +14457,23 @@ static bool gg_sprite(Emu* s, int tile, int pal, int sizeBits, int x0, int x1, i
 		if ((a0 & 0x0300) == 0x0200) continue;
 		int x = a1 & 0x1FF, y = a0 & 0xFF;
 		if (x >= 256) x -= 512;
-		if ((a2 & 0x3FF) != tile || a2 >> 12 != pal || ((a0 >> 14) * 4 + (a1 >> 14)) != sizeBits) continue;
+		if ((tile >= 0 && (a2 & 0x3FF) != tile) || a2 >> 12 != pal || ((a0 >> 14) * 4 + (a1 >> 14)) != sizeBits) continue;
 		if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true;
 	}
 	return false;
 }
 
-/* START's pause screen up: its START icon (GG-3) */
-static bool gg_paused(Emu* s) { return gg_sprite(s, 80, 11, 2, 200, 215, 120, 132); }
-/* the page shown: 0 MAP, 2 TASKS, 1 ITEMS (or turning: none of them) */
+/* any tile: the game hands out its sprites' tiles as it goes (the pause screen's are other ones once the
+ * player has left the first area: the owner's bug report, Dec 17, 2026), so they're known by palette, size
+ * and place only */
+#define GG_ANY -1
+/* START's pause screen up: its START icon, palette 11, 32x32, bottom right (GG-3) */
+static bool gg_paused(Emu* s) { return gg_sprite(s, GG_ANY, 11, 2, 200, 215, 120, 132); }
+/* the page shown: 0 MAP, 2 TASKS, 1 ITEMS (or turning: none of them), by where its 32x32 icon (palette 12) sits */
 static int gg_page(Emu* s) {
 	if (!gg_paused(s)) return -1;
-	if (gg_sprite(s, 32, 12, 2, 20, 32, 118, 130)) return 0;
-	if (gg_sprite(s, 32, 12, 2, 38, 48, 118, 130)) return 2;
+	if (gg_sprite(s, GG_ANY, 12, 2, 20, 32, 118, 130)) return 0;
+	if (gg_sprite(s, GG_ANY, 12, 2, 38, 48, 118, 130)) return 2;
 	return 1;
 }
 static bool gg_map_up(Emu* s) { return gg_page(s) == 0; }
@@ -14495,21 +14500,20 @@ static bool gg_settle(Emu* s, bool (*up)(Emu*), int limit) {
  * MAP's pin tile 56, ITEMS' briefcase 60, TASKS' list 64; the one beside the shown page's, half cut
  * off at the screen's edge on TASKS: the owner's note, Dec 17, 2026) */
 static const SpriteRule ggHide[] = {
-	{ -8, 128, 16, 145, 8, 11, -1, 1 << 11 },
-	{ 96, 128, 120, 145, 12, 15, -1, 1 << 11 },
-	{ 196, 116, 239, 159, 80, 95, -1, 1 << 11 },
-	{ -32, 110, 120, 159, 56, 67, -1, 1 << 12, 0, 1 << 1 },
+	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 },
+	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 },
 };
-/* and, for the picture under them, the shown page's big icon (palette 12, tile 32, 32x32) and its name
- * below the bar (palette 10, tiles 16 and 68-75, 16x8) too (gg_take) */
+/* and, for the picture under them, the shown page's big icon (palette 12, 32x32) and its name below the bar
+ * (palette 10, 16x8 pieces) too (gg_take) */
 static const SpriteRule ggHideIcon[] = {
-	{ -8, 128, 16, 145, 8, 11, -1, 1 << 11 },
-	{ 96, 128, 120, 145, 12, 15, -1, 1 << 11 },
-	{ 196, 116, 239, 159, 80, 95, -1, 1 << 11 },
-	{ -32, 110, 120, 159, 56, 67, -1, 1 << 12, 0, 1 << 1 },
-	{ -32, 110, 120, 135, 32, 47, -1, 1 << 12, 0, 1 << 2 },
-	{ -16, 146, 130, 159, 16, 17, -1, 1 << 10, 0, 1 << 4 },
-	{ -16, 146, 130, 159, 68, 79, -1, 1 << 10, 0, 1 << 4 },
+	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 },
+	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 },
+	{ -32, 110, 120, 135, 0, 1023, -1, 1 << 12, 0, 1 << 2 },
+	{ -16, 146, 130, 159, 0, 1023, -1, 1 << 10, 0, 1 << 4 },
 };
 
 /* the map pane's arrows (its frame's four tabs, which the D-pad scrolls by: prompts) painted in their
@@ -14526,7 +14530,7 @@ static void gg_copy(Emu* s, uint32_t* out, int w) {
 	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
 }
 
-/* the bottom bar's dim strip (palette 10, tile 48, 32x16 pieces in rows 130-145): its left and right
+/* the bottom bar's dim strip (palette 10, 32x16 pieces in rows 130-145): its left and right
  * edges; the shown page's big icon's left edge; false if either isn't there */
 static bool gg_bar(Emu* s, int* barL, int* barR, int* iconX) {
 	*barL = 999, *barR = -999, *iconX = -999;
@@ -14535,9 +14539,9 @@ static bool gg_bar(Emu* s, int* barL, int* barR, int* iconX) {
 		if ((a0 & 0x0300) == 0x0200) continue;
 		int x = a1 & 0x1FF, y = a0 & 0xFF, sz = (a0 >> 14) * 4 + (a1 >> 14);
 		if (x >= 256) x -= 512;
-		if ((a2 & 0x3FF) == 48 && a2 >> 12 == 10 && sz == 6 && y >= 130 && y <= 145 && x < 130)
+		if (a2 >> 12 == 10 && sz == 6 && y >= 130 && y <= 145 && x < 130)
 			{ if (x < *barL) *barL = x; if (x + 32 > *barR) *barR = x + 32; }
-		if ((a2 & 0x3FF) == 32 && a2 >> 12 == 12 && sz == 2 && y >= 110 && y <= 135 && x < 120) *iconX = x;
+		if (a2 >> 12 == 12 && sz == 2 && y >= 110 && y <= 135 && x < 120) *iconX = x;
 	}
 	return *barL < *barR && *iconX > -999;
 }

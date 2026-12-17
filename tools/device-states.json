@@ -2520,7 +2520,8 @@
     "3": ["paused-tasks.ss", "Paused in the game on TASKS: the logo (GG-3)."],
     "4": ["dialogue.ss", "The Professor's conversation, nothing taken yet: the logo (GG-5). Load slot 1 first, wait for the pages, then this: they stay."],
     "5": ["scene.ss", "The opening's ship landing: the logo (GG-4)."],
-    "6": ["title.ss", "The title and its file box: the logo (GG-4)."]
+    "6": ["title.ss", "The title and its file box: the logo (GG-4)."],
+    "7": ["upper-floor.ss", "Your bug report's moment, the Outpost's upper floor: the MAP page (28% mapped, this area), then TASKS with Find spare parts 0/3; they're taken again as you move on (GG-2)."]
    }
   }
  }

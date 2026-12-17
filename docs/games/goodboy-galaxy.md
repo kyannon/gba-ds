@@ -35,9 +35,9 @@ The game keeps its screens' objects on a heap, so nothing found at a fixed addre
 
 | What | How |
 |---|---|
-| The pause screen | its START icon at the bottom right: tile 80, palette 11, 32x32, at x 200-215, y 120-132 |
-| Its page | the bottom bar's one 32x32 sprite in palette 12 (tile 32), the page's icon: at x 20-32 MAP, x 38-48 TASKS, elsewhere ITEMS |
-| Left out | L (tiles 8-11) and R (tiles 12-15) in palette 11 at the bar's ends; START, tiles 80-95 in palette 11; the briefcase, tiles 60-63 in palette 12 |
+| The pause screen | its START icon at the bottom right: palette 11, 32x32, at x 200-215, y 120-132. Never by tile: the game hands its sprites' tiles out as it goes, other ones once the player has left the first area (the owner's bug report, Dec 17, 2026: the pages stopped being taken) |
+| Its page | the bottom bar's one 32x32 sprite in palette 12, the page's icon: at x 20-32 MAP, x 38-48 TASKS, elsewhere ITEMS |
+| Left out | L and R (16x16, palette 11) at the bar's ends; START (32x32, palette 11, bottom right); the other pages' small icons (16x16, palette 12, on the bar). For the centring: the dim strip is 32x16 pieces in palette 10 in rows 130-145, the page's name 16x8 pieces in palette 10 below it |
 | The map's arrows | 8x4 / 4x8 boxes on the frame's tabs at (116, 13), (116, 119), (32, 63) and (204, 63), painted `105AD6` |
 
 ## Not covered yet
