@@ -5288,9 +5288,9 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 #define CHA_PAGE_FRAMES 180
 
 /* the list of choices: 8x16 and 16x16 lettering in the left panel (Japan's
- * too), x 2-92, rows 66-120; the level's name (row 14), LEVEL nn (38) and
+ * too), x 2-92, rows 66-120, RESTART TRIAL at 130 in a time trial; the level's name (row 14), LEVEL nn (38) and
  * the percentage (135) are outside it, and the panel's face is BG0 */
-static const SpriteRule chaChoices = { 0, 56, 96, 124, 0, 1023, -1, 0, 0, 0 };
+static const SpriteRule chaChoices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 0 };
 
 static uint32_t cha_in_level(const Emu* s) {
 	return s->gameCode[3] == 'P' ? CHA_IN_LEVEL_EUR : s->gameCode[3] == 'J' ? CHA_IN_LEVEL_JPN : CHA_IN_LEVEL;
