@@ -14439,6 +14439,123 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* ---------------------------------------------------------------- Goodboy Galaxy
+ *
+ * docs/games/goodboy-galaxy.md. In play, START's pause screen, its MAP and TASKS pages, as pages
+ * (Toggle `pages`), without the bottom bar's L, R and START prompts, the ITEMS page's icon or the
+ * arrows on the map pane's frame. The game (a modern build, its objects on a heap) keeps nothing
+ * found at a fixed address for its screens, so they're known by their sprites: the pause screen by
+ * its START icon at the bottom right (tile 80 in palette 11, 32x32); the page by where its icon,
+ * the bottom bar's one 32x32 sprite in palette 12 (tile 32), sits: x 26 MAP, x 43 TASKS. */
+#define GG_V_PAUSED 0xF0000001u
+
+/* a sprite shown (not hidden or off the screen) like this: its tile, palette and size, at x0..x1, y0..y1 */
+static bool gg_sprite(Emu* s, int tile, int pal, int sizeBits, int x0, int x1, int y0, int y1) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (x >= 256) x -= 512;
+		if ((a2 & 0x3FF) != tile || a2 >> 12 != pal || ((a0 >> 14) * 4 + (a1 >> 14)) != sizeBits) continue;
+		if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true;
+	}
+	return false;
+}
+
+/* START's pause screen up: its START icon (GG-3) */
+static bool gg_paused(Emu* s) { return gg_sprite(s, 80, 11, 2, 200, 215, 120, 132); }
+/* the page shown: 0 MAP, 2 TASKS, 1 ITEMS (or turning: none of them) */
+static int gg_page(Emu* s) {
+	if (!gg_paused(s)) return -1;
+	if (gg_sprite(s, 32, 12, 2, 20, 32, 118, 130)) return 0;
+	if (gg_sprite(s, 32, 12, 2, 38, 48, 118, 130)) return 2;
+	return 1;
+}
+static bool gg_map_up(Emu* s) { return gg_page(s) == 0; }
+static bool gg_tasks_up(Emu* s) { return gg_page(s) == 2; }
+
+static uint32_t gg_virt(Emu* e, uint32_t addr) {
+	return addr == GG_V_PAUSED && gg_paused(e);
+}
+
+/* frames until `up` has held for 20 running (the pages slide in; the map's unexplored static never
+ * holds still); false if not in limit */
+static bool gg_settle(Emu* s, bool (*up)(Emu*), int limit) {
+	int held = 0;
+	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+		if (held >= 20) return true;
+	}
+	return false;
+}
+
+/* what the second screen leaves out of the pages (GG-2): the L and R prompts at the bottom bar's
+ * ends, the START icon (its exit door and START), and the ITEMS page's briefcase (palette 12,
+ * tile 60, whichever page is up) */
+static const SpriteRule ggHide[] = {
+	{ -8, 128, 16, 145, 8, 11, -1, 1 << 11 },
+	{ 96, 128, 120, 145, 12, 15, -1, 1 << 11 },
+	{ 196, 116, 239, 159, 80, 95, -1, 1 << 11 },
+	{ -32, 110, 120, 159, 60, 63, -1, 1 << 12 },
+};
+
+/* the map pane's arrows (its frame's four tabs, which the D-pad scrolls by: prompts) painted in their
+ * tab's blue (GG-2): each arrow's box (its light fill and dark edge) in the tab's own colour, where
+ * the frame always has them */
+static void gg_arrows(uint32_t* out, int w) {
+	static const struct { int x0, y0, x1, y1; } arrow[] = { { 116, 13, 123, 16 }, { 116, 119, 123, 122 }, { 32, 63, 35, 70 }, { 204, 63, 207, 70 } };
+	for (size_t t = 0; t < COUNT(arrow); ++t)
+		for (int y = arrow[t].y0; y <= arrow[t].y1; ++y)
+			for (int x = arrow[t].x0; x <= arrow[t].x1; ++x) out[y * w + x] = 0xFFD65A10; /* 105AD6, the tab's blue (ABGR) */
+}
+
+static void gg_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* The pages (GG-2): START on the hidden copy, L to MAP (the game opens on the page last left), its
+ * picture; R twice past ITEMS to TASKS, its picture; 5 seconds each. Paused in the game already,
+ * nothing is taken (the logo, GG-3). */
+static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (gg_paused(s)) return "paused in the game";
+	aw_tap(s, K_START, 1);
+	int f = 0;
+	while (f < 60 && !gg_paused(s) && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+	if (!gg_paused(s)) return "no pause screen (not in play)";
+	aw_run(s, 0, 30);
+	for (int i = 0; i < 3 && gg_page(s) != 0 && !emu_cancelled(s); ++i) {
+		aw_tap(s, K_L, 1);
+		aw_run(s, 0, 30);
+	}
+	emu_hide_sprites(s, ggHide, COUNT(ggHide));
+	const char* why = NULL;
+	if (!gg_settle(s, gg_map_up, 90)) why = "the MAP page didn't come up";
+	else {
+		gg_copy(s, out[0], w);
+		gg_arrows(out[0], w);
+		*nOut = 1;
+		if (max >= 2) {
+			for (int i = 0; i < 2 && !emu_cancelled(s); ++i) {
+				aw_tap(s, K_R, 1);
+				aw_run(s, 0, 30);
+			}
+			if (gg_settle(s, gg_tasks_up, 90)) {
+				gg_copy(s, out[1], w);
+				*nOut = 2;
+			}
+		}
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return why;
+}
+
 /* ------------------------------------------------------ WarioWare, Inc.: Mega Microgame$!
  *
  * docs/games/warioware-inc.md. Its profile (the HUD split and the game's frame behind it) is in the
@@ -17737,6 +17854,25 @@ static const MapProfile profiles[] = {
 			.logoBelow = true,
 			.logoTop = 32,
 		},
+	},
+	{
+		/* Goodboy Galaxy (its own release, not in No-Intro): in play, START's MAP and TASKS pages; see
+		 * gg_pages (docs/games/goodboy-galaxy.md) */
+		.codes = { "2GBP" },
+		.title = "Goodboy Galaxy",
+		/* the title's GOODBOY GALAXY, sprites above the stars (GG-1): A for English on the language
+		 * screen, A again past the opening */
+		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 50 },
+		/* the MAP and TASKS pages (GG-2) */
+		.composePages = gg_pages,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST,
+		.virt = gg_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* paused in the game: the logo, not the same screen twice; the pages back as it closes (GG-3) */
+		.logoIf = { { GG_V_PAUSED, 0, 1, 4 } },
+		.logoIfLast = true,
 	},
 	{
 		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):
