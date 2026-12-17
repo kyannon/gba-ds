@@ -268,6 +268,31 @@
      "what": "the HUD stays up",
      "type": "no_log",
      "match": "HUD (gone|empty)"
+    },
+    {
+     "rule": "MRA-3",
+     "what": "the game screen's first row like its second (no garbage)",
+     "type": "same",
+     "a": {
+      "shot": "drive",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       992,
+       68
+      ]
+     },
+     "b": {
+      "shot": "drive",
+      "screen": "game",
+      "rect": [
+       32,
+       68,
+       992,
+       72
+      ]
+     }
     }
    ]
   },
@@ -550,6 +575,31 @@
      "what": "the HUD stays up",
      "type": "no_log",
      "match": "HUD (gone|empty)"
+    },
+    {
+     "rule": "MRA-3",
+     "what": "the game screen's first row like its second (no garbage)",
+     "type": "same",
+     "a": {
+      "shot": "drive",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       992,
+       68
+      ]
+     },
+     "b": {
+      "shot": "drive",
+      "screen": "game",
+      "rect": [
+       32,
+       68,
+       992,
+       72
+      ]
+     }
     }
    ]
   },
