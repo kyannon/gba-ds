@@ -1962,6 +1962,13 @@ typedef struct {
 	bool grabbing, grabbed;
 	bool gameBackOn; /* emu_hud_game_backdrop */
 	uint32_t* hudBuf;
+	/* emu_hud_key: a renderer drawing layer keyBg alone on the key's rows, its palette entries keyLo..keyHi in their
+	 * colours and every other BG entry the 'nothing here' colour (keyBuf); and, keyToHud, another drawing the game's
+	 * other layers without sprites on those rows (underBuf): what's behind a pixel taken off the game */
+	struct GBAVideoSoftwareRenderer key, under;
+	bool keyOn, keyToHud;
+	int keyBg, keyLo, keyHi, keyX0, keyY0, keyX1, keyY1;
+	uint32_t *keyBuf, *underBuf;
 	/* emu_hud_bg: a third renderer with nothing taken off the game, drawing one BG layer alone from its own copy of VRAM */
 	struct GBAVideoSoftwareRenderer bg;
 	bool bgOn, bgAny; /* bgAny: it has drawn a frame since it was turned on */
@@ -2012,6 +2019,15 @@ static uint16_t bg_reg(uint32_t a, uint16_t v) {
 	if (a == 0x00) return (v & 7) | 0x0F00;
 	return (a >= 0x10 && a < 0x20) || a == 0x4C || a == 0x50 ? 0 : v;
 }
+/* emu_hud_key's renderer: no blending (its pixels are compared with the 'nothing here' colour) */
+static uint16_t key_reg(uint32_t a, uint16_t v) {
+	return a == 0x50 ? 0 : v;
+}
+/* its palette: the key's entries only (the backdrop and every other BG entry 'nothing here') */
+static uint16_t key_pal(uint32_t a, uint16_t v) {
+	int i = (int) (a >> 1);
+	return a < 0x200 && (i < split.keyLo || i > split.keyHi || !(i & 15)) ? HUD_CLEAR_555 : v;
+}
 static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	uint16_t out, hv = v;
 	if (split.active && gameRegBits && a == gameRegAddr) {
@@ -2027,12 +2043,20 @@ static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	}
 	split.hud.d.writeVideoRegister(&split.hud.d, a, hud_reg(a, hv));
 	if (split.bgOn) split.bg.d.writeVideoRegister(&split.bg.d, a, bg_reg(a, hv));
+	if (split.keyOn) {
+		split.key.d.writeVideoRegister(&split.key.d, a, key_reg(a, hv));
+		if (split.keyToHud) split.under.d.writeVideoRegister(&split.under.d, a, hv);
+	}
 	return out;
 }
 static void split_vram(struct GBAVideoRenderer* r, uint32_t a) {
 	split.writeVRAM(r, a);
 	split.hud.d.writeVRAM(&split.hud.d, a);
 	if (split.bgOn) split.bg.d.writeVRAM(&split.bg.d, a);
+	if (split.keyOn) {
+		split.key.d.writeVRAM(&split.key.d, a);
+		if (split.keyToHud) split.under.d.writeVRAM(&split.under.d, a);
+	}
 }
 static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	split.writePalette(r, a, split.gameBackOn && a == 0 ? HUD_CLEAR_555 : v);
@@ -2041,6 +2065,10 @@ static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	if (a == 0 && split.grabSky && split.grabbing) split.hud.d.writePalette(&split.hud.d, 0, v);
 	/* (the held picture's BG palette is its own: still_take) */
 	if (split.bgOn && !(split.stillKey && a < 0x200)) split.bg.d.writePalette(&split.bg.d, a, a == 0 ? HUD_CLEAR_555 : v);
+	if (split.keyOn) {
+		split.key.d.writePalette(&split.key.d, a, key_pal(a, v));
+		if (split.keyToHud) split.under.d.writePalette(&split.under.d, a, split.gameBackOn && a == 0 ? HUD_CLEAR_555 : v);
+	}
 }
 static void split_oam(struct GBAVideoRenderer* r, uint32_t i) {
 	split.writeOAM(r, i);
@@ -2305,6 +2333,44 @@ bool emu_hud_map_drawn(Emu* e, int bg, uint16_t* out) {
 	return true;
 }
 
+/* emu_hud_key: the key's line (and the under renderer's), drawn every frame on the key's rows, nothing elsewhere; the
+ * game's line drawn afresh there too, as key_apply changed it last frame */
+static void key_draw_scanline(struct GBAVideoRenderer* r, int y, bool row) {
+	struct GBAVideoSoftwareRenderer* k = &split.key;
+	for (int i = 0; i < 4; ++i) k->d.disableBG[i] = !row || i != split.keyBg;
+	k->d.disableOBJ = true;
+	k->scanlineDirty[y >> 5] |= 1u << (y & 31);
+	k->d.drawScanline(&k->d, y);
+	if (split.keyToHud) {
+		struct GBAVideoSoftwareRenderer* u = &split.under;
+		for (int i = 0; i < 4; ++i) u->d.disableBG[i] = !row || i == split.keyBg || r->disableBG[i];
+		u->d.disableOBJ = true;
+		u->scanlineDirty[y >> 5] |= 1u << (y & 31);
+		u->d.drawScanline(&u->d, y);
+	}
+	if (row) ((struct GBAVideoSoftwareRenderer*) r)->scanlineDirty[y >> 5] |= 1u << (y & 31);
+}
+/* emu_hud_key, once the game's line is drawn: the key's pixels inside the box go to the HUD (taken off the game where
+ * they show there: what's behind them instead) or onto the game (taken out of the HUD where they show there) */
+static void key_apply(struct GBAVideoRenderer* r, int y) {
+	struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+	uint32_t* game = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
+	const uint32_t* key = &split.keyBuf[y * GBA_W];
+	uint32_t* hud = &split.hudBuf[y * GBA_W];
+	uint32_t none = (uint32_t) split.key.normalPalette[0] & 0xFFFFFF, hudNone = (uint32_t) split.hud.normalPalette[0];
+	int x0 = split.keyX0 < 0 ? 0 : split.keyX0, x1 = split.keyX1 > GBA_W - 1 ? GBA_W - 1 : split.keyX1;
+	for (int x = x0; x <= x1; ++x) {
+		uint32_t k = key[x];
+		if ((k & 0xFFFFFF) == none) continue;
+		if (split.keyToHud) {
+			if ((game[x] & 0xFFFFFF) == (k & 0xFFFFFF)) game[x] = split.underBuf[y * GBA_W + x];
+			hud[x] = k;
+		} else {
+			if ((hud[x] & 0xFFFFFF) == (k & 0xFFFFFF)) hud[x] = hudNone;
+			game[x] = k;
+		}
+	}
+}
 static void split_draw(struct GBAVideoRenderer* r, int y) {
 	if (y == 0 && split.gba) {
 		for (int i = 0; i < 4; ++i) {
@@ -2417,16 +2483,25 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 				if (!split.grabbing) split_layers(hud, split.nObjs > 0 || split.nKeep > 0);
 			}
 		}
+		bool keyRow = split.keyOn && y >= split.keyY0 && y <= split.keyY1;
+		/* (emu_hud_key: the HUD's line drawn afresh, as what the key put in it last frame may have moved) */
+		if (keyRow) split.hud.scanlineDirty[y >> 5] |= 1u << (y & 31);
 		filtered_draw_scanline(&split.hud.d, y);
 		if (split.bgOn) bg_draw_scanline(y);
+		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
 	split.drawScanline(r, y);
+	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 }
 static void split_finish(struct GBAVideoRenderer* r) {
 	if (split.active && bandOn) lastBandY0 = split.bandY0, lastBandY1 = split.bandY1;
 	split.finishFrame(r);
 	split.hud.d.finishFrame(&split.hud.d);
 	if (split.bgOn) split.bg.d.finishFrame(&split.bg.d);
+	if (split.keyOn) {
+		split.key.d.finishFrame(&split.key.d);
+		if (split.keyToHud) split.under.d.finishFrame(&split.under.d);
+	}
 	if (split.grabbing) {
 		split.grabbing = false;
 		split.grabBuf = NULL;
@@ -2441,6 +2516,30 @@ static void split_reset(struct GBAVideoRenderer* r) {
 	split.reset(r);
 	split.hud.d.reset(&split.hud.d);
 	if (split.bgOn) split.bg.d.reset(&split.bg.d);
+	if (split.keyOn) {
+		split.key.d.reset(&split.key.d);
+		if (split.keyToHud) split.under.d.reset(&split.under.d);
+	}
+}
+
+/* emu_hud_key's renderers take on the video state as it is now */
+static void key_sync(struct GBA* gba) {
+	if (!split.keyOn) return;
+	for (int n = 0; n < (split.keyToHud ? 2 : 1); ++n) {
+		struct GBAVideoRenderer* h = n ? &split.under.d : &split.key.d;
+		h->reset(h);
+		for (uint32_t a = 0; a <= 0x56; a += 2) h->writeVideoRegister(h, a, n ? gba->memory.io[a >> 1] : key_reg(a, gba->memory.io[a >> 1]));
+		for (uint32_t a = 0; a < 0x400; a += 2) {
+			uint16_t v = gba->video.palette[a >> 1];
+			h->writePalette(h, a, n ? (split.gameBackOn && a == 0 ? HUD_CLEAR_555 : v) : key_pal(a, v));
+		}
+	}
+}
+static void key_close(void) {
+	if (!split.keyOn) return;
+	split.key.d.deinit(&split.key.d);
+	if (split.keyToHud) split.under.d.deinit(&split.under.d);
+	split.keyOn = false;
 }
 
 /* the HUD renderer takes on the video state as it is now */
@@ -2454,6 +2553,7 @@ static void split_resync(Emu* e) {
 	for (uint32_t i = 0; i < 512; ++i) h->writeOAM(h, i);
 	split.hud.oamDirty = true;
 	bg_sync(gba);
+	key_sync(gba);
 }
 
 static void split_release(Emu* e) {
@@ -2465,6 +2565,9 @@ static void split_release(Emu* e) {
 	pthread_mutex_unlock(&hideLock);
 	split.hud.d.deinit(&split.hud.d);
 	if (split.bgOn) split.bg.d.deinit(&split.bg.d);
+	key_close();
+	free(split.keyBuf);
+	free(split.underBuf);
 	free(split.bgVram);
 	free(split.stillVram);
 	memset(&split, 0, sizeof(split));
@@ -2591,6 +2694,36 @@ void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf) {
 	}
 	split.bgAny = false;
 	bg_sync(gba);
+}
+
+void emu_hud_key(Emu* e, int bg, int lo, int hi, int x0, int y0, int x1, int y1, bool toHud) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !split.installed || gba->video.renderer != split.main) return; /* another core, or no split yet */
+	bool on = bg >= 0 && bg < 4;
+	if (on == split.keyOn && (!on || (bg == split.keyBg && lo == split.keyLo && hi == split.keyHi && x0 == split.keyX0 &&
+	                                  y0 == split.keyY0 && x1 == split.keyX1 && y1 == split.keyY1 && toHud == split.keyToHud)))
+		return;
+	key_close();
+	if (!on) return;
+	if (!split.keyBuf) split.keyBuf = malloc(GBA_W * GBA_H * sizeof(uint32_t));
+	if (!split.underBuf) split.underBuf = malloc(GBA_W * GBA_H * sizeof(uint32_t));
+	if (!split.keyBuf || !split.underBuf) return;
+	split.keyBg = bg, split.keyLo = lo, split.keyHi = hi, split.keyToHud = toHud;
+	split.keyX0 = x0, split.keyY0 = y0 < 0 ? 0 : y0, split.keyX1 = x1, split.keyY1 = y1 > GBA_H - 1 ? GBA_H - 1 : y1;
+	for (int n = 0; n < (toHud ? 2 : 1); ++n) {
+		struct GBAVideoSoftwareRenderer* sw = n ? &split.under : &split.key;
+		GBAVideoSoftwareRendererCreate(sw);
+		sw->outputBuffer = (mColor*) (n ? split.underBuf : split.keyBuf);
+		sw->outputBufferStride = GBA_W;
+		struct GBAVideoRenderer* h = &sw->d;
+		h->palette = gba->video.palette;
+		h->vram = gba->video.vram;
+		h->oam = &gba->video.oam;
+		h->cache = NULL;
+		h->init(h);
+	}
+	split.keyOn = true;
+	key_sync(gba);
 }
 
 bool emu_hud_bg_drawn(void) {

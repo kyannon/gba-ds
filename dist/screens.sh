@@ -25,13 +25,18 @@
 STATE=/tmp/gba-ds-screens.state
 log() { echo "screens: $*"; }
 
-command -v swaymsg >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || exit 0
+# ROCKNIX runs KWin instead of sway since Dec 2026: KWin keeps the second
+# panel on, below the first, and lights it while a window covers it; ui.c
+# names the window on it so KWin's dual-screen script leaves it there (HW-3).
+nosway() { [ "$1" = on ] && log "no sway ($2): the screens are left to the system's compositor"; exit 0; }
+command -v swaymsg >/dev/null 2>&1 || nosway "$1" "no swaymsg"
+command -v jq >/dev/null 2>&1 || nosway "$1" "no jq"
 if [ -z "$SWAYSOCK" ]; then
 	for s in "$XDG_RUNTIME_DIR"/sway-ipc.*.sock /var/run/0-runtime-dir/sway-ipc.*.sock /run/user/*/sway-ipc.*.sock; do
 		[ -S "$s" ] && export SWAYSOCK="$s" && break
 	done
 fi
-[ -n "$SWAYSOCK" ] || exit 0
+[ -n "$SWAYSOCK" ] || nosway "$1" "no sway socket"
 
 sm() { swaymsg "$@" >/dev/null 2>&1 || log "swaymsg $* failed"; }
 
