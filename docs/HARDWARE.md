@@ -96,7 +96,10 @@ rules must not change what it does. BananaOS also runs on the RG DS.
 - The diagnostic trace on Android is on in `-dev` builds (`GBA DS/trace-off`
   turns it off) and off in releases (`GBA DS/trace-on` turns it on): `trace.c`,
   `Trace.java`; `docs/ANDROID.md`, "Diagnostic trace".
-- *Tested:* now and then, by the owner (not every build): v1.7.1's release
+- *Tested:* the KWin fixes by the reporter on ROCKNIX 7.3.5 (KWin), side build
+  `rocknix-kwin` 362622a, Dec 18, 2026: both panels on, the game where
+  Screens puts it (Kingdom Hearts, Pokemon Pinball's table), touch. Now and
+  then, by the owner (not every build): v1.7.1's release
   build (planned, Nov 30, 2026; pencilled in on the wiki); issue #36's test
   APKs, Dec 1, 2026 (Pokemon Pinball's live view, the game list, quitting);
   dev's APK at 76cff72 (Android run 46799841208), Dec 2, 2026: Pokemon
