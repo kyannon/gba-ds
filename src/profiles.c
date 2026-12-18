@@ -14393,7 +14393,10 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
 
 static uint8_t gsh_mode(Emu* s) { return emu_read8(s, strncmp(s->gameCode, "BGXJ", 4) ? 0x020291B0 : 0x020291A0); }
-static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6; }
+/* playing, not talking: in the stages' conversations (the mode still 6) the game turns its sprite window on (DISPCNT
+ * 0x8000) and draws its GUNSTAR SUPER HEROES banner along the bottom on the HUD's layer (the owner's bug report,
+ * Dec 18, 2026: it was taken for the HUD) */
+static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6 && !(emu_read16(s, 0x04000000) & 0x8000); }
 static bool gsh_paused(Emu* s) { return gsh_mode(s) == 8; }
 /* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
 static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }

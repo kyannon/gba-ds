@@ -2683,7 +2683,9 @@
     "4": ["us-story.ss", "The story's scene before the stage: the logo (GSH-4)."],
     "5": ["us-title.ss", "The title: the logo, the plaque closest to square (GSH-1, GSH-4)."],
     "6": ["us-area2.ss", "The first stage's second area (the orb room, past the first moving left): the HUD on the second screen, not the game screen (GSH-2)."],
-    "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; the ceiling lamps stay on the game screen (GSH-2)."]
+    "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; its old rows black on the game screen (GSH-2)."],
+    "8": ["us-girders.ss", "Your first bug report's moment: the HUD on the second screen; the game screen's top rows black, no girders (GSH-2)."],
+    "9": ["us-talk.ss", "Your second bug report's conversation: the logo alone; GUNSTAR SUPER HEROES stays at the bottom of the game screen (GSH-4)."]
    },
    "Gunstar Super Heroes (Japan)": {
     "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
