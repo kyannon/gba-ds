@@ -666,6 +666,11 @@ typedef struct MapProfile {
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
 		MemProbe stay[2];
+		/* Layer bg1 - 1's pixels in palette entries lo..hi, inside x0..x1, y0..y1, go the other way from the rest of
+		 * the layer (emu_hud_key): to the second screen from a layer the game screen keeps (TOCA World Touring Cars'
+		 * rev needle, drawn into its kerbs' layer), or back onto the game screen from one in bgMask, over everything
+		 * there (SEGA Rally Championship's snow, on its HUD's layer). bg1 0: none */
+		struct { int bg1, lo, hi, x0, y0, x1, y1; } key;
 		/* A state saved while `stay` matches (a pause; an empty `stay` always does) keeps the last live HUD picture; loaded, the
 		 * split comes on at once with it and holds it till the pause ends, so `freeze` must use the same probe as `stay`
 		 * (Nicktoons Racing: the game has no HUD in its memory while paused) */
