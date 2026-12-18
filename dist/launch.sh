@@ -140,9 +140,11 @@ if [ -d /etc/banana ]; then
 	fi
 	# the ports launcher switched the bottom panel's backlight off (and
 	# bananad keeps it off while /run/banana/panel-off names it): on for us
-	# (with Layout: One screen it stays off: nothing is drawn there)
+	# (with Layout: One screen it stays off: nothing is drawn there).
+	# HW-1: the backlight is the file's first line only; BananaOS 0.8.1's
+	# run-port adds a second, the panel's connector (DSI-1), for bananad
 	if [ -f /run/banana/panel-off ] && ! one_screen; then
-		BL=$(cat /run/banana/panel-off)
+		BL=$(head -n 1 /run/banana/panel-off)
 		rm -f /run/banana/panel-off
 		[ -w "$BL/bl_power" ] && echo 0 > "$BL/bl_power"
 	fi
