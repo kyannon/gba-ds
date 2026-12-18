@@ -124,7 +124,13 @@ assume), but not the one the owner tests on since v1.4.
   `ui.c` titles the window on the display named by `DEVICE_SECOND_SCREEN`
   (the device quirks' second panel, exported by /etc/profile) "GBA DS Bottom
   screen". Without it both windows went to the top panel and the bottom one
-  stayed dark (a player's report, Dec 18, 2026).
+  stayed dark (a player's report, Dec 18, 2026). KWin also numbers DSI-1
+  display 0, at 0,768 below DSI-2: `ui.c` `layout_screens` makes the top
+  screen the window whose display is higher in the layout (displays side by
+  side or all at 0,0, as SDL's KMSDRM gives on BananaOS, keep display 0 on
+  top), `top_screen = app / second` overriding as on Android; logged as
+  "screens: display N on top". Before it, every game came up the wrong way
+  round there (the reporter's second report, the same day).
 - `dist/launch.sh`: services that get in the way and the system's clocks while
   GBA DS runs (issue #50); Performance setting (`clocks.c`).
 - Must work on stock ROCKNIX on its own, not only ROCKNIXDS.

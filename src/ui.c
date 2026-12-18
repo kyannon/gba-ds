@@ -1131,15 +1131,29 @@ static void layout_screens(void) {
 			fprintf(stderr, "screens: %s on top (%dx%d over %dx%d; top_screen = %s)\n", appOnTop ? "the app's display" : "the second display",
 			        appOnTop ? w0 : w1, appOnTop ? h0 : h1, appOnTop ? w1 : w0, appOnTop ? h1 : h0, cfg->topScreen);
 		}
+#else
+		/* HW-3: a window per display, the top screen the one whose display is
+		 * higher in the layout (ROCKNIX's KWin, Dec 2026, numbers the bottom
+		 * panel DSI-1 display 0, at 0,768 below DSI-2). Displays side by side
+		 * or all at 0,0 (SDL's KMSDRM on BananaOS) keep display 0 on top, as
+		 * before. top_screen = app / second says which instead. */
+		SDL_Rect b0 = { 0 }, b1 = { 0 };
+		int d0 = SDL_GetWindowDisplayIndex(views[0].win), d1 = SDL_GetWindowDisplayIndex(views[1].win);
+		bool placed = d0 >= 0 && d1 >= 0 && d0 != d1 && SDL_GetDisplayBounds(d0, &b0) == 0 && SDL_GetDisplayBounds(d1, &b1) == 0;
+		bool appOnTop = !strcmp(cfg->topScreen, "app") ? true
+		                : !strcmp(cfg->topScreen, "second") ? false
+		                : !(placed && b1.y + b1.h <= b0.y);
+		static int logged = -1;
+		if (logged != appOnTop) {
+			logged = appOnTop;
+			fprintf(stderr, "screens: display %d on top (display %d at %d,%d, display %d at %d,%d; top_screen = %s)\n", appOnTop ? d0 : d1,
+			        d0, b0.x, b0.y, d1, b1.x, b1.y, cfg->topScreen);
+		}
 #endif
 		for (int i = 0; i < 2; ++i) {
 			int w, h;
 			view_size(i, &w, &h);
-#ifdef __ANDROID__
 			screens[appOnTop ? i : 1 - i] = (Screen) { i, { 0, 0, w, h } };
-#else
-			screens[i] = (Screen) { i, { 0, 0, w, h } };
-#endif
 		}
 		return;
 	}
