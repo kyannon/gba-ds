@@ -82,6 +82,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
+| Moto Racer Advance | `A9ME` `A9MP` (no Japanese release) | in a race: the whole HUD, with the nitro meter, lap counter and speedometer twice as big | |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
@@ -98,10 +99,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
+| Smuggler's Run | `ASGE` `ASGP` (no Japanese release) | in a mission: the HUD, at its own size and in its place | |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 2 | `A2NE` `A2NP` `A2NJ` | the zone card, with the rings, score, time and lives | |
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
@@ -116,9 +119,11 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
+| TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
+| Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
@@ -942,6 +947,15 @@ Japan only; the English fan translation (v1.3 or v1.3a, as a patched ROM or with
 - In battles, scenes, chapter cards and on the title, the logo; in a conversation you start, the last picture stays.
 - Known issues: the translation and the HQ audio mix can't both be switched on as patches (each is made for one exact ROM): use a ROM patched with both. Battles have only been tried on the English translation.
 
+## Moto Racer Advance
+
+The USA and European releases (both in English, French, German, Spanish and Italian).
+
+- **In a race**: the whole HUD is on the second screen: the top bar with your time and place along the top, and the nitro meter, lap counter and speedometer twice as big along the bottom, over the course's own sky, dimmed. The start lights, the turn arrows, the lap times at the finish and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the menus, the screens after a race): the game's logo.
+
+Known issues: link play hasn't been tried.
+
 ## Muppet Pinball Mayhem
 
 The USA release and Europe's.
@@ -1120,6 +1134,15 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - Shops, restaurants and two players haven't been tried yet.
 
+## SEGA Rally Championship
+
+The USA, Japanese (in English) and European releases.
+
+- **In a race** (Championship and Time Attack): the whole HUD is on the second screen: the times, the checkpoint countdown and your position along the top, the rev dial twice as big in the bottom-right corner, and the gear and speed twice as big in the bottom-left, over the stage's own sky and land, dimmed. The turn signs, the 3-2-1, all of the falling snow and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
+
+Known issues: link play hasn't been tried.
+
 ## Shantae Advance: Risky Revolution
 
 Limited Run Games' 2024 cartridge (the game's only release). Its header has no game code, so GBA DS knows the ROM by its checksum: a copy changed in the file itself plays as an unsupported game, while a patch switched on in the pause menu's Patches keeps the game supported. Added by cmyksoda (pull request #103).
@@ -1143,6 +1166,15 @@ The Japanese release and the English translation (a port of the Super Famicom ga
 ## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
 
 The Japanese release and its English fan translation (the pause menu's pages keep their Japanese graphics, as in the game). Once Rocket has the pause menu, walking about the second screen shows two of its pages, five seconds each: the centre page (the area, the gold, the slimes rescued and in town, the hearts) and the map of the room and floor, with Rocket's marker. The button hints along the bottom and the map's hand pointing at Rocket are left out. The map is taken again about once a second, so Rocket's marker on it trails him a little. Paused, as in the Metroid games, the second screen shows the page the game isn't showing: the map beside the centre page, the centre page beside the map, both in turn beside the letters. With the contextual toggle on, the page you choose stays as you walk from room to room, the last room's map showing until the new room's is taken. Talks, scenes and doors keep the last pages; before Rocket has the pause menu, and on the title and file screens, the logo. Known issues: boss fights, the minigames, game over and the credits haven't been tried yet.
+
+## Smuggler's Run
+
+The USA and European releases (the European one in English, French, German, Spanish and Italian).
+
+- **In a mission**: the HUD is on the second screen at its own size and in its place (the time, the arrow, the money, the rev dial and speed, the contraband and the damage), over the mission's own scenery, dimmed. READY!, CONTRABAND RECEIVED and the game's other messages, and the pause pager, stay on the game screen.
+- **Everywhere else** (the title, the menus, the briefings, GAME OVER): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## Sonic Advance
 
@@ -1275,6 +1307,15 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
 
+## TOCA World Touring Cars
+
+The European release (the game came out in Europe only).
+
+- **In a race**: the HUD is on the second screen: lap, position and time along the top, the rev dial with its needle, the gear and speed in the bottom-left corner, and the course map twice as big in the bottom-right, over the track's own sky and scenery, dimmed. The start lights, the course's floodlights and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the menus, the results): the game's logo.
+
+Known issues: link play hasn't been tried.
+
 ## Tom Clancy's Rainbow Six: Rogue Spear
 
 The USA and European releases (both in English, French, German, Spanish and Italian).
@@ -1296,6 +1337,15 @@ Known issues: Mission Failed, the ending, Multiplayer and Lone Wolf haven't been
 
 - **During a run** the second screen shows the level's goal list (the pause menu's View Goals), on black, brought up in the background like the other games' maps and kept up to date as you go; the game is never paused. Back at the menus, it shows the logo again.
 - The four-button layout under **Controls**: GBA, Four buttons, or Auto (four buttons while skating), as for Tony Hawk's Pro Skater 2.
+
+## Top Gear Rally (TG Rally)
+
+The USA, European, Japanese and TG Rally (Europe) releases.
+
+- **In a race** (Championship, Arcade and Time Trial): the HUD is on the second screen: your position in the top-left corner, the clock in the top-right (in Arcade, the time left with its label and the checkpoint flag under it), the map twice as big in the bottom-left and the rev dial with your gear and speed in the bottom-right, over the stage's own picture, dimmed. The start lights, the rain, the turn signs and the pause menu stay on the game screen.
+- **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
+
+Known issues: link play hasn't been tried.
 
 ## V-Rally 3
 
