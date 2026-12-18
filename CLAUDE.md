@@ -845,6 +845,12 @@ release zip, which replaces the main install.
   udev calibration puts bottom-panel touches in the right half of the layout.
   `dist/screens.sh` (run by launch.sh) powers DSI-1 on, places it right of
   DSI-2, maps touch to the whole layout, and restores all of it on exit.
+  **Since Dec 5, 2026 ROCKNIX runs KWin, not sway** (no swaymsg; outputs via
+  kscreen-doctor): DSI-1 stays on below DSI-2, lit only while a window covers
+  it, and fullscreen windows go to the top panel unless their title says
+  "Bottom" (or another word its `dualscreen.js` knows). ui.c names the window
+  on `DEVICE_SECOND_SCREEN` for it; screens.sh logs "no sway" and does
+  nothing (HW-3).
 - ROCKNIXDS (github.com/JorreFog/ROCKNIXDS, no longer developed) is ROCKNIX
   with dual-screen fixes (DSI-1 on, side by side, sway-touch off). The owner
   developed against it at first; GBA DS must work on stock ROCKNIX on its own.
