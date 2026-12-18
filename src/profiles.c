@@ -14470,17 +14470,46 @@ static bool gg_sprite(Emu* s, int tile, int pal, int sizeBits, int x0, int x1, i
 /* START's pause screen up: its START icon, palette 11, 32x32, bottom right (GG-3) */
 static bool gg_paused(Emu* s) { return gg_sprite(s, GG_ANY, 11, 2, 200, 215, 120, 132); }
 /* the page shown: 0 MAP, 2 TASKS, 1 ITEMS (or turning: none of them), by where its 32x32 icon (palette 12) sits */
-static int gg_page(Emu* s) {
+/* The pause screen's pages are on the bottom bar in a row, the shown one a 32x32 icon (palette 12), the others
+ * 16x16 beside it: MAP first, TASKS last, between them those unlocked (F.CARDS, ITEMS...: the owner's bug report,
+ * Dec 18, 2026; the shown icon's place moves with how many there are). The shown page's place in the row (0 MAP),
+ * -1 if the pause screen isn't up; *count: how many pages */
+static int gg_index(Emu* s, int* count) {
+	int bigX = -999, xs[16], n = 0;
+	if (count) *count = 0;
 	if (!gg_paused(s)) return -1;
-	if (gg_sprite(s, GG_ANY, 12, 2, 20, 32, 118, 130)) return 0;
-	if (gg_sprite(s, GG_ANY, 12, 2, 38, 48, 118, 130)) return 2;
-	return 1;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200 || a2 >> 12 != 12) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF, sz = (a0 >> 14) * 4 + (a1 >> 14);
+		if (x >= 256) x -= 512;
+		if (x > 130) continue;
+		if (sz == 2 && y >= 110 && y <= 135) bigX = x;
+		else if (sz == 1 && y >= 128 && y <= 145 && n < 16) xs[n++] = x;
+	}
+	if (bigX == -999) return -1;
+	int left = 0;
+	for (int i = 0; i < n; ++i) left += xs[i] < bigX;
+	if (count) *count = n + 1;
+	return left;
 }
-static bool gg_map_up(Emu* s) { return gg_page(s) == 0; }
-static bool gg_tasks_up(Emu* s) { return gg_page(s) == 2; }
+static int gg_want; /* (gg_settle's page: gg_pages runs on the capture's own thread) */
+static bool gg_page_up(Emu* s) { return gg_index(s, NULL) == gg_want; }
 
+/* The player's own pause screen on MAP: TASKS kept on the second screen (the last page), not MAP twice; on any
+ * other page the second screen is as it would be (GG-3) */
+static int gg_hold(Emu* live) {
+	int count;
+	return gg_index(live, &count) == 0 && count >= 2 ? count - 1 : -1;
+}
+
+#define GG_V_BG0 0xF0000002u /* BG0 on: a "New item acquired" box (or the like) up; its change takes the pages again, so
+                               * that what it brought (a spare part on TASKS) shows once it's gone (the owner's bug report,
+                               * Dec 18, 2026) */
 static uint32_t gg_virt(Emu* e, uint32_t addr) {
-	return addr == GG_V_PAUSED && gg_paused(e);
+	if (addr == GG_V_PAUSED) return gg_paused(e);
+	if (addr == GG_V_BG0) return (emu_read16(e, 0x04000000) >> 8) & 1;
+	return 0;
 }
 
 /* frames until `up` has held for 20 running (the pages slide in; the map's unexplored static never
@@ -14600,26 +14629,28 @@ static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int
 	while (f < 60 && !gg_paused(s) && !emu_cancelled(s)) emu_frame(s, 0), ++f;
 	if (!gg_paused(s)) return "no pause screen (not in play)";
 	aw_run(s, 0, 30);
-	for (int i = 0; i < 3 && gg_page(s) != 0 && !emu_cancelled(s); ++i) {
+	for (int i = 0; i < 8 && gg_index(s, NULL) > 0 && !emu_cancelled(s); ++i) {
 		aw_tap(s, K_L, 1);
 		aw_run(s, 0, 30);
 	}
 	emu_hide_sprites(s, ggHide, COUNT(ggHide));
 	const char* why = NULL;
-	if (!gg_settle(s, gg_map_up, 90)) why = "the MAP page didn't come up";
+	gg_want = 0;
+	int count = 0;
+	if (!gg_settle(s, gg_page_up, 90)) why = "the MAP page didn't come up";
 	else {
+		gg_index(s, &count);
 		gg_take(s, out[0], w);
 		gg_arrows(out[0], w);
 		*nOut = 1;
-		if (max >= 2) {
-			for (int i = 0; i < 2 && !emu_cancelled(s); ++i) {
-				aw_tap(s, K_R, 1);
-				aw_run(s, 0, 30);
-			}
-			if (gg_settle(s, gg_tasks_up, 90)) {
-				gg_take(s, out[1], w);
-				*nOut = 2;
-			}
+		/* then each page to its right, in order, TASKS last (GG-2: the toggle turns through them) */
+		for (int k = 1; k < count && k < max && !emu_cancelled(s); ++k) {
+			aw_tap(s, K_R, 1);
+			aw_run(s, 0, 30);
+			gg_want = k;
+			if (!gg_settle(s, gg_page_up, 90)) break;
+			gg_take(s, out[k], w);
+			*nOut = k + 1;
 		}
 	}
 	emu_hide_sprites(s, NULL, 0);
@@ -17747,23 +17778,25 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* Goodboy Galaxy (its own release, not in No-Intro): in play, START's MAP and TASKS pages; see
+		/* Goodboy Galaxy (its own release, not in No-Intro): in play, START's pause pages, MAP shown; see
 		 * gg_pages (docs/games/goodboy-galaxy.md) */
 		.codes = { "2GBP" },
 		.title = "Goodboy Galaxy",
 		/* the title's GOODBOY GALAXY, sprites above the stars (GG-1): A for English on the language
 		 * screen, A again past the opening */
 		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 50 },
-		/* the MAP and TASKS pages (GG-2) */
+		/* every page of START's pause screen, MAP first, TASKS last: MAP shown, the toggle turning through
+		 * them (Toggle `views`: GG-2) */
 		.composePages = gg_pages,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.views = true,
 		.stillPick = STILL_FIRST,
 		.virt = gg_virt,
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* paused in the game: the logo, not the same screen twice; the pages back as it closes (GG-3) */
-		.logoIf = { { GG_V_PAUSED, 0, 1, 4 } },
-		.logoIfLast = true,
+		/* paused in the game on MAP: TASKS, not the same page twice (GG-3) */
+		.holdPage = gg_hold,
+		/* the pages taken again as a box the game puts up on BG0 (an item got) goes (GG-2) */
+		.room = { { GG_V_BG0, 0xFFFFFFFF, 0, 4 } },
 	},
 	{
 		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):
