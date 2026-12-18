@@ -133,6 +133,10 @@ Two 640x480 screens.
   Width).
 - Won't fix: the LCD grid shader is uneven at Full Width (non-integer scale,
   issue #74).
+- Sharp at Full Width (640x427): the picture is made at 3x and shrunk, not
+  made at 2x and stretched x1.33, which blurred every pixel's edges (`ui.c`
+  `draw_pixels`: the whole multiple nearest the picture's size; a player's
+  report, Dec 2026). Checked by the owner on an RG DS, Dec 18, 2026.
 - *Tested:* a player, v1.5.3 (issue #50, Nov 16, 2026); ROCKNIXDS, issue #74
   (Nov 22, version not given).
 

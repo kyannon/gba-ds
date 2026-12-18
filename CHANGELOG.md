@@ -10,6 +10,7 @@
 - **Top Gear Rally** (USA, Europe, Japan) and **TG Rally** (Europe): in a race (Championship, Arcade and Time Trial), the HUD moves to the second screen over the stage's own picture, dimmed: your position in the top-left corner, the clock in the top-right (in Arcade, the time left and the checkpoint flag), the map twice as big in the bottom-left and the rev dial with your gear and speed in the bottom-right. The start lights, the rain, the turn signs and the pause menu stay on the game screen; the title, the demo, the menus and the results show the logo. Not yet tried: link play.
 
 ### Fixes
+- Sharp scaling is crisper on 640x480 screens (the RG DS) at Full Width, and at other sizes that aren't whole multiples of the GBA's screen: the picture was blurry at the edges of every pixel there.
 - Racing Gears Advance: the weapon you hold is now shown whole on the second screen, beside your place; part of it showed on the game screen.
 
 ## v1.9.3 (2026-12-16)

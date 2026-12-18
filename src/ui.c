@@ -3066,7 +3066,14 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 		if (grid) put_pic(ren, grid, &dst);
 		return;
 	}
-	SDL_Texture* target = SDL_RenderTargetSupported(ren) ? pipe_target(v, w * k, h * k) : NULL;
+	/* The whole multiple the picture is made at before its linear scale to dst: the one nearest dst's size. The one
+	 * under it is enlarged, and its blended edges are as wide as that stretch (x1.33 from 2x on a 640x480 screen's
+	 * Full Width: a third of every GBA pixel's width each side, blurred); the one over it is shrunk, which blends at
+	 * most a screen pixel at each edge. Where the one under is nearer (x1.07 from 4x on a 1024x768 screen), it
+	 * stays: a smaller picture to make, and as sharp. */
+	int kt = k;
+	if (!exact && !halved && (double) dst.w / (w * k) > (double) (w * (k + 1)) / dst.w) kt = k + 1;
+	SDL_Texture* target = SDL_RenderTargetSupported(ren) ? pipe_target(v, w * kt, h * kt) : NULL;
 	if (!target) {
 		/* no render targets: draw directly, grid on top */
 		SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
@@ -3085,9 +3092,9 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	SDL_SetRenderTarget(ren, target);
 	SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 	SDL_RenderCopy(ren, src, NULL, NULL);
-	draw_layers(ren, v, layers, nLayers, 0, 0, k);
+	draw_layers(ren, v, layers, nLayers, 0, 0, kt);
 	if (lcd && !halved) {
-		SDL_Texture* grid = shader_mask(v, w * k, h * k, gw, gh, k * c);
+		SDL_Texture* grid = shader_mask(v, w * kt, h * kt, gw, gh, kt * c);
 		if (grid) SDL_RenderCopy(ren, grid, NULL, NULL);
 	}
 	SDL_SetRenderTarget(ren, NULL);
