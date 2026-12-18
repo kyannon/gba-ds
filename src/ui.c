@@ -839,8 +839,21 @@ bool ui_init(Config* c, bool wantDual) {
 #endif
 	if (dual && displays >= 2) {
 		nViews = 2;
-		if (!create_view(&views[0], 0, "GBA DS", true, 720, 480) ||
-		    !create_view(&views[1], 1, "GBA DS map", true, 720, 480)) {
+		/* HW-3, HW-2: ROCKNIX's KWin session (Dec 2026) sends every fullscreen
+		 * window to the top panel unless its title has a word such as "Bottom"
+		 * (its dualscreen.js), and lights the second panel (DEVICE_SECOND_SCREEN,
+		 * DSI-1) only while a window covers it: the window on that panel says so */
+		const char* secondOut = getenv("DEVICE_SECOND_SCREEN");
+		const char* titles[2] = { "GBA DS", "GBA DS map" };
+		for (int i = 0; i < 2 && secondOut && secondOut[0]; ++i) {
+			const char* name = SDL_GetDisplayName(i);
+			if (name && !strcmp(name, secondOut)) {
+				titles[i] = "GBA DS Bottom screen";
+				fprintf(stderr, "display %d (%s) is the system's second screen: its window is named for it\n", i, name);
+			}
+		}
+		if (!create_view(&views[0], 0, titles[0], true, 720, 480) ||
+		    !create_view(&views[1], 1, titles[1], true, 720, 480)) {
 			return false;
 		}
 	} else {

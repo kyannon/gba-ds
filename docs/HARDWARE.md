@@ -114,6 +114,17 @@ assume), but not the one the owner tests on since v1.4.
   off), places it right of DSI-2, maps touch to the whole layout, puts it all
   back on exit; its `"Anbernic RG DS" | "Anbernic RG DS Plus"` case (also
   HW-2). CLAUDE.md, "Device facts". Not run with Layout: One screen (GEN-28).
+- **ROCKNIX on KWin** (ROCKNIX's compositor since its Dec 5, 2026 change, pull
+  request ROCKNIX/distribution#3682; sway before): there is no sway, so
+  `screens.sh` only logs "no sway". KWin keeps DSI-1 enabled below DSI-2
+  (`kwin-session` `dual_screen_defaults`), lights its backlight only while a
+  window covers it (`kwin-active-window --watch`, `second_screen_power`), and
+  its script `dualscreen.js` sends every fullscreen window to the top panel
+  unless its title matches `Secondary|[w2]|Sub|Bottom|Screen 2|GamePad`. So
+  `ui.c` titles the window on the display named by `DEVICE_SECOND_SCREEN`
+  (the device quirks' second panel, exported by /etc/profile) "GBA DS Bottom
+  screen". Without it both windows went to the top panel and the bottom one
+  stayed dark (a player's report, Dec 18, 2026).
 - `dist/launch.sh`: services that get in the way and the system's clocks while
   GBA DS runs (issue #50); Performance setting (`clocks.c`).
 - Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
