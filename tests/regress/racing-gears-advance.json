@@ -621,6 +621,65 @@
    ]
   },
   {
+   "id": "rga-us-weapon",
+   "rom": "BRAE",
+   "state": "racing-gears-advance/us-weapon.ss",
+   "desc": "a player's bug report (Dec 16, 2026): a race with a weapon held, then driving: the weapon's icon whole on the second screen beside POS, none of it on the game screen, the map 2x below it",
+   "rules": [
+    "RGA-2",
+    "RGA-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 100
+   },
+   "checks": [
+    {
+     "rule": "RGA-4",
+     "what": "the weapon's icon, its bottom rows on the second screen",
+     "type": "pixels",
+     "shot": "loaded",
+     "probes": [
+      [
+       437,
+       153,
+       "ffffff"
+      ]
+     ]
+    },
+    {
+     "rule": "RGA-2",
+     "what": "none of the weapon's icon on the game screen",
+     "type": "not_pixels",
+     "shot": "loaded",
+     "probes": [
+      [
+       436,
+       152,
+       "ffffff"
+      ]
+     ],
+     "screen": "game"
+    },
+    {
+     "rule": "RGA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "rga-us-single",
    "rom": "BRAE",
    "state": "racing-gears-advance/us-race.ss",
