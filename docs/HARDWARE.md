@@ -52,6 +52,11 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   `GBADS_BANANA_VIDEO=evdev / offscreen` are the slow fallbacks. With Settings >
   Screens > Layout: One screen (`one_screen`, GEN-28, issue #159) the bottom panel's
   backlight stays off and `--layout=dual` isn't passed (`one_screen` in launch.sh).
+  The backlight to turn on is the first line of `/run/banana/panel-off`: from
+  BananaOS 0.8.1 `run-port` writes the panel's connector (`DSI-1`) on a second
+  line, for bananad to light the panel while a port draws on it. Reading the
+  whole file left the bottom screen dark for GBA DS started from Ports (the
+  Store's app starts from its own entry, which doesn't write the file).
 - `dist/gamecontrollerdb.txt`: `retrogame_joypad` (Banana ships no SDL
   mapping).
 - `esinteg.c` `banana_*` and `dist/banana-play.sh`: Banana's GBA list; `ra.c`
