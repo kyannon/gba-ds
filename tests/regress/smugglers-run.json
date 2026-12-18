@@ -1,0 +1,649 @@
+{
+ "game": "Smuggler's Run",
+ "rules": "docs/games/smugglers-run.md",
+ "cases": [
+  {
+   "id": "smr-logo-asge",
+   "kind": "logo",
+   "rom": "ASGE",
+   "desc": "ASGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SMR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "smr-logo-asgp",
+   "kind": "logo",
+   "rom": "ASGP",
+   "desc": "ASGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "SMR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "smr-us-title",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-title.ss",
+   "desc": "the title, START to the main menu: the idle logo",
+   "rules": [
+    "SMR-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 10,
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "SMR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-7",
+     "what": "no HUD outside a mission",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "smr-us-start",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-garage.ss",
+   "desc": "the garage, A to the briefing, A: the mission comes up with READY! and GO! on the game screen, the HUD over the scenery on the second",
+   "rules": [
+    "SMR-2",
+    "SMR-3",
+    "SMR-4",
+    "SMR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ]
+   ],
+   "shots": {
+    "garage": 10,
+    "briefing": 100,
+    "ready": 200,
+    "go": 260
+   },
+   "checks": [
+    {
+     "rule": "SMR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "garage",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "briefing",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "go",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "smr-eu-start",
+   "rom": "ASGP",
+   "state": "smugglers-run/eu-garage.ss",
+   "desc": "Europe, the level list, A to the garage, A to the briefing, A: the mission with the HUD on the second screen",
+   "rules": [
+    "SMR-2",
+    "SMR-4",
+    "SMR-7"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ],
+    [
+     100,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 10,
+    "briefing": 180,
+    "mission": 400
+   },
+   "checks": [
+    {
+     "rule": "SMR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "level",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "briefing",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "mission",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "smr-us-drive",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-drive.ss",
+   "desc": "Forest Stage, a state loaded driving: the HUD on the second screen at its own size and place, over the scenery",
+   "rules": [
+    "SMR-2",
+    "SMR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "SMR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SMR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "smr-us-pause",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-drive.ss",
+   "desc": "driving, START: the pager on the game screen, the HUD with its figures kept on the second; START again: the blank screen, then driving on",
+   "rules": [
+    "SMR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     210,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 150,
+    "blank": 215,
+    "continued": 300
+   },
+   "checks": [
+    {
+     "rule": "SMR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SMR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "blank",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SMR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "smr-eu-drive",
+   "rom": "ASGP",
+   "state": "smugglers-run/eu-drive.ss",
+   "desc": "Forest Stage, a state loaded driving: the HUD on the second screen at its own size and place, over the scenery",
+   "rules": [
+    "SMR-2",
+    "SMR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "drive": 200
+   },
+   "checks": [
+    {
+     "rule": "SMR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "SMR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "smr-eu-pause",
+   "rom": "ASGP",
+   "state": "smugglers-run/eu-drive.ss",
+   "desc": "driving, START: the pager on the game screen, the HUD with its figures kept on the second; START again: the blank screen, then driving on",
+   "rules": [
+    "SMR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     210,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 150,
+    "blank": 215,
+    "continued": 300
+   },
+   "checks": [
+    {
+     "rule": "SMR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SMR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "blank",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SMR-5",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "smr-us-pause-loaded",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-pause.ss",
+   "desc": "a state saved by another emulator while paused: the idle logo (it has no HUD picture); START: the HUD as the mission goes on",
+   "rules": [
+    "SMR-5",
+    "GEN-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     30,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 10,
+    "continued": 150
+   },
+   "checks": [
+    {
+     "rule": "SMR-5",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "continued",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SMR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "smr-us-gameover",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-timeout.ss",
+   "desc": "the time running out: TIME RUNNING OUT on the game screen, the HUD on the second; then GAME OVER with the logo",
+   "rules": [
+    "SMR-3",
+    "SMR-6"
+   ],
+   "input": [],
+   "shots": {
+    "running": 60,
+    "gameover": 300
+   },
+   "checks": [
+    {
+     "rule": "SMR-6",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "running",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SMR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "gameover",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SMR-6",
+     "what": "the HUD gone at GAME OVER",
+     "type": "log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "smr-us-single",
+   "rom": "ASGE",
+   "state": "smugglers-run/us-drive.ss",
+   "desc": "driving with layout = single: the HUD where the game draws it",
+   "rules": [
+    "SMR-8"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ]
+   ],
+   "shots": {
+    "single": 60
+   },
+   "checks": [
+    {
+     "rule": "SMR-8",
+     "what": "no HUD split on one screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ],
+   "config": {
+    "layout": "single"
+   }
+  }
+ ]
+}
