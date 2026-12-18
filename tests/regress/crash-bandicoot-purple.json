@@ -849,6 +849,54 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cbp-us-next-area",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-next-area.ss",
+   "desc": "the owner's bug report (Dec 18): walking left into the station's next area (its own state pointer), then SELECT: the HUD keeps being taken and kept off the game screen there, not the logo alone",
+   "rules": [
+    "CBP-2",
+    "CBP-3",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     48,
+     "LEFT"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     253,
+     "SELECT"
+    ],
+    [
+     259,
+     "-"
+    ]
+   ],
+   "shots": {
+    "next": 250,
+    "select": 300,
+    "later": 352
+   },
+   "checks": [
+    {
+     "rule": "CBP-3",
+     "what": "the HUD was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CBP-2",
+     "what": "never the logo alone in play",
+     "type": "no_log",
+     "match": "logo only on"
+    }
+   ]
   }
  ]
 }

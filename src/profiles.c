@@ -14154,33 +14154,28 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
  * the hidden copy, along the top, with the logo below it (CBP-3, through
  * hud.logoUnder as Fire Emblem's); in play its pieces are left off the game
  * screen, where they'd come down as things are picked up (CBP-4).
- *   CBP_STATE  the game's state (a code pointer): CBP_PLAY in play, paused
- *              too; the title, the file and main menus, the shops and the
- *              minigames have others
+ *   CBP_STATE  the game's state (a code pointer): each of the station's
+ *              areas has its own (0x08205870 and 0x08206B14 the first two,
+ *              USA), as have the title and the menus; 0 in a shop
  *   CBP_PAUSE  1 while the pause (RESUME / OPTIONS / QUIT) is up
  *   CBP_MODE   what Crash is doing: 1 free (in play: no pause, no
- *              conversation), 0x14 paused, 0x12 in a conversation, 4 the
- *              title, 0x16 the story
+ *              conversation; also in a shop), 0x14 paused, 0x12 in a
+ *              conversation, 4 the title, 8 the main menu, 0x16 the story
+ * In play: CBP_MODE 1 or 0x14 and CBP_STATE not 0 (CBP-2: no single state
+ * pointer, as the first build had, which an area's change left behind).
  * The HUD: sprites in the first tiles (0-115, palettes 11-15), slid down
  * from above the screen to rows 1-10; two sets of its icons (one per
  * buffer). A conversation's box and the pause's choices are in the same
  * tiles and palettes, the box's corners in the HUD's rows too: hence
  * CBP_MODE (CBP-4, CBP-5). */
 #define CBP_STATE 0x030016E4
-#define CBP_PLAY 0x08205870
-#define CBP_TITLE 0x082052AC
-#define CBP_FILES 0x08205224
 #define CBP_PAUSE 0x03000F6F
 #define CBP_MODE 0x0200F10C
 #define CBP_WUMPA 0x02006E4C /* the wumpa fruit's count */
 /* Europe (Crash Bandicoot Fusion) and Japan: the same, other code */
-#define CBP_PLAY_EU 0x0821E548
-#define CBP_TITLE_EU 0x0822024C /* (the title and the file menu alike) */
 #define CBP_PAUSE_EU 0x03000F1F
 #define CBP_MODE_EU 0x0200F1F4
 #define CBP_WUMPA_EU 0x02006F2C
-#define CBP_PLAY_JP 0x082079BC
-#define CBP_TITLE_JP 0x082096C0
 #define CBP_PAUSE_JP 0x03000F1F
 #define CBP_MODE_JP 0x0200F6F4
 #define CBP_WUMPA_JP 0x02006F6C
@@ -14280,10 +14275,9 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_keep_sprites(s, NULL, 0);
 	emu_frame_blind(s, 0);
 	char region = (char) emu_read8(s, 0x080000AF);
-	const uint32_t play = region == 'J' ? CBP_PLAY_JP : region == 'P' ? CBP_PLAY_EU : CBP_PLAY;
 	const uint32_t pause = region == 'E' ? CBP_PAUSE : CBP_PAUSE_EU;
 	const uint32_t mode = region == 'J' ? CBP_MODE_JP : region == 'P' ? CBP_MODE_EU : CBP_MODE;
-	if (emu_read32(s, CBP_STATE) != play) return "not in play";
+	if (!emu_read32(s, CBP_STATE) || (emu_read8(s, mode) != 1 && emu_read8(s, mode) != 0x14)) return "not in play";
 	if (emu_read8(s, pause)) {
 		/* (paused: closed first, as the HUD only opens in play: the
 		 * pause opens on RESUME) */
@@ -14310,7 +14304,7 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		if (emu_cancelled(s)) return "called off";
 	}
 	if (still < 4) return "map button did nothing"; /* (a fade, a conversation: CBP-5) */
-	if (emu_read32(s, CBP_STATE) != play) return "not in play";
+	if (!emu_read32(s, CBP_STATE)) return "not in play";
 	if (emu_read8(s, mode) != 1) return "a conversation";
 	/* the HUD alone, on a backdrop that marks where it isn't */
 	emu_write16(s, 0x05000000, 0x7C1F);
@@ -14348,24 +14342,20 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* Europe (Crash Bandicoot Fusion; its fan translations too) and Japan: the
  * same screens at their own code's addresses (CBP-1 to CBP-5) */
-static void cbp_region(MapProfile* p, uint32_t play, uint32_t title, uint32_t pause, uint32_t mode, uint32_t wumpa) {
-	const MemProbe inPlay = { CBP_STATE, 0xFFFFFFFF, play, 4 };
-	p->live[0] = inPlay, p->hideWhen[0] = inPlay, p->hud.on[0] = inPlay;
-	p->menu[0] = (MemProbe) { CBP_STATE, 0xFFFFFFFF, title, 4 };
-	p->logoIf[0] = (MemProbe) { CBP_STATE, 0xFFFFFFFF, 0, 4, true, play - 1, true };
-	p->logoIfOr[0] = (MemProbe) { CBP_STATE, 0xFFFFFFFF, play + 1, 4, true, 0xFFFFFFFF, true };
+static void cbp_region(MapProfile* p, uint32_t pause, uint32_t mode, uint32_t wumpa) {
+	p->live[0].addr = mode, p->hideWhen[0].addr = mode, p->hud.on[0].addr = mode;
+	p->menu[0].addr = mode, p->logoIf[0].addr = mode;
 	p->room[0].addr = wumpa;
-	p->hideWhen[1].addr = mode;
 	p->combat[0].addr = pause;
 }
 static void cbp_eur(MapProfile* p) {
-	cbp_region(p, CBP_PLAY_EU, CBP_TITLE_EU, CBP_PAUSE_EU, CBP_MODE_EU, CBP_WUMPA_EU);
+	cbp_region(p, CBP_PAUSE_EU, CBP_MODE_EU, CBP_WUMPA_EU);
 	/* (the language list first: A, English) */
 	static const MacroStep steps[] = { { 0, 600 }, { K_A, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
 }
 static void cbp_jpn(MapProfile* p) {
-	cbp_region(p, CBP_PLAY_JP, CBP_TITLE_JP, CBP_PAUSE_JP, CBP_MODE_JP, CBP_WUMPA_JP);
+	cbp_region(p, CBP_PAUSE_JP, CBP_MODE_JP, CBP_WUMPA_JP);
 	/* (its lettering slides in for longer) */
 	static const MacroStep steps[] = { { 0, 900 } };
 	SET_LOGO_STEPS(p, steps);
@@ -20305,24 +20295,24 @@ static const MapProfile profiles[] = {
 		.crop_w = CBP_W,
 		.crop_h = CBP_H,
 		/* in play, paused too; elsewhere the logo (CBP-2) */
-		.live = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY, 4 } },
-		/* the title and the file menu: the HUD forgotten */
-		.menu = { { CBP_STATE, 0xFFFFFFFF, CBP_TITLE, 4, true, CBP_FILES, false } },
-		/* anywhere else out of play (the main menu, a shop, a minigame):
-		 * the logo, the HUD kept for after */
-		.logoIf = { { CBP_STATE, 0xFFFFFFFF, 0, 4, true, CBP_PLAY - 1, true } },
-		.logoIfOr = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY + 1, 4, true, 0xFFFFFFFF, true } },
+		.live = { { CBP_MODE, 0xFF, 1, 1, true, 0x14 }, { CBP_STATE, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
+		/* the story (and anything past it): the HUD forgotten */
+		.menu = { { CBP_MODE, 0xFF, 0x15, 1, true, 0xFF, true } },
+		/* out of play (the title and the menus, a shop): the logo, the HUD
+		 * kept for after */
+		.logoIf = { { CBP_MODE, 0xFF, 2, 1, true, 0x11, true } },
+		.logoIfOr = { { CBP_STATE, 0xFFFFFFFF, 0, 4 } },
 		/* a count's change: taken again at once (CBP-3) */
 		.room = { { CBP_WUMPA, 0, 0, 2 } },
 		/* in play, the HUD's pieces off the game screen (CBP-4); only
 		 * while Crash is free: a conversation's box and the pause's
 		 * choices are in the same tiles */
 		.hideSprites = { CBP_HUD_RULES },
-		.hideWhen = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY, 4 }, { CBP_MODE, 0xFF, 1, 1 } },
+		.hideWhen = { { CBP_MODE, 0xFF, 1, 1 }, { CBP_STATE, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
 		.hud = {
 			/* nothing split off; for the logo where the picture has
 			 * CBP_CLEAR, below the HUD (CBP-3), as Fire Emblem's */
-			.on = { { CBP_STATE, 0xFFFFFFFF, CBP_PLAY, 4 } },
+			.on = { { CBP_MODE, 0xFF, 1, 1, true, 0x14 }, { CBP_STATE, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
 			.overMap = true,
 			.mapClear = CBP_CLEAR,
 			.logoUnder = true,
