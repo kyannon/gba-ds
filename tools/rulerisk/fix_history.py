@@ -259,6 +259,7 @@ FIXES = {
 	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
+	"ff48c5c1": ("crash-bandicoot-purple", "RAM", "VALUE"),  # device (bug report, Dec 18): "in play" was one area's state pointer: the next area went to the logo alone, the HUD on the game screen
 	"5aa6409e": ("crash-bandicoot-purple", "OAM", "INCOMPLETE"),  # device (bug report, Dec 17): a fruit landing at the counter (its sparkle, the icon squashing) and the gem turning: pieces below the HUD's rows on the game screen
 	"9317d087": ("crash-bandicoot-purple", "SIZE", "SHAPE"),  # device (the batch build 2, USA slot 5, frame on): a 240x192 picture cropped to the frame's 3:2 window: the HUD cut off
 	"9317d087/2": ("crash-bandicoot-purple", "OAM", "RANGE"),  # device (the batch build 2): the crystal's glint, 16x16 at row 25, flickered on the game screen with SELECT
@@ -523,6 +524,7 @@ FIX_DETAIL = {
 	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
+	"ff48c5c1": dict(rule="CBP-2", fix="sturdy"),  # the game's mode byte, the same values in every release
 	"5aa6409e": dict(rule="CBP-4", fix="patch"),  # a rule per piece, in its own place
 	"9317d087": dict(rule="CBP-3", fix="sturdy"),  # a 3:2 picture (320x212)
 	"9317d087/2": dict(rule="CBP-4", fix="patch"),  # the crystal's column to row 28; the HUD's shapes only
