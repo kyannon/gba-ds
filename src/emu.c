@@ -2372,6 +2372,20 @@ static void key_apply(struct GBAVideoRenderer* r, int y) {
 		}
 	}
 }
+/* emu_hud_rows_fill: a line above the HUD's rows on the game screen: of the layers, only the HUD's that the game
+ * sets up otherwise below the HUD (`keep`: its scenery, drawn with that row's registers); the others, which the
+ * HUD covered on the GBA, left out: what they hold there is the rows the game fills as its camera goes, often
+ * garbage (Gunstar Super Heroes' girders and wrapped rows: the owner's bug report, Dec 18, 2026) */
+static void split_rows_line(struct GBAVideoRenderer* r, int y, int keep) {
+	bool was[4];
+	for (int i = 0; i < 4; ++i) {
+		was[i] = r->disableBG[i];
+		r->disableBG[i] = !((keep >> i) & 1);
+	}
+	split.drawScanline(r, y);
+	for (int i = 0; i < 4; ++i) r->disableBG[i] = was[i];
+}
+
 static void split_draw(struct GBAVideoRenderer* r, int y) {
 	if (y == 0 && split.gba) {
 		for (int i = 0; i < 4; ++i) {
@@ -2498,23 +2512,20 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			fillTop[i][0] = io[(0x08 >> 1) + i], fillTop[i][1] = io[(0x10 + 4 * i) >> 1], fillTop[i][2] = io[(0x12 + 4 * i) >> 1];
 		}
 	}
-	bool fillSwitched = false; /* (the game set the HUD's layers up otherwise from this row: else they'd draw the HUD again) */
+	int fillSwitched = 0; /* (the layers the game set up otherwise from this row: a HUD layer that isn't would draw the HUD again) */
 	for (int i = 0; splitRowsFill && y == splitRows && split.gba && i < 4; ++i) {
 		const uint16_t* io = split.gba->memory.io;
-		if (((split.bgMask >> i) & 1) && (fillTop[i][0] != io[(0x08 >> 1) + i] || fillTop[i][1] != io[(0x10 + 4 * i) >> 1] ||
-		                                  fillTop[i][2] != io[(0x12 + 4 * i) >> 1]))
-			fillSwitched = true;
+		if (fillTop[i][0] != io[(0x08 >> 1) + i] || fillTop[i][1] != io[(0x10 + 4 * i) >> 1] || fillTop[i][2] != io[(0x12 + 4 * i) >> 1])
+			fillSwitched |= 1 << i;
 	}
 	if (split.active && splitRows && splitRowsFill && fillSwitched && !splitCopying && y == splitRows && !(split.gba->memory.io[0] & 7)) {
 		/* emu_hud_rows_fill: the rows above drawn again, the HUD's layers on, with this row's registers (their map
 		 * and scroll as the game sets them up below the HUD): the scenery on the HUD's layer continued to the top.
 		 * Text modes only (an affine layer's reference point steps on with each line drawn) */
-		for (int i = 0; i < 4; ++i) {
-			if ((split.bgMask >> i) & 1) r->disableBG[i] = false;
-		}
-		for (int yy = 0; yy < splitRows; ++yy) split.drawScanline(r, yy);
+		for (int yy = 0; yy < splitRows; ++yy) split_rows_line(r, yy, split.bgMask & fillSwitched);
 	}
-	split.drawScanline(r, y);
+	if (split.active && splitRows && splitRowsFill && y < splitRows) split_rows_line(r, y, 0);
+	else split.drawScanline(r, y);
 	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 }
 static void split_finish(struct GBAVideoRenderer* r) {
