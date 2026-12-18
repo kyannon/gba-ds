@@ -138,7 +138,7 @@ typedef struct Config {
 	int customLogos;      /* the player's own and scraped logos (GEN-11): CL_PIXELATED, CL_FULL or CL_OFF */
 	char dataDir[512]; /* data_dir: GBA DS's data folder (states/, cheats/...); default: the app's folder (paths.c data_dir_setup) */
 	char touchScreen[16]; /* first | second: which screen has the touch panel */
-	char topScreen[16];   /* Android: auto | app | second: which display is the top screen */
+	char topScreen[16];   /* Android and Linux with two windows: auto | app | second: which display is the top screen */
 	char screenMatch[8];  /* keep | aspect | size: the wider screen's picture area (ui.c ui_layout_pictures) */
 	char singleLayout[8]; /* off | auto | side | stacked: with one display, both screens on it (issue #84; ui.c layout_screens) */
 	char singleSize[8];   /* equal | medium | small: the second screen's share of it (50 / 40 / 30 %) */
