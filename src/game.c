@@ -911,7 +911,17 @@ static int stSlide;    /* the grid sliding: 1 up over the quick panel, -1 down o
 static void st_free(void);
 /* the quick panel's rows (QP_*: its own section, below) */
 enum { QP_HEAD, QP_RESUME, QP_STATES, QP_SWITCHES, QP_ACTIONS, QP_FOOT, QP_ROWS };
-static const int qpCols[QP_ROWS] = { 1, 1, 2, 5, 5, 3 };
+static const int qpColsAll[QP_ROWS] = { 1, 1, 2, 5, 5, 3 };
+/* HW-18: the New 3DS's has three switches (Fast forward, Swap screens, Screen scale: no rewind, no shaders but the
+ * LCD pattern's setting) and three screens (Cheats, Patches, Bug report: no achievements, no screenshots there) */
+static const int qpColsCtr[QP_ROWS] = { 1, 1, 2, 3, 3, 3 };
+static const int qpSwitchCtr[3] = { 0, 2, 4 }, qpActionCtr[3] = { 0, 1, 4 };
+#define qpCols (ui_ctr_menus() ? qpColsCtr : qpColsAll)
+/* a column of the switches' or screens' row as the full menu counts it */
+static int qp_full_col(int row, int col) {
+	if (!ui_ctr_menus()) return col;
+	return row == QP_SWITCHES ? qpSwitchCtr[col % 3] : row == QP_ACTIONS ? qpActionCtr[col % 3] : col;
+}
 static int qpRow = QP_RESUME, qpCol;
 static int qpPressRow = -1, qpPressCol;
 static bool qpAsk;     /* Close asked: Keep playing / Close game / Close GBA DS */
@@ -1590,7 +1600,7 @@ static void pg_draw(int scr, const char* title, int nHints, const char* const* b
 	snprintf(t, sizeof(t), "\u2039  %s", tr(title));
 	ui_font_text_as_is(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), t, C_TEXT, -1);
 	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
-	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
+	int hc = (int) ((ui_ctr_menus() ? 16 : 13) * u), cy = g.help.y + g.help.h / 2;
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
@@ -6113,6 +6123,7 @@ static QpGeom qp_geom(int scr) {
 	g.r = screens[scr].rect;
 	g.r.x = g.r.y = 0;
 	g.u = SDL_min(g.r.h / 768.0f, g.r.w / 600.0f);
+	if (ui_ctr_menus()) g.u = g.r.h / 571.0f; /* (HW-18: larger, on its three-across rows) */
 	float u = g.u;
 	g.gap = (int) (8 * u);
 	int side = (int) (16 * u), helpH = (int) (58 * u);
@@ -6206,7 +6217,7 @@ static SDL_Color qp_sub_col(const char* sub, bool sel) {
  * under it, as one block centred in r, the gaps between them even */
 static void qp_stack(int scr, SDL_Rect r, float u, bool sel, const char* const* art, int lit, const char* name, int nameCap, const char* sub,
                      SDL_Color iconCol, SDL_Color nameCol) {
-	int ih = (int) (26 * u), gap = (int) (8 * u), subCap = (int) (12 * u);
+	int ih = (int) (26 * u), gap = (int) (8 * u), subCap = (int) ((ui_ctr_menus() ? 15 : 12) * u);
 	int nc = fit_cap_px(TF_BOLD, nameCap, r.w - (int) (10 * u), name);
 	bool hasSub = sub && sub[0];
 	int H = ih + gap + nc + (hasSub ? gap + subCap : 0);
@@ -6288,23 +6299,26 @@ static void qp_draw(int scr) {
 		if (c) subs[3] = c + 2;
 	}
 	bool lit[5] = { cfg->fastForward != 0, cfg->rewind != 0, cfg->swap != 0, shader_now() != SH_OFF, false };
-	for (int i = 0; i < 5; ++i) {
-		SDL_Rect r = qp_cell(&g, QP_SWITCHES, i);
-		ui_key(scr, r, rad, qpRow == QP_SWITCHES && qpCol == i ? KEY_SEL : KEY_PLAIN);
+	int nameCap = (int) ((ui_ctr_menus() ? 20 : 16) * u);
+	for (int c = 0; c < qpCols[QP_SWITCHES]; ++c) {
+		int i = qp_full_col(QP_SWITCHES, c);
+		SDL_Rect r = qp_cell(&g, QP_SWITCHES, c);
+		ui_key(scr, r, rad, qpRow == QP_SWITCHES && qpCol == c ? KEY_SEL : KEY_PLAIN);
 		/* the icon, the light beside it, then the name and its value */
 		static const char* const* const art[5] = { qpi_ff, qpi_rew, qpi_swap, qpi_grid, qpi_scale };
-		bool sel = qpRow == QP_SWITCHES && qpCol == i;
-		qp_stack(scr, r, u, sel, art[i], i < 4 ? lit[i] : -1, names[i], (int) (16 * u), subs[i], qp_icon_col(sel, true), C_TEXT);
+		bool sel = qpRow == QP_SWITCHES && qpCol == c;
+		qp_stack(scr, r, u, sel, art[i], i < 4 ? lit[i] : -1, names[i], nameCap, subs[i], qp_icon_col(sel, true), C_TEXT);
 	}
 	/* the screens of their own */
 	const char* acts[5] = { "Cheats", "Patches", "Achievements", N_("Screenshot"), N_("Bug report") };
 	bool actEn[5] = { true, true, page_has(PG_GAME, M_ACH), true, true };
-	for (int i = 0; i < 5; ++i) {
-		SDL_Rect r = qp_cell(&g, QP_ACTIONS, i);
-		ui_key(scr, r, rad, qpRow == QP_ACTIONS && qpCol == i ? KEY_SEL : KEY_PLAIN);
+	for (int c = 0; c < qpCols[QP_ACTIONS]; ++c) {
+		int i = qp_full_col(QP_ACTIONS, c);
+		SDL_Rect r = qp_cell(&g, QP_ACTIONS, c);
+		ui_key(scr, r, rad, qpRow == QP_ACTIONS && qpCol == c ? KEY_SEL : KEY_PLAIN);
 		static const char* const* const art[5] = { qpi_key, qpi_patch, qpi_trophy, qpi_camera, icon_bug };
-		bool sel = qpRow == QP_ACTIONS && qpCol == i;
-		qp_stack(scr, r, u, sel && actEn[i], art[i], -1, acts[i], (int) (14 * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
+		bool sel = qpRow == QP_ACTIONS && qpCol == c;
+		qp_stack(scr, r, u, sel && actEn[i], art[i], -1, acts[i], (int) ((ui_ctr_menus() ? 20 : 14) * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
 	}
 	/* All settings, Restart, Close */
 	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart? Are you sure?") : N_("Restart"), N_("Close") };
@@ -6629,6 +6643,7 @@ static void qp_step(const char* key) {
 /* Returns true if the session should end (*exitTo set). */
 static bool qp_choose(int row, int col, enum GameExit* exitTo) {
 	menuNote[0] = 0;
+	col = qp_full_col(row, col); /* (the 3DS's three: HW-18) */
 	if (row != QP_FOOT || col != 1) qpArmed = false;
 	switch (row) {
 	case QP_HEAD:

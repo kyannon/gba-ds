@@ -325,6 +325,17 @@ One Android display spanned over two screens with a hinge.
   and "3DS SHA-256" annotations) and, without a console, as a desktop program on
   armGBA by `.github/workflows/3ds-sim.yml` (`3ds/sim`), which also plays a test
   ROM; `3ds/test/dualrun.py` compares it with the libmgba app.
+- **Its menus** (issue #112's, Dec 17, 2026; `ui_ctr_menus()`, always on in its build; on the desktop
+  `GBADS_CTR_MENUS=1` with 400 x 240 and 320 x 240 screens tests them): text large enough for its 320 x 240
+  bottom screen, and nothing it can't do. Settings use a larger unit (five rows), with the chosen row's
+  note and what the rows apply to on the top screen (`set_draw_top`; in a game, a band over its lower
+  part). Hidden there: Rewind, Rewind length, Rumble strength, Game Boy Player, the Game Boy games rows,
+  Screens used, Use both screens as one, Screen placement, Screen shapes, Map buttons, SELECT + START
+  opens the menu; Scaling filter steps Sharp / Smooth only. The pause menu has three switches (Fast
+  forward, Swap screens, Screen scale) and three screens (Cheats, Patches, Bug report). The game list has
+  no three-across grid. First-time setup skips How do you play and asks only for the frame in Your
+  screens. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
+  Pad) and a few long values are shortened. Why, and what to check: `docs/3DS-MENUS.md`.
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
   player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
   (PR #52, Nov 26, 2026). Not on a console by the owner.

@@ -843,6 +843,11 @@ bool config_setting_step(Config* c, const Setting* s, int dir) {
 		return true;
 	}
 	int i = config_setting_index(c, s), to;
+	if (i18nCtr && !strcmp(s->key, "smooth")) {
+		/* HW-18: the upscaling filters are OpenGL ES programs the 3DS hasn't (each draws as Sharp): Sharp and Smooth */
+		setting_set_index(c, s, i == 0 ? 1 : 0);
+		return true;
+	}
 	if (i < 0 && s->field == SF_INT) {
 		/* a number gba-ds.cfg gave that isn't on the list: the next one up or down */
 		int v = *(const int*) ((const char*) c + s->off);

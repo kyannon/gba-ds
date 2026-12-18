@@ -1926,6 +1926,7 @@ static void toggle_theme(Config* cfg) {
 
 static void toggle_view(Config* cfg) {
 	viewCols = viewCols % 3 + 1;
+	if (ui_ctr_menus() && viewCols == 3) viewCols = 1; /* (HW-18: three logos across 320 pixels leave 5-pixel names) */
 	snprintf(cfg->libraryView, sizeof(cfg->libraryView), "%s", view_name());
 	save_library_cfg(cfg);
 }
@@ -2062,7 +2063,7 @@ static void draw_help_bar(int scr, const ListGeom* g) {
 	SDL_Rect bar = { 0, r.h - g->footH, r.w, g->footH };
 	ui_fill(scr, bar, C_HEADER);
 	ui_fill(scr, (SDL_Rect) { 0, bar.y, r.w, SDL_max(1, (int) (px / 2)) }, C_EDGE);
-	int cy = bar.y + bar.h / 2, d = px * 9, cap = px * 9 / 2, m = px * 5;
+	int cy = bar.y + bar.h / 2, d = px * 9, cap = ui_ctr_menus() ? px * 11 / 2 : px * 9 / 2, m = px * 5; /* (HW-18) */
 	/* right to left: B Quit, SELECT Settings, X Change view */
 	static const char* const words[3] = { N_("Quit"), N_("Settings"), N_("Change view") };
 	int x = r.w - m;
@@ -2160,8 +2161,9 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			} else {
 				snprintf(sub, sizeof(sub), "%s", when);
 			}
-			fit_text(line, sizeof(line), TF_BODY, px * 9 / 2, sub, maxW);
-			ui_font_text(scr, TF_BODY, tx, t.y + t.h * 72 / 100, px * 9 / 2, line, on ? C_TEXT : C_DIM, -1);
+			int sc = ui_ctr_menus() ? px * 5 : px * 9 / 2; /* (HW-18) */
+			fit_text(line, sizeof(line), TF_BODY, sc, sub, maxW);
+			ui_font_text(scr, TF_BODY, tx, t.y + t.h * 72 / 100, sc, line, on ? C_TEXT : C_DIM, -1);
 			continue;
 		}
 		/* a grid tile: the logo in a well, the name under it (two lines at most) */
@@ -3149,6 +3151,15 @@ static bool set_hidden(const char* id) {
 		if (!strcmp(id, "@hotkeys") || !strcmp(id, "@map") || !strcmp(id, "show_all_options")) return true;
 		if (!setHost->shown(id)) return true;
 	}
+	if (ui_ctr_menus()) {
+		/* HW-18: what the New 3DS build can't do (3ds/README.md, "What isn't there"): no rewind, no rumble motor,
+		 * GBA games only, always its two screens, no pinball view over both, fixed buttons with ZL for the menu */
+		static const char* const ctrNo[] = { "rewind", "rewind_seconds", "rumble_strength", "game_boy_player", "gb_size", "gb_scale",
+			                                 "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "one_screen",
+			                                 "pinball_live", "screen_placement", "screen_match", "@map", "menu_combo" };
+		for (size_t i = 0; i < sizeof(ctrNo) / sizeof(*ctrNo); ++i)
+			if (!strcmp(id, ctrNo[i])) return true;
+	}
 	if (!strcmp(id, "single_layout") || !strcmp(id, "single_size") || !strcmp(id, "pad_cover")) return !one;
 	if (!strcmp(id, "swap") || !strcmp(id, "screen_placement") || !strcmp(id, "brightness_bottom") || !strcmp(id, "brightness_match")) return one;
 	if (!strcmp(id, "screen_match")) return !screens_differ();
@@ -3531,7 +3542,16 @@ static SetGeom set_geom(int scr) {
 	g.tabsH = (int) (84 * g.u), g.scopeH = (int) (42 * g.u), g.helpH = (int) (58 * g.u);
 	g.side = (int) (16 * g.u), g.gap = (int) (5 * g.u);
 	g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
+	if (ui_ctr_menus()) {
+		/* HW-18: on the 3DS's 320 x 240, a larger unit (five rows, text 8 to 9 pixels tall), and the line under the
+		 * tabs and the chosen row's note on the top screen instead (set_draw_top) */
+		g.u = g.r.h / 571.0f;
+		g.tabsH = (int) (84 * g.u), g.helpH = (int) (58 * g.u), g.scopeH = 0;
+		g.side = (int) (16 * g.u), g.gap = (int) (5 * g.u);
+		g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
+	}
 	if (opt_page(setGroup)) g.scopeH = 0; /* (its heading is in the tabs' place) */
+	if (ui_ctr_menus() && setGroup >= GR_COUNT && !opt_page(setGroup)) g.scopeH = (int) (42 * g.u);
 	g.listY = g.tabsH + g.scopeH;
 	if (opt_page(setGroup)) g.listY += (int) (10 * g.u); /* (room for the selected row's ring under the heading's line) */
 	g.listH = g.r.h - g.helpH - g.listY - (int) (4 * g.u);
@@ -3544,7 +3564,7 @@ static int item_h(const SetGeom* g, const SetItem* it) {
 }
 /* the selected row's note, under its name inside the row: how much taller it makes it */
 static int note_h(const SetGeom* g, const char* note) {
-	if (!note || !note[0]) return 0;
+	if (!note || !note[0] || ui_ctr_menus()) return 0; /* (the 3DS: on the top screen, HW-18) */
 	int w = g->r.w - g->side * 2 - (int) (60 * g->u);
 	return ui_font_wrap_height(TF_BODY, w, (int) (15 * g->u), note) + (int) (6 * g->u);
 }
@@ -3798,6 +3818,76 @@ static bool slideBack;   /* the next set_group goes back (slides down) */
 static bool slideNone;   /* the next set_group doesn't slide (Settings opening: the layer slides) */
 static bool pageSlide;   /* the slide running on the screen is a page's, not the layer's */
 static void set_draw_page(const Config* cfg, int scr);
+
+/* a row's name as set_draw_page writes it (for the 3DS's top screen) */
+static const char* item_label(const Config* cfg, const SetItem* it, char* lab, size_t n) {
+	char val[200];
+	switch (it->type) {
+	case IT_SET: return set_label(it->st->key, it->st->label);
+	case IT_TURN: return N_("Turning second screen pages");
+	case IT_ACT:
+	case IT_COLOR: return act_label(it->id);
+	case IT_CHEAT: return optCheats.items[it->sys].desc;
+	case IT_PROW: return patchRows[it->sys].label;
+	case IT_SYS: sys_text(cfg, it->sys, lab, n, val, sizeof(val)); return lab;
+	case IT_MORE: return N_("More options");
+	case IT_RESUME: return N_("Start game");
+	default: return NULL;
+	}
+}
+/* HW-18: the New 3DS's top screen while Settings are open: what the rows apply to, the chosen row's name
+ * and its note, large (on its 320 x 240 they'd be 5 pixels tall under the row). Nothing elsewhere. */
+static void set_draw_top(const Config* cfg, int scr) {
+	if (!ui_ctr_menus() || nScreens < 2 || scr == ui_touch_screen()) return;
+	SDL_Rect r = screens[scr].rect;
+	r.x = r.y = 0;
+	float px = ui_px(scr);
+	int m = (int) (px * 10);
+	/* in a game, a band over the lower part, so the game's picture shows what a setting does */
+	bool band = setHost && setGroup != GR_OPTIONS;
+	if (band) {
+		px = px * 3 / 4;
+		m = (int) (px * 10);
+		int bh = r.h * 46 / 100;
+		r.y = r.h - bh, r.h = bh;
+		ui_fill(scr, r, (SDL_Color) { 10, 10, 18, 232 });
+		ui_fill(scr, (SDL_Rect) { 0, r.y, r.w, SDL_max(1, (int) px) }, C_EDGE);
+	} else {
+		ui_backdrop(scr, r);
+	}
+	SetItem* items = setItemsBuf;
+	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
+	/* the line: the tab, and for whom */
+	char kick[200];
+	const char* tab = opt_page(setGroup) ? (setGroup == GR_OPTIONS && setHost ? setHost->game : tr(grName[setGroup])) : tr(grName[setGroup]);
+	if (setGroup == GR_OPTIONS) snprintf(kick, sizeof(kick), "%s", setHost ? setHost->game : optSel >= 0 ? games[optSel].name : "");
+	else if (setHost) snprintf(kick, sizeof(kick), "%s · %s", tab, setHost->game);
+	else snprintf(kick, sizeof(kick), "%s · %s", tab, tr("All games"));
+	int y = r.y + m + (int) (px * 4);
+	ui_font_text_as_is(scr, TF_BOLD, m, y, fit_cap(TF_BOLD, (int) (px * 7), r.w - m * 2, kick), kick, ui_theme_light() ? ui_prompt_color() : C_GOLD, -1);
+	y += (int) (px * 10);
+	if (setSel < 0 || setSel >= n) return;
+	const SetItem* it = &items[setSel];
+	char lab[160], line[1400];
+	const char* name = item_label(cfg, it, lab, sizeof(lab));
+	if (name && name[0]) {
+		int c = fit_cap(TF_BOLD, (int) (px * 12), r.w - m * 2, name);
+		y += c / 2;
+		ui_font_text(scr, TF_BOLD, m, y, c, name, C_TEXT, -1);
+		y += c / 2 + (int) (px * 9);
+	}
+	SDL_Color nc;
+	const char* note = item_note(cfg, it, line, sizeof(line), &nc);
+	if (note && note[0]) {
+		int cap = (int) (px * 9);
+		/* (a long note at a size that fits the screen) */
+		while (cap > (int) (px * 5) && y + ui_font_wrap_height(TF_BODY, r.w - m * 2, cap, note) > r.y + r.h - m) --cap;
+		ui_font_wrap(scr, TF_BODY, m, y, r.w - m * 2, cap, note, C_TEXT);
+	}
+	if (!setHost && setGroup < GR_COUNT)
+		ui_font_text(scr, TF_BODY, m, r.h - m, (int) (px * 5), "Per-game settings are in each game's pause menu.", C_DIM, -1);
+}
+
 /* Settings, with a page sliding in (issue #112): up over the one it opened from, down off the one it
  * goes back to, tabs sideways under the tabs (the heading and help bar stay) */
 static void set_draw(const Config* cfg, int scr) {
@@ -3881,13 +3971,13 @@ static void set_draw_page(const Config* cfg, int scr) {
 		}
 		game_page_icon(scr, grIcon[i], (SDL_Rect) { t.x + t.w / 2 - is / 2, t.y + (int) (12 * u), is, is }, ic, on ? C_ROW : C_HEADER);
 		const char* nm = grName[i];
-		ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + (int) (62 * u), fit_cap(TF_BOLD, (int) (15 * u), t.w - (int) (6 * u), nm), nm, on ? C_TEXT : C_DIM, 0);
+		ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + (int) (62 * u), fit_cap(TF_BOLD, (int) ((ui_ctr_menus() ? 17 : 15) * u), t.w - (int) (6 * u), nm), nm, on ? C_TEXT : C_DIM, 0);
 	}
 	ui_fill(scr, (SDL_Rect) { 0, g.tabsH - SDL_max(1, (int) (2 * u)), g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
 	/* the line under the tabs: what the rows apply to, or the screen opened */
 	int sy = g.tabsH + g.scopeH / 2;
-	if (opt_page(setGroup)) {
-		/* (no line: the heading says it) */
+	if (opt_page(setGroup) || (ui_ctr_menus() && setGroup < GR_COUNT)) {
+		/* (no line: the heading says it; the 3DS's is on the top screen) */
 	} else if (setGroup >= GR_COUNT) {
 		char t[96];
 		snprintf(t, sizeof(t), "‹  %s", tr(grName[setGroup]));
@@ -4103,8 +4193,8 @@ static void set_draw_page(const Config* cfg, int scr) {
 	ui_fill(scr, (SDL_Rect) { 0, hb.y, g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
 	int lh = (int) (26 * u);
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
-	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost ? "Change setting for all games" : "Change" };
+	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
+	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change setting for all games" : setHost ? "For all games" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -4502,6 +4592,7 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
 		if (!pageSlide && ui_slide_kind(ls) && host->under) host->under();
 		else host->backdrop(cfg);
 		set_draw_layer(cfg, ls);
+		if (!ui_slide_kind(ls)) set_draw_top(cfg, ui_other_screen()); /* (the 3DS: HW-18) */
 		ui_present();
 		SDL_Delay(15);
 	}
@@ -5681,7 +5772,7 @@ static void su_write(Setup* s) {
 	case 3:
 		if (v < 0) break;
 		su_set(c, "scale", v == 2 ? "fit" : "integer");
-		su_set(c, "smooth", v == 2 ? "xbr-lv2" : "0");
+		su_set(c, "smooth", v == 2 ? (ui_ctr_menus() ? "1" : "xbr-lv2") : "0"); /* (the 3DS has no xBR: HW-18) */
 		su_set(c, "shader", v == 1 ? "grid" : "off");
 		if (v == 1) su_set(c, "lcd_strength", "25");
 		su_set(c, "color_correction", v == 1 ? "1" : "0");
@@ -5745,6 +5836,7 @@ static void su_layout(Setup* s, int scr, bool oneScreen) {
 		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 0, 0 };
 		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 0, 1 };
 		y += h + px * 16;
+		if (ui_ctr_menus()) break; /* (HW-18) */
 		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 1, 0 };
 		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 1, 1 };
 		break;
@@ -6142,10 +6234,13 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	/* what goes round them */
 	int cap = px * 4;
 	if (s->step == 2) {
-		SDL_Rect a = s->items[0].r, c = s->items[2].r;
+		SDL_Rect a = s->items[0].r, c = s->items[ui_ctr_menus() ? 0 : 2].r;
 		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
+		if (ui_ctr_menus()) su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
+		else {
 		ui_font_text(scr, TF_BOLD, m, c.y - px * 5, cap, ui_one_display() ? tr("Screens") : tr("Where the pictures sit"), C_TEXT, -1);
 		if (!ui_one_display()) su_hint(scr, m, c.y + c.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
+		}
 	} else if (s->step == 3) {
 		SDL_Rect a = s->items[2].r;
 		su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with"));
@@ -6195,6 +6290,16 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	}
 }
 
+/* HW-18: the New 3DS skips How do you play (its own buttons, always: their settings keep their defaults), and
+ * Your screens asks only for the frame (its two screens are fixed: no placement) */
+static bool su_skipped(int step) {
+	return ui_ctr_menus() && step == 1;
+}
+static int su_next(int step, int dir) {
+	do step += dir;
+	while (step > 0 && step < SU_STEPS - 1 && su_skipped(step));
+	return step;
+}
 static void su_theme_buttons(Setup* s, int scr, int by);
 static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
@@ -6202,13 +6307,17 @@ static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	/* a dot per step, then "First-time setup: Step N of 8" */
 	int cy = px * 9, d = px * 2, x = m;
+	int shown = 0, at = 0;
 	for (int i = 0; i < SU_STEPS; ++i) {
+		if (su_skipped(i)) continue;
+		++shown;
+		if (i <= s->step) at = shown;
 		int dd = i == s->step ? d * 2 : d;
 		ui_fill_round(scr, (SDL_Rect) { x, cy - dd / 2, dd, dd }, i <= s->step ? su_ink() : C_DIM, dd / 2);
 		x += dd + px * 2;
 	}
 	char head[120];
-	snprintf(head, sizeof(head), tr("First-time setup, step %d of %d"), s->step + 1, SU_STEPS);
+	snprintf(head, sizeof(head), tr("First-time setup, step %d of %d"), at, shown);
 	ui_font_text(scr, TF_BOLD, x + px * 3, cy, px * 4, head, C_TEXT, -1);
 	if (oneScreen) su_theme_buttons(s, scr, cy); /* (no other screen for them) */
 	su_draw_keys(s, scr, oneScreen);
@@ -6472,9 +6581,9 @@ void library_setup(Config* cfg) {
 		} else if (go == 1) {
 			su_write(s);
 			if (s->step == SU_STEPS - 1) done = true;
-			else su_open_step(s, s->step + 1, scr, oneScreen);
+			else su_open_step(s, su_next(s->step, 1), scr, oneScreen);
 		} else if (go == -1 && s->step > 0) {
-			su_open_step(s, s->step - 1, scr, oneScreen);
+			su_open_step(s, su_next(s->step, -1), scr, oneScreen);
 		}
 		if (done) break;
 		ui_clear();
@@ -6621,6 +6730,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (!strcmp(games[i].path, last)) sel = i;
 	}
 	viewCols = !strcmp(cfg->libraryView, "grid3") ? 3 : !strcmp(cfg->libraryView, "grid") ? 2 : 1;
+	if (ui_ctr_menus() && viewCols == 3) viewCols = 2; /* (HW-18) */
 	ui_face(UI_FACE_LIST); /* (GEN-19: back from a game, as when the app started) */
 	int ls = ui_touch_screen();
 	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
@@ -6826,6 +6936,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen) set_draw_layer(cfg, ls);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (settingsOpen && !ui_slide_kind(ls)) set_draw_top(cfg, ui_other_screen()); /* (the 3DS: HW-18) */
 			ui_present();
 			SDL_Delay(15);
 			continue;

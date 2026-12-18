@@ -736,9 +736,16 @@ static void open_pads(void) {
 	check_flip_pad();
 }
 
+/* The New 3DS's menus (HW-18): always in its build; on the desktop with GBADS_CTR_MENUS=1 (with screens of
+ * 400 x 240 and 320 x 240), to see and test them without a console */
+bool ui_ctr_menus(void) {
+	return i18nCtr;
+}
+
 bool ui_init(Config* c, bool wantDual) {
 	double tUi = trace_ms();
 	cfg = c;
+	if (getenv("GBADS_CTR_MENUS") && atoi(getenv("GBADS_CTR_MENUS")) > 0) i18nCtr = true;
 	debug = getenv("GBADS_DEBUG") != NULL;
 	SDL_SetHint(SDL_HINT_APP_NAME, "GBA DS");
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, cfg->filter == FILTER_SMOOTH ? "linear" : "nearest");
@@ -3210,6 +3217,7 @@ float ui_px(int screen) {
 	/* (240 lines a screen: the unit as it is, 1.25, or nothing fits) */
 	return screens[screen].rect.h / 192.0f;
 #else
+	if (i18nCtr) return screens[screen].rect.h / 192.0f; /* (the 3DS's, tested on the desktop: HW-18) */
 	if (stripMode && screen == 0) return stripPx;
 	/* the game list on one display: on a part much taller than wide its sizes follow the
 	 * width, so the header's buttons fit (GEN-19) */

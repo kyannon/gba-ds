@@ -551,6 +551,9 @@ const char* hotkeys_button_name(int b, char* out, size_t n) {
 		snprintf(out, n, "%s", nm);
 		for (char* q = out; *q; ++q) *q = (char) toupper((unsigned char) *q);
 	}
+	/* HW-18: the New 3DS's names (HOME is ZL, R2 ZR, the left stick the Circle Pad) */
+	const char* c = i18n_ctr_words(out);
+	if (c != out) snprintf(out, n, "%s", c);
 	return out;
 }
 
