@@ -41,6 +41,13 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
+	"c173433a/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # device (the owner's bug report): Arcade's "timer" label (32x16) and checkpoint flag with 0/8 stayed on the game screen
+	"c173433a": ("top-gear-rally", "LOGO", "CONTENT"),  # device (the racing batch's side build): the logo's clear pixels magenta, a purple fringe when smoothly scaled
+	"db189f2c": ("moto-racer-advance", "GEO", "CONTENT"),  # device (the racing batch's side build): the game's own garbage first row in a race, plainer with the split's redraw
+	"68d4bb61": ("sega-rally-championship", "GEO", "CONTENT"),  # device (the racing batch's side build): the snow is on the HUD's layer; flakes in the HUD's corners went to the second screen
+	"991d0bfb": ("toca-world-touring-cars", "GEO", "OVERLOAD"),  # device (the racing batch's side build): the rev needle is drawn into the kerbs' layer, so the split by layer left it on the game screen
+	"3200f7ce": ("toca-world-touring-cars", "OAM", "OVERLOAD"),  # device (the owner's bug report, the racing batch's side build): the course's floodlights share the HUD's palettes and passed through its corner boxes
 	"e4556ad4": ("lord-of-the-rings-the-two-towers", "REG", "INCOMPLETE"),  # device (the owner's bug report): a shrine's shop opening (faded black, its own layers before the menu word) read as off-game: the logo for good; the shop taken for the Backpack
 	"79b3d920": ("lord-of-the-rings-the-two-towers", "RAM", "WRONGVAR"),  # device (the owner's bug report): the scene word read 0 in Caradhras' second stretch, in play, as on the title: the logo, no captures
 	"4fbaeaa3": ("kurukuru-kururin", "RAM", "INCOMPLETE"),  # tests (v1.9.1's final dev build): Play Again's frames with the course let go turned the HUD off with its sprites still drawn: on the game screen
@@ -269,6 +276,7 @@ FIXES = {
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
 	"b469ffcf": ("dragon-ball-advanced-adventure", "TIM", "STICKY"),  # device, Dec 16: slot 6 (a stage) loaded from slot 7 (a fight) kept the fight's HUD picture: it came down only after 20 frames off, which a load never gives
+	"edd6c81a": ("racing-gears-advance", "GEO", "RANGE"),  # bug report (v1.9.3, GammaOS): the weapon's icon, rows 0-23, past the top bar's rows 0-15: its bottom rows on the game screen
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -298,6 +306,13 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"c173433a/3": dict(rule="TGR-4", fix="sturdy"),  # taken once the game's own fade (BLDY) is done
+	"c173433a/2": dict(rule="TGR-4", fix="patch"),  # the label's shape and the flag's corner added
+	"c173433a": dict(rule="TGR-1", fix="sturdy"),  # the clear pixels black (logo.clearBlack)
+	"db189f2c": dict(rule="MRA-3", fix="patch"),  # row 0 drawn as row 1 while split
+	"68d4bb61": dict(rule="SR-3", fix="sturdy"),  # the snow told by its palette (hud.key)
+	"991d0bfb": dict(rule="TOCA-2", fix="sturdy"),  # the needle told by its own palette entry (hud.key)
+	"3200f7ce": dict(rule="TOCA-2", fix="sturdy"),  # the HUD's sprites told by their tiles too
 	"e4556ad4": dict(rule="TT-11", fix="sturdy"),  # the shop told by its missing corner arrows over 20 frames; faded black held
 	"79b3d920": dict(rule="TT-5", fix="sturdy"),  # a level told by its map's layers, a conversation by window 0; the word not read
 	"56396bcc": dict(rule="POTD-2", fix="sturdy"),  # a buffer for each copy
@@ -521,6 +536,7 @@ FIX_DETAIL = {
 	"8bf89480": dict(rule="DBA-7", fix="sturdy"),  # the stage's own hold byte (pause, collectibles screen, down)
 	"ac9c9c6c": dict(rule="DBA-5", fix="sturdy"),  # all of BG0 below the health bar back on the game screen, the boss bar's box to its own rows
 	"b469ffcf": dict(rule="DBA-13", fix="sturdy"),  # the other layer's picture down as soon as the piece layout is back, whatever came between
+	"edd6c81a": dict(rule="RGA-4", fix="patch"),  # the weapon's box left on the second screen
 	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
