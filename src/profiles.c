@@ -14412,14 +14412,32 @@ static void mdg_jpn(MapProfile* p) {
  * START's pause screen's map on the second screen (its green splash, the area's map and the arrow
  * where Beat is), without SLEEP, RADIO, RESUME or RETRY, with the HUD's meter, can count and
  * countdown moved off the game screen into a row below the map. The screens are told apart by the
- * display's layers and windows (DISPCNT's top six bits): 0xFC00 skating (BG2, BG3, sprites and
- * the three windows), 0xF800 the pause screen (BG2 off); the title and the comic scenes have no
- * windows. */
+ * display's layers and a sprite each: skating, BG2, BG3 and sprites on (DISPCNT 0x1C00) with the
+ * HUD's meter (palette 0, 32x8, at 4,4); the pause screen, BG2 off with RESUME (palette 5, 64x32, at
+ * -12,94). Not by the windows (the tutorial has all three, the levels after it none: the owner's bug
+ * report, Dec 18, 2026, the second screen empty there) and not by the display alone (the title's is a
+ * level's). */
 #define JG_V_PAUSED 0xF0000001u
 #define JG_V_SCENE 0xF0000002u /* neither skating nor paused: the title, the comic scenes, the menus */
+#define JG_V_SKATING 0xF0000003u
 
-static bool jg_skating(Emu* s) { return (emu_read16(s, 0x04000000) & 0xFC00) == 0xFC00; }
-static bool jg_paused(Emu* s) { return (emu_read16(s, 0x04000000) & 0xFC00) == 0xF800; }
+/* a sprite in OAM of this palette, shape and size, at x, y (any tile) */
+static bool jg_sprite_at(Emu* s, int pal, int shape, int size, int x, int y) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int sx = a1 & 0x1FF;
+		if (sx >= 256) sx -= 512;
+		if ((a0 & 0xFF) == y && sx == x && a2 >> 12 == pal && a0 >> 14 == shape && a1 >> 14 == size) return true;
+	}
+	return false;
+}
+static bool jg_skating(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 0x1C00) == 0x1C00 && jg_sprite_at(s, 0, 1, 1, 4, 4);
+}
+static bool jg_paused(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 0x1C00) == 0x1800 && jg_sprite_at(s, 5, 1, 3, -12, 94);
+}
 /* START pressed while skating: four bytes the game clears on the frame it takes START, as its screen starts fading
  * into the pause screen, and sets again as play goes on (the same addresses in both releases); all four, so as
  * not to be fooled by one of them used for something else */
@@ -14431,6 +14449,7 @@ static bool jg_pausing(Emu* s) {
 static uint32_t jg_virt(Emu* e, uint32_t addr) {
 	if (addr == JG_V_PAUSED) return jg_paused(e) || (jg_skating(e) && jg_pausing(e)); /* (from START on, as the game fades) */
 	if (addr == JG_V_SCENE) return !jg_paused(e) && !jg_skating(e);
+	if (addr == JG_V_SKATING) return jg_skating(e);
 	return 0;
 }
 
@@ -20102,16 +20121,16 @@ static const MapProfile profiles[] = {
 		/* skating: the map taken; paused in the game: the map and HUD kept, the whole second screen
 		 * fading to black, back as the pause closes (JGR-4); the title and the comic scenes: the logo,
 		 * a map from before (a state loaded) put away (JGR-5) */
-		.live = { { 0x04000000, 0xFC00, 0xFC00, 2 } },
+		.live = { { JG_V_SKATING, 0, 1, 4 } },
 		.logoIf = { { JG_V_SCENE, 0, 1, 4 } },
 		.logoIfLast = true,
 		.blackIf = { { JG_V_PAUSED, 0, 1, 4 } },
-		/* Skating (DISPCNT 0xFC00), the HUD's sprites along the top (the meter at the left, the can
+		/* Skating, the HUD's sprites along the top (the meter at the left, the can
 		 * count under it, the countdown at the right: tiles 270-350 in the top 28 rows) leave the
 		 * game screen for the second screen, in a row below the map (its top on row 112), over the
 		 * map picture (JGR-3); the tutorials' prompts along the bottom stay */
 		.hud = {
-			.on = { { 0x04000000, 0xFC00, 0xFC00, 2 } },
+			.on = { { JG_V_SKATING, 0, 1, 4 } },
 			.keep = { { JG_V_PAUSED, 0, 1, 4 } }, /* (paused: the HUD picture held as it fades: JGR-4) */
 			.bgMask = 0,
 			.objs = { { -16, -8, 239, 28, 270, 350, 0, 0 } },

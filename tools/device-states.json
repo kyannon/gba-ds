@@ -2617,7 +2617,11 @@
     "2": ["us-paused.ss", "The pause screen open in the game: the second screen black (JGR-4); START: the map and HUD back. From slot 1, START: the map and HUD fade to black with the game screen."],
     "3": ["us-comic.ss", "The opening's comic: the logo, also loaded while skating (JGR-5)."],
     "4": ["us-title.ss", "The title: the whole graffiti logo, also loaded while skating (JGR-1, JGR-5)."],
-    "5": ["us-graffiti.ss", "Your bug report's street, graffiti to spray: the pause map with GRAFFITI LEFT and its count (2) kept at the top left, the HUD below (JGR-2, JGR-3)."]
+    "5": ["us-graffiti.ss", "Your bug report's street, graffiti to spray: the pause map with GRAFFITI LEFT and its count (2) kept at the top left, the HUD below (JGR-2, JGR-3)."],
+    "6": ["us-stage1-beat.ss", "The first level after the tutorial, as Beat: the pause map (GRAFFITI LEFT 11) with the HUD below; no RETURN TO GARAGE (JGR-2, JGR-3). START: fades to black (JGR-4)."],
+    "7": ["us-stage1-tab.ss", "The same level as Tab: the same map and HUD (JGR-2, JGR-3)."],
+    "8": ["us-stage1-gum.ss", "The same level as Gum: the same map and HUD (JGR-2, JGR-3)."],
+    "9": ["us-select.ss", "The character select: the logo (JGR-5). Pick anyone and play on: the map comes up once you skate."]
    },
    "Jet Set Radio (Europe)": {
     "1": ["eu-tutorial.ss", "Skating the tutorial's street: the map with the HUD below it (JGR-2, JGR-3)."],
