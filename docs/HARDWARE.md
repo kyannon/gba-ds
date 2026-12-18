@@ -96,7 +96,10 @@ rules must not change what it does. BananaOS also runs on the RG DS.
 - The diagnostic trace on Android is on in `-dev` builds (`GBA DS/trace-off`
   turns it off) and off in releases (`GBA DS/trace-on` turns it on): `trace.c`,
   `Trace.java`; `docs/ANDROID.md`, "Diagnostic trace".
-- *Tested:* now and then, by the owner (not every build): v1.7.1's release
+- *Tested:* the KWin fixes by the reporter on ROCKNIX 7.3.5 (KWin), side build
+  `rocknix-kwin` 362622a, Dec 18, 2026: both panels on, the game where
+  Screens puts it (Kingdom Hearts, Pokemon Pinball's table), touch. Now and
+  then, by the owner (not every build): v1.7.1's release
   build (planned, Nov 30, 2026; pencilled in on the wiki); issue #36's test
   APKs, Dec 1, 2026 (Pokemon Pinball's live view, the game list, quitting);
   dev's APK at 76cff72 (Android run 46799841208), Dec 2, 2026: Pokemon
@@ -114,6 +117,23 @@ assume), but not the one the owner tests on since v1.4.
   off), places it right of DSI-2, maps touch to the whole layout, puts it all
   back on exit; its `"Anbernic RG DS" | "Anbernic RG DS Plus"` case (also
   HW-2). CLAUDE.md, "Device facts". Not run with Layout: One screen (GEN-28).
+- **ROCKNIX on KWin** (ROCKNIX's compositor since its Dec 5, 2026 change, pull
+  request ROCKNIX/distribution#3682; sway before): there is no sway, so
+  `screens.sh` only logs "no sway". KWin keeps DSI-1 enabled below DSI-2
+  (`kwin-session` `dual_screen_defaults`), lights its backlight only while a
+  window covers it (`kwin-active-window --watch`, `second_screen_power`), and
+  its script `dualscreen.js` sends every fullscreen window to the top panel
+  unless its title matches `Secondary|[w2]|Sub|Bottom|Screen 2|GamePad`. So
+  `ui.c` titles the window on the display named by `DEVICE_SECOND_SCREEN`
+  (the device quirks' second panel, exported by /etc/profile) "GBA DS Bottom
+  screen". Without it both windows went to the top panel and the bottom one
+  stayed dark (a player's report, Dec 18, 2026). KWin also numbers DSI-1
+  display 0, at 0,768 below DSI-2: `ui.c` `layout_screens` makes the top
+  screen the window whose display is higher in the layout (displays side by
+  side or all at 0,0, as SDL's KMSDRM gives on BananaOS, keep display 0 on
+  top), `top_screen = app / second` overriding as on Android; logged as
+  "screens: display N on top". Before it, every game came up the wrong way
+  round there (the reporter's second report, the same day).
 - `dist/launch.sh`: services that get in the way and the system's clocks while
   GBA DS runs (issue #50); Performance setting (`clocks.c`).
 - Must work on stock ROCKNIX on its own, not only ROCKNIXDS.
