@@ -139,6 +139,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Jet Grind Radio (Jet Set Radio in Europe)](jet-grind-radio.md) | JGR | `AJRE` + 1 |
 | [DemiKids (Light Version / Dark Version)](demikids.md) | DK | `AL4E` + 3 |
 | [Medabots (Metabee / Rokusho; Medarot Ni Core: Kabuto / Kuwagata in Japan)](medabots.md) | MB | `A8BE` + 7 |
+| [Spyro: Season of Ice (Spyro Advance in Japan)](spyro-season-of-ice.md) | SOI | `ASYE` + 2 |
 
 ## General rules
 
