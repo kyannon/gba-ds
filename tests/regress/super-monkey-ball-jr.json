@@ -917,6 +917,98 @@
      "what": "a preview, not the black before the wipe"
     }
    ]
+  },
+  {
+   "id": "smbj-us-ending",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-final-floor.ss",
+   "desc": "Beginner's last floor to its goal and A (the owner's bug report, Dec 19, keys played back): the Congratulations screen (mode 9 still, DISPCNT bit 5): the logo, the preview forgotten",
+   "rules": [
+    "SMBJ-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     23,
+     "LEFT"
+    ],
+    [
+     44,
+     "LEFT+DOWN"
+    ],
+    [
+     45,
+     "DOWN"
+    ],
+    [
+     63,
+     "-"
+    ],
+    [
+     69,
+     "LEFT"
+    ],
+    [
+     77,
+     "-"
+    ],
+    [
+     81,
+     "UP"
+    ],
+    [
+     84,
+     "RIGHT"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     118,
+     "UP"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     296,
+     "A"
+    ],
+    [
+     305,
+     "-"
+    ],
+    [
+     653,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 60,
+    "ending": 773
+   },
+   "checks": [
+    {
+     "rule": "SMBJ-3",
+     "type": "uniform",
+     "screen": "second",
+     "shot": "ending",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "what": "the logo on the Congratulations screen"
+    }
+   ]
   }
  ]
 }

@@ -3285,7 +3285,14 @@ static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 		if (!pv) smbjTaken = 0;
 		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
 	}
-	if (addr == SMBJ_V_IDLE) return mode == 0;
+	/* the title and the menus (mode 0), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
+	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
+	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
+	if (addr == SMBJ_V_IDLE) {
+		static int idleFor;
+		idleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? idleFor + 1 : 0;
+		return idleFor >= 2;
+	}
 	if (addr == SMBJ_V_ROOM) return mode;
 	if (addr == SMBJ_V_HUD) return smbj_hud(e);
 	return 0;

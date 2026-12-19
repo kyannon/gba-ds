@@ -27,7 +27,7 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 **SMBJ-2. Kept through the floor.** The preview stays through the floor: the Ready, play, the pause, a fall, the goal, until the next floor's preview or the menus.
 
-**SMBJ-3. Logo on the menus.** On the title and the menus (Select Mode, the difficulty, Character Select), the second screen shows the logo, idle, and the last preview is forgotten.
+**SMBJ-3. Logo on the menus.** On the title and the menus (Select Mode, the difficulty, Character Select), the second screen shows the logo, idle, and the last preview is forgotten. So does a mode's ending screen (Beginner's Congratulations, after its last floor: the owner's bug report, Dec 19). A moment that reads as a menu in the middle of a floor (seen after rewinding) doesn't drop the preview: the menus are taken as such only when two checks half a second apart agree.
 
 **SMBJ-4. Logo.** The logo is the title's SUPER MONKEY BALL JR., its balls (sprites), above Press START (1150 frames from power-on; Europe after its language screen, A taking English).
 
@@ -44,7 +44,7 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 ## Facts about the game
 
 - The game's mode, a byte at `0x03001117` (Europe `0x03001147`): 0 on the title and the menus, 7 from the preview's wipe on and again for the Ready's turn round the floor, 5 to 9 in play (the floor, the goal). The preview is told from the Ready (mode 7 too) by the HUD: the Ready draws it (the SCORE label), the preview doesn't. (`0x02011FCD` looked like a preview flag, 4 in Floors 1 and 2's previews, but it's 2 in Floor 3's and its Ready: the owner's report, Dec 19.) Practice's Stage Select is mode 7 without the HUD too, its floor turning: taken as a preview. The preview's wipe takes 33 frames, its wavy black edges reaching the screen's left and right edges last; START in the preview fades the screen out (the mode still 7), where nothing is taken.
-- The screen is a bitmap (DISPCNT mode 4) in the preview and in play alike.
+- The screen is a bitmap (DISPCNT mode 4) in the preview and in play alike. DISPCNT's bit 5 (OBJ in H-blank) is on in the menus (Character Select `0x1464`) and the ending's Congratulations (`0x1474`, its mode still 9, as a goal), off in the previews, play and the goals (`0x1444`, `0x1454`).
 - No byte was found that holds the floor's number through a fall (`0x0201B92E` and `0x02002C43` change in a fall), so a new preview is known by the preview starting, not by its number.
 - The game's own skip-stage code (`0x03001C54` set to 1, from the cheats file) ends a floor at its goal: the fixtures' `us-goal-2.ss` (Floor 2's goal) was made with it.
 - The HUD is sprites of priority 0 with tiles 512 to 799, their top-left corners in rows -41 to 27 (the score and SCORE label, the heads, the timer and TIME, BANANA(S) and the fuse); the SCORE label is palette 2, 32x8, at 7, 6, its tile 648 on the floors tried and 617 on Floor 5 (Bonus): the tiles move between floors, so the HUD's pieces are found by palette, place and priority, tiles 512 to 799. A Bonus floor adds BANANA(S) LEFT (palette 1, row 132) and BONUS FLOOR (row 145, from x 161); its preview's BONUS is palette 9 sprites at row 4, FLOOR n palette 9 at row 122. READY is palette 9 at row 60, the goal's lines rows 43 to 70, GOAL! row 96, FLOOR n rows 140 to 145 (its icon tile 632, palette 8, at 2, 140; the number from 23 to 68), the ball's shadow tile 992 or more.
