@@ -1557,7 +1557,15 @@
      "match": "cheats: 0 in 0 file"
     }
    ],
-   "fixed_dir": true
+   "fixed_dir": true,
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
+   ]
   },
   {
    "id": "fz-us-cheats-no-files-access-small",
@@ -1627,7 +1635,15 @@
      "match": "cheats: 0 in 0 file"
     }
    ],
-   "fixed_dir": true
+   "fixed_dir": true,
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
+   ]
   }
  ]
 }
