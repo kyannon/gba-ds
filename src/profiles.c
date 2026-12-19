@@ -20121,10 +20121,10 @@ static const MapProfile profiles[] = {
 		/* anywhere else: the logo, the card forgotten (YSC-3) */
 		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
 		.room = { { YCS_V_ROOM, 0, 0, 4 } },
-		/* the title picture's YU-GI-OH! The Sacred Cards, a box of the picture
-		 * (BG3: the lettering is painted on its stone), above NEW GAME
-		 * (YSC-4) */
-		.logo = { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 },
+		/* the title picture's YU-GI-OH! The Sacred Cards, its lettering alone
+		 * (painted on the stone: a mask, tools/make_logo_masks.py ysc), without
+		 * the kanji behind YU-GI-OH! or the stone (YSC-4) */
+		.logo = { .wait = 1300, .mask = &logoMaskYSCE, .maxY = 120, .rev = 1 },
 	},
 	{
 		/* Yu-Gi-Oh! Reshef of Destruction (USA; Europe, Japan's Duel Monsters
@@ -20141,10 +20141,10 @@ static const MapProfile profiles[] = {
 		/* anywhere else: the logo, the card forgotten (RSD-3) */
 		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
 		.room = { { YCS_V_ROOM, 0, 0, 4 } },
-		/* the title picture's SHONEN JUMP'S YU-GI-OH! RESHEF OF DESTRUCTION, a
-		 * box of the picture (the lettering is painted on it), above NEW GAME
-		 * (RSD-4) */
-		.logo = { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 130 },
+		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
+		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
+		 * without the kanji or the picture behind it (RSD-4) */
+		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
 	},
 	{
 		/* Tales of Phantasia (USA; Europe, Japan): the party's boxes from the
@@ -22699,6 +22699,7 @@ static void ycs_eur(MapProfile* p) {
 	p->logo.steps[0] = (MacroStep) { 0, 1000 };
 	p->logo.steps[1] = (MacroStep) { K_A, 4 };
 	p->logo.steps[2] = (MacroStep) { 0, 600 };
+	p->logo.mask = &logoMaskYSCP;
 }
 /* Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu (Japan): its addresses
  * (ycsJP) and title, its 7 reaching lower (YSC-5) */
@@ -22706,6 +22707,8 @@ static void ycs_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu";
 	p->compose = ycs_compose_jp;
 	p->virt = ycs_virt_jp;
+	/* (a box of the picture, as before the mask: YSC-5) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 };
 	p->logo.minX = 4;
 	p->logo.maxX = 238;
 	p->logo.maxY = 136;
@@ -22716,7 +22719,14 @@ static void rsd_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
 	p->compose = rsd_compose_jp;
 	p->virt = rsd_virt_jp;
-	p->logo.maxY = 138;
+	/* (a box of the picture, as before the mask: RSD-5) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 138 };
+}
+/* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
+ * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
+static void rsd_eur(MapProfile* p) {
+	ycs_eur(p);
+	p->logo.mask = &logoMaskRSD;
 }
 /* Tales of Phantasia (Europe): English chosen on the language screen, then
  * the warning, before the title (TOP-4, TOP-5) */
@@ -23153,7 +23163,7 @@ static const Variant variants[] = {
 	{ "AY7J", "AY7E", 0, ycs_jpn },
 	/* Yu-Gi-Oh! Reshef of Destruction: Europe (a language first) and Japan's
 	 * Duel Monsters 8: Hametsu no Daijashin (RSD-5) */
-	{ "AY8P", "AY8E", 0, ycs_eur },
+	{ "AY8P", "AY8E", 0, rsd_eur },
 	{ "AY8J", "AY8E", 0, rsd_jpn },
 	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
 	 * first): the USA release's menu and address (TOP-5) */
