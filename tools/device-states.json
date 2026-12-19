@@ -2682,7 +2682,7 @@
     "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). A black bar at the top of the game screen in the HUD's place, always, also as you jump and move on; the HUD never flickers back onto the game screen."],
     "2": ["us-paused.ss", "Paused in the game: the second screen black (GSH-5); START: the HUD back. From slot 1, START: the HUD and blue fade to black with the game screen."],
     "3": ["us-stage-select.ss", "EARTH's stage card: the logo (GSH-4)."],
-    "4": ["us-story.ss", "The story's scene before the stage: the logo (GSH-4)."],
+    "4": ["us-hall.ss", "Your Dec 18 evening report's hall: the HUD on the second screen, a black bar in its place on the game screen (GSH-2)."],
     "5": ["us-title.ss", "The title: the logo, the plaque closest to square (GSH-1, GSH-4)."],
     "6": ["us-area2.ss", "The first stage's second area (the orb room, past the first moving left): the HUD on the second screen, not the game screen (GSH-2)."],
     "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; its old rows black on the game screen (GSH-2)."],

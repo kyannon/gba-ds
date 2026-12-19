@@ -14390,9 +14390,16 @@ static uint8_t gsh_mode(Emu* s) { return emu_read8(s, strncmp(s->gameCode, "BGXJ
 /* playing, not talking: in the stages' conversations (the mode still 6) the game turns its sprite window on (DISPCNT
  * 0x8000) and draws its GUNSTAR SUPER HEROES banner along the bottom on the HUD's layer (the owner's bug report,
  * Dec 18, 2026: it was taken for the HUD) */
-static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6 && !(emu_read16(s, 0x04000000) & 0x8000); }
+static bool gsh_talk(Emu* s);
+static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6 && !gsh_talk(s); }
 static bool gsh_paused(Emu* s) { return gsh_mode(s) == 8; }
-static bool gsh_talk(Emu* s) { return gsh_mode(s) == 6 && (emu_read16(s, 0x04000000) & 0x8000); }
+/* a conversation in a stage: the sprite window on (DISPCNT 0x8000) and the game's text box up (0x02002793: 1 with
+ * it, 0 in play; the sprite window alone is also on in some rooms, such as the hall of the owner's bug report,
+ * Dec 18, 2026, where the HUD came back onto the game screen). Found in the USA release; Europe and Japan read the
+ * same address (0 in their play, not seen in a conversation) */
+static bool gsh_talk(Emu* s) {
+	return gsh_mode(s) == 6 && (emu_read16(s, 0x04000000) & 0x8000) && emu_read8(s, 0x02002793) == 1;
+}
 /* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
 static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
 static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m >= 7 && m <= 9); }
