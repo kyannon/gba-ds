@@ -397,5 +397,6 @@ ROUNDS = {
 	],
 	"spyro-attack-of-the-rhynocs": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the breath off the second screen and on the game screen as SELECT changes it (AR-4, AR-5)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after a place change, the map was only the screen Spyro arrived on (AR-6; the shared copy's ROM patch, 65f80fa0)
 	],
 }
