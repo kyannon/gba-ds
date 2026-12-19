@@ -609,6 +609,55 @@
      "match": "(?s)map updated \\(2 frame.*map updated \\(5 frame\\(s\\) 300 apart"
     }
    ]
+  },
+  {
+   "id": "srtog-us-fresh-start",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-fresh-start.state",
+   "desc": "the first map reached from a fresh start (the owner's state, Dec 19: his command menu's state byte 0xB2, not 0xC2): Elzam's status, then again after leaving him and coming back",
+   "rules": [
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     220,
+     "RIGHT"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     420,
+     "LEFT"
+    ],
+    [
+     424,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 120,
+    "back": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "his status pages at once",
+     "type": "log",
+     "match": "frame 1: map updated \\(5 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "and again after the Mission screen",
+     "type": "log",
+     "match": "(?s)map updated \\(2 frame.*map updated \\(5 frame\\(s\\) 300 apart"
+    }
+   ]
   }
  ]
 }

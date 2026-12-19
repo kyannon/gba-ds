@@ -40,7 +40,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 - The same RAM in every release (checked at the first map in each). The cursor: x at 0x02019B9E, y at 0x02019BA0 (16 bits each). The units: 80 slots of 0x2C bytes from 0x020234F0, side byte first (0 the player's, 1 the enemy's, 2 others, 0xFF none), then x and y.
 - 0x0200194A: 0 the title and menus, 1 the battle map (its story scenes too), 2 a fight's battle scene.
 - 0x02023492: 0xFF or 0xC2 in the player's turn (0xC2 also with a command menu or the move range up; 0xFF also with B's window), 0xFE a status screen or a conversation, 2 the forecast (it turns 2 a moment before the forecast is drawn), 0 otherwise (the map menu, the enemy's turn). The cursor free is told by BG0 drawing nothing: every window's text is there; their frames, and the move range a unit shows under a resting cursor, are BG1.
-- The status screen: A on the unit, UP to the menu's last item, A; then A on a heading opens its pages (RIGHT the next), B back to the headings, RIGHT the next heading. B on a unit with the cursor free toggles its window; A then shows its skills and the arrows don't move the cursor.
+- The status screen: A on the unit, UP to the menu's last item, A (the command menu's state byte varies: 0xC2 or 0xB2, so only the status screen itself is checked: 0xFE and its headings' frame); then A on a heading opens its pages (RIGHT the next), B back to the headings, RIGHT the next heading. B on a unit with the cursor free toggles its window; A then shows its skills and the arrows don't move the cursor.
 - The title: the USA's and Europe's are one 256-colour BG2 picture, the lettering painted in (tools/make_logo_masks.py srtog); Japan's lettering and ring are sprites.
 
 ## For the merge

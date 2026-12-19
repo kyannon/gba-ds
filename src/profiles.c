@@ -2162,6 +2162,17 @@ static bool srtog_free(Emu* s, const void* state, uint32_t* a, uint32_t* b) {
 	return true;
 }
 
+/* the status screen's headings (Unit Info, Pilot Info, Weapon Info) along the top: their frames' dark
+ * grey 0x393939 at the screen's top left and at each heading's left edge */
+static bool srtog_headings(const uint32_t* f) {
+	static const int xs[] = { 0, 79, 159 };
+	for (int k = 0; k < 3; ++k) {
+		if ((f[1 * GBA_W + xs[k] + 1] & 0xFFFFFF) == 0x393939 || (f[6 * GBA_W + xs[k]] & 0xFFFFFF) == 0x393939) continue;
+		return false;
+	}
+	return true;
+}
+
 /* the side of the unit at the cursor (0 the player's), or -1 */
 static int srtog_unit_at(Emu* s) {
 	uint8_t cx = emu_read8(s, SRTOG_CURSOR), cy = emu_read8(s, SRTOG_CURSOR + 2);
@@ -2230,15 +2241,17 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			if (side == 0) {
 				/* the player's unit: A, its command menu, UP to its last item (Status), A; then
 				 * each heading's pages (A, RIGHT), B back to the headings (SRTOG-2) */
+				/* (the command menu's state byte isn't one value: 0xC2 in one game, 0xB2 in the owner's
+				 * from a fresh start, device Dec 19; the copy goes on regardless, and only the status
+				 * screen itself counts: 0xFE, with its headings' frame) */
 				aw_tap(s, K_A, 1);
 				aw_run(s, 0, 16);
-				if (emu_read8(s, SRTOG_STATE) == 0xC2) {
-					aw_tap(s, K_UP, 1);
-					aw_run(s, 0, 8);
-					aw_tap(s, K_A, 1);
-					aw_run(s, 0, 36);
-				}
-				if (emu_read8(s, SRTOG_STATE) == 0xFE) {
+				aw_tap(s, K_UP, 1);
+				aw_run(s, 0, 8);
+				aw_tap(s, K_A, 1);
+				aw_run(s, 0, 36);
+				emu_fb_copy(s, fresh[0]);
+				if (emu_read8(s, SRTOG_STATE) == 0xFE && srtog_headings(fresh[0])) {
 					for (int head = 0; head < 3 && pages < max; ++head) {
 						if (head) {
 							aw_tap(s, K_B, 1);
