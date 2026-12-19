@@ -8,6 +8,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py AR6=T_L2.png  (Rainbow Six: Rogue Spear: BG2 at frame 500)
     tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
     tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
+    tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
+        Devil Children: the title frame without its sprites, PUSH START: see dk)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -940,6 +942,114 @@ def ar6(a):
     return rs | cross | rbm | tcm
 
 
+def _dk_grow(seed, into, steps):
+    """seed grown up to `steps` pixels (8-connected) through `into` pixels"""
+    m = seed.copy()
+    for _ in range(steps):
+        m |= ndimage.binary_dilation(m, np.ones((3, 3))) & into
+    return m
+
+
+def _dk_small_holes(m, most):
+    lab, n = ndimage.label(~m)
+    sizes = ndimage.sum(~m, lab, range(1, n + 1))
+    for i, sz in enumerate(sizes):
+        if sz <= most:
+            m |= lab == (i + 1)
+    return m
+
+
+def dk(a):
+    """DemiKids (Light and Dark Version, USA: the same title but for the sphere's colour): the title
+    picture's DemiKids lettering (its orange-to-yellow letters and their dark outline, without the
+    red kanji above Kids), the sphere below it with its "Light Version" / "Dark Version" lettering
+    across it, the lettering moved down to sit directly above the version's, over the sphere's top
+    (the owner's request, Dec 17, 2026): drawn by the mask itself there (patchAt / patchRgb), from
+    the title picture. The sphere is a circle centred at 118.7, 93, radius 38.2 (measured on both
+    releases' title), its rim pixels kept only where they're the sphere's own red, blue or grey."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    luma = (r * 3 + g * 6 + b) // 10
+    warm = (r >= 0xA0) & (b < 0x50) & (g >= 0x40)
+
+    def lettering(box, grow=0):
+        fill = warm & box
+        o1 = ndimage.binary_dilation(fill, iterations=1) & (luma < 120) & box
+        o2 = ndimage.binary_dilation(fill | o1, iterations=1) & (mx < 0x50) & box
+        m = fill | o1 | o2
+        if grow:  # the version's thicker outline, shaded: up to `grow` pixels of darker colours
+            m |= _dk_grow(fill, (luma < 130) & (mx - mn < 100) & box, grow)  # (not the sphere's own dark red or blue)
+        return _dk_small_holes(m, 4)
+
+    name = lettering(ys < 52)
+    vbox = (ys >= 78) & (ys <= 104) & (xs >= 60) & (xs <= 170)  # (the boy's hair from 172 on, Light)
+    version = largest_n(lettering(vbox, 2), 40)
+    d = np.hypot(xs - 118.7, ys - 93.0)
+    sphere = (r - np.maximum(g, b) > 50) | (b - np.maximum(r, g) > 60) | ((mx - mn < 40) & (mx >= 0x70) & (mx <= 0xE0))
+    disc = (d <= 38.2) & ((d <= 36.5) | sphere)
+    vy = np.nonzero(version.any(axis=1))[0].min()
+    ny = np.nonzero(name.any(axis=1))[0].max()
+    dy = vy - 1 - ny
+    patch = np.full((H, W), -1, dtype=np.int64)
+    py, px = np.nonzero(name)
+    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    patch[py + dy, px] = rgb[py, px]
+    mask = disc | version | (patch >= 0)
+    return mask, patch
+
+
+def largest_n(m, least):
+    """the parts of m (8-connected) of `least` pixels or more"""
+    lab, n = ndimage.label(m, np.ones((3, 3)))
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    keep = np.zeros_like(m)
+    for i, sz in enumerate(sizes):
+        if sz >= least:
+            keep |= lab == (i + 1)
+    return keep
+
+
+def dk_jpn(a, light=True):
+    """Shin Megami Tensei: Devil Children, Hikari no Sho and Yami no Sho (Japan): the title picture's
+    gold katakana (デビルチルドレン) with their thick black outline, and below them, where the title has
+    them, the book's name (光の書 in black with a white outline, 闇の書 in white with a black one);
+    not the red 真・女神転生 above, the wings or the emblem between (the owner's request, Dec 17, 2026), the
+    book's name moved up to sit just under the katakana."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    warm = (r >= 0xA0) & (b < 0x60) & (g >= 0x40)
+    kbox = (ys >= 28) & (ys <= 74) & (xs >= 50) & (xs <= 190)
+    fill = largest_n(warm & kbox, 30)
+    kata = _dk_small_holes(_dk_grow(fill, (mx < 0x60) & kbox, 4), 6)
+    bbox = (ys >= 95) & (ys <= 132) & (xs >= 76) & (xs <= 168)  # (the emblem above ends at row 94)
+    dark = (mx < 0x50) & bbox
+    lab, n = ndimage.label(dark, np.ones((3, 3)))
+    for i in range(1, n + 1):
+        part = lab == i
+        pys, pxs = np.nonzero(part)
+        if pxs.min() <= 77 or pxs.max() >= 167 or len(pxs) < 4:  # the silhouettes beside it
+            dark &= ~part
+    if light:
+        # 光の書: black letters, their white outline (up to 2 pixels out, the light ones)
+        book = dark | (_dk_grow(dark, bbox, 2) & (mn >= 0xB8))
+    else:
+        # 闇の書: grey-white letters inside a thick black outline: what the black encloses, but the
+        # background's lilac showing through a letter's counter
+        filled = ndimage.binary_fill_holes(ndimage.binary_closing(dark, np.ones((3, 3)), iterations=2)) & bbox
+        book = dark | (filled & ((b - r) < 25))
+    book = largest_n(_dk_small_holes(book, 6), 40)
+    # the book's name moved up to sit just under the katakana (the owner's request, Dec 17, 2026: the
+    # emblem between them is left out, so the gap closes), drawn by the mask there
+    dy = np.nonzero(kata.any(axis=1))[0].max() + 2 - np.nonzero(book.any(axis=1))[0].min()
+    patch = np.full((H, W), -1, dtype=np.int64)
+    py, px = np.nonzero(book)
+    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    patch[py + dy, px] = rgb[py, px]
+    return kata | (patch >= 0), patch
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -956,7 +1066,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
          ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
-         ("AR6", ar6))
+         ("AR6", ar6),
+         ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)))
 
 
 def runs(mask):

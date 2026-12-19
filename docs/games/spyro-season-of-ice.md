@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ASYE` entry (`soi_live_view`, the map made by `soi_worker`); `ASYP` and `A4SJ` are variants of it (`soi_eur`, `soi_jpn`: their logos' timing and addresses; Japan's map is the game's own, `soi_jp_compose`) |
 | Tests | `tests/regress/spyro-season-of-ice.json` (`tools/regress.py spyro-season-of-ice`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | new, on its branch (`game/spyro-season-of-ice`) |
+| Status | supported since v1.9.5 (merged Dec 19, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list spyro-season-of-ice`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -67,17 +67,3 @@ Spyro walks the Fairy Homes and their levels from above, an isometric world bigg
 - **The map while Spyro is hurt:** the copy's camera moves for under a second of the game's time; an enemy hurting or a fall killing Spyro in that time would leave the place without a map (the logo) until he arrives somewhere else.
 - **Europe's other languages**: only English tried.
 - **The two-in-one carts**: not in the fixtures.
-
-## For the merge
-
-**Changelog line** (New games):
-
-- Spyro: Season of Ice (USA and Europe; Spyro Advance in Japan): a map of the whole place on the second screen, centred on Spyro with the lives counter's head where he is (in the Sparx levels, Sparx's portrait; USA) (in Japan, the game's own map from SELECT); the logo on the title and menus.
-
-**Wiki** (`wiki/Supported-games.md`, table and section):
-
-### Spyro: Season of Ice
-
-In the Fairy Homes and levels, the second screen shows a map of the whole place, at a quarter of its size, following Spyro, with the head from the lives counter marking where he is. The game has no map, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); it shows the ground, paths and buildings, not gems, enemies or characters. In the Japanese release (Spyro Advance), it's the map the game itself shows on SELECT. The title and menus show the game's logo.
-
-In the Sparx levels (USA), the map is of the level, with Sparx's portrait where he is. Known limitations: Europe's and Japan's Sparx levels show the logo; Dragonfly X, the boss fights and the credits haven't been tested yet.
