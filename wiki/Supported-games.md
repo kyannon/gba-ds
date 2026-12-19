@@ -45,6 +45,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Goodboy Galaxy | `2GBP` (the cartridge and digital release; not the Evercade one yet) | in play: the map from the pause screen, the toggle turning through its other pages | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
@@ -552,6 +553,10 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
 - On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
+
+## Goodboy Galaxy
+
+In play, the second screen shows the planet's MAP from Maxwell's pawsOS (the pause screen), without its L, R and START prompts or the other pages' icons. With the contextual toggle on, it turns through every page you have (MAP, F.CARDS, ITEMS, TASKS). While you have the pause screen open on MAP yourself, it shows the TASK MANAGER instead. On the title and through the opening, it shows the logo. The release tested is the cartridge / digital one (game code 2GBP); the Evercade release isn't tested yet.
 
 ## Grand Theft Auto Advance
 

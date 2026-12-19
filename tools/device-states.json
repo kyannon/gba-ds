@@ -2610,6 +2610,19 @@
     "2": ["jp-track.ss", "Japan, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
     "3": ["jp-race.ss", "Japan, racing, then START: the pause box (PAUSE, CONTINUE) on the game screen, the HUD kept; CONTINUE: back (TGR-5)."]
    }
+  },
+  "goodboy-galaxy": {
+   "Goodboy Galaxy": {
+    "1": ["play.ss", "In play outside the Observatory: the MAP page alone (toggle off); no L/R/START, no arrows on the map's frame; on the bar only MAP's icon and name, centred on the dim strip (GG-2). START on MAP: TASKS on the second screen (GG-3)."],
+    "2": ["paused-map.ss", "Saved paused in the game on MAP: the logo (nothing can be taken paused). START to close: MAP comes up."],
+    "3": ["paused-tasks.ss", "Saved paused in the game on TASKS: the logo (nothing can be taken paused)."],
+    "4": ["dialogue.ss", "The Professor's conversation, nothing taken yet: the logo (GG-5). Load slot 1 first, wait for the pages, then this: they stay."],
+    "5": ["scene.ss", "The opening's ship landing: the logo (GG-4)."],
+    "6": ["title.ss", "The title and its file box: the logo (GG-4)."],
+    "7": ["upper-floor.ss", "Your Dec 17 report's moment, the Outpost's upper floor: MAP (28% mapped, this area) (GG-2)."],
+    "8": ["four-pages.ss", "Your first Dec 18 report: four pages unlocked. Toggle off: MAP (57%) alone. Toggle on: MAP, F.CARDS, ITEMS, TASKS, MAP (GG-2)."],
+    "9": ["spare-part.ss", "Your second Dec 18 report: walk left to the spare part, close its box and the conversation; then TASKS (toggle on, or START on MAP) reads Find spare parts 1/3 (GG-2, GG-3)."]
+   }
   }
  }
 }
