@@ -2519,6 +2519,330 @@
      "frac": 0.5
     }
    ]
+  },
+  {
+   "id": "srtog-us-mission-end",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-attack.state",
+   "desc": "the owner's bug report (Dec 19): Elzam's attack (his window held through its results), then the conversation after a mission (the report's state, loaded keeping the second screen): the logo, nothing held",
+   "rules": [
+    "SRTOG-1",
+    "SRTOG-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "B"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     85,
+     "B"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     287,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     298,
+     "UP"
+    ],
+    [
+     323,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     357,
+     "-"
+    ],
+    [
+     426,
+     "A"
+    ],
+    [
+     435,
+     "-"
+    ],
+    [
+     481,
+     "A"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     524,
+     "RIGHT"
+    ],
+    [
+     530,
+     "-"
+    ],
+    [
+     589,
+     "LEFT"
+    ],
+    [
+     595,
+     "-"
+    ],
+    [
+     660,
+     "RIGHT"
+    ],
+    [
+     666,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     726,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     806,
+     "-"
+    ],
+    [
+     1100,
+     "LOAD:super-robot-taisen-original-generation/us-mission-end.state"
+    ],
+    [
+     1101,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 1080,
+    "talk": 1220
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-6",
+     "what": "his window held through the results",
+     "type": "not_uniform",
+     "shot": "results",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo in the conversation after",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-prologue",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-attack.state",
+   "desc": "the owner's bug report (Dec 19): Elzam's attack (his window held through its results), then the next chapter's prologue text (scene 2, as a fight's; the report's state, loaded keeping the second screen): the logo",
+   "rules": [
+    "SRTOG-1",
+    "SRTOG-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "B"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     85,
+     "B"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     287,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     298,
+     "UP"
+    ],
+    [
+     323,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     357,
+     "-"
+    ],
+    [
+     426,
+     "A"
+    ],
+    [
+     435,
+     "-"
+    ],
+    [
+     481,
+     "A"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     524,
+     "RIGHT"
+    ],
+    [
+     530,
+     "-"
+    ],
+    [
+     589,
+     "LEFT"
+    ],
+    [
+     595,
+     "-"
+    ],
+    [
+     660,
+     "RIGHT"
+    ],
+    [
+     666,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     726,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     806,
+     "-"
+    ],
+    [
+     1100,
+     "LOAD:super-robot-taisen-original-generation/us-prologue.state"
+    ],
+    [
+     1101,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 1080,
+    "story": 1260
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-6",
+     "what": "his window held through the results",
+     "type": "not_uniform",
+     "shot": "results",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo in the prologue",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
   }
  ]
 }
