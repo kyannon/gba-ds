@@ -861,6 +861,62 @@
      "what": "BONUS FLOOR centred above FLOOR 5 on the second screen"
     }
    ]
+  },
+  {
+   "id": "smbj-us-floor-5-to-6",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-goal-5.ss",
+   "desc": "Floor 5's goal (the owner's bug report, Dec 19): Floor 6's preview, whose rocks keep black at the screen's edges, taken once as its wipe ends and held while it turns (it was taken again about once a second)",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-2"
+   ],
+   "shots": {
+    "a": 400,
+    "d": 700
+   },
+   "checks": [
+    {
+     "rule": "SMBJ-1",
+     "type": "same",
+     "a": {
+      "shot": "a",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "d",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "frac": 0.0,
+     "what": "the preview held, not taken again"
+    },
+    {
+     "rule": "SMBJ-1",
+     "type": "not_uniform",
+     "screen": "second",
+     "shot": "a",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.3,
+     "what": "a preview, not the black before the wipe"
+    }
+   ]
   }
  ]
 }
