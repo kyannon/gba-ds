@@ -8,6 +8,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py AR6=T_L2.png  (Rainbow Six: Rogue Spear: BG2 at frame 500)
     tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
     tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
+    tools/make_logo_masks.py SRTOG=AOGE-frame.png  (Super Robot Taisen: Original Generation,
+        USA and Europe: the title at frame 900, see srtog)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
@@ -1050,6 +1052,23 @@ def dk_jpn(a, light=True):
     return kata | (patch >= 0), patch
 
 
+def srtog(a):
+    """Super Robot Taisen: Original Generation (USA, Europe: the same title
+    picture): its lettering, painted into the title's one 256-colour layer
+    over a blue sky and planet, without the ring behind it or the copyright
+    line. The sky and planet are blue (blue well above red and green); the
+    lettering's gold, orange, pink, white rim and dark outline aren't."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = ~((b > r + 20) & (b > g + 10))
+    m[:22] = False
+    m[118:] = False
+    m = ndimage.binary_closing(m, iterations=2)
+    m = ndimage.binary_fill_holes(m)
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 300])
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1067,6 +1086,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
          ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
          ("AR6", ar6),
+         ("SRTOG", srtog),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)))
 
 

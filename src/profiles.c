@@ -2080,6 +2080,236 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 	return NULL;
 }
 
+/* ------------------------------------- Super Robot Taisen: Original Generation
+ *
+ * docs/games/super-robot-taisen-original-generation.md. The second screen, on the battle map in the
+ * player's phase with the cursor free: with the cursor on one of the player's units, its status screen
+ * (the unit's command menu's last item, Status), its pages in turn as the game draws them (the unit's
+ * two, the pilot's two, the weapons'); on any other unit, the window B brings up for it, alone on black
+ * (the game shows no status screen for those); on an empty square, the map menu's Mission screen, its
+ * two pages (the conditions, and the Battle Mastery requirement). Before a fight, the battle forecast is
+ * kept, and shown through the fight's battle scene (SRTOG-6). Everything else: the logo. Opened on the
+ * hidden copy (srtog_compose). The same RAM in every release (USA, Europe, Japan), found with the
+ * harness: the cursor, the units, the map's state byte and the scene. */
+#define SRTOG_CURSOR 0x02019B9E /* the map cursor's x (16 bits), its y at + 2 */
+#define SRTOG_UNITS 0x020234F0  /* 80 units of 0x2C bytes: side (0 the player's, 1 the enemy's, 2 others, 0xFF none), x, y */
+#define SRTOG_NUNITS 80
+#define SRTOG_STATE 0x02023492  /* on the map: 0xFF or 0xC2 in the player's phase (0xC2 also with a unit's command
+                                 * menu or its move up; 0xFF also with B's window up), 0xFE a status screen or a
+                                 * conversation, 2 the battle forecast, 0 others (the map menu, the enemy's phase).
+                                 * The cursor free is told by BG0 drawing nothing (srtog_free): it holds the text of
+                                 * every window, menu and conversation */
+#define SRTOG_SCENE 0x0200194A  /* 0 the title and menus, 1 the battle map, 2 a fight's battle scene */
+#define SRTOG_V_VIEW 0xF0000001 /* what the second screen is for: the scene, the state, the cursor where it's free */
+#define SRTOG_V_ON 0xF0000002   /* 1 on the battle map or in a fight */
+#define SRTOG_V_NEVER 0xF0000003 /* 0: a fight never shows the logo alone (SRTOG-6) */
+#define SRTOG_ON { SRTOG_V_ON, 0xFF, 1, 4 }
+#define SRTOG_PAGES 6
+#define SRTOG_BG 0x00523931u    /* the windows' own blue, 0x313952 (bytes R, G, B) */
+
+static uint32_t srtog_virt(Emu* e, uint32_t addr) {
+	uint16_t scene = emu_read16(e, SRTOG_SCENE);
+	uint8_t st = emu_read8(e, SRTOG_STATE);
+	switch (addr) {
+	case SRTOG_V_ON: return scene == 1 || scene == 2;
+	case SRTOG_V_NEVER: return 0;
+	case SRTOG_V_VIEW: {
+		uint32_t v = (uint32_t) scene << 24 | (uint32_t) st << 16;
+		if (scene == 1 && (st == 0xFF || st == 0xC2)) v |= (emu_read8(e, SRTOG_CURSOR) & 0xFF) << 8 | (emu_read8(e, SRTOG_CURSOR + 2) & 0xFF);
+		return v;
+	}
+	}
+	return 0;
+}
+
+/* a window's own blue over everything else in x0..x1, y0..y1 (a page arrow, a menu: SRTOG-3, SRTOG-6) */
+static void srtog_paint(uint32_t* pic, int x0, int y0, int x1, int y1) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) pic[y * GBA_W + x] = (pic[y * GBA_W + x] & 0xFF000000u) | SRTOG_BG;
+	}
+}
+
+/* B's window up on the screen (184 pixels wide, at the left or the right): 1 at the left, 2 at the
+ * right, 0 none; its edge is the frame's dark grey 0x393939 down column 183 (or 56) */
+static int srtog_window(const uint32_t* f) {
+	for (int k = 0; k < 2; ++k) {
+		int x = k ? 56 : 183;
+		bool edge = true;
+		for (int y = 4; y < GBA_H - 4 && edge; y += 12) edge = (f[y * GBA_W + x] & 0xFFFFFF) == 0x393939;
+		if (edge) return k + 1;
+	}
+	return 0;
+}
+
+/* The cursor free on the map: nothing on BG0 (every window's, menu's, conversation's and status screen's
+ * text is there; their frames and the move range a unit shows under a resting cursor are BG1), the state
+ * as loaded: drawn with that layer alone and with none, the same.
+ * Leaves the copy at the state, all layers on, one frame on. */
+static bool srtog_free(Emu* s, const void* state, uint32_t* a, uint32_t* b) {
+	emu_layers(s, 0x01);
+	bool ok = emu_state_load(s, state);
+	if (ok) emu_frame(s, 0), emu_fb_copy(s, a);
+	emu_layers(s, 0);
+	ok = ok && emu_state_load(s, state);
+	if (ok) emu_frame(s, 0), emu_fb_copy(s, b);
+	emu_layers(s, 0x1F);
+	ok = emu_state_load(s, state) && ok;
+	emu_frame(s, 0);
+	if (!ok) return false;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		if (a[i] != b[i]) return false;
+	}
+	return true;
+}
+
+/* the side of the unit at the cursor (0 the player's), or -1 */
+static int srtog_unit_at(Emu* s) {
+	uint8_t cx = emu_read8(s, SRTOG_CURSOR), cy = emu_read8(s, SRTOG_CURSOR + 2);
+	for (int i = 0; i < SRTOG_NUNITS; ++i) {
+		uint32_t a = SRTOG_UNITS + i * 0x2C;
+		uint8_t side = emu_read8(s, a);
+		if (side != 0xFF && emu_read8(s, a + 1) == cx && emu_read8(s, a + 2) == cy) return side;
+	}
+	return -1;
+}
+
+/* the pictures as last taken: for this key, how many; and the battle forecast, kept for the fight */
+static uint32_t srtogKey;
+static int srtogN, srtogFcN;
+
+static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG2(uint32_t, page, SRTOG_PAGES, GBA_W * GBA_H);
+	BIG2(uint32_t, fresh, SRTOG_PAGES, GBA_W * GBA_H);
+	static uint32_t* fc;
+	if (!fc) fc = malloc(GBA_W * GBA_H * sizeof(uint32_t));
+	if (!page || !fresh || !fc) return "out of memory";
+	int max = *nOut < SRTOG_PAGES ? *nOut : SRTOG_PAGES;
+	*nOut = 1;
+	*step = 300; /* 5 seconds a page (SRTOG-2) */
+	int pages = 0;
+	const uint32_t* show = NULL;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	uint16_t scene = emu_read16(s, SRTOG_SCENE);
+	uint8_t st = emu_read8(s, SRTOG_STATE);
+	if (scene == 2) {
+		/* a fight's battle scene: the forecast from before it (SRTOG-6) */
+		if (srtogFcN) show = fc, pages = 1;
+	} else if (scene == 1 && st == 2) {
+		/* the forecast up on the game screen: kept, without the middle window's choices (Start,
+		 * Action, AnimWatch), for the fight; the logo meanwhile, as it's on the game screen */
+		emu_fb_copy(s, fresh[0]);
+		/* (only once it's drawn: the state byte turns 2 a moment before, the map still up) */
+		const uint32_t* f = fresh[0];
+		if ((f[62 * GBA_W + 2] & 0xFFFFFF) == 0x9C8C73 && (f[62 * GBA_W + 237] & 0xFFFFFF) == 0x9C8C73 &&
+		    (f[85 * GBA_W + 121] & 0xFFFFFF) == 0x73CEEF && (f[2 * GBA_W + 119] & 0xFFFFFF) == 0x393939) {
+			memcpy(fc, f, GBA_W * GBA_H * 4);
+			srtog_paint(fc, 91, 99, 148, 156);
+			srtogFcN = 1;
+		}
+	} else if (scene == 1 && (st == 0xFF || st == 0xC2) && !srtog_free(s, state, fresh[0], fresh[1])) {
+		/* a menu, a window or the move range up: the logo (SRTOG-1) */
+		srtogKey = 0, srtogN = 0;
+	} else if (scene == 1 && (st == 0xFF || st == 0xC2)) {
+		uint32_t key = 2166136261u;
+		for (uint32_t a = SRTOG_UNITS; a < SRTOG_UNITS + SRTOG_NUNITS * 0x2C; a += 4) key = (key ^ emu_read32(s, a)) * 16777619u;
+		key = (key ^ emu_read32(s, SRTOG_CURSOR)) * 16777619u;
+		key = (key ^ emu_read16(s, SRTOG_CURSOR + 2)) * 16777619u;
+		emu_fb_copy(s, fresh[0]);
+		if (srtog_window(fresh[0])) {
+			/* B's window up on the game screen (the player looking at a unit there, which A and
+			 * the arrows don't get past): nothing more, the logo (SRTOG-4) */
+			srtogKey = 0, srtogN = 0;
+		} else if (key == srtogKey) {
+			pages = srtogN;
+		} else {
+			int side = srtog_unit_at(s);
+			if (side == 0) {
+				/* the player's unit: A, its command menu, UP to its last item (Status), A; then
+				 * each heading's pages (A, RIGHT), B back to the headings (SRTOG-2) */
+				aw_tap(s, K_A, 1);
+				aw_run(s, 0, 16);
+				if (emu_read8(s, SRTOG_STATE) == 0xC2) {
+					aw_tap(s, K_UP, 1);
+					aw_run(s, 0, 8);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 36);
+				}
+				if (emu_read8(s, SRTOG_STATE) == 0xFE) {
+					for (int head = 0; head < 3 && pages < max; ++head) {
+						if (head) {
+							aw_tap(s, K_B, 1);
+							aw_run(s, 0, 20);
+							aw_tap(s, K_RIGHT, 1);
+							aw_run(s, 0, 8);
+						}
+						aw_tap(s, K_A, 1);
+						aw_run(s, 0, 26);
+						emu_fb_copy(s, fresh[pages++]);
+						if (pages >= max) break;
+						aw_tap(s, K_RIGHT, 1);
+						aw_run(s, 0, 26);
+						emu_fb_copy(s, fresh[pages]);
+						/* (a heading with one page: RIGHT changes nothing) */
+						if (memcmp(fresh[pages], fresh[pages - 1], GBA_W * GBA_H * 4)) ++pages;
+					}
+				}
+			} else if (side > 0) {
+				/* another unit: its window (B), the map round it left out (SRTOG-4) */
+				aw_tap(s, K_B, 1);
+				aw_run(s, 0, 30);
+				uint32_t* f = fresh[0];
+				emu_fb_copy(s, f);
+				int at = srtog_window(f);
+				bool left = at == 1;
+				if (at) {
+					for (int y = 0; y < GBA_H; ++y) {
+						for (int x = 0; x < GBA_W; ++x) {
+							if (left ? x > 183 : x < 56) f[y * GBA_W + x] = 0xFF000000u;
+						}
+					}
+					pages = 1;
+				}
+			} else {
+				/* an empty square: the map menu (A), Mission (its third item), its two pages, without
+				 * their arrows (SRTOG-3) */
+				aw_tap(s, K_A, 1);
+				aw_run(s, 0, 16);
+				if (emu_read8(s, SRTOG_STATE) == 0x00) {
+					aw_tap(s, K_DOWN, 1);
+					aw_run(s, 0, 6);
+					aw_tap(s, K_DOWN, 1);
+					aw_run(s, 0, 6);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 36);
+				}
+				if (emu_read8(s, SRTOG_STATE) == 0xFE && max >= 2) {
+					emu_fb_copy(s, fresh[0]);
+					srtog_paint(fresh[0], 224, 5, 235, 17);
+					aw_tap(s, K_RIGHT, 1);
+					aw_run(s, 0, 30);
+					emu_fb_copy(s, fresh[1]);
+					srtog_paint(fresh[1], 4, 5, 15, 17);
+					pages = memcmp(fresh[0], fresh[1], GBA_W * GBA_H * 4) ? 2 : 1;
+				}
+			}
+			if (emu_cancelled(s)) return "called off";
+			memcpy(page, fresh, sizeof(page[0]) * (size_t) pages);
+			srtogKey = key, srtogN = pages;
+		}
+	}
+	*nOut = pages ? pages : 1;
+	for (int k = 0; k < *nOut; ++k) {
+		uint32_t* o = out[k];
+		const uint32_t* src = show ? show : pages ? page[k] : NULL;
+		for (int i = 0; i < w * h; ++i) o[i] = MAP_BG_NAVY; /* (the logo goes there) */
+		for (int y = 0; src && y < GBA_H && y < h; ++y) {
+			for (int x = 0; x < GBA_W && x < w; ++x) o[y * w + x] = src[y * GBA_W + x] | 0xFF000000;
+		}
+	}
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Sword of Mana
  *
  * The second screen: the Status screen (START's ring > Status > Status),
@@ -18869,6 +19099,38 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 300, .pressStart = true, .wait2 = 150, .layers = 0x17, .maxY = 119 },
 	},
 	{
+		/* Super Robot Taisen: Original Generation (USA; Europe and Japan: variants, the same RAM). The
+		 * second screen: srtog_compose (docs/games/super-robot-taisen-original-generation.md) */
+		.codes = { "AOGE" },
+		.title = "Super Robot Taisen: Original Generation",
+		.virt = srtog_virt,
+		.composePages = srtog_compose,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST,
+		/* the cursor moved (where it's free), the map's state or the scene changed */
+		.room = { { SRTOG_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { SRTOG_ON },
+		/* off the battle map: the title, the menus between battles (the logo) */
+		.menu = { { SRTOG_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen (SRTOG-5); this is for the logo wherever there's no
+			 * picture (SRTOG-1), as Fire Emblem's */
+			.on = { SRTOG_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+		},
+		/* (a fight never shows the logo alone: the forecast, or the logo under nothing; this only
+		 * gives hud.logoUnder its logo) */
+		.combat = { { SRTOG_V_NEVER, 0xFF, 1, 4 } },
+		/* the title's lettering, painted into its one layer over the sky (tools/make_logo_masks.py
+		 * srtog), at frame 900 with no button pressed */
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRTOG, .clearBlack = true },
+	},
+	{
 		/* USA; the second screen is put together by aw_compose */
 		.codes = { "AWRE" },
 		.title = "Advance Wars",
@@ -21191,6 +21453,23 @@ static void fe8_jpn(MapProfile* p) {
 }
 
 /* Fire Emblem in Japan: "Press start" comes higher, under the subtitle */
+/* Super Robot Taisen: Original Generation in Europe: the health and safety screen (A), then the
+ * USA's title picture (SRTOG-1) */
+static void srtog_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* ... in Japan: the title's lettering and ring are sprites, over the planet, on its menu (START);
+ * not NEW GAME, LOAD, CONTINUE or the copyright line below (SRTOG-1) */
+static void srtog_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 600 }, { K_START, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = NULL;
+	p->logo.clearBlack = false;
+	p->logo.layers = 0x10;
+	p->logo.maxY = 117;
+}
+
 static void fe_jpn(MapProfile* p) {
 	p->logo.maxY = 123;
 }
@@ -21954,6 +22233,10 @@ static const Variant variants[] = {
 	/* Super Mario Advance 3 in Europe: its language menu first */
 	{ "A3AP", "A3AE", 0, sm3_eur },
 	/* (Fire Emblem's addresses: FeRegion) */
+	/* Super Robot Taisen: Original Generation: Europe (its health and safety screen first, A past it;
+	 * the USA's title picture after) and Japan (its lettering sprites, on the title's menu) */
+	{ "AOGP", "AOGE", 0, srtog_eur },
+	{ "AOGJ", "AOGE", 0, srtog_jpn },
 	{ "AE7X", "AE7E", 0, lang_menu },
 	{ "AE7Y", "AE7E", 0, lang_menu },
 	{ "AE7J", "AE7E", 0, fe_jpn },

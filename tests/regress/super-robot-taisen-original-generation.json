@@ -1,0 +1,558 @@
+{
+ "game": "Super Robot Taisen: Original Generation",
+ "rules": "docs/games/super-robot-taisen-original-generation.md",
+ "cases": [
+  {
+   "id": "srtog-logo-aoge",
+   "kind": "logo",
+   "rom": "AOGE",
+   "desc": "AOGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTOG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srtog-logo-aogp",
+   "kind": "logo",
+   "rom": "AOGP",
+   "desc": "AOGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTOG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srtog-logo-aogj",
+   "kind": "logo",
+   "rom": "AOGJ",
+   "desc": "AOGJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTOG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srtog-us-status",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-free.ss",
+   "desc": "the player's turn, the cursor free on Elzam: his status screen, five pages, 5 s apart",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-5",
+    "SRTOG-7"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 430
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "the status pages, 5 seconds apart",
+     "type": "log",
+     "match": "map updated \\(5 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "the next page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "SRTOG-5",
+     "what": "nothing moved off the game screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-mission",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-free.ss",
+   "desc": "the cursor moved to an empty square: the Mission screen, its two pages",
+   "rules": [
+    "SRTOG-3",
+    "SRTOG-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 200,
+    "second": 510
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen's two pages",
+     "type": "log",
+     "match": "map updated \\(2 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-3",
+     "what": "the second page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "srtog-eu-status",
+   "rom": "AOGP",
+   "state": "super-robot-taisen-original-generation/eu-free.ss",
+   "desc": "the player's turn, the cursor free on Elzam: his status screen, five pages, 5 s apart",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-5",
+    "SRTOG-7"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 430
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "the status pages, 5 seconds apart",
+     "type": "log",
+     "match": "map updated \\(5 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "the next page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "SRTOG-5",
+     "what": "nothing moved off the game screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srtog-eu-mission",
+   "rom": "AOGP",
+   "state": "super-robot-taisen-original-generation/eu-free.ss",
+   "desc": "the cursor moved to an empty square: the Mission screen, its two pages",
+   "rules": [
+    "SRTOG-3",
+    "SRTOG-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 200,
+    "second": 510
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen's two pages",
+     "type": "log",
+     "match": "map updated \\(2 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-3",
+     "what": "the second page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "srtog-jp-status",
+   "rom": "AOGJ",
+   "state": "super-robot-taisen-original-generation/jp-free.ss",
+   "desc": "the player's turn, the cursor free on Elzam: his status screen, five pages, 5 s apart",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-5",
+    "SRTOG-7"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 430
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "the status pages, 5 seconds apart",
+     "type": "log",
+     "match": "map updated \\(5 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "the next page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "SRTOG-5",
+     "what": "nothing moved off the game screen",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srtog-jp-mission",
+   "rom": "AOGJ",
+   "state": "super-robot-taisen-original-generation/jp-free.ss",
+   "desc": "the cursor moved to an empty square: the Mission screen, its two pages",
+   "rules": [
+    "SRTOG-3",
+    "SRTOG-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 200,
+    "second": 510
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen's two pages",
+     "type": "log",
+     "match": "map updated \\(2 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG-3",
+     "what": "the second page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-enemy",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-free.ss",
+   "desc": "the cursor moved up onto an enemy: its window, the rest black",
+   "rules": [
+    "SRTOG-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     20,
+     "UP"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     40,
+     "UP"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "UP"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     80,
+     "UP"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 260
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-4",
+     "what": "black right of the window",
+     "type": "uniform",
+     "shot": "first",
+     "rect": [
+      800,
+      12,
+      1020,
+      752
+     ],
+     "color": "000000",
+     "frac": 0.98
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-forecast",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-enemy-forecast.ss",
+   "desc": "the enemy's attack: the logo while its forecast is up, then the forecast through the battle scene, without Start / Action / AnimWatch",
+   "rules": [
+    "SRTOG-1",
+    "SRTOG-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     290,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     354,
+     "-"
+    ]
+   ],
+   "shots": {
+    "forecast": 100,
+    "battle": 460
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-6",
+     "what": "the forecast's middle window emptied",
+     "type": "uniform",
+     "shot": "battle",
+     "rect": [
+      400,
+      464,
+      624,
+      688
+     ],
+     "color": "313952",
+     "frac": 0.97
+    }
+   ]
+  }
+ ]
+}
