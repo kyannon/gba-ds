@@ -46,6 +46,7 @@ FIXES = {
 	"95ff6f42": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and stone round the lettering
 	"b335a76b": ("tales-of-phantasia", "REG", "OVERLOAD"),  # device (the owner's report, the batch side build, slot 2): the menu's registers stay while it closes into black: a black picture taken
 	"b335a76b/2": ("tales-of-phantasia", "RAM", "OVERLOAD"),  # device (the owner's bug report): the walking flag stays 1 in battles: SELECT pressed there, failing, once a second
+	"431b71a5": ("super-monkey-ball-jr", "PIX", "CONTENT"),  # device (the owner's bug report, round 6): Floor 6's rocks black at the edges read as the wipe: the preview taken again every second
 	"a5843f8a": ("super-monkey-ball-jr", "OAM", "EXACT"),  # device (the owner's bug report, round 4): the SCORE label's tile is 617 on a Bonus floor, not 648: no HUD split, no preview
 	"485846a5": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner, round 3): 0x02011FCD is 2 in Floor 3's preview, not 4: no preview taken from Floor 3 on
 	"236dbb6d": ("super-monkey-ball-jr", "TIM", "RACE"),  # device (the owner's bug report, round 2): Floor 3 kept Floor 2's preview: the take only in the 33-frame wipe
@@ -319,6 +320,7 @@ FIX_DETAIL = {
 	"95ff6f42": dict(rule="YSC-4", fix="sturdy"),  # a mask along the lettering's outlines
 	"b335a76b": dict(rule="TOP-3", fix="patch"),  # no picture while darkened (BLDCNT and BLDY)
 	"b335a76b/2": dict(rule="TOP-3", fix="patch"),  # a battle told by its registers
+	"431b71a5": dict(rule="SMBJ-1", fix="sturdy"),  # taken once a preview; the wipe over when its black stops shrinking
 	"a5843f8a": dict(rule="SMBJ-7", fix="sturdy"),  # the label by palette, size and place, not its tile
 	"485846a5": dict(rule="SMBJ-1", fix="sturdy"),  # the preview told from the Ready by the HUD, not a RAM byte
 	"236dbb6d": dict(rule="SMBJ-1", fix="sturdy"),  # the floor's own number in the room key; taken while the preview is up

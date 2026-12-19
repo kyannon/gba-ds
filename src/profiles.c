@@ -3530,9 +3530,6 @@ static int smbj_black_edges(Emu* e) {
 		n += !(emu_pixel(e, 0, y) & 0xFFFFFF) + !(emu_pixel(e, GBA_W - 1, y) & 0xFFFFFF);
 	return n;
 }
-static bool smbj_wiping(Emu* e) {
-	return smbj_black_edges(e) > 0;
-}
 /* the preview: the mode 7 without the HUD (the Ready's turn round the floor is 7 too, with the HUD drawn). Not
  * 0x02011FCD, 4 in Floors 1 and 2's previews but 2 in Floor 3's and its Ready (the owner's bug report, Dec 19) */
 static bool smbj_preview(uint32_t modeAddr, Emu* e) {
@@ -3544,7 +3541,7 @@ static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	if (addr == SMBJ_V_LIVE) {
 		bool pv = smbj_preview(modeAddr, e);
 		if (!pv) smbjTaken = 0;
-		return pv && (smbj_wiping(e) || !smbjTaken);
+		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
 	}
 	if (addr == SMBJ_V_IDLE) return mode == 0;
 	if (addr == SMBJ_V_ROOM) return mode;
@@ -3560,13 +3557,18 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	/* the wipe coming in: the black at the edges only ever shrinks (going
 	 * out, START skipping the preview, it grows: nothing taken); a preview
 	 * already in, its picture as it is then (SMBJ-1) */
-	for (int f = 0, was = smbj_black_edges(s); f < 90 && was && !emu_cancelled(s); ++f) {
+	/* (over when none is left, or when what's left hasn't shrunk for 6 frames: a preview's own black at the
+	 * edges, Floor 6's rocks) */
+	int still = 0, start = smbj_black_edges(s);
+	for (int f = 0, was = start; f < 90 && was && still < 6 && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
 		int now = smbj_black_edges(s);
 		if (now > was) return "the preview is going";
+		/* (counted once it has begun to shrink: the wipe starts on a black screen) */
+		still = now == was && now < start ? still + 1 : 0;
 		was = now;
 	}
-	if (!smbj_preview(modeAddr, s) || smbj_wiping(s)) return "the preview didn't come in";
+	if (!smbj_preview(modeAddr, s)) return "the preview didn't come in";
 	if (emu_cancelled(s)) return "called off";
 	/* a Bonus floor's BONUS over its preview (palette 9, row 4) left out, a frame later: the HUD's BONUS FLOOR goes
 	 * there in play (SMBJ-9); FLOOR n (the same palette, row 122) stays */

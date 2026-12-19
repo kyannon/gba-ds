@@ -406,5 +406,6 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 2 (fbaba6ec)", 1),  # bug report: Floor 3 kept Floor 2's preview (SMBJ-1); FLOOR n off the game screen asked for (SMBJ-8)
 		("2026-12-19", "side build yugioh-tales-monkey 3 (95fbeef6)", 1),  # Floor 2 to 3 and on kept the last floor's preview (SMBJ-1)
 		("2026-12-19", "side build yugioh-tales-monkey 4 (3c3fca59)", 1),  # normal floors work; a Bonus floor broke the HUD split (SMBJ-7)
+		("2026-12-19", "side build yugioh-tales-monkey 6 (8b2937e6)", 1),  # Floors 1-5 and the Bonus as wanted; Floor 6's preview taken again every second (SMBJ-1)
 	],
 }
