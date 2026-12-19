@@ -12153,10 +12153,14 @@ typedef struct {
 	uint32_t settledKey;
 	int settledFor, failedFor;
 	bool shown;       /* the view's picture holds the map (the frame thread's) */
+	bool keyPaused;   /* the map made from the pause, its key the pause's */
+	int copyX, copyY; /* where Spyro was on the copy, in play (paused, the pause's world has no Spyro of play's) */
+	bool copyHas;
 } IsoState;
 
 /* r3 = 0x0203FF01; lr; bx r3 (then nops to the original call's end) */
 static const uint16_t isoCall6[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0 };
+static const uint16_t isoCall9[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0, 0x46C0, 0x46C0, 0x46C0 };
 
 static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x03001156, 0x03001166 }, .play = 0, .paused = 2, .title = 3,
 	                           .world = { 0x030026B8, 0x030026C8 }, .spyro = 0x107C, .proj = 0x10A0,
@@ -12165,6 +12169,20 @@ static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x
 	                           .call = isoCall6, .ncall = 6, .camR5 = false, .closeKey = K_A,
 	                           .mx0 = 90, .my0 = -8, .mx1 = 100, .my1 = 4, .mshapes = 1u << 2, .eye = SOI_EYE_CREAM };
 static IsoState isoS2State = { .g = &isoS2 };
+/* Attack of the Rhynocs: the scene byte 3 playing, 4 paused, 0 the title,
+ * its menus, the story and a place as it opens; the camera's place at +0x20,
+ * its size at +0x28 (the camera stopping a screen short); the mover
+ * 0x0800A1CC called once a frame from the camera's update (0x0800A61E, the
+ * camera in r5; from 0x0800A610 its delta's sums replaced too), when it's to
+ * move (the beq at 0x0800A60E); the pause closed with A (Continue); Sparx's
+ * portrait at the top right of the pause screen (AR-7). Europe's code 0x60
+ * on. */
+static const IsoGame isoAR = { .name = "Spyro: Attack of the Rhynocs", .scene = { 0x0300477C, 0x0300477C }, .play = 3, .paused = 4, .title = 0,
+	                           .world = { 0x0300310C, 0x0300310C }, .spyro = 0x1078, .proj = 0x10A8, .place = 0x20, .size = 0x28, .margin = 0,
+	                           .mover = { 0x0800A1CC, 0x0800A22C }, .site = { 0x0800A610, 0x0800A670 }, .skip = { 0x0800A60E, 0x0800A66E },
+	                           .call = isoCall9, .ncall = 9, .camR5 = true, .closeKey = K_A,
+	                           .mx0 = 208, .my0 = -4, .mx1 = 220, .my1 = 10, .mshapes = 1u << 2, .eye = SOI_EYE_WHITE };
+static IsoState isoARState = { .g = &isoAR };
 
 static int iso_rel(const Emu* e) {
 	return e->gameCode[3] == 'P';
@@ -12286,6 +12304,7 @@ static void* iso_worker(void* arg) {
 	}
 	if (!iso_playing(g, e) && (why = "not in play (a conversation?)")) goto out;
 	aw_run_blind(e, 0, 60); /* (after the pause, play's colours come back over about a second) */
+	S->copyHas = iso_spyro(g, e, &S->copyX, &S->copyY);
 	if (!__atomic_load_n(&S->mark.made, __ATOMIC_ACQUIRE)) {
 		/* the portrait, once a game, from the pause screen, its eyes open;
 		 * where START does nothing (a conversation), tried again a second later */
@@ -12394,14 +12413,16 @@ static void iso_end(IsoState* S) {
 }
 static void iso_live_end(void) {
 	iso_end(&isoS2State);
+	iso_end(&isoARState);
 }
 
 /* reset at a new game (profiles_shutdown) */
 static void iso_reset(IsoState* S) {
-	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->mark.made = S->shown = false;
+	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->mark.made = S->shown = S->keyPaused = S->copyHas = false;
 }
 static void iso_resets(void) {
 	iso_reset(&isoS2State);
+	iso_reset(&isoARState);
 }
 
 static bool iso_drop(IsoState* S) {
@@ -12437,6 +12458,9 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	/* another area (or the pause's own world for a moment as it closes): its
 	 * picture isn't this one; this one dropped only once the other has been
 	 * in play for half a second */
+	/* made from the pause (a state loaded paused): its key the pause's world's;
+	 * the area's own taken at its first moment of play */
+	if (S->keyPaused && m->done && !m->failed && !busy && scene == g->play && iso_playing(g, live)) m->key = key, S->keyPaused = false;
 	if ((m->px || busy) && m->key != key) {
 		if (S->settledFor < SOI_SETTLE || !iso_playing(g, live)) {
 			if (S->shown && S->settledFor < SOI_SETTLE) return out;
@@ -12459,6 +12483,7 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 		uint32_t c = iso_cam(g, live);
 		if (!c) return NULL;
 		m->key = key;
+		S->keyPaused = scene == g->paused;
 		m->x0 = m->y0 = 0, m->w = (int) emu_read32(live, c + g->size), m->h = (int) emu_read32(live, c + g->size + 4);
 		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
 			memset(m, 0, sizeof(*m));
@@ -12478,7 +12503,11 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	if (work_busy(&S->work) || m->failed || !m->done) return S->shown = false, NULL;
 	enum { Z = BGD_Z };
 	int px, py;
-	if (!iso_spyro(g, live, &px, &py)) return S->shown ? out : NULL; /* (between worlds: held) */
+	if (scene == g->paused) {
+		/* (a state loaded paused: where he was on the copy once it was in play) */
+		if (!S->copyHas) return S->shown ? out : NULL;
+		px = S->copyX, py = S->copyY;
+	} else if (!iso_spyro(g, live, &px, &py)) return S->shown ? out : NULL; /* (between worlds: held) */
 	S->shown = true;
 	int left = bgd_view_start(m->ex0, m->ex1, px, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, py, GBA_H * Z);
 	bgd_view(m, left, top, out);
@@ -12502,6 +12531,11 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 static const uint32_t* s2_live_view(Emu* live, const char* rom) {
 	BIG(uint32_t, out, GBA_W * GBA_H);
 	return out ? iso_view(&isoS2State, out, live, rom) : NULL;
+}
+
+static const uint32_t* ar_live_view(Emu* live, const char* rom) {
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	return out ? iso_view(&isoARState, out, live, rom) : NULL;
 }
 
 static uint32_t iso_virt(Emu* e, uint32_t addr) {
@@ -12684,126 +12718,12 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 
 /* ---------------------------------------------------------- Spyro: Attack of the Rhynocs
  *
- * docs/games/spyro-attack-of-the-rhynocs.md. In the world the second screen
- * is the pause screen's book (START), without its choices, with the pieces
- * the game draws in its corners (the gems and their count at the top left,
- * Sparx at the top right, the breath at the bottom left) one under another
- * in the middle of its page (AR-3: the owner's choice, an exception); in
- * play those pieces are left off the game screen (AR-4); elsewhere the logo
- * (AR-2).
+ * docs/games/spyro-attack-of-the-rhynocs.md. In the world, the place's map
+ * with Sparx's portrait: Digital Eclipse's engine's code above (isoAR,
+ * ar_live_view; AR-6, AR-7); the logo elsewhere (AR-2).
  *   AR_MODE  3 playing, 4 paused, 0 the title, its menus, the story and a
- *            place's name as it opens (the same in both releases)
- * The pause screen: the book BG1, its choices BG0, the corner pieces
- * sprites in the last tiles (972-1023): the gem 32x32 at x 3, row 4, its
- * count's 16x16 digits from x 33, row 12; Sparx 32x32 at x 214, row 5; the
- * breath 32x32 at x 3, row 124. In play the pieces slide in and out of
- * those corners in other tiles and shapes (the breath 32x32 from tile 944,
- * coming up from below as SELECT changes it; the gem 32x16 and 8x8 from
- * 1008): all at priority 0, Spyro's own sprites in the same tiles at 1, so
- * the rules take priority 0 in tiles 940-1023 in each corner (AR-4). */
+ *            place's name as it opens (the same in both releases) */
 #define AR_MODE 0x0300477C
-
-#define AR_HUD_RULES \
-	{ -40, -40, 100, 16, 940, 1023, 0, 0, 0, 0, 0, 0 },  /* the gem and its count */ \
-	{ 200, -40, 240, 10, 940, 1023, 0, 0, 0, 0, 0, 0 },  /* Sparx */ \
-	{ -40, 100, 40, 160, 940, 1023, 0, 0, 0, 0, 0, 0 }   /* the breath */
-static const SpriteRule arHud[] = { AR_HUD_RULES };
-
-/* the pieces' boxes on the pause screen (x0, y0, x1, y1, inclusive), in the
- * order they go down the page: the gems, Sparx, the breath */
-static const int arGroup[3][4] = { { 0, 0, 100, 40 }, { 200, 0, 239, 40 }, { 0, 116, 40, 159 } };
-#define AR_PAGE_CX 127 /* the page's middle, right of the book's green spine (x 0-22) */
-static const int arRowY[3] = { 38, 80, 122 };
-
-/* The book from the pause screen with the corner pieces in a column in the
- * middle of its page (AR-3) */
-static const char* ar_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (w != GBA_W || h != GBA_H) return "unexpected size";
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_layers(s, 0x1F);
-	emu_keep_sprites(s, NULL, 0);
-	emu_frame_blind(s, 0);
-	int mode = emu_read8(s, AR_MODE);
-	if (mode == 3) {
-		aw_run_blind(s, K_START, 4);
-		int f = 0;
-		while (f < 90 && !(emu_read8(s, AR_MODE) == 4 && emu_io16(s, 0) != 0)) emu_frame_blind(s, 0), ++f;
-		if (f >= 90) return "map button did nothing"; /* (a portal, a conversation, a fade: AR-5) */
-	} else if (mode == 4) {
-		for (int f = 0; f < 90 && emu_io16(s, 0) == 0; ++f) emu_frame_blind(s, 0);
-	} else {
-		return "not in play";
-	}
-	/* the pause opens through black, then its corner pieces slide in from
-	 * the corners: on once the screen is lit and the first sprites have
-	 * held still for 4 frames */
-	{
-		uint16_t was[32], now[512];
-		memset(was, 0, sizeof(was));
-		int still = 0;
-		for (int f = 0; f < 150 && still < 4; ++f) {
-			emu_frame_blind(s, 0);
-			emu_oam_read(s, now);
-			still = memcmp(was, now, sizeof(was)) || emu_io16(s, 0) == 0 ? 0 : still + 1;
-			memcpy(was, now, sizeof(was));
-		}
-		if (still < 4) return "the pause didn't settle";
-	}
-	if (emu_read8(s, AR_MODE) != 4 || emu_io16(s, 0) == 0) return "the pause didn't open";
-	if (emu_cancelled(s)) return "called off";
-	/* the book alone */
-	emu_layers(s, 0x02);
-	emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
-	emu_frame(s, 0);
-	memcpy(out, emu_fb(s), (size_t) GBA_W * GBA_H * sizeof(uint32_t));
-	{
-		/* lit: the page's brown (0x946B08) in its middle; a pause closing
-		 * fades its colours down (AR-5) */
-		uint32_t px = out[100 * GBA_W + 120];
-		int r = (int) (px & 0xFF), g = (int) (px >> 8 & 0xFF), b = (int) (px >> 16 & 0xFF);
-		if (r < 0x94 - 8 || r > 0x94 + 8 || g < 0x6B - 8 || g > 0x6B + 8 || b > 0x08 + 8) {
-			emu_layers(s, 0x1F);
-			return "the pause isn't lit";
-		}
-	}
-	/* the pieces alone, on a backdrop that marks where they aren't */
-	emu_write16(s, 0x05000000, 0x7C1F);
-	emu_keep_sprites(s, arHud, (int) COUNT(arHud));
-	emu_layers(s, 0x10);
-	emu_write16(s, 0x04000000, emu_io16(s, 0));
-	emu_frame(s, 0);
-	const uint32_t* fb = emu_fb(s);
-	const uint32_t key = fb[80 * GBA_W + 120]; /* (the middle: nothing there) */
-	int found = 0;
-	bool settled = true;
-	for (int k = 0; k < 3; ++k) {
-		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
-		for (int y = arGroup[k][1]; y <= arGroup[k][3]; ++y)
-			for (int x = arGroup[k][0]; x <= arGroup[k][2]; ++x)
-				if (fb[y * GBA_W + x] != key) {
-					if (x < x0) x0 = x;
-					if (x > x1) x1 = x;
-					if (y < y0) y0 = y;
-					if (y > y1) y1 = y;
-				}
-		if (x1 < 0) continue;
-		++found;
-		/* (the gems and Sparx come down from the top, the breath up from the
-		 * bottom left) */
-		if (k < 2 ? y0 == 0 : x0 == 0 || y1 == GBA_H - 1) settled = false;
-		int dx = AR_PAGE_CX - (x0 + x1 + 1) / 2, dy = arRowY[k] - (y0 + y1 + 1) / 2;
-		for (int y = y0; y <= y1; ++y)
-			for (int x = x0; x <= x1; ++x)
-				if (fb[y * GBA_W + x] != key) out[(y + dy) * GBA_W + x + dx] = fb[y * GBA_W + x];
-	}
-	emu_layers(s, 0x1F);
-	emu_keep_sprites(s, NULL, 0);
-	if (!found) return "no corner pieces";
-	/* (all three, each where it settles: not the breath still coming up as
-	 * SELECT changes it, nor a piece part-way in, AR-5) */
-	if (found < 3 || !settled) return "a piece is changing";
-	return NULL;
-}
 
 /* Europe (Spyro Adventure): the language list (A: English) after Digital
  * Eclipse's logo (AR-1) */
@@ -20928,21 +20848,18 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 400, .mask = &logoMaskRS, .rev = 1 },
 	},
 	{
-		/* the pause screen's book with its corner pieces in the middle:
-		 * see ar_compose (docs/games/spyro-attack-of-the-rhynocs.md) */
+		/* the place's map, made on a copy and drawn live: see isoAR
+		 * (docs/games/spyro-attack-of-the-rhynocs.md) */
 		.codes = { "AOWE" },
 		.title = "Spyro: Attack of the Rhynocs",
-		.compose = ar_compose,
 		/* the GBA's own screen, scaled as the game screen is */
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* playing or paused; the title, its menus, the story: the logo (AR-2) */
-		.live = { { AR_MODE, 0xFF, 3, 1, true, 4, true } },
+		.virt = iso_virt,
+		.liveView = ar_live_view,
+		.live = { { ISO_V_NEVER, 0xFF, 1, 1 } },
+		/* the title, its menus, the story: the logo (AR-2) */
 		.menu = { { AR_MODE, 0xFF, 0, 1 } },
-		/* in play, the corner pieces off the game screen (AR-4); paused,
-		 * the game's own pause screen keeps them */
-		.hideSprites = { AR_HUD_RULES },
-		.hideWhen = { { AR_MODE, 0xFF, 3, 1 } },
 		/* the title's scroll and lettering (BG0), without the water behind
 		 * it or PRESS START (BG1) (AR-1) */
 		.logo = { .steps = { { 0, 1000 } }, .layer = 0 },
