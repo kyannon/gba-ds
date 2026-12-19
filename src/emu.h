@@ -81,6 +81,7 @@ typedef struct Emu {
 	bool gbBorderOwn;         /* the game has sent its own border */
 	uint32_t* sgbFb;  /* SGB_W x SGB_H, the border with the game's window in it (fb has the window alone, as ever) */
 	bool gbSgbHeader; /* the cartridge supports the Super Game Boy (0x146 = 3, not Game Boy Color alone) */
+	bool gbTilt; /* the cartridge has a tilt sensor (MBC7, 0x147 = 0x22: GB-17) */
 	bool gbSgb; /* a Game Boy game running as a Super Game Boy (GB-11): it supports one and its colours are the SGB's */
 	int gbKind; /* a Game Boy game: 0 made for the plain Game Boy, 1 for either (dual-mode), 2 for the Game Boy Color alone */
 	int platform;
@@ -234,6 +235,10 @@ bool emu_has_solar(Emu* e);
 /* The cartridge's gyro reading for the frames to come, in mGBA's units (WarioWare: Twisted!):
  * 0 is at rest, 2^21 a count of the cartridge's 12-bit sample. Only that game reads it. */
 void emu_set_gyro(Emu* e, int32_t value);
+/* (GB-17) the tilt a Game Boy cartridge's sensor reads (MBC7), in counts of its sample: x the right
+ * edge down, y the top edge down (away from the player), 0 level, about 0x70 the earth's pull */
+void emu_set_tilt(Emu* e, int x, int y);
+bool emu_gb_tilt(const Emu* e); /* the game's cartridge has one */
 /* true while this core's capture has been called off (Emu.cancel) */
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
@@ -520,6 +525,8 @@ void emu_hud_copy_above(int row);
  * priority (profile hud.rows: Super Mario Advance 2's status bar, its
  * layer the scenery further down in some levels). */
 void emu_hud_rows(int rows);
+/* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
+void emu_hud_rows_black(int rows);
 /* The HUD split also draws the sprites with exactly these attributes 0-2
  * (the game's picture keeps them); n = 0: none. */
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n);

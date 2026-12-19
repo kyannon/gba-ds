@@ -2905,6 +2905,10 @@ void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
 
+void emu_hud_rows_black(int rows) {
+	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
+}
+
 void emu_hud_band(bool on, bool copy, bool watch) {
 	if (on != bandOn) memset(bandNormal, 0, sizeof(bandNormal)), lastBandY0 = 0, lastBandY1 = -1;
 	bandOn = on;
@@ -3044,6 +3048,14 @@ void emu_set_gyro(Emu* e, int32_t value) {
 /* (GB-18: no Game Boy games here) */
 bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n) {
 	(void) e, (void) into, (void) from, (void) vram, (void) ram, (void) n;
+	return false;
+}
+/* (GB-17: no Game Boy games here) */
+void emu_set_tilt(Emu* e, int x, int y) {
+	(void) e, (void) x, (void) y;
+}
+bool emu_gb_tilt(const Emu* e) {
+	(void) e;
 	return false;
 }
 

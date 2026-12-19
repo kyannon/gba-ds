@@ -51,6 +51,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
+| Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
@@ -621,6 +622,10 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 - With one screen (`layout = single`), the HUD stays where the game draws it.
 
 Known issues: link play and the Wireframe and Radio Con extra modes haven't been tried.
+
+## Gunstar Super Heroes
+
+In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. Pausing fades the second screen to black until you go on playing. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
 
 ## Hardcore Pinball
 

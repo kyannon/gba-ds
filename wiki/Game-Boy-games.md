@@ -23,8 +23,18 @@ A row that can't apply to the game you're playing is greyed out and says why.
 
 **Palette, dual-mode and border changes count from the next start**, so when you close the menu after changing one, GBA DS asks: **Restart now** starts the game over from the top, or **Discard changes** puts the setting back. A resume point made with other colours isn't resumed (the game starts over and says so).
 
+## Tilt cartridges
+
+A few Game Boy cartridges read how the console is tilted (Kirby Tilt 'n' Tumble). In those games:
+
+- **The left stick tilts the cartridge**: push it the way the ball should roll. In these games it doesn't press the D-pad (it still does in the menus).
+- **Drag on the touchscreen** to tilt it the same way: the further from where your finger went down, the more it tilts. Lift to level it again. A quick tap still opens the pause menu.
+- **R flicks the console upwards**: in Kirby Tilt 'n' Tumble, that's a jump.
+
+When the game asks you to hold the Game Boy flat and press A, just press A.
+
 ## Known issues
 
 - The shades of DMG, Pocket and Light, the Game Boy Color's colour matrix and the dot matrix's look are first guesses and may change.
-- A Super Game Boy game runs about 2 % slower than on a real Super Game Boy (GBA DS keeps every Game Boy game at the GBA's speed), and the Super Game Boy's own sound effects and controller features aren't played. No rumble, Game Boy Camera or link cable. No RetroAchievements for these games, and RetroArch's shared save states aren't checked.
+- A Super Game Boy game runs about 2 % slower than on a real Super Game Boy (GBA DS keeps every Game Boy game at the GBA's speed), and the Super Game Boy's own sound effects and controller features aren't played. No rumble, Game Boy Camera or link cable. A tilt cartridge reads the stick, a drag and R, not the device's own motion sensor. No RetroAchievements for these games, and RetroArch's shared save states aren't checked.
 - mGBA's Game Boy core is mGBA's: a timing-sensitive game may show problems that belong to it.
