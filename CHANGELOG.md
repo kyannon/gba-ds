@@ -1,6 +1,8 @@
 # Changelog
 
-## v1.9.4 (not yet released)
+## v1.9.5 (not yet released)
+
+## v1.9.4 (2026-12-18)
 
 ### New games
 - **DemiKids** (Light and Dark Version, USA) and **Shin Megami Tensei: Devil Children** (Hikari no Sho and Yami no Sho, Japan): walking around, the Vinecom's Status an ally at a time (START's menu before you have it); in a battle, the battle's Status; the logo in conversations.
