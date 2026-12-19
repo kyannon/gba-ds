@@ -2682,7 +2682,7 @@
     "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) in the middle, no command list (TOP-1)"],
     "2": ["us-menu.ss", "The menu open: the same boxes (TOP-2); B closes it: the game screen fades to black and back, the second screen keeps the boxes (TOP-3)"],
     "3": ["us-conversation.ss", "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"],
-    "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking; START puts it away on the game screen, the second keeps it (TOP-7)"],
+    "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking, and never on the game screen (START twice: still not drawn there) (TOP-7, TOP-8)"],
     "5": ["us-battle.ss", "Load slot 1 first, then this: a battle (your bug report), the party stays, no captures tried (TOP-3)"]
    },
    "Tales of Phantasia (Japan)": {
