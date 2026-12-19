@@ -647,6 +647,81 @@
      "what": "not Floor 1's"
     }
    ]
+  },
+  {
+   "id": "smbj-us-floor-2-to-3",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-goal-2.ss",
+   "desc": "Floor 2's goal (reached with the game's own skip-stage code), Floor 1's preview loaded first, A: Floor 3's preview, START: Floor 3's preview behind the HUD (the owner's report, Dec 19: from Floor 3 on the last floor's stayed, 0x02011FCD being 2 there)",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-2",
+    "SMBJ-7"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     700,
+     "START"
+    ],
+    [
+     704,
+     "-"
+    ]
+   ],
+   "shots": {
+    "goal": 100,
+    "prev3": 450,
+    "play3": 1000
+   },
+   "checks": [
+    {
+     "rule": "SMBJ-1",
+     "type": "same",
+     "a": {
+      "shot": "prev3",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play3",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "Floor 3's preview behind the HUD in play"
+    },
+    {
+     "rule": "SMBJ-1",
+     "type": "not_uniform",
+     "screen": "second",
+     "shot": "prev3",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.05,
+     "what": "a preview, not black"
+    }
+   ]
   }
  ]
 }

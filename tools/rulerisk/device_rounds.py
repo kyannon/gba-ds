@@ -404,5 +404,6 @@ ROUNDS = {
 	"super-monkey-ball-jr": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 0),  # no fault; the owner's wishes after trying it: the preview dimmed, the top HUD on the second screen (SMBJ-7)
 		("2026-12-19", "side build yugioh-tales-monkey 2 (fbaba6ec)", 1),  # bug report: Floor 3 kept Floor 2's preview (SMBJ-1); FLOOR n off the game screen asked for (SMBJ-8)
+		("2026-12-19", "side build yugioh-tales-monkey 3 (95fbeef6)", 1),  # Floor 2 to 3 and on kept the last floor's preview (SMBJ-1)
 	],
 }
