@@ -267,6 +267,7 @@ FIXES = {
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
 	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
+	"43fff665": ("spyro-season-of-ice", "VIRT", "WRONGVAR"),  # device bug report: the Sparx level's "reach" changed at a key (the map made again, the logo meanwhile); the layers' own size instead
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
@@ -536,4 +537,5 @@ FIX_DETAIL = {
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
 	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
+	"43fff665": dict(rule="SOI-11", fix="sturdy"),  # the level data's pointers and the layers' size, not the object's changing fields
 }

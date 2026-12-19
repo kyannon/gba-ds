@@ -347,5 +347,6 @@ ROUNDS = {
 	"spyro-season-of-ice": [
 		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
 		("2026-12-18", "side build crash-spyro 8 (ff90271f)", 1),  # bug report: a Sparx level showed no map (SOI-11)
+		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
 	],
 }
