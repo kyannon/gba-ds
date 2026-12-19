@@ -271,6 +271,7 @@ FIXES = {
 	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
 	"43fff665": ("spyro-season-of-ice", "VIRT", "WRONGVAR"),  # device bug report: the Sparx level's "reach" changed at a key (the map made again, the logo meanwhile); the layers' own size instead
 	"1c625f3a": ("spyro-2-season-of-flame", "RAM", "INCOMPLETE"),  # device bug report: an area whose scene byte is 1 had no map (only 0 counted as play)
+	"65f80fa0": ("spyro-2-season-of-flame", "COPY", "STALE"),  # device bug reports (both Season of Flame and Attack of the Rhynocs): a second area's map only the arrival screen; the copy's ROM patch left in place between maps
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
@@ -548,6 +549,7 @@ FIX_DETAIL = {
 	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
 	"43fff665": dict(rule="SOI-11", fix="sturdy"),  # the level data's pointers and the layers' size, not the object's changing fields
 	"1c625f3a": dict(rule="S2-6", fix="patch"),  # play's second value (1) added; other values unknown
+	"65f80fa0": dict(rule="S2-6", fix="sturdy"),  # the ROM put back after every map
 	"16ca836c": dict(rule="GG-2", fix="sturdy"),  # by palette, size and place, never by tile
 	"edfc4c97": dict(rule="GG-2", fix="sturdy"),  # the page by its place in the bar's row
 	"bc22f40c": dict(rule="JGR-2", fix="patch"),  # the palette rule narrowed to the commands' rows
