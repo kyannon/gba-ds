@@ -2115,7 +2115,7 @@ static uint32_t srtog_virt(Emu* e, uint32_t addr) {
 	case SRTOG_V_NEVER: return 0;
 	case SRTOG_V_VIEW: {
 		uint32_t v = (uint32_t) scene << 24 | (uint32_t) st << 16;
-		if (scene == 1 && (st == 0xFF || st == 0xC2 || st == 0)) v |= (emu_read8(e, SRTOG_CURSOR) & 0xFF) << 8 | (emu_read8(e, SRTOG_CURSOR + 2) & 0xFF);
+		if (scene == 1 && (st == 0xFF || st == 0xC2 || st == 0xFE || st == 0)) v |= (emu_read8(e, SRTOG_CURSOR) & 0xFF) << 8 | (emu_read8(e, SRTOG_CURSOR + 2) & 0xFF);
 		return v;
 	}
 	}
@@ -2345,11 +2345,14 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	} else if (scene == 1 && (emu_fb_copy(s, fresh[2]), srtog_moving(fresh[2]))) {
 		/* (0xC2 also while the unit moves: its move range's green up) */
 		held = true, pages = srtogAllyN;
-	} else if (scene == 1 && (st == 0xFF || st == 0xC2) && !srtog_free(s, state, fresh[0], fresh[1])) {
-		/* 0xC2 with a menu up: a unit's turn, held (SRTOG-8); 0xFF with B's window up: the logo */
+	} else if (scene == 1 && (st == 0xFF || st == 0xC2 || st == 0xFE) && !srtog_free(s, state, fresh[0], fresh[1])) {
+		/* 0xC2 with a menu up: a unit's turn, held (SRTOG-8); 0xFF with B's window up, 0xFE with a
+		 * conversation or a status screen up: the logo */
 		if (st == 0xC2) held = true, pages = srtogAllyN;
 		else srtogKey = 0, srtogN = 0;
-	} else if (scene == 1 && (st == 0xFF || st == 0xC2)) {
+	} else if (scene == 1 && (st == 0xFF || st == 0xC2 || st == 0xFE)) {
+		/* (0xFE too: after the chapter's opening conversation it stays so, the cursor free, until
+		 * the player first presses B: the owner's bug report, Dec 19) */
 		uint32_t key = 2166136261u;
 		for (uint32_t a = SRTOG_UNITS; a < SRTOG_UNITS + SRTOG_NUNITS * 0x2C; a += 4) key = (key ^ emu_read32(s, a)) * 16777619u;
 		key = (key ^ emu_read32(s, SRTOG_CURSOR)) * 16777619u;

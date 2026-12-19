@@ -922,6 +922,104 @@
      "frac": 0.97
     }
    ]
+  },
+  {
+   "id": "srtog-us-after-opening",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-after-opening.state",
+   "desc": "the owner's bug report (Dec 19): the chapter's opening conversation, then the cursor free on Elzam with the state byte still 0xFE (until B): the logo through the conversation, then his status",
+   "rules": [
+    "SRTOG-1",
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     32,
+     "A"
+    ],
+    [
+     42,
+     "-"
+    ],
+    [
+     94,
+     "A"
+    ],
+    [
+     101,
+     "-"
+    ],
+    [
+     151,
+     "A"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     177,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     213,
+     "A"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     268,
+     "-"
+    ]
+   ],
+   "shots": {
+    "talk": 120,
+    "free": 360
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo through the conversation",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "his status once the cursor is free, not the logo",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }
