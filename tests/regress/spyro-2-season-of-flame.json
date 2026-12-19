@@ -375,6 +375,43 @@
    ]
   },
   {
+   "id": "s2-us-level",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-level.ss",
+   "desc": "an area whose scene byte is 1, not 0 (the owner's report, Dec 19, 2026: no map there): its map and the head",
+   "rules": [
+    "S2-6",
+    "S2-7"
+   ],
+   "shots": {
+    "logo": 10,
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped \\(1920x1280"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the map up",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
    "id": "s2-eu-title",
    "rom": "A2SP",
    "state": "spyro-2-season-of-flame/eu-title.ss",
