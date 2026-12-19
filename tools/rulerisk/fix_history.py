@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"8640d750": ("tales-of-phantasia", "REG", "OVERLOAD"),  # device (the owner's reports, round 9): the menu's registers also on its Title page and Japan's name entry: broken pictures taken
+	"8640d750/2": ("tales-of-phantasia", "RAM", "REGION"),  # device (the owner's reports, round 9): the little map's flag elsewhere in Europe and Japan: no map
 	"b335a76b": ("tales-of-phantasia", "REG", "OVERLOAD"),  # device (the owner's report, the batch side build, slot 2): the menu's registers stay while it closes into black: a black picture taken
 	"b335a76b/2": ("tales-of-phantasia", "RAM", "OVERLOAD"),  # device (the owner's bug report): the walking flag stays 1 in battles: SELECT pressed there, failing, once a second
 	"bdf6353a": ("super-monkey-ball-jr", "RAM", "RACE"),  # device (the owner's bug reports, round 7, Europe and USA): the mode read 0 at one menu check mid-floor (after rewinding): the preview dropped, the HUD on black
@@ -328,6 +330,8 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"8640d750": dict(rule="TOP-2", fix="sturdy"),  # the logo with the menu open, no picture taken from it
+	"8640d750/2": dict(rule="TOP-7", fix="patch"),  # the flag's address by the release
 	"b335a76b": dict(rule="TOP-3", fix="patch"),  # no picture while darkened (BLDCNT and BLDY)
 	"b335a76b/2": dict(rule="TOP-3", fix="patch"),  # a battle told by its registers
 	"bdf6353a": dict(rule="SMBJ-3", fix="patch"),  # two menu checks running
