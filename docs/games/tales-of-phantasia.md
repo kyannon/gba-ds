@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AN8E` entry (top_compose, top_virt); variants `AN8J` (the same) and `AN8P` (top_eur: its logo after the language screen and the warning) |
 | Tests | `tests/regress/tales-of-phantasia.json` (`tools/regress.py tales-of-phantasia`) |
 | Toggle | `none`: one picture, nothing to turn (GEN-14) |
-| Status | on its branch (`game/tales-of-phantasia`), first side build Dec 18, 2026: the party only, the maps not reached yet |
+| Status | on its branch (`game/tales-of-phantasia`), first side build Dec 18, 2026; the world map and the menu's fade from the owner's device reports, Dec 19 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list tales-of-phantasia`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -18,16 +18,16 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 The owner's wish: the world or dungeon map (START) wherever there is one, and elsewhere the party's HP and TP, from the menu, its command list taken away and the party's boxes in the middle; the logo on the menus before the game, in scenes and the credits.
 
 - **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy. Taking its command list away and moving the four boxes to the middle is a small, mechanical change of the game's own window (principle 4: cropping, moving a block). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
-- **The map** is the first build's open part: no state with a map START opens was reached (see Not covered yet).
+- **The world map (Philosophy, 2 and 4).** The game's own little map (START: its framed MAP box in the corner, with the party's blinking position), opened on the hidden copy whether the player has it up or not, enlarged to fill the second screen: the owner's wish of Dec 19 (bug report 1). It's the game's own picture; the game screen keeps it or not as the player chose.
 - **No exception yet.** Keeping the party through a battle, as Breath of Fire does, would be one; it waits for a battle state (see Not covered yet).
 
 ## Rules
 
-**TOP-1. The party.** Walking about (in a town, a building, a dungeon), the second screen shows the party's four boxes from the menu (SELECT): each member's portrait, name, level, HP and TP, and the experience to the next level, the game's own boxes at the game's size, in the middle of the screen on the menu's black, without the command list at its left, its hand or its ▼. It's opened on the hidden copy and taken again about once a second. With more than four members, the first four (the menu's own first view).
+**TOP-1. The party.** Walking about where the game has no map (a town, a building, a dungeon without one: TOP-7), the second screen shows the party's four boxes from the menu (SELECT): each member's portrait, name, level, HP and TP, and the experience to the next level, the game's own boxes at the game's size, in the middle of the screen on the menu's black, without the command list at its left, its hand or its ▼. It's opened on the hidden copy and taken again about once a second. With more than four members, the first four (the menu's own first view).
 
 **TOP-2. The menu open.** With the menu open in the game, the same boxes are taken from it as they are.
 
-**TOP-3. Last picture stays.** Where the player isn't walking about (a conversation, a scene, the menu's other pages, a battle), the last picture stays.
+**TOP-3. Last picture stays.** Where the player isn't walking about (a conversation, a scene, the menu's other pages, a battle), the last picture stays. So does it while the game's screen fades out or is faded to black (closing the menu with B, going through a door): the second screen doesn't fade with it (the owner's device report, Dec 19: slot 2). No picture is taken in a battle (the game's walking flag stays on there).
 
 **TOP-4. Logo.** Before the first picture (the title, the opening, a state loaded in a conversation), the logo: the title's TALES OF PHANTASIA lettering (BG0) in its gold frame (sprites), above NEW GAME and the copyright lines, START skipping the opening.
 
@@ -35,32 +35,40 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 **TOP-6. Game screen untouched.** Nothing leaves the game screen.
 
+**TOP-7. The world map.** On the world map the second screen always shows the game's little map (START): its framed MAP box with the map and the party's position (the blinking mark, taken while it shows), enlarged to fill the second screen's height (2½ times, from the box's 64 pixels to 160), on black, whether the player has it up on the game screen or not (the owner's device report, Dec 19: bug report 1). It's opened on the hidden copy and taken again about once a second, so the mark follows the party. Where START opens no map (towns, buildings), the party (TOP-1).
+
 ## Facts about the game
 
 - `0x03001A16` is 1 while the player walks about freely, 0 in conversations, scenes and with the menu open (the same IWRAM address in every release; checked in Totus, Cress's house, the Japanese save's last dungeon).
 - The menu (SELECT): BG0CNT `0xD000`, BG1CNT `0xD403`, DISPCNT `0x1F60`; the command list on BG3 at the left (x 0 to 55), the four boxes on BG2 from x 56 (their gold `FFDE84` edge at 57) to the right edge, 182 pixels wide, 40 high each; the portraits are sprites; the hand is sprite tile 1, the ▼ below the fourth box tile 11 (palette 1).
 - START opens nothing in towns, houses or the Japanese save's last dungeon (no map there).
+- The world map: display mode 1 (DISPCNT `0x3761`), the field on BG2; START toggles the little map, `0x02017B35` 1 while it's up (0 off; 0 in towns), its frame a 64x64 sprite (tile 32, palette 1, the party's mark blinking in it, about 16 frames on and off) at 172, 94, sliding in and out over some 8 frames, the map itself on BG0 (x 176 to 231, y 98 to 153), blended over the field.
+- A battle: DISPCNT `0x1340`, BG0CNT `0x1502`, BG1CNT `0x5605`; `0x03001A16` stays 1 there. Battles run at 30 frames a second on a GBA too (the picture changes every other frame); a faster CPU (GTA-8's setting, 150 to 300 %) doesn't change that, so it isn't offered.
+- Closing the menu (B): the menu's registers stay while the screen darkens (BLDCNT `0x3FFF`, BLDY up to 16 over 5 frames) and some 30 frames after, black, with `0x03001A16` already 1.
 - Europe asks the language first (A takes English), then a health and safety warning.
 - Saves: the Japanese GameShark save (`saves/AN8J.sav`) is late in the game (Ratix, Klarth, Mint, Arche, Suzu...). The USA file given (`tales-of-phantasia.11053.sps`, a raw 8 KB file) isn't read by the game as it is, byte-swapped or padded to the 64 KB save, so the USA and European states are from new games.
 
 ## Known issues
 
-- Conversations, scenes and battles keep the last party picture, its HP and TP from before (TOP-3); scenes and the credits don't show the logo yet.
+- Conversations, scenes and battles keep the last picture, its HP and TP from before (TOP-3); scenes and the credits don't show the logo yet.
+- The little map is enlarged 2½ times, so its pixels are drawn alternately 2 and 3 wide.
+- Battles feel slower than walking about: the game runs them at 30 frames a second, as on a GBA.
 - With more than four members, only the first four.
 
 ## Not covered yet
 
-- **The world and dungeon maps (START).** No state reached one: the USA and European new games stop in Totus, the Japanese save is in the last dungeon, where START opens nothing. The owner's states of the world map and a dungeon with a map are asked for.
-- **Battles**, the game over and the credits: no state yet.
+- **Dungeon maps (START).** No dungeon with a map reached: whether START's map there is the same box (TOP-7 would then cover it) is untested.
+- Europe's and Japan's world map: no state (the USA world map, from the owner's bug report).
+- The game over and the credits: no state yet.
 
 ## For the merge
 
 Changelog line (New games):
 
-- Tales of Phantasia: the party's boxes (HP, TP, level) from the menu while walking about.
+- Tales of Phantasia: the world map (the game's little map, enlarged) on the world map, and the party's boxes (HP, TP, level) from the menu while walking about elsewhere.
 
 Wiki section (Supported games):
 
 ### Tales of Phantasia
 
-Walking about, the second screen shows your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), without the menu's command list. In conversations and scenes the last picture stays. USA, Europe and Japan.
+On the world map, the second screen always shows the game's little map (START), enlarged, with your party's position. Walking about elsewhere, it shows your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), without the menu's command list. In conversations, scenes and battles the last picture stays. USA, Europe and Japan.

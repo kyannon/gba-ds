@@ -334,6 +334,305 @@
      "what": "the boxes"
     }
    ]
+  },
+  {
+   "id": "top-us-world",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-world.ss",
+   "desc": "the world map, the little map up in the game (the owner's bug report 1, Dec 19): the little map's box enlarged to fill the second screen's height, on black",
+   "rules": [
+    "TOP-7",
+    "TOP-6"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ],
+      [
+       210,
+       386,
+       "B5AD9C"
+      ],
+      [
+       814,
+       386,
+       "B5AD9C"
+      ],
+      [
+       514,
+       82,
+       "B5DEFF"
+      ]
+     ],
+     "what": "the little map's frame (its pillars and the MAP banner) across the screen's height, black either side"
+    }
+   ]
+  },
+  {
+   "id": "top-us-world-hidden",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-world.ss",
+   "desc": "the world map, the little map put away in the game (START): the second screen still shows it (opened on the hidden copy)",
+   "rules": [
+    "TOP-7"
+   ],
+   "input": [
+    [
+     10,
+     "START"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 240
+   },
+   "checks": [
+    {
+     "rule": "TOP-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ],
+      [
+       210,
+       386,
+       "B5AD9C"
+      ],
+      [
+       814,
+       386,
+       "B5AD9C"
+      ],
+      [
+       514,
+       82,
+       "B5DEFF"
+      ]
+     ],
+     "what": "the little map's frame (its pillars and the MAP banner) across the screen's height, black either side"
+    }
+   ]
+  },
+  {
+   "id": "top-us-menu-close",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-menu.ss",
+   "desc": "the menu open, then closed with B (the owner's device report, Dec 19: slot 2): the game screen fades to black and back; the second screen keeps the party's boxes through it",
+   "rules": [
+    "TOP-3"
+   ],
+   "input": [
+    [
+     150,
+     "B"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "open": 140,
+    "fading": 157,
+    "dark": 186,
+    "after": 260
+   },
+   "checks": [
+    {
+     "rule": "TOP-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "open",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes kept"
+    },
+    {
+     "rule": "TOP-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "fading",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes kept"
+    },
+    {
+     "rule": "TOP-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "dark",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes kept"
+    },
+    {
+     "rule": "TOP-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "after",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes kept"
+    }
+   ]
+  },
+  {
+   "id": "top-us-battle",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-totus.ss",
+   "desc": "the party shown, then a battle (loaded; the owner's bug report 2, Dec 19): the party stays, no capture tried in the battle",
+   "rules": [
+    "TOP-3"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:tales-of-phantasia/us-battle.ss"
+    ]
+   ],
+   "shots": {
+    "party": 120,
+    "battle": 420
+   },
+   "checks": [
+    {
+     "rule": "TOP-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "party",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes kept"
+    },
+    {
+     "rule": "TOP-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "battle",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes kept"
+    }
+   ]
   }
  ]
 }

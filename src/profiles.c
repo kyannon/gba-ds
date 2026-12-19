@@ -3254,27 +3254,112 @@ static const SpriteRule topHide[2] = {
 static bool top_menu(Emu* e) {
 	return emu_io16(e, 0x08) == 0xD000 && emu_io16(e, 0x0A) == 0xD403 && (emu_io16(e, 0x00) & 0xFF00) == 0x1F00;
 }
+/* the screen darkening or dark (BLDCNT's brightness effect with BLDY): the
+ * menu closing (its registers stay through it), a door (TOP-3) */
+static bool top_faded(Emu* e) {
+	int eff = (emu_io16(e, 0x50) >> 6) & 3;
+	return (eff == 2 || eff == 3) && (emu_io16(e, 0x54) & 0x1F);
+}
+/* a battle (the walking flag stays 1 there): TOP-3 */
+static bool top_battle(Emu* e) {
+	return emu_io16(e, 0x08) == 0x1502 && emu_io16(e, 0x0A) == 0x5605 && (emu_io16(e, 0x00) & 7) == 0;
+}
 static uint32_t top_virt(Emu* e, uint32_t addr) {
-	if (addr == TOP_V_FREE) return (emu_read8(e, 0x03001A16) & 1) || top_menu(e);
+	if (addr == TOP_V_FREE)
+		return !top_faded(e) && !top_battle(e) && ((emu_read8(e, 0x03001A16) & 1) || top_menu(e));
 	return 0;
+}
+/* The world map's little map (TOP-7): START toggles it (0x02017B35 1 while
+ * it's up); its frame is a 64x64 sprite (tile 32, palette 1) that slides in
+ * over some 8 frames, the party's mark blinking in it; the map itself is BG0
+ * inside the frame, blended over the field (BG2). Returns the sprite's OAM
+ * entry, or -1. */
+#define TOP_MAP_UP 0x02017B35
+static int top_map_obj(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		if ((a0 >> 14) == 0 && (a1 >> 14) == 3 && (a2 & 0x3FF) == 32 && ((a2 >> 12) & 15) == 1) return i;
+	}
+	return -1;
+}
+/* the little map up and still on the shadow core: START pressed if it isn't
+ * up (where START opens none, nothing comes); then BG0 and the sprites alone
+ * (the map unblended, the frame and the mark) drawn over the next frames,
+ * the one with the most of the mark's white kept, its 64x64 box enlarged
+ * 2.5 times (nearest) into the middle of a black screen */
+static bool top_map(Emu* s, uint32_t* out, int w, int h) {
+	if (!(emu_read8(s, TOP_MAP_UP) & 1)) {
+		aw_tap(s, K_START, 1);
+		for (int f = 0; f < 12 && !(emu_read8(s, TOP_MAP_UP) & 1); ++f) emu_frame(s, 0);
+		if (!(emu_read8(s, TOP_MAP_UP) & 1)) return false;
+	}
+	int still = 0, ox = 0, oy = 0;
+	bool up = false;
+	for (int f = 0; f < 40 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		int i = top_map_obj(s);
+		int x = i < 0 ? -999 : emu_read16(s, 0x07000002 + i * 8) & 0x1FF, y = i < 0 ? -999 : emu_read16(s, 0x07000000 + i * 8) & 0xFF;
+		if (x >= 256) x -= 512;
+		/* (its own position held 3 frames: the mark blinks, the water moves) */
+		still = i >= 0 && x == ox && y == oy ? still + 1 : 0;
+		up = still >= 3;
+		ox = x, oy = y;
+	}
+	if (!up || ox < 0 || ox + 64 > GBA_W || oy + 64 > GBA_H) return false;
+	size_t sz = emu_state_size(s);
+	void* st = malloc(sz);
+	static uint32_t best[64 * 64]; /* (the shadow core's thread alone) */
+	int bestWhite = -1;
+	if (!st) return false;
+	emu_state_save(s, st);
+	emu_layers(s, 0x11);
+	for (int f = 0; f < 34 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		int white = 0;
+		for (int y = 4; y < 60; ++y)
+			for (int x = 4; x < 60; ++x) {
+				uint32_t c = fb[(oy + y) * GBA_W + ox + x];
+				white += (c & 0xE0E0E0) == 0xE0E0E0;
+			}
+		if (white > bestWhite) {
+			bestWhite = white;
+			for (int y = 0; y < 64; ++y) memcpy(best + y * 64, fb + (oy + y) * GBA_W + ox, 64 * 4);
+		}
+	}
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+	for (int y = 0; y < 160 && y < h; ++y)
+		for (int x = 0; x < 160 && x + 40 < w; ++x) out[y * w + x + 40] = best[(y * 2 / 5) * 64 + x * 2 / 5] | 0xFF000000u;
+	return true;
 }
 static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	emu_hide_sprites(s, topHide, COUNT(topHide));
 	if (!top_menu(s)) {
-		if (!(emu_read8(s, 0x03001A16) & 1)) {
+		if (!(emu_read8(s, 0x03001A16) & 1) || top_battle(s) || top_faded(s)) {
 			emu_hide_sprites(s, NULL, 0);
 			return "map button did nothing";
 		}
+		/* the world map's little map where START opens one (TOP-7) */
+		emu_hide_sprites(s, NULL, 0);
+		if (top_map(s, out, w, h)) return NULL;
+		if (emu_cancelled(s)) return "called off";
+		emu_hide_sprites(s, topHide, COUNT(topHide));
 		aw_tap(s, K_SELECT, 1);
 	}
-	/* the menu up and still for 3 frames (it draws its boxes over a few) */
+	/* the menu up, not fading, and still for 3 frames (it draws its boxes
+	 * over a few; closing, its registers stay while it darkens: TOP-3) */
 	int still = 0;
 	bool up = false;
 	for (int f = 0; f < 90 && !up && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
-		up = held_still(s, top_menu(s), &still, 3);
+		up = held_still(s, top_menu(s) && !top_faded(s), &still, 3);
 	}
 	emu_hide_sprites(s, NULL, 0);
 	if (!up) return "the menu didn't open";
@@ -19654,8 +19739,9 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 700, .layers = 0x01, .maxY = 120 },
 	},
 	{
-		/* Tales of Phantasia (USA; Europe, Japan): the party's boxes from the
-		 * menu, see top_compose (TOP-1, TOP-2) */
+		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
+		 * map, elsewhere the party's boxes from the menu, see top_compose
+		 * (TOP-1, TOP-2, TOP-7) */
 		.codes = { "AN8E" },
 		.title = "Tales of Phantasia",
 		.compose = top_compose,
