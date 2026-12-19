@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `AOWE` USA · `AOWP` Europe, as Spyro Adventure (English, French, German, Spanish, Italian, Dutch; a language list at power-on) |
 | Dumps | `AOWE` cartridge `13f10a1e` (tested) · `AOWP` cartridge `1f62d660` (tested) |
-| Profile | `src/profiles.c`: the `AOWE` entry (`ar_compose`); `AOWP` is a variant of it (`ar_eur`: its logo's timing) |
+| Profile | `src/profiles.c`: the `AOWE` entry (`isoAR`, `ar_live_view`: Digital Eclipse's engine's map code, shared with Spyro 2: Season of Flame); `AOWP` is a variant of it (`ar_eur`: its logo's timing) |
 | Tests | `tests/regress/spyro-attack-of-the-rhynocs.json` (`tools/regress.py spyro-attack-of-the-rhynocs`) |
 | Toggle | `none`: one picture (GEN-14) |
 | Status | new, on its branch (`game/spyro-attack-of-the-rhynocs`) |
@@ -15,11 +15,11 @@ Every game also follows the [general rules](README.md#general-rules).
 
 ## Why these screens
 
-Spyro walks the Realms from above. The pause screen (START) is an open book: its choices on the page, and in its corners the gems with their count (top left), Sparx (top right) and the breath Spyro has (bottom left). The same pieces show in play, over the corners of the game screen.
+Spyro walks the Realms from above, one place at a time, and the game has no map. The pause screen (START) is an open book with Sparx's portrait in its top right corner.
 
-- **The corner pieces, always up, on their own screen (Philosophy 1 and 2).** The owner asked for the HUD and the pause screen's corner pieces on the second screen, on the pause screen's book (Dec 16, 2026).
-- **In the middle of the page, one under another (an exception).** The owner asked for them in the middle of the book rather than in its corners (Dec 16, 2026): the pieces are the game's own, only moved; listed in the Philosophy's exceptions.
-- **The book without its choices.** The choices are what the pause acts on; they stay on the game screen's own pause.
+- **A map of the place (an exception).** The owner asked for a map on the second screen, as Mega Man Battle Network's and Baldur's Gate's, in place of the pause screen's corner pieces (Dec 19, 2026): the place's whole ground at a quarter of its size, made from the game's own screens. Listed in the Philosophy's exceptions.
+- **Sparx's portrait marks Spyro (an exception).** This game has no lives counter with Spyro's head (Season of Flame's marker); the owner's default for a portrait was Sparx's, as in Season of Ice's Sparx levels: the pause screen's Sparx, eye open.
+- **The game screen as the game draws it (Philosophy 2).** With the corner pieces no longer on the second screen, they stay where the game puts them.
 - **The title, menus, the story and a place opening: the logo (Philosophy 2).**
 
 ## Rules
@@ -28,34 +28,43 @@ Spyro walks the Realms from above. The pause screen (START) is an open book: its
 
 **AR-2. The title, menus, the story, a place opening: the logo.** From power-on through the logos, the language list, the title, its menus, the story and the moment a place opens (its name, the fade in), the second screen shows the logo, idle.
 
-**AR-3. In the world: the book, with the corner pieces in its middle.** In the world, playing or paused, the second screen shows the pause screen's book, without its choices, with the gems and their count, then Sparx, then the breath one under another in the middle of the page, right of the green spine. It's taken on the hidden copy every second (the map refresh), once the pause is lit and its pieces have slid into place, so a count shows its new value within a second.
+**AR-3.** *Retired Dec 19, 2026 (the place's map took its place, AR-6): in the world, the pause screen's book with the corner pieces in its middle.*
 
-**AR-4. The game screen.** In play, the corner pieces (the gems and their count, Sparx, the breath) never show on the game screen, also as they slide in and out of their corners (the new breath coming up as SELECT changes it). The pause screen is as the game draws it.
+**AR-4.** *Retired Dec 19, 2026 (AR-8): the corner pieces left off the game screen in play.*
 
-**AR-5. Fades, portals, conversations and a changing breath.** While the hidden copy can't open the pause, the pause it opens isn't lit, or one of its pieces isn't in place (a portal, a conversation, a fade, the moment after a place opens, the breath changing with SELECT), the last picture stays, so the old breath shows until the new one is in place; at the very start, before any, the logo.
+**AR-5.** *Retired Dec 19, 2026 (AR-6 says what shows meanwhile): the last book kept while the pause couldn't be opened.*
+
+**AR-6. In the world: the place's map.** In a place of the Realms, playing or paused, the second screen shows a map of the whole place: its floors, walls, pipes, water and machines as the game draws them, at a quarter of their size, centred on Spyro and following him, stopping at the place's edges (the Professor's lab fits whole). GBA DS makes it as for Season of Flame (S2-6): a silent copy of the game, its camera moved over the whole place 8 pixels at a time, many times a frame, draws each part with the game's own tiles and colours; only the background layers are kept (no Spyro, Sparx, gems, enemies or characters). It's made each time he arrives in a place, once the game has shown it for half a second in play (a state loaded paused: the copy picks Continue first, and the map is made once, not again as the pause closes); the logo until it's ready. It stays up in the pause. A try spoilt by a conversation box as a place opens is made again 5 seconds later (the logo meanwhile). On the title, the menus, the story and as a place opens (AR-2), the logo. *An exception (Philosophy, 6): a screen the game never draws, put together by GBA DS.*
+
+**AR-7. Sparx's portrait marks the spot.** Spyro's place on the map (AR-6) is marked with Sparx's portrait from the top right corner of the pause screen, at the game's own size (not a quarter), with its eyes fully open (the copy watches it for two seconds with the pause open and takes the picture with the most of the eyes' white showing). It's taken from the copy when the first map of a game is made. Its middle is at Spyro's feet, kept on the map's screen at its edges. It doesn't animate and moves only with him. *An exception (Philosophy, 6): something on the second screen standing for Spyro, and a picture of the game's used for a purpose the game doesn't give it.*
+
+**AR-8. The game screen.** The game screen is as the game draws it: the gems, Sparx and the breath slide in and out of its corners as the game shows them.
 
 ## Addresses
 
 - `0x0300477C` (both releases): 3 playing, 4 paused, 0 the title, its menus, the story and a place as it opens.
-- The pause screen: the book BG1, its choices BG0; it opens through black (DISPCNT 0) and its corner pieces slide in from the corners over a few frames. The pieces are sprites in the last tiles (960-1023): the gem 32x32 at x 3, row 4, its count's 16x16 digits from x 33, row 12; Sparx 32x32 at x 214, row 5; the breath 32x32 at x 3, row 124. In play the pieces slide in and out of those corners in other tiles and shapes (the breath 32x32 from tile 944, coming up from below as SELECT changes it; the gem 32x16 and 8x8 from 1008), all at priority 0, Spyro's own sprites in the same tiles at priority 1.
-- The book's page is brown (0x946B08) in its middle when lit.
+- **The world (AR-6):** its address at `0x0300310C` (both releases), G. G+0: the camera (+0 its layers' list, each +0x08 the level data's ROM pointer, the place's key with its size; +0x20 / +0x24 its place, << 8; +0x28 / +0x2C the place's size in pixels, 960 x 640 for the lab; the camera stopping a screen short). Spyro: `*(G+0x1078)` +0 / +4 / +8 (a, b, height); x = 2 (a - b) + `*(G+0x10A8)`, y = a + b - height + `*(G+0x10AC)` (<< 8).
+- **Moving the camera:** `0x0800A1CC` (Europe `0x0800A22C`; camera, dx, dy), at most 8 pixels a call, called once a frame from `0x0800A61E` (Europe `0x0800A67E`) with the camera in r5, when it's to move (`beq` at `0x0800A60E`, Europe `0x0800A66E`). On the copy: from `0x0800A610` (Europe `0x0800A670`) a call to the trampoline at `0x0203FF00` (as Season of Flame's), the test blanked.
+- **The pause:** START opens it, A on Continue closes it. Sparx's portrait: a 32x32 sprite at x 214, row 5 (22x24 drawn), its eyes blinking.
+- The pause screen: the book BG1, its choices BG0; the corner pieces are sprites in the last tiles (960-1023): the gem 32x32 at x 3, row 4, its count's digits from x 33, row 12; Sparx; the breath 32x32 at x 3, row 124.
 
 ## Not covered yet
 
 - **The Sparx levels, the minigames, the boss fights, the credits**: not reached.
 - **Europe's other languages**: only English tried.
-- **Places past the first hub**: the states are from the battery saves' Professor's lab and its first area.
+- **Places past the first hub**: the states are from the battery saves' Professor's lab and its first area; bigger places' maps (made in more screens, so longer on the device) are untried.
+- **Conversations**: untried here; the code is Season of Flame's, which keeps the map through them.
 
 ## For the merge
 
 **Changelog line** (New games):
 
-- Spyro: Attack of the Rhynocs (USA) and Spyro Adventure (Europe): your gems, Sparx and breath always up on the second screen, in the middle of the pause screen's book, and never covering the corners of the game screen; the logo on the title and menus.
+- Spyro: Attack of the Rhynocs (USA) and Spyro Adventure (Europe): a map of the place you're in on the second screen, made from the game's own pictures, with Sparx's portrait marking where Spyro is; the logo on the title and menus.
 
 **Wiki** (`wiki/Supported-games.md`, table and section):
 
 ### Spyro: Attack of the Rhynocs
 
-In the world, the second screen shows the pause screen's book without its menu, with your gems, Sparx and breath one under another in the middle of the page, kept up to date. They no longer cover the corners of the game screen. The title, the menus, the story and a place as it opens show the game's logo.
+In the world, the second screen shows a map of the whole place you're in, at a quarter of its size, made from the game's own pictures by a hidden copy of the game, with Sparx's portrait from the pause screen marking where Spyro is. It follows him and stays up while paused. It's made each time you arrive in a place (the logo for a moment meanwhile). The title, the menus, the story and a place as it opens show the game's logo.
 
-Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet.
+Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet. Characters, enemies and items aren't on the map.

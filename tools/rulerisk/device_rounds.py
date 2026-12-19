@@ -357,6 +357,39 @@ ROUNDS = {
 	"summon-night-swordcraft-story-2": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 	],
+	"final-fantasy-tactics-advance": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"fire-emblem": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"fire-emblem-sacred-stones": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"fire-emblem-fuuin-no-tsurugi": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"harvest-moon-friends-of-mineral-town": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"demikids": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"goodboy-galaxy": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"jet-grind-radio": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"medabots": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"spyro-season-of-ice": [
+		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
+		("2026-12-18", "side build crash-spyro 8 (ff90271f)", 1),  # bug report: a Sparx level showed no map (SOI-11)
+		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
+		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
+	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
 	],
@@ -374,29 +407,5 @@ ROUNDS = {
 	],
 	"spyro-2-season-of-flame": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
-	"final-fantasy-tactics-advance": [
-		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
-	"fire-emblem": [
-		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
-	"fire-emblem-sacred-stones": [
-		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
-	"fire-emblem-fuuin-no-tsurugi": [
-		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
-	"harvest-moon-friends-of-mineral-town": [
-		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
-	"demikids": [
-		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
-	"goodboy-galaxy": [
-		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
-	"jet-grind-radio": [
-		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
-	"medabots": [
-		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
-	],
-	"spyro-season-of-ice": [
-		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
-		("2026-12-18", "side build crash-spyro 8 (ff90271f)", 1),  # bug report: a Sparx level showed no map (SOI-11)
-		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
-		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 	],
 }

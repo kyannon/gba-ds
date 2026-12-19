@@ -67,70 +67,91 @@
    "id": "ar-us-play",
    "rom": "AOWE",
    "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
-   "desc": "the Professor's lab, playing: the book with the corner pieces in its middle; none on the game screen",
+   "desc": "the Professor's lab, playing: the logo for a moment, then the place's map at a quarter, Sparx's portrait where Spyro is; the game screen as the game draws it",
    "rules": [
-    "AR-3",
-    "AR-4"
+    "AR-6",
+    "AR-7",
+    "AR-8"
    ],
    "shots": {
-    "play": 90
+    "logo": 10,
+    "play": 120
    },
    "checks": [
     {
-     "rule": "AR-3",
-     "what": "the book was taken",
+     "rule": "AR-6",
+     "what": "the place mapped",
      "type": "log",
-     "match": "map updated"
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "Sparx's portrait taken, eyes open",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
+    },
+    {
+     "rule": "AR-6",
+     "what": "the logo until the map is ready",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
     }
    ]
   },
   {
-   "id": "ar-us-pause-and-back",
+   "id": "ar-us-walk",
    "rom": "AOWE",
    "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
-   "desc": "START, then A on Continue: the pause on the game screen, the picture kept as it fades out, then play without the corner pieces",
+   "desc": "walking right, down, then left: the portrait moves with him",
    "rules": [
-    "AR-3",
-    "AR-4",
-    "AR-5"
+    "AR-6",
+    "AR-7"
    ],
    "input": [
     [
-     100,
-     "START"
+     60,
+     "RIGHT"
     ],
     [
-     104,
-     "-"
+     200,
+     "DOWN"
     ],
     [
-     250,
-     "A"
+     330,
+     "LEFT"
     ],
     [
-     254,
+     460,
      "-"
     ]
    ],
    "shots": {
-    "play": 90,
-    "paused": 220,
-    "closing": 300,
-    "back": 450
+    "start": 100,
+    "down": 250,
+    "left": 400
    },
    "checks": [
     {
-     "rule": "AR-3",
-     "what": "the book was taken",
+     "rule": "AR-6",
+     "what": "the place mapped",
      "type": "log",
-     "match": "map updated"
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
     },
     {
-     "rule": "AR-5",
-     "what": "the picture stays as the pause closes",
-     "type": "same",
+     "rule": "AR-7",
+     "what": "the portrait moves with him",
+     "type": "differs",
      "a": {
-      "shot": "paused",
+      "shot": "start",
       "rect": [
        32,
        64,
@@ -139,7 +160,79 @@
       ]
      },
      "b": {
-      "shot": "closing",
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.002
+    }
+   ]
+  },
+  {
+   "id": "ar-us-pause-and-back",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "START, then A on Continue: the map stays through the pause, not made again",
+   "rules": [
+    "AR-6",
+    "AR-8"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 140,
+    "paused": 260,
+    "closing": 420,
+    "back": 520
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-6",
+     "what": "mapped once",
+     "type": "no_log",
+     "match": "area mapped[^\\n]*\\n(.|\\n)*area mapped"
+    },
+    {
+     "rule": "AR-6",
+     "what": "the map stays through the pause",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
       "rect": [
        32,
        64,
@@ -148,6 +241,21 @@
       ]
      },
      "frac": 0.02
+    },
+    {
+     "rule": "AR-6",
+     "what": "the map back after Continue",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
     }
    ]
   },
@@ -155,19 +263,43 @@
    "id": "ar-us-paused",
    "rom": "AOWE",
    "state": "spyro-attack-of-the-rhynocs/us-paused.ss",
-   "desc": "a state loaded paused: the same picture",
+   "desc": "a state loaded paused: the copy picks Continue and maps the place; Continue: not made again",
    "rules": [
-    "AR-3"
+    "AR-6",
+    "AR-7"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
    ],
    "shots": {
-    "paused": 90
+    "paused": 150,
+    "back": 400
    },
    "checks": [
     {
-     "rule": "AR-3",
-     "what": "the book was taken",
+     "rule": "AR-6",
+     "what": "the place mapped",
      "type": "log",
-     "match": "map updated"
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "Sparx's portrait taken, eyes open",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
+    },
+    {
+     "rule": "AR-6",
+     "what": "mapped once",
+     "type": "no_log",
+     "match": "area mapped[^\\n]*\\n(.|\\n)*area mapped"
     }
    ]
   },
@@ -210,11 +342,10 @@
    "id": "ar-us-entering-then-play",
    "rom": "AOWE",
    "state": "spyro-attack-of-the-rhynocs/us-entering.ss",
-   "desc": "a place opening, then play: the first try fails as the place starts, the book once it's in play",
+   "desc": "a place opening, then play: the logo while it opens, the map once it's in play",
    "rules": [
     "AR-2",
-    "AR-5",
-    "AR-3"
+    "AR-6"
    ],
    "shots": {
     "opening": 20,
@@ -222,16 +353,25 @@
    },
    "checks": [
     {
-     "rule": "AR-3",
-     "what": "the book was taken",
-     "type": "log",
-     "match": "map updated"
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "opening",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
     },
     {
-     "rule": "AR-5",
-     "what": "a try as the place starts fails",
+     "rule": "AR-6",
+     "what": "the place mapped",
      "type": "log",
-     "match": "map button did nothing"
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
     }
    ]
   },
@@ -274,20 +414,26 @@
    "id": "ar-eu-play",
    "rom": "AOWP",
    "state": "spyro-attack-of-the-rhynocs/eu-play.ss",
-   "desc": "Europe, playing: the book with the corner pieces in its middle",
+   "desc": "Europe, playing: the map and the portrait",
    "rules": [
-    "AR-3",
-    "AR-4"
+    "AR-6",
+    "AR-7"
    ],
    "shots": {
-    "play": 90
+    "play": 150
    },
    "checks": [
     {
-     "rule": "AR-3",
-     "what": "the book was taken",
+     "rule": "AR-6",
+     "what": "the place mapped",
      "type": "log",
-     "match": "map updated"
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "Sparx's portrait taken, eyes open",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
     }
    ]
   },
@@ -295,101 +441,26 @@
    "id": "ar-eu-paused",
    "rom": "AOWP",
    "state": "spyro-attack-of-the-rhynocs/eu-paused.ss",
-   "desc": "Europe, paused: the same picture",
+   "desc": "Europe, loaded paused: the map",
    "rules": [
-    "AR-3"
+    "AR-6",
+    "AR-7"
    ],
    "shots": {
-    "paused": 90
+    "paused": 150
    },
    "checks": [
     {
-     "rule": "AR-3",
-     "what": "the book was taken",
+     "rule": "AR-6",
+     "what": "the place mapped",
      "type": "log",
-     "match": "map updated"
-    }
-   ]
-  },
-  {
-   "id": "ar-us-power-change",
-   "rom": "AOWE",
-   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
-   "desc": "SELECT changes the breath (fire to ice): the new breath never on the game screen as it comes up; on the second screen the fire stays until the ice is in place, never neither",
-   "rules": [
-    "AR-3",
-    "AR-4",
-    "AR-5"
-   ],
-   "input": [
-    [
-     100,
-     "SELECT"
-    ],
-    [
-     104,
-     "-"
-    ]
-   ],
-   "shots": {
-    "before": 90,
-    "changing": 110,
-    "after": 260
-   },
-   "checks": [
-    {
-     "rule": "AR-3",
-     "what": "the book was taken",
-     "type": "log",
-     "match": "map updated"
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
     },
     {
-     "rule": "AR-5",
-     "what": "the picture stays while the breath changes",
-     "type": "same",
-     "a": {
-      "shot": "before",
-      "rect": [
-       32,
-       64,
-       992,
-       704
-      ]
-     },
-     "b": {
-      "shot": "changing",
-      "rect": [
-       32,
-       64,
-       992,
-       704
-      ]
-     },
-     "frac": 0.0
-    },
-    {
-     "rule": "AR-3",
-     "what": "the new breath comes up",
-     "type": "differs",
-     "a": {
-      "shot": "before",
-      "rect": [
-       32,
-       64,
-       992,
-       704
-      ]
-     },
-     "b": {
-      "shot": "after",
-      "rect": [
-       32,
-       64,
-       992,
-       704
-      ]
-     },
-     "frac": 0.001
+     "rule": "AR-7",
+     "what": "Sparx's portrait taken, eyes open",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
     }
    ]
   }
