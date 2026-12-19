@@ -12402,7 +12402,7 @@ typedef struct {
 	unsigned mshapes;
 	int eye;
 	uint16_t cut[2];                  /* DISPCNT values only a portal's wipe and flight have: the logo (0: none) */
-	uint32_t power;                   /* the breath selected, one bit each (0: one marker for the game) */
+	uint32_t power;                   /* the breath selected, a value under 8 for each (0: one marker for the game) */
 } IsoGame;
 
 typedef struct {
@@ -12415,7 +12415,7 @@ typedef struct {
 	char rom[1024];
 	Emu emu;
 	bool emuOpen;
-	SoiMark marks[8]; /* the marker (taken once a game; with power, one for each breath, by its bit) */
+	SoiMark marks[8]; /* the marker (taken once a game; with power, one for each breath, by its value) */
 	int lastMark;     /* the marker last drawn (-1: none yet) */
 	pthread_t markThread;
 	WorkHandoff markWork; /* a breath's marker taken on the copy (no map made) */
@@ -12448,7 +12448,8 @@ static IsoState isoS2State = { .g = &isoS2 };
  * 0x0800A1CC called once a frame from the camera's update (0x0800A61E, the
  * camera in r5; from 0x0800A610 its delta's sums replaced too), when it's to
  * move (the beq at 0x0800A60E); the pause closed with A (Continue); the
- * breath selected at 0x0300291F (1 fire, 2 ice, 4 lightning: AR-7), its icon
+ * breath selected at 0x0300291F (1 fire, 2 ice, 4 lightning: AR-7; Europe's
+ * lightning 3), its icon
  * at the bottom left of the pause screen. Europe's code 0x60 on. */
 static const IsoGame isoAR = { .name = "Spyro: Attack of the Rhynocs", .scene = { 0x0300477C, 0x0300477C }, .play = 3, .paused = 4, .title = 0,
 	                           .world = { 0x0300310C, 0x0300310C }, .spyro = 0x1078, .proj = 0x10A8, .place = 0x20, .size = 0x28, .margin = 0,
@@ -12543,14 +12544,15 @@ static void iso_go(IsoState* S, Emu* e, uint32_t c, int x, int y) {
 }
 
 /* the pause opened on the copy and settled (the counts bounce into place) */
-/* which marker: the breath selected's bit (AR-7), or 0 for a game with one;
+/* which marker: the breath selected's value (AR-7: 1 fire, 2 ice, 4
+ * lightning in the USA, 3 lightning in Europe), or 0 for a game with one;
  * -1 if none is selected */
 static bool iso_pause_open(IsoState* S, Emu* e);
 
 static int iso_power(const IsoGame* g, Emu* s) {
 	if (!g->power) return 0;
 	unsigned b = emu_read8(s, g->power);
-	return b ? __builtin_ctz(b) & 7 : -1;
+	return b && b < 8 ? (int) b : -1;
 }
 
 static const char* iso_mark_name(const IsoGame* g) {
@@ -21500,8 +21502,9 @@ static const MapProfile profiles[] = {
 		/* the title, its menus, the story: the logo (AR-2) */
 		.menu = { { AR_MODE, 0xFF, 0, 1 } },
 		/* the title's scroll and lettering (BG0), without the water behind
-		 * it or PRESS START (BG1) (AR-1) */
-		.logo = { .steps = { { 0, 1000 } }, .layer = 0 },
+		 * it or PRESS START (BG1), nor the water's light blue round the
+		 * scroll's edges (AR-1) */
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .cyanEdgeClear = true, .rev = 1 },
 	},
 	{
 		/* Rebelstar: Tactical Command (Europe, in English, French, German,
