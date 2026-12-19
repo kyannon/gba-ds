@@ -5,6 +5,9 @@
 ### New games
 - **Spyro: Season of Ice** (USA, Europe) and **Spyro Advance** (Japan): in the Fairy Homes and levels, a map of the whole place on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; in the Sparx levels (USA), the level's map with Sparx's portrait. The game has no map in the USA and Europe, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); Spyro Advance shows its own map, the one SELECT opens. Gems, enemies and characters aren't on the map. Europe's and Japan's Sparx levels show the logo.
 
+### Fixes
+- Cheats: an "Enable Code (Must Be On)" or master code no longer stops a file's other cheats from working when it doesn't suit your version of the game. Cheats now work with it on or off (issue #168).
+
 ## v1.9.4 (2026-12-18)
 
 ### New games
