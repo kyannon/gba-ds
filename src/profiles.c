@@ -1284,11 +1284,11 @@ static bool ft_status(Emu* s, const void* state, uint32_t page[2][GBA_W * GBA_H]
 		if (!ft_bg0(s, FT_STATUS_CNT)) return false;
 	}
 	aw_run(s, 0, 40); /* (past its fade-in) */
-	memcpy(page[0], emu_fb(s), sizeof(page[0]));
+	emu_fb_copy(s, page[0]);
 	ft_take_checker(s);
 	aw_tap(s, K_RIGHT, 1);
 	aw_run(s, 0, 30);
-	memcpy(page[1], emu_fb(s), sizeof(page[1]));
+	emu_fb_copy(s, page[1]);
 	return ft_bg0(s, FT_STATUS_CNT);
 }
 
@@ -2052,7 +2052,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 						aw_tap(s, K_RIGHT, 1);
 						aw_run(s, 0, 24);
 					}
-					memcpy(fresh[pages], emu_fb(s), sizeof(fresh[pages]));
+					emu_fb_copy(s, fresh[pages]);
 				}
 			}
 			/* kept for this cursor and these units only when R opened a
@@ -5163,7 +5163,7 @@ static const char* to_detail_pages(Emu* s, uint32_t (*page)[GBA_W * GBA_H], int 
 		}
 		if (!to_details_up(emu_fb(s)) && n < 2) return "the details closed";
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], emu_fb(s), sizeof(page[n]));
+		emu_fb_copy(s, page[n]);
 	}
 	*nOut = n;
 	return NULL;
@@ -8584,7 +8584,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			emu_frame(s, 0);
 			if (n > best) {
 				best = n;
-				memcpy(page[0], emu_fb(s), sizeof(page[0]));
+				emu_fb_copy(s, page[0]);
 			}
 		}
 		if (emu_cancelled(s)) return "called off";
@@ -8619,7 +8619,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			if (emu_read8(s, M3_WHO) == first) break; /* (round to the first again) */
 		}
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], emu_fb(s), sizeof(page[n]));
+		emu_fb_copy(s, page[n]);
 	}
 	*nOut = n;
 	for (int k = 0; k < n; ++k) {
@@ -8835,7 +8835,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 			int n = m1_sprites(s);
 			if (n > best) {
 				best = n;
-				memcpy(page[0], emu_fb(s), sizeof(page[0]));
+				emu_fb_copy(s, page[0]);
 			}
 		}
 		if (emu_cancelled(s)) return "called off";
@@ -8876,7 +8876,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 			emu_layers(s, 0x1F);
 			return "called off";
 		}
-		memcpy(page[n], emu_fb(s), sizeof(page[n]));
+		emu_fb_copy(s, page[n]);
 		m1_no_prompts(s, page[n]);
 		/* (a member the Status doesn't turn to, Pippi following: the same page again) */
 		if (n && !memcmp(page[n], page[n - 1], sizeof(page[n]))) break;
@@ -14204,17 +14204,6 @@ static void mpl_take(bool on) {
 	else mplLayout.retry = 60;
 }
 
-/* Moto Racer Advance: in a race the game's first row is garbage (its affine track layer drawn there with the last
- * line's place: the road's texture over the sky), plainer with the split's lines drawn again; while the split is on,
- * that row is drawn as the row under it (MRA-3: the owner's report from the device, Dec 16, 2026) */
-static void mr_place(Emu* live, const char* rom, bool on) {
-	(void) rom;
-	if (!on) return;
-	uint32_t row[GBA_W];
-	for (int x = 0; x < GBA_W; ++x) row[x] = emu_pixel(live, x, 1);
-	emu_fb_put_run(live, 0, 0, row, GBA_W);
-}
-
 static void mpl_place(Emu* live, const char* rom, bool on) {
 	if (work_state(&mplWork) == WORK_READY) mpl_take(on);
 	if (!on) {
@@ -14260,6 +14249,19 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	}
 	emu_hud_place(how, ab);
 	mplLayout.placing = true;
+}
+
+/* ------------------------------------------------------ Moto Racer Advance
+ *
+ * In a race the game's first row is garbage (its affine track layer drawn there with the last
+ * line's place: the road's texture over the sky), plainer with the split's lines drawn again; while the split is on,
+ * that row is drawn as the row under it (MRA-3: the owner's report from the device, Dec 16, 2026) */
+static void mr_place(Emu* live, const char* rom, bool on) {
+	(void) rom;
+	if (!on) return;
+	uint32_t row[GBA_W];
+	for (int x = 0; x < GBA_W; ++x) row[x] = emu_pixel(live, x, 1);
+	emu_fb_put_run(live, 0, 0, row, GBA_W);
 }
 
 /* ------------------------------------------------------ profiles_shutdown
@@ -14972,6 +14974,95 @@ static void mdg_jpn(MapProfile* p) {
 	mdg_shift(p, MDG_SHIFT_J);
 }
 
+/* ---------------------------------------------------------------- Jet Grind Radio
+ *
+ * docs/games/jet-grind-radio.md. Jet Grind Radio (USA) and Jet Set Radio (Europe). Skating a level:
+ * START's pause screen's map on the second screen (its green splash, the area's map and the arrow
+ * where Beat is), without SLEEP, RADIO, RESUME or RETRY, with the HUD's meter, can count and
+ * countdown moved off the game screen into a row below the map. The screens are told apart by the
+ * display's layers and a sprite each: skating, BG2, BG3 and sprites on (DISPCNT 0x1C00) with the
+ * HUD's meter (palette 0, 32x8, at 4,4); the pause screen, BG2 off with RESUME (palette 5, 64x32, at
+ * -12,94). Not by the windows (the tutorial has all three, the levels after it none: the owner's bug
+ * report, Dec 18, 2026, the second screen empty there) and not by the display alone (the title's is a
+ * level's). */
+#define JG_V_PAUSED 0xF0000001u
+#define JG_V_SCENE 0xF0000002u /* neither skating nor paused: the title, the comic scenes, the menus */
+#define JG_V_SKATING 0xF0000003u
+
+/* a sprite in OAM of this palette, shape and size, at x, y (any tile) */
+static bool jg_sprite_at(Emu* s, int pal, int shape, int size, int x, int y) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int sx = a1 & 0x1FF;
+		if (sx >= 256) sx -= 512;
+		if ((a0 & 0xFF) == y && sx == x && a2 >> 12 == pal && a0 >> 14 == shape && a1 >> 14 == size) return true;
+	}
+	return false;
+}
+static bool jg_skating(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 0x1C00) == 0x1C00 && jg_sprite_at(s, 0, 1, 1, 4, 4);
+}
+static bool jg_paused(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 0x1C00) == 0x1800 && jg_sprite_at(s, 5, 1, 3, -12, 94);
+}
+/* START pressed while skating: four bytes the game clears on the frame it takes START, as its screen starts fading
+ * into the pause screen, and sets again as play goes on (the same addresses in both releases); all four, so as
+ * not to be fooled by one of them used for something else */
+static bool jg_pausing(Emu* s) {
+	return emu_read8(s, 0x02002948) == 0 && emu_read8(s, 0x02008E20) == 0 && emu_read8(s, 0x0201DB81) == 0 &&
+	       emu_read8(s, 0x02021AD5) == 0;
+}
+
+static uint32_t jg_virt(Emu* e, uint32_t addr) {
+	if (addr == JG_V_PAUSED) return jg_paused(e) || (jg_skating(e) && jg_pausing(e)); /* (from START on, as the game fades) */
+	if (addr == JG_V_SCENE) return !jg_paused(e) && !jg_skating(e);
+	if (addr == JG_V_SKATING) return jg_skating(e);
+	return 0;
+}
+
+/* the pause screen's SLEEP and RADIO (icons in palette 3, words in palette 6, from row 52 down) and RESUME
+ * and RETRY (palette 5), its commands, left out (JGR-2); GRAFFITI LEFT above them (its count and words also
+ * in palette 6, rows 24-55, on its box in palette 11) stays (the owner's bug report, Dec 17, 2026) */
+static const SpriteRule jgPauseHide[] = { { -64, 52, 239, 159, 0, 1023, -1, (1 << 3) | (1 << 6) },
+                                          { -64, -64, 239, 159, 0, 1023, -1, 1 << 5 } };
+
+/* the map's arrow, an 8x8 sprite in palette 2 among its pieces, shown (it blinks) */
+static bool jg_arrow(Emu* s) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200 || (a0 & 0xFF) >= 160) continue;
+		if (a0 >> 14 == 0 && a1 >> 14 == 0 && a2 >> 12 == 2) return true;
+	}
+	return false;
+}
+
+/* The map (JGR-2): START on the hidden copy, the pause screen up and settled, taken on a frame with
+ * the arrow shown, its commands left out. Only while skating: paused in the game, nothing is taken
+ * (the logo, JGR-4). */
+static const char* jg_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!jg_skating(s)) return "not skating";
+	aw_tap(s, K_START, 1);
+	int held = 0;
+	for (int f = 0; f < 90 && held < 30 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = jg_paused(s) ? held + 1 : 0;
+	}
+	if (held < 30) return "the pause screen didn't come up";
+	emu_hide_sprites(s, jgPauseHide, COUNT(jgPauseHide));
+	bool arrow = false;
+	for (int f = 0; f < 60 && !(arrow = jg_arrow(s)) && !emu_cancelled(s); ++f) emu_frame(s, 0);
+	emu_frame(s, 0);
+	arrow = arrow && jg_arrow(s);
+	if (arrow)
+		for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+	emu_hide_sprites(s, NULL, 0);
+	return arrow ? NULL : "the map's arrow never showed";
+}
+
 /* ------------------------------------------------------ Street Fighter Alpha 3
  *
  * A fight's HUD is BG0 (priority 1, its map at screen base 5 or 6: the game takes either, fight by
@@ -15016,6 +15107,224 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* ---------------------------------------------------------------- Goodboy Galaxy
+ *
+ * docs/games/goodboy-galaxy.md. In play, START's pause screen, its MAP and TASKS pages, as pages
+ * (Toggle `pages`), without the bottom bar's L, R and START prompts, the ITEMS page's icon or the
+ * arrows on the map pane's frame. The game (a modern build, its objects on a heap) keeps nothing
+ * found at a fixed address for its screens, so they're known by their sprites: the pause screen by
+ * its START icon at the bottom right (palette 11, 32x32); the page by where its icon, the bottom
+ * bar's one 32x32 sprite in palette 12, sits: x 26 MAP, x 43 TASKS. Never by tile: the game hands
+ * its sprites' tiles out as it goes, other ones from area to area. */
+#define GG_V_PAUSED 0xF0000001u
+
+/* a sprite shown (not hidden or off the screen) like this: its tile, palette and size, at x0..x1, y0..y1 */
+static bool gg_sprite(Emu* s, int tile, int pal, int sizeBits, int x0, int x1, int y0, int y1) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (x >= 256) x -= 512;
+		if ((tile >= 0 && (a2 & 0x3FF) != tile) || a2 >> 12 != pal || ((a0 >> 14) * 4 + (a1 >> 14)) != sizeBits) continue;
+		if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true;
+	}
+	return false;
+}
+
+/* any tile: the game hands out its sprites' tiles as it goes (the pause screen's are other ones once the
+ * player has left the first area: the owner's bug report, Dec 17, 2026), so they're known by palette, size
+ * and place only */
+#define GG_ANY -1
+/* START's pause screen up: its START icon, palette 11, 32x32, bottom right (GG-3) */
+static bool gg_paused(Emu* s) { return gg_sprite(s, GG_ANY, 11, 2, 200, 215, 120, 132); }
+/* the page shown: 0 MAP, 2 TASKS, 1 ITEMS (or turning: none of them), by where its 32x32 icon (palette 12) sits */
+/* The pause screen's pages are on the bottom bar in a row, the shown one a 32x32 icon (palette 12), the others
+ * 16x16 beside it: MAP first, TASKS last, between them those unlocked (F.CARDS, ITEMS...: the owner's bug report,
+ * Dec 18, 2026; the shown icon's place moves with how many there are). The shown page's place in the row (0 MAP),
+ * -1 if the pause screen isn't up; *count: how many pages */
+static int gg_index(Emu* s, int* count) {
+	int bigX = -999, xs[16], n = 0;
+	if (count) *count = 0;
+	if (!gg_paused(s)) return -1;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200 || a2 >> 12 != 12) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF, sz = (a0 >> 14) * 4 + (a1 >> 14);
+		if (x >= 256) x -= 512;
+		if (x > 130) continue;
+		if (sz == 2 && y >= 110 && y <= 135) bigX = x;
+		else if (sz == 1 && y >= 128 && y <= 145 && n < 16) xs[n++] = x;
+	}
+	if (bigX == -999) return -1;
+	int left = 0;
+	for (int i = 0; i < n; ++i) left += xs[i] < bigX;
+	if (count) *count = n + 1;
+	return left;
+}
+static int gg_want; /* (gg_settle's page: gg_pages runs on the capture's own thread) */
+static bool gg_page_up(Emu* s) { return gg_index(s, NULL) == gg_want; }
+
+/* The player's own pause screen on MAP: TASKS kept on the second screen (the last page), not MAP twice; on any
+ * other page the second screen is as it would be (GG-3) */
+static int gg_hold(Emu* live) {
+	int count;
+	return gg_index(live, &count) == 0 && count >= 2 ? count - 1 : -1;
+}
+
+#define GG_V_BG0 0xF0000002u /* BG0 on: a "New item acquired" box (or the like) up; its change takes the pages again, so
+                               * that what it brought (a spare part on TASKS) shows once it's gone (the owner's bug report,
+                               * Dec 18, 2026) */
+static uint32_t gg_virt(Emu* e, uint32_t addr) {
+	if (addr == GG_V_PAUSED) return gg_paused(e);
+	if (addr == GG_V_BG0) return (emu_read16(e, 0x04000000) >> 8) & 1;
+	return 0;
+}
+
+/* frames until `up` has held for 20 running (the pages slide in; the map's unexplored static never
+ * holds still); false if not in limit */
+static bool gg_settle(Emu* s, bool (*up)(Emu*), int limit) {
+	int held = 0;
+	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+		if (held >= 20) return true;
+	}
+	return false;
+}
+
+/* what the second screen leaves out of the pages (GG-2): the L and R prompts at the bottom bar's
+ * ends, the START icon (its exit door and START), and the other pages' small icons (palette 12, 16x16:
+ * MAP's pin tile 56, ITEMS' briefcase 60, TASKS' list 64; the one beside the shown page's, half cut
+ * off at the screen's edge on TASKS: the owner's note, Dec 17, 2026) */
+static const SpriteRule ggHide[] = {
+	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 },
+	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 },
+};
+/* and, for the picture under them, the shown page's big icon (palette 12, 32x32) and its name below the bar
+ * (palette 10, 16x8 pieces) too (gg_take) */
+static const SpriteRule ggHideIcon[] = {
+	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
+	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 },
+	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 },
+	{ -32, 110, 120, 135, 0, 1023, -1, 1 << 12, 0, 1 << 2 },
+	{ -16, 146, 130, 159, 0, 1023, -1, 1 << 10, 0, 1 << 4 },
+};
+
+/* the map pane's arrows (its frame's four tabs, which the D-pad scrolls by: prompts) painted in their
+ * tab's blue (GG-2): each arrow's box (its light fill and dark edge) in the tab's own colour, where
+ * the frame always has them */
+static void gg_arrows(uint32_t* out, int w) {
+	static const struct { int x0, y0, x1, y1; } arrow[] = { { 116, 13, 123, 16 }, { 116, 119, 123, 122 }, { 32, 63, 35, 70 }, { 204, 63, 207, 70 } };
+	for (size_t t = 0; t < COUNT(arrow); ++t)
+		for (int y = arrow[t].y0; y <= arrow[t].y1; ++y)
+			for (int x = arrow[t].x0; x <= arrow[t].x1; ++x) out[y * w + x] = 0xFFD65A10; /* 105AD6, the tab's blue (ABGR) */
+}
+
+static void gg_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* the bottom bar's dim strip (palette 10, 32x16 pieces in rows 130-145): its left and right
+ * edges; the shown page's big icon's left edge; false if either isn't there */
+static bool gg_bar(Emu* s, int* barL, int* barR, int* iconX) {
+	*barL = 999, *barR = -999, *iconX = -999;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int x = a1 & 0x1FF, y = a0 & 0xFF, sz = (a0 >> 14) * 4 + (a1 >> 14);
+		if (x >= 256) x -= 512;
+		if (a2 >> 12 == 10 && sz == 6 && y >= 130 && y <= 145 && x < 130)
+			{ if (x < *barL) *barL = x; if (x + 32 > *barR) *barR = x + 32; }
+		if (a2 >> 12 == 12 && sz == 2 && y >= 110 && y <= 135 && x < 120) *iconX = x;
+	}
+	return *barL < *barR && *iconX > -999;
+}
+
+/* The page's picture (GG-2) with its big icon and name centred on the bar's dim strip: the page drawn
+ * twice from the same moment, with and without them; what differs (them, in the bar's rows and below)
+ * put back moved across by the strip's middle less the icon's (the owner's note, Dec 17, 2026: on the
+ * MAP page the pin sat at the strip's left) */
+static void gg_take(Emu* s, uint32_t* out, int w) {
+	size_t n = emu_state_size(s);
+	void* st = malloc(n);
+	uint32_t* with = malloc((size_t) GBA_W * GBA_H * 4);
+	int barL, barR, iconX;
+	if (!st || !with || !gg_bar(s, &barL, &barR, &iconX)) {
+		gg_copy(s, out, w);
+		free(st), free(with);
+		return;
+	}
+	emu_state_save(s, st);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	memcpy(with, emu_fb(s), (size_t) GBA_W * GBA_H * 4);
+	emu_hide_sprites(s, ggHideIcon, COUNT(ggHideIcon));
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	gg_copy(s, out, w);
+	emu_hide_sprites(s, ggHide, COUNT(ggHide));
+	emu_state_load(s, st);
+	free(st);
+	int dx = (barL + barR) / 2 - (iconX + 16);
+	/* (`out` holds the page without them; the moved pixels gathered first, then put down) */
+	static struct { short x, y; uint32_t c; } px[130 * (GBA_H - 110)];
+	int np = 0;
+	for (int y = 110; y < GBA_H; ++y)
+		for (int x = 0; x < 130; ++x) {
+			uint32_t c = with[y * GBA_W + x];
+			if (c != out[y * w + x] && x + dx >= 0 && x + dx < GBA_W) px[np].x = (short) (x + dx), px[np].y = (short) y, px[np++].c = c;
+		}
+	for (int i = 0; i < np; ++i) out[px[i].y * w + px[i].x] = px[i].c;
+	free(with);
+}
+
+/* The pages (GG-2): START on the hidden copy, L to MAP (the game opens on the page last left), its
+ * picture; R twice past ITEMS to TASKS, its picture; 5 seconds each. Paused in the game already,
+ * nothing is taken (the logo, GG-3). */
+static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (gg_paused(s)) return "paused in the game";
+	aw_tap(s, K_START, 1);
+	int f = 0;
+	while (f < 60 && !gg_paused(s) && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+	if (!gg_paused(s)) return "no pause screen (not in play)";
+	aw_run(s, 0, 30);
+	for (int i = 0; i < 8 && gg_index(s, NULL) > 0 && !emu_cancelled(s); ++i) {
+		aw_tap(s, K_L, 1);
+		aw_run(s, 0, 30);
+	}
+	emu_hide_sprites(s, ggHide, COUNT(ggHide));
+	const char* why = NULL;
+	gg_want = 0;
+	int count = 0;
+	if (!gg_settle(s, gg_page_up, 90)) why = "the MAP page didn't come up";
+	else {
+		gg_index(s, &count);
+		gg_take(s, out[0], w);
+		gg_arrows(out[0], w);
+		*nOut = 1;
+		/* then each page to its right, in order, TASKS last (GG-2: the toggle turns through them) */
+		for (int k = 1; k < count && k < max && !emu_cancelled(s); ++k) {
+			aw_tap(s, K_R, 1);
+			aw_run(s, 0, 30);
+			gg_want = k;
+			if (!gg_settle(s, gg_page_up, 90)) break;
+			gg_take(s, out[k], w);
+			*nOut = k + 1;
+		}
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return why;
+}
+
 /* ------------------------------------------------------ WarioWare, Inc.: Mega Microgame$!
  *
  * docs/games/warioware-inc.md. Its profile (the HUD split and the game's frame behind it) is in the
@@ -15056,6 +15365,178 @@ static const HudGameBack wwiGameBack = {
 	.tint = { .when = { { 0x03003848, 0xFF, 6, 1 }, { 0x0400000A, 0xFFFF, 0x1D09, 2 } },
 	          .pal = 0x03004054, .frames = 24, .fade = 0x6746 },
 };
+
+/* ---------------------------------------------------------------- DemiKids
+ *
+ * docs/games/demikids.md. Light and Dark Version (USA) and Shin Megami Tensei: Devil Children Hikari
+ * no Sho / Yami no Sho (Japan). Walking around: with the Vinecom, its Status screen, a page for each
+ * ally (Toggle `pages`); before it, START's menu without its Item and Save buttons. In a battle, the
+ * battle's Status, a page for each ally. A conversation's box (with its portrait) and everything off
+ * the field and battles: the logo. The screens are told apart by their BG layers' settings (the
+ * same in every release found): BG1CNT 0x1D81 the field (and the title, a picture on the field's
+ * layers); BG1CNT 0x1D09 with BG3CNT 0x1F03 START's menu, 0x1F83 the Vinecom's VINE menu, 0x1F02 a
+ * Status screen (the Vinecom's and the battle's); BG1CNT 0x1D01 the Items screen; BG0CNT 0x4C83 (masked
+ * 0xFF03) a battle. A conversation's box is BG0's map (0x0600E000) with tiles in palette 14. */
+#define DK_V_LOGO 0xF0000001u
+#define DK_BG0MAP 0x0600E000
+/* The logo (DK-1), cut out of the title picture by a mask (tools/make_logo_masks.py dk, dk_jpn), its
+ * PUSH START (sprites) left out of the picture: in the USA the DemiKids lettering moved down onto the top
+ * of the sphere, just above the version's lettering; in Japan the gold katakana and the book's name */
+#define DK_US_STEPS { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }
+#define DK_JP_STEPS { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }
+#define DK_NO_SPRITES { { -64, -64, 300, 230, 0, 1023, -1, 0 } }
+#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 1 }
+
+static bool dk_field(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D81; }
+static bool dk_battle(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x4C03; }
+static bool dk_menu(Emu* s, uint16_t bg3) { return emu_read16(s, 0x0400000A) == 0x1D09 && emu_read16(s, 0x0400000E) == bg3; }
+static bool dk_pause_up(Emu* s) { return dk_menu(s, 0x1F03); }
+static bool dk_vine_up(Emu* s) { return dk_menu(s, 0x1F83); }
+static bool dk_status_up(Emu* s) { return dk_menu(s, 0x1F02); }
+static bool dk_items_up(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D01; }
+
+/* a conversation's box on the field: BG0's map has tiles in palette 14 (DK-5) */
+static bool dk_box(Emu* s) {
+	for (uint32_t a = DK_BG0MAP; a < DK_BG0MAP + 32 * 20 * 2; a += 2)
+		if ((emu_read16(s, a) >> 12) == 14) return true;
+	return false;
+}
+
+static uint32_t dk_virt(Emu* e, uint32_t addr) {
+	if (addr != DK_V_LOGO) return 0;
+	/* in a battle, its Status stays up (DK-4); walking around, unless a conversation's box is up
+	 * (DK-5); anywhere else (a menu open in the game, the opening, scenes of their own) the logo */
+	if (dk_battle(e)) return 0;
+	if (dk_field(e)) return dk_box(e);
+	return 1;
+}
+
+/* frames until `up` has held for 12 running; false if not in limit */
+static bool dk_settle(Emu* s, bool (*up)(Emu*), int limit) {
+	int held = 0;
+	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+		if (held >= 12) return true;
+	}
+	return false;
+}
+
+/* the Status screen's cursor (its hand, tile 1020 in palette 14): the ally it's on, 0 the top
+ * one (rows 32 apart from row 8), -1 none */
+static int dk_ally(Emu* s) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200 || (a2 & 0x3FF) != 1020 || a2 >> 12 != 14) continue;
+		int y = a0 & 0xFF;
+		if (y >= 160) continue;
+		return (y - 8 + 16) / 32;
+	}
+	return -1;
+}
+
+static void dk_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* rows y0..y1, columns x0..x1 of `out` from the same frame drawn without the layers in `off` */
+static void dk_paint(Emu* s, uint32_t* out, int w, unsigned off, int x0, int y0, int x1, int y1) {
+	void* st = malloc(emu_state_size(s));
+	if (!st) return;
+	emu_state_save(s, st);
+	emu_layers(s, 0x1F & ~off);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &emu_fb(s)[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+}
+
+/* the Status screen's cursor (the hand) left out (DK-3, DK-4) */
+static const SpriteRule dkHand[] = { { -16, -16, 239, 159, 1020, 1023, -1, 1 << 14 } };
+/* START's menu's buttons and their hexagons (the right of the screen, all sprites) left out (DK-2) */
+static const SpriteRule dkPauseHide[] = { { 140, -32, 239, 159, 0, 1023, -1, 0 } };
+
+/* A Status screen, one page per ally (DK-3, DK-4): the cursor brought to the top ally with DOWN
+ * (it goes round), then each in turn, its hand left out and the Select under the picture painted
+ * over (BG0 left out there), till it's back at the top */
+static const char* dk_status_pages(Emu* s, uint32_t* const* out, int* nOut, int max, int w) {
+	for (int i = 0; i < 8 && dk_ally(s) != 0 && !emu_cancelled(s); ++i) {
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 12);
+	}
+	if (dk_ally(s) != 0) return "the Status's cursor didn't reach the top ally";
+	emu_hide_sprites(s, dkHand, COUNT(dkHand));
+	while (*nOut < max && !emu_cancelled(s)) {
+		if (!dk_settle(s, dk_status_up, 60)) break;
+		aw_run(s, 0, 8); /* (the ally's picture drawn in) */
+		dk_copy(s, out[*nOut], w);
+		dk_paint(s, out[*nOut], w, 0x01, 0, 144, 95, GBA_H - 1);
+		++*nOut;
+		int was = dk_ally(s);
+		aw_tap(s, K_DOWN, 1);
+		int f = 0;
+		while (f < 30 && dk_ally(s) == was && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+		if (dk_ally(s) <= 0) break;
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return *nOut ? NULL : "the Status didn't come up";
+}
+
+/* The pages (DK-2, DK-3, DK-4): walking around, START's menu on the hidden copy and A on its first
+ * button: the VINE menu (the Vinecom: A on Status, its pages), or Items (no Vinecom yet: back to
+ * START's menu, its picture without the buttons); in a battle with its commands up, the cursor to
+ * Status and A, its pages. 5 seconds each. */
+static const char* dk_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (dk_battle(s)) {
+		/* the commands' cursor to Status, the bottom right one (its green bar): right along the row,
+		 * down to the other row, as the cursor goes round */
+		for (int i = 0; i < 8 && !aw_px(s, 170, 108, 0x42FF63) && !emu_cancelled(s); ++i) {
+			aw_tap(s, i == 3 ? K_DOWN : K_RIGHT, 1);
+			aw_run(s, 0, 6);
+		}
+		if (!aw_px(s, 170, 108, 0x42FF63)) return "no battle commands up";
+		aw_tap(s, K_A, 1);
+		if (!dk_settle(s, dk_status_up, 120)) return "the battle's Status didn't come up";
+		return dk_status_pages(s, out, nOut, max, w);
+	}
+	if (!dk_field(s) || dk_box(s)) return "not walking around";
+	aw_tap(s, K_START, 1);
+	if (!dk_settle(s, dk_pause_up, 90)) return "START's menu didn't come up";
+	aw_run(s, 0, 20);
+	aw_tap(s, K_A, 1);
+	int f = 0;
+	while (f < 90 && !dk_vine_up(s) && !dk_items_up(s) && !emu_cancelled(s)) emu_frame(s, 0), ++f;
+	if (dk_vine_up(s)) {
+		aw_run(s, 0, 30);
+		aw_tap(s, K_A, 1);
+		if (!dk_settle(s, dk_status_up, 120)) return "the Vinecom's Status didn't come up";
+		return dk_status_pages(s, out, nOut, max, w);
+	}
+	if (!dk_items_up(s) || !dk_settle(s, dk_items_up, 60)) return "neither the Vinecom nor Items";
+	aw_run(s, 0, 20);
+	aw_tap(s, K_B, 1);
+	aw_run(s, 0, 20);
+	emu_hide_sprites(s, dkPauseHide, COUNT(dkPauseHide));
+	bool up = dk_settle(s, dk_pause_up, 90);
+	if (up) {
+		aw_run(s, 0, 20);
+		dk_copy(s, out[0], w);
+		*nOut = 1;
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return up ? NULL : "START's menu didn't come back";
+}
 
 /* ---------------------------------------------------------- Tom Clancy's Rainbow Six: Rogue Spear
  *
@@ -15428,6 +15909,185 @@ static const char* dba_pages(Emu* s, const void* state, uint32_t* const* out, in
 	return NULL;
 }
 
+/* ---------------------------------------------------------------- Medabots
+ *
+ * docs/games/medabots.md. Metabee and Rokusho, every release (USA, Europe, Spain, and Japan's
+ * Medarot Ni Core Kabuto and Kuwagata) with the same RAM layout. Walking around, the BUILD screen of
+ * each Medabot owned (MEDAWATCH > MEDABOTS > a Medabot's A), as pages; in a battle, while the
+ * command dial is up (the player's turn), the battle's Status for the Medabot it's for; the logo
+ * otherwise. The game keeps in IWRAM:
+ *   0x030004CE  START's (B's) menu cursor: 0 MEDAWATCH
+ *   0x030004CF  the MEDAWATCH's cursor: 0 MEDABOTS
+ *   0x03000491  the MEDABOTS list's cursor: the pod (0 the top one), three to a column
+ *   0x03002832  1 walking around with B's menu closed (0 with it open)
+ *   0x03001880  0 while the battle's command dial is up, 1 while the battle plays out
+ *   0x03001881  the dial's command: 0 Medaparts, 1 MF, 2 Status, 3, 4 Rotation, 5 Auto
+ * The screens are told apart by their BG layers' maps, sizes and priorities (the tiles' bases move
+ * about: masked 0xFF03, BG3CNT 0xEE03 the field, 0x1B03 a battle (bit 14 aside); BG1CNT 0x1801 and
+ * BG2CNT 0x1902 the MEDAWATCH's screens and the battle's Status) and a few pixels. */
+#define MB_MENU_CUR 0x030004CE
+#define MB_WATCH_CUR 0x030004CF
+#define MB_LIST_CUR 0x03000491
+#define MB_DIAL_OFF 0x03001880
+#define MB_DIAL 0x03001881
+#define MB_DIAL_STATUS 2
+#define MB_FIELD_FREE 0x03002832
+/* (virtual: the logo, MB-4, MB-5, MB-6) */
+#define MB_V_LOGO 0xF0000001u
+
+static bool mb_field(Emu* s) { return (emu_read16(s, 0x0400000E) & 0xFF03) == 0xEE03; }
+static bool mb_battle(Emu* s) { return (emu_read16(s, 0x0400000E) & 0xBF03) == 0x1B03; }
+/* the MEDAWATCH's screens and the battle's Status: their own BG settings */
+static bool mb_screen(Emu* s) { return (emu_read16(s, 0x0400000A) & 0xFF03) == 0x1801 && (emu_read16(s, 0x0400000C) & 0xFF03) == 0x1902; }
+
+static bool mb_status_up(Emu* s);
+
+static uint32_t mb_virt(Emu* e, uint32_t addr) {
+	if (addr != MB_V_LOGO) return 0;
+	/* the battle playing out (not the player's choice), a screen of the MEDAWATCH or the Status up
+	 * in the game (the same picture twice), or anywhere but the field and a battle (the opening, the
+	 * title and file menus, a scene of its own) */
+	if (mb_battle(e)) return emu_read8(e, MB_DIAL_OFF) != 0 || mb_status_up(e);
+	return mb_screen(e) || !mb_field(e);
+}
+
+/* the MEDAWATCH's own screen: the watch's face (its silver rim) */
+static bool mb_watch_up(Emu* s) { return mb_screen(s) && aw_px(s, 40, 60, 0xD6CEDE); }
+/* the MEDABOTS list and a BUILD screen: the name plate's red rim; BUILD has the cross of REBUILD under it */
+static bool mb_list_up(Emu* s) { return mb_screen(s) && aw_px(s, 15, 121, 0xFF8484) && !aw_px(s, 20, 150, 0x7B7BB5); }
+static bool mb_build_up(Emu* s) { return mb_screen(s) && aw_px(s, 15, 121, 0xFF8484) && aw_px(s, 20, 150, 0x7B7BB5); }
+
+/* frames until `up` has held for 12 running (the screens' own animations never hold the picture
+ * still: the MEDAWATCH's sweep, the pods' lights); false if not in limit */
+static bool mb_settle(Emu* s, bool (*up)(Emu*), int limit) {
+	int held = 0;
+	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+		if (held >= 12) return true;
+	}
+	return false;
+}
+
+/* a cursor brought to 0 with UP (a menu whose cursor the game keeps from its last use) */
+static bool mb_cursor_top(Emu* s, uint32_t at, int most) {
+	for (int i = 0; i < most && emu_read8(s, at) != 0; ++i) aw_tap(s, K_UP, 1), aw_run(s, 0, 4);
+	return emu_read8(s, at) == 0;
+}
+
+/* rows y0..y1 of x0..x1 of `out` from a render of the same frame with only BG3 (the screens'
+ * hexagon pattern): a button prompt painted over (MB-2, MB-3) */
+static void mb_paint(Emu* s, uint32_t* out, int w, int x0, int y0, int x1, int y1) {
+	void* st = malloc(emu_state_size(s));
+	if (!st) return;
+	emu_state_save(s, st);
+	emu_layers(s, 0x08);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &emu_fb(s)[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+}
+
+/* the arrows either side of a BUILD screen's medal (LEFT / RIGHT turn to the next Medabot: a prompt,
+ * which blinks) left out (MB-2) */
+static const SpriteRule mbBuildHide[] = {
+	{ 92, 76, 114, 98, 0, 1023, -1, 0, 0, LS_SHAPE(0, 0) | LS_SHAPE(0, 1) },
+	{ 216, 76, 239, 98, 0, 1023, -1, 0, 0, LS_SHAPE(0, 0) | LS_SHAPE(0, 1) },
+};
+
+static void mb_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* The battle's Status (MB-3): the dial turned to Status, A; the screen as it's drawn, without the
+ * arrow at the Medabot's little figure (the cursor) and SIDE CHANGE with its R (painted over) */
+static const SpriteRule mbStatusHide[] = {
+	{ 88, 90, 110, 112, 1008, 1023, 1, 0 },
+	{ -32, 132, 239, 159, 0, 1023, -1, 0 },
+};
+/* (the battle's own BG maps, the field's pictures gone: the armor bar's light left edge) */
+static bool mb_status_up(Emu* s) { return mb_battle(s) && aw_px(s, 184, 44, 0x00F7F7); }
+static const char* mb_status(Emu* s, uint32_t* const* out, int* nOut, int w) {
+	if (emu_read8(s, MB_DIAL_OFF) != 0) return "not the player's turn";
+	for (int i = 0; i < 6 && emu_read8(s, MB_DIAL) != MB_DIAL_STATUS; ++i) {
+		aw_tap(s, emu_read8(s, MB_DIAL) < MB_DIAL_STATUS ? K_RIGHT : K_LEFT, 1);
+		aw_run(s, 0, 12);
+	}
+	if (emu_read8(s, MB_DIAL) != MB_DIAL_STATUS) return "the dial didn't turn to Status";
+	aw_tap(s, K_A, 1);
+	emu_hide_sprites(s, mbStatusHide, COUNT(mbStatusHide));
+	bool up = mb_settle(s, mb_status_up, 90);
+	if (up) {
+		mb_copy(s, out[0], w);
+		mb_paint(s, out[0], w, 0, 134, GBA_W - 1, GBA_H - 1);
+		*nOut = 1;
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return up ? NULL : "the Status didn't come up";
+}
+
+/* The pages (MB-2, MB-3): walking around, B's menu, MEDAWATCH, MEDABOTS, and each pod with a
+ * Medabot in it (the cursor moved down each column of three, then right) opened with A: its BUILD
+ * screen as it's drawn, REBUILD and DETAILS painted over, 5 seconds each. In a battle with the
+ * command dial up, its Status. Elsewhere nothing is taken (the logo, MB-4, MB-5, MB-6). */
+static const char* mb_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (mb_battle(s)) return mb_status(s, out, nOut, w);
+	if (!mb_field(s) || mb_screen(s)) return "not walking around";
+	/* B's menu (unless it's open already), its cursor on MEDAWATCH; the MEDAWATCH, its cursor on MEDABOTS */
+	if (emu_read8(s, MB_FIELD_FREE)) {
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 24);
+	}
+	if (!mb_cursor_top(s, MB_MENU_CUR, 4)) return "the menu's cursor didn't reach MEDAWATCH";
+	aw_tap(s, K_A, 1);
+	if (!mb_settle(s, mb_watch_up, 90)) return "no MEDAWATCH (none yet, or not walking around)";
+	if (!mb_cursor_top(s, MB_WATCH_CUR, 4)) return "the MEDAWATCH's cursor didn't reach MEDABOTS";
+	aw_tap(s, K_A, 1);
+	if (!mb_settle(s, mb_list_up, 120)) return "the MEDABOTS list didn't come up";
+	if (!mb_cursor_top(s, MB_LIST_CUR, 4)) return "the list's cursor didn't reach the first pod";
+	/* each pod in turn: down its column (three, the third press back at the top), then right */
+	bool seen[32] = { false };
+	for (int move = 0; move < 24 && *nOut < max && !emu_cancelled(s); ++move) {
+		int pod = emu_read8(s, MB_LIST_CUR);
+		if (pod < 32 && !seen[pod]) {
+			seen[pod] = true;
+			/* (the plate under the Medabot's name drawn for this pod: its medal's gold, or the
+			 * brown of none, under a pod with no Medabot) */
+			aw_run(s, 0, 20);
+			if (mb_list_up(s) && aw_px(s, 12, 140, 0xD6AD00)) {
+				aw_tap(s, K_A, 1);
+				emu_hide_sprites(s, mbBuildHide, COUNT(mbBuildHide));
+				bool up = mb_settle(s, mb_build_up, 90);
+				if (!up) {
+					emu_hide_sprites(s, NULL, 0);
+					break;
+				}
+				mb_copy(s, out[*nOut], w);
+				mb_paint(s, out[*nOut], w, 0, 126, 104, GBA_H - 1);
+				emu_hide_sprites(s, NULL, 0);
+				++*nOut;
+				aw_tap(s, K_B, 1);
+				if (!mb_settle(s, mb_list_up, 90) || emu_read8(s, MB_LIST_CUR) != pod) break;
+			}
+		} else if (pod < 32 && seen[pod] && move % 3 == 0) {
+			/* (back at a pod already seen at a column's turn: every pod's been) */
+			break;
+		}
+		aw_tap(s, move % 3 == 2 ? K_RIGHT : K_DOWN, 1);
+		aw_run(s, 0, 6);
+	}
+	return *nOut ? NULL : "no Medabot's BUILD screen taken";
+}
+
+
 /* ---------------------------------------------------------------- The Lord of the Rings: The Two Towers
  *
  * docs/games/lord-of-the-rings-the-two-towers.md. In a level, the hero's Statistics page from
@@ -15720,7 +16380,7 @@ static const MapProfile profiles[] = {
 		.logo = ENGINE_LOGO, \
 		.logoPerRom = true, \
 		.logoFor = pkLogos, \
-		.nLogoFor = (int) (sizeof(pkLogos) / sizeof(pkLogos[0])), \
+		.nLogoFor = (int) COUNT(pkLogos), \
 	},
 	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen (preliminary)", "BPRE", "BPGE", "BPRJ", "BPGJ")
 	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen (preliminary, German, French)", "BPRD", "BPGD", "BPRF", "BPGF")
@@ -15782,9 +16442,9 @@ static const MapProfile profiles[] = {
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.probes = { { 0, 0, 0xCEDECE }, { 239, 0, 0xCEDECE }, { 2, 80, 0x212921 }, { 237, 80, 0x212921 } },
 		.tolerance = 8,
-		/* the whole pause screen, frame included; map_crop erases its lettering:
-		 * the L and R keys, SLEEP, the area name and STATUS (the keys and
-		 * plates stay) */
+		/* the whole pause screen, frame included; the capture's tidying erases
+		 * its lettering: the L and R keys, SLEEP, the area name and STATUS
+		 * (the keys and plates stay) */
 		.glyphs = { { 3, 3, 6, 5, 2, { 0x000000, 0x314231 }, true },     /* L */
 		            { 232, 3, 5, 5, 2, { 0x000000, 0x314231 }, true },   /* R */
 		            { 13, 2, 35, 7, 2, { 0xFFFF73, 0xFFBD00 }, true },         /* SLEEP */
@@ -15853,8 +16513,8 @@ static const MapProfile profiles[] = {
 		.probes = { { 0, 0, 0x9C9C9C }, { 239, 0, 0x9C9C9C }, { 0, 159, 0x9C9C9C }, { 239, 159, 0x9C9C9C },
 		            { 2, 80, 0xFFFFFF }, { 237, 80, 0xFFFFFF } },
 		.tolerance = 8,
-		/* the whole pause screen, frame included; map_crop erases its lettering
-		 * (the L and R key letters, SLEEP, the area name, STATUS); the
+		/* the whole pause screen, frame included; the capture's tidying erases
+		 * its lettering (the L and R key letters, SLEEP, the area name, STATUS); the
 		 * "A OBJECTIVE" prompt is left out (captureHide below) */
 		.glyphs = { { 4, 3, 5, 6, 1, { 0x21214A }, true },                      /* L */
 		            { 231, 3, 5, 6, 1, { 0x21214A }, true },                    /* R */
@@ -16048,45 +16708,31 @@ static const MapProfile profiles[] = {
 		.logoIfOr = { { TO_V_STALE, 0xFF, 1, 4 } },
 		.logo = { .steps = { { 0, 480 }, { K_START, 4 }, { 0, 50 } }, .layers = 0x14, .maxY = 90 },
 	},
-	{
-		/* the Status screen, a page per party member: see gs_compose
-		 * (the other releases: the same addresses, docs/games/golden-sun.md) */
-		.codes = { "AGSE", "AGSF", "AGSI" },
-		.title = "Golden Sun",
-		.composePages = gs_compose,
-		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST, /* (Map Animations off: the first member) */
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.virt = gs_virt,
-		/* the title: the logo again, no captures (GS-4) */
-		.live = { { GS_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { GS_V_FORGET, 0xFF, 1, 4 } }, /* (GS-4, GS-8) */
-		/* a battle playing out: the logo (GS-8) */
-		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } },
-		/* the one choosing in a battle: their Status at once */
-		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, /* (the one choosing; a turn to choose) */
-		/* the emblem with its TM, BG2 over black (GS-5) */
-		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true },
+	/* Golden Sun (every release the same addresses, docs/games/golden-sun.md; two rows, as a row takes
+	 * four codes): the Status screen, a page per party member, see gs_compose */
+#define GS_ROW(...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = "Golden Sun", \
+		.composePages = gs_compose, \
+		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */ \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, /* (Map Animations off: the first member) */ \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		.virt = gs_virt, \
+		/* the title: the logo again, no captures (GS-4) */ \
+		.live = { { GS_V_TITLE, 0xFF, 0, 4 } }, \
+		.menu = { { GS_V_FORGET, 0xFF, 1, 4 } }, /* (GS-4, GS-8) */ \
+		/* a battle playing out: the logo (GS-8) */ \
+		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } }, \
+		/* the one choosing in a battle: their Status at once (the one choosing; a turn to choose) */ \
+		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, \
+		/* the emblem with its TM, BG2 over black (GS-5) */ \
+		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true }, \
 	},
-	{
-		/* the same for Spain and Japan (codes: a profile takes 4) */
-		.codes = { "AGSS", "AGSJ" },
-		.title = "Golden Sun",
-		.composePages = gs_compose,
-		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST,
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.virt = gs_virt,
-		.live = { { GS_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { GS_V_FORGET, 0xFF, 1, 4 } }, /* (GS-4, GS-8) */
-		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } },
-		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, /* (the one choosing; a turn to choose) */
-		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true },
-	},
+	GS_ROW("AGSE", "AGSF", "AGSI")
+	GS_ROW("AGSS", "AGSJ")
 	{
 		/* Golden Sun: The Lost Age: Golden Sun's Status screens, a page
 		 * per party member: see gs2_compose */
@@ -16473,7 +17119,7 @@ static const MapProfile profiles[] = {
 		 * (Station, Robomech, Soccer, Retro; 384 rows, camera Y 0..224 + 160)
 		 * over both screens, live (tall.live.carry, ringless snap). Camera Y
 		 * at 0x02002C58 (viewBg = -1 reads RAM directly since Mode 4 has no
-		 * BG VOFS); 0x02002C46 == 1 while on a table. */
+		 * BG VOFS); 0x02002C54 == 1 while on a table (HP-3). */
 		.codes = { "AH6E" },
 		.title = "Hardcore Pinball",
 		.logoOnly = true,
@@ -18047,7 +18693,7 @@ static const MapProfile profiles[] = {
 		.probes = { { 61, 128, 0x000000 }, { 42, 143, 0x000000 }, { 62, 157, 0x000000 }, { 84, 154, 0x000000 },
 		            { 60, 42, 0x000000 }, { 120, 42, 0x000000 }, { 180, 42, 0x000000 }, { 120, 118, 0x000000 } },
 		.bgColor = 0x000000, .minForeground = 2000, .tolerance = 8,
-		/* map_crop: the rows of Pause and its choice, arrows included, in
+		/* tidied: the rows of Pause and its choice, arrows included, in
 		 * the screen's black (LS-2) */
 		.glyphs = { { 0, 67, 240, 49, -1, { 0x000000 } } },
 		/* the pause screen up: 0x03001545 is 5 there, 3 in a level
@@ -18211,7 +18857,7 @@ static const MapProfile profiles[] = {
 	{
 		/* Ninja Five-O (USA; Europe, Ninja Cop: the ANXP variant). No
 		 * screen of the game's own holds its status (its pause is a menu
-		 * over the stage), so the HUD moves: see NFO_HUD below. */
+		 * over the stage), so the HUD moves: see .hud below. */
 		.codes = { "ANXE" },
 		.title = "Ninja Five-O",
 		/* the title's NINJA and FIVE-O, cut out of the title by their
@@ -18250,6 +18896,27 @@ static const MapProfile profiles[] = {
 			.logoBelow = true,
 			.logoTop = 32,
 		},
+	},
+	{
+		/* Goodboy Galaxy (its own release, not in No-Intro): in play, START's pause pages, MAP shown; see
+		 * gg_pages (docs/games/goodboy-galaxy.md) */
+		.codes = { "2GBP" },
+		.title = "Goodboy Galaxy",
+		/* the title's GOODBOY GALAXY, sprites above the stars (GG-1): A for English on the language
+		 * screen, A again past the opening */
+		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 46 }, /* (46: not the star twinkling below GALAXY, from row 48: the owner's note, Dec 18, 2026) */
+		/* every page of START's pause screen, MAP first, TASKS last: MAP shown, the toggle turning through
+		 * them (Toggle `views`: GG-2) */
+		.composePages = gg_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = gg_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* paused in the game on MAP: TASKS, not the same page twice (GG-3) */
+		.holdPage = gg_hold,
+		/* the pages taken again as a box the game puts up on BG0 (an item got) goes (GG-2) */
+		.room = { { GG_V_BG0, 0xFFFFFFFF, 0, 4 } },
 	},
 	{
 		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):
@@ -18370,7 +19037,7 @@ static const MapProfile profiles[] = {
 		.open = { { K_START, 3 } },
 		.settleMax = 90, .openWithin = 30, .stableFrames = 3, .maxDiff = 200,
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
-		/* map_crop: the menu's rows (down to the wall's first row of
+		/* tidied: the menu's rows (down to the wall's first row of
 		 * bricks) from a render of BG2 alone, the wall the game draws
 		 * behind the menu, without its words, frames or hand (WL4-2) */
 		.underRect = { { 0, 0, 239, 23 } }, .underLayers = 0x4,
@@ -18716,63 +19383,49 @@ static const MapProfile profiles[] = {
 			.drop = true,
 		},
 	},
+	/* Fire Emblem, The Sacred Stones and Fuuin no Tsurugi: the same engine and second screen (see
+	 * fe_compose; their addresses in feRegions), each its own title and logo. */
+#define FE_FIELDS \
+		.virt = fe_virt, \
+		.composePages = fe_compose, \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, /* (Map Animations off: the status's first page) */ \
+		/* the cursor moved: the next unit's status; a unit selected or \
+		 * let go: its status off or on again */ \
+		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } }, \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } }, \
+		/* off the battle map: the title, a story scene (the logo) */ \
+		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } }, \
+		.hud = { \
+			/* nothing moves off the game screen (FE-10); this is for the \
+			 * logo wherever there's no status (FE-1): in the map pictures \
+			 * (logoUnder), and wherever there's no map picture yet, in \
+			 * the game's chapters and outside them (logoAlways) */ \
+			.on = { FE_IN_CHAPTER }, \
+			.overMap = true, \
+			.mapClear = MAP_BG_NAVY, \
+			.logoUnder = true, \
+			.logoAlways = true, \
+		}, \
+		/* fights, and the other armies' turns: the logo alone */ \
+		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } }, \
+		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
 	{
-		/* USA: see fe_compose */
+		/* USA */
 		.codes = { "AE7E" },
 		.title = "Fire Emblem",
-		.virt = fe_virt,
-		.composePages = fe_compose,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST, /* (Map Animations off: the status's first page) */
-		/* the cursor moved: the next unit's status; a unit selected or
-		 * let go: its status off or on again */
-		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } },
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } },
-		/* off the battle map: the title, a story scene (the logo) */
-		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } },
-		.hud = {
-			/* nothing moves off the game screen (FE-10); this is for the
-			 * logo wherever there's no status (FE-1): in the map pictures
-			 * (logoUnder), and wherever there's no map picture yet, in
-			 * the game's chapters and outside them (logoAlways) */
-			.on = { FE_IN_CHAPTER },
-			.overMap = true,
-			.mapClear = MAP_BG_NAVY,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		/* fights, and the other armies' turns: the logo alone */
-		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } },
-		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
+		FE_FIELDS
 		/* the title's lettering and sword (sprites), its shadow (BG1)
 		 * and axe (BG2), not the copyright line */
 		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .maxY = 140 },
 	},
 	{
-		/* USA: as Fire Emblem (the same engine and second screen: see
-		 * fe_compose; its addresses in feRegions) */
+		/* USA */
 		.codes = { "BE8E" },
 		.title = "Fire Emblem: The Sacred Stones",
-		.virt = fe_virt,
-		.composePages = fe_compose,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST,
-		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } },
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } },
-		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } },
-		.hud = {
-			.on = { FE_IN_CHAPTER },
-			.overMap = true,
-			.mapClear = MAP_BG_NAVY,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } },
-		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
+		FE_FIELDS
 		/* the title (A past the health and safety screen, START past the
 		 * intro): the dragons (BG0) under the lettering and its ribbon
 		 * (sprites), above Press START and the copyright line (sprites,
@@ -18781,28 +19434,10 @@ static const MapProfile profiles[] = {
 	},
 	{
 		/* Japan (its only release; most play it with the FE6 Localization
-		 * fan translation, a mod of it): as Fire Emblem (the same engine
-		 * and second screen: see fe_compose; its addresses in feRegions) */
+		 * fan translation, a mod of it) */
 		.codes = { "AFEJ" },
 		.title = "Fire Emblem: Fuuin no Tsurugi",
-		.virt = fe_virt,
-		.composePages = fe_compose,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST,
-		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } },
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } },
-		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } },
-		.hud = {
-			.on = { FE_IN_CHAPTER },
-			.overMap = true,
-			.mapClear = MAP_BG_NAVY,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } },
-		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
+		FE_FIELDS
 		/* the title (START past the intro): the lettering (BG0), its
 		 * shadow (BG1) and the sword (BG2), with FIRE EMBLEM and the
 		 * subtitle's ribbon (sprites, above Press start from row 121 and
@@ -19070,46 +19705,36 @@ static const MapProfile profiles[] = {
 		 * line below it left out) */
 		.logo = { .wait = 1300, .layers = 0x10, .maxY = 100 },
 	},
+	/* Harvest Moon: Friends of Mineral Town and More Friends of Mineral Town: the same engine (its
+	 * mode byte, the town map's display and sprites, the Farm Map), so the same code; each its own
+	 * title and logo. Walking about: the town map, see hm_compose (HM-1 to HM-3, MFM-1 to MFM-3) */
+#define HM_FIELDS \
+		.compose = hm_compose, \
+		.onPress = true, /* the Farm Map, captured on a press (HM-7, MFM-7) */ \
+		.altHere = hm_alt_here, \
+		.virt = hm_virt, \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		/* not on the title: taken twice a second (the head and the clock \
+		 * keep moving: HM-1, MFM-1); where L+START opens nothing, nothing (HM-3, MFM-3) */ \
+		.live = { { HM_V_TITLE, 0xFF, 0, 4 } }, \
+		.interval = 30, \
+		/* the title: the logo, the map forgotten (HM-4, MFM-4) */ \
+		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
 	{
-		/* Harvest Moon: Friends of Mineral Town (USA, Europe; Japan:
-		 * hm_jpn). Walking about: the town map, see hm_compose (HM-1 to
-		 * HM-3) */
+		/* USA, Europe; Japan: hm_jpn */
 		.codes = { "A4NE", "A4NP", "A4ND" },
 		.title = "Harvest Moon: Friends of Mineral Town",
-		.compose = hm_compose,
-		.onPress = true, /* the Farm Map, captured on a press (HM-7) */
-		.altHere = hm_alt_here,
-		.virt = hm_virt,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		/* not on the title: taken twice a second (the head and the clock
-		 * keep moving: HM-1); where L+START opens nothing, nothing (HM-3) */
-		.live = { { HM_V_TITLE, 0xFF, 0, 4 } },
-		.interval = 30,
-		/* the title: the logo, the map forgotten (HM-4) */
-		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
+		HM_FIELDS
 		/* the title's sign (sprites), without the rider at its left and
 		 * what's below it (HM-5) */
 		.logo = { .wait = 1000, .layer = 4, .minX = 46, .maxY = 96 },
 	},
 	{
-		/* Harvest Moon: More Friends of Mineral Town (USA; Japan, Mineral
-		 * Town no Nakama-tachi for Girl: mfm_jpn). The same engine as
-		 * Friends of Mineral Town: its mode byte, the town map's display and
-		 * sprites, the Farm Map, so its code (MFM-1 to MFM-7) */
+		/* USA; Japan, Mineral Town no Nakama-tachi for Girl: mfm_jpn */
 		.codes = { "BFGE" },
 		.title = "Harvest Moon: More Friends of Mineral Town",
-		.compose = hm_compose,
-		.onPress = true, /* the Farm Map, captured on a press (MFM-7) */
-		.altHere = hm_alt_here,
-		.virt = hm_virt,
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		/* not on the title: taken twice a second (MFM-1); where L+START opens nothing, nothing (MFM-3) */
-		.live = { { HM_V_TITLE, 0xFF, 0, 4 } },
-		.interval = 30,
-		/* the title: the logo, the map forgotten (MFM-4) */
-		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
+		HM_FIELDS
 		/* the title's sign (sprites, palette 0 from x 41), whole, and what's below it left out; the farmer on his
 		 * horse at its left (tiles 784-799 in palette 7, the two beside him 848 in palette 3) hidden, rather
 		 * than cut off at a column, as he and the sign share x 41-52; the girl over the start prompt (768-783,
@@ -19316,31 +19941,34 @@ static const MapProfile profiles[] = {
 		 * along its outline: each release its own mask */
 		.logo = { .wait = 450, .mask = &logoMaskMMBN6GE },
 	},
-	{
-		/* the overworld's map, or the Party screen in towns and dungeons:
-		 * see er_compose (docs/games/eragon.md) */
-		.codes = { "BENE" },
-		.title = "Eragon",
-		.compose = er_compose,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.virt = er_virt,
-		/* the title: the logo, no captures (ER-6) */
-		.live = { { ER_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } }, /* (ER-5, ER-6: the logo until the plates) */
-		/* a battle: its plates and HP bars, BG3's top three rows of
-		 * tiles and the bars' sprites, on the second screen with the
-		 * logo below; kept while a command is chosen (ER-5) */
-		.hud = {
-			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } },
-			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } },
-			.bgMask = 8,
-			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } },
-			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */
-			.logoBelow = true,
-		},
-		/* into a place or out of one, or a battle over (ER-9) */
+	/* Eragon (docs/games/eragon.md): the overworld's map, or the Party screen in towns and
+	 * dungeons: see er_compose. USA and Europe (its row after Final Fantasy VI's) the same but
+ * for the logo's steps */
+#define ER_FIELDS \
+		.title = "Eragon", \
+		.compose = er_compose, \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		.virt = er_virt, \
+		/* the title: the logo, no captures (ER-6) */ \
+		.live = { { ER_V_TITLE, 0xFF, 0, 4 } }, \
+		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } }, /* (ER-5, ER-6: the logo until the plates) */ \
+		/* a battle: its plates and HP bars, BG3's top three rows of \
+		 * tiles and the bars' sprites, on the second screen with the \
+		 * logo below; kept while a command is chosen (ER-5) */ \
+		.hud = { \
+			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } }, \
+			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } }, \
+			.bgMask = 8, \
+			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } }, \
+			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */ \
+			.logoBelow = true, \
+		}, \
+		/* into a place or out of one, or a battle over (ER-9) */ \
 		.room = { { ER_V_PLACE, 0xFF, 0, 4 } },
+	{
+		.codes = { "BENE" },
+		ER_FIELDS
 		/* the carved "eragon" alone, cut out by the owner's outline of
 		 * the word (ER-7; tools/make_logo_masks.py, er). rev 1: the boxed
 		 * strip of stone before */
@@ -19417,24 +20045,10 @@ static const MapProfile profiles[] = {
 		          .layers = 0x01, .maxY = 100, .lightEdgeClear = true },
 	},
 	{
-		/* the same for Europe: A on its language screen (English) first */
+		/* Eragon (Europe): the USA's row (ER_FIELDS, above), with A on its language screen
+		 * (English) first */
 		.codes = { "BENP" },
-		.title = "Eragon",
-		.compose = er_compose,
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.virt = er_virt,
-		.live = { { ER_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } },
-		.hud = {
-			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } },
-			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } },
-			.bgMask = 8,
-			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } },
-			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */
-			.logoBelow = true,
-		},
-		.room = { { ER_V_PLACE, 0xFF, 0, 4 } },
+		ER_FIELDS
 		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 1100 } }, .mask = &logoMaskER, .rev = 1 },
 	},
 	{
@@ -19936,14 +20550,14 @@ static const MapProfile profiles[] = {
 		.title = "Densetsu no Stafy 2",
 		.logoOnly = true,
 		.hud = {
-			/* 0x0200002C: 00 in a stage and its pause screens (which have no HUD sprites of their own: ST2-7) */
+			/* 0x0200002C: 00 in a stage and its pause screens (which have no HUD sprites of their own: ST2-4) */
 			.on = { { 0x0200002C, 0xFF, 0x00, 1 } },
 			/* the HUD's sprites (priority 1); a stage's other sprites are at priority 2 */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 1 } },
 			.moves = { { 56, 136, 83, 159, 'L', 8, 'T', 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4 }, { 168, 136, 239, 159, 'R', 231, 'T', 5 } },
 			.logoBelow = true,
 		},
-		/* the game's own pause screen open: the logo, not the same screen twice (ST2-7) */
+		/* the game's own pause screen open: the logo, not the same screen twice (ST2-4) */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x7F40, 2 } },
 		.logoIfLast = true,
 		/* the lettering and its (c) line (BG1) above the PRESS START sprites; START cuts the opening short */
@@ -20329,6 +20943,33 @@ static const MapProfile profiles[] = {
 			.logoLeft = 4,
 		},
 	},
+	/* DemiKids (Light and Dark Version; Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho
+	 * in Japan): the Vinecom's Status or START's menu walking around, the battle's Status in a battle;
+	 * see dk_pages (docs/games/demikids.md). The same screens in every release; the titles differ */
+#define DK_PROFILE(LOGO, ...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = "DemiKids", \
+		.logo = LOGO, \
+		.composePages = dk_pages, \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, \
+		.virt = dk_virt, \
+		.crop_w = GBA_W, \
+		.crop_h = GBA_H, \
+		/* a conversation's box, a menu open in the game, the opening and scenes of their own: the \
+		 * logo, the pages kept for after (DK-5, DK-6, DK-7) */ \
+		.logoIf = { { DK_V_LOGO, 0, 1, 4 } }, \
+		.logoIfLast = true, \
+		/* into or out of a battle: taken again at once (DK-4) */ \
+		.room = { { 0x04000008, 0, 0, 2 } }, \
+	},
+	/* the title's lettering, its top rows (the title is one picture on BG3, DK-1): DemiKids and 真・女神転生;
+	 * in Japan 真・女神転生 and デビルチルドレン (no "licensed by" screen: the title sooner) */
+	DK_PROFILE(DK_LOGO_L, "AL4E")
+	DK_PROFILE(DK_LOGO_D, "AC5E")
+	DK_PROFILE(DK_LOGO_JL, "AL4J")
+	DK_PROFILE(DK_LOGO_JD, "AC5J")
 	{
 		/* Top Gear Rally (docs/games/top-gear-rally.md; USA BTGE, Europe's Top Gear Rally BTGX and TG Rally BTGP, and
 		 * Japan's AYEJ). A race is display mode 2 (DISPCNT 0x9C42; the sky and the hills above the road are drawn by a
@@ -20390,8 +21031,8 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
-		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
+		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant with no patch: its addresses
+		 * are in r6s_virt and r6s_pause). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
 		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
 		 * The toggle swaps the two, the other captured on the press (GEN-14, RSP-5) */
 		.codes = { "AR6E" },
@@ -20566,6 +21207,40 @@ static const MapProfile profiles[] = {
 		/* the title's lettering (MADAGASCAR and its ™): sprites above row 86, Start Game and View
 		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
 		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86 },
+	},
+	{
+		/* Jet Grind Radio (USA) and Jet Set Radio (Europe): skating, the pause screen's map with the
+		 * HUD below it; see jg_compose (docs/games/jet-grind-radio.md) */
+		.codes = { "AJRE", "AJRP" },
+		.title = "Jet Grind Radio",
+		/* the title's JET GRIND RADIO graffiti (sprites over the rooftops), A past the opening's
+		 * screens, its own skate and shadow in the art too (JGR-1) */
+		.logo = { .steps = { { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 },
+		                     { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 260 } },
+		          .layers = 0x10, .maxY = 128 },
+		.compose = jg_compose,
+		.virt = jg_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* skating: the map taken; paused in the game: the map and HUD kept, the whole second screen
+		 * fading to black, back as the pause closes (JGR-4); the title and the comic scenes: the logo,
+		 * a map from before (a state loaded) put away (JGR-5) */
+		.live = { { JG_V_SKATING, 0, 1, 4 } },
+		.logoIf = { { JG_V_SCENE, 0, 1, 4 } },
+		.logoIfLast = true,
+		.blackIf = { { JG_V_PAUSED, 0, 1, 4 } },
+		/* Skating, the HUD's sprites along the top (the meter at the left, the can
+		 * count under it, the countdown at the right: tiles 270-350 in the top 28 rows) leave the
+		 * game screen for the second screen, in a row below the map (its top on row 112), over the
+		 * map picture (JGR-3); the tutorials' prompts along the bottom stay */
+		.hud = {
+			.on = { { JG_V_SKATING, 0, 1, 4 } },
+			.keep = { { JG_V_PAUSED, 0, 1, 4 } }, /* (paused: the HUD picture held as it fades: JGR-4) */
+			.bgMask = 0,
+			.objs = { { -16, -8, 239, 28, 270, 350, 0, 0 } },
+			.mapBelow = true,
+			.moves = { { 0, 0, 239, 31, 0, 0, 'T', 112 } },
+		},
 	},
 	{
 		/* Street Fighter Alpha 3 (USA; Europe and Japan's Street Fighter Zero 3 Upper: variants,
@@ -20827,11 +21502,11 @@ static const MapProfile profiles[] = {
 			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
 			         /* (its own moves, not the stage's: nothing moved) */
 			         .moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } } },
-			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
-			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
 			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
 			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
+			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
+			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
 			.logoBelow = true,
 			.logoTop = 32,
 			.logoAbove = 136,
@@ -20848,6 +21523,32 @@ static const MapProfile profiles[] = {
 			           { 116, 9, 239, 31, 'C', 119, 0, 0, true } },
 		},
 	},
+	/* Medabots (Metabee and Rokusho; Medarot Ni Core Kabuto and Kuwagata): see mb_pages (docs/games/medabots.md) */
+	/* (one entry per four codes: the same screens and addresses in every release) */
+#define MB_PROFILE(TITLE, ...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = TITLE, \
+		/* the title's lettering: BG0's emblem and outline with the sprites' letters and version, \
+		 * above PRESS START (MB-1) */ \
+		.logo = { .steps = { { 0, 560 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 108 }, \
+		/* each Medabot's BUILD screen walking around, the battle's Status on the player's turn (MB-2, MB-3) */ \
+		.composePages = mb_pages, \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, \
+		.virt = mb_virt, \
+		.crop_w = GBA_W, \
+		.crop_h = GBA_H, \
+		/* the battle playing out, a MEDAWATCH screen or the Status up in the game, anywhere but the \
+		 * field and a battle: the logo, the picture kept for after (MB-4, MB-5, MB-6) */ \
+		.logoIf = { { MB_V_LOGO, 0, 1, 4 } }, \
+		.logoIfLast = true, \
+		/* the dial coming up (or going), into or out of a battle: taken again at once (MB-3) */ \
+		.room = { { MB_DIAL_OFF, 0, 0, 1 }, { 0x0400000E, 0, 0, 2 } }, \
+	},
+	MB_PROFILE("Medabots", "A8BE", "A8BP", "A8BS")
+	MB_PROFILE("Medabots", "A9BE", "A9BP", "A9BS")
+	MB_PROFILE("Medarot Ni Core", "A5KJ", "A5QJ")
 	{
 		/* The Lord of the Rings: The Two Towers (USA and Europe in one ROM): in a level the Statistics page
 		 * from START's menu, the Backpack the other view; with the menu open, the page it isn't showing;
@@ -22002,7 +22703,7 @@ bool profile_ram_moved(const char* gameCode) {
 
 /* ---------------------------------------------------------- colour patches
  * A known patch's result (docs/patches.md) that changes colours the profile
- * looks for (the map screen's probes, the lettering map_crop erases...):
+ * looks for (the map screen's probes, the lettering the capture's tidying erases...):
  * those colours, swapped for the ones the patched game draws. Found by
  * opening the screens on the clean and the patched ROM and pairing their
  * pixels. The game being played says which ROM it is (profile_set_rom). */

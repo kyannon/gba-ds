@@ -273,6 +273,10 @@ FIXES = {
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
 	"b469ffcf": ("dragon-ball-advanced-adventure", "TIM", "STICKY"),  # device, Dec 16: slot 6 (a stage) loaded from slot 7 (a fight) kept the fight's HUD picture: it came down only after 20 frames off, which a load never gives
 	"edd6c81a": ("racing-gears-advance", "GEO", "RANGE"),  # bug report (v1.9.3, GammaOS): the weapon's icon, rows 0-23, past the top bar's rows 0-15: its bottom rows on the game screen
+	"16ca836c": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 17: the pause screen's sprites had other tiles away from the first area; nothing was taken
+	"edfc4c97": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 18: the page told by its icon's x, which moves with the page count
+	"bc22f40c": ("jet-grind-radio", "OAM", "OVERLOAD"),  # device bug report, Dec 17: GRAFFITI LEFT shares palette 6 with SLEEP and RADIO; it went with them
+	"381c52d1": ("jet-grind-radio", "IO", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -538,4 +542,8 @@ FIX_DETAIL = {
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
 	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
 	"43fff665": dict(rule="SOI-11", fix="sturdy"),  # the level data's pointers and the layers' size, not the object's changing fields
+	"16ca836c": dict(rule="GG-2", fix="sturdy"),  # by palette, size and place, never by tile
+	"edfc4c97": dict(rule="GG-2", fix="sturdy"),  # the page by its place in the bar's row
+	"bc22f40c": dict(rule="JGR-2", fix="patch"),  # the palette rule narrowed to the commands' rows
+	"381c52d1": dict(rule="JGR-2", fix="sturdy"),  # layers plus the HUD meter / RESUME sprite
 }

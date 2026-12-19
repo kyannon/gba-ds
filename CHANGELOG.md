@@ -1,8 +1,14 @@
 # Changelog
 
-## v1.9.4 (not yet released)
+## v1.9.5 (not yet released)
+
+## v1.9.4 (2026-12-18)
 
 ### New games
+- **DemiKids** (Light and Dark Version, USA) and **Shin Megami Tensei: Devil Children** (Hikari no Sho and Yami no Sho, Japan): walking around, the Vinecom's Status an ally at a time (START's menu before you have it); in a battle, the battle's Status; the logo in conversations.
+- **Goodboy Galaxy** (its cartridge and digital release): in play, the planet's map from the pause screen on the second screen, without its button prompts; the contextual toggle turns through the rest of its pages (friendship cards, items, tasks), and while you have the pause screen open on the map yourself, the second screen shows your tasks.
+- **Jet Grind Radio** (USA) and **Jet Set Radio** (Europe): while you skate, the area's map from the pause screen on the second screen, with the health meter, can count and countdown moved off the game screen into a row below it; pausing fades the second screen to black.
+- **Medabots** (Metabee and Rokusho: USA, Europe, Spain) and **Medarot Ni Core** (Kabuto and Kuwagata, Japan): walking around, each Medabot's BUILD screen from the MEDAWATCH, turning every 5 seconds; in a battle, the Status of the Medabot choosing its command, and the logo while the battle plays out.
 - **Moto Racer Advance** (USA, Europe): in a race, the whole HUD moves to the second screen over the course's own sky, dimmed: the top bar with your time and place along the top, and the nitro meter, lap counter and speedometer twice as big along the bottom. The start lights, the turn arrows, the lap times at the finish and the pause menu stay on the game screen; the title, the menus and the screens after a race show the logo. Not yet tried: link play.
 - **SEGA Rally Championship** (USA, Japan, Europe): in a race (Championship and Time Attack), the whole HUD moves to the second screen over the stage's own sky and land, dimmed: the times, the checkpoint countdown and your position along the top, the rev dial twice as big in the bottom-right corner, and the gear and speed twice as big in the bottom-left. The turn signs, the 3-2-1, the falling snow and the pause menu stay on the game screen; the title, the demo, the menus and the results show the logo. Not yet tried: link play.
 - **Smuggler's Run** (USA, Europe): in a mission, the HUD moves to the second screen as the game draws it (the time, the arrow, the money, the rev dial and speed, the contraband and the damage), over the mission's own scenery, dimmed. READY!, CONTRABAND RECEIVED and the game's other messages, and the pause pager, stay on the game screen; the title, the menus, the briefings and GAME OVER show the logo. Not yet tried: link play.
@@ -14,6 +20,18 @@
 - ROCKNIX (since its December change to the KWin desktop): the bottom screen stayed dark, and with both screens on the game and the second screen came up the wrong way round. Both screens now light up, the game goes where Screens puts it, and Pokémon Pinball's table runs down from the top screen to the bottom one.
 - Sharp scaling is crisper on 640x480 screens (the RG DS) at Full Width, and at other sizes that aren't whole multiples of the GBA's screen: the picture was blurry at the edges of every pixel there.
 - Racing Gears Advance: the weapon you hold is now shown whole on the second screen, beside your place; part of it showed on the game screen.
+
+### Known issues
+- Konami Krazy Racers: a state loaded during the TIME and POINT tables shows them on the game screen, with the logo below.
+- Digimon Racing: on Underwater, the scenery behind the HUD comes out dark and speckled (the game pales its sky line by line, and the picture doesn't follow that).
+- WarioWare, Inc.: with fast forward on, a frame of the zoom's corners can show on the game screen as a microgame ends.
+- WarioWare, Inc.: Wario's portrait on his desktop stays over the frame for about half a second into the next microgame.
+- WarioWare, Inc.: on the New Nintendo 3DS the microgame frame isn't kept between microgames (the game's own green shows there, with the call-outs at their own size), and the reacting faces, the arrivals' slide and the scene moving under a microgame are left out.
+- New Nintendo 3DS: if the launch forces the console's older memory mode, MOTHER 3 starts without its map, and loading a save state in it may fail. The first time a big folder of games is read, it still takes a few seconds (once). A game started within a few seconds of moving through the list, whose logo isn't made yet, takes longer to start the first time. v1.9's 3DS changes haven't been tried on a console yet.
+- TOCA World Touring Cars and SEGA Rally Championship on the New Nintendo 3DS: TOCA's rev dial needle stays on the game screen (the dial on the second screen has none), and SEGA Rally's falling snow goes to the second screen with the HUD instead of staying on the game screen.
+- Mario Power Tennis: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet with the two-screen court. A very high lob disappears for a moment at the top of the top screen. After loading a state mid-match the second screen shows the logo for a moment, and the score under the court is empty until the game next shows one.
+- RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
 
 ## v1.9.3 (2026-12-16)
 

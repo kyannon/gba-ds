@@ -2610,6 +2610,72 @@
     "2": ["jp-track.ss", "Japan, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
     "3": ["jp-race.ss", "Japan, racing, then START: the pause box (PAUSE, CONTINUE) on the game screen, the HUD kept; CONTINUE: back (TGR-5)."]
    }
+  },
+  "goodboy-galaxy": {
+   "Goodboy Galaxy": {
+    "1": ["play.ss", "In play outside the Observatory: the MAP page alone (toggle off); no L/R/START, no arrows on the map's frame; on the bar only MAP's icon and name, centred on the dim strip (GG-2). START on MAP: TASKS on the second screen (GG-3)."],
+    "2": ["paused-map.ss", "Saved paused in the game on MAP: the logo (nothing can be taken paused). START to close: MAP comes up."],
+    "3": ["paused-tasks.ss", "Saved paused in the game on TASKS: the logo (nothing can be taken paused)."],
+    "4": ["dialogue.ss", "The Professor's conversation, nothing taken yet: the logo (GG-5). Load slot 1 first, wait for the pages, then this: they stay."],
+    "5": ["scene.ss", "The opening's ship landing: the logo (GG-4)."],
+    "6": ["title.ss", "The title and its file box: the logo (GG-4)."],
+    "7": ["upper-floor.ss", "Your Dec 17 report's moment, the Outpost's upper floor: MAP (28% mapped, this area) (GG-2)."],
+    "8": ["four-pages.ss", "Your first Dec 18 report: four pages unlocked. Toggle off: MAP (57%) alone. Toggle on: MAP, F.CARDS, ITEMS, TASKS, MAP (GG-2)."],
+    "9": ["spare-part.ss", "Your second Dec 18 report: walk left to the spare part, close its box and the conversation; then TASKS (toggle on, or START on MAP) reads Find spare parts 1/3 (GG-2, GG-3)."]
+   }
+  },
+  "jet-grind-radio": {
+   "Jet Grind Radio (USA)": {
+    "1": ["us-tutorial.ss", "Skating the tutorial's street: the pause map (no SLEEP/RADIO/RESUME/RETRY) with the meter, cans and countdown below it, off the game screen (JGR-2, JGR-3)."],
+    "2": ["us-paused.ss", "The pause screen open in the game: the second screen black (JGR-4); START: the map and HUD back. From slot 1, START: the map and HUD fade to black with the game screen."],
+    "3": ["us-comic.ss", "The opening's comic: the logo, also loaded while skating (JGR-5)."],
+    "4": ["us-title.ss", "The title: the whole graffiti logo, also loaded while skating (JGR-1, JGR-5)."],
+    "5": ["us-graffiti.ss", "Your bug report's street, graffiti to spray: the pause map with GRAFFITI LEFT and its count (2) kept at the top left, the HUD below (JGR-2, JGR-3)."],
+    "6": ["us-stage1-beat.ss", "The first level after the tutorial, as Beat: the pause map (GRAFFITI LEFT 11) with the HUD below; no RETURN TO GARAGE (JGR-2, JGR-3). START: fades to black (JGR-4)."],
+    "7": ["us-stage1-tab.ss", "The same level as Tab: the same map and HUD (JGR-2, JGR-3)."],
+    "8": ["us-stage1-gum.ss", "The same level as Gum: the same map and HUD (JGR-2, JGR-3)."],
+    "9": ["us-select.ss", "The character select: the logo (JGR-5). Pick anyone and play on: the map comes up once you skate."]
+   },
+   "Jet Set Radio (Europe)": {
+    "1": ["eu-tutorial.ss", "Skating the tutorial's street: the map with the HUD below it (JGR-2, JGR-3)."],
+    "2": ["eu-paused.ss", "The pause screen open in the game: the second screen black (JGR-4)."],
+    "3": ["eu-title.ss", "The title: the whole JET SET RADIO graffiti logo (JGR-1, JGR-5)."]
+   }
+  },
+  "demikids": {
+   "DemiKids - Dark Version (USA)": {
+    "1": ["us-dark-classroom.ss", "The classroom, no Vinecom yet: START's menu, Akira's panel, no Item/Save or hexagons (DK-2)."],
+    "2": ["us-dark-vinecom.ss", "Walking with the Vinecom, four allies: its Status, an ally at a time every 5 s, no hand, no Select (DK-3)."],
+    "3": ["us-dark-battle.ss", "A battle, the commands up: the battle's Status, Gale (DK-4)."],
+    "4": ["us-dark-battle-message.ss", "A battle loaded on its first message: the logo; A, the commands up: the Status (DK-4)."],
+    "5": ["us-dark-talk.ss", "Amy's line with her portrait: the logo (DK-5). Load slot 1 first, wait for START's menu, then this: the logo; A to close the box: the menu back."],
+    "6": ["us-dark-pause-open.ss", "START's menu open in the game: the logo (DK-6)."],
+    "7": ["us-dark-vinecom-open.ss", "The Vinecom's Status open in the game: the logo (DK-6)."],
+    "8": ["us-dark-battle-status-open.ss", "The battle's Status open in the game: the logo (DK-6)."],
+    "9": ["us-dark-title.ss", "The title: the logo cut out of it, DemiKids over the blue sphere, just above Dark Version (DK-1, DK-7)."]
+   },
+   "DemiKids - Light Version (USA)": {
+    "1": ["us-light-title.ss", "The title: the logo cut out of it, DemiKids over the red sphere, just above Light Version; no kanji (DK-1, DK-7)."]
+   },
+   "Shin Megami Tensei Devil Children - Hikari no Sho (Japan)": {
+    "1": ["jp-light-title.ss", "The title: the logo, the gold デビルチルドレン with its black outline and 光の書 just below it, black outlined in white; no wings, no emblem (DK-1, DK-7)."]
+   },
+   "Shin Megami Tensei Devil Children - Yami no Sho (Japan)": {
+    "1": ["jp-dark-title.ss", "The title: the logo, the gold デビルチルドレン with its black outline and 闇の書 just below it, white outlined in black; no wings, no emblem (DK-1, DK-7)."]
+   }
+  },
+  "medabots": {
+   "Medabots - Metabee (USA)": {
+    "1": ["us-menu-open.ss", "B's menu open in the house: Metabee's BUILD screen, no REBUILD/DETAILS (MB-2)."],
+    "2": ["us-battle-dial.ss", "A battle, the command dial up: Metabee's battle Status, no arrow, no SIDE CHANGE (MB-3)."],
+    "3": ["us-battle-play.ss", "A battle, an attack playing out: the logo (MB-4); when the dial comes back, the Status (MB-3)."],
+    "4": ["us-medawatch-open.ss", "The MEDAWATCH's MEDABOTS list open in the game: the logo; B back out to the field: the BUILD screen (MB-5)."],
+    "5": ["us-title.ss", "The title screen: the logo (MB-6)."],
+    "6": ["us-dialogue.ss", "The network shop's conversation, nothing taken yet: the logo (MB-7). Load slot 1 first, then this: the BUILD screen stays."]
+   },
+   "Medabots - Rokusho (Europe)": {
+    "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
+   }
   }
  }
 }
