@@ -408,7 +408,7 @@
    "id": "srtog-us-enemy",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-free.ss",
-   "desc": "the cursor moved up onto an enemy: its window, the rest black",
+   "desc": "the cursor moved up onto an enemy: its window, in the middle of black",
    "rules": [
     "SRTOG-4"
    ],
@@ -456,14 +456,28 @@
    "checks": [
     {
      "rule": "SRTOG-4",
+     "what": "black left of the window",
+     "type": "uniform",
+     "shot": "first",
+     "rect": [
+      40,
+      80,
+      136,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.98
+    },
+    {
+     "rule": "SRTOG-4",
      "what": "black right of the window",
      "type": "uniform",
      "shot": "first",
      "rect": [
-      800,
-      12,
-      1020,
-      752
+      888,
+      80,
+      984,
+      700
      ],
      "color": "000000",
      "frac": 0.98
@@ -551,6 +565,48 @@
      ],
      "color": "313952",
      "frac": 0.97
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-back",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-free.ss",
+   "desc": "the cursor off Elzam and straight back (device, Dec 19: the logo): his status again",
+   "rules": [
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     220,
+     "RIGHT"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     420,
+     "LEFT"
+    ],
+    [
+     424,
+     "-"
+    ]
+   ],
+   "shots": {
+    "back": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "his status pages again, after the Mission screen",
+     "type": "log",
+     "match": "(?s)map updated \\(2 frame.*map updated \\(5 frame\\(s\\) 300 apart"
     }
    ]
   }

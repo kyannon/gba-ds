@@ -2086,7 +2086,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
  * player's phase with the cursor free: with the cursor on one of the player's units, its status screen
  * (the unit's command menu's last item, Status), its pages in turn as the game draws them (the unit's
  * two, the pilot's two, the weapons'); on any other unit, the window B brings up for it, alone on black
- * (the game shows no status screen for those); on an empty square, the map menu's Mission screen, its
+ * (the game shows no status screen for those), in the middle of black; on an empty square, the map menu's Mission screen, its
  * two pages (the conditions, and the Battle Mastery requirement). Before a fight, the battle forecast is
  * kept, and shown through the fight's battle scene (SRTOG-6). Everything else: the logo. Opened on the
  * hidden copy (srtog_compose). The same RAM in every release (USA, Europe, Japan), found with the
@@ -2224,6 +2224,9 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			pages = srtogN;
 		} else {
 			int side = srtog_unit_at(s);
+			/* the cursor may still be gliding to its square (its square changes as it sets off): let
+			 * it arrive, or A and B are let go unheard (SRTOG-2 to SRTOG-4) */
+			aw_run(s, 0, 16);
 			if (side == 0) {
 				/* the player's unit: A, its command menu, UP to its last item (Status), A; then
 				 * each heading's pages (A, RIGHT), B back to the headings (SRTOG-2) */
@@ -2255,7 +2258,7 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 					}
 				}
 			} else if (side > 0) {
-				/* another unit: its window (B), the map round it left out (SRTOG-4) */
+				/* another unit: its window (B), alone, in the middle (SRTOG-4) */
 				aw_tap(s, K_B, 1);
 				aw_run(s, 0, 30);
 				uint32_t* f = fresh[0];
@@ -2263,11 +2266,16 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 				int at = srtog_window(f);
 				bool left = at == 1;
 				if (at) {
+					/* the window (184 pixels wide) in the middle of black (SRTOG-4) */
+					uint32_t* c = fresh[1];
+					int from = left ? 0 : 56, to = (GBA_W - 184) / 2;
 					for (int y = 0; y < GBA_H; ++y) {
 						for (int x = 0; x < GBA_W; ++x) {
-							if (left ? x > 183 : x < 56) f[y * GBA_W + x] = 0xFF000000u;
+							int sx = x - to + from;
+							c[y * GBA_W + x] = x >= to && x < to + 184 ? f[y * GBA_W + sx] : 0xFF000000u;
 						}
 					}
+					memcpy(f, c, GBA_W * GBA_H * 4);
 					pages = 1;
 				}
 			} else {
