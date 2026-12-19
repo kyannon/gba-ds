@@ -2810,7 +2810,13 @@ typedef struct {
 	 * icon the name is (eds_wait_commands) */
 	uint16_t cmdGlass, cmdName;
 	int cmdDx;
+	/* the USA engine's RAM moved (Worldwide Edition and Duel Monsters 6
+	 * Expert 2, the same engine: their addresses are The Eternal Duelist
+	 * Soul's moved by this, Deck Edit's list apart) */
+	int32_t ramShift;
+	uint32_t deckList;
 } EdsRelease;
+#define EDS_RAM(r, a) ((uint32_t) ((a) + (r)->ramShift))
 static const EdsRelease edsUS = {
 	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 },
 	/* the blue name bar's end (the name never reaches it), the darker bar
@@ -2818,7 +2824,7 @@ static const EdsRelease edsUS = {
 	 * and its text */
 	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 },
 	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } },
-	false, 548, 612, 0
+	false, 548, 612, 0, 0, 0x0201F73C
 };
 static const EdsRelease edsJP = {
 	{ 0x0087, 0x8186 }, { 0x0005, 0x0187 }, { 0x0004, 0x0185 }, 0x1F40, { 0xFFFF, 0xFFFF },
@@ -2862,7 +2868,7 @@ static bool eds_in_duel(const EdsRelease* r, Emu* e) {
 	/* Japan: both players' life points (the opponent's 0 after a duel won,
 	 * the player's after one lost, both before the first) */
 	if (r->jp) return emu_read16(e, 0x02007908) && emu_read16(e, 0x020078F0);
-	return emu_read8(e, 0x0201ADAC) == 0 && emu_read8(e, 0x0201D7E0) != 0;
+	return emu_read8(e, EDS_RAM(r, 0x0201ADAC)) == 0 && emu_read8(e, EDS_RAM(r, 0x0201D7E0)) != 0;
 }
 /* in a duel, the player's turn over (EDS-11). USA: the duel's step
  * 0x02015EE8 6 from Complete your turn, 7 handing over, 8 the opponent's
@@ -2871,14 +2877,14 @@ static bool eds_in_duel(const EdsRelease* r, Emu* e) {
 static bool eds_turn_over(const EdsRelease* r, Emu* e) {
 	if (!eds_in_duel(r, e)) return false;
 	if (r->jp) return emu_read8(e, 0x0200831A) & 1;
-	uint8_t step = emu_read8(e, 0x02015EE8);
-	return (step >= 6 && step <= 8) || (emu_read8(e, 0x0201ADF2) & 2);
+	uint8_t step = emu_read8(e, EDS_RAM(r, 0x02015EE8));
+	return (step >= 6 && step <= 8) || (emu_read8(e, EDS_RAM(r, 0x0201ADF2)) & 2);
 }
 /* the player moves the field cursor freely, in a duel (any phase of their
  * turn) */
 static bool eds_free(const EdsRelease* r, Emu* e) {
 	if (r->jp) return eds_in_duel(r, e) && (emu_read8(e, 0x02008483) & 0x80);
-	return eds_in_duel(r, e) && (emu_read8(e, 0x0201D7B8) & 0x08);
+	return eds_in_duel(r, e) && (emu_read8(e, EDS_RAM(r, 0x0201D7B8)) & 0x08);
 }
 static uint32_t eds_virt_for(const EdsRelease* r, Emu* e, uint32_t addr) {
 	int sc = eds_screen(r, e);
@@ -2889,7 +2895,7 @@ static uint32_t eds_virt_for(const EdsRelease* r, Emu* e, uint32_t addr) {
 		/* USA: a monster, a Magic or Trap card or a card in the hand (not
 		 * the opponent's hand); not a pile (A opens its list, or draws, or
 		 * offers to give up) */
-		uint8_t side = emu_read8(e, 0x0201D7D4), zone = emu_read8(e, 0x0201D7D8);
+		uint8_t side = emu_read8(e, EDS_RAM(r, 0x0201D7D4)), zone = emu_read8(e, EDS_RAM(r, 0x0201D7D8));
 		return zone == 0 || zone == 5 || (zone == 0x0B && side == 0);
 	}
 	/* (the field too, once its duel is decided: the winner's last line,
@@ -2907,9 +2913,9 @@ static uint32_t eds_virt_for(const EdsRelease* r, Emu* e, uint32_t addr) {
 			return k;
 		}
 		if (sc == EDS_FIELD)
-			k |= (uint32_t) emu_read8(e, 0x0201D7D4) << 16 | emu_read8(e, 0x0201D7D8) << 8 | emu_read8(e, 0x0201D7DC);
-		else if (sc == EDS_LIST || sc == EDS_WON) k |= emu_read8(e, 0x02015274);
-		else if (sc == EDS_DECK) k |= emu_read8(e, 0x0201F73C) << 16 | emu_read16(e, 0x0201E140);
+			k |= (uint32_t) emu_read8(e, EDS_RAM(r, 0x0201D7D4)) << 16 | emu_read8(e, EDS_RAM(r, 0x0201D7D8)) << 8 | emu_read8(e, EDS_RAM(r, 0x0201D7DC));
+		else if (sc == EDS_LIST || sc == EDS_WON) k |= emu_read8(e, EDS_RAM(r, 0x02015274));
+		else if (sc == EDS_DECK) k |= emu_read8(e, r->deckList) << 16 | emu_read16(e, EDS_RAM(r, 0x0201E140));
 		return k;
 	}
 	return 0;
@@ -2982,24 +2988,24 @@ static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) 
 	if (r->jp || !emu_state_load(s, state)) return false;
 	emu_frame(s, 0);
 	eds_settle(s);
-	uint8_t side = emu_read8(s, 0x0201D7D4), zone = emu_read8(s, 0x0201D7D8), col = emu_read8(s, 0x0201D7DC);
+	uint8_t side = emu_read8(s, EDS_RAM(r, 0x0201D7D4)), zone = emu_read8(s, EDS_RAM(r, 0x0201D7D8)), col = emu_read8(s, EDS_RAM(r, 0x0201D7DC));
 	if (side != 1 || zone != 0 || col > 4) return false;
 	/* the name in the info bar, to check the same card's reached */
 	static uint32_t bar[8 * 118];
 	for (int y = 0; y < 8; ++y) memcpy(&bar[y * 118], &emu_fb(s)[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t));
 	aw_tap(s, K_B, 1);
 	eds_settle(s);
-	if (!(emu_read8(s, 0x0201D7B8) & 0x08) || emu_read8(s, 0x0201D7D4) != 0 || emu_read8(s, 0x0201D7D8) != 0) return false;
+	if (!(emu_read8(s, EDS_RAM(r, 0x0201D7B8)) & 0x08) || emu_read8(s, EDS_RAM(r, 0x0201D7D4)) != 0 || emu_read8(s, EDS_RAM(r, 0x0201D7D8)) != 0) return false;
 	aw_tap(s, K_UP, 1);
 	eds_settle(s);
 	for (int i = 0; i < 5 && !emu_cancelled(s); ++i) {
-		if (emu_read8(s, 0x0201D7D4) != 1 || emu_read8(s, 0x0201D7D8) != 0) return false;
-		int at = emu_read8(s, 0x0201D7DC);
+		if (emu_read8(s, EDS_RAM(r, 0x0201D7D4)) != 1 || emu_read8(s, EDS_RAM(r, 0x0201D7D8)) != 0) return false;
+		int at = emu_read8(s, EDS_RAM(r, 0x0201D7DC));
 		if (at == col) break;
 		aw_tap(s, at > col ? K_RIGHT : K_LEFT, 1);
 		eds_settle(s);
 	}
-	if (emu_read8(s, 0x0201D7DC) != col || emu_read8(s, 0x0201D7D4) != 1 || !eds_named(r, s)) return false;
+	if (emu_read8(s, EDS_RAM(r, 0x0201D7DC)) != col || emu_read8(s, EDS_RAM(r, 0x0201D7D4)) != 1 || !eds_named(r, s)) return false;
 	for (int y = 0; y < 8; ++y)
 		if (memcmp(&bar[y * 118], &emu_fb(s)[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t))) return false;
 	aw_tap(s, K_A, 1);
@@ -3060,6 +3066,44 @@ static const char* eds_compose(Emu* s, const void* state, uint32_t* out, int w, 
 }
 static const char* eds_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	return eds_compose_for(&edsJP, s, state, out, w, h);
+}
+
+/* ---------------------------------------------------------- Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel
+ *
+ * The second screen (WWE-1 to WWE-5, WWE-7): the Card View of the card under the
+ * player's cursor, as in The Eternal Duelist Soul (eds_compose_for above).
+ * Worldwide Edition (USA, Europe, Japan's International; Japan's Duel
+ * Monsters 6 Expert 2, its original) is the same engine as The Eternal
+ * Duelist Soul's USA release: the same screens' registers, Card View's
+ * pixels and the commands' sprites (tiles 548 and 612). Its RAM is EDS's
+ * moved: by -0x300 in Worldwide Edition (every release), by -0x6F60 in
+ * Expert 2 (found with tools/romxref.py and checked by peeking: the duel
+ * flag 0x0201AAAC / 0x02013E4C, the field cursor 0x0201D4D4 / 0x02016874,
+ * the life points 0x02018FE4 / 0x02012384); Deck Edit's list (0 Trunk, 1
+ * Deck, 2 Side Deck) is 0x0201F864 / 0x02018C7C. */
+static const EdsRelease wweUS = {
+	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 },
+	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 },
+	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } },
+	false, 548, 612, 0, -0x300, 0x0201F864
+};
+static const EdsRelease wwe6J = {
+	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 },
+	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 },
+	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } },
+	false, 548, 612, 0, -0x6F60, 0x02018C7C
+};
+static uint32_t wwe_virt(Emu* e, uint32_t addr) {
+	return eds_virt_for(&wweUS, e, addr);
+}
+static uint32_t wwe_virt_6j(Emu* e, uint32_t addr) {
+	return eds_virt_for(&wwe6J, e, addr);
+}
+static const char* wwe_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return eds_compose_for(&wweUS, s, state, out, w, h);
+}
+static const char* wwe_compose_6j(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return eds_compose_for(&wwe6J, s, state, out, w, h);
 }
 
 /* ---------------------------------------------------------- Yu-Gi-Oh! World Championship Tournament 2004
@@ -18962,6 +19006,26 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 900, .layers = 0x07, .maxY = 100 },
 	},
 	{
+		/* Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (USA;
+		 * Europe and Japan's International the same): the Card View of the
+		 * card under the cursor, see wwe_compose (WWE-1 to WWE-5) */
+		.codes = { "AYWE" },
+		.title = "Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel",
+		.compose = wwe_compose,
+		.virt = wwe_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { EDS_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the duels and the card screens: the logo, the card
+		 * forgotten (WWE-6, WWE-7) */
+		.menu = { { EDS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { EDS_V_ROOM, 0, 0, 4 } },
+		/* the title's YU-GI-OH! (BG0), Worldwide Edition (BG1) and its
+		 * subtitle (BG2), above New Game / Continue (sprites) and the
+		 * copyright line (WWE-8) */
+		.logo = { .wait = 1300, .layers = 0x07, .maxY = 120 },
+	},
+	{
 		/* Yu-Gi-Oh! World Championship Tournament 2004 (USA; Europe, and
 		 * Japan's Duel Monsters Expert 3, the same screens and addresses):
 		 * the Card View of the card under the cursor, see wct_compose
@@ -21474,6 +21538,20 @@ static void khc_jpn(MapProfile* p) {
  * original: the same second screen with its own screens' registers, pixels
  * and addresses (edsJP, EDS-10); its logo the title's lettering (BG1), above
  * the copyright lines, after START past the opening (EDS-9) */
+/* Yu-Gi-Oh! Duel Monsters International: Worldwide Edition (Japan): the
+ * same game and addresses, its own title (WWE-8) */
+static void wwe_intl(MapProfile* p) {
+	p->title = "Yu-Gi-Oh! Duel Monsters International: Worldwide Edition";
+}
+/* Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan), Worldwide Edition's original:
+ * the same screens, its RAM elsewhere (wwe6J); its title's lettering is
+ * sprites, above Press Start (WWE-9) */
+static void wwe_expert2(MapProfile* p) {
+	p->title = "Yu-Gi-Oh! Duel Monsters 6 Expert 2";
+	p->compose = wwe_compose_6j;
+	p->virt = wwe_virt_6j;
+	p->logo = (typeof(p->logo)) { .wait = 1100, .layers = 0x10, .maxY = 109, .objMaxY = 109 };
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -21978,6 +22056,12 @@ static const Variant variants[] = {
 	{ "B8CP", "B8CE", 0, khc_eur },
 	{ "B8CJ", "B8CE", 0, khc_jpn },
 	{ "AY5J", "AY5E", 0, eds_jpn },
+	/* Yu-Gi-Oh! Worldwide Edition: Europe and Japan's International share the
+	 * USA release's addresses; Duel Monsters 6 Expert 2, its Japanese original,
+	 * the same engine with its RAM elsewhere (WWE-8, WWE-9) */
+	{ "AYWP", "AYWE", 0, NULL },
+	{ "AYWJ", "AYWE", 0, wwe_intl },
+	{ "AY6J", "AYWE", 0, wwe_expert2 },
 	{ "BYIJ", "BY7E", 0, ywc_jpn },
 	/* World Championship Tournament 2004: Europe (its title has the kanji above
 	 * YU-GI-OH!) and Japan's Duel Monsters Expert 3 (WCT-7) */

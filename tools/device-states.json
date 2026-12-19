@@ -2676,6 +2676,31 @@
    "Medabots - Rokusho (Europe)": {
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
+  },
+  "yu-gi-oh-worldwide-edition": {
+   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-hand.ss", "Main Phase, cursor on Mystic Tomato in the hand: its Card View; move along the hand: each card's Card View (WWE-1)"],
+    "2": ["us-field-set.ss", "Cursor on your own face-down Mystic Tomato: its Card View (WWE-1)"],
+    "3": ["us-graveyard.ss", "Your Graveyard's list open, cursor on Mystic Tomato: its Card View (WWE-2)"],
+    "4": ["us-deck-edit.ss", "Deck & Trunk, the Trunk: the Card View of the card under the cursor; R to the Main Deck: its cards' (WWE-3)"],
+    "5": ["us-cards-won.ss", "The cards won after a duel: the Card View of the card under the cursor (WWE-4)"],
+    "6": ["us-end-turn.ss", "\"End your turn?\": load slot 1 first, then this: the last card stays (WWE-5); answer YES: the logo through the opponent's turn (WWE-7)"],
+    "7": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle (WWE-7)"],
+    "8": ["us-map.ss", "The Battle City map: the logo (WWE-6)"],
+    "9": ["us-draw-phase.ss", "Draw Phase, cursor on the Deck: the logo; move onto the hand: that card's Card View (WWE-7, WWE-1)"]
+   },
+   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-hand.ss", "First duel, cursor on De-Spell in the hand: its Card View; move along the hand (WWE-1, WWE-8)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It)": {
+    "1": ["jp-hand.ss", "First duel (in Japanese), cursor on 岩石の巨兵 in the hand: its Card View (WWE-1, WWE-8)"],
+    "2": ["jp-card-view-open.ss", "Card View open in the game: the same Card View (WWE-1)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan)": {
+    "1": ["ex2-hand.ss", "First duel, cursor on ハリケーン in the hand: its Card View; move along the hand (WWE-9)"],
+    "2": ["ex2-card-view-open.ss", "Card View open in the game: the same Card View (WWE-9)"],
+    "3": ["ex2-map.ss", "The Battle City map: the logo (WWE-9, WWE-6)"]
+   }
   }
  }
 }
