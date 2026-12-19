@@ -2905,8 +2905,8 @@ void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
 
-void emu_hud_rows_black(bool on) {
-	(void) on; /* (not on armGBA: its renderer draws whole frames) */
+void emu_hud_rows_black(int rows) {
+	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
 void emu_hud_band(bool on, bool copy, bool watch) {

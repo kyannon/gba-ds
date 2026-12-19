@@ -14375,6 +14375,8 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_V_PAUSED 0xF0000003u /* coming up or open: the fade to black (GSH-5) */
 #define GSH_V_PAUSE 0xF0000004u /* any part of the pause, its closing too: the HUD picture held */
 #define GSH_V_HUD 0xF0000005u /* the HUD split: anywhere in a stage (any mode but 0) but a conversation, so the HUD never comes back onto the game screen */
+#define GSH_V_TRANSIT 0xF0000008u /* between a stage's areas: the HUD held, not the logo */
+#define GSH_V_KEEP 0xF0000009u /* a conversation or between areas: the HUD picture kept while the split is off */
 #define GSH_V_TALK 0xF0000007u /* a conversation in a stage: its text box is drawn in the HUD's rows, so they stay the game's; the HUD picture kept */
 #define GSH_V_FROZEN 0xF0000006u /* in a stage but not playing (a conversation, the pause, between areas): the HUD picture held */
 #define GSH_HUD_ROWS 15
@@ -14404,8 +14406,29 @@ static bool gsh_talk(Emu* s) {
 static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
 static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m >= 7 && m <= 9); }
 
+/* Between a stage's areas the game goes 10 (the screen fading out), then 0 for half a second or so (the same as on
+ * the title and the stage select: the owner's note, Dec 18, 2026, the logo came up there), then 1 to 5 and back to
+ * 6. A 0 after a 10 is that, not the end of the stage (a quit, a game over or the stage's end come to 0 some
+ * other way). The last mode seen other than 0, kept from frame to frame of the game itself */
+static struct {
+	Emu* e;
+	uint8_t last;
+} gshLast[4]; /* (one per emulator asking: the game's and the hidden copies', which go through other modes) */
+static bool gsh_transit(Emu* s) {
+	int i = 0;
+	while (i < 4 && gshLast[i].e && gshLast[i].e != s) ++i;
+	if (i == 4) i = 0, memset(gshLast, 0, sizeof gshLast);
+	gshLast[i].e = s;
+	uint8_t m = gsh_mode(s);
+	if (m) gshLast[i].last = m;
+	return m == 0 && gshLast[i].last == 10;
+}
+
 static uint32_t gsh_virt(Emu* e, uint32_t addr) {
-	if (addr == GSH_V_LOGO) return gsh_mode(e) == 0;
+	bool transit = gsh_transit(e); /* (every time: it keeps the last mode) */
+	if (addr == GSH_V_LOGO) return gsh_mode(e) == 0 && !transit;
+	if (addr == GSH_V_TRANSIT) return transit;
+	if (addr == GSH_V_KEEP) return gsh_talk(e) || transit;
 	if (addr == GSH_V_STAGE) return gsh_stage(e);
 	if (addr == GSH_V_PAUSED) return gsh_pausing(e);
 	if (addr == GSH_V_PAUSE) return gsh_in_pause(e);
@@ -20699,10 +20722,13 @@ static const MapProfile profiles[] = {
 		.hud = { \
 			.on = { { GSH_V_HUD, 0, 1, 4 } }, \
 			.freeze = { { GSH_V_FROZEN, 0, 1, 4 } }, \
-			.keep = { { GSH_V_TALK, 0, 1, 4 } }, /* (a conversation: its text box in the HUD's rows on the game screen) */ \
+			.keep = { { GSH_V_KEEP, 0, 1, 4 } }, /* (a conversation, its text box in the HUD's rows on the game screen; \
+			 * between areas, the black: the HUD held) */ \
 			.bgMask = 0x1, \
 			.rows = GSH_HUD_ROWS, \
-			.rowsBlack = true, /* (the owner's request, Dec 18, 2026: garbage there otherwise; GSH-2) */ \
+			.rowsBlack = GSH_HUD_ROWS + 1, /* (the owner's request, Dec 18, 2026: garbage there otherwise; one more \
+			 * than the HUD's taken rows: its navy bottom row, row 15, where the game doesn't draw its \
+			 * scenery over it, the owner's note, Dec 18, 2026; GSH-2) */ \
 			.objs = { { 40, -4, 160, 12, 600, 1023, 0, 0 } }, \
 			.mapBelow = true, \
 			.logoOverMap = true, \

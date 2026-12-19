@@ -2317,7 +2317,7 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
-static bool splitRowsBlack; /* emu_hud_rows_black */
+static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2492,7 +2492,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
 	split.drawScanline(r, y);
-	if (split.active && splitRows && splitRowsBlack && y < splitRows && !splitCopying) {
+	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
 		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
 		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
@@ -2850,8 +2850,8 @@ void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
 
-void emu_hud_rows_black(bool on) {
-	splitRowsBlack = on;
+void emu_hud_rows_black(int rows) {
+	splitRowsBlack = rows;
 }
 
 void emu_hud_band(bool on, bool copy, bool watch) {
