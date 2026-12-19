@@ -404,4 +404,11 @@ ROUNDS = {
 		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after entering a new area, the map was only the screen Spyro arrived on (S2-6)
 		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "flame passes on device": maps across levels, the logo through a portal (S2-9)
 	],
+	"spyro-attack-of-the-rhynocs": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the breath off the second screen and on the game screen as SELECT changes it (AR-4, AR-5)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after a place change, the map was only the screen Spyro arrived on (AR-6; the shared copy's ROM patch, 65f80fa0)
+		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "transitions are fine": maps across places; then the marker changed at the owner's request (AR-7)
+		("2026-12-19", "side build crash-spyro 15 (c8fdc5c6)", 1),  # USA fully working; Europe: SELECT didn't change the marker (its lightning is 3, not 4: AR-7)
+		("2026-12-19", "side build crash-spyro 16 (ac38cfa4)", 0),  # "working fully on USA and EUR": maps, the breath markers, the logo
+	],
 }

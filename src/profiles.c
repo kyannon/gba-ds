@@ -10689,7 +10689,7 @@ typedef struct {
 	bool made;
 } SoiMark;
 static SoiMark soiHead, soiSparxMark;
-enum { SOI_EYE_CREAM, SOI_EYE_WHITE };
+enum { SOI_EYE_CREAM, SOI_EYE_WHITE, SOI_MARK_FULLEST };
 
 /* A marker taken from the HUD's sprites whose corners are in x0-x1, y0-y1
  * (non-rotated, unflipped; of the shapes in `shapes`, bit shape * 4 + size),
@@ -10733,7 +10733,8 @@ static bool soi_mark_take(Emu* e, SoiMark* mk, int x0, int y0, int x1, int y1, u
 					px[cy * S + cx] = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
 					++any;
 					if (eye == SOI_EYE_CREAM) lit += R >= 28 && G >= 28 && B >= 16;
-					else lit += R >= 28 && G >= 28 && B >= 28;
+					else if (eye == SOI_EYE_WHITE) lit += R >= 28 && G >= 28 && B >= 28;
+					else ++lit; /* (SOI_MARK_FULLEST: the picture with the most drawn, a flame at its tallest) */
 					yellow += R >= 20 && G >= 20 && B < 12, blue += B >= 20 && R < 12;
 				}
 		}
@@ -12138,6 +12139,7 @@ typedef struct {
 	unsigned mshapes;
 	int eye;
 	uint16_t cut[2];                  /* DISPCNT values only a portal's wipe and flight have: the logo (0: none) */
+	uint32_t power;                   /* the breath selected, a value under 8 for each (0: one marker for the game) */
 } IsoGame;
 
 typedef struct {
@@ -12150,7 +12152,11 @@ typedef struct {
 	char rom[1024];
 	Emu emu;
 	bool emuOpen;
-	SoiMark mark;     /* the portrait (taken once a game) */
+	SoiMark marks[8]; /* the marker (taken once a game; with power, one for each breath, by its value) */
+	int lastMark;     /* the marker last drawn (-1: none yet) */
+	pthread_t markThread;
+	WorkHandoff markWork; /* a breath's marker taken on the copy (no map made) */
+	int markIx, markHeld, markTries[8];
 	uint32_t settledKey;
 	int settledFor, failedFor;
 	bool shown;       /* the view's picture holds the map (the frame thread's) */
@@ -12163,6 +12169,7 @@ typedef struct {
 
 /* r3 = 0x0203FF01; lr; bx r3 (then nops to the original call's end) */
 static const uint16_t isoCall6[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0 };
+static const uint16_t isoCall9[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0, 0x46C0, 0x46C0, 0x46C0 };
 
 static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x03001156, 0x03001166 }, .play = 0, .play2 = 1, .paused = 2, .title = 3,
 	                           .world = { 0x030026B8, 0x030026C8 }, .spyro = 0x107C, .proj = 0x10A0,
@@ -12172,6 +12179,22 @@ static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x
 	                           .mx0 = 90, .my0 = -8, .mx1 = 100, .my1 = 4, .mshapes = 1u << 2, .eye = SOI_EYE_CREAM,
 	                           .cut = { 0x6360, 0x1740 } };
 static IsoState isoS2State = { .g = &isoS2 };
+/* Attack of the Rhynocs: the scene byte 3 playing, 4 paused, 0 the title,
+ * its menus, the story and a place as it opens; the camera's place at +0x20,
+ * its size at +0x28 (the camera stopping a screen short); the mover
+ * 0x0800A1CC called once a frame from the camera's update (0x0800A61E, the
+ * camera in r5; from 0x0800A610 its delta's sums replaced too), when it's to
+ * move (the beq at 0x0800A60E); the pause closed with A (Continue); the
+ * breath selected at 0x0300291F (1 fire, 2 ice, 4 lightning: AR-7; Europe's
+ * lightning 3), its icon
+ * at the bottom left of the pause screen. Europe's code 0x60 on. */
+static const IsoGame isoAR = { .name = "Spyro: Attack of the Rhynocs", .scene = { 0x0300477C, 0x0300477C }, .play = 3, .paused = 4, .title = 0,
+	                           .world = { 0x0300310C, 0x0300310C }, .spyro = 0x1078, .proj = 0x10A8, .place = 0x20, .size = 0x28, .margin = 0,
+	                           .mover = { 0x0800A1CC, 0x0800A22C }, .site = { 0x0800A610, 0x0800A670 }, .skip = { 0x0800A60E, 0x0800A66E },
+	                           .call = isoCall9, .ncall = 9, .camR5 = true, .closeKey = K_A,
+	                           .mx0 = 0, .my0 = 118, .mx1 = 8, .my1 = 130, .mshapes = 1u << 2, .eye = SOI_MARK_FULLEST,
+	                           .power = 0x0300291F };
+static IsoState isoARState = { .g = &isoAR };
 
 static int iso_rel(const Emu* e) {
 	return e->gameCode[3] == 'P';
@@ -12258,6 +12281,50 @@ static void iso_go(IsoState* S, Emu* e, uint32_t c, int x, int y) {
 }
 
 /* the pause opened on the copy and settled (the counts bounce into place) */
+/* which marker: the breath selected's value (AR-7: 1 fire, 2 ice, 4
+ * lightning in the USA, 3 lightning in Europe), or 0 for a game with one;
+ * -1 if none is selected */
+static bool iso_pause_open(IsoState* S, Emu* e);
+
+static int iso_power(const IsoGame* g, Emu* s) {
+	if (!g->power) return 0;
+	unsigned b = emu_read8(s, g->power);
+	return b && b < 8 ? (int) b : -1;
+}
+
+static const char* iso_mark_name(const IsoGame* g) {
+	return g->power ? "breath" : g->eye == SOI_EYE_CREAM ? "head" : "Sparx's portrait";
+}
+
+/* the copy's marker for the power it has, from its pause screen: true if
+ * taken (the copy back where it was) */
+static bool iso_mark(IsoState* S, Emu* e, void* st, WorkHandoff* w) {
+	const IsoGame* g = S->g;
+	int ix = iso_power(g, e);
+	if (ix < 0) return false;
+	if (__atomic_load_n(&S->marks[ix].made, __ATOMIC_ACQUIRE)) return true;
+	char what[96];
+	snprintf(what, sizeof(what), "%s: %s %d", g->name, iso_mark_name(g), ix);
+	if (!g->power) snprintf(what, sizeof(what), "%s: %s", g->name, iso_mark_name(g));
+	bool ok = false;
+	emu_state_save(e, st);
+	/* (where START does nothing, a conversation: tried again a second later) */
+	for (int i = 0; i < 4 && !ok && !work_stopping(w); ++i) {
+		if (iso_pause_open(S, e)) {
+			if (soi_mark_take(e, &S->marks[ix], g->mx0, g->my0, g->mx1, g->my1, g->mshapes, g->eye, w, what)) {
+				__atomic_store_n(&S->marks[ix].made, true, __ATOMIC_RELEASE);
+				ok = true;
+				break;
+			}
+			aw_run_blind(e, g->closeKey, 4);
+		}
+		aw_run_blind(e, 0, 60);
+	}
+	emu_state_load(e, st);
+	emu_frame_blind(e, 0);
+	return ok;
+}
+
 static bool iso_pause_open(IsoState* S, Emu* e) {
 	const IsoGame* g = S->g;
 	uint32_t sc = iso_scene_at(g, e);
@@ -12298,25 +12365,7 @@ static void* iso_worker(void* arg) {
 	if (!iso_playing(g, e) && (why = "not in play (a conversation?)")) goto out;
 	aw_run_blind(e, 0, 60); /* (after the pause, play's colours come back over about a second) */
 	S->copyHas = iso_spyro(g, e, &S->copyX, &S->copyY);
-	if (!__atomic_load_n(&S->mark.made, __ATOMIC_ACQUIRE)) {
-		/* the portrait, once a game, from the pause screen, its eyes open;
-		 * where START does nothing (a conversation), tried again a second later */
-		char what[96];
-		snprintf(what, sizeof(what), "%s: %s", g->name, g->eye == SOI_EYE_CREAM ? "head" : "Sparx's portrait");
-		emu_state_save(e, st);
-		for (int i = 0; i < 4 && !work_stopping(&S->work); ++i) {
-			if (iso_pause_open(S, e)) {
-				if (soi_mark_take(e, &S->mark, g->mx0, g->my0, g->mx1, g->my1, g->mshapes, g->eye, &S->work, what)) {
-					__atomic_store_n(&S->mark.made, true, __ATOMIC_RELEASE);
-					break;
-				}
-				aw_run_blind(e, g->closeKey, 4);
-			}
-			aw_run_blind(e, 0, 60);
-		}
-		emu_state_load(e, st);
-		emu_frame_blind(e, 0);
-	}
+	iso_mark(S, e, st, &S->work); /* (the marker, if this one's not taken yet) */
 	uint32_t c = iso_cam(g, e);
 	if (!c && (why = "no camera")) goto out;
 	/* the mover's call in play, sent to the instructions in EWRAM (see above) */
@@ -12404,10 +12453,35 @@ out:
 	return NULL;
 }
 
+/* A breath's marker the map's copy didn't take (SELECT since: AR-7): the
+ * moment's state (S->job) loaded on the copy, its pause opened, the icon
+ * taken; the map left as it is */
+static void* iso_mark_worker(void* arg) {
+	IsoState* S = arg;
+	const IsoGame* g = S->g;
+	Emu* e = &S->emu;
+	bool ok = false;
+	void* st = NULL;
+	if (!S->emuOpen) S->emuOpen = emu_open(e, S->rom, NULL, false);
+	if (S->emuOpen && emu_state_load(e, S->job) && (st = malloc(emu_state_size(e)))) {
+		emu_layers(e, 0x1F);
+		emu_keep_sprites(e, NULL, 0);
+		emu_frame_blind(e, 0);
+		ok = iso_mark(S, e, st, &S->markWork);
+	}
+	free(st);
+	if (!ok) fprintf(stderr, "%s: %s %d not taken\n", g->name, iso_mark_name(g), S->markIx);
+	work_publish(&S->markWork, ok ? WORK_READY : WORK_FAILED);
+	return NULL;
+}
+
 /* The game's over (profile_live_end): the worker stopped, its copy closed */
 static void iso_end(IsoState* S) {
 	work_stop(&S->work);
 	if (S->thread) pthread_join(S->thread, NULL), S->thread = 0;
+	work_stop(&S->markWork);
+	if (S->markThread) pthread_join(S->markThread, NULL), S->markThread = 0;
+	work_reset(&S->markWork);
 	if (S->emuOpen) emu_close(&S->emu), S->emuOpen = false;
 	free(S->job);
 	S->job = NULL;
@@ -12418,14 +12492,18 @@ static void iso_end(IsoState* S) {
 }
 static void iso_live_end(void) {
 	iso_end(&isoS2State);
+	iso_end(&isoARState);
 }
 
 /* reset at a new game (profiles_shutdown) */
 static void iso_reset(IsoState* S) {
-	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->mark.made = S->shown = S->keyPaused = S->copyHas = false;
+	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->shown = S->keyPaused = S->copyHas = false;
+	for (int i = 0; i < 8; ++i) S->marks[i].made = false, S->markTries[i] = 0;
+	S->lastMark = -1;
 }
 static void iso_resets(void) {
 	iso_reset(&isoS2State);
+	iso_reset(&isoARState);
 }
 
 static bool iso_drop(IsoState* S) {
@@ -12484,7 +12562,7 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	}
 	if (!m->px) {
 		/* (made from a moment of play's, or the pause's) */
-		if (S->settledFor < SOI_SETTLE || !(iso_playing(g, live) || scene == g->paused) || busy) return NULL;
+		if (S->settledFor < SOI_SETTLE || !(iso_playing(g, live) || scene == g->paused) || busy || work_busy(&S->markWork)) return NULL;
 		if (S->thread) pthread_join(S->thread, NULL), S->thread = 0;
 		work_reset(&S->work);
 		uint32_t c = iso_cam(g, live);
@@ -12518,11 +12596,31 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	S->shown = true;
 	int left = bgd_view_start(m->ex0, m->ex1, px, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, py, GBA_H * Z);
 	bgd_view(m, left, top, out);
-	if (__atomic_load_n(&S->mark.made, __ATOMIC_ACQUIRE)) {
-		/* the portrait, its middle where he is, at the game's size; kept on
+	/* the marker: with power, the breath selected's (AR-7); one not taken yet
+	 * (SELECT since the map) taken on the copy, in play, once the breath has
+	 * held a quarter of a second; the last one drawn meanwhile */
+	int ix = iso_power(g, live);
+	if (g->power && ix >= 0 && !__atomic_load_n(&S->marks[ix].made, __ATOMIC_ACQUIRE)) {
+		if (ix != S->markIx) S->markIx = ix, S->markHeld = 0;
+		if (!work_busy(&S->markWork) && iso_play(g, scene) && iso_playing(g, live) && ++S->markHeld > 15 && S->markTries[ix] < 3) {
+			if (S->markThread) pthread_join(S->markThread, NULL), S->markThread = 0;
+			work_reset(&S->markWork);
+			size_t sz = emu_state_size(live);
+			if (sz > S->jobSize) free(S->job), S->job = malloc(sz), S->jobSize = S->job ? sz : 0;
+			if (S->job && emu_state_save(live, S->job)) {
+				++S->markTries[ix];
+				work_begin(&S->markWork);
+				if (emu_sync_work() || pthread_create(&S->markThread, NULL, iso_mark_worker, S)) S->markThread = 0, iso_mark_worker(S);
+			}
+		}
+	}
+	if (ix < 0 || !__atomic_load_n(&S->marks[ix].made, __ATOMIC_ACQUIRE)) ix = S->lastMark;
+	if (ix >= 0 && ix < 8 && __atomic_load_n(&S->marks[ix].made, __ATOMIC_ACQUIRE)) {
+		S->lastMark = ix;
+		/* the marker, its middle where he is, at the game's size; kept on
 		 * the screen where he's past the area's last row the camera shows
 		 * (the ground goes on a little) */
-		const SoiMark* mk = &S->mark;
+		const SoiMark* mk = &S->marks[ix];
 		int hx = (px - left) / Z - mk->w / 2, hy = (py - top) / Z - mk->h / 2;
 		hx = hx < 0 ? 0 : hx > GBA_W - mk->w ? GBA_W - mk->w : hx;
 		hy = hy < 0 ? 0 : hy > GBA_H - mk->h ? GBA_H - mk->h : hy;
@@ -12538,6 +12636,11 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 static const uint32_t* s2_live_view(Emu* live, const char* rom) {
 	BIG(uint32_t, out, GBA_W * GBA_H);
 	return out ? iso_view(&isoS2State, out, live, rom) : NULL;
+}
+
+static const uint32_t* ar_live_view(Emu* live, const char* rom) {
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	return out ? iso_view(&isoARState, out, live, rom) : NULL;
 }
 
 static uint32_t iso_virt(Emu* e, uint32_t addr) {
@@ -12716,6 +12819,22 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	if (btCutAt < 0 || bt_ms() - btCutAt >= BT_REFRESH_MS) bt_visit_item(s);
 	bt_lines(out, w, h);
 	return NULL;
+}
+
+/* ---------------------------------------------------------- Spyro: Attack of the Rhynocs
+ *
+ * docs/games/spyro-attack-of-the-rhynocs.md. In the world, the place's map
+ * with Sparx's portrait: Digital Eclipse's engine's code above (isoAR,
+ * ar_live_view; AR-6, AR-7); the logo elsewhere (AR-2).
+ *   AR_MODE  3 playing, 4 paused, 0 the title, its menus, the story and a
+ *            place's name as it opens (the same in both releases) */
+#define AR_MODE 0x0300477C
+
+/* Europe (Spyro Adventure): the language list (A: English) after Digital
+ * Eclipse's logo (AR-1) */
+static void ar_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 }, { K_A, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
 }
 
 /* ---------------------------------------------------------- Rebelstar: Tactical Command
@@ -21004,6 +21123,24 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 400, .mask = &logoMaskRS, .rev = 1 },
 	},
 	{
+		/* the place's map, made on a copy and drawn live: see isoAR
+		 * (docs/games/spyro-attack-of-the-rhynocs.md) */
+		.codes = { "AOWE" },
+		.title = "Spyro: Attack of the Rhynocs",
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = iso_virt,
+		.liveView = ar_live_view,
+		.live = { { ISO_V_NEVER, 0xFF, 1, 1 } },
+		/* the title, its menus, the story: the logo (AR-2) */
+		.menu = { { AR_MODE, 0xFF, 0, 1 } },
+		/* the title's scroll and lettering (BG0), without the water behind
+		 * it or PRESS START (BG1), nor the water's light blue round the
+		 * scroll's edges (AR-1) */
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .cyanEdgeClear = true, .rev = 1 },
+	},
+	{
 		/* Rebelstar: Tactical Command (Europe, in English, French, German,
 		 * Spanish and Italian): the same, at its own addresses (rsEur) */
 		.codes = { "BRLP" },
@@ -23339,6 +23476,7 @@ static const Variant variants[] = {
 	{ "BTMJ", "BTME", 0, mpt_jpn },
 	{ "BGTP", "BGTE", 0, gta_eur },
 	{ "BMEP", "BMEE", 0, mp_eur },
+	{ "AOWP", "AOWE", 0, ar_eur },
 	{ "AR6P", "AR6E", 0, NULL }, /* (Rainbow Six: Rogue Spear's addresses: r6s_virt, r6s_pause) */
 	/* Mario Golf: Advance Tour: France, Germany, Italy and Spain have the USA's title and HUD;
 	 * Japan its own title (MGA-6) */

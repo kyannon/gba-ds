@@ -5,6 +5,7 @@
 ### New games
 - **Gunstar Super Heroes** (Gunstar Future Heroes in Europe): in a stage, the HUD on the second screen over the pause screen's blue, with the logo under it, all through the stage and held through conversations, the pause and the changes between areas; a black bar in its place on the game screen. Pausing fades the second screen to black.
 - **Spyro 2: Season of Flame** (USA, Europe): in the Dragon Realms, a map of the whole area on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; the logo on the title and menus.
+- **Spyro: Attack of the Rhynocs** (USA) and **Spyro Adventure** (Europe): a map of the place you're in on the second screen, made from the game's own pictures, with the icon of the breath Spyro has selected marking where he is; the logo on the title and menus.
 - **Spyro: Season of Ice** (USA, Europe) and **Spyro Advance** (Japan): in the Fairy Homes and levels, a map of the whole place on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; in the Sparx levels (USA), the level's map with Sparx's portrait. The game has no map in the USA and Europe, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); Spyro Advance shows its own map, the one SELECT opens. Gems, enemies and characters aren't on the map. Europe's and Japan's Sparx levels show the logo.
 
 ### Fixes
