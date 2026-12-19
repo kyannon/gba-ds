@@ -559,6 +559,59 @@
    ]
   },
   {
+   "id": "soi-us-sparx-key",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx-key.ss",
+   "desc": "down to the key in the Sparx level (the owner's bug report, Dec 18, 2026): picking it up keeps the map (it went to the logo for a second or two, the level read as a new one)",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     10,
+     "DOWN"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "key": 120,
+    "after": 260
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped \\(1024x1024"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "mapped once, the map not dropped",
+     "type": "no_log",
+     "match": "live view off"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the map still up after the key (not the logo)",
+     "type": "not_uniform",
+     "shot": "after",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
    "id": "soi-eu-title",
    "rom": "ASYP",
    "state": "spyro-season-of-ice/eu-title.ss",

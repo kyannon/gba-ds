@@ -10907,14 +10907,14 @@ static bool soi_shown(Emu* e) {
 }
 
 /* which place: BG0-BG2's sizes and counts and the place's size; a Sparx
- * level (SOI-11): its layers' level data and the camera's reach; 0 if none */
+ * level (SOI-11): its layers' level data and size; 0 if none */
 static uint32_t soi_sparx(Emu* e);
 static uint32_t soi_area_key(Emu* e) {
 	uint32_t sp = soi_sparx(e);
 	if (sp) {
 		uint32_t L = emu_read32(e, 0x0300221C);
 		if (L < 0x03000000 || L >= 0x03007F00) return 0;
-		uint32_t k = 2166136261u ^ emu_read32(e, sp) ^ emu_read32(e, sp + 4) >> 3;
+		uint32_t k = 2166136261u ^ (uint32_t) emu_read16(e, L + 0x25);
 		for (int o = 0x08; o <= 0x24; o += 4) k = (k ^ emu_read32(e, L + o)) * 16777619u;
 		return k | 1;
 	}
@@ -11044,14 +11044,17 @@ static bool soi_head(Emu* e) {
 
 /* ---- the Sparx levels (SOI-11; USA): their own engine, scene 3 (as the
  * flight between places, where its pointer is 0). The level's object, its
- * address at 0x03002134: +0x00 / +0x04 the camera's furthest place (<< 16;
- * the second a little past where it stops), +0x44 / +0x46 Sparx's place in
+ * address at 0x03002134: +0x44 / +0x46 Sparx's place in
  * the level (halves), +0x48 / +0x4A the camera's place (the screen's top
  * left), +0x4C / +0x50 where it's going (words): set each frame from Sparx
  * by the stores at 0x08045930 / 0x0804594E (an eighth of the way), the layers
  * scrolled to it by 0x08050DC4 a pixel at a time (at most 255 a frame). The
- * layers' structs (0x5C bytes) from *0x0300221C, their level data's ROM
- * pointers at +0x08 to +0x24. Its pause: BG3 on (DISPCNT 0x1F60; play 0x1740).
+ * layers' structs (0x5C bytes) from *0x0300221C: the level data's ROM
+ * pointers at +0x08 to +0x24, the level's size in 16-pixel blocks at +0x25 /
+ * +0x26 (bytes; the camera stops a screen short of it). (The object's +0x00
+ * / +0x04 looked like the camera's reach in the first state tried, but
+ * change as a key is picked up: the map was made again, the owner's device
+ * test.) Its pause: BG3 on (DISPCNT 0x1F60; play 0x1740).
  * The portrait at the bottom right of its HUD: a 32x16 and a 32x8 sprite at
  * x 212, rows 132 and 148. */
 #define SOI_SPARX 0x03002134
@@ -11303,9 +11306,10 @@ static const uint32_t* soi_live_view(Emu* live, const char* rom) {
 		m->key = key;
 		m->x0 = m->y0 = 0;
 		if (sp) {
-			/* (the camera's furthest place and a screen) */
-			m->w = (int) (emu_read32(live, sp) >> 16) + GBA_W, m->h = (int) (emu_read32(live, sp + 4) >> 16) + GBA_H;
-			if (m->w > BGD_MAX || m->h > BGD_MAX) return NULL;
+			/* (its layers' size, in 16-pixel blocks) */
+			uint32_t L = emu_read32(live, 0x0300221C);
+			m->w = 16 * emu_read8(live, L + 0x25), m->h = 16 * emu_read8(live, L + 0x26);
+			if (m->w < GBA_W || m->h < GBA_H || m->w > BGD_MAX || m->h > BGD_MAX) return NULL;
 		} else {
 			m->w = emu_read16(live, c + 0x34), m->h = emu_read16(live, c + 0x36);
 		}
