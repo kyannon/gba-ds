@@ -163,15 +163,14 @@
    "id": "cha-us-paused",
    "rom": "ACQE",
    "state": "crash-bandicoot-the-huge-adventure/us-paused.ss",
-   "desc": "Final Countdown paused by the player: the same pages on the second screen, turning",
+   "desc": "Final Countdown paused by the player: the logo on the second screen (the pages taken on the copy meanwhile); START: the pages at once",
    "rules": [
-    "CHA-3",
-    "CHA-4",
-    "CHA-6"
+    "CHA-6",
+    "CHA-3"
    ],
    "shots": {
-    "crystals": 60,
-    "powers": 240
+    "paused": 240,
+    "unpaused": 400
    },
    "checks": [
     {
@@ -179,6 +178,125 @@
      "what": "the pause screen was taken",
      "type": "log",
      "match": "map updated"
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the pages once unpaused",
+     "type": "not_uniform",
+     "shot": "unpaused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "cha-us-pause-logo",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level.ss",
+   "desc": "in a level, the pages up; START: the logo while paused (the owner's request, Dec 19, 2026); START again: the pages back at once",
+   "rules": [
+    "CHA-6"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "START"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 290,
+    "paused": 450,
+    "back": 540
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pages in play",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the pages back at once",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
     }
    ]
   },
@@ -342,10 +460,10 @@
    "id": "cha-us-out-of-level",
    "rom": "ACQE",
    "state": "crash-bandicoot-the-huge-adventure/us-paused.ss",
-   "desc": "paused in Final Countdown, WARP ROOM chosen: the pause screen, then the logo in the Warp Room",
+   "desc": "paused in Final Countdown (the logo: CHA-6), WARP ROOM chosen: the logo in the Warp Room",
    "rules": [
     "CHA-2",
-    "CHA-3"
+    "CHA-6"
    ],
    "input": [
     [

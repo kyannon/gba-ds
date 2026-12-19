@@ -3228,6 +3228,122 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------ Super Monkey Ball Jr.
+ *
+ * The second screen (SMBJ-1, SMBJ-2): the floor's preview, the game's own
+ * turning view of the floor with FLOOR n under it, shown before each floor:
+ * its first picture once the screen wipe that brings it in is over, kept
+ * through the floor. It's taken on the shadow core from the live state while
+ * the wipe is still under way (the first 33 frames of the preview), run on
+ * until the wipe is over (no black left at the screen's left and right
+ * edges, where the wipe's wavy edge comes in last). The black there only
+ * shrinks as the preview comes in; where it grows (START skipping the
+ * preview: the screen going dark, the mode still 7), nothing is taken.
+ *
+ * The game's mode, a byte: 7 for the preview (from the wipe's start) and the
+ * Ready's turn round the floor, 0 on the title and the menus (Select Mode,
+ * the difficulty, Character Select), 5 to 9 in play. USA 0x03001117, Europe
+ * 0x03001147 (its IWRAM 0x30 on). The Ready draws the HUD, the preview
+ * doesn't: that tells them apart (smbj_preview). */
+#define SMBJ_V_LIVE 0xF0000170 /* the preview coming in: taken */
+#define SMBJ_V_IDLE 0xF0000171 /* the title and the menus: the logo */
+#define SMBJ_V_ROOM 0xF0000172 /* the mode */
+#define SMBJ_V_HUD 0xF0000173 /* the top HUD drawn: the split (SMBJ-7) */
+/* a picture taken in this preview (the hidden copy's thread sets it, the game's frames clear it when the preview is
+ * over: an int) */
+static volatile int smbjTaken = 0;
+/* the HUD's SCORE label: palette 2, 32x8 (shape 1, size 1), at 7, 6 (its tile moves: 648 on the floors, 617 on a
+ * Bonus floor: the owner's bug report, Dec 19) */
+static bool smbj_hud(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		if ((a2 >> 12) == 2 && (a0 & 0xFF) == 6 && (a1 & 0x1FF) == 7 && (a0 >> 14) == 1 && (a1 >> 14) == 1)
+			return true;
+	}
+	return false;
+}
+/* black at the screen's left and right edges (every fourth row): the wipe
+ * under way while there's any */
+static int smbj_black_edges(Emu* e) {
+	int n = 0;
+	for (int y = 0; y < GBA_H; y += 4)
+		n += !(emu_pixel(e, 0, y) & 0xFFFFFF) + !(emu_pixel(e, GBA_W - 1, y) & 0xFFFFFF);
+	return n;
+}
+/* the preview: the mode 7 without the HUD (the Ready's turn round the floor is 7 too, with the HUD drawn). Not
+ * 0x02011FCD, 4 in Floors 1 and 2's previews but 2 in Floor 3's and its Ready (the owner's bug report, Dec 19) */
+static bool smbj_preview(uint32_t modeAddr, Emu* e) {
+	return emu_read8(e, modeAddr) == 7 && !smbj_hud(e);
+}
+static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
+	uint8_t mode = emu_read8(e, modeAddr);
+	/* the preview coming in, or still up with no picture of it taken yet (a capture that missed the wipe: SMBJ-1) */
+	if (addr == SMBJ_V_LIVE) {
+		bool pv = smbj_preview(modeAddr, e);
+		if (!pv) smbjTaken = 0;
+		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
+	}
+	/* the title and the menus (mode 0), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
+	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
+	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
+	if (addr == SMBJ_V_IDLE) {
+		static int idleFor;
+		idleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? idleFor + 1 : 0;
+		return idleFor >= 2;
+	}
+	if (addr == SMBJ_V_ROOM) return mode;
+	if (addr == SMBJ_V_HUD) return smbj_hud(e);
+	return 0;
+}
+static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	/* (the goal's HUD can still be drawn for the preview's first frames) */
+	for (int f = 0; f < 30 && emu_read8(s, modeAddr) == 7 && smbj_hud(s) && !emu_cancelled(s); ++f) emu_frame(s, 0);
+	if (!smbj_preview(modeAddr, s)) return "map button did nothing";
+	/* the wipe coming in: the black at the edges only ever shrinks (going
+	 * out, START skipping the preview, it grows: nothing taken); a preview
+	 * already in, its picture as it is then (SMBJ-1) */
+	/* (over when none is left, or when what's left hasn't shrunk for 6 frames: a preview's own black at the
+	 * edges, Floor 6's rocks) */
+	int still = 0, start = smbj_black_edges(s);
+	for (int f = 0, was = start; f < 90 && was && still < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		int now = smbj_black_edges(s);
+		if (now > was) return "the preview is going";
+		/* (counted once it has begun to shrink: the wipe starts on a black screen) */
+		still = now == was && now < start ? still + 1 : 0;
+		was = now;
+	}
+	if (!smbj_preview(modeAddr, s)) return "the preview didn't come in";
+	if (emu_cancelled(s)) return "called off";
+	/* a Bonus floor's BONUS over its preview (palette 9, row 4) left out, a frame later: the HUD's BONUS FLOOR goes
+	 * there in play (SMBJ-9); FLOOR n (the same palette, row 122) stays */
+	static const SpriteRule bonusWord = { -64, -32, 255, 60, 0, 1023, -1, 1u << 9 };
+	emu_hide_sprites(s, &bonusWord, 1);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	fb_out(s, out, w, h);
+	/* at half strength (SMBJ-1: the owner, Dec 19) */
+	for (int i = 0; i < w * h; ++i) out[i] = ((out[i] >> 1) & 0x7F7F7F) | 0xFF000000u;
+	smbjTaken = 1;
+	return NULL;
+}
+static uint32_t smbj_virt(Emu* e, uint32_t addr) {
+	return smbj_virt_for(0x03001117, e, addr);
+}
+static const char* smbj_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return smbj_compose_for(0x03001117, s, state, out, w, h);
+}
+static uint32_t smbj_virt_eu(Emu* e, uint32_t addr) {
+	return smbj_virt_for(0x03001147, e, addr);
+}
+static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return smbj_compose_for(0x03001147, s, state, out, w, h);
+}
+
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
  *
  * The second screen (UM6-1 to UM6-5): the Card View of the card under the
@@ -16002,6 +16118,145 @@ static void gzd_jpn(MapProfile* p) {
 	p->hud.logoTop = GZD_LOGO_TOP_J;
 }
 
+/* ---------------------------------------------------------------- Gunstar Super Heroes
+ *
+ * docs/games/gunstar-super-heroes.md. Gunstar Super Heroes (Japan, USA) and Gunstar Future Heroes
+ * (Europe). In a stage, the HUD along the top (BG0's top 15 rows, with the weapons' icons, sprites)
+ * goes to the second screen, over the pause screen's blue (its bars painted out, the lines along its
+ * bottom kept) with the logo in the blue between them (an exception: GSH-3). BG0 also draws the
+ * stage's far background below the HUD's rows: that part stays on the game screen. The game's
+ * screens are told apart by its mode byte (0x020291B0, Japan 0x020291A0): 6 playing a stage (each
+ * of its areas: BG0CNT changes from area to area, 0x1B03, 0x1B08, 0x9802...), 7 the pause screen
+ * coming up, 8 open, 9 closing, 5 play coming back, 4 between areas, 0 the title, the stage select and the story's scenes. */
+#define GSH_V_LOGO 0xF0000001u
+#define GSH_V_STAGE 0xF0000002u
+#define GSH_V_PAUSED 0xF0000003u /* coming up or open: the fade to black (GSH-5) */
+#define GSH_V_PAUSE 0xF0000004u /* any part of the pause, its closing too: the HUD picture held */
+#define GSH_V_HUD 0xF0000005u /* the HUD split: anywhere in a stage (any mode but 0) but a conversation, so the HUD never comes back onto the game screen */
+#define GSH_V_TRANSIT 0xF0000008u /* between a stage's areas: the HUD held, not the logo */
+#define GSH_V_KEEP 0xF0000009u /* a conversation or between areas: the HUD picture kept while the split is off */
+#define GSH_V_TALK 0xF0000007u /* a conversation in a stage: its text box is drawn in the HUD's rows, so they stay the game's; the HUD picture kept */
+#define GSH_V_FROZEN 0xF0000006u /* in a stage but not playing (a conversation, the pause, between areas): the HUD picture held */
+#define GSH_HUD_ROWS 15
+#define GSH_BLUE_TO 141 /* the pause screen's last row of plain blue before the lines along its bottom */
+/* the title's plaque once START has passed the opening's screens, 184 frames after the last press, as it
+ * turns to face the player: where it's closest to square, its top as wide as its bottom (the owner's
+ * request, Dec 16, 2026) (GSH-1) */
+#define GSH_LOGO_US { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
+#define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
+#define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
+
+/* The game's scene: the handler it calls each frame, a pointer kept 8 bytes before its mode (0x020291A8, Japan
+ * 0x02029198). The stages run under one (0x0800742D, Japan 0x08007431) whatever the mode; the opening's logos, the
+ * intro, the title, the menus, the saving screen and the story each have their own (0x0807xxxx). Between scenes the
+ * game runs a loader for a frame (0x08001205, below 0x08004000), taken as the scene before it. The mode byte means
+ * something only in a stage: elsewhere the game counts down from 255 in it, passing every one of the stage's values
+ * a frame at a time (the owner's bug report, Dec 19, 2026: the opening's logos taken for a stage, the HUD's
+ * picture and its black over them) */
+static struct {
+	Emu* e;
+	uint8_t last;   /* the last mode seen other than 0 (gsh_transit) */
+	uint32_t scene; /* the last scene other than the loader */
+} gshLast[4]; /* (one per emulator asking: the game's and the hidden copies', which go through other modes) */
+static int gsh_slot(Emu* s) {
+	int i = 0;
+	while (i < 4 && gshLast[i].e && gshLast[i].e != s) ++i;
+	if (i == 4) i = 0, memset(gshLast, 0, sizeof gshLast);
+	gshLast[i].e = s;
+	return i;
+}
+static bool gsh_in_stage(Emu* s) {
+	bool jp = !strncmp(s->gameCode, "BGXJ", 4);
+	uint32_t play = jp ? 0x08007431u : 0x0800742Du;
+	uint32_t ptr = emu_read32(s, jp ? 0x02029198 : 0x020291A8);
+	int i = gsh_slot(s);
+	if (ptr >= 0x08004000u || ptr < 0x08000000u) gshLast[i].scene = ptr;
+	return gshLast[i].scene == play;
+}
+static uint8_t gsh_mode(Emu* s) {
+	if (!gsh_in_stage(s)) return 0;
+	return emu_read8(s, strncmp(s->gameCode, "BGXJ", 4) ? 0x020291B0 : 0x020291A0);
+}
+/* playing, not talking: in the stages' conversations (the mode still 6) the game turns its sprite window on (DISPCNT
+ * 0x8000) and draws its GUNSTAR SUPER HEROES banner along the bottom on the HUD's layer (the owner's bug report,
+ * Dec 18, 2026: it was taken for the HUD) */
+static bool gsh_talk(Emu* s);
+static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6 && !gsh_talk(s); }
+static bool gsh_paused(Emu* s) { return gsh_mode(s) == 8; }
+/* a conversation in a stage: the sprite window on (DISPCNT 0x8000) and the conversation's own layers: its text on BG1
+ * (BG1CNT 0x5C08, the text box on BG2, 0x5609, the GUNSTAR SUPER HEROES banner on BG0, 0x180B), or the text box's flag
+ * (0x02002793 1, seen at one moment of a conversation, 0 at another: the owner's bug report, Dec 18, 2026, where the
+ * bar covered the text), the text box's layer with it. The sprite window alone is also on in some rooms in play (the
+ * hall of the owner's bug report, Dec 18, 2026, where the HUD came back onto the game screen), and in the third
+ * moon's caves the flag is 1 for seconds at a time in play, the text box's layer not there (found playing the
+ * stages, Dec 19, 2026: the HUD came back onto the game screen). Found in the USA release */
+static bool gsh_talk(Emu* s) {
+	return gsh_mode(s) == 6 && (emu_read16(s, 0x04000000) & 0x8000) &&
+	       (emu_read16(s, 0x0400000A) == 0x5C08 ||
+	        (emu_read8(s, 0x02002793) == 1 && emu_read16(s, 0x0400000C) == 0x5609));
+}
+/* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
+static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
+static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m >= 7 && m <= 9); }
+
+/* Between a stage's areas the game goes 10 (the screen fading out), then 0 for half a second or so (the same as on
+ * the title and the stage select: the owner's note, Dec 18, 2026, the logo came up there), then 1 to 5 and back to
+ * 6. A 0 after a 10 is that, not the end of the stage (a quit, a game over or the stage's end come to 0 some
+ * other way, or leave the stage's scene). The last mode seen other than 0, kept from frame to frame of the game itself */
+static bool gsh_transit(Emu* s) {
+	uint8_t m = gsh_mode(s);
+	int i = gsh_slot(s);
+	if (m) gshLast[i].last = m;
+	return m == 0 && gshLast[i].last == 10 && gsh_in_stage(s);
+}
+
+static uint32_t gsh_virt(Emu* e, uint32_t addr) {
+	bool transit = gsh_transit(e); /* (every time: it keeps the last mode) */
+	if (addr == GSH_V_LOGO) return gsh_mode(e) == 0 && !transit;
+	if (addr == GSH_V_TRANSIT) return transit;
+	if (addr == GSH_V_KEEP) return gsh_talk(e) || transit;
+	if (addr == GSH_V_STAGE) return gsh_stage(e);
+	if (addr == GSH_V_PAUSED) return gsh_pausing(e);
+	if (addr == GSH_V_PAUSE) return gsh_in_pause(e);
+	if (addr == GSH_V_HUD) return gsh_mode(e) != 0 && !gsh_talk(e);
+	if (addr == GSH_V_TALK) return gsh_talk(e);
+	if (addr == GSH_V_FROZEN) return gsh_mode(e) != 0 && !gsh_stage(e);
+	return 0;
+}
+
+/* The pause screen's blue (GSH-3): START on the hidden copy, its BG0 alone (the PAUSE and menu bars,
+ * the HUD at its top; its words are sprites), the rows from under the HUD down to the lines along the
+ * bottom painted in the blue itself; the HUD goes over its top rows (hud.mapBelow), the logo in the
+ * blue (hud.logoOverMap) */
+static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!gsh_stage(s)) return "not in a stage";
+	aw_tap(s, K_START, 1);
+	int held = 0;
+	for (int f = 0; f < 90 && held < 20 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = gsh_paused(s) ? held + 1 : 0;
+	}
+	if (held < 20) return "the pause screen didn't come up";
+	void* st = malloc(emu_state_size(s));
+	if (!st) return "no memory";
+	emu_state_save(s, st);
+	emu_layers(s, 0x01);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+	/* the blue, from the screen's left edge halfway down (no bar reaches it) */
+	uint32_t blue = out[(GSH_BLUE_TO - 20) * w];
+	for (int y = GSH_HUD_ROWS; y <= GSH_BLUE_TO; ++y)
+		for (int x = 0; x < GBA_W; ++x) out[y * w + x] = blue;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -17443,6 +17698,23 @@ static const MapProfile profiles[] = {
 		.settleMax = 90, .openWithin = 30, .stableFrames = 3, .maxDiff = 0,
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.mem = { { GB_BANK(2, 0xD000), 0xFF, 0x5A, 1 }, { 0xC000, 0xFF, 0x01, 1 } },
+	},
+	/* Not a game's profile: GBA DS's own Game Boy test ROM with two rooms (tools/make_gb_test_rom.py,
+	 * gbads-test-rooms.gb), each drawn into the tile map only when it goes there, as Pokemon Pinball's
+	 * table halves are; SELECT goes to the other. GB-18's test: the room it isn't in from a copy, room 0
+	 * on the top screen (tests/regress/game-boy.json). */
+	{
+		.codes = { "glba" },
+		.gbId = { 0x0c0d2526 },
+		.title = "GBA DS test: Game Boy rooms",
+		.logoOnly = true,
+		.gbTwin = {
+			.on = { { 0xC100, 0xFE, 0x00, 1 } },      /* (the room: 0 or 1, always) */
+			.gameTop = { { 0xC100, 0xFF, 0x00, 1 } }, /* (in room 0 the game is the top screen) */
+			.flip = { { 0xC100, 0x01 } },
+			.ready = { { 0xC103, 0xFF, 0x01, 1 } },   /* (its room drawn and up) */
+			.keep = { { 0xC101, 1 }, { 0xC103, 1 } },  /* (the room drawn, and up: the copy's own) */
+		},
 	},
 	/* PRELIMINARY (pokemon-preliminary): see docs/pokemon-ideas.md. One entry per engine (the USA and Europe releases) */
 #define PK_PROFILE(ENGINE_LOGO, TITLE, ...) \
@@ -19867,6 +20139,11 @@ static const MapProfile profiles[] = {
 		 * Warp Room: the logo (CHA-2) */
 		.live = { { CHA_IN_LEVEL, 0xFF, 1, 1 } },
 		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 } },
+		/* paused by the player: the logo, the pages back at once after
+		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
+		 * on block 31 at priority 3 */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_LEVEL, 0xFF, 0, 1 } },
 		/* the title's lettering and its banner (BG2, the sprites above the
@@ -20201,6 +20478,11 @@ static const MapProfile profiles[] = {
 		 * Warp Zone: the logo (CB2-2) */
 		.live = { { C2_LEVEL + 3, 0xFF, 2, 1 } },
 		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 } },
+		/* paused by the player: the logo, the pages back at once after
+		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
+		 * on block 31 at priority 3 */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { C2_LEVEL, 0, 0, 4 } },
 		/* the title's lettering on its red cloud (BG2): the cloud's reds,
@@ -20700,6 +20982,42 @@ static const MapProfile profiles[] = {
 		/* the title's emblem (BG0), above New Game and the copyright line
 		 * (UM6-6) */
 		.logo = { .wait = 700, .layers = 0x01, .maxY = 120 },
+	},
+	{
+		/* Super Monkey Ball Jr. (USA; Europe, its mode elsewhere): the floor's preview,
+		 * its first whole picture, kept through the floor, see smbj_compose
+		 * (SMBJ-1, SMBJ-2) */
+		.codes = { "ALUE" },
+		.title = "Super Monkey Ball Jr.",
+		.compose = smbj_compose,
+		.virt = smbj_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { SMBJ_V_LIVE, 0xFF, 1, 4 } },
+		/* the title and the menus: the logo, the preview forgotten (SMBJ-3) */
+		.menu = { { SMBJ_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { SMBJ_V_ROOM, 0, 0, 4 } },
+		/* the title's SUPER MONKEY BALL JR., its balls (sprites), above Press
+		 * START (SMBJ-4) */
+		.logo = { .wait = 1150, .layers = 0x10, .maxY = 118 },
+		.hud = {
+			/* the top HUD drawn (SMBJ-7) */
+			.on = { { SMBJ_V_HUD, 0xFF, 1, 4 } },
+			/* its pieces: priority 0, tiles 512-799, along the top (rows to 27; READY's at 60,
+			 * the goal's lines from 43; FLOOR n at the bottom and the ball's shadow stay) */
+			.objs = { { -64, -64, 255, 30, 512, 799, 0 },
+			          /* and FLOOR n at the bottom left and a Bonus floor's BONUS FLOOR at the bottom right,
+			           * which go nowhere: the preview has the floor's number (SMBJ-8); BANANA(S) LEFT,
+			           * a Bonus floor's row 132, stays */
+			          { -16, 138, 255, 159, 512, 799, 0 } },
+			.moves = { { 0, 138, 120, 159, 'L', 4000, 0, 0 },
+			           /* a Bonus floor's BONUS FLOOR: centred above the preview's FLOOR n (row 122), on the
+			            * second screen (SMBJ-9) */
+			           { 121, 138, 239, 159, 'C', 120, 'B', 119 } },
+			/* over the dimmed preview, where the game puts them (SMBJ-7) */
+			.mapBelow = true,
+			.black = true,
+		},
 	},
 	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
@@ -22371,6 +22689,57 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x213163, 0x394284, 0x181839, 0x081021, 0x21294A, 0x425294, 0x293973, 0x525A94 },
 		          .rev = 1 },
 	},
+	/* Gunstar Super Heroes (Japan, USA) and Gunstar Future Heroes (Europe): the HUD over the pause
+	 * screen's blue with the logo, in a stage; see gsh_compose (docs/games/gunstar-super-heroes.md). The
+	 * logo is the title's plaque (BG2, square on) once START has passed the opening's screens: seven
+	 * presses in the USA, five in Japan (no "licensed by" screen), eight in Europe (its language screen
+	 * first) (GSH-1) */
+#define GSH_PROFILE(LOGO, ...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = "Gunstar Super Heroes", \
+		/* the title's GUNSTAR SUPER HEROES plaque (BG2, as it turns to face the player, without the \
+		 * burning stage round it) (GSH-1) */ \
+		.logo = LOGO, \
+		.compose = gsh_compose, \
+		.virt = gsh_virt, \
+		.crop_w = GBA_W, \
+		.crop_h = GBA_H, \
+		.live = { { GSH_V_STAGE, 0, 1, 4 } }, \
+		/* off a stage (the title, the stage select, the story's scenes): the logo (GSH-4); paused: the \
+		 * whole second screen fading to black (GSH-5) */ \
+		.logoIf = { { GSH_V_LOGO, 0, 1, 4 } }, \
+		.logoIfLast = true, \
+		.blackIf = { { GSH_V_PAUSED, 0, 1, 4 } }, \
+		/* In a stage, BG0's top 15 rows (PLAYER and its health, the weapons' rings and bar, SCORE) \
+		 * with the weapons' icons (sprites from tile 600, priority 0, in the rings) leave the game screen for \
+		 * the second screen, where the game draws them, over the pause screen's blue with the logo in \
+		 * it, held as they were where the game takes the HUD away (a conversation, the pause, between \
+		 * areas); on the game screen those rows black, but in a conversation, whose text box is there \
+		 * (GSH-2, GSH-3) */ \
+		.hud = { \
+			.on = { { GSH_V_HUD, 0, 1, 4 } }, \
+			.freeze = { { GSH_V_FROZEN, 0, 1, 4 } }, \
+			.keep = { { GSH_V_KEEP, 0, 1, 4 } }, /* (a conversation, its text box in the HUD's rows on the game screen; \
+			 * between areas, the black: the HUD held) */ \
+			.bgMask = 0x1, \
+			.rows = GSH_HUD_ROWS, \
+			.rowsBlack = GSH_HUD_ROWS + 1, /* (the owner's request, Dec 18, 2026: garbage there otherwise; one more \
+			 * than the HUD's taken rows: its navy bottom row, row 15, where the game doesn't draw its \
+			 * scenery over it, the owner's note, Dec 18, 2026; GSH-2) */ \
+			/* the weapon icons in the HUD's rings (x 56-100): the selected one 16x16, the two others 8x8 \
+			 * scaled, all from tile 896; the explosions and shots of a fight, from tile 600, stay the game's \
+			 * (the owner's bug report, Dec 19, 2026: they showed in the HUD in a boss fight) */ \
+			.objs = { { 48, -4, 104, 12, 896, 1023, 0, 0 } }, \
+			.mapBelow = true, \
+			.logoOverMap = true, \
+			.logoTop = GSH_HUD_ROWS + 4, \
+			.logoAbove = GSH_BLUE_TO - 2, \
+		}, \
+	},
+	GSH_PROFILE(GSH_LOGO_US, "BHGE")
+	GSH_PROFILE(GSH_LOGO_JP, "BGXJ")
+	GSH_PROFILE(GSH_LOGO_EU, "BHGP")
 	{
 		/* Madagascar (USA; Europe's English release the same; the others variants:
 		 * docs/games/madagascar.md). Logo-only but for its levels, where the whole HUD (the coins,
@@ -23266,6 +23635,16 @@ static void khc_jpn(MapProfile* p) {
  * original: the same second screen with its own screens' registers, pixels
  * and addresses (edsJP, EDS-10); its logo the title's lettering (BG1), above
  * the copyright lines, after START past the opening (EDS-9) */
+/* Super Monkey Ball Jr. (Europe): its mode at 0x03001147; English chosen on
+ * the language screen before the title (SMBJ-4, SMBJ-5) */
+static void smbj_eur(MapProfile* p) {
+	p->compose = smbj_compose_eu;
+	p->virt = smbj_virt_eu;
+	p->logo.wait = 0;
+	p->logo.steps[0] = (MacroStep) { 0, 900 };
+	p->logo.steps[1] = (MacroStep) { K_A, 4 };
+	p->logo.steps[2] = (MacroStep) { 0, 600 };
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -23673,6 +24052,9 @@ static const Variant variants[] = {
 	{ "A7KP", "A7KE", 0, NULL },
 	{ "A7KJ", "A7KE", 0, kdl_jpn },
 	{ "BY6P", "BY6E", 0, um6_eur },
+	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
+	 * first (SMBJ-5) */
+	{ "ALUP", "ALUE", 0, smbj_eur },
 	{ "AGSD", "AGSE", 0, gs_ger },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },

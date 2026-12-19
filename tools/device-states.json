@@ -2677,6 +2677,19 @@
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
   },
+  "super-monkey-ball-jr": {
+   "Super Monkey Ball Jr. (USA)": {
+    "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO! and FALL OUT on the game screen, FLOOR 01 at its bottom left gone (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7, SMBJ-8)"],
+    "2": ["us-goal.ss", "Floor 1's goal: the HUD on black (loaded here, no preview yet), GOAL! and the score lines on the game screen; A: Floor 2's preview, dimmed, kept through Floor 2; finish Floor 2: Floor 3's own preview behind the HUD, not Floor 2's (your bug report) (SMBJ-1, SMBJ-2, SMBJ-7)"],
+    "3": ["us-goal-2.ss", "Floor 2's goal: A: Floor 3's preview, dimmed, behind the HUD through Floor 3; go on to Floors 4 and 5: each its own (your report) (SMBJ-1, SMBJ-2, SMBJ-7)"],
+    "4": ["us-bonus-preview.ss", "Floor 5, a Bonus floor, its preview: the second screen's preview without its BONUS; START: the top HUD on the second screen over it and BONUS FLOOR centred above FLOOR 5, BANANA(S) LEFT on the game screen, FLOOR 05 on neither (SMBJ-7, SMBJ-8, SMBJ-9)"],
+    "5": ["us-goal-5.ss", "Floor 5's goal (your bug report): Floor 6's preview comes in, taken once and held while it turns (SMBJ-1)"],
+    "6": ["us-final-floor.ss", "Beginner's last floor (your bug report): finish it, A: the Congratulations screen shows the logo, not the floor's preview (SMBJ-3)"]
+   },
+   "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"]
+   }
+  },
   "spyro-season-of-ice": {
    "Spyro - Season of Ice (USA)": {
     "1": ["us-title.ss", "The title (PRESS START): the logo, idle (SOI-2)"],
@@ -2699,70 +2712,25 @@
     "3": ["jp-paused.ss", "Japan, paused: the game's own map (SOI-9)"]
    }
   },
-  "crash-bandicoot-the-huge-adventure": {
-   "Crash Bandicoot - The Huge Adventure (USA)": {
-    "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
-    "2": ["us-warp-room.ss", "The Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle (CHA-2)"],
-    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
-    "4": ["us-paused.ss", "Final Countdown paused by the player: the same pages on the second screen, turning (CHA-3, CHA-4, CHA-6)"],
-    "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
-    "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
-    "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
-    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"],
-    "9": ["us-time-trial.ss", "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL (CHA-3)"]
+  "gunstar-super-heroes": {
+   "Gunstar Super Heroes (USA)": {
+    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). A black bar at the top of the game screen in the HUD's place, always, also as you jump and move on; the HUD never flickers back onto the game screen."],
+    "2": ["us-paused.ss", "Paused in the game: the second screen black (GSH-5); START: the HUD back. From slot 1, START: the HUD and blue fade to black with the game screen."],
+    "3": ["us-intro.ss", "Your Dec 19 report's opening (the SEGA logo after power-on): the logo all through the SEGA and Treasure logos and the intro, no HUD and no black bar on the game screen (GSH-4)."],
+    "4": ["us-hall.ss", "Your Dec 18 evening report's hall: the HUD on the second screen, a black bar in its place on the game screen (GSH-2)."],
+    "5": ["us-saving.ss", "Your Dec 19 report's saving screen after EARTH: the logo (GSH-4); A on through the name entry and the story to the stage select: the logo all the way."],
+    "6": ["us-boss.ss", "Your Dec 19 report's boss fight: the HUD on the second screen with its weapon icons only, none of the boss's shots or explosions in it; they stay on the game screen (GSH-2)."],
+    "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; its old rows black on the game screen (GSH-2)."],
+    "8": ["us-caves.ss", "The third moon's caves (found playing the stages): the HUD stays on the second screen and the black bar on the game screen as you move right through the caves and the cart rides; it never comes back onto the game screen (GSH-2)."],
+    "9": ["us-talk.ss", "Your second bug report's conversation, loaded on its own: the logo (no HUD to hold yet); the text box whole at the top of the game screen, GUNSTAR SUPER HEROES at the bottom. Load slot 1 first, then this: the HUD stays on the second screen (GSH-2, GSH-4)."]
    },
-   "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
-    "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
-    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4)"]
+   "Gunstar Super Heroes (Japan)": {
+    "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["jp-paused.ss", "Paused in the game: the second screen black (GSH-5)."]
    },
-   "Crash Bandicoot Advance (Japan)": {
-    "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
-    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
-   }
-  },
-  "crash-bandicoot-2-n-tranced": {
-   "Crash Bandicoot 2 - N-Tranced (USA)": {
-    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (CB2-2)"],
-    "2": ["us-warp-zone.ss", "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"],
-    "3": ["us-new-game.ss", "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, four pages (CB2-3, CB2-4)"],
-    "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS (CB2-3, CB2-4)"],
-    "5": ["us-paused.ss", "King Too Uncommon paused by the player: the same pages on the second screen, turning (CB2-3, CB2-4, CB2-6)"],
-    "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
-    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
-    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"]
-   },
-   "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
-    "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
-    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"]
-   },
-   "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)": {
-    "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
-    "2": ["jp-level.ss", "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out (CB2-3, CB2-4)"]
-   }
-  },
-  "crash-bandicoot-purple": {
-   "Crash Bandicoot Purple - Ripto's Rampage (USA)": {
-    "1": ["us-title.ss", "The title: the logo, idle (CBP-2)"],
-    "2": ["us-main-menu.ss", "The main menu (Story mode...): the logo, idle (CBP-2)"],
-    "3": ["us-play.ss", "The station's first area, playing: the HUD along the top over the logo; none on the game screen (CBP-3, CBP-4)"],
-    "4": ["us-paused.ss", "A state loaded paused: the same picture (the hidden copy closes the pause first) (CBP-3)"],
-    "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-3, CBP-4)"],
-    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"],
-    "7": ["us-talk.ss", "Talking to Moneybags: his box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"],
-    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"],
-    "9": ["us-fall.ss", "Your bug report's fall: hold right to run off and fall past the fruit; nothing at the top left of the game screen as each lands at the counter (CBP-4)"]
-   },
-   "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
-    "2": ["eu-story.ss", "Europe, the story's pictures before a new game: the logo (CBP-2)"],
-    "3": ["eu-play.ss", "Europe, a new game's first area: the HUD over the logo (CBP-3, CBP-4)"],
-    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-3)"],
-    "5": ["eu-talk.ss", "Talking to Coco: her box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"]
-   },
-   "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)": {
-    "1": ["jp-title.ss", "Japan's title: the logo (CBP-2)"],
-    "2": ["jp-play.ss", "Japan, a new game's first area: the HUD over the logo (CBP-3, CBP-4)"],
-    "3": ["jp-paused.ss", "Japan, paused: the same picture (CBP-3)"]
+   "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
    }
   },
   "spyro-2-season-of-flame": {
@@ -2795,6 +2763,47 @@
     "2": ["eu-play.ss", "Europe, playing: the map and the fire breath's icon (AR-6, AR-7)"],
     "3": ["eu-paused.ss", "Europe, loaded paused: the map (AR-6, AR-7)"],
     "4": ["eu-powers.ss", "Your bug report (lightning selected): the map with lightning's icon; SELECT: fire's (after a moment the first time); again: lightning's, at once (AR-7)"]
+   }
+  },
+  "crash-bandicoot-2-n-tranced": {
+   "Crash Bandicoot 2 - N-Tranced (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (CB2-2)"],
+    "2": ["us-warp-zone.ss", "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"],
+    "3": ["us-new-game.ss", "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, four pages (CB2-3, CB2-4)"],
+    "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS (CB2-3, CB2-4)"],
+    "5": ["us-paused.ss", "King Too Uncommon paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CB2-6)"],
+    "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
+    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
+    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"]
+   },
+   "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
+    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"]
+   },
+   "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
+    "2": ["jp-level.ss", "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out (CB2-3, CB2-4)"]
+   }
+  },
+  "crash-bandicoot-the-huge-adventure": {
+   "Crash Bandicoot - The Huge Adventure (USA)": {
+    "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
+    "2": ["us-warp-room.ss", "The Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle (CHA-2)"],
+    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
+    "4": ["us-paused.ss", "Final Countdown paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CHA-6)"],
+    "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
+    "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
+    "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
+    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"],
+    "9": ["us-time-trial.ss", "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL (CHA-3)"]
+   },
+   "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
+    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4)"]
+   },
+   "Crash Bandicoot Advance (Japan)": {
+    "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
+    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
    }
   }
  }

@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AOWE` entry (`isoAR`, `ar_live_view`: Digital Eclipse's engine's map code, shared with Spyro 2: Season of Flame); `AOWP` is a variant of it (`ar_eur`: its logo's timing) |
 | Tests | `tests/regress/spyro-attack-of-the-rhynocs.json` (`tools/regress.py spyro-attack-of-the-rhynocs`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | new, on its branch (`game/spyro-attack-of-the-rhynocs`) |
+| Status | supported since v1.9.5 (merged Dec 19, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list spyro-attack-of-the-rhynocs`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -54,17 +54,3 @@ Spyro walks the Realms from above, one place at a time, and the game has no map.
 - **Europe's other languages**: only English tried.
 - **Places past the first hub**: the states are from the battery saves' Professor's lab and its first area; bigger places' maps (made in more screens, so longer on the device) are untried.
 - **Conversations**: untried here; the code is Season of Flame's, which keeps the map through them.
-
-## For the merge
-
-**Changelog line** (New games):
-
-- Spyro: Attack of the Rhynocs (USA) and Spyro Adventure (Europe): a map of the place you're in on the second screen, made from the game's own pictures, with the icon of the breath Spyro has selected marking where he is; the logo on the title and menus.
-
-**Wiki** (`wiki/Supported-games.md`, table and section):
-
-### Spyro: Attack of the Rhynocs
-
-In the world, the second screen shows a map of the whole place you're in, at a quarter of its size, made from the game's own pictures by a hidden copy of the game, with the icon of the breath he has selected (as the pause screen shows it, changing when you press SELECT) marking where Spyro is. It follows him and stays up while paused. It's made each time you arrive in a place (the logo for a moment meanwhile). The title, the menus, the story and a place as it opens show the game's logo.
-
-Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet. Characters, enemies and items aren't on the map.

@@ -187,15 +187,14 @@
    "id": "cb2-us-paused",
    "rom": "AC8E",
    "state": "crash-bandicoot-2-n-tranced/us-paused.ss",
-   "desc": "King Too Uncommon paused by the player: the same pages on the second screen, turning",
+   "desc": "King Too Uncommon paused by the player: the logo on the second screen (the pages taken on the copy meanwhile); START: the pages at once",
    "rules": [
-    "CB2-3",
-    "CB2-4",
-    "CB2-6"
+    "CB2-6",
+    "CB2-3"
    ],
    "shots": {
-    "crystals": 60,
-    "powers": 240
+    "paused": 240,
+    "unpaused": 400
    },
    "checks": [
     {
@@ -203,6 +202,125 @@
      "what": "the pause screen was taken",
      "type": "log",
      "match": "map updated"
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the pages once unpaused",
+     "type": "not_uniform",
+     "shot": "unpaused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "cb2-us-pause-logo",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "in a level, the pages up; START: the logo while paused (the owner's request, Dec 19, 2026); START again: the pages back at once",
+   "rules": [
+    "CB2-6"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "START"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 290,
+    "paused": 450,
+    "back": 540
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pages in play",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the pages back at once",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
     }
    ]
   },
@@ -323,10 +441,10 @@
    "id": "cb2-us-out-of-level",
    "rom": "AC8E",
    "state": "crash-bandicoot-2-n-tranced/us-paused.ss",
-   "desc": "paused in King Too Uncommon, WARP ZONE chosen: the pause screen, then the logo in the Warp Zone",
+   "desc": "paused in King Too Uncommon (the logo: CB2-6), WARP ZONE chosen: the logo in the Warp Zone",
    "rules": [
     "CB2-2",
-    "CB2-3"
+    "CB2-6"
    ],
    "input": [
     [

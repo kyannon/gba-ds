@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ACQE` entry (`cha_pages`); `ACQP` and `ACUJ` are variants of it (`cha_eur`, `cha_jpn`: their logos' timing), the same RAM, each with its own pause object's code pointer (`cha_pause_code`) |
 | Tests | `tests/regress/crash-bandicoot-the-huge-adventure.json` (`tools/regress.py crash-bandicoot-the-huge-adventure`) |
 | Toggle | `pages`: the pause screen's pages (CHA-4) · GEN-14 |
-| Status | new, on its branch (`game/crash-bandicoot-the-huge-adventure`) |
+| Status | supported since v1.9.5 (merged Dec 19, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list crash-bandicoot-the-huge-adventure`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -20,6 +20,7 @@ The game is played in levels chosen from a Warp Room. START in a level opens its
 - **The pause screen's progress, live (Philosophy 1 and 2).** The owner asked for the pause screen on the second screen, without its choices, its right-hand panel turning through its pages (Dec 16, 2026). It's the game's own record of what's been collected, which the player otherwise has to pause to see.
 - **Only what's to look at (Philosophy 2).** RESUME, MUSIC, SOUND, WARP ROOM and RESTART TRIAL are choices to act on; they're left out, their panel left empty as the game draws it.
 - **The game's own pages, at the game's own pace (Philosophy 4).** The pages are the game's, turned on the game's own three-second timer.
+- **Paused, the logo (Philosophy 2).** The game screen shows the pause screen then; the same screen on the second one was an exception at first, and the owner asked for the logo instead (Dec 19, 2026).
 - **Outside the levels, the logo (Philosophy 2).** The owner asked for the logo outside the levels: the Warp Room shows the level's name and records of its own on the game screen.
 
 ## Rules
@@ -34,7 +35,7 @@ The game is played in levels chosen from a Warp Room. START in a level opens its
 
 **CHA-5. Where the pause can't be opened.** Where START doesn't open the pause screen in a level (the moments it ignores START: Crash arriving at the level's start, its last moments, Crash dying), the last picture stays, and the pause screen is taken again once START works.
 
-**CHA-6. Paused in the game.** While the player has the game paused, the second screen keeps the pause screen's pages as in play, turning on its own timer, though the game screen shows the same screen. *An exception (Philosophy, 6): the same screen on both, so the second screen doesn't change while the game is paused.*
+**CHA-6. Paused in the game: the logo.** While the player has the game paused (the game screen showing the pause screen), the second screen shows the logo, idle; the pause screen's pages come back at once when the game is unpaused. *Until Dec 19, 2026 the pause screen's pages stayed up, the same screen on both (an exception); the owner's request: the logo.* Paused is the pause screen's own display set-up: only BG0 and the sprites on (DISPCNT 0x1140) with BG0 at priority 3 on screen block 31 (BG0CNT 0x1F83), the same in the three releases (and in N-Tranced's).
 
 ## Addresses
 
@@ -53,17 +54,3 @@ The rest of the RAM below is the same in the three releases:
 - **The bonus rounds inside a level, the credits**: not reached.
 - **Europe's other languages**: only English tried; the pause screen is the same in each, in its own words.
 - **The two-in-one cart** (B54E): not in the fixtures.
-
-## For the merge
-
-**Changelog line** (New games):
-
-- Crash Bandicoot: The Huge Adventure (USA; Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, relics and time trial as the game does; the logo outside the levels.
-
-**Wiki** (`wiki/Supported-games.md`, table and section):
-
-### Crash Bandicoot: The Huge Adventure
-
-While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. The title, the menus, the story and the Warp Room show the game's logo.
-
-Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
