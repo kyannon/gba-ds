@@ -42,10 +42,10 @@
    ]
   },
   {
-   "id": "srtog-us-status",
+   "id": "srtog-us-unit",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-free.ss",
-   "desc": "the player's turn, the cursor free on Elzam: his status screen, five pages, 5 s apart",
+   "desc": "the cursor on the player's unit (Elzam): his window (B), as wide as the screen; no status pages (the owner's rule, Dec 19)",
    "rules": [
     "SRTOG-2",
     "SRTOG-5",
@@ -60,31 +60,7 @@
      "rule": "SRTOG-2",
      "what": "the status pages, 5 seconds apart",
      "type": "log",
-     "match": "map updated \\(5 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "SRTOG-2",
-     "what": "the next page after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "frac": 0.005
+     "match": "map updated \\(1 frame\\(s\\)"
     },
     {
      "rule": "SRTOG-5",
@@ -163,10 +139,10 @@
    ]
   },
   {
-   "id": "srtog-eu-status",
+   "id": "srtog-eu-unit",
    "rom": "AOGP",
    "state": "super-robot-taisen-original-generation/eu-free.ss",
-   "desc": "the player's turn, the cursor free on Elzam: his status screen, five pages, 5 s apart",
+   "desc": "the cursor on the player's unit (Elzam): his window (B), as wide as the screen; no status pages (the owner's rule, Dec 19)",
    "rules": [
     "SRTOG-2",
     "SRTOG-5",
@@ -181,31 +157,7 @@
      "rule": "SRTOG-2",
      "what": "the status pages, 5 seconds apart",
      "type": "log",
-     "match": "map updated \\(5 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "SRTOG-2",
-     "what": "the next page after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "frac": 0.005
+     "match": "map updated \\(1 frame\\(s\\)"
     },
     {
      "rule": "SRTOG-5",
@@ -284,10 +236,10 @@
    ]
   },
   {
-   "id": "srtog-jp-status",
+   "id": "srtog-jp-unit",
    "rom": "AOGJ",
    "state": "super-robot-taisen-original-generation/jp-free.ss",
-   "desc": "the player's turn, the cursor free on Elzam: his status screen, five pages, 5 s apart",
+   "desc": "the cursor on the player's unit (Elzam): his window (B), as wide as the screen; no status pages (the owner's rule, Dec 19)",
    "rules": [
     "SRTOG-2",
     "SRTOG-5",
@@ -302,31 +254,7 @@
      "rule": "SRTOG-2",
      "what": "the status pages, 5 seconds apart",
      "type": "log",
-     "match": "map updated \\(5 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "SRTOG-2",
-     "what": "the next page after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       0,
-       0,
-       1024,
-       768
-      ]
-     },
-     "frac": 0.005
+     "match": "map updated \\(1 frame\\(s\\)"
     },
     {
      "rule": "SRTOG-5",
@@ -586,7 +514,7 @@
    "id": "srtog-us-back",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-free.ss",
-   "desc": "the cursor off Elzam and straight back (device, Dec 19: the logo): his status again",
+   "desc": "the cursor off Elzam and straight back (device, Dec 19: the logo): his window again",
    "rules": [
     "SRTOG-2"
    ],
@@ -620,7 +548,7 @@
      "rule": "SRTOG-2",
      "what": "his status pages again, after the Mission screen",
      "type": "log",
-     "match": "(?s)map updated \\(2 frame.*map updated \\(5 frame\\(s\\) 300 apart"
+     "match": "(?s)map updated \\(2 frame.*map updated \\(1 frame\\(s\\) 300 apart"
     }
    ]
   },
@@ -628,7 +556,7 @@
    "id": "srtog-us-fresh-start",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-fresh-start.state",
-   "desc": "the first map reached from a fresh start (the owner's state, Dec 19: his command menu's state byte 0xB2, not 0xC2): Elzam's status, then again after leaving him and coming back",
+   "desc": "the first map reached from a fresh start (the owner's state, Dec 19: his command menu's state byte 0xB2, not 0xC2): Elzam's window, then again after leaving him and coming back",
    "rules": [
     "SRTOG-2"
    ],
@@ -663,13 +591,13 @@
      "rule": "SRTOG-2",
      "what": "his status pages at once",
      "type": "log",
-     "match": "frame 1: map updated \\(5 frame\\(s\\) 300 apart"
+     "match": "frame 1: map updated \\(1 frame\\(s\\) 300 apart"
     },
     {
      "rule": "SRTOG-2",
      "what": "and again after the Mission screen",
      "type": "log",
-     "match": "(?s)map updated \\(2 frame.*map updated \\(5 frame\\(s\\) 300 apart"
+     "match": "(?s)map updated \\(2 frame.*map updated \\(1 frame\\(s\\) 300 apart"
     }
    ]
   },
@@ -781,7 +709,7 @@
    "id": "srtog-us-aiming",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-aiming.state",
-   "desc": "the owner's bug report (Dec 19): Elzam moved, Attack, his weapons, aiming at the enemy beside him: his status held through the menus, then the forecast A would bring up",
+   "desc": "the owner's bug report (Dec 19): Elzam moved, Attack, his weapons, aiming at the enemy beside him: loaded in his turn, the logo through the menus (nothing shown yet to hold), then the forecast A would bring up",
    "rules": [
     "SRTOG-8",
     "SRTOG-9"
@@ -895,17 +823,17 @@
    "checks": [
     {
      "rule": "SRTOG-8",
-     "what": "his status with the weapons' list up, not the logo",
-     "type": "not_uniform",
+     "what": "a state loaded in the unit's turn: nothing shown yet to hold, the logo",
+     "type": "uniform",
      "shot": "weapons",
      "rect": [
       40,
       80,
       240,
-      200
+      120
      ],
      "color": "303030",
-     "frac": 0.5
+     "frac": 0.9
     },
     {
      "rule": "SRTOG-9",
@@ -1010,6 +938,481 @@
      "what": "his status once the cursor is free, not the logo",
      "type": "not_uniform",
      "shot": "free",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-chapter-end",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-chapter-end.state",
+   "desc": "the owner's bug report (Dec 19): the chapter's closing conversation, the fade to black and the next episode's title: the logo throughout (a black picture before)",
+   "rules": [
+    "SRTOG-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     84,
+     "A"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     151,
+     "A"
+    ],
+    [
+     159,
+     "-"
+    ],
+    [
+     201,
+     "A"
+    ],
+    [
+     208,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "talk": 120,
+    "black": 300,
+    "title": 580
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo in the conversation",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo through the fade",
+     "type": "uniform",
+     "shot": "black",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo on the episode's title",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-minimap",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-minimap.state",
+   "desc": "the owner's bug report (Dec 19): SELECT's minimap: the Mission screen; back on the map, Elzam's window, held through his menu and move; the minimap again",
+   "rules": [
+    "SRTOG-10",
+    "SRTOG-2",
+    "SRTOG-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     23,
+     "SELECT"
+    ],
+    [
+     33,
+     "-"
+    ],
+    [
+     52,
+     "B"
+    ],
+    [
+     61,
+     "-"
+    ],
+    [
+     148,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     178,
+     "A"
+    ],
+    [
+     185,
+     "-"
+    ],
+    [
+     205,
+     "B"
+    ],
+    [
+     213,
+     "-"
+    ],
+    [
+     234,
+     "SELECT"
+    ],
+    [
+     243,
+     "-"
+    ],
+    [
+     256,
+     "B"
+    ],
+    [
+     263,
+     "-"
+    ],
+    [
+     272,
+     "SELECT"
+    ],
+    [
+     281,
+     "-"
+    ],
+    [
+     366,
+     "SELECT"
+    ],
+    [
+     375,
+     "-"
+    ],
+    [
+     393,
+     "B"
+    ],
+    [
+     403,
+     "-"
+    ],
+    [
+     516,
+     "SELECT"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "minimap": 60,
+    "unit": 180,
+    "move": 200,
+    "again": 420
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-10",
+     "what": "the Mission screen on the minimap",
+     "type": "not_uniform",
+     "shot": "minimap",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "Elzam's window",
+     "type": "not_uniform",
+     "shot": "unit",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held through his move",
+     "type": "not_uniform",
+     "shot": "move",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-10",
+     "what": "the Mission screen on the minimap again",
+     "type": "not_uniform",
+     "shot": "again",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-chapter2",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-chapter2.state",
+   "desc": "the owner's bug report (Dec 19), the second chapter's map (the state byte 0 or 0x0E with the cursor free): the Mission screen on empty squares, the logo with B's window on the game screen, Elzam's window",
+   "rules": [
+    "SRTOG-3",
+    "SRTOG-4",
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     15,
+     "-"
+    ],
+    [
+     18,
+     "A"
+    ],
+    [
+     27,
+     "-"
+    ],
+    [
+     83,
+     "B"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     106,
+     "UP"
+    ],
+    [
+     112,
+     "-"
+    ],
+    [
+     187,
+     "LEFT"
+    ],
+    [
+     192,
+     "-"
+    ],
+    [
+     233,
+     "DOWN"
+    ],
+    [
+     239,
+     "-"
+    ],
+    [
+     249,
+     "DOWN"
+    ],
+    [
+     255,
+     "-"
+    ],
+    [
+     264,
+     "B"
+    ],
+    [
+     272,
+     "-"
+    ],
+    [
+     356,
+     "B"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     380,
+     "RIGHT"
+    ],
+    [
+     388,
+     "-"
+    ],
+    [
+     422,
+     "B"
+    ],
+    [
+     429,
+     "-"
+    ],
+    [
+     448,
+     "B"
+    ],
+    [
+     456,
+     "-"
+    ],
+    [
+     479,
+     "UP"
+    ],
+    [
+     487,
+     "-"
+    ],
+    [
+     491,
+     "B"
+    ],
+    [
+     499,
+     "-"
+    ],
+    [
+     511,
+     "B"
+    ],
+    [
+     518,
+     "-"
+    ],
+    [
+     521,
+     "UP"
+    ],
+    [
+     528,
+     "-"
+    ],
+    [
+     530,
+     "B"
+    ],
+    [
+     538,
+     "-"
+    ],
+    [
+     547,
+     "B"
+    ],
+    [
+     555,
+     "-"
+    ],
+    [
+     660,
+     "-"
+    ]
+   ],
+   "shots": {
+    "empty": 200,
+    "bwin": 540,
+    "unit": 620
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen on an empty square",
+     "type": "not_uniform",
+     "shot": "empty",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-4",
+     "what": "the logo with B's window on the game screen",
+     "type": "uniform",
+     "shot": "bwin",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "Elzam's window",
+     "type": "not_uniform",
+     "shot": "unit",
      "rect": [
       40,
       80,
