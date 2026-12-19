@@ -454,6 +454,102 @@
    ]
   },
   {
+   "id": "s2-us-portal",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-portal.ss",
+   "desc": "at Country Farms' portal in the hub (the owner's report of Dec 19, 2026): DOWN out of it, the hub's map; UP into it: the logo from the closing diamond through the flight and the treasure count, then Country Farms' map",
+   "rules": [
+    "S2-9",
+    "S2-6"
+   ],
+   "input": [
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     600,
+     "UP"
+    ],
+    [
+     900,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 550,
+    "wipe": 720,
+    "flight": 1000,
+    "after": 2000
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the hub's map before",
+     "type": "not_uniform",
+     "shot": "before",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-9",
+     "what": "the logo through the flight",
+     "type": "uniform",
+     "shot": "flight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-9",
+     "what": "the logo as the screen closes",
+     "type": "uniform",
+     "shot": "wipe",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-9",
+     "what": "the next area's map after",
+     "type": "not_uniform",
+     "shot": "after",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
    "id": "s2-eu-title",
    "rom": "A2SP",
    "state": "spyro-2-season-of-flame/eu-title.ss",
