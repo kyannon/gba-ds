@@ -1284,11 +1284,11 @@ static bool ft_status(Emu* s, const void* state, uint32_t page[2][GBA_W * GBA_H]
 		if (!ft_bg0(s, FT_STATUS_CNT)) return false;
 	}
 	aw_run(s, 0, 40); /* (past its fade-in) */
-	memcpy(page[0], emu_fb(s), sizeof(page[0]));
+	emu_fb_copy(s, page[0]);
 	ft_take_checker(s);
 	aw_tap(s, K_RIGHT, 1);
 	aw_run(s, 0, 30);
-	memcpy(page[1], emu_fb(s), sizeof(page[1]));
+	emu_fb_copy(s, page[1]);
 	return ft_bg0(s, FT_STATUS_CNT);
 }
 
@@ -2052,7 +2052,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 						aw_tap(s, K_RIGHT, 1);
 						aw_run(s, 0, 24);
 					}
-					memcpy(fresh[pages], emu_fb(s), sizeof(fresh[pages]));
+					emu_fb_copy(s, fresh[pages]);
 				}
 			}
 			/* kept for this cursor and these units only when R opened a
@@ -5163,7 +5163,7 @@ static const char* to_detail_pages(Emu* s, uint32_t (*page)[GBA_W * GBA_H], int 
 		}
 		if (!to_details_up(emu_fb(s)) && n < 2) return "the details closed";
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], emu_fb(s), sizeof(page[n]));
+		emu_fb_copy(s, page[n]);
 	}
 	*nOut = n;
 	return NULL;
@@ -8582,7 +8582,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			emu_frame(s, 0);
 			if (n > best) {
 				best = n;
-				memcpy(page[0], emu_fb(s), sizeof(page[0]));
+				emu_fb_copy(s, page[0]);
 			}
 		}
 		if (emu_cancelled(s)) return "called off";
@@ -8617,7 +8617,7 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			if (emu_read8(s, M3_WHO) == first) break; /* (round to the first again) */
 		}
 		if (emu_cancelled(s)) return "called off";
-		memcpy(page[n], emu_fb(s), sizeof(page[n]));
+		emu_fb_copy(s, page[n]);
 	}
 	*nOut = n;
 	for (int k = 0; k < n; ++k) {
@@ -8833,7 +8833,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 			int n = m1_sprites(s);
 			if (n > best) {
 				best = n;
-				memcpy(page[0], emu_fb(s), sizeof(page[0]));
+				emu_fb_copy(s, page[0]);
 			}
 		}
 		if (emu_cancelled(s)) return "called off";
@@ -8874,7 +8874,7 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 			emu_layers(s, 0x1F);
 			return "called off";
 		}
-		memcpy(page[n], emu_fb(s), sizeof(page[n]));
+		emu_fb_copy(s, page[n]);
 		m1_no_prompts(s, page[n]);
 		/* (a member the Status doesn't turn to, Pippi following: the same page again) */
 		if (n && !memcmp(page[n], page[n - 1], sizeof(page[n]))) break;
@@ -13630,17 +13630,6 @@ static void mpl_take(bool on) {
 	else mplLayout.retry = 60;
 }
 
-/* Moto Racer Advance: in a race the game's first row is garbage (its affine track layer drawn there with the last
- * line's place: the road's texture over the sky), plainer with the split's lines drawn again; while the split is on,
- * that row is drawn as the row under it (MRA-3: the owner's report from the device, Dec 16, 2026) */
-static void mr_place(Emu* live, const char* rom, bool on) {
-	(void) rom;
-	if (!on) return;
-	uint32_t row[GBA_W];
-	for (int x = 0; x < GBA_W; ++x) row[x] = emu_pixel(live, x, 1);
-	emu_fb_put_run(live, 0, 0, row, GBA_W);
-}
-
 static void mpl_place(Emu* live, const char* rom, bool on) {
 	if (work_state(&mplWork) == WORK_READY) mpl_take(on);
 	if (!on) {
@@ -13686,6 +13675,19 @@ static void mpl_place(Emu* live, const char* rom, bool on) {
 	}
 	emu_hud_place(how, ab);
 	mplLayout.placing = true;
+}
+
+/* ------------------------------------------------------ Moto Racer Advance
+ *
+ * In a race the game's first row is garbage (its affine track layer drawn there with the last
+ * line's place: the road's texture over the sky), plainer with the split's lines drawn again; while the split is on,
+ * that row is drawn as the row under it (MRA-3: the owner's report from the device, Dec 16, 2026) */
+static void mr_place(Emu* live, const char* rom, bool on) {
+	(void) rom;
+	if (!on) return;
+	uint32_t row[GBA_W];
+	for (int x = 0; x < GBA_W; ++x) row[x] = emu_pixel(live, x, 1);
+	emu_fb_put_run(live, 0, 0, row, GBA_W);
 }
 
 /* ------------------------------------------------------ profiles_shutdown
@@ -15316,7 +15318,7 @@ static const MapProfile profiles[] = {
 		.logo = ENGINE_LOGO, \
 		.logoPerRom = true, \
 		.logoFor = pkLogos, \
-		.nLogoFor = (int) (sizeof(pkLogos) / sizeof(pkLogos[0])), \
+		.nLogoFor = (int) COUNT(pkLogos), \
 	},
 	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen (preliminary)", "BPRE", "BPGE", "BPRJ", "BPGJ")
 	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen (preliminary, German, French)", "BPRD", "BPGD", "BPRF", "BPGF")
@@ -15378,9 +15380,9 @@ static const MapProfile profiles[] = {
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.probes = { { 0, 0, 0xCEDECE }, { 239, 0, 0xCEDECE }, { 2, 80, 0x212921 }, { 237, 80, 0x212921 } },
 		.tolerance = 8,
-		/* the whole pause screen, frame included; map_crop erases its lettering:
-		 * the L and R keys, SLEEP, the area name and STATUS (the keys and
-		 * plates stay) */
+		/* the whole pause screen, frame included; the capture's tidying erases
+		 * its lettering: the L and R keys, SLEEP, the area name and STATUS
+		 * (the keys and plates stay) */
 		.glyphs = { { 3, 3, 6, 5, 2, { 0x000000, 0x314231 }, true },     /* L */
 		            { 232, 3, 5, 5, 2, { 0x000000, 0x314231 }, true },   /* R */
 		            { 13, 2, 35, 7, 2, { 0xFFFF73, 0xFFBD00 }, true },         /* SLEEP */
@@ -15449,8 +15451,8 @@ static const MapProfile profiles[] = {
 		.probes = { { 0, 0, 0x9C9C9C }, { 239, 0, 0x9C9C9C }, { 0, 159, 0x9C9C9C }, { 239, 159, 0x9C9C9C },
 		            { 2, 80, 0xFFFFFF }, { 237, 80, 0xFFFFFF } },
 		.tolerance = 8,
-		/* the whole pause screen, frame included; map_crop erases its lettering
-		 * (the L and R key letters, SLEEP, the area name, STATUS); the
+		/* the whole pause screen, frame included; the capture's tidying erases
+		 * its lettering (the L and R key letters, SLEEP, the area name, STATUS); the
 		 * "A OBJECTIVE" prompt is left out (captureHide below) */
 		.glyphs = { { 4, 3, 5, 6, 1, { 0x21214A }, true },                      /* L */
 		            { 231, 3, 5, 6, 1, { 0x21214A }, true },                    /* R */
@@ -15644,45 +15646,31 @@ static const MapProfile profiles[] = {
 		.logoIfOr = { { TO_V_STALE, 0xFF, 1, 4 } },
 		.logo = { .steps = { { 0, 480 }, { K_START, 4 }, { 0, 50 } }, .layers = 0x14, .maxY = 90 },
 	},
-	{
-		/* the Status screen, a page per party member: see gs_compose
-		 * (the other releases: the same addresses, docs/games/golden-sun.md) */
-		.codes = { "AGSE", "AGSF", "AGSI" },
-		.title = "Golden Sun",
-		.composePages = gs_compose,
-		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST, /* (Map Animations off: the first member) */
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.virt = gs_virt,
-		/* the title: the logo again, no captures (GS-4) */
-		.live = { { GS_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { GS_V_FORGET, 0xFF, 1, 4 } }, /* (GS-4, GS-8) */
-		/* a battle playing out: the logo (GS-8) */
-		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } },
-		/* the one choosing in a battle: their Status at once */
-		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, /* (the one choosing; a turn to choose) */
-		/* the emblem with its TM, BG2 over black (GS-5) */
-		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true },
+	/* Golden Sun (every release the same addresses, docs/games/golden-sun.md; two rows, as a row takes
+	 * four codes): the Status screen, a page per party member, see gs_compose */
+#define GS_ROW(...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = "Golden Sun", \
+		.composePages = gs_compose, \
+		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */ \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, /* (Map Animations off: the first member) */ \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		.virt = gs_virt, \
+		/* the title: the logo again, no captures (GS-4) */ \
+		.live = { { GS_V_TITLE, 0xFF, 0, 4 } }, \
+		.menu = { { GS_V_FORGET, 0xFF, 1, 4 } }, /* (GS-4, GS-8) */ \
+		/* a battle playing out: the logo (GS-8) */ \
+		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } }, \
+		/* the one choosing in a battle: their Status at once (the one choosing; a turn to choose) */ \
+		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, \
+		/* the emblem with its TM, BG2 over black (GS-5) */ \
+		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true }, \
 	},
-	{
-		/* the same for Spain and Japan (codes: a profile takes 4) */
-		.codes = { "AGSS", "AGSJ" },
-		.title = "Golden Sun",
-		.composePages = gs_compose,
-		.pagesRestart = true, /* (the battle's one choosing first: GS-7) */
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST,
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.virt = gs_virt,
-		.live = { { GS_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { GS_V_FORGET, 0xFF, 1, 4 } }, /* (GS-4, GS-8) */
-		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } },
-		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, /* (the one choosing; a turn to choose) */
-		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true },
-	},
+	GS_ROW("AGSE", "AGSF", "AGSI")
+	GS_ROW("AGSS", "AGSJ")
 	{
 		/* Golden Sun: The Lost Age: Golden Sun's Status screens, a page
 		 * per party member: see gs2_compose */
@@ -16069,7 +16057,7 @@ static const MapProfile profiles[] = {
 		 * (Station, Robomech, Soccer, Retro; 384 rows, camera Y 0..224 + 160)
 		 * over both screens, live (tall.live.carry, ringless snap). Camera Y
 		 * at 0x02002C58 (viewBg = -1 reads RAM directly since Mode 4 has no
-		 * BG VOFS); 0x02002C46 == 1 while on a table. */
+		 * BG VOFS); 0x02002C54 == 1 while on a table (HP-3). */
 		.codes = { "AH6E" },
 		.title = "Hardcore Pinball",
 		.logoOnly = true,
@@ -17643,7 +17631,7 @@ static const MapProfile profiles[] = {
 		.probes = { { 61, 128, 0x000000 }, { 42, 143, 0x000000 }, { 62, 157, 0x000000 }, { 84, 154, 0x000000 },
 		            { 60, 42, 0x000000 }, { 120, 42, 0x000000 }, { 180, 42, 0x000000 }, { 120, 118, 0x000000 } },
 		.bgColor = 0x000000, .minForeground = 2000, .tolerance = 8,
-		/* map_crop: the rows of Pause and its choice, arrows included, in
+		/* tidied: the rows of Pause and its choice, arrows included, in
 		 * the screen's black (LS-2) */
 		.glyphs = { { 0, 67, 240, 49, -1, { 0x000000 } } },
 		/* the pause screen up: 0x03001545 is 5 there, 3 in a level
@@ -17807,7 +17795,7 @@ static const MapProfile profiles[] = {
 	{
 		/* Ninja Five-O (USA; Europe, Ninja Cop: the ANXP variant). No
 		 * screen of the game's own holds its status (its pause is a menu
-		 * over the stage), so the HUD moves: see NFO_HUD below. */
+		 * over the stage), so the HUD moves: see .hud below. */
 		.codes = { "ANXE" },
 		.title = "Ninja Five-O",
 		/* the title's NINJA and FIVE-O, cut out of the title by their
@@ -17966,7 +17954,7 @@ static const MapProfile profiles[] = {
 		.open = { { K_START, 3 } },
 		.settleMax = 90, .openWithin = 30, .stableFrames = 3, .maxDiff = 200,
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
-		/* map_crop: the menu's rows (down to the wall's first row of
+		/* tidied: the menu's rows (down to the wall's first row of
 		 * bricks) from a render of BG2 alone, the wall the game draws
 		 * behind the menu, without its words, frames or hand (WL4-2) */
 		.underRect = { { 0, 0, 239, 23 } }, .underLayers = 0x4,
@@ -18312,63 +18300,49 @@ static const MapProfile profiles[] = {
 			.drop = true,
 		},
 	},
+	/* Fire Emblem, The Sacred Stones and Fuuin no Tsurugi: the same engine and second screen (see
+	 * fe_compose; their addresses in feRegions), each its own title and logo. */
+#define FE_FIELDS \
+		.virt = fe_virt, \
+		.composePages = fe_compose, \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, /* (Map Animations off: the status's first page) */ \
+		/* the cursor moved: the next unit's status; a unit selected or \
+		 * let go: its status off or on again */ \
+		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } }, \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } }, \
+		/* off the battle map: the title, a story scene (the logo) */ \
+		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } }, \
+		.hud = { \
+			/* nothing moves off the game screen (FE-10); this is for the \
+			 * logo wherever there's no status (FE-1): in the map pictures \
+			 * (logoUnder), and wherever there's no map picture yet, in \
+			 * the game's chapters and outside them (logoAlways) */ \
+			.on = { FE_IN_CHAPTER }, \
+			.overMap = true, \
+			.mapClear = MAP_BG_NAVY, \
+			.logoUnder = true, \
+			.logoAlways = true, \
+		}, \
+		/* fights, and the other armies' turns: the logo alone */ \
+		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } }, \
+		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
 	{
-		/* USA: see fe_compose */
+		/* USA */
 		.codes = { "AE7E" },
 		.title = "Fire Emblem",
-		.virt = fe_virt,
-		.composePages = fe_compose,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST, /* (Map Animations off: the status's first page) */
-		/* the cursor moved: the next unit's status; a unit selected or
-		 * let go: its status off or on again */
-		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } },
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } },
-		/* off the battle map: the title, a story scene (the logo) */
-		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } },
-		.hud = {
-			/* nothing moves off the game screen (FE-10); this is for the
-			 * logo wherever there's no status (FE-1): in the map pictures
-			 * (logoUnder), and wherever there's no map picture yet, in
-			 * the game's chapters and outside them (logoAlways) */
-			.on = { FE_IN_CHAPTER },
-			.overMap = true,
-			.mapClear = MAP_BG_NAVY,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		/* fights, and the other armies' turns: the logo alone */
-		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } },
-		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
+		FE_FIELDS
 		/* the title's lettering and sword (sprites), its shadow (BG1)
 		 * and axe (BG2), not the copyright line */
 		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .maxY = 140 },
 	},
 	{
-		/* USA: as Fire Emblem (the same engine and second screen: see
-		 * fe_compose; its addresses in feRegions) */
+		/* USA */
 		.codes = { "BE8E" },
 		.title = "Fire Emblem: The Sacred Stones",
-		.virt = fe_virt,
-		.composePages = fe_compose,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST,
-		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } },
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } },
-		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } },
-		.hud = {
-			.on = { FE_IN_CHAPTER },
-			.overMap = true,
-			.mapClear = MAP_BG_NAVY,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } },
-		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
+		FE_FIELDS
 		/* the title (A past the health and safety screen, START past the
 		 * intro): the dragons (BG0) under the lettering and its ribbon
 		 * (sprites), above Press START and the copyright line (sprites,
@@ -18377,28 +18351,10 @@ static const MapProfile profiles[] = {
 	},
 	{
 		/* Japan (its only release; most play it with the FE6 Localization
-		 * fan translation, a mod of it): as Fire Emblem (the same engine
-		 * and second screen: see fe_compose; its addresses in feRegions) */
+		 * fan translation, a mod of it) */
 		.codes = { "AFEJ" },
 		.title = "Fire Emblem: Fuuin no Tsurugi",
-		.virt = fe_virt,
-		.composePages = fe_compose,
-		.pages = true, /* (its pages turn: Toggle `pages`) */
-		.stillPick = STILL_FIRST,
-		.room = { { FE_V_CURSOR, 0, 0, 4 }, { FE_V_FREE, 0, 0, 4 } },
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.live = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0, 1 } },
-		.menu = { { FE_V_OFFMAP, 0xFF, 1, 4 } },
-		.hud = {
-			.on = { FE_IN_CHAPTER },
-			.overMap = true,
-			.mapClear = MAP_BG_NAVY,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		.combat = { { FE_V_FIGHT, 0xFF, 1, 4 } },
-		.combatOr = { FE_IN_CHAPTER, { FE_V_TURN, 0xFF, 0x40, 1, true, 0xFF, true } },
+		FE_FIELDS
 		/* the title (START past the intro): the lettering (BG0), its
 		 * shadow (BG1) and the sword (BG2), with FIRE EMBLEM and the
 		 * subtitle's ribbon (sprites, above Press start from row 121 and
@@ -18666,46 +18622,36 @@ static const MapProfile profiles[] = {
 		 * line below it left out) */
 		.logo = { .wait = 1300, .layers = 0x10, .maxY = 100 },
 	},
+	/* Harvest Moon: Friends of Mineral Town and More Friends of Mineral Town: the same engine (its
+	 * mode byte, the town map's display and sprites, the Farm Map), so the same code; each its own
+	 * title and logo. Walking about: the town map, see hm_compose (HM-1 to HM-3, MFM-1 to MFM-3) */
+#define HM_FIELDS \
+		.compose = hm_compose, \
+		.onPress = true, /* the Farm Map, captured on a press (HM-7, MFM-7) */ \
+		.altHere = hm_alt_here, \
+		.virt = hm_virt, \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		/* not on the title: taken twice a second (the head and the clock \
+		 * keep moving: HM-1, MFM-1); where L+START opens nothing, nothing (HM-3, MFM-3) */ \
+		.live = { { HM_V_TITLE, 0xFF, 0, 4 } }, \
+		.interval = 30, \
+		/* the title: the logo, the map forgotten (HM-4, MFM-4) */ \
+		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
 	{
-		/* Harvest Moon: Friends of Mineral Town (USA, Europe; Japan:
-		 * hm_jpn). Walking about: the town map, see hm_compose (HM-1 to
-		 * HM-3) */
+		/* USA, Europe; Japan: hm_jpn */
 		.codes = { "A4NE", "A4NP", "A4ND" },
 		.title = "Harvest Moon: Friends of Mineral Town",
-		.compose = hm_compose,
-		.onPress = true, /* the Farm Map, captured on a press (HM-7) */
-		.altHere = hm_alt_here,
-		.virt = hm_virt,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		/* not on the title: taken twice a second (the head and the clock
-		 * keep moving: HM-1); where L+START opens nothing, nothing (HM-3) */
-		.live = { { HM_V_TITLE, 0xFF, 0, 4 } },
-		.interval = 30,
-		/* the title: the logo, the map forgotten (HM-4) */
-		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
+		HM_FIELDS
 		/* the title's sign (sprites), without the rider at its left and
 		 * what's below it (HM-5) */
 		.logo = { .wait = 1000, .layer = 4, .minX = 46, .maxY = 96 },
 	},
 	{
-		/* Harvest Moon: More Friends of Mineral Town (USA; Japan, Mineral
-		 * Town no Nakama-tachi for Girl: mfm_jpn). The same engine as
-		 * Friends of Mineral Town: its mode byte, the town map's display and
-		 * sprites, the Farm Map, so its code (MFM-1 to MFM-7) */
+		/* USA; Japan, Mineral Town no Nakama-tachi for Girl: mfm_jpn */
 		.codes = { "BFGE" },
 		.title = "Harvest Moon: More Friends of Mineral Town",
-		.compose = hm_compose,
-		.onPress = true, /* the Farm Map, captured on a press (MFM-7) */
-		.altHere = hm_alt_here,
-		.virt = hm_virt,
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		/* not on the title: taken twice a second (MFM-1); where L+START opens nothing, nothing (MFM-3) */
-		.live = { { HM_V_TITLE, 0xFF, 0, 4 } },
-		.interval = 30,
-		/* the title: the logo, the map forgotten (MFM-4) */
-		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
+		HM_FIELDS
 		/* the title's sign (sprites, palette 0 from x 41), whole, and what's below it left out; the farmer on his
 		 * horse at its left (tiles 784-799 in palette 7, the two beside him 848 in palette 3) hidden, rather
 		 * than cut off at a column, as he and the sign share x 41-52; the girl over the start prompt (768-783,
@@ -18912,31 +18858,34 @@ static const MapProfile profiles[] = {
 		 * along its outline: each release its own mask */
 		.logo = { .wait = 450, .mask = &logoMaskMMBN6GE },
 	},
-	{
-		/* the overworld's map, or the Party screen in towns and dungeons:
-		 * see er_compose (docs/games/eragon.md) */
-		.codes = { "BENE" },
-		.title = "Eragon",
-		.compose = er_compose,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.virt = er_virt,
-		/* the title: the logo, no captures (ER-6) */
-		.live = { { ER_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } }, /* (ER-5, ER-6: the logo until the plates) */
-		/* a battle: its plates and HP bars, BG3's top three rows of
-		 * tiles and the bars' sprites, on the second screen with the
-		 * logo below; kept while a command is chosen (ER-5) */
-		.hud = {
-			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } },
-			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } },
-			.bgMask = 8,
-			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } },
-			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */
-			.logoBelow = true,
-		},
-		/* into a place or out of one, or a battle over (ER-9) */
+	/* Eragon (docs/games/eragon.md): the overworld's map, or the Party screen in towns and
+	 * dungeons: see er_compose. USA and Europe (its row after Final Fantasy VI's) the same but
+ * for the logo's steps */
+#define ER_FIELDS \
+		.title = "Eragon", \
+		.compose = er_compose, \
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */ \
+		.crop_h = GBA_H, \
+		.virt = er_virt, \
+		/* the title: the logo, no captures (ER-6) */ \
+		.live = { { ER_V_TITLE, 0xFF, 0, 4 } }, \
+		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } }, /* (ER-5, ER-6: the logo until the plates) */ \
+		/* a battle: its plates and HP bars, BG3's top three rows of \
+		 * tiles and the bars' sprites, on the second screen with the \
+		 * logo below; kept while a command is chosen (ER-5) */ \
+		.hud = { \
+			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } }, \
+			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } }, \
+			.bgMask = 8, \
+			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } }, \
+			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */ \
+			.logoBelow = true, \
+		}, \
+		/* into a place or out of one, or a battle over (ER-9) */ \
 		.room = { { ER_V_PLACE, 0xFF, 0, 4 } },
+	{
+		.codes = { "BENE" },
+		ER_FIELDS
 		/* the carved "eragon" alone, cut out by the owner's outline of
 		 * the word (ER-7; tools/make_logo_masks.py, er). rev 1: the boxed
 		 * strip of stone before */
@@ -18995,24 +18944,10 @@ static const MapProfile profiles[] = {
 		          .layers = 0x01, .maxY = 100, .lightEdgeClear = true },
 	},
 	{
-		/* the same for Europe: A on its language screen (English) first */
+		/* Eragon (Europe): the USA's row (ER_FIELDS, above), with A on its language screen
+		 * (English) first */
 		.codes = { "BENP" },
-		.title = "Eragon",
-		.compose = er_compose,
-		.crop_w = GBA_W,
-		.crop_h = GBA_H,
-		.virt = er_virt,
-		.live = { { ER_V_TITLE, 0xFF, 0, 4 } },
-		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } },
-		.hud = {
-			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } },
-			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } },
-			.bgMask = 8,
-			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } },
-			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */
-			.logoBelow = true,
-		},
-		.room = { { ER_V_PLACE, 0xFF, 0, 4 } },
+		ER_FIELDS
 		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 1100 } }, .mask = &logoMaskER, .rev = 1 },
 	},
 	{
@@ -19514,14 +19449,14 @@ static const MapProfile profiles[] = {
 		.title = "Densetsu no Stafy 2",
 		.logoOnly = true,
 		.hud = {
-			/* 0x0200002C: 00 in a stage and its pause screens (which have no HUD sprites of their own: ST2-7) */
+			/* 0x0200002C: 00 in a stage and its pause screens (which have no HUD sprites of their own: ST2-4) */
 			.on = { { 0x0200002C, 0xFF, 0x00, 1 } },
 			/* the HUD's sprites (priority 1); a stage's other sprites are at priority 2 */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 1 } },
 			.moves = { { 56, 136, 83, 159, 'L', 8, 'T', 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4 }, { 168, 136, 239, 159, 'R', 231, 'T', 5 } },
 			.logoBelow = true,
 		},
-		/* the game's own pause screen open: the logo, not the same screen twice (ST2-7) */
+		/* the game's own pause screen open: the logo, not the same screen twice (ST2-4) */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x7F40, 2 } },
 		.logoIfLast = true,
 		/* the lettering and its (c) line (BG1) above the PRESS START sprites; START cuts the opening short */
@@ -19995,8 +19930,8 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant, r6s_eur, its addresses in
-		 * r6s_virt). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
+		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant with no patch: its addresses
+		 * are in r6s_virt and r6s_pause). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
 		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
 		 * The toggle swaps the two, the other captured on the press (GEN-14, RSP-5) */
 		.codes = { "AR6E" },
@@ -20432,11 +20367,11 @@ static const MapProfile profiles[] = {
 			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
 			         /* (its own moves, not the stage's: nothing moved) */
 			         .moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } } },
-			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
-			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
 			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
 			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
+			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
+			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
 			.logoBelow = true,
 			.logoTop = 32,
 			.logoAbove = 136,
@@ -21605,7 +21540,7 @@ bool profile_ram_moved(const char* gameCode) {
 
 /* ---------------------------------------------------------- colour patches
  * A known patch's result (docs/patches.md) that changes colours the profile
- * looks for (the map screen's probes, the lettering map_crop erases...):
+ * looks for (the map screen's probes, the lettering the capture's tidying erases...):
  * those colours, swapped for the ones the patched game draws. Found by
  * opening the screens on the clean and the patched ROM and pairing their
  * pixels. The game being played says which ROM it is (profile_set_rom). */
