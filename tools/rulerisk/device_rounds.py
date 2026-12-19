@@ -408,5 +408,33 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 4 (3c3fca59)", 1),  # normal floors work; a Bonus floor broke the HUD split (SMBJ-7)
 		("2026-12-19", "side build yugioh-tales-monkey 6 (8b2937e6)", 1),  # Floors 1-5 and the Bonus as wanted; Floor 6's preview taken again every second (SMBJ-1)
 		("2026-12-19", "side build yugioh-tales-monkey 7 (a9ce87aa)", 2),  # a whole Beginner playthrough with the extras works; the preview lost mid-floor after a rewind, kept on the ending (SMBJ-3)
+		("2026-12-19", "side build yugioh-tales-monkey 8 (264d426d)", 0),  # "ready to merge into dev"
+	],
+	"gunstar-super-heroes": [
+		("2026-12-17", "side build new-games-batch", 2),  # HUD back on the game screen after the first area; garbage in the HUD's old rows (GSH-2)
+		("2026-12-18", "side build gunstar-super-heroes", 2),  # garbage and flicker in the HUD's rows; the banner in conversations taken for the HUD (GSH-2)
+		("2026-12-18", "side build gunstar-super-heroes (bar)", 2),  # a hall taken for a conversation; one HUD row under the bar, the logo between areas (GSH-2, GSH-4)
+		("2026-12-18", "side build gunstar-super-heroes (1820f701)", 1),  # the bar over a conversation's text (GSH-2)
+		("2026-12-19", "side build gunstar-super-heroes (1820f701)", 2),  # the opening taken for a stage (GSH-4); a boss's explosions in the HUD (GSH-2)
+		("2026-12-19", "side build gunstar-super-heroes (3ae035ab)", 0),  # "everything passes on device"
+	],
+	"spyro-2-season-of-flame": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
+		("2026-12-19", "side build crash-spyro 11 (842d726a)", 1),  # bug report: no map in an area whose scene byte is 1 (S2-6)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after entering a new area, the map was only the screen Spyro arrived on (S2-6)
+		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "flame passes on device": maps across levels, the logo through a portal (S2-9)
+	],
+	"spyro-attack-of-the-rhynocs": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the breath off the second screen and on the game screen as SELECT changes it (AR-4, AR-5)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after a place change, the map was only the screen Spyro arrived on (AR-6; the shared copy's ROM patch, 65f80fa0)
+		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "transitions are fine": maps across places; then the marker changed at the owner's request (AR-7)
+		("2026-12-19", "side build crash-spyro 15 (c8fdc5c6)", 1),  # USA fully working; Europe: SELECT didn't change the marker (its lightning is 3, not 4: AR-7)
+		("2026-12-19", "side build crash-spyro 16 (ac38cfa4)", 0),  # "working fully on USA and EUR": maps, the breath markers, the logo
+	],
+	"crash-bandicoot-2-n-tranced": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
+	],
+	"crash-bandicoot-the-huge-adventure": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
 	],
 }

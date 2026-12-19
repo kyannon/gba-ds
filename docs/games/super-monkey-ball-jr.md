@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ALUE` entry (smbj_compose, smbj_virt); variant `ALUP` (smbj_eur: its mode's address, the language screen first) |
 | Tests | `tests/regress/super-monkey-ball-jr.json` (`tools/regress.py super-monkey-ball-jr`) |
 | Toggle | `none`: one picture, nothing to turn (GEN-14) |
-| Status | on its branch (`game/super-monkey-ball-jr`), first side build Dec 18, 2026; the HUD on the second screen over the dimmed preview, the owner's wish of Dec 19 |
+| Status | merged into `dev` Dec 19, 2026 (v1.9.5), after eight side builds; a Beginner playthrough with its extra floors checked on the device |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list super-monkey-ball-jr`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -59,19 +59,3 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 - The minigames (Monkey Bowling, Fight, Golf...), Multiplayer, the results, game over and the credits.
 - The whole turning view played over and over (the owner's first wish): an exception for the owner to decide.
-
-## For the merge
-
-Changelog line (New games):
-
-- Super Monkey Ball Jr.: each floor's preview (its first whole picture, dimmed), kept on the second screen through the floor, with the top HUD (score, lives, timer, bananas) over it in play.
-
-Philosophy page, its list of exceptions:
-
-  - Super Monkey Ball Jr.'s top HUD (score, lives, timer, bananas) on the second screen in play, over the floor's own preview, dimmed;
-
-Wiki section (Supported games):
-
-### Super Monkey Ball Jr.
-
-Before each floor the game shows it turning; the second screen keeps that preview's first picture up through the floor, dimmed, so you can see the whole floor while you play it, and in play the score, lives, timer and bananas move there from the top of the game screen (READY, GOAL!, FALL OUT and the floor number stay on the game screen). On the title and the menus it shows the logo. USA and Europe.
