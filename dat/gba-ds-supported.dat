@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 558 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 561 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -469,6 +469,12 @@ game (
 	rom ( name "Castlevania - Harmony of Dissonance (USA) (Castlevania Advance Collection).gba" size 8388608 crc 3A1E789A md5 35DB4A2BACDEC253672DB68E73A41005 sha1 58A562662F416846B7E3575DA2844F2FDA72F6C1 serial "ACHE" )
 )
 game (
+	name "Crash Bandicoot - The Huge Adventure (USA)"
+	region "USA"
+	serial "ACQE"
+	rom ( name "Crash Bandicoot - The Huge Adventure (USA).gba" size 8388608 crc 034D2D4B md5 32D74527BFE723470C2C5406C325FB59 sha1 5A2651C78BB8A1D707E3C3AF1F46FB64E2104198 serial "ACQE" )
+)
+game (
 	name "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian / Dutch"
@@ -482,6 +488,12 @@ game (
 	rom ( name "Crash Bandicoot 2 - N-Tranced (USA).gba" size 8388608 crc 2E16184A md5 617B2B2590E2925228DBDB162B05D6F6 sha1 972158859EA08AA5746AB2E0D4C81AC43728ADFF serial "AC8E" )
 )
 game (
+	name "Crash Bandicoot Advance (Japan)"
+	region "Japan"
+	serial "ACUJ"
+	rom ( name "Crash Bandicoot Advance (Japan).gba" size 8388608 crc 64767B34 md5 B7F7CBC994934461DB0A94CB8B752873 sha1 409814B6CCA882F7F1CDBEBBA9503D77B6297EEC serial "ACUJ" )
+)
+game (
 	name "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)"
 	region "Japan"
 	serial "AC8J"
@@ -492,6 +504,13 @@ game (
 	region "Japan"
 	serial "BCNJ"
 	rom ( name "Crash Bandicoot Bakusou! Nitro Cart (Japan).gba" size 8388608 crc 70F8291F md5 10E701D275BB9B34B4C451BF8A611495 sha1 9F80049A5C79894931651F47C634FEE9F8CB62AD serial "BCNJ" )
+)
+game (
+	name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ACQP"
+	rom ( name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc CCFD654F md5 B282E479E10AEA057E762DE7B9D4CA4B sha1 BDD061E1B5187C0528928EC0DDB6886B1DE16970 serial "ACQP" )
 )
 game (
 	name "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)"

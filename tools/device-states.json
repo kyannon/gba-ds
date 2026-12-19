@@ -2771,6 +2771,27 @@
     "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
     "2": ["jp-level.ss", "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out (CB2-3, CB2-4)"]
    }
+  },
+  "crash-bandicoot-the-huge-adventure": {
+   "Crash Bandicoot - The Huge Adventure (USA)": {
+    "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
+    "2": ["us-warp-room.ss", "The Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle (CHA-2)"],
+    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
+    "4": ["us-paused.ss", "Final Countdown paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CHA-6)"],
+    "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
+    "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
+    "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
+    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"],
+    "9": ["us-time-trial.ss", "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL (CHA-3)"]
+   },
+   "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
+    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4)"]
+   },
+   "Crash Bandicoot Advance (Japan)": {
+    "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
+    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
+   }
   }
  }
 }
