@@ -390,4 +390,7 @@ ROUNDS = {
 		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
 		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 	],
+	"super-monkey-ball-jr": [
+		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 0),  # no fault; the owner's wishes after trying it: the preview dimmed, the top HUD on the second screen (SMBJ-7)
+	],
 }

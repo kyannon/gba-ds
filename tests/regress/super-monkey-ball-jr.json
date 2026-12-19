@@ -37,7 +37,8 @@
     "SMBJ-1",
     "SMBJ-2",
     "SMBJ-3",
-    "SMBJ-6"
+    "SMBJ-6",
+    "SMBJ-7"
    ],
    "input": [
     [
@@ -129,7 +130,7 @@
       "shot": "preview",
       "rect": [
        32,
-       64,
+       200,
        992,
        704
       ]
@@ -138,13 +139,61 @@
       "shot": "play",
       "rect": [
        32,
-       64,
+       200,
        992,
        704
       ],
       "screen": "second"
      },
-     "what": "the preview stays through the floor"
+     "what": "the preview stays through the floor (below the HUD)"
+    },
+    {
+     "rule": "SMBJ-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "play",
+     "probes": [
+      [
+       70,
+       94,
+       "FFFFFF"
+      ],
+      [
+       82,
+       94,
+       "FFFFFF"
+      ],
+      [
+       102,
+       94,
+       "FFFFFF"
+      ]
+     ],
+     "what": "the SCORE label on the second screen"
+    },
+    {
+     "rule": "SMBJ-7",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "play",
+     "probes": [
+      [
+       70,
+       94,
+       "FFFFFF"
+      ],
+      [
+       82,
+       94,
+       "FFFFFF"
+      ],
+      [
+       102,
+       94,
+       "FFFFFF"
+      ]
+     ],
+     "what": "and not on the game screen"
     }
    ]
   },
@@ -176,15 +225,15 @@
      "screen": "second",
      "rect": [
       32,
-      64,
+      200,
       992,
       704
      ],
-     "color": "303030",
-     "frac": 0.4,
-     "rule": "SMBJ-1",
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SMBJ-7",
      "shot": "goal",
-     "what": "no preview yet"
+     "what": "no preview yet: the HUD on black"
     },
     {
      "type": "not_uniform",
@@ -229,6 +278,54 @@
      "rule": "SMBJ-1",
      "shot": "preview",
      "what": "the wipe over"
+    },
+    {
+     "rule": "SMBJ-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "goal",
+     "probes": [
+      [
+       70,
+       94,
+       "FFFFFF"
+      ],
+      [
+       82,
+       94,
+       "FFFFFF"
+      ],
+      [
+       102,
+       94,
+       "FFFFFF"
+      ]
+     ],
+     "what": "the SCORE label on the second screen"
+    },
+    {
+     "rule": "SMBJ-7",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "goal",
+     "probes": [
+      [
+       70,
+       94,
+       "FFFFFF"
+      ],
+      [
+       82,
+       94,
+       "FFFFFF"
+      ],
+      [
+       102,
+       94,
+       "FFFFFF"
+      ]
+     ],
+     "what": "and not on the game screen"
     }
    ]
   },
@@ -373,6 +470,71 @@
      "rule": "SMBJ-5",
      "shot": "preview",
      "what": "the wipe over"
+    }
+   ]
+  },
+  {
+   "id": "smbj-us-fall-out",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-character-select.ss",
+   "desc": "Floor 1: the preview skipped (START), the ball rolled off the left edge: FALL OUT! stays on the game screen, the top HUD on the second over the dimmed preview",
+   "rules": [
+    "SMBJ-7",
+    "SMBJ-2"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     700,
+     "START"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     900,
+     "LEFT"
+    ],
+    [
+     1020,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fall": 1070
+   },
+   "checks": [
+    {
+     "rule": "SMBJ-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "fall",
+     "probes": [
+      [
+       70,
+       94,
+       "FFFFFF"
+      ],
+      [
+       82,
+       94,
+       "FFFFFF"
+      ],
+      [
+       102,
+       94,
+       "FFFFFF"
+      ]
+     ],
+     "what": "the SCORE label on the second screen"
     }
    ]
   }
