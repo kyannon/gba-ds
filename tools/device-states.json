@@ -2698,6 +2698,43 @@
     "2": ["jp-home.ss", "Japan, Autumn Fairy Home: the map the game's SELECT opens, its arrow where Spyro is; walk about: the arrow follows within a second (SOI-9)"],
     "3": ["jp-paused.ss", "Japan, paused: the game's own map (SOI-9)"]
    }
+  },
+  "gunstar-super-heroes": {
+   "Gunstar Super Heroes (USA)": {
+    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). A black bar at the top of the game screen in the HUD's place, always, also as you jump and move on; the HUD never flickers back onto the game screen."],
+    "2": ["us-paused.ss", "Paused in the game: the second screen black (GSH-5); START: the HUD back. From slot 1, START: the HUD and blue fade to black with the game screen."],
+    "3": ["us-intro.ss", "Your Dec 19 report's opening (the SEGA logo after power-on): the logo all through the SEGA and Treasure logos and the intro, no HUD and no black bar on the game screen (GSH-4)."],
+    "4": ["us-hall.ss", "Your Dec 18 evening report's hall: the HUD on the second screen, a black bar in its place on the game screen (GSH-2)."],
+    "5": ["us-saving.ss", "Your Dec 19 report's saving screen after EARTH: the logo (GSH-4); A on through the name entry and the story to the stage select: the logo all the way."],
+    "6": ["us-boss.ss", "Your Dec 19 report's boss fight: the HUD on the second screen with its weapon icons only, none of the boss's shots or explosions in it; they stay on the game screen (GSH-2)."],
+    "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; its old rows black on the game screen (GSH-2)."],
+    "8": ["us-caves.ss", "The third moon's caves (found playing the stages): the HUD stays on the second screen and the black bar on the game screen as you move right through the caves and the cart rides; it never comes back onto the game screen (GSH-2)."],
+    "9": ["us-talk.ss", "Your second bug report's conversation, loaded on its own: the logo (no HUD to hold yet); the text box whole at the top of the game screen, GUNSTAR SUPER HEROES at the bottom. Load slot 1 first, then this: the HUD stays on the second screen (GSH-2, GSH-4)."]
+   },
+   "Gunstar Super Heroes (Japan)": {
+    "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["jp-paused.ss", "Paused in the game: the second screen black (GSH-5)."]
+   },
+   "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
+   }
+  },
+  "spyro-2-season-of-flame": {
+   "Spyro 2 - Season of Flame (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (S2-2)"],
+    "2": ["us-play.ss", "The first area of a new game, playing: the logo for a moment, then the area's map at a quarter, the lives counter's head (eye open) where Spyro is; walk about: the map follows, the head moves with him, kept on the screen at the bottom edge; START and Continue: the map stays, not made again (S2-6, S2-7, S2-8)"],
+    "3": ["us-paused.ss", "A state loaded paused: the map, the head where Spyro is; Continue: the same map, not made again (S2-6, S2-7)"],
+    "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the logo while it lasts; the map 5 seconds after it ends (S2-6)"],
+    "5": ["us-level.ss", "Your bug report's fenced sandy area (the game marks it differently from the first area): its map, the head on Spyro (S2-6, S2-7)"],
+    "6": ["us-play.ss", "Walk to another area (a portal or a door): the new area's map is whole, not just the screen Spyro arrives on (S2-6)"],
+    "7": ["us-portal.ss", "At Country Farms' portal: walk down out of it (the hub's map), then up into it: the logo from the moment the screen closes, through the flight and the treasure count, then Country Farms' map (S2-9)"]
+   },
+   "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (S2-2)"],
+    "2": ["eu-play.ss", "Europe, the first area of a new game: the map and the head (S2-6, S2-7)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (S2-6)"]
+   }
   }
  }
 }

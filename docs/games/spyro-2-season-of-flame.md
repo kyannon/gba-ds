@@ -4,10 +4,10 @@
 |---|---|
 | Releases | `A2SE` USA · `A2SP` Europe (English, French, German, Spanish, Italian; a language list at power-on). Not covered: B8SE Spyro Superpack (USA, with Spyro: Season of Ice) and B52P Crash & Spyro Super Pack Volume 2 (Europe), two-in-one carts not in the fixtures |
 | Dumps | `A2SE` cartridge `37e120e7` (tested) · `A2SP` cartridge `104b4caa` (tested) |
-| Profile | `src/profiles.c`: the `A2SE` entry (`s2_live_view`, the map made by `s2_worker`); `A2SP` is a variant of it (`s2_eur`: its logo's timing; the addresses by release in the code) |
+| Profile | `src/profiles.c`: the `A2SE` entry (`isoS2`, `s2_live_view`: the map made by `iso_worker`, Digital Eclipse's engine's code shared with Spyro: Attack of the Rhynocs); `A2SP` is a variant of it (`s2_eur`: its logo's timing; the addresses by release in `isoS2`) |
 | Tests | `tests/regress/spyro-2-season-of-flame.json` (`tools/regress.py spyro-2-season-of-flame`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | new, on its branch (`game/spyro-2-season-of-flame`) |
+| Status | supported since v1.9.5 (merged Dec 19, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list spyro-2-season-of-flame`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -58,17 +58,3 @@ Spyro walks the Dragon Realms from above, isometric areas bigger than the screen
 - **The map while Spyro is hurt:** the copy's camera moves for under a second of the game's time; a hit on Spyro in that time would only show in the copy.
 - **Europe's other languages**: only English tried.
 - **The two-in-one carts**: not in the fixtures.
-
-## For the merge
-
-**Changelog line** (New games):
-
-- Spyro 2: Season of Flame (USA and Europe): in the Dragon Realms, a map of the whole area on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; the logo on the title and menus.
-
-**Wiki** (`wiki/Supported-games.md`, table and section):
-
-### Spyro 2: Season of Flame
-
-In the Dragon Realms, the second screen shows a map of the whole area, at a quarter of its size, following Spyro, with the head from the lives counter marking where he is. The game has no map, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile; in a conversation as an area opens, until it's over); it shows the ground, paths and buildings, not gems, enemies or characters. Going through a portal, the logo shows from the moment the screen closes through the flight and the treasure count, until the next area's map is ready. The title, the menus and the story show the game's logo.
-
-Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet.

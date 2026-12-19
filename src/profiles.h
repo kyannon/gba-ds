@@ -206,6 +206,10 @@ typedef struct {
 
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
+	/* A Game Boy / Game Boy Color game's (GB-15, docs/GAME-BOY.md): beside each of its codes (the app's
+	 * own, "c..." / "g...") the id of the header it is made from (tools/gb_code.py), so a ROM whose
+	 * header comes to the same code but isn't this game gets another code (emu_rom_code). */
+	uint32_t gbId[4];
 	const char* title;
 	const char* listName; /* name in the game list instead of the file name */
 
@@ -554,6 +558,29 @@ typedef struct MapProfile {
 		struct { uint32_t addr, orig, word; } patch[24];
 		struct { uint32_t table, x, y, map; } layer[3];
 	} climb;
+	/* (GB-18, docs/GAME-BOY.md; a Game Boy game's only: gbtwin.c) The game's other screen over both
+	 * screens from a copy of the game run beside it every frame: a game that flips between screens
+	 * (Pokemon Pinball's table, its top and bottom halves) shows the one it isn't on from the copy.
+	 * The copy is taken from the game's state after each of its frames and runs one frame, with its own
+	 * VRAM and colours and the `keep` RAM from its last frame (what it drew for its screen), and each
+	 * `flip` byte the game's with those bits turned over (the screen it is on). The first time, and
+	 * whenever a flip byte's value changes, it is taken fresh, flipped (or sent by `enter`) and run until
+	 * its flip bytes are the game's turned over and `ready` matches (at most enterFrames, default 60): the
+	 * game's own code brings it to the other screen. */
+	struct {
+		MemProbe on[3];      /* while these match (in the game): the view over both screens */
+		MemProbe gameTop[2]; /* while these match the game's own picture is the top screen's and the copy's the bottom's; else the other way round */
+		struct { uint32_t addr; uint8_t bits; } flip[2];
+		MemProbe ready[2];   /* (in the copy) it is on its screen: besides each flip byte being the game's turned over */
+		int enterFrames;
+		EmuGbRange keep[6];  /* RAM the copy keeps from its last frame */
+		/* (optional) instead of the flips, what sends the copy to the other screen when it's taken fresh, as the
+		 * game itself would go there (Pokemon Pinball: the ball put past the screen's edge) */
+		void (*enter)(Emu* copy);
+		/* (optional) the game's own step on the copy after the flips, every frame (the ball hidden and kept
+		 * still...): false skips the frame */
+		bool (*step)(Emu* game, Emu* copy);
+	} gbTwin;
 	/* A second button layout for games ported from four-face-button
 	 * consoles (Tony Hawk's: GBA L / R stand in for two face buttons). The
 	 * four-face layout puts GBA A on the top face button, B on the bottom,
@@ -934,6 +961,10 @@ typedef struct MapProfile {
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
 		 * Donkey Kong: its pause box's top lines over the HUD) */
 		bool mapBelow;
+		/* With mapBelow: the logo drawn over the map picture too, centred between rows logoTop and
+		 * logoAbove (0: the bottom), made smaller if it doesn't fit there (Gunstar Super Heroes: the pause
+		 * screen's blue under its HUD, GSH-3) */
+		bool logoOverMap;
 		/* With mapBelow: the map picture shows only under the HUD; while
 		 * the HUD is off, the logo (Mario Golf: Advance Tour's hole
 		 * layout, behind its HUD on the course, the logo in its menus) */
@@ -962,6 +993,10 @@ typedef struct MapProfile {
 		 * Mario Advance 2: BG3 is the status bar in rows 0-15, and
 		 * message boxes, or in some levels the scenery, below) */
 		int rows;
+		/* The game screen's top rowsBlack rows black while the split is on, over everything the game draws there (what
+		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
+		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
+		int rowsBlack;
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row
@@ -1309,6 +1344,14 @@ bool profile_known_mod(const char* gameCode, uint32_t crc);
  * its ROM's CRC32 is in No-Intro's Game Boy / Game Boy Color lists (src/dumps_gb_data.h, GB-14) */
 bool profile_code_is_gb(const char* gameCode);
 bool profile_gb_dump_known(uint32_t crc);
+/* (GB-15) Is the Game Boy code a profile's (its gbId[] beside it)? 1: yes, and id is the one
+ * claimed with it (this game's); -1: yes, but another header's; 0: no profile's. */
+int profile_gb_claim(const char* code, uint32_t id);
+/* (GB-16) The first part of a profile a Game Boy / Game Boy Color game can't use (they work on the
+ * GBA's own renderer, memory map or code: sprite rules, layers, the HUD split, the tall and climb
+ * views...), named as in the profile, or NULL when it uses none: a profile that names one gets no
+ * second screen on a Game Boy game, and says so in the log (second.c second_open_profile). */
+const char* profile_gb_unsupported(const MapProfile* p);
 /* The release's No-Intro name, without a revision's or reissue's mark
  * ("Mario & Luigi - Superstar Saga (USA)"); false if it has no list of dumps */
 bool profile_release_name(const char* gameCode, char* out, size_t size);
