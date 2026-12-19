@@ -2755,7 +2755,7 @@
     "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) in the middle, no command list (TOP-1)"],
     "2": ["us-menu.ss", "The menu open: the same boxes (TOP-2); B closes it: the game screen fades to black and back, the second screen keeps the boxes (TOP-3)"],
     "3": ["us-conversation.ss", "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"],
-    "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking; START puts it away on the game screen, the second keeps it (TOP-7)"],
+    "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking, and never on the game screen (START twice: still not drawn there) (TOP-7, TOP-8)"],
     "5": ["us-battle.ss", "Load slot 1 first, then this: a battle (your bug report), the party stays, no captures tried (TOP-3)"]
    },
    "Tales of Phantasia (Japan)": {
@@ -2768,8 +2768,8 @@
   },
   "super-monkey-ball-jr": {
    "Super Monkey Ball Jr. (USA)": {
-    "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO!, FALL OUT and FLOOR 01 on the game screen (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7)"],
-    "2": ["us-goal.ss", "Floor 1's goal: the HUD on black (loaded here, no preview yet), GOAL! and the score lines on the game screen; A: Floor 2's preview, dimmed, kept through Floor 2 (SMBJ-1, SMBJ-2, SMBJ-7)"]
+    "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO! and FALL OUT on the game screen, FLOOR 01 at its bottom left gone (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7, SMBJ-8)"],
+    "2": ["us-goal.ss", "Floor 1's goal: the HUD on black (loaded here, no preview yet), GOAL! and the score lines on the game screen; A: Floor 2's preview, dimmed, kept through Floor 2; finish Floor 2: Floor 3's own preview behind the HUD, not Floor 2's (your bug report) (SMBJ-1, SMBJ-2, SMBJ-7)"]
    },
    "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"]
