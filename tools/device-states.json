@@ -2772,7 +2772,8 @@
     "3": ["us-paused.ss", "A state loaded paused: the map, the head where Spyro is; Continue: the same map, not made again (S2-6, S2-7)"],
     "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the logo while it lasts; the map 5 seconds after it ends (S2-6)"],
     "5": ["us-level.ss", "Your bug report's fenced sandy area (the game marks it differently from the first area): its map, the head on Spyro (S2-6, S2-7)"],
-    "6": ["us-play.ss", "Walk to another area (a portal or a door): the new area's map is whole, not just the screen Spyro arrives on (S2-6)"]
+    "6": ["us-play.ss", "Walk to another area (a portal or a door): the new area's map is whole, not just the screen Spyro arrives on (S2-6)"],
+    "7": ["us-portal.ss", "At Country Farms' portal: walk down out of it (the hub's map), then up into it: the logo from the moment the screen closes, through the flight and the treasure count, then Country Farms' map (S2-9)"]
    },
    "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (S2-2)"],
