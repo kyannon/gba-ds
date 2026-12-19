@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f7092af7": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, round 2): the picture inside the subtitle's letters, the U's spike cut off
 	"32d491b2": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and picture round the lettering
 	"95ff6f42": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and stone round the lettering
 	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
@@ -306,6 +307,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
 	"95ff6f42": dict(rule="YSC-4", fix="sturdy"),  # a mask along the lettering's outlines
 	"c173433a/3": dict(rule="TGR-4", fix="sturdy"),  # taken once the game's own fade (BLDY) is done
