@@ -108,7 +108,9 @@ What this means in practice:
   - GT Advance 2: Rally Racing's stage HUD on the second screen over the stage's own scenery, dimmed, with its stage gauge drawn twice as big;
   - Godzilla: Domination!'s whole arena in a battle, made from the game's own screens by a copy of the game, shrunk to fit between the health bars, with the 1P to 4P tags from its battle results marking where each monster is;
   - Konami Krazy Racers' race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big (1.5x on the tallest maps);
-  - Spyro: Attack of the Rhynocs' gems, Sparx and breath on the second screen one under another in the middle of the pause screen's book, rather than in its corners;
+  - Spyro: Season of Ice's maps of its places, made from the game's own screens by a copy of the game, and the head from its lives counter marking where Spyro is;
+  - Spyro 2: Season of Flame's maps of its areas, made the same way, and the head from its lives counter marking where Spyro is;
+  - Spyro: Attack of the Rhynocs' maps of its places, made the same way, and Sparx's portrait from its pause screen marking where Spyro is;
   - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out;
   - Banjo-Pilot's lap and course map on the second screen over the course's own sky and scenery, dimmed, the map drawn twice as big;
   - TOCA World Touring Cars' race HUD on the second screen over the track's own scenery, dimmed, with its rev dial and course map swapped between the bottom corners and the map drawn twice as big;
@@ -122,6 +124,7 @@ What this means in practice:
   - Nicktoons Racing's race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big;
   - Moto Racer Advance's whole race HUD on the second screen over the course's own sky, dimmed, with its nitro meter, lap counter and speedometer drawn twice as big;
   - Racing Gears Advance's whole race HUD on the second screen as the game draws it, its place and speed too, with its course map drawn twice as big;
+  - DemiKids' logo cut out of its title picture with the DemiKids lettering moved down onto the version's sphere, just above the version's name;
   - SEGA Rally Championship's whole race HUD on the second screen over the stage's own scenery, dimmed, with its rev dial (moved to the bottom-right corner), gear and speed drawn twice as big;
   - Street Fighter Alpha 3's VS screen in a fight: the one the game shows before it, kept behind the health bars and the -ism gauges for the fight (its VERSUS lettering and -ism names left out), where the HUD's own small portraits and names already say who's fighting.
   - widescreen patches: for a game that has one, the game screen shown wider (16:9, 16:10) or taller (4:3) to fit your screen's shape, the margins drawn from the game's own graphics past its screen's edges (the patch makes the game draw them properly). It's off unless you switch the patch on, game by game, and the second screen stays a 240×160 GBA screen;

@@ -5859,6 +5859,7 @@ static void draw_game(void) {
 		/* whatever this screen shows: map, HUD, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);
 		if (dim) ui_dim(s, 120);
+		if (sec.blackLevel > 0) ui_dim(s, (Uint8) sec.blackLevel); /* (the profile's blackIf: a pause) */
 	}
 	draw_osd();
 }
