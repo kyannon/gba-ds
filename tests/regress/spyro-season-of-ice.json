@@ -13,7 +13,8 @@
    ],
    "golden": [
     "logo"
-   ]
+   ],
+   "checks": []
   },
   {
    "id": "soi-logo-asyp",
@@ -26,7 +27,8 @@
    ],
    "golden": [
     "logo"
-   ]
+   ],
+   "checks": []
   },
   {
    "id": "soi-logo-a4sj",
@@ -39,7 +41,8 @@
    ],
    "golden": [
     "logo"
-   ]
+   ],
+   "checks": []
   },
   {
    "id": "soi-us-title",
@@ -99,9 +102,9 @@
     },
     {
      "rule": "SOI-8",
-     "what": "his head taken, facing down",
+     "what": "the lives counter's head taken, its eye open",
      "type": "log",
-     "match": "Spyro: Season of Ice: head 16x24"
+     "match": "Spyro: Season of Ice: head 28x26"
     },
     {
      "rule": "SOI-7",
@@ -262,9 +265,9 @@
     },
     {
      "rule": "SOI-8",
-     "what": "his head taken, facing down",
+     "what": "the lives counter's head taken, its eye open",
      "type": "log",
-     "match": "Spyro: Season of Ice: head 16x24"
+     "match": "Spyro: Season of Ice: head 28x26"
     }
    ]
   },
@@ -289,9 +292,9 @@
     },
     {
      "rule": "SOI-8",
-     "what": "his head taken, facing down",
+     "what": "the lives counter's head taken, its eye open",
      "type": "log",
-     "match": "Spyro: Season of Ice: head 16x24"
+     "match": "Spyro: Season of Ice: head 28x26"
     }
    ]
   },
@@ -299,7 +302,7 @@
    "id": "soi-us-arriving",
    "rom": "ASYE",
    "state": "spyro-season-of-ice/us-arriving.ss",
-   "desc": "arriving through a portal, the place's counts up and Spyro not yet turning: the logo, then the new place's map; his head taken a second later (SOI-8)",
+   "desc": "arriving through a portal, the place's counts up: the logo, then the new place's map with the lives counter's head",
    "rules": [
     "SOI-7",
     "SOI-8",
@@ -318,15 +321,9 @@
     },
     {
      "rule": "SOI-8",
-     "what": "his head taken, facing down",
+     "what": "the lives counter's head taken, its eye open",
      "type": "log",
-     "match": "Spyro: Season of Ice: head 16x24"
-    },
-    {
-     "rule": "SOI-8",
-     "what": "the first try, not facing down, given up",
-     "type": "log",
-     "match": "not facing down"
+     "match": "Spyro: Season of Ice: head 28x26"
     }
    ]
   },
@@ -428,9 +425,9 @@
     },
     {
      "rule": "SOI-8",
-     "what": "his head taken, facing down",
+     "what": "the lives counter's head taken, its eye open",
      "type": "log",
-     "match": "Spyro: Season of Ice: head 16x24"
+     "match": "Spyro: Season of Ice: head 28x26"
     }
    ]
   },
@@ -455,9 +452,9 @@
     },
     {
      "rule": "SOI-8",
-     "what": "his head taken, facing down",
+     "what": "the lives counter's head taken, its eye open",
      "type": "log",
-     "match": "Spyro: Season of Ice: head 16x24"
+     "match": "Spyro: Season of Ice: head 28x26"
     }
    ]
   },

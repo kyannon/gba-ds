@@ -108,7 +108,7 @@ What this means in practice:
   - GT Advance 2: Rally Racing's stage HUD on the second screen over the stage's own scenery, dimmed, with its stage gauge drawn twice as big;
   - Godzilla: Domination!'s whole arena in a battle, made from the game's own screens by a copy of the game, shrunk to fit between the health bars, with the 1P to 4P tags from its battle results marking where each monster is;
   - Konami Krazy Racers' race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big (1.5x on the tallest maps);
-  - Spyro: Season of Ice's maps of its places, made from the game's own screens by a copy of the game, and Spyro's own head marking where he is;
+  - Spyro: Season of Ice's maps of its places, made from the game's own screens by a copy of the game, and the head from its lives counter marking where Spyro is;
   - Spyro: Attack of the Rhynocs' gems, Sparx and breath on the second screen one under another in the middle of the pause screen's book, rather than in its corners;
   - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out;
   - Banjo-Pilot's lap and course map on the second screen over the course's own sky and scenery, dimmed, the map drawn twice as big;
