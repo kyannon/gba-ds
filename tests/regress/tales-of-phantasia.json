@@ -1,0 +1,339 @@
+{
+ "game": "Tales of Phantasia",
+ "rules": "docs/games/tales-of-phantasia.md",
+ "cases": [
+  {
+   "id": "top-logo-an8e",
+   "kind": "logo",
+   "rom": "AN8E",
+   "desc": "AN8E logo extraction",
+   "rules": [
+    "GEN-1",
+    "TOP-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "top-logo-an8j",
+   "kind": "logo",
+   "rom": "AN8J",
+   "desc": "AN8J logo extraction",
+   "rules": [
+    "GEN-1",
+    "TOP-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "top-logo-an8p",
+   "kind": "logo",
+   "rom": "AN8P",
+   "desc": "AN8P logo extraction",
+   "rules": [
+    "GEN-1",
+    "TOP-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "top-us-totus",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-totus.ss",
+   "desc": "a new game, walking in Totus with Cress and Chester: the party's boxes from the menu (SELECT), the command list taken away and the boxes in the middle; the game screen as it is",
+   "rules": [
+    "TOP-1",
+    "TOP-6"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes moved to the middle"
+    }
+   ]
+  },
+  {
+   "id": "top-us-menu",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-menu.ss",
+   "desc": "the menu open in the game: the same boxes taken from it",
+   "rules": [
+    "TOP-2"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes"
+    }
+   ]
+  },
+  {
+   "id": "top-us-conversation",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-totus.ss",
+   "desc": "the party shown, then a conversation (loaded): the party stays; no capture tried",
+   "rules": [
+    "TOP-3"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:tales-of-phantasia/us-conversation.ss"
+    ]
+   ],
+   "shots": {
+    "party": 120,
+    "talk": 360
+   },
+   "checks": [
+    {
+     "rule": "TOP-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "party",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the party"
+    },
+    {
+     "rule": "TOP-3",
+     "type": "same",
+     "a": {
+      "shot": "party",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the party stays"
+    }
+   ]
+  },
+  {
+   "id": "top-us-conversation-first",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-conversation.ss",
+   "desc": "a conversation loaded straight in: the logo (no party yet)",
+   "rules": [
+    "TOP-4"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "TOP-4",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "top-jp-castle",
+   "rom": "AN8J",
+   "save": "AN8J.sav",
+   "state": "tales-of-phantasia/jp-castle.ss",
+   "desc": "Japan, late in the game (the owner's save), five members: the first four's boxes, the ▼ (more below) hidden",
+   "rules": [
+    "TOP-1",
+    "TOP-5"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes"
+    }
+   ]
+  },
+  {
+   "id": "top-jp-menu",
+   "rom": "AN8J",
+   "save": "AN8J.sav",
+   "state": "tales-of-phantasia/jp-menu.ss",
+   "desc": "Japan, the menu open in the game: the same boxes",
+   "rules": [
+    "TOP-2",
+    "TOP-5"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes"
+    }
+   ]
+  },
+  {
+   "id": "top-eu-totus",
+   "rom": "AN8P",
+   "state": "tales-of-phantasia/eu-totus.ss",
+   "desc": "Europe (English), a new game in Totus: the party's boxes",
+   "rules": [
+    "TOP-1",
+    "TOP-5"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       150,
+       146,
+       "FFDE84"
+      ],
+      [
+       74,
+       146,
+       "000000"
+      ],
+      [
+       970,
+       146,
+       "000000"
+      ]
+     ],
+     "what": "the boxes"
+    }
+   ]
+  }
+ ]
+}

@@ -3571,6 +3571,67 @@ static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
 static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	return ycs_compose_for(&ycsJP, s, state, out, w, h);
 }
+/* ------------------------------ Tales of Phantasia
+ *
+ * The second screen (TOP-1, TOP-2): walking about, the party, from the
+ * game's own menu (SELECT): its four party boxes (each member's portrait,
+ * name, level, HP, TP and the experience to the next level), opened on the
+ * shadow core from the live state, the menu's command list at the left
+ * taken away and the boxes moved to the middle of the screen, on the
+ * menu's black. The menu's hand (on the command list) and its ▼ (more
+ * members below the fourth box: a scroll prompt) are hidden. With the menu
+ * open in the game, the same picture is taken from it as it is.
+ *
+ * 0x03001A16 is 1 while the player walks about freely (in a town, a
+ * dungeon, the field), 0 in conversations, scenes, battles and with a menu
+ * open (the same address in every release). The menu: BG0CNT 0xD000,
+ * BG1CNT 0xD403 and DISPCNT 0x1F60; its boxes on BG2 from x 56 (their gold
+ * edge at 57) to the screen's right edge, 182 pixels wide; the command list
+ * on BG3 at the left. */
+#define TOP_V_FREE 0xF0000160 /* walking about, or the menu open: the party */
+static const SpriteRule topHide[2] = {
+	/* the menu's hand (tile 1), its ▼ below the fourth box (tile 11) */
+	{ 0, 0, GBA_W, GBA_H, 1, 1, -1, 0x2, 0, 0, 0, 0 },
+	{ 0, 0, GBA_W, GBA_H, 11, 11, -1, 0x2, 0, 0, 0, 0 },
+};
+static bool top_menu(Emu* e) {
+	return emu_io16(e, 0x08) == 0xD000 && emu_io16(e, 0x0A) == 0xD403 && (emu_io16(e, 0x00) & 0xFF00) == 0x1F00;
+}
+static uint32_t top_virt(Emu* e, uint32_t addr) {
+	if (addr == TOP_V_FREE) return (emu_read8(e, 0x03001A16) & 1) || top_menu(e);
+	return 0;
+}
+static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	emu_hide_sprites(s, topHide, COUNT(topHide));
+	if (!top_menu(s)) {
+		if (!(emu_read8(s, 0x03001A16) & 1)) {
+			emu_hide_sprites(s, NULL, 0);
+			return "map button did nothing";
+		}
+		aw_tap(s, K_SELECT, 1);
+	}
+	/* the menu up and still for 3 frames (it draws its boxes over a few) */
+	int still = 0;
+	bool up = false;
+	for (int f = 0; f < 90 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		up = held_still(s, top_menu(s), &still, 3);
+	}
+	emu_hide_sprites(s, NULL, 0);
+	if (!up) return "the menu didn't open";
+	if (emu_cancelled(s)) return "called off";
+	/* the boxes (x 56 to 239) moved 28 to the left, so their 182 pixels
+	 * (57 to 238) sit in the middle; black either side */
+	const uint32_t* fb = emu_fb(s);
+	for (int y = 0; y < h && y < GBA_H; ++y)
+		for (int x = 0; x < w && x < GBA_W; ++x) {
+			int sx = x + 28;
+			out[y * w + x] = sx >= 56 && sx < GBA_W ? fb[y * GBA_W + sx] : 0xFF000000u;
+		}
+	return NULL;
+}
 
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
  *
@@ -19424,6 +19485,23 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 130 },
 	},
 	{
+		/* Tales of Phantasia (USA; Europe, Japan): the party's boxes from the
+		 * menu, see top_compose (TOP-1, TOP-2) */
+		.codes = { "AN8E" },
+		.title = "Tales of Phantasia",
+		.compose = top_compose,
+		.virt = top_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
+		/* the title's TALES OF PHANTASIA (BG0) in its gold frame (sprites),
+		 * above NEW GAME and the copyright lines, START skipping the
+		 * opening (TOP-4) */
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
+		                     { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } },
+		          .layers = 0x11, .maxY = 72, .objMaxY = 72 },
+	},
+	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
 		 * the card under the cursor, see dmk_compose (DMK-1 to DMK-4) */
 		.codes = { "BD6E", "BD6P" },
@@ -21941,6 +22019,14 @@ static void rsd_jpn(MapProfile* p) {
 	p->virt = rsd_virt_jp;
 	p->logo.maxY = 138;
 }
+/* Tales of Phantasia (Europe): English chosen on the language screen, then
+ * the warning, before the title (TOP-4, TOP-5) */
+static void top_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
+	                                   { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } };
+	memset(p->logo.steps, 0, sizeof(p->logo.steps));
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -22360,6 +22446,10 @@ static const Variant variants[] = {
 	 * Duel Monsters 8: Hametsu no Daijashin (RSD-5) */
 	{ "AY8P", "AY8E", 0, ycs_eur },
 	{ "AY8J", "AY8E", 0, rsd_jpn },
+	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
+	 * first): the USA release's menu and address (TOP-5) */
+	{ "AN8J", "AN8E", 0, NULL },
+	{ "AN8P", "AN8E", 0, top_eur },
 	{ "AGSD", "AGSE", 0, gs_ger },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },

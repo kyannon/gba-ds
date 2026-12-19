@@ -2749,6 +2749,20 @@
    "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
     "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
    }
+  },
+  "tales-of-phantasia": {
+   "Tales of Phantasia (USA, Australia)": {
+    "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) in the middle, no command list (TOP-1)"],
+    "2": ["us-menu.ss", "The menu open: the same boxes (TOP-2)"],
+    "3": ["us-conversation.ss", "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"]
+   },
+   "Tales of Phantasia (Japan)": {
+    "1": ["jp-castle.ss", "Late in the game, five members: the first four's boxes, no ▼ (TOP-1, TOP-5)"],
+    "2": ["jp-menu.ss", "The menu open: the same boxes (TOP-2)"]
+   },
+   "Tales of Phantasia (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-totus.ss", "Walking in Totus (English): the party's boxes (TOP-5)"]
+   }
   }
  }
 }
