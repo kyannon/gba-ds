@@ -350,6 +350,11 @@ size_t emu_save_clock_size(Emu* e);
 /* A memory region of the running game (GBA address >> 24: 2 EWRAM, 3 IWRAM,
  * 0xE save RAM), or NULL. */
 uint8_t* emu_memory(Emu* e, int region, size_t* size);
+/* emu_read* / emu_write*: an address in the game's own memory map: a GBA game's 32-bit one; a Game
+ * Boy game's 16-bit one (the bank it has switched in), or GB_BANK(bank, addr) for that address in
+ * the given bank whichever is switched in: the Game Boy Color's work RAM 0xD000 (banks 1 to 7), its
+ * VRAM 0x8000 (0, 1), the cartridge's RAM 0xA000 and ROM 0x4000 (GB-16, docs/GAME-BOY.md). */
+#define GB_BANK(bank, addr) ((uint32_t) ((bank) + 1) << 16 | ((uint32_t) (addr) & 0xFFFF))
 uint8_t emu_read8(Emu* e, uint32_t addr);
 uint16_t emu_read16(Emu* e, uint32_t addr);
 uint32_t emu_pc(Emu* e); /* the CPU's program counter now (a GBA core's; 0 otherwise) */

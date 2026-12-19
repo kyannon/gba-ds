@@ -102,9 +102,9 @@ def release_slugs():
         text = open(doc).read()
         for line in text.splitlines():
             if line.startswith("| Releases"):
-                for c in re.findall(r"`([A-Z0-9]{4})`", line):
+                for c in re.findall(r"`([A-Z0-9]{4}|[gc][0-9a-z]{3})`", line):
                     codes.setdefault(c, set()).add(slug)
-        for c in set(re.findall(r"`([A-Z0-9]{4})`", text)):
+        for c in set(re.findall(r"`([A-Z0-9]{4}|[gc][0-9a-z]{3})`", text)):
             mentions.setdefault(c, set()).add(slug)
     return codes, mentions
 

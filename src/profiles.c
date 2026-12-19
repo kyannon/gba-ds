@@ -16364,6 +16364,20 @@ static const MapProfile profiles[] = {
 		.tolerance = 8,
 	},
 #endif
+	/* Not a game's profile: GBA DS's own Game Boy Color test ROM (tools/make_gb_test_rom.py,
+	 * gbads-test-map.gbc), whose SELECT brings up a "map screen" with a flag in work RAM bank 2:
+	 * the Game Boy profile machinery's test (GB-15, GB-16: tests/regress/game-boy.json). Its code
+	 * and id from tools/gb_code.py; its map the whole GBA frame, the Game Boy picture in the middle
+	 * at its own size (GEN-5). */
+	{
+		.codes = { "cnkv" },
+		.gbId = { 0x133e331f },
+		.title = "GBA DS test: Game Boy map screen",
+		.open = { { K_SELECT, 4 } },
+		.settleMax = 90, .openWithin = 30, .stableFrames = 3, .maxDiff = 0,
+		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
+		.mem = { { GB_BANK(2, 0xD000), 0xFF, 0x5A, 1 }, { 0xC000, 0xFF, 0x01, 1 } },
+	},
 	/* PRELIMINARY (pokemon-preliminary): see docs/pokemon-ideas.md. One entry per engine (the USA and Europe releases) */
 #define PK_PROFILE(ENGINE_LOGO, TITLE, ...) \
 	{ \
@@ -21603,6 +21617,7 @@ typedef struct {
 	const char* base;
 	int memShift;
 	void (*patch)(MapProfile*);
+	uint32_t gbId; /* a Game Boy release's: its header's id, as MapProfile.gbId (GB-15) */
 } Variant;
 
 /* Inserts n steps at position at (arrays hold max entries); nothing if they don't fit. */
@@ -22680,7 +22695,9 @@ static void build_variants(void) {
 		if (!b) continue;
 		*p = *b;
 		memset(p->codes, 0, sizeof(p->codes));
+		memset(p->gbId, 0, sizeof(p->gbId));
 		p->codes[0] = v->code;
+		p->gbId[0] = v->gbId;
 #define SHIFT(list) shift(list, (int) COUNT(list), v->memShift)
 		SHIFT(p->mem);
 		SHIFT(p->live);
@@ -22883,6 +22900,50 @@ bool profile_gb_dump_known(uint32_t crc) {
 		else hi = mid;
 	}
 	return false;
+}
+
+int profile_gb_claim(const char* code, uint32_t id) {
+	if (!profile_code_is_gb(code)) return 0;
+	int found = 0;
+	for (size_t i = 0; i < COUNT(profiles); ++i) {
+		for (size_t j = 0; j < COUNT(profiles[i].codes) && profiles[i].codes[j]; ++j) {
+			if (strncmp(profiles[i].codes[j], code, 4)) continue;
+			if (profiles[i].gbId[j] == id) return 1;
+			found = -1;
+		}
+	}
+	for (size_t i = 0; i < COUNT(variants); ++i) {
+		if (strncmp(variants[i].code, code, 4)) continue;
+		if (variants[i].gbId == id) return 1;
+		found = -1;
+	}
+	return found;
+}
+
+const char* profile_gb_unsupported(const MapProfile* p) {
+	if (!p) return NULL;
+	/* (each works on the GBA's renderer, OAM, I/O registers, ROM or ARM code: on a Game Boy core
+	 * they would do nothing, or write somewhere else entirely) */
+	if (p->hideSprites[0].x1 || p->hideWhen[0].addr || p->hideGrouped) return "hideSprites";
+	if (p->captureHide[0].x1) return "captureHide";
+	if (p->captureKeep[0].x1) return "captureKeep";
+	if (p->captureLayers) return "captureLayers";
+	if (p->pageBHideLayers) return "pageBHideLayers";
+	if (p->underRect[0].x1) return "underRect";
+	if (p->flicker) return "flicker";
+	if (p->hud.on[0].addr) return "hud";
+	if (p->tall.on[0].addr) return "tall";
+	if (p->climb.on[0].addr) return "climb";
+	if (p->snap.showMin) return "snap";
+	if (p->liveView) return "liveView";
+	if (p->controls.fourFace || p->controls.snes.bottom) return "controls";
+	if (p->swallow.keys) return "swallow";
+	if (p->gyroDial) return "gyroDial";
+	if (p->pick) return "pick";
+	if (p->romPatch[0].addr) return "romPatch";
+	if (p->cpuSpeed && p->cpuSpeed != 100) return "cpuSpeed";
+	if (p->logo.wait || p->logo.steps[0].frames || p->logoPerRom || p->nLogoFor) return "logo"; /* (logo.c reads a GBA's VRAM: GB-3) */
+	return NULL;
 }
 
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc) {

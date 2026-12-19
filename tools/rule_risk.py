@@ -170,14 +170,14 @@ class Profiles:
 			macro_bodies[mm.group(1)] = mm.group(3)
 		for name, mb in macro_bodies.items():
 			for call in re.finditer(r"^\s*" + name + r"\((.*)\)\s*$", body, re.M):
-				for code in re.findall(r'"([A-Z0-9]{4})"', call.group(1)):
+				for code in re.findall(r'"([A-Z0-9]{4}|[gc][0-9a-z]{3})"', call.group(1)):
 					self.entries[code] = mb + "\n" + call.group(0)
 		body = re.sub(r"#define[^\n]*(?:\\\n[^\n]*)*", "", body)
 		for item in split_initializers(body):
 			cm = re.search(r"\.codes\s*=\s*\{([^}]*)\}", item)
 			if not cm:
 				continue
-			for code in re.findall(r'"([A-Z0-9]{4})"', cm.group(1)):
+			for code in re.findall(r'"([A-Z0-9]{4}|[gc][0-9a-z]{3})"', cm.group(1)):
 				self.entries[code] = item
 
 	def _variants(self):
@@ -208,7 +208,7 @@ def read_rules_files():
 		text = open(path, encoding="utf-8").read()
 		title = text.splitlines()[0].lstrip("# ").strip()
 		rel = re.search(r"^\| Releases \|(.*)$", text, re.M)
-		codes = re.findall(r"`([A-Z0-9]{4})`", rel.group(1)) if rel else []
+		codes = re.findall(r"`([A-Z0-9]{4}|[gc][0-9a-z]{3})`", rel.group(1)) if rel else []
 		rules = re.findall(r"^\*\*([A-Z0-9]+-\d+[a-z]?)\.\s*(.*?)\*\*(.*)$", text, re.M)
 		live = [(rid, head, rest) for rid, head, rest in rules if "retired" not in (head + rest[:80]).lower()]
 		edge_words = r"\b(except|unless|but|instead|apart from|only (?:when|while|if)|as long as|other than|not (?:when|while)|even (?:when|if)|until|(?:also|too)\b)"
@@ -589,7 +589,7 @@ def build(report_dir=None):
 		# a compilation picks a variant's profile while the game runs (Game Boy Wars Advance 1+2, MOTHER 1+2)
 		for t in list(texts):
 			pm = re.search(r"\.pick\s*=\s*(\w+)", t)
-			for code in re.findall(r'"([A-Z0-9]{4})"', prof.syms.get(pm.group(1), "")) if pm else []:
+			for code in re.findall(r'"([A-Z0-9]{4}|[gc][0-9a-z]{3})"', prof.syms.get(pm.group(1), "")) if pm else []:
 				v = prof.variants.get(code, (code, "0", None))
 				texts.append(prof.entries.get(code, prof.entries.get(v[0], "")))
 				if v[2]:

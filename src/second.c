@@ -825,8 +825,17 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	/* A quick-load can be queued just before the core detects the new subgame. */
 	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
 	if (!sec.cfg->map) return;
-	sec.mc = mapcap_create(rom, code, true);
 	const MapProfile* lp = profile_find(code);
+	/* (GB-16) a Game Boy game's profile: the captures on the hidden copy only; one that asks for
+	 * anything a Game Boy game can't have gets no second screen at all (the idle one, GB-3) */
+	if (lp && emu_is_gb(sec.emu)) {
+		const char* no = profile_gb_unsupported(lp);
+		if (no) {
+			fprintf(stderr, "map profile: %s: %s isn't available for a Game Boy game: no second screen\n", lp->title, no);
+			return;
+		}
+	}
+	sec.mc = mapcap_create(rom, code, true);
 	memprobe_virtual = lp ? lp->virt : NULL;
 	sec.logoOnly = lp && lp->logoOnly;
 	sec.snapProf = sec.logoOnly && lp->snap.showMin ? lp : NULL;

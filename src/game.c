@@ -373,7 +373,8 @@ static const MapProfile* pickProf; /* a compilation's profile (pick), or NULL */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
-	if (profile_code_is_gb(emu.gameCode)) { /* (GB-14: No-Intro's Game Boy lists) */
+	/* (GB-14: No-Intro's Game Boy lists; a Game Boy game with a profile has its dumps listed as a GBA game's, GB-15) */
+	if (profile_code_is_gb(emu.gameCode) && profile_dump(emu.gameCode, emu.romCrc, NULL) == DUMP_UNLISTED) {
 		if (profile_gb_dump_known(emu.romCrc)) snprintf(buf, n, "CRC32 %08x, a known Game Boy dump", emu.romCrc);
 		else snprintf(buf, n, "CRC32 %08x, not a known Game Boy dump: modified (a hack, translation or patch), trimmed or a bad dump", emu.romCrc);
 	} else switch (profile_dump(emu.gameCode, emu.romCrc, &name)) {
