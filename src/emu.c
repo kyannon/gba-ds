@@ -2339,6 +2339,7 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
+static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2513,6 +2514,13 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
 	split.drawScanline(r, y);
+	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
+		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
+		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
+		for (int x = 0; x < GBA_W; ++x) row[x] &= 0xFF000000u;
+	}
 	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 }
 static void split_finish(struct GBAVideoRenderer* r) {
@@ -2862,6 +2870,10 @@ void emu_hud_copy_above(int row) {
 
 void emu_hud_rows(int rows) {
 	splitRows = rows;
+}
+
+void emu_hud_rows_black(int rows) {
+	splitRowsBlack = rows;
 }
 
 void emu_hud_band(bool on, bool copy, bool watch) {
