@@ -2793,7 +2793,8 @@
    "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (AR-2)"],
     "2": ["eu-play.ss", "Europe, playing: the map and the fire breath's icon (AR-6, AR-7)"],
-    "3": ["eu-paused.ss", "Europe, loaded paused: the map (AR-6, AR-7)"]
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (AR-6, AR-7)"],
+    "4": ["eu-powers.ss", "Your bug report (lightning selected): the map with lightning's icon; SELECT: fire's (after a moment the first time); again: lightning's, at once (AR-7)"]
    }
   }
  }
