@@ -672,6 +672,256 @@
      "match": "(?s)map updated \\(2 frame.*map updated \\(5 frame\\(s\\) 300 apart"
     }
    ]
+  },
+  {
+   "id": "srtog-us-unit-turn",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-unit-turn.state",
+   "desc": "the owner's bug report (Dec 19): Elzam picked, his command menu, his move range, back, picked again: his status held throughout",
+   "rules": [
+    "SRTOG-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     136,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     183,
+     "-"
+    ],
+    [
+     254,
+     "B"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     289,
+     "B"
+    ],
+    [
+     297,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     426,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 160,
+    "move": 200,
+    "again": 520
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-8",
+     "what": "his status with the command menu up, not the logo",
+     "type": "not_uniform",
+     "shot": "menu",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "... with his move range up",
+     "type": "not_uniform",
+     "shot": "move",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "... picked again",
+     "type": "not_uniform",
+     "shot": "again",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-aiming",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-aiming.state",
+   "desc": "the owner's bug report (Dec 19): Elzam moved, Attack, his weapons, aiming at the enemy beside him: his status held through the menus, then the forecast A would bring up",
+   "rules": [
+    "SRTOG-8",
+    "SRTOG-9"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     117,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     139,
+     "UP"
+    ],
+    [
+     145,
+     "-"
+    ],
+    [
+     159,
+     "DOWN"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     169,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     181,
+     "UP"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     194,
+     "UP"
+    ],
+    [
+     200,
+     "-"
+    ],
+    [
+     206,
+     "A"
+    ],
+    [
+     216,
+     "-"
+    ],
+    [
+     263,
+     "A"
+    ],
+    [
+     272,
+     "-"
+    ],
+    [
+     385,
+     "A"
+    ],
+    [
+     393,
+     "-"
+    ],
+    [
+     421,
+     "LEFT"
+    ],
+    [
+     425,
+     "-"
+    ],
+    [
+     559,
+     "RIGHT"
+    ],
+    [
+     564,
+     "-"
+    ],
+    [
+     579,
+     "LEFT"
+    ],
+    [
+     585,
+     "-"
+    ]
+   ],
+   "shots": {
+    "weapons": 320,
+    "aim": 480
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-8",
+     "what": "his status with the weapons' list up, not the logo",
+     "type": "not_uniform",
+     "shot": "weapons",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-9",
+     "what": "the forecast, its middle window emptied",
+     "type": "uniform",
+     "shot": "aim",
+     "rect": [
+      400,
+      464,
+      624,
+      688
+     ],
+     "color": "313952",
+     "frac": 0.97
+    }
+   ]
   }
  ]
 }
