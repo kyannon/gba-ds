@@ -3243,15 +3243,15 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * The game's mode, a byte: 7 for the preview (from the wipe's start) and the
  * Ready's turn round the floor, 0 on the title and the menus (Select Mode,
  * the difficulty, Character Select), 5 to 9 in play. USA 0x03001117, Europe
- * 0x03001147 (its IWRAM 0x30 on). 0x02011FCD (both releases) is 4 through
- * the preview only (0 in play), which tells it from the Ready. */
+ * 0x03001147 (its IWRAM 0x30 on). The Ready draws the HUD, the preview
+ * doesn't: that tells them apart (smbj_preview). */
 #define SMBJ_V_LIVE 0xF0000170 /* the preview coming in: taken */
 #define SMBJ_V_IDLE 0xF0000171 /* the title and the menus: the logo */
 #define SMBJ_V_ROOM 0xF0000172 /* the mode */
 #define SMBJ_V_HUD 0xF0000173 /* the top HUD drawn: the split (SMBJ-7) */
-#define SMBJ_FLOOR 0x0201B92E /* the floor's number, from 0 (both releases) */
-/* the floor whose preview was last taken (the hidden copy's thread writes it, the main thread reads it: an int) */
-static volatile int smbjTaken = -1;
+/* a picture taken in this preview (the hidden copy's thread sets it, the game's frames clear it when the preview is
+ * over: an int) */
+static volatile int smbjTaken = 0;
 /* the HUD's SCORE label: tile 648, palette 2, 32x8 (shape 1, size 1), at 7, 6 */
 static bool smbj_hud(Emu* e) {
 	for (int i = 0; i < 128; ++i) {
@@ -3274,23 +3274,29 @@ static int smbj_black_edges(Emu* e) {
 static bool smbj_wiping(Emu* e) {
 	return smbj_black_edges(e) > 0;
 }
-/* the preview: the mode 7 (the Ready's turn round the floor is 7 too) and
- * 0x02011FCD 4 (0 in play, 0x19 or 0xFF on the menus; both releases) */
+/* the preview: the mode 7 without the HUD (the Ready's turn round the floor is 7 too, with the HUD drawn). Not
+ * 0x02011FCD, 4 in Floors 1 and 2's previews but 2 in Floor 3's and its Ready (the owner's bug report, Dec 19) */
 static bool smbj_preview(uint32_t modeAddr, Emu* e) {
-	return emu_read8(e, modeAddr) == 7 && emu_read8(e, 0x02011FCD) == 4;
+	return emu_read8(e, modeAddr) == 7 && !smbj_hud(e);
 }
 static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	uint8_t mode = emu_read8(e, modeAddr);
-	/* the preview coming in, or still up with no picture of this floor's yet (a capture that missed the wipe: SMBJ-1) */
-	if (addr == SMBJ_V_LIVE) return smbj_preview(modeAddr, e) && (smbj_wiping(e) || smbjTaken != emu_read8(e, SMBJ_FLOOR));
+	/* the preview coming in, or still up with no picture of it taken yet (a capture that missed the wipe: SMBJ-1) */
+	if (addr == SMBJ_V_LIVE) {
+		bool pv = smbj_preview(modeAddr, e);
+		if (!pv) smbjTaken = 0;
+		return pv && (smbj_wiping(e) || !smbjTaken);
+	}
 	if (addr == SMBJ_V_IDLE) return mode == 0;
-	if (addr == SMBJ_V_ROOM) return mode | emu_read8(e, SMBJ_FLOOR) << 8;
+	if (addr == SMBJ_V_ROOM) return mode;
 	if (addr == SMBJ_V_HUD) return smbj_hud(e);
 	return 0;
 }
 static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
+	/* (the goal's HUD can still be drawn for the preview's first frames) */
+	for (int f = 0; f < 30 && emu_read8(s, modeAddr) == 7 && smbj_hud(s) && !emu_cancelled(s); ++f) emu_frame(s, 0);
 	if (!smbj_preview(modeAddr, s)) return "map button did nothing";
 	/* the wipe coming in: the black at the edges only ever shrinks (going
 	 * out, START skipping the preview, it grows: nothing taken); a preview
@@ -3306,7 +3312,7 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	fb_out(s, out, w, h);
 	/* at half strength (SMBJ-1: the owner, Dec 19) */
 	for (int i = 0; i < w * h; ++i) out[i] = ((out[i] >> 1) & 0x7F7F7F) | 0xFF000000u;
-	smbjTaken = emu_read8(s, SMBJ_FLOOR);
+	smbjTaken = 1;
 	return NULL;
 }
 static uint32_t smbj_virt(Emu* e, uint32_t addr) {
