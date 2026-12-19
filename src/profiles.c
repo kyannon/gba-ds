@@ -3310,6 +3310,12 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	}
 	if (!smbj_preview(modeAddr, s) || smbj_wiping(s)) return "the preview didn't come in";
 	if (emu_cancelled(s)) return "called off";
+	/* a Bonus floor's BONUS over its preview (palette 9, row 4) left out, a frame later: the HUD's BONUS FLOOR goes
+	 * there in play (SMBJ-9); FLOOR n (the same palette, row 122) stays */
+	static const SpriteRule bonusWord = { -64, -32, 255, 60, 0, 1023, -1, 1u << 9 };
+	emu_hide_sprites(s, &bonusWord, 1);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
 	fb_out(s, out, w, h);
 	/* at half strength (SMBJ-1: the owner, Dec 19) */
 	for (int i = 0; i < w * h; ++i) out[i] = ((out[i] >> 1) & 0x7F7F7F) | 0xFF000000u;
@@ -19719,7 +19725,10 @@ static const MapProfile profiles[] = {
 			           * which go nowhere: the preview has the floor's number (SMBJ-8); BANANA(S) LEFT,
 			           * a Bonus floor's row 132, stays */
 			          { -16, 138, 255, 159, 512, 799, 0 } },
-			.moves = { { 0, 138, 239, 159, 'L', 4000, 0, 0 } },
+			.moves = { { 0, 138, 120, 159, 'L', 4000, 0, 0 },
+			           /* a Bonus floor's BONUS FLOOR: centred above the preview's FLOOR n (row 122), on the
+			            * second screen (SMBJ-9) */
+			           { 121, 138, 239, 159, 'C', 120, 'B', 119 } },
 			/* over the dimmed preview, where the game puts them (SMBJ-7) */
 			.mapBelow = true,
 			.black = true,

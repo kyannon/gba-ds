@@ -727,11 +727,12 @@
    "id": "smbj-us-bonus",
    "rom": "ALUE",
    "state": "super-monkey-ball-jr/us-bonus-preview.ss",
-   "desc": "Floor 5, a Bonus floor: its preview (loaded mid-preview: taken as it is), START: the top HUD on the second screen over it; FLOOR 05 and BONUS FLOOR off both screens, BANANA(S) LEFT on the game screen (the owner's bug report, Dec 19)",
+   "desc": "Floor 5, a Bonus floor: its preview without its BONUS (loaded mid-preview: taken as it is), START: the top HUD on the second screen over it, BONUS FLOOR centred above the preview's FLOOR 5; FLOOR 05 off both screens, BANANA(S) LEFT on the game screen (the owner, Dec 19)",
    "rules": [
     "SMBJ-1",
     "SMBJ-7",
-    "SMBJ-8"
+    "SMBJ-8",
+    "SMBJ-9"
    ],
    "input": [
     [
@@ -781,7 +782,7 @@
        32,
        200,
        992,
-       704
+       500
       ]
      },
      "b": {
@@ -790,11 +791,11 @@
        32,
        200,
        992,
-       704
+       500
       ],
       "screen": "second"
      },
-     "what": "the Bonus floor's preview behind the HUD"
+     "what": "the Bonus floor's preview behind the HUD (above BONUS FLOOR)"
     },
     {
      "rule": "SMBJ-7",
@@ -834,6 +835,30 @@
      ],
      "min": 1,
      "what": "BONUS FLOOR and FLOOR 05 off the game screen"
+    },
+    {
+     "rule": "SMBJ-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "play",
+     "probes": [
+      [
+       370,
+       522,
+       "FFFFFF"
+      ],
+      [
+       526,
+       522,
+       "FFFFFF"
+      ],
+      [
+       554,
+       530,
+       "FFFFFF"
+      ]
+     ],
+     "what": "BONUS FLOOR centred above FLOOR 5 on the second screen"
     }
    ]
   }
