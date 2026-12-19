@@ -3249,6 +3249,9 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define SMBJ_V_IDLE 0xF0000171 /* the title and the menus: the logo */
 #define SMBJ_V_ROOM 0xF0000172 /* the mode */
 #define SMBJ_V_HUD 0xF0000173 /* the top HUD drawn: the split (SMBJ-7) */
+#define SMBJ_FLOOR 0x0201B92E /* the floor's number, from 0 (both releases) */
+/* the floor whose preview was last taken (the hidden copy's thread writes it, the main thread reads it: an int) */
+static volatile int smbjTaken = -1;
 /* the HUD's SCORE label: tile 648, palette 2, 32x8 (shape 1, size 1), at 7, 6 */
 static bool smbj_hud(Emu* e) {
 	for (int i = 0; i < 128; ++i) {
@@ -3278,9 +3281,10 @@ static bool smbj_preview(uint32_t modeAddr, Emu* e) {
 }
 static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	uint8_t mode = emu_read8(e, modeAddr);
-	if (addr == SMBJ_V_LIVE) return smbj_preview(modeAddr, e) && smbj_wiping(e);
+	/* the preview coming in, or still up with no picture of this floor's yet (a capture that missed the wipe: SMBJ-1) */
+	if (addr == SMBJ_V_LIVE) return smbj_preview(modeAddr, e) && (smbj_wiping(e) || smbjTaken != emu_read8(e, SMBJ_FLOOR));
 	if (addr == SMBJ_V_IDLE) return mode == 0;
-	if (addr == SMBJ_V_ROOM) return mode;
+	if (addr == SMBJ_V_ROOM) return mode | emu_read8(e, SMBJ_FLOOR) << 8;
 	if (addr == SMBJ_V_HUD) return smbj_hud(e);
 	return 0;
 }
@@ -3289,7 +3293,8 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	emu_frame(s, 0);
 	if (!smbj_preview(modeAddr, s)) return "map button did nothing";
 	/* the wipe coming in: the black at the edges only ever shrinks (going
-	 * out, START skipping the preview, it grows: nothing taken) */
+	 * out, START skipping the preview, it grows: nothing taken); a preview
+	 * already in, its picture as it is then (SMBJ-1) */
 	for (int f = 0, was = smbj_black_edges(s); f < 90 && was && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
 		int now = smbj_black_edges(s);
@@ -3301,6 +3306,7 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	fb_out(s, out, w, h);
 	/* at half strength (SMBJ-1: the owner, Dec 19) */
 	for (int i = 0; i < w * h; ++i) out[i] = ((out[i] >> 1) & 0x7F7F7F) | 0xFF000000u;
+	smbjTaken = emu_read8(s, SMBJ_FLOOR);
 	return NULL;
 }
 static uint32_t smbj_virt(Emu* e, uint32_t addr) {
@@ -19701,7 +19707,11 @@ static const MapProfile profiles[] = {
 			.on = { { SMBJ_V_HUD, 0xFF, 1, 4 } },
 			/* its pieces: priority 0, tiles 512-799, along the top (rows to 27; READY's at 60,
 			 * the goal's lines from 43; FLOOR n at the bottom and the ball's shadow stay) */
-			.objs = { { -64, -64, 255, 30, 512, 799, 0 } },
+			.objs = { { -64, -64, 255, 30, 512, 799, 0 },
+			          /* and FLOOR n at the bottom left, which goes nowhere: the preview has the floor's
+			           * number (SMBJ-8) */
+			          { -16, 130, 90, 159, 512, 799, 0 } },
+			.moves = { { 0, 128, 100, 159, 'L', 4000, 0, 0 } },
 			/* over the dimmed preview, where the game puts them (SMBJ-7) */
 			.mapBelow = true,
 			.black = true,
