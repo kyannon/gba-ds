@@ -16,8 +16,11 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
+| Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
+| Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
+| DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
 | Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
 | Densetsu no Stafy 2 | `AVFJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 2 English v0.9.9 |
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 3 English v1.0.5 |
@@ -45,15 +48,18 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Goodboy Galaxy | `2GBP` (the cartridge and digital release; not the Evercade one yet) | in play: the map from the pause screen, the toggle turning through its other pages | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
+| Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
 | Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
 | James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
+| Jet Grind Radio (Jet Set Radio in Europe) | `AJRE` `AJRP` (no Japanese release) | while skating: the area's map from the pause screen, the HUD in a row below it | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
@@ -73,6 +79,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
 | Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan) | `BTME` (USA and Australia) `BTMP` `BTMJ` | in a match: the court over both screens, standing still, with the last score under it | |
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
+| Medabots (Medarot Ni Core in Japan) | `A8BE` `A9BE` (Metabee, Rokusho) `A8BP` `A9BP` `A8BS` `A9BS` (Spain) `A5KJ` `A5QJ` (Kabuto, Kuwagata) | walking around: each Medabot's BUILD screen, in turn; in battles: the Status of the Medabot choosing its command | |
 | Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
@@ -110,6 +117,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
 | Sonic Pinball Party | `A3VE` `A3VP` | the table twice as tall over both screens, live (work in progress) | |
 | Spider-Man: Mysterio's Menace (Spider-Man: Mysterio no Kyoui in Japan) | `ASEE` (USA and Europe) `ASEJ` | the Select menu: the objective, password, suits, upgrades and web containers | |
+| Spyro 2: Season of Flame | `A2SE` `A2SP` | in the Dragon Realms: a map of the whole area, following Spyro, the lives counter's head where he is; the logo through a portal | |
+| Spyro: Attack of the Rhynocs (Spyro Adventure in Europe) | `AOWE` `AOWP` | in the world: a map of the whole place, following Spyro, the icon of the breath he has selected where he is | |
+| Spyro: Season of Ice (Spyro Advance in Japan) | `ASYE` `ASYP` `A4SJ` | in the Fairy Homes and levels: a map of the whole place, following Spyro (Japan: the game's own map); in the Sparx levels (USA): the level's map | |
 | Street Fighter Alpha 3 | `AZUE` `AZUP` `AZUJ` (Japan: Street Fighter Zero 3 Upper) | in a fight: the health bars, timer and -ism gauges, over the VS screen from before it | |
 | Summon Night: Swordcraft Story (Craft Sword Monogatari in Japan) | `AB4E` `AB4J` (no European release) | the Status screen, with where you are | |
 | Summon Night: Swordcraft Story 2 (Craft Sword Monogatari 2 in Japan) | `BSKE` `BSKJ` (no European release) | the Status screen | |
@@ -117,6 +127,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 2: Super Mario World | `AA2E` `AA2P` `AA2J` | the SELECT menu on the world map; the status bar in levels; optional SNES layout | Super Mario World Color Restoration v0.91 (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 3: Yoshi's Island | `A3AE` `A3AP` `A3AJ` | the status screen in levels; a world's score page on its panel; optional SNES layout | Colour restoration (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
+| Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
@@ -258,6 +269,18 @@ The Japanese release (the only one), and its English fan translations, Full Engl
 - **Everywhere else** (the title, the story's scenes and maps, the menus, shops, Customize, the menu before a battle and the results), the second screen shows the logo, each translation's own title's.
 - Known: a battle loaded from a save state made somewhere else (or by GBA DS before this version) shows the logo, as the map can only be taken before a battle; a state GBA DS saved in a battle keeps the map, without the markers until the next battle. Only two arenas have been tried (Basic Stage A and Practice Stage); linked VS battles haven't been tried.
 
+## Crash Bandicoot 2: N-Tranced
+
+While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, the percentage, and the panel that turns every three seconds through your crystals, powers, gems, gem shards and relics. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Zone show the game's logo.
+
+Known limitations: the special levels (the Atlasphere, the jet board), the end of a level, dying and the credits haven't been tested yet.
+
+## Crash Bandicoot: The Huge Adventure
+
+While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Room show the game's logo.
+
+Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
+
 ## Crash Nitro Kart
 
 The HUD is moved off the game screen rather than copied, as in Mario Kart: Super Circuit.
@@ -281,6 +304,10 @@ The one release, for the USA and Europe. Added by cmyksoda (pull request #98).
 - **Elsewhere** (the title, the menus, the race's intro page, the standings, GAME OVER), the second screen shows the logo.
 - Playing on one screen, the time and the lap box stay on the game screen.
 - Not tried yet: the cup's podium after a race won in a cup, the tracks after Vegas, and Multi Player.
+
+## DemiKids
+
+Walking around, the second screen shows the Vinecom's Status: your allies, one drawn large at a time, turning every 5 seconds (or by hand with the contextual toggle). Before you have the Vinecom, it shows START's menu with Akira's level and experience. In a battle it shows the battle's Status, the same way. In conversations, on the title and with a menu open, it shows the logo: DemiKids over the version's sphere (in Japan, デビルチルドレン with the book's name just below it). Light and Dark Version in the USA, and Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho in Japan.
 
 ## Densetsu no Stafy
 
@@ -553,6 +580,10 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
 - On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
 
+## Goodboy Galaxy
+
+In play, the second screen shows the planet's MAP from Maxwell's pawsOS (the pause screen), without its L, R and START prompts or the other pages' icons. With the contextual toggle on, it turns through every page you have (MAP, F.CARDS, ITEMS, TASKS). While you have the pause screen open on MAP yourself, it shows the TASK MANAGER instead. On the title and through the opening, it shows the logo. The release tested is the cartridge / digital one (game code 2GBP); the Evercade release isn't tested yet.
+
 ## Grand Theft Auto Advance
 
 The USA and European releases.
@@ -609,6 +640,10 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 
 Known issues: link play and the Wireframe and Radio Con extra modes haven't been tried.
 
+## Gunstar Super Heroes
+
+In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. Pausing fades the second screen to black until you go on playing. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+
 ## Hardcore Pinball
 
 The USA and European release (one cartridge for both). Added by cmyksoda (pull requests #133 and #138).
@@ -655,6 +690,10 @@ USA and Europe (one ROM: English, French and German) and Japan.
 - During M's prompts and conversations the HUD and objectives stay as they were, and paused too.
 - Outside missions (menus, Q-Lab, the world map, briefings, mission cards, films, Mission Complete! and Mission Failed), the game's logo.
 - Known limitations: the objectives appear a few seconds into a mission, once the game lets it pause; a mission's opening conversation shows the logo or the HUD alone; the Japanese release is tested in its first mission only.
+
+## Jet Grind Radio
+
+While you skate, the second screen shows the area's map from the pause screen, with the arrow where you are, and the health and spray meter, the can count and the countdown in a row below it, off the game screen. Pausing fades the second screen to black until you go on skating. On the title and through the comic scenes it shows the logo. Jet Grind Radio in the USA and Jet Set Radio in Europe.
 
 ## Kingdom Hearts: Chain of Memories
 
@@ -851,6 +890,10 @@ The game has no status screen of its own, so in a level its HUD is moved off the
 - Everywhere else (the opening and other films, the title, the menus, the level select, the how-to demo before a level, results, the bonus games) the second screen shows the logo.
 
 Known issues: the Expert and e-Reader levels haven't been tried yet, nor Europe in a language other than English. The Plus worlds' last fight can't be paused for its first few seconds, so the LEVEL box comes a few seconds after the HUD there.
+
+## Medabots
+
+Walking around, the second screen shows the BUILD screen of each Medabot you own, from the MEDAWATCH, one at a time, turning every 5 seconds (or by hand with the contextual toggle). In a battle, while you choose a command, it shows the battle's Status for that Medabot: its parts and the armor left on each. While the battle plays out, and before you have the Medawatch, it shows the logo. Metabee and Rokusho in every region, and Medarot Ni Core: Kabuto and Kuwagata in Japan.
 
 ## Mega Man Battle Network
 
@@ -1225,6 +1268,24 @@ The USA and European release (one cartridge) and the Japanese one (Spider-Man: M
 - At the title, through the intro and the screens between levels (story pictures, the city map with the next mission), and on the continue screen after you quit a level, the second screen shows the logo.
 - Every level has been tried (in the Japanese release, the first only); the boss fights haven't been yet.
 
+## Spyro 2: Season of Flame
+
+In the Dragon Realms, the second screen shows a map of the whole area, at a quarter of its size, following Spyro, with the head from the lives counter marking where he is. The game has no map, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile; in a conversation as an area opens, until it's over); it shows the ground, paths and buildings, not gems, enemies or characters. Going through a portal, the logo shows from the moment the screen closes through the flight and the treasure count, until the next area's map is ready. The title, the menus and the story show the game's logo.
+
+Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet.
+
+## Spyro: Attack of the Rhynocs
+
+In the world, the second screen shows a map of the whole place you're in, at a quarter of its size, made from the game's own pictures by a hidden copy of the game, with the icon of the breath he has selected (as the pause screen shows it, changing when you press SELECT) marking where Spyro is. It follows him and stays up while paused. It's made each time you arrive in a place (the logo for a moment meanwhile). The title, the menus, the story and a place as it opens show the game's logo.
+
+Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet. Characters, enemies and items aren't on the map.
+
+## Spyro: Season of Ice
+
+In the Fairy Homes and levels, the second screen shows a map of the whole place, at a quarter of its size, following Spyro, with the head from the lives counter marking where he is. The game has no map, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); it shows the ground, paths and buildings, not gems, enemies or characters. In the Japanese release (Spyro Advance), it's the map the game itself shows on SELECT. The title and menus show the game's logo.
+
+In the Sparx levels (USA), the map is of the level, with Sparx's portrait where he is. Known limitations: Europe's and Japan's Sparx levels show the logo; Dragonfly X, the boss fights and the credits haven't been tested yet.
+
 ## Street Fighter Alpha 3
 
 The USA and European releases, and the Japanese one (Street Fighter Zero 3 Upper).
@@ -1286,6 +1347,13 @@ The USA, European and Japanese releases.
 - **In a level** (airships, boss rooms, World 8's tanks and Bowser's castle too), the status bar (world, lives, time, coins and score; in World-e's levels the coin count too) moves to the top of the second screen and the P meter to the middle of its bottom, with the logo between them. LEVEL CLEARED! and the card you win stay on the game screen. The status bar stays there through pipes, doors and bonus rooms.
 - The logo is Super Mario Bros. 3's own, from its title screen.
 - Tried on the USA cartridge and its Rev 1, Europe's cartridge, Rev 1 and Virtual Console dump, and Japan's cartridge; the other revisions and dumps (Switch Online, Japan's Rev 1 and 2) are expected to work the same. So does the game's other set of colours, which some colour patches pick.
+
+## Super Monkey Ball Jr.
+
+- **Before each floor** the game shows it turning. The second screen keeps that preview's first picture, dimmed, through the floor, so you can see the whole floor while you play it.
+- **In play,** the score, lives, timer and bananas move there from the top of the game screen, over the preview. READY, GO!, GOAL!, FALL OUT and a Bonus floor's BANANA(S) LEFT stay on the game screen. The small floor number at the bottom left is left out (the preview shows it), and on a Bonus floor BONUS FLOOR moves above the preview's floor number.
+- **The title, the menus** and a mode's Congratulations show the logo.
+- Played through Beginner with its extra floors on the USA release; Europe's tried on its first floors. Not yet tried: Advanced and Expert, the minigames.
 
 ## Sword of Mana
 

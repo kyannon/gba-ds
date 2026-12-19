@@ -1182,6 +1182,9 @@ static void hud_compose(int band) {
 				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = mp[y * GBA_W + x] | 0xFF000000;
 			}
 		}
+		/* (hud.logoOverMap: the logo over it, between logoTop and logoAbove) */
+		if (h->logoOverMap && !hud.hudAlt)
+			logo_draw_scaled(hud.hudCanvas, HUD_CW, h->logoAbove ? S_MIN(h->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, h->logoTop * 2, 255, 1, 1);
 		hud_base_changed(0);
 	} else if (h->logoBelow && h->bgLive.layers && kbgp) {
 		if (!hud.kbgLogoDone) kbg_make_logo();
@@ -2793,6 +2796,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	hud.hudProf = lp && lp->hud.on[0].addr && screens > 1 ? lp : NULL;
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
+	emu_hud_rows_black(hud.hudProf ? hud.hudProf->hud.rowsBlack : 0);
 	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;
