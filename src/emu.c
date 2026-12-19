@@ -2368,6 +2368,7 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
+static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2542,6 +2543,13 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
 	split.drawScanline(r, y);
+	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
+		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
+		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
+		for (int x = 0; x < GBA_W; ++x) row[x] &= 0xFF000000u;
+	}
 	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 }
 static void split_finish(struct GBAVideoRenderer* r) {
@@ -2893,6 +2901,10 @@ void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
 
+void emu_hud_rows_black(int rows) {
+	splitRowsBlack = rows;
+}
+
 void emu_hud_band(bool on, bool copy, bool watch) {
 	if (on != bandOn) memset(bandNormal, 0, sizeof(bandNormal)), lastBandY0 = 0, lastBandY1 = -1;
 	bandOn = on;
@@ -3081,11 +3093,10 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 void emu_cheats_clear(Emu* e) {
 	struct mCheatDevice* device = e->core->cheatDevice(e->core);
 	if (!device) return;
-	/* mCheatDeviceClear only frees the sets: a Code Breaker hook (the
-	 * "Enable Code") would stay patched into the ROM, and the next hook
-	 * would save that patch as the original instruction and loop forever.
-	 * Switch each set off (restores ROM patches) and remove it (restores
-	 * the hooked instruction) first. */
+	/* mCheatDeviceClear only frees the sets: their ROM patches would stay.
+	 * Switch each set off (restores ROM patches) and remove it first. (A
+	 * hook, the "Enable Code", would also stay patched into the ROM, but
+	 * emu_cheats_add leaves hooks out since issue #168.) */
 	while (mCheatSetsSize(&device->cheats)) {
 		struct mCheatSet* set = *mCheatSetsGetPointer(&device->cheats, mCheatSetsSize(&device->cheats) - 1);
 		set->enabled = false;
@@ -3138,6 +3149,25 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 			int t = l2 == 4 ? GBA_CHEAT_CODEBREAKER : mtype == GBA_CHEAT_CODEBREAKER ? GBA_CHEAT_AUTODETECT : mtype;
 			if (mCheatAddLine(set, line, t)) ++added;
 			else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", line);
+		}
+	}
+	/* Issue #168, GEN-17: an enable or master code ("Enable Code (Must Be On)",
+	 * Code Breaker's 1XXXXXXX line, GameShark's and Action Replay's hook
+	 * codes) gives the set a hook: mGBA then runs all of the set's codes only
+	 * when the game reaches that address, never at the frame's end. A hook
+	 * that doesn't fit the ROM (another release's, or a moment the game only
+	 * passes once) left every cheat of the file doing nothing. Without it the
+	 * codes run at the end of every frame, as they do with the enable code
+	 * off; the rest of the enable code (Code Breaker's encryption) still
+	 * counts. Measured on 1049 cheats of the suite's games: none worked only
+	 * with the hook. */
+	if (e->platform == mPLATFORM_GBA) {
+		struct GBACheatSet* gset = (struct GBACheatSet*) set;
+		if (gset->hook) {
+			fprintf(stderr, "cheats (%s): enable code's hook at %08X left out, so they run every frame\n",
+			        name ? name : "", (unsigned) gset->hook->address);
+			if (--gset->hook->refs == 0) free(gset->hook);
+			gset->hook = NULL;
 		}
 	}
 	set->enabled = true;

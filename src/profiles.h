@@ -936,6 +936,10 @@ typedef struct MapProfile {
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
 		 * Donkey Kong: its pause box's top lines over the HUD) */
 		bool mapBelow;
+		/* With mapBelow: the logo drawn over the map picture too, centred between rows logoTop and
+		 * logoAbove (0: the bottom), made smaller if it doesn't fit there (Gunstar Super Heroes: the pause
+		 * screen's blue under its HUD, GSH-3) */
+		bool logoOverMap;
 		/* With mapBelow: the map picture shows only under the HUD; while
 		 * the HUD is off, the logo (Mario Golf: Advance Tour's hole
 		 * layout, behind its HUD on the course, the logo in its menus) */
@@ -964,6 +968,10 @@ typedef struct MapProfile {
 		 * Mario Advance 2: BG3 is the status bar in rows 0-15, and
 		 * message boxes, or in some levels the scenery, below) */
 		int rows;
+		/* The game screen's top rowsBlack rows black while the split is on, over everything the game draws there (what
+		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
+		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
+		int rowsBlack;
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row
