@@ -369,4 +369,7 @@ ROUNDS = {
 	"yu-gi-oh-the-sacred-cards": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (YSC-4); duels not reached yet
 	],
+	"yu-gi-oh-reshef-of-destruction": [
+		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (RSD-4); duels not reached yet
+	],
 }
