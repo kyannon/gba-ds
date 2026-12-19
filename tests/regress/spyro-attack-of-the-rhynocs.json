@@ -67,7 +67,7 @@
    "id": "ar-us-play",
    "rom": "AOWE",
    "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
-   "desc": "the Professor's lab, playing: the logo for a moment, then the place's map at a quarter, Sparx's portrait where Spyro is; the game screen as the game draws it",
+   "desc": "the Professor's lab, playing: the logo for a moment, then the place's map at a quarter, the breath's icon where Spyro is; the game screen as the game draws it",
    "rules": [
     "AR-6",
     "AR-7",
@@ -86,9 +86,9 @@
     },
     {
      "rule": "AR-7",
-     "what": "Sparx's portrait taken, eyes open",
+     "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
+     "match": "Spyro: Attack of the Rhynocs: breath 0 "
     },
     {
      "rule": "AR-6",
@@ -291,9 +291,9 @@
     },
     {
      "rule": "AR-7",
-     "what": "Sparx's portrait taken, eyes open",
+     "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
+     "match": "Spyro: Attack of the Rhynocs: breath 0 "
     },
     {
      "rule": "AR-6",
@@ -454,6 +454,122 @@
    ]
   },
   {
+   "id": "ar-us-select",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-research.ss",
+   "desc": "the Research Section with fire selected: SELECT three times (ice, lightning, fire): the marker each breath's icon in turn, taken the first time each is chosen (the owner's request, Dec 19, 2026)",
+   "rules": [
+    "AR-7",
+    "AR-8"
+   ],
+   "input": [
+    [
+     400,
+     "SELECT"
+    ],
+    [
+     410,
+     "-"
+    ],
+    [
+     700,
+     "SELECT"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     1000,
+     "SELECT"
+    ],
+    [
+     1010,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fire": 390,
+    "ice": 680,
+    "lightning": 980,
+    "fire2": 1280
+   },
+   "checks": [
+    {
+     "rule": "AR-7",
+     "what": "fire's icon taken with the map",
+     "type": "log",
+     "match": "breath 0 [0-9]+x[0-9]+(.|\\n)*area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "ice's icon taken after SELECT",
+     "type": "log",
+     "match": "area mapped(.|\\n)*breath 1 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "lightning's icon taken after SELECT",
+     "type": "log",
+     "match": "breath 1 [0-9]+x(.|\\n)*breath 2 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the marker changes (fire to ice)",
+     "type": "differs",
+     "a": {
+      "shot": "fire",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "ice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "AR-7",
+     "what": "back to fire: its icon again, not taken a second time",
+     "type": "no_log",
+     "match": "breath 0 [0-9]+x(.|\\n)*breath 0 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "back to fire: the same picture as at first",
+     "type": "same",
+     "a": {
+      "shot": "fire",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "fire2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
    "id": "ar-eu-title",
    "rom": "AOWP",
    "state": "spyro-attack-of-the-rhynocs/eu-title.ss",
@@ -509,9 +625,9 @@
     },
     {
      "rule": "AR-7",
-     "what": "Sparx's portrait taken, eyes open",
+     "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
+     "match": "Spyro: Attack of the Rhynocs: breath 0 "
     }
    ]
   },
@@ -536,9 +652,9 @@
     },
     {
      "rule": "AR-7",
-     "what": "Sparx's portrait taken, eyes open",
+     "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: Sparx's portrait 22x24"
+     "match": "Spyro: Attack of the Rhynocs: breath 0 "
     }
    ]
   }
