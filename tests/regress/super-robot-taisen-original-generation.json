@@ -709,7 +709,7 @@
    "id": "srtog-us-aiming",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-aiming.state",
-   "desc": "the owner's bug report (Dec 19): Elzam moved, Attack, his weapons, aiming at the enemy beside him: loaded in his turn, the logo through the menus (nothing shown yet to hold), then the forecast A would bring up",
+   "desc": "the owner's bug report (Dec 19): Elzam picked, moved, Attack, his weapons, aiming at the enemy beside him: his window held through the menus, then the forecast A would bring up",
    "rules": [
     "SRTOG-8",
     "SRTOG-9"
@@ -823,17 +823,17 @@
    "checks": [
     {
      "rule": "SRTOG-8",
-     "what": "a state loaded in the unit's turn: nothing shown yet to hold, the logo",
-     "type": "uniform",
+     "what": "his window held with the weapons' list up",
+     "type": "not_uniform",
      "shot": "weapons",
      "rect": [
       40,
       80,
       240,
-      120
+      200
      ],
      "color": "303030",
-     "frac": 0.9
+     "frac": 0.5
     },
     {
      "rule": "SRTOG-9",
@@ -1702,6 +1702,444 @@
      "what": "the Mission screen again",
      "type": "not_uniform",
      "shot": "bwin2",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-attack",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-attack.state",
+   "desc": "the owner's bug report (Dec 19), carried on: Elzam picked, moved, Attack, aiming (himself, the enemy), A on the enemy, battle animations switched on, Start: his window held, the enemy's forecast only while aimed at it, then his window again through the forecast, the battle scene and the results; refreshed once the cursor is free",
+   "rules": [
+    "SRTOG-8",
+    "SRTOG-9",
+    "SRTOG-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "B"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     85,
+     "B"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     287,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     298,
+     "UP"
+    ],
+    [
+     323,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     357,
+     "-"
+    ],
+    [
+     426,
+     "A"
+    ],
+    [
+     435,
+     "-"
+    ],
+    [
+     481,
+     "A"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     524,
+     "RIGHT"
+    ],
+    [
+     530,
+     "-"
+    ],
+    [
+     589,
+     "LEFT"
+    ],
+    [
+     595,
+     "-"
+    ],
+    [
+     660,
+     "RIGHT"
+    ],
+    [
+     666,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     726,
+     "-"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     806,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     836,
+     "-"
+    ],
+    [
+     870,
+     "UP"
+    ],
+    [
+     876,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     906,
+     "-"
+    ]
+   ],
+   "shots": {
+    "weapons": 460,
+    "aimed": 560,
+    "forecast": 860,
+    "scene": 1140,
+    "results": 1700,
+    "free": 1980,
+    "self": 500
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-8",
+     "what": "held with the weapons' list",
+     "type": "not_uniform",
+     "shot": "weapons",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held aiming at himself",
+     "type": "not_uniform",
+     "shot": "self",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-9",
+     "what": "the forecast aimed at the enemy",
+     "type": "not_uniform",
+     "shot": "aimed",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held with the forecast on the game screen",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held through the battle scene",
+     "type": "not_uniform",
+     "shot": "scene",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held through the results",
+     "type": "not_uniform",
+     "shot": "results",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "his window again, refreshed",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-attack-map",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-attack.state",
+   "desc": "as srtog-us-attack, battle animations off (as the save has them): the fight played on the map, his window held through it and its results",
+   "rules": [
+    "SRTOG-6",
+    "SRTOG-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "B"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     85,
+     "B"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     287,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     298,
+     "UP"
+    ],
+    [
+     323,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     357,
+     "-"
+    ],
+    [
+     426,
+     "A"
+    ],
+    [
+     435,
+     "-"
+    ],
+    [
+     481,
+     "A"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     524,
+     "RIGHT"
+    ],
+    [
+     530,
+     "-"
+    ],
+    [
+     589,
+     "LEFT"
+    ],
+    [
+     595,
+     "-"
+    ],
+    [
+     660,
+     "RIGHT"
+    ],
+    [
+     666,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     726,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     806,
+     "-"
+    ]
+   ],
+   "shots": {
+    "forecast": 800,
+    "fight": 940,
+    "results": 1100,
+    "free": 1400
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-6",
+     "what": "held with the forecast on the game screen",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held through the fight on the map",
+     "type": "not_uniform",
+     "shot": "fight",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held through the results",
+     "type": "not_uniform",
+     "shot": "results",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "his window again",
+     "type": "not_uniform",
+     "shot": "free",
      "rect": [
       40,
       80,
