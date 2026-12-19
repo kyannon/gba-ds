@@ -19176,10 +19176,10 @@ static const MapProfile profiles[] = {
 		/* anywhere else: the logo, the card forgotten (RSD-3) */
 		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
 		.room = { { YCS_V_ROOM, 0, 0, 4 } },
-		/* the title picture's SHONEN JUMP'S YU-GI-OH! RESHEF OF DESTRUCTION, a
-		 * box of the picture (the lettering is painted on it), above NEW GAME
-		 * (RSD-4) */
-		.logo = { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 130 },
+		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
+		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
+		 * without the kanji or the picture behind it (RSD-4) */
+		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
 	},
 	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
@@ -21681,7 +21681,14 @@ static void rsd_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
 	p->compose = rsd_compose_jp;
 	p->virt = rsd_virt_jp;
-	p->logo.maxY = 138;
+	/* (a box of the picture, as before the mask: RSD-5) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 138 };
+}
+/* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
+ * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
+static void rsd_eur(MapProfile* p) {
+	ycs_eur(p);
+	p->logo.mask = &logoMaskRSD;
 }
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
@@ -22096,7 +22103,7 @@ static const Variant variants[] = {
 	{ "AY7J", "AY7E", 0, ycs_jpn },
 	/* Yu-Gi-Oh! Reshef of Destruction: Europe (a language first) and Japan's
 	 * Duel Monsters 8: Hametsu no Daijashin (RSD-5) */
-	{ "AY8P", "AY8E", 0, ycs_eur },
+	{ "AY8P", "AY8E", 0, rsd_eur },
 	{ "AY8J", "AY8E", 0, rsd_jpn },
 	{ "AGSD", "AGSE", 0, gs_ger },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
