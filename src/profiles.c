@@ -12137,6 +12137,7 @@ typedef struct {
 	int mx0, my0, mx1, my1;           /* the portrait's corner on the pause screen */
 	unsigned mshapes;
 	int eye;
+	uint16_t cut[2];                  /* DISPCNT values only a portal's wipe and flight have: the logo (0: none) */
 } IsoGame;
 
 typedef struct {
@@ -12168,7 +12169,8 @@ static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x
 	                           .place = 0x18, .size = 0x20, .margin = 1,
 	                           .mover = { 0x08004770, 0x080047A0 }, .site = { 0x0804EF1C, 0x0804F0B8 }, .skip = { 0x0804EECE, 0x0804F06A },
 	                           .call = isoCall6, .ncall = 6, .camR5 = false, .closeKey = K_A,
-	                           .mx0 = 90, .my0 = -8, .mx1 = 100, .my1 = 4, .mshapes = 1u << 2, .eye = SOI_EYE_CREAM };
+	                           .mx0 = 90, .my0 = -8, .mx1 = 100, .my1 = 4, .mshapes = 1u << 2, .eye = SOI_EYE_CREAM,
+	                           .cut = { 0x6360, 0x1740 } };
 static IsoState isoS2State = { .g = &isoS2 };
 
 static int iso_rel(const Emu* e) {
@@ -12445,6 +12447,10 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	const IsoGame* g = S->g;
 	BgdMap* m = &S->map;
 	int scene = emu_read8(live, iso_scene_at(g, live));
+	/* through a portal (its wipe, the flight after it): the logo, the last
+	 * area's map not shown again before the next one's made */
+	uint16_t disp = emu_io16(live, 0);
+	if (g->cut[0] && (disp == g->cut[0] || disp == g->cut[1])) return S->shown = false, NULL;
 	/* paused: the pause screen is a world of its own (its own camera and
 	 * layers): the area's map kept as it was */
 	if (scene == g->paused && m->done && !m->failed && !work_busy(&S->work) && S->shown) return out;
