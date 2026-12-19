@@ -14388,7 +14388,37 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
 #define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
 
-static uint8_t gsh_mode(Emu* s) { return emu_read8(s, strncmp(s->gameCode, "BGXJ", 4) ? 0x020291B0 : 0x020291A0); }
+/* The game's scene: the handler it calls each frame, a pointer kept 8 bytes before its mode (0x020291A8, Japan
+ * 0x02029198). The stages run under one (0x0800742D, Japan 0x08007431) whatever the mode; the opening's logos, the
+ * intro, the title, the menus, the saving screen and the story each have their own (0x0807xxxx). Between scenes the
+ * game runs a loader for a frame (0x08001205, below 0x08004000), taken as the scene before it. The mode byte means
+ * something only in a stage: elsewhere the game counts down from 255 in it, passing every one of the stage's values
+ * a frame at a time (the owner's bug report, Dec 19, 2026: the opening's logos taken for a stage, the HUD's
+ * picture and its black over them) */
+static struct {
+	Emu* e;
+	uint8_t last;   /* the last mode seen other than 0 (gsh_transit) */
+	uint32_t scene; /* the last scene other than the loader */
+} gshLast[4]; /* (one per emulator asking: the game's and the hidden copies', which go through other modes) */
+static int gsh_slot(Emu* s) {
+	int i = 0;
+	while (i < 4 && gshLast[i].e && gshLast[i].e != s) ++i;
+	if (i == 4) i = 0, memset(gshLast, 0, sizeof gshLast);
+	gshLast[i].e = s;
+	return i;
+}
+static bool gsh_in_stage(Emu* s) {
+	bool jp = !strncmp(s->gameCode, "BGXJ", 4);
+	uint32_t play = jp ? 0x08007431u : 0x0800742Du;
+	uint32_t ptr = emu_read32(s, jp ? 0x02029198 : 0x020291A8);
+	int i = gsh_slot(s);
+	if (ptr >= 0x08004000u || ptr < 0x08000000u) gshLast[i].scene = ptr;
+	return gshLast[i].scene == play;
+}
+static uint8_t gsh_mode(Emu* s) {
+	if (!gsh_in_stage(s)) return 0;
+	return emu_read8(s, strncmp(s->gameCode, "BGXJ", 4) ? 0x020291B0 : 0x020291A0);
+}
 /* playing, not talking: in the stages' conversations (the mode still 6) the game turns its sprite window on (DISPCNT
  * 0x8000) and draws its GUNSTAR SUPER HEROES banner along the bottom on the HUD's layer (the owner's bug report,
  * Dec 18, 2026: it was taken for the HUD) */
@@ -14398,11 +14428,14 @@ static bool gsh_paused(Emu* s) { return gsh_mode(s) == 8; }
 /* a conversation in a stage: the sprite window on (DISPCNT 0x8000) and the conversation's own layers: its text on BG1
  * (BG1CNT 0x5C08, the text box on BG2, 0x5609, the GUNSTAR SUPER HEROES banner on BG0, 0x180B), or the text box's flag
  * (0x02002793 1, seen at one moment of a conversation, 0 at another: the owner's bug report, Dec 18, 2026, where the
- * bar covered the text). The sprite window alone is also on in some rooms in play (the hall of the owner's bug
- * report, Dec 18, 2026, where the HUD came back onto the game screen). Found in the USA release */
+ * bar covered the text), the text box's layer with it. The sprite window alone is also on in some rooms in play (the
+ * hall of the owner's bug report, Dec 18, 2026, where the HUD came back onto the game screen), and in the third
+ * moon's caves the flag is 1 for seconds at a time in play, the text box's layer not there (found playing the
+ * stages, Dec 19, 2026: the HUD came back onto the game screen). Found in the USA release */
 static bool gsh_talk(Emu* s) {
 	return gsh_mode(s) == 6 && (emu_read16(s, 0x04000000) & 0x8000) &&
-	       (emu_read16(s, 0x0400000A) == 0x5C08 || emu_read8(s, 0x02002793) == 1);
+	       (emu_read16(s, 0x0400000A) == 0x5C08 ||
+	        (emu_read8(s, 0x02002793) == 1 && emu_read16(s, 0x0400000C) == 0x5609));
 }
 /* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
 static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
@@ -14411,19 +14444,12 @@ static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m 
 /* Between a stage's areas the game goes 10 (the screen fading out), then 0 for half a second or so (the same as on
  * the title and the stage select: the owner's note, Dec 18, 2026, the logo came up there), then 1 to 5 and back to
  * 6. A 0 after a 10 is that, not the end of the stage (a quit, a game over or the stage's end come to 0 some
- * other way). The last mode seen other than 0, kept from frame to frame of the game itself */
-static struct {
-	Emu* e;
-	uint8_t last;
-} gshLast[4]; /* (one per emulator asking: the game's and the hidden copies', which go through other modes) */
+ * other way, or leave the stage's scene). The last mode seen other than 0, kept from frame to frame of the game itself */
 static bool gsh_transit(Emu* s) {
-	int i = 0;
-	while (i < 4 && gshLast[i].e && gshLast[i].e != s) ++i;
-	if (i == 4) i = 0, memset(gshLast, 0, sizeof gshLast);
-	gshLast[i].e = s;
 	uint8_t m = gsh_mode(s);
+	int i = gsh_slot(s);
 	if (m) gshLast[i].last = m;
-	return m == 0 && gshLast[i].last == 10;
+	return m == 0 && gshLast[i].last == 10 && gsh_in_stage(s);
 }
 
 static uint32_t gsh_virt(Emu* e, uint32_t addr) {
@@ -20731,7 +20757,10 @@ static const MapProfile profiles[] = {
 			.rowsBlack = GSH_HUD_ROWS + 1, /* (the owner's request, Dec 18, 2026: garbage there otherwise; one more \
 			 * than the HUD's taken rows: its navy bottom row, row 15, where the game doesn't draw its \
 			 * scenery over it, the owner's note, Dec 18, 2026; GSH-2) */ \
-			.objs = { { 40, -4, 160, 12, 600, 1023, 0, 0 } }, \
+			/* the weapon icons in the HUD's rings (x 56-100): the selected one 16x16, the two others 8x8 \
+			 * scaled, all from tile 896; the explosions and shots of a fight, from tile 600, stay the game's \
+			 * (the owner's bug report, Dec 19, 2026: they showed in the HUD in a boss fight) */ \
+			.objs = { { 48, -4, 104, 12, 896, 1023, 0, 0 } }, \
 			.mapBelow = true, \
 			.logoOverMap = true, \
 			.logoTop = GSH_HUD_ROWS + 4, \
