@@ -3064,11 +3064,10 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 void emu_cheats_clear(Emu* e) {
 	struct mCheatDevice* device = e->core->cheatDevice(e->core);
 	if (!device) return;
-	/* mCheatDeviceClear only frees the sets: a Code Breaker hook (the
-	 * "Enable Code") would stay patched into the ROM, and the next hook
-	 * would save that patch as the original instruction and loop forever.
-	 * Switch each set off (restores ROM patches) and remove it (restores
-	 * the hooked instruction) first. */
+	/* mCheatDeviceClear only frees the sets: their ROM patches would stay.
+	 * Switch each set off (restores ROM patches) and remove it first. (A
+	 * hook, the "Enable Code", would also stay patched into the ROM, but
+	 * emu_cheats_add leaves hooks out since issue #168.) */
 	while (mCheatSetsSize(&device->cheats)) {
 		struct mCheatSet* set = *mCheatSetsGetPointer(&device->cheats, mCheatSetsSize(&device->cheats) - 1);
 		set->enabled = false;
@@ -3121,6 +3120,25 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 			int t = l2 == 4 ? GBA_CHEAT_CODEBREAKER : mtype == GBA_CHEAT_CODEBREAKER ? GBA_CHEAT_AUTODETECT : mtype;
 			if (mCheatAddLine(set, line, t)) ++added;
 			else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", line);
+		}
+	}
+	/* Issue #168, GEN-17: an enable or master code ("Enable Code (Must Be On)",
+	 * Code Breaker's 1XXXXXXX line, GameShark's and Action Replay's hook
+	 * codes) gives the set a hook: mGBA then runs all of the set's codes only
+	 * when the game reaches that address, never at the frame's end. A hook
+	 * that doesn't fit the ROM (another release's, or a moment the game only
+	 * passes once) left every cheat of the file doing nothing. Without it the
+	 * codes run at the end of every frame, as they do with the enable code
+	 * off; the rest of the enable code (Code Breaker's encryption) still
+	 * counts. Measured on 1049 cheats of the suite's games: none worked only
+	 * with the hook. */
+	if (e->platform == mPLATFORM_GBA) {
+		struct GBACheatSet* gset = (struct GBACheatSet*) set;
+		if (gset->hook) {
+			fprintf(stderr, "cheats (%s): enable code's hook at %08X left out, so they run every frame\n",
+			        name ? name : "", (unsigned) gset->hook->address);
+			if (--gset->hook->refs == 0) free(gset->hook);
+			gset->hook = NULL;
 		}
 	}
 	set->enabled = true;
