@@ -3664,6 +3664,7 @@ static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* out, int 
  * edge at 57) to the screen's right edge, 182 pixels wide; the command list
  * on BG3 at the left. */
 #define TOP_V_FREE 0xF0000160 /* walking about, or the menu open: the party */
+#define TOP_V_MAP 0xF0000161 /* the world map's little map up (or sliding away) on the game screen: hidden there (TOP-8) */
 static const SpriteRule topHide[2] = {
 	/* the menu's hand (tile 1), its ▼ below the fourth box (tile 11) */
 	{ 0, 0, GBA_W, GBA_H, 1, 1, -1, 0x2, 0, 0, 0, 0 },
@@ -3682,9 +3683,14 @@ static bool top_faded(Emu* e) {
 static bool top_battle(Emu* e) {
 	return emu_io16(e, 0x08) == 0x1502 && emu_io16(e, 0x0A) == 0x5605 && (emu_io16(e, 0x00) & 7) == 0;
 }
+static int top_map_obj(Emu* e);
+#define TOP_MAP_UP 0x02017B35
 static uint32_t top_virt(Emu* e, uint32_t addr) {
 	if (addr == TOP_V_FREE)
 		return !top_faded(e) && !top_battle(e) && ((emu_read8(e, 0x03001A16) & 1) || top_menu(e));
+	/* the world map (display mode 1, BG0 on) with its little map up or its frame still drawn */
+	if (addr == TOP_V_MAP)
+		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0);
 	return 0;
 }
 /* The world map's little map (TOP-7): START toggles it (0x02017B35 1 while
@@ -3692,7 +3698,6 @@ static uint32_t top_virt(Emu* e, uint32_t addr) {
  * over some 8 frames, the party's mark blinking in it; the map itself is BG0
  * inside the frame, blended over the field (BG2). Returns the sprite's OAM
  * entry, or -1. */
-#define TOP_MAP_UP 0x02017B35
 static int top_map_obj(Emu* e) {
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
@@ -20257,6 +20262,11 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
+		/* the little map off the game screen whenever it's up there: its frame (a 64x64 sprite,
+		 * tile 32, palette 1) and the map itself (BG0), the second screen showing it (TOP-8) */
+		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 } },
+		.hideWhen = { { TOP_V_MAP, 0xFF, 1, 4 } },
+		.hideLayers = 0x1,
 		/* the title's TALES OF PHANTASIA (BG0) in its gold frame (sprites),
 		 * above NEW GAME and the copyright lines, START skipping the
 		 * opening (TOP-4) */

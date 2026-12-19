@@ -339,10 +339,11 @@
    "id": "top-us-world",
    "rom": "AN8E",
    "state": "tales-of-phantasia/us-world.ss",
-   "desc": "the world map, the little map up in the game (the owner's bug report 1, Dec 19): the little map's box enlarged to fill the second screen's height, on black",
+   "desc": "the world map, the little map up in the game (the owner's bug report 1, Dec 19): the little map's box enlarged to fill the second screen's height, on black; the little map left off the game screen (TOP-8: the owner, Dec 19)",
    "rules": [
+    "TOP-6",
     "TOP-7",
-    "TOP-6"
+    "TOP-8"
    ],
    "shots": {
     "start": 120
@@ -381,6 +382,31 @@
       ]
      ],
      "what": "the little map's frame (its pillars and the MAP banner) across the screen's height, black either side"
+    },
+    {
+     "rule": "TOP-8",
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       726,
+       546,
+       "B5AD9C"
+      ],
+      [
+       734,
+       546,
+       "EFE7DE"
+      ],
+      [
+       834,
+       446,
+       "B5DEFF"
+      ]
+     ],
+     "min": 1,
+     "what": "the little map's frame not on the game screen",
+     "shot": "start"
     }
    ]
   },
@@ -388,9 +414,10 @@
    "id": "top-us-world-hidden",
    "rom": "AN8E",
    "state": "tales-of-phantasia/us-world.ss",
-   "desc": "the world map, the little map put away in the game (START): the second screen still shows it (opened on the hidden copy)",
+   "desc": "the world map, the little map put away in the game (START): the second screen still shows it (opened on the hidden copy); START again (the game brings it back): still off the game screen (TOP-8)",
    "rules": [
-    "TOP-7"
+    "TOP-7",
+    "TOP-8"
    ],
    "input": [
     [
@@ -400,10 +427,19 @@
     [
      14,
      "-"
+    ],
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
     ]
    ],
    "shots": {
-    "start": 240
+    "start": 240,
+    "again": 420
    },
    "checks": [
     {
@@ -439,6 +475,31 @@
       ]
      ],
      "what": "the little map's frame (its pillars and the MAP banner) across the screen's height, black either side"
+    },
+    {
+     "rule": "TOP-8",
+     "type": "not_pixels",
+     "screen": "game",
+     "probes": [
+      [
+       726,
+       546,
+       "B5AD9C"
+      ],
+      [
+       734,
+       546,
+       "EFE7DE"
+      ],
+      [
+       834,
+       446,
+       "B5DEFF"
+      ]
+     ],
+     "min": 1,
+     "what": "the little map's frame not on the game screen",
+     "shot": "again"
     }
    ]
   },
