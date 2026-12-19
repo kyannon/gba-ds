@@ -66,6 +66,7 @@ ROUNDS = {
 	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
 	"nightmare-before-xmas": [
 		("2026-12-03", "build 1", 0),  # the owner: every device test worked as described
@@ -125,6 +126,7 @@ ROUNDS = {
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
 	"golden-sun-2": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -285,6 +287,7 @@ ROUNDS = {
 		("2026-12-15", "side build 1 (8ea5a211), both releases", 0),  # "all tests pass on device"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build 2 (972ba9e3), USA", 0),  # the weapon's icon (RGA-4): "works"
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -307,21 +310,27 @@ ROUNDS = {
 	"toca-world-touring-cars": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 2),  # the floodlights by the track on the second screen (TOCA-2); the rev dial's needle left on the game screen (a known issue for now)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 1),  # the rev needle still on the game screen (asked for, TOCA-2); everything else passed
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"sega-rally-championship": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 0),  # no fault: the owner asked for the rev dial alone in the bottom-right corner, the gear and speed back bottom-left (SR-4)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 1),  # flakes in the HUD's corners on the second screen (SR-3)
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"moto-racer-advance": [
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 1),  # garbage in the game screen's first row in a race (MRA-3)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"smugglers-run": [
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"top-gear-rally": [
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 3),  # the logo's purple fringe (TGR-1); Arcade's timer label and checkpoint flag on the game screen, its scenery black (TGR-4)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -331,18 +340,79 @@ ROUNDS = {
 	],
 	"eragon": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
 	"mother-3": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
 	"mother-1-2": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
 	"tactics-ogre": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
 	"summon-night-swordcraft-story-2": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+	],
+	"final-fantasy-tactics-advance": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"fire-emblem": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"fire-emblem-sacred-stones": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"fire-emblem-fuuin-no-tsurugi": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"harvest-moon-friends-of-mineral-town": [
+		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"demikids": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"goodboy-galaxy": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"jet-grind-radio": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"medabots": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"spyro-season-of-ice": [
+		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
+		("2026-12-18", "side build crash-spyro 8 (ff90271f)", 1),  # bug report: a Sparx level showed no map (SOI-11)
+		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
+		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
+	],
+	"gunstar-super-heroes": [
+		("2026-12-17", "side build new-games-batch", 2),  # HUD back on the game screen after the first area; garbage in the HUD's old rows (GSH-2)
+		("2026-12-18", "side build gunstar-super-heroes", 2),  # garbage and flicker in the HUD's rows; the banner in conversations taken for the HUD (GSH-2)
+		("2026-12-18", "side build gunstar-super-heroes (bar)", 2),  # a hall taken for a conversation; one HUD row under the bar, the logo between areas (GSH-2, GSH-4)
+		("2026-12-18", "side build gunstar-super-heroes (1820f701)", 1),  # the bar over a conversation's text (GSH-2)
+		("2026-12-19", "side build gunstar-super-heroes (1820f701)", 2),  # the opening taken for a stage (GSH-4); a boss's explosions in the HUD (GSH-2)
+		("2026-12-19", "side build gunstar-super-heroes (3ae035ab)", 0),  # "everything passes on device"
+	],
+	"spyro-2-season-of-flame": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
+		("2026-12-19", "side build crash-spyro 11 (842d726a)", 1),  # bug report: no map in an area whose scene byte is 1 (S2-6)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after entering a new area, the map was only the screen Spyro arrived on (S2-6)
+		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "flame passes on device": maps across levels, the logo through a portal (S2-9)
+	],
+	"spyro-attack-of-the-rhynocs": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the breath off the second screen and on the game screen as SELECT changes it (AR-4, AR-5)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after a place change, the map was only the screen Spyro arrived on (AR-6; the shared copy's ROM patch, 65f80fa0)
+		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "transitions are fine": maps across places; then the marker changed at the owner's request (AR-7)
+		("2026-12-19", "side build crash-spyro 15 (c8fdc5c6)", 1),  # USA fully working; Europe: SELECT didn't change the marker (its lightning is 3, not 4: AR-7)
+		("2026-12-19", "side build crash-spyro 16 (ac38cfa4)", 0),  # "working fully on USA and EUR": maps, the breath markers, the logo
+	],
+	"crash-bandicoot-2-n-tranced": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)

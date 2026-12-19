@@ -267,11 +267,30 @@ FIXES = {
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
 	"49196990": ("crash-bandicoot-the-huge-adventure", "OAM", "RANGE"),  # device (the batch build, USA slot 6): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
+	"6a9943f7": ("crash-bandicoot-2-n-tranced", "OAM", "RANGE"),  # device (the batch build, USA slot 4): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
+	"478f4f4d": ("spyro-attack-of-the-rhynocs", "OAM", "INCOMPLETE"),  # device (the batch build): the breath changed with SELECT came up in other tiles and shapes: on the game screen, off the second
+	"a70bbff9": ("spyro-2-season-of-flame", "OAM", "RANGE"),  # device (the batch build): the gem's piece comes in from the top left, x -14, outside the box: flickered on the game screen
+	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
+	"43fff665": ("spyro-season-of-ice", "VIRT", "WRONGVAR"),  # device bug report: the Sparx level's "reach" changed at a key (the map made again, the logo meanwhile); the layers' own size instead
+	"1c625f3a": ("spyro-2-season-of-flame", "RAM", "INCOMPLETE"),  # device bug report: an area whose scene byte is 1 had no map (only 0 counted as play)
+	"65f80fa0": ("spyro-2-season-of-flame", "COPY", "STICKY"),  # device bug reports (both Season of Flame and Attack of the Rhynocs): a second area's map only the arrival screen; the copy's ROM patch left in place between maps
+	"5f05f17f": ("spyro-attack-of-the-rhynocs", "RAM", "WRONGVAR"),  # device bug report: Europe's breath values differ (lightning 3), the marker indexed by its lowest bit
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
 	"b469ffcf": ("dragon-ball-advanced-adventure", "TIM", "STICKY"),  # device, Dec 16: slot 6 (a stage) loaded from slot 7 (a fight) kept the fight's HUD picture: it came down only after 20 frames off, which a load never gives
 	"edd6c81a": ("racing-gears-advance", "GEO", "RANGE"),  # bug report (v1.9.3, GammaOS): the weapon's icon, rows 0-23, past the top bar's rows 0-15: its bottom rows on the game screen
+	"16ca836c": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 17: the pause screen's sprites had other tiles away from the first area; nothing was taken
+	"edfc4c97": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 18: the page told by its icon's x, which moves with the page count
+	"bc22f40c": ("jet-grind-radio", "OAM", "OVERLOAD"),  # device bug report, Dec 17: GRAFFITI LEFT shares palette 6 with SLEEP and RADIO; it went with them
+	"381c52d1": ("jet-grind-radio", "IO", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
+	"b4d5db04": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 17: the far scenery on the HUD's layer was cut off at the HUD's rows on the game screen
+	"d6c526c1": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device bug reports, Dec 18: garbage in the HUD's old rows; conversation banner taken for the HUD
+	"91caadbd": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 18: garbage in the HUD's old rows, the HUD flickering back
+	"aa6c4856": ("gunstar-super-heroes", "IO", "OVERLOAD"),  # device bug report, Dec 18: the sprite window is on in some rooms in play, taken for a conversation
+	"139fa2d5": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device, Dec 18: a HUD row under the bar; the logo between areas (mode 0 there too)
+	"c9d6c1af": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device bug report, Dec 18: the text box flag 0 at some moments of a conversation
+	"f2dfd746": ("gunstar-super-heroes", "RAM", "OVERLOAD"),  # bug report, Dec 19: the mode byte a countdown in the opening, taken for a stage; and in play: a boss's explosions in the HUD's sprite rule, the text flag set in the caves
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -536,4 +555,23 @@ FIX_DETAIL = {
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
 	"49196990": dict(rule="CHA-3", fix="patch"),  # the choices' box down to row 140
+	"6a9943f7": dict(rule="CB2-3", fix="patch"),  # the choices' box down to row 140
+	"478f4f4d": dict(rule="AR-4", fix="sturdy"),  # the HUD told from Spyro by priority, any shape; all three pieces in place before a capture
+	"a70bbff9": dict(rule="S2-4", fix="patch"),  # the gem's box from x -48
+	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
+	"43fff665": dict(rule="SOI-11", fix="sturdy"),  # the level data's pointers and the layers' size, not the object's changing fields
+	"1c625f3a": dict(rule="S2-6", fix="patch"),  # play's second value (1) added; other values unknown
+	"65f80fa0": dict(rule="S2-6", fix="sturdy"),  # the ROM put back after every map
+	"5f05f17f": dict(rule="AR-7", fix="patch"),  # Europe's ice value still unseen
+	"16ca836c": dict(rule="GG-2", fix="sturdy"),  # by palette, size and place, never by tile
+	"edfc4c97": dict(rule="GG-2", fix="sturdy"),  # the page by its place in the bar's row
+	"bc22f40c": dict(rule="JGR-2", fix="patch"),  # the palette rule narrowed to the commands' rows
+	"381c52d1": dict(rule="JGR-2", fix="sturdy"),  # layers plus the HUD meter / RESUME sprite
+	"f2dfd746": dict(rule="GSH-4", fix="sturdy"),  # the game's own scene handler, not the mode byte alone
+	"b4d5db04": dict(rule="GSH-2", fix="sturdy"),  # the rows above drawn from the layer as the game sets it up below the HUD
+	"d6c526c1": dict(rule="GSH-2", fix="sturdy"),  # the HUD's old rows: only the continued scenery
+	"91caadbd": dict(rule="GSH-2", fix="sturdy"),  # a black bar, the split on all through a stage
+	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
+	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
+	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
 }

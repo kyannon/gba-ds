@@ -41,6 +41,13 @@ void ui_stick_dpad(bool on) {
 	stickDpad = on;
 }
 
+/* the left stick as it was last read (the pad pushed furthest), -1 to 1, right and down positive
+ * (GB-17: a Game Boy cartridge's tilt) */
+static float stickX, stickY;
+void ui_left_stick(float* x, float* y) {
+	*x = stickX, *y = stickY;
+}
+
 /* Retained views (below): Android's, and a leased panel's on Linux */
 #if defined(__ANDROID__) || defined(GBADS_DRM_LEASE)
 #define UI_RETAINED 1
@@ -1733,6 +1740,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	memset(btnNow, 0, sizeof(bool) * B_COUNT);
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
+	float sx = 0, sy = 0;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
@@ -1784,6 +1792,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
+		if (fabsf(lx / 32767.0f) + fabsf(ly / 32767.0f) > fabsf(sx) + fabsf(sy)) sx = SDL_clamp(lx / 32767.0f, -1.0f, 1.0f), sy = SDL_clamp(ly / 32767.0f, -1.0f, 1.0f);
 		if (stickDpad) { /* (left_stick_dpad: off in a game, the stick does nothing there) */
 			if (lx < -16000) phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT] = true;
 			if (lx > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = true;
@@ -1791,6 +1800,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
+	if (consume) stickX = sx, stickY = sy;
 	/* keys set with the button mapper count as those controller buttons */
 	const Uint8* k = SDL_GetKeyboardState(NULL);
 	for (int i = 0; i < nKeyMap; ++i) {
