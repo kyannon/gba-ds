@@ -10574,8 +10574,8 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
  * docs/games/spyro-season-of-ice.md. In the world (a Fairy Home, a level),
  * the place's map: the game has none in the USA and Europe, so GBA DS makes
  * one of each place (SOI-7, an exception, as Baldur's Gate's BGD-10), shown
- * by soi_live_view at a quarter of its size around Spyro, his own head where
- * he is (SOI-8); Japan's SELECT opens a map of its own, taken as the game
+ * by soi_live_view at a quarter of its size around Spyro, the lives
+ * counter's head where he is (SOI-8); Japan's SELECT opens a map of its own, taken as the game
  * draws it (SOI-9, soi_jp_compose). The title and menus, the logo (SOI-2).
  * The game screen is untouched (SOI-10).
  *   SOI_SCENE  0 in the world (paused, the Atlas and its conversations
@@ -10607,8 +10607,7 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 #define SOI_MODE_JPN 0x03001508
 #define SOI_V_NEVER 0xF0000140 /* (no captures in the USA and Europe: the map is drawn live) */
 #define SOI_SETTLE 30          /* frames in a place before it's mapped */
-#define SOI_HEAD_H 24          /* the head's rows, from his horns' tips to his chin (SOI-8) */
-#define SOI_HEAD_W 32          /* the most columns looked at for it, around his middle */
+#define SOI_HEAD_W 32          /* the lives counter's head, 32x32 at most (SOI-8) */
 
 static uint32_t soi_mode_at(const Emu* s) {
 	return s->gameCode[3] == 'P' ? SOI_MODE_EUR : s->gameCode[3] == 'J' ? SOI_MODE_JPN : SOI_MODE;
@@ -10671,78 +10670,82 @@ static bool soiEmuOpen;
 /* Spyro's head (SOI-8): its pixels (0: transparent), taken once a game
  * (soiHeadMade, reset by profiles_shutdown); written by the worker before it
  * publishes, read by the view after */
-static uint32_t soiHead[SOI_HEAD_H * SOI_HEAD_W];
-static int soiHeadW;
+static uint32_t soiHead[SOI_HEAD_W * SOI_HEAD_W];
+static int soiHeadW, soiHeadH;
 static bool soiHeadMade;
 
-/* Spyro's place in the game's screen: the camera's target + 120, 80, less its place */
-static void soi_spyro_on_screen(Emu* e, uint32_t c, int* x, int* y) {
-	*x = ((int32_t) emu_read32(e, c + 0x20) >> 10) + GBA_W / 2 - ((int32_t) emu_read32(e, c + 0x14) >> 10);
-	*y = ((int32_t) emu_read32(e, c + 0x24) >> 10) + GBA_H / 2 - ((int32_t) emu_read32(e, c + 0x18) >> 10);
-}
-
-/* his head, taken from the copy (in play): turned to face down (DOWN for 2
- * frames, then 8 standing), his sprites alone (palette 0) on a backdrop that
- * marks where they aren't, the 24 rows from the topmost of his pixels near
- * his middle (his 64x64 and 32x64 sprites, not the HUD's 32x32 head); false
- * if none there */
+/* his head (SOI-8): the lives counter's, at the top of the pause screen
+ * (a 32x32 sprite at x 93, row -1), read from the copy's VRAM as the
+ * cartridge's tiles and colours (so its top row, off the screen there, is
+ * kept). Its eye blinks (the tiles change): over two seconds, the picture
+ * with the most of the eye's cream (red and green 28 of 31 or more, blue 16), the
+ * eye fully open, the one most often up of those alike. From play (the
+ * copy pauses); false if the pause doesn't open or the head isn't there */
 static bool soi_head(Emu* e) {
-	/* (his sprites are 64x64 and 32x64; the HUD's head, in the same palette as it comes down, is 32x32) */
-	static const SpriteRule him[] = { { .x0 = -64, .y0 = -64, .x1 = 240, .y1 = 160, .tileMin = 0, .tileMax = 1023, .prio = -1, .palMask = 1,
-	                                    .shapes = 1 << 3 | 1 << 11 } };
-	aw_run_blind(e, K_DOWN, 2);
-	aw_run_blind(e, 0, 8);
-	uint32_t c = soi_cam(e);
-	if (!c || emu_read8(e, soi_mode_at(e)) != 4) return false;
-	int sx, sy;
-	soi_spyro_on_screen(e, c, &sx, &sy);
-	emu_write16(e, 0x05000000, 0x7C1F);
-	emu_keep_sprites(e, him, 1);
-	emu_layers(e, 0x10);
-	emu_write16(e, 0x04000000, emu_io16(e, 0));
-	emu_frame(e, 0);
-	const uint32_t* fb = emu_fb(e);
-	const uint32_t key = fb[0] & 0xFFFFFF; /* (the top left corner: nothing there) */
-	int x0 = sx - SOI_HEAD_W / 2, top = -1;
-	for (int y = sy - 64 < 0 ? 0 : sy - 64; y < sy && y < GBA_H && top < 0; ++y)
-		for (int x = x0; x < x0 + SOI_HEAD_W; ++x)
-			if (x >= 0 && x < GBA_W && (fb[y * GBA_W + x] & 0xFFFFFF) != key) {
-				top = y;
-				break;
-			}
-	bool ok = false;
-	if (top >= 0 && top + SOI_HEAD_H <= GBA_H) {
-		/* cut to its columns */
-		int c0 = SOI_HEAD_W, c1 = -1;
-		for (int y = top; y < top + SOI_HEAD_H; ++y)
-			for (int x = 0; x < SOI_HEAD_W; ++x)
-				if (x0 + x >= 0 && x0 + x < GBA_W && (fb[y * GBA_W + x0 + x] & 0xFFFFFF) != key) {
-					if (x < c0) c0 = x;
-					if (x > c1) c1 = x;
-				}
-		/* facing down, his head is about as wide on each side of its middle (his horns, his eyes): turned
-		 * any other way (a wing, his snout to one side), it isn't. Its outline and its mirror image overlap */
-		int both = 0, all = 0, w = c1 - c0 + 1;
-		for (int y = top; y < top + SOI_HEAD_H && c1 >= c0; ++y)
-			for (int x = 0; x < w; ++x) {
-				bool here = (fb[y * GBA_W + x0 + c0 + x] & 0xFFFFFF) != key;
-				bool there = (fb[y * GBA_W + x0 + c1 - x] & 0xFFFFFF) != key;
-				all += here, both += here && there;
-			}
-		if (c1 >= c0 && w >= 12 && w <= 26 && both * 10 >= all * 8) {
-			soiHeadW = w;
-			for (int y = 0; y < SOI_HEAD_H; ++y)
-				for (int x = 0; x < soiHeadW; ++x) {
-					uint32_t p = fb[(top + y) * GBA_W + x0 + c0 + x] & 0xFFFFFF;
-					soiHead[y * SOI_HEAD_W + x] = p == key ? 0 : 0xFF000000 | p;
-				}
-			ok = true;
+	enum { N = 8, S = 32 };
+	static uint32_t seen[N][S * S];
+	int count[N] = { 0 }, light[N] = { 0 }, kinds = 0;
+	if (emu_read8(e, soi_mode_at(e)) != 4) return false;
+	aw_run_blind(e, K_START, 4);
+	if (!soi_wait(e, 8, 120)) return false;
+	aw_run_blind(e, 0, 40); /* (the counts bounce into place as it opens) */
+	for (int f = 0; f < 120 && !work_stopping(&soiWork); ++f) {
+		emu_frame_blind(e, 0);
+		/* the head's sprite: 32x32 (shape 0, size 2), its corner near x 93, row -1 */
+		int o = -1;
+		for (int i = 0; i < 128 && o < 0; ++i) {
+			uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i);
+			int y = a0 & 0xFF, x = a1 & 0x1FF;
+			if (y >= 128) y -= 256;
+			if (x >= 256) x -= 512;
+			if (!(a0 & 0x0300) && (a0 >> 14) == 0 && (a1 >> 14) == 2 && !(a1 & 0x3000) && x >= 88 && x <= 98 && y >= -8 && y <= 4) o = i;
 		}
-		if (getenv("GBADS_DEBUG")) fprintf(stderr, "Spyro: Season of Ice: head %dx%d, %d of %d mirrored%s\n", w, SOI_HEAD_H, both, all, ok ? "" : ": not facing down");
+		if (o < 0) continue;
+		uint16_t a2 = emu_read16(e, 0x07000004 + 8 * o);
+		int tile = a2 & 0x3FF, pal = a2 >> 12;
+		uint32_t px[S * S];
+		int lit = 0;
+		for (int y = 0; y < S; ++y)
+			for (int x = 0; x < S; ++x) {
+				/* (1D mapping: the tiles in a row, four to a row of tiles) */
+				uint32_t at = 0x06010000 + 32 * ((tile + (y / 8) * 4 + x / 8) & 0x3FF) + (y % 8) * 4 + (x % 8) / 2;
+				int c = emu_read8(e, at) >> (x & 1 ? 4 : 0) & 15;
+				uint32_t v = 0;
+				if (c) {
+					uint16_t k = emu_read16(e, 0x05000200 + 32 * pal + 2 * c);
+					uint32_t R = k & 31, G = (k >> 5) & 31, B = (k >> 10) & 31;
+					v = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
+					lit += R >= 28 && G >= 28 && B >= 16; /* (the eye's cream, 0x5BDF; not the horns' yellows, blue 11 or less) */
+				}
+				px[y * S + x] = v;
+			}
+		int k = 0;
+		while (k < kinds && memcmp(seen[k], px, sizeof(px))) ++k;
+		if (k == kinds) {
+			if (kinds == N) continue;
+			memcpy(seen[kinds++], px, sizeof(px)), light[k] = lit;
+		}
+		++count[k];
 	}
-	emu_layers(e, 0x1F);
-	emu_keep_sprites(e, NULL, 0);
-	return ok;
+	int best = -1;
+	for (int k = 0; k < kinds; ++k)
+		if (best < 0 || light[k] > light[best] || (light[k] == light[best] && count[k] > count[best])) best = k;
+	if (best < 0 || !light[best]) return false;
+	/* cut to what it draws */
+	int x0 = S, y0 = S, x1 = -1, y1 = -1;
+	for (int y = 0; y < S; ++y)
+		for (int x = 0; x < S; ++x)
+			if (seen[best][y * S + x]) {
+				if (x < x0) x0 = x;
+				if (x > x1) x1 = x;
+				if (y < y0) y0 = y;
+				if (y > y1) y1 = y;
+			}
+	soiHeadW = x1 - x0 + 1, soiHeadH = y1 - y0 + 1;
+	for (int y = 0; y < soiHeadH; ++y)
+		for (int x = 0; x < soiHeadW; ++x) soiHead[y * SOI_HEAD_W + x] = seen[best][(y0 + y) * S + x0 + x];
+	if (getenv("GBADS_DEBUG")) fprintf(stderr, "Spyro: Season of Ice: head %dx%d (%d pictures, the one taken up %d of 120 frames)\n", soiHeadW, soiHeadH, kinds, count[best]);
+	return true;
 }
 
 static void* soi_worker(void* arg) {
@@ -10770,8 +10773,8 @@ static void* soi_worker(void* arg) {
 	if (!st && (why = "out of memory")) goto out;
 	if (!__atomic_load_n(&soiHeadMade, __ATOMIC_ACQUIRE)) {
 		/* his head, once a game, from a copy of this moment (SOI-8); as he
-		 * arrives in a place he doesn't turn for a few seconds: tried again
-		 * a second later, up to four times (else with the next place's map) */
+		 * arrives in a place START does nothing for a few seconds: tried
+		 * again a second later, up to four times (else with the next place's map) */
 		emu_state_save(e, st);
 		for (int i = 0; i < 4 && !work_stopping(&soiWork); ++i) {
 			if (soi_head(e)) {
@@ -10932,8 +10935,8 @@ static const uint32_t* soi_live_view(Emu* live, const char* rom) {
 	bgd_view(m, left, top, out);
 	if (__atomic_load_n(&soiHeadMade, __ATOMIC_ACQUIRE)) {
 		/* his head, its middle where he is, at the game's size (SOI-8) */
-		int hx = (px - left) / Z - soiHeadW / 2, hy = (py - top) / Z - SOI_HEAD_H / 2;
-		for (int r = 0; r < SOI_HEAD_H; ++r) {
+		int hx = (px - left) / Z - soiHeadW / 2, hy = (py - top) / Z - soiHeadH / 2;
+		for (int r = 0; r < soiHeadH; ++r) {
 			if (hy + r < 0 || hy + r >= GBA_H) continue;
 			for (int q = 0; q < soiHeadW; ++q) {
 				uint32_t p = soiHead[r * SOI_HEAD_W + q];
