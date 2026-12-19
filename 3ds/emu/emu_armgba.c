@@ -2905,7 +2905,7 @@ void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
 
-void emu_hud_rows_fill(bool on) {
+void emu_hud_rows_black(bool on) {
 	(void) on; /* (not on armGBA: its renderer draws whole frames) */
 }
 

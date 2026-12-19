@@ -512,9 +512,8 @@ void emu_hud_copy_above(int row);
  * priority (profile hud.rows: Super Mario Advance 2's status bar, its
  * layer the scenery further down in some levels). */
 void emu_hud_rows(int rows);
-/* with emu_hud_rows: the game screen's rows above it show the HUD's layers as the game sets them up from that row on
- * (drawn again once that row's registers are known; text modes only) */
-void emu_hud_rows_fill(bool on);
+/* with emu_hud_rows: the game screen's rows above it black, over everything the game draws there */
+void emu_hud_rows_black(bool on);
 /* The HUD split also draws the sprites with exactly these attributes 0-2
  * (the game's picture keeps them); n = 0: none. */
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n);

@@ -2679,7 +2679,7 @@
   },
   "gunstar-super-heroes": {
    "Gunstar Super Heroes (USA)": {
-    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). The sky and the ally's dropship in full, up to the top of the game screen."],
+    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). A black bar at the top of the game screen in the HUD's place, always, also as you jump and move on; the HUD never flickers back onto the game screen."],
     "2": ["us-paused.ss", "Paused in the game: the second screen black (GSH-5); START: the HUD back. From slot 1, START: the HUD and blue fade to black with the game screen."],
     "3": ["us-stage-select.ss", "EARTH's stage card: the logo (GSH-4)."],
     "4": ["us-story.ss", "The story's scene before the stage: the logo (GSH-4)."],
@@ -2687,7 +2687,7 @@
     "6": ["us-area2.ss", "The first stage's second area (the orb room, past the first moving left): the HUD on the second screen, not the game screen (GSH-2)."],
     "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; its old rows black on the game screen (GSH-2)."],
     "8": ["us-girders.ss", "Your first bug report's moment: the HUD on the second screen; the game screen's top rows black, no girders (GSH-2)."],
-    "9": ["us-talk.ss", "Your second bug report's conversation: the logo alone; GUNSTAR SUPER HEROES stays at the bottom of the game screen (GSH-4)."]
+    "9": ["us-talk.ss", "Your second bug report's conversation, loaded on its own: the logo (no HUD to hold yet); the text box whole at the top of the game screen, GUNSTAR SUPER HEROES at the bottom. Load slot 1 first, then this: the HUD stays on the second screen (GSH-2, GSH-4)."]
    },
    "Gunstar Super Heroes (Japan)": {
     "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],

@@ -14374,7 +14374,9 @@ static void gzd_jpn(MapProfile* p) {
 #define GSH_V_STAGE 0xF0000002u
 #define GSH_V_PAUSED 0xF0000003u /* coming up or open: the fade to black (GSH-5) */
 #define GSH_V_PAUSE 0xF0000004u /* any part of the pause, its closing too: the HUD picture held */
-#define GSH_V_HUD 0xF0000005u /* the HUD split: in play and while the game fades to and from the pause screen (not on it: its own HUD rows are the pause screen's) */
+#define GSH_V_HUD 0xF0000005u /* the HUD split: anywhere in a stage (any mode but 0) but a conversation, so the HUD never comes back onto the game screen */
+#define GSH_V_TALK 0xF0000007u /* a conversation in a stage: its text box is drawn in the HUD's rows, so they stay the game's; the HUD picture kept */
+#define GSH_V_FROZEN 0xF0000006u /* in a stage but not playing (a conversation, the pause, between areas): the HUD picture held */
 #define GSH_HUD_ROWS 15
 #define GSH_BLUE_TO 141 /* the pause screen's last row of plain blue before the lines along its bottom */
 /* the title's plaque once START has passed the opening's screens, 184 frames after the last press, as it
@@ -14390,16 +14392,19 @@ static uint8_t gsh_mode(Emu* s) { return emu_read8(s, strncmp(s->gameCode, "BGXJ
  * Dec 18, 2026: it was taken for the HUD) */
 static bool gsh_stage(Emu* s) { return gsh_mode(s) == 6 && !(emu_read16(s, 0x04000000) & 0x8000); }
 static bool gsh_paused(Emu* s) { return gsh_mode(s) == 8; }
+static bool gsh_talk(Emu* s) { return gsh_mode(s) == 6 && (emu_read16(s, 0x04000000) & 0x8000); }
 /* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
 static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
 static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m >= 7 && m <= 9); }
 
 static uint32_t gsh_virt(Emu* e, uint32_t addr) {
-	if (addr == GSH_V_LOGO) return !gsh_stage(e) && !gsh_in_pause(e);
+	if (addr == GSH_V_LOGO) return gsh_mode(e) == 0;
 	if (addr == GSH_V_STAGE) return gsh_stage(e);
 	if (addr == GSH_V_PAUSED) return gsh_pausing(e);
 	if (addr == GSH_V_PAUSE) return gsh_in_pause(e);
-	if (addr == GSH_V_HUD) return gsh_stage(e) || (gsh_in_pause(e) && !gsh_paused(e));
+	if (addr == GSH_V_HUD) return gsh_mode(e) != 0 && !gsh_talk(e);
+	if (addr == GSH_V_TALK) return gsh_talk(e);
+	if (addr == GSH_V_FROZEN) return gsh_mode(e) != 0 && !gsh_stage(e);
 	return 0;
 }
 
@@ -20673,22 +20678,24 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W, \
 		.crop_h = GBA_H, \
 		.live = { { GSH_V_STAGE, 0, 1, 4 } }, \
-		/* off a stage (the title, the stage select, the story's scenes, between areas): the logo, \
-		 * the HUD back as play goes on (GSH-4); paused: the whole second screen fading to black, \
-		 * the HUD picture held (GSH-5) */ \
+		/* off a stage (the title, the stage select, the story's scenes): the logo (GSH-4); paused: the \
+		 * whole second screen fading to black (GSH-5) */ \
 		.logoIf = { { GSH_V_LOGO, 0, 1, 4 } }, \
 		.logoIfLast = true, \
 		.blackIf = { { GSH_V_PAUSED, 0, 1, 4 } }, \
 		/* In a stage, BG0's top 15 rows (PLAYER and its health, the weapons' rings and bar, SCORE) \
 		 * with the weapons' icons (sprites from tile 600, priority 0, in the rings) leave the game screen for \
 		 * the second screen, where the game draws them, over the pause screen's blue with the logo in \
-		 * it (GSH-2, GSH-3) */ \
+		 * it, held as they were where the game takes the HUD away (a conversation, the pause, between \
+		 * areas); on the game screen those rows black, but in a conversation, whose text box is there \
+		 * (GSH-2, GSH-3) */ \
 		.hud = { \
 			.on = { { GSH_V_HUD, 0, 1, 4 } }, \
-			.keep = { { GSH_V_PAUSE, 0, 1, 4 } }, \
+			.freeze = { { GSH_V_FROZEN, 0, 1, 4 } }, \
+			.keep = { { GSH_V_TALK, 0, 1, 4 } }, /* (a conversation: its text box in the HUD's rows on the game screen) */ \
 			.bgMask = 0x1, \
 			.rows = GSH_HUD_ROWS, \
-			.rowsFill = true, /* (the sky and far scenery on the HUD's layer, continued up to the top: GSH-2) */ \
+			.rowsBlack = true, /* (the owner's request, Dec 18, 2026: garbage there otherwise; GSH-2) */ \
 			.objs = { { 40, -4, 160, 12, 600, 1023, 0, 0 } }, \
 			.mapBelow = true, \
 			.logoOverMap = true, \
