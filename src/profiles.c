@@ -3258,6 +3258,9 @@ typedef struct {
 } YcsRelease;
 static const YcsRelease ycsUS = { 0x02020AF8 }; /* Europe's too */
 static const YcsRelease ycsJP = { 0x0201E6F8 };
+/* Reshef of Destruction: USA and Europe, Japan's Duel Monsters 8 */
+static const YcsRelease rsdUS = { 0x02021AB4 };
+static const YcsRelease rsdJP = { 0x0201F5D4 };
 static const Probe ycsView[6] = {
 	/* the grey left of the card, the Type and Summon labels' bars, the dark
 	 * blue right of the Type label, the title bar's right end (the same for
@@ -3346,6 +3349,18 @@ static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* stat
 }
 static const char* ycs_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	return ycs_compose_for(&ycsUS, s, state, out, w, h);
+}
+static uint32_t rsd_virt(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&rsdUS, e, addr);
+}
+static const char* rsd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return ycs_compose_for(&rsdUS, s, state, out, w, h);
+}
+static uint32_t rsd_virt_jp(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&rsdJP, e, addr);
+}
+static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return ycs_compose_for(&rsdJP, s, state, out, w, h);
 }
 static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&ycsJP, e, addr);
@@ -19147,6 +19162,26 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 },
 	},
 	{
+		/* Yu-Gi-Oh! Reshef of Destruction (USA; Europe, Japan's Duel Monsters
+		 * 8): The Sacred Cards' engine, its own address: the Details of the
+		 * card under the cursor in the Deck and Trunk lists, see ycs_compose
+		 * (RSD-1, RSD-2) */
+		.codes = { "AY8E" },
+		.title = "Yu-Gi-Oh! Reshef of Destruction",
+		.compose = rsd_compose,
+		.virt = rsd_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { YCS_V_LIVE, 0xFF, 1, 4 } },
+		/* anywhere else: the logo, the card forgotten (RSD-3) */
+		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { YCS_V_ROOM, 0, 0, 4 } },
+		/* the title picture's SHONEN JUMP'S YU-GI-OH! RESHEF OF DESTRUCTION, a
+		 * box of the picture (the lettering is painted on it), above NEW GAME
+		 * (RSD-4) */
+		.logo = { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 130 },
+	},
+	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
 		 * the card under the cursor, see dmk_compose (DMK-1 to DMK-4) */
 		.codes = { "BD6E", "BD6P" },
@@ -21637,6 +21672,14 @@ static void ycs_jpn(MapProfile* p) {
 	p->logo.maxX = 238;
 	p->logo.maxY = 136;
 }
+/* Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan): its address
+ * (rsdJP) and title, its lettering reaching lower (RSD-5) */
+static void rsd_jpn(MapProfile* p) {
+	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
+	p->compose = rsd_compose_jp;
+	p->virt = rsd_virt_jp;
+	p->logo.maxY = 138;
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -22048,6 +22091,10 @@ static const Variant variants[] = {
 	 * Monsters 7 (YSC-5) */
 	{ "AY7P", "AY7E", 0, ycs_eur },
 	{ "AY7J", "AY7E", 0, ycs_jpn },
+	/* Yu-Gi-Oh! Reshef of Destruction: Europe (a language first) and Japan's
+	 * Duel Monsters 8: Hametsu no Daijashin (RSD-5) */
+	{ "AY8P", "AY8E", 0, ycs_eur },
+	{ "AY8J", "AY8E", 0, rsd_jpn },
 	{ "AGSD", "AGSE", 0, gs_ger },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
