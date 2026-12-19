@@ -2309,6 +2309,29 @@ static uint32_t srtog_key(Emu* s) {
 	return (key ^ emu_read16(s, SRTOG_CURSOR + 2)) * 16777619u;
 }
 
+/* The Mission screen from something B closes (SELECT's minimap, a unit's window: SRTOG-10, SRTOG-4):
+ * on the copy B, `wait` frames, then with the cursor on a unit, onto an empty square beside it
+ * (each way tried from the state again), then the map menu's Mission */
+static int srtog_mission_after(Emu* s, const void* state, uint32_t (*fresh)[GBA_W * GBA_H], int max, int wait) {
+	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	for (int d = 0; d < 5 && !emu_cancelled(s); ++d) {
+		if (!emu_state_load(s, state)) return 0;
+		emu_frame(s, 0);
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, wait);
+		if (emu_read16(s, SRTOG_SCENE) != 1) return 0;
+		uint32_t from = emu_read32(s, SRTOG_CURSOR);
+		if (!d) {
+			if (srtog_unit_at(s) < 0) return srtog_mission(s, fresh, max);
+			continue;
+		}
+		aw_tap(s, dirs[d], 1);
+		aw_run(s, 0, 16);
+		if (emu_read32(s, SRTOG_CURSOR) != from && srtog_unit_at(s) < 0) return srtog_mission(s, fresh, max);
+	}
+	return 0; /* (no empty square beside it: none, the logo) */
+}
+
 static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	BIG2(uint32_t, page, SRTOG_PAGES, GBA_W * GBA_H);
 	BIG2(uint32_t, fresh, SRTOG_PAGES, GBA_W * GBA_H);
@@ -2329,38 +2352,15 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	uint16_t scene = emu_read16(s, SRTOG_SCENE);
 	if (scene == 2 && (emu_io16(s, 0x00) & 7) == 2) {
 		/* SELECT's minimap (the scene 2, as a fight's, but drawn in mode 2): the Mission screen
-		 * (SRTOG-10). On the copy: B back to the map, the cursor onto an empty square next to it if
-		 * it's on a unit, then the map menu's Mission */
+		 * (SRTOG-10). On the copy: B back to the map, then the Mission screen */
 		uint32_t key = srtog_key(s) ^ 0x5A5A5A5Au;
 		if (key == srtogKey) {
 			pages = srtogN;
 		} else {
-			aw_tap(s, K_B, 1);
-			aw_run(s, 0, 100);
-			if (emu_read16(s, SRTOG_SCENE) == 1 && srtog_unit_at(s) >= 0) {
-				static const int dirs[4] = { K_RIGHT, K_LEFT, K_DOWN, K_UP };
-				uint32_t from = emu_read32(s, SRTOG_CURSOR);
-				bool ok = false;
-				for (int d = 0; d < 4 && !ok && !emu_cancelled(s); ++d) {
-					if (d) {
-						/* (from the minimap again: B, back to the map) */
-						if (!emu_state_load(s, state)) break;
-						emu_frame(s, 0);
-						aw_tap(s, K_B, 1);
-						aw_run(s, 0, 100);
-					}
-					aw_tap(s, dirs[d], 1);
-					aw_run(s, 0, 16);
-					ok = emu_read32(s, SRTOG_CURSOR) != from && srtog_unit_at(s) < 0;
-				}
-				/* (no empty square next to it: none, the logo) */
-				if (ok) pages = srtog_mission(s, fresh, max);
-			} else if (emu_read16(s, SRTOG_SCENE) == 1) {
-				pages = srtog_mission(s, fresh, max);
-			}
+			pages = srtog_mission_after(s, state, fresh, max, 100);
 			if (emu_cancelled(s)) return "called off";
 			memcpy(page, fresh, sizeof(page[0]) * (size_t) pages);
-			srtogKey = pages ? key : 0, srtogN = pages; /* (nothing found, as with a key let go unheard in a fade: tried again at the next refresh) */
+			srtogKey = pages ? key : 0, srtogN = pages;
 		}
 	} else if (scene == 2) {
 		/* a fight's battle scene: the forecast from before it (SRTOG-6) */
@@ -2379,8 +2379,17 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			srtogFcN = 1;
 			held = true;
 		} else if (srtog_window(f)) {
-			/* B's window up on the game screen: nothing more, the logo (SRTOG-4) */
-			srtogKey = 0, srtogN = 0;
+			/* B's window up on the game screen: the Mission screen, not the window on both screens
+			 * (SRTOG-4; the owner's bug report, Dec 19: the logo) */
+			uint32_t key = srtog_key(s) ^ 0xA5A5A5A5u;
+			if (key == srtogKey) {
+				pages = srtogN;
+			} else {
+				pages = srtog_mission_after(s, state, fresh, max, 20);
+				if (emu_cancelled(s)) return "called off";
+				memcpy(page, fresh, sizeof(page[0]) * (size_t) pages);
+				srtogKey = pages ? key : 0, srtogN = pages;
+			}
 		} else if (srtog_moving(f) || srtog_weapons(f) || !srtog_free(s, state, fresh[0], fresh[1])) {
 			/* a unit's turn (its command menu, its move range, its weapons, its spirit commands), the
 			 * map menu, a conversation: the second screen as it was (SRTOG-8) */
@@ -2411,12 +2420,18 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 					}
 					if (!pages && emu_state_load(s, state)) emu_frame(s, 0), aw_run(s, 0, 16);
 				}
-				if (side >= 0 && !pages) {
+				bool turn = false;
+				if (!pages) {
+					/* B: a unit's window; on an empty square the terrain's (nothing for here). In a unit's
+					 * move (its range's green pulses away to nothing now and then: the owner's bug report,
+					 * Dec 19) or aiming, B takes the cursor back instead: the unit's turn, held (SRTOG-8) */
+					uint32_t from = emu_read32(s, SRTOG_CURSOR);
 					aw_tap(s, K_B, 1);
 					aw_run(s, 0, 30);
+					turn = emu_read32(s, SRTOG_CURSOR) != from;
 					uint32_t* g = fresh[0];
 					emu_fb_copy(s, g);
-					int at = srtog_window(g);
+					int at = turn || side < 0 ? 0 : srtog_window(g);
 					if (at) {
 						uint32_t* c = fresh[1];
 						int from = at == 1 ? 0 : 56;
@@ -2432,17 +2447,19 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 						}
 						memcpy(g, c, GBA_W * GBA_H * 4);
 						pages = 1;
+					} else if (side < 0 && !turn && emu_state_load(s, state)) {
+						emu_frame(s, 0);
+						aw_run(s, 0, 16);
+						pages = srtog_mission(s, fresh, max);
 					}
-				} else if (side < 0) {
-					pages = srtog_mission(s, fresh, max);
 				}
 				if (emu_cancelled(s)) return "called off";
 				if (pages) memcpy(page, fresh, sizeof(page[0]) * (size_t) pages);
 				/* (the forecast while aiming is tried each time: the target may change under a still
 				 * cursor; nothing found, as with a key let go unheard in a fade, is tried again too) */
 				srtogKey = pages && !aim ? key : 0, srtogN = pages;
-				/* (aiming just begun, A unheard: the picture as it was until the next try) */
-				if (!pages && side > 0 && srtogLastN) held = true;
+				/* (a unit's move or aim; aiming just begun, A unheard: the picture as it was) */
+				if (turn || (!pages && side > 0 && srtogLastN)) held = true;
 			}
 		}
 	}

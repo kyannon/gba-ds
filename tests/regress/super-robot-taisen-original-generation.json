@@ -1218,7 +1218,7 @@
    "id": "srtog-us-chapter2",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-chapter2.state",
-   "desc": "the owner's bug report (Dec 19), the second chapter's map (the state byte 0 or 0x0E with the cursor free): the Mission screen on empty squares, the logo with B's window on the game screen, Elzam's window",
+   "desc": "the owner's bug report (Dec 19), the second chapter's map (the state byte 0 or 0x0E with the cursor free): the Mission screen on empty squares, the Mission screen with B's window on the game screen, Elzam's window",
    "rules": [
     "SRTOG-3",
     "SRTOG-4",
@@ -1396,23 +1396,312 @@
     },
     {
      "rule": "SRTOG-4",
-     "what": "the logo with B's window on the game screen",
-     "type": "uniform",
+     "what": "the Mission screen with B's window on the game screen",
+     "type": "not_uniform",
      "shot": "bwin",
      "rect": [
       40,
       80,
       240,
-      120
+      200
      ],
      "color": "303030",
-     "frac": 0.9
+     "frac": 0.5
     },
     {
      "rule": "SRTOG-2",
      "what": "Elzam's window",
      "type": "not_uniform",
      "shot": "unit",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-move",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-move.state",
+   "desc": "the owner's bug report (Dec 19): Elzam's move, the cursor walked about as the range's green pulses away to nothing: his window held throughout",
+   "rules": [
+    "SRTOG-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     84,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     112,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     135,
+     "UP"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     148,
+     "UP"
+    ],
+    [
+     155,
+     "-"
+    ],
+    [
+     183,
+     "UP"
+    ],
+    [
+     189,
+     "-"
+    ],
+    [
+     216,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     241,
+     "UP"
+    ],
+    [
+     245,
+     "-"
+    ],
+    [
+     269,
+     "DOWN"
+    ],
+    [
+     280,
+     "-"
+    ],
+    [
+     325,
+     "UP"
+    ],
+    [
+     331,
+     "-"
+    ],
+    [
+     460,
+     "DOWN"
+    ],
+    [
+     468,
+     "-"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 100,
+    "faded": 240,
+    "later": 620
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-8",
+     "what": "held in his command menu",
+     "type": "not_uniform",
+     "shot": "menu",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held with the range's green gone",
+     "type": "not_uniform",
+     "shot": "faded",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "still held",
+     "type": "not_uniform",
+     "shot": "later",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-b-window",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-b-window.state",
+   "desc": "the owner's bug report (Dec 19): an enemy's window up on the game screen (B): the Mission screen, not the logo; off it, the enemy's window",
+   "rules": [
+    "SRTOG-4",
+    "SRTOG-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     86,
+     "B"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     135,
+     "RIGHT"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     154,
+     "LEFT"
+    ],
+    [
+     158,
+     "-"
+    ],
+    [
+     175,
+     "B"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     197,
+     "B"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     219,
+     "SELECT"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     281,
+     "SELECT"
+    ],
+    [
+     292,
+     "-"
+    ],
+    [
+     308,
+     "B"
+    ],
+    [
+     319,
+     "-"
+    ],
+    [
+     395,
+     "B"
+    ],
+    [
+     403,
+     "-"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "bwin": 60,
+    "enemy": 170,
+    "bwin2": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-4",
+     "what": "the Mission screen with B's window up",
+     "type": "not_uniform",
+     "shot": "bwin",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-4",
+     "what": "the enemy's window",
+     "type": "not_uniform",
+     "shot": "enemy",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-4",
+     "what": "the Mission screen again",
+     "type": "not_uniform",
+     "shot": "bwin2",
      "rect": [
       40,
       80,
