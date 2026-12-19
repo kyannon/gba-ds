@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 545 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 547 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3115,6 +3115,19 @@ game (
 	region "Japan"
 	serial "BMVJ"
 	rom ( name "Super Mario Ball (Japan) (Virtual Console).gba" size 8388608 crc CF9914AE md5 0476E1F73F413B9F5790663817C0082B sha1 0C7F6D50787B93B59FF505B3D16712B60DB63CE7 serial "BMVJ" )
+)
+game (
+	name "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ALUP"
+	rom ( name "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc D75DA09D md5 1E5A3679BB64A87EA2E23774A672CA7D sha1 9C87FCF42A27644AE5BEC273AC3AFC3F672B4F94 serial "ALUP" )
+)
+game (
+	name "Super Monkey Ball Jr. (USA)"
+	region "USA"
+	serial "ALUE"
+	rom ( name "Super Monkey Ball Jr. (USA).gba" size 4194304 crc 0A8031F0 md5 77EDF4F506B3343E15EFE61D64944EBA sha1 0D994A58B7ACDFE9357E5405ACEBE232128B80FE serial "ALUE" )
 )
 game (
 	name "Sword of Mana (Europe) (Es,It)"

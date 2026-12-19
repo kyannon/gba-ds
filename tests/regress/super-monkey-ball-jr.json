@@ -1,0 +1,380 @@
+{
+ "game": "Super Monkey Ball Jr.",
+ "rules": "docs/games/super-monkey-ball-jr.md",
+ "cases": [
+  {
+   "id": "smbj-logo-alue",
+   "kind": "logo",
+   "rom": "ALUE",
+   "desc": "ALUE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SMBJ-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "smbj-logo-alup",
+   "kind": "logo",
+   "rom": "ALUP",
+   "desc": "ALUP logo extraction",
+   "rules": [
+    "GEN-1",
+    "SMBJ-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "smbj-us-floor-1",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-character-select.ss",
+   "desc": "Character Select (the logo); A: Floor 1's preview comes in with the screen wipe: its first whole picture; START (Ready, the floor): it stays",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-2",
+    "SMBJ-3",
+    "SMBJ-6"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     700,
+     "START"
+    ],
+    [
+     704,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 100,
+    "preview": 500,
+    "play": 1000
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "rule": "SMBJ-3",
+     "shot": "menu",
+     "what": "the logo on Character Select"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-1",
+     "shot": "preview",
+     "what": "the preview"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       34,
+       100,
+       "000000"
+      ],
+      [
+       990,
+       100,
+       "000000"
+      ],
+      [
+       34,
+       500,
+       "000000"
+      ],
+      [
+       990,
+       500,
+       "000000"
+      ]
+     ],
+     "rule": "SMBJ-1",
+     "shot": "preview",
+     "what": "the wipe over: no black at its edges"
+    },
+    {
+     "rule": "SMBJ-2",
+     "type": "same",
+     "a": {
+      "shot": "preview",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the preview stays through the floor"
+    }
+   ]
+  },
+  {
+   "id": "smbj-us-next-floor",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-goal.ss",
+   "desc": "Floor 1's goal (a state loaded there: the logo, nothing taken yet); A: Floor 2's preview comes in: its first whole picture",
+   "rules": [
+    "SMBJ-1"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "goal": 100,
+    "preview": 450
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "rule": "SMBJ-1",
+     "shot": "goal",
+     "what": "no preview yet"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-1",
+     "shot": "preview",
+     "what": "the preview"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       34,
+       100,
+       "000000"
+      ],
+      [
+       990,
+       100,
+       "000000"
+      ],
+      [
+       34,
+       500,
+       "000000"
+      ],
+      [
+       990,
+       500,
+       "000000"
+      ]
+     ],
+     "rule": "SMBJ-1",
+     "shot": "preview",
+     "what": "the wipe over"
+    }
+   ]
+  },
+  {
+   "id": "smbj-us-back-to-menu",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-goal.ss",
+   "desc": "Floor 2's preview taken, then Character Select (loaded): the logo, the preview forgotten",
+   "rules": [
+    "SMBJ-3"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     500,
+     "LOAD:super-monkey-ball-jr/us-character-select.ss"
+    ]
+   ],
+   "shots": {
+    "preview": 450,
+    "menu": 700
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-1",
+     "shot": "preview",
+     "what": "the preview"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "rule": "SMBJ-3",
+     "shot": "menu",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "smbj-eu-floor-1",
+   "rom": "ALUP",
+   "state": "super-monkey-ball-jr/eu-character-select.ss",
+   "desc": "Europe (English): Character Select; A: Floor 1's preview: its first whole picture",
+   "rules": [
+    "SMBJ-5",
+    "SMBJ-1"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 100,
+    "preview": 500
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "rule": "SMBJ-5",
+     "shot": "menu",
+     "what": "the logo"
+    },
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-5",
+     "shot": "preview",
+     "what": "the preview"
+    },
+    {
+     "type": "not_pixels",
+     "screen": "second",
+     "probes": [
+      [
+       34,
+       100,
+       "000000"
+      ],
+      [
+       990,
+       100,
+       "000000"
+      ],
+      [
+       34,
+       500,
+       "000000"
+      ],
+      [
+       990,
+       500,
+       "000000"
+      ]
+     ],
+     "rule": "SMBJ-5",
+     "shot": "preview",
+     "what": "the wipe over"
+    }
+   ]
+  }
+ ]
+}

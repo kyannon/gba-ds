@@ -2676,6 +2676,15 @@
    "Medabots - Rokusho (Europe)": {
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
+  },
+  "super-monkey-ball-jr": {
+   "Super Monkey Ball Jr. (USA)": {
+    "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen, kept through the floor (SMBJ-1, SMBJ-2, SMBJ-3)"],
+    "2": ["us-goal.ss", "Floor 1's goal: the logo (loaded here, no preview yet); A: Floor 2's preview, kept through Floor 2 (SMBJ-1, SMBJ-2)"]
+   },
+   "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"]
+   }
   }
  }
 }
