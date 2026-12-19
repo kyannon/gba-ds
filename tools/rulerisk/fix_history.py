@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"a5843f8a": ("super-monkey-ball-jr", "OAM", "EXACT"),  # device (the owner's bug report, round 4): the SCORE label's tile is 617 on a Bonus floor, not 648: no HUD split, no preview
 	"485846a5": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner, round 3): 0x02011FCD is 2 in Floor 3's preview, not 4: no preview taken from Floor 3 on
 	"236dbb6d": ("super-monkey-ball-jr", "TIM", "RACE"),  # device (the owner's bug report, round 2): Floor 3 kept Floor 2's preview: the take only in the 33-frame wipe
 	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
@@ -308,6 +309,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"a5843f8a": dict(rule="SMBJ-7", fix="sturdy"),  # the label by palette, size and place, not its tile
 	"485846a5": dict(rule="SMBJ-1", fix="sturdy"),  # the preview told from the Ready by the HUD, not a RAM byte
 	"236dbb6d": dict(rule="SMBJ-1", fix="sturdy"),  # the floor's own number in the room key; taken while the preview is up
 	"c173433a/3": dict(rule="TGR-4", fix="sturdy"),  # taken once the game's own fade (BLDY) is done
