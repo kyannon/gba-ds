@@ -395,6 +395,7 @@ ROUNDS = {
 	],
 	"yu-gi-oh-reshef-of-destruction": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (RSD-4); duels not reached yet
+		("2026-12-19", "side build yugioh-tales-monkey 2 (fbaba6ec)", 1),  # the logo's subtitle still showed the picture inside its letters; the U's spike cut off (RSD-4)
 	],
 	"tales-of-phantasia": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the menu closing faded the second screen (TOP-3); the world map and a battle's slowness were a wish and the game's own pace
