@@ -2751,6 +2751,26 @@
     "3": ["eu-paused.ss", "Europe, loaded paused: the map (AR-6, AR-7)"],
     "4": ["eu-powers.ss", "Your bug report (lightning selected): the map with lightning's icon; SELECT: fire's (after a moment the first time); again: lightning's, at once (AR-7)"]
    }
+  },
+  "crash-bandicoot-2-n-tranced": {
+   "Crash Bandicoot 2 - N-Tranced (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (CB2-2)"],
+    "2": ["us-warp-zone.ss", "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"],
+    "3": ["us-new-game.ss", "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, four pages (CB2-3, CB2-4)"],
+    "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS (CB2-3, CB2-4)"],
+    "5": ["us-paused.ss", "King Too Uncommon paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CB2-6)"],
+    "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
+    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
+    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"]
+   },
+   "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
+    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"]
+   },
+   "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
+    "2": ["jp-level.ss", "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out (CB2-3, CB2-4)"]
+   }
   }
  }
 }

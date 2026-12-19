@@ -266,6 +266,7 @@ FIXES = {
 	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
+	"6a9943f7": ("crash-bandicoot-2-n-tranced", "OAM", "RANGE"),  # device (the batch build, USA slot 4): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
 	"478f4f4d": ("spyro-attack-of-the-rhynocs", "OAM", "INCOMPLETE"),  # device (the batch build): the breath changed with SELECT came up in other tiles and shapes: on the game screen, off the second
 	"a70bbff9": ("spyro-2-season-of-flame", "OAM", "RANGE"),  # device (the batch build): the gem's piece comes in from the top left, x -14, outside the box: flickered on the game screen
 	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
@@ -552,6 +553,7 @@ FIX_DETAIL = {
 	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
+	"6a9943f7": dict(rule="CB2-3", fix="patch"),  # the choices' box down to row 140
 	"478f4f4d": dict(rule="AR-4", fix="sturdy"),  # the HUD told from Spyro by priority, any shape; all three pieces in place before a capture
 	"a70bbff9": dict(rule="S2-4", fix="patch"),  # the gem's box from x -48
 	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera

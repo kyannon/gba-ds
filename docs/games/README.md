@@ -143,6 +143,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Gunstar Super Heroes](gunstar-super-heroes.md) | GSH | `BHGE` `BGXJ` `BHGP` |
 | [Spyro 2: Season of Flame](spyro-2-season-of-flame.md) | S2 | `A2SE` `A2SP` |
 | [Spyro: Attack of the Rhynocs (Spyro Adventure in Europe)](spyro-attack-of-the-rhynocs.md) | AR | `AOWE` `AOWP` |
+| [Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan)](crash-bandicoot-2-n-tranced.md) | CB2 | `AC8E` + 2 |
 
 ## General rules
 

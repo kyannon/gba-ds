@@ -411,4 +411,7 @@ ROUNDS = {
 		("2026-12-19", "side build crash-spyro 15 (c8fdc5c6)", 1),  # USA fully working; Europe: SELECT didn't change the marker (its lightning is 3, not 4: AR-7)
 		("2026-12-19", "side build crash-spyro 16 (ac38cfa4)", 0),  # "working fully on USA and EUR": maps, the breath markers, the logo
 	],
+	"crash-bandicoot-2-n-tranced": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
+	],
 }

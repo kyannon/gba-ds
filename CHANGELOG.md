@@ -3,6 +3,7 @@
 ## v1.9.5 (not yet released)
 
 ### New games
+- **Crash Bandicoot 2: N-Tranced** (USA, Europe) and **Crash Bandicoot Advance 2** (Japan): N-Tranced (USA and Europe; Crash Bandicoot Advance 2 in Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, gem shards and relics as the game does; the logo while paused and outside the levels.
 - **Gunstar Super Heroes** (Gunstar Future Heroes in Europe): in a stage, the HUD on the second screen over the pause screen's blue, with the logo under it, all through the stage and held through conversations, the pause and the changes between areas; a black bar in its place on the game screen. Pausing fades the second screen to black.
 - **Spyro 2: Season of Flame** (USA, Europe): in the Dragon Realms, a map of the whole area on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; the logo on the title and menus.
 - **Spyro: Attack of the Rhynocs** (USA) and **Spyro Adventure** (Europe): a map of the place you're in on the second screen, made from the game's own pictures, with the icon of the breath Spyro has selected marking where he is; the logo on the title and menus.
