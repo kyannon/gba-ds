@@ -3228,6 +3228,122 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------ Super Monkey Ball Jr.
+ *
+ * The second screen (SMBJ-1, SMBJ-2): the floor's preview, the game's own
+ * turning view of the floor with FLOOR n under it, shown before each floor:
+ * its first picture once the screen wipe that brings it in is over, kept
+ * through the floor. It's taken on the shadow core from the live state while
+ * the wipe is still under way (the first 33 frames of the preview), run on
+ * until the wipe is over (no black left at the screen's left and right
+ * edges, where the wipe's wavy edge comes in last). The black there only
+ * shrinks as the preview comes in; where it grows (START skipping the
+ * preview: the screen going dark, the mode still 7), nothing is taken.
+ *
+ * The game's mode, a byte: 7 for the preview (from the wipe's start) and the
+ * Ready's turn round the floor, 0 on the title and the menus (Select Mode,
+ * the difficulty, Character Select), 5 to 9 in play. USA 0x03001117, Europe
+ * 0x03001147 (its IWRAM 0x30 on). The Ready draws the HUD, the preview
+ * doesn't: that tells them apart (smbj_preview). */
+#define SMBJ_V_LIVE 0xF0000170 /* the preview coming in: taken */
+#define SMBJ_V_IDLE 0xF0000171 /* the title and the menus: the logo */
+#define SMBJ_V_ROOM 0xF0000172 /* the mode */
+#define SMBJ_V_HUD 0xF0000173 /* the top HUD drawn: the split (SMBJ-7) */
+/* a picture taken in this preview (the hidden copy's thread sets it, the game's frames clear it when the preview is
+ * over: an int) */
+static volatile int smbjTaken = 0;
+/* the HUD's SCORE label: palette 2, 32x8 (shape 1, size 1), at 7, 6 (its tile moves: 648 on the floors, 617 on a
+ * Bonus floor: the owner's bug report, Dec 19) */
+static bool smbj_hud(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		if ((a2 >> 12) == 2 && (a0 & 0xFF) == 6 && (a1 & 0x1FF) == 7 && (a0 >> 14) == 1 && (a1 >> 14) == 1)
+			return true;
+	}
+	return false;
+}
+/* black at the screen's left and right edges (every fourth row): the wipe
+ * under way while there's any */
+static int smbj_black_edges(Emu* e) {
+	int n = 0;
+	for (int y = 0; y < GBA_H; y += 4)
+		n += !(emu_pixel(e, 0, y) & 0xFFFFFF) + !(emu_pixel(e, GBA_W - 1, y) & 0xFFFFFF);
+	return n;
+}
+/* the preview: the mode 7 without the HUD (the Ready's turn round the floor is 7 too, with the HUD drawn). Not
+ * 0x02011FCD, 4 in Floors 1 and 2's previews but 2 in Floor 3's and its Ready (the owner's bug report, Dec 19) */
+static bool smbj_preview(uint32_t modeAddr, Emu* e) {
+	return emu_read8(e, modeAddr) == 7 && !smbj_hud(e);
+}
+static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
+	uint8_t mode = emu_read8(e, modeAddr);
+	/* the preview coming in, or still up with no picture of it taken yet (a capture that missed the wipe: SMBJ-1) */
+	if (addr == SMBJ_V_LIVE) {
+		bool pv = smbj_preview(modeAddr, e);
+		if (!pv) smbjTaken = 0;
+		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
+	}
+	/* the title and the menus (mode 0), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
+	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
+	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
+	if (addr == SMBJ_V_IDLE) {
+		static int idleFor;
+		idleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? idleFor + 1 : 0;
+		return idleFor >= 2;
+	}
+	if (addr == SMBJ_V_ROOM) return mode;
+	if (addr == SMBJ_V_HUD) return smbj_hud(e);
+	return 0;
+}
+static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	/* (the goal's HUD can still be drawn for the preview's first frames) */
+	for (int f = 0; f < 30 && emu_read8(s, modeAddr) == 7 && smbj_hud(s) && !emu_cancelled(s); ++f) emu_frame(s, 0);
+	if (!smbj_preview(modeAddr, s)) return "map button did nothing";
+	/* the wipe coming in: the black at the edges only ever shrinks (going
+	 * out, START skipping the preview, it grows: nothing taken); a preview
+	 * already in, its picture as it is then (SMBJ-1) */
+	/* (over when none is left, or when what's left hasn't shrunk for 6 frames: a preview's own black at the
+	 * edges, Floor 6's rocks) */
+	int still = 0, start = smbj_black_edges(s);
+	for (int f = 0, was = start; f < 90 && was && still < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		int now = smbj_black_edges(s);
+		if (now > was) return "the preview is going";
+		/* (counted once it has begun to shrink: the wipe starts on a black screen) */
+		still = now == was && now < start ? still + 1 : 0;
+		was = now;
+	}
+	if (!smbj_preview(modeAddr, s)) return "the preview didn't come in";
+	if (emu_cancelled(s)) return "called off";
+	/* a Bonus floor's BONUS over its preview (palette 9, row 4) left out, a frame later: the HUD's BONUS FLOOR goes
+	 * there in play (SMBJ-9); FLOOR n (the same palette, row 122) stays */
+	static const SpriteRule bonusWord = { -64, -32, 255, 60, 0, 1023, -1, 1u << 9 };
+	emu_hide_sprites(s, &bonusWord, 1);
+	emu_frame(s, 0);
+	emu_hide_sprites(s, NULL, 0);
+	fb_out(s, out, w, h);
+	/* at half strength (SMBJ-1: the owner, Dec 19) */
+	for (int i = 0; i < w * h; ++i) out[i] = ((out[i] >> 1) & 0x7F7F7F) | 0xFF000000u;
+	smbjTaken = 1;
+	return NULL;
+}
+static uint32_t smbj_virt(Emu* e, uint32_t addr) {
+	return smbj_virt_for(0x03001117, e, addr);
+}
+static const char* smbj_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return smbj_compose_for(0x03001117, s, state, out, w, h);
+}
+static uint32_t smbj_virt_eu(Emu* e, uint32_t addr) {
+	return smbj_virt_for(0x03001147, e, addr);
+}
+static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return smbj_compose_for(0x03001147, s, state, out, w, h);
+}
+
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
  *
  * The second screen (UM6-1 to UM6-5): the Card View of the card under the
@@ -20653,6 +20769,42 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 700, .layers = 0x01, .maxY = 120 },
 	},
 	{
+		/* Super Monkey Ball Jr. (USA; Europe, its mode elsewhere): the floor's preview,
+		 * its first whole picture, kept through the floor, see smbj_compose
+		 * (SMBJ-1, SMBJ-2) */
+		.codes = { "ALUE" },
+		.title = "Super Monkey Ball Jr.",
+		.compose = smbj_compose,
+		.virt = smbj_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { SMBJ_V_LIVE, 0xFF, 1, 4 } },
+		/* the title and the menus: the logo, the preview forgotten (SMBJ-3) */
+		.menu = { { SMBJ_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { SMBJ_V_ROOM, 0, 0, 4 } },
+		/* the title's SUPER MONKEY BALL JR., its balls (sprites), above Press
+		 * START (SMBJ-4) */
+		.logo = { .wait = 1150, .layers = 0x10, .maxY = 118 },
+		.hud = {
+			/* the top HUD drawn (SMBJ-7) */
+			.on = { { SMBJ_V_HUD, 0xFF, 1, 4 } },
+			/* its pieces: priority 0, tiles 512-799, along the top (rows to 27; READY's at 60,
+			 * the goal's lines from 43; FLOOR n at the bottom and the ball's shadow stay) */
+			.objs = { { -64, -64, 255, 30, 512, 799, 0 },
+			          /* and FLOOR n at the bottom left and a Bonus floor's BONUS FLOOR at the bottom right,
+			           * which go nowhere: the preview has the floor's number (SMBJ-8); BANANA(S) LEFT,
+			           * a Bonus floor's row 132, stays */
+			          { -16, 138, 255, 159, 512, 799, 0 } },
+			.moves = { { 0, 138, 120, 159, 'L', 4000, 0, 0 },
+			           /* a Bonus floor's BONUS FLOOR: centred above the preview's FLOOR n (row 122), on the
+			            * second screen (SMBJ-9) */
+			           { 121, 138, 239, 159, 'C', 120, 'B', 119 } },
+			/* over the dimmed preview, where the game puts them (SMBJ-7) */
+			.mapBelow = true,
+			.black = true,
+		},
+	},
+	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
 		 * the card under the cursor, see dmk_compose (DMK-1 to DMK-4) */
 		.codes = { "BD6E", "BD6P" },
@@ -23230,6 +23382,16 @@ static void khc_jpn(MapProfile* p) {
  * original: the same second screen with its own screens' registers, pixels
  * and addresses (edsJP, EDS-10); its logo the title's lettering (BG1), above
  * the copyright lines, after START past the opening (EDS-9) */
+/* Super Monkey Ball Jr. (Europe): its mode at 0x03001147; English chosen on
+ * the language screen before the title (SMBJ-4, SMBJ-5) */
+static void smbj_eur(MapProfile* p) {
+	p->compose = smbj_compose_eu;
+	p->virt = smbj_virt_eu;
+	p->logo.wait = 0;
+	p->logo.steps[0] = (MacroStep) { 0, 900 };
+	p->logo.steps[1] = (MacroStep) { K_A, 4 };
+	p->logo.steps[2] = (MacroStep) { 0, 600 };
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -23637,6 +23799,9 @@ static const Variant variants[] = {
 	{ "A7KP", "A7KE", 0, NULL },
 	{ "A7KJ", "A7KE", 0, kdl_jpn },
 	{ "BY6P", "BY6E", 0, um6_eur },
+	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
+	 * first (SMBJ-5) */
+	{ "ALUP", "ALUE", 0, smbj_eur },
 	{ "AGSD", "AGSE", 0, gs_ger },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },

@@ -145,6 +145,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Spyro: Attack of the Rhynocs (Spyro Adventure in Europe)](spyro-attack-of-the-rhynocs.md) | AR | `AOWE` `AOWP` |
 | [Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan)](crash-bandicoot-2-n-tranced.md) | CB2 | `AC8E` + 2 |
 | [Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan)](crash-bandicoot-the-huge-adventure.md) | CHA | `ACQE` + 2 |
+| [Super Monkey Ball Jr.](super-monkey-ball-jr.md) | SMBJ | `ALUE` `ALUP` |
 
 ## General rules
 
