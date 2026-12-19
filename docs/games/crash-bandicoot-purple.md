@@ -19,7 +19,7 @@ Every game also follows the [general rules](README.md#general-rules).
 Crash runs and jumps across the space station's areas and the worlds beyond. The HUD is a row along the top: the wumpa fruit and their count, the purple crystals and the gems (found of the total). The game shows it whole only while SELECT is held up; otherwise each piece comes down on its own for a moment when its thing is picked up.
 
 - **The HUD, whole and always up, on its own screen (Philosophy 1 and 2).** The owner asked for the HUD SELECT shows along the top of the second screen, kept up to date as things are picked up, and never coming down over the game screen (Dec 16, 2026).
-- **The logo below it (Philosophy 4).** The owner asked for the logo under the HUD (Dec 16, 2026): the game's own title lettering, as on any second screen with nothing else to show.
+- **The HUD in a column, twice as big, over the level's own picture (an exception).** At first the HUD ran along the top with the logo below it; the owner asked (Dec 19, 2026) for its three pieces in a column, each twice its size (the wumpa fruit, then the gems, then the crystals), centred, over a picture of the level as it first appears, without its sprites and dimmed, in place of the logo. Listed in the Philosophy's exceptions, as the racing games' HUDs over their dimmed scenery.
 - **The title, menus, shops, minigames and the story: the logo alone.**
 
 ## Rules
@@ -28,13 +28,17 @@ Crash runs and jumps across the space station's areas and the worlds beyond. The
 
 **CBP-2. Out of play: the logo.** On the title, the file and main menus, the story's pictures, a shop (the Spinning Wheel Shop) and the minigames, the second screen shows the logo, idle. Back from a shop or a minigame, the HUD's last picture comes back until the next is taken. In play means in any of the station's areas or levels, whichever area Crash walks into.
 
-**CBP-3. In play: the HUD over the logo.** In play (the station's areas and the levels, paused too), the second screen shows the HUD as SELECT opens it, whole, along its top (the wumpa fruit, the purple crystals, the gems, as the game draws them), with the logo below it. The HUD is taken only once every piece has finished coming down and sits still, never part-way down (cut off at the top) or with only some pieces down. The picture is bigger than the GBA's screen but the same 3:2 shape (320x212, 3x on the RG DS Plus), so the logo has room under the HUD and a frame round the second screen crops none of it. It's taken on the hidden copy every second (the map refresh) and at once when the wumpa count changes, so a count shows its new value within a second.
+**CBP-3.** *Retired Dec 19, 2026 (CBP-7 and CBP-8 took its place): in play, the HUD as SELECT opens it along the top of a 320x212 picture, the logo below it.*
 
 **CBP-4. The game screen.** In play, the HUD never shows on the game screen: not as a piece comes down when something is picked up, not with SELECT however often it's pressed (the crystal's icon glints as two 16x16 pieces, one reaching row 25; the gem turns with a 16x8 piece at row 22), not as a fruit picked up flies to the counter, squashes the icon and sparkles (pieces down to row 32 at the left). Scenery in the HUD's tiles stays. A conversation's box (Coco, Moneybags) and the pause screen are as the game draws them, whole: their pieces are in the HUD's tiles, so nothing is left off while one is up.
 
 **CBP-5. Conversations, fades, deaths and the moment a place opens.** While the hidden copy can't open the HUD whole and still (a conversation, a fade, a door, a death with its HUD flashing white and the platform coming down), the last picture stays, and nothing of a conversation's box goes to the second screen; at the very start, before any, the logo.
 
-**CBP-6. Europe's fan translations.** The Polish and Brazilian Portuguese translations (mods of Crash Bandicoot Fusion) play as Europe: CBP-1 to CBP-5 hold as written, with their own title lettering's logo (the same lettering).
+**CBP-6. Europe's fan translations.** The Polish and Brazilian Portuguese translations (mods of Crash Bandicoot Fusion) play as Europe: CBP-1, CBP-2, CBP-4, CBP-5, CBP-7 and CBP-8 hold as written, with their own title lettering's logo (the same lettering).
+
+**CBP-7. In play: the HUD in a column, twice as big.** In play (the station's areas and the levels, paused too), the second screen shows the HUD as SELECT opens it on the hidden copy, whole (taken only once every piece has finished coming down and sits still, never part-way down or with only some pieces down), its three pieces one above another, each at twice the game's size and centred across the screen: the wumpa fruit with its count at the top, the gems (found of the total, with the gem) in the middle, the purple crystals (found of the total, with the crystal) at the bottom. The pieces are cut from the HUD's row where they stand in it (the fruit left of x 84, the gems to x 165, the crystals from there: the gaps in the row in every release). It's taken again at once when the fruit's count changes (GEN-6). The picture is 480x320, the GBA's shape at twice its size (shown at 2x on the RG DS Plus): the pieces drawn at 3x in it, six screen pixels to the game's one there, twice the three of before.
+
+**CBP-8. Behind the HUD: the level as it first appears.** Behind the column (CBP-7) is the area or level as it first appeared: its background layers alone (no Crash, no enemies, no fruit or crates: no sprites), at twice the GBA's size, dimmed to half. It's taken on the hidden copy the first time the HUD is taken in an area (arriving there, or a state loaded in it), and kept while Crash stays in that area; a new area gets its own. *An exception (Philosophy, 6): a still of the game's own scenery behind its HUD, as the racing games' dimmed scenery.*
 
 ## Addresses
 
@@ -58,12 +62,12 @@ USA (Europe, Japan where they differ):
 
 **Changelog line** (New games):
 
-- Crash Bandicoot Purple: Ripto's Rampage (USA), Crash Bandicoot Fusion (Europe, and its Polish and Brazilian Portuguese translations) and Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! (Japan): your wumpa fruit, crystals and gems always up along the top of the second screen, over the logo, and never coming down over the game screen; the logo on the title and menus.
+- Crash Bandicoot Purple: Ripto's Rampage (USA), Crash Bandicoot Fusion (Europe, and its Polish and Brazilian Portuguese translations) and Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! (Japan): your wumpa fruit, gems and crystals always up on the second screen, one above another at twice their size, over the area's scenery as it first appeared, dimmed, and never coming down over the game screen; the logo on the title and menus.
 
 **Wiki** (`wiki/Supported-games.md`, table and section):
 
 ### Crash Bandicoot Purple: Ripto's Rampage
 
-In play, the top of the second screen shows the whole HUD that SELECT brings up (your wumpa fruit, purple crystals and gems), kept up to date, with the game's logo below it. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
+In play, the second screen shows the whole HUD that SELECT brings up, kept up to date, its pieces one above another at twice their size (your wumpa fruit, then your gems, then your purple crystals), over a dimmed picture of the area as it first appeared, without its characters and objects. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
 
 Known limitations: the later levels, the bosses and the minigames haven't been tested yet.

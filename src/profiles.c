@@ -13510,15 +13510,15 @@ static const uint32_t* crgx_live_view(Emu* live, const char* rom) {
 #define CBP_PAUSE_JP 0x03000F1F
 #define CBP_MODE_JP 0x0200F6F4
 #define CBP_WUMPA_JP 0x02006F6C
-#define CBP_CLEAR 0xFF7A1A5Cu /* the picture where the logo goes (no HUD colour) */
-/* The picture: the HUD's rows (its pieces reach row 40) along the top of
- * one bigger than the GBA's in its shape (3:2, so a frame round the second
- * screen crops none of it; 3x fills the RG DS Plus's 960x640), with the HUD
- * in the middle of its width and the logo, centred in it, below it */
+/* The picture: the GBA's shape at twice its size (2x fills the RG DS Plus's
+ * 960x640), the area's scenery as it first appeared behind (CBP-8), the
+ * HUD's three pieces (its rows reach 40) cut where they stand in its row and
+ * laid one above another at 3x, centred (CBP-7) */
 #define CBP_HUD_ROWS 44
-#define CBP_W 320
-#define CBP_H 212
-#define CBP_X ((CBP_W - GBA_W) / 2)
+#define CBP_W (GBA_W * 2)
+#define CBP_H (GBA_H * 2)
+#define CBP_Z 3   /* the pieces' size in the picture */
+#define CBP_GAP 12 /* between them */
 
 #define CBP_HUD_TOP 12 /* the HUD's sprites settle at rows 1-10 */
 /* Its pieces' shapes: digits 16x16 and 8x16, the wumpa fruit's and the
@@ -13597,8 +13597,9 @@ static bool cbp_faded(Emu* s) {
 	return white * 2 > n || black * 10 > n * 9;
 }
 
-/* The HUD opened whole with SELECT on the hidden copy, along the top of a
- * picture of CBP_CLEAR, which the logo shows through (CBP-3) */
+/* The HUD opened whole with SELECT on the hidden copy, its three pieces in
+ * a column at 3x over the area's scenery as it first appeared, dimmed
+ * (CBP-7, CBP-8) */
 static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (w != CBP_W || h != CBP_H) return "unexpected size";
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -13622,6 +13623,25 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (emu_read8(s, mode) != 1) return "a conversation";
 	emu_frame(s, 0);
 	if (cbp_faded(s)) return "a fade";
+	/* the area as it first appears, its background layers alone (CBP-8):
+	 * taken the first time the HUD is taken there */
+	static uint32_t bg[GBA_W * GBA_H], bgArea;
+	uint32_t area = emu_read32(s, CBP_STATE);
+	if (area != bgArea) {
+		/* (no sprites: kept only those matching a rule nothing matches; the
+		 * OBJ layer's switch alone left them drawn here) */
+		static const SpriteRule none = { -999, -999, -999, -999, 2000, 2000, -1, 0, 0, 0, 0, 0 };
+		emu_keep_sprites(s, &none, 1);
+		emu_layers(s, 0x0F);
+		emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
+		emu_frame(s, 0);
+		memcpy(bg, emu_fb(s), sizeof(bg));
+		emu_layers(s, 0x1F);
+		emu_keep_sprites(s, NULL, 0);
+		emu_write16(s, 0x04000000, emu_io16(s, 0));
+		if (cbp_faded(s)) return "a fade";
+		bgArea = area;
+	}
 	aw_run_blind(s, K_SELECT, 4);
 	uint32_t was = 0, pal = 0;
 	int still = 0, f = 0;
@@ -13655,29 +13675,62 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	const uint32_t* fb = emu_fb(s);
 	const uint32_t key = fb[120 * GBA_W + 120];
-	int found = 0, white = 0;
-	for (int i = 0; i < CBP_W * CBP_H; ++i) out[i] = CBP_CLEAR;
-	for (int i = 0; i < GBA_W * CBP_HUD_ROWS; ++i) {
-		bool hud = fb[i] != key;
-		found += hud;
-		if (hud) out[i / GBA_W * CBP_W + CBP_X + i % GBA_W] = fb[i] | 0xFF000000u;
-		if (hud && (fb[i] & 0xF0F0F0) == 0xF0F0F0) ++white;
-	}
+	/* the three pieces, cut where they stand in the HUD's row: the wumpa
+	 * fruit left of x 84, the gems to x 165 (the gem's tip reaches 163), the
+	 * crystals from there (gaps at 80-86 and 164-167 in every release) */
+	static const int cut[4] = { 0, 84, 166, GBA_W };
+	int bx0[3], by0[3], bx1[3], by1[3], found = 0, white = 0;
+	for (int k = 0; k < 3; ++k) bx0[k] = by0[k] = 1 << 20, bx1[k] = by1[k] = -1;
+	for (int y = 0; y < CBP_HUD_ROWS; ++y)
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t p = fb[y * GBA_W + x];
+			if (p == key) continue;
+			int k = x < cut[1] ? 0 : x < cut[2] ? 1 : 2;
+			if (x < bx0[k]) bx0[k] = x;
+			if (x > bx1[k]) bx1[k] = x;
+			if (y < by0[k]) by0[k] = y;
+			if (y > by1[k]) by1[k] = y;
+			++found;
+			if ((p & 0xF0F0F0) == 0xF0F0F0) ++white;
+		}
+	/* (taken: the picture can be made) */
+	static uint32_t hud[GBA_W * CBP_HUD_ROWS]; /* (the capture's thread's alone) */
+	memcpy(hud, fb, sizeof(hud));
 	emu_layers(s, 0x1F);
 	emu_keep_sprites(s, NULL, 0);
 	if (!found) return "no HUD";
 	/* (the HUD flashing white, as at a death: CBP-5) */
 	if (white * 2 > found) return "a flash";
+	for (int k = 0; k < 3; ++k)
+		if (bx1[k] < 0) return "a piece of the HUD missing";
+	/* the scenery behind, twice its size, dimmed to half (CBP-8) */
+	for (int y = 0; y < CBP_H; ++y)
+		for (int x = 0; x < CBP_W; ++x) out[y * CBP_W + x] = 0xFF000000u | (bg[(y / 2) * GBA_W + x / 2] >> 1 & 0x7F7F7F);
+	/* the pieces one above another, at 3x, centred (CBP-7) */
+	int total = 2 * CBP_GAP;
+	for (int k = 0; k < 3; ++k) total += (by1[k] - by0[k] + 1) * CBP_Z;
+	int top = (CBP_H - total) / 2;
+	for (int k = 0; k < 3; ++k) {
+		int pw = bx1[k] - bx0[k] + 1, ph = by1[k] - by0[k] + 1, left = (CBP_W - pw * CBP_Z) / 2;
+		for (int y = 0; y < ph * CBP_Z; ++y)
+			for (int x = 0; x < pw * CBP_Z; ++x) {
+				int ty = top + y, tx = left + x;
+				if (ty < 0 || ty >= CBP_H || tx < 0 || tx >= CBP_W) continue;
+				uint32_t p = hud[(by0[k] + y / CBP_Z) * GBA_W + bx0[k] + x / CBP_Z];
+				if (p != key) out[ty * CBP_W + tx] = p | 0xFF000000u;
+			}
+		top += ph * CBP_Z + CBP_GAP;
+	}
 	return NULL;
 }
 
 /* Europe (Crash Bandicoot Fusion; its fan translations too) and Japan: the
  * same screens at their own code's addresses (CBP-1 to CBP-5) */
 static void cbp_region(MapProfile* p, uint32_t pause, uint32_t mode, uint32_t wumpa) {
-	p->live[0].addr = mode, p->hideWhen[0].addr = mode, p->hud.on[0].addr = mode;
+	(void) pause;
+	p->live[0].addr = mode, p->hideWhen[0].addr = mode;
 	p->menu[0].addr = mode, p->logoIf[0].addr = mode;
 	p->room[0].addr = wumpa;
-	p->combat[0].addr = pause;
 }
 static void cbp_eur(MapProfile* p) {
 	cbp_region(p, CBP_PAUSE_EU, CBP_MODE_EU, CBP_WUMPA_EU);
@@ -19639,7 +19692,8 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
-		/* the HUD SELECT opens, over the logo: see cbp_compose
+		/* the HUD SELECT opens, in a column over the area's dimmed
+		 * scenery: see cbp_compose
 		 * (docs/games/crash-bandicoot-purple.md) */
 		.codes = { "BD4E" },
 		.title = "Crash Bandicoot Purple: Ripto's Rampage",
@@ -19654,24 +19708,13 @@ static const MapProfile profiles[] = {
 		 * kept for after */
 		.logoIf = { { CBP_MODE, 0xFF, 2, 1, true, 0x11, true } },
 		.logoIfOr = { { CBP_STATE, 0xFFFFFFFF, 0, 4 } },
-		/* a count's change: taken again at once (CBP-3) */
-		.room = { { CBP_WUMPA, 0, 0, 2 } },
+		/* a count's change, or another area: taken again at once (CBP-7, CBP-8) */
+		.room = { { CBP_WUMPA, 0, 0, 2 }, { CBP_STATE, 0, 0, 4 } },
 		/* in play, the HUD's pieces off the game screen (CBP-4); only
 		 * while Crash is free: a conversation's box and the pause's
 		 * choices are in the same tiles */
 		.hideSprites = { CBP_HUD_RULES },
 		.hideWhen = { { CBP_MODE, 0xFF, 1, 1 }, { CBP_STATE, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
-		.hud = {
-			/* nothing split off; for the logo where the picture has
-			 * CBP_CLEAR, below the HUD (CBP-3), as Fire Emblem's */
-			.on = { { CBP_MODE, 0xFF, 1, 1, true, 0x14 }, { CBP_STATE, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
-			.overMap = true,
-			.mapClear = CBP_CLEAR,
-			.logoUnder = true,
-			.logoAlways = true,
-		},
-		/* (never: hud.logoUnder's picture is made for "fights") */
-		.combat = { { CBP_PAUSE, 0xFF, 0x7F, 1 } },
 		/* the title's lettering (sprites), without PRESS START (sprites in
 		 * row 140) or the fire behind it (CBP-1) */
 		.logo = { .steps = { { 0, 600 } }, .layers = 0x10, .hide = { { 0, 132, 239, 159, 0, 47, -1, 1 << 15, 0, 0, 0, 0 } } },

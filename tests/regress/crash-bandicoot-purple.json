@@ -115,15 +115,16 @@
    "state": "crash-bandicoot-purple/us-play.ss",
    "desc": "the station's first area, playing: the HUD along the top over the logo; none on the game screen",
    "rules": [
-    "CBP-3",
-    "CBP-4"
+    "CBP-4",
+    "CBP-7",
+    "CBP-8"
    ],
    "shots": {
     "play": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -136,7 +137,7 @@
    "state": "crash-bandicoot-purple/us-play.ss",
    "desc": "running right over wumpa fruit: their count's piece kept off the game screen, then SELECT: the HUD kept off it too",
    "rules": [
-    "CBP-3",
+    "CBP-7",
     "CBP-4"
    ],
    "input": [
@@ -164,7 +165,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -177,14 +178,14 @@
    "state": "crash-bandicoot-purple/us-paused.ss",
    "desc": "a state loaded paused: the same picture (the hidden copy closes the pause first)",
    "rules": [
-    "CBP-3"
+    "CBP-7"
    ],
    "shots": {
     "paused": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -197,7 +198,7 @@
    "state": "crash-bandicoot-purple/us-select.ss",
    "desc": "a state loaded with the HUD down (SELECT): none of it on the game screen",
    "rules": [
-    "CBP-3",
+    "CBP-7",
     "CBP-4"
    ],
    "shots": {
@@ -205,7 +206,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -239,7 +240,7 @@
    "desc": "the HUD up in play, then a state in the shop: the logo; then back in play: the HUD",
    "rules": [
     "CBP-2",
-    "CBP-3"
+    "CBP-7"
    ],
    "input": [
     [
@@ -259,7 +260,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -336,7 +337,7 @@
    "state": "crash-bandicoot-purple/eu-play.ss",
    "desc": "Europe, a new game's first area: the HUD over the logo",
    "rules": [
-    "CBP-3",
+    "CBP-7",
     "CBP-4"
    ],
    "shots": {
@@ -344,7 +345,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -357,7 +358,7 @@
    "state": "crash-bandicoot-purple/eu-play.ss",
    "desc": "Europe, running right over wumpa fruit: the count goes up on the second screen, its piece kept off the game screen",
    "rules": [
-    "CBP-3",
+    "CBP-7",
     "CBP-4"
    ],
    "input": [
@@ -377,13 +378,13 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
     },
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the count changed",
      "type": "differs",
      "a": {
@@ -414,14 +415,14 @@
    "state": "crash-bandicoot-purple/eu-paused.ss",
    "desc": "Europe, paused: the same picture",
    "rules": [
-    "CBP-3"
+    "CBP-7"
    ],
    "shots": {
     "paused": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -454,7 +455,7 @@
    "state": "crash-bandicoot-purple/jp-play.ss",
    "desc": "Japan, a new game's first area: the HUD over the logo",
    "rules": [
-    "CBP-3",
+    "CBP-7",
     "CBP-4"
    ],
    "shots": {
@@ -462,7 +463,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -475,14 +476,14 @@
    "state": "crash-bandicoot-purple/jp-paused.ss",
    "desc": "Japan, paused: the same picture",
    "rules": [
-    "CBP-3"
+    "CBP-7"
    ],
    "shots": {
     "paused": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -496,14 +497,14 @@
    "desc": "the Polish translation, a new game's first area: the HUD over the logo",
    "rules": [
     "CBP-6",
-    "CBP-3"
+    "CBP-7"
    ],
    "shots": {
     "play": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -517,14 +518,14 @@
    "desc": "the Brazilian Portuguese translation, a new game's first area: the HUD over the logo",
    "rules": [
     "CBP-6",
-    "CBP-3"
+    "CBP-7"
    ],
    "shots": {
     "play": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -553,7 +554,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken first",
      "type": "log",
      "match": "map updated"
@@ -606,7 +607,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken first",
      "type": "log",
      "match": "map updated"
@@ -658,7 +659,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken first",
      "type": "log",
      "match": "map updated"
@@ -698,14 +699,14 @@
    },
    "desc": "with the generated frame round both screens (the second screen's picture in its 3:2 window): the HUD whole at the top and the logo below it, nothing cropped",
    "rules": [
-    "CBP-3"
+    "CBP-7"
    ],
    "shots": {
     "frame": 90
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -811,7 +812,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -843,7 +844,7 @@
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -854,11 +855,12 @@
    "id": "cbp-us-next-area",
    "rom": "BD4E",
    "state": "crash-bandicoot-purple/us-next-area.ss",
-   "desc": "the owner's bug report (Dec 18): walking left into the station's next area (its own state pointer), then SELECT: the HUD keeps being taken and kept off the game screen there, not the logo alone",
+   "desc": "the owner's bug report (Dec 18): walking left into the station's next area (its own state pointer), then SELECT: the HUD keeps being taken and kept off the game screen there, not the logo alone; behind the HUD, each area's own scenery (CBP-8)",
    "rules": [
     "CBP-2",
-    "CBP-3",
-    "CBP-4"
+    "CBP-4",
+    "CBP-7",
+    "CBP-8"
    ],
    "input": [
     [
@@ -879,13 +881,14 @@
     ]
    ],
    "shots": {
+    "first": 45,
     "next": 250,
     "select": 300,
     "later": 352
    },
    "checks": [
     {
-     "rule": "CBP-3",
+     "rule": "CBP-7",
      "what": "the HUD was taken",
      "type": "log",
      "match": "map updated"
@@ -895,6 +898,30 @@
      "what": "never the logo alone in play",
      "type": "no_log",
      "match": "logo only on"
+    },
+    {
+     "rule": "CBP-8",
+     "what": "the next area's own scenery behind the HUD",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.2
     }
    ]
   }
