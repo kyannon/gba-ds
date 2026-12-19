@@ -17900,7 +17900,7 @@ static const MapProfile profiles[] = {
 		.title = "Goodboy Galaxy",
 		/* the title's GOODBOY GALAXY, sprites above the stars (GG-1): A for English on the language
 		 * screen, A again past the opening */
-		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 50 },
+		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 46 }, /* (46: not the star twinkling below GALAXY, from row 48: the owner's note, Dec 18, 2026) */
 		/* every page of START's pause screen, MAP first, TASKS last: MAP shown, the toggle turning through
 		 * them (Toggle `views`: GG-2) */
 		.composePages = gg_pages,
