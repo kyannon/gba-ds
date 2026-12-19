@@ -121,7 +121,6 @@ What this means in practice:
   - Nicktoons Racing's race HUD on the second screen over the course's own sky and scenery, dimmed, with its course map drawn twice as big;
   - Moto Racer Advance's whole race HUD on the second screen over the course's own sky, dimmed, with its nitro meter, lap counter and speedometer drawn twice as big;
   - Racing Gears Advance's whole race HUD on the second screen as the game draws it, its place and speed too, with its course map drawn twice as big;
-  - Crash Bandicoot: The Huge Adventure's pause screen kept on the second screen, its pages turning, while the game is paused and shows the same screen;
   - SEGA Rally Championship's whole race HUD on the second screen over the stage's own scenery, dimmed, with its rev dial (moved to the bottom-right corner), gear and speed drawn twice as big;
   - Street Fighter Alpha 3's VS screen in a fight: the one the game shows before it, kept behind the health bars and the -ism gauges for the fight (its VERSUS lettering and -ism names left out), where the HUD's own small portraits and names already say who's fighting.
   - widescreen patches: for a game that has one, the game screen shown wider (16:9, 16:10) or taller (4:3) to fit your screen's shape, the margins drawn from the game's own graphics past its screen's edges (the patch makes the game draw them properly). It's off unless you switch the patch on, game by game, and the second screen stays a 240×160 GBA screen;

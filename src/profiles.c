@@ -17703,6 +17703,11 @@ static const MapProfile profiles[] = {
 		 * Warp Room: the logo (CHA-2) */
 		.live = { { CHA_IN_LEVEL, 0xFF, 1, 1 } },
 		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 } },
+		/* paused by the player: the logo, the pages back at once after
+		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
+		 * on block 31 at priority 3 */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_LEVEL, 0xFF, 0, 1 } },
 		/* the title's lettering and its banner (BG2, the sprites above the
