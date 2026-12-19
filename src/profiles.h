@@ -165,6 +165,8 @@ typedef struct {
 	 * sky, its shadow's specks), or a layer's own background
 	 * (Battle Network Rockman EXE's blue) */
 	uint32_t edgeClear[8];
+	bool cyanEdgeClear; /* with edgeClear's flood: any teal to cyan pixel too (green and blue well over red:
+	                     * the water round Spyro: Attack of the Rhynocs' scroll, many shades: AR-1) */
 	/* a drop shadow of this colour (0xRRGGBB; either of a game's two
 	 * colour sets) stays only below and right of the lettering:
 	 * where there's lettering (or shadow kept) up to shadowReach rows

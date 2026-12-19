@@ -24,7 +24,7 @@ Spyro walks the Realms from above, one place at a time, and the game has no map.
 
 ## Rules
 
-**AR-1. Logo.** The logo is the title's scroll and lettering (BG0), without the water behind it or PRESS START. USA: taken at frame 1000. Europe: A at frame 1000 picks English on the language list, taken 400 frames later.
+**AR-1. Logo.** The logo is the title's scroll and lettering (BG0), without the water behind it or PRESS START, nor the water's light blue along the scroll's edges (left out since Dec 19, 2026, the owner's request: teal to pale cyan pixels reached from outside the scroll). USA: taken at frame 1000. Europe: A at frame 1000 picks English on the language list, taken 400 frames later.
 
 **AR-2. The title, menus, the story, a place opening: the logo.** From power-on through the logos, the language list, the title, its menus, the story and the moment a place opens (its name, the fade in), the second screen shows the logo, idle.
 
@@ -45,7 +45,7 @@ Spyro walks the Realms from above, one place at a time, and the game has no map.
 - `0x0300477C` (both releases): 3 playing, 4 paused, 0 the title, its menus, the story and a place as it opens.
 - **The world (AR-6):** its address at `0x0300310C` (both releases), G. G+0: the camera (+0 its layers' list, each +0x08 the level data's ROM pointer, the place's key with its size; +0x20 / +0x24 its place, << 8; +0x28 / +0x2C the place's size in pixels, 960 x 640 for the lab; the camera stopping a screen short). Spyro: `*(G+0x1078)` +0 / +4 / +8 (a, b, height); x = 2 (a - b) + `*(G+0x10A8)`, y = a + b - height + `*(G+0x10AC)` (<< 8).
 - **Moving the camera:** `0x0800A1CC` (Europe `0x0800A22C`; camera, dx, dy), at most 8 pixels a call, called once a frame from `0x0800A61E` (Europe `0x0800A67E`) with the camera in r5, when it's to move (`beq` at `0x0800A60E`, Europe `0x0800A66E`). On the copy: from `0x0800A610` (Europe `0x0800A670`) a call to the trampoline at `0x0203FF00` (as Season of Flame's), the test blanked; both put back once each map is made (left patched, the next place's map was only the screen Spyro arrived on: the owner's report of Dec 19, 2026).
-- **The pause:** START opens it, A on Continue closes it. The breath's icon: a 32x32 sprite at x 3, row 124 (the flame animated). The breath selected: `0x0300291F`'s bits (1 fire, 2 ice, 4 lightning; assumed the same in Europe, where only the fire was in the states).
+- **The pause:** START opens it, A on Continue closes it. The breath's icon: a 32x32 sprite at x 3, row 124 (the flame animated). The breath selected: `0x0300291F` (1 fire, 2 ice, 4 lightning; Europe: 1 fire, 3 lightning, from the owner's bug report of Dec 19, 2026, ice untried; the same address, its values differing).
 - The pause screen: the book BG1, its choices BG0; the corner pieces are sprites in the last tiles (960-1023): the gem 32x32 at x 3, row 4, its count's digits from x 33, row 12; Sparx; the breath 32x32 at x 3, row 124.
 
 ## Not covered yet

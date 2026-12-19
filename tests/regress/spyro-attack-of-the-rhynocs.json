@@ -88,7 +88,7 @@
      "rule": "AR-7",
      "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: breath 0 "
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
     },
     {
      "rule": "AR-6",
@@ -293,7 +293,7 @@
      "rule": "AR-7",
      "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: breath 0 "
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
     },
     {
      "rule": "AR-6",
@@ -499,19 +499,19 @@
      "rule": "AR-7",
      "what": "fire's icon taken with the map",
      "type": "log",
-     "match": "breath 0 [0-9]+x[0-9]+(.|\\n)*area mapped"
+     "match": "breath 1 [0-9]+x[0-9]+(.|\\n)*area mapped"
     },
     {
      "rule": "AR-7",
      "what": "ice's icon taken after SELECT",
      "type": "log",
-     "match": "area mapped(.|\\n)*breath 1 [0-9]+x"
+     "match": "area mapped(.|\\n)*breath 2 [0-9]+x"
     },
     {
      "rule": "AR-7",
      "what": "lightning's icon taken after SELECT",
      "type": "log",
-     "match": "breath 1 [0-9]+x(.|\\n)*breath 2 [0-9]+x"
+     "match": "breath 2 [0-9]+x(.|\\n)*breath 4 [0-9]+x"
     },
     {
      "rule": "AR-7",
@@ -541,7 +541,7 @@
      "rule": "AR-7",
      "what": "back to fire: its icon again, not taken a second time",
      "type": "no_log",
-     "match": "breath 0 [0-9]+x(.|\\n)*breath 0 [0-9]+x"
+     "match": "breath 1 [0-9]+x(.|\\n)*breath 1 [0-9]+x"
     },
     {
      "rule": "AR-7",
@@ -627,7 +627,7 @@
      "rule": "AR-7",
      "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: breath 0 "
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
     }
    ]
   },
@@ -654,7 +654,101 @@
      "rule": "AR-7",
      "what": "the fire breath's icon taken",
      "type": "log",
-     "match": "Spyro: Attack of the Rhynocs: breath 0 "
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-select",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-powers.ss",
+   "desc": "Europe with lightning selected (the owner's bug report, Dec 19, 2026: SELECT didn't change the marker): SELECT twice, fire then lightning: the marker each one's icon",
+   "rules": [
+    "AR-7"
+   ],
+   "input": [
+    [
+     300,
+     "SELECT"
+    ],
+    [
+     310,
+     "-"
+    ],
+    [
+     600,
+     "SELECT"
+    ],
+    [
+     610,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lightning": 290,
+    "fire": 590,
+    "lightning2": 890
+   },
+   "checks": [
+    {
+     "rule": "AR-7",
+     "what": "lightning's icon taken with the map",
+     "type": "log",
+     "match": "breath 3 [0-9]+x(.|\\n)*area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "fire's icon taken after SELECT",
+     "type": "log",
+     "match": "area mapped(.|\\n)*breath 1 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the marker changes",
+     "type": "differs",
+     "a": {
+      "shot": "lightning",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "fire",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "AR-7",
+     "what": "back to lightning: the same picture",
+     "type": "same",
+     "a": {
+      "shot": "lightning",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "lightning2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
     }
    ]
   }
