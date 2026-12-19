@@ -12153,6 +12153,9 @@ typedef struct {
 	uint32_t settledKey;
 	int settledFor, failedFor;
 	bool shown;       /* the view's picture holds the map (the frame thread's) */
+	bool keyPaused;   /* the map made from the pause, its key the pause's */
+	int copyX, copyY; /* where Spyro was on the copy, in play (paused, the pause's world has no Spyro of play's) */
+	bool copyHas;
 } IsoState;
 
 /* r3 = 0x0203FF01; lr; bx r3 (then nops to the original call's end) */
@@ -12286,6 +12289,7 @@ static void* iso_worker(void* arg) {
 	}
 	if (!iso_playing(g, e) && (why = "not in play (a conversation?)")) goto out;
 	aw_run_blind(e, 0, 60); /* (after the pause, play's colours come back over about a second) */
+	S->copyHas = iso_spyro(g, e, &S->copyX, &S->copyY);
 	if (!__atomic_load_n(&S->mark.made, __ATOMIC_ACQUIRE)) {
 		/* the portrait, once a game, from the pause screen, its eyes open;
 		 * where START does nothing (a conversation), tried again a second later */
@@ -12398,7 +12402,7 @@ static void iso_live_end(void) {
 
 /* reset at a new game (profiles_shutdown) */
 static void iso_reset(IsoState* S) {
-	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->mark.made = S->shown = false;
+	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->mark.made = S->shown = S->keyPaused = S->copyHas = false;
 }
 static void iso_resets(void) {
 	iso_reset(&isoS2State);
@@ -12437,6 +12441,9 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	/* another area (or the pause's own world for a moment as it closes): its
 	 * picture isn't this one; this one dropped only once the other has been
 	 * in play for half a second */
+	/* made from the pause (a state loaded paused): its key the pause's world's;
+	 * the area's own taken at its first moment of play */
+	if (S->keyPaused && m->done && !m->failed && !busy && scene == g->play && iso_playing(g, live)) m->key = key, S->keyPaused = false;
 	if ((m->px || busy) && m->key != key) {
 		if (S->settledFor < SOI_SETTLE || !iso_playing(g, live)) {
 			if (S->shown && S->settledFor < SOI_SETTLE) return out;
@@ -12459,6 +12466,7 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 		uint32_t c = iso_cam(g, live);
 		if (!c) return NULL;
 		m->key = key;
+		S->keyPaused = scene == g->paused;
 		m->x0 = m->y0 = 0, m->w = (int) emu_read32(live, c + g->size), m->h = (int) emu_read32(live, c + g->size + 4);
 		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
 			memset(m, 0, sizeof(*m));
@@ -12478,7 +12486,11 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 	if (work_busy(&S->work) || m->failed || !m->done) return S->shown = false, NULL;
 	enum { Z = BGD_Z };
 	int px, py;
-	if (!iso_spyro(g, live, &px, &py)) return S->shown ? out : NULL; /* (between worlds: held) */
+	if (scene == g->paused) {
+		/* (a state loaded paused: where he was on the copy once it was in play) */
+		if (!S->copyHas) return S->shown ? out : NULL;
+		px = S->copyX, py = S->copyY;
+	} else if (!iso_spyro(g, live, &px, &py)) return S->shown ? out : NULL; /* (between worlds: held) */
 	S->shown = true;
 	int left = bgd_view_start(m->ex0, m->ex1, px, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, py, GBA_H * Z);
 	bgd_view(m, left, top, out);

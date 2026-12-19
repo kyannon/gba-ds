@@ -257,13 +257,14 @@
    "id": "s2-us-paused",
    "rom": "A2SE",
    "state": "spyro-2-season-of-flame/us-paused.ss",
-   "desc": "a state loaded paused: the copy picks Continue and maps the area",
+   "desc": "a state loaded paused: the copy picks Continue and maps the area, the head where he is; Continue: not made again",
    "rules": [
     "S2-6",
     "S2-7"
    ],
    "shots": {
-    "paused": 150
+    "paused": 150,
+    "back": 400
    },
    "checks": [
     {
@@ -277,7 +278,23 @@
      "what": "the lives counter's head taken, eye open",
      "type": "log",
      "match": "Spyro 2: Season of Flame: head 29x27"
+    },
+    {
+     "rule": "S2-6",
+     "what": "mapped once",
+     "type": "no_log",
+     "match": "area mapped[^\\n]*\\n(.|\\n)*area mapped"
     }
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
    ]
   },
   {
