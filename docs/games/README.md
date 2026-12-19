@@ -146,6 +146,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan)](crash-bandicoot-2-n-tranced.md) | CB2 | `AC8E` + 2 |
 | [Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan)](crash-bandicoot-the-huge-adventure.md) | CHA | `ACQE` + 2 |
 | [Super Monkey Ball Jr.](super-monkey-ball-jr.md) | SMBJ | `ALUE` `ALUP` |
+| [Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan)](crash-bandicoot-purple.md) | CBP | `BD4E` + 2 |
 
 ## General rules
 
