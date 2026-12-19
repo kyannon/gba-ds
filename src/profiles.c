@@ -12156,6 +12156,8 @@ typedef struct {
 	bool keyPaused;   /* the map made from the pause, its key the pause's */
 	int copyX, copyY; /* where Spyro was on the copy, in play (paused, the pause's world has no Spyro of play's) */
 	bool copyHas;
+	uint16_t orig[17]; /* the copy's ROM where it's patched (the call, then the test), put back after each map */
+	bool patched;
 } IsoState;
 
 /* r3 = 0x0203FF01; lr; bx r3 (then nops to the original call's end) */
@@ -12324,6 +12326,12 @@ static void* iso_worker(void* arg) {
 		emu_write32(e, ISO_TRAMP + 0x2C, ISO_MAIL);
 		emu_write32(e, ISO_TRAMP + 0x30, g->mover[rel] | 1);
 		emu_write32(e, ISO_MAIL + 8, 0);
+		/* (the ROM isn't in a state: put back once the map's made, or the
+		 * next map's moment, loaded on this copy, runs the patched call
+		 * before the routine it calls is in place) */
+		for (int i = 0; i < g->ncall; ++i) S->orig[i] = emu_read16(e, g->site[rel] + 2 * (uint32_t) i);
+		S->orig[g->ncall] = emu_read16(e, g->skip[rel]);
+		S->patched = true;
 		for (int i = 0; i < g->ncall; ++i) emu_write16(e, g->site[rel] + 2 * (uint32_t) i, g->call[i]);
 		emu_write16(e, g->skip[rel], 0x46C0);
 	}
@@ -12378,6 +12386,12 @@ static void* iso_worker(void* arg) {
 		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
 	}
 out:
+	if (S->patched) {
+		int rp = iso_rel(e);
+		for (int i = 0; i < g->ncall; ++i) emu_write16(e, g->site[rp] + 2 * (uint32_t) i, S->orig[i]);
+		emu_write16(e, g->skip[rp], S->orig[g->ncall]);
+		S->patched = false;
+	}
 	free(st);
 	if (why) {
 		m->failed = true;

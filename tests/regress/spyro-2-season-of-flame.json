@@ -412,6 +412,48 @@
    ]
   },
   {
+   "id": "s2-us-second-area",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "a map made, then another area (a state loaded): the second area's map whole, not just the screen Spyro arrives on (the owner's reports, Dec 19, 2026)",
+   "rules": [
+    "S2-6"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:spyro-2-season-of-flame/us-level.ss"
+    ]
+   ],
+   "shots": {
+    "first": 290,
+    "second": 700
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "both areas mapped",
+     "type": "log",
+     "match": "area mapped \\(2432x1600(.|\\n)*area mapped \\(1920x1280"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the second map whole (not mostly black round one screen's worth)",
+     "type": "not_uniform",
+     "shot": "second",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
    "id": "s2-eu-title",
    "rom": "A2SP",
    "state": "spyro-2-season-of-flame/eu-title.ss",
