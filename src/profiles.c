@@ -2097,6 +2097,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
                                  * conversation, 2 the battle forecast, 0 others (the map menu, the enemy's phase).
                                  * The cursor free is told by BG0 drawing nothing (srtog_free): it holds the text of
                                  * every window, menu and conversation */
+#define SRTOG_ENEMY 0x02019B71  /* 1 in the enemy's turn, 0 in the player's (on both maps tried, in every release) */
 #define SRTOG_SCENE 0x0200194A  /* 0 the title and menus, 1 the battle map, 2 a fight's battle scene */
 #define SRTOG_V_VIEW 0xF0000001 /* what the second screen is for: the scene, the state, the cursor where it's free */
 #define SRTOG_V_ON 0xF0000002   /* 1 on the battle map or in a fight */
@@ -2112,7 +2113,7 @@ static uint32_t srtog_virt(Emu* e, uint32_t addr) {
 	case SRTOG_V_ON: return scene == 1 || scene == 2;
 	case SRTOG_V_NEVER: return 0;
 	case SRTOG_V_VIEW: {
-		uint32_t v = (uint32_t) scene << 24 | (uint32_t) st << 16;
+		uint32_t v = (uint32_t) (emu_read8(e, SRTOG_ENEMY) & 1) << 31 | (uint32_t) scene << 24 | (uint32_t) st << 16;
 		if (scene == 2) v |= (uint32_t) (emu_read16(e, 0x04000000) & 7) << 8; /* (SELECT's minimap: mode 2) */
 		if (scene == 1) v |= (emu_read8(e, SRTOG_CURSOR) & 0xFF) << 8 | (emu_read8(e, SRTOG_CURSOR + 2) & 0xFF);
 		return v;
@@ -2265,7 +2266,7 @@ static int srtog_unit_at(Emu* s) {
 
 /* the pictures as last taken: for this key, how many; and the battle forecast, kept for the fight */
 static uint32_t srtogKey;
-static int srtogN, srtogFcN;
+static int srtogN;
 static int srtogLastN; /* the pictures last shown, in `ally` (kept through menus and conversations) */
 /* the player's unit (SRTOG-8): its window as last taken with the cursor free on it, held through its turn;
  * whether a unit's turn is under way (picked, moving, aiming); whether the last picture was that unit's;
@@ -2343,10 +2344,9 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	/* the pictures last shown: kept through a unit's turn (SRTOG-8) */
 	BIG2(uint32_t, ally, SRTOG_PAGES, GBA_W * GBA_H);
 	if (!ally) return "out of memory";
-	static uint32_t *fc, *unitPic;
-	if (!fc) fc = malloc(GBA_W * GBA_H * sizeof(uint32_t));
+	static uint32_t* unitPic;
 	if (!unitPic) unitPic = malloc(GBA_W * GBA_H * sizeof(uint32_t));
-	if (!page || !fresh || !fc || !unitPic) return "out of memory";
+	if (!page || !fresh || !unitPic) return "out of memory";
 	bool unit = false; /* the player's unit held (SRTOG-8) */
 	int max = *nOut < SRTOG_PAGES ? *nOut : SRTOG_PAGES;
 	*nOut = 1;
@@ -2357,7 +2357,12 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	uint16_t scene = emu_read16(s, SRTOG_SCENE);
-	if (scene == 2 && (emu_io16(s, 0x00) & 7) == 2) {
+	if (emu_read8(s, SRTOG_ENEMY) == 1) {
+		/* the enemy's turn (End Phase picked, or every unit done), its fights too: the logo, until the
+		 * player has a free cursor on the map again (SRTOG-11, the owner's rule, Dec 19) */
+		srtogTurn = srtogFight = srtogInFight = srtogLastOwn = false;
+		srtogKey = 0, srtogN = 0;
+	} else if (scene == 2 && (emu_io16(s, 0x00) & 7) == 2) {
 		/* SELECT's minimap (the scene 2, as a fight's, but drawn in mode 2): the Mission screen
 		 * (SRTOG-10). On the copy: B back to the map, then the Mission screen */
 		uint32_t key = srtog_key(s) ^ 0x5A5A5A5Au;
@@ -2371,10 +2376,9 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 		}
 	} else if (scene == 2) {
 		/* a fight's battle scene: the player's attack, its unit held (SRTOG-6, SRTOG-8: the owner's bug
-		 * report, Dec 19); the enemy's, the forecast from before it */
+		 * report, Dec 19); anything else (a state loaded in a fight): the logo */
 		srtogInFight = true;
 		if (srtogFight && srtogUnitN) unit = true;
-		else if (srtogFcN) show = fc, pages = 1;
 	} else if (scene == 1) {
 		/* (back from a fight: the unit's turn is over, its window held until the cursor is free again) */
 		if (srtogInFight) srtogInFight = srtogTurn = false;
@@ -2383,12 +2387,7 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 		uint32_t* f = fresh[2];
 		emu_fb_copy(s, f);
 		if (srtog_forecast(f)) {
-			/* the forecast up on the game screen: kept, without the middle window's choices (Start,
-			 * Action, AnimWatch), for the fight (SRTOG-6); the second screen as it was (the forecast
-			 * previewed while aiming, SRTOG-9; the logo in the enemy's turn) */
-			memcpy(fc, f, GBA_W * GBA_H * 4);
-			srtog_paint(fc, 91, 99, 148, 156);
-			srtogFcN = 1;
+			/* the forecast up on the game screen: the player's attack, its unit held (SRTOG-6) */
 			srtogFight = srtogTurn;
 			if (srtogTurn) unit = true; /* (the player's attack: its unit, SRTOG-8) */
 			else held = true;
@@ -22653,7 +22652,7 @@ static void composers_forget(void) {
 	/* Fire Emblem */
 	fePageKey = 0, fePageN = 0, feLastChapter = -1;
 	/* Super Robot Taisen: Original Generation */
-	srtogKey = 0, srtogN = srtogFcN = srtogLastN = srtogUnitN = 0;
+	srtogKey = 0, srtogN = srtogLastN = srtogUnitN = 0;
 	srtogTurn = srtogLastOwn = srtogFight = srtogInFight = false;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;

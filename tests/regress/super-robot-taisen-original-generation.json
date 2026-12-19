@@ -430,10 +430,10 @@
    "id": "srtog-us-forecast",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-enemy-forecast.ss",
-   "desc": "the enemy's attack: the logo while its forecast is up, then the forecast through the battle scene, without Start / Action / AnimWatch",
+   "desc": "the enemy's attack (its turn): the logo while its forecast is up and through the battle scene (SRTOG-11; until Dec 19 the forecast)",
    "rules": [
     "SRTOG-1",
-    "SRTOG-6"
+    "SRTOG-11"
    ],
    "input": [
     [
@@ -495,18 +495,32 @@
    },
    "checks": [
     {
-     "rule": "SRTOG-6",
-     "what": "the forecast's middle window emptied",
+     "rule": "SRTOG-11",
+     "what": "the logo with the enemy's forecast up",
+     "type": "uniform",
+     "shot": "forecast",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-11",
+     "what": "the logo through the enemy's battle scene",
      "type": "uniform",
      "shot": "battle",
      "rect": [
-      400,
-      464,
-      624,
-      688
+      40,
+      80,
+      240,
+      120
      ],
-     "color": "313952",
-     "frac": 0.97
+     "color": "303030",
+     "frac": 0.9
     }
    ]
   },
@@ -2138,6 +2152,361 @@
     {
      "rule": "SRTOG-2",
      "what": "his window again",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-end-phase",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-end-phase.state",
+   "desc": "the owner's bug report (Dec 19): the map menu, End Phase, Yes, then the enemy's turn (its attack on Elzam, the player answering its forecast): the logo from End Phase on",
+   "rules": [
+    "SRTOG-11"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     554,
+     "A"
+    ],
+    [
+     562,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     730,
+     "A"
+    ],
+    [
+     734,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     764,
+     "-"
+    ],
+    [
+     790,
+     "A"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     824,
+     "-"
+    ],
+    [
+     850,
+     "A"
+    ],
+    [
+     854,
+     "-"
+    ],
+    [
+     880,
+     "A"
+    ],
+    [
+     884,
+     "-"
+    ],
+    [
+     910,
+     "A"
+    ],
+    [
+     914,
+     "-"
+    ],
+    [
+     940,
+     "A"
+    ],
+    [
+     944,
+     "-"
+    ],
+    [
+     970,
+     "A"
+    ],
+    [
+     974,
+     "-"
+    ],
+    [
+     1000,
+     "A"
+    ],
+    [
+     1004,
+     "-"
+    ],
+    [
+     1030,
+     "A"
+    ],
+    [
+     1034,
+     "-"
+    ],
+    [
+     1060,
+     "A"
+    ],
+    [
+     1064,
+     "-"
+    ],
+    [
+     1090,
+     "A"
+    ],
+    [
+     1094,
+     "-"
+    ],
+    [
+     1120,
+     "A"
+    ],
+    [
+     1124,
+     "-"
+    ],
+    [
+     1150,
+     "A"
+    ],
+    [
+     1154,
+     "-"
+    ],
+    [
+     1180,
+     "A"
+    ],
+    [
+     1184,
+     "-"
+    ],
+    [
+     1210,
+     "A"
+    ],
+    [
+     1214,
+     "-"
+    ],
+    [
+     1240,
+     "A"
+    ],
+    [
+     1244,
+     "-"
+    ],
+    [
+     1270,
+     "A"
+    ],
+    [
+     1274,
+     "-"
+    ],
+    [
+     1300,
+     "A"
+    ],
+    [
+     1304,
+     "-"
+    ],
+    [
+     1330,
+     "A"
+    ],
+    [
+     1334,
+     "-"
+    ],
+    [
+     1360,
+     "A"
+    ],
+    [
+     1364,
+     "-"
+    ],
+    [
+     1390,
+     "A"
+    ],
+    [
+     1394,
+     "-"
+    ],
+    [
+     1420,
+     "A"
+    ],
+    [
+     1424,
+     "-"
+    ],
+    [
+     1450,
+     "A"
+    ],
+    [
+     1454,
+     "-"
+    ],
+    [
+     1480,
+     "A"
+    ],
+    [
+     1484,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 600,
+    "confirm": 760,
+    "enemy": 840,
+    "forecast": 900,
+    "battle": 1200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen with the map menu up (as it was)",
+     "type": "not_uniform",
+     "shot": "menu",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-11",
+     "what": "the logo in the enemy's turn",
+     "type": "uniform",
+     "shot": "enemy",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-11",
+     "what": "the logo through its battle scene",
+     "type": "uniform",
+     "shot": "battle",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-enemy-turn-end",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-enemy-turn-end.ss",
+   "desc": "the enemy's last attack's end, the change back to the player's turn: the logo until the cursor is free, then Elzam's window",
+   "rules": [
+    "SRTOG-11",
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "battle": 60,
+    "change": 260,
+    "free": 420
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-11",
+     "what": "the logo through the battle scene",
+     "type": "uniform",
+     "shot": "battle",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-11",
+     "what": "the logo through the change of turn",
+     "type": "uniform",
+     "shot": "change",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "Elzam's window once the cursor is free",
      "type": "not_uniform",
      "shot": "free",
      "rect": [
