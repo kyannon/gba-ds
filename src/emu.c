@@ -590,7 +590,7 @@ static struct GBALuminanceSource luxSource ={ .sample = lux_sample, .readLuminan
  * the hidden copies' games sit still. The value is mGBA's own: the cartridge reads its top
  * bits (a 12-bit sample, 0x700 at rest, 2^21 to a count). Only the game being played is given
  * anything (src/ww_twisted.inc). */
-typedef struct { struct mRotationSource d; int32_t value; } EmuGyro;
+typedef struct { struct mRotationSource d; int32_t value, tiltX, tiltY; } EmuGyro;
 static int32_t gyro_read_z(struct mRotationSource* s) {
 	return ((EmuGyro*) s)->value;
 }
@@ -600,6 +600,26 @@ static int32_t gyro_read_tilt(struct mRotationSource* s) {
 }
 void emu_set_gyro(Emu* e, int32_t value) {
 	if (e->gyro) ((EmuGyro*) e->gyro)->value = value;
+}
+/* (GB-17) A Game Boy cartridge's tilt sensor (MBC7: Kirby Tilt 'n' Tumble): every Game Boy core has a
+ * source that reads what emu_set_tilt last gave it, level (0) until then, so the hidden copies' games
+ * sit level. The values are counts of the cartridge's sample (0x81D0 level, about 0x70 to the earth's
+ * pull): x the right edge down, y the top edge down (away from the player). */
+static int32_t tilt_read_x(struct mRotationSource* s) {
+	return ((EmuGyro*) s)->tiltX;
+}
+static int32_t tilt_read_y(struct mRotationSource* s) {
+	return ((EmuGyro*) s)->tiltY;
+}
+void emu_set_tilt(Emu* e, int x, int y) {
+	if (!e->gyro || e->platform != mPLATFORM_GB) return;
+	/* (mGBA's MBC7 reads 0x81D0 minus (value >> 21); Kirby Tilt 'n' Tumble rolls right as X reads
+	 * less and up the screen as Y reads more) */
+	((EmuGyro*) e->gyro)->tiltX = (int32_t) ((uint32_t) x << 21);
+	((EmuGyro*) e->gyro)->tiltY = -(int32_t) ((uint32_t) y << 21);
+}
+bool emu_gb_tilt(const Emu* e) {
+	return e && e->platform == mPLATFORM_GB && e->gbTilt;
 }
 
 static void gb_border_snapshot(Emu* e);
@@ -629,6 +649,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			e->gbKind = h[0x143] == 0xC0 ? 2 : h[0x143] == 0x80 ? 1 : 0;
 			sgbHeader = h[0x146] == 0x03 && h[0x143] != 0xC0;
 			e->gbSgbHeader = sgbHeader;
+			e->gbTilt = h[0x147] == 0x22; /* (GB-17: MBC7, the cartridge with a tilt sensor) */
 		}
 	}
 	mCoreInitConfig(e->core, NULL);
@@ -703,6 +724,14 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		if (g) {
 			g->d.readGyroZ = gyro_read_z;
 			g->d.readTiltX = g->d.readTiltY = gyro_read_tilt;
+			e->gyro = g;
+			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
+		}
+	} else if (e->platform == mPLATFORM_GB) {
+		EmuGyro* g = calloc(1, sizeof(*g)); /* (GB-17: the tilt sensor, level until emu_set_tilt) */
+		if (g) {
+			g->d.readGyroZ = gyro_read_z;
+			g->d.readTiltX = tilt_read_x, g->d.readTiltY = tilt_read_y;
 			e->gyro = g;
 			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
 		}

@@ -2147,6 +2147,389 @@
    "config": {
     "show_all": 0
    }
+  },
+  {
+   "id": "gb-tilt-level",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; nothing touched: level, the square in the middle (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square in the middle, at (76, 64) of the Game Boy's picture",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       512,
+       368,
+       "000000"
+      ],
+      [
+       480,
+       368,
+       "FFFFFF"
+      ],
+      [
+       544,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "log",
+     "rule": "GB-17",
+     "what": "the cartridge's sensor found",
+     "match": "tilt: the cartridge has a tilt sensor"
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-stick-right",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; the left stick pushed right all the way: the right edge down, 64 counts (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square 64 pixels right",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       768,
+       368,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-stick-up",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; the left stick pushed up all the way: the top edge down, the square up 64 (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "JOYAXIS:1,-32767"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square at the top",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       512,
+       112,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-stick-no-dpad",
+   "rom": "gca0",
+   "desc": "In a tilt game the left stick presses no D-pad: held left, the square goes left and the game reads no LEFT (its shades stay as they are; LEFT on the D-pad turns them round) (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "JOYAXIS:0,-32767"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square 64 pixels left, on white (no LEFT read)",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       256,
+       368,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ],
+      [
+       600,
+       500,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-dpad-left",
+   "rom": "gca0",
+   "desc": "The tilt test ROM with LEFT held on the D-pad: its shades turned round, so gb-tilt-stick-no-dpad's white means no LEFT (GB-17's test)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the shades turned round: black where it was white",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       600,
+       500,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-drag",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; a finger dragged left on the touchscreen by 16 of the GBA's pixels (half of all the way): the square 32 left; lifted: level again (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     10,
+     "DRAG:0.5,0.75"
+    ],
+    [
+     12,
+     "MOVE:0.47,0.75"
+    ],
+    [
+     14,
+     "MOVE:0.4375,0.75"
+    ],
+    [
+     40,
+     "LIFT"
+    ]
+   ],
+   "shots": {
+    "s": 30,
+    "lifted": 60
+   },
+   "golden": [
+    "s",
+    "lifted"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square 32 pixels left",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       384,
+       368,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "lifted: the square in the middle again",
+     "screen": "game",
+     "shot": "lifted",
+     "probes": [
+      [
+       512,
+       368,
+       "000000"
+      ],
+      [
+       384,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "log",
+     "rule": "GB-17",
+     "what": "a drag, not a tap",
+     "match": "tilt: dragging"
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-flick",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; R: the flick, the top edge lifted hard for 4 frames (the square off the bottom of the picture), then level again (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     10,
+     "R"
+    ],
+    [
+     13,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flick": 12,
+    "after": 30
+   },
+   "golden": [
+    "flick",
+    "after"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "rule": "GB-17",
+     "what": "during the flick: no square in the picture",
+     "screen": "game",
+     "shot": "flick",
+     "rect": [
+      192,
+      96,
+      832,
+      672
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "after: the square in the middle again",
+     "screen": "game",
+     "shot": "after",
+     "probes": [
+      [
+       512,
+       368,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-tap-menu",
+   "rom": "gca0",
+   "desc": "In a tilt game a tap on the touchscreen still opens the pause menu, when the finger lifts (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     10,
+     "TAP:0.5,0.75"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
+   ],
+   "checks": []
   }
  ]
 }
