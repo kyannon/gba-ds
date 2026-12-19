@@ -6322,6 +6322,7 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 
 static void bgd_live_end(void);
 static void gzd_live_end(void);
+static void soi_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
@@ -6339,6 +6340,7 @@ void profile_live_end(void) {
 	memset(scratch, 0, sizeof(scratch));
 	bgd_live_end();
 	gzd_live_end();
+	soi_live_end();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -8096,184 +8098,6 @@ static const char* sm3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (screen == SM3_IN_LEVEL) return sm3_status_page(s, out, w, h);
 	if (screen == SM3_ON_PANEL) return sm3_score_page(s, out, w, h);
 	return "map button did nothing";
-}
-
-/* ---------------------------------------------------------- Spyro: Season of Ice
- *
- * docs/games/spyro-season-of-ice.md. In the world (a Fairy Home, a level),
- * the three HUD pieces the game shows at the top of the screen as a level
- * loads, as the pause closes and on the pause screen (the gems, Spyro's
- * head and lives, a fairy and their count) are on the second screen, one
- * under another, on the Atlas's open book (SELECT) turned left to right
- * (SOI-3, SOI-4: the owner's choice, an exception); in play they're left
- * off the game screen (SOI-5); the title and menus, the logo (SOI-2).
- *   SOI_SCENE  0 in the world (paused, the Atlas and its conversations
- *              too), 2 the title and its menus, 3 the flight between a
- *              portal and the next place (the same in the three releases)
- *   SOI_MODE   USA; Europe 0x030014E4, Japan 0x03001508: 4 playing, 12
- *              pausing, 8 paused, 20 the Atlas opening, 22 the Atlas, 0 in
- *              a conversation
- * The book's page is BG1 alone (its words BG0); the HUD pieces are sprites,
- * at fixed places once they're down (they slide in from above and back out
- * up): the gem 32x32 at x 5, its count's 16x16 digits from x 28 or 30;
- * Spyro's head 32x32 at x 93, the lives' digits from x 127 or 129; the
- * fairy 16x32 at x 181 (213 with one digit: the count ends at the right
- * edge), its digits after it to x 226 (rows: the gem 13, head -1, fairy
- * 7, digits 12). Their tiles and palettes change from screen to screen. */
-#define SOI_SCENE 0x0200000A
-#define SOI_MODE 0x030014D4
-#define SOI_MODE_EUR 0x030014E4
-#define SOI_MODE_JPN 0x03001508
-
-/* the HUD pieces, sliding or down (their top-left corners), by shape */
-#define SOI_HUD_RULES \
-	{ 0, -48, 8, 15, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },     /* the gem */ \
-	{ 24, -48, 94, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 },   /* its count */ \
-	{ 88, -48, 98, 1, 0, 1023, -1, 0, 0, 1 << 2, 0, 0 },    /* Spyro's head */ \
-	{ 120, -48, 178, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }, /* the lives */ \
-	{ 160, -48, 220, 9, 0, 1023, -1, 0, 0, 1 << 10, 0, 0 }, /* the fairy */ \
-	{ 180, -48, 240, 14, 0, 1023, -1, 0, 0, 1 << 1, 0, 0 }  /* its count */
-static const SpriteRule soiHud[] = { SOI_HUD_RULES };
-
-static uint32_t soi_mode_at(const Emu* s) {
-	return s->gameCode[3] == 'P' ? SOI_MODE_EUR : s->gameCode[3] == 'J' ? SOI_MODE_JPN : SOI_MODE;
-}
-
-/* runs frames until the mode is `want` and the screen is faded in (DISPCNT
- * shows something, BLDCNT's fade off or BLDY at 0); false if not within max */
-static bool soi_wait(Emu* s, int want, int max) {
-	for (int f = 0; f < max; ++f) {
-		if (emu_read8(s, soi_mode_at(s)) == want && emu_io16(s, 0) != 0 &&
-		    ((emu_io16(s, 0x50) & 0xC0) < 0x80 || !(emu_io16(s, 0x54) & 0x1F)))
-			return true;
-		emu_frame_blind(s, 0);
-	}
-	return false;
-}
-
-/* The Atlas's page (BG1 alone), turned left to right, kept for the game
- * it was taken in */
-static uint32_t soiBook[GBA_W * GBA_H];
-static char soiBookFor[5];
-
-static const char* soi_book(Emu* s) {
-	if (s->gameCode[3] == 'J') {
-		/* (Japan's SELECT opens a map of the land, not a book: the pieces
-		 * on black, SOI-3) */
-		for (int i = 0; i < GBA_W * GBA_H; ++i) soiBook[i] = SCREEN_LIVE;
-		memcpy(soiBookFor, s->gameCode, 4);
-		soiBookFor[4] = 0;
-		return NULL;
-	}
-	if (emu_read8(s, soi_mode_at(s)) == 4) aw_run_blind(s, K_SELECT, 4);
-	if (!soi_wait(s, 22, 240)) return "the Atlas didn't open";
-	/* (the cover with its coin on BG1 or BG2 alone, then the page, BG1,
-	 * with its words, BG0, fading in over it: the page is up once those two
-	 * are on and BG2 and BG3 off, and still a little after) */
-	int f = 0;
-	while (f < 240 && (emu_io16(s, 0) & 0x0F00) != 0x0300) emu_frame_blind(s, 0), ++f;
-	if (f >= 240) return "the Atlas didn't settle";
-	aw_run_blind(s, 0, 40);
-	emu_layers(s, 0x02);
-	emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
-	emu_frame(s, 0);
-	const uint32_t* fb = emu_fb(s);
-	for (int y = 0; y < GBA_H; ++y)
-		for (int x = 0; x < GBA_W; ++x) soiBook[y * GBA_W + x] = fb[y * GBA_W + GBA_W - 1 - x];
-	emu_layers(s, 0x1F);
-	memcpy(soiBookFor, s->gameCode, 4);
-	soiBookFor[4] = 0;
-	return NULL;
-}
-
-/* The second screen (SOI-3): the book's turned page, and on it the pause
- * screen's three HUD pieces, each cut to what it draws and centred on the
- * page, the gems at the top, the lives below, the fairies at the bottom.
- * The book is taken once (it doesn't change); the pieces every time. */
-#define SOI_PAGE_CX 115 /* the turned page's middle, between its spine's shading (x 217-239) and the cover's edge (0-7) */
-static const int soiRowY[3] = { 36, 85, 134 }; /* the pieces' middles, the page from row 11 to 159 in three */
-static const int soiGroupX[4] = { 0, 93, 178, GBA_W }; /* the pieces' columns on the pause screen */
-static const char* soi_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (w != GBA_W || h != GBA_H) return "unexpected size";
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_layers(s, 0x1F);
-	emu_frame_blind(s, 0);
-	if (emu_read8(s, SOI_SCENE) != 0) return "not in play";
-	int mode = emu_read8(s, soi_mode_at(s));
-	if (mode != 4 && mode != 8 && mode != 22) return "map button did nothing"; /* (a conversation, a fade: SOI-6) */
-	if (strncmp(soiBookFor, s->gameCode, 4)) {
-		if (mode == 8 && s->gameCode[3] != 'J') {
-			/* (paused: closed first, the Atlas opened from play) */
-			aw_run_blind(s, K_START, 4);
-			if (!soi_wait(s, 4, 180)) return "the pause didn't close";
-		}
-		const char* err = soi_book(s);
-		if (err) return err;
-		if (emu_cancelled(s)) return "called off";
-		if (s->gameCode[3] != 'J') {
-			if (!emu_state_load(s, state)) return "state load failed";
-			emu_frame_blind(s, 0);
-			mode = emu_read8(s, soi_mode_at(s));
-		}
-	}
-	if (mode == 22) {
-		/* (the Atlas open: B closes it, then the pause) */
-		aw_run_blind(s, K_B, 4);
-		if (!soi_wait(s, 4, 120)) return "the Atlas didn't close";
-	}
-	if (emu_read8(s, soi_mode_at(s)) == 4) aw_run_blind(s, K_START, 4);
-	if (!soi_wait(s, 8, 120)) return "the pause didn't open";
-	aw_run_blind(s, 0, 40); /* (the counts bounce into place as it opens) */
-	if (emu_cancelled(s)) return "called off";
-	/* the HUD's sprites alone (not the pause's sparkles), on a backdrop
-	 * that marks where they aren't */
-	emu_write16(s, 0x05000000, 0x7C1F);
-	emu_keep_sprites(s, soiHud, (int) COUNT(soiHud));
-	emu_layers(s, 0x10);
-	emu_write16(s, 0x04000000, emu_io16(s, 0));
-	emu_frame(s, 0);
-	const uint32_t* fb = emu_fb(s);
-	const uint32_t key = fb[(GBA_H - 1) * GBA_W]; /* (the bottom left corner: nothing there) */
-	memcpy(out, soiBook, sizeof(soiBook));
-	int found = 0;
-	for (int k = 0; k < 3; ++k) {
-		int x0 = GBA_W, y0 = 48, x1 = -1, y1 = -1;
-		for (int y = 0; y < 48; ++y)
-			for (int x = soiGroupX[k]; x < soiGroupX[k + 1]; ++x)
-				if (fb[y * GBA_W + x] != key) {
-					if (x < x0) x0 = x;
-					if (x > x1) x1 = x;
-					if (y < y0) y0 = y;
-					if (y > y1) y1 = y;
-				}
-		if (x1 < 0) continue;
-		++found;
-		int dx = SOI_PAGE_CX - (x0 + x1 + 1) / 2, dy = soiRowY[k] - (y0 + y1 + 1) / 2;
-		for (int y = y0; y <= y1; ++y)
-			for (int x = x0; x <= x1; ++x)
-				if (fb[y * GBA_W + x] != key) out[(y + dy) * GBA_W + x + dx] = fb[y * GBA_W + x];
-	}
-	emu_layers(s, 0x1F);
-	emu_keep_sprites(s, NULL, 0);
-	if (found < 3) return "the HUD pieces weren't all there";
-	return NULL;
-}
-
-/* Europe: the language list (A: English) after Digital Eclipse's logo
- * (SOI-1); the mode a little further on in IWRAM */
-static void soi_mode_set(MapProfile* p, uint32_t at) {
-	p->hideWhen[0].addr = at;
-}
-static void soi_eur(MapProfile* p) {
-	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 400 } };
-	SET_LOGO_STEPS(p, steps);
-	soi_mode_set(p, SOI_MODE_EUR);
-}
-/* Japan: Konami's logo first (SOI-1) */
-static void soi_jpn(MapProfile* p) {
-	static const MacroStep steps[] = { { 0, 1500 } };
-	SET_LOGO_STEPS(p, steps);
-	soi_mode_set(p, SOI_MODE_JPN);
 }
 
 /* ---------------------------------------------------------------- Eragon
@@ -11006,6 +10830,427 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 	int camx = (int32_t) emu_read32(live, BGD_HEROX) / 256 - m->x0, camy = (int32_t) emu_read32(live, BGD_HEROY) / 256 - m->y0;
 	bgd_compose(m, camx, camy, bgd_x(live), out);
 	return out;
+}
+
+/* ---------------------------------------------------------- Spyro: Season of Ice
+ *
+ * docs/games/spyro-season-of-ice.md. In the world (a Fairy Home, a level),
+ * the place's map: the game has none in the USA and Europe, so GBA DS makes
+ * one of each place (SOI-7, an exception, as Baldur's Gate's BGD-10), shown
+ * by soi_live_view at a quarter of its size around Spyro, his own head where
+ * he is (SOI-8); Japan's SELECT opens a map of its own, taken as the game
+ * draws it (SOI-9, soi_jp_compose). The title and menus, the logo (SOI-2).
+ * The game screen is untouched (SOI-10).
+ *   SOI_SCENE  0 in the world (paused, the Atlas and its conversations
+ *              too), 2 the title and its menus, 3 the flight between a
+ *              portal and the next place (the same in the three releases)
+ *   SOI_MODE   USA; Europe 0x030014E4, Japan 0x03001508: 4 playing, 12
+ *              pausing, 8 paused, 20 the Atlas opening, 22 the Atlas (Japan:
+ *              its map), 0 in a conversation
+ *   the camera a heap object, its address at SOI_CAM (soi_cam_at): +0x14 /
+ *              +0x18 its place (the screen's top left, pixels << 10),
+ *              +0x20 / +0x24 its target (Spyro less 120, 80 px: not held
+ *              within the edges), copied over its place each frame by the
+ *              stm at SOI_STM (soi_stm_at), then held within the edges;
+ *              +0x34 / +0x36 the place's size in pixels
+ *   the layers four structs of 0x44 bytes from *(*SOI_LAYERS + 0x28): +4 /
+ *              +6 the size in tiles, +0x0A a count that differs from place
+ *              to place (the place's key, with its size)
+ * A copy of the game (its own Emu, on its own thread; inline in exact runs
+ * and where there are no threads) is given the live game's state once
+ * Spyro has been in a new place for half a second, the stm blanked in it,
+ * and its camera put on each screen of the place in turn (the game draws a
+ * whole screen's tiles even for such a jump); at each stop BG0-BG3 alone
+ * (the ground, the things in front, the water; no sprites) go into the
+ * place's picture (tools/scout/spyropan.c, the experiment). It's shrunk and
+ * shown with Baldur's Gate's helpers (bgd_means, bgd_view). */
+#define SOI_SCENE 0x0200000A
+#define SOI_MODE 0x030014D4
+#define SOI_MODE_EUR 0x030014E4
+#define SOI_MODE_JPN 0x03001508
+#define SOI_V_NEVER 0xF0000140 /* (no captures in the USA and Europe: the map is drawn live) */
+#define SOI_SETTLE 30          /* frames in a place before it's mapped */
+#define SOI_HEAD_H 24          /* the head's rows, from his horns' tips to his chin (SOI-8) */
+#define SOI_HEAD_W 32          /* the most columns looked at for it, around his middle */
+
+static uint32_t soi_mode_at(const Emu* s) {
+	return s->gameCode[3] == 'P' ? SOI_MODE_EUR : s->gameCode[3] == 'J' ? SOI_MODE_JPN : SOI_MODE;
+}
+static uint32_t soi_cam_at(const Emu* s) {
+	return s->gameCode[3] == 'P' ? 0x03001C24 : s->gameCode[3] == 'J' ? 0x03001C64 : 0x03001C14;
+}
+static uint32_t soi_stm_at(const Emu* s) {
+	return s->gameCode[3] == 'P' ? 0x08018810 : s->gameCode[3] == 'J' ? 0x08019B78 : 0x0801874C;
+}
+
+/* the camera object (0 if none: the flight, the title) */
+static uint32_t soi_cam(Emu* e) {
+	if (emu_read8(e, SOI_SCENE) != 0) return 0;
+	uint32_t c = emu_read32(e, soi_cam_at(e));
+	return c >= 0x02000000 && c < 0x0203FFC0 ? c : 0;
+}
+
+/* runs frames until the mode is `want` and the screen is faded in (DISPCNT
+ * shows something, BLDCNT's fade off or BLDY at 0); false if not within max */
+static bool soi_wait(Emu* s, int want, int max) {
+	for (int f = 0; f < max; ++f) {
+		if (emu_read8(s, soi_mode_at(s)) == want && emu_io16(s, 0) != 0 &&
+		    ((emu_io16(s, 0x50) & 0xC0) < 0x80 || !(emu_io16(s, 0x54) & 0x1F)))
+			return true;
+		emu_frame_blind(s, 0);
+	}
+	return false;
+}
+
+/* the screen faded in (as soi_wait) */
+static bool soi_shown(Emu* e) {
+	return emu_io16(e, 0) != 0 && ((emu_io16(e, 0x50) & 0xC0) < 0x80 || !(emu_io16(e, 0x54) & 0x1F));
+}
+
+/* which place: BG0-BG2's sizes and counts and the place's size; 0 if none */
+static uint32_t soi_area_key(Emu* e) {
+	uint32_t c = soi_cam(e);
+	if (!c) return 0;
+	uint32_t g = emu_read32(e, e->gameCode[3] == 'P' ? 0x03000898 : 0x03000888);
+	if (g < 0x03000000 || g >= 0x03007F00) return 0;
+	uint32_t L = emu_read32(e, g + 0x28);
+	if (L < 0x03000000 || L >= 0x03007F00) return 0;
+	int w = emu_read16(e, c + 0x34), h = emu_read16(e, c + 0x36);
+	if (w < GBA_W || h < GBA_H || w > BGD_MAX || h > BGD_MAX) return 0;
+	uint32_t k = 2166136261u ^ (uint32_t) (w << 16 | h);
+	for (int l = 0; l < 3; ++l)
+		for (int o = 4; o <= 10; o += 2) k = (k ^ emu_read16(e, L + 0x44 * l + o)) * 16777619u;
+	return k | 1;
+}
+
+static BgdMap soiMap;
+static pthread_t soiThread;
+static WorkHandoff soiWork;
+static uint8_t* soiJob;
+static size_t soiJobSize;
+static char soiRom[1024];
+static Emu soiEmu;
+static bool soiEmuOpen;
+/* Spyro's head (SOI-8): its pixels (0: transparent), taken once a game
+ * (soiHeadMade, reset by profiles_shutdown); written by the worker before it
+ * publishes, read by the view after */
+static uint32_t soiHead[SOI_HEAD_H * SOI_HEAD_W];
+static int soiHeadW;
+static bool soiHeadMade;
+
+/* Spyro's place in the game's screen: the camera's target + 120, 80, less its place */
+static void soi_spyro_on_screen(Emu* e, uint32_t c, int* x, int* y) {
+	*x = ((int32_t) emu_read32(e, c + 0x20) >> 10) + GBA_W / 2 - ((int32_t) emu_read32(e, c + 0x14) >> 10);
+	*y = ((int32_t) emu_read32(e, c + 0x24) >> 10) + GBA_H / 2 - ((int32_t) emu_read32(e, c + 0x18) >> 10);
+}
+
+/* his head, taken from the copy (in play): turned to face down (DOWN for 2
+ * frames, then 8 standing), his sprites alone (palette 0) on a backdrop that
+ * marks where they aren't, the 24 rows from the topmost of his pixels near
+ * his middle (his 64x64 and 32x64 sprites, not the HUD's 32x32 head); false
+ * if none there */
+static bool soi_head(Emu* e) {
+	/* (his sprites are 64x64 and 32x64; the HUD's head, in the same palette as it comes down, is 32x32) */
+	static const SpriteRule him[] = { { .x0 = -64, .y0 = -64, .x1 = 240, .y1 = 160, .tileMin = 0, .tileMax = 1023, .prio = -1, .palMask = 1,
+	                                    .shapes = 1 << 3 | 1 << 11 } };
+	aw_run_blind(e, K_DOWN, 2);
+	aw_run_blind(e, 0, 8);
+	uint32_t c = soi_cam(e);
+	if (!c || emu_read8(e, soi_mode_at(e)) != 4) return false;
+	int sx, sy;
+	soi_spyro_on_screen(e, c, &sx, &sy);
+	emu_write16(e, 0x05000000, 0x7C1F);
+	emu_keep_sprites(e, him, 1);
+	emu_layers(e, 0x10);
+	emu_write16(e, 0x04000000, emu_io16(e, 0));
+	emu_frame(e, 0);
+	const uint32_t* fb = emu_fb(e);
+	const uint32_t key = fb[0] & 0xFFFFFF; /* (the top left corner: nothing there) */
+	int x0 = sx - SOI_HEAD_W / 2, top = -1;
+	for (int y = sy - 64 < 0 ? 0 : sy - 64; y < sy && y < GBA_H && top < 0; ++y)
+		for (int x = x0; x < x0 + SOI_HEAD_W; ++x)
+			if (x >= 0 && x < GBA_W && (fb[y * GBA_W + x] & 0xFFFFFF) != key) {
+				top = y;
+				break;
+			}
+	bool ok = false;
+	if (top >= 0 && top + SOI_HEAD_H <= GBA_H) {
+		/* cut to its columns */
+		int c0 = SOI_HEAD_W, c1 = -1;
+		for (int y = top; y < top + SOI_HEAD_H; ++y)
+			for (int x = 0; x < SOI_HEAD_W; ++x)
+				if (x0 + x >= 0 && x0 + x < GBA_W && (fb[y * GBA_W + x0 + x] & 0xFFFFFF) != key) {
+					if (x < c0) c0 = x;
+					if (x > c1) c1 = x;
+				}
+		/* facing down, his head is about as wide on each side of its middle (his horns, his eyes): turned
+		 * any other way (a wing, his snout to one side), it isn't. Its outline and its mirror image overlap */
+		int both = 0, all = 0, w = c1 - c0 + 1;
+		for (int y = top; y < top + SOI_HEAD_H && c1 >= c0; ++y)
+			for (int x = 0; x < w; ++x) {
+				bool here = (fb[y * GBA_W + x0 + c0 + x] & 0xFFFFFF) != key;
+				bool there = (fb[y * GBA_W + x0 + c1 - x] & 0xFFFFFF) != key;
+				all += here, both += here && there;
+			}
+		if (c1 >= c0 && w >= 12 && w <= 26 && both * 10 >= all * 8) {
+			soiHeadW = w;
+			for (int y = 0; y < SOI_HEAD_H; ++y)
+				for (int x = 0; x < soiHeadW; ++x) {
+					uint32_t p = fb[(top + y) * GBA_W + x0 + c0 + x] & 0xFFFFFF;
+					soiHead[y * SOI_HEAD_W + x] = p == key ? 0 : 0xFF000000 | p;
+				}
+			ok = true;
+		}
+		if (getenv("GBADS_DEBUG")) fprintf(stderr, "Spyro: Season of Ice: head %dx%d, %d of %d mirrored%s\n", w, SOI_HEAD_H, both, all, ok ? "" : ": not facing down");
+	}
+	emu_layers(e, 0x1F);
+	emu_keep_sprites(e, NULL, 0);
+	return ok;
+}
+
+static void* soi_worker(void* arg) {
+	(void) arg;
+	Emu* e = &soiEmu;
+	BgdMap* m = &soiMap;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	const char* why = NULL;
+	int stops = 0;
+	void* st = NULL;
+	if (!soiEmuOpen) soiEmuOpen = emu_open(e, soiRom, NULL, false);
+	if (!soiEmuOpen && (why = "the ROM didn't open")) goto out;
+	emu_layers(e, 0x1F);
+	emu_keep_sprites(e, NULL, 0);
+	if (!emu_state_load(e, soiJob) && (why = "the game's moment didn't load")) goto out;
+	emu_frame_blind(e, 0);
+	/* paused or in the Atlas: closed first (START, B) */
+	int mode = emu_read8(e, soi_mode_at(e));
+	if (mode == 8) aw_run_blind(e, K_START, 4);
+	else if (mode == 22) aw_run_blind(e, K_B, 4);
+	if (!soi_wait(e, 4, 240) && (why = "not in play")) goto out;
+	if (mode != 4) aw_run_blind(e, 0, 60); /* (play comes back dim: its colours faded in over about a second) */
+	st = malloc(emu_state_size(e));
+	if (!st && (why = "out of memory")) goto out;
+	if (!__atomic_load_n(&soiHeadMade, __ATOMIC_ACQUIRE)) {
+		/* his head, once a game, from a copy of this moment (SOI-8); as he
+		 * arrives in a place he doesn't turn for a few seconds: tried again
+		 * a second later, up to four times (else with the next place's map) */
+		emu_state_save(e, st);
+		for (int i = 0; i < 4 && !work_stopping(&soiWork); ++i) {
+			if (soi_head(e)) {
+				__atomic_store_n(&soiHeadMade, true, __ATOMIC_RELEASE);
+				break;
+			}
+			aw_run_blind(e, 0, 60);
+		}
+		emu_state_load(e, st);
+		emu_frame_blind(e, 0);
+	}
+	/* the camera held still: the stm that copies its target over its place blanked (mov r8, r8) */
+	emu_write16(e, soi_stm_at(e), 0x46C0);
+	uint32_t c = soi_cam(e);
+	if (!c && (why = "no camera")) goto out;
+	int X1 = m->w - GBA_W, Y1 = m->h - GBA_H;
+	/* a screen at a time, row by row */
+	for (int y = 0; !work_stopping(&soiWork); y += GBA_H) {
+		if (y > Y1) y = Y1;
+		for (int x = 0; !work_stopping(&soiWork); x += GBA_W) {
+			if (x > X1) x = X1;
+			emu_write32(e, c + 0x14, (uint32_t) x << 10);
+			emu_write32(e, c + 0x18, (uint32_t) y << 10);
+			for (int i = 0; i < 2; ++i) emu_frame_blind(e, 0); /* (its tiles drawn) */
+			if (emu_read8(e, SOI_SCENE) != 0 || soi_cam(e) != c) {
+				why = "the place changed";
+				goto out;
+			}
+			int cx = (int32_t) emu_read32(e, c + 0x14) >> 10, cy = (int32_t) emu_read32(e, c + 0x18) >> 10;
+			emu_state_save(e, st);
+			emu_layers(e, 0x0F);
+			emu_state_load(e, st);
+			emu_frame(e, 0);
+			for (int r = 0; r < GBA_H; ++r) {
+				int py = cy + r;
+				if (py < 0 || py >= m->h) continue;
+				for (int q = 0; q < GBA_W; ++q) {
+					int qx = cx + q;
+					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + q] & 0xFFFFFF;
+				}
+			}
+			emu_layers(e, 0x1F);
+			emu_state_load(e, st);
+			++stops;
+			if (x == X1) break;
+		}
+		if (y == Y1) break;
+	}
+	if (!work_stopping(&soiWork)) {
+		/* the place's edges: its last drawn pixels (the rest is black) */
+		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
+		for (int y = 0; y < m->h; ++y)
+			for (int x = 0; x < m->w; ++x)
+				if (m->px[(size_t) y * m->w + x]) {
+					if (x < m->ex0) m->ex0 = x;
+					if (x >= m->ex1) m->ex1 = x + 1;
+					if (y < m->ey0) m->ey0 = y;
+					if (y >= m->ey1) m->ey1 = y + 1;
+				}
+		if (m->ex1 <= m->ex0 && (why = "nothing drawn")) goto out;
+		if (!bgd_means(m) && (why = "out of memory")) goto out;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		struct timespec t1;
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		fprintf(stderr, "Spyro: Season of Ice: place mapped (%dx%d, %d screens, %ld ms)\n", m->w, m->h, stops,
+		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
+	}
+out:
+	free(st);
+	if (why) {
+		m->failed = true;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		fprintf(stderr, "Spyro: Season of Ice: place not mapped: %s\n", why);
+	}
+	work_publish(&soiWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
+	return NULL;
+}
+
+/* The game's over (profile_live_end): the worker stopped, its copy closed */
+static void soi_live_end(void) {
+	work_stop(&soiWork);
+	if (soiThread) pthread_join(soiThread, NULL), soiThread = 0;
+	if (soiEmuOpen) emu_close(&soiEmu), soiEmuOpen = false;
+	free(soiJob);
+	soiJob = NULL;
+	soiJobSize = 0;
+	free(soiMap.px);
+	memset(&soiMap, 0, sizeof(soiMap));
+	work_reset(&soiWork);
+}
+
+/* the map dropped (called off first if it's still being made: false until it's stopped) */
+static bool soi_drop(void) {
+	BgdMap* m = &soiMap;
+	if (work_busy(&soiWork)) {
+		work_stop(&soiWork);
+		return false;
+	}
+	if (soiThread) pthread_join(soiThread, NULL), soiThread = 0;
+	work_reset(&soiWork);
+	free(m->px);
+	memset(m, 0, sizeof(*m));
+	return true;
+}
+
+/* the place the game shows and for how many frames: the frame thread's, reset by profiles_shutdown */
+static uint32_t soiSettledKey;
+static int soiSettledFor;
+
+/* the place's map, at a quarter of its size around Spyro, his head where he
+ * is (SOI-7, SOI-8); a new place's map made beside the game */
+static const uint32_t* soi_live_view(Emu* live, const char* rom) {
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL;
+	BgdMap* m = &soiMap;
+	/* the title, the flight between places: the logo (the map kept for when its place comes back) */
+	uint32_t key = soi_area_key(live);
+	if (!key) return NULL;
+	int mode = emu_read8(live, soi_mode_at(live));
+	bool shown = (mode == 4 || mode == 8 || mode == 22) && soi_shown(live);
+	if (key != soiSettledKey) soiSettledKey = key, soiSettledFor = 0;
+	else if (shown) ++soiSettledFor;
+	bool busy = work_busy(&soiWork);
+	if ((m->px || busy) && m->key != key) {
+		if (!soi_drop()) return NULL;
+	}
+	if (!m->px) {
+		if (soiSettledFor < SOI_SETTLE || !shown || busy) return NULL;
+		if (soiThread) pthread_join(soiThread, NULL), soiThread = 0;
+		work_reset(&soiWork);
+		uint32_t c = soi_cam(live);
+		if (!c) return NULL;
+		m->key = key;
+		m->x0 = m->y0 = 0, m->w = emu_read16(live, c + 0x34), m->h = emu_read16(live, c + 0x36);
+		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		size_t sz = emu_state_size(live);
+		if (sz > soiJobSize) free(soiJob), soiJob = malloc(sz), soiJobSize = soiJob ? sz : 0;
+		if (!soiJob || !emu_state_save(live, soiJob)) {
+			free(m->px);
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		snprintf(soiRom, sizeof(soiRom), "%s", rom);
+		work_begin(&soiWork);
+		/* in exact runs (the tests), and with no threads, made here */
+		if (emu_sync_work() || pthread_create(&soiThread, NULL, soi_worker, NULL)) soiThread = 0, soi_worker(NULL);
+	}
+	if (work_busy(&soiWork) || m->failed || !m->done) return NULL;
+	/* centred on Spyro (the camera's target + 120, 80), within the place's edges */
+	enum { Z = BGD_Z };
+	uint32_t c = soi_cam(live);
+	if (!c) return NULL;
+	int px = ((int32_t) emu_read32(live, c + 0x20) >> 10) + GBA_W / 2, py = ((int32_t) emu_read32(live, c + 0x24) >> 10) + GBA_H / 2;
+	int left = bgd_view_start(m->ex0, m->ex1, px, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, py, GBA_H * Z);
+	bgd_view(m, left, top, out);
+	if (__atomic_load_n(&soiHeadMade, __ATOMIC_ACQUIRE)) {
+		/* his head, its middle where he is, at the game's size (SOI-8) */
+		int hx = (px - left) / Z - soiHeadW / 2, hy = (py - top) / Z - SOI_HEAD_H / 2;
+		for (int r = 0; r < SOI_HEAD_H; ++r) {
+			if (hy + r < 0 || hy + r >= GBA_H) continue;
+			for (int q = 0; q < soiHeadW; ++q) {
+				uint32_t p = soiHead[r * SOI_HEAD_W + q];
+				if (p && hx + q >= 0 && hx + q < GBA_W) out[(hy + r) * GBA_W + hx + q] = p;
+			}
+		}
+	}
+	return out;
+}
+
+static uint32_t soi_virt(Emu* e, uint32_t addr) {
+	(void) e;
+	(void) addr;
+	return 0; /* (SOI_V_NEVER: never) */
+}
+
+/* Japan (SOI-9): the map SELECT opens, as the game draws it (the arrow
+ * where Spyro is too), from play (the pause closed first) */
+static const char* soi_jp_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "unexpected size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_layers(s, 0x1F);
+	emu_keep_sprites(s, NULL, 0);
+	emu_frame_blind(s, 0);
+	if (emu_read8(s, SOI_SCENE) != 0) return "not in play";
+	int mode = emu_read8(s, soi_mode_at(s));
+	if (mode == 8) {
+		aw_run_blind(s, K_START, 4);
+		if (!soi_wait(s, 4, 180)) return "the pause didn't close";
+		mode = 4;
+	}
+	if (mode != 4 && mode != 22) return "map button did nothing"; /* (a conversation, a fade) */
+	/* (SELECT does nothing for a while after the pause closes: pressed again until the map opens) */
+	for (int i = 0; i < 6 && emu_read8(s, soi_mode_at(s)) == 4; ++i) aw_run_blind(s, K_SELECT, 4), aw_run_blind(s, 0, 30);
+	if (!soi_wait(s, 22, 240)) return "the map didn't open";
+	aw_run_blind(s, 0, 60); /* (it fades in from dim: about 60 frames) */
+	if (emu_cancelled(s)) return "called off";
+	emu_frame(s, 0);
+	memcpy(out, emu_fb(s), GBA_W * GBA_H * 4);
+	return NULL;
+}
+
+/* Europe: the language list (A: English) after Digital Eclipse's logo (SOI-1) */
+static void soi_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* Japan: Konami's logo first (SOI-1); its own map, captured (SOI-9) */
+static void soi_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	p->liveView = NULL;
+	p->compose = soi_jp_compose;
+	p->live[0] = (MemProbe) { SOI_SCENE, 0xFF, 0, 1 };
 }
 
 /* ---------------------------------------------- James Bond 007: Everything or Nothing
@@ -14600,6 +14845,8 @@ void profiles_shutdown(void) {
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	/* Baldur's Gate's settle count and its X, read from the cartridge again */
 	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
+	/* Season of Ice's settle count and Spyro's head, taken again */
+	soiSettledKey = 0, soiSettledFor = 0, soiHeadMade = false;
 	/* the composers' pictures given back (issue #140), and what said what they held */
 	gta_forget();
 	crgx_forget();
@@ -19689,21 +19936,19 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 1000, .mask = &logoMaskER, .rev = 1 },
 	},
 	{
-		/* the HUD pieces on the Atlas's page, turned: see soi_compose
-		 * (docs/games/spyro-season-of-ice.md) */
+		/* the place's map, made on a copy and drawn live: see soi_live_view
+		 * (docs/games/spyro-season-of-ice.md); Japan's own map: soi_jpn */
 		.codes = { "ASYE" },
 		.title = "Spyro: Season of Ice",
-		.compose = soi_compose,
 		/* the GBA's own screen, scaled as the game screen is */
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* in the world; the title and its menus: the logo (SOI-2) */
-		.live = { { SOI_SCENE, 0xFF, 0, 1 } },
+		.virt = soi_virt,
+		.liveView = soi_live_view,
+		/* (no captures: the map is the live view's; Japan's: in the world) */
+		.live = { { SOI_V_NEVER, 0xFF, 1, 1 } },
+		/* the title and its menus: the logo (SOI-2) */
 		.menu = { { SOI_SCENE, 0xFF, 2, 1 } },
-		/* in play, the HUD pieces off the game screen (SOI-5); paused,
-		 * the game's own pause screen keeps them */
-		.hideSprites = { SOI_HUD_RULES },
-		.hideWhen = { { SOI_MODE, 0xFF, 4, 1 } },
 		/* the title's lettering (BG0), without the snow behind it or PRESS
 		 * START (SOI-1) */
 		.logo = { .steps = { { 0, 1150 } }, .layer = 0 },

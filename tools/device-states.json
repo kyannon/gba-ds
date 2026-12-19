@@ -2680,20 +2680,20 @@
   "spyro-season-of-ice": {
    "Spyro - Season of Ice (USA)": {
     "1": ["us-title.ss", "The title (PRESS START): the logo, idle (SOI-2)"],
-    "2": ["us-home.ss", "Spring Fairy Home, playing (a save with 7010 gems, 67 lives, 101 fairies): the three pieces stacked on the Atlas's turned page (SOI-3, SOI-4)"],
-    "3": ["us-paused.ss", "A state loaded paused: the hidden copy closes the pause for the Atlas's page, then pauses again for the pieces (SOI-3, SOI-4)"],
-    "4": ["us-atlas.ss", "The Atlas open (SELECT): the page taken from it, the pieces from the pause reached by closing it on the hidden copy (SOI-3, SOI-4)"],
-    "5": ["us-arriving.ss", "Arriving through a portal, the HUD coming down: not on the game screen (the level's own 300/300 and 5/5 stay), on the second (SOI-3, SOI-5)"]
+    "2": ["us-home.ss", "Spring Fairy Home, playing: the logo for a moment, then the place's map at a quarter, Spyro's head where he is (at the map's left edge here). Walk about: the map follows him (SOI-7, SOI-8)"],
+    "3": ["us-paused.ss", "Loaded paused: the map comes up while paused; unpause: it stays, the HUD comes down on the game screen as the game draws it (SOI-7, SOI-10)"],
+    "4": ["us-atlas.ss", "The Atlas open (SELECT): the map comes up; close it: the map stays (SOI-7)"],
+    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map; his head appears a second or two later (SOI-7, SOI-8)"]
    },
    "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (SOI-2)"],
-    "2": ["eu-home.ss", "Europe, Spring Fairy Home, playing (its save: 7000 gems, 52 lives, 100 fairies): the pieces on the turned page (SOI-3, SOI-4)"],
-    "3": ["eu-paused.ss", "Europe, a state loaded paused: the hidden copy closes the pause for the Atlas's page, then pauses again for the pieces (SOI-3, SOI-4)"]
+    "2": ["eu-home.ss", "Europe, Spring Fairy Home: the map and his head; walk about (SOI-7, SOI-8)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (SOI-7)"]
    },
    "Spyro Advance (Japan)": {
     "1": ["jp-title.ss", "Japan's title: the logo (SOI-2)"],
-    "2": ["jp-home.ss", "Japan, Autumn Fairy Home in a new game: the three pieces stacked on black (its SELECT opens a map, not a book) (SOI-3)"],
-    "3": ["jp-paused.ss", "Japan, paused: the pieces on black (SOI-3)"]
+    "2": ["jp-home.ss", "Japan, Autumn Fairy Home: the map the game's SELECT opens, its arrow where Spyro is; walk about: the arrow follows within a second (SOI-9)"],
+    "3": ["jp-paused.ss", "Japan, paused: the game's own map (SOI-9)"]
    }
   },
   "spyro-2-season-of-flame": {
