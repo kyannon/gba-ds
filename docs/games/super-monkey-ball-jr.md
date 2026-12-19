@@ -1,0 +1,64 @@
+# Super Monkey Ball Jr.
+
+| | |
+|---|---|
+| Releases | `ALUE` USA · `ALUP` Europe |
+| Dumps | `ALUE` cartridge `0a8031f0` (tested) · `ALUP` cartridge `d75da09d` (tested) |
+| Profile | `src/profiles.c`: the `ALUE` entry (smbj_compose, smbj_virt); variant `ALUP` (smbj_eur: its mode's address, the language screen first) |
+| Tests | `tests/regress/super-monkey-ball-jr.json` (`tools/regress.py super-monkey-ball-jr`) |
+| Toggle | `none`: one picture, nothing to turn (GEN-14) |
+| Status | on its branch (`game/super-monkey-ball-jr`), first side build Dec 18, 2026 |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list super-monkey-ball-jr`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
+
+## Why this screen
+
+Before each floor the game shows it whole, turning, with FLOOR n under it, then the player is on the floor with no map. The owner's wish: that preview on the second screen through the floor, ideally the whole turning view played over and over, otherwise its first picture once the screen wipe that brings it in is over.
+
+- **The first picture (Philosophy, 1 to 4).** The game's own preview, taken from the hidden copy, at the game's size: a map of the floor the player is on, which the game itself shows only before it.
+- **The turning view, played over and over, isn't done (Philosophy, 2 and 3).** A picture moving beside the game all through the floor is one to look at twice, and keeping its few hundred frames (or a copy drawing it all the time) is a cost the device would carry through every floor. It would be an exception; it's left for the owner to decide.
+- **No exception.** Nothing here conflicts with the Philosophy page.
+
+## Rules
+
+**SMBJ-1. The floor's preview.** When a floor's preview comes in (before the floor, in Main Game and Practice: the floor turning, FLOOR n under it), the second screen shows its first whole picture, as the game draws it: the frame the screen wipe that brings it in is over, no black left at its edges. It's taken on the hidden copy from the moment the wipe starts.
+
+**SMBJ-2. Kept through the floor.** The preview stays through the floor: the Ready, play, the pause, a fall, the goal, until the next floor's preview or the menus.
+
+**SMBJ-3. Logo on the menus.** On the title and the menus (Select Mode, the difficulty, Character Select), the second screen shows the logo, idle, and the last preview is forgotten.
+
+**SMBJ-4. Logo.** The logo is the title's SUPER MONKEY BALL JR., its balls (sprites), above Press START (1150 frames from power-on; Europe after its language screen, A taking English).
+
+**SMBJ-5. Europe.** Europe's release follows SMBJ-1 to SMBJ-4 the same way, its mode at another address.
+
+**SMBJ-6. Game screen untouched.** Nothing leaves the game screen.
+
+## Facts about the game
+
+- The game's mode, a byte at `0x03001117` (Europe `0x03001147`): 0 on the title and the menus, 7 from the preview's wipe on and again for the Ready's turn round the floor, 5 to 9 in play (the floor, the goal). `0x02011FCD` (both releases) is 4 through the preview only (0 in play, `0x19` or `0xFF` on the menus): with the mode, it tells the preview from the Ready. The preview's wipe takes 33 frames, its wavy black edges reaching the screen's left and right edges last; START in the preview fades the screen out (the mode still 7), where nothing is taken.
+- The screen is a bitmap (DISPCNT mode 4) in the preview and in play alike.
+- START in the preview skips it to the Ready; A at the goal skips its replay to the next floor's preview.
+
+## Known issues
+
+- A state loaded during a floor (or in the preview after its wipe) shows the logo until the next floor's preview: the preview is only taken as it comes in.
+- The minigames, results, game over and the credits haven't been tried: what they show depends on the game's mode there (the menus between them show the logo).
+
+## Not covered yet
+
+- The minigames (Monkey Bowling, Fight, Golf...), Multiplayer, the results, game over and the credits.
+- The whole turning view played over and over (the owner's first wish): an exception for the owner to decide.
+
+## For the merge
+
+Changelog line (New games):
+
+- Super Monkey Ball Jr.: each floor's preview (its first whole picture), kept on the second screen through the floor.
+
+Wiki section (Supported games):
+
+### Super Monkey Ball Jr.
+
+Before each floor the game shows it turning; the second screen keeps that preview's first picture up through the floor, so you can see the whole floor while you play it. On the title and the menus it shows the logo. USA and Europe.
