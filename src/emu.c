@@ -4,6 +4,7 @@
 #include <mgba/internal/gba/gba.h>
 #include <mgba/internal/gb/gb.h>
 #include <mgba/internal/gb/mbc.h>
+#include <mgba/internal/gb/serialize.h>
 #include <mgba/internal/gba/renderers/video-software.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
@@ -1012,6 +1013,40 @@ bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32
 	memcpy(&was, p, 4);
 	if (was != orig) return false;
 	memcpy(p, &word, 4);
+	return true;
+}
+
+/* (GB-18) A Game Boy game's state with parts of another state of the same game: `into` takes from `from`
+ * its VRAM (both banks) and colour palettes when vram is set, and the RAM ranges (work RAM, a bank of it
+ * given as GB_BANK, or HRAM). False for anything but a Game Boy core, or a range outside that RAM. */
+bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n) {
+	if (!e || e->platform != mPLATFORM_GB) return false;
+	struct GBSerializedState* to = into;
+	const struct GBSerializedState* fr = from;
+	if (vram) {
+		memcpy(to->vram, fr->vram, sizeof(to->vram));
+		memcpy(to->video.palette, fr->video.palette, sizeof(to->video.palette));
+	}
+	for (int i = 0; i < n; ++i) {
+		uint32_t a = ram[i].addr & 0xFFFF, len = ram[i].len;
+		int bank = ram[i].addr > 0xFFFF ? (int) ((ram[i].addr >> 16) & 0xFF) - 1 : -1;
+		size_t off;
+		uint8_t* d;
+		const uint8_t* sp;
+		if (a >= 0xC000 && a + len <= 0xD000) {
+			off = a - 0xC000, d = to->wram, sp = fr->wram;
+		} else if (a >= 0xD000 && a + len <= 0xE000) {
+			if (bank < 0) bank = to->memory.wramCurrentBank;
+			if (bank < 1) bank = 1;
+			off = (size_t) bank * 0x1000 + (a - 0xD000), d = to->wram, sp = fr->wram;
+			if (off + len > sizeof(to->wram)) return false;
+		} else if (a >= 0xFF80 && a + len <= 0xFFFF) {
+			off = a - 0xFF80, d = to->hram, sp = fr->hram;
+		} else {
+			return false;
+		}
+		memcpy(d + off, sp + off, len);
+	}
 	return true;
 }
 

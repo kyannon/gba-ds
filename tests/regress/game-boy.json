@@ -2530,6 +2530,165 @@
     ]
    ],
    "checks": []
+  },
+  {
+   "id": "gb-twin-other-room",
+   "rom": "glba",
+   "desc": "GBA DS's two-room test ROM (gbads-test-rooms.gb, a profile with gbTwin): each room drawn into the tile map only when it goes there, as Pokemon Pinball's table halves are; in room 0 (stripes): the game on the top screen, room 1 (the checkerboard) on the bottom one from a copy, scrolled as the game is (GB-18)",
+   "rules": [
+    "GB-18"
+   ],
+   "config": {},
+   "shots": {
+    "s": 60
+   },
+   "golden": [
+    "s"
+   ],
+   "driver": true,
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "the copy on its screen",
+     "match": "gb twin: on its screen after"
+    },
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "both screens, the game on the top",
+     "match": "the other screen from the copy \\(game on the top\\)"
+    },
+    {
+     "type": "uniform",
+     "rule": "GB-18",
+     "what": "no idle grey under the copy's picture: its black margin",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      40,
+      120,
+      150,
+      640
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "gb-twin-switch",
+   "rom": "glba",
+   "desc": "GBA DS's two-room test ROM (gbads-test-rooms.gb, a profile with gbTwin): each room drawn into the tile map only when it goes there, as Pokemon Pinball's table halves are; SELECT: the game goes to room 1 and onto the bottom screen, the copy taken again for room 0 on the top (GB-18)",
+   "rules": [
+    "GB-18"
+   ],
+   "config": {},
+   "input": [
+    [
+     80,
+     "SELECT"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "s": 140
+   },
+   "golden": [
+    "s"
+   ],
+   "driver": true,
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "the game on the bottom screen",
+     "match": "the game on the bottom screen"
+    },
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "the copy taken again for the other room",
+     "match": "gb twin: the game went to another screen"
+    }
+   ]
+  },
+  {
+   "id": "gb-twin-off",
+   "rom": "glba",
+   "desc": "With Extend screen display off (pinball_live = 0) a Game Boy game's copy isn't run: one screen, the second idle (GB-18, GB-3)",
+   "rules": [
+    "GB-18",
+    "GB-3"
+   ],
+   "config": {
+    "pinball_live": 0
+   },
+   "shots": {
+    "s": 60
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "uniform",
+     "rule": "GB-3",
+     "what": "the second screen idle grey",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "303030"
+    },
+    {
+     "type": "no_log",
+     "rule": "GB-18",
+     "what": "no copy",
+     "match": "gb twin: a copy"
+    }
+   ]
+  },
+  {
+   "id": "gb-twin-native-size",
+   "rom": "glba",
+   "desc": "With Display > Game Boy size at Game Boy screen the copy isn't run (its picture would be another size than the game's): one screen, the second idle, and the log says why (GB-18)",
+   "rules": [
+    "GB-18"
+   ],
+   "config": {
+    "gb_size": "native"
+   },
+   "shots": {
+    "s": 60
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "uniform",
+     "rule": "GB-18",
+     "what": "the second screen idle grey",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "303030"
+    },
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "why",
+     "match": "gb twin: off with the Game Boy screen size"
+    }
+   ]
   }
  ]
 }
