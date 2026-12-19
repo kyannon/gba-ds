@@ -18,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
+| DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
 | Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
 | Densetsu no Stafy 2 | `AVFJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 2 English v0.9.9 |
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 3 English v1.0.5 |
@@ -283,6 +284,10 @@ The one release, for the USA and Europe. Added by cmyksoda (pull request #98).
 - **Elsewhere** (the title, the menus, the race's intro page, the standings, GAME OVER), the second screen shows the logo.
 - Playing on one screen, the time and the lap box stay on the game screen.
 - Not tried yet: the cup's podium after a race won in a cup, the tracks after Vegas, and Multi Player.
+
+## DemiKids
+
+Walking around, the second screen shows the Vinecom's Status: your allies, one drawn large at a time, turning every 5 seconds (or by hand with the contextual toggle). Before you have the Vinecom, it shows START's menu with Akira's level and experience. In a battle it shows the battle's Status, the same way. In conversations, on the title and with a menu open, it shows the logo: DemiKids over the version's sphere (in Japan, デビルチルドレン with the book's name just below it). Light and Dark Version in the USA, and Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho in Japan.
 
 ## Densetsu no Stafy
 

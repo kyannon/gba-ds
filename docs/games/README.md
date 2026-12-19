@@ -137,6 +137,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Top Gear Rally (TG Rally)](top-gear-rally.md) | TGR | `BTGE` + 3 |
 | [Goodboy Galaxy](goodboy-galaxy.md) | GG | `2GBP` |
 | [Jet Grind Radio (Jet Set Radio in Europe)](jet-grind-radio.md) | JGR | `AJRE` + 1 |
+| [DemiKids (Light Version / Dark Version)](demikids.md) | DK | `AL4E` + 3 |
 
 ## General rules
 

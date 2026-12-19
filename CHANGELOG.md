@@ -3,6 +3,7 @@
 ## v1.9.4 (not yet released)
 
 ### New games
+- **DemiKids** (Light and Dark Version, USA) and **Shin Megami Tensei: Devil Children** (Hikari no Sho and Yami no Sho, Japan): walking around, the Vinecom's Status an ally at a time (START's menu before you have it); in a battle, the battle's Status; the logo in conversations.
 - **Goodboy Galaxy** (its cartridge and digital release): in play, the planet's map from the pause screen on the second screen, without its button prompts; the contextual toggle turns through the rest of its pages (friendship cards, items, tasks), and while you have the pause screen open on the map yourself, the second screen shows your tasks.
 - **Jet Grind Radio** (USA) and **Jet Set Radio** (Europe): while you skate, the area's map from the pause screen on the second screen, with the health meter, can count and countdown moved off the game screen into a row below it; pausing fades the second screen to black.
 - **Moto Racer Advance** (USA, Europe): in a race, the whole HUD moves to the second screen over the course's own sky, dimmed: the top bar with your time and place along the top, and the nitro meter, lap counter and speedometer twice as big along the bottom. The start lights, the turn arrows, the lap times at the finish and the pause menu stay on the game screen; the title, the menus and the screens after a race show the logo. Not yet tried: link play.
