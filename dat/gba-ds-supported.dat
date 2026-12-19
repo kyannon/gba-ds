@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 530 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 545 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1753,6 +1753,96 @@ game (
 	language "English / French / German"
 	serial "BMEP"
 	rom ( name "Max Payne Advance (Europe) (En,Fr,De).gba" size 16777216 crc 7D902B62 md5 AA4ACDE4D4147725F74EFBD03A1C65E4 sha1 7007F087A3022BD0D9D9B0D99489096F877794FF serial "BMEP" )
+)
+game (
+	name "Medabots - Metabee (Europe)"
+	region "Europe"
+	serial "A8BP"
+	rom ( name "Medabots - Metabee (Europe).gba" size 8388608 crc 50927F3E md5 94CE0A59F8A6A0EC40B51EF13CFE0AA0 sha1 CD3D674E88F40A0707B150C4293588A659001D29 serial "A8BP" )
+)
+game (
+	name "Medabots - Metabee (Europe) (Virtual Console)"
+	region "Europe"
+	serial "A8BP"
+	rom ( name "Medabots - Metabee (Europe) (Virtual Console).gba" size 8388608 crc 3524F206 md5 5036B4887C2A72FA5632DD4D19621CD3 sha1 5A4D269998829D7E41FDB014FFA11584EA1F8AA6 serial "A8BP" )
+)
+game (
+	name "Medabots - Metabee (Spain)"
+	region "Spain"
+	serial "A8BS"
+	rom ( name "Medabots - Metabee (Spain).gba" size 8388608 crc 7E907EC8 md5 89A8EA77FC2169DD5AA0209E4C485B7C sha1 FEE2D1DB994E1A13FC2BC9943198136192412185 serial "A8BS" )
+)
+game (
+	name "Medabots - Metabee (USA)"
+	region "USA"
+	serial "A8BE"
+	rom ( name "Medabots - Metabee (USA).gba" size 8388608 crc 59F208FC md5 B186A9BA291A156C45640CB3C6B8A710 sha1 CA185B65AB50EF89A10C8DB00D9CD76626B81610 serial "A8BE" )
+)
+game (
+	name "Medabots - Metabee (USA) (Virtual Console)"
+	region "USA"
+	serial "A8BE"
+	rom ( name "Medabots - Metabee (USA) (Virtual Console).gba" size 8388608 crc DFF9A0B1 md5 B107D6671EDC1721663B451836DF0753 sha1 51BBA24C752123598F0B194D9D07A640B3318E12 serial "A8BE" )
+)
+game (
+	name "Medabots - Rokusho (Europe)"
+	region "Europe"
+	serial "A9BP"
+	rom ( name "Medabots - Rokusho (Europe).gba" size 8388608 crc A519FEB5 md5 BB040B4D930C1FC4BE1067B9756A7C44 sha1 FC44B80F3E71EFFC33D8E05A74888CB885C32EB0 serial "A9BP" )
+)
+game (
+	name "Medabots - Rokusho (Europe) (Virtual Console)"
+	region "Europe"
+	serial "A9BP"
+	rom ( name "Medabots - Rokusho (Europe) (Virtual Console).gba" size 8388608 crc E37A0705 md5 67453491BE57A22F8DDFB33C83B56EA9 sha1 E2F74F9E9A0BA2BE1373BA817A3C627FF2D0D8C1 serial "A9BP" )
+)
+game (
+	name "Medabots - Rokusho (Spain)"
+	region "Spain"
+	serial "A9BS"
+	rom ( name "Medabots - Rokusho (Spain).gba" size 8388608 crc 046D86C4 md5 F04E0DBF730276BB548498EFB2CC6DC5 sha1 90FE7F2927C592AABC9B33D0DF00D92046C5CB92 serial "A9BS" )
+)
+game (
+	name "Medabots - Rokusho (USA)"
+	region "USA"
+	serial "A9BE"
+	rom ( name "Medabots - Rokusho (USA).gba" size 8388608 crc E144DED2 md5 3F8A30AA55BF6EB8ED4E7FD9528F61E3 sha1 C4572428EA97B302F699A3B4EBA2A1F0E87C1C9C serial "A9BE" )
+)
+game (
+	name "Medabots - Rokusho (USA) (Virtual Console)"
+	region "USA"
+	serial "A9BE"
+	rom ( name "Medabots - Rokusho (USA) (Virtual Console).gba" size 8388608 crc C90732D5 md5 F7D2A8559099D30D1CBF74D0D3A6415C sha1 8BFB9AC937B3BD83BFF66E222A9D5CB6AA404D8D serial "A9BE" )
+)
+game (
+	name "Medarot Ni Core - Kabuto (Japan)"
+	region "Japan"
+	serial "A5KJ"
+	rom ( name "Medarot Ni Core - Kabuto (Japan).gba" size 8388608 crc 3FCAF2D0 md5 C98531DEF6532B3ED048A5EBC0AB4C3C sha1 CB1E070C2CF9BA7C7CE7C102E69E7815941CA5F1 serial "A5KJ" )
+)
+game (
+	name "Medarot Ni Core - Kabuto (Japan) (Rev 1)"
+	region "Japan"
+	serial "A5KJ"
+	rom ( name "Medarot Ni Core - Kabuto (Japan) (Rev 1).gba" size 8388608 crc 3F15FEAA md5 BC69FB3645301FF9622F3289512614E6 sha1 4A2AA33C2B37DCE3A54CE3077974FA7F0DC26E49 serial "A5KJ" )
+)
+game (
+	name "Medarot Ni Core - Kabuto (Japan) (Rev 1) (Virtual Console)"
+	region "Japan"
+	serial "A5KJ"
+	rom ( name "Medarot Ni Core - Kabuto (Japan) (Rev 1) (Virtual Console).gba" size 8388608 crc F74C1FA3 md5 BA04CCBBD2A60D3F19FA9C938EBEA9B6 sha1 45A588FD0790E03BA7BD2CE0E225041BC1DBC644 serial "A5KJ" )
+)
+game (
+	name "Medarot Ni Core - Kuwagata (Japan)"
+	region "Japan"
+	serial "A5QJ"
+	rom ( name "Medarot Ni Core - Kuwagata (Japan).gba" size 8388608 crc 285FE485 md5 55198B6049BBC81860889039E93B464E sha1 868157B4D047F7F5F2A9C30577D082DC59B763B2 serial "A5QJ" )
+)
+game (
+	name "Medarot Ni Core - Kuwagata (Japan) (Virtual Console)"
+	region "Japan"
+	serial "A5QJ"
+	rom ( name "Medarot Ni Core - Kuwagata (Japan) (Virtual Console).gba" size 8388608 crc 2C613DEF md5 36EFD004FD521BD4A03727347792EBD0 sha1 EDE678D2865F85B15FE624B7B6A65F3D47A4BDA5 serial "A5QJ" )
 )
 game (
 	name "Mega Man - Battle Network (USA)"

@@ -15333,6 +15333,185 @@ static const char* dba_pages(Emu* s, const void* state, uint32_t* const* out, in
 	return NULL;
 }
 
+/* ---------------------------------------------------------------- Medabots
+ *
+ * docs/games/medabots.md. Metabee and Rokusho, every release (USA, Europe, Spain, and Japan's
+ * Medarot Ni Core Kabuto and Kuwagata) with the same RAM layout. Walking around, the BUILD screen of
+ * each Medabot owned (MEDAWATCH > MEDABOTS > a Medabot's A), as pages; in a battle, while the
+ * command dial is up (the player's turn), the battle's Status for the Medabot it's for; the logo
+ * otherwise. The game keeps in IWRAM:
+ *   0x030004CE  START's (B's) menu cursor: 0 MEDAWATCH
+ *   0x030004CF  the MEDAWATCH's cursor: 0 MEDABOTS
+ *   0x03000491  the MEDABOTS list's cursor: the pod (0 the top one), three to a column
+ *   0x03002832  1 walking around with B's menu closed (0 with it open)
+ *   0x03001880  0 while the battle's command dial is up, 1 while the battle plays out
+ *   0x03001881  the dial's command: 0 Medaparts, 1 MF, 2 Status, 3, 4 Rotation, 5 Auto
+ * The screens are told apart by their BG layers' maps, sizes and priorities (the tiles' bases move
+ * about: masked 0xFF03, BG3CNT 0xEE03 the field, 0x1B03 a battle (bit 14 aside); BG1CNT 0x1801 and
+ * BG2CNT 0x1902 the MEDAWATCH's screens and the battle's Status) and a few pixels. */
+#define MB_MENU_CUR 0x030004CE
+#define MB_WATCH_CUR 0x030004CF
+#define MB_LIST_CUR 0x03000491
+#define MB_DIAL_OFF 0x03001880
+#define MB_DIAL 0x03001881
+#define MB_DIAL_STATUS 2
+#define MB_FIELD_FREE 0x03002832
+/* (virtual: the logo, MB-4, MB-5, MB-6) */
+#define MB_V_LOGO 0xF0000001u
+
+static bool mb_field(Emu* s) { return (emu_read16(s, 0x0400000E) & 0xFF03) == 0xEE03; }
+static bool mb_battle(Emu* s) { return (emu_read16(s, 0x0400000E) & 0xBF03) == 0x1B03; }
+/* the MEDAWATCH's screens and the battle's Status: their own BG settings */
+static bool mb_screen(Emu* s) { return (emu_read16(s, 0x0400000A) & 0xFF03) == 0x1801 && (emu_read16(s, 0x0400000C) & 0xFF03) == 0x1902; }
+
+static bool mb_status_up(Emu* s);
+
+static uint32_t mb_virt(Emu* e, uint32_t addr) {
+	if (addr != MB_V_LOGO) return 0;
+	/* the battle playing out (not the player's choice), a screen of the MEDAWATCH or the Status up
+	 * in the game (the same picture twice), or anywhere but the field and a battle (the opening, the
+	 * title and file menus, a scene of its own) */
+	if (mb_battle(e)) return emu_read8(e, MB_DIAL_OFF) != 0 || mb_status_up(e);
+	return mb_screen(e) || !mb_field(e);
+}
+
+/* the MEDAWATCH's own screen: the watch's face (its silver rim) */
+static bool mb_watch_up(Emu* s) { return mb_screen(s) && aw_px(s, 40, 60, 0xD6CEDE); }
+/* the MEDABOTS list and a BUILD screen: the name plate's red rim; BUILD has the cross of REBUILD under it */
+static bool mb_list_up(Emu* s) { return mb_screen(s) && aw_px(s, 15, 121, 0xFF8484) && !aw_px(s, 20, 150, 0x7B7BB5); }
+static bool mb_build_up(Emu* s) { return mb_screen(s) && aw_px(s, 15, 121, 0xFF8484) && aw_px(s, 20, 150, 0x7B7BB5); }
+
+/* frames until `up` has held for 12 running (the screens' own animations never hold the picture
+ * still: the MEDAWATCH's sweep, the pods' lights); false if not in limit */
+static bool mb_settle(Emu* s, bool (*up)(Emu*), int limit) {
+	int held = 0;
+	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+		if (held >= 12) return true;
+	}
+	return false;
+}
+
+/* a cursor brought to 0 with UP (a menu whose cursor the game keeps from its last use) */
+static bool mb_cursor_top(Emu* s, uint32_t at, int most) {
+	for (int i = 0; i < most && emu_read8(s, at) != 0; ++i) aw_tap(s, K_UP, 1), aw_run(s, 0, 4);
+	return emu_read8(s, at) == 0;
+}
+
+/* rows y0..y1 of x0..x1 of `out` from a render of the same frame with only BG3 (the screens'
+ * hexagon pattern): a button prompt painted over (MB-2, MB-3) */
+static void mb_paint(Emu* s, uint32_t* out, int w, int x0, int y0, int x1, int y1) {
+	void* st = malloc(emu_state_size(s));
+	if (!st) return;
+	emu_state_save(s, st);
+	emu_layers(s, 0x08);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &emu_fb(s)[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+}
+
+/* the arrows either side of a BUILD screen's medal (LEFT / RIGHT turn to the next Medabot: a prompt,
+ * which blinks) left out (MB-2) */
+static const SpriteRule mbBuildHide[] = {
+	{ 92, 76, 114, 98, 0, 1023, -1, 0, 0, LS_SHAPE(0, 0) | LS_SHAPE(0, 1) },
+	{ 216, 76, 239, 98, 0, 1023, -1, 0, 0, LS_SHAPE(0, 0) | LS_SHAPE(0, 1) },
+};
+
+static void mb_copy(Emu* s, uint32_t* out, int w) {
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+}
+
+/* The battle's Status (MB-3): the dial turned to Status, A; the screen as it's drawn, without the
+ * arrow at the Medabot's little figure (the cursor) and SIDE CHANGE with its R (painted over) */
+static const SpriteRule mbStatusHide[] = {
+	{ 88, 90, 110, 112, 1008, 1023, 1, 0 },
+	{ -32, 132, 239, 159, 0, 1023, -1, 0 },
+};
+/* (the battle's own BG maps, the field's pictures gone: the armor bar's light left edge) */
+static bool mb_status_up(Emu* s) { return mb_battle(s) && aw_px(s, 184, 44, 0x00F7F7); }
+static const char* mb_status(Emu* s, uint32_t* const* out, int* nOut, int w) {
+	if (emu_read8(s, MB_DIAL_OFF) != 0) return "not the player's turn";
+	for (int i = 0; i < 6 && emu_read8(s, MB_DIAL) != MB_DIAL_STATUS; ++i) {
+		aw_tap(s, emu_read8(s, MB_DIAL) < MB_DIAL_STATUS ? K_RIGHT : K_LEFT, 1);
+		aw_run(s, 0, 12);
+	}
+	if (emu_read8(s, MB_DIAL) != MB_DIAL_STATUS) return "the dial didn't turn to Status";
+	aw_tap(s, K_A, 1);
+	emu_hide_sprites(s, mbStatusHide, COUNT(mbStatusHide));
+	bool up = mb_settle(s, mb_status_up, 90);
+	if (up) {
+		mb_copy(s, out[0], w);
+		mb_paint(s, out[0], w, 0, 134, GBA_W - 1, GBA_H - 1);
+		*nOut = 1;
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return up ? NULL : "the Status didn't come up";
+}
+
+/* The pages (MB-2, MB-3): walking around, B's menu, MEDAWATCH, MEDABOTS, and each pod with a
+ * Medabot in it (the cursor moved down each column of three, then right) opened with A: its BUILD
+ * screen as it's drawn, REBUILD and DETAILS painted over, 5 seconds each. In a battle with the
+ * command dial up, its Status. Elsewhere nothing is taken (the logo, MB-4, MB-5, MB-6). */
+static const char* mb_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (mb_battle(s)) return mb_status(s, out, nOut, w);
+	if (!mb_field(s) || mb_screen(s)) return "not walking around";
+	/* B's menu (unless it's open already), its cursor on MEDAWATCH; the MEDAWATCH, its cursor on MEDABOTS */
+	if (emu_read8(s, MB_FIELD_FREE)) {
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 24);
+	}
+	if (!mb_cursor_top(s, MB_MENU_CUR, 4)) return "the menu's cursor didn't reach MEDAWATCH";
+	aw_tap(s, K_A, 1);
+	if (!mb_settle(s, mb_watch_up, 90)) return "no MEDAWATCH (none yet, or not walking around)";
+	if (!mb_cursor_top(s, MB_WATCH_CUR, 4)) return "the MEDAWATCH's cursor didn't reach MEDABOTS";
+	aw_tap(s, K_A, 1);
+	if (!mb_settle(s, mb_list_up, 120)) return "the MEDABOTS list didn't come up";
+	if (!mb_cursor_top(s, MB_LIST_CUR, 4)) return "the list's cursor didn't reach the first pod";
+	/* each pod in turn: down its column (three, the third press back at the top), then right */
+	bool seen[32] = { false };
+	for (int move = 0; move < 24 && *nOut < max && !emu_cancelled(s); ++move) {
+		int pod = emu_read8(s, MB_LIST_CUR);
+		if (pod < 32 && !seen[pod]) {
+			seen[pod] = true;
+			/* (the plate under the Medabot's name drawn for this pod: its medal's gold, or the
+			 * brown of none, under a pod with no Medabot) */
+			aw_run(s, 0, 20);
+			if (mb_list_up(s) && aw_px(s, 12, 140, 0xD6AD00)) {
+				aw_tap(s, K_A, 1);
+				emu_hide_sprites(s, mbBuildHide, COUNT(mbBuildHide));
+				bool up = mb_settle(s, mb_build_up, 90);
+				if (!up) {
+					emu_hide_sprites(s, NULL, 0);
+					break;
+				}
+				mb_copy(s, out[*nOut], w);
+				mb_paint(s, out[*nOut], w, 0, 126, 104, GBA_H - 1);
+				emu_hide_sprites(s, NULL, 0);
+				++*nOut;
+				aw_tap(s, K_B, 1);
+				if (!mb_settle(s, mb_list_up, 90) || emu_read8(s, MB_LIST_CUR) != pod) break;
+			}
+		} else if (pod < 32 && seen[pod] && move % 3 == 0) {
+			/* (back at a pod already seen at a column's turn: every pod's been) */
+			break;
+		}
+		aw_tap(s, move % 3 == 2 ? K_RIGHT : K_DOWN, 1);
+		aw_run(s, 0, 6);
+	}
+	return *nOut ? NULL : "no Medabot's BUILD screen taken";
+}
+
+
 /* ---------------------------------------------------------------- The Lord of the Rings: The Two Towers
  *
  * docs/games/lord-of-the-rings-the-two-towers.md. In a level, the hero's Statistics page from
@@ -20750,6 +20929,32 @@ static const MapProfile profiles[] = {
 			           { 116, 9, 239, 31, 'C', 119, 0, 0, true } },
 		},
 	},
+	/* Medabots (Metabee and Rokusho; Medarot Ni Core Kabuto and Kuwagata): see mb_pages (docs/games/medabots.md) */
+	/* (one entry per four codes: the same screens and addresses in every release) */
+#define MB_PROFILE(TITLE, ...) \
+	{ \
+		.codes = { __VA_ARGS__ }, \
+		.title = TITLE, \
+		/* the title's lettering: BG0's emblem and outline with the sprites' letters and version, \
+		 * above PRESS START (MB-1) */ \
+		.logo = { .steps = { { 0, 560 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 108 }, \
+		/* each Medabot's BUILD screen walking around, the battle's Status on the player's turn (MB-2, MB-3) */ \
+		.composePages = mb_pages, \
+		.pages = true, /* (its pages turn: Toggle `pages`) */ \
+		.stillPick = STILL_FIRST, \
+		.virt = mb_virt, \
+		.crop_w = GBA_W, \
+		.crop_h = GBA_H, \
+		/* the battle playing out, a MEDAWATCH screen or the Status up in the game, anywhere but the \
+		 * field and a battle: the logo, the picture kept for after (MB-4, MB-5, MB-6) */ \
+		.logoIf = { { MB_V_LOGO, 0, 1, 4 } }, \
+		.logoIfLast = true, \
+		/* the dial coming up (or going), into or out of a battle: taken again at once (MB-3) */ \
+		.room = { { MB_DIAL_OFF, 0, 0, 1 }, { 0x0400000E, 0, 0, 2 } }, \
+	},
+	MB_PROFILE("Medabots", "A8BE", "A8BP", "A8BS")
+	MB_PROFILE("Medabots", "A9BE", "A9BP", "A9BS")
+	MB_PROFILE("Medarot Ni Core", "A5KJ", "A5QJ")
 	{
 		/* The Lord of the Rings: The Two Towers (USA and Europe in one ROM): in a level the Statistics page
 		 * from START's menu, the Backpack the other view; with the menu open, the page it isn't showing;

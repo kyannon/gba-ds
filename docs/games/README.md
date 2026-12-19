@@ -138,6 +138,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Goodboy Galaxy](goodboy-galaxy.md) | GG | `2GBP` |
 | [Jet Grind Radio (Jet Set Radio in Europe)](jet-grind-radio.md) | JGR | `AJRE` + 1 |
 | [DemiKids (Light Version / Dark Version)](demikids.md) | DK | `AL4E` + 3 |
+| [Medabots (Metabee / Rokusho; Medarot Ni Core: Kabuto / Kuwagata in Japan)](medabots.md) | MB | `A8BE` + 7 |
 
 ## General rules
 

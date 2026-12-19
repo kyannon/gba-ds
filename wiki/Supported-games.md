@@ -76,6 +76,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
 | Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan) | `BTME` (USA and Australia) `BTMP` `BTMJ` | in a match: the court over both screens, standing still, with the last score under it | |
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
+| Medabots (Medarot Ni Core in Japan) | `A8BE` `A9BE` (Metabee, Rokusho) `A8BP` `A9BP` `A8BS` `A9BS` (Spain) `A5KJ` `A5QJ` (Kabuto, Kuwagata) | walking around: each Medabot's BUILD screen, in turn; in battles: the Status of the Medabot choosing its command | |
 | Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
@@ -866,6 +867,10 @@ The game has no status screen of its own, so in a level its HUD is moved off the
 - Everywhere else (the opening and other films, the title, the menus, the level select, the how-to demo before a level, results, the bonus games) the second screen shows the logo.
 
 Known issues: the Expert and e-Reader levels haven't been tried yet, nor Europe in a language other than English. The Plus worlds' last fight can't be paused for its first few seconds, so the LEVEL box comes a few seconds after the HUD there.
+
+## Medabots
+
+Walking around, the second screen shows the BUILD screen of each Medabot you own, from the MEDAWATCH, one at a time, turning every 5 seconds (or by hand with the contextual toggle). In a battle, while you choose a command, it shows the battle's Status for that Medabot: its parts and the armor left on each. While the battle plays out, and before you have the Medawatch, it shows the logo. Metabee and Rokusho in every region, and Medarot Ni Core: Kabuto and Kuwagata in Japan.
 
 ## Mega Man Battle Network
 
