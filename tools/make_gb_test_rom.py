@@ -10,7 +10,14 @@ cartridge with a clock and 8 KB of battery RAM: at the start it latches the
 clock and copies its five registers into the battery RAM, as a game reads its
 clock and keeps it. gbads-test-clock.rtc is a clock for it as a libretro
 frontend keeps one (mGBA's 48 bytes), at 12:34:56 on day 291, for make
-core-check's libretro-host --rtc.
+core-check's libretro-host --rtc. A fifth, gbads-test-map.gbc (Game Boy Color only), has a
+"map screen" for the Game Boy profile machinery's tests (GB-15, GB-16): SELECT turns it on and off
+(a checkerboard of 8x8 white and blue squares, not scrolling), and while it is up the byte at
+$D000 in work RAM bank 2 is $5A and $C000 is 1 (both 0 otherwise); bank 1 stays switched in, its
+$D000 always $11, so only a probe that names bank 2 sees the flag. A sixth,
+gbads-test-collide.gbc, is the same program under another title, chosen so that its header comes
+to the map ROM's code: GB-15's test that a profile's code stays that game's (emu_rom_code gives
+this one another).
 
 Each shows four vertical stripes (the four shades / four palette colours),
 scrolls sideways by one pixel a frame, plays a steady tone, and while A is
@@ -19,7 +26,8 @@ visible in a screenshot). The GBC one sets its four colours white, red,
 green, blue through the colour palette registers.
 
     tools/make_gb_test_rom.py OUTDIR      # OUTDIR/gbads-test.gb, gbads-test.gbc, gbads-test-gbconly.gbc,
-                                          # gbads-test-clock.gb and gbads-test-clock.rtc
+                                          # gbads-test-clock.gb, gbads-test-clock.rtc, gbads-test-map.gbc
+                                          # and gbads-test-collide.gbc
 """
 import sys, os, struct
 
@@ -28,10 +36,11 @@ LOGO = bytes.fromhex(
     "BBBB67636E0EECCCDDDC999FBBB9333E")
 
 
-def program(gbc, clock=False):
+def program(gbc, clock=False, mapscreen=False):
     code = bytearray()
     labels = {}
     fixups = []  # (position of the offset byte, label)
+    absfix = []  # (position of a jp's address, label)
 
     def emit(*b):
         code.extend(b)
@@ -42,6 +51,10 @@ def program(gbc, clock=False):
     def jr(op, n):
         emit(op, 0)
         fixups.append((len(code) - 1, n))
+
+    def jp(n):
+        emit(0xC3, 0, 0)
+        absfix.append((len(code) - 2, n))
 
     emit(0xF3)                    # di
     emit(0x31, 0xFE, 0xFF)        # ld sp,$FFFE
@@ -81,6 +94,18 @@ def program(gbc, clock=False):
     emit(0x7D, 0xE6, 0x03, 0x22)  # ld a,l; and 3; ld (hl+),a
     emit(0x7C, 0xFE, 0x9C)        # ld a,h; cp $9C
     jr(0x20, "map")
+    if mapscreen:
+        # the "map screen": a checkerboard of 8x8 squares (tiles 0 and 3) in the second tile map, $9C00
+        label("map2")
+        emit(0x7D, 0x07, 0x07, 0x07)  # ld a,l ; rlca x3   (bit 5, the row's parity, to bit 0)
+        emit(0xAD, 0xE6, 0x01)        # xor l ; and 1      (row parity ^ column parity)
+        emit(0x5F, 0x87, 0x83, 0x22)  # ld e,a ; add a,a ; add a,e ; ld (hl+),a   (0 or 3)
+        emit(0x7C, 0xFE, 0xA0)        # ld a,h ; cp $A0
+        jr(0x20, "map2")
+        # work RAM bank 1 switched in, its $D000 = $11 (bank 2's is the flag: a probe of $D000 without
+        # a bank reads bank 1's); HRAM $90 (SELECT last frame) and $91 (the map up) and $C000 cleared
+        emit(0x3E, 0x01, 0xE0, 0x70, 0x3E, 0x11, 0xEA, 0x00, 0xD0)
+        emit(0xAF, 0xE0, 0x90, 0xE0, 0x91, 0xEA, 0x00, 0xC0)
     emit(0x3E, 0x80, 0xE0, 0x26)  # NR52: sound on
     emit(0x3E, 0xFF, 0xE0, 0x25)  # NR51: all channels to both outputs
     emit(0x3E, 0x77, 0xE0, 0x24)  # NR50: full volume
@@ -96,6 +121,29 @@ def program(gbc, clock=False):
     emit(0x3E, 0x10, 0xE0, 0x00)  # P1: select the buttons
     emit(0xF0, 0x00, 0xF0, 0x00)  # (read twice, the lines settle)
     emit(0x47)                    # ld b,a
+    if mapscreen:
+        # SELECT (bit 2, 0 when held) pressed this frame and not the last: the map screen on or off
+        emit(0x78, 0x2F, 0xE6, 0x04, 0x4F)  # ld a,b ; cpl ; and 4 ; ld c,a   (4: held)
+        emit(0xF0, 0x90, 0x57)              # ldh a,($90) ; ld d,a
+        emit(0x79, 0xE0, 0x90)              # ld a,c ; ldh ($90),a
+        emit(0x7A, 0xB7)                    # ld a,d ; or a
+        jr(0x20, "noedge")
+        emit(0x79, 0xB7)                    # ld a,c ; or a
+        jr(0x28, "noedge")
+        emit(0xF0, 0x91, 0xEE, 0x01, 0xE0, 0x91)  # ldh a,($91) ; xor 1 ; ldh ($91),a
+        label("noedge")
+        emit(0xF0, 0x91, 0xB7)              # ldh a,($91) ; or a
+        jr(0x28, "play")
+        # the map: tile map $9C00, not scrolled; bank 2's $D000 = $5A and $C000 = 1, bank 1 back
+        emit(0x3E, 0x99, 0xE0, 0x40)        # LCDC: on, BG map $9C00
+        emit(0xAF, 0xE0, 0x43, 0xE0, 0x42)  # SCX = SCY = 0
+        emit(0x3E, 0x02, 0xE0, 0x70, 0x3E, 0x5A, 0xEA, 0x00, 0xD0)
+        emit(0x3E, 0x01, 0xE0, 0x70, 0xEA, 0x00, 0xC0)
+        jp("w2")
+        label("play")
+        emit(0x3E, 0x91, 0xE0, 0x40)        # LCDC: on, BG map $9800
+        emit(0x3E, 0x02, 0xE0, 0x70, 0xAF, 0xEA, 0x00, 0xD0)
+        emit(0x3E, 0x01, 0xE0, 0x70, 0xAF, 0xEA, 0x00, 0xC0)
     emit(0x3E, 0xE4, 0x0E, 0x00)  # ld a,$E4 ; ld c,0
     emit(0xCB, 0x40)              # bit 0,b   (A: 0 when held)
     jr(0x20, "up")                # jr nz,up
@@ -106,7 +154,10 @@ def program(gbc, clock=False):
     label("w2")
     emit(0xF0, 0x44, 0xFE, 0x90)
     jr(0x28, "w2")                # jr z,w2   (until line 144 has passed)
-    jr(0x18, "frame")
+    if mapscreen:
+        jp("frame")                # (too far for jr)
+    else:
+        jr(0x18, "frame")
     label("table")
     for _ in range(8):
         emit(0x00, 0x00)
@@ -120,18 +171,21 @@ def program(gbc, clock=False):
         d = labels[n] - (pos + 1)
         assert -128 <= d <= 127, n
         code[pos] = d & 0xFF
+    for pos, n in absfix:
+        a = 0x150 + labels[n]
+        code[pos], code[pos + 1] = a & 0xFF, a >> 8
     t = 0x150 + labels["table"]
     code[table_fix], code[table_fix + 1] = t & 0xFF, t >> 8
     return bytes(code)
 
 
-def make(gbc, only=False, clock=False):
+def make(gbc, only=False, clock=False, mapscreen=False):
     """gbc: sets the colour palettes; only: the Game Boy Color only variant (CGB flag 0xC0);
-    clock: the MBC3 cartridge with a clock"""
+    clock: the MBC3 cartridge with a clock; mapscreen: the Game Boy Color only map variant"""
     rom = bytearray(0x8000)
     rom[0x100:0x104] = bytes([0x00, 0xC3, 0x50, 0x01])  # nop; jp $0150
     rom[0x104:0x134] = LOGO
-    title = b"GBADSCLOCK" if clock else b"GBADSONLY" if only else b"GBADSTEST" if gbc else b"GBADS TEST"
+    title = b"GBADSMAP" if mapscreen else b"GBADSCLOCK" if clock else b"GBADSONLY" if only else b"GBADSTEST" if gbc else b"GBADS TEST"
     rom[0x134:0x134 + len(title)] = title
     rom[0x143] = 0xC0 if only else 0x80 if gbc else 0x00  # CGB flag: Color only / works on both / plain
     rom[0x147] = 0x10 if clock else 0x00  # MBC3 with a clock, RAM and a battery, else ROM only
@@ -142,11 +196,46 @@ def make(gbc, only=False, clock=False):
     for i in range(0x134, 0x14D):
         c = (c - rom[i] - 1) & 0xFF
     rom[0x14D] = c
-    p = program(gbc, clock)
+    p = program(gbc, clock, mapscreen)
     rom[0x150:0x150 + len(p)] = p
     s = (sum(rom) - rom[0x14E] - rom[0x14F]) & 0xFFFF
     rom[0x14E], rom[0x14F] = s >> 8, s & 0xFF
     return bytes(rom)
+
+
+def collide(target):
+    """gbads-test-collide.gbc: the map ROM under another title (GBADSCO and three more bytes, searched
+    for), whose header comes to the same code as the map ROM's, target, with another id: GB-15's test
+    that a profile's code is never another game's (emu_rom_code hashes it again)."""
+    rom = bytearray(make(True, only=True, mapscreen=True))
+    rom[0x134:0x13F] = b"GBADSCO\0\0\0\0"
+    rest = (sum(rom) - sum(rom[0x134:0x150])) & 0xFFFF
+    for n in range(1 << 24):
+        a, b, c = n >> 16, (n >> 8) & 0xFF, n & 0xFF
+        if True:
+            rom[0x13C], rom[0x13D], rom[0x13E] = a, b, c
+            rom[0x14D] = (-(sum(rom[0x134:0x14D]) + 25)) & 0xFF
+            g = (rest + sum(rom[0x134:0x14E])) & 0xFFFF
+            rom[0x14E], rom[0x14F] = g >> 8, g & 0xFF
+            x = 2166136261
+            for v in rom[0x134:0x150]:
+                x = ((x ^ v) * 16777619) & 0xFFFFFFFF
+            v = x % 46656
+            if "c" + DIGITS[v // 1296] + DIGITS[v // 36 % 36] + DIGITS[v % 36] == target:
+                return bytes(rom)
+    raise SystemExit("no title gives the code %s" % target)
+
+
+DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def map_code():
+    rom = make(True, only=True, mapscreen=True)
+    x = 2166136261
+    for v in rom[0x134:0x150]:
+        x = ((x ^ v) * 16777619) & 0xFFFFFFFF
+    v = x % 46656
+    return "c" + DIGITS[v // 1296] + DIGITS[v // 36 % 36] + DIGITS[v % 36]
 
 
 def clock_rtc():
@@ -166,4 +255,7 @@ if __name__ == "__main__":
     open(os.path.join(out, "gbads-test-gbconly.gbc"), "wb").write(make(True, only=True))
     open(os.path.join(out, "gbads-test-clock.gb"), "wb").write(make(False, clock=True))
     open(os.path.join(out, "gbads-test-clock.rtc"), "wb").write(clock_rtc())
-    print("wrote", out + "/gbads-test.gb, gbads-test.gbc, gbads-test-gbconly.gbc, gbads-test-clock.gb and gbads-test-clock.rtc")
+    open(os.path.join(out, "gbads-test-map.gbc"), "wb").write(make(True, only=True, mapscreen=True))
+    open(os.path.join(out, "gbads-test-collide.gbc"), "wb").write(collide(map_code()))
+    print("wrote", out + "/gbads-test.gb, gbads-test.gbc, gbads-test-gbconly.gbc, gbads-test-clock.gb, gbads-test-clock.rtc,"
+          " gbads-test-map.gbc and gbads-test-collide.gbc")
