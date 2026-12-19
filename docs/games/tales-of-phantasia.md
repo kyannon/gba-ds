@@ -19,7 +19,7 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 - **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy. Taking its command list away and moving the four boxes to the middle is a small, mechanical change of the game's own window (principle 4: cropping, moving a block). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
 - **The world map (Philosophy, 2 and 4).** The game's own little map (START: its framed MAP box in the corner, with the party's blinking position), opened on the hidden copy whether the player has it up or not, enlarged to fill the second screen: the owner's wish of Dec 19 (bug report 1). It's the game's own picture; the game screen keeps it or not as the player chose.
-- **One exception: the little map enlarged (TOP-7).** The game's corner map taken from the hidden copy and drawn 2½ times as big on the second screen, as Grand Theft Auto Advance's minimap is (twice as big), the owner's wish of Dec 19. Keeping the party through a battle, as Breath of Fire does, would be another; battles keep the last picture (TOP-3).
+- **One exception: the little map moved and enlarged (TOP-7, TOP-8).** The game's corner map taken from the hidden copy and drawn 2½ times as big on the second screen and left off the game screen, as Grand Theft Auto Advance's minimap is (twice as big), the owner's wishes of Dec 19. Keeping the party through a battle, as Breath of Fire does, would be another; battles keep the last picture (TOP-3).
 
 ## Rules
 
@@ -33,9 +33,11 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 **TOP-5. Europe and Japan.** Europe's release (English chosen on its language screen) and Japan's have the same menu and address and follow TOP-1 to TOP-4 the same way; Japan's menu has its words in Japanese, the boxes the same.
 
-**TOP-6. Game screen untouched.** Nothing leaves the game screen.
+**TOP-6. Game screen untouched.** Nothing leaves the game screen but the little map (TOP-8).
 
 **TOP-7. The world map.** On the world map the second screen always shows the game's little map (START): its framed MAP box with the map and the party's position (the blinking mark, taken while it shows), enlarged to fill the second screen's height (2½ times, from the box's 64 pixels to 160), on black, whether the player has it up on the game screen or not (the owner's device report, Dec 19: bug report 1). It's opened on the hidden copy and taken again about once a second, so the mark follows the party. Where START opens no map (towns, buildings), the party (TOP-1).
+
+**TOP-8. The little map off the game screen.** On the world map, whenever the game has its little map up (START), its framed box (the frame and the map in it) is left off the game screen, the field drawn whole there, while the second screen shows it enlarged (TOP-7): the owner's wish of Dec 19 (slot 4). START still puts it away and brings it back in the game; only the game screen doesn't draw it.
 
 ## Facts about the game
 
@@ -51,6 +53,7 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 ## Known issues
 
 - Conversations, scenes and battles keep the last picture, its HP and TP from before (TOP-3); scenes and the credits don't show the logo yet.
+- A message the game drew on BG0 over the world map while its little map is up would be left off the game screen with it (TOP-8); none was seen there (the world map's BG0 holds only the little map in the states tried).
 - The little map is enlarged 2½ times, so its pixels are drawn alternately 2 and 3 wide.
 - Battles feel slower than walking about: the game runs them at 30 frames a second, as on a GBA.
 - With more than four members, only the first four.
@@ -69,7 +72,7 @@ Changelog line (New games):
 
 Philosophy page, its list of exceptions:
 
-  - Tales of Phantasia's little world map, the game's own corner map taken from a hidden copy of the game and drawn 2½ times as big on the second screen, whether it's up on the game screen or not;
+  - Tales of Phantasia's little world map, the game's own corner map taken off the game screen and drawn 2½ times as big on the second screen, whether the player has it up or not;
 
 Wiki section (Supported games):
 
