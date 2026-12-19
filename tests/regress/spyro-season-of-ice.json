@@ -370,6 +370,195 @@
    ]
   },
   {
+   "id": "soi-us-sparx",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx.ss",
+   "desc": "a Sparx level (the owner's bug report, Dec 18, 2026): the logo for a moment, then the level's map, narrower than the screen and in its middle, Sparx's portrait where he is",
+   "rules": [
+    "SOI-11",
+    "SOI-8"
+   ],
+   "shots": {
+    "logo": 10,
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "Sparx's portrait taken, eyes open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx's portrait 22x24"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "no Spyro place mapped",
+     "type": "no_log",
+     "match": "place mapped"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-fly",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx.ss",
+   "desc": "flying about the Sparx level, near its bottom edge: the map held at the edge, his portrait moving with him",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     170,
+     "DOWN"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "moved": 320
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the portrait moves with him",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-pause",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx.ss",
+   "desc": "START in the Sparx level: the map stays through the pause",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 140,
+    "paused": 260
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the map stays",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-arriving",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx-arriving.ss",
+   "desc": "arriving in the Sparx level (the bug report's rewound state, its level not yet loaded): the logo, then its map once he flies",
+   "rules": [
+    "SOI-11",
+    "SOI-7"
+   ],
+   "shots": {
+    "arriving": 10,
+    "map": 600
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the logo while it loads",
+     "type": "uniform",
+     "shot": "arriving",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
    "id": "soi-eu-title",
    "rom": "ASYP",
    "state": "spyro-season-of-ice/eu-title.ss",

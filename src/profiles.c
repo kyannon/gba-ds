@@ -10607,7 +10607,7 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 #define SOI_MODE_JPN 0x03001508
 #define SOI_V_NEVER 0xF0000140 /* (no captures in the USA and Europe: the map is drawn live) */
 #define SOI_SETTLE 30          /* frames in a place before it's mapped */
-#define SOI_HEAD_W 32          /* the lives counter's head, 32x32 at most (SOI-8) */
+#define SOI_MARK_S 48          /* the markers' canvas: the lives counter's head, Sparx's portrait (SOI-8) */
 
 static uint32_t soi_mode_at(const Emu* s) {
 	return s->gameCode[3] == 'P' ? SOI_MODE_EUR : s->gameCode[3] == 'J' ? SOI_MODE_JPN : SOI_MODE;
@@ -10643,8 +10643,18 @@ static bool soi_shown(Emu* e) {
 	return emu_io16(e, 0) != 0 && ((emu_io16(e, 0x50) & 0xC0) < 0x80 || !(emu_io16(e, 0x54) & 0x1F));
 }
 
-/* which place: BG0-BG2's sizes and counts and the place's size; 0 if none */
+/* which place: BG0-BG2's sizes and counts and the place's size; a Sparx
+ * level (SOI-11): its layers' level data and the camera's reach; 0 if none */
+static uint32_t soi_sparx(Emu* e);
 static uint32_t soi_area_key(Emu* e) {
+	uint32_t sp = soi_sparx(e);
+	if (sp) {
+		uint32_t L = emu_read32(e, 0x0300221C);
+		if (L < 0x03000000 || L >= 0x03007F00) return 0;
+		uint32_t k = 2166136261u ^ emu_read32(e, sp) ^ emu_read32(e, sp + 4) >> 3;
+		for (int o = 0x08; o <= 0x24; o += 4) k = (k ^ emu_read32(e, L + o)) * 16777619u;
+		return k | 1;
+	}
 	uint32_t c = soi_cam(e);
 	if (!c) return 0;
 	uint32_t g = emu_read32(e, e->gameCode[3] == 'P' ? 0x03000898 : 0x03000888);
@@ -10667,58 +10677,65 @@ static size_t soiJobSize;
 static char soiRom[1024];
 static Emu soiEmu;
 static bool soiEmuOpen;
-/* Spyro's head (SOI-8): its pixels (0: transparent), taken once a game
- * (soiHeadMade, reset by profiles_shutdown); written by the worker before it
- * publishes, read by the view after */
-static uint32_t soiHead[SOI_HEAD_W * SOI_HEAD_W];
-static int soiHeadW, soiHeadH;
-static bool soiHeadMade;
+/* The markers (SOI-8): Spyro's head (the lives counter's) and Sparx's
+ * portrait, their pixels (0: transparent), taken once a game (made, reset by
+ * profiles_shutdown); written by the worker before it publishes, read by the
+ * view after */
+typedef struct {
+	uint32_t px[SOI_MARK_S * SOI_MARK_S];
+	int w, h;
+	bool made;
+} SoiMark;
+static SoiMark soiHead, soiSparxMark;
+enum { SOI_EYE_CREAM, SOI_EYE_WHITE };
 
-/* his head (SOI-8): the lives counter's, at the top of the pause screen
- * (a 32x32 sprite at x 93, row -1), read from the copy's VRAM as the
- * cartridge's tiles and colours (so its top row, off the screen there, is
- * kept). Its eye blinks (the tiles change): over two seconds, the picture
- * with the most of the eye's cream (red and green 28 of 31 or more, blue 16), the
- * eye fully open, the one most often up of those alike. From play (the
- * copy pauses); false if the pause doesn't open or the head isn't there */
-static bool soi_head(Emu* e) {
-	enum { N = 8, S = 32 };
+/* A marker taken from the HUD's sprites whose corners are in x0-x1, y0-y1
+ * (non-rotated, unflipped; of the shapes in `shapes`, bit shape * 4 + size),
+ * read from the copy's VRAM as the cartridge's tiles and colours (so a row a
+ * sprite has off the screen is kept), laid out as the game places them. Their
+ * eyes blink (the tiles change): over two seconds of the copy's frames, the
+ * picture with the most of the eyes showing (`eye`: Spyro's cream, red and
+ * green 28 of 31 or more and blue 16, not his horns' yellows, blue 11 or
+ * less; Sparx's white, all three 28 or more, in his yellow, not the blue he
+ * flashes when hit), the one most often up of those alike; false if none */
+static bool soi_mark_take(Emu* e, SoiMark* mk, int x0, int y0, int x1, int y1, unsigned shapes, int eye) {
+	enum { N = 8, S = SOI_MARK_S };
+	static const int dims[12][2] = { { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 }, { 16, 8 }, { 32, 8 },
+		                             { 32, 16 }, { 64, 32 }, { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } };
 	static uint32_t seen[N][S * S];
 	int count[N] = { 0 }, light[N] = { 0 }, kinds = 0;
-	if (emu_read8(e, soi_mode_at(e)) != 4) return false;
-	aw_run_blind(e, K_START, 4);
-	if (!soi_wait(e, 8, 120)) return false;
-	aw_run_blind(e, 0, 40); /* (the counts bounce into place as it opens) */
 	for (int f = 0; f < 120 && !work_stopping(&soiWork); ++f) {
 		emu_frame_blind(e, 0);
-		/* the head's sprite: 32x32 (shape 0, size 2), its corner near x 93, row -1 */
-		int o = -1;
-		for (int i = 0; i < 128 && o < 0; ++i) {
-			uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i);
-			int y = a0 & 0xFF, x = a1 & 0x1FF;
-			if (y >= 128) y -= 256;
-			if (x >= 256) x -= 512;
-			if (!(a0 & 0x0300) && (a0 >> 14) == 0 && (a1 >> 14) == 2 && !(a1 & 0x3000) && x >= 88 && x <= 98 && y >= -8 && y <= 4) o = i;
-		}
-		if (o < 0) continue;
-		uint16_t a2 = emu_read16(e, 0x07000004 + 8 * o);
-		int tile = a2 & 0x3FF, pal = a2 >> 12;
 		uint32_t px[S * S];
-		int lit = 0;
-		for (int y = 0; y < S; ++y)
-			for (int x = 0; x < S; ++x) {
-				/* (1D mapping: the tiles in a row, four to a row of tiles) */
-				uint32_t at = 0x06010000 + 32 * ((tile + (y / 8) * 4 + x / 8) & 0x3FF) + (y % 8) * 4 + (x % 8) / 2;
-				int c = emu_read8(e, at) >> (x & 1 ? 4 : 0) & 15;
-				uint32_t v = 0;
-				if (c) {
+		memset(px, 0, sizeof(px));
+		int lit = 0, yellow = 0, blue = 0, any = 0;
+		for (int i = 0; i < 128; ++i) {
+			uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i);
+			uint16_t a2 = emu_read16(e, 0x07000004 + 8 * i);
+			int y = a0 & 0xFF, x = a1 & 0x1FF, sh = a0 >> 14, sz = a1 >> 14;
+			if (y >= 160) y -= 256; /* (rows 160-255 are above the screen) */
+			if (x >= 256) x -= 512;
+			if ((a0 & 0x0300) || (a0 & 0x2000) || sh == 3 || (a1 & 0x3000) || !(shapes >> (sh * 4 + sz) & 1)) continue;
+			if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+			int w = dims[sh * 4 + sz][0], h = dims[sh * 4 + sz][1], tile = a2 & 0x3FF, pal = a2 >> 12;
+			for (int r = 0; r < h; ++r)
+				for (int q = 0; q < w; ++q) {
+					int cx = x - x0 + q, cy = y - y0 + r;
+					if (cx < 0 || cx >= S || cy < 0 || cy >= S) continue;
+					/* (1D mapping: a sprite's tiles in a row, w / 8 to a row of tiles) */
+					uint32_t at = 0x06010000 + 32 * ((tile + (r / 8) * (w / 8) + q / 8) & 0x3FF) + (r % 8) * 4 + (q % 8) / 2;
+					int c = emu_read8(e, at) >> (q & 1 ? 4 : 0) & 15;
+					if (!c) continue;
 					uint16_t k = emu_read16(e, 0x05000200 + 32 * pal + 2 * c);
 					uint32_t R = k & 31, G = (k >> 5) & 31, B = (k >> 10) & 31;
-					v = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
-					lit += R >= 28 && G >= 28 && B >= 16; /* (the eye's cream, 0x5BDF; not the horns' yellows, blue 11 or less) */
+					px[cy * S + cx] = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
+					++any;
+					if (eye == SOI_EYE_CREAM) lit += R >= 28 && G >= 28 && B >= 16;
+					else lit += R >= 28 && G >= 28 && B >= 28;
+					yellow += R >= 20 && G >= 20 && B < 12, blue += B >= 20 && R < 12;
 				}
-				px[y * S + x] = v;
-			}
+		}
+		if (!any || (eye == SOI_EYE_WHITE && blue > yellow)) continue;
 		int k = 0;
 		while (k < kinds && memcmp(seen[k], px, sizeof(px))) ++k;
 		if (k == kinds) {
@@ -10732,20 +10749,127 @@ static bool soi_head(Emu* e) {
 		if (best < 0 || light[k] > light[best] || (light[k] == light[best] && count[k] > count[best])) best = k;
 	if (best < 0 || !light[best]) return false;
 	/* cut to what it draws */
-	int x0 = S, y0 = S, x1 = -1, y1 = -1;
+	int cx0 = S, cy0 = S, cx1 = -1, cy1 = -1;
 	for (int y = 0; y < S; ++y)
 		for (int x = 0; x < S; ++x)
 			if (seen[best][y * S + x]) {
-				if (x < x0) x0 = x;
-				if (x > x1) x1 = x;
-				if (y < y0) y0 = y;
-				if (y > y1) y1 = y;
+				if (x < cx0) cx0 = x;
+				if (x > cx1) cx1 = x;
+				if (y < cy0) cy0 = y;
+				if (y > cy1) cy1 = y;
 			}
-	soiHeadW = x1 - x0 + 1, soiHeadH = y1 - y0 + 1;
-	for (int y = 0; y < soiHeadH; ++y)
-		for (int x = 0; x < soiHeadW; ++x) soiHead[y * SOI_HEAD_W + x] = seen[best][(y0 + y) * S + x0 + x];
-	if (getenv("GBADS_DEBUG")) fprintf(stderr, "Spyro: Season of Ice: head %dx%d (%d pictures, the one taken up %d of 120 frames)\n", soiHeadW, soiHeadH, kinds, count[best]);
+	mk->w = cx1 - cx0 + 1, mk->h = cy1 - cy0 + 1;
+	memset(mk->px, 0, sizeof(mk->px));
+	for (int y = 0; y < mk->h; ++y)
+		for (int x = 0; x < mk->w; ++x) mk->px[y * S + x] = seen[best][(cy0 + y) * S + cx0 + x];
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "Spyro: Season of Ice: %s %dx%d (%d pictures, the one taken up %d of 120 frames)\n", mk == &soiHead ? "head" : "Sparx's portrait",
+		        mk->w, mk->h, kinds, count[best]);
 	return true;
+}
+
+/* Spyro's head (SOI-8): the lives counter's, at the top of the pause screen
+ * (a 32x32 sprite at x 93, row -1). From play (the copy pauses); false if
+ * the pause doesn't open or the head isn't there */
+static bool soi_head(Emu* e) {
+	if (emu_read8(e, soi_mode_at(e)) != 4) return false;
+	aw_run_blind(e, K_START, 4);
+	if (!soi_wait(e, 8, 120)) return false;
+	aw_run_blind(e, 0, 40); /* (the counts bounce into place as it opens) */
+	return soi_mark_take(e, &soiHead, 88, -8, 98, 4, 1u << 2, SOI_EYE_CREAM);
+}
+
+/* ---- the Sparx levels (SOI-11; USA): their own engine, scene 3 (as the
+ * flight between places, where its pointer is 0). The level's object, its
+ * address at 0x03002134: +0x00 / +0x04 the camera's furthest place (<< 16;
+ * the second a little past where it stops), +0x44 / +0x46 Sparx's place in
+ * the level (halves), +0x48 / +0x4A the camera's place (the screen's top
+ * left), +0x4C / +0x50 where it's going (words): set each frame from Sparx
+ * by the stores at 0x08045930 / 0x0804594E (an eighth of the way), the layers
+ * scrolled to it by 0x08050DC4 a pixel at a time (at most 255 a frame). The
+ * layers' structs (0x5C bytes) from *0x0300221C, their level data's ROM
+ * pointers at +0x08 to +0x24. Its pause: BG3 on (DISPCNT 0x1F60; play 0x1740).
+ * The portrait at the bottom right of its HUD: a 32x16 and a 32x8 sprite at
+ * x 212, rows 132 and 148. */
+#define SOI_SPARX 0x03002134
+#define SOI_SPARX_LAYERS 0x0300221C
+static const uint32_t soiSparxStores[] = { 0x08045930, 0x0804594E };
+
+static uint32_t soi_sparx(Emu* e) {
+	if (memcmp(e->gameCode, "ASYE", 4) || emu_read8(e, SOI_SCENE) != 3) return 0;
+	uint32_t s = emu_read32(e, SOI_SPARX);
+	return s >= 0x03000000 && s < 0x03007F00 ? s : 0;
+}
+
+/* the Sparx level's camera moved to x, y (at most 128 a frame each way, so
+ * the game's 255 isn't passed); stops where it stops moving (its edges) */
+static void soi_sparx_go(Emu* e, uint32_t s, int x, int y) {
+	for (int f = 0, still = 0; f < 200 && still < 2 && !work_stopping(&soiWork); ++f) {
+		int cx = emu_read16(e, s + 0x48), cy = emu_read16(e, s + 0x4A);
+		if (cx == x && cy == y) return;
+		int dx = x - cx, dy = y - cy;
+		dx = dx > 128 ? 128 : dx < -128 ? -128 : dx;
+		dy = dy > 128 ? 128 : dy < -128 ? -128 : dy;
+		emu_write32(e, s + 0x4C, (uint32_t) (cx + dx));
+		emu_write32(e, s + 0x50, (uint32_t) (cy + dy));
+		emu_frame_blind(e, 0);
+		still = emu_read16(e, s + 0x48) == cx && emu_read16(e, s + 0x4A) == cy ? still + 1 : 0;
+	}
+}
+
+static bool soiJobSparx; /* the job is a Sparx level's (SOI-11) */
+
+/* A Sparx level's map (SOI-11), on the copy (st: room for a state): the
+ * pause closed first; the portrait taken once a game (SOI-8); the stores
+ * that move the camera toward Sparx blanked, the camera put on each screen
+ * of the level in turn, BG0-BG3 laid into the picture. NULL, or why not */
+static const char* soi_sparx_map(Emu* e, BgdMap* m, void* st, int* stops) {
+	/* paused (BG3 on): START closes it (B first, from the Atlas) */
+	for (int i = 0; i < 3 && (emu_io16(e, 0) & 0x0800); ++i) {
+		aw_run_blind(e, i == 1 ? K_B : K_START, 4);
+		for (int f = 0; f < 120 && ((emu_io16(e, 0) & 0x0800) || !soi_shown(e)); ++f) emu_frame_blind(e, 0);
+	}
+	if ((emu_io16(e, 0) & 0x0800) || !soi_shown(e)) return "not in play";
+	aw_run_blind(e, 0, 60); /* (its colours back) */
+	uint32_t s = soi_sparx(e);
+	if (!s) return "no level";
+	if (!__atomic_load_n(&soiSparxMark.made, __ATOMIC_ACQUIRE)) {
+		emu_state_save(e, st);
+		if (soi_mark_take(e, &soiSparxMark, 204, 124, 220, 152, 1u << 5 | 1u << 6, SOI_EYE_WHITE))
+			__atomic_store_n(&soiSparxMark.made, true, __ATOMIC_RELEASE);
+		emu_state_load(e, st);
+		emu_frame_blind(e, 0);
+	}
+	for (size_t i = 0; i < COUNT(soiSparxStores); ++i) emu_write16(e, soiSparxStores[i], 0x46C0);
+	int X1 = m->w - GBA_W, Y1 = m->h - GBA_H;
+	for (int y = 0; !work_stopping(&soiWork); y += GBA_H) {
+		if (y > Y1) y = Y1;
+		for (int x = 0; !work_stopping(&soiWork); x += GBA_W) {
+			if (x > X1) x = X1;
+			soi_sparx_go(e, s, x, y);
+			for (int i = 0; i < 2; ++i) emu_frame_blind(e, 0); /* (its last strips drawn) */
+			if (soi_sparx(e) != s) return "the level changed";
+			int cx = emu_read16(e, s + 0x48), cy = emu_read16(e, s + 0x4A);
+			emu_state_save(e, st);
+			emu_layers(e, 0x0F);
+			emu_state_load(e, st);
+			emu_frame(e, 0);
+			for (int r = 0; r < GBA_H; ++r) {
+				int py = cy + r;
+				if (py < 0 || py >= m->h) continue;
+				for (int q = 0; q < GBA_W; ++q) {
+					int qx = cx + q;
+					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + q] & 0xFFFFFF;
+				}
+			}
+			emu_layers(e, 0x1F);
+			emu_state_load(e, st);
+			++*stops;
+			if (x == X1) break;
+		}
+		if (y == Y1) break;
+	}
+	return NULL;
 }
 
 static void* soi_worker(void* arg) {
@@ -10763,22 +10887,26 @@ static void* soi_worker(void* arg) {
 	emu_keep_sprites(e, NULL, 0);
 	if (!emu_state_load(e, soiJob) && (why = "the game's moment didn't load")) goto out;
 	emu_frame_blind(e, 0);
+	st = malloc(emu_state_size(e));
+	if (!st && (why = "out of memory")) goto out;
+	if (soiJobSparx) {
+		why = soi_sparx_map(e, m, st, &stops);
+		goto made;
+	}
 	/* paused or in the Atlas: closed first (START, B) */
 	int mode = emu_read8(e, soi_mode_at(e));
 	if (mode == 8) aw_run_blind(e, K_START, 4);
 	else if (mode == 22) aw_run_blind(e, K_B, 4);
 	if (!soi_wait(e, 4, 240) && (why = "not in play")) goto out;
 	if (mode != 4) aw_run_blind(e, 0, 60); /* (play comes back dim: its colours faded in over about a second) */
-	st = malloc(emu_state_size(e));
-	if (!st && (why = "out of memory")) goto out;
-	if (!__atomic_load_n(&soiHeadMade, __ATOMIC_ACQUIRE)) {
+	if (!__atomic_load_n(&soiHead.made, __ATOMIC_ACQUIRE)) {
 		/* his head, once a game, from a copy of this moment (SOI-8); as he
 		 * arrives in a place START does nothing for a few seconds: tried
 		 * again a second later, up to four times (else with the next place's map) */
 		emu_state_save(e, st);
 		for (int i = 0; i < 4 && !work_stopping(&soiWork); ++i) {
 			if (soi_head(e)) {
-				__atomic_store_n(&soiHeadMade, true, __ATOMIC_RELEASE);
+				__atomic_store_n(&soiHead.made, true, __ATOMIC_RELEASE);
 				break;
 			}
 			aw_run_blind(e, 0, 60);
@@ -10823,7 +10951,8 @@ static void* soi_worker(void* arg) {
 		}
 		if (y == Y1) break;
 	}
-	if (!work_stopping(&soiWork)) {
+made:
+	if (!why && !work_stopping(&soiWork)) {
 		/* the place's edges: its last drawn pixels (the rest is black) */
 		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
 		for (int y = 0; y < m->h; ++y)
@@ -10839,7 +10968,7 @@ static void* soi_worker(void* arg) {
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
 		struct timespec t1;
 		clock_gettime(CLOCK_MONOTONIC, &t1);
-		fprintf(stderr, "Spyro: Season of Ice: place mapped (%dx%d, %d screens, %ld ms)\n", m->w, m->h, stops,
+		fprintf(stderr, "Spyro: Season of Ice: %s mapped (%dx%d, %d screens, %ld ms)\n", soiJobSparx ? "Sparx level" : "place", m->w, m->h, stops,
 		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
 	}
 out:
@@ -10893,8 +11022,9 @@ static const uint32_t* soi_live_view(Emu* live, const char* rom) {
 	/* the title, the flight between places: the logo (the map kept for when its place comes back) */
 	uint32_t key = soi_area_key(live);
 	if (!key) return NULL;
+	uint32_t sp = soi_sparx(live);
 	int mode = emu_read8(live, soi_mode_at(live));
-	bool shown = (mode == 4 || mode == 8 || mode == 22) && soi_shown(live);
+	bool shown = (sp || mode == 4 || mode == 8 || mode == 22) && soi_shown(live);
 	if (key != soiSettledKey) soiSettledKey = key, soiSettledFor = 0;
 	else if (shown) ++soiSettledFor;
 	bool busy = work_busy(&soiWork);
@@ -10905,10 +11035,18 @@ static const uint32_t* soi_live_view(Emu* live, const char* rom) {
 		if (soiSettledFor < SOI_SETTLE || !shown || busy) return NULL;
 		if (soiThread) pthread_join(soiThread, NULL), soiThread = 0;
 		work_reset(&soiWork);
-		uint32_t c = soi_cam(live);
+		uint32_t c = sp ? sp : soi_cam(live);
 		if (!c) return NULL;
 		m->key = key;
-		m->x0 = m->y0 = 0, m->w = emu_read16(live, c + 0x34), m->h = emu_read16(live, c + 0x36);
+		m->x0 = m->y0 = 0;
+		if (sp) {
+			/* (the camera's furthest place and a screen) */
+			m->w = (int) (emu_read32(live, sp) >> 16) + GBA_W, m->h = (int) (emu_read32(live, sp + 4) >> 16) + GBA_H;
+			if (m->w > BGD_MAX || m->h > BGD_MAX) return NULL;
+		} else {
+			m->w = emu_read16(live, c + 0x34), m->h = emu_read16(live, c + 0x36);
+		}
+		soiJobSparx = sp != 0;
 		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
 			memset(m, 0, sizeof(*m));
 			return NULL;
@@ -10926,20 +11064,26 @@ static const uint32_t* soi_live_view(Emu* live, const char* rom) {
 		if (emu_sync_work() || pthread_create(&soiThread, NULL, soi_worker, NULL)) soiThread = 0, soi_worker(NULL);
 	}
 	if (work_busy(&soiWork) || m->failed || !m->done) return NULL;
-	/* centred on Spyro (the camera's target + 120, 80), within the place's edges */
+	/* centred on Spyro (the camera's target + 120, 80) or Sparx (his place), within the place's edges */
 	enum { Z = BGD_Z };
-	uint32_t c = soi_cam(live);
-	if (!c) return NULL;
-	int px = ((int32_t) emu_read32(live, c + 0x20) >> 10) + GBA_W / 2, py = ((int32_t) emu_read32(live, c + 0x24) >> 10) + GBA_H / 2;
+	int px, py;
+	const SoiMark* mk = sp ? &soiSparxMark : &soiHead;
+	if (sp) {
+		px = emu_read16(live, sp + 0x44), py = emu_read16(live, sp + 0x46);
+	} else {
+		uint32_t c = soi_cam(live);
+		if (!c) return NULL;
+		px = ((int32_t) emu_read32(live, c + 0x20) >> 10) + GBA_W / 2, py = ((int32_t) emu_read32(live, c + 0x24) >> 10) + GBA_H / 2;
+	}
 	int left = bgd_view_start(m->ex0, m->ex1, px, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, py, GBA_H * Z);
 	bgd_view(m, left, top, out);
-	if (__atomic_load_n(&soiHeadMade, __ATOMIC_ACQUIRE)) {
-		/* his head, its middle where he is, at the game's size (SOI-8) */
-		int hx = (px - left) / Z - soiHeadW / 2, hy = (py - top) / Z - soiHeadH / 2;
-		for (int r = 0; r < soiHeadH; ++r) {
+	if (__atomic_load_n(&mk->made, __ATOMIC_ACQUIRE)) {
+		/* the marker, its middle where he is, at the game's size (SOI-8) */
+		int hx = (px - left) / Z - mk->w / 2, hy = (py - top) / Z - mk->h / 2;
+		for (int r = 0; r < mk->h; ++r) {
 			if (hy + r < 0 || hy + r >= GBA_H) continue;
-			for (int q = 0; q < soiHeadW; ++q) {
-				uint32_t p = soiHead[r * SOI_HEAD_W + q];
+			for (int q = 0; q < mk->w; ++q) {
+				uint32_t p = mk->px[r * SOI_MARK_S + q];
 				if (p && hx + q >= 0 && hx + q < GBA_W) out[(hy + r) * GBA_W + hx + q] = p;
 			}
 		}
@@ -14153,7 +14297,7 @@ void profiles_shutdown(void) {
 	/* Baldur's Gate's settle count and its X, read from the cartridge again */
 	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
 	/* Season of Ice's settle count and Spyro's head, taken again */
-	soiSettledKey = 0, soiSettledFor = 0, soiHeadMade = false;
+	soiSettledKey = 0, soiSettledFor = 0, soiHead.made = soiSparxMark.made = false;
 	/* the composers' pictures given back (issue #140), and what said what they held */
 	gta_forget();
 	crgx_forget();
