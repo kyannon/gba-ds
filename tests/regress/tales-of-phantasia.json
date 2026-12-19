@@ -84,7 +84,7 @@
    "id": "top-us-menu",
    "rom": "AN8E",
    "state": "tales-of-phantasia/us-menu.ss",
-   "desc": "the menu open in the game: the same boxes taken from it",
+   "desc": "the menu open in the game (loaded): the logo (TOP-2: the owner, Dec 19: logo-only while the menu is open)",
    "rules": [
     "TOP-2"
    ],
@@ -94,27 +94,18 @@
    "checks": [
     {
      "rule": "TOP-2",
-     "type": "pixels",
+     "type": "uniform",
      "screen": "second",
      "shot": "start",
-     "probes": [
-      [
-       34,
-       146,
-       "FFDE84"
-      ],
-      [
-       990,
-       146,
-       "FFDE84"
-      ],
-      [
-       34,
-       306,
-       "FFDE84"
-      ]
+     "rect": [
+      32,
+      64,
+      992,
+      704
      ],
-     "what": "the boxes"
+     "color": "303030",
+     "frac": 0.4,
+     "what": "the logo with the menu open"
     }
    ]
   },
@@ -261,7 +252,7 @@
    "rom": "AN8J",
    "save": "AN8J.sav",
    "state": "tales-of-phantasia/jp-menu.ss",
-   "desc": "Japan, the menu open in the game: the same boxes",
+   "desc": "Japan: the menu open (loaded): the logo (TOP-2, TOP-5)",
    "rules": [
     "TOP-2",
     "TOP-5"
@@ -272,27 +263,18 @@
    "checks": [
     {
      "rule": "TOP-5",
-     "type": "pixels",
+     "type": "uniform",
      "screen": "second",
      "shot": "start",
-     "probes": [
-      [
-       34,
-       146,
-       "FFDE84"
-      ],
-      [
-       990,
-       146,
-       "FFDE84"
-      ],
-      [
-       34,
-       306,
-       "FFDE84"
-      ]
+     "rect": [
+      32,
+      64,
+      992,
+      704
      ],
-     "what": "the boxes"
+     "color": "303030",
+     "frac": 0.4,
+     "what": "the logo with the menu open"
     }
    ]
   },
@@ -510,102 +492,74 @@
   {
    "id": "top-us-menu-close",
    "rom": "AN8E",
-   "state": "tales-of-phantasia/us-menu.ss",
-   "desc": "the menu open, then closed with B (the owner's device report, Dec 19: slot 2): the game screen fades to black and back; the second screen keeps the party's boxes through it",
+   "state": "tales-of-phantasia/us-totus.ss",
+   "desc": "walking in Totus (the party), the menu opened (LOAD, its Status page), then closed with B: the logo while it's open, the party back after it closes and the screen fades back in (TOP-2, TOP-3)",
    "rules": [
+    "TOP-1",
+    "TOP-2",
     "TOP-3"
    ],
    "input": [
     [
      150,
+     "LOAD:tales-of-phantasia/us-menu.ss"
+    ],
+    [
+     300,
      "B"
     ],
     [
-     154,
+     304,
      "-"
     ]
    ],
    "shots": {
-    "open": 140,
-    "fading": 157,
-    "dark": 186,
-    "after": 260
+    "party": 120,
+    "open": 240,
+    "after": 480
    },
    "checks": [
     {
-     "rule": "TOP-3",
+     "rule": "TOP-1",
      "type": "pixels",
+     "screen": "second",
+     "shot": "party",
+     "probes": [
+      [
+       34,
+       146,
+       "FFDE84"
+      ],
+      [
+       990,
+       146,
+       "FFDE84"
+      ],
+      [
+       34,
+       306,
+       "FFDE84"
+      ]
+     ],
+     "what": "the party"
+    },
+    {
+     "rule": "TOP-2",
+     "type": "uniform",
      "screen": "second",
      "shot": "open",
-     "probes": [
-      [
-       34,
-       146,
-       "FFDE84"
-      ],
-      [
-       990,
-       146,
-       "FFDE84"
-      ],
-      [
-       34,
-       306,
-       "FFDE84"
-      ]
+     "rect": [
+      32,
+      64,
+      992,
+      704
      ],
-     "what": "the boxes kept"
+     "color": "303030",
+     "frac": 0.4,
+     "what": "the logo with the menu open"
     },
     {
-     "rule": "TOP-3",
-     "type": "pixels",
-     "screen": "second",
-     "shot": "fading",
-     "probes": [
-      [
-       34,
-       146,
-       "FFDE84"
-      ],
-      [
-       990,
-       146,
-       "FFDE84"
-      ],
-      [
-       34,
-       306,
-       "FFDE84"
-      ]
-     ],
-     "what": "the boxes kept"
-    },
-    {
-     "rule": "TOP-3",
-     "type": "pixels",
-     "screen": "second",
-     "shot": "dark",
-     "probes": [
-      [
-       34,
-       146,
-       "FFDE84"
-      ],
-      [
-       990,
-       146,
-       "FFDE84"
-      ],
-      [
-       34,
-       306,
-       "FFDE84"
-      ]
-     ],
-     "what": "the boxes kept"
-    },
-    {
-     "rule": "TOP-3",
+     "rule": "TOP-1",
      "type": "pixels",
      "screen": "second",
      "shot": "after",
@@ -626,7 +580,7 @@
        "FFDE84"
       ]
      ],
-     "what": "the boxes kept"
+     "what": "the party again"
     }
    ]
   },
@@ -691,6 +645,155 @@
       ]
      ],
      "what": "boxes kept (the battle state's own picture, saved before TOP-1 widened them)"
+    }
+   ]
+  },
+  {
+   "id": "top-eu-world",
+   "rom": "AN8P",
+   "state": "tales-of-phantasia/eu-world.ss",
+   "desc": "Europe, the world map (the owner's report, Dec 19: no map there): the little map enlarged (its flag at 0x02017D75), off the game screen",
+   "rules": [
+    "TOP-5",
+    "TOP-7",
+    "TOP-8"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ],
+      [
+       210,
+       386,
+       "B5AD9C"
+      ],
+      [
+       814,
+       386,
+       "B5AD9C"
+      ]
+     ],
+     "what": "the little map's frame across the screen's height, black either side"
+    }
+   ]
+  },
+  {
+   "id": "top-jp-world",
+   "rom": "AN8J",
+   "state": "tales-of-phantasia/jp-world.ss",
+   "desc": "Japan, the world map (the owner's report, Dec 19: no map there): the little map enlarged (its flag at 0x02017B15), off the game screen",
+   "rules": [
+    "TOP-5",
+    "TOP-7",
+    "TOP-8"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ],
+      [
+       210,
+       386,
+       "B5AD9C"
+      ],
+      [
+       814,
+       386,
+       "B5AD9C"
+      ]
+     ],
+     "what": "the little map's frame across the screen's height, black either side"
+    }
+   ]
+  },
+  {
+   "id": "top-jp-name-entry",
+   "rom": "AN8J",
+   "state": "tales-of-phantasia/jp-name-entry.ss",
+   "desc": "Japan, the name entry after New Game (the owner's report, Dec 19: a broken copy of it was shown): the logo (it has the menu's registers: TOP-2)",
+   "rules": [
+    "TOP-2",
+    "TOP-4"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-2",
+     "type": "uniform",
+     "screen": "second",
+     "shot": "start",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "what": "the logo on the name entry"
+    }
+   ]
+  },
+  {
+   "id": "top-us-menu-title",
+   "rom": "AN8E",
+   "state": "tales-of-phantasia/us-menu-title.ss",
+   "desc": "the menu's Title page (the owner's report, Dec 19: the second screen went wrong there): the logo",
+   "rules": [
+    "TOP-2"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "TOP-2",
+     "type": "uniform",
+     "screen": "second",
+     "shot": "start",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4,
+     "what": "the logo on the menu's Title page"
     }
    ]
   }
