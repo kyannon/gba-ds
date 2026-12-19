@@ -30,7 +30,7 @@ Reshef of Destruction, The Sacred Cards' sequel on the same engine, is played wa
 
 **RSD-3. Logo elsewhere.** Everywhere else (the title, the name entry, walking about, conversations, the city map, START's menu and Status, the shops, and for now the duels: see Not covered yet), the second screen shows the logo, idle, and the last Details are forgotten.
 
-**RSD-4. Logo.** The logo is the title's lettering alone, cut out of the title picture it's painted on (1300 frames from power-on): YU-GI-OH! to its yellow outline, without the red kanji behind it, and RESHEF OF DESTRUCTION to its white outline, without the blue swoosh and the stone round it (the owner, Dec 19). SHONEN JUMP'S, above YU-GI-OH!'s outline in the USA release, is left out; Europe's lettering is in the same place and cut the same way. Japan's (RSD-5) is still a box of its title picture.
+**RSD-4. Logo.** The logo is the title's lettering alone, cut out of the title picture it's painted on (1300 frames from power-on): YU-GI-OH! to its yellow outline, without the red kanji behind it, and RESHEF OF DESTRUCTION to its white outline (DESTRUCTION's U with its spike reaching higher on the right), without the blue swoosh, the stone round it or the picture seen through the letters' own gaps, inside R, O, D and the others (the owner, Dec 19). SHONEN JUMP'S, above YU-GI-OH!'s outline in the USA release, is left out; Europe's lettering is in the same place and cut the same way. Japan's (RSD-5) is still a box of its title picture.
 
 **RSD-5. Europe and Japan.** Europe's release (its language chosen first: English is the one the logo takes) has the USA release's address; Japan's Duel Monsters 8 its own (the lists' cursor at `0x0201F5D4`), in Japanese (デッキ, かばん), told apart the same way. Japan's is 遊戯王 デュエルモンスターズ8 破滅の大邪神.
 
@@ -46,10 +46,9 @@ Reshef of Destruction, The Sacred Cards' sequel on the same engine, is played wa
 ## Known issues
 
 - Japan's logo is still a box of its title picture, the picture behind its lettering.
-- The letters' own gaps (the inside of R, O, D) keep the picture seen through them.
 
 - A Details page the player turned in the game (its second page) keeps its ▲ at the first line's end.
-- The title's lettering is painted on the title picture, so the logo is cut out by a mask made from the USA release's (`tools/make_logo_masks.py`, rsd: RSD): what YU-GI-OH!'s yellow outline and RESHEF OF DESTRUCTION's white one (DESTRUCTION's yellow too) shut in. Europe's title is darker in its yellow at that frame, the lettering in the same place: the same mask.
+- The title's lettering is painted on the title picture, so the logo is cut out by a mask made from the USA release's (`tools/make_logo_masks.py`, rsd: RSD): what YU-GI-OH!'s yellow outline shuts in; RESHEF OF DESTRUCTION by the title picture's palette indices near what its white outline shuts in (the picture is one 256-colour layer, BG3: the letters, their outline and flames use indices 160 and up, the picture behind them lower ones; `tools/bg8_index.py` makes the index picture, RSDI). Europe's title is darker in its yellow at that frame, the lettering in the same place: the same mask.
 
 ## Not covered yet
 
