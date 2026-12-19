@@ -390,16 +390,10 @@ ROUNDS = {
 		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
 		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 	],
-	"yu-gi-oh-the-sacred-cards": [
-		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (YSC-4); duels not reached yet
-	],
-	"yu-gi-oh-reshef-of-destruction": [
-		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (RSD-4); duels not reached yet
-		("2026-12-19", "side build yugioh-tales-monkey 2 (fbaba6ec)", 1),  # the logo's subtitle still showed the picture inside its letters; the U's spike cut off (RSD-4)
-	],
 	"tales-of-phantasia": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the menu closing faded the second screen (TOP-3); the world map and a battle's slowness were a wish and the game's own pace
 		("2026-12-19", "side build yugioh-tales-monkey 2 (fbaba6ec)", 0),  # no fault; the owner's wish: the little map off the game screen too (TOP-8)
+		("2026-12-19", "side build yugioh-tales-monkey 8 (264d426d)", 0),  # no fault; the owner's wishes: the map's mark and zoom outline off the game screen too, the party boxes full width (TOP-8, TOP-1)
 	],
 	"super-monkey-ball-jr": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 0),  # no fault; the owner's wishes after trying it: the preview dimmed, the top HUD on the second screen (SMBJ-7)

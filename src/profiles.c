@@ -3272,220 +3272,6 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
-/* ------------------------------ Yu-Gi-Oh! GX: Duel Academy
- *
- * The second screen (GXDA-1 to GXDA-3): the Detail Screen of the card under
- * the player's cursor, the game's own full-screen page for a card (its
- * picture at the left, its type in the coloured bar and its text at the
- * right, its name along the bottom), opened on the shadow core from the live
- * state at every capture: on the duel field A (the card's commands, Detail
- * Screen the last and the one A starts on, its magnifier icon a sprite of
- * tile 448) then A; in Deck Edit START (Detail straight away). With the
- * Detail Screen already open in the game it's taken as it is. It's checked by
- * its fixed pixels and taken once it has faded in and held still.
- *
- * Which screen is up: BG0CNT and BG1CNT (the duel field 0x000C 0x0105, every
- * duel's: the Campus duels, Timed Duels, the tutorial; Deck Edit 0x0209
- * 0x4104; the Detail Screen 0x0086 0x4104, with its pixels: gxView). In a
- * duel the life points 0x02022250 (the player's) and 0x02024D58 (the
- * opponent's, set to 0 by the game's own "instant win" code) are both
- * non-zero: one is 0 once a duel is decided, both before the first since
- * power-on. 0x02027878 bit 0 set through the opponent's turn (its value 2 in
- * the player's, 3 in the opponent's; the player's End Phase still 2).
- * 0x02028165 is 1 while a cursor moves freely on the field (the player's,
- * and in the opponent's turn the player's own choice of a card to
- * activate), 0 with the commands, a question or a banner up. The field
- * cursor's place 0x02028188 to 0x0202818A (three bytes, used whole as the
- * subject). The info bar names the card under the cursor in blue (the
- * player's) or red (the opponent's); a pile's name and count are in another
- * colour, an empty zone and the opponent's face-down cards leave it empty.
- * Deck Edit's card number (shown beside the card's stars) 0x0200BB7B, two
- * bytes: the subject there. */
-#define GXDA_V_LIVE 0xF0000140 /* a card's under a cursor (or its Detail Screen up): taken */
-#define GXDA_V_IDLE 0xF0000141 /* out of the duels and Deck Edit, or the opponent's turn: the logo */
-#define GXDA_V_ROOM 0xF0000142 /* the screen and where its cursor is */
-enum { GXDA_NONE, GXDA_FIELD, GXDA_DECK, GXDA_VIEW };
-typedef struct {
-	uint32_t lpMe, lpThem, turn, free, cursor, deckCard;
-} GxdaRelease;
-static const GxdaRelease gxdaUS = { 0x02022250, 0x02024D58, 0x02027878, 0x02028165, 0x02028188, 0x0200BB7B };
-static const Probe gxdaView[8] = {
-	/* the black left of and above the card and between the card and the
-	 * text, the grey name bar along the bottom, the text panel's dark grey
-	 * at its right edge (the same for every kind of card) */
-	{ 0, 0, 0x000000 }, { 0, 80, 0x000000 }, { 110, 5, 0x000000 }, { 110, 80, 0x000000 },
-	{ 108, 140, 0x000000 }, { 0, 159, 0xA5A5A5 }, { 150, 159, 0xA5A5A5 }, { 239, 100, 0x424242 }
-};
-static int gxda_screen(Emu* e) {
-	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
-	if (bg0 == 0x0086 && bg1 == 0x4104) return som_probes(e, gxdaView, 8, 8, 8) ? GXDA_VIEW : GXDA_NONE;
-	if (bg0 == 0x000C && bg1 == 0x0105) return GXDA_FIELD;
-	if (bg0 == 0x0209 && bg1 == 0x4104) return GXDA_DECK;
-	return GXDA_NONE;
-}
-static bool gxda_in_duel(const GxdaRelease* r, Emu* e) {
-	return emu_read16(e, r->lpMe) && emu_read16(e, r->lpThem);
-}
-static bool gxda_opp_turn(const GxdaRelease* r, Emu* e) {
-	return gxda_in_duel(r, e) && (emu_read8(e, r->turn) & 1);
-}
-/* the field's info bar names a card: its name in blue or red (not a pile's,
- * in another colour; nothing on an empty zone or a face-down card of the
- * opponent's) */
-static bool gxda_named(Emu* e) {
-	int n = 0;
-	for (int y = 150; y < 160; ++y)
-		for (int x = 0; x < 150; ++x) {
-			uint32_t c = emu_pixel(e, x, y) & 0xFFFFFF;
-			/* blue 0000FF, red FF0800 (the fb is ABGR: red and blue swap, both
-			 * orders are counted) */
-			n += c == 0xFF0000 || c == 0x0000FF || c == 0xFF0800 || c == 0x0008FF;
-		}
-	return n >= 20;
-}
-static uint32_t gxda_virt_for(const GxdaRelease* r, Emu* e, uint32_t addr) {
-	int sc = gxda_screen(e);
-	if (addr == GXDA_V_LIVE) {
-		if (sc == GXDA_VIEW || sc == GXDA_DECK) return 1;
-		return sc == GXDA_FIELD && gxda_in_duel(r, e) && !gxda_opp_turn(r, e) && (emu_read8(e, r->free) & 1) && gxda_named(e);
-	}
-	/* out of the duels and Deck Edit (the field too, once its duel is
-	 * decided), and through the opponent's turn: anything but a Detail Screen
-	 * opened in it (GXDA-4, GXDA-5) */
-	if (addr == GXDA_V_IDLE)
-		return ((sc == GXDA_NONE || sc == GXDA_FIELD) && !gxda_in_duel(r, e)) || (sc != GXDA_VIEW && gxda_opp_turn(r, e));
-	if (addr == GXDA_V_ROOM) {
-		uint32_t k = (uint32_t) sc << 28;
-		if (sc == GXDA_FIELD)
-			k |= (uint32_t) emu_read8(e, r->cursor) << 16 | emu_read8(e, r->cursor + 1) << 8 | emu_read8(e, r->cursor + 2);
-		else if (sc == GXDA_DECK) k |= (uint32_t) emu_read8(e, r->deckCard + 1) << 8 | emu_read8(e, r->deckCard);
-		return k;
-	}
-	return 0;
-}
-/* ------------------------------ Yu-Gi-Oh! The Sacred Cards and Reshef of Destruction
- *
- * The second screen (YSC-1 to YSC-3; Reshef's RSD-1 to RSD-3): the Details
- * of the card under the cursor in the Deck and Trunk lists (START's menu),
- * the game's own full-screen page for a card (its picture, Type, Summon and
- * Cost, its text), opened on the shadow core from the live state at every
- * capture: A (a popup, Details first and chosen) then A. With the Details
- * already open in the game it's taken as it is. The text's ▽ (DOWN turns to
- * its next page, ▲ back) is painted out from the same frame without its
- * text layer (BG2): the panel behind it (BG3), so nothing on the second
- * screen asks for a press (Philosophy, 2). Elsewhere, duels included (not
- * reached yet), the logo.
- *
- * Both games are one engine (Reshef of Destruction is The Sacred Cards'
- * sequel): the same screens, told by BG0CNT and BG1CNT (the Deck and Trunk
- * lists 0x0F04 0x1F0D, their popup over them with a window: DISPCNT 0x7E00
- * or 0xBF00; Details 0x0F04 0x1D81, with its fixed pixels: ycsView), and the
- * same list structure: its cursor's place in the list, a halfword (the
- * list's last index, the halfword after it, tells the Deck from the
- * Trunk), at a release's own address (YcsRelease). */
-#define YCS_V_LIVE 0xF0000150 /* a card's under the list's cursor (or its Details up): taken */
-#define YCS_V_IDLE 0xF0000151 /* anywhere else: the logo */
-#define YCS_V_ROOM 0xF0000152 /* the screen and the list's cursor */
-enum { YCS_NONE, YCS_LIST, YCS_VIEW };
-static uint8_t* compose_state(Emu* s, int slot);
-typedef struct {
-	uint32_t listCursor;
-} YcsRelease;
-static const YcsRelease ycsUS = { 0x02020AF8 }; /* Europe's too */
-static const YcsRelease ycsJP = { 0x0201E6F8 };
-/* Reshef of Destruction: USA and Europe, Japan's Duel Monsters 8 */
-static const YcsRelease rsdUS = { 0x02021AB4 };
-static const YcsRelease rsdJP = { 0x0201F5D4 };
-static const Probe ycsView[6] = {
-	/* the grey left of the card, the Type and Summon labels' bars, the dark
-	 * blue right of the Type label, the title bar's right end (the same for
-	 * every kind of card) */
-	{ 2, 30, 0x5A5A5A }, { 2, 150, 0x5A5A5A }, { 115, 50, 0x4AA5A5 }, { 115, 66, 0x398CAD },
-	{ 234, 34, 0x001039 }, { 239, 5, 0x005A7B }
-};
-static int ycs_screen(Emu* e) {
-	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
-	if (bg0 != 0x0F04) return YCS_NONE;
-	if (bg1 == 0x1F0D) return YCS_LIST;
-	if (bg1 == 0x1D81 && som_probes(e, ycsView, 6, 6, 8)) return YCS_VIEW;
-	return YCS_NONE;
-}
-static uint32_t ycs_virt_for(const YcsRelease* r, Emu* e, uint32_t addr) {
-	int sc = ycs_screen(e);
-	if (addr == YCS_V_LIVE) return sc != YCS_NONE;
-	if (addr == YCS_V_IDLE) return sc == YCS_NONE;
-	if (addr == YCS_V_ROOM) {
-		uint32_t k = (uint32_t) sc << 28;
-		if (sc == YCS_LIST) k |= (uint32_t) emu_read16(e, r->listCursor + 2) << 14 | emu_read16(e, r->listCursor);
-		return k;
-	}
-	return 0;
-}
-static uint32_t gxda_virt(Emu* e, uint32_t addr) {
-	return gxda_virt_for(&gxdaUS, e, addr);
-}
-/* On the field: runs frames until the card's commands are up with Detail
- * Screen chosen (its magnifier icon, tile 448, beside the chosen command);
- * false if they don't come (A chose a target, or the cursor isn't free) */
-static bool gxda_wait_commands(Emu* s, int max) {
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		for (int i = 0; i < 128; ++i) {
-			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
-			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
-			if ((a2 & 0x3FF) == 448) return true;
-		}
-	}
-	return false;
-}
-/* runs frames until the Detail Screen is up and has held still for 3 (its
- * fade-in done) */
-static bool gxda_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, gxda_screen(s) == GXDA_VIEW, &still)) return true;
-	}
-	return false;
-}
-static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
-	(void) r;
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
-	int sc = gxda_screen(s);
-	if (sc == GXDA_NONE) return "not a card screen";
-	if (sc != GXDA_VIEW) {
-		/* (after a moment: the cursor glides to its place) */
-		aw_run(s, 0, 12);
-		if (sc == GXDA_FIELD) {
-			/* the info bar names the cursor's card once it's there; none,
-			 * nothing taken */
-			if (!gxda_named(s)) return "map button did nothing";
-			/* A: the card's commands, Detail Screen chosen. Where none come,
-			 * A chose a target or the cursor wasn't free: nothing taken
-			 * (GXDA-3) */
-			aw_tap(s, K_A, 1);
-			if (!gxda_wait_commands(s, 24)) return "map button did nothing";
-			aw_run(s, 0, 8);
-			aw_tap(s, K_A, 1);
-		} else {
-			/* Deck Edit: START opens the Detail Screen of the card under the
-			 * cursor once the list has come in (just after it opens, or
-			 * after a Detail Screen, it takes no buttons for about 40 frames:
-			 * START again until the Detail Screen comes); on a tab or an empty
-			 * row, nothing */
-			for (int t = 0; t < 6 && gxda_screen(s) == GXDA_DECK && !emu_cancelled(s); ++t) {
-				aw_tap(s, K_START, 1);
-				for (int f = 0; f < 12 && gxda_screen(s) == GXDA_DECK; ++f) emu_frame(s, 0);
-			}
-			if (gxda_screen(s) == GXDA_DECK) return "map button did nothing";
-		}
-	}
-	if (gxda_screen(s) != GXDA_VIEW && !gxda_wait_view(s, 90)) return "the Detail Screen didn't open";
-	if (emu_cancelled(s)) return "called off";
-	fb_out(s, out, w, h);
-	return NULL;
-}
 /* ------------------------------ Super Monkey Ball Jr.
  *
  * The second screen (SMBJ-1, SMBJ-2): the floor's preview, the game's own
@@ -3589,91 +3375,19 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	smbjTaken = 1;
 	return NULL;
 }
-static const char* gxda_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return gxda_compose_for(&gxdaUS, s, state, out, w, h);
+static uint32_t smbj_virt(Emu* e, uint32_t addr) {
+	return smbj_virt_for(0x03001117, e, addr);
 }
-static uint32_t ycs_virt(Emu* e, uint32_t addr) {
-	return ycs_virt_for(&ycsUS, e, addr);
+static const char* smbj_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return smbj_compose_for(0x03001117, s, state, out, w, h);
 }
-/* runs frames until the Details are up and have held still for 3 (the fade
- * done) */
-static bool ycs_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, ycs_screen(s) == YCS_VIEW, &still)) return true;
-	}
-	return false;
+static uint32_t smbj_virt_eu(Emu* e, uint32_t addr) {
+	return smbj_virt_for(0x03001147, e, addr);
 }
-/* The Details into out, the text's page arrow (▽, at the right end of the
- * text panel's last line, on BG2: the game leaves that line short for it)
- * painted out with the panel behind it: the same frame drawn again without
- * BG2. (A Details page the player turned in the game has ▲ at its first
- * line's end: kept, a known issue.) */
-static void ycs_out(Emu* s, uint32_t* out, int w, int h) {
-	fb_out(s, out, w, h);
-	uint8_t* tmp = compose_state(s, 0);
-	if (!tmp || !emu_state_save(s, tmp)) return;
-	emu_layers(s, 0x1B);
-	emu_state_load(s, tmp);
-	emu_frame(s, 0);
-	const uint32_t* fb = emu_fb(s);
-	for (int y = 144; y < GBA_H && y < h; ++y)
-		for (int x = 220; x < 236 && x < w; ++x) out[y * w + x] = fb[y * GBA_W + x];
-	emu_layers(s, 0x1F);
-	emu_state_load(s, tmp);
+static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return smbj_compose_for(0x03001147, s, state, out, w, h);
 }
-static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
-	(void) r;
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
-	int sc = ycs_screen(s);
-	if (sc == YCS_NONE) return "not a card screen";
-	if (sc == YCS_LIST) {
-		/* A: the popup (Details, then Add to Trunk / Move to Deck...), Details
-		 * chosen; A again: the Details. Where A does something else (the
-		 * list empty, its cursor elsewhere), no Details come: nothing taken */
-		aw_run(s, 0, 8);
-		/* (the popup is up over the list: DISPCNT's sprite window, bit 15;
-		 * already up in the game: A alone) */
-		if (!(emu_io16(s, 0x00) & 0x8000)) {
-			aw_tap(s, K_A, 1);
-			bool up = false;
-			for (int f = 0; f < 24 && !up && !emu_cancelled(s); ++f) {
-				emu_frame(s, 0);
-				up = ycs_screen(s) == YCS_LIST && (emu_io16(s, 0x00) & 0x8000);
-			}
-			if (!up) return "map button did nothing";
-			aw_run(s, 0, 8);
-		}
-		aw_tap(s, K_A, 1);
-	}
-	if (ycs_screen(s) != YCS_VIEW && !ycs_wait_view(s, 90)) return "Details didn't open";
-	if (emu_cancelled(s)) return "called off";
-	ycs_out(s, out, w, h);
-	return NULL;
-}
-static const char* ycs_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&ycsUS, s, state, out, w, h);
-}
-static uint32_t rsd_virt(Emu* e, uint32_t addr) {
-	return ycs_virt_for(&rsdUS, e, addr);
-}
-static const char* rsd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&rsdUS, s, state, out, w, h);
-}
-static uint32_t rsd_virt_jp(Emu* e, uint32_t addr) {
-	return ycs_virt_for(&rsdJP, e, addr);
-}
-static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&rsdJP, s, state, out, w, h);
-}
-static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
-	return ycs_virt_for(&ycsJP, e, addr);
-}
-static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&ycsJP, s, state, out, w, h);
-}
+
 /* ------------------------------ Tales of Phantasia
  *
  * The second screen (TOP-1, TOP-2): walking about, the party, from the
@@ -3712,13 +3426,22 @@ static bool top_battle(Emu* e) {
 	return emu_io16(e, 0x08) == 0x1502 && emu_io16(e, 0x0A) == 0x5605 && (emu_io16(e, 0x00) & 7) == 0;
 }
 static int top_map_obj(Emu* e);
+/* START's zoom outline, drawn as the little map opens or closes: palette 0 sprites, tiles 15 to 18 (TOP-8) */
+static bool top_zoom(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		if ((a2 & 0x3FF) >= 15 && (a2 & 0x3FF) <= 18 && (a2 >> 12) == 0) return true;
+	}
+	return false;
+}
 #define TOP_MAP_UP 0x02017B35
 static uint32_t top_virt(Emu* e, uint32_t addr) {
 	if (addr == TOP_V_FREE)
 		return !top_faded(e) && !top_battle(e) && ((emu_read8(e, 0x03001A16) & 1) || top_menu(e));
 	/* the world map (display mode 1, BG0 on) with its little map up or its frame still drawn */
 	if (addr == TOP_V_MAP)
-		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0);
+		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0 || top_zoom(e));
 	return 0;
 }
 /* The world map's little map (TOP-7): START toggles it (0x02017B35 1 while
@@ -3815,27 +3538,318 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_hide_sprites(s, NULL, 0);
 	if (!up) return "the menu didn't open";
 	if (emu_cancelled(s)) return "called off";
-	/* the boxes (x 56 to 239) moved 28 to the left, so their 182 pixels
-	 * (57 to 238) sit in the middle; black either side */
+	/* the boxes (their 182 pixels, 57 to 238) widened to the screen's 240: the plain columns left of each portrait
+	 * (63) and between the portrait and the name (88) each drawn 29 more times (TOP-1: the owner, Dec 19) */
 	const uint32_t* fb = emu_fb(s);
+	int col[GBA_W], n = 0;
+	for (int sx = 57; sx <= 238 && n < GBA_W; ++sx) {
+		int times = sx == 63 || sx == 88 ? 30 : 1;
+		for (int k = 0; k < times && n < GBA_W; ++k) col[n++] = sx;
+	}
 	for (int y = 0; y < h && y < GBA_H; ++y)
-		for (int x = 0; x < w && x < GBA_W; ++x) {
-			int sx = x + 28;
-			out[y * w + x] = sx >= 56 && sx < GBA_W ? fb[y * GBA_W + sx] : 0xFF000000u;
-		}
+		for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = x < n ? fb[y * GBA_W + col[x]] : 0xFF000000u;
 	return NULL;
 }
-static uint32_t smbj_virt(Emu* e, uint32_t addr) {
-	return smbj_virt_for(0x03001117, e, addr);
+
+/* ------------------------------ Yu-Gi-Oh! GX: Duel Academy
+ *
+ * The second screen (GXDA-1 to GXDA-3): the Detail Screen of the card under
+ * the player's cursor, the game's own full-screen page for a card (its
+ * picture at the left, its type in the coloured bar and its text at the
+ * right, its name along the bottom), opened on the shadow core from the live
+ * state at every capture: on the duel field A (the card's commands, Detail
+ * Screen the last and the one A starts on, its magnifier icon a sprite of
+ * tile 448) then A; in Deck Edit START (Detail straight away). With the
+ * Detail Screen already open in the game it's taken as it is. It's checked by
+ * its fixed pixels and taken once it has faded in and held still.
+ *
+ * Which screen is up: BG0CNT and BG1CNT (the duel field 0x000C 0x0105, every
+ * duel's: the Campus duels, Timed Duels, the tutorial; Deck Edit 0x0209
+ * 0x4104; the Detail Screen 0x0086 0x4104, with its pixels: gxView). In a
+ * duel the life points 0x02022250 (the player's) and 0x02024D58 (the
+ * opponent's, set to 0 by the game's own "instant win" code) are both
+ * non-zero: one is 0 once a duel is decided, both before the first since
+ * power-on. 0x02027878 bit 0 set through the opponent's turn (its value 2 in
+ * the player's, 3 in the opponent's; the player's End Phase still 2).
+ * 0x02028165 is 1 while a cursor moves freely on the field (the player's,
+ * and in the opponent's turn the player's own choice of a card to
+ * activate), 0 with the commands, a question or a banner up. The field
+ * cursor's place 0x02028188 to 0x0202818A (three bytes, used whole as the
+ * subject). The info bar names the card under the cursor in blue (the
+ * player's) or red (the opponent's); a pile's name and count are in another
+ * colour, an empty zone and the opponent's face-down cards leave it empty.
+ * Deck Edit's card number (shown beside the card's stars) 0x0200BB7B, two
+ * bytes: the subject there. */
+#define GXDA_V_LIVE 0xF0000140 /* a card's under a cursor (or its Detail Screen up): taken */
+#define GXDA_V_IDLE 0xF0000141 /* out of the duels and Deck Edit, or the opponent's turn: the logo */
+#define GXDA_V_ROOM 0xF0000142 /* the screen and where its cursor is */
+enum { GXDA_NONE, GXDA_FIELD, GXDA_DECK, GXDA_VIEW };
+typedef struct {
+	uint32_t lpMe, lpThem, turn, free, cursor, deckCard;
+} GxdaRelease;
+static const GxdaRelease gxdaUS = { 0x02022250, 0x02024D58, 0x02027878, 0x02028165, 0x02028188, 0x0200BB7B };
+static const Probe gxdaView[8] = {
+	/* the black left of and above the card and between the card and the
+	 * text, the grey name bar along the bottom, the text panel's dark grey
+	 * at its right edge (the same for every kind of card) */
+	{ 0, 0, 0x000000 }, { 0, 80, 0x000000 }, { 110, 5, 0x000000 }, { 110, 80, 0x000000 },
+	{ 108, 140, 0x000000 }, { 0, 159, 0xA5A5A5 }, { 150, 159, 0xA5A5A5 }, { 239, 100, 0x424242 }
+};
+static int gxda_screen(Emu* e) {
+	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
+	if (bg0 == 0x0086 && bg1 == 0x4104) return som_probes(e, gxdaView, 8, 8, 8) ? GXDA_VIEW : GXDA_NONE;
+	if (bg0 == 0x000C && bg1 == 0x0105) return GXDA_FIELD;
+	if (bg0 == 0x0209 && bg1 == 0x4104) return GXDA_DECK;
+	return GXDA_NONE;
 }
-static const char* smbj_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return smbj_compose_for(0x03001117, s, state, out, w, h);
+static bool gxda_in_duel(const GxdaRelease* r, Emu* e) {
+	return emu_read16(e, r->lpMe) && emu_read16(e, r->lpThem);
 }
-static uint32_t smbj_virt_eu(Emu* e, uint32_t addr) {
-	return smbj_virt_for(0x03001147, e, addr);
+static bool gxda_opp_turn(const GxdaRelease* r, Emu* e) {
+	return gxda_in_duel(r, e) && (emu_read8(e, r->turn) & 1);
 }
-static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return smbj_compose_for(0x03001147, s, state, out, w, h);
+/* the field's info bar names a card: its name in blue or red (not a pile's,
+ * in another colour; nothing on an empty zone or a face-down card of the
+ * opponent's) */
+static bool gxda_named(Emu* e) {
+	int n = 0;
+	for (int y = 150; y < 160; ++y)
+		for (int x = 0; x < 150; ++x) {
+			uint32_t c = emu_pixel(e, x, y) & 0xFFFFFF;
+			/* blue 0000FF, red FF0800 (the fb is ABGR: red and blue swap, both
+			 * orders are counted) */
+			n += c == 0xFF0000 || c == 0x0000FF || c == 0xFF0800 || c == 0x0008FF;
+		}
+	return n >= 20;
+}
+static uint32_t gxda_virt_for(const GxdaRelease* r, Emu* e, uint32_t addr) {
+	int sc = gxda_screen(e);
+	if (addr == GXDA_V_LIVE) {
+		if (sc == GXDA_VIEW || sc == GXDA_DECK) return 1;
+		return sc == GXDA_FIELD && gxda_in_duel(r, e) && !gxda_opp_turn(r, e) && (emu_read8(e, r->free) & 1) && gxda_named(e);
+	}
+	/* out of the duels and Deck Edit (the field too, once its duel is
+	 * decided), and through the opponent's turn: anything but a Detail Screen
+	 * opened in it (GXDA-4, GXDA-5) */
+	if (addr == GXDA_V_IDLE)
+		return ((sc == GXDA_NONE || sc == GXDA_FIELD) && !gxda_in_duel(r, e)) || (sc != GXDA_VIEW && gxda_opp_turn(r, e));
+	if (addr == GXDA_V_ROOM) {
+		uint32_t k = (uint32_t) sc << 28;
+		if (sc == GXDA_FIELD)
+			k |= (uint32_t) emu_read8(e, r->cursor) << 16 | emu_read8(e, r->cursor + 1) << 8 | emu_read8(e, r->cursor + 2);
+		else if (sc == GXDA_DECK) k |= (uint32_t) emu_read8(e, r->deckCard + 1) << 8 | emu_read8(e, r->deckCard);
+		return k;
+	}
+	return 0;
+}
+static uint32_t gxda_virt(Emu* e, uint32_t addr) {
+	return gxda_virt_for(&gxdaUS, e, addr);
+}
+/* On the field: runs frames until the card's commands are up with Detail
+ * Screen chosen (its magnifier icon, tile 448, beside the chosen command);
+ * false if they don't come (A chose a target, or the cursor isn't free) */
+static bool gxda_wait_commands(Emu* s, int max) {
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		for (int i = 0; i < 128; ++i) {
+			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
+			if ((a2 & 0x3FF) == 448) return true;
+		}
+	}
+	return false;
+}
+/* runs frames until the Detail Screen is up and has held still for 3 (its
+ * fade-in done) */
+static bool gxda_wait_view(Emu* s, int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (card_held(s, gxda_screen(s) == GXDA_VIEW, &still)) return true;
+	}
+	return false;
+}
+static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
+	(void) r;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int sc = gxda_screen(s);
+	if (sc == GXDA_NONE) return "not a card screen";
+	if (sc != GXDA_VIEW) {
+		/* (after a moment: the cursor glides to its place) */
+		aw_run(s, 0, 12);
+		if (sc == GXDA_FIELD) {
+			/* the info bar names the cursor's card once it's there; none,
+			 * nothing taken */
+			if (!gxda_named(s)) return "map button did nothing";
+			/* A: the card's commands, Detail Screen chosen. Where none come,
+			 * A chose a target or the cursor wasn't free: nothing taken
+			 * (GXDA-3) */
+			aw_tap(s, K_A, 1);
+			if (!gxda_wait_commands(s, 24)) return "map button did nothing";
+			aw_run(s, 0, 8);
+			aw_tap(s, K_A, 1);
+		} else {
+			/* Deck Edit: START opens the Detail Screen of the card under the
+			 * cursor once the list has come in (just after it opens, or
+			 * after a Detail Screen, it takes no buttons for about 40 frames:
+			 * START again until the Detail Screen comes); on a tab or an empty
+			 * row, nothing */
+			for (int t = 0; t < 6 && gxda_screen(s) == GXDA_DECK && !emu_cancelled(s); ++t) {
+				aw_tap(s, K_START, 1);
+				for (int f = 0; f < 12 && gxda_screen(s) == GXDA_DECK; ++f) emu_frame(s, 0);
+			}
+			if (gxda_screen(s) == GXDA_DECK) return "map button did nothing";
+		}
+	}
+	if (gxda_screen(s) != GXDA_VIEW && !gxda_wait_view(s, 90)) return "the Detail Screen didn't open";
+	if (emu_cancelled(s)) return "called off";
+	fb_out(s, out, w, h);
+	return NULL;
+}
+static const char* gxda_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return gxda_compose_for(&gxdaUS, s, state, out, w, h);
+}
+
+/* ------------------------------ Yu-Gi-Oh! The Sacred Cards and Reshef of Destruction
+ *
+ * The second screen (YSC-1 to YSC-3; Reshef's RSD-1 to RSD-3): the Details
+ * of the card under the cursor in the Deck and Trunk lists (START's menu),
+ * the game's own full-screen page for a card (its picture, Type, Summon and
+ * Cost, its text), opened on the shadow core from the live state at every
+ * capture: A (a popup, Details first and chosen) then A. With the Details
+ * already open in the game it's taken as it is. The text's ▽ (DOWN turns to
+ * its next page, ▲ back) is painted out from the same frame without its
+ * text layer (BG2): the panel behind it (BG3), so nothing on the second
+ * screen asks for a press (Philosophy, 2). Elsewhere, duels included (not
+ * reached yet), the logo.
+ *
+ * Both games are one engine (Reshef of Destruction is The Sacred Cards'
+ * sequel): the same screens, told by BG0CNT and BG1CNT (the Deck and Trunk
+ * lists 0x0F04 0x1F0D, their popup over them with a window: DISPCNT 0x7E00
+ * or 0xBF00; Details 0x0F04 0x1D81, with its fixed pixels: ycsView), and the
+ * same list structure: its cursor's place in the list, a halfword (the
+ * list's last index, the halfword after it, tells the Deck from the
+ * Trunk), at a release's own address (YcsRelease). */
+#define YCS_V_LIVE 0xF0000150 /* a card's under the list's cursor (or its Details up): taken */
+#define YCS_V_IDLE 0xF0000151 /* anywhere else: the logo */
+#define YCS_V_ROOM 0xF0000152 /* the screen and the list's cursor */
+enum { YCS_NONE, YCS_LIST, YCS_VIEW };
+static uint8_t* compose_state(Emu* s, int slot);
+typedef struct {
+	uint32_t listCursor;
+} YcsRelease;
+static const YcsRelease ycsUS = { 0x02020AF8 }; /* Europe's too */
+static const YcsRelease ycsJP = { 0x0201E6F8 };
+/* Reshef of Destruction: USA and Europe, Japan's Duel Monsters 8 */
+static const YcsRelease rsdUS = { 0x02021AB4 };
+static const YcsRelease rsdJP = { 0x0201F5D4 };
+static const Probe ycsView[6] = {
+	/* the grey left of the card, the Type and Summon labels' bars, the dark
+	 * blue right of the Type label, the title bar's right end (the same for
+	 * every kind of card) */
+	{ 2, 30, 0x5A5A5A }, { 2, 150, 0x5A5A5A }, { 115, 50, 0x4AA5A5 }, { 115, 66, 0x398CAD },
+	{ 234, 34, 0x001039 }, { 239, 5, 0x005A7B }
+};
+static int ycs_screen(Emu* e) {
+	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
+	if (bg0 != 0x0F04) return YCS_NONE;
+	if (bg1 == 0x1F0D) return YCS_LIST;
+	if (bg1 == 0x1D81 && som_probes(e, ycsView, 6, 6, 8)) return YCS_VIEW;
+	return YCS_NONE;
+}
+static uint32_t ycs_virt_for(const YcsRelease* r, Emu* e, uint32_t addr) {
+	int sc = ycs_screen(e);
+	if (addr == YCS_V_LIVE) return sc != YCS_NONE;
+	if (addr == YCS_V_IDLE) return sc == YCS_NONE;
+	if (addr == YCS_V_ROOM) {
+		uint32_t k = (uint32_t) sc << 28;
+		if (sc == YCS_LIST) k |= (uint32_t) emu_read16(e, r->listCursor + 2) << 14 | emu_read16(e, r->listCursor);
+		return k;
+	}
+	return 0;
+}
+static uint32_t ycs_virt(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&ycsUS, e, addr);
+}
+/* runs frames until the Details are up and have held still for 3 (the fade
+ * done) */
+static bool ycs_wait_view(Emu* s, int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (card_held(s, ycs_screen(s) == YCS_VIEW, &still)) return true;
+	}
+	return false;
+}
+/* The Details into out, the text's page arrow (▽, at the right end of the
+ * text panel's last line, on BG2: the game leaves that line short for it)
+ * painted out with the panel behind it: the same frame drawn again without
+ * BG2. (A Details page the player turned in the game has ▲ at its first
+ * line's end: kept, a known issue.) */
+static void ycs_out(Emu* s, uint32_t* out, int w, int h) {
+	fb_out(s, out, w, h);
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return;
+	emu_layers(s, 0x1B);
+	emu_state_load(s, tmp);
+	emu_frame(s, 0);
+	const uint32_t* fb = emu_fb(s);
+	for (int y = 144; y < GBA_H && y < h; ++y)
+		for (int x = 220; x < 236 && x < w; ++x) out[y * w + x] = fb[y * GBA_W + x];
+	emu_layers(s, 0x1F);
+	emu_state_load(s, tmp);
+}
+static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
+	(void) r;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int sc = ycs_screen(s);
+	if (sc == YCS_NONE) return "not a card screen";
+	if (sc == YCS_LIST) {
+		/* A: the popup (Details, then Add to Trunk / Move to Deck...), Details
+		 * chosen; A again: the Details. Where A does something else (the
+		 * list empty, its cursor elsewhere), no Details come: nothing taken */
+		aw_run(s, 0, 8);
+		/* (the popup is up over the list: DISPCNT's sprite window, bit 15;
+		 * already up in the game: A alone) */
+		if (!(emu_io16(s, 0x00) & 0x8000)) {
+			aw_tap(s, K_A, 1);
+			bool up = false;
+			for (int f = 0; f < 24 && !up && !emu_cancelled(s); ++f) {
+				emu_frame(s, 0);
+				up = ycs_screen(s) == YCS_LIST && (emu_io16(s, 0x00) & 0x8000);
+			}
+			if (!up) return "map button did nothing";
+			aw_run(s, 0, 8);
+		}
+		aw_tap(s, K_A, 1);
+	}
+	if (ycs_screen(s) != YCS_VIEW && !ycs_wait_view(s, 90)) return "Details didn't open";
+	if (emu_cancelled(s)) return "called off";
+	ycs_out(s, out, w, h);
+	return NULL;
+}
+static const char* ycs_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return ycs_compose_for(&ycsUS, s, state, out, w, h);
+}
+static uint32_t rsd_virt(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&rsdUS, e, addr);
+}
+static const char* rsd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return ycs_compose_for(&rsdUS, s, state, out, w, h);
+}
+static uint32_t rsd_virt_jp(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&rsdJP, e, addr);
+}
+static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return ycs_compose_for(&rsdJP, s, state, out, w, h);
+}
+static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&ycsJP, e, addr);
+}
+static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return ycs_compose_for(&ycsJP, s, state, out, w, h);
 }
 
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
@@ -19617,6 +19631,64 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Yu-Gi-Oh! The Sacred Cards (USA; Europe, Japan's Duel Monsters 7):
+		 * the Details of the card under the cursor in the Deck and Trunk
+		 * lists, see ycs_compose (YSC-1, YSC-2) */
+		.codes = { "AY7E" },
+		.title = "Yu-Gi-Oh! The Sacred Cards",
+		.compose = ycs_compose,
+		.virt = ycs_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { YCS_V_LIVE, 0xFF, 1, 4 } },
+		/* anywhere else: the logo, the card forgotten (YSC-3) */
+		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { YCS_V_ROOM, 0, 0, 4 } },
+		/* the title picture's YU-GI-OH! The Sacred Cards, its lettering alone
+		 * (painted on the stone: a mask, tools/make_logo_masks.py ysc), without
+		 * the kanji behind YU-GI-OH! or the stone (YSC-4) */
+		.logo = { .wait = 1300, .mask = &logoMaskYSCE, .maxY = 120, .rev = 1 },
+	},
+	{
+		/* Yu-Gi-Oh! Reshef of Destruction (USA; Europe, Japan's Duel Monsters
+		 * 8): The Sacred Cards' engine, its own address: the Details of the
+		 * card under the cursor in the Deck and Trunk lists, see ycs_compose
+		 * (RSD-1, RSD-2) */
+		.codes = { "AY8E" },
+		.title = "Yu-Gi-Oh! Reshef of Destruction",
+		.compose = rsd_compose,
+		.virt = rsd_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { YCS_V_LIVE, 0xFF, 1, 4 } },
+		/* anywhere else: the logo, the card forgotten (RSD-3) */
+		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { YCS_V_ROOM, 0, 0, 4 } },
+		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
+		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
+		 * without the kanji or the picture behind it (RSD-4) */
+		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
+	},
+	{
+		/* Yu-Gi-Oh! GX: Duel Academy (USA; Europe and Japan's Duel Monsters
+		 * GX: Mezase Duel King!): the Detail Screen of the card under the
+		 * cursor, see gxda_compose (GXDA-1 to GXDA-3) */
+		.codes = { "BYGE" },
+		.title = "Yu-Gi-Oh! GX: Duel Academy",
+		.compose = gxda_compose,
+		.virt = gxda_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { GXDA_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the duels and Deck Edit, and through the opponent's turn:
+		 * the logo, the card forgotten (GXDA-4, GXDA-5) */
+		.menu = { { GXDA_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { GXDA_V_ROOM, 0, 0, 4 } },
+		/* the title's emblem (BG1) over Duel Academy and the sky, above New
+		 * Game and the copyright lines (GXDA-6) */
+		.logo = { .wait = 1400, .layer = 1, .maxY = 132 },
+	},
+	{
 		/* Banjo-Pilot (docs/games/banjo-pilot.md). The HUD is plain sprites of priority 0, as the world's are, with tiles
 		 * and palettes handed out afresh each frame, so its pieces are told by shape and place. Boss duels are mode 2: not
 		 * split (BP-9). */
@@ -20189,6 +20261,33 @@ static const MapProfile profiles[] = {
 			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 96, 30, 239, 159, 0, 0, 0, 0, true },
 			           { 0, 48, 95, 87, 0, 0, 0, 0, true }, { 68, 88, 95, 159, 0, 0, 0, 0, true } },
 		},
+	},
+	{
+		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
+		 * map, elsewhere the party's boxes from the menu, see top_compose
+		 * (TOP-1, TOP-2, TOP-7) */
+		.codes = { "AN8E" },
+		.title = "Tales of Phantasia",
+		.compose = top_compose,
+		.virt = top_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
+		/* the little map off the game screen whenever it's up there: its frame (a 64x64 sprite,
+		 * tile 32, palette 1) and the map itself (BG0), the second screen showing it (TOP-8) */
+		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 },
+		                 /* the party's blinking mark in it (8x8, palette 1, tile 5) and START's zoom outline (palette 0,
+		                  * tiles 15-18) (TOP-8) */
+		                 { 140, 60, 255, 159, 2, 31, -1, 1u << 1, 0, 1u << 0 },
+		                 { -64, -64, 255, 159, 15, 18, -1, 1u << 0 } },
+		.hideWhen = { { TOP_V_MAP, 0xFF, 1, 4 } },
+		.hideLayers = 0x1,
+		/* the title's TALES OF PHANTASIA (BG0) in its gold frame (sprites),
+		 * above NEW GAME and the copyright lines, START skipping the
+		 * opening (TOP-4) */
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
+		                     { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } },
+		          .layers = 0x11, .maxY = 72, .objMaxY = 72 },
 	},
 	{
 		/* Summon Night: Swordcraft Story 2 (USA; in Japan Craft Sword
@@ -21281,87 +21380,6 @@ static const MapProfile profiles[] = {
 		/* the title's emblem (BG0), above New Game and the copyright line
 		 * (UM6-6) */
 		.logo = { .wait = 700, .layers = 0x01, .maxY = 120 },
-	},
-	{
-		/* Yu-Gi-Oh! GX: Duel Academy (USA; Europe and Japan's Duel Monsters
-		 * GX: Mezase Duel King!): the Detail Screen of the card under the
-		 * cursor, see gxda_compose (GXDA-1 to GXDA-3) */
-		.codes = { "BYGE" },
-		.title = "Yu-Gi-Oh! GX: Duel Academy",
-		.compose = gxda_compose,
-		.virt = gxda_virt,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.live = { { GXDA_V_LIVE, 0xFF, 1, 4 } },
-		/* out of the duels and Deck Edit, and through the opponent's turn:
-		 * the logo, the card forgotten (GXDA-4, GXDA-5) */
-		.menu = { { GXDA_V_IDLE, 0xFF, 1, 4 } },
-		.room = { { GXDA_V_ROOM, 0, 0, 4 } },
-		/* the title's emblem (BG1) over Duel Academy and the sky, above New
-		 * Game and the copyright lines (GXDA-6) */
-		.logo = { .wait = 1400, .layer = 1, .maxY = 132 },
-	},
-	{
-		/* Yu-Gi-Oh! The Sacred Cards (USA; Europe, Japan's Duel Monsters 7):
-		 * the Details of the card under the cursor in the Deck and Trunk
-		 * lists, see ycs_compose (YSC-1, YSC-2) */
-		.codes = { "AY7E" },
-		.title = "Yu-Gi-Oh! The Sacred Cards",
-		.compose = ycs_compose,
-		.virt = ycs_virt,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.live = { { YCS_V_LIVE, 0xFF, 1, 4 } },
-		/* anywhere else: the logo, the card forgotten (YSC-3) */
-		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
-		.room = { { YCS_V_ROOM, 0, 0, 4 } },
-		/* the title picture's YU-GI-OH! The Sacred Cards, its lettering alone
-		 * (painted on the stone: a mask, tools/make_logo_masks.py ysc), without
-		 * the kanji behind YU-GI-OH! or the stone (YSC-4) */
-		.logo = { .wait = 1300, .mask = &logoMaskYSCE, .maxY = 120, .rev = 1 },
-	},
-	{
-		/* Yu-Gi-Oh! Reshef of Destruction (USA; Europe, Japan's Duel Monsters
-		 * 8): The Sacred Cards' engine, its own address: the Details of the
-		 * card under the cursor in the Deck and Trunk lists, see ycs_compose
-		 * (RSD-1, RSD-2) */
-		.codes = { "AY8E" },
-		.title = "Yu-Gi-Oh! Reshef of Destruction",
-		.compose = rsd_compose,
-		.virt = rsd_virt,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.live = { { YCS_V_LIVE, 0xFF, 1, 4 } },
-		/* anywhere else: the logo, the card forgotten (RSD-3) */
-		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
-		.room = { { YCS_V_ROOM, 0, 0, 4 } },
-		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
-		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
-		 * without the kanji or the picture behind it (RSD-4) */
-		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
-	},
-	{
-		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
-		 * map, elsewhere the party's boxes from the menu, see top_compose
-		 * (TOP-1, TOP-2, TOP-7) */
-		.codes = { "AN8E" },
-		.title = "Tales of Phantasia",
-		.compose = top_compose,
-		.virt = top_virt,
-		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
-		.crop_h = GBA_H,
-		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
-		/* the little map off the game screen whenever it's up there: its frame (a 64x64 sprite,
-		 * tile 32, palette 1) and the map itself (BG0), the second screen showing it (TOP-8) */
-		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 } },
-		.hideWhen = { { TOP_V_MAP, 0xFF, 1, 4 } },
-		.hideLayers = 0x1,
-		/* the title's TALES OF PHANTASIA (BG0) in its gold frame (sprites),
-		 * above NEW GAME and the copyright lines, START skipping the
-		 * opening (TOP-4) */
-		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
-		                     { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } },
-		          .layers = 0x11, .maxY = 72, .objMaxY = 72 },
 	},
 	{
 		/* Super Monkey Ball Jr. (USA; Europe, its mode elsewhere): the floor's preview,
@@ -23977,6 +23995,24 @@ static void khc_jpn(MapProfile* p) {
  * original: the same second screen with its own screens' registers, pixels
  * and addresses (edsJP, EDS-10); its logo the title's lettering (BG1), above
  * the copyright lines, after START past the opening (EDS-9) */
+/* Super Monkey Ball Jr. (Europe): its mode at 0x03001147; English chosen on
+ * the language screen before the title (SMBJ-4, SMBJ-5) */
+static void smbj_eur(MapProfile* p) {
+	p->compose = smbj_compose_eu;
+	p->virt = smbj_virt_eu;
+	p->logo.wait = 0;
+	p->logo.steps[0] = (MacroStep) { 0, 900 };
+	p->logo.steps[1] = (MacroStep) { K_A, 4 };
+	p->logo.steps[2] = (MacroStep) { 0, 600 };
+}
+/* Tales of Phantasia (Europe): English chosen on the language screen, then
+ * the warning, before the title (TOP-4, TOP-5) */
+static void top_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
+	                                   { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } };
+	memset(p->logo.steps, 0, sizeof(p->logo.steps));
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
 /* Yu-Gi-Oh! Duel Monsters International: Worldwide Edition (Japan): the
  * same game and addresses, its own title (WWE-8) */
 static void wwe_intl(MapProfile* p) {
@@ -24031,24 +24067,6 @@ static void rsd_jpn(MapProfile* p) {
 static void rsd_eur(MapProfile* p) {
 	ycs_eur(p);
 	p->logo.mask = &logoMaskRSD;
-}
-/* Tales of Phantasia (Europe): English chosen on the language screen, then
- * the warning, before the title (TOP-4, TOP-5) */
-static void top_eur(MapProfile* p) {
-	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
-	                                   { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } };
-	memset(p->logo.steps, 0, sizeof(p->logo.steps));
-	memcpy(p->logo.steps, steps, sizeof(steps));
-}
-/* Super Monkey Ball Jr. (Europe): its mode at 0x03001147; English chosen on
- * the language screen before the title (SMBJ-4, SMBJ-5) */
-static void smbj_eur(MapProfile* p) {
-	p->compose = smbj_compose_eu;
-	p->virt = smbj_virt_eu;
-	p->logo.wait = 0;
-	p->logo.steps[0] = (MacroStep) { 0, 900 };
-	p->logo.steps[1] = (MacroStep) { K_A, 4 };
-	p->logo.steps[2] = (MacroStep) { 0, 600 };
 }
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
@@ -24457,10 +24475,6 @@ static const Variant variants[] = {
 	{ "A7KP", "A7KE", 0, NULL },
 	{ "A7KJ", "A7KE", 0, kdl_jpn },
 	{ "BY6P", "BY6E", 0, um6_eur },
-	/* Yu-Gi-Oh! GX: Duel Academy: Europe, and Japan's Duel Monsters GX: Mezase
-	 * Duel King!, the USA release's screens (GXDA-8) */
-	{ "BYGP", "BYGE", 0, NULL },
-	{ "BYGJ", "BYGE", 0, gxda_jpn },
 	/* Yu-Gi-Oh! The Sacred Cards: Europe (a language first) and Japan's Duel
 	 * Monsters 7 (YSC-5) */
 	{ "AY7P", "AY7E", 0, ycs_eur },
@@ -24469,6 +24483,10 @@ static const Variant variants[] = {
 	 * Duel Monsters 8: Hametsu no Daijashin (RSD-5) */
 	{ "AY8P", "AY8E", 0, rsd_eur },
 	{ "AY8J", "AY8E", 0, rsd_jpn },
+	/* Yu-Gi-Oh! GX: Duel Academy: Europe, and Japan's Duel Monsters GX: Mezase
+	 * Duel King!, the USA release's screens (GXDA-8) */
+	{ "BYGP", "BYGE", 0, NULL },
+	{ "BYGJ", "BYGE", 0, gxda_jpn },
 	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
 	 * first): the USA release's menu and address (TOP-5) */
 	{ "AN8J", "AN8E", 0, NULL },
