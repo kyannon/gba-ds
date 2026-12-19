@@ -2680,10 +2680,10 @@
   "spyro-season-of-ice": {
    "Spyro - Season of Ice (USA)": {
     "1": ["us-title.ss", "The title (PRESS START): the logo, idle (SOI-2)"],
-    "2": ["us-home.ss", "Spring Fairy Home, playing: the logo for a moment, then the place's map at a quarter, Spyro's head where he is (at the map's left edge here). Walk about: the map follows him (SOI-7, SOI-8)"],
+    "2": ["us-home.ss", "Spring Fairy Home, playing: the logo for a moment, then the place's map at a quarter, the lives counter's head (eye open) where Spyro is (at the map's left edge here). Walk about: the map follows him (SOI-7, SOI-8)"],
     "3": ["us-paused.ss", "Loaded paused: the map comes up while paused; unpause: it stays, the HUD comes down on the game screen as the game draws it (SOI-7, SOI-10)"],
     "4": ["us-atlas.ss", "The Atlas open (SELECT): the map comes up; close it: the map stays (SOI-7)"],
-    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map; his head appears a second or two later (SOI-7, SOI-8)"]
+    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map with the lives counter's head, eye open (SOI-7, SOI-8)"]
    },
    "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (SOI-2)"],
