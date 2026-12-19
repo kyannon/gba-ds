@@ -141,6 +141,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Medabots (Metabee / Rokusho; Medarot Ni Core: Kabuto / Kuwagata in Japan)](medabots.md) | MB | `A8BE` + 7 |
 | [Spyro: Season of Ice (Spyro Advance in Japan)](spyro-season-of-ice.md) | SOI | `ASYE` + 2 |
 | [Gunstar Super Heroes](gunstar-super-heroes.md) | GSH | `BHGE` `BGXJ` `BHGP` |
+| [Spyro 2: Season of Flame](spyro-2-season-of-flame.md) | S2 | `A2SE` `A2SP` |
 
 ## General rules
 

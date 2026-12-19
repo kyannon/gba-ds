@@ -6060,6 +6060,7 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 static void bgd_live_end(void);
 static void gzd_live_end(void);
 static void soi_live_end(void);
+static void iso_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
@@ -6078,6 +6079,7 @@ void profile_live_end(void) {
 	bgd_live_end();
 	gzd_live_end();
 	soi_live_end();
+	iso_live_end();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -10698,13 +10700,13 @@ enum { SOI_EYE_CREAM, SOI_EYE_WHITE };
  * green 28 of 31 or more and blue 16, not his horns' yellows, blue 11 or
  * less; Sparx's white, all three 28 or more, in his yellow, not the blue he
  * flashes when hit), the one most often up of those alike; false if none */
-static bool soi_mark_take(Emu* e, SoiMark* mk, int x0, int y0, int x1, int y1, unsigned shapes, int eye) {
+static bool soi_mark_take(Emu* e, SoiMark* mk, int x0, int y0, int x1, int y1, unsigned shapes, int eye, WorkHandoff* w, const char* what) {
 	enum { N = 8, S = SOI_MARK_S };
 	static const int dims[12][2] = { { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 }, { 16, 8 }, { 32, 8 },
 		                             { 32, 16 }, { 64, 32 }, { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } };
 	static uint32_t seen[N][S * S];
 	int count[N] = { 0 }, light[N] = { 0 }, kinds = 0;
-	for (int f = 0; f < 120 && !work_stopping(&soiWork); ++f) {
+	for (int f = 0; f < 120 && !work_stopping(w); ++f) {
 		emu_frame_blind(e, 0);
 		uint32_t px[S * S];
 		memset(px, 0, sizeof(px));
@@ -10763,8 +10765,7 @@ static bool soi_mark_take(Emu* e, SoiMark* mk, int x0, int y0, int x1, int y1, u
 	for (int y = 0; y < mk->h; ++y)
 		for (int x = 0; x < mk->w; ++x) mk->px[y * S + x] = seen[best][(cy0 + y) * S + cx0 + x];
 	if (getenv("GBADS_DEBUG"))
-		fprintf(stderr, "Spyro: Season of Ice: %s %dx%d (%d pictures, the one taken up %d of 120 frames)\n", mk == &soiHead ? "head" : "Sparx's portrait",
-		        mk->w, mk->h, kinds, count[best]);
+		fprintf(stderr, "%s %dx%d (%d pictures, the one taken up %d of 120 frames)\n", what, mk->w, mk->h, kinds, count[best]);
 	return true;
 }
 
@@ -10776,7 +10777,7 @@ static bool soi_head(Emu* e) {
 	aw_run_blind(e, K_START, 4);
 	if (!soi_wait(e, 8, 120)) return false;
 	aw_run_blind(e, 0, 40); /* (the counts bounce into place as it opens) */
-	return soi_mark_take(e, &soiHead, 88, -8, 98, 4, 1u << 2, SOI_EYE_CREAM);
+	return soi_mark_take(e, &soiHead, 88, -8, 98, 4, 1u << 2, SOI_EYE_CREAM, &soiWork, "Spyro: Season of Ice: head");
 }
 
 /* ---- the Sparx levels (SOI-11; USA): their own engine, scene 3 (as the
@@ -10838,7 +10839,7 @@ static const char* soi_sparx_map(Emu* e, BgdMap* m, void* st, int* stops) {
 	if (!s) return "no level";
 	if (!__atomic_load_n(&soiSparxMark.made, __ATOMIC_ACQUIRE)) {
 		emu_state_save(e, st);
-		if (soi_mark_take(e, &soiSparxMark, 204, 124, 220, 152, 1u << 5 | 1u << 6, SOI_EYE_WHITE))
+		if (soi_mark_take(e, &soiSparxMark, 204, 124, 220, 152, 1u << 5 | 1u << 6, SOI_EYE_WHITE, &soiWork, "Spyro: Season of Ice: Sparx's portrait"))
 			__atomic_store_n(&soiSparxMark.made, true, __ATOMIC_RELEASE);
 		emu_state_load(e, st);
 		emu_frame_blind(e, 0);
@@ -12085,6 +12086,473 @@ static const LogoFor pkLogos[] = {
 	/* Light Platinum: its subtitle sits lower */
 	{ 0x41D07817, "Pokemon Light Platinum", { .steps = PK_S4, .wait = 100, .layers = 0x14, .maxY = 118, .rev = 1 } },
 };
+
+/* ------------------------------------- Spyro 2: Season of Flame, Spyro: Attack of the Rhynocs
+ *
+ * docs/games/spyro-2-season-of-flame.md, docs/games/spyro-attack-of-the-rhynocs.md.
+ * Both games are Digital Eclipse's isometric engine. In the world, the
+ * area's map: the games have none, so GBA DS makes one of each area (S2-6,
+ * AR-6: an exception, as Season of Ice's SOI-7 and Baldur's Gate's BGD-10),
+ * shown by iso_live_view at a quarter of its size around Spyro, a portrait
+ * from the pause screen's HUD where he is (S2-7, AR-7); the game screen
+ * untouched; the title and menus, the logo.
+ *   the scene byte (IsoGame.scene): playing, paused, the title (and, for
+ *             the Rhynocs, a place as it opens: 0)
+ *   the world G: its address at IsoGame.world. G+0: the camera: +0 its
+ *             layers' list (each: +0 the next; +0x08 the level data's ROM
+ *             pointer, the list's own last one a RAM one), at .place its
+ *             place (<< 8), at .size the area's size in pixels (the camera
+ *             stopping .margin short of a screen past it). Spyro:
+ *             *(G+.spyro) +0 / +4 / +8 his place in the world (a, b,
+ *             height); on the screen's plane x = 2 (a - b) + *(G+.proj), y
+ *             = a + b - height + *(G+.proj+4) (<< 8): his feet, where the
+ *             camera follows.
+ * The camera is moved by the mover (.mover: camera, dx, dy, << 8): it and
+ * every layer by that much, each layer drawing a column or row of tiles as
+ * it crosses one, so at most 8 pixels a call. In play it's called once a
+ * frame (.site) when the camera is to move (.skip: the test blanked). On the
+ * copy that call is replaced by a call to a few instructions put in EWRAM's
+ * unused top (ISO_TRAMP) that call the mover as many times as asked, with
+ * the steps asked (ISO_MAIL: dx, dy, times): the camera goes where the copy
+ * asks, 8 pixels a call, up to 30 calls a frame (tools/scout/s2pan.c, the
+ * experiment). At each place BG0-BG3 go into the area's picture. The list
+ * and the camera are made again as the pause closes (the pause screen is a
+ * world of its own): the area is known by its size and level data. */
+#define ISO_TRAMP 0x0203FF00
+#define ISO_MAIL 0x0203FFF0
+#define ISO_V_NEVER 0xF0000141 /* (no captures: the map is drawn live) */
+
+typedef struct {
+	const char* name;                 /* for the log */
+	uint32_t scene[2];                /* USA, Europe */
+	uint8_t play, play2, paused, title; /* play2: play's other value (0: none) */
+	uint32_t world[2];                /* G's address: USA, Europe */
+	uint32_t spyro, proj;             /* offsets in G */
+	uint8_t place, size, margin;      /* the camera's offsets; the stop short of a screen */
+	uint32_t mover[2], site[2], skip[2];
+	const uint16_t* call;             /* the site's new instructions, ending with nops */
+	int ncall;
+	bool camR5;                       /* the camera in r5 at the site (else *r8) */
+	uint16_t closeKey;                /* what closes the pause */
+	int mx0, my0, mx1, my1;           /* the portrait's corner on the pause screen */
+	unsigned mshapes;
+	int eye;
+	uint16_t cut[2];                  /* DISPCNT values only a portal's wipe and flight have: the logo (0: none) */
+} IsoGame;
+
+typedef struct {
+	const IsoGame* g;
+	BgdMap map;
+	pthread_t thread;
+	WorkHandoff work;
+	uint8_t* job;
+	size_t jobSize;
+	char rom[1024];
+	Emu emu;
+	bool emuOpen;
+	SoiMark mark;     /* the portrait (taken once a game) */
+	uint32_t settledKey;
+	int settledFor, failedFor;
+	bool shown;       /* the view's picture holds the map (the frame thread's) */
+	bool keyPaused;   /* the map made from the pause, its key the pause's */
+	int copyX, copyY; /* where Spyro was on the copy, in play (paused, the pause's world has no Spyro of play's) */
+	bool copyHas;
+	uint16_t orig[17]; /* the copy's ROM where it's patched (the call, then the test), put back after each map */
+	bool patched;
+} IsoState;
+
+/* r3 = 0x0203FF01; lr; bx r3 (then nops to the original call's end) */
+static const uint16_t isoCall6[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0 };
+
+static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x03001156, 0x03001166 }, .play = 0, .play2 = 1, .paused = 2, .title = 3,
+	                           .world = { 0x030026B8, 0x030026C8 }, .spyro = 0x107C, .proj = 0x10A0,
+	                           .place = 0x18, .size = 0x20, .margin = 1,
+	                           .mover = { 0x08004770, 0x080047A0 }, .site = { 0x0804EF1C, 0x0804F0B8 }, .skip = { 0x0804EECE, 0x0804F06A },
+	                           .call = isoCall6, .ncall = 6, .camR5 = false, .closeKey = K_A,
+	                           .mx0 = 90, .my0 = -8, .mx1 = 100, .my1 = 4, .mshapes = 1u << 2, .eye = SOI_EYE_CREAM,
+	                           .cut = { 0x6360, 0x1740 } };
+static IsoState isoS2State = { .g = &isoS2 };
+
+static int iso_rel(const Emu* e) {
+	return e->gameCode[3] == 'P';
+}
+static uint32_t iso_scene_at(const IsoGame* g, const Emu* e) {
+	return g->scene[iso_rel(e)];
+}
+
+static bool iso_fading(Emu* s) {
+	return (emu_io16(s, 0x50) & 0xC0) >= 0x80 && (emu_io16(s, 0x54) & 0x1F);
+}
+
+/* in play, the world as it is (all four layers on, not fading): not in a
+ * conversation, whose box takes the bottom of the screen with the layers set
+ * otherwise there (Season of Flame: DISPCNT 0x4360, BG0, BG1 and a window),
+ * nor the pause */
+static bool iso_play(const IsoGame* g, int scene) {
+	return scene == g->play || (g->play2 && scene == g->play2);
+}
+
+static bool iso_playing(const IsoGame* g, Emu* s) {
+	return iso_play(g, emu_read8(s, iso_scene_at(g, s))) && (emu_io16(s, 0) & 0x0F00) == 0x0F00 && !iso_fading(s);
+}
+
+/* the world, its camera (0 if none) */
+static uint32_t iso_world(const IsoGame* g, Emu* e) {
+	uint32_t w = emu_read32(e, g->world[iso_rel(e)]);
+	return w >= 0x03000000 && w < 0x03007F00 ? w : 0;
+}
+static uint32_t iso_cam(const IsoGame* g, Emu* e) {
+	uint32_t w = iso_world(g, e);
+	if (!w || emu_read8(e, iso_scene_at(g, e)) == g->title) return 0;
+	uint32_t c = emu_read32(e, w);
+	return c >= 0x03000000 && c < 0x03007F00 ? c : 0;
+}
+
+/* which area: its size and its layers' level data; 0 if none */
+static uint32_t iso_area_key(const IsoGame* g, Emu* e) {
+	uint32_t c = iso_cam(g, e);
+	if (!c) return 0;
+	int w = (int) emu_read32(e, c + g->size), h = (int) emu_read32(e, c + g->size + 4);
+	if (w < GBA_W || h < GBA_H || w > BGD_MAX || h > BGD_MAX) return 0;
+	uint32_t k = 2166136261u ^ (uint32_t) (w << 16 | h);
+	uint32_t l = emu_read32(e, c);
+	for (int i = 0; i < 8 && l >= 0x03000000 && l < 0x03007F00; ++i, l = emu_read32(e, l)) {
+		uint32_t d = emu_read32(e, l + 8);
+		if (d >> 24 == 0x08) k = (k ^ d) * 16777619u; /* (the list's last, its own, points into RAM: not kept) */
+	}
+	return k | 1;
+}
+
+/* Spyro's place on the area's picture (his feet), false if none */
+static bool iso_spyro(const IsoGame* g, Emu* e, int* x, int* y) {
+	uint32_t w = iso_world(g, e);
+	if (!w) return false;
+	uint32_t p = emu_read32(e, w + g->spyro);
+	if (p < 0x02000000 || p >= 0x03007F00) return false;
+	int32_t a = (int32_t) emu_read32(e, p), b = (int32_t) emu_read32(e, p + 4), z = (int32_t) emu_read32(e, p + 8);
+	*x = (2 * (a - b) + (int32_t) emu_read32(e, w + g->proj)) >> 8;
+	*y = (a + b - z + (int32_t) emu_read32(e, w + g->proj + 4)) >> 8;
+	return true;
+}
+
+/* the camera moved to x, y on the copy (the mover called up to 30 times a
+ * frame, 8 pixels at most each); stops where it stops moving (its edges) */
+static void iso_go(IsoState* S, Emu* e, uint32_t c, int x, int y) {
+	const IsoGame* g = S->g;
+	for (int f = 0, still = 0; f < 200 && still < 2 && !work_stopping(&S->work); ++f) {
+		int cx = (int32_t) emu_read32(e, c + g->place) >> 8, cy = (int32_t) emu_read32(e, c + g->place + 4) >> 8;
+		if (cx == x && cy == y) break;
+		int dx = x - cx, dy = y - cy, mx = (abs(dx) + 7) / 8, my = (abs(dy) + 7) / 8, k = mx > my ? mx : my;
+		if (k > 30) k = 30;
+		dx /= k, dy /= k;
+		dx = dx > 8 ? 8 : dx < -8 ? -8 : dx;
+		dy = dy > 8 ? 8 : dy < -8 ? -8 : dy;
+		emu_write32(e, ISO_MAIL, (uint32_t) (dx * 256));
+		emu_write32(e, ISO_MAIL + 4, (uint32_t) (dy * 256));
+		emu_write32(e, ISO_MAIL + 8, (uint32_t) k);
+		emu_frame_blind(e, 0);
+		int nx = (int32_t) emu_read32(e, c + g->place) >> 8, ny = (int32_t) emu_read32(e, c + g->place + 4) >> 8;
+		still = nx == cx && ny == cy ? still + 1 : 0;
+	}
+	emu_write32(e, ISO_MAIL + 8, 0);
+}
+
+/* the pause opened on the copy and settled (the counts bounce into place) */
+static bool iso_pause_open(IsoState* S, Emu* e) {
+	const IsoGame* g = S->g;
+	uint32_t sc = iso_scene_at(g, e);
+	aw_run_blind(e, K_START, 4);
+	int f = 0;
+	while (f < 120 && (emu_read8(e, sc) != g->paused || emu_io16(e, 0) == 0 || iso_fading(e))) emu_frame_blind(e, 0), ++f;
+	if (f >= 120) return false;
+	aw_run_blind(e, 0, 40);
+	return true;
+}
+
+static void* iso_worker(void* arg) {
+	IsoState* S = arg;
+	const IsoGame* g = S->g;
+	Emu* e = &S->emu;
+	BgdMap* m = &S->map;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	const char* why = NULL;
+	int stops = 0;
+	void* st = NULL;
+	if (!S->emuOpen) S->emuOpen = emu_open(e, S->rom, NULL, false);
+	if (!S->emuOpen && (why = "the ROM didn't open")) goto out;
+	emu_layers(e, 0x1F);
+	emu_keep_sprites(e, NULL, 0);
+	if (!emu_state_load(e, S->job) && (why = "the game's moment didn't load")) goto out;
+	emu_frame_blind(e, 0);
+	st = malloc(emu_state_size(e));
+	if (!st && (why = "out of memory")) goto out;
+	int rel = iso_rel(e);
+	uint32_t sc = iso_scene_at(g, e);
+	/* paused: closed first, play's colours back */
+	if (emu_read8(e, sc) == g->paused) {
+		for (int f = 0; f < 60 && (emu_io16(e, 0) == 0 || iso_fading(e)); ++f) emu_frame_blind(e, 0);
+		aw_run_blind(e, g->closeKey, 4);
+		for (int f = 0; f < 240 && !iso_playing(g, e); ++f) emu_frame_blind(e, 0);
+	}
+	if (!iso_playing(g, e) && (why = "not in play (a conversation?)")) goto out;
+	aw_run_blind(e, 0, 60); /* (after the pause, play's colours come back over about a second) */
+	S->copyHas = iso_spyro(g, e, &S->copyX, &S->copyY);
+	if (!__atomic_load_n(&S->mark.made, __ATOMIC_ACQUIRE)) {
+		/* the portrait, once a game, from the pause screen, its eyes open;
+		 * where START does nothing (a conversation), tried again a second later */
+		char what[96];
+		snprintf(what, sizeof(what), "%s: %s", g->name, g->eye == SOI_EYE_CREAM ? "head" : "Sparx's portrait");
+		emu_state_save(e, st);
+		for (int i = 0; i < 4 && !work_stopping(&S->work); ++i) {
+			if (iso_pause_open(S, e)) {
+				if (soi_mark_take(e, &S->mark, g->mx0, g->my0, g->mx1, g->my1, g->mshapes, g->eye, &S->work, what)) {
+					__atomic_store_n(&S->mark.made, true, __ATOMIC_RELEASE);
+					break;
+				}
+				aw_run_blind(e, g->closeKey, 4);
+			}
+			aw_run_blind(e, 0, 60);
+		}
+		emu_state_load(e, st);
+		emu_frame_blind(e, 0);
+	}
+	uint32_t c = iso_cam(g, e);
+	if (!c && (why = "no camera")) goto out;
+	/* the mover's call in play, sent to the instructions in EWRAM (see above) */
+	{
+		uint16_t tramp[] = { 0xB570, 0x4640, 0x6800, 0x1C05, 0x4C08, 0x68A6, 0x2E00, 0xD007, 0x1C28, 0x6821, 0x6862,
+			                 0x4B06, 0xF000, 0xF806, 0x3E01, 0xE7F5, 0xBC70, 0xBC01, 0x3001, 0x4700, 0x4718, 0x0000 };
+		if (g->camR5) tramp[1] = tramp[2] = tramp[3] = 0x46C0; /* (the camera already in r5) */
+		for (size_t i = 0; i < COUNT(tramp); ++i) emu_write16(e, ISO_TRAMP + 2 * (uint32_t) i, tramp[i]);
+		emu_write32(e, ISO_TRAMP + 0x2C, ISO_MAIL);
+		emu_write32(e, ISO_TRAMP + 0x30, g->mover[rel] | 1);
+		emu_write32(e, ISO_MAIL + 8, 0);
+		/* (the ROM isn't in a state: put back once the map's made, or the
+		 * next map's moment, loaded on this copy, runs the patched call
+		 * before the routine it calls is in place) */
+		for (int i = 0; i < g->ncall; ++i) S->orig[i] = emu_read16(e, g->site[rel] + 2 * (uint32_t) i);
+		S->orig[g->ncall] = emu_read16(e, g->skip[rel]);
+		S->patched = true;
+		for (int i = 0; i < g->ncall; ++i) emu_write16(e, g->site[rel] + 2 * (uint32_t) i, g->call[i]);
+		emu_write16(e, g->skip[rel], 0x46C0);
+	}
+	/* a screen at a time, row by row, there and back */
+	int X1 = m->w - GBA_W - g->margin, Y1 = m->h - GBA_H - g->margin, nx = (X1 + GBA_W - 1) / GBA_W + 1;
+	for (int y = 0, row = 0; !work_stopping(&S->work); y += GBA_H, ++row) {
+		if (y > Y1) y = Y1;
+		for (int i = 0; i < nx && !work_stopping(&S->work); ++i) {
+			int x = (row & 1 ? nx - 1 - i : i) * GBA_W;
+			if (x > X1) x = X1;
+			iso_go(S, e, c, x, y);
+			for (int k = 0; k < 2; ++k) emu_frame_blind(e, 0);
+			if (!iso_playing(g, e) || iso_cam(g, e) != c) {
+				why = "the area changed, or a conversation began";
+				goto out;
+			}
+			int cx = (int32_t) emu_read32(e, c + g->place) >> 8, cy = (int32_t) emu_read32(e, c + g->place + 4) >> 8;
+			emu_state_save(e, st);
+			emu_layers(e, 0x0F);
+			emu_state_load(e, st);
+			emu_frame(e, 0);
+			for (int r = 0; r < GBA_H; ++r) {
+				int py = cy + r;
+				if (py < 0 || py >= m->h) continue;
+				for (int q = 0; q < GBA_W; ++q) {
+					int qx = cx + q;
+					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + q] & 0xFFFFFF;
+				}
+			}
+			emu_layers(e, 0x1F);
+			emu_state_load(e, st);
+			++stops;
+		}
+		if (y == Y1) break;
+	}
+	if (!work_stopping(&S->work)) {
+		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
+		for (int y = 0; y < m->h; ++y)
+			for (int x = 0; x < m->w; ++x)
+				if (m->px[(size_t) y * m->w + x]) {
+					if (x < m->ex0) m->ex0 = x;
+					if (x >= m->ex1) m->ex1 = x + 1;
+					if (y < m->ey0) m->ey0 = y;
+					if (y >= m->ey1) m->ey1 = y + 1;
+				}
+		if (m->ex1 <= m->ex0 && (why = "nothing drawn")) goto out;
+		if (!bgd_means(m) && (why = "out of memory")) goto out;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		struct timespec t1;
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		fprintf(stderr, "%s: area mapped (%dx%d, %d screens, %ld ms)\n", g->name, m->w, m->h, stops,
+		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
+	}
+out:
+	if (S->patched) {
+		int rp = iso_rel(e);
+		for (int i = 0; i < g->ncall; ++i) emu_write16(e, g->site[rp] + 2 * (uint32_t) i, S->orig[i]);
+		emu_write16(e, g->skip[rp], S->orig[g->ncall]);
+		S->patched = false;
+	}
+	free(st);
+	if (why) {
+		m->failed = true;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		fprintf(stderr, "%s: area not mapped: %s\n", g->name, why);
+	}
+	work_publish(&S->work, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
+	return NULL;
+}
+
+/* The game's over (profile_live_end): the worker stopped, its copy closed */
+static void iso_end(IsoState* S) {
+	work_stop(&S->work);
+	if (S->thread) pthread_join(S->thread, NULL), S->thread = 0;
+	if (S->emuOpen) emu_close(&S->emu), S->emuOpen = false;
+	free(S->job);
+	S->job = NULL;
+	S->jobSize = 0;
+	free(S->map.px);
+	memset(&S->map, 0, sizeof(S->map));
+	work_reset(&S->work);
+}
+static void iso_live_end(void) {
+	iso_end(&isoS2State);
+}
+
+/* reset at a new game (profiles_shutdown) */
+static void iso_reset(IsoState* S) {
+	S->settledKey = 0, S->settledFor = S->failedFor = 0, S->mark.made = S->shown = S->keyPaused = S->copyHas = false;
+}
+static void iso_resets(void) {
+	iso_reset(&isoS2State);
+}
+
+static bool iso_drop(IsoState* S) {
+	BgdMap* m = &S->map;
+	if (work_busy(&S->work)) {
+		work_stop(&S->work);
+		return false;
+	}
+	if (S->thread) pthread_join(S->thread, NULL), S->thread = 0;
+	work_reset(&S->work);
+	free(m->px);
+	memset(m, 0, sizeof(*m));
+	return true;
+}
+
+/* the area's map, at a quarter of its size around Spyro, the portrait where
+ * he is; a new area's map made beside the game */
+static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const char* rom) {
+	const IsoGame* g = S->g;
+	BgdMap* m = &S->map;
+	int scene = emu_read8(live, iso_scene_at(g, live));
+	/* through a portal (its wipe, the flight after it): the logo, the last
+	 * area's map not shown again before the next one's made */
+	uint16_t disp = emu_io16(live, 0);
+	if (g->cut[0] && (disp == g->cut[0] || disp == g->cut[1])) return S->shown = false, NULL;
+	/* paused: the pause screen is a world of its own (its own camera and
+	 * layers): the area's map kept as it was */
+	if (scene == g->paused && m->done && !m->failed && !work_busy(&S->work) && S->shown) return out;
+	uint32_t key = iso_area_key(g, live);
+	if (!key) {
+		/* (the pause closing, between worlds: the picture held; the title: the logo) */
+		return scene != g->title && S->shown ? out : NULL;
+	}
+	if (key != S->settledKey) S->settledKey = key, S->settledFor = 0;
+	else if (iso_play(g, scene) || scene == g->paused) ++S->settledFor;
+	bool busy = work_busy(&S->work);
+	/* another area (or the pause's own world for a moment as it closes): its
+	 * picture isn't this one; this one dropped only once the other has been
+	 * in play for half a second */
+	/* made from the pause (a state loaded paused): its key the pause's world's;
+	 * the area's own taken at its first moment of play */
+	if (S->keyPaused && m->done && !m->failed && !busy && iso_play(g, scene) && iso_playing(g, live)) m->key = key, S->keyPaused = false;
+	if ((m->px || busy) && m->key != key) {
+		if (S->settledFor < SOI_SETTLE || !iso_playing(g, live)) {
+			if (S->shown && S->settledFor < SOI_SETTLE) return out;
+			S->shown = false;
+			return NULL;
+		}
+		if (!iso_drop(S)) return NULL;
+	}
+	/* a failed try (a conversation as the area opened: its box would be in
+	 * the picture): again after 5 seconds */
+	if (m->failed && !busy && ++S->failedFor > 300) {
+		iso_drop(S);
+		S->failedFor = 0;
+	}
+	if (!m->px) {
+		/* (made from a moment of play's, or the pause's) */
+		if (S->settledFor < SOI_SETTLE || !(iso_playing(g, live) || scene == g->paused) || busy) return NULL;
+		if (S->thread) pthread_join(S->thread, NULL), S->thread = 0;
+		work_reset(&S->work);
+		uint32_t c = iso_cam(g, live);
+		if (!c) return NULL;
+		m->key = key;
+		S->keyPaused = scene == g->paused;
+		m->x0 = m->y0 = 0, m->w = (int) emu_read32(live, c + g->size), m->h = (int) emu_read32(live, c + g->size + 4);
+		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		size_t sz = emu_state_size(live);
+		if (sz > S->jobSize) free(S->job), S->job = malloc(sz), S->jobSize = S->job ? sz : 0;
+		if (!S->job || !emu_state_save(live, S->job)) {
+			free(m->px);
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		snprintf(S->rom, sizeof(S->rom), "%s", rom);
+		work_begin(&S->work);
+		if (emu_sync_work() || pthread_create(&S->thread, NULL, iso_worker, S)) S->thread = 0, iso_worker(S);
+	}
+	if (work_busy(&S->work) || m->failed || !m->done) return S->shown = false, NULL;
+	enum { Z = BGD_Z };
+	int px, py;
+	if (scene == g->paused) {
+		/* (a state loaded paused: where he was on the copy once it was in play) */
+		if (!S->copyHas) return S->shown ? out : NULL;
+		px = S->copyX, py = S->copyY;
+	} else if (!iso_spyro(g, live, &px, &py)) return S->shown ? out : NULL; /* (between worlds: held) */
+	S->shown = true;
+	int left = bgd_view_start(m->ex0, m->ex1, px, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, py, GBA_H * Z);
+	bgd_view(m, left, top, out);
+	if (__atomic_load_n(&S->mark.made, __ATOMIC_ACQUIRE)) {
+		/* the portrait, its middle where he is, at the game's size; kept on
+		 * the screen where he's past the area's last row the camera shows
+		 * (the ground goes on a little) */
+		const SoiMark* mk = &S->mark;
+		int hx = (px - left) / Z - mk->w / 2, hy = (py - top) / Z - mk->h / 2;
+		hx = hx < 0 ? 0 : hx > GBA_W - mk->w ? GBA_W - mk->w : hx;
+		hy = hy < 0 ? 0 : hy > GBA_H - mk->h ? GBA_H - mk->h : hy;
+		for (int r = 0; r < mk->h; ++r)
+			for (int q = 0; q < mk->w; ++q) {
+				uint32_t p = mk->px[r * SOI_MARK_S + q];
+				if (p) out[(hy + r) * GBA_W + hx + q] = p;
+			}
+	}
+	return out;
+}
+
+static const uint32_t* s2_live_view(Emu* live, const char* rom) {
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	return out ? iso_view(&isoS2State, out, live, rom) : NULL;
+}
+
+static uint32_t iso_virt(Emu* e, uint32_t addr) {
+	(void) e;
+	(void) addr;
+	return 0; /* (ISO_V_NEVER: never) */
+}
+
+/* Season of Flame's Europe: the language list (A: English) after Digital
+ * Eclipse's logo (S2-1); the scene byte 0x10 further on */
+static void s2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1000 }, { K_A, 4 }, { 0, 400 } };
+	SET_LOGO_STEPS(p, steps);
+	p->menu[0].addr = 0x03001166;
+}
 
 /* ---------------------------------------------- Boktai: The Sun Is in Your Hand
  *
@@ -14304,6 +14772,7 @@ void profiles_shutdown(void) {
 	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
 	/* Season of Ice's settle count and Spyro's head, taken again */
 	soiSettledKey = 0, soiSettledFor = 0, soiHead.made = soiSparxMark.made = false;
+	iso_resets();
 	/* the composers' pictures given back (issue #140), and what said what they held */
 	gta_forget();
 	crgx_forget();
@@ -20433,6 +20902,23 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x8C634A, 0xC68C63, 0x7B524A, 0xDEA542 }, .rev = 1 },
 	},
 	{
+		/* the area's map, made on a copy and drawn live: see s2_live_view
+		 * (docs/games/spyro-2-season-of-flame.md) */
+		.codes = { "A2SE" },
+		.title = "Spyro 2: Season of Flame",
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = iso_virt,
+		.liveView = s2_live_view,
+		.live = { { ISO_V_NEVER, 0xFF, 1, 1 } },
+		/* the title, its menus and the story: the logo (S2-2) */
+		.menu = { { 0x03001156, 0xFF, 3, 1 } },
+		/* the title's lettering (BG0), without the lava behind it or PRESS
+		 * START (S2-1) */
+		.logo = { .steps = { { 0, 1300 } }, .layer = 0 },
+	},
+	{
 		/* Final Fantasy I & II: Dawn of Souls (two games, each with its
 		 * own memory): walking about, Final Fantasy's world map or START's
 		 * menu: see ff_compose */
@@ -22732,6 +23218,7 @@ static const Variant variants[] = {
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },
 	{ "AMTP", "AMTE", 0, lang_menu },
+	{ "A2SP", "A2SE", 0, s2_eur },
 	{ "ANQP", "ANQE", 0, ntr_eur },
 	{ "AMTJ", "AMTE", 0x34, mf_jpn },
 	{ "AZLP", "AZLE", 0, zelda_eur },

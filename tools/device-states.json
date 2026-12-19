@@ -2719,6 +2719,22 @@
     "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
     "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
    }
+  },
+  "spyro-2-season-of-flame": {
+   "Spyro 2 - Season of Flame (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (S2-2)"],
+    "2": ["us-play.ss", "The first area of a new game, playing: the logo for a moment, then the area's map at a quarter, the lives counter's head (eye open) where Spyro is; walk about: the map follows, the head moves with him, kept on the screen at the bottom edge; START and Continue: the map stays, not made again (S2-6, S2-7, S2-8)"],
+    "3": ["us-paused.ss", "A state loaded paused: the map, the head where Spyro is; Continue: the same map, not made again (S2-6, S2-7)"],
+    "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the logo while it lasts; the map 5 seconds after it ends (S2-6)"],
+    "5": ["us-level.ss", "Your bug report's fenced sandy area (the game marks it differently from the first area): its map, the head on Spyro (S2-6, S2-7)"],
+    "6": ["us-play.ss", "Walk to another area (a portal or a door): the new area's map is whole, not just the screen Spyro arrives on (S2-6)"],
+    "7": ["us-portal.ss", "At Country Farms' portal: walk down out of it (the hub's map), then up into it: the logo from the moment the screen closes, through the flight and the treasure count, then Country Farms' map (S2-9)"]
+   },
+   "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (S2-2)"],
+    "2": ["eu-play.ss", "Europe, the first area of a new game: the map and the head (S2-6, S2-7)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (S2-6)"]
+   }
   }
  }
 }
