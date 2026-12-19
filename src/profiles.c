@@ -17982,6 +17982,11 @@ static const MapProfile profiles[] = {
 		 * Warp Zone: the logo (CB2-2) */
 		.live = { { C2_LEVEL + 3, 0xFF, 2, 1 } },
 		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 } },
+		/* paused by the player: the logo, the pages back at once after
+		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
+		 * on block 31 at priority 3 */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { C2_LEVEL, 0, 0, 4 } },
 		/* the title's lettering on its red cloud (BG2): the cloud's reds,
