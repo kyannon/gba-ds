@@ -16378,6 +16378,23 @@ static const MapProfile profiles[] = {
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.mem = { { GB_BANK(2, 0xD000), 0xFF, 0x5A, 1 }, { 0xC000, 0xFF, 0x01, 1 } },
 	},
+	/* Not a game's profile: GBA DS's own Game Boy test ROM with two rooms (tools/make_gb_test_rom.py,
+	 * gbads-test-rooms.gb), each drawn into the tile map only when it goes there, as Pokemon Pinball's
+	 * table halves are; SELECT goes to the other. GB-18's test: the room it isn't in from a copy, room 0
+	 * on the top screen (tests/regress/game-boy.json). */
+	{
+		.codes = { "glba" },
+		.gbId = { 0x0c0d2526 },
+		.title = "GBA DS test: Game Boy rooms",
+		.logoOnly = true,
+		.gbTwin = {
+			.on = { { 0xC100, 0xFE, 0x00, 1 } },      /* (the room: 0 or 1, always) */
+			.gameTop = { { 0xC100, 0xFF, 0x00, 1 } }, /* (in room 0 the game is the top screen) */
+			.flip = { { 0xC100, 0x01 } },
+			.ready = { { 0xC103, 0xFF, 0x01, 1 } },   /* (its room drawn and up) */
+			.keep = { { 0xC101, 1 }, { 0xC103, 1 } },  /* (the room drawn, and up: the copy's own) */
+		},
+	},
 	/* PRELIMINARY (pokemon-preliminary): see docs/pokemon-ideas.md. One entry per engine (the USA and Europe releases) */
 #define PK_PROFILE(ENGINE_LOGO, TITLE, ...) \
 	{ \

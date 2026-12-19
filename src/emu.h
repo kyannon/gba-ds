@@ -241,6 +241,9 @@ void emu_reset(Emu* e);
 size_t emu_state_size(Emu* e);
 /* a word of EWRAM or IWRAM in a saved state set to `word`, only if it holds `orig` */
 bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32_t word);
+/* (GB-18) a part of a Game Boy game's RAM: addr as emu_read8 takes it (GB_BANK for a work RAM bank) */
+typedef struct { uint32_t addr; uint16_t len; } EmuGbRange;
+bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n);
 bool emu_state_save(Emu* e, void* buf);
 bool emu_state_load(Emu* e, const void* buf);
 /* Rewind (mGBA's, one buffer of `entries` states for one core): append a

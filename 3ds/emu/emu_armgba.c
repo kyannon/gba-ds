@@ -3041,6 +3041,11 @@ void emu_set_gyro(Emu* e, int32_t value) {
 	ArmCore* c = e ? AC(e) : NULL;
 	if (c && c->gba) c->gba->gpio.gyroZ = value;
 }
+/* (GB-18: no Game Boy games here) */
+bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n) {
+	(void) e, (void) into, (void) from, (void) vram, (void) ram, (void) n;
+	return false;
+}
 
 bool emu_has_solar(Emu* e) {
 	ArmCore* c = e ? AC(e) : NULL;

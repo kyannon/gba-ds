@@ -556,6 +556,29 @@ typedef struct MapProfile {
 		struct { uint32_t addr, orig, word; } patch[24];
 		struct { uint32_t table, x, y, map; } layer[3];
 	} climb;
+	/* (GB-18, docs/GAME-BOY.md; a Game Boy game's only: gbtwin.c) The game's other screen over both
+	 * screens from a copy of the game run beside it every frame: a game that flips between screens
+	 * (Pokemon Pinball's table, its top and bottom halves) shows the one it isn't on from the copy.
+	 * The copy is taken from the game's state after each of its frames and runs one frame, with its own
+	 * VRAM and colours and the `keep` RAM from its last frame (what it drew for its screen), and each
+	 * `flip` byte the game's with those bits turned over (the screen it is on). The first time, and
+	 * whenever a flip byte's value changes, it is taken fresh, flipped (or sent by `enter`) and run until
+	 * its flip bytes are the game's turned over and `ready` matches (at most enterFrames, default 60): the
+	 * game's own code brings it to the other screen. */
+	struct {
+		MemProbe on[3];      /* while these match (in the game): the view over both screens */
+		MemProbe gameTop[2]; /* while these match the game's own picture is the top screen's and the copy's the bottom's; else the other way round */
+		struct { uint32_t addr; uint8_t bits; } flip[2];
+		MemProbe ready[2];   /* (in the copy) it is on its screen: besides each flip byte being the game's turned over */
+		int enterFrames;
+		EmuGbRange keep[6];  /* RAM the copy keeps from its last frame */
+		/* (optional) instead of the flips, what sends the copy to the other screen when it's taken fresh, as the
+		 * game itself would go there (Pokemon Pinball: the ball put past the screen's edge) */
+		void (*enter)(Emu* copy);
+		/* (optional) the game's own step on the copy after the flips, every frame (the ball hidden and kept
+		 * still...): false skips the frame */
+		bool (*step)(Emu* game, Emu* copy);
+	} gbTwin;
 	/* A second button layout for games ported from four-face-button
 	 * consoles (Tony Hawk's: GBA L / R stand in for two face buttons). The
 	 * four-face layout puts GBA A on the top face button, B on the bottom,
