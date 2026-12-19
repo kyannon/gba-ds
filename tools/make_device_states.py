@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def dump_names():
     names = set()
     for line in open(os.path.join(ROOT, 'src', 'dumps_data.h'), encoding='utf-8'):
-        m = re.match(r'\s*\{\s*"[A-Z0-9]{4}",\s*0x[0-9a-f]+,\s*(?:true|false),\s*(?:true|false),\s*"([^"]+)"\s*\}', line)
+        m = re.match(r'\s*\{\s*"(?:[A-Z0-9]{4}|[gc][0-9a-z]{3})",\s*0x[0-9a-f]+,\s*(?:true|false),\s*(?:true|false),\s*"([^"]+)"\s*\}', line)
         if m:
             names.add(m.group(1))
     return names

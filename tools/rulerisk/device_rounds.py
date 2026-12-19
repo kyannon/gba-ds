@@ -390,6 +390,14 @@ ROUNDS = {
 		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
 		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 	],
+	"gunstar-super-heroes": [
+		("2026-12-17", "side build new-games-batch", 2),  # HUD back on the game screen after the first area; garbage in the HUD's old rows (GSH-2)
+		("2026-12-18", "side build gunstar-super-heroes", 2),  # garbage and flicker in the HUD's rows; the banner in conversations taken for the HUD (GSH-2)
+		("2026-12-18", "side build gunstar-super-heroes (bar)", 2),  # a hall taken for a conversation; one HUD row under the bar, the logo between areas (GSH-2, GSH-4)
+		("2026-12-18", "side build gunstar-super-heroes (1820f701)", 1),  # the bar over a conversation's text (GSH-2)
+		("2026-12-19", "side build gunstar-super-heroes (1820f701)", 2),  # the opening taken for a stage (GSH-4); a boss's explosions in the HUD (GSH-2)
+		("2026-12-19", "side build gunstar-super-heroes (3ae035ab)", 0),  # "everything passes on device"
+	],
 	"spyro-2-season-of-flame": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
 		("2026-12-19", "side build crash-spyro 11 (842d726a)", 1),  # bug report: no map in an area whose scene byte is 1 (S2-6)
