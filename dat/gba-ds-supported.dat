@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 548 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 566 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -469,10 +469,48 @@ game (
 	rom ( name "Castlevania - Harmony of Dissonance (USA) (Castlevania Advance Collection).gba" size 8388608 crc 3A1E789A md5 35DB4A2BACDEC253672DB68E73A41005 sha1 58A562662F416846B7E3575DA2844F2FDA72F6C1 serial "ACHE" )
 )
 game (
+	name "Crash Bandicoot - The Huge Adventure (USA)"
+	region "USA"
+	serial "ACQE"
+	rom ( name "Crash Bandicoot - The Huge Adventure (USA).gba" size 8388608 crc 034D2D4B md5 32D74527BFE723470C2C5406C325FB59 sha1 5A2651C78BB8A1D707E3C3AF1F46FB64E2104198 serial "ACQE" )
+)
+game (
+	name "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "AC8P"
+	rom ( name "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 0F1D06A0 md5 03BEECD053B2DDF56341A6A981C561FC sha1 EE9234CA15BA2CAA71FAD7D6AF71E27B2030AE0B serial "AC8P" )
+)
+game (
+	name "Crash Bandicoot 2 - N-Tranced (USA)"
+	region "USA"
+	serial "AC8E"
+	rom ( name "Crash Bandicoot 2 - N-Tranced (USA).gba" size 8388608 crc 2E16184A md5 617B2B2590E2925228DBDB162B05D6F6 sha1 972158859EA08AA5746AB2E0D4C81AC43728ADFF serial "AC8E" )
+)
+game (
+	name "Crash Bandicoot Advance (Japan)"
+	region "Japan"
+	serial "ACUJ"
+	rom ( name "Crash Bandicoot Advance (Japan).gba" size 8388608 crc 64767B34 md5 B7F7CBC994934461DB0A94CB8B752873 sha1 409814B6CCA882F7F1CDBEBBA9503D77B6297EEC serial "ACUJ" )
+)
+game (
+	name "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)"
+	region "Japan"
+	serial "AC8J"
+	rom ( name "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan).gba" size 8388608 crc 04FBA7CF md5 3B11E4CEF56904BBD309690A3CA4F79F sha1 085597AA8E804C33BAC388FBA854F5B2772EC8C8 serial "AC8J" )
+)
+game (
 	name "Crash Bandicoot Bakusou! Nitro Cart (Japan)"
 	region "Japan"
 	serial "BCNJ"
 	rom ( name "Crash Bandicoot Bakusou! Nitro Cart (Japan).gba" size 8388608 crc 70F8291F md5 10E701D275BB9B34B4C451BF8A611495 sha1 9F80049A5C79894931651F47C634FEE9F8CB62AD serial "BCNJ" )
+)
+game (
+	name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ACQP"
+	rom ( name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc CCFD654F md5 B282E479E10AEA057E762DE7B9D4CA4B sha1 BDD061E1B5187C0528928EC0DDB6886B1DE16970 serial "ACQP" )
 )
 game (
 	name "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)"
@@ -1166,6 +1204,25 @@ game (
 	region "USA"
 	serial "BGTE"
 	rom ( name "Grand Theft Auto (USA).gba" size 16777216 crc 1FA131E8 md5 2C8EF9CCE9F46B55247468EA449AEADE sha1 742FC0062AD930253FFEA449953061381577649E serial "BGTE" )
+)
+game (
+	name "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)"
+	region "Europe"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "BHGP"
+	rom ( name "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It).gba" size 8388608 crc 8C541D13 md5 5A3DB0C384D089BDA397E395DF4270F8 sha1 F30AB501B09026AE045FAF8573220D4F9C113376 serial "BHGP" )
+)
+game (
+	name "Gunstar Super Heroes (Japan)"
+	region "Japan"
+	serial "BGXJ"
+	rom ( name "Gunstar Super Heroes (Japan).gba" size 8388608 crc 6D4307F7 md5 ED09ECF8C9D1AE485CF3C12CF2184756 sha1 6894ED29AF5A1603C72E3B55047A5C9F5D5DDB6B serial "BGXJ" )
+)
+game (
+	name "Gunstar Super Heroes (USA)"
+	region "USA"
+	serial "BHGE"
+	rom ( name "Gunstar Super Heroes (USA).gba" size 8388608 crc 7CD86B02 md5 A5B75829DEBC9262B08076A94C8473EB sha1 5F3CE44716754BF0423AEDDE7CB1693CEA328A0D serial "BHGE" )
 )
 game (
 	name "Hardcore Pinball (USA, Europe)"
@@ -2888,6 +2945,12 @@ game (
 	rom ( name "Spider-Man - Mysterio's Menace (USA, Europe).gba" size 8388608 crc 6E135B4D md5 FBDA16CBC7E3F81AA5B90DA955D3E114 sha1 EF80933054D6BE9532D5D35BEE6F715438301755 serial "ASEE" )
 )
 game (
+	name "Spyro - Attack of the Rhynocs (USA)"
+	region "USA"
+	serial "AOWE"
+	rom ( name "Spyro - Attack of the Rhynocs (USA).gba" size 8388608 crc 13F10A1E md5 4A15B07B4DC292E9003C377C55372287 sha1 286FE14E15BC34E3605186876878E655EF43294C serial "AOWE" )
+)
+game (
 	name "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -2901,10 +2964,30 @@ game (
 	rom ( name "Spyro - Season of Ice (USA).gba" size 8388608 crc 2F2389D2 md5 76AAD0726BE3AC24F3C5A7A8E64379D3 sha1 A9768FA99AE74034AB19A45B30004306F1DEFF89 serial "ASYE" )
 )
 game (
+	name "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "A2SP"
+	rom ( name "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 104B4CAA md5 B7236BF34D66EAD26BA5B6C1CB16C5F0 sha1 923EDAAF9CF7DBBD3C68CC4FFB171C4E308687AC serial "A2SP" )
+)
+game (
+	name "Spyro 2 - Season of Flame (USA)"
+	region "USA"
+	serial "A2SE"
+	rom ( name "Spyro 2 - Season of Flame (USA).gba" size 8388608 crc 37E120E7 md5 8D9FBF8BDE7941CA97DCBA7757D60E81 sha1 53E77C7E4A895E0652EC2CA2C9B4A590E84ABDCA serial "A2SE" )
+)
+game (
 	name "Spyro Advance (Japan)"
 	region "Japan"
 	serial "A4SJ"
 	rom ( name "Spyro Advance (Japan).gba" size 8388608 crc 42DD5DD9 md5 976A59EB7378EB92ED184969CA428DB2 sha1 B6C54447B0256A6E0CA0B6D3DC6FAAE1C1DF54D7 serial "A4SJ" )
+)
+game (
+	name "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "AOWP"
+	rom ( name "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 1F62D660 md5 36E7D6E276C0E4F56984A2F8491B9364 sha1 0F4AA43D6E0AD5B5007A6114F679EE0FDF77793F serial "AOWP" )
 )
 game (
 	name "Street Fighter Alpha 3 (Europe)"
@@ -3134,6 +3217,19 @@ game (
 	region "Japan"
 	serial "BMVJ"
 	rom ( name "Super Mario Ball (Japan) (Virtual Console).gba" size 8388608 crc CF9914AE md5 0476E1F73F413B9F5790663817C0082B sha1 0C7F6D50787B93B59FF505B3D16712B60DB63CE7 serial "BMVJ" )
+)
+game (
+	name "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ALUP"
+	rom ( name "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc D75DA09D md5 1E5A3679BB64A87EA2E23774A672CA7D sha1 9C87FCF42A27644AE5BEC273AC3AFC3F672B4F94 serial "ALUP" )
+)
+game (
+	name "Super Monkey Ball Jr. (USA)"
+	region "USA"
+	serial "ALUE"
+	rom ( name "Super Monkey Ball Jr. (USA).gba" size 4194304 crc 0A8031F0 md5 77EDF4F506B3343E15EFE61D64944EBA sha1 0D994A58B7ACDFE9357E5405ACEBE232128B80FE serial "ALUE" )
 )
 game (
 	name "Sword of Mana (Europe) (Es,It)"

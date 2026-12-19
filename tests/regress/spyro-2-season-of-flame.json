@@ -1,0 +1,642 @@
+{
+ "game": "Spyro 2: Season of Flame",
+ "rules": "docs/games/spyro-2-season-of-flame.md",
+ "cases": [
+  {
+   "id": "s2-logo-a2se",
+   "kind": "logo",
+   "rom": "A2SE",
+   "desc": "A2SE logo extraction (the title's lettering, BG0)",
+   "rules": [
+    "GEN-1",
+    "S2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "s2-logo-a2sp",
+   "kind": "logo",
+   "rom": "A2SP",
+   "desc": "A2SP logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "S2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "s2-us-title",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-title.ss",
+   "desc": "the title (PRESS START): the logo, idle",
+   "rules": [
+    "S2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "S2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-2",
+     "what": "no map made",
+     "type": "no_log",
+     "match": "area mapped"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-play",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "the first area, playing: the logo for a moment, then the area's map at a quarter, the lives counter's head where Spyro is",
+   "rules": [
+    "S2-6",
+    "S2-7",
+    "S2-8"
+   ],
+   "shots": {
+    "logo": 10,
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-7",
+     "what": "the lives counter's head taken, eye open",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: head 29x27"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the logo until the map is ready",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2-us-walk",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "walking right, then down past the last row the camera shows: the map follows him, the head kept on the screen at the bottom",
+   "rules": [
+    "S2-6",
+    "S2-7"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     230,
+     "DOWN"
+    ],
+    [
+     330,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "right": 220,
+    "down": 330
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the map moves with him",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "s2-us-pause-and-back",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "START, then Continue: the map stays through the pause; the HUD on the game screen as the game draws it",
+   "rules": [
+    "S2-6",
+    "S2-8"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 140,
+    "paused": 260,
+    "closing": 420,
+    "back": 520
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the map stays through the pause",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "S2-6",
+     "what": "the map back after Continue, not made again",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2-us-paused",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-paused.ss",
+   "desc": "a state loaded paused: the copy picks Continue and maps the area, the head where he is; Continue: not made again",
+   "rules": [
+    "S2-6",
+    "S2-7"
+   ],
+   "shots": {
+    "paused": 150,
+    "back": 400
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-7",
+     "what": "the lives counter's head taken, eye open",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: head 29x27"
+    },
+    {
+     "rule": "S2-6",
+     "what": "mapped once",
+     "type": "no_log",
+     "match": "area mapped[^\\n]*\\n(.|\\n)*area mapped"
+    }
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "s2-us-conversation",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-conversation.ss",
+   "desc": "a state loaded in a conversation, fresh: no map while it lasts (its box would be in the picture): the logo",
+   "rules": [
+    "S2-6"
+   ],
+   "shots": {
+    "conversation": 200
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "conversation",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-6",
+     "what": "no map made",
+     "type": "no_log",
+     "match": "area mapped"
+    }
+   ]
+  },
+  {
+   "id": "s2-us-conversation-kept",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "the map up in play, then a state in a conversation in the same area: the map stays",
+   "rules": [
+    "S2-6"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:spyro-2-season-of-flame/us-conversation.ss"
+    ]
+   ],
+   "shots": {
+    "before": 190,
+    "conversation": 300
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the map stays",
+     "type": "not_uniform",
+     "shot": "conversation",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2-us-level",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-level.ss",
+   "desc": "an area whose scene byte is 1, not 0 (the owner's report, Dec 19, 2026: no map there): its map and the head",
+   "rules": [
+    "S2-6",
+    "S2-7"
+   ],
+   "shots": {
+    "logo": 10,
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped \\(1920x1280"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the map up",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2-us-second-area",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-play.ss",
+   "desc": "a map made, then another area (a state loaded): the second area's map whole, not just the screen Spyro arrives on (the owner's reports, Dec 19, 2026)",
+   "rules": [
+    "S2-6"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:spyro-2-season-of-flame/us-level.ss"
+    ]
+   ],
+   "shots": {
+    "first": 290,
+    "second": 700
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "both areas mapped",
+     "type": "log",
+     "match": "area mapped \\(2432x1600(.|\\n)*area mapped \\(1920x1280"
+    },
+    {
+     "rule": "S2-6",
+     "what": "the second map whole (not mostly black round one screen's worth)",
+     "type": "not_uniform",
+     "shot": "second",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s2-us-portal",
+   "rom": "A2SE",
+   "state": "spyro-2-season-of-flame/us-portal.ss",
+   "desc": "at Country Farms' portal in the hub (the owner's report of Dec 19, 2026): DOWN out of it, the hub's map; UP into it: the logo from the closing diamond through the flight and the treasure count, then Country Farms' map",
+   "rules": [
+    "S2-9",
+    "S2-6"
+   ],
+   "input": [
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     600,
+     "UP"
+    ],
+    [
+     900,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 550,
+    "wipe": 720,
+    "flight": 1000,
+    "after": 2000
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the hub's map before",
+     "type": "not_uniform",
+     "shot": "before",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-9",
+     "what": "the logo through the flight",
+     "type": "uniform",
+     "shot": "flight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-9",
+     "what": "the logo as the screen closes",
+     "type": "uniform",
+     "shot": "wipe",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-9",
+     "what": "the next area's map after",
+     "type": "not_uniform",
+     "shot": "after",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2-eu-title",
+   "rom": "A2SP",
+   "state": "spyro-2-season-of-flame/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "S2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "S2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "S2-2",
+     "what": "no map made",
+     "type": "no_log",
+     "match": "area mapped"
+    }
+   ]
+  },
+  {
+   "id": "s2-eu-play",
+   "rom": "A2SP",
+   "state": "spyro-2-season-of-flame/eu-play.ss",
+   "desc": "Europe, the first area: the map and the head",
+   "rules": [
+    "S2-6",
+    "S2-7"
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-7",
+     "what": "the lives counter's head taken, eye open",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: head 29x27"
+    }
+   ]
+  },
+  {
+   "id": "s2-eu-paused",
+   "rom": "A2SP",
+   "state": "spyro-2-season-of-flame/eu-paused.ss",
+   "desc": "Europe, loaded paused: the map",
+   "rules": [
+    "S2-6",
+    "S2-7"
+   ],
+   "shots": {
+    "paused": 150
+   },
+   "checks": [
+    {
+     "rule": "S2-6",
+     "what": "the area mapped",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: area mapped"
+    },
+    {
+     "rule": "S2-7",
+     "what": "the lives counter's head taken, eye open",
+     "type": "log",
+     "match": "Spyro 2: Season of Flame: head 29x27"
+    }
+   ]
+  }
+ ]
+}

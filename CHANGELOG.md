@@ -3,7 +3,16 @@
 ## v1.9.5 (not yet released)
 
 ### New games
+- **Crash Bandicoot 2: N-Tranced** (USA, Europe) and **Crash Bandicoot Advance 2** (Japan): N-Tranced (USA and Europe; Crash Bandicoot Advance 2 in Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, gem shards and relics as the game does; the logo while paused and outside the levels.
+- **Crash Bandicoot: The Huge Adventure** (USA), **Crash Bandicoot XS** (Europe) and **Crash Bandicoot Advance** (Japan): The Huge Adventure (USA; Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, relics and time trial as the game does; the logo while paused and outside the levels.
+- **Gunstar Super Heroes** (Gunstar Future Heroes in Europe): in a stage, the HUD on the second screen over the pause screen's blue, with the logo under it, all through the stage and held through conversations, the pause and the changes between areas; a black bar in its place on the game screen. Pausing fades the second screen to black.
+- **Spyro 2: Season of Flame** (USA, Europe): in the Dragon Realms, a map of the whole area on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; the logo on the title and menus.
+- **Spyro: Attack of the Rhynocs** (USA) and **Spyro Adventure** (Europe): a map of the place you're in on the second screen, made from the game's own pictures, with the icon of the breath Spyro has selected marking where he is; the logo on the title and menus.
+- **Super Monkey Ball Jr.** (USA, Europe): each floor's turning preview (its first whole picture, dimmed) on the second screen through the floor, with the score, lives, timer and bananas moved there from the top of the game screen in play. READY, GO!, GOAL!, FALL OUT and BANANA(S) LEFT stay on the game screen; the small floor number at the bottom left goes (the preview has it), and on a Bonus floor BONUS FLOOR moves above the preview's floor number. The title, the menus and a mode's Congratulations show the logo. Not yet tried: Advanced and Expert, the minigames.
 - **Spyro: Season of Ice** (USA, Europe) and **Spyro Advance** (Japan): in the Fairy Homes and levels, a map of the whole place on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; in the Sparx levels (USA), the level's map with Sparx's portrait. The game has no map in the USA and Europe, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); Spyro Advance shows its own map, the one SELECT opens. Gems, enemies and characters aren't on the map. Europe's and Japan's Sparx levels show the logo.
+
+### Fixes
+- Cheats: an "Enable Code (Must Be On)" or master code no longer stops a file's other cheats from working when it doesn't suit your version of the game. Cheats now work with it on or off (issue #168).
 
 ## v1.9.4 (2026-12-18)
 
