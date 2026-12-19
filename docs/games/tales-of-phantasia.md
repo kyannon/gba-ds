@@ -15,15 +15,15 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Why this screen
 
-The owner's wish: the world or dungeon map (START) wherever there is one, and elsewhere the party's HP and TP, from the menu, its command list taken away and the party's boxes in the middle; the logo on the menus before the game, in scenes and the credits.
+The owner's wish: the world or dungeon map (START) wherever there is one, and elsewhere the party's HP and TP, from the menu, its command list taken away and the party's boxes in the middle (widened to the full width, Dec 19); the logo on the menus before the game, in scenes and the credits.
 
-- **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy. Taking its command list away and moving the four boxes to the middle is a small, mechanical change of the game's own window (principle 4: cropping, moving a block). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
+- **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy. Taking its command list away and widening the four boxes to the screen's width (their plain columns drawn more times, nothing new drawn) is a small, mechanical change of the game's own window (principle 4: cropping, stretching a plain part). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
 - **The world map (Philosophy, 2 and 4).** The game's own little map (START: its framed MAP box in the corner, with the party's blinking position), opened on the hidden copy whether the player has it up or not, enlarged to fill the second screen: the owner's wish of Dec 19 (bug report 1). It's the game's own picture; the game screen keeps it or not as the player chose.
 - **One exception: the little map moved and enlarged (TOP-7, TOP-8).** The game's corner map taken from the hidden copy and drawn 2½ times as big on the second screen and left off the game screen, as Grand Theft Auto Advance's minimap is (twice as big), the owner's wishes of Dec 19. Keeping the party through a battle, as Breath of Fire does, would be another; battles keep the last picture (TOP-3).
 
 ## Rules
 
-**TOP-1. The party.** Walking about where the game has no map (a town, a building, a dungeon without one: TOP-7), the second screen shows the party's four boxes from the menu (SELECT): each member's portrait, name, level, HP and TP, and the experience to the next level, the game's own boxes at the game's size, in the middle of the screen on the menu's black, without the command list at its left, its hand or its ▼. It's opened on the hidden copy and taken again about once a second. With more than four members, the first four (the menu's own first view).
+**TOP-1. The party.** Walking about where the game has no map (a town, a building, a dungeon without one: TOP-7), the second screen shows the party's four boxes from the menu (SELECT): each member's portrait, name, level, HP and TP, and the experience to the next level, the game's own boxes widened to the screen's full width (the plain space left of each portrait and between the portrait and the name made wider: the owner, Dec 19), without the command list at its left, its hand or its ▼. It's opened on the hidden copy and taken again about once a second. With more than four members, the first four (the menu's own first view).
 
 **TOP-2. The menu open.** With the menu open in the game, the same boxes are taken from it as they are.
 
@@ -37,7 +37,7 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 **TOP-7. The world map.** On the world map the second screen always shows the game's little map (START): its framed MAP box with the map and the party's position (the blinking mark, taken while it shows), enlarged to fill the second screen's height (2½ times, from the box's 64 pixels to 160), on black, whether the player has it up on the game screen or not (the owner's device report, Dec 19: bug report 1). It's opened on the hidden copy and taken again about once a second, so the mark follows the party. Where START opens no map (towns, buildings), the party (TOP-1).
 
-**TOP-8. The little map off the game screen.** On the world map, whenever the game has its little map up (START), its framed box (the frame and the map in it) is left off the game screen, the field drawn whole there, while the second screen shows it enlarged (TOP-7): the owner's wish of Dec 19 (slot 4). START still puts it away and brings it back in the game; only the game screen doesn't draw it.
+**TOP-8. The little map off the game screen.** On the world map, whenever the game has its little map up (START), its framed box (the frame, the map in it and the party's blinking mark) and START's zoom outline as it opens or closes are left off the game screen, the field drawn whole there, while the second screen shows it enlarged (TOP-7): the owner's wish of Dec 19 (slot 4). START still puts it away and brings it back in the game; only the game screen doesn't draw it.
 
 ## Facts about the game
 

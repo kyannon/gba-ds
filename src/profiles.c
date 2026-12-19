@@ -3382,13 +3382,22 @@ static bool top_battle(Emu* e) {
 	return emu_io16(e, 0x08) == 0x1502 && emu_io16(e, 0x0A) == 0x5605 && (emu_io16(e, 0x00) & 7) == 0;
 }
 static int top_map_obj(Emu* e);
+/* START's zoom outline, drawn as the little map opens or closes: palette 0 sprites, tiles 15 to 18 (TOP-8) */
+static bool top_zoom(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		if ((a2 & 0x3FF) >= 15 && (a2 & 0x3FF) <= 18 && (a2 >> 12) == 0) return true;
+	}
+	return false;
+}
 #define TOP_MAP_UP 0x02017B35
 static uint32_t top_virt(Emu* e, uint32_t addr) {
 	if (addr == TOP_V_FREE)
 		return !top_faded(e) && !top_battle(e) && ((emu_read8(e, 0x03001A16) & 1) || top_menu(e));
 	/* the world map (display mode 1, BG0 on) with its little map up or its frame still drawn */
 	if (addr == TOP_V_MAP)
-		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0);
+		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0 || top_zoom(e));
 	return 0;
 }
 /* The world map's little map (TOP-7): START toggles it (0x02017B35 1 while
@@ -3485,14 +3494,16 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_hide_sprites(s, NULL, 0);
 	if (!up) return "the menu didn't open";
 	if (emu_cancelled(s)) return "called off";
-	/* the boxes (x 56 to 239) moved 28 to the left, so their 182 pixels
-	 * (57 to 238) sit in the middle; black either side */
+	/* the boxes (their 182 pixels, 57 to 238) widened to the screen's 240: the plain columns left of each portrait
+	 * (63) and between the portrait and the name (88) each drawn 29 more times (TOP-1: the owner, Dec 19) */
 	const uint32_t* fb = emu_fb(s);
+	int col[GBA_W], n = 0;
+	for (int sx = 57; sx <= 238 && n < GBA_W; ++sx) {
+		int times = sx == 63 || sx == 88 ? 30 : 1;
+		for (int k = 0; k < times && n < GBA_W; ++k) col[n++] = sx;
+	}
 	for (int y = 0; y < h && y < GBA_H; ++y)
-		for (int x = 0; x < w && x < GBA_W; ++x) {
-			int sx = x + 28;
-			out[y * w + x] = sx >= 56 && sx < GBA_W ? fb[y * GBA_W + sx] : 0xFF000000u;
-		}
+		for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = x < n ? fb[y * GBA_W + col[x]] : 0xFF000000u;
 	return NULL;
 }
 
@@ -19861,7 +19872,11 @@ static const MapProfile profiles[] = {
 		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
 		/* the little map off the game screen whenever it's up there: its frame (a 64x64 sprite,
 		 * tile 32, palette 1) and the map itself (BG0), the second screen showing it (TOP-8) */
-		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 } },
+		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 },
+		                 /* the party's blinking mark in it (8x8, palette 1, tile 5) and START's zoom outline (palette 0,
+		                  * tiles 15-18) (TOP-8) */
+		                 { 140, 60, 255, 159, 2, 31, -1, 1u << 1, 0, 1u << 0 },
+		                 { -64, -64, 255, 159, 15, 18, -1, 1u << 0 } },
 		.hideWhen = { { TOP_V_MAP, 0xFF, 1, 4 } },
 		.hideLayers = 0x1,
 		/* the title's TALES OF PHANTASIA (BG0) in its gold frame (sprites),
