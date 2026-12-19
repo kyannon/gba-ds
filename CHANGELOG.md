@@ -1,6 +1,11 @@
 # Changelog
 
-## v1.9.4 (not yet released)
+## v1.9.5 (not yet released)
+
+### New games
+- **Spyro: Season of Ice** (USA, Europe) and **Spyro Advance** (Japan): in the Fairy Homes and levels, a map of the whole place on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; in the Sparx levels (USA), the level's map with Sparx's portrait. The game has no map in the USA and Europe, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); Spyro Advance shows its own map, the one SELECT opens. Gems, enemies and characters aren't on the map. Europe's and Japan's Sparx levels show the logo.
+
+## v1.9.4 (2026-12-18)
 
 ### New games
 - **DemiKids** (Light and Dark Version, USA) and **Shin Megami Tensei: Devil Children** (Hikari no Sho and Yami no Sho, Japan): walking around, the Vinecom's Status an ally at a time (START's menu before you have it); in a battle, the battle's Status; the logo in conversations.
@@ -18,6 +23,18 @@
 - ROCKNIX (since its December change to the KWin desktop): the bottom screen stayed dark, and with both screens on the game and the second screen came up the wrong way round. Both screens now light up, the game goes where Screens puts it, and Pokémon Pinball's table runs down from the top screen to the bottom one.
 - Sharp scaling is crisper on 640x480 screens (the RG DS) at Full Width, and at other sizes that aren't whole multiples of the GBA's screen: the picture was blurry at the edges of every pixel there.
 - Racing Gears Advance: the weapon you hold is now shown whole on the second screen, beside your place; part of it showed on the game screen.
+
+### Known issues
+- Konami Krazy Racers: a state loaded during the TIME and POINT tables shows them on the game screen, with the logo below.
+- Digimon Racing: on Underwater, the scenery behind the HUD comes out dark and speckled (the game pales its sky line by line, and the picture doesn't follow that).
+- WarioWare, Inc.: with fast forward on, a frame of the zoom's corners can show on the game screen as a microgame ends.
+- WarioWare, Inc.: Wario's portrait on his desktop stays over the frame for about half a second into the next microgame.
+- WarioWare, Inc.: on the New Nintendo 3DS the microgame frame isn't kept between microgames (the game's own green shows there, with the call-outs at their own size), and the reacting faces, the arrivals' slide and the scene moving under a microgame are left out.
+- New Nintendo 3DS: if the launch forces the console's older memory mode, MOTHER 3 starts without its map, and loading a save state in it may fail. The first time a big folder of games is read, it still takes a few seconds (once). A game started within a few seconds of moving through the list, whose logo isn't made yet, takes longer to start the first time. v1.9's 3DS changes haven't been tried on a console yet.
+- TOCA World Touring Cars and SEGA Rally Championship on the New Nintendo 3DS: TOCA's rev dial needle stays on the game screen (the dial on the second screen has none), and SEGA Rally's falling snow goes to the second screen with the HUD instead of staying on the game screen.
+- Mario Power Tennis: doubles, the other courts, Power Shots' close-ups, the end of a set or match, the Power Tour's matches and the mini-games haven't been tried yet with the two-screen court. A very high lob disappears for a moment at the top of the top screen. After loading a state mid-match the second screen shows the logo for a moment, and the score under the court is empty until the game next shows one.
+- RetroArch core on GammaOS: with Dual-Stack Display, RetroArch stretches the two game screens over both panels as one tall picture, so they don't meet the hinge and part of the second screen shows at the bottom of the top panel.
+- Pokémon Pinball: Ruby & Sapphire PLUS: only v1.1.6 is known (another version plays on one screen with the logo); switching boards mid-game, the new area, the secret boss fights and its hardcore mode haven't been tried.
 
 ## v1.9.3 (2026-12-16)
 

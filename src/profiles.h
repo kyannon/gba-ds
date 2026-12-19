@@ -204,6 +204,10 @@ typedef struct {
 
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
+	/* A Game Boy / Game Boy Color game's (GB-15, docs/GAME-BOY.md): beside each of its codes (the app's
+	 * own, "c..." / "g...") the id of the header it is made from (tools/gb_code.py), so a ROM whose
+	 * header comes to the same code but isn't this game gets another code (emu_rom_code). */
+	uint32_t gbId[4];
 	const char* title;
 	const char* listName; /* name in the game list instead of the file name */
 
@@ -1315,6 +1319,14 @@ bool profile_known_mod(const char* gameCode, uint32_t crc);
  * its ROM's CRC32 is in No-Intro's Game Boy / Game Boy Color lists (src/dumps_gb_data.h, GB-14) */
 bool profile_code_is_gb(const char* gameCode);
 bool profile_gb_dump_known(uint32_t crc);
+/* (GB-15) Is the Game Boy code a profile's (its gbId[] beside it)? 1: yes, and id is the one
+ * claimed with it (this game's); -1: yes, but another header's; 0: no profile's. */
+int profile_gb_claim(const char* code, uint32_t id);
+/* (GB-16) The first part of a profile a Game Boy / Game Boy Color game can't use (they work on the
+ * GBA's own renderer, memory map or code: sprite rules, layers, the HUD split, the tall and climb
+ * views...), named as in the profile, or NULL when it uses none: a profile that names one gets no
+ * second screen on a Game Boy game, and says so in the log (second.c second_open_profile). */
+const char* profile_gb_unsupported(const MapProfile* p);
 /* The release's No-Intro name, without a revision's or reissue's mark
  * ("Mario & Luigi - Superstar Saga (USA)"); false if it has no list of dumps */
 bool profile_release_name(const char* gameCode, char* out, size_t size);

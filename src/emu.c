@@ -1414,20 +1414,33 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
 	return out;
 }
 
+/* (GB-16) A Game Boy game's address is its own 16-bit one; above 0xFFFF it names a bank too
+ * (GB_BANK in emu.h: the bank + 1 in bits 16 to 23), the same address in that bank whichever
+ * the game has switched in (mGBA's segment). A GBA address is as it is. */
+static inline int mem_seg(const Emu* e, uint32_t* a) {
+	if (e->platform != mPLATFORM_GB || *a <= 0xFFFF) return -1;
+	int seg = (int) ((*a >> 16) & 0xFF) - 1;
+	*a &= 0xFFFF;
+	return seg;
+}
 uint8_t emu_read8(Emu* e, uint32_t a) {
-	return e->core->rawRead8(e->core, a, -1);
+	int seg = mem_seg(e, &a);
+	return e->core->rawRead8(e->core, a, seg);
 }
 void emu_write8(Emu* e, uint32_t a, uint8_t v) {
 	rom_write_check(e, a);
-	e->core->rawWrite8(e->core, a, -1, v);
+	int seg = mem_seg(e, &a);
+	e->core->rawWrite8(e->core, a, seg, v);
 }
 void emu_write16(Emu* e, uint32_t a, uint16_t v) {
 	rom_write_check(e, a);
-	e->core->rawWrite16(e->core, a, -1, v);
+	int seg = mem_seg(e, &a);
+	e->core->rawWrite16(e->core, a, seg, v);
 }
 void emu_write32(Emu* e, uint32_t a, uint32_t v) {
 	rom_write_check(e, a);
-	e->core->rawWrite32(e->core, a, -1, v);
+	int seg = mem_seg(e, &a);
+	e->core->rawWrite32(e->core, a, seg, v);
 }
 uint32_t emu_pc(Emu* e) {
 	struct GBA* gba = gba_of(e);
@@ -1435,10 +1448,12 @@ uint32_t emu_pc(Emu* e) {
 }
 
 uint16_t emu_read16(Emu* e, uint32_t a) {
-	return e->core->rawRead16(e->core, a, -1);
+	int seg = mem_seg(e, &a);
+	return e->core->rawRead16(e->core, a, seg);
 }
 uint32_t emu_read32(Emu* e, uint32_t a) {
-	return e->core->rawRead32(e->core, a, -1);
+	int seg = mem_seg(e, &a);
+	return e->core->rawRead32(e->core, a, seg);
 }
 
 static bool has_ext(const char* name, const char* const* exts) {
@@ -1513,14 +1528,21 @@ bool emu_rom_code(const uint8_t* h, size_t n, char code[5]) {
 	}
 	/* A Game Boy game has no 4-letter code the GBA way (many have none), so it gets one of its own:
 	 * "g" (plain Game Boy) or "c" (works on the Game Boy Color), then 3 base-36 digits of a hash of
-	 * the header from the title to the checksums. Lower case, so it never equals a GBA game's code
-	 * (those are capitals and digits) and no profile is found for it. */
-	uint32_t x = 2166136261u;
-	for (size_t i = 0x134; i < 0x150; ++i) x = (x ^ h[i]) * 16777619u;
-	x %= 46656u;
+	 * the header from the title to the checksums (its id, tools/gb_code.py). Lower case, so it never
+	 * equals a GBA game's code (those are capitals and digits). (GB-15) A Game Boy game with a profile
+	 * claims its code with its id (profile_gb_claim): another header that comes to the same code is
+	 * hashed again until its code is no profile's, so it never picks up another game's profile. */
+	uint32_t id = 2166136261u;
+	for (size_t i = 0x134; i < 0x150; ++i) id = (id ^ h[i]) * 16777619u;
 	static const char d[] = "0123456789abcdefghijklmnopqrstuvwxyz";
-	code[0] = h[0x143] & 0x80 ? 'c' : 'g';
-	code[1] = d[x / 1296], code[2] = d[x / 36 % 36], code[3] = d[x % 36], code[4] = 0;
+	uint32_t x = id;
+	for (int round = 0; round < 16; ++round) {
+		uint32_t v = x % 46656u;
+		code[0] = h[0x143] & 0x80 ? 'c' : 'g';
+		code[1] = d[v / 1296], code[2] = d[v / 36 % 36], code[3] = d[v % 36], code[4] = 0;
+		if (profile_gb_claim(code, id) >= 0) break; /* (free, or this game's own) */
+		x = (x ^ (uint32_t) round ^ 0x9E3779B9u) * 16777619u; /* (claimed by another game: hashed again) */
+	}
 	return true;
 }
 

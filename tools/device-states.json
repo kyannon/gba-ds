@@ -2677,6 +2677,28 @@
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
   },
+  "spyro-season-of-ice": {
+   "Spyro - Season of Ice (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (SOI-2)"],
+    "2": ["us-home.ss", "Spring Fairy Home, playing: the logo for a moment, then the place's map at a quarter, the lives counter's head (eye open) where Spyro is (at the map's left edge here). Walk about: the map follows him (SOI-7, SOI-8)"],
+    "3": ["us-paused.ss", "Loaded paused: the map comes up while paused; unpause: it stays, the HUD comes down on the game screen as the game draws it (SOI-7, SOI-10)"],
+    "4": ["us-atlas.ss", "The Atlas open (SELECT): the map comes up; close it: the map stays (SOI-7)"],
+    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map with the lives counter's head, eye open (SOI-7, SOI-8)"],
+    "6": ["us-sparx.ss", "A Sparx level (your bug report): the logo for a moment, then the level's whole map (1024 x 1024, wider than before), with Sparx's portrait where he is; fly about, START: the map stays (SOI-11, SOI-8)"],
+    "7": ["us-sparx-arriving.ss", "Arriving in that Sparx level (10 s before the report): the logo while it loads, then its map (SOI-11)"],
+    "8": ["us-sparx-key.ss", "The Sparx level above its key (your second bug report): fly down and pick it up: the map stays up, no logo (SOI-11)"]
+   },
+   "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (SOI-2)"],
+    "2": ["eu-home.ss", "Europe, Spring Fairy Home: the map and his head; walk about (SOI-7, SOI-8)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (SOI-7)"]
+   },
+   "Spyro Advance (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (SOI-2)"],
+    "2": ["jp-home.ss", "Japan, Autumn Fairy Home: the map the game's SELECT opens, its arrow where Spyro is; walk about: the arrow follows within a second (SOI-9)"],
+    "3": ["jp-paused.ss", "Japan, paused: the game's own map (SOI-9)"]
+   }
+  },
   "gunstar-super-heroes": {
    "Gunstar Super Heroes (USA)": {
     "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). A black bar at the top of the game screen in the HUD's place, always, also as you jump and move on; the HUD never flickers back onto the game screen."],

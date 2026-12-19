@@ -287,6 +287,7 @@ ROUNDS = {
 		("2026-12-15", "side build 1 (8ea5a211), both releases", 0),  # "all tests pass on device"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build 2 (972ba9e3), USA", 0),  # the weapon's icon (RGA-4): "works"
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -309,22 +310,27 @@ ROUNDS = {
 	"toca-world-touring-cars": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 2),  # the floodlights by the track on the second screen (TOCA-2); the rev dial's needle left on the game screen (a known issue for now)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 1),  # the rev needle still on the game screen (asked for, TOCA-2); everything else passed
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"sega-rally-championship": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 0),  # no fault: the owner asked for the rev dial alone in the bottom-right corner, the gear and speed back bottom-left (SR-4)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 1),  # flakes in the HUD's corners on the second screen (SR-3)
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"moto-racer-advance": [
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 1),  # garbage in the game screen's first row in a race (MRA-3)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"smugglers-run": [
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"top-gear-rally": [
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 3),  # the logo's purple fringe (TGR-1); Arcade's timer label and checkpoint flag on the game screen, its scenery black (TGR-4)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -365,5 +371,23 @@ ROUNDS = {
 	],
 	"harvest-moon-friends-of-mineral-town": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+	],
+	"demikids": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"goodboy-galaxy": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"jet-grind-radio": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"medabots": [
+		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+	],
+	"spyro-season-of-ice": [
+		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
+		("2026-12-18", "side build crash-spyro 8 (ff90271f)", 1),  # bug report: a Sparx level showed no map (SOI-11)
+		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
+		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 	],
 }

@@ -2933,6 +2933,12 @@ bool emu_hud_game_backdrop(Emu* e, bool on) {
 	return false;
 }
 
+/* (not on armGBA yet: a hud.key layer's coloured pixels stay with the rest of their layer, so TOCA World Touring
+ * Cars' rev needle stays on the game screen and SEGA Rally Championship's snow goes up with its HUD) */
+void emu_hud_key(Emu* e, int bg, int lo, int hi, int x0, int y0, int x1, int y1, bool toHud) {
+	(void) e, (void) bg, (void) lo, (void) hi, (void) x0, (void) y0, (void) x1, (void) y1, (void) toHud;
+}
+
 uint32_t emu_hud_clear(void) {
 	/* exactly what the second picture's backdrop comes out as */
 	return split.core ? colour_8888(HUD_CLEAR_555) & 0xFFFFFF : 0xFF00FF;
