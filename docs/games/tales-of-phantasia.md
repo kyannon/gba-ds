@@ -19,7 +19,7 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 - **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy. Taking its command list away and moving the four boxes to the middle is a small, mechanical change of the game's own window (principle 4: cropping, moving a block). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
 - **The world map (Philosophy, 2 and 4).** The game's own little map (START: its framed MAP box in the corner, with the party's blinking position), opened on the hidden copy whether the player has it up or not, enlarged to fill the second screen: the owner's wish of Dec 19 (bug report 1). It's the game's own picture; the game screen keeps it or not as the player chose.
-- **No exception yet.** Keeping the party through a battle, as Breath of Fire does, would be one; it waits for a battle state (see Not covered yet).
+- **One exception: the little map enlarged (TOP-7).** The game's corner map taken from the hidden copy and drawn 2½ times as big on the second screen, as Grand Theft Auto Advance's minimap is (twice as big), the owner's wish of Dec 19. Keeping the party through a battle, as Breath of Fire does, would be another; battles keep the last picture (TOP-3).
 
 ## Rules
 
@@ -66,6 +66,10 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 Changelog line (New games):
 
 - Tales of Phantasia: the world map (the game's little map, enlarged) on the world map, and the party's boxes (HP, TP, level) from the menu while walking about elsewhere.
+
+Philosophy page, its list of exceptions:
+
+  - Tales of Phantasia's little world map, the game's own corner map taken from a hidden copy of the game and drawn 2½ times as big on the second screen, whether it's up on the game screen or not;
 
 Wiki section (Supported games):
 
