@@ -1,0 +1,136 @@
+/* A Game Boy game's other screen from a copy of it (GB-18, docs/GAME-BOY.md; profile gbTwin).
+ *
+ * The copy is taken from the game's state before each of the game's frames (gbtwin_begin) and runs
+ * that same frame with the same keys (gbtwin_step, once the game's has run): its VRAM, colours and the profile's `keep` RAM are its own from its last frame (the screen it
+ * drew), the rest is the game's (where everything is now), and each `flip` byte is the game's with its
+ * bits turned over (the screen the copy is on). The first time, and whenever a flip byte changes in the
+ * game, the copy is taken fresh, flipped and run until `ready` matches: the game's own code draws the
+ * other screen into its VRAM, as it does when the game goes there itself. Run on the caller's thread: a
+ * Game Boy frame is cheap. */
+#include "gbtwin.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static struct {
+	bool open;
+	Emu e;
+	const MapProfile* p;
+	void *game, *own; /* states: the game's before its frame, the copy's after its last */
+	bool have;        /* game holds this frame's */
+	uint32_t keys;
+	uint8_t flipNow[2]; /* the game's flip bytes before its frame */
+	size_t size;
+	bool entered;     /* the copy is on its screen, its VRAM its own */
+	uint8_t flipWas[2]; /* the game's flip bytes the copy was entered with */
+	bool havePic;
+	uint32_t pic[GBA_W * GBA_H];
+} T;
+
+bool gbtwin_open(const char* rom, const MapProfile* p, Emu* game) {
+	gbtwin_close();
+	if (!p || !p->gbTwin.on[0].addr || !emu_is_gb(game)) return false;
+	if (!emu_open(&T.e, rom, NULL, false)) return false;
+	T.size = emu_state_size(game);
+	if (emu_state_size(&T.e) != T.size || !(T.game = malloc(T.size)) || !(T.own = malloc(T.size))) {
+		emu_close(&T.e);
+		free(T.game), free(T.own);
+		memset(&T, 0, sizeof(T));
+		return false;
+	}
+	T.p = p;
+	T.open = true;
+	fprintf(stderr, "gb twin: a copy of the game for its other screen (GB-18)\n");
+	return true;
+}
+
+void gbtwin_close(void) {
+	if (!T.open) return;
+	emu_close(&T.e);
+	free(T.game), free(T.own);
+	memset(&T, 0, sizeof(T));
+}
+
+void gbtwin_reset(void) {
+	if (T.entered) fprintf(stderr, "gb twin: the game jumped: the copy taken again\n");
+	T.entered = false;
+	T.havePic = false;
+	T.have = false;
+}
+
+/* the flip bytes: the game's (in the copy, just taken from its state) with their bits turned over */
+static void flip(void) {
+	for (int i = 0; i < 2 && T.p->gbTwin.flip[i].addr; ++i) emu_write8(&T.e, T.p->gbTwin.flip[i].addr, T.flipNow[i] ^ T.p->gbTwin.flip[i].bits);
+}
+
+static bool flip_moved(void) {
+	for (int i = 0; i < 2 && T.p->gbTwin.flip[i].addr; ++i)
+		if (T.flipNow[i] != T.flipWas[i]) return true;
+	return false;
+}
+
+/* the copy's flip bytes are the game's turned over: it is on the other screen */
+static bool flipped(void) {
+	for (int i = 0; i < 2 && T.p->gbTwin.flip[i].addr; ++i)
+		if (emu_read8(&T.e, T.p->gbTwin.flip[i].addr) != (T.flipNow[i] ^ T.p->gbTwin.flip[i].bits)) return false;
+	return true;
+}
+
+/* the copy taken fresh and brought to its screen by the game's code */
+static bool enter(void) {
+	if (!emu_state_load(&T.e, T.game)) return false;
+	memcpy(T.flipWas, T.flipNow, sizeof(T.flipWas));
+	if (T.p->gbTwin.enter) T.p->gbTwin.enter(&T.e);
+	else flip();
+	int most = T.p->gbTwin.enterFrames > 0 ? T.p->gbTwin.enterFrames : 60;
+	for (int f = 0; f < most; ++f) {
+		emu_frame(&T.e, 0);
+		if (flipped() && memprobes_match(T.p->gbTwin.ready, 2, &T.e)) {
+			emu_frame(&T.e, 0); /* (one more: a whole picture of it, not the frame its screen came on in) */
+			fprintf(stderr, "gb twin: on its screen after %d frame(s)\n", f + 2);
+			return true;
+		}
+	}
+	fprintf(stderr, "gb twin: not on its screen after %d frames\n", most);
+	return false;
+}
+
+void gbtwin_begin(Emu* game, uint32_t keys) {
+	if (!T.open) return;
+	T.have = emu_state_save(game, T.game);
+	T.keys = keys & 0xFF;
+	for (int i = 0; i < 2; ++i) T.flipNow[i] = T.p->gbTwin.flip[i].addr ? emu_read8(game, T.p->gbTwin.flip[i].addr) : 0;
+}
+
+bool gbtwin_step(Emu* game) {
+	if (!T.open || !T.have) return false;
+	T.have = false;
+	if (T.entered && flip_moved()) {
+		T.entered = false;
+		fprintf(stderr, "gb twin: the game went to another screen: the copy taken again\n");
+	}
+	if (!T.entered) {
+		T.havePic = false;
+		if (!(T.entered = enter())) return false;
+		emu_fb_copy(&T.e, T.pic);
+		T.havePic = true;
+		return true;
+	}
+	int n = 0;
+	while (n < 6 && T.p->gbTwin.keep[n].addr) ++n;
+	if (!emu_state_save(&T.e, T.own) || !emu_gb_state_keep(&T.e, T.game, T.own, true, T.p->gbTwin.keep, n) || !emu_state_load(&T.e, T.game)) {
+		T.entered = false;
+		return false;
+	}
+	flip();
+	if (T.p->gbTwin.step && !T.p->gbTwin.step(game, &T.e)) return T.havePic;
+	emu_frame(&T.e, T.keys);
+	emu_fb_copy(&T.e, T.pic);
+	T.havePic = true;
+	return true;
+}
+
+const uint32_t* gbtwin_picture(void) {
+	return T.open && T.havePic ? T.pic : NULL;
+}

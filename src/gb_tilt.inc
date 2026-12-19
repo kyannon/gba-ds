@@ -1,0 +1,96 @@
+/* A Game Boy cartridge's tilt sensor (docs/GAME-BOY.md GB-17; MBC7: Kirby Tilt 'n' Tumble). Included by
+ * game.c after ww_twisted.inc, so it is one translation unit with it and adds nothing to the build lists.
+ *
+ * Each frame the game runs it is given a tilt (emu_set_tilt, in the cartridge's counts): the left stick's
+ * (which then presses no D-pad in the game), plus a drag on the touchscreen's (an exception to principle 5:
+ * the finger's offset from where it went down, like a stick), and R's flick (the top edge lifted for a few
+ * frames: Kirby's jump). A tap on the touchscreen still opens the pause menu, on lifting. Only the game
+ * being played is given anything: the hidden copies' cartridges read level. */
+
+#define TILT_FULL 64          /* counts for the stick pushed all the way, or a drag of TILT_DRAG (about 35 degrees) */
+#define TILT_DEAD 0.12f       /* the stick's dead zone (of its full push) */
+#define TILT_DRAG 32.0f       /* a drag this many of the GBA's pixels from where the finger went down tilts all the way */
+#define TILT_TAP_MOVE 4.0f    /* a touch that moves less than this many of the GBA's pixels... */
+#define TILT_TAP_FRAMES 30    /* ...and lifts within this many frames is a tap: the pause menu */
+#define TILT_FLICK 0x70       /* R's flick: the top edge lifted this many counts (the earth's pull)... */
+#define TILT_FLICK_FRAMES 4   /* ...for this many frames, then back */
+
+static struct {
+	bool on;      /* the game's cartridge has the sensor */
+	bool down;    /* a finger is down on the touchscreen, claimed here */
+	bool drag;    /* ...and has moved: it tilts */
+	int downX, downY, x, y; /* (the touchscreen's pixels) */
+	uint64_t downFrame;
+	int flick;    /* frames of the flick left */
+	bool rWas;
+	int lastX, lastY;
+} tilt;
+
+static void tilt_setup(void) {
+	memset(&tilt, 0, sizeof(tilt));
+	tilt.on = emu_gb_tilt(&emu);
+	if (tilt.on) fprintf(stderr, "tilt: the cartridge has a tilt sensor: the left stick and a drag on the touchscreen tilt it, R flicks it (GB-17)\n");
+}
+
+static float tilt_dead(float v) {
+	float a = fabsf(v);
+	if (a <= TILT_DEAD) return 0;
+	return copysignf((a - TILT_DEAD) / (1.0f - TILT_DEAD), v);
+}
+
+/* every frame the game runs, with its keys (R is the flick's) */
+static void tilt_step(uint32_t keys) {
+	if (!tilt.on) return;
+	float sx, sy;
+	ui_left_stick(&sx, &sy);
+	float x = tilt_dead(sx), y = -tilt_dead(sy); /* (the stick up: the top edge down, the ball rolls up the screen) */
+	if (tilt.drag) {
+		float u = ui_px(ui_touch_screen());
+		x += (float) (tilt.x - tilt.downX) / (u * TILT_DRAG);
+		y -= (float) (tilt.y - tilt.downY) / (u * TILT_DRAG);
+	}
+	int tx = (int) lroundf(SDL_clamp(x, -1.0f, 1.0f) * TILT_FULL), ty = (int) lroundf(SDL_clamp(y, -1.0f, 1.0f) * TILT_FULL);
+	bool r = keys & K_R;
+	if (r && !tilt.rWas) tilt.flick = TILT_FLICK_FRAMES;
+	tilt.rWas = r;
+	if (tilt.flick > 0) ty = -TILT_FLICK, --tilt.flick;
+	if (debug && (abs(tx - tilt.lastX) >= 16 || abs(ty - tilt.lastY) >= 16 || (!tx && !ty && (tilt.lastX || tilt.lastY))))
+		fprintf(stderr, "frame %llu: tilt %d, %d\n", (unsigned long long) sec.frame, tx, ty), tilt.lastX = tx, tilt.lastY = ty;
+	emu_set_tilt(&emu, tx, ty);
+}
+
+/* the touchscreen in a tilt game (before "a tap opens the menu"): true if the touch is its */
+static bool tilt_pointer(const Pointer* p) {
+	if (!tilt.on || menuOpen || barOpen || barShown > 0) {
+		if (tilt.down && p->kind == 2) tilt.down = tilt.drag = false;
+		return false;
+	}
+	int ts = ui_touch_screen();
+	float u = ui_px(ts);
+	if (p->kind == 1) {
+		if (p->screen != ts) return false;
+		if (p->y >= screens[ts].rect.h - u * 36) return false; /* (the bottom edge: the quick bar's swipe) */
+		tilt.down = true, tilt.drag = false;
+		tilt.downX = tilt.x = p->x, tilt.downY = tilt.y = p->y, tilt.downFrame = sec.frame;
+		return true;
+	}
+	if (!tilt.down) return false;
+	if (p->kind == 3) {
+		tilt.x = p->x, tilt.y = p->y;
+		if (!tilt.drag && hypotf((float) (p->x - tilt.downX), (float) (p->y - tilt.downY)) >= u * TILT_TAP_MOVE) {
+			tilt.drag = true;
+			fprintf(stderr, "frame %llu: tilt: dragging\n", (unsigned long long) sec.frame);
+		}
+		return true;
+	}
+	if (p->kind == 2) {
+		bool tap = !tilt.drag && sec.frame - tilt.downFrame <= TILT_TAP_FRAMES;
+		tilt.down = tilt.drag = false;
+		if (tap && !cfg->menuHomeOnly) {
+			open_menu();
+			ignorePointerUp = false;
+		}
+		return true;
+	}
+	return false;
+}
