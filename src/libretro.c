@@ -300,6 +300,15 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 	else if (shownKind == SHOWN_LOGO || (shownKind == SHOWN_OFF && emu_is_gb(&emu)))
 		core_put(other, pitchPx, idlePx, idleW, idleH, 2 / (idleSub > 0 ? idleSub : 1), idlePx ? 0 : core_xrgb(SCREEN_GREY), shownDim);
 	else core_put(other, pitchPx, NULL, 0, 0, 2, 0, shownDim);
+	if (sec.blackLevel > 0) {
+		/* (the profile's blackIf, as the app draws it: black at that alpha over the second screen) */
+		unsigned keep = 255 - (unsigned) sec.blackLevel;
+		for (int y = 0; y < CORE_HALF; ++y)
+			for (int x = 0; x < CORE_W; ++x) {
+				uint32_t q = other[y * pitchPx + x];
+				other[y * pitchPx + x] = ((q >> 16 & 0xFF) * keep / 255) << 16 | ((q >> 8 & 0xFF) * keep / 255) << 8 | (q & 0xFF) * keep / 255;
+			}
+	}
 }
 
 /* where the frame goes: the frontend's memory when it lends a 480 x 640
