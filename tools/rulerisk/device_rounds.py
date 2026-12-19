@@ -366,4 +366,7 @@ ROUNDS = {
 	"harvest-moon-friends-of-mineral-town": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
+	"yu-gi-oh-the-sacred-cards": [
+		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (YSC-4); duels not reached yet
+	],
 }
