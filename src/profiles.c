@@ -3272,6 +3272,166 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------ Yu-Gi-Oh! GX: Duel Academy
+ *
+ * The second screen (GXDA-1 to GXDA-3): the Detail Screen of the card under
+ * the player's cursor, the game's own full-screen page for a card (its
+ * picture at the left, its type in the coloured bar and its text at the
+ * right, its name along the bottom), opened on the shadow core from the live
+ * state at every capture: on the duel field A (the card's commands, Detail
+ * Screen the last and the one A starts on, its magnifier icon a sprite of
+ * tile 448) then A; in Deck Edit START (Detail straight away). With the
+ * Detail Screen already open in the game it's taken as it is. It's checked by
+ * its fixed pixels and taken once it has faded in and held still.
+ *
+ * Which screen is up: BG0CNT and BG1CNT (the duel field 0x000C 0x0105, every
+ * duel's: the Campus duels, Timed Duels, the tutorial; Deck Edit 0x0209
+ * 0x4104; the Detail Screen 0x0086 0x4104, with its pixels: gxView). In a
+ * duel the life points 0x02022250 (the player's) and 0x02024D58 (the
+ * opponent's, set to 0 by the game's own "instant win" code) are both
+ * non-zero: one is 0 once a duel is decided, both before the first since
+ * power-on. 0x02027878 bit 0 set through the opponent's turn (its value 2 in
+ * the player's, 3 in the opponent's; the player's End Phase still 2).
+ * 0x02028165 is 1 while a cursor moves freely on the field (the player's,
+ * and in the opponent's turn the player's own choice of a card to
+ * activate), 0 with the commands, a question or a banner up. The field
+ * cursor's place 0x02028188 to 0x0202818A (three bytes, used whole as the
+ * subject). The info bar names the card under the cursor in blue (the
+ * player's) or red (the opponent's); a pile's name and count are in another
+ * colour, an empty zone and the opponent's face-down cards leave it empty.
+ * Deck Edit's card number (shown beside the card's stars) 0x0200BB7B, two
+ * bytes: the subject there. */
+#define GXDA_V_LIVE 0xF0000140 /* a card's under a cursor (or its Detail Screen up): taken */
+#define GXDA_V_IDLE 0xF0000141 /* out of the duels and Deck Edit, or the opponent's turn: the logo */
+#define GXDA_V_ROOM 0xF0000142 /* the screen and where its cursor is */
+enum { GXDA_NONE, GXDA_FIELD, GXDA_DECK, GXDA_VIEW };
+typedef struct {
+	uint32_t lpMe, lpThem, turn, free, cursor, deckCard;
+} GxdaRelease;
+static const GxdaRelease gxdaUS = { 0x02022250, 0x02024D58, 0x02027878, 0x02028165, 0x02028188, 0x0200BB7B };
+static const Probe gxdaView[8] = {
+	/* the black left of and above the card and between the card and the
+	 * text, the grey name bar along the bottom, the text panel's dark grey
+	 * at its right edge (the same for every kind of card) */
+	{ 0, 0, 0x000000 }, { 0, 80, 0x000000 }, { 110, 5, 0x000000 }, { 110, 80, 0x000000 },
+	{ 108, 140, 0x000000 }, { 0, 159, 0xA5A5A5 }, { 150, 159, 0xA5A5A5 }, { 239, 100, 0x424242 }
+};
+static int gxda_screen(Emu* e) {
+	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
+	if (bg0 == 0x0086 && bg1 == 0x4104) return som_probes(e, gxdaView, 8, 8, 8) ? GXDA_VIEW : GXDA_NONE;
+	if (bg0 == 0x000C && bg1 == 0x0105) return GXDA_FIELD;
+	if (bg0 == 0x0209 && bg1 == 0x4104) return GXDA_DECK;
+	return GXDA_NONE;
+}
+static bool gxda_in_duel(const GxdaRelease* r, Emu* e) {
+	return emu_read16(e, r->lpMe) && emu_read16(e, r->lpThem);
+}
+static bool gxda_opp_turn(const GxdaRelease* r, Emu* e) {
+	return gxda_in_duel(r, e) && (emu_read8(e, r->turn) & 1);
+}
+/* the field's info bar names a card: its name in blue or red (not a pile's,
+ * in another colour; nothing on an empty zone or a face-down card of the
+ * opponent's) */
+static bool gxda_named(Emu* e) {
+	int n = 0;
+	for (int y = 150; y < 160; ++y)
+		for (int x = 0; x < 150; ++x) {
+			uint32_t c = emu_pixel(e, x, y) & 0xFFFFFF;
+			/* blue 0000FF, red FF0800 (the fb is ABGR: red and blue swap, both
+			 * orders are counted) */
+			n += c == 0xFF0000 || c == 0x0000FF || c == 0xFF0800 || c == 0x0008FF;
+		}
+	return n >= 20;
+}
+static uint32_t gxda_virt_for(const GxdaRelease* r, Emu* e, uint32_t addr) {
+	int sc = gxda_screen(e);
+	if (addr == GXDA_V_LIVE) {
+		if (sc == GXDA_VIEW || sc == GXDA_DECK) return 1;
+		return sc == GXDA_FIELD && gxda_in_duel(r, e) && !gxda_opp_turn(r, e) && (emu_read8(e, r->free) & 1) && gxda_named(e);
+	}
+	/* out of the duels and Deck Edit (the field too, once its duel is
+	 * decided), and through the opponent's turn: anything but a Detail Screen
+	 * opened in it (GXDA-4, GXDA-5) */
+	if (addr == GXDA_V_IDLE)
+		return ((sc == GXDA_NONE || sc == GXDA_FIELD) && !gxda_in_duel(r, e)) || (sc != GXDA_VIEW && gxda_opp_turn(r, e));
+	if (addr == GXDA_V_ROOM) {
+		uint32_t k = (uint32_t) sc << 28;
+		if (sc == GXDA_FIELD)
+			k |= (uint32_t) emu_read8(e, r->cursor) << 16 | emu_read8(e, r->cursor + 1) << 8 | emu_read8(e, r->cursor + 2);
+		else if (sc == GXDA_DECK) k |= (uint32_t) emu_read8(e, r->deckCard + 1) << 8 | emu_read8(e, r->deckCard);
+		return k;
+	}
+	return 0;
+}
+static uint32_t gxda_virt(Emu* e, uint32_t addr) {
+	return gxda_virt_for(&gxdaUS, e, addr);
+}
+/* On the field: runs frames until the card's commands are up with Detail
+ * Screen chosen (its magnifier icon, tile 448, beside the chosen command);
+ * false if they don't come (A chose a target, or the cursor isn't free) */
+static bool gxda_wait_commands(Emu* s, int max) {
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		for (int i = 0; i < 128; ++i) {
+			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
+			if ((a2 & 0x3FF) == 448) return true;
+		}
+	}
+	return false;
+}
+/* runs frames until the Detail Screen is up and has held still for 3 (its
+ * fade-in done) */
+static bool gxda_wait_view(Emu* s, int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (card_held(s, gxda_screen(s) == GXDA_VIEW, &still)) return true;
+	}
+	return false;
+}
+static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
+	(void) r;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int sc = gxda_screen(s);
+	if (sc == GXDA_NONE) return "not a card screen";
+	if (sc != GXDA_VIEW) {
+		/* (after a moment: the cursor glides to its place) */
+		aw_run(s, 0, 12);
+		if (sc == GXDA_FIELD) {
+			/* the info bar names the cursor's card once it's there; none,
+			 * nothing taken */
+			if (!gxda_named(s)) return "map button did nothing";
+			/* A: the card's commands, Detail Screen chosen. Where none come,
+			 * A chose a target or the cursor wasn't free: nothing taken
+			 * (GXDA-3) */
+			aw_tap(s, K_A, 1);
+			if (!gxda_wait_commands(s, 24)) return "map button did nothing";
+			aw_run(s, 0, 8);
+			aw_tap(s, K_A, 1);
+		} else {
+			/* Deck Edit: START opens the Detail Screen of the card under the
+			 * cursor once the list has come in (just after it opens, or
+			 * after a Detail Screen, it takes no buttons for about 40 frames:
+			 * START again until the Detail Screen comes); on a tab or an empty
+			 * row, nothing */
+			for (int t = 0; t < 6 && gxda_screen(s) == GXDA_DECK && !emu_cancelled(s); ++t) {
+				aw_tap(s, K_START, 1);
+				for (int f = 0; f < 12 && gxda_screen(s) == GXDA_DECK; ++f) emu_frame(s, 0);
+			}
+			if (gxda_screen(s) == GXDA_DECK) return "map button did nothing";
+		}
+	}
+	if (gxda_screen(s) != GXDA_VIEW && !gxda_wait_view(s, 90)) return "the Detail Screen didn't open";
+	if (emu_cancelled(s)) return "called off";
+	fb_out(s, out, w, h);
+	return NULL;
+}
+static const char* gxda_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	return gxda_compose_for(&gxdaUS, s, state, out, w, h);
+}
+
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
  *
  * The second screen (UM6-1 to UM6-5): the Card View of the card under the
@@ -19066,6 +19226,25 @@ static const MapProfile profiles[] = {
 		.logo = { .wait = 700, .layers = 0x01, .maxY = 120 },
 	},
 	{
+		/* Yu-Gi-Oh! GX: Duel Academy (USA; Europe and Japan's Duel Monsters
+		 * GX: Mezase Duel King!): the Detail Screen of the card under the
+		 * cursor, see gxda_compose (GXDA-1 to GXDA-3) */
+		.codes = { "BYGE" },
+		.title = "Yu-Gi-Oh! GX: Duel Academy",
+		.compose = gxda_compose,
+		.virt = gxda_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { GXDA_V_LIVE, 0xFF, 1, 4 } },
+		/* out of the duels and Deck Edit, and through the opponent's turn:
+		 * the logo, the card forgotten (GXDA-4, GXDA-5) */
+		.menu = { { GXDA_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { GXDA_V_ROOM, 0, 0, 4 } },
+		/* the title's emblem (BG1) over Duel Academy and the sky, above New
+		 * Game and the copyright lines (GXDA-6) */
+		.logo = { .wait = 1400, .layer = 1, .maxY = 132 },
+	},
+	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
 		 * the card under the cursor, see dmk_compose (DMK-1 to DMK-4) */
 		.codes = { "BD6E", "BD6P" },
@@ -21552,6 +21731,11 @@ static void wwe_expert2(MapProfile* p) {
 	p->virt = wwe_virt_6j;
 	p->logo = (typeof(p->logo)) { .wait = 1100, .layers = 0x10, .maxY = 109, .objMaxY = 109 };
 }
+/* Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King! (Japan): Duel Academy's
+ * screens, its own title (GXDA-6, GXDA-8) */
+static void gxda_jpn(MapProfile* p) {
+	p->title = "Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King!";
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -21959,6 +22143,10 @@ static const Variant variants[] = {
 	{ "A7KP", "A7KE", 0, NULL },
 	{ "A7KJ", "A7KE", 0, kdl_jpn },
 	{ "BY6P", "BY6E", 0, um6_eur },
+	/* Yu-Gi-Oh! GX: Duel Academy: Europe, and Japan's Duel Monsters GX: Mezase
+	 * Duel King!, the USA release's screens (GXDA-8) */
+	{ "BYGP", "BYGE", 0, NULL },
+	{ "BYGJ", "BYGE", 0, gxda_jpn },
 	{ "AGSD", "AGSE", 0, gs_ger },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
