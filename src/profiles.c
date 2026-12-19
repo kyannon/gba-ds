@@ -3506,6 +3506,18 @@ static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* st
 #define SMBJ_V_LIVE 0xF0000170 /* the preview coming in: taken */
 #define SMBJ_V_IDLE 0xF0000171 /* the title and the menus: the logo */
 #define SMBJ_V_ROOM 0xF0000172 /* the mode */
+#define SMBJ_V_HUD 0xF0000173 /* the top HUD drawn: the split (SMBJ-7) */
+/* the HUD's SCORE label: tile 648, palette 2, 32x8 (shape 1, size 1), at 7, 6 */
+static bool smbj_hud(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		if ((a2 & 0x3FF) == 648 && (a2 >> 12) == 2 && (a0 & 0xFF) == 6 && (a1 & 0x1FF) == 7 && (a0 >> 14) == 1 && (a1 >> 14) == 1)
+			return true;
+	}
+	return false;
+}
 /* black at the screen's left and right edges (every fourth row): the wipe
  * under way while there's any */
 static int smbj_black_edges(Emu* e) {
@@ -3527,6 +3539,7 @@ static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	if (addr == SMBJ_V_LIVE) return smbj_preview(modeAddr, e) && smbj_wiping(e);
 	if (addr == SMBJ_V_IDLE) return mode == 0;
 	if (addr == SMBJ_V_ROOM) return mode;
+	if (addr == SMBJ_V_HUD) return smbj_hud(e);
 	return 0;
 }
 static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -3544,6 +3557,8 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	if (!smbj_preview(modeAddr, s) || smbj_wiping(s)) return "the preview didn't come in";
 	if (emu_cancelled(s)) return "called off";
 	fb_out(s, out, w, h);
+	/* at half strength (SMBJ-1: the owner, Dec 19) */
+	for (int i = 0; i < w * h; ++i) out[i] = ((out[i] >> 1) & 0x7F7F7F) | 0xFF000000u;
 	return NULL;
 }
 static const char* gxda_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -20266,6 +20281,16 @@ static const MapProfile profiles[] = {
 		/* the title's SUPER MONKEY BALL JR., its balls (sprites), above Press
 		 * START (SMBJ-4) */
 		.logo = { .wait = 1150, .layers = 0x10, .maxY = 118 },
+		.hud = {
+			/* the top HUD drawn (SMBJ-7) */
+			.on = { { SMBJ_V_HUD, 0xFF, 1, 4 } },
+			/* its pieces: priority 0, tiles 512-799, along the top (rows to 27; READY's at 60,
+			 * the goal's lines from 43; FLOOR n at the bottom and the ball's shadow stay) */
+			.objs = { { -64, -64, 255, 30, 512, 799, 0 } },
+			/* over the dimmed preview, where the game puts them (SMBJ-7) */
+			.mapBelow = true,
+			.black = true,
+		},
 	},
 	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of

@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ALUE` entry (smbj_compose, smbj_virt); variant `ALUP` (smbj_eur: its mode's address, the language screen first) |
 | Tests | `tests/regress/super-monkey-ball-jr.json` (`tools/regress.py super-monkey-ball-jr`) |
 | Toggle | `none`: one picture, nothing to turn (GEN-14) |
-| Status | on its branch (`game/super-monkey-ball-jr`), first side build Dec 18, 2026 |
+| Status | on its branch (`game/super-monkey-ball-jr`), first side build Dec 18, 2026; the HUD on the second screen over the dimmed preview, the owner's wish of Dec 19 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list super-monkey-ball-jr`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -19,11 +19,11 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 - **The first picture (Philosophy, 1 to 4).** The game's own preview, taken from the hidden copy, at the game's size: a map of the floor the player is on, which the game itself shows only before it.
 - **The turning view, played over and over, isn't done (Philosophy, 2 and 3).** A picture moving beside the game all through the floor is one to look at twice, and keeping its few hundred frames (or a copy drawing it all the time) is a cost the device would carry through every floor. It would be an exception; it's left for the owner to decide.
-- **No exception.** Nothing here conflicts with the Philosophy page.
+- **The HUD over the dimmed preview (an exception, the owner's wish of Dec 19).** In play the top HUD (the score, the lives, the timer, the bananas) moves to the second screen, where the game puts it, over the preview dimmed to half strength, as the racing games' HUDs over their dimmed scenery: the game screen keeps the floor and the ball whole, and the second screen's picture stays quiet enough not to pull the eye. The words over the floor (READY, GO!, GOAL!, FALL OUT, the floor's scores) and FLOOR n at the bottom stay on the game screen.
 
 ## Rules
 
-**SMBJ-1. The floor's preview.** When a floor's preview comes in (before the floor, in Main Game and Practice: the floor turning, FLOOR n under it), the second screen shows its first whole picture, as the game draws it: the frame the screen wipe that brings it in is over, no black left at its edges. It's taken on the hidden copy from the moment the wipe starts.
+**SMBJ-1. The floor's preview.** When a floor's preview comes in (before the floor, in Main Game and Practice: the floor turning, FLOOR n under it), the second screen shows its first whole picture, as the game draws it but at half strength (the owner, Dec 19: dimmed by 50%): the frame the screen wipe that brings it in is over, no black left at its edges. It's taken on the hidden copy from the moment the wipe starts.
 
 **SMBJ-2. Kept through the floor.** The preview stays through the floor: the Ready, play, the pause, a fall, the goal, until the next floor's preview or the menus.
 
@@ -33,12 +33,15 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 **SMBJ-5. Europe.** Europe's release follows SMBJ-1 to SMBJ-4 the same way, its mode at another address.
 
-**SMBJ-6. Game screen untouched.** Nothing leaves the game screen.
+**SMBJ-6. Game screen untouched.** Nothing leaves the game screen but the top HUD in play (SMBJ-7).
+
+**SMBJ-7. The HUD (exception).** While the game draws its top HUD (from the Ready to the goal or a fall: the SCORE label in its place at the top left), the HUD's pieces along the top (the score, the monkeys' heads for the lives, the timer in its circle, BANANA(S) with its count and the fuse running to it) leave the game screen and are drawn on the second screen where the game puts them, over the dimmed preview (SMBJ-1, SMBJ-2). Everything else stays on the game screen: READY, GO!, GOAL! and FALL OUT, the goal's CLEAR SCORE, TIME BONUS and FLOOR SCORE lines, FLOOR n at the bottom left, the ball. With no preview yet (a state loaded during a floor), the HUD alone, on black.
 
 ## Facts about the game
 
 - The game's mode, a byte at `0x03001117` (Europe `0x03001147`): 0 on the title and the menus, 7 from the preview's wipe on and again for the Ready's turn round the floor, 5 to 9 in play (the floor, the goal). `0x02011FCD` (both releases) is 4 through the preview only (0 in play, `0x19` or `0xFF` on the menus): with the mode, it tells the preview from the Ready. The preview's wipe takes 33 frames, its wavy black edges reaching the screen's left and right edges last; START in the preview fades the screen out (the mode still 7), where nothing is taken.
 - The screen is a bitmap (DISPCNT mode 4) in the preview and in play alike.
+- The HUD is sprites of priority 0 with tiles 512 to 799, their top-left corners in rows -41 to 27 (the score and SCORE label, the heads, the timer and TIME, BANANA(S) and the fuse); the SCORE label is tile 648 (palette 2, 32x8) at 7, 6. READY is palette 9 at row 60, the goal's lines rows 43 to 70, GOAL! row 96, FLOOR n rows 140 to 145, the ball's shadow tile 992 or more.
 - START in the preview skips it to the Ready; A at the goal skips its replay to the next floor's preview.
 
 ## Known issues
@@ -55,10 +58,14 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 Changelog line (New games):
 
-- Super Monkey Ball Jr.: each floor's preview (its first whole picture), kept on the second screen through the floor.
+- Super Monkey Ball Jr.: each floor's preview (its first whole picture, dimmed), kept on the second screen through the floor, with the top HUD (score, lives, timer, bananas) over it in play.
+
+Philosophy page, its list of exceptions:
+
+  - Super Monkey Ball Jr.'s top HUD (score, lives, timer, bananas) on the second screen in play, over the floor's own preview, dimmed;
 
 Wiki section (Supported games):
 
 ### Super Monkey Ball Jr.
 
-Before each floor the game shows it turning; the second screen keeps that preview's first picture up through the floor, so you can see the whole floor while you play it. On the title and the menus it shows the logo. USA and Europe.
+Before each floor the game shows it turning; the second screen keeps that preview's first picture up through the floor, dimmed, so you can see the whole floor while you play it, and in play the score, lives, timer and bananas move there from the top of the game screen (READY, GOAL!, FALL OUT and the floor number stay on the game screen). On the title and the menus it shows the logo. USA and Europe.
