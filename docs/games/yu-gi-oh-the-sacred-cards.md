@@ -1,0 +1,67 @@
+# Yu-Gi-Oh! The Sacred Cards (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu in Japan)
+
+| | |
+|---|---|
+| Releases | `AY7E` USA · `AY7P` Europe · `AY7J` Duel Monsters 7: Kettou Toshi Densetsu (Japan). Not covered (no dump in the fixtures; No-Intro lists them without a game code): the Early Days Collection re-releases (USA; Europe and its v1.1) |
+| Dumps | `AY7E` cartridge `141fb1cc` (tested) · `AY7P` cartridge `d19db37c` (tested) · `AY7J` cartridge `b9be9b91` (tested) |
+| Profile | `src/profiles.c`: the `AY7E` entry (ycs_compose, ycs_virt: ycsUS); variants `AY7P` (ycs_eur: the USA release's addresses, a language screen first) and `AY7J` (ycs_jpn: ycsJP) |
+| Tests | `tests/regress/yu-gi-oh-the-sacred-cards.json` (`tools/regress.py yu-gi-oh-the-sacred-cards`) |
+| Toggle | `none`: one card at a time, nothing to turn (GEN-14) |
+| Status | on its branch (`game/yu-gi-oh-the-sacred-cards`), first side build Dec 18, 2026: the Deck and Trunk only, duels not reached yet |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yu-gi-oh-the-sacred-cards`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
+
+## Why this screen
+
+The Sacred Cards is played walking about Battle City and duelling with a deck of cards. The card lists (START's Deck and Trunk) show a row per card: its number, name, stars, ATK and DEF. What the card is (its picture, Type, Summon and Cost, and its text) is on its **Details**, a full screen the game opens from the card's popup. A two-screen GBA would have kept the Details up beside the list, as the other Yu-Gi-Oh! games on GBA DS do with their card pages, so that's the second screen here.
+
+- **Nothing to act on (Philosophy, 2).** The Details' text has a ▽ at its end when there's more (DOWN turns to its next page): that's a page-turn prompt, so it's painted out with the panel behind it, from the same picture without its text layer. Nothing else on the page asks for a press. It's opened on the hidden copy, so the game being played never opens it or is sent a button (Philosophy, 1 and 3).
+- **Only the game's own screen (Philosophy, 4).** The game's Details, taken whole, at the game's size, but for the arrow.
+- **When there's no card, say so plainly (Philosophy, 2).** Everywhere else the second screen shows the logo at half strength.
+- **No exception.** Nothing here conflicts with the Philosophy page.
+
+## Rules
+
+**YSC-1. Deck.** In START's Deck (the list of the cards in the deck), the second screen shows the Details of the card under the cursor, the whole screen at the game screen's size, as the game draws it: the card with its picture, its name in the title bar, its Type, Summon and Cost, and its text's first page. It's opened on the hidden copy (A, a popup with Details first and chosen, then A), taken as soon as the cursor has stopped on another card, and again about once a second while it stays. With the popup or the Details already open in the game, they're used as they are. The text's ▽ page arrow (at the end of its last line) is painted out with the panel behind it.
+
+**YSC-2. Trunk.** In START's Trunk (every card owned), the same: the Details of the card under the cursor.
+
+**YSC-3. Logo elsewhere.** Everywhere else (the title, the name entry, walking about, conversations, the city map, START's menu and Status, the shops, and for now the duels: see Not covered yet), the second screen shows the logo, idle, and the last Details are forgotten.
+
+**YSC-4. Logo.** The logo is a box of the title picture (YU-GI-OH! The Sacred Cards painted on its stone, BG3), above NEW GAME and the copyright line (1300 frames from power-on).
+
+**YSC-5. Europe and Japan.** Europe's release (its language chosen first: English is the one the logo takes) has the USA release's addresses; Japan's Duel Monsters 7 has its own (the lists' cursor at `0x0201E6F8`), in Japanese (デッキ, かばん), told apart the same way. Japan's is 遊戯王 決闘都市伝説 デュエルモンスターズ with its 7.
+
+**YSC-6. Game screen untouched.** Nothing leaves the game screen.
+
+## Facts about the game
+
+- The display registers tell the screens apart: the Deck and Trunk lists BG0CNT `0x0F04` BG1CNT `0x1F0D` (DISPCNT `0x7E00`; `0xBF00`, with the sprite window, while the card's popup is up over the list), the Details `0x0F04` `0x1D81` (DISPCNT `0x0E00`). START's menu, the room, the town and the city map have other values. The Details' fixed pixels: the grey `5A5A5A` left of the card, the Type and Summon labels' bars (`4AA5A5`, `398CAD`), the dark blue `001039` right of the Type label, the title bar's right end `005A7B`.
+- The lists' cursor: its place in the list, a halfword, with the list's last index the halfword after it (USA and Europe `0x02020AF8`, Japan `0x0201E6F8`; `tools/romxref.py` and peeks).
+- The Details' text: four lines a page; DOWN turns to the next page (▲ at the first line's end then, ▽ at the last line's while there's more); the ▽ is on BG2 (the text), the panel behind it on BG3.
+- The Sacred Cards and Reshef of Destruction (its sequel) are one engine: the same screens and list structure (only its address moves).
+
+## Known issues
+
+- A Details page the player turned in the game (its second page) keeps its ▲ at the first line's end.
+- The title's lettering is painted on the title picture, so the logo is a box of the picture with the stone behind it.
+
+## Not covered yet
+
+- **Duels.** No duel was reached from the saves or a new game in the harness (the town's people only talk); until the owner's states of a duel come, duels show the logo. A card's Details in a duel (the hand, the field) is the next step.
+- The shops' card lists, and the cards won after a duel, if they have Details.
+- The Early Days Collection re-releases (no dump in the fixtures).
+
+## For the merge
+
+Changelog line (New games):
+
+- Yu-Gi-Oh! The Sacred Cards (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu in Japan): the Details of the card under the cursor in the Deck and Trunk.
+
+Wiki section (Supported games):
+
+### Yu-Gi-Oh! The Sacred Cards
+
+In START's Deck and Trunk, the second screen shows the Details of the card under your cursor (its picture, Type, Summon, Cost and text), as the game draws it. Everywhere else, duels included for now, it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu).

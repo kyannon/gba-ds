@@ -1,0 +1,684 @@
+{
+ "game": "Yu-Gi-Oh! Reshef of Destruction",
+ "rules": "docs/games/yu-gi-oh-reshef-of-destruction.md",
+ "cases": [
+  {
+   "id": "rsd-logo-ay8e",
+   "kind": "logo",
+   "rom": "AY8E",
+   "desc": "AY8E logo extraction",
+   "rules": [
+    "GEN-1",
+    "RSD-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rsd-logo-ay8p",
+   "kind": "logo",
+   "rom": "AY8P",
+   "desc": "AY8P logo extraction",
+   "rules": [
+    "GEN-1",
+    "RSD-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rsd-logo-ay8j",
+   "kind": "logo",
+   "rom": "AY8J",
+   "desc": "AY8J logo extraction",
+   "rules": [
+    "GEN-1",
+    "RSD-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rsd-us-deck",
+   "state": "yu-gi-oh-reshef-of-destruction/us-deck.ss",
+   "rom": "AY8E",
+   "save": "AY8E.sav",
+   "desc": "START's Deck, the cursor on Castle of Dark Illusions: its Details (A, Details, A), the ▽ page arrow painted out; DOWN: the next card's",
+   "rules": [
+    "RSD-1",
+    "RSD-6"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "RSD-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "not_pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       942,
+       674,
+       "FFFFFF"
+      ],
+      [
+       946,
+       666,
+       "FFFFFF"
+      ]
+     ],
+     "what": "no ▽ page arrow"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "rsd-us-deck-popup",
+   "state": "yu-gi-oh-reshef-of-destruction/us-deck-popup.ss",
+   "rom": "AY8E",
+   "save": "AY8E.sav",
+   "desc": "the Deck's popup (Details, Add to Trunk) open over the list: the card's Details (A alone on the hidden copy)",
+   "rules": [
+    "RSD-1"
+   ],
+   "shots": {
+    "start": 150
+   },
+   "checks": [
+    {
+     "rule": "RSD-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "rsd-us-details-open",
+   "state": "yu-gi-oh-reshef-of-destruction/us-details-open.ss",
+   "rom": "AY8E",
+   "save": "AY8E.sav",
+   "desc": "the Details open in the game: taken as they are, the ▽ painted out",
+   "rules": [
+    "RSD-1"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "RSD-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "not_pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       942,
+       674,
+       "FFFFFF"
+      ],
+      [
+       946,
+       666,
+       "FFFFFF"
+      ]
+     ],
+     "what": "no ▽ page arrow"
+    }
+   ]
+  },
+  {
+   "id": "rsd-us-trunk",
+   "state": "yu-gi-oh-reshef-of-destruction/us-trunk.ss",
+   "rom": "AY8E",
+   "save": "AY8E.sav",
+   "desc": "START's Trunk, the cursor on Blue-Eyes White Dragon: its Details; DOWN: the next card's",
+   "rules": [
+    "RSD-2"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "RSD-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "its Details"
+    },
+    {
+     "rule": "RSD-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "RSD-2",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "rsd-us-menu",
+   "state": "yu-gi-oh-reshef-of-destruction/us-deck.ss",
+   "rom": "AY8E",
+   "save": "AY8E.sav",
+   "desc": "a card shown, then START's menu (Status, Trunk, Deck; loaded): the logo, the card forgotten",
+   "rules": [
+    "RSD-3"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:yu-gi-oh-reshef-of-destruction/us-menu.ss"
+    ]
+   ],
+   "shots": {
+    "card": 150,
+    "menu": 380
+   },
+   "checks": [
+    {
+     "rule": "RSD-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "RSD-3",
+     "shot": "menu",
+     "what": "the logo (the idle grey above it)"
+    }
+   ]
+  },
+  {
+   "id": "rsd-us-town",
+   "state": "yu-gi-oh-reshef-of-destruction/us-town.ss",
+   "rom": "AY8E",
+   "save": "AY8E.sav",
+   "desc": "walking in town: the logo",
+   "rules": [
+    "RSD-3"
+   ],
+   "shots": {
+    "start": 150
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "RSD-3",
+     "shot": "start",
+     "what": "the logo (the idle grey above it)"
+    }
+   ]
+  },
+  {
+   "id": "rsd-eu-deck",
+   "rom": "AY8P",
+   "state": "yu-gi-oh-reshef-of-destruction/eu-deck.ss",
+   "desc": "Europe (English), the owner's save's Deck, the cursor on Curtain of the Dark Ones: its Details; DOWN: the next card's",
+   "rules": [
+    "RSD-5",
+    "RSD-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "RSD-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "RSD-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "RSD-5",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ],
+   "save": "AY8P.sav"
+  },
+  {
+   "id": "rsd-jp-deck",
+   "rom": "AY8J",
+   "state": "yu-gi-oh-reshef-of-destruction/jp-deck.ss",
+   "desc": "Japan, the owner's save's デッキ, the cursor on ブルーアイズ・ホワイト・ドラゴン: its Details; DOWN: the next card's (the same card: no 'differs' check)",
+   "rules": [
+    "RSD-5",
+    "RSD-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "RSD-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "RSD-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "RSD-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ],
+   "save": "AY8J.sav"
+  }
+ ]
+}
