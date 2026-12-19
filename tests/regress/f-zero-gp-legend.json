@@ -1489,6 +1489,145 @@
      60
     ]
    ]
+  },
+  {
+   "id": "fz-us-cheats-no-files-access",
+   "rom": "BFZE",
+   "state": "f-zero-gp-legend/us-gp-pause.ss",
+   "desc": "Android without All files access (GBADS_FILES_ACCESS=0, as GbaDsActivity sets it): the Cheats screen says GBA DS can't see the \"GBA DS\" folder, how to allow it, and the folder cheat files go in meanwhile (issue #168)",
+   "rules": [
+    "GEN-17"
+   ],
+   "env": {
+    "GBADS_FILES_ACCESS": "0"
+   },
+   "libretro_cheats": [
+    "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
+   ],
+   "input": [
+    [
+     60,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     90,
+     "TAP:0.5,0.864"
+    ],
+    [
+     115,
+     "DOWN"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     121,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     127,
+     "DOWN"
+    ],
+    [
+     130,
+     "-"
+    ],
+    [
+     133,
+     "A"
+    ],
+    [
+     136,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hint": 150
+   },
+   "checks": [
+    {
+     "rule": "GEN-17",
+     "what": "nothing found",
+     "type": "log",
+     "match": "cheats: 0 in 0 file"
+    }
+   ],
+   "fixed_dir": true
+  },
+  {
+   "id": "fz-us-cheats-no-files-access-small",
+   "rom": "BFZE",
+   "state": "f-zero-gp-legend/us-gp-pause.ss",
+   "desc": "the same at the RG DS's 640x480 screens",
+   "rules": [
+    "GEN-17"
+   ],
+   "env": {
+    "GBADS_FILES_ACCESS": "0",
+    "GBADS_WINDOW": "640x960"
+   },
+   "libretro_cheats": [
+    "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
+   ],
+   "input": [
+    [
+     60,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     90,
+     "TAP:0.5,0.841"
+    ],
+    [
+     115,
+     "DOWN"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     121,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     127,
+     "DOWN"
+    ],
+    [
+     130,
+     "-"
+    ],
+    [
+     133,
+     "A"
+    ],
+    [
+     136,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hint": 150
+   },
+   "checks": [
+    {
+     "rule": "GEN-17",
+     "what": "nothing found",
+     "type": "log",
+     "match": "cheats: 0 in 0 file"
+    }
+   ],
+   "fixed_dir": true
   }
  ]
 }
