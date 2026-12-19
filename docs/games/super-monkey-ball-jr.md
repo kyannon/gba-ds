@@ -35,9 +35,9 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 **SMBJ-6. Game screen untouched.** Nothing leaves the game screen but the top HUD and FLOOR n in play (SMBJ-7, SMBJ-8).
 
-**SMBJ-7. The HUD (exception).** While the game draws its top HUD (from the Ready to the goal or a fall: the SCORE label in its place at the top left), the HUD's pieces along the top (the score, the monkeys' heads for the lives, the timer in its circle, BANANA(S) with its count and the fuse running to it) leave the game screen and are drawn on the second screen where the game puts them, over the dimmed preview (SMBJ-1, SMBJ-2). Everything else stays on the game screen: READY, GO!, GOAL! and FALL OUT, the goal's CLEAR SCORE, TIME BONUS and FLOOR SCORE lines, the ball (FLOOR n at the bottom left: SMBJ-8). With no preview yet (a state loaded during a floor), the HUD alone, on black.
+**SMBJ-7. The HUD (exception).** While the game draws its top HUD (from the Ready to the goal or a fall: the SCORE label in its place at the top left, on every floor, Bonus floors too), the HUD's pieces along the top (the score, the monkeys' heads for the lives, the timer in its circle, BANANA(S) with its count and the fuse running to it) leave the game screen and are drawn on the second screen where the game puts them, over the dimmed preview (SMBJ-1, SMBJ-2). Everything else stays on the game screen: READY, GO!, GOAL! and FALL OUT, the goal's CLEAR SCORE, TIME BONUS and FLOOR SCORE lines, the ball, and on a Bonus floor BANANA(S) LEFT (FLOOR n at the bottom left: SMBJ-8). With no preview yet (a state loaded during a floor), the HUD alone, on black.
 
-**SMBJ-8. FLOOR n off the game screen.** In play, the game's small FLOOR n marker at the bottom left (its icon and number) is left off the game screen, and isn't drawn on the second either: the preview there has the floor's number in large letters (the owner, Dec 19).
+**SMBJ-8. FLOOR n off the game screen.** In play, the game's small FLOOR n marker at the bottom left (its icon and number), and on a Bonus floor BONUS FLOOR at the bottom right, are left off the game screen, and isn't drawn on the second either: the preview there has the floor's number in large letters (the owner, Dec 19).
 
 ## Facts about the game
 
@@ -45,7 +45,7 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 - The screen is a bitmap (DISPCNT mode 4) in the preview and in play alike.
 - No byte was found that holds the floor's number through a fall (`0x0201B92E` and `0x02002C43` change in a fall), so a new preview is known by the preview starting, not by its number.
 - The game's own skip-stage code (`0x03001C54` set to 1, from the cheats file) ends a floor at its goal: the fixtures' `us-goal-2.ss` (Floor 2's goal) was made with it.
-- The HUD is sprites of priority 0 with tiles 512 to 799, their top-left corners in rows -41 to 27 (the score and SCORE label, the heads, the timer and TIME, BANANA(S) and the fuse); the SCORE label is tile 648 (palette 2, 32x8) at 7, 6. READY is palette 9 at row 60, the goal's lines rows 43 to 70, GOAL! row 96, FLOOR n rows 140 to 145 (its icon tile 632, palette 8, at 2, 140; the number from 23 to 68), the ball's shadow tile 992 or more.
+- The HUD is sprites of priority 0 with tiles 512 to 799, their top-left corners in rows -41 to 27 (the score and SCORE label, the heads, the timer and TIME, BANANA(S) and the fuse); the SCORE label is palette 2, 32x8, at 7, 6, its tile 648 on the floors tried and 617 on Floor 5 (Bonus): the tiles move between floors, so the HUD's pieces are found by palette, place and priority, tiles 512 to 799. A Bonus floor adds BANANA(S) LEFT (palette 1, row 132) and BONUS FLOOR (row 145, from x 161). READY is palette 9 at row 60, the goal's lines rows 43 to 70, GOAL! row 96, FLOOR n rows 140 to 145 (its icon tile 632, palette 8, at 2, 140; the number from 23 to 68), the ball's shadow tile 992 or more.
 - START in the preview skips it to the Ready; A at the goal skips its replay to the next floor's preview.
 
 ## Known issues

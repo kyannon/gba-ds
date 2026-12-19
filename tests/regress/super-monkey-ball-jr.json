@@ -722,6 +722,120 @@
      "what": "a preview, not black"
     }
    ]
+  },
+  {
+   "id": "smbj-us-bonus",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-bonus-preview.ss",
+   "desc": "Floor 5, a Bonus floor: its preview (loaded mid-preview: taken as it is), START: the top HUD on the second screen over it; FLOOR 05 and BONUS FLOOR off both screens, BANANA(S) LEFT on the game screen (the owner's bug report, Dec 19)",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-7",
+    "SMBJ-8"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "prev": 100,
+    "play": 420
+   },
+   "checks": [
+    {
+     "rule": "SMBJ-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "play",
+     "probes": [
+      [
+       70,
+       94,
+       "FFFFFF"
+      ],
+      [
+       82,
+       94,
+       "FFFFFF"
+      ],
+      [
+       102,
+       94,
+       "FFFFFF"
+      ]
+     ],
+     "what": "the SCORE label on the second screen"
+    },
+    {
+     "rule": "SMBJ-1",
+     "type": "same",
+     "a": {
+      "shot": "prev",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the Bonus floor's preview behind the HUD"
+    },
+    {
+     "rule": "SMBJ-7",
+     "type": "pixels",
+     "screen": "game",
+     "shot": "play",
+     "probes": [
+      [
+       262,
+       598,
+       "FFFF00"
+      ],
+      [
+       266,
+       602,
+       "101010"
+      ]
+     ],
+     "what": "BANANA(S) LEFT on the game screen"
+    },
+    {
+     "rule": "SMBJ-8",
+     "type": "not_pixels",
+     "screen": "game",
+     "shot": "play",
+     "probes": [
+      [
+       682,
+       650,
+       "FFFFFF"
+      ],
+      [
+       54,
+       634,
+       "000000"
+      ]
+     ],
+     "min": 1,
+     "what": "BONUS FLOOR and FLOOR 05 off the game screen"
+    }
+   ]
   }
  ]
 }

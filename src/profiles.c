@@ -3252,13 +3252,14 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 /* a picture taken in this preview (the hidden copy's thread sets it, the game's frames clear it when the preview is
  * over: an int) */
 static volatile int smbjTaken = 0;
-/* the HUD's SCORE label: tile 648, palette 2, 32x8 (shape 1, size 1), at 7, 6 */
+/* the HUD's SCORE label: palette 2, 32x8 (shape 1, size 1), at 7, 6 (its tile moves: 648 on the floors, 617 on a
+ * Bonus floor: the owner's bug report, Dec 19) */
 static bool smbj_hud(Emu* e) {
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
 		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
 		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
-		if ((a2 & 0x3FF) == 648 && (a2 >> 12) == 2 && (a0 & 0xFF) == 6 && (a1 & 0x1FF) == 7 && (a0 >> 14) == 1 && (a1 >> 14) == 1)
+		if ((a2 >> 12) == 2 && (a0 & 0xFF) == 6 && (a1 & 0x1FF) == 7 && (a0 >> 14) == 1 && (a1 >> 14) == 1)
 			return true;
 	}
 	return false;
@@ -19714,10 +19715,11 @@ static const MapProfile profiles[] = {
 			/* its pieces: priority 0, tiles 512-799, along the top (rows to 27; READY's at 60,
 			 * the goal's lines from 43; FLOOR n at the bottom and the ball's shadow stay) */
 			.objs = { { -64, -64, 255, 30, 512, 799, 0 },
-			          /* and FLOOR n at the bottom left, which goes nowhere: the preview has the floor's
-			           * number (SMBJ-8) */
-			          { -16, 130, 90, 159, 512, 799, 0 } },
-			.moves = { { 0, 128, 100, 159, 'L', 4000, 0, 0 } },
+			          /* and FLOOR n at the bottom left and a Bonus floor's BONUS FLOOR at the bottom right,
+			           * which go nowhere: the preview has the floor's number (SMBJ-8); BANANA(S) LEFT,
+			           * a Bonus floor's row 132, stays */
+			          { -16, 138, 255, 159, 512, 799, 0 } },
+			.moves = { { 0, 138, 239, 159, 'L', 4000, 0, 0 } },
 			/* over the dimmed preview, where the game puts them (SMBJ-7) */
 			.mapBelow = true,
 			.black = true,
