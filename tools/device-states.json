@@ -2683,7 +2683,9 @@
     "2": ["us-home.ss", "Spring Fairy Home, playing: the logo for a moment, then the place's map at a quarter, the lives counter's head (eye open) where Spyro is (at the map's left edge here). Walk about: the map follows him (SOI-7, SOI-8)"],
     "3": ["us-paused.ss", "Loaded paused: the map comes up while paused; unpause: it stays, the HUD comes down on the game screen as the game draws it (SOI-7, SOI-10)"],
     "4": ["us-atlas.ss", "The Atlas open (SELECT): the map comes up; close it: the map stays (SOI-7)"],
-    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map with the lives counter's head, eye open (SOI-7, SOI-8)"]
+    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map with the lives counter's head, eye open (SOI-7, SOI-8)"],
+    "6": ["us-sparx.ss", "A Sparx level (your bug report): the logo for a moment, then the level's map, narrower than the screen and in its middle, with Sparx's portrait where he is; fly about, START: the map stays (SOI-11, SOI-8)"],
+    "7": ["us-sparx-arriving.ss", "Arriving in that Sparx level (10 s before the report): the logo while it loads, then its map (SOI-11)"]
    },
    "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (SOI-2)"],
