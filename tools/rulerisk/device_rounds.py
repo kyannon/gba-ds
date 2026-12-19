@@ -393,5 +393,6 @@ ROUNDS = {
 	"spyro-2-season-of-flame": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
 		("2026-12-19", "side build crash-spyro 11 (842d726a)", 1),  # bug report: no map in an area whose scene byte is 1 (S2-6)
+		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after entering a new area, the map was only the screen Spyro arrived on (S2-6)
 	],
 }
