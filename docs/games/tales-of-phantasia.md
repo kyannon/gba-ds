@@ -17,7 +17,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 The owner's wish: the world or dungeon map (START) wherever there is one, and elsewhere the party's HP and TP, from the menu, its command list taken away and the party's boxes in the middle (widened to the full width, Dec 19); the logo on the menus before the game, in scenes and the credits.
 
-- **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy. Taking its command list away and widening the four boxes to the screen's width (their plain columns drawn more times, nothing new drawn) is a small, mechanical change of the game's own window (principle 4: cropping, stretching a plain part). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
+- **The party (Philosophy, 1 to 4).** The menu (SELECT) is the game's own screen, opened on the hidden copy; with the menu open in the game, the logo (the player is looking at the menu already). Taking its command list away and widening the four boxes to the screen's width (their plain columns drawn more times, nothing new drawn) is a small, mechanical change of the game's own window (principle 4: cropping, stretching a plain part). The menu's hand and its ▼ (more members below: a scroll prompt) are hidden (principle 2).
 - **The world map (Philosophy, 2 and 4).** The game's own little map (START: its framed MAP box in the corner, with the party's blinking position), opened on the hidden copy whether the player has it up or not, enlarged to fill the second screen: the owner's wish of Dec 19 (bug report 1). It's the game's own picture; the game screen keeps it or not as the player chose.
 - **One exception: the little map moved and enlarged (TOP-7, TOP-8).** The game's corner map taken from the hidden copy and drawn 2½ times as big on the second screen and left off the game screen, as Grand Theft Auto Advance's minimap is (twice as big), the owner's wishes of Dec 19. Keeping the party through a battle, as Breath of Fire does, would be another; battles keep the last picture (TOP-3).
 
@@ -25,13 +25,13 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 **TOP-1. The party.** Walking about where the game has no map (a town, a building, a dungeon without one: TOP-7), the second screen shows the party's four boxes from the menu (SELECT): each member's portrait, name, level, HP and TP, and the experience to the next level, the game's own boxes widened to the screen's full width (the plain space left of each portrait and between the portrait and the name made wider: the owner, Dec 19), without the command list at its left, its hand or its ▼. It's opened on the hidden copy and taken again about once a second. With more than four members, the first four (the menu's own first view).
 
-**TOP-2. The menu open.** With the menu open in the game, the same boxes are taken from it as they are.
+**TOP-2. The menu open: the logo.** With the menu open in the game (any of its pages: Status, Title, Items...), and on the name entry, which uses the menu's screens, the second screen shows the logo, idle; the party or the map comes back about a second after it closes (the owner, Dec 19: logo-only while navigating the menu; before, the boxes were taken from the open menu, and its Title page and Japan's name entry gave broken pictures).
 
 **TOP-3. Last picture stays.** Where the player isn't walking about (a conversation, a scene, the menu's other pages, a battle), the last picture stays. So does it while the game's screen fades out or is faded to black (closing the menu with B, going through a door): the second screen doesn't fade with it (the owner's device report, Dec 19: slot 2). No picture is taken in a battle (the game's walking flag stays on there).
 
 **TOP-4. Logo.** Before the first picture (the title, the opening, a state loaded in a conversation), the logo: the title's TALES OF PHANTASIA lettering (BG0) in its gold frame (sprites), above NEW GAME and the copyright lines, START skipping the opening.
 
-**TOP-5. Europe and Japan.** Europe's release (English chosen on its language screen) and Japan's have the same menu and address and follow TOP-1 to TOP-4 the same way; Japan's menu has its words in Japanese, the boxes the same.
+**TOP-5. Europe and Japan.** Europe's release (English chosen on its language screen) and Japan's have the same menu and address and follow TOP-1 to TOP-4 the same way; Japan's menu has its words in Japanese, the boxes the same. The little map's flag is at another address in each (TOP-7): USA `0x02017B35`, Europe `0x02017D75`, Japan `0x02017B15` (the owner's reports, Dec 19: no map in Europe and Japan before).
 
 **TOP-6. Game screen untouched.** Nothing leaves the game screen but the little map (TOP-8).
 
@@ -61,7 +61,6 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 ## Not covered yet
 
 - **Dungeon maps (START).** No dungeon with a map reached: whether START's map there is the same box (TOP-7 would then cover it) is untested.
-- Europe's and Japan's world map: no state (the USA world map, from the owner's bug report).
 - The game over and the credits: no state yet.
 
 ## For the merge

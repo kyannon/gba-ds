@@ -394,6 +394,7 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the menu closing faded the second screen (TOP-3); the world map and a battle's slowness were a wish and the game's own pace
 		("2026-12-19", "side build yugioh-tales-monkey 2 (fbaba6ec)", 0),  # no fault; the owner's wish: the little map off the game screen too (TOP-8)
 		("2026-12-19", "side build yugioh-tales-monkey 8 (264d426d)", 0),  # no fault; the owner's wishes: the map's mark and zoom outline off the game screen too, the party boxes full width (TOP-8, TOP-1)
+		("2026-12-19", "side build yugioh-tales-monkey 9 (ff263d69)", 3),  # USA all pass but the menu's Title page (TOP-2); Europe and Japan: no map (TOP-7), Japan's name entry taken (TOP-2)
 	],
 	"super-monkey-ball-jr": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 0),  # no fault; the owner's wishes after trying it: the preview dimmed, the top HUD on the second screen (SMBJ-7)

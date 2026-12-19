@@ -3405,7 +3405,8 @@ static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int
  * BG1CNT 0xD403 and DISPCNT 0x1F60; its boxes on BG2 from x 56 (their gold
  * edge at 57) to the screen's right edge, 182 pixels wide; the command list
  * on BG3 at the left. */
-#define TOP_V_FREE 0xF0000160 /* walking about, or the menu open: the party */
+#define TOP_V_FREE 0xF0000160 /* walking about: the party, or the world map */
+#define TOP_V_MENU 0xF0000162 /* the menu open: the logo (TOP-2) */
 #define TOP_V_MAP 0xF0000161 /* the world map's little map up (or sliding away) on the game screen: hidden there (TOP-8) */
 static const SpriteRule topHide[2] = {
 	/* the menu's hand (tile 1), its ▼ below the fourth box (tile 11) */
@@ -3435,10 +3436,18 @@ static bool top_zoom(Emu* e) {
 	}
 	return false;
 }
-#define TOP_MAP_UP 0x02017B35
+/* the little map's flag (1 while it's up): USA 0x02017B35, Europe 0x02017D75, Japan 0x02017B15 (by the release's
+ * game code: the owner's Europe and Japan reports, Dec 19) */
+static uint32_t top_map_up(Emu* e) {
+	return e->gameCode[3] == 'P' ? 0x02017D75 : e->gameCode[3] == 'J' ? 0x02017B15 : 0x02017B35;
+}
+#define TOP_MAP_UP top_map_up(e)
 static uint32_t top_virt(Emu* e, uint32_t addr) {
 	if (addr == TOP_V_FREE)
-		return !top_faded(e) && !top_battle(e) && ((emu_read8(e, 0x03001A16) & 1) || top_menu(e));
+		return !top_faded(e) && !top_battle(e) && (emu_read8(e, 0x03001A16) & 1) && !top_menu(e);
+	/* the menu open (any of its pages, and the name entry, which has its registers): the logo (TOP-2: the owner,
+	 * Dec 19) */
+	if (addr == TOP_V_MENU) return top_menu(e);
 	/* the world map (display mode 1, BG0 on) with its little map up or its frame still drawn */
 	if (addr == TOP_V_MAP)
 		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0 || top_zoom(e));
@@ -3464,10 +3473,11 @@ static int top_map_obj(Emu* e) {
  * the one with the most of the mark's white kept, its 64x64 box enlarged
  * 2.5 times (nearest) into the middle of a black screen */
 static bool top_map(Emu* s, uint32_t* out, int w, int h) {
-	if (!(emu_read8(s, TOP_MAP_UP) & 1)) {
+	uint32_t up0 = top_map_up(s);
+	if (!(emu_read8(s, up0) & 1)) {
 		aw_tap(s, K_START, 1);
-		for (int f = 0; f < 12 && !(emu_read8(s, TOP_MAP_UP) & 1); ++f) emu_frame(s, 0);
-		if (!(emu_read8(s, TOP_MAP_UP) & 1)) return false;
+		for (int f = 0; f < 12 && !(emu_read8(s, up0) & 1); ++f) emu_frame(s, 0);
+		if (!(emu_read8(s, up0) & 1)) return false;
 	}
 	int still = 0, ox = 0, oy = 0;
 	bool up = false;
@@ -20273,6 +20283,8 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
+		/* the menu open (and the name entry): the logo (TOP-2) */
+		.menu = { { TOP_V_MENU, 0xFF, 1, 4 } },
 		/* the little map off the game screen whenever it's up there: its frame (a 64x64 sprite,
 		 * tile 32, palette 1) and the map itself (BG0), the second screen showing it (TOP-8) */
 		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 },
