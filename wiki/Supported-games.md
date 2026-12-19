@@ -55,6 +55,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
 | Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
 | James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
+| Jet Grind Radio (Jet Set Radio in Europe) | `AJRE` `AJRP` (no Japanese release) | while skating: the area's map from the pause screen, the HUD in a row below it | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
@@ -660,6 +661,10 @@ USA and Europe (one ROM: English, French and German) and Japan.
 - During M's prompts and conversations the HUD and objectives stay as they were, and paused too.
 - Outside missions (menus, Q-Lab, the world map, briefings, mission cards, films, Mission Complete! and Mission Failed), the game's logo.
 - Known limitations: the objectives appear a few seconds into a mission, once the game lets it pause; a mission's opening conversation shows the logo or the HUD alone; the Japanese release is tested in its first mission only.
+
+## Jet Grind Radio
+
+While you skate, the second screen shows the area's map from the pause screen, with the arrow where you are, and the health and spray meter, the can count and the countdown in a row below it, off the game screen. Pausing fades the second screen to black until you go on skating. On the title and through the comic scenes it shows the logo. Jet Grind Radio in the USA and Jet Set Radio in Europe.
 
 ## Kingdom Hearts: Chain of Memories
 

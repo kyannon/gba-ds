@@ -150,6 +150,8 @@ static const KnownDump knownDumps[] = {
 	{ "AGWE", 0xf335db88, true, false, "GT Advance 2 - Rally Racing (USA)" },
 	{ "AGWP", 0x73411578, true, false, "GT Advance 2 - Rally Racing (Europe)" },
 	{ "AH6E", 0x5466c757, true, false, "Hardcore Pinball (USA, Europe)" },
+	{ "AJRE", 0xae4142b5, true, false, "Jet Grind Radio (USA)" },
+	{ "AJRP", 0x716dc010, true, false, "Jet Set Radio (Europe)" },
 	{ "AKRJ", 0x8a6a900b, true, false, "Kurukuru Kururin (Japan)" },
 	{ "AKRP", 0xc4dab956, true, false, "Kurukuru Kururin (Europe)" },
 	{ "AKWE", 0x95ccc956, false, false, "Konami Krazy Racers (USA) (Virtual Console)" },

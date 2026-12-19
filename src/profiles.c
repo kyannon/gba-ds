@@ -14398,6 +14398,95 @@ static void mdg_jpn(MapProfile* p) {
 	mdg_shift(p, MDG_SHIFT_J);
 }
 
+/* ---------------------------------------------------------------- Jet Grind Radio
+ *
+ * docs/games/jet-grind-radio.md. Jet Grind Radio (USA) and Jet Set Radio (Europe). Skating a level:
+ * START's pause screen's map on the second screen (its green splash, the area's map and the arrow
+ * where Beat is), without SLEEP, RADIO, RESUME or RETRY, with the HUD's meter, can count and
+ * countdown moved off the game screen into a row below the map. The screens are told apart by the
+ * display's layers and a sprite each: skating, BG2, BG3 and sprites on (DISPCNT 0x1C00) with the
+ * HUD's meter (palette 0, 32x8, at 4,4); the pause screen, BG2 off with RESUME (palette 5, 64x32, at
+ * -12,94). Not by the windows (the tutorial has all three, the levels after it none: the owner's bug
+ * report, Dec 18, 2026, the second screen empty there) and not by the display alone (the title's is a
+ * level's). */
+#define JG_V_PAUSED 0xF0000001u
+#define JG_V_SCENE 0xF0000002u /* neither skating nor paused: the title, the comic scenes, the menus */
+#define JG_V_SKATING 0xF0000003u
+
+/* a sprite in OAM of this palette, shape and size, at x, y (any tile) */
+static bool jg_sprite_at(Emu* s, int pal, int shape, int size, int x, int y) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		int sx = a1 & 0x1FF;
+		if (sx >= 256) sx -= 512;
+		if ((a0 & 0xFF) == y && sx == x && a2 >> 12 == pal && a0 >> 14 == shape && a1 >> 14 == size) return true;
+	}
+	return false;
+}
+static bool jg_skating(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 0x1C00) == 0x1C00 && jg_sprite_at(s, 0, 1, 1, 4, 4);
+}
+static bool jg_paused(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 0x1C00) == 0x1800 && jg_sprite_at(s, 5, 1, 3, -12, 94);
+}
+/* START pressed while skating: four bytes the game clears on the frame it takes START, as its screen starts fading
+ * into the pause screen, and sets again as play goes on (the same addresses in both releases); all four, so as
+ * not to be fooled by one of them used for something else */
+static bool jg_pausing(Emu* s) {
+	return emu_read8(s, 0x02002948) == 0 && emu_read8(s, 0x02008E20) == 0 && emu_read8(s, 0x0201DB81) == 0 &&
+	       emu_read8(s, 0x02021AD5) == 0;
+}
+
+static uint32_t jg_virt(Emu* e, uint32_t addr) {
+	if (addr == JG_V_PAUSED) return jg_paused(e) || (jg_skating(e) && jg_pausing(e)); /* (from START on, as the game fades) */
+	if (addr == JG_V_SCENE) return !jg_paused(e) && !jg_skating(e);
+	if (addr == JG_V_SKATING) return jg_skating(e);
+	return 0;
+}
+
+/* the pause screen's SLEEP and RADIO (icons in palette 3, words in palette 6, from row 52 down) and RESUME
+ * and RETRY (palette 5), its commands, left out (JGR-2); GRAFFITI LEFT above them (its count and words also
+ * in palette 6, rows 24-55, on its box in palette 11) stays (the owner's bug report, Dec 17, 2026) */
+static const SpriteRule jgPauseHide[] = { { -64, 52, 239, 159, 0, 1023, -1, (1 << 3) | (1 << 6) },
+                                          { -64, -64, 239, 159, 0, 1023, -1, 1 << 5 } };
+
+/* the map's arrow, an 8x8 sprite in palette 2 among its pieces, shown (it blinks) */
+static bool jg_arrow(Emu* s) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2), a2 = emu_read16(s, a + 4);
+		if ((a0 & 0x0300) == 0x0200 || (a0 & 0xFF) >= 160) continue;
+		if (a0 >> 14 == 0 && a1 >> 14 == 0 && a2 >> 12 == 2) return true;
+	}
+	return false;
+}
+
+/* The map (JGR-2): START on the hidden copy, the pause screen up and settled, taken on a frame with
+ * the arrow shown, its commands left out. Only while skating: paused in the game, nothing is taken
+ * (the logo, JGR-4). */
+static const char* jg_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!jg_skating(s)) return "not skating";
+	aw_tap(s, K_START, 1);
+	int held = 0;
+	for (int f = 0; f < 90 && held < 30 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = jg_paused(s) ? held + 1 : 0;
+	}
+	if (held < 30) return "the pause screen didn't come up";
+	emu_hide_sprites(s, jgPauseHide, COUNT(jgPauseHide));
+	bool arrow = false;
+	for (int f = 0; f < 60 && !(arrow = jg_arrow(s)) && !emu_cancelled(s); ++f) emu_frame(s, 0);
+	emu_frame(s, 0);
+	arrow = arrow && jg_arrow(s);
+	if (arrow)
+		for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+	emu_hide_sprites(s, NULL, 0);
+	return arrow ? NULL : "the map's arrow never showed";
+}
+
 /* ------------------------------------------------------ Street Fighter Alpha 3
  *
  * A fight's HUD is BG0 (priority 1, its map at screen base 5 or 6: the game takes either, fight by
@@ -20146,6 +20235,40 @@ static const MapProfile profiles[] = {
 		/* the title's lettering (MADAGASCAR and its ™): sprites above row 86, Start Game and View
 		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
 		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86 },
+	},
+	{
+		/* Jet Grind Radio (USA) and Jet Set Radio (Europe): skating, the pause screen's map with the
+		 * HUD below it; see jg_compose (docs/games/jet-grind-radio.md) */
+		.codes = { "AJRE", "AJRP" },
+		.title = "Jet Grind Radio",
+		/* the title's JET GRIND RADIO graffiti (sprites over the rooftops), A past the opening's
+		 * screens, its own skate and shadow in the art too (JGR-1) */
+		.logo = { .steps = { { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 },
+		                     { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 260 } },
+		          .layers = 0x10, .maxY = 128 },
+		.compose = jg_compose,
+		.virt = jg_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* skating: the map taken; paused in the game: the map and HUD kept, the whole second screen
+		 * fading to black, back as the pause closes (JGR-4); the title and the comic scenes: the logo,
+		 * a map from before (a state loaded) put away (JGR-5) */
+		.live = { { JG_V_SKATING, 0, 1, 4 } },
+		.logoIf = { { JG_V_SCENE, 0, 1, 4 } },
+		.logoIfLast = true,
+		.blackIf = { { JG_V_PAUSED, 0, 1, 4 } },
+		/* Skating, the HUD's sprites along the top (the meter at the left, the can
+		 * count under it, the countdown at the right: tiles 270-350 in the top 28 rows) leave the
+		 * game screen for the second screen, in a row below the map (its top on row 112), over the
+		 * map picture (JGR-3); the tutorials' prompts along the bottom stay */
+		.hud = {
+			.on = { { JG_V_SKATING, 0, 1, 4 } },
+			.keep = { { JG_V_PAUSED, 0, 1, 4 } }, /* (paused: the HUD picture held as it fades: JGR-4) */
+			.bgMask = 0,
+			.objs = { { -16, -8, 239, 28, 270, 350, 0, 0 } },
+			.mapBelow = true,
+			.moves = { { 0, 0, 239, 31, 0, 0, 'T', 112 } },
+		},
 	},
 	{
 		/* Street Fighter Alpha 3 (USA; Europe and Japan's Street Fighter Zero 3 Upper: variants,

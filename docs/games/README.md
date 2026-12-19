@@ -136,6 +136,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Smuggler's Run](smugglers-run.md) | SMR | `ASGE` + 1 |
 | [Top Gear Rally (TG Rally)](top-gear-rally.md) | TGR | `BTGE` + 3 |
 | [Goodboy Galaxy](goodboy-galaxy.md) | GG | `2GBP` |
+| [Jet Grind Radio (Jet Set Radio in Europe)](jet-grind-radio.md) | JGR | `AJRE` + 1 |
 
 ## General rules
 

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 524 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 526 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1221,6 +1221,18 @@ game (
 	region "Japan"
 	serial "A7KJ"
 	rom ( name "Hoshi no Kirby - Yume no Izumi Deluxe (Japan) (Virtual Console).gba" size 8388608 crc 15235965 md5 EA3F88E07FF1C9D6BBBAD20E0C7EFA8E sha1 03D0EE2DD5365606B4539EA5707BA6B42E4B7CB9 serial "A7KJ" )
+)
+game (
+	name "Jet Grind Radio (USA)"
+	region "USA"
+	serial "AJRE"
+	rom ( name "Jet Grind Radio (USA).gba" size 8388608 crc AE4142B5 md5 FF50E8973ADF12604CA70E15ACB108DB sha1 8F10E828DFE6387BE8A1BADB1104698C54163411 serial "AJRE" )
+)
+game (
+	name "Jet Set Radio (Europe)"
+	region "Europe"
+	serial "AJRP"
+	rom ( name "Jet Set Radio (Europe).gba" size 8388608 crc 716DC010 md5 7506C14AF1C1E6B6E64A3AC393C4004D sha1 4210E8A4225A076C01C39239941E2AFF1C056F71 serial "AJRP" )
 )
 game (
 	name "Jisu F-Zero Weilai Saiche (China)"
