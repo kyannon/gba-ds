@@ -20,13 +20,17 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **SRTOG-3. An empty square: the Mission screen.** With the cursor free on a square with no unit, the map menu's Mission screen, its two pages in turn (the winning and losing conditions; the Battle Mastery requirement), without the arrows at the ends of their title bars.
 
-**SRTOG-4. Another unit under the cursor: its window.** With the cursor free on an enemy's (or another side's) unit, the window B brings up for it (its pilot and unit, their HP, EN, level, Will, SP and skills, as far as the game tells them: an enemy not yet met shows question marks), as the game draws it, in the middle of the screen, the rest black. The game shows no status screen for those. With that window up on the game screen (the player pressed B), the logo: it isn't shown on both screens.
+**SRTOG-4. Another unit under the cursor: its window.** With the cursor free on an enemy's (or another side's) unit, the window B brings up for it (its pilot and unit, their HP, EN, level, Will, SP and skills, as far as the game tells them: an enemy not yet met shows question marks), across the whole screen (since side build 4, Dec 19; until then as the game draws it, 184 pixels wide, in the middle of black): each of its boxes made wider from its own frame and blue, the text, gauges and portrait as the game draws them. The portrait's box is 16 pixels wider, its blue 8 pixels either side of the portrait; the name and HP box 40 wider, in its right margin (the name, numbers and gauges stay at the left); the pilot's box, SC and Imp 56 wider, the pilot's in the gap between its two columns (LVL, Need, PP and Sup move to the right edge). The game keeps the window narrow to leave the map visible; the second screen has no map to keep clear (as Advance Wars' unit intel, AW-1). *Exception* (the owner's, Dec 19): a window made wider than the game draws it. The game shows no status screen for those. With that window up on the game screen (the player pressed B), the logo: it isn't shown on both screens.
 
 **SRTOG-5. Game screen untouched.** Nothing leaves the game screen: windows, menus, the forecast, conversations and the battle scene stay where the game draws them.
 
 **SRTOG-6. A fight: the forecast, kept.** The battle forecast (both units, their weapons, HP, EN, level, Will and hit chances), taken as the game draws it before a fight, the player's or the enemy's, is shown through the fight's battle scene, without its middle window's choices (Start, Action, AnimWatch). While the forecast is on the game screen, the logo (SRTOG-1). With battle animations off there's no battle scene: the logo. A state loaded in a battle scene has no forecast to show: the logo until the next.
 
 **SRTOG-7. Every release.** The USA, Europe and Japan keep the same memory for all of this; each release's screens are its own (Japan's in Japanese).
+
+## Exceptions
+
+- SRTOG-4: another unit's window made wider than the game draws it, to the whole screen, from its own boxes' frames and blue.
 
 ## Not covered yet
 

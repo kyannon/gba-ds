@@ -408,7 +408,7 @@
    "id": "srtog-us-enemy",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-free.ss",
-   "desc": "the cursor moved up onto an enemy: its window, in the middle of black",
+   "desc": "the cursor moved up onto an enemy: its window, made as wide as the screen",
    "rules": [
     "SRTOG-4"
    ],
@@ -456,31 +456,45 @@
    "checks": [
     {
      "rule": "SRTOG-4",
-     "what": "black left of the window",
-     "type": "uniform",
+     "what": "the window reaching the picture's left edge",
+     "type": "not_uniform",
      "shot": "first",
      "rect": [
-      40,
+      32,
       80,
-      136,
+      40,
       700
      ],
      "color": "000000",
-     "frac": 0.98
+     "frac": 0.5
     },
     {
      "rule": "SRTOG-4",
-     "what": "black right of the window",
-     "type": "uniform",
+     "what": "... and its right edge",
+     "type": "not_uniform",
      "shot": "first",
      "rect": [
-      888,
-      80,
       984,
+      80,
+      992,
       700
      ],
      "color": "000000",
-     "frac": 0.98
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-4",
+     "what": "the pilot box's blue between its two columns, widened",
+     "type": "uniform",
+     "shot": "first",
+     "rect": [
+      480,
+      320,
+      600,
+      420
+     ],
+     "color": "313952",
+     "frac": 0.97
     }
    ]
   },

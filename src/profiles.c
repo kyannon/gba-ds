@@ -2086,7 +2086,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
  * player's phase with the cursor free: with the cursor on one of the player's units, its status screen
  * (the unit's command menu's last item, Status), its pages in turn as the game draws them (the unit's
  * two, the pilot's two, the weapons'); on any other unit, the window B brings up for it, alone on black
- * (the game shows no status screen for those), in the middle of black; on an empty square, the map menu's Mission screen, its
+ * (the game shows no status screen for those), made as wide as the screen; on an empty square, the map menu's Mission screen, its
  * two pages (the conditions, and the Battle Mastery requirement). Before a fight, the battle forecast is
  * kept, and shown through the fight's battle scene (SRTOG-6). Everything else: the logo. Opened on the
  * hidden copy (srtog_compose). The same RAM in every release (USA, Europe, Japan), found with the
@@ -2169,6 +2169,69 @@ static bool srtog_headings(const uint32_t* f) {
 	for (int k = 0; k < 3; ++k) {
 		if ((f[1 * GBA_W + xs[k] + 1] & 0xFFFFFF) == 0x393939 || (f[6 * GBA_W + xs[k]] & 0xFFFFFF) == 0x393939) continue;
 		return false;
+	}
+	return true;
+}
+
+/* Another unit's window (B), 184 pixels wide at x `from` in f, made as wide as the screen into out,
+ * each box from its own frame and blue (SRTOG-4, an exception): the portrait's box (x 0-47, y 0-47)
+ * 16 wider, 8 columns of its own top and bottom frame with blue between either side of the portrait;
+ * the name and HP box (x 48-183) 40 wider, its 4-pixel right margin repeated; the pilot's box
+ * (y 48-111), SC (112-135) and Imp (136-159) 56 wider, an 8-pixel blank strip repeated, the middle
+ * of the widest (the pilot's: the gap between its two columns). False if a box has no such strip. */
+static bool srtog_blank(const uint32_t* f, int y0, int y1, int x, int w) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int k = 0; k < w; ++k) {
+			if ((f[y * GBA_W + x + k] & 0xFFFFFF) != SRTOG_BG) return false;
+		}
+	}
+	return true;
+}
+
+static void srtog_cols(uint32_t* out, int* ox, const uint32_t* f, int y0, int y1, int x0, int n) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int k = 0; k < n; ++k) out[y * GBA_W + *ox + k] = f[y * GBA_W + x0 + k];
+	}
+	*ox += n;
+}
+
+static bool srtog_widen(const uint32_t* f, int from, uint32_t* out) {
+	/* the top row: the portrait's box */
+	int ox = 0;
+	srtog_cols(out, &ox, f, 0, 47, from, 4);
+	for (int side = 0; side < 2; ++side) {
+		int at = ox;
+		srtog_cols(out, &ox, f, 0, 47, from + 20, 8);
+		for (int y = 4; y <= 43; ++y) {
+			for (int k = 0; k < 8; ++k) out[y * GBA_W + at + k] = 0xFF000000u | SRTOG_BG;
+		}
+		if (!side) srtog_cols(out, &ox, f, 0, 47, from + 4, 40);
+	}
+	srtog_cols(out, &ox, f, 0, 47, from + 44, 4);
+	/* ... the name and HP box: its right-most blank 4 columns */
+	int xi = -1;
+	for (int x = from + 180 - 4; x >= from + 52 && xi < 0; --x) {
+		if (srtog_blank(f, 4, 43, x, 4)) xi = x;
+	}
+	if (xi < 0) return false;
+	srtog_cols(out, &ox, f, 0, 47, from + 48, xi + 4 - (from + 48));
+	for (int k = 0; k < 10; ++k) srtog_cols(out, &ox, f, 0, 47, xi, 4);
+	srtog_cols(out, &ox, f, 0, 47, xi + 4, from + 184 - (xi + 4));
+	/* the other boxes */
+	static const int bands[3][2] = { { 48, 111 }, { 112, 135 }, { 136, 159 } };
+	for (int b = 0; b < 3; ++b) {
+		int y0 = bands[b][0], y1 = bands[b][1];
+		int best = -1, bestLen = 0, run = 0;
+		for (int x = from + 4; x <= from + 180 - 8; ++x) {
+			run = srtog_blank(f, y0 + 5, y1 - 5, x, 8) ? run + 1 : 0;
+			if (run > bestLen) bestLen = run, best = x - run + 1;
+		}
+		if (best < 0) return false;
+		xi = best + (bestLen - 1) / 2;
+		ox = 0;
+		srtog_cols(out, &ox, f, y0, y1, from, xi + 8 - from);
+		for (int k = 0; k < 7; ++k) srtog_cols(out, &ox, f, y0, y1, xi, 8);
+		srtog_cols(out, &ox, f, y0, y1, xi + 8, from + 184 - (xi + 8));
 	}
 	return true;
 }
@@ -2271,7 +2334,7 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 					}
 				}
 			} else if (side > 0) {
-				/* another unit: its window (B), alone, in the middle (SRTOG-4) */
+				/* another unit: its window (B), alone, as wide as the screen (SRTOG-4) */
 				aw_tap(s, K_B, 1);
 				aw_run(s, 0, 30);
 				uint32_t* f = fresh[0];
@@ -2279,13 +2342,17 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 				int at = srtog_window(f);
 				bool left = at == 1;
 				if (at) {
-					/* the window (184 pixels wide) in the middle of black (SRTOG-4) */
+					/* the window (184 pixels wide) across the whole screen (SRTOG-4) */
 					uint32_t* c = fresh[1];
-					int from = left ? 0 : 56, to = (GBA_W - 184) / 2;
-					for (int y = 0; y < GBA_H; ++y) {
-						for (int x = 0; x < GBA_W; ++x) {
-							int sx = x - to + from;
-							c[y * GBA_W + x] = x >= to && x < to + 184 ? f[y * GBA_W + sx] : 0xFF000000u;
+					int from = left ? 0 : 56;
+					if (!srtog_widen(f, from, c)) {
+						/* (a box with no blank strip to repeat: as the game draws it, in the middle) */
+						int to = (GBA_W - 184) / 2;
+						for (int y = 0; y < GBA_H; ++y) {
+							for (int x = 0; x < GBA_W; ++x) {
+								int sx = x - to + from;
+								c[y * GBA_W + x] = x >= to && x < to + 184 ? f[y * GBA_W + sx] : 0xFF000000u;
+							}
 						}
 					}
 					memcpy(f, c, GBA_W * GBA_H * 4);
