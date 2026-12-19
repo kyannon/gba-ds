@@ -1,0 +1,706 @@
+{
+ "game": "Yu-Gi-Oh! The Sacred Cards",
+ "rules": "docs/games/yu-gi-oh-the-sacred-cards.md",
+ "cases": [
+  {
+   "id": "ysc-logo-ay7e",
+   "kind": "logo",
+   "rom": "AY7E",
+   "desc": "AY7E logo extraction",
+   "rules": [
+    "GEN-1",
+    "YSC-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ysc-logo-ay7p",
+   "kind": "logo",
+   "rom": "AY7P",
+   "desc": "AY7P logo extraction",
+   "rules": [
+    "GEN-1",
+    "YSC-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ysc-logo-ay7j",
+   "kind": "logo",
+   "rom": "AY7J",
+   "desc": "AY7J logo extraction",
+   "rules": [
+    "GEN-1",
+    "YSC-4"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ysc-us-deck",
+   "state": "yu-gi-oh-the-sacred-cards/us-deck.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "START's Deck, the cursor on the list's first card: its Details (A, Details, A), the ▽ page arrow painted out; DOWN: the next card's",
+   "rules": [
+    "YSC-1",
+    "YSC-6"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "YSC-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "not_pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       942,
+       674,
+       "FFFFFF"
+      ],
+      [
+       946,
+       666,
+       "FFFFFF"
+      ]
+     ],
+     "what": "no ▽ page arrow"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-deck-popup",
+   "state": "yu-gi-oh-the-sacred-cards/us-deck-popup.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "the Deck's popup (Details, Add to Trunk) open over the list: the card's Details (A alone on the hidden copy)",
+   "rules": [
+    "YSC-1"
+   ],
+   "shots": {
+    "start": 150
+   },
+   "checks": [
+    {
+     "rule": "YSC-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-details-open",
+   "state": "yu-gi-oh-the-sacred-cards/us-details-open.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "the Details open in the game: taken as they are, the ▽ painted out",
+   "rules": [
+    "YSC-1"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "YSC-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "not_pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       942,
+       674,
+       "FFFFFF"
+      ],
+      [
+       946,
+       666,
+       "FFFFFF"
+      ]
+     ],
+     "what": "no ▽ page arrow"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-trunk",
+   "state": "yu-gi-oh-the-sacred-cards/us-trunk.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "START's Trunk, the cursor on Blue-Eyes White Dragon: its Details; DOWN: the next card's",
+   "rules": [
+    "YSC-2"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "YSC-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "its Details"
+    },
+    {
+     "rule": "YSC-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "YSC-2",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-menu",
+   "state": "yu-gi-oh-the-sacred-cards/us-deck.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "a card shown, then START's menu (Status, Trunk, Deck; loaded): the logo, the card forgotten",
+   "rules": [
+    "YSC-3"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:yu-gi-oh-the-sacred-cards/us-menu.ss"
+    ]
+   ],
+   "shots": {
+    "card": 150,
+    "menu": 380
+   },
+   "checks": [
+    {
+     "rule": "YSC-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3,
+     "rule": "YSC-3",
+     "shot": "menu",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-town",
+   "state": "yu-gi-oh-the-sacred-cards/us-town.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "walking in town: the logo",
+   "rules": [
+    "YSC-3"
+   ],
+   "shots": {
+    "start": 150
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3,
+     "rule": "YSC-3",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "ysc-eu-deck",
+   "rom": "AY7P",
+   "state": "yu-gi-oh-the-sacred-cards/eu-deck.ss",
+   "desc": "Europe (English), a new game's Deck: the first card's Details; DOWN: the next card's",
+   "rules": [
+    "YSC-5",
+    "YSC-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "YSC-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "YSC-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "YSC-5",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "ysc-jp-deck",
+   "rom": "AY7J",
+   "state": "yu-gi-oh-the-sacred-cards/jp-deck.ss",
+   "desc": "Japan, a new game's デッキ: the first card's Details (詳細); DOWN: the next card's",
+   "rules": [
+    "YSC-5",
+    "YSC-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "checks": [
+    {
+     "rule": "YSC-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "YSC-5",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       42,
+       666,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "YSC-5",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "YSC-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  }
+ ]
+}
