@@ -2770,7 +2770,8 @@
     "1": ["us-title.ss", "The title (PRESS START): the logo, idle (S2-2)"],
     "2": ["us-play.ss", "The first area of a new game, playing: the logo for a moment, then the area's map at a quarter, the lives counter's head (eye open) where Spyro is; walk about: the map follows, the head moves with him, kept on the screen at the bottom edge; START and Continue: the map stays, not made again (S2-6, S2-7, S2-8)"],
     "3": ["us-paused.ss", "A state loaded paused: the map, the head where Spyro is; Continue: the same map, not made again (S2-6, S2-7)"],
-    "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the logo while it lasts; the map 5 seconds after it ends (S2-6)"]
+    "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the logo while it lasts; the map 5 seconds after it ends (S2-6)"],
+    "5": ["us-level.ss", "Your bug report's fenced sandy area (the game marks it differently from the first area): its map, the head on Spyro (S2-6, S2-7)"]
    },
    "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (S2-2)"],
@@ -2783,7 +2784,8 @@
     "1": ["us-title.ss", "The title: the logo, idle (AR-2)"],
     "2": ["us-lab.ss", "The Professor's lab, playing: the logo for a moment, then the place's map at a quarter with Sparx's portrait (eyes open) where Spyro is; walk about: it moves with him; START and Continue: the map stays, not made again; the corner pieces on the game screen as the game draws them (AR-6, AR-7, AR-8)"],
     "3": ["us-paused.ss", "A state loaded paused: the map, the portrait where Spyro is (not in a corner); Continue: not made again (AR-6, AR-7)"],
-    "4": ["us-entering.ss", "A place opening (its name, the fade in): the logo, then the map once it's in play (AR-2, AR-6)"]
+    "4": ["us-entering.ss", "A place opening (its name, the fade in): the logo, then the map once it's in play (AR-2, AR-6)"],
+    "5": ["us-beach.ss", "Your bug report's beach (1920 x 1280): its map, Sparx's portrait on Spyro (AR-6, AR-7)"]
    },
    "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo (AR-2)"],

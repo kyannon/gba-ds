@@ -12388,7 +12388,7 @@ static const LogoFor pkLogos[] = {
 typedef struct {
 	const char* name;                 /* for the log */
 	uint32_t scene[2];                /* USA, Europe */
-	uint8_t play, paused, title;
+	uint8_t play, play2, paused, title; /* play2: play's other value (0: none) */
 	uint32_t world[2];                /* G's address: USA, Europe */
 	uint32_t spyro, proj;             /* offsets in G */
 	uint8_t place, size, margin;      /* the camera's offsets; the stop short of a screen */
@@ -12425,7 +12425,7 @@ typedef struct {
 static const uint16_t isoCall6[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0 };
 static const uint16_t isoCall9[] = { 0x2381, 0x049B, 0x3BFF, 0x46FE, 0x4718, 0x46C0, 0x46C0, 0x46C0, 0x46C0 };
 
-static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x03001156, 0x03001166 }, .play = 0, .paused = 2, .title = 3,
+static const IsoGame isoS2 = { .name = "Spyro 2: Season of Flame", .scene = { 0x03001156, 0x03001166 }, .play = 0, .play2 = 1, .paused = 2, .title = 3,
 	                           .world = { 0x030026B8, 0x030026C8 }, .spyro = 0x107C, .proj = 0x10A0,
 	                           .place = 0x18, .size = 0x20, .margin = 1,
 	                           .mover = { 0x08004770, 0x080047A0 }, .site = { 0x0804EF1C, 0x0804F0B8 }, .skip = { 0x0804EECE, 0x0804F06A },
@@ -12462,8 +12462,12 @@ static bool iso_fading(Emu* s) {
  * conversation, whose box takes the bottom of the screen with the layers set
  * otherwise there (Season of Flame: DISPCNT 0x4360, BG0, BG1 and a window),
  * nor the pause */
+static bool iso_play(const IsoGame* g, int scene) {
+	return scene == g->play || (g->play2 && scene == g->play2);
+}
+
 static bool iso_playing(const IsoGame* g, Emu* s) {
-	return emu_read8(s, iso_scene_at(g, s)) == g->play && (emu_io16(s, 0) & 0x0F00) == 0x0F00 && !iso_fading(s);
+	return iso_play(g, emu_read8(s, iso_scene_at(g, s))) && (emu_io16(s, 0) & 0x0F00) == 0x0F00 && !iso_fading(s);
 }
 
 /* the world, its camera (0 if none) */
@@ -12716,14 +12720,14 @@ static const uint32_t* iso_view(IsoState* S, uint32_t* out, Emu* live, const cha
 		return scene != g->title && S->shown ? out : NULL;
 	}
 	if (key != S->settledKey) S->settledKey = key, S->settledFor = 0;
-	else if (scene == g->play || scene == g->paused) ++S->settledFor;
+	else if (iso_play(g, scene) || scene == g->paused) ++S->settledFor;
 	bool busy = work_busy(&S->work);
 	/* another area (or the pause's own world for a moment as it closes): its
 	 * picture isn't this one; this one dropped only once the other has been
 	 * in play for half a second */
 	/* made from the pause (a state loaded paused): its key the pause's world's;
 	 * the area's own taken at its first moment of play */
-	if (S->keyPaused && m->done && !m->failed && !busy && scene == g->play && iso_playing(g, live)) m->key = key, S->keyPaused = false;
+	if (S->keyPaused && m->done && !m->failed && !busy && iso_play(g, scene) && iso_playing(g, live)) m->key = key, S->keyPaused = false;
 	if ((m->px || busy) && m->key != key) {
 		if (S->settledFor < SOI_SETTLE || !iso_playing(g, live)) {
 			if (S->shown && S->settledFor < SOI_SETTLE) return out;

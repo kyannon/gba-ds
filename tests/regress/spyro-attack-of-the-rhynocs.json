@@ -376,6 +376,42 @@
    ]
   },
   {
+   "id": "ar-us-beach",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-beach.ss",
+   "desc": "a bigger place (1920x1280, the owner's report of Dec 19, 2026): its map and the portrait",
+   "rules": [
+    "AR-6",
+    "AR-7"
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped \\(1920x1280"
+    },
+    {
+     "rule": "AR-6",
+     "what": "the map up",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
    "id": "ar-eu-title",
    "rom": "AOWP",
    "state": "spyro-attack-of-the-rhynocs/eu-title.ss",
