@@ -437,7 +437,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			}
 		}
 	}
-	if (L->edgeClear[0]) {
+	if (L->edgeClear[0] || L->cyanEdgeClear) {
 		int* stack = malloc(sizeof(int) * GBA_W * GBA_H);
 		uint8_t* seen = calloc(GBA_W * GBA_H, 1);
 		int n = 0;
@@ -453,7 +453,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			if (opaque[i]) {
 				uint32_t c = fg[i];
 				int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
-				bool clearIt = false;
+				bool clearIt = L->cyanEdgeClear && g > r + 30 && b > r + 20;
 				for (int k = 0; k < 8 && L->edgeClear[k] && !clearIt; ++k) {
 					uint32_t e = L->edgeClear[k];
 					clearIt = abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20;
