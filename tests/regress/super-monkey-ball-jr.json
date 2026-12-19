@@ -537,6 +537,116 @@
      "what": "the SCORE label on the second screen"
     }
    ]
+  },
+  {
+   "id": "smbj-us-floor-1-to-2",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-character-select.ss",
+   "desc": "Floor 1 played to its goal (UP), A, Floor 2's preview, START: Floor 2's preview behind the HUD, not Floor 1's (the owner's bug report, Dec 19: Floor 3 kept Floor 2's); FLOOR nn gone from the game screen in play",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-2",
+    "SMBJ-7",
+    "SMBJ-8"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     700,
+     "START"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     900,
+     "UP"
+    ],
+    [
+     1100,
+     "-"
+    ],
+    [
+     1350,
+     "A"
+    ],
+    [
+     1354,
+     "-"
+    ],
+    [
+     1900,
+     "START"
+    ],
+    [
+     1904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play1": 850,
+    "goal": 1300,
+    "prev2": 1700,
+    "play2": 2200
+   },
+   "checks": [
+    {
+     "rule": "SMBJ-1",
+     "type": "same",
+     "a": {
+      "shot": "prev2",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play2",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "Floor 2's preview behind the HUD in play"
+    },
+    {
+     "rule": "SMBJ-1",
+     "type": "differs",
+     "a": {
+      "shot": "play1",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play2",
+      "rect": [
+       32,
+       200,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "not Floor 1's"
+    }
+   ]
   }
  ]
 }
