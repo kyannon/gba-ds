@@ -2781,3 +2781,8 @@ msgstr "Zurück-/Vorspul-Anzeigen auf dem Bildschirm"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "Was beim Zurück- oder Vorspulen erscheint. Mit zwei Bildschirmen ein Kasten in der Mitte des zweiten Bildschirms. Mit einem ein kleines Zeichen in einer oberen Ecke."
+
+#: src/game.c:998
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS sieht deinen Ordner „GBA DS“ nicht: Erlaube ihm in den Android-Einstellungen den Zugriff auf alle Dateien oder lege Cheat-Dateien in %s ab."

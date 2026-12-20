@@ -980,6 +980,25 @@ static void cheat_move(int dir) {
 	}
 }
 
+/* Android without All files access (GbaDsActivity sets GBADS_FILES_ACCESS=0;
+ * a test sets it on the host): GBA DS keeps its files in the app's own folder,
+ * so cheat files a player put in "GBA DS/cheats" on the storage aren't seen
+ * (issue #168). The Cheats screen says so while it finds none, and where
+ * they go meanwhile. */
+static bool files_access_missing(void) {
+	const char* v = getenv("GBADS_FILES_ACCESS");
+	return v && !strcmp(v, "0");
+}
+
+static void files_access_hint(char* out, size_t size) {
+	const char* dir = cheats_dir();
+	static const char storage[] = "/storage/emulated/0/";
+	if (!strncmp(dir, storage, sizeof(storage) - 1)) dir += sizeof(storage) - 1;
+	snprintf(out, size,
+	         tr("GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"),
+	         dir);
+}
+
 static void open_cheats(void) {
 	if (chtdl_built()) chtdl_refresh(cfg->stateDir); /* (libretro's list, fetched once a run, in the background) */
 	build_cheat_rows();
@@ -1126,7 +1145,11 @@ static void draw_cheats(int scr) {
 		ui_fill_round(scr, (SDL_Rect) { r.w - px * 4, by, px * 2, bh }, C_BTN_EDGE, px);
 	}
 	/* footer: the download's outcome or what it does, or the selected cheat's whole name when the row had to cut it */
-	if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
+	if (!cheatNote[0] && !cheats.n && files_access_missing()) {
+		char hint[400];
+		files_access_hint(hint, sizeof(hint));
+		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, hint, C_GOLD);
+	} else if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
 		const char* note = cheatNote[0] ? cheatNote
 		                   : cheatDlHave ? tr("Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)")
 		                                 : tr("Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)");

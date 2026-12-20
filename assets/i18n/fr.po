@@ -2782,3 +2782,8 @@ msgstr "Indicateurs à l'écran de retour arrière/avance rapide"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "Ce qui s'affiche pendant le retour arrière ou l'avance rapide. Avec deux écrans, un encadré au milieu du second écran. Avec un seul, un petit symbole dans un coin en haut."
+
+#: src/game.c:998
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS ne voit pas votre dossier « GBA DS » : autorisez-lui l'accès à tous les fichiers dans les réglages d'Android, ou mettez les fichiers de codes de triche dans %s"

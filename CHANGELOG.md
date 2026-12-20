@@ -13,9 +13,13 @@
 - **Spyro: Season of Ice** (USA, Europe) and **Spyro Advance** (Japan): in the Fairy Homes and levels, a map of the whole place on the second screen, a quarter of its size, following Spyro, with the head from the game's lives counter where he is; in the Sparx levels (USA), the level's map with Sparx's portrait. The game has no map in the USA and Europe, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); Spyro Advance shows its own map, the one SELECT opens. Gems, enemies and characters aren't on the map. Europe's and Japan's Sparx levels show the logo.
 - **Tales of Phantasia** (USA, Europe, Japan): on the world map, the game's little map (START), enlarged to fill the second screen and left off the game screen, with the party's position; walking about elsewhere, the party's boxes from the menu (portrait, level, HP, TP), widened to the screen's width. The menu, the name entry, conversations, scenes and battles: the logo or the last picture. Not yet tried: dungeon maps, the game over, the credits.
 - **Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel** (USA, Europe), **Yu-Gi-Oh! Duel Monsters International: Worldwide Edition** (Japan) and its original, **Yu-Gi-Oh! Duel Monsters 6 Expert 2** (Japan): the Card View of the card under the cursor in duels, the card lists, Deck & Trunk and the cards won, as in The Eternal Duelist Soul.
+- **Yu-Gi-Oh! The Sacred Cards** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu** (Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
+- **Yu-Gi-Oh! Reshef of Destruction** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin** (Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
+- **Yu-Gi-Oh! GX: Duel Academy** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King!** (Japan): the Detail Screen of the card under the cursor in duels and Deck Edit; the PDA's Status about the island.
 
 ### Fixes
 - Cheats: an "Enable Code (Must Be On)" or master code no longer stops a file's other cheats from working when it doesn't suit your version of the game. Cheats now work with it on or off (issue #168).
+- Cheats: a cheat file named after the ROM's whole file name (ending in ".gba.cht") is now found. If a file you expected isn't listed, the log now says which folders were searched and why a file that looks like the game's was left out (issue #168).
 
 ## v1.9.4 (2026-12-18)
 
