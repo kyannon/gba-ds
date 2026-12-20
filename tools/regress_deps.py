@@ -28,7 +28,12 @@ without a map. profiles.c has its own, finer tracing (regress_changed.py).
 
 The map goes stale when code starts calling something it didn't: measure
 again (after a release's full run, say) and commit the result to the
-fixtures repo. `check` says how far the source has moved on.
+fixtures repo. `check` says how far the source has moved on. A few
+functions are always "new" to it: those the host build doesn't compile
+(Android's, in `#ifdef __ANDROID__`), which no measurement can see; and a
+few always "gone": those a macro writes (profiles.c's getters), which no
+reading of the text can see. A change to either picks every game that
+runs the file.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -55,10 +60,16 @@ def c_functions(text):
     level of a C file (1-based, inclusive): the header's first line (so a
     change to the signature counts) to the closing brace. Comments, strings
     and preprocessor lines are ignored; a `{` after `=` or with no
-    parentheses before it is data (a table, a struct), not a function."""
+    parentheses before it is data (a table, a struct), not a function.
+    Every branch of an #if is read (a function may be in any of them),
+    each from the brace depth the #if started at, and after the #endif the
+    count goes on from where the first branch ended: two branches that
+    each open a brace (`#ifdef __3DS__ if (0) { #else if (x) { #endif`)
+    would otherwise leave it one out for the rest of the file."""
     out, i, n, line = [], 0, len(text), 1
     clean = []
     at_line_start = True
+    blank = lambda s: "".join("\n" if ch == "\n" else " " for ch in s)
     while i < n:
         c = text[i]
         if c == "/" and text[i:i + 2] == "//":
@@ -79,16 +90,25 @@ def c_functions(text):
             i = j + 1
             continue
         if c == "#" and at_line_start:
+            # to the end of the directive: continued lines, and a comment
+            # that runs on past the line (`#if X /* ...` with the rest of
+            # the comment below, an apostrophe in it included)
             j = i
-            while True:
-                k = text.find("\n", j)
-                k = n if k < 0 else k
-                if k < n and text[k - 1] == "\\":
-                    j = k + 1
-                    continue
-                j = k
-                break
-            clean.append("".join("\n" if ch == "\n" else " " for ch in text[i:j]))
+            while j < n and text[j] != "\n":
+                if text[j:j + 2] == "/*":
+                    k = text.find("*/", j + 2)
+                    j = n if k < 0 else k + 2
+                elif text[j:j + 2] == "//":
+                    while j < n and text[j] != "\n":
+                        j += 1
+                elif text[j] == "\\" and text[j + 1:j + 2] == "\n":
+                    j += 2
+                else:
+                    j += 1
+            m = re.match(r"#\s*(\w+)", text[i:j])
+            mark = {"if": "\x01", "ifdef": "\x01", "ifndef": "\x01", "else": "\x02",
+                    "elif": "\x02", "endif": "\x03"}.get(m.group(1) if m else "", " ")
+            clean.append(mark + blank(text[i + 1:j]))
             i = j
             continue
         clean.append(c)
@@ -100,9 +120,21 @@ def c_functions(text):
     src = "".join(clean)
     depth, hdr, hdr_line, line = 0, [], None, 1
     cur = None
+    conds = []  # per open #if: [depth at the #if, depth at the end of its first branch]
     for ch in src:
         if ch == "\n":
             line += 1
+        if ch in "\x01\x02\x03":
+            if ch == "\x01":
+                conds.append([depth, None])
+            elif conds:
+                if conds[-1][1] is None:
+                    conds[-1][1] = depth
+                if ch == "\x02":
+                    depth = conds[-1][0]
+                else:
+                    depth = conds.pop()[1]
+            continue
         if depth == 0:
             if ch == "{":
                 h = "".join(hdr).strip()
@@ -294,7 +326,7 @@ def render(doc):
 
 def current_functions():
     out = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, "src", "*.[ch]"))):
+    for path in sorted(glob.glob(os.path.join(ROOT, "src", "*.[ch]")) + glob.glob(os.path.join(ROOT, "src", "*.inc"))):
         out[os.path.relpath(path, ROOT)] = [f[0] for f in c_functions(open(path, errors="replace").read())]
     return out
 
