@@ -18,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
+| Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan) | `BD4E` `BD4P` `BKDJ` | in play: the HUD (fruit, gems, crystals) in a column at twice its size, over the area's own scenery, dimmed | Fusion's Polish and Brazilian Portuguese translations |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
 | DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
@@ -129,6 +130,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
+| Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
@@ -140,6 +142,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2) | `AYWE` `AYWP` `AYWJ` `AY6J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan) | `BYWE` `BYWP` `BY3J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005 (Yu-Gi-Oh! Duel Monsters International 2 in Japan) | `BY7E` `BYIJ` | Card View of the card under the cursor | |
@@ -280,6 +283,12 @@ Known limitations: the special levels (the Atlasphere, the jet board), the end o
 While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Room show the game's logo.
 
 Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
+
+## Crash Bandicoot Purple: Ripto's Rampage
+
+In play, the second screen shows the whole HUD that SELECT brings up, kept up to date, its pieces one above another at twice their size (your wumpa fruit, then your gems, then your purple crystals), over a dimmed picture of the area as it first appeared, without its characters and objects. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
+
+Known limitations: the later levels, the bosses and the minigames haven't been tested yet.
 
 ## Crash Nitro Kart
 
@@ -1375,6 +1384,16 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
 
+## Tales of Phantasia
+
+The USA, European and Japanese releases have all been tried.
+
+- **On the world map,** the second screen always shows the game's little map (START), enlarged to fill it, with your party's position. It's left off the game screen, whether you have it up or not.
+- **Walking about elsewhere** (towns, buildings), your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), widened to the screen's width, without the menu's command list.
+- **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
+- Battles run at 30 frames a second, as on a GBA.
+- Not tried yet: dungeon maps, the game over, the credits.
+
 ## TOCA World Touring Cars
 
 The European release (the game came out in Europe only).
@@ -1472,6 +1491,15 @@ The USA release and the Japanese original (Yu-Gi-Oh! Duel Monsters 5 Expert 1, w
 - Where there's nothing to look at (an empty zone, a pile, a face-down card of the opponent's, a card a Magic or Trap card asks you to choose), the last card stays.
 - **When you end your turn,** the second screen shows the logo, through the opponent's turn, until your cursor is on a card again.
 - On the title screen, the menus, the conversations and the other screens, and from the moment a duel is won or lost, the second screen shows the logo.
+
+## Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel
+
+The USA, European and Japanese releases (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition), and its Japanese original, Yu-Gi-Oh! Duel Monsters 6 Expert 2, have all been tried.
+
+- **In a duel,** the second screen shows the Card View of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (your own, face-down too, and your opponent's face-up ones).
+- **In the Graveyard and other card lists, Deck & Trunk and the cards you win after a duel,** the same: the card under the cursor.
+- Where the cursor isn't on a card, the last one stays.
+- Between turns, on the Battle City map, in conversations and on the menus, the second screen shows the logo.
 
 ## Yu-Gi-Oh! World Championship Tournament 2004
 

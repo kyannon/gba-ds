@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AN8E` entry (top_compose, top_virt); variants `AN8J` (the same) and `AN8P` (top_eur: its logo after the language screen and the warning) |
 | Tests | `tests/regress/tales-of-phantasia.json` (`tools/regress.py tales-of-phantasia`) |
 | Toggle | `none`: one picture, nothing to turn (GEN-14) |
-| Status | on its branch (`game/tales-of-phantasia`), first side build Dec 18, 2026; the world map and the menu's fade from the owner's device reports, Dec 19 |
+| Status | merged into `dev` Dec 19, 2026 (v1.9.5), after ten side builds; tested on the device in all three regions |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list tales-of-phantasia`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -62,19 +62,3 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 - **Dungeon maps (START).** No dungeon with a map reached: whether START's map there is the same box (TOP-7 would then cover it) is untested.
 - The game over and the credits: no state yet.
-
-## For the merge
-
-Changelog line (New games):
-
-- Tales of Phantasia: the world map (the game's little map, enlarged) on the world map, and the party's boxes (HP, TP, level) from the menu while walking about elsewhere.
-
-Philosophy page, its list of exceptions:
-
-  - Tales of Phantasia's little world map, the game's own corner map taken off the game screen and drawn 2½ times as big on the second screen, whether the player has it up or not;
-
-Wiki section (Supported games):
-
-### Tales of Phantasia
-
-On the world map, the second screen always shows the game's little map (START), enlarged, with your party's position. Walking about elsewhere, it shows your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), without the menu's command list. In conversations, scenes and battles the last picture stays. USA, Europe and Japan.

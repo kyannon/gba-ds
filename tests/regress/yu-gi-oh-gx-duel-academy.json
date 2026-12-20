@@ -778,7 +778,7 @@
    "state": "yu-gi-oh-gx-duel-academy/us-deck-edit.ss",
    "rom": "BYGE",
    "save": "BYGE.sav",
-   "desc": "a card shown in Deck Edit, then the PDA's menu (loaded): the logo",
+   "desc": "Deck Edit's Detail Screen, then the PDA loaded: the picture kept",
    "rules": [
     "GXDA-4"
    ],
@@ -828,19 +828,33 @@
      "what": "a Detail Screen"
     },
     {
-     "type": "uniform",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "303030",
-     "frac": 0.5,
      "rule": "GXDA-4",
+     "type": "pixels",
+     "screen": "second",
      "shot": "pda",
-     "what": "the logo"
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the Detail Screen kept"
     }
    ]
   },
@@ -849,9 +863,9 @@
    "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
    "rom": "BYGE",
    "save": "BYGE.sav",
-   "desc": "a card shown, then the island map after the duel was won (loaded: the opponent's life points 0): the logo",
+   "desc": "a duel's Detail Screen, then the island's map after the duel: the PDA's Status",
    "rules": [
-    "GXDA-4"
+    "GXDA-9"
    ],
    "input": [
     [
@@ -899,19 +913,28 @@
      "what": "a Detail Screen"
     },
     {
-     "type": "uniform",
+     "rule": "GXDA-9",
+     "type": "pixels",
      "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "303030",
-     "frac": 0.5,
-     "rule": "GXDA-4",
      "shot": "map",
-     "what": "the logo"
+     "probes": [
+      [
+       166,
+       290,
+       "7BADF7"
+      ],
+      [
+       166,
+       314,
+       "7BADF7"
+      ],
+      [
+       174,
+       314,
+       "7BADF7"
+      ]
+     ],
+     "what": "the PDA's Status (Result Record)"
     }
    ]
   },
@@ -1036,6 +1059,144 @@
      "rule": "GXDA-1",
      "type": "no_log",
      "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-eu-island",
+   "state": "yu-gi-oh-gx-duel-academy/eu-island.ss",
+   "rom": "BYGP",
+   "desc": "Europe: about the island (its map): the PDA's Status, opened on the hidden copy (START, UP, LEFT, A)",
+   "rules": [
+    "GXDA-9",
+    "GXDA-8",
+    "GXDA-7"
+   ],
+   "shots": {
+    "start": 400
+   },
+   "golden": [
+    "start"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       166,
+       290,
+       "7BADF7"
+      ],
+      [
+       166,
+       314,
+       "7BADF7"
+      ],
+      [
+       174,
+       314,
+       "7BADF7"
+      ]
+     ],
+     "what": "the PDA's Status (Result Record)"
+    },
+    {
+     "rule": "GXDA-9",
+     "type": "no_log",
+     "match": "didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-eu-pda-deck",
+   "state": "yu-gi-oh-gx-duel-academy/eu-pda-deck.ss",
+   "rom": "BYGP",
+   "desc": "Europe: the PDA's Edit Deck (its Trunk): the Detail Screen of the card under the cursor; DOWN: the next card's",
+   "rules": [
+    "GXDA-2",
+    "GXDA-8"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "golden": [
+    "start",
+    "down"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the Detail Screen"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "no_log",
+     "match": "map button did nothing",
      "what": "no failed captures"
     }
    ]

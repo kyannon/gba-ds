@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AYWE` entry (wwe_compose, wwe_virt: The Eternal Duelist Soul's eds_compose_for and eds_virt_for with Worldwide Edition's addresses, wweUS); variants `AYWP` and `AYWJ` (the same addresses; wwe_intl: Japan's title), `AY6J` (wwe_expert2: Expert 2's addresses, wwe6J) |
 | Tests | `tests/regress/yu-gi-oh-worldwide-edition.json` (`tools/regress.py yu-gi-oh-worldwide-edition`) |
 | Toggle | `none`: one card at a time, nothing to turn (GEN-14) |
-| Status | on its branch (`game/yu-gi-oh-worldwide-edition`), first side build Dec 18, 2026 |
+| Status | merged into `dev` Dec 19, 2026 (v1.9.5), tested on the device by the owner (USA, Europe, Japan, Expert 2) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yu-gi-oh-worldwide-edition`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -65,15 +65,3 @@ Worldwide Edition is the same kind of game as [The Eternal Duelist Soul](yu-gi-o
 
 - The attack target's Card View (WWE-1): no state yet.
 - The Early Days Collection re-releases (no dump in the fixtures).
-
-## For the merge
-
-Changelog line (New games):
-
-- Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2): the Card View of the card under the cursor in duels, the card lists, Deck & Trunk and the cards won, as in The Eternal Duelist Soul.
-
-Wiki section (Supported games):
-
-### Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel
-
-In a duel, the second screen shows the Card View of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (your own, face-down too, and your opponent's face-up ones), in the Graveyard and other lists, in Deck & Trunk and in the cards you win after a duel. Where the cursor isn't on a card, the last one stays. Between turns, on the Battle City map, in conversations and on the menus, it shows the logo. USA, Europe and Japan (Duel Monsters International: Worldwide Edition), and its Japanese original, Duel Monsters 6 Expert 2.

@@ -2677,79 +2677,6 @@
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
   },
-  "yu-gi-oh-worldwide-edition": {
-   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It)": {
-    "1": ["us-hand.ss", "Main Phase, cursor on Mystic Tomato in the hand: its Card View; move along the hand: each card's Card View (WWE-1)"],
-    "2": ["us-field-set.ss", "Cursor on your own face-down Mystic Tomato: its Card View (WWE-1)"],
-    "3": ["us-graveyard.ss", "Your Graveyard's list open, cursor on Mystic Tomato: its Card View (WWE-2)"],
-    "4": ["us-deck-edit.ss", "Deck & Trunk, the Trunk: the Card View of the card under the cursor; R to the Main Deck: its cards' (WWE-3)"],
-    "5": ["us-cards-won.ss", "The cards won after a duel: the Card View of the card under the cursor (WWE-4)"],
-    "6": ["us-end-turn.ss", "\"End your turn?\": load slot 1 first, then this: the last card stays (WWE-5); answer YES: the logo through the opponent's turn (WWE-7)"],
-    "7": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle (WWE-7)"],
-    "8": ["us-map.ss", "The Battle City map: the logo (WWE-6)"],
-    "9": ["us-draw-phase.ss", "Draw Phase, cursor on the Deck: the logo; move onto the hand: that card's Card View (WWE-7, WWE-1)"]
-   },
-   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (Europe) (En,Ja,Fr,De,Es,It)": {
-    "1": ["eu-hand.ss", "First duel, cursor on De-Spell in the hand: its Card View; move along the hand (WWE-1, WWE-8)"]
-   },
-   "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It)": {
-    "1": ["jp-hand.ss", "First duel (in Japanese), cursor on 岩石の巨兵 in the hand: its Card View (WWE-1, WWE-8)"],
-    "2": ["jp-card-view-open.ss", "Card View open in the game: the same Card View (WWE-1)"]
-   },
-   "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan)": {
-    "1": ["ex2-hand.ss", "First duel, cursor on ハリケーン in the hand: its Card View; move along the hand (WWE-9)"],
-    "2": ["ex2-card-view-open.ss", "Card View open in the game: the same Card View (WWE-9)"],
-    "3": ["ex2-map.ss", "The Battle City map: the logo (WWE-9, WWE-6)"]
-   }
-  },
-  "yu-gi-oh-gx-duel-academy": {
-   "Yu-Gi-Oh! GX - Duel Academy (USA)": {
-    "1": ["us-hand.ss", "Jaden's duel, your Main Phase, cursor on Dust Tornado in the hand: its Detail Screen; move along the hand: each card's (GXDA-1)"],
-    "2": ["us-opponent-monster.ss", "Cursor on the opponent's face-up Elemental Hero Clayman (name in red): its Detail Screen (GXDA-1)"],
-    "3": ["us-turn-2.ss", "Your next turn, cursor on Spear Dragon in the hand: its Detail Screen; move onto an empty zone: it stays (GXDA-1, GXDA-3)"],
-    "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
-    "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
-    "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
-    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
-    "8": ["us-pda.ss", "The PDA's menu: the logo (GXDA-4)"],
-    "9": ["us-after-duel.ss", "The island after a duel won: the logo (GXDA-4)"]
-   },
-   "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
-    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
-   }
-  },
-  "yu-gi-oh-the-sacred-cards": {
-   "Yu-Gi-Oh! - The Sacred Cards (USA)": {
-    "1": ["us-deck.ss", "START's Deck: the Details of the card under the cursor, no ▽ arrow; move: each card's (YSC-1)"],
-    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (YSC-1)"],
-    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (YSC-1)"],
-    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (YSC-2)"],
-    "5": ["us-menu.ss", "START's menu: the logo (YSC-3)"],
-    "6": ["us-town.ss", "Walking in town: the logo (YSC-3)"]
-   },
-   "Yu-Gi-Oh! - The Sacred Cards (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-deck.ss", "A new game's Deck (English): the Details of the card under the cursor (YSC-5)"]
-   },
-   "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan)": {
-    "1": ["jp-deck.ss", "A new game's デッキ: the Details of the card under the cursor (YSC-5)"]
-   }
-  },
-  "yu-gi-oh-reshef-of-destruction": {
-   "Yu-Gi-Oh! - Reshef of Destruction (USA)": {
-    "1": ["us-deck.ss", "START's Deck, cursor on Castle of Dark Illusions: its Details, no ▽ arrow; move: each card's (RSD-1)"],
-    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (RSD-1)"],
-    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (RSD-1)"],
-    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (RSD-2)"],
-    "5": ["us-menu.ss", "START's menu: the logo (RSD-3)"],
-    "6": ["us-town.ss", "Walking in town: the logo (RSD-3)"]
-   },
-   "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-deck.ss", "The Deck (English), cursor on Curtain of the Dark Ones: its Details (RSD-5)"]
-   },
-   "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
-    "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
-   }
-  },
   "tales-of-phantasia": {
    "Tales of Phantasia (USA, Australia)": {
     "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) in the middle, no command list (TOP-1)"],
@@ -2896,6 +2823,104 @@
    "Crash Bandicoot Advance (Japan)": {
     "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
     "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
+   }
+  },
+  "crash-bandicoot-purple": {
+   "Crash Bandicoot Purple - Ripto's Rampage (USA)": {
+    "1": ["us-title.ss", "The title: the logo, idle (CBP-2)"],
+    "2": ["us-main-menu.ss", "The main menu (Story mode...): the logo, idle (CBP-2)"],
+    "3": ["us-play.ss", "The station's first area, playing: the HUD in a column at twice its size (fruit, gems, crystals), centred, over the area as it first appeared, dimmed, no Crash or Moneybags in it; none of the HUD on the game screen (CBP-7, CBP-8, CBP-4). Walk left into the next area: its own scenery behind (CBP-8)"],
+    "4": ["us-paused.ss", "A state loaded paused: the same picture (the hidden copy closes the pause first) (CBP-7, CBP-8)"],
+    "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-7, CBP-4)"],
+    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"],
+    "7": ["us-talk.ss", "Talking to Moneybags: his box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"],
+    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"],
+    "9": ["us-fall.ss", "Your bug report's fall: hold right to run off and fall past the fruit; nothing at the top left of the game screen as each lands at the counter (CBP-4)"]
+   },
+   "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
+    "2": ["eu-story.ss", "Europe, the story's pictures before a new game: the logo (CBP-2)"],
+    "3": ["eu-play.ss", "Europe, a new game's first area: the HUD's column over the area's dimmed scenery (CBP-7, CBP-8, CBP-4)"],
+    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-7, CBP-8)"],
+    "5": ["eu-talk.ss", "Talking to Coco: her box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"]
+   },
+   "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (CBP-2)"],
+    "2": ["jp-play.ss", "Japan, a new game's first area: the HUD's column over the area's dimmed scenery (CBP-7, CBP-8, CBP-4)"],
+    "3": ["jp-paused.ss", "Japan, paused: the same picture (CBP-7, CBP-8)"]
+   }
+  },
+  "yu-gi-oh-worldwide-edition": {
+   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-hand.ss", "Main Phase, cursor on Mystic Tomato in the hand: its Card View; move along the hand: each card's Card View (WWE-1)"],
+    "2": ["us-field-set.ss", "Cursor on your own face-down Mystic Tomato: its Card View (WWE-1)"],
+    "3": ["us-graveyard.ss", "Your Graveyard's list open, cursor on Mystic Tomato: its Card View (WWE-2)"],
+    "4": ["us-deck-edit.ss", "Deck & Trunk, the Trunk: the Card View of the card under the cursor; R to the Main Deck: its cards' (WWE-3)"],
+    "5": ["us-cards-won.ss", "The cards won after a duel: the Card View of the card under the cursor (WWE-4)"],
+    "6": ["us-end-turn.ss", "\"End your turn?\": load slot 1 first, then this: the last card stays (WWE-5); answer YES: the logo through the opponent's turn (WWE-7)"],
+    "7": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle (WWE-7)"],
+    "8": ["us-map.ss", "The Battle City map: the logo (WWE-6)"],
+    "9": ["us-draw-phase.ss", "Draw Phase, cursor on the Deck: the logo; move onto the hand: that card's Card View (WWE-7, WWE-1)"]
+   },
+   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-hand.ss", "First duel, cursor on De-Spell in the hand: its Card View; move along the hand (WWE-1, WWE-8)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It)": {
+    "1": ["jp-hand.ss", "First duel (in Japanese), cursor on 岩石の巨兵 in the hand: its Card View (WWE-1, WWE-8)"],
+    "2": ["jp-card-view-open.ss", "Card View open in the game: the same Card View (WWE-1)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan)": {
+    "1": ["ex2-hand.ss", "First duel, cursor on ハリケーン in the hand: its Card View; move along the hand (WWE-9)"],
+    "2": ["ex2-card-view-open.ss", "Card View open in the game: the same Card View (WWE-9)"],
+    "3": ["ex2-map.ss", "The Battle City map: the logo (WWE-9, WWE-6)"]
+   }
+  },
+  "yu-gi-oh-the-sacred-cards": {
+   "Yu-Gi-Oh! - The Sacred Cards (USA)": {
+    "1": ["us-deck.ss", "START's Deck: the Details of the card under the cursor, no ▽ arrow; move: each card's (YSC-1)"],
+    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (YSC-1)"],
+    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (YSC-1)"],
+    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (YSC-2)"],
+    "5": ["us-menu.ss", "START's menu: the logo (YSC-3)"],
+    "6": ["us-town.ss", "Walking in town: the logo (YSC-3)"]
+   },
+   "Yu-Gi-Oh! - The Sacred Cards (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-deck.ss", "A new game's Deck (English): the Details of the card under the cursor (YSC-5)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan)": {
+    "1": ["jp-deck.ss", "A new game's デッキ: the Details of the card under the cursor (YSC-5)"]
+   }
+  },
+  "yu-gi-oh-reshef-of-destruction": {
+   "Yu-Gi-Oh! - Reshef of Destruction (USA)": {
+    "1": ["us-deck.ss", "START's Deck, cursor on Castle of Dark Illusions: its Details, no ▽ arrow; move: each card's (RSD-1)"],
+    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (RSD-1)"],
+    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (RSD-1)"],
+    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (RSD-2)"],
+    "5": ["us-menu.ss", "START's menu: the logo (RSD-3)"],
+    "6": ["us-town.ss", "Walking in town: the logo (RSD-3)"]
+   },
+   "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-deck.ss", "The Deck (English), cursor on Curtain of the Dark Ones: its Details (RSD-5)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
+    "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
+   }
+  },
+  "yu-gi-oh-gx-duel-academy": {
+   "Yu-Gi-Oh! GX - Duel Academy (USA)": {
+    "1": ["us-hand.ss", "Jaden's duel, your Main Phase, cursor on Dust Tornado in the hand: its Detail Screen; move along the hand: each card's (GXDA-1)"],
+    "2": ["us-opponent-monster.ss", "Cursor on the opponent's face-up Elemental Hero Clayman (name in red): its Detail Screen (GXDA-1)"],
+    "3": ["us-turn-2.ss", "Your next turn, cursor on Spear Dragon in the hand: its Detail Screen; move onto an empty zone: it stays (GXDA-1, GXDA-3)"],
+    "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
+    "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
+    "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
+    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
+    "8": ["us-pda.ss", "The PDA's menu: the logo (GXDA-4)"],
+    "9": ["us-after-duel.ss", "The island after a duel won: the logo (GXDA-4)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
+    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
    }
   }
  }
