@@ -29,7 +29,10 @@ Game Boy and Game Boy Color games (--gb-dat, No-Intro's "Nintendo - Game Boy" an
 rules file, so they get one table, src/dumps_gb_data.h: the CRC32 of every dump in the
 lists (prototypes, betas and unlicensed games too: the note's claim is "not a known
 dump", and a prototype's dump is one), sorted, for a binary search. A ROM not in it
-is shown as modified (GB-14). --dat and --gb-dat can be given alone or together.
+is shown as modified (GB-14). --dat and --gb-dat can be given alone or together. A Game Boy
+game with a profile (GB-15) has a rules file like a GBA game's, its Releases row GBA DS's own
+codes (`c...` / `g...`); each is one header, so its Dumps row is the fixture's ROM as those lists
+name it (with --dat and --gb-dat together; with --dat alone, what src/dumps_data.h has already).
 
 docs/patches.md, the known patches (for supported games and others, by
 hand: its own page says how), goes in as knownPatches[], each patch known by
@@ -46,7 +49,7 @@ import argparse, glob, os, re, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = re.compile(r"\((?:Proto|Beta|Demo|Sample|Kiosk|Debug|Unl|Pirate)[^)]*\)")
 LANGS = re.compile(r"^[A-Z][a-z](?:,[A-Z][a-z])*$")
-CODE = re.compile(r"`([A-Z0-9]{4})`")
+CODE = re.compile(r"`([A-Z0-9]{4}|[gc][0-9a-z]{3})`")  # (a Game Boy game's: GBA DS's own, GB-15)
 # No-Intro rows with no serial (a header with no game code), by CRC32, and the
 # code GBA DS files each under (src/dumps_data.h's codelessDumps)
 CODELESS = {
@@ -86,15 +89,41 @@ def read_dat(path):
     return by
 
 
+ROM_EXTS = (".gba", ".gb", ".gbc", ".sgb", ".dmg", ".cgb")
+GB_CODE = re.compile(r"[gc][0-9a-z]{3}")
+
+
 def fixture_crc(fixtures, code):
     z = os.path.join(fixtures, "roms", code + ".zip")
     if not os.path.exists(z):
         return None
     with zipfile.ZipFile(z) as f:
         for i in f.infolist():
-            if i.filename.lower().endswith(".gba"):
+            if i.filename.lower().endswith(ROM_EXTS):
                 return "%08x" % i.CRC
     return None
+
+
+def gb_names(paths):
+    """Every dump in No-Intro's Game Boy / Game Boy Color lists: {crc: name}."""
+    out = {}
+    for path in paths:
+        text = open(path, encoding="utf-8").read()
+        for m in re.finditer(r'rom \( name "([^"]*)" size \d+ crc ([0-9A-Fa-f]{8})', text):
+            name = m.group(1)
+            out[m.group(2).lower()] = re.sub(r"\.(gbc?|sgb)$", "", name)
+    return out
+
+
+def old_gb_rows(path):
+    """The Game Boy releases' entries already in src/dumps_data.h: {code: [(crc, name)]}, kept when no
+    --gb-dat is given (GB-15: a Game Boy release's dumps are its fixture's, found in those lists)."""
+    out = {}
+    if not os.path.exists(path):
+        return out
+    for m in re.finditer(r'\{ "([gc][0-9a-z]{3})", 0x([0-9a-f]{8}), (?:true|false), false, "((?:[^"\\]|\\.)*)" \}', open(path, encoding="utf-8").read()):
+        out.setdefault(m.group(1), []).append((m.group(2), m.group(3).replace('\\"', '"')))
+    return out
 
 
 def old_tested(line):
@@ -235,6 +264,11 @@ def main():
     for code, dumps in NOT_IN_NO_INTRO.items():
         by.setdefault(code, []).extend(dumps)
     haveFixtures = os.path.isdir(os.path.join(a.fixtures, "roms"))
+    # (GB-15) a Game Boy release's code is one header, so its dumps are its fixture's: that ROM's
+    # entry in No-Intro's Game Boy lists (--gb-dat), or without them what the table has already
+    gbNames = gb_names(a.gb_dat) if a.gb_dat else None
+    gbOld = old_gb_rows(os.path.join(ROOT, "src", "dumps_data.h"))
+    gbCodes = set()
 
     table = []
     for path in sorted(glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))):
@@ -243,6 +277,19 @@ def main():
         if rel is None:
             continue
         codes = list(dict.fromkeys(CODE.findall(lines[rel])))
+        for code in codes:
+            if not GB_CODE.fullmatch(code):
+                continue
+            gbCodes.add(code)
+            crc = fixture_crc(a.fixtures, code) if haveFixtures else None
+            if gbNames is not None and crc:
+                if crc not in gbNames:
+                    print("%s: the fixture roms/%s.zip (%s) isn't in No-Intro's Game Boy lists" % (
+                        os.path.basename(path), code, crc), file=sys.stderr)
+                else:
+                    by[code] = [(crc, gbNames[crc])]
+            elif code in gbOld:
+                by[code] = gbOld[code]
         dumpsAt = next((i for i, l in enumerate(lines) if l.startswith("| Dumps |")), None)
         tested = set()
         for code in codes:
@@ -319,7 +366,7 @@ def main():
             open(hdr, "w", encoding="utf-8").write("".join(out))
     dat = os.path.join(ROOT, SUPPORTED_DAT)
     notListed = {crc for dumps in NOT_IN_NO_INTRO.values() for crc, _ in dumps}
-    listed = {e[1] for e in table if not e[3] and e[1] not in notListed}
+    listed = {e[1] for e in table if not e[3] and e[1] not in notListed and e[0] not in gbCodes}  # (the GBA list's only)
     newDat, n = supported_dat(a.dat, listed)
     if n != len(listed):
         print("%s: %d entries for %d dumps (a CRC32 in the table that isn't in the list?)" % (

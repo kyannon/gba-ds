@@ -81,6 +81,7 @@ typedef struct Emu {
 	bool gbBorderOwn;         /* the game has sent its own border */
 	uint32_t* sgbFb;  /* SGB_W x SGB_H, the border with the game's window in it (fb has the window alone, as ever) */
 	bool gbSgbHeader; /* the cartridge supports the Super Game Boy (0x146 = 3, not Game Boy Color alone) */
+	bool gbTilt; /* the cartridge has a tilt sensor (MBC7, 0x147 = 0x22: GB-17) */
 	bool gbSgb; /* a Game Boy game running as a Super Game Boy (GB-11): it supports one and its colours are the SGB's */
 	int gbKind; /* a Game Boy game: 0 made for the plain Game Boy, 1 for either (dual-mode), 2 for the Game Boy Color alone */
 	int platform;
@@ -234,6 +235,10 @@ bool emu_has_solar(Emu* e);
 /* The cartridge's gyro reading for the frames to come, in mGBA's units (WarioWare: Twisted!):
  * 0 is at rest, 2^21 a count of the cartridge's 12-bit sample. Only that game reads it. */
 void emu_set_gyro(Emu* e, int32_t value);
+/* (GB-17) the tilt a Game Boy cartridge's sensor reads (MBC7), in counts of its sample: x the right
+ * edge down, y the top edge down (away from the player), 0 level, about 0x70 the earth's pull */
+void emu_set_tilt(Emu* e, int x, int y);
+bool emu_gb_tilt(const Emu* e); /* the game's cartridge has one */
 /* true while this core's capture has been called off (Emu.cancel) */
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
@@ -241,6 +246,9 @@ void emu_reset(Emu* e);
 size_t emu_state_size(Emu* e);
 /* a word of EWRAM or IWRAM in a saved state set to `word`, only if it holds `orig` */
 bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32_t word);
+/* (GB-18) a part of a Game Boy game's RAM: addr as emu_read8 takes it (GB_BANK for a work RAM bank) */
+typedef struct { uint32_t addr; uint16_t len; } EmuGbRange;
+bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n);
 bool emu_state_save(Emu* e, void* buf);
 bool emu_state_load(Emu* e, const void* buf);
 /* Rewind (mGBA's, one buffer of `entries` states for one core): append a
@@ -350,6 +358,11 @@ size_t emu_save_clock_size(Emu* e);
 /* A memory region of the running game (GBA address >> 24: 2 EWRAM, 3 IWRAM,
  * 0xE save RAM), or NULL. */
 uint8_t* emu_memory(Emu* e, int region, size_t* size);
+/* emu_read* / emu_write*: an address in the game's own memory map: a GBA game's 32-bit one; a Game
+ * Boy game's 16-bit one (the bank it has switched in), or GB_BANK(bank, addr) for that address in
+ * the given bank whichever is switched in: the Game Boy Color's work RAM 0xD000 (banks 1 to 7), its
+ * VRAM 0x8000 (0, 1), the cartridge's RAM 0xA000 and ROM 0x4000 (GB-16, docs/GAME-BOY.md). */
+#define GB_BANK(bank, addr) ((uint32_t) ((bank) + 1) << 16 | ((uint32_t) (addr) & 0xFFFF))
 uint8_t emu_read8(Emu* e, uint32_t addr);
 uint16_t emu_read16(Emu* e, uint32_t addr);
 uint32_t emu_pc(Emu* e); /* the CPU's program counter now (a GBA core's; 0 otherwise) */
@@ -512,6 +525,8 @@ void emu_hud_copy_above(int row);
  * priority (profile hud.rows: Super Mario Advance 2's status bar, its
  * layer the scenery further down in some levels). */
 void emu_hud_rows(int rows);
+/* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
+void emu_hud_rows_black(int rows);
 /* The HUD split also draws the sprites with exactly these attributes 0-2
  * (the game's picture keeps them); n = 0: none. */
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n);

@@ -1560,6 +1560,80 @@
     "GEN-1",
     "NBC-1"
    ]
+  },
+  {
+   "id": "nbc-us-cheats-enable-code",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-first-room.ss",
+   "desc": "issue #168: the player's cheat file with \"Jump much higher\" and its \"[M] Must Be On\" (a Code Breaker enable code whose hook, 0x08002150, the game never reaches in play) on: the hook is left out and Jack jumps far higher",
+   "rules": [
+    "GEN-17"
+   ],
+   "cheat_files": {
+    "BNCE (USA, Europe).cht": "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (issue 168).cht"
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     72,
+     "-"
+    ]
+   ],
+   "shots": {
+    "jump": 66
+   },
+   "checks": [
+    {
+     "rule": "GEN-17",
+     "what": "both cheats on from the file",
+     "type": "log",
+     "match": "cheats: 2 on from BNCE"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "the enable code's hook left out, so the cheats run every frame",
+     "type": "log",
+     "match": "enable code's hook at 08002150 left out"
+    }
+   ]
+  },
+  {
+   "id": "nbc-us-cheats-rom-extension",
+   "rom": "BNCE",
+   "state": "nightmare-before-xmas/us-first-room.ss",
+   "desc": "issue #168: a cheat file named after the ROM's whole file name, \".gba\" included (\"BNCE (USA, Europe).gba.cht\"), is still the game's; the log names the folder looked in and how many .cht files it has",
+   "rules": [
+    "GEN-17"
+   ],
+   "cheat_files": {
+    "BNCE (USA, Europe).gba.cht": "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (issue 168).cht"
+   },
+   "input": [
+    [
+     30,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 20
+   },
+   "checks": [
+    {
+     "rule": "GEN-17",
+     "what": "the file's 20 cheats found",
+     "type": "log",
+     "match": "cheats: 20 in 1 file\\(s\\)"
+    },
+    {
+     "rule": "GEN-17",
+     "what": "the folder looked in and its .cht files",
+     "type": "log",
+     "match": "cheats: looked in .*: 1 \\.cht file\\(s\\)"
+    }
+   ]
   }
  ]
 }

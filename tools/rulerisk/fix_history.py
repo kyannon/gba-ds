@@ -41,6 +41,21 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f7092af7": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, round 2): the picture inside the subtitle's letters, the U's spike cut off
+	"32d491b2": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and picture round the lettering
+	"95ff6f42": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and stone round the lettering
+	"a1d5416b": ("yu-gi-oh-the-sacred-cards", "REG", "INCOMPLETE"),  # device (the owner's bug reports): walking about and duels showed the logo, not the Status and the card's Details
+	"b74eeb52": ("yu-gi-oh-reshef-of-destruction", "REG", "INCOMPLETE"),  # device (the owner's bug reports, USA and Europe): walking about and duels showed the logo, not the Status and the card's Details
+	"8640d750": ("tales-of-phantasia", "REG", "OVERLOAD"),  # device (the owner's reports, round 9): the menu's registers also on its Title page and Japan's name entry: broken pictures taken
+	"8640d750/2": ("tales-of-phantasia", "RAM", "REGION"),  # device (the owner's reports, round 9): the little map's flag elsewhere in Europe and Japan: no map
+	"b335a76b": ("tales-of-phantasia", "REG", "OVERLOAD"),  # device (the owner's report, the batch side build, slot 2): the menu's registers stay while it closes into black: a black picture taken
+	"b335a76b/2": ("tales-of-phantasia", "RAM", "OVERLOAD"),  # device (the owner's bug report): the walking flag stays 1 in battles: SELECT pressed there, failing, once a second
+	"bdf6353a": ("super-monkey-ball-jr", "RAM", "RACE"),  # device (the owner's bug reports, round 7, Europe and USA): the mode read 0 at one menu check mid-floor (after rewinding): the preview dropped, the HUD on black
+	"bdf6353a/2": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner's bug report, round 7): Beginner's Congratulations is mode 9, as a goal: the preview kept
+	"431b71a5": ("super-monkey-ball-jr", "PIX", "CONTENT"),  # device (the owner's bug report, round 6): Floor 6's rocks black at the edges read as the wipe: the preview taken again every second
+	"a5843f8a": ("super-monkey-ball-jr", "OAM", "EXACT"),  # device (the owner's bug report, round 4): the SCORE label's tile is 617 on a Bonus floor, not 648: no HUD split, no preview
+	"485846a5": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner, round 3): 0x02011FCD is 2 in Floor 3's preview, not 4: no preview taken from Floor 3 on
+	"236dbb6d": ("super-monkey-ball-jr", "TIM", "RACE"),  # device (the owner's bug report, round 2): Floor 3 kept Floor 2's preview: the take only in the 33-frame wipe
 	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
 	"c173433a/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # device (the owner's bug report): Arcade's "timer" label (32x16) and checkpoint flag with 0/8 stayed on the game screen
 	"c173433a": ("top-gear-rally", "LOGO", "CONTENT"),  # device (the racing batch's side build): the logo's clear pixels magenta, a purple fringe when smoothly scaled
@@ -266,6 +281,21 @@ FIXES = {
 	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
+	"ff48c5c1": ("crash-bandicoot-purple", "RAM", "VALUE"),  # device (bug report, Dec 18): "in play" was one area's state pointer: the next area went to the logo alone, the HUD on the game screen
+	"5aa6409e": ("crash-bandicoot-purple", "OAM", "INCOMPLETE"),  # device (bug report, Dec 17): a fruit landing at the counter (its sparkle, the icon squashing) and the gem turning: pieces below the HUD's rows on the game screen
+	"9317d087": ("crash-bandicoot-purple", "SIZE", "SHAPE"),  # device (the batch build 2, USA slot 5, frame on): a 240x192 picture cropped to the frame's 3:2 window: the HUD cut off
+	"9317d087/2": ("crash-bandicoot-purple", "OAM", "RANGE"),  # device (the batch build 2): the crystal's glint, 16x16 at row 25, flickered on the game screen with SELECT
+	"afd7424b": ("crash-bandicoot-purple", "OAM", "OVERLOAD"),  # device (the batch build, Europe and USA slot 3): a conversation's box in the HUD's tiles: broken on the game screen, part of it on the second
+	"afd7424b/2": ("crash-bandicoot-purple", "TIM", "RACE"),  # device (the batch build): the HUD taken part-way down, cut off at the top
+	"49196990": ("crash-bandicoot-the-huge-adventure", "OAM", "RANGE"),  # device (the batch build, USA slot 6): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
+	"6a9943f7": ("crash-bandicoot-2-n-tranced", "OAM", "RANGE"),  # device (the batch build, USA slot 4): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
+	"478f4f4d": ("spyro-attack-of-the-rhynocs", "OAM", "INCOMPLETE"),  # device (the batch build): the breath changed with SELECT came up in other tiles and shapes: on the game screen, off the second
+	"a70bbff9": ("spyro-2-season-of-flame", "OAM", "RANGE"),  # device (the batch build): the gem's piece comes in from the top left, x -14, outside the box: flickered on the game screen
+	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
+	"43fff665": ("spyro-season-of-ice", "VIRT", "WRONGVAR"),  # device bug report: the Sparx level's "reach" changed at a key (the map made again, the logo meanwhile); the layers' own size instead
+	"1c625f3a": ("spyro-2-season-of-flame", "RAM", "INCOMPLETE"),  # device bug report: an area whose scene byte is 1 had no map (only 0 counted as play)
+	"65f80fa0": ("spyro-2-season-of-flame", "COPY", "STICKY"),  # device bug reports (both Season of Flame and Attack of the Rhynocs): a second area's map only the arrival screen; the copy's ROM patch left in place between maps
+	"5f05f17f": ("spyro-attack-of-the-rhynocs", "RAM", "WRONGVAR"),  # device bug report: Europe's breath values differ (lightning 3), the marker indexed by its lowest bit
 	"b6975f73": ("max-payne", "OAM", "INCOMPLETE"),  # device: the health figure's hurt flash (two 8x16 pieces) stayed on the game screen
 	"8bf89480": ("dragon-ball-advanced-adventure", "RAM", "WRONGVAR"),  # own testing, Dec 15: the pause byte 0x03002202 was 4 in one pause and 0 in another; 0x02020682 bit 3
 	"ac9c9c6c": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # device, Dec 16: the boss bar's box (to row 40) took HITS' and GO!'s tops; only the pause box's area came back
@@ -277,6 +307,13 @@ FIXES = {
 	"381c52d1": ("jet-grind-radio", "IO", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
 	"e2248629": ("yu-gi-oh-gx-duel-academy", "REG", "INCOMPLETE"),  # device (the owner's bug reports, Europe): the PDA's Edit Deck not told apart (BG1CNT 0x0209); the island showed the logo where the Status was wanted
 	"a411337e": ("yu-gi-oh-gx-duel-academy", "REG", "EXACT"),  # device (the owner, USA slot 8): the island's map back from the PDA (BG3CNT 0x0007) not taken for the island
+	"b4d5db04": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 17: the far scenery on the HUD's layer was cut off at the HUD's rows on the game screen
+	"d6c526c1": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device bug reports, Dec 18: garbage in the HUD's old rows; conversation banner taken for the HUD
+	"91caadbd": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 18: garbage in the HUD's old rows, the HUD flickering back
+	"aa6c4856": ("gunstar-super-heroes", "IO", "OVERLOAD"),  # device bug report, Dec 18: the sprite window is on in some rooms in play, taken for a conversation
+	"139fa2d5": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device, Dec 18: a HUD row under the bar; the logo between areas (mode 0 there too)
+	"c9d6c1af": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device bug report, Dec 18: the text box flag 0 at some moments of a conversation
+	"f2dfd746": ("gunstar-super-heroes", "RAM", "OVERLOAD"),  # bug report, Dec 19: the mode byte a countdown in the opening, taken for a stage; and in play: a boss's explosions in the HUD's sprite rule, the text flag set in the caves
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -306,6 +343,21 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
+	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
+	"95ff6f42": dict(rule="YSC-4", fix="sturdy"),  # a mask along the lettering's outlines
+	"a1d5416b": dict(rule="YSC-9", fix="sturdy"),  # the duel and walking screens told apart by their registers
+	"b74eeb52": dict(rule="RSD-9", fix="sturdy"),  # the duel and walking screens told apart by their registers
+	"8640d750": dict(rule="TOP-2", fix="sturdy"),  # the logo with the menu open, no picture taken from it
+	"8640d750/2": dict(rule="TOP-7", fix="patch"),  # the flag's address by the release
+	"b335a76b": dict(rule="TOP-3", fix="patch"),  # no picture while darkened (BLDCNT and BLDY)
+	"b335a76b/2": dict(rule="TOP-3", fix="patch"),  # a battle told by its registers
+	"bdf6353a": dict(rule="SMBJ-3", fix="patch"),  # two menu checks running
+	"bdf6353a/2": dict(rule="SMBJ-3", fix="sturdy"),  # DISPCNT bit 5 beside the mode
+	"431b71a5": dict(rule="SMBJ-1", fix="sturdy"),  # taken once a preview; the wipe over when its black stops shrinking
+	"a5843f8a": dict(rule="SMBJ-7", fix="sturdy"),  # the label by palette, size and place, not its tile
+	"485846a5": dict(rule="SMBJ-1", fix="sturdy"),  # the preview told from the Ready by the HUD, not a RAM byte
+	"236dbb6d": dict(rule="SMBJ-1", fix="sturdy"),  # the floor's own number in the room key; taken while the preview is up
 	"c173433a/3": dict(rule="TGR-4", fix="sturdy"),  # taken once the game's own fade (BLDY) is done
 	"c173433a/2": dict(rule="TGR-4", fix="patch"),  # the label's shape and the flag's corner added
 	"c173433a": dict(rule="TGR-1", fix="sturdy"),  # the clear pixels black (logo.clearBlack)
@@ -540,10 +592,32 @@ FIX_DETAIL = {
 	"b02b1377": dict(rule="LOTR-8", fix="sturdy"),  # the game's own level object instead of the mode byte alone
 	"2eff2558": dict(rule="LOTR-10", fix="patch"),  # START retried, no backoff
 	"ecdc0f7c": dict(rule="LOTR-1", fix="sturdy"),  # any mode but the known non-play ones; stats settle on their still column
+	"ff48c5c1": dict(rule="CBP-2", fix="sturdy"),  # the game's mode byte, the same values in every release
+	"5aa6409e": dict(rule="CBP-4", fix="patch"),  # a rule per piece, in its own place
+	"9317d087": dict(rule="CBP-3", fix="sturdy"),  # a 3:2 picture (320x212)
+	"9317d087/2": dict(rule="CBP-4", fix="patch"),  # the crystal's column to row 28; the HUD's shapes only
+	"afd7424b": dict(rule="CBP-4", fix="sturdy"),  # the game's own mode byte (free, talking, paused)
+	"afd7424b/2": dict(rule="CBP-3", fix="patch"),  # whole, still, opaque, colours held, checked again on the frame drawn
+	"49196990": dict(rule="CHA-3", fix="patch"),  # the choices' box down to row 140
+	"6a9943f7": dict(rule="CB2-3", fix="patch"),  # the choices' box down to row 140
+	"478f4f4d": dict(rule="AR-4", fix="sturdy"),  # the HUD told from Spyro by priority, any shape; all three pieces in place before a capture
+	"a70bbff9": dict(rule="S2-4", fix="patch"),  # the gem's box from x -48
+	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
+	"43fff665": dict(rule="SOI-11", fix="sturdy"),  # the level data's pointers and the layers' size, not the object's changing fields
+	"1c625f3a": dict(rule="S2-6", fix="patch"),  # play's second value (1) added; other values unknown
+	"65f80fa0": dict(rule="S2-6", fix="sturdy"),  # the ROM put back after every map
+	"5f05f17f": dict(rule="AR-7", fix="patch"),  # Europe's ice value still unseen
 	"16ca836c": dict(rule="GG-2", fix="sturdy"),  # by palette, size and place, never by tile
 	"edfc4c97": dict(rule="GG-2", fix="sturdy"),  # the page by its place in the bar's row
 	"bc22f40c": dict(rule="JGR-2", fix="patch"),  # the palette rule narrowed to the commands' rows
 	"381c52d1": dict(rule="JGR-2", fix="sturdy"),  # layers plus the HUD meter / RESUME sprite
 	"e2248629": dict(rule="GXDA-2", fix="sturdy"),  # the PDA's Edit Deck by its registers
 	"a411337e": dict(rule="GXDA-9", fix="patch"),  # one more register combination
+	"f2dfd746": dict(rule="GSH-4", fix="sturdy"),  # the game's own scene handler, not the mode byte alone
+	"b4d5db04": dict(rule="GSH-2", fix="sturdy"),  # the rows above drawn from the layer as the game sets it up below the HUD
+	"d6c526c1": dict(rule="GSH-2", fix="sturdy"),  # the HUD's old rows: only the continued scenery
+	"91caadbd": dict(rule="GSH-2", fix="sturdy"),  # a black bar, the split on all through a stage
+	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
+	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
+	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
 }

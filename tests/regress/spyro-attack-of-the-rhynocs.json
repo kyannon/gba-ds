@@ -1,0 +1,756 @@
+{
+ "game": "Spyro: Attack of the Rhynocs",
+ "rules": "docs/games/spyro-attack-of-the-rhynocs.md",
+ "cases": [
+  {
+   "id": "ar-logo-aowe",
+   "kind": "logo",
+   "rom": "AOWE",
+   "desc": "AOWE logo extraction (the title's scroll and lettering, BG0)",
+   "rules": [
+    "GEN-1",
+    "AR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ar-logo-aowp",
+   "kind": "logo",
+   "rom": "AOWP",
+   "desc": "AOWP logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "AR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ar-us-title",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-title.ss",
+   "desc": "the title: the logo, idle",
+   "rules": [
+    "AR-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "logo",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-play",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "the Professor's lab, playing: the logo for a moment, then the place's map at a quarter, the breath's icon where Spyro is; the game screen as the game draws it",
+   "rules": [
+    "AR-6",
+    "AR-7",
+    "AR-8"
+   ],
+   "shots": {
+    "logo": 10,
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the fire breath's icon taken",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
+    },
+    {
+     "rule": "AR-6",
+     "what": "the logo until the map is ready",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "ar-us-walk",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "walking right, down, then left: the portrait moves with him",
+   "rules": [
+    "AR-6",
+    "AR-7"
+   ],
+   "input": [
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     330,
+     "LEFT"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 100,
+    "down": 250,
+    "left": 400
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the portrait moves with him",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.002
+    }
+   ]
+  },
+  {
+   "id": "ar-us-pause-and-back",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "START, then A on Continue: the map stays through the pause, not made again",
+   "rules": [
+    "AR-6",
+    "AR-8"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 140,
+    "paused": 260,
+    "closing": 420,
+    "back": 520
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-6",
+     "what": "mapped once",
+     "type": "no_log",
+     "match": "area mapped[^\\n]*\\n(.|\\n)*area mapped"
+    },
+    {
+     "rule": "AR-6",
+     "what": "the map stays through the pause",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "AR-6",
+     "what": "the map back after Continue",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "ar-us-paused",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-paused.ss",
+   "desc": "a state loaded paused: the copy picks Continue and maps the place; Continue: not made again",
+   "rules": [
+    "AR-6",
+    "AR-7"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 150,
+    "back": 400
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the fire breath's icon taken",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
+    },
+    {
+     "rule": "AR-6",
+     "what": "mapped once",
+     "type": "no_log",
+     "match": "area mapped[^\\n]*\\n(.|\\n)*area mapped"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-entering",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-entering.ss",
+   "desc": "a place opening (its name, the fade in): the logo",
+   "rules": [
+    "AR-2"
+   ],
+   "shots": {
+    "logo": 20
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "logo",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-entering-then-play",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-entering.ss",
+   "desc": "a place opening, then play: the logo while it opens, the map once it's in play",
+   "rules": [
+    "AR-2",
+    "AR-6"
+   ],
+   "shots": {
+    "opening": 20,
+    "play": 500
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "opening",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    }
+   ]
+  },
+  {
+   "id": "ar-us-beach",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-beach.ss",
+   "desc": "a bigger place (1920x1280, the owner's report of Dec 19, 2026): its map and the portrait",
+   "rules": [
+    "AR-6",
+    "AR-7"
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped \\(1920x1280"
+    },
+    {
+     "rule": "AR-6",
+     "what": "the map up",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "ar-us-second-area",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-lab.ss",
+   "desc": "a map made, then another place (the Research Section, from the owner's report of Dec 19, 2026, loaded): its map whole, not just the screen Spyro arrives on",
+   "rules": [
+    "AR-6"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:spyro-attack-of-the-rhynocs/us-research.ss"
+    ]
+   ],
+   "shots": {
+    "first": 290,
+    "second": 1000
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "both places mapped",
+     "type": "log",
+     "match": "area mapped \\(960x640(.|\\n)*area mapped \\(1472x960"
+    },
+    {
+     "rule": "AR-6",
+     "what": "the second map whole (not mostly black round one screen's worth)",
+     "type": "not_uniform",
+     "shot": "second",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ar-us-select",
+   "rom": "AOWE",
+   "state": "spyro-attack-of-the-rhynocs/us-research.ss",
+   "desc": "the Research Section with fire selected: SELECT three times (ice, lightning, fire): the marker each breath's icon in turn, taken the first time each is chosen (the owner's request, Dec 19, 2026)",
+   "rules": [
+    "AR-7",
+    "AR-8"
+   ],
+   "input": [
+    [
+     400,
+     "SELECT"
+    ],
+    [
+     410,
+     "-"
+    ],
+    [
+     700,
+     "SELECT"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     1000,
+     "SELECT"
+    ],
+    [
+     1010,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fire": 390,
+    "ice": 680,
+    "lightning": 980,
+    "fire2": 1280
+   },
+   "checks": [
+    {
+     "rule": "AR-7",
+     "what": "fire's icon taken with the map",
+     "type": "log",
+     "match": "breath 1 [0-9]+x[0-9]+(.|\\n)*area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "ice's icon taken after SELECT",
+     "type": "log",
+     "match": "area mapped(.|\\n)*breath 2 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "lightning's icon taken after SELECT",
+     "type": "log",
+     "match": "breath 2 [0-9]+x(.|\\n)*breath 4 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the marker changes (fire to ice)",
+     "type": "differs",
+     "a": {
+      "shot": "fire",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "ice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "AR-7",
+     "what": "back to fire: its icon again, not taken a second time",
+     "type": "no_log",
+     "match": "breath 1 [0-9]+x(.|\\n)*breath 1 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "back to fire: the same picture as at first",
+     "type": "same",
+     "a": {
+      "shot": "fire",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "fire2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-title",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "AR-2"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "AR-2",
+     "what": "the logo, idle",
+     "shot": "logo",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "AR-2",
+     "what": "no picture taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-play",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-play.ss",
+   "desc": "Europe, playing: the map and the portrait",
+   "rules": [
+    "AR-6",
+    "AR-7"
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the fire breath's icon taken",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-paused",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-paused.ss",
+   "desc": "Europe, loaded paused: the map",
+   "rules": [
+    "AR-6",
+    "AR-7"
+   ],
+   "shots": {
+    "paused": 150
+   },
+   "checks": [
+    {
+     "rule": "AR-6",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the fire breath's icon taken",
+     "type": "log",
+     "match": "Spyro: Attack of the Rhynocs: breath 1 "
+    }
+   ]
+  },
+  {
+   "id": "ar-eu-select",
+   "rom": "AOWP",
+   "state": "spyro-attack-of-the-rhynocs/eu-powers.ss",
+   "desc": "Europe with lightning selected (the owner's bug report, Dec 19, 2026: SELECT didn't change the marker): SELECT twice, fire then lightning: the marker each one's icon",
+   "rules": [
+    "AR-7"
+   ],
+   "input": [
+    [
+     300,
+     "SELECT"
+    ],
+    [
+     310,
+     "-"
+    ],
+    [
+     600,
+     "SELECT"
+    ],
+    [
+     610,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lightning": 290,
+    "fire": 590,
+    "lightning2": 890
+   },
+   "checks": [
+    {
+     "rule": "AR-7",
+     "what": "lightning's icon taken with the map",
+     "type": "log",
+     "match": "breath 3 [0-9]+x(.|\\n)*area mapped"
+    },
+    {
+     "rule": "AR-7",
+     "what": "fire's icon taken after SELECT",
+     "type": "log",
+     "match": "area mapped(.|\\n)*breath 1 [0-9]+x"
+    },
+    {
+     "rule": "AR-7",
+     "what": "the marker changes",
+     "type": "differs",
+     "a": {
+      "shot": "lightning",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "fire",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "AR-7",
+     "what": "back to lightning: the same picture",
+     "type": "same",
+     "a": {
+      "shot": "lightning",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "lightning2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.0
+    }
+   ]
+  }
+ ]
+}

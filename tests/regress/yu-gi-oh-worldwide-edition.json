@@ -1,0 +1,1348 @@
+{
+ "game": "Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel",
+ "rules": "docs/games/yu-gi-oh-worldwide-edition.md",
+ "cases": [
+  {
+   "id": "wwe-logo-aywe",
+   "kind": "logo",
+   "rom": "AYWE",
+   "desc": "AYWE logo extraction",
+   "rules": [
+    "GEN-1",
+    "WWE-8"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "wwe-logo-aywp",
+   "kind": "logo",
+   "rom": "AYWP",
+   "desc": "AYWP logo extraction",
+   "rules": [
+    "GEN-1",
+    "WWE-8"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "wwe-logo-aywj",
+   "kind": "logo",
+   "rom": "AYWJ",
+   "desc": "AYWJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "WWE-8"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "wwe-logo-ay6j",
+   "kind": "logo",
+   "rom": "AY6J",
+   "desc": "AY6J logo extraction",
+   "rules": [
+    "GEN-1",
+    "WWE-9"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "wwe-us-hand",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-hand.ss",
+   "save": "AYWE.sav",
+   "desc": "turn 1's Main Phase, the cursor on Mystic Tomato in the hand: its Card View; RIGHT to the next card: its Card View; UP to an empty Magic & Trap zone: the last stays; the game screen as it is",
+   "rules": [
+    "WWE-1",
+    "WWE-5",
+    "WWE-10"
+   ],
+   "input": [
+    [
+     150,
+     "RIGHT"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     300,
+     "UP"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "right": 250,
+    "empty": 420
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Mystic Tomato's Card View"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "right",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the next card's Card View"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "right",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "WWE-5",
+     "type": "same",
+     "a": {
+      "shot": "right",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the last card stays on an empty zone"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-set-monster",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-field-set.ss",
+   "save": "AYWE.sav",
+   "desc": "the cursor on the player's own face-down Mystic Tomato (just set): its Card View",
+   "rules": [
+    "WWE-1"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "its Card View"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-card-view-open",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-card-view-open.ss",
+   "save": "AYWE.sav",
+   "desc": "Card View of Card of Safe Return open in the game: taken as it is",
+   "rules": [
+    "WWE-1"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Card View as it is"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-graveyard",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-graveyard.ss",
+   "save": "AYWE.sav",
+   "desc": "turn 2, the player's Graveyard list open, the cursor on Mystic Tomato: its Card View",
+   "rules": [
+    "WWE-2"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "WWE-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Mystic Tomato's Card View"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-deck-edit",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-deck-edit.ss",
+   "save": "AYWE.sav",
+   "desc": "Deck & Trunk, the Trunk's list, the cursor on Armored Starfish: its Card View; DOWN: the next card's; R to the Main Deck's list: its first card's",
+   "rules": [
+    "WWE-3"
+   ],
+   "input": [
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     300,
+     "R"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 120,
+    "down": 280,
+    "deck": 460
+   },
+   "checks": [
+    {
+     "rule": "WWE-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Armored Starfish's Card View"
+    },
+    {
+     "rule": "WWE-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the next card"
+    },
+    {
+     "rule": "WWE-3",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "WWE-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "deck",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the Deck list"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-cards-won",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-cards-won.ss",
+   "save": "AYWE.sav",
+   "desc": "a duel won (the opponent's life points poked to 0 at the Draw Phase, then the duel played out), the booster pack's cards, the cursor on Kurama: its Card View; DOWN to Hitodenchak: its Card View",
+   "rules": [
+    "WWE-4"
+   ],
+   "input": [
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 120,
+    "down": 280
+   },
+   "checks": [
+    {
+     "rule": "WWE-4",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Kurama's Card View"
+    },
+    {
+     "rule": "WWE-4",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Hitodenchak's"
+    },
+    {
+     "rule": "WWE-4",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-end-turn",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-hand.ss",
+   "save": "AYWE.sav",
+   "desc": "a card shown, then \"End your turn?\" up (loaded): the last card stays",
+   "rules": [
+    "WWE-5"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-worldwide-edition/us-end-turn.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "question": 300
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "a Card View"
+    },
+    {
+     "rule": "WWE-5",
+     "type": "same",
+     "a": {
+      "shot": "card",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "question",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the last card stays"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-opponent-turn",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-hand.ss",
+   "save": "AYWE.sav",
+   "desc": "a card shown, then the opponent's turn (loaded: their Faith Bird named in the info bar): the logo, the card forgotten",
+   "rules": [
+    "WWE-7"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-worldwide-edition/us-opponent-turn.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "opponent": 400
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "a Card View"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "WWE-7",
+     "shot": "opponent",
+     "what": "the logo in the opponent's turn"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-draw-phase",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-draw-phase.ss",
+   "save": "AYWE.sav",
+   "desc": "turn 2's Draw Phase, the cursor on the Deck: the logo (no card yet this turn); LEFT, DOWN onto the hand: that card's Card View",
+   "rules": [
+    "WWE-7",
+    "WWE-1"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "deck": 100,
+    "hand": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "WWE-7",
+     "shot": "deck",
+     "what": "the logo on the Deck"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "hand",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the hand card's Card View"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-opponent-pile",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-opponent-pile.ss",
+   "save": "AYWE.sav",
+   "desc": "turn 2, the cursor on the opponent's Fusion Deck (a pile): nothing to show, the logo stays; no capture tried",
+   "rules": [
+    "WWE-5"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "WWE-5",
+     "shot": "start",
+     "what": "the logo (no card shown yet this duel)"
+    },
+    {
+     "rule": "WWE-5",
+     "type": "no_log",
+     "match": "map capture failed",
+     "what": "no capture tried on a pile"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-map",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-map.ss",
+   "save": "AYWE.sav",
+   "desc": "the Battle City map: the logo",
+   "rules": [
+    "WWE-6"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "WWE-6",
+     "shot": "start",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "wwe-us-conversation",
+   "rom": "AYWE",
+   "state": "yu-gi-oh-worldwide-edition/us-hand.ss",
+   "save": "AYWE.sav",
+   "desc": "a card shown, then Mai's conversation before a duel (loaded): the logo, the card forgotten",
+   "rules": [
+    "WWE-6"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-worldwide-edition/us-conversation.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "talk": 300
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "a Card View"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "WWE-6",
+     "shot": "talk",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "wwe-eu-hand",
+   "rom": "AYWP",
+   "state": "yu-gi-oh-worldwide-edition/eu-hand.ss",
+   "desc": "Europe, a new game's first duel, the cursor on De-Spell in the hand: its Card View; RIGHT: the next card's",
+   "rules": [
+    "WWE-1",
+    "WWE-8"
+   ],
+   "input": [
+    [
+     150,
+     "RIGHT"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "right": 260
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "De-Spell's Card View"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "right",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the next card"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "right",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-jp-hand",
+   "rom": "AYWJ",
+   "state": "yu-gi-oh-worldwide-edition/jp-hand.ss",
+   "desc": "Japan's International (in Japanese), a new game's first duel, the cursor on 岩石の巨兵 in the hand: its Card View; LEFT: the next card's",
+   "rules": [
+    "WWE-1",
+    "WWE-8"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "left": 260
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "its Card View"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "left",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the next card"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "left",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-jp-card-view-open",
+   "rom": "AYWJ",
+   "state": "yu-gi-oh-worldwide-edition/jp-card-view-open.ss",
+   "desc": "Japan's International, Card View of 岩石の巨兵 open in the game: taken as it is",
+   "rules": [
+    "WWE-1",
+    "WWE-8"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "WWE-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Card View as it is"
+    }
+   ]
+  },
+  {
+   "id": "wwe-ex2-hand",
+   "rom": "AY6J",
+   "state": "yu-gi-oh-worldwide-edition/ex2-hand.ss",
+   "desc": "Expert 2, a new game's first duel, the cursor on ハリケーン in the hand: its Card View; LEFT: the next card's",
+   "rules": [
+    "WWE-9"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "left": 260
+   },
+   "checks": [
+    {
+     "rule": "WWE-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "ハリケーン's Card View"
+    },
+    {
+     "rule": "WWE-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "left",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "the next card"
+    },
+    {
+     "rule": "WWE-9",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "left",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "WWE-1",
+     "type": "no_log",
+     "match": "Card View didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "wwe-ex2-card-view-open",
+   "rom": "AY6J",
+   "state": "yu-gi-oh-worldwide-edition/ex2-card-view-open.ss",
+   "desc": "Expert 2, Card View of ハリケーン open in the game: taken as it is",
+   "rules": [
+    "WWE-9"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "WWE-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "Card View as it is"
+    }
+   ]
+  },
+  {
+   "id": "wwe-ex2-map",
+   "rom": "AY6J",
+   "state": "yu-gi-oh-worldwide-edition/ex2-hand.ss",
+   "desc": "Expert 2, a card shown, then the Battle City map (loaded): the logo, the card forgotten",
+   "rules": [
+    "WWE-9",
+    "WWE-6"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-worldwide-edition/ex2-map.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "map": 300
+   },
+   "checks": [
+    {
+     "rule": "WWE-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       990,
+       66,
+       "0000FF"
+      ],
+      [
+       990,
+       114,
+       "0000FF"
+      ],
+      [
+       36,
+       150,
+       "000000"
+      ]
+     ],
+     "what": "a Card View"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "WWE-9",
+     "shot": "map",
+     "what": "the logo"
+    }
+   ]
+  }
+ ]
+}
