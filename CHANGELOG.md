@@ -16,6 +16,7 @@
 
 ### Fixes
 - Cheats: an "Enable Code (Must Be On)" or master code no longer stops a file's other cheats from working when it doesn't suit your version of the game. Cheats now work with it on or off (issue #168).
+- Cheats: a cheat file named after the ROM's whole file name (ending in ".gba.cht") is now found. If a file you expected isn't listed, the log now says which folders were searched and why a file that looks like the game's was left out (issue #168).
 
 ## v1.9.4 (2026-12-18)
 

@@ -102,6 +102,8 @@ public class GbaDsActivity extends SDLActivity {
             Os.setenv("GBADS_HOME", home.getAbsolutePath(), true);
             /* data-folder.cfg there: the folder the player chose instead (android.c android_data_setup) */
             Os.setenv("GBADS_APP_FILES", getFilesDir().getAbsolutePath(), true);
+            /* without All files access the native side says where files go instead (game.c files_access_missing) */
+            Os.setenv("GBADS_FILES_ACCESS", Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager() ? "1" : "0", true);
         } catch (ErrnoException e) {
             Log.e(TAG, "setenv: " + e);
         }
