@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 581 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 584 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3583,6 +3583,12 @@ game (
 	rom ( name "Yu-Gi-Oh! Duel Monsters Expert 3 (Japan) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc 7AB1EC04 md5 AC0311B3923D45B89A2DB746280C7915 sha1 1E321DF0DDF6DADE3622624BBC4A1164D5CB8ADD serial "BY3J" )
 )
 game (
+	name "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)"
+	region "Japan"
+	serial "BYGJ"
+	rom ( name "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan).gba" size 33554432 crc F4295DA8 md5 A44251198E1C9087C40262C34531A5A3 sha1 ED6D8A33599EF5BFC27B54830116316ACC811018 serial "BYGJ" )
+)
+game (
 	name "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It)"
 	region "Japan"
 	language "English / Japanese / French / German / Spanish / Italian"
@@ -3602,6 +3608,18 @@ game (
 	language "English / Japanese"
 	serial "BYIJ"
 	rom ( name "Yu-Gi-Oh! Duel Monsters International 2 (Japan) (En,Ja).gba" size 16777216 crc 6DCFB879 md5 026FBEE1949B8508F7EF3F9F92CB1F74 sha1 4E9C134910D43F245AFD648B633A12DFFF2120B6 serial "BYIJ" )
+)
+game (
+	name "Yu-Gi-Oh! GX - Duel Academy (Europe)"
+	region "Europe"
+	serial "BYGP"
+	rom ( name "Yu-Gi-Oh! GX - Duel Academy (Europe).gba" size 33554432 crc 3FB2ABDA md5 E1CC21EBF4C3BE179738EBBF44F25308 sha1 DEB55081C6A567337943D1DDDEC29B1E6968BCCC serial "BYGP" )
+)
+game (
+	name "Yu-Gi-Oh! GX - Duel Academy (USA)"
+	region "USA"
+	serial "BYGE"
+	rom ( name "Yu-Gi-Oh! GX - Duel Academy (USA).gba" size 33554432 crc 3B8A00FE md5 F62C47CBE08E1E3BCFCF9F1B84841A76 sha1 57D6BB789833B62B360072902982D5F1011B3640 serial "BYGE" )
 )
 game (
 	name "Zelda no Densetsu - Fushigi no Boushi (Japan)"

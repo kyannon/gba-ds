@@ -2911,6 +2911,26 @@
    "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
     "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
    }
+  },
+  "yu-gi-oh-gx-duel-academy": {
+   "Yu-Gi-Oh! GX - Duel Academy (USA)": {
+    "1": ["us-hand.ss", "Jaden's duel, your Main Phase, cursor on Dust Tornado in the hand: its Detail Screen; move along the hand: each card's (GXDA-1)"],
+    "2": ["us-opponent-monster.ss", "Cursor on the opponent's face-up Elemental Hero Clayman (name in red): its Detail Screen (GXDA-1)"],
+    "3": ["us-turn-2.ss", "Your next turn, cursor on Spear Dragon in the hand: its Detail Screen; move onto an empty zone: it stays (GXDA-1, GXDA-3)"],
+    "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
+    "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
+    "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
+    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
+    "8": ["us-pda.ss", "The PDA's menu, loaded first: the logo (nothing taken yet); from slot 9, START: the Status stays while the PDA is open (GXDA-4)"],
+    "9": ["us-after-duel.ss", "The island after a duel won: the PDA's Status (Result Record) on the second screen, a moment later (GXDA-9)"]
+   },
+   "Yu-Gi-Oh! GX - Duel Academy (Europe)": {
+    "1": ["eu-island.ss", "The island's map (Slifer Red Dorm): the PDA's Status (Result Record); walk into a place and talk: it stays up, taken again (GXDA-9)"],
+    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's (GXDA-2)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
+    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
+   }
   }
  }
 }

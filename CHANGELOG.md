@@ -15,6 +15,7 @@
 - **Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel** (USA, Europe), **Yu-Gi-Oh! Duel Monsters International: Worldwide Edition** (Japan) and its original, **Yu-Gi-Oh! Duel Monsters 6 Expert 2** (Japan): the Card View of the card under the cursor in duels, the card lists, Deck & Trunk and the cards won, as in The Eternal Duelist Soul.
 - **Yu-Gi-Oh! The Sacred Cards** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu** (Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
 - **Yu-Gi-Oh! Reshef of Destruction** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin** (Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
+- **Yu-Gi-Oh! GX: Duel Academy** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King!** (Japan): the Detail Screen of the card under the cursor in duels and Deck Edit; the PDA's Status about the island.
 
 ### Fixes
 - Cheats: an "Enable Code (Must Be On)" or master code no longer stops a file's other cheats from working when it doesn't suit your version of the game. Cheats now work with it on or off (issue #168).
