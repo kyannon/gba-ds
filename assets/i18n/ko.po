@@ -2777,3 +2777,8 @@ msgstr "되감기/빨리 감기 화면 표시"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "되감기나 빨리 감기 중에 보이는 표시. 화면이 두 개면 두 번째 화면 가운데에 상자, 하나면 위쪽 모서리에 작은 표시."
+
+#: src/game.c:998
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS가 \"GBA DS\" 폴더를 볼 수 없습니다. Android 설정에서 모든 파일 접근을 허용하거나 치트 파일을 %s에 넣으세요."

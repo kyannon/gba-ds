@@ -2782,3 +2782,8 @@ msgstr "Indicatori a schermo di riavvolgimento/avanzamento rapido"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "Cosa appare durante il riavvolgimento o l'avanzamento rapido. Con due schermi, un riquadro al centro del secondo schermo. Con uno, un piccolo simbolo in un angolo in alto."
+
+#: src/game.c:998
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS non vede la tua cartella \"GBA DS\": consentigli l'accesso a tutti i file nelle impostazioni di Android, oppure metti i file dei trucchi in %s"
