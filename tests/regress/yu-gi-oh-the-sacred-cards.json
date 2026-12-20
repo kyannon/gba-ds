@@ -383,9 +383,10 @@
    "state": "yu-gi-oh-the-sacred-cards/us-deck.ss",
    "rom": "AY7E",
    "save": "AY7E.sav",
-   "desc": "a card shown, then START's menu (Status, Trunk, Deck; loaded): the logo, the card forgotten",
+   "desc": "START's Deck with a card's Details up, then START's menu loaded: the Details stay (the menu keeps the picture)",
    "rules": [
-    "YSC-3"
+    "YSC-3",
+    "YSC-1"
    ],
    "input": [
     [
@@ -428,19 +429,33 @@
      "what": "the Details"
     },
     {
-     "type": "uniform",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "303030",
-     "frac": 0.3,
      "rule": "YSC-3",
+     "type": "pixels",
+     "screen": "second",
      "shot": "menu",
-     "what": "the logo"
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ],
+      [
+       990,
+       86,
+       "005A7B"
+      ]
+     ],
+     "what": "the Details kept"
     }
    ]
   },
@@ -449,28 +464,49 @@
    "state": "yu-gi-oh-the-sacred-cards/us-town.ss",
    "rom": "AY7E",
    "save": "AY7E.sav",
-   "desc": "walking in town: the logo",
+   "desc": "walking about the town: START's Status, opened on the hidden copy",
    "rules": [
-    "YSC-3"
+    "YSC-7",
+    "YSC-6"
    ],
    "shots": {
-    "start": 150
+    "start": 300
    },
    "checks": [
     {
-     "type": "uniform",
+     "rule": "YSC-7",
+     "type": "pixels",
      "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "303030",
-     "frac": 0.3,
-     "rule": "YSC-3",
      "shot": "start",
-     "what": "the logo"
+     "probes": [
+      [
+       74,
+       106,
+       "534200"
+      ],
+      [
+       54,
+       666,
+       "C6B510"
+      ],
+      [
+       954,
+       386,
+       "F7EF8C"
+      ],
+      [
+       834,
+       106,
+       "846B00"
+      ]
+     ],
+     "what": "the Status"
+    },
+    {
+     "rule": "YSC-7",
+     "type": "no_log",
+     "match": "map button did nothing",
+     "what": "no failed captures"
     }
    ]
   },
@@ -696,6 +732,251 @@
     },
     {
      "rule": "YSC-1",
+     "type": "no_log",
+     "match": "Details didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-room",
+   "state": "yu-gi-oh-the-sacred-cards/us-room.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "just in from a door (START ignored for a while): the Status still comes; then START, UP twice and A in the game, its own Status up: the picture stays",
+   "rules": [
+    "YSC-7",
+    "YSC-3"
+   ],
+   "input": [
+    [
+     380,
+     "START"
+    ],
+    [
+     386,
+     "-"
+    ],
+    [
+     430,
+     "UP"
+    ],
+    [
+     434,
+     "-"
+    ],
+    [
+     444,
+     "UP"
+    ],
+    [
+     448,
+     "-"
+    ],
+    [
+     458,
+     "A"
+    ],
+    [
+     462,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 360,
+    "status": 560
+   },
+   "checks": [
+    {
+     "rule": "YSC-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       74,
+       106,
+       "534200"
+      ],
+      [
+       54,
+       666,
+       "C6B510"
+      ],
+      [
+       954,
+       386,
+       "F7EF8C"
+      ],
+      [
+       834,
+       106,
+       "846B00"
+      ]
+     ],
+     "what": "the Status"
+    },
+    {
+     "rule": "YSC-3",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "status",
+     "probes": [
+      [
+       74,
+       106,
+       "534200"
+      ],
+      [
+       54,
+       666,
+       "C6B510"
+      ],
+      [
+       954,
+       386,
+       "F7EF8C"
+      ],
+      [
+       834,
+       106,
+       "846B00"
+      ]
+     ],
+     "what": "kept while the game's own Status is up"
+    }
+   ]
+  },
+  {
+   "id": "ysc-us-duel",
+   "state": "yu-gi-oh-the-sacred-cards/us-duel.ss",
+   "rom": "AY7E",
+   "save": "AY7E.sav",
+   "desc": "a duel, the cursor on a card in the hand: its Details (B, Details, A), page 1 then page 2 four seconds later, page arrows painted out; RIGHT: the next card's",
+   "rules": [
+    "YSC-9",
+    "YSC-8",
+    "YSC-6"
+   ],
+   "input": [
+    [
+     620,
+     "RIGHT"
+    ],
+    [
+     626,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 150,
+    "p2": 400,
+    "next": 800
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "YSC-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "p1",
+     "probes": [
+      [
+       42,
+       186,
+       "5A5A5A"
+      ],
+      [
+       494,
+       266,
+       "4AA5A5"
+      ],
+      [
+       970,
+       202,
+       "001039"
+      ],
+      [
+       990,
+       86,
+       "005A7B"
+      ]
+     ],
+     "what": "the Details"
+    },
+    {
+     "rule": "YSC-8",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       466,
+       386,
+       940,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       466,
+       386,
+       940,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another page of its text"
+    },
+    {
+     "rule": "YSC-8",
+     "type": "not_pixels",
+     "screen": "second",
+     "shot": "p2",
+     "probes": [
+      [
+       942,
+       402,
+       "FFFFFF"
+      ],
+      [
+       942,
+       394,
+       "FFFFFF"
+      ]
+     ],
+     "what": "no ▲ page arrow"
+    },
+    {
+     "rule": "YSC-9",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "YSC-9",
      "type": "no_log",
      "match": "Details didn't open",
      "what": "no failed captures"
