@@ -3251,7 +3251,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define YCS_V_LIVE 0xF0000150 /* a card's under the list's cursor (or its Details up): taken */
 #define YCS_V_IDLE 0xF0000151 /* anywhere else: the logo */
 #define YCS_V_ROOM 0xF0000152 /* the screen and the list's cursor */
-enum { YCS_NONE, YCS_LIST, YCS_VIEW };
+enum { YCS_NONE, YCS_LIST, YCS_VIEW, YCS_DUEL, YCS_WALK, YCS_KEEP };
 static uint8_t* compose_state(Emu* s, int slot);
 typedef struct {
 	uint32_t listCursor;
@@ -3275,13 +3275,41 @@ static int ycs_screen(Emu* e) {
 	if (bg1 == 0x1D81 && som_probes(e, ycsView, 6, 6, 8)) return YCS_VIEW;
 	return YCS_NONE;
 }
-static uint32_t ycs_virt_for(const YcsRelease* r, Emu* e, uint32_t addr) {
+/* the duel field (BG0CNT 0x0F44, BG1CNT 0x5D09, BG2CNT 0x9B02: both games), and walking about (BG0CNT 0x1D0C, the
+ * towns and rooms of both; whether START opens the menu tells the rest) */
+static int ycs_screen2(Emu* e) {
 	int sc = ycs_screen(e);
-	if (addr == YCS_V_LIVE) return sc != YCS_NONE;
+	if (sc != YCS_NONE) return sc;
+	uint16_t bg0 = emu_io16(e, 0x08);
+	if (bg0 == 0x0F44 && emu_io16(e, 0x0A) == 0x5D09 && emu_io16(e, 0x0C) == 0x9B02) return YCS_DUEL;
+	if (bg0 == 0x1D0C) return YCS_WALK;
+	/* the START menu and its Status (BG0CNT 0x1C09, DISPCNT 0x3C00 / 0x6C00): the picture kept (YSC-7) */
+	if (bg0 == 0x1C09 && (emu_io16(e, 0x00) == 0x3C00 || emu_io16(e, 0x00) == 0x6C00)) return YCS_KEEP;
+	return YCS_NONE;
+}
+/* a card's Details from the duel (its own frame over the field's BG0) */
+static bool ycs_duel_view(Emu* e) {
+	return emu_io16(e, 0x08) == 0x0F44 && emu_io16(e, 0x0A) == 0x1D81 && (emu_io16(e, 0x00) & 0x0F00) == 0x0E00;
+}
+/* the duel's field cursor: its first corner (a palette 10 sprite, tiles 384 to 391), and the field's scroll */
+static uint32_t ycs_duel_cursor(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		if ((a2 >> 12) == 10 && (a2 & 0x3FF) >= 384 && (a2 & 0x3FF) <= 391)
+			return (a1 & 0x1FF) | (uint32_t) (a0 & 0xFF) << 9 | (uint32_t) (emu_io16(e, 0x12) & 0x1FF) << 17;
+	}
+	return 0x7FFFFFF;
+}
+static uint32_t ycs_virt_for(const YcsRelease* r, Emu* e, uint32_t addr) {
+	int sc = ycs_screen2(e);
+	if (addr == YCS_V_LIVE) return sc != YCS_NONE && sc != YCS_KEEP;
 	if (addr == YCS_V_IDLE) return sc == YCS_NONE;
 	if (addr == YCS_V_ROOM) {
 		uint32_t k = (uint32_t) sc << 28;
 		if (sc == YCS_LIST) k |= (uint32_t) emu_read16(e, r->listCursor + 2) << 14 | emu_read16(e, r->listCursor);
+		if (sc == YCS_DUEL) k |= ycs_duel_cursor(e) & 0x0FFFFFFF;
 		return k;
 	}
 	return 0;
@@ -3302,27 +3330,107 @@ static bool ycs_wait_view(Emu* s, int max) {
 /* The Details into out, the text's page arrow (▽, at the right end of the
  * text panel's last line, on BG2: the game leaves that line short for it)
  * painted out with the panel behind it: the same frame drawn again without
- * BG2. (A Details page the player turned in the game has ▲ at its first
- * line's end: kept, a known issue.) */
+ * BG2; ▲ at the first line's end on a later page, likewise. */
 static void ycs_out(Emu* s, uint32_t* out, int w, int h) {
 	fb_out(s, out, w, h);
+	/* (▲ up: its tip and its base's left end, white) */
+	const uint32_t* f0 = emu_fb(s);
+	bool up = (f0[82 * GBA_W + 227] & 0xC000C0) == 0xC000C0 && (f0[93 * GBA_W + 224] & 0xC000C0) == 0xC000C0;
 	uint8_t* tmp = compose_state(s, 0);
 	if (!tmp || !emu_state_save(s, tmp)) return;
 	emu_layers(s, 0x1B);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
 	const uint32_t* fb = emu_fb(s);
+	/* (▽ at the last line's end; ▲ at the first's on a page after the first: YSC-1) */
 	for (int y = 144; y < GBA_H && y < h; ++y)
 		for (int x = 220; x < 236 && x < w; ++x) out[y * w + x] = fb[y * GBA_W + x];
+	if (up)
+		for (int y = 80; y < 97 && y < h; ++y)
+			for (int x = 222; x < 236 && x < w; ++x) out[y * w + x] = fb[y * GBA_W + x];
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp);
 }
-static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
+/* the Details' text panel (its lines: x 116 to 219, y 94 to 159), to tell one page from the next */
+static uint32_t ycs_text_sum(Emu* s) {
+	const uint32_t* fb = emu_fb(s);
+	uint32_t k = 2166136261u;
+	for (int y = 94; y < 160; ++y)
+		for (int x = 116; x < 220; ++x) k = (k ^ fb[y * GBA_W + x]) * 16777619u;
+	return k;
+}
+/* The Status screen from walking about: START (the menu: DISPCNT 0x3C00, its words on BG0 0x1C09), UP twice (its
+ * cursor to Status, at the top; it doesn't wrap), A (the Status: DISPCNT 0x6C00), held still (YSC-7) */
+static const char* ycs_status(Emu* s, uint32_t* out, int w, int h) {
+	/* (START is ignored for a while after a door or a talk: pressed again every 30 frames, for up to 4 seconds) */
+	bool up = false;
+	for (int f = 0; f < 240 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, f % 30 < 6 ? K_START : 0);
+		up = emu_io16(s, 0x00) == 0x3C00 && emu_io16(s, 0x08) == 0x1C09;
+	}
+	if (!up) return "map button did nothing";
+	aw_run(s, 0, 12);
+	aw_tap(s, K_UP, 1);
+	aw_run(s, 0, 8);
+	aw_tap(s, K_UP, 1);
+	aw_run(s, 0, 8);
+	aw_tap(s, K_A, 1);
+	int still = 0;
+	up = false;
+	for (int f = 0; f < 90 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		up = card_held(s, emu_io16(s, 0x00) == 0x6C00 && emu_io16(s, 0x08) == 0x1C09, &still);
+	}
+	if (!up) return "the Status didn't open";
+	fb_out(s, out, w, h);
+	return NULL;
+}
+/* Every page of a card's Details: the first as it opens, then DOWN for the next until the text stays the same (at
+ * most the pages there's room for), the page arrows painted out of each (YSC-1, YSC-8) */
+static const char* ycs_view_pages(Emu* s, uint32_t* const* out, int* nOut, int w, int h) {
+	int n = 0, most = *nOut;
+	ycs_out(s, out[n++], w, h);
+	uint32_t was = ycs_text_sum(s);
+	while (n < most && !emu_cancelled(s)) {
+		aw_tap(s, K_DOWN, 1);
+		bool turned = false;
+		for (int f = 0; f < 30 && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			if (ycs_text_sum(s) != was) turned = true;
+		}
+		if (!turned || !(ycs_screen(s) == YCS_VIEW || ycs_duel_view(s))) break;
+		/* (held still: the page drawn) */
+		aw_run(s, 0, 6);
+		was = ycs_text_sum(s);
+		ycs_out(s, out[n++], w, h);
+	}
+	*nOut = n;
+	return NULL;
+}
+static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	(void) r;
+	*step = 240; /* (four seconds a page: YSC-8) */
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
-	int sc = ycs_screen(s);
-	if (sc == YCS_NONE) return "not a card screen";
+	int sc = ycs_screen2(s);
+	if (sc == YCS_NONE || sc == YCS_KEEP) return "not a card screen";
+	if (sc == YCS_WALK) {
+		*nOut = 1;
+		return ycs_status(s, out[0], w, h);
+	}
+	if (sc == YCS_DUEL) {
+		/* B: the duel's popup (Details, Discard, Turn end: DISPCNT's window 1, bit 14), Details first and chosen;
+		 * A: the card's Details. On a square with no card, none come: nothing taken (YSC-9) */
+		aw_tap(s, K_B, 1);
+		bool up = false;
+		for (int f = 0; f < 40 && !up && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			up = ycs_screen2(s) == YCS_DUEL && (emu_io16(s, 0x00) & 0x4000);
+		}
+		if (!up) return "map button did nothing";
+		aw_run(s, 0, 8);
+		aw_tap(s, K_A, 1);
+	}
 	if (sc == YCS_LIST) {
 		/* A: the popup (Details, then Add to Trunk / Move to Deck...), Details
 		 * chosen; A again: the Details. Where A does something else (the
@@ -3342,13 +3450,21 @@ static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* stat
 		}
 		aw_tap(s, K_A, 1);
 	}
-	if (ycs_screen(s) != YCS_VIEW && !ycs_wait_view(s, 90)) return "Details didn't open";
+	if (sc == YCS_DUEL) {
+		/* (the duel's Details: BG1CNT 0x1D81 over the field's BG0, held still) */
+		int still = 0;
+		bool up = false;
+		for (int f = 0; f < 120 && !up && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			up = card_held(s, ycs_duel_view(s), &still);
+		}
+		if (!up) return "Details didn't open";
+	} else if (ycs_screen(s) != YCS_VIEW && !ycs_wait_view(s, 90)) return "Details didn't open";
 	if (emu_cancelled(s)) return "called off";
-	ycs_out(s, out, w, h);
-	return NULL;
+	return ycs_view_pages(s, out, nOut, w, h);
 }
-static const char* ycs_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&ycsUS, s, state, out, w, h);
+static const char* ycs_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return ycs_compose_for(&ycsUS, s, state, out, n, step, w, h);
 }
 static uint32_t rsd_virt(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&rsdUS, e, addr);
@@ -3365,8 +3481,8 @@ static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* out, int 
 static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&ycsJP, e, addr);
 }
-static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&ycsJP, s, state, out, w, h);
+static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return ycs_compose_for(&ycsJP, s, state, out, n, step, w, h);
 }
 
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
@@ -19148,7 +19264,9 @@ static const MapProfile profiles[] = {
 		 * lists, see ycs_compose (YSC-1, YSC-2) */
 		.codes = { "AY7E" },
 		.title = "Yu-Gi-Oh! The Sacred Cards",
-		.compose = ycs_compose,
+		.composePages = ycs_compose,
+		.pages = true, /* (a card's text pages turn: Toggle `pages`, YSC-8) */
+		.pagesRestart = true, /* (from the first with each new card) */
 		.virt = ycs_virt,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -21667,7 +21785,7 @@ static void ycs_eur(MapProfile* p) {
  * (ycsJP) and title, its 7 reaching lower (YSC-5) */
 static void ycs_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu";
-	p->compose = ycs_compose_jp;
+	p->composePages = ycs_compose_jp;
 	p->virt = ycs_virt_jp;
 	/* (a box of the picture, as before the mask: YSC-5) */
 	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 };
