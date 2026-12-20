@@ -38,7 +38,7 @@ As in the other Yu-Gi-Oh! games GBA DS supports, the duel field shows a coloured
 
 **GXDA-7. Game screen untouched.** Nothing leaves the game screen.
 
-**GXDA-9. About the island: the Status.** Out of a duel, on the island's map and in its places, conversations included, the second screen shows the PDA's Status (its Result Record: Win, Loss, Draw, Complete, Written Exam, and the name, title and Duel Points beside it), the whole screen as the game draws it (the owner, Dec 19). It's opened on the hidden copy (START: the PDA, pressed again while the game takes no buttons; UP and LEFT to Status, its top left icon; A) and taken again about once a second. Where the PDA can't open (the game holding its buttons a while), the last picture stays.
+**GXDA-9. About the island: the Status.** Out of a duel, on the island's map and in its places, conversations included, the second screen shows the PDA's Status (its Result Record: Win, Loss, Draw, Complete, Written Exam, and the name, title and Duel Points beside it), the whole screen as the game draws it (the owner, Dec 19). It's opened on the hidden copy (START: the PDA, pressed again while the game takes no buttons; UP and LEFT to Status, its top left icon; A) and taken again about once a second. From a duel or the title until the PDA first opens there (the game holds its buttons a while, after a duel, in a conversation, and before the PDA is given in a new game), the second screen shows the logo, not what was up before (the owner, Dec 19); once a Status has been taken, a moment the PDA can't open keeps it.
 
 **GXDA-8. Europe and Japan.** Europe's release and Japan's Mezase Duel King! follow GXDA-1 to GXDA-7 the same way: the same screens and addresses (Japan's commands read 召喚, セット, 詳細表示, its Detail Screen and info bar in Japanese; tried in a Timed Duel from the owner's Japanese save). Europe's starts in English.
 
@@ -61,7 +61,6 @@ As in the other Yu-Gi-Oh! games GBA DS supports, the duel field shows a coloured
 - A card that changes under a cursor that hasn't moved shows at the next refresh, about a second later.
 - The tutorial's duels count as duels: their cards' Detail Screens are shown.
 - Link duels haven't been tried (they need a second GBA).
-- Coming from the title or a duel into a conversation where START doesn't open the PDA, the second screen keeps what it had (the logo, or the last Detail Screen) until the PDA can open.
 
 ## Not covered yet
 
