@@ -2793,11 +2793,14 @@
     "5": ["us-paused.ss", "King Too Uncommon paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CB2-6)"],
     "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
     "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
-    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"]
+    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"],
+    "9": ["us-spaced-out.ss", "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages on the second screen, as in any level (your bug report); START: the logo while paused; START again: the pages back; START, WARP ZONE: the logo in the Warp Zone (CB2-2, CB2-3, CB2-6)"]
    },
    "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
-    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"]
+    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"],
+    "3": ["eu-lagoony-tunes.ss", "Europe, Lagoony Tunes (level 3, the jet board), playing: the pause screen and its pages (your bug report) (CB2-3, CB2-4)"],
+    "4": ["eu-lagoony-tunes-pad.ss", "Europe, the Warp Zone beside Lagoony Tunes' pad: the logo, idle; walk onto the pad and into the level: the pause screen once the level is up (CB2-2, CB2-3)"]
    },
    "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)": {
     "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
