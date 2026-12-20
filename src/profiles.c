@@ -3875,6 +3875,9 @@ static int gxda_screen(Emu* e) {
 	if (bg0 == 0x0304 && emu_io16(e, 0x00) == 0x1700) return GXDA_KEEP;
 	return GXDA_NONE;
 }
+/* a Status taken since the island was last entered from a duel or the title (the hidden copy's thread sets it, the
+ * game's frames clear it): till then the island shows the logo (GXDA-9) */
+static volatile int gxdaStatusOk = 0;
 /* the PDA's Result Record (Status): its blue Win label */
 static const Probe gxdaRecord[3] = { { 33, 56, 0x7BADF7 }, { 33, 62, 0x7BADF7 }, { 35, 62, 0x7BADF7 } };
 /* The PDA's Status, its Result Record, from about the island: START (the PDA's menu, pressed again while the game
@@ -3901,6 +3904,7 @@ static const char* gxda_status(Emu* s, uint32_t* out, int w, int h) {
 	}
 	if (!up) return "the Status didn't open";
 	fb_out(s, out, w, h);
+	gxdaStatusOk = 1;
 	return NULL;
 }
 static bool gxda_in_duel(const GxdaRelease* r, Emu* e) {
@@ -3932,8 +3936,12 @@ static uint32_t gxda_virt_for(const GxdaRelease* r, Emu* e, uint32_t addr) {
 	/* out of the duels and Deck Edit (the field too, once its duel is
 	 * decided), and through the opponent's turn: anything but a Detail Screen
 	 * opened in it (GXDA-4, GXDA-5) */
-	if (addr == GXDA_V_IDLE)
-		return ((sc == GXDA_NONE || sc == GXDA_FIELD) && !gxda_in_duel(r, e)) || (sc != GXDA_VIEW && gxda_opp_turn(r, e));
+	if (addr == GXDA_V_IDLE) {
+		/* (a duel or the title: the next Status is waited for, the logo meanwhile) */
+		if (sc == GXDA_FIELD || gxda_in_duel(r, e) || emu_io16(e, 0x08) == 0x1A00) gxdaStatusOk = 0;
+		return ((sc == GXDA_NONE || sc == GXDA_FIELD) && !gxda_in_duel(r, e)) || (sc != GXDA_VIEW && gxda_opp_turn(r, e)) ||
+		       (sc == GXDA_WALK && !gxdaStatusOk);
+	}
 	if (addr == GXDA_V_ROOM) {
 		uint32_t k = (uint32_t) sc << 28;
 		if (sc == GXDA_FIELD)
@@ -24510,11 +24518,9 @@ static void ycs_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu";
 	p->composePages = ycs_compose_jp;
 	p->virt = ycs_virt_jp;
-	/* (a box of the picture, as before the mask: YSC-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 };
-	p->logo.minX = 4;
-	p->logo.maxX = 238;
-	p->logo.maxY = 136;
+	/* its lettering alone, painted on the stone: a stencil
+	 * (tools/make_logo_masks.py ysc_jpn, YSC-5) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskYSCJ, .maxY = 120, .rev = 1 };
 }
 /* Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan): its address
  * (rsdJP) and title, its lettering reaching lower (RSD-5) */
@@ -24522,8 +24528,9 @@ static void rsd_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
 	p->composePages = rsd_compose_jp;
 	p->virt = rsd_virt_jp;
-	/* (a box of the picture, as before the mask: RSD-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 138 };
+	/* its lettering alone, painted on the picture: a stencil
+	 * (tools/make_logo_masks.py rsd_jpn, RSD-4) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 1 };
 }
 /* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
  * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
