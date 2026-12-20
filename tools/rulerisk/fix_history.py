@@ -313,6 +313,7 @@ FIXES = {
 	"c9d6c1af": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device bug report, Dec 18: the text box flag 0 at some moments of a conversation
 	"f2dfd746": ("gunstar-super-heroes", "RAM", "OVERLOAD"),  # bug report, Dec 19: the mode byte a countdown in the opening, taken for a stage; and in play: a boss's explosions in the HUD's sprite rule, the text flag set in the caves
 	"e2248629": ("yu-gi-oh-gx-duel-academy", "REG", "INCOMPLETE"),  # device (the owner's bug reports, Europe): the PDA's Edit Deck not told apart (BG1CNT 0x0209); the island showed the logo where the Status was wanted
+	"a411337e": ("yu-gi-oh-gx-duel-academy", "REG", "EXACT"),  # device (the owner, USA slot 8): the island's map back from the PDA (BG3CNT 0x0007) not taken for the island
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -618,4 +619,5 @@ FIX_DETAIL = {
 	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
 	"e2248629": dict(rule="GXDA-2", fix="sturdy"),  # the PDA's Edit Deck by its registers
+	"a411337e": dict(rule="GXDA-9", fix="patch"),  # one more register combination
 }
