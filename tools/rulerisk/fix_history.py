@@ -275,6 +275,7 @@ FIXES = {
 	"edfc4c97": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 18: the page told by its icon's x, which moves with the page count
 	"bc22f40c": ("jet-grind-radio", "OAM", "OVERLOAD"),  # device bug report, Dec 17: GRAFFITI LEFT shares palette 6 with SLEEP and RADIO; it went with them
 	"381c52d1": ("jet-grind-radio", "IO", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
+	"e2248629": ("yu-gi-oh-gx-duel-academy", "REG", "INCOMPLETE"),  # device (the owner's bug reports, Europe): the PDA's Edit Deck not told apart (BG1CNT 0x0209); the island showed the logo where the Status was wanted
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -542,4 +543,5 @@ FIX_DETAIL = {
 	"edfc4c97": dict(rule="GG-2", fix="sturdy"),  # the page by its place in the bar's row
 	"bc22f40c": dict(rule="JGR-2", fix="patch"),  # the palette rule narrowed to the commands' rows
 	"381c52d1": dict(rule="JGR-2", fix="sturdy"),  # layers plus the HUD meter / RESUME sprite
+	"e2248629": dict(rule="GXDA-2", fix="sturdy"),  # the PDA's Edit Deck by its registers
 }

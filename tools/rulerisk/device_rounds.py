@@ -366,4 +366,7 @@ ROUNDS = {
 	"harvest-moon-friends-of-mineral-town": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
+	"yu-gi-oh-gx-duel-academy": [
+		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # the PDA's Edit Deck showed nothing (GXDA-2); the island: the Status wanted (GXDA-9)
+	],
 }
