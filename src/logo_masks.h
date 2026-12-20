@@ -81,5 +81,8 @@ extern const LogoMask logoMaskGT1J;
 /* DemiKids (Light, Dark: USA) and Shin Megami Tensei: Devil Children (Hikari no Sho, Yami no Sho: Japan):
  * cut from the title picture; the USA's DemiKids lettering moved down onto the sphere, drawn by the mask */
 extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
+/* Yu-Gi-Oh! The Sacred Cards (USA, Europe) and Reshef of Destruction (USA and Europe): the
+ * lettering alone, without the kanji and the title picture behind it */
+extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
 
 #endif
