@@ -1,0 +1,1205 @@
+{
+ "game": "Yu-Gi-Oh! GX: Duel Academy",
+ "rules": "docs/games/yu-gi-oh-gx-duel-academy.md",
+ "cases": [
+  {
+   "id": "gxda-logo-byge",
+   "kind": "logo",
+   "rom": "BYGE",
+   "desc": "BYGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "GXDA-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "gxda-logo-bygp",
+   "kind": "logo",
+   "rom": "BYGP",
+   "desc": "BYGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "GXDA-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "gxda-logo-bygj",
+   "kind": "logo",
+   "rom": "BYGJ",
+   "desc": "BYGJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "GXDA-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "gxda-us-hand",
+   "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "Jaden's duel, the player's first turn's Main Phase, the cursor on Dust Tornado in the hand: its Detail Screen; LEFT to Dragon's Mirror: its Detail Screen; UP onto the empty Spell & Trap zone: the last stays; the game screen as it is",
+   "rules": [
+    "GXDA-1",
+    "GXDA-3",
+    "GXDA-7"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     300,
+     "UP"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "left": 250,
+    "empty": 420
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "Dust Tornado's Detail Screen"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "left",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "Dragon's Mirror's"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "left",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-3",
+     "type": "same",
+     "a": {
+      "shot": "left",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the last card stays on an empty zone"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-turn-2",
+   "state": "yu-gi-oh-gx-duel-academy/us-turn-2.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "the player's next turn, the cursor on Spear Dragon (just drawn) in the hand: its Detail Screen",
+   "rules": [
+    "GXDA-1"
+   ],
+   "shots": {
+    "start": 100
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "its Detail Screen"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-opponent-monster",
+   "state": "yu-gi-oh-gx-duel-academy/us-opponent-monster.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "the cursor on the opponent's face-up Elemental Hero Clayman (its name in red): its Detail Screen",
+   "rules": [
+    "GXDA-1"
+   ],
+   "shots": {
+    "start": 100
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "Clayman's Detail Screen"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-end-phase",
+   "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "a card shown, then the player's End Phase banner after End Turn (loaded): the last card stays; once the opponent's turn begins (15 frames on): the logo",
+   "rules": [
+    "GXDA-3",
+    "GXDA-5"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-gx-duel-academy/us-end-phase.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "end": 156,
+    "opponent": 300
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen"
+    },
+    {
+     "rule": "GXDA-3",
+     "type": "same",
+     "a": {
+      "shot": "card",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "end",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "the last card stays"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "GXDA-5",
+     "shot": "opponent",
+     "what": "the logo once the opponent's turn begins"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-opponent-turn",
+   "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "a card shown, then the opponent's turn (loaded: their Elemental Hero Clayman named in red): the logo, the card forgotten",
+   "rules": [
+    "GXDA-5"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-gx-duel-academy/us-opponent-turn.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "opponent": 400
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "GXDA-5",
+     "shot": "opponent",
+     "what": "the logo in the opponent's turn"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-timed-duel",
+   "state": "yu-gi-oh-gx-duel-academy/us-timed-duel.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "a Timed Duel (Duel Puzzle Level 1), the cursor on Piranha Army in the hand: its Detail Screen (with the Timed Duel's clock over it, as the game draws it)",
+   "rules": [
+    "GXDA-1"
+   ],
+   "shots": {
+    "start": 100
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "Piranha Army's Detail Screen"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-timed-duel-detail",
+   "state": "yu-gi-oh-gx-duel-academy/us-timed-duel-detail.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "Piranha Army's Detail Screen open in the game: taken as it is",
+   "rules": [
+    "GXDA-1"
+   ],
+   "shots": {
+    "start": 90
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "as it is"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-deck-edit",
+   "state": "yu-gi-oh-gx-duel-academy/us-deck-edit.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "Deck Edit, the Trunk, the cursor on Sangan (its right column): its Detail Screen; DOWN: the next card's; LEFT: the left column's card's",
+   "rules": [
+    "GXDA-2"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     400,
+     "LEFT"
+    ],
+    [
+     404,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350,
+    "left": 550
+   },
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "Sangan's"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the next card's"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "left",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the left column's"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "left",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-pda",
+   "state": "yu-gi-oh-gx-duel-academy/us-deck-edit.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "Deck Edit's Detail Screen, then the PDA loaded: the picture kept",
+   "rules": [
+    "GXDA-4"
+   ],
+   "input": [
+    [
+     180,
+     "LOAD:yu-gi-oh-gx-duel-academy/us-pda.ss"
+    ]
+   ],
+   "shots": {
+    "card": 150,
+    "pda": 330
+   },
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen"
+    },
+    {
+     "rule": "GXDA-4",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "pda",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the Detail Screen kept"
+    }
+   ]
+  },
+  {
+   "id": "gxda-us-after-duel",
+   "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "a duel's Detail Screen, then the island's map after the duel: the PDA's Status",
+   "rules": [
+    "GXDA-9"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-gx-duel-academy/us-after-duel.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "map": 300
+   },
+   "checks": [
+    {
+     "rule": "GXDA-1",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen"
+    },
+    {
+     "rule": "GXDA-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "map",
+     "probes": [
+      [
+       166,
+       290,
+       "7BADF7"
+      ],
+      [
+       166,
+       314,
+       "7BADF7"
+      ],
+      [
+       174,
+       314,
+       "7BADF7"
+      ]
+     ],
+     "what": "the PDA's Status (Result Record)"
+    }
+   ]
+  },
+  {
+   "id": "gxda-jp-timed-duel",
+   "rom": "BYGJ",
+   "save": "BYGJ.sav",
+   "state": "yu-gi-oh-gx-duel-academy/jp-timed-duel.ss",
+   "desc": "Japan, a Timed Duel (詰めデュエル レベル1), the cursor on ぐんたいピラニア in the hand: its Detail Screen (A, then 詳細表示, the command A starts on); RIGHT: the next card's",
+   "rules": [
+    "GXDA-8",
+    "GXDA-1"
+   ],
+   "input": [
+    [
+     150,
+     "RIGHT"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 100,
+    "right": 300
+   },
+   "checks": [
+    {
+     "rule": "GXDA-8",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "its Detail Screen"
+    },
+    {
+     "rule": "GXDA-8",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "right",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the next card"
+    },
+    {
+     "rule": "GXDA-8",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "right",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-1",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-eu-island",
+   "state": "yu-gi-oh-gx-duel-academy/eu-island.ss",
+   "rom": "BYGP",
+   "desc": "Europe: about the island (its map): the PDA's Status, opened on the hidden copy (START, UP, LEFT, A)",
+   "rules": [
+    "GXDA-9",
+    "GXDA-8",
+    "GXDA-7"
+   ],
+   "shots": {
+    "start": 400
+   },
+   "golden": [
+    "start"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       166,
+       290,
+       "7BADF7"
+      ],
+      [
+       166,
+       314,
+       "7BADF7"
+      ],
+      [
+       174,
+       314,
+       "7BADF7"
+      ]
+     ],
+     "what": "the PDA's Status (Result Record)"
+    },
+    {
+     "rule": "GXDA-9",
+     "type": "no_log",
+     "match": "didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-eu-pda-deck",
+   "state": "yu-gi-oh-gx-duel-academy/eu-pda-deck.ss",
+   "rom": "BYGP",
+   "desc": "Europe: the PDA's Edit Deck (its Trunk): the Detail Screen of the card under the cursor; DOWN: the next card's",
+   "rules": [
+    "GXDA-2",
+    "GXDA-8"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "down": 350
+   },
+   "golden": [
+    "start",
+    "down"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "the Detail Screen"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "no_log",
+     "match": "map button did nothing",
+     "what": "no failed captures"
+    }
+   ]
+  }
+ ]
+}
