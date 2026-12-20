@@ -56,6 +56,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Duel Masters: Sempai Legends](duel-masters-sempai-legends.md) | DMSL | `AA9E` + 1 |
 | [Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan)](yu-gi-oh-the-eternal-duelist-soul.md) | EDS | `AY5E` + 1 |
 | [Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan)](yu-gi-oh-worldwide-edition.md) | WWE | `AYWE` + 3 |
+| [Yu-Gi-Oh! The Sacred Cards (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu in Japan)](yu-gi-oh-the-sacred-cards.md) | YSC | `AY7E` + 2 |
 | [Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan)](yu-gi-oh-world-championship-tournament-2004.md) | WCT | `BYWE` + 2 |
 | [Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006](yu-gi-oh-ultimate-masters-world-championship-tournament-2006.md) | UM6 | `BY6E` + 1 |
 | [Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005](yu-gi-oh-7-trials-to-glory.md) | YWC | `BY7E` + 1 |

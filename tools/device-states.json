@@ -2874,6 +2874,24 @@
     "2": ["ex2-card-view-open.ss", "Card View open in the game: the same Card View (WWE-9)"],
     "3": ["ex2-map.ss", "The Battle City map: the logo (WWE-9, WWE-6)"]
    }
+  },
+  "yu-gi-oh-the-sacred-cards": {
+   "Yu-Gi-Oh! - The Sacred Cards (USA)": {
+    "1": ["us-deck.ss", "START's Deck: the Details of the card under the cursor, no ▽ arrow; a card with a second page turns to it after four seconds, no ▲ arrow (toggle on: the button turns them); move: each card's, from its first page (YSC-1, YSC-8)"],
+    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (YSC-1)"],
+    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (YSC-1)"],
+    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (YSC-2)"],
+    "5": ["us-menu.ss", "START's menu, loaded first: the logo (nothing taken yet); from slot 6, open the menu and the Status: the Status picture stays (YSC-3)"],
+    "6": ["us-town.ss", "Walking in town: START's Status (Name, Deck Capacity, Duelist Level, Locator Cards, Money) on the second screen (YSC-7)"],
+    "7": ["us-room.ss", "Your room, just in from the door: the Status comes all the same, a moment later (YSC-7)"],
+    "8": ["us-duel.ss", "A duel, your turn, cursor on Bone Mouse in the hand: its Details, then its second page after four seconds; move along the hand: each card's; onto an empty square: the last stays (YSC-8, YSC-9)"]
+   },
+   "Yu-Gi-Oh! - The Sacred Cards (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-deck.ss", "A new game's Deck (English): the Details of the card under the cursor (YSC-5)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan)": {
+    "1": ["jp-deck.ss", "A new game's デッキ: the Details of the card under the cursor (YSC-5)"]
+   }
   }
  }
 }

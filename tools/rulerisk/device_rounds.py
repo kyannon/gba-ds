@@ -372,6 +372,11 @@ ROUNDS = {
 	"harvest-moon-friends-of-mineral-town": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 	],
+	"yu-gi-oh-the-sacred-cards": [
+		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (YSC-4); duels not reached yet
+		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # walking about and duels: the logo (YSC-7, YSC-9)
+		("2026-12-20", "side build yugioh-tales-monkey 6", 0),  # the owner: ready for dev, Japan's Duel Monsters 7 included
+	],
 	"demikids": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 	],

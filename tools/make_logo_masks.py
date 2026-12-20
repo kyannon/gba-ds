@@ -10,6 +10,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
+    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png  (the Yu-Gi-Oh! Sacred
+        Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png, see ysc, rsd)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1050,6 +1052,118 @@ def dk_jpn(a, light=True):
     return kata | (patch >= 0), patch
 
 
+def _keep_big(m, least):
+    lab, n = ndimage.label(m)
+    if not n:
+        return m
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= least])
+
+
+def _outside(bg, box):
+    """Within box (x0, y0, x1, y1): what isn't reached from the box's edges
+    through `bg` pixels (4-connected, so a wall touching only at corners
+    holds)."""
+    x0, y0, x1, y1 = box
+    sub = np.ones((y1 - y0 + 2, x1 - x0 + 2), bool)
+    sub[1:-1, 1:-1] = bg[y0:y1, x0:x1]
+    lab, _ = ndimage.label(sub)
+    m = np.zeros((H, W), bool)
+    m[y0:y1, x0:x1] = (lab != lab[0, 0])[1:-1, 1:-1]
+    return m
+
+
+def _walled(wall, box, grow=0):
+    """Within box: the pixels a wall of `wall` pixels (made `grow` thicker to
+    close its gaps) shuts off from the box's edges, and the wall itself."""
+    x0, y0, x1, y1 = box
+    sub = np.zeros((y1 - y0 + 2, x1 - x0 + 2), bool)
+    sub[1:-1, 1:-1] = wall[y0:y1, x0:x1]
+    bar = ndimage.binary_dilation(sub, iterations=grow) if grow else sub
+    lab, _ = ndimage.label(~bar)
+    out = lab == lab[0, 0]
+    if grow:
+        out = ndimage.binary_dilation(out, iterations=grow) & ~sub
+    m = np.zeros((H, W), bool)
+    m[y0:y1, x0:x1] = (~out)[1:-1, 1:-1]
+    return m
+
+
+def ysc(a):
+    """Yu-Gi-Oh! The Sacred Cards (USA: YSCE; Europe: YSCP): the lettering
+    alone, the owner's wish of Dec 19 (YSC-5). YU-GI-OH! (black-edged
+    letters in a thin orange-yellow outline) is what the title's background
+    doesn't reach: the red kanji behind it, the orange glow, the purple-grey
+    and beige stone, flooded from the box's edges, then its outline put
+    back; THE SACRED CARDS is its cream letters with the thick textured
+    brown outline round them (up to 4 pixels out), the stone showing
+    through it taken away."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = (r > 120) & (g < 70) & (b < 70)
+    orange = (r > 200) & (g < 150) & (b < 90) & (r - g > 90)
+    stone = (b >= g) & (b >= r - 30) & (r > 70)
+    beige = (r > 150) & (r - b < 75) & (g > 120) & (np.minimum(np.minimum(r, g), b) < 225) & (r - b > 20)
+    ygo = _outside(red | orange | stone | beige, (58, 18, 188, 57)) & ~((r > 150) & (g < 60) & (b < 70))
+    ygo = _keep_big(ygo, 60)
+    ygo |= ndimage.binary_dilation(ygo, iterations=1) & orange & (g > 60)
+    cream = (r > 235) & (g > 195) & (b > 150)
+    brown = (r - b >= 45) & (r < 215) & (r > 50) & ~cream
+    dark = (r < 60) & (g < 50) & (b < 40)
+    box = np.zeros((H, W), bool)
+    box[60:108, 8:234] = True
+    letters = _keep_big(cream & box, 15)
+    words = ndimage.binary_fill_holes(ndimage.binary_dilation(letters, iterations=4) & (brown | cream | dark) & box)
+    words = _keep_big(_keep_big(words, 40) & ~((b >= r - 10) & (r > 40) & (r < 200)), 40)
+    return ygo | words
+
+
+def ysc_jpn(a):
+    """Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu (Japan: YSCJ): the
+    lettering alone, as YSC-5 asks of the USA and Europe titles: YU-GI-OH!,
+    遊戯王 with its white outline, 決闘都市伝説 with its red flames, The
+    Duelcity Legend, デュエルモンスターズ, the 7 (its red shading, not the
+    stone seen inside it) and the (R); about a pixel of the black outline
+    round them, no stone or purple sky. Painted on the stone in its colours,
+    so the outline is a stencil, tools/logo_stencils/ysc_jpn.png: drawn on
+    the title frame itself (frame 1300, as GBADS_LOGO_DEBUG renders it),
+    1:1, the owner's approval of Dec 19 2026. Only its outline is used; the
+    pixels are the title's. The frame isn't read."""
+    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "ysc_jpn.png")).convert("L")) > 127
+
+
+def rsd_jpn(a):
+    """Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan: RSDJ): the
+    lettering alone, as RSD-4 asks of the USA and Europe titles: YU-GI-OH!,
+    遊戯王 with its white outline, デュエルモンスターズ with its navy outline,
+    破滅の大邪神 (fire-coloured, white-rimmed), Reshef of Destruction, the
+    blue 8 and the (R); no globe, flames or ring behind them, and the globe
+    seen between the strokes left out. Painted on the picture in its
+    colours (the globe's whites are the katakana's), so the outline is a
+    stencil, tools/logo_stencils/rsd_jpn.png: drawn on the title frame
+    itself (frame 1300, as GBADS_LOGO_DEBUG renders it), 1:1, the owner's
+    approval of Dec 19 2026. Only its outline is used; the pixels are the
+    title's. The frame isn't read."""
+    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "rsd_jpn.png")).convert("L")) > 127
+
+def rsd(a):
+    """Yu-Gi-Oh! Reshef of Destruction (USA and Europe: RSD, the USA frame;
+    Europe's lettering is in the same place): the lettering alone, the
+    owner's wish of Dec 19 (RSD-5). YU-GI-OH! is what its yellow outline
+    shuts in (the red kanji behind it left out); RESHEF OF DESTRUCTION what
+    its white outline (and DESTRUCTION's yellow) shuts in, the outline made
+    a pixel thicker to close its gaps, without the thick white of the blue
+    swoosh's highlights behind it."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    yellow = (r > 180) & (g > 140) & (b < 150) & (r - b > 70)
+    white = (r > 200) & (g > 200) & (b > 180)
+    ygo = _keep_big(_walled(yellow, (56, 8, 188, 48)), 30)
+    words = _keep_big(_walled(white | yellow, (0, 44, 240, 120), grow=1), 30)
+    lit = np.minimum(np.minimum(r, g), b) > 180
+    thick = ndimage.binary_dilation(ndimage.binary_erosion(lit, iterations=1), iterations=2)
+    thick[:44] = False
+    return ygo | _keep_big(words & ~thick, 30)
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1067,7 +1181,9 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
          ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
          ("AR6", ar6),
-         ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)))
+         ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
+         ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
+         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd))
 
 
 def runs(mask):
