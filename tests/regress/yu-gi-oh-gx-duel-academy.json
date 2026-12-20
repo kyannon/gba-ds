@@ -1200,6 +1200,101 @@
      "what": "no failed captures"
     }
    ]
+  },
+  {
+   "id": "gxda-us-intro-talk",
+   "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "a duel's Detail Screen, then the new game's first conversation in the Gym loaded (no PDA yet, START does nothing): the logo, not the Detail Screen kept",
+   "rules": [
+    "GXDA-9"
+   ],
+   "input": [
+    [
+     150,
+     "LOAD:yu-gi-oh-gx-duel-academy/us-intro-talk.ss"
+    ]
+   ],
+   "shots": {
+    "card": 90,
+    "talk": 450
+   },
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "card",
+     "probes": [
+      [
+       34,
+       386,
+       "000000"
+      ],
+      [
+       474,
+       386,
+       "000000"
+      ],
+      [
+       34,
+       701,
+       "A5A5A5"
+      ],
+      [
+       634,
+       701,
+       "A5A5A5"
+      ],
+      [
+       989,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen"
+    },
+    {
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5,
+     "rule": "GXDA-9",
+     "shot": "talk",
+     "what": "the logo"
+    },
+    {
+     "rule": "GXDA-9",
+     "type": "not_pixels",
+     "screen": "second",
+     "shot": "talk",
+     "probes": [
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       34,
+       66,
+       "000000"
+      ]
+     ],
+     "what": "no Detail Screen kept"
+    }
+   ]
   }
  ]
 }
