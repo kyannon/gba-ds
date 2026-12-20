@@ -3344,6 +3344,179 @@ static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int
 	return smbj_compose_for(0x03001147, s, state, out, w, h);
 }
 
+/* ------------------------------ Tales of Phantasia
+ *
+ * The second screen (TOP-1, TOP-2): walking about, the party, from the
+ * game's own menu (SELECT): its four party boxes (each member's portrait,
+ * name, level, HP, TP and the experience to the next level), opened on the
+ * shadow core from the live state, the menu's command list at the left
+ * taken away and the boxes moved to the middle of the screen, on the
+ * menu's black. The menu's hand (on the command list) and its ▼ (more
+ * members below the fourth box: a scroll prompt) are hidden. With the menu
+ * open in the game, the same picture is taken from it as it is.
+ *
+ * 0x03001A16 is 1 while the player walks about freely (in a town, a
+ * dungeon, the field), 0 in conversations, scenes, battles and with a menu
+ * open (the same address in every release). The menu: BG0CNT 0xD000,
+ * BG1CNT 0xD403 and DISPCNT 0x1F60; its boxes on BG2 from x 56 (their gold
+ * edge at 57) to the screen's right edge, 182 pixels wide; the command list
+ * on BG3 at the left. */
+#define TOP_V_FREE 0xF0000160 /* walking about: the party, or the world map */
+#define TOP_V_MENU 0xF0000162 /* the menu open: the logo (TOP-2) */
+#define TOP_V_MAP 0xF0000161 /* the world map's little map up (or sliding away) on the game screen: hidden there (TOP-8) */
+static const SpriteRule topHide[2] = {
+	/* the menu's hand (tile 1), its ▼ below the fourth box (tile 11) */
+	{ 0, 0, GBA_W, GBA_H, 1, 1, -1, 0x2, 0, 0, 0, 0 },
+	{ 0, 0, GBA_W, GBA_H, 11, 11, -1, 0x2, 0, 0, 0, 0 },
+};
+static bool top_menu(Emu* e) {
+	return emu_io16(e, 0x08) == 0xD000 && emu_io16(e, 0x0A) == 0xD403 && (emu_io16(e, 0x00) & 0xFF00) == 0x1F00;
+}
+/* the screen darkening or dark (BLDCNT's brightness effect with BLDY): the
+ * menu closing (its registers stay through it), a door (TOP-3) */
+static bool top_faded(Emu* e) {
+	int eff = (emu_io16(e, 0x50) >> 6) & 3;
+	return (eff == 2 || eff == 3) && (emu_io16(e, 0x54) & 0x1F);
+}
+/* a battle (the walking flag stays 1 there): TOP-3 */
+static bool top_battle(Emu* e) {
+	return emu_io16(e, 0x08) == 0x1502 && emu_io16(e, 0x0A) == 0x5605 && (emu_io16(e, 0x00) & 7) == 0;
+}
+static int top_map_obj(Emu* e);
+/* START's zoom outline, drawn as the little map opens or closes: palette 0 sprites, tiles 15 to 18 (TOP-8) */
+static bool top_zoom(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		if ((a2 & 0x3FF) >= 15 && (a2 & 0x3FF) <= 18 && (a2 >> 12) == 0) return true;
+	}
+	return false;
+}
+/* the little map's flag (1 while it's up): USA 0x02017B35, Europe 0x02017D75, Japan 0x02017B15 (by the release's
+ * game code: the owner's Europe and Japan reports, Dec 19) */
+static uint32_t top_map_up(Emu* e) {
+	return e->gameCode[3] == 'P' ? 0x02017D75 : e->gameCode[3] == 'J' ? 0x02017B15 : 0x02017B35;
+}
+#define TOP_MAP_UP top_map_up(e)
+static uint32_t top_virt(Emu* e, uint32_t addr) {
+	if (addr == TOP_V_FREE)
+		return !top_faded(e) && !top_battle(e) && (emu_read8(e, 0x03001A16) & 1) && !top_menu(e);
+	/* the menu open (any of its pages, and the name entry, which has its registers): the logo (TOP-2: the owner,
+	 * Dec 19) */
+	if (addr == TOP_V_MENU) return top_menu(e);
+	/* the world map (display mode 1, BG0 on) with its little map up or its frame still drawn */
+	if (addr == TOP_V_MAP)
+		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0 || top_zoom(e));
+	return 0;
+}
+/* The world map's little map (TOP-7): START toggles it (0x02017B35 1 while
+ * it's up); its frame is a 64x64 sprite (tile 32, palette 1) that slides in
+ * over some 8 frames, the party's mark blinking in it; the map itself is BG0
+ * inside the frame, blended over the field (BG2). Returns the sprite's OAM
+ * entry, or -1. */
+static int top_map_obj(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* (off) */
+		if ((a0 >> 14) == 0 && (a1 >> 14) == 3 && (a2 & 0x3FF) == 32 && ((a2 >> 12) & 15) == 1) return i;
+	}
+	return -1;
+}
+/* the little map up and still on the shadow core: START pressed if it isn't
+ * up (where START opens none, nothing comes); then BG0 and the sprites alone
+ * (the map unblended, the frame and the mark) drawn over the next frames,
+ * the one with the most of the mark's white kept, its 64x64 box enlarged
+ * 2.5 times (nearest) into the middle of a black screen */
+static bool top_map(Emu* s, uint32_t* out, int w, int h) {
+	uint32_t up0 = top_map_up(s);
+	if (!(emu_read8(s, up0) & 1)) {
+		aw_tap(s, K_START, 1);
+		for (int f = 0; f < 12 && !(emu_read8(s, up0) & 1); ++f) emu_frame(s, 0);
+		if (!(emu_read8(s, up0) & 1)) return false;
+	}
+	int still = 0, ox = 0, oy = 0;
+	bool up = false;
+	for (int f = 0; f < 40 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		int i = top_map_obj(s);
+		int x = i < 0 ? -999 : emu_read16(s, 0x07000002 + i * 8) & 0x1FF, y = i < 0 ? -999 : emu_read16(s, 0x07000000 + i * 8) & 0xFF;
+		if (x >= 256) x -= 512;
+		/* (its own position held 3 frames: the mark blinks, the water moves) */
+		still = i >= 0 && x == ox && y == oy ? still + 1 : 0;
+		up = still >= 3;
+		ox = x, oy = y;
+	}
+	if (!up || ox < 0 || ox + 64 > GBA_W || oy + 64 > GBA_H) return false;
+	size_t sz = emu_state_size(s);
+	void* st = malloc(sz);
+	static uint32_t best[64 * 64]; /* (the shadow core's thread alone) */
+	int bestWhite = -1;
+	if (!st) return false;
+	emu_state_save(s, st);
+	emu_layers(s, 0x11);
+	for (int f = 0; f < 34 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		int white = 0;
+		for (int y = 4; y < 60; ++y)
+			for (int x = 4; x < 60; ++x) {
+				uint32_t c = fb[(oy + y) * GBA_W + ox + x];
+				white += (c & 0xE0E0E0) == 0xE0E0E0;
+			}
+		if (white > bestWhite) {
+			bestWhite = white;
+			for (int y = 0; y < 64; ++y) memcpy(best + y * 64, fb + (oy + y) * GBA_W + ox, 64 * 4);
+		}
+	}
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+	for (int y = 0; y < 160 && y < h; ++y)
+		for (int x = 0; x < 160 && x + 40 < w; ++x) out[y * w + x + 40] = best[(y * 2 / 5) * 64 + x * 2 / 5] | 0xFF000000u;
+	return true;
+}
+static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	emu_hide_sprites(s, topHide, COUNT(topHide));
+	if (!top_menu(s)) {
+		if (!(emu_read8(s, 0x03001A16) & 1) || top_battle(s) || top_faded(s)) {
+			emu_hide_sprites(s, NULL, 0);
+			return "map button did nothing";
+		}
+		/* the world map's little map where START opens one (TOP-7) */
+		emu_hide_sprites(s, NULL, 0);
+		if (top_map(s, out, w, h)) return NULL;
+		if (emu_cancelled(s)) return "called off";
+		emu_hide_sprites(s, topHide, COUNT(topHide));
+		aw_tap(s, K_SELECT, 1);
+	}
+	/* the menu up, not fading, and still for 3 frames (it draws its boxes
+	 * over a few; closing, its registers stay while it darkens: TOP-3) */
+	int still = 0;
+	bool up = false;
+	for (int f = 0; f < 90 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		up = held_still(s, top_menu(s) && !top_faded(s), &still, 3);
+	}
+	emu_hide_sprites(s, NULL, 0);
+	if (!up) return "the menu didn't open";
+	if (emu_cancelled(s)) return "called off";
+	/* the boxes (their 182 pixels, 57 to 238) widened to the screen's 240: the plain columns left of each portrait
+	 * (63) and between the portrait and the name (88) each drawn 29 more times (TOP-1: the owner, Dec 19) */
+	const uint32_t* fb = emu_fb(s);
+	int col[GBA_W], n = 0;
+	for (int sx = 57; sx <= 238 && n < GBA_W; ++sx) {
+		int times = sx == 63 || sx == 88 ? 30 : 1;
+		for (int k = 0; k < times && n < GBA_W; ++k) col[n++] = sx;
+	}
+	for (int y = 0; y < h && y < GBA_H; ++y)
+		for (int x = 0; x < w && x < GBA_W; ++x) out[y * w + x] = x < n ? fb[y * GBA_W + col[x]] : 0xFF000000u;
+	return NULL;
+}
+
 /* ------------------------------ Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006
  *
  * The second screen (UM6-1 to UM6-5): the Card View of the card under the
@@ -19965,6 +20138,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
+		 * map, elsewhere the party's boxes from the menu, see top_compose
+		 * (TOP-1, TOP-2, TOP-7) */
+		.codes = { "AN8E" },
+		.title = "Tales of Phantasia",
+		.compose = top_compose,
+		.virt = top_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { TOP_V_FREE, 0xFF, 1, 4 } },
+		/* the menu open (and the name entry): the logo (TOP-2) */
+		.menu = { { TOP_V_MENU, 0xFF, 1, 4 } },
+		/* the little map off the game screen whenever it's up there: its frame (a 64x64 sprite,
+		 * tile 32, palette 1) and the map itself (BG0), the second screen showing it (TOP-8) */
+		.hideSprites = { { -64, -64, 255, 159, 32, 32, -1, 1u << 1, 0, 1u << 3 },
+		                 /* the party's blinking mark in it (8x8, palette 1, tile 5) and START's zoom outline (palette 0,
+		                  * tiles 15-18) (TOP-8) */
+		                 { 140, 60, 255, 159, 2, 31, -1, 1u << 1, 0, 1u << 0 },
+		                 { -64, -64, 255, 159, 15, 18, -1, 1u << 0 } },
+		.hideWhen = { { TOP_V_MAP, 0xFF, 1, 4 } },
+		.hideLayers = 0x1,
+		/* the title's TALES OF PHANTASIA (BG0) in its gold frame (sprites),
+		 * above NEW GAME and the copyright lines, START skipping the
+		 * opening (TOP-4) */
+		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
+		                     { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } },
+		          .layers = 0x11, .maxY = 72, .objMaxY = 72 },
+	},
+	{
 		/* Summon Night: Swordcraft Story 2 (USA; in Japan Craft Sword
 		 * Monogatari 2, the same RAM and menus). Walking about: DISPCNT
 		 * 0x1F40; START's menu and its Status screen 0x3F40, the Status with
@@ -23688,6 +23890,14 @@ static void smbj_eur(MapProfile* p) {
 	p->logo.steps[1] = (MacroStep) { K_A, 4 };
 	p->logo.steps[2] = (MacroStep) { 0, 600 };
 }
+/* Tales of Phantasia (Europe): English chosen on the language screen, then
+ * the warning, before the title (TOP-4, TOP-5) */
+static void top_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
+	                                   { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } };
+	memset(p->logo.steps, 0, sizeof(p->logo.steps));
+	memcpy(p->logo.steps, steps, sizeof(steps));
+}
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
 	p->virt = eds_virt_jp;
@@ -24095,6 +24305,10 @@ static const Variant variants[] = {
 	{ "A7KP", "A7KE", 0, NULL },
 	{ "A7KJ", "A7KE", 0, kdl_jpn },
 	{ "BY6P", "BY6E", 0, um6_eur },
+	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
+	 * first): the USA release's menu and address (TOP-5) */
+	{ "AN8J", "AN8E", 0, NULL },
+	{ "AN8P", "AN8E", 0, top_eur },
 	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
 	 * first (SMBJ-5) */
 	{ "ALUP", "ALUE", 0, smbj_eur },

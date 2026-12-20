@@ -130,6 +130,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
+| Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
@@ -1381,6 +1382,16 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - **In Organize**, the details of the unit under your cursor, their three pages in turn.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
+
+## Tales of Phantasia
+
+The USA, European and Japanese releases have all been tried.
+
+- **On the world map,** the second screen always shows the game's little map (START), enlarged to fill it, with your party's position. It's left off the game screen, whether you have it up or not.
+- **Walking about elsewhere** (towns, buildings), your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), widened to the screen's width, without the menu's command list.
+- **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
+- Battles run at 30 frames a second, as on a GBA.
+- Not tried yet: dungeon maps, the game over, the credits.
 
 ## TOCA World Touring Cars
 
