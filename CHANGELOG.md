@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.9.5 (not yet released)
+## v1.9.5 (2026-12-20)
 
 ### New games
 - **Crash Bandicoot 2: N-Tranced** (USA, Europe) and **Crash Bandicoot Advance 2** (Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, gem shards and relics as the game does; the logo while paused and outside the levels.
