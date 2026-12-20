@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AY7E` entry (ycs_compose, ycs_virt: ycsUS); variants `AY7P` (ycs_eur: the USA release's addresses, a language screen first) and `AY7J` (ycs_jpn: ycsJP) |
 | Tests | `tests/regress/yu-gi-oh-the-sacred-cards.json` (`tools/regress.py yu-gi-oh-the-sacred-cards`) |
 | Toggle | `pages`: the pages of a card's text, in turn (YSC-8) · GEN-14 |
-| Status | on its branch (`game/yu-gi-oh-the-sacred-cards`), first side build Dec 18, 2026: the Deck and Trunk; Dec 19, 2026: duels, walking about (the Status) and every page of a card's text |
+| Status | merged into `dev` Dec 20, 2026 (v1.9.5), tested on the device by the owner (USA, Europe, Japan) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yu-gi-oh-the-sacred-cards`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -59,15 +59,3 @@ The Sacred Cards is played walking about Battle City and duelling with a deck of
 
 - The shops' card lists, and the cards won after a duel, if they have Details.
 - The Early Days Collection re-releases (no dump in the fixtures).
-
-## For the merge
-
-Changelog line (New games):
-
-- Yu-Gi-Oh! The Sacred Cards (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu in Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
-
-Wiki section (Supported games):
-
-### Yu-Gi-Oh! The Sacred Cards
-
-In START's Deck and Trunk, the second screen shows the Details of the card under your cursor (its picture, Type, Summon, Cost and text), as the game draws it. In a duel, it shows the Details of the card under the duel's cursor. Walking about, it shows your Status. A card's text with more than one page turns its pages every few seconds (or with the toggle button, when it's on). Everywhere else it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu).
