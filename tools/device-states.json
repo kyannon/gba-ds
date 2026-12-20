@@ -2676,6 +2676,271 @@
    "Medabots - Rokusho (Europe)": {
     "1": ["eu-rokusho-field.ss", "In the lab with three Medabots: Rokusho's, Phoenix's and Squid's BUILD screens turning every 5 s (MB-2)."]
    }
+  },
+  "tales-of-phantasia": {
+   "Tales of Phantasia (USA, Australia)": {
+    "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) in the middle, no command list (TOP-1)"],
+    "2": ["us-menu.ss", "The menu open: the logo (TOP-2); go to Title: the logo still; B closes it: the party back after the game screen fades back in (TOP-1, TOP-2)"],
+    "3": ["us-conversation.ss", "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"],
+    "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking, and never on the game screen (START twice: still not drawn there) (TOP-7, TOP-8)"],
+    "5": ["us-battle.ss", "Load slot 1 first, then this: a battle (your bug report), the party stays, no captures tried (TOP-3)"]
+   },
+   "Tales of Phantasia (Japan)": {
+    "1": ["jp-castle.ss", "Late in the game, five members: the first four's boxes, no ▼ (TOP-1, TOP-5)"],
+    "2": ["jp-menu.ss", "The menu open: the logo (TOP-2)"],
+    "3": ["jp-world.ss", "The world map (your report): the little map enlarged on the second screen (TOP-5, TOP-7, TOP-8)"],
+    "4": ["jp-name-entry.ss", "The name entry after New Game (your report): the logo (TOP-2)"]
+   },
+   "Tales of Phantasia (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-totus.ss", "Walking in Totus (English): the party's boxes (TOP-5)"],
+    "2": ["eu-world.ss", "The world map (your report): the little map enlarged on the second screen, none of it on the game screen (TOP-5, TOP-7, TOP-8)"]
+   }
+  },
+  "super-monkey-ball-jr": {
+   "Super Monkey Ball Jr. (USA)": {
+    "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO! and FALL OUT on the game screen, FLOOR 01 at its bottom left gone (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7, SMBJ-8)"],
+    "2": ["us-goal.ss", "Floor 1's goal: the HUD on black (loaded here, no preview yet), GOAL! and the score lines on the game screen; A: Floor 2's preview, dimmed, kept through Floor 2; finish Floor 2: Floor 3's own preview behind the HUD, not Floor 2's (your bug report) (SMBJ-1, SMBJ-2, SMBJ-7)"],
+    "3": ["us-goal-2.ss", "Floor 2's goal: A: Floor 3's preview, dimmed, behind the HUD through Floor 3; go on to Floors 4 and 5: each its own (your report) (SMBJ-1, SMBJ-2, SMBJ-7)"],
+    "4": ["us-bonus-preview.ss", "Floor 5, a Bonus floor, its preview: the second screen's preview without its BONUS; START: the top HUD on the second screen over it and BONUS FLOOR centred above FLOOR 5, BANANA(S) LEFT on the game screen, FLOOR 05 on neither (SMBJ-7, SMBJ-8, SMBJ-9)"],
+    "5": ["us-goal-5.ss", "Floor 5's goal (your bug report): Floor 6's preview comes in, taken once and held while it turns (SMBJ-1)"],
+    "6": ["us-final-floor.ss", "Beginner's last floor (your bug report): finish it, A: the Congratulations screen shows the logo, not the floor's preview (SMBJ-3)"]
+   },
+   "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"]
+   }
+  },
+  "spyro-season-of-ice": {
+   "Spyro - Season of Ice (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (SOI-2)"],
+    "2": ["us-home.ss", "Spring Fairy Home, playing: the logo for a moment, then the place's map at a quarter, the lives counter's head (eye open) where Spyro is (at the map's left edge here). Walk about: the map follows him (SOI-7, SOI-8)"],
+    "3": ["us-paused.ss", "Loaded paused: the map comes up while paused; unpause: it stays, the HUD comes down on the game screen as the game draws it (SOI-7, SOI-10)"],
+    "4": ["us-atlas.ss", "The Atlas open (SELECT): the map comes up; close it: the map stays (SOI-7)"],
+    "5": ["us-arriving.ss", "Arriving through a portal: the logo, then the new place's map with the lives counter's head, eye open (SOI-7, SOI-8)"],
+    "6": ["us-sparx.ss", "A Sparx level (your bug report): the logo for a moment, then the level's whole map (1024 x 1024, wider than before), with Sparx's portrait where he is; fly about, START: the map stays (SOI-11, SOI-8)"],
+    "7": ["us-sparx-arriving.ss", "Arriving in that Sparx level (10 s before the report): the logo while it loads, then its map (SOI-11)"],
+    "8": ["us-sparx-key.ss", "The Sparx level above its key (your second bug report): fly down and pick it up: the map stays up, no logo (SOI-11)"]
+   },
+   "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (SOI-2)"],
+    "2": ["eu-home.ss", "Europe, Spring Fairy Home: the map and his head; walk about (SOI-7, SOI-8)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (SOI-7)"]
+   },
+   "Spyro Advance (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (SOI-2)"],
+    "2": ["jp-home.ss", "Japan, Autumn Fairy Home: the map the game's SELECT opens, its arrow where Spyro is; walk about: the arrow follows within a second (SOI-9)"],
+    "3": ["jp-paused.ss", "Japan, paused: the game's own map (SOI-9)"]
+   }
+  },
+  "gunstar-super-heroes": {
+   "Gunstar Super Heroes (USA)": {
+    "1": ["us-stage1.ss", "The first stage: the HUD (with the weapons' icons) off the game screen, on the second screen over the pause screen's blue, the logo in the blue (GSH-2, GSH-3). A black bar at the top of the game screen in the HUD's place, always, also as you jump and move on; the HUD never flickers back onto the game screen."],
+    "2": ["us-paused.ss", "Paused in the game: the second screen black (GSH-5); START: the HUD back. From slot 1, START: the HUD and blue fade to black with the game screen."],
+    "3": ["us-intro.ss", "Your Dec 19 report's opening (the SEGA logo after power-on): the logo all through the SEGA and Treasure logos and the intro, no HUD and no black bar on the game screen (GSH-4)."],
+    "4": ["us-hall.ss", "Your Dec 18 evening report's hall: the HUD on the second screen, a black bar in its place on the game screen (GSH-2)."],
+    "5": ["us-saving.ss", "Your Dec 19 report's saving screen after EARTH: the logo (GSH-4); A on through the name entry and the story to the stage select: the logo all the way."],
+    "6": ["us-boss.ss", "Your Dec 19 report's boss fight: the HUD on the second screen with its weapon icons only, none of the boss's shots or explosions in it; they stay on the game screen (GSH-2)."],
+    "7": ["us-area3.ss", "The first stage's third area (the factory): the HUD on the second screen, not the game screen; its old rows black on the game screen (GSH-2)."],
+    "8": ["us-caves.ss", "The third moon's caves (found playing the stages): the HUD stays on the second screen and the black bar on the game screen as you move right through the caves and the cart rides; it never comes back onto the game screen (GSH-2)."],
+    "9": ["us-talk.ss", "Your second bug report's conversation, loaded on its own: the logo (no HUD to hold yet); the text box whole at the top of the game screen, GUNSTAR SUPER HEROES at the bottom. Load slot 1 first, then this: the HUD stays on the second screen (GSH-2, GSH-4)."]
+   },
+   "Gunstar Super Heroes (Japan)": {
+    "1": ["jp-stage1.ss", "The first stage: the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["jp-paused.ss", "Paused in the game: the second screen black (GSH-5)."]
+   },
+   "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
+    "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
+   }
+  },
+  "spyro-2-season-of-flame": {
+   "Spyro 2 - Season of Flame (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (S2-2)"],
+    "2": ["us-play.ss", "The first area of a new game, playing: the logo for a moment, then the area's map at a quarter, the lives counter's head (eye open) where Spyro is; walk about: the map follows, the head moves with him, kept on the screen at the bottom edge; START and Continue: the map stays, not made again (S2-6, S2-7, S2-8)"],
+    "3": ["us-paused.ss", "A state loaded paused: the map, the head where Spyro is; Continue: the same map, not made again (S2-6, S2-7)"],
+    "4": ["us-conversation.ss", "A conversation in the first area, loaded fresh: the logo while it lasts; the map 5 seconds after it ends (S2-6)"],
+    "5": ["us-level.ss", "Your bug report's fenced sandy area (the game marks it differently from the first area): its map, the head on Spyro (S2-6, S2-7)"],
+    "6": ["us-play.ss", "Walk to another area (a portal or a door): the new area's map is whole, not just the screen Spyro arrives on (S2-6)"],
+    "7": ["us-portal.ss", "At Country Farms' portal: walk down out of it (the hub's map), then up into it: the logo from the moment the screen closes, through the flight and the treasure count, then Country Farms' map (S2-9)"]
+   },
+   "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (S2-2)"],
+    "2": ["eu-play.ss", "Europe, the first area of a new game: the map and the head (S2-6, S2-7)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (S2-6)"]
+   }
+  },
+  "spyro-attack-of-the-rhynocs": {
+   "Spyro - Attack of the Rhynocs (USA)": {
+    "1": ["us-title.ss", "The title: the logo, idle (AR-2)"],
+    "2": ["us-lab.ss", "The Professor's lab, playing: the logo for a moment, then the place's map at a quarter with the fire breath's icon where Spyro is; walk about: it moves with him; START and Continue: the map stays, not made again; the corner pieces on the game screen as the game draws them (AR-6, AR-7, AR-8)"],
+    "3": ["us-paused.ss", "A state loaded paused: the map, the breath's icon where Spyro is (not in a corner); Continue: not made again (AR-6, AR-7)"],
+    "4": ["us-entering.ss", "A place opening (its name, the fade in): the logo, then the map once it's in play (AR-2, AR-6)"],
+    "5": ["us-beach.ss", "Your bug report's beach (1920 x 1280): its map, the selected breath's icon on Spyro (AR-6, AR-7)"],
+    "6": ["us-research.ss", "Your second bug report's Research Section: its whole map, the fire breath's icon on Spyro. Press SELECT: ice's icon (after a moment the first time), again: lightning's, again: fire's, at once (AR-6, AR-7)"]
+   },
+   "Spyro Adventure (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (AR-2)"],
+    "2": ["eu-play.ss", "Europe, playing: the map and the fire breath's icon (AR-6, AR-7)"],
+    "3": ["eu-paused.ss", "Europe, loaded paused: the map (AR-6, AR-7)"],
+    "4": ["eu-powers.ss", "Your bug report (lightning selected): the map with lightning's icon; SELECT: fire's (after a moment the first time); again: lightning's, at once (AR-7)"]
+   }
+  },
+  "crash-bandicoot-2-n-tranced": {
+   "Crash Bandicoot 2 - N-Tranced (USA)": {
+    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (CB2-2)"],
+    "2": ["us-warp-zone.ss", "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"],
+    "3": ["us-new-game.ss", "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, four pages (CB2-3, CB2-4)"],
+    "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS (CB2-3, CB2-4)"],
+    "5": ["us-paused.ss", "King Too Uncommon paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CB2-6)"],
+    "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
+    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
+    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"],
+    "9": ["us-spaced-out.ss", "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages on the second screen, as in any level (your bug report); START: the logo while paused; START again: the pages back; START, WARP ZONE: the logo in the Warp Zone (CB2-2, CB2-3, CB2-6)"]
+   },
+   "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo, idle (CB2-2)"],
+    "2": ["eu-level.ss", "Europe, Island Intro in a new game: the pause screen, its pages (CB2-3, CB2-4)"],
+    "3": ["eu-lagoony-tunes.ss", "Europe, Lagoony Tunes (level 3, the jet board), playing: the pause screen and its pages (your bug report) (CB2-3, CB2-4)"],
+    "4": ["eu-lagoony-tunes-pad.ss", "Europe, the Warp Zone beside Lagoony Tunes' pad: the logo, idle; walk onto the pad and into the level: the pause screen once the level is up (CB2-2, CB2-3)"]
+   },
+   "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo, idle (CB2-2)"],
+    "2": ["jp-level.ss", "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out (CB2-3, CB2-4)"]
+   }
+  },
+  "crash-bandicoot-the-huge-adventure": {
+   "Crash Bandicoot - The Huge Adventure (USA)": {
+    "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
+    "2": ["us-warp-room.ss", "The Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle (CHA-2)"],
+    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
+    "4": ["us-paused.ss", "Final Countdown paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CHA-6)"],
+    "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
+    "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
+    "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
+    "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"],
+    "9": ["us-time-trial.ss", "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL (CHA-3)"]
+   },
+   "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
+    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4)"]
+   },
+   "Crash Bandicoot Advance (Japan)": {
+    "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
+    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
+   }
+  },
+  "crash-bandicoot-purple": {
+   "Crash Bandicoot Purple - Ripto's Rampage (USA)": {
+    "1": ["us-title.ss", "The title: the logo, idle (CBP-2)"],
+    "2": ["us-main-menu.ss", "The main menu (Story mode...): the logo, idle (CBP-2)"],
+    "3": ["us-play.ss", "The station's first area, playing: the HUD in a column at twice its size (fruit, gems, crystals), centred, over the area as it first appeared, dimmed, no Crash or Moneybags in it; none of the HUD on the game screen (CBP-7, CBP-8, CBP-4). Walk left into the next area: its own scenery behind (CBP-8)"],
+    "4": ["us-paused.ss", "A state loaded paused: the same picture (the hidden copy closes the pause first) (CBP-7, CBP-8)"],
+    "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-7, CBP-4)"],
+    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"],
+    "7": ["us-talk.ss", "Talking to Moneybags: his box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"],
+    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"],
+    "9": ["us-fall.ss", "Your bug report's fall: hold right to run off and fall past the fruit; nothing at the top left of the game screen as each lands at the counter (CBP-4)"]
+   },
+   "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
+    "2": ["eu-story.ss", "Europe, the story's pictures before a new game: the logo (CBP-2)"],
+    "3": ["eu-play.ss", "Europe, a new game's first area: the HUD's column over the area's dimmed scenery (CBP-7, CBP-8, CBP-4)"],
+    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-7, CBP-8)"],
+    "5": ["eu-talk.ss", "Talking to Coco: her box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"]
+   },
+   "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (CBP-2)"],
+    "2": ["jp-play.ss", "Japan, a new game's first area: the HUD's column over the area's dimmed scenery (CBP-7, CBP-8, CBP-4)"],
+    "3": ["jp-paused.ss", "Japan, paused: the same picture (CBP-7, CBP-8)"]
+   }
+  },
+  "yu-gi-oh-worldwide-edition": {
+   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": ["us-hand.ss", "Main Phase, cursor on Mystic Tomato in the hand: its Card View; move along the hand: each card's Card View (WWE-1)"],
+    "2": ["us-field-set.ss", "Cursor on your own face-down Mystic Tomato: its Card View (WWE-1)"],
+    "3": ["us-graveyard.ss", "Your Graveyard's list open, cursor on Mystic Tomato: its Card View (WWE-2)"],
+    "4": ["us-deck-edit.ss", "Deck & Trunk, the Trunk: the Card View of the card under the cursor; R to the Main Deck: its cards' (WWE-3)"],
+    "5": ["us-cards-won.ss", "The cards won after a duel: the Card View of the card under the cursor (WWE-4)"],
+    "6": ["us-end-turn.ss", "\"End your turn?\": load slot 1 first, then this: the last card stays (WWE-5); answer YES: the logo through the opponent's turn (WWE-7)"],
+    "7": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle (WWE-7)"],
+    "8": ["us-map.ss", "The Battle City map: the logo (WWE-6)"],
+    "9": ["us-draw-phase.ss", "Draw Phase, cursor on the Deck: the logo; move onto the hand: that card's Card View (WWE-7, WWE-1)"]
+   },
+   "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-hand.ss", "First duel, cursor on De-Spell in the hand: its Card View; move along the hand (WWE-1, WWE-8)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It)": {
+    "1": ["jp-hand.ss", "First duel (in Japanese), cursor on 岩石の巨兵 in the hand: its Card View (WWE-1, WWE-8)"],
+    "2": ["jp-card-view-open.ss", "Card View open in the game: the same Card View (WWE-1)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan)": {
+    "1": ["ex2-hand.ss", "First duel, cursor on ハリケーン in the hand: its Card View; move along the hand (WWE-9)"],
+    "2": ["ex2-card-view-open.ss", "Card View open in the game: the same Card View (WWE-9)"],
+    "3": ["ex2-map.ss", "The Battle City map: the logo (WWE-9, WWE-6)"]
+   }
+  },
+  "yu-gi-oh-the-sacred-cards": {
+   "Yu-Gi-Oh! - The Sacred Cards (USA)": {
+    "1": ["us-deck.ss", "START's Deck: the Details of the card under the cursor, no ▽ arrow; a card with a second page turns to it after four seconds, no ▲ arrow (toggle on: the button turns them); move: each card's, from its first page (YSC-1, YSC-8)"],
+    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (YSC-1)"],
+    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (YSC-1)"],
+    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (YSC-2)"],
+    "5": ["us-menu.ss", "START's menu, loaded first: the logo (nothing taken yet); from slot 6, open the menu and the Status: the Status picture stays (YSC-3)"],
+    "6": ["us-town.ss", "Walking in town: START's Status (Name, Deck Capacity, Duelist Level, Locator Cards, Money) on the second screen (YSC-7)"],
+    "7": ["us-room.ss", "Your room, just in from the door: the Status comes all the same, a moment later (YSC-7)"],
+    "8": ["us-duel.ss", "A duel, your turn, cursor on Bone Mouse in the hand: its Details, then its second page after four seconds; move along the hand: each card's; onto an empty square: the last stays (YSC-8, YSC-9)"]
+   },
+   "Yu-Gi-Oh! - The Sacred Cards (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-deck.ss", "A new game's Deck (English): the Details of the card under the cursor (YSC-5)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan)": {
+    "1": ["jp-deck.ss", "A new game's デッキ: the Details of the card under the cursor (YSC-5)"]
+   }
+  },
+  "yu-gi-oh-reshef-of-destruction": {
+   "Yu-Gi-Oh! - Reshef of Destruction (USA)": {
+    "1": ["us-deck.ss", "START's Deck, cursor on Castle of Dark Illusions: its Details, no ▽ arrow; move: each card's (RSD-1)"],
+    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (RSD-1)"],
+    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (RSD-1)"],
+    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (RSD-2)"],
+    "5": ["us-menu.ss", "START's menu, loaded first: the logo (nothing taken yet); from slot 6, open the menu and the Status: the Status picture stays (RSD-3)"],
+    "6": ["us-town.ss", "Walking in town: START's Status (Name, Deck Capacity, Duelist Level, Life Points, Money) on the second screen (RSD-7)"],
+    "7": ["us-room.ss", "Walking about: the Status (RSD-7)"],
+    "8": ["us-duel.ss", "A duel, your turn, cursor on Hane-Hane in the hand: its Details, then its second page after four seconds (toggle on: the button turns them); move along the hand: each card's; onto an empty square: the last stays (RSD-8, RSD-9)"]
+   },
+   "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-deck.ss", "The Deck (English), cursor on Curtain of the Dark Ones: its Details (RSD-5)"],
+    "2": ["eu-duel.ss", "A duel (English), cursor on Peacock: its Details, both pages in turn; move: each card's (RSD-9, RSD-8)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
+    "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
+   }
+  },
+  "yu-gi-oh-gx-duel-academy": {
+   "Yu-Gi-Oh! GX - Duel Academy (USA)": {
+    "1": ["us-hand.ss", "Jaden's duel, your Main Phase, cursor on Dust Tornado in the hand: its Detail Screen; move along the hand: each card's (GXDA-1)"],
+    "2": ["us-opponent-monster.ss", "Cursor on the opponent's face-up Elemental Hero Clayman (name in red): its Detail Screen (GXDA-1)"],
+    "3": ["us-turn-2.ss", "Your next turn, cursor on Spear Dragon in the hand: its Detail Screen; move onto an empty zone: it stays (GXDA-1, GXDA-3)"],
+    "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
+    "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
+    "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
+    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
+    "8": ["us-pda.ss", "The PDA's menu, loaded first: the logo (nothing taken yet); from slot 9, START: the Status stays while the PDA is open (GXDA-4)"],
+    "9": ["us-after-duel.ss", "The island after a duel won: the PDA's Status (Result Record) on the second screen, a moment later (GXDA-9)"]
+   },
+   "Yu-Gi-Oh! GX - Duel Academy (Europe)": {
+    "1": ["eu-island.ss", "The island's map (Slifer Red Dorm): the PDA's Status (Result Record); walk into a place and talk: it stays up, taken again (GXDA-9)"],
+    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's (GXDA-2)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
+    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
+   }
+  },
+  "final-fantasy-tactics-advance": {
+   "Final Fantasy Tactics Advance (Japan)": {
+    "1": ["jp-roaming-engage.ss", "A clan met while travelling on the world map, at the encounter's first frame: the logo through its banner and deployment; start the battle and play to the first unit's menu: that unit's Status on the second screen, turning between Equip and Abilities, not the logo (FT-7, FT-8; issue #169)"],
+    "2": ["jp-roaming-menu.ss", "The same kind of clan battle with the first unit's menu up: its Status on the second screen; move the cursor over other units and play to the next turn: their Status and the turn order, as in a story battle (FT-8, FT-9, FT-13; issue #169)"],
+    "3": ["jp-town-arrive.ss", "Cyril's menu on the world map: its Laws on the second screen (FT-14); A into the Pub, then its Shop and Monster Bank: the logo in each, not a Status (FT-7; issue #169's other side)"]
+   }
   }
  }
 }
