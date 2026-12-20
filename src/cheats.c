@@ -23,6 +23,16 @@ static void title_of(const char* file, char* title, size_t tsize, char tags[][TA
 	snprintf(tmp, sizeof(tmp), "%s", base);
 	char* dot = strrchr(tmp, '.');
 	if (dot) *dot = 0;
+	/* a cheat file named after the ROM's whole file name, ".gba" and all
+	 * ("... (USA).gba.cht": issue #168): its ROM extension goes too */
+	static const char* const romExt[] = { ".gba", ".agb", ".bin", ".zip", ".7z", ".gb", ".gbc", 0 };
+	dot = strrchr(tmp, '.');
+	for (int i = 0; dot && romExt[i]; ++i) {
+		if (!strcasecmp(dot, romExt[i])) {
+			*dot = 0;
+			break;
+		}
+	}
 	size_t o = 0;
 	int depth = 0;
 	bool space = true;
@@ -123,11 +133,12 @@ typedef struct {
 	int region;
 	bool strict; /* RAM moved in this release: only files naming its region */
 	size_t bestLen;
+	int seen, nearMisses; /* .cht files looked at; left-out files logged */
 	Cheats* out;
 } Search;
 
 /* The file's title length if it fits the ROM's title (it must start it, at a
- * word boundary) and region, else -1. */
+ * word boundary) and region; -1 if the title doesn't, -2 if the region doesn't. */
 static int cheat_fits(const Search* s, const char* path, char tags[][TAG_LEN], int* ntags) {
 	char title[256];
 	title_of(path, title, sizeof(title), tags, ntags, 8);
@@ -140,7 +151,7 @@ static int cheat_fits(const Search* s, const char* path, char tags[][TAG_LEN], i
 		if (m) regionTag = true;
 		if (m > 0) regionOk = true;
 	}
-	if (regionTag && !regionOk) return -1;
+	if (regionTag && !regionOk) return -2;
 	return (int) tl;
 }
 
@@ -164,11 +175,31 @@ static void add_file(Cheats* c, const char* path, char tags[][TAG_LEN], int ntag
 	snprintf(f->label, sizeof(f->label), "%s", label);
 }
 
+/* A file left out whose title starts with the ROM title's first word is
+ * logged, a few per game, with its title: a player's own file that doesn't
+ * fit shows why (issue #168). */
+static void near_miss(Search* s, const char* path, const char* why) {
+	char title[256];
+	title_of(path, title, sizeof(title), NULL, NULL, 0);
+	size_t w = strcspn(s->romTitle, " ");
+	if (!w || strncmp(title, s->romTitle, w) || (title[w] && title[w] != ' ') || s->nearMisses >= 5) return;
+	++s->nearMisses;
+	fprintf(stderr, "cheats: left out %s (its title \"%s\"%s)\n", file_name(path), title, why);
+}
+
 static void consider(Search* s, const char* path) {
 	char tags[8][TAG_LEN];
 	int ntags = 0;
+	++s->seen;
 	int tl = cheat_fits(s, path, tags, &ntags);
-	if (tl < 0) return;
+	if (tl == -2) {
+		near_miss(s, path, ", its region tag isn't this release's");
+		return;
+	}
+	if (tl < 0) {
+		near_miss(s, path, ", not the start of the game's");
+		return;
+	}
 	/* the longest matching title wins ("Castlevania" vs "Castlevania - Aria of Sorrow") */
 	if ((size_t) tl < s->bestLen) return;
 	if ((size_t) tl > s->bestLen) {
@@ -411,7 +442,14 @@ void cheats_load(Cheats* c, const Config* cfg, const char* romPath, const char* 
 	snprintf(dirs, sizeof(dirs), "%s/cheats:%s", cfg->assetDir, cfg->cheatDir);
 #endif
 	char* save;
-	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) scan(&s, d, 0);
+	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) {
+		int before = s.seen;
+		DIR* probe = opendir(d);
+		if (probe) closedir(probe);
+		scan(&s, d, 0);
+		if (probe) fprintf(stderr, "cheats: looked in %s: %d .cht file(s)\n", d, s.seen - before);
+		else fprintf(stderr, "cheats: looked in %s: not there, or can't be opened\n", d);
+	}
 	char own[1100];
 	cheats_own_dir(cfg, own, sizeof(own));
 	add_fetched(c, own, gameCode);
