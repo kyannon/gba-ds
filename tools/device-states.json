@@ -2931,6 +2931,13 @@
    "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
     "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
    }
+  },
+  "final-fantasy-tactics-advance": {
+   "Final Fantasy Tactics Advance (Japan)": {
+    "1": ["jp-roaming-engage.ss", "A clan met while travelling on the world map, at the encounter's first frame: the logo through its banner and deployment; start the battle and play to the first unit's menu: that unit's Status on the second screen, turning between Equip and Abilities, not the logo (FT-7, FT-8; issue #169)"],
+    "2": ["jp-roaming-menu.ss", "The same kind of clan battle with the first unit's menu up: its Status on the second screen; move the cursor over other units and play to the next turn: their Status and the turn order, as in a story battle (FT-8, FT-9, FT-13; issue #169)"],
+    "3": ["jp-town-arrive.ss", "Cyril's menu on the world map: its Laws on the second screen (FT-14); A into the Pub, then its Shop and Monster Bank: the logo in each, not a Status (FT-7; issue #169's other side)"]
+   }
   }
  }
 }
