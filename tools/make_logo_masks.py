@@ -1117,6 +1117,34 @@ def ysc(a):
     return ygo | words
 
 
+def ysc_jpn(a):
+    """Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu (Japan: YSCJ): the
+    lettering alone, as YSC-5 asks of the USA and Europe titles: YU-GI-OH!,
+    遊戯王 with its white outline, 決闘都市伝説 with its red flames, The
+    Duelcity Legend, デュエルモンスターズ, the 7 (its red shading, not the
+    stone seen inside it) and the (R); about a pixel of the black outline
+    round them, no stone or purple sky. Painted on the stone in its colours,
+    so the outline is a stencil, tools/logo_stencils/ysc_jpn.png: drawn on
+    the title frame itself (frame 1300, as GBADS_LOGO_DEBUG renders it),
+    1:1, the owner's approval of Dec 19 2026. Only its outline is used; the
+    pixels are the title's. The frame isn't read."""
+    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "ysc_jpn.png")).convert("L")) > 127
+
+
+def rsd_jpn(a):
+    """Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan: RSDJ): the
+    lettering alone, as RSD-4 asks of the USA and Europe titles: YU-GI-OH!,
+    遊戯王 with its white outline, デュエルモンスターズ with its navy outline,
+    破滅の大邪神 (fire-coloured, white-rimmed), Reshef of Destruction, the
+    blue 8 and the (R); no globe, flames or ring behind them, and the globe
+    seen between the strokes left out. Painted on the picture in its
+    colours (the globe's whites are the katakana's), so the outline is a
+    stencil, tools/logo_stencils/rsd_jpn.png: drawn on the title frame
+    itself (frame 1300, as GBADS_LOGO_DEBUG renders it), 1:1, the owner's
+    approval of Dec 19 2026. Only its outline is used; the pixels are the
+    title's. The frame isn't read."""
+    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "rsd_jpn.png")).convert("L")) > 127
+
 def rsd(a):
     """Yu-Gi-Oh! Reshef of Destruction (USA and Europe: RSD, the USA frame;
     Europe's lettering is in the same place): the lettering alone, the
@@ -1154,6 +1182,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
          ("AR6", ar6),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
+         ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd))
 
 

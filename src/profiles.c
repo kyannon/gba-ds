@@ -21752,11 +21752,9 @@ static void ycs_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu";
 	p->composePages = ycs_compose_jp;
 	p->virt = ycs_virt_jp;
-	/* (a box of the picture, as before the mask: YSC-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 };
-	p->logo.minX = 4;
-	p->logo.maxX = 238;
-	p->logo.maxY = 136;
+	/* its lettering alone, painted on the stone: a stencil
+	 * (tools/make_logo_masks.py ysc_jpn, YSC-5) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskYSCJ, .maxY = 120, .rev = 1 };
 }
 static void eds_jpn(MapProfile* p) {
 	p->compose = eds_compose_jp;
