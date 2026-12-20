@@ -1067,10 +1067,11 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
 #define FT_MODE_TOWN 60      /* FT_MODE in a town's Pub, Shop and Prison (early on and
                                 * by Kingmoon alike), and all through a battle with a clan
                                 * met on the world map (issue #169): ft_town */
-#define FT_UNITS 0x020223AC    /* the battle's unit table (Japan: 0x30 lower): its first
-                                * record's unit pointer is the battle's own unit data in a
-                                * battle (0x02002FC4 USA, 0x02002FD4 Japan), the clan's list
-                                * (FT_ROSTER) or 0 in a town (issue #169) */
+#define FT_UNITS 0x020223AC    /* the battle's unit table (Japan's 0x30 lower, Europe's 8
+                                * higher: ft_town): its first record's unit pointer is the
+                                * battle's own unit data in a battle (0x02002FC4 USA and
+                                * Europe, 0x02002FD4 Japan), the clan's list (FT_ROSTER) or
+                                * 0 in a town (issue #169) */
 #define FT_ROSTER 0x02000080   /* the clan's list (Marche first) */
 #define FT_WM_BG01 0x8C028A03u /* BG0CNT, BG1CNT on the world map (its Laws, notices and
                                 * town menus too; Japan the same) */
@@ -1155,7 +1156,8 @@ static uint32_t ft_turn_sig(Emu* e, uint32_t rec) {
  * deployment and between two turns too) */
 static bool ft_town(Emu* e) {
 	if (emu_read8(e, FT_MODE_(e)) != FT_MODE_TOWN) return false;
-	uint32_t u = emu_read32(e, FT_JP30(e, FT_UNITS));
+	uint32_t at = e->gameCode[3] == 'P' ? FT_UNITS + 8 : FT_JP30(e, FT_UNITS);
+	uint32_t u = emu_read32(e, at);
 	return u >> 24 != 0x02 || u == FT_ROSTER;
 }
 

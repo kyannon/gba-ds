@@ -2146,6 +2146,80 @@
      "match": "back to the logo"
     }
    ]
+  },
+  {
+   "id": "ft-us-roaming-scene",
+   "rom": "AFXE",
+   "state": "final-fantasy-tactics-advance/us-roaming-scene.ss",
+   "desc": "USA: a story battle (us-unit-menu) with its scene set to the roaming clan encounter's (0x02002191 60, 0x02002192 0xAA, as Japan's 0xA1 in the same scene group): its Status, not the logo (issue #169; no USA save reaches a real one)",
+   "rules": [
+    "FT-7",
+    "FT-8"
+   ],
+   "shots": {
+    "status": 300
+   },
+   "checks": [
+    {
+     "rule": "FT-8",
+     "what": "the unit's Status, not the logo",
+     "type": "log",
+     "match": "map updated \\("
+    }
+   ]
+  },
+  {
+   "id": "ft-eu-roaming-scene",
+   "rom": "AFXP",
+   "state": "final-fantasy-tactics-advance/eu-roaming-scene.ss",
+   "desc": "Europe: the snowball fight with its scene set to the roaming clan encounter's (as the USA's): its Status, its unit table 8 bytes higher than the USA's (issue #169)",
+   "rules": [
+    "FT-7",
+    "FT-8"
+   ],
+   "shots": {
+    "status": 300
+   },
+   "checks": [
+    {
+     "rule": "FT-8",
+     "what": "the unit's Status, not the logo",
+     "type": "log",
+     "match": "map updated \\("
+    }
+   ]
+  },
+  {
+   "id": "ft-us-shop-prison",
+   "rom": "AFXE",
+   "state": "final-fantasy-tactics-advance/us-worldmap-town-menu.ss",
+   "desc": "USA: Sprohm's menu (its Laws), then its Shop and its Prison (FT_MODE 60, the clan's list in the unit table): the logo in each (issue #169's other side)",
+   "rules": [
+    "FT-7"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:final-fantasy-tactics-advance/us-sprohm-shop.ss"
+    ],
+    [
+     500,
+     "LOAD:final-fantasy-tactics-advance/us-sprohm-prison.ss"
+    ]
+   ],
+   "shots": {
+    "menu": 190,
+    "shop": 480,
+    "prison": 780
+   },
+   "checks": [
+    {
+     "rule": "FT-7",
+     "what": "the logo in the Shop",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
   }
  ]
 }
