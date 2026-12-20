@@ -24510,11 +24510,9 @@ static void ycs_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu";
 	p->composePages = ycs_compose_jp;
 	p->virt = ycs_virt_jp;
-	/* (a box of the picture, as before the mask: YSC-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minX = 6, .maxX = 234, .minY = 10, .maxY = 116 };
-	p->logo.minX = 4;
-	p->logo.maxX = 238;
-	p->logo.maxY = 136;
+	/* its lettering alone, painted on the stone: a stencil
+	 * (tools/make_logo_masks.py ysc_jpn, YSC-5) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskYSCJ, .maxY = 120, .rev = 1 };
 }
 /* Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan): its address
  * (rsdJP) and title, its lettering reaching lower (RSD-5) */
@@ -24522,8 +24520,9 @@ static void rsd_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
 	p->composePages = rsd_compose_jp;
 	p->virt = rsd_virt_jp;
-	/* (a box of the picture, as before the mask: RSD-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 138 };
+	/* its lettering alone, painted on the picture: a stencil
+	 * (tools/make_logo_masks.py rsd_jpn, RSD-4) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 1 };
 }
 /* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
  * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */

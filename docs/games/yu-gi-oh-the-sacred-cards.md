@@ -30,9 +30,9 @@ The Sacred Cards is played walking about Battle City and duelling with a deck of
 
 **YSC-3. Logo elsewhere.** Everywhere else (the title, the name entry, conversations, the city map, the shops), the second screen shows the logo, idle, and the last Details are forgotten. START's menu and its Status keep the picture that was up.
 
-**YSC-4. Logo.** The logo is the title's lettering alone, cut out of the title picture it's painted on (BG3, 1300 frames from power-on): YU-GI-OH! to its thin yellow outline, without the red kanji behind it, and THE SACRED CARDS with its thick textured brown outline, without the stone round them (the owner, Dec 19). Japan's (YSC-5) is still a box of its title picture.
+**YSC-4. Logo.** The logo is the title's lettering alone, cut out of the title picture it's painted on (BG3, 1300 frames from power-on): YU-GI-OH! to its thin yellow outline, without the red kanji behind it, and THE SACRED CARDS with its thick textured brown outline, without the stone round them (the owner, Dec 19). Japan's (YSC-5) likewise: its lettering alone, without the stone and the purple sky (the owner, Dec 19).
 
-**YSC-5. Europe and Japan.** Europe's release (its language chosen first: English is the one the logo takes) has the USA release's addresses; Japan's Duel Monsters 7 has its own (the lists' cursor at `0x0201E6F8`), in Japanese (デッキ, かばん), told apart the same way. Japan's is 遊戯王 決闘都市伝説 デュエルモンスターズ with its 7.
+**YSC-5. Europe and Japan.** Europe's release (its language chosen first: English is the one the logo takes) has the USA release's addresses; Japan's Duel Monsters 7 has its own (the lists' cursor at `0x0201E6F8`), in Japanese (デッキ, かばん), told apart the same way. Japan's logo is its title's lettering alone: YU-GI-OH!, 遊戯王 with its white outline, 決闘都市伝説 with its red flames, The Duelcity Legend, デュエルモンスターズ, the 7 with its red shading and the ®, cut out by a stencil drawn on the title (`tools/logo_stencils/ysc_jpn.png`, mask YSCJ).
 
 **YSC-6. Game screen untouched.** Nothing leaves the game screen.
 
@@ -51,7 +51,6 @@ The Sacred Cards is played walking about Battle City and duelling with a deck of
 
 ## Known issues
 
-- Japan's logo is still a box of its title picture, the stone behind its lettering.
 
 - In a duel, the cursor on an empty square keeps the last card's Details up (no Details open there, and the empty square isn't told apart from a failed try).
 - The title's lettering is painted on the title picture, so the logo is cut out by a mask made from it (`tools/make_logo_masks.py`, ysc: YSCE and YSCP): what the background's colours (the red kanji, the orange glow, the stone) don't reach from outside YU-GI-OH!, and THE SACRED CARDS' cream letters with up to 4 pixels of their brown outline.
