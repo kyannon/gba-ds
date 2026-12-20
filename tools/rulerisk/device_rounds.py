@@ -368,5 +368,6 @@ ROUNDS = {
 	],
 	"yu-gi-oh-gx-duel-academy": [
 		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # the PDA's Edit Deck showed nothing (GXDA-2); the island: the Status wanted (GXDA-9)
+		("2026-12-20", "side build yugioh-tales-monkey 6", 1),  # back from the PDA to the map: the logo (GXDA-9)
 	],
 }
