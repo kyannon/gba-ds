@@ -1065,7 +1065,13 @@ static const char* sn2_compose(Emu* s, const void* state, uint32_t* const* out, 
                              * snowball fight's end only.) */
 /* The world map (FT-14; Japan's addresses: the FT_*_ lookups) */
 #define FT_MODE_TOWN 60      /* FT_MODE in a town's Pub, Shop and Prison (early on and
-                                * by Kingmoon alike) */
+                                * by Kingmoon alike), and all through a battle with a clan
+                                * met on the world map (issue #169): ft_town */
+#define FT_UNITS 0x020223AC    /* the battle's unit table (Japan: 0x30 lower): its first
+                                * record's unit pointer is the battle's own unit data in a
+                                * battle (0x02002FC4 USA, 0x02002FD4 Japan), the clan's list
+                                * (FT_ROSTER) or 0 in a town (issue #169) */
+#define FT_ROSTER 0x02000080   /* the clan's list (Marche first) */
 #define FT_WM_BG01 0x8C028A03u /* BG0CNT, BG1CNT on the world map (its Laws, notices and
                                 * town menus too; Japan the same) */
 #define FT_WM_BG23 0x2F082E09u /* BG2CNT, BG3CNT there */
@@ -1143,13 +1149,23 @@ static uint32_t ft_turn_sig(Emu* e, uint32_t rec) {
 	return h;
 }
 
+/* A town's Pub, Shop, Monster Bank or Prison: they read as in a battle (FT_MODE
+ * 60); so does a battle with a clan met on the world map, all through (issue
+ * #169), told apart by its own units (FT_ACTIVE isn't enough: 0 in the
+ * deployment and between two turns too) */
+static bool ft_town(Emu* e) {
+	if (emu_read8(e, FT_MODE_(e)) != FT_MODE_TOWN) return false;
+	uint32_t u = emu_read32(e, FT_JP30(e, FT_UNITS));
+	return u >> 24 != 0x02 || u == FT_ROSTER;
+}
+
 static uint32_t ft_virt(Emu* e, uint32_t addr) {
 	/* (a scene on the battle map is out of it: the logo; above all the
 	 * one once the battle's won) */
 	/* (the scene's word is a pointer into EWRAM while one plays; else 0,
 	 * or in some battles a stray byte: Japan's read 0x80 in one) */
 	bool in = emu_read8(e, FT_IN_BATTLE) == 1 && (emu_read32(e, FT_SCENE_(e)) >> 24) != 0x02 &&
-	          emu_read8(e, FT_MODE_(e)) != FT_MODE_TOWN; /* (a town's Pub, Shop or Prison reads in a battle too) */
+	          !ft_town(e); /* (a town's Pub, Shop or Prison reads in a battle too) */
 	if (addr == FT_V_BATTLE) return in;
 	if (addr == FT_V_TURN) {
 		if (!in) return 0;
