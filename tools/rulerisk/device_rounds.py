@@ -359,6 +359,8 @@ ROUNDS = {
 	],
 	"final-fantasy-tactics-advance": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-20", "side build issue-169 (da00c8ec)", 0),  # "checks all pass on device": Japan's roaming clan battle, deployment, Cyril's Pub, Shop and Monster Bank
+		("2026-12-20", "side build issue-169 (212d79f9), every release", 0),  # "passes on device": the USA's and Europe's encounter scene, Sprohm's Shop and Prison
 	],
 	"fire-emblem": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
