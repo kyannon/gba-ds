@@ -635,6 +635,207 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cb2-us-special-level",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-spaced-out.ss",
+   "desc": "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages, as in any level (the owner's bug report, Dec 20, 2026: the logo before)",
+   "rules": [
+    "CB2-3",
+    "CB2-4"
+   ],
+   "shots": {
+    "crystals": 60,
+    "gems": 420
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-eu-special-level",
+   "rom": "AC8P",
+   "state": "crash-bandicoot-2-n-tranced/eu-lagoony-tunes.ss",
+   "desc": "Europe, Lagoony Tunes (level 3, the jet board), playing: the pause screen and its pages (the owner's bug report, Dec 20, 2026: the logo before)",
+   "rules": [
+    "CB2-3",
+    "CB2-4"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-special-pause-logo",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-spaced-out.ss",
+   "desc": "Spaced Out, the pages up; START: the logo while paused; START again: the pages back at once",
+   "rules": [
+    "CB2-6",
+    "CB2-3"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "START"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 290,
+    "paused": 450,
+    "back": 540
+   },
+   "checks": [
+    {
+     "rule": "CB2-6",
+     "what": "the logo while paused",
+     "shot": "paused",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-special-out",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-spaced-out.ss",
+   "desc": "Spaced Out paused, WARP ZONE chosen: the logo in the Warp Zone (the game keeps a special level's own flag set there)",
+   "rules": [
+    "CB2-2"
+   ],
+   "input": [
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     270,
+     "DOWN"
+    ],
+    [
+     274,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     310,
+     "DOWN"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     334,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 190,
+    "warp-zone": 800
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cb2-eu-special-pad",
+   "rom": "AC8P",
+   "state": "crash-bandicoot-2-n-tranced/eu-lagoony-tunes-pad.ss",
+   "desc": "Europe, the Warp Zone beside Lagoony Tunes' pad, before going in: the logo, idle",
+   "rules": [
+    "CB2-2"
+   ],
+   "shots": {
+    "warp-zone": 120
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CB2-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
   }
  ]
 }

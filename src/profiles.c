@@ -6406,6 +6406,15 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
  * its words in the heap unchanged: the live one is the one whose timer
  * moves. */
 #define C2_LEVEL 0x020001D4
+/* C2_PART   a word in IWRAM: C2_PART_LEVEL in every level, ordinary or
+ *           special (the jet board's, Coco's space levels, which leave
+ *           C2_LEVEL at 0 like the Warp Zone), C2_PART_HUB outside them
+ *           (from about frame 50 on: the title, the Warp Zone, a level's pad
+ *           and loading screen). A level is C2_LEVEL set or C2_PART at
+ *           C2_PART_LEVEL (CB2-3) */
+#define C2_PART 0x030030EC
+#define C2_PART_LEVEL 0x31E
+#define C2_PART_HUB 0x214
 #define C2_PAGE_FRAMES 180
 
 /* the list of choices: 8x16 lettering (Japan's 16x16 and 8x16) in the left
@@ -6422,7 +6431,7 @@ static uint32_t c2_pause_code(const Emu* s) {
 }
 
 static bool c2_in_level(Emu* s) {
-	return emu_read8(s, C2_LEVEL + 3) == 2;
+	return emu_read8(s, C2_LEVEL + 3) == 2 || emu_read32(s, C2_PART) == C2_PART_LEVEL;
 }
 
 /* the live pause object's address (a frame run to see its timer move), 0
@@ -21255,17 +21264,18 @@ static const MapProfile profiles[] = {
 		/* the GBA's own screen, scaled as the game screen is */
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* in a level, paused or not; the title, the menus, the story, the
-		 * Warp Zone: the logo (CB2-2) */
-		.live = { { C2_LEVEL + 3, 0xFF, 2, 1 } },
-		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 } },
+		/* the title, the menus, the story, the Warp Zone: the logo (CB2-2):
+		 * no level, and the hub's part loaded (a special level has no
+		 * C2_LEVEL either: CB2-3). A level, paused or not, is anything
+		 * else (no `live` probe: c2_in_level says) */
+		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 }, { C2_PART, 0, C2_PART_HUB, 4 } },
 		/* paused by the player: the logo, the pages back at once after
 		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
 		 * on block 31 at priority 3 */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
-		.room = { { C2_LEVEL, 0, 0, 4 } },
+		.room = { { C2_LEVEL, 0, 0, 4 }, { C2_PART, 0, 0, 4 } },
 		/* the title's lettering on its red cloud (BG2): the cloud's reds,
 		 * its stars and the black round it left out; PRESS START is a
 		 * sprite (CB2-1) */
