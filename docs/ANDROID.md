@@ -838,9 +838,7 @@ Player-facing Android changes since the last release, for the main session
 to move into CHANGELOG.md and the release notes (see CLAUDE.md, "More than
 one session"). Empty after each release.
 
-(Empty: the v1.7.1 lines for issues #87, #124 and #36 moved into CHANGELOG.md on Dec 2, 2026. The session notes below stay.)
-
-- Cheats: without All files access, the Cheats screen now says that GBA DS can't see your "GBA DS" folder, and where to put cheat files instead (`Android/data/io.github.kyannon.gbads/files/cheats`) until you allow it (issue #168).
+(Empty: the v1.9.5 line for issue #168's cheats hint moved into CHANGELOG.md on Dec 20, 2026, as did v1.7.1's for issues #87, #124 and #36 on Dec 2. The session notes below stay.)
 
 Branch `android-files-hint` (notes for sessions): GbaDsActivity sets `GBADS_FILES_ACCESS` (1 / 0, from `Environment.isExternalStorageManager()`, 1 before Android 11) beside GBADS_HOME; game.c `files_access_missing` reads it and, while the Cheats screen finds no cheats, its footer shows the hint with `cheats_own_dir`'s folder, the storage's `/storage/emulated/0/` taken off. A player who tapped "Not now" at the first start isn't asked again (`filesNotNow`), so this is where they find out (issue #168: a Thor player's cheats in `GBA DS/cheats` weren't seen; App info's Permissions page says "No permissions requested", as All files access is listed under Special app access). Cases `fz-us-cheats-no-files-access` and `-small` set the variable on the host.
 
