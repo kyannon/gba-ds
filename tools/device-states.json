@@ -2824,6 +2824,31 @@
     "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
     "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
    }
+  },
+  "crash-bandicoot-purple": {
+   "Crash Bandicoot Purple - Ripto's Rampage (USA)": {
+    "1": ["us-title.ss", "The title: the logo, idle (CBP-2)"],
+    "2": ["us-main-menu.ss", "The main menu (Story mode...): the logo, idle (CBP-2)"],
+    "3": ["us-play.ss", "The station's first area, playing: the HUD in a column at twice its size (fruit, gems, crystals), centred, over the area as it first appeared, dimmed, no Crash or Moneybags in it; none of the HUD on the game screen (CBP-7, CBP-8, CBP-4). Walk left into the next area: its own scenery behind (CBP-8)"],
+    "4": ["us-paused.ss", "A state loaded paused: the same picture (the hidden copy closes the pause first) (CBP-7, CBP-8)"],
+    "5": ["us-select.ss", "A state loaded with the HUD down (SELECT): none of it on the game screen (CBP-7, CBP-4)"],
+    "6": ["us-shop.ss", "The Spinning Wheel Shop: the logo (CBP-2)"],
+    "7": ["us-talk.ss", "Talking to Moneybags: his box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"],
+    "8": ["us-death.ss", "A death (the wumpa piece flashing white, the platform coming down): the second screen keeps the HUD's last picture, then the fruit lost (CBP-5)"],
+    "9": ["us-fall.ss", "Your bug report's fall: hold right to run off and fall past the fruit; nothing at the top left of the game screen as each lands at the counter (CBP-4)"]
+   },
+   "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-title.ss", "Europe's title (English): the logo (CBP-2)"],
+    "2": ["eu-story.ss", "Europe, the story's pictures before a new game: the logo (CBP-2)"],
+    "3": ["eu-play.ss", "Europe, a new game's first area: the HUD's column over the area's dimmed scenery (CBP-7, CBP-8, CBP-4)"],
+    "4": ["eu-paused.ss", "Europe, paused: the same picture (CBP-7, CBP-8)"],
+    "5": ["eu-talk.ss", "Talking to Coco: her box whole on the game screen; the second screen keeps the HUD's last picture (CBP-4, CBP-5)"]
+   },
+   "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)": {
+    "1": ["jp-title.ss", "Japan's title: the logo (CBP-2)"],
+    "2": ["jp-play.ss", "Japan, a new game's first area: the HUD's column over the area's dimmed scenery (CBP-7, CBP-8, CBP-4)"],
+    "3": ["jp-paused.ss", "Japan, paused: the same picture (CBP-7, CBP-8)"]
+   }
   }
  }
 }

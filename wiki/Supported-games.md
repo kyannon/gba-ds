@@ -18,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
+| Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan) | `BD4E` `BD4P` `BKDJ` | in play: the HUD (fruit, gems, crystals) in a column at twice its size, over the area's own scenery, dimmed | Fusion's Polish and Brazilian Portuguese translations |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
 | DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
@@ -280,6 +281,12 @@ Known limitations: the special levels (the Atlasphere, the jet board), the end o
 While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Room show the game's logo.
 
 Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
+
+## Crash Bandicoot Purple: Ripto's Rampage
+
+In play, the second screen shows the whole HUD that SELECT brings up, kept up to date, its pieces one above another at twice their size (your wumpa fruit, then your gems, then your purple crystals), over a dimmed picture of the area as it first appeared, without its characters and objects. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
+
+Known limitations: the later levels, the bosses and the minigames haven't been tested yet.
 
 ## Crash Nitro Kart
 

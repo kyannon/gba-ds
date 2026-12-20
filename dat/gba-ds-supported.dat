@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 566 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 570 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -494,6 +494,12 @@ game (
 	rom ( name "Crash Bandicoot Advance (Japan).gba" size 8388608 crc 64767B34 md5 B7F7CBC994934461DB0A94CB8B752873 sha1 409814B6CCA882F7F1CDBEBBA9503D77B6297EEC serial "ACUJ" )
 )
 game (
+	name "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)"
+	region "Japan"
+	serial "BKDJ"
+	rom ( name "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan).gba" size 16777216 crc 0E6A4FEE md5 9CC426F1CCBB18F1E156F6F9EE28D2FC sha1 6BC7E3D8DB8A56447532A6DC8D065CEC243ABCB9 serial "BKDJ" )
+)
+game (
 	name "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)"
 	region "Japan"
 	serial "AC8J"
@@ -504,6 +510,25 @@ game (
 	region "Japan"
 	serial "BCNJ"
 	rom ( name "Crash Bandicoot Bakusou! Nitro Cart (Japan).gba" size 8388608 crc 70F8291F md5 10E701D275BB9B34B4C451BF8A611495 sha1 9F80049A5C79894931651F47C634FEE9F8CB62AD serial "BCNJ" )
+)
+game (
+	name "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BD4P"
+	rom ( name "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc F24C8E77 md5 15E37FB594C2DFE85B8B7BA3B7E565BD sha1 E29CB4309D2E94974C34DCEA42C8AB7E90134B55 serial "BD4P" )
+)
+game (
+	name "Crash Bandicoot Purple - Ripto's Rampage (USA)"
+	region "USA"
+	serial "BD4E"
+	rom ( name "Crash Bandicoot Purple - Ripto's Rampage (USA).gba" size 16777216 crc FC284E05 md5 A9C93A07964AA816A8E226AE0C735A41 sha1 35D1C8C90890BF7CE66306E6C06A3676A723DCF3 serial "BD4E" )
+)
+game (
+	name "Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1)"
+	region "USA"
+	serial "BD4E"
+	rom ( name "Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1).gba" size 16777216 crc 3DDF07A1 md5 24EF180602E0658BBE38FABC5D09894C sha1 B14DA39B82D9C69F60DEDA179C073A14D07D5CE7 serial "BD4E" )
 )
 game (
 	name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)"

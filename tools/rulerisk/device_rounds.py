@@ -432,4 +432,11 @@ ROUNDS = {
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
 	],
+	"crash-bandicoot-purple": [
+		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
+		("2026-12-17", "side build crash-spyro 2 (74daf257)", 2),  # the picture cropped by the frame (CBP-3); the crystal's glint on the game screen with SELECT (CBP-4)
+		("2026-12-17", "side build crash-spyro 3 (6ae0eef6)", 2),  # a fruit landing at the counter; the gem turning with SELECT (CBP-4)
+		("2026-12-18", "side build crash-spyro 4 (e184a4c9)", 1),  # the next area: the logo alone and the HUD on the game screen (CBP-2)
+		("2026-12-19", "side build crash-spyro 17 (424d82c0)", 0),  # "tested and working as intended on all regions": the HUD column over the area's dimmed scenery (CBP-7, CBP-8)
+	],
 }
