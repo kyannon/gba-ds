@@ -3260,7 +3260,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define GXDA_V_LIVE 0xF0000140 /* a card's under a cursor (or its Detail Screen up): taken */
 #define GXDA_V_IDLE 0xF0000141 /* out of the duels and Deck Edit, or the opponent's turn: the logo */
 #define GXDA_V_ROOM 0xF0000142 /* the screen and where its cursor is */
-enum { GXDA_NONE, GXDA_FIELD, GXDA_DECK, GXDA_VIEW };
+enum { GXDA_NONE, GXDA_FIELD, GXDA_DECK, GXDA_VIEW, GXDA_WALK, GXDA_KEEP };
 typedef struct {
 	uint32_t lpMe, lpThem, turn, free, cursor, deckCard;
 } GxdaRelease;
@@ -3276,8 +3276,42 @@ static int gxda_screen(Emu* e) {
 	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
 	if (bg0 == 0x0086 && bg1 == 0x4104) return som_probes(e, gxdaView, 8, 8, 8) ? GXDA_VIEW : GXDA_NONE;
 	if (bg0 == 0x000C && bg1 == 0x0105) return GXDA_FIELD;
-	if (bg0 == 0x0209 && bg1 == 0x4104) return GXDA_DECK;
+	/* (the PDA's Edit Deck has BG1CNT 0x0209 as its list comes in, with BG2CNT 0x010A: GXDA-2) */
+	if (bg0 == 0x0209 && (bg1 == 0x4104 || (bg1 == 0x0209 && emu_io16(e, 0x0C) == 0x010A))) return GXDA_DECK;
+	/* about the island (GXDA-9): its map (BG0CNT 0x1F01, BG3CNT 0x1F02) and its places, conversations over them
+	 * included (0x1C08 0x1D09 0x1E0E); the PDA (DISPCNT 0x1700, BG0CNT 0x0304) keeps the picture */
+	if ((bg0 == 0x1F01 && emu_io16(e, 0x0E) == 0x1F02) || (bg0 == 0x1C08 && bg1 == 0x1D09 && emu_io16(e, 0x0C) == 0x1E0E))
+		return GXDA_WALK;
+	if (bg0 == 0x0304 && emu_io16(e, 0x00) == 0x1700) return GXDA_KEEP;
 	return GXDA_NONE;
+}
+/* the PDA's Result Record (Status): its blue Win label */
+static const Probe gxdaRecord[3] = { { 33, 56, 0x7BADF7 }, { 33, 62, 0x7BADF7 }, { 35, 62, 0x7BADF7 } };
+/* The PDA's Status, its Result Record, from about the island: START (the PDA's menu, pressed again while the game
+ * takes no buttons: a conversation's line, a place coming in), UP three times and LEFT four (its cursor to Status,
+ * the top left; it doesn't wrap), A; taken once it has held still (GXDA-9) */
+static const char* gxda_status(Emu* s, uint32_t* out, int w, int h) {
+	bool up = false;
+	for (int f = 0; f < 240 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, f % 30 < 6 ? K_START : 0);
+		up = emu_io16(s, 0x00) == 0x1700 && emu_io16(s, 0x08) == 0x0304;
+	}
+	if (!up) return "map button did nothing";
+	aw_run(s, 0, 40);
+	for (int i = 0; i < 7 && !emu_cancelled(s); ++i) {
+		aw_run(s, i < 3 ? K_UP : K_LEFT, 4);
+		aw_run(s, 0, 10);
+	}
+	aw_tap(s, K_A, 1);
+	int still = 0;
+	up = false;
+	for (int f = 0; f < 120 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		up = card_held(s, emu_io16(s, 0x08) == 0x0304 && som_probes(s, gxdaRecord, 3, 3, 8), &still);
+	}
+	if (!up) return "the Status didn't open";
+	fb_out(s, out, w, h);
+	return NULL;
 }
 static bool gxda_in_duel(const GxdaRelease* r, Emu* e) {
 	return emu_read16(e, r->lpMe) && emu_read16(e, r->lpThem);
@@ -3302,7 +3336,7 @@ static bool gxda_named(Emu* e) {
 static uint32_t gxda_virt_for(const GxdaRelease* r, Emu* e, uint32_t addr) {
 	int sc = gxda_screen(e);
 	if (addr == GXDA_V_LIVE) {
-		if (sc == GXDA_VIEW || sc == GXDA_DECK) return 1;
+		if (sc == GXDA_VIEW || sc == GXDA_DECK || sc == GXDA_WALK) return 1;
 		return sc == GXDA_FIELD && gxda_in_duel(r, e) && !gxda_opp_turn(r, e) && (emu_read8(e, r->free) & 1) && gxda_named(e);
 	}
 	/* out of the duels and Deck Edit (the field too, once its duel is
@@ -3351,7 +3385,8 @@ static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* st
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	int sc = gxda_screen(s);
-	if (sc == GXDA_NONE) return "not a card screen";
+	if (sc == GXDA_NONE || sc == GXDA_KEEP) return "not a card screen";
+	if (sc == GXDA_WALK) return gxda_status(s, out, w, h);
 	if (sc != GXDA_VIEW) {
 		/* (after a moment: the cursor glides to its place) */
 		aw_run(s, 0, 12);

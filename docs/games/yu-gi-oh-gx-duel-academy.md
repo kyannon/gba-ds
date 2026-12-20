@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BYGE` entry (gxda_compose, gxda_virt, the addresses in gxdaUS) |
 | Tests | `tests/regress/yu-gi-oh-gx-duel-academy.json` (`tools/regress.py yu-gi-oh-gx-duel-academy`) |
 | Toggle | `none`: one card at a time, nothing to turn (GEN-14) |
-| Status | on its branch (`game/yu-gi-oh-gx-duel-academy`), first side build Dec 18, 2026 |
+| Status | on its branch (`game/yu-gi-oh-gx-duel-academy`), first side build Dec 18, 2026; Dec 19: the Status about the island, the PDA's Edit Deck |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yu-gi-oh-gx-duel-academy`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -19,24 +19,26 @@ As in the other Yu-Gi-Oh! games GBA DS supports, the duel field shows a coloured
 
 - **Nothing to act on (Philosophy, 2).** The Detail Screen has no cursor or prompt; the field stays on the game screen. It's opened on the hidden copy, so the game being played never opens it or is sent a button (Philosophy, 1 and 3).
 - **Only the game's own screen (Philosophy, 4).** The game's Detail Screen, taken whole, at the game's size. In a Timed Duel the game draws its clock over the Detail Screen's lower left corner; it's kept, as the game draws it.
-- **When there's no card, say so plainly (Philosophy, 2).** Out of the duels and Deck Edit (the island, conversations, the PDA, the Duel Results) the second screen shows the logo at half strength; where the cursor isn't on a card the last one stays.
+- **When there's no card, say so plainly (Philosophy, 2).** About the island and in its conversations the second screen shows the PDA's Status, opened on the hidden copy; elsewhere out of the duels and Deck Edit (the title, the Duel Results) the logo at half strength; where the cursor isn't on a card the last one stays.
 - **No exception.** Nothing here conflicts with the Philosophy page.
 
 ## Rules
 
 **GXDA-1. The Detail Screen in a duel.** In a duel (with a rival on the island, a Timed Duel, the tutorial's), while the player moves the cursor freely on the field in their turn, with it on a card the info bar names (a card in their hand, a card on the field: theirs, or the opponent's face-up ones), the second screen shows that card's Detail Screen, the whole screen at the game screen's size, as the game draws it: the card with its picture at the left, its type in the coloured bar and its text at the right, its name along the bottom. It's opened on the hidden copy (A, then Detail Screen, the command A starts on), taken as soon as the cursor has stopped on another card, and again about once a second while it stays. With the Detail Screen open in the game, it's taken as it is.
 
-**GXDA-2. Deck Edit.** In Deck Edit's lists (the Trunk and the Deck), the second screen shows the Detail Screen of the card under the cursor (START opens it there).
+**GXDA-2. Deck Edit.** In Deck Edit's lists (the Trunk and the Deck), from a place's menu or the PDA's Edit Deck, the second screen shows the Detail Screen of the card under the cursor (START opens it there).
 
 **GXDA-3. Last card stays.** In a duel or Deck Edit, where the cursor isn't on a card that can be looked at (an empty zone, a pile on the field: the Decks, Graveyards and Fusion Decks; the opponent's face-down cards or hand), or the player isn't moving the cursor in their turn (a phase banner, the End Phase, a summon or an attack playing out, the card's commands open, a question the game asks, START's Status / Option menu), the last Detail Screen stays; before the first in a duel or Deck Edit, the logo.
 
-**GXDA-4. Logo elsewhere.** Out of the duels and Deck Edit (the title, the island and its places, conversations, the PDA and its mail, the coin toss and Go First / Go Second, the Duel Results), the second screen shows the logo, idle, and the last Detail Screen is forgotten. So it is from the moment a duel is won or lost (a player's life points are 0).
+**GXDA-4. Logo elsewhere.** Out of the duels, Deck Edit and the island (GXDA-9) (the title and its menu, the credits, the coin toss and Go First / Go Second, the Duel Results), the second screen shows the logo, idle, and the last Detail Screen is forgotten. The PDA open in the game keeps the picture that was up. So it is from the moment a duel is won or lost (a player's life points are 0).
 
 **GXDA-5. Logo through the opponent's turn.** From the moment the opponent's turn begins until the player's next turn, the second screen shows the logo, idle, and the last Detail Screen is forgotten: the opponent's summons and attacks, their cards named in red in the info bar, and the game's questions whether to activate an effect (where the player may move the cursor to choose a card) included. The player's own End Phase still counts as the player's (GXDA-3).
 
 **GXDA-6. Logo.** The logo is the title screen's emblem (BG1): USA and Europe SHONEN JUMP'S YU-GI-OH! GX Duel Academy, Japan 遊戯王 デュエルモンスターズ GX めざせデュエルキング!, above New Game and the copyright lines (1400 frames from power-on, the title faded in).
 
 **GXDA-7. Game screen untouched.** Nothing leaves the game screen.
+
+**GXDA-9. About the island: the Status.** Out of a duel, on the island's map and in its places, conversations included, the second screen shows the PDA's Status (its Result Record: Win, Loss, Draw, Complete, Written Exam, and the name, title and Duel Points beside it), the whole screen as the game draws it (the owner, Dec 19). It's opened on the hidden copy (START: the PDA, pressed again while the game takes no buttons; UP and LEFT to Status, its top left icon; A) and taken again about once a second. Where the PDA can't open (the game holding its buttons a while), the last picture stays.
 
 **GXDA-8. Europe and Japan.** Europe's release and Japan's Mezase Duel King! follow GXDA-1 to GXDA-7 the same way: the same screens and addresses (Japan's commands read 召喚, セット, 詳細表示, its Detail Screen and info bar in Japanese; tried in a Timed Duel from the owner's Japanese save). Europe's starts in English.
 
@@ -59,6 +61,7 @@ As in the other Yu-Gi-Oh! games GBA DS supports, the duel field shows a coloured
 - A card that changes under a cursor that hasn't moved shows at the next refresh, about a second later.
 - The tutorial's duels count as duels: their cards' Detail Screens are shown.
 - Link duels haven't been tried (they need a second GBA).
+- Coming from the title or a duel into a conversation where START doesn't open the PDA, the second screen keeps what it had (the logo, or the last Detail Screen) until the PDA can open.
 
 ## Not covered yet
 
@@ -70,10 +73,10 @@ As in the other Yu-Gi-Oh! games GBA DS supports, the duel field shows a coloured
 
 Changelog line (New games):
 
-- Yu-Gi-Oh! GX: Duel Academy (Duel Monsters GX: Mezase Duel King! in Japan): the Detail Screen of the card under the cursor in duels and Deck Edit.
+- Yu-Gi-Oh! GX: Duel Academy (Duel Monsters GX: Mezase Duel King! in Japan): the Detail Screen of the card under the cursor in duels and Deck Edit; the PDA's Status about the island.
 
 Wiki section (Supported games):
 
 ### Yu-Gi-Oh! GX: Duel Academy
 
-In a duel, the second screen shows the Detail Screen of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (yours, and your opponent's face-up ones), in Timed Duels too; and in Deck Edit, for the card under the cursor. Where the cursor isn't on a card, the last one stays. In your opponent's turn, on the island, in conversations and on the PDA, it shows the logo. USA, Europe and Japan (Duel Monsters GX: Mezase Duel King!).
+In a duel, the second screen shows the Detail Screen of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (yours, and your opponent's face-up ones), in Timed Duels too; and in Deck Edit, for the card under the cursor. Where the cursor isn't on a card, the last one stays. On the island and in its conversations, it shows your PDA's Status (Result Record). In your opponent's turn and on the title, it shows the logo. USA, Europe and Japan (Duel Monsters GX: Mezase Duel King!).
