@@ -3469,14 +3469,14 @@ static const char* ycs_compose(Emu* s, const void* state, uint32_t* const* out, 
 static uint32_t rsd_virt(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&rsdUS, e, addr);
 }
-static const char* rsd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&rsdUS, s, state, out, w, h);
+static const char* rsd_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return ycs_compose_for(&rsdUS, s, state, out, n, step, w, h);
 }
 static uint32_t rsd_virt_jp(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&rsdJP, e, addr);
 }
-static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
-	return ycs_compose_for(&rsdJP, s, state, out, w, h);
+static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return ycs_compose_for(&rsdJP, s, state, out, n, step, w, h);
 }
 static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&ycsJP, e, addr);
@@ -19286,7 +19286,9 @@ static const MapProfile profiles[] = {
 		 * (RSD-1, RSD-2) */
 		.codes = { "AY8E" },
 		.title = "Yu-Gi-Oh! Reshef of Destruction",
-		.compose = rsd_compose,
+		.composePages = rsd_compose,
+		.pages = true, /* (a card's text pages turn: Toggle `pages`, RSD-8) */
+		.pagesRestart = true, /* (from the first with each new card) */
 		.virt = rsd_virt,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -21797,7 +21799,7 @@ static void ycs_jpn(MapProfile* p) {
  * (rsdJP) and title, its lettering reaching lower (RSD-5) */
 static void rsd_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
-	p->compose = rsd_compose_jp;
+	p->composePages = rsd_compose_jp;
 	p->virt = rsd_virt_jp;
 	/* (a box of the picture, as before the mask: RSD-5) */
 	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 138 };
