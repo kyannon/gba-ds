@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 558 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 584 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -469,6 +469,12 @@ game (
 	rom ( name "Castlevania - Harmony of Dissonance (USA) (Castlevania Advance Collection).gba" size 8388608 crc 3A1E789A md5 35DB4A2BACDEC253672DB68E73A41005 sha1 58A562662F416846B7E3575DA2844F2FDA72F6C1 serial "ACHE" )
 )
 game (
+	name "Crash Bandicoot - The Huge Adventure (USA)"
+	region "USA"
+	serial "ACQE"
+	rom ( name "Crash Bandicoot - The Huge Adventure (USA).gba" size 8388608 crc 034D2D4B md5 32D74527BFE723470C2C5406C325FB59 sha1 5A2651C78BB8A1D707E3C3AF1F46FB64E2104198 serial "ACQE" )
+)
+game (
 	name "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian / Dutch"
@@ -482,6 +488,18 @@ game (
 	rom ( name "Crash Bandicoot 2 - N-Tranced (USA).gba" size 8388608 crc 2E16184A md5 617B2B2590E2925228DBDB162B05D6F6 sha1 972158859EA08AA5746AB2E0D4C81AC43728ADFF serial "AC8E" )
 )
 game (
+	name "Crash Bandicoot Advance (Japan)"
+	region "Japan"
+	serial "ACUJ"
+	rom ( name "Crash Bandicoot Advance (Japan).gba" size 8388608 crc 64767B34 md5 B7F7CBC994934461DB0A94CB8B752873 sha1 409814B6CCA882F7F1CDBEBBA9503D77B6297EEC serial "ACUJ" )
+)
+game (
+	name "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan)"
+	region "Japan"
+	serial "BKDJ"
+	rom ( name "Crash Bandicoot Advance - Wakuwaku Tomodachi Daisakusen! (Japan).gba" size 16777216 crc 0E6A4FEE md5 9CC426F1CCBB18F1E156F6F9EE28D2FC sha1 6BC7E3D8DB8A56447532A6DC8D065CEC243ABCB9 serial "BKDJ" )
+)
+game (
 	name "Crash Bandicoot Advance 2 - Guruguru Saimin Dai-panic! (Japan)"
 	region "Japan"
 	serial "AC8J"
@@ -492,6 +510,32 @@ game (
 	region "Japan"
 	serial "BCNJ"
 	rom ( name "Crash Bandicoot Bakusou! Nitro Cart (Japan).gba" size 8388608 crc 70F8291F md5 10E701D275BB9B34B4C451BF8A611495 sha1 9F80049A5C79894931651F47C634FEE9F8CB62AD serial "BCNJ" )
+)
+game (
+	name "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BD4P"
+	rom ( name "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc F24C8E77 md5 15E37FB594C2DFE85B8B7BA3B7E565BD sha1 E29CB4309D2E94974C34DCEA42C8AB7E90134B55 serial "BD4P" )
+)
+game (
+	name "Crash Bandicoot Purple - Ripto's Rampage (USA)"
+	region "USA"
+	serial "BD4E"
+	rom ( name "Crash Bandicoot Purple - Ripto's Rampage (USA).gba" size 16777216 crc FC284E05 md5 A9C93A07964AA816A8E226AE0C735A41 sha1 35D1C8C90890BF7CE66306E6C06A3676A723DCF3 serial "BD4E" )
+)
+game (
+	name "Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1)"
+	region "USA"
+	serial "BD4E"
+	rom ( name "Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1).gba" size 16777216 crc 3DDF07A1 md5 24EF180602E0658BBE38FABC5D09894C sha1 B14DA39B82D9C69F60DEDA179C073A14D07D5CE7 serial "BD4E" )
+)
+game (
+	name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ACQP"
+	rom ( name "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc CCFD654F md5 B282E479E10AEA057E762DE7B9D4CA4B sha1 BDD061E1B5187C0528928EC0DDB6886B1DE16970 serial "ACQP" )
 )
 game (
 	name "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)"
@@ -3200,6 +3244,19 @@ game (
 	rom ( name "Super Mario Ball (Japan) (Virtual Console).gba" size 8388608 crc CF9914AE md5 0476E1F73F413B9F5790663817C0082B sha1 0C7F6D50787B93B59FF505B3D16712B60DB63CE7 serial "BMVJ" )
 )
 game (
+	name "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "ALUP"
+	rom ( name "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc D75DA09D md5 1E5A3679BB64A87EA2E23774A672CA7D sha1 9C87FCF42A27644AE5BEC273AC3AFC3F672B4F94 serial "ALUP" )
+)
+game (
+	name "Super Monkey Ball Jr. (USA)"
+	region "USA"
+	serial "ALUE"
+	rom ( name "Super Monkey Ball Jr. (USA).gba" size 4194304 crc 0A8031F0 md5 77EDF4F506B3343E15EFE61D64944EBA sha1 0D994A58B7ACDFE9357E5405ACEBE232128B80FE serial "ALUE" )
+)
+game (
 	name "Sword of Mana (Europe) (Es,It)"
 	region "Europe"
 	language "Spanish / Italian"
@@ -3235,6 +3292,25 @@ game (
 	region "Japan"
 	serial "ATOJ"
 	rom ( name "Tactics Ogre Gaiden - The Knight of Lodis (Japan).gba" size 8388608 crc 0167A878 md5 FEEC4136348094034B648677EA0B82AB sha1 EC257D645C601E439F1AB34D9B598C0443AEC3DA serial "ATOJ" )
+)
+game (
+	name "Tales of Phantasia (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AN8P"
+	rom ( name "Tales of Phantasia (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc FA172A4A md5 C3439DFD940ADEAB78B4F9D13599FD49 sha1 2CC3C21C99C48DC445F499E6CC8AA9B90B2C795B serial "AN8P" )
+)
+game (
+	name "Tales of Phantasia (Japan)"
+	region "Japan"
+	serial "AN8J"
+	rom ( name "Tales of Phantasia (Japan).gba" size 8388608 crc D08819C1 md5 68BDD417DD5BF3D1C88FD0B2A800E17C sha1 77823C36966C2330628CA2F03FCF681A1D3F9AFA serial "AN8J" )
+)
+game (
+	name "Tales of Phantasia (USA, Australia)"
+	region "USA / Australia"
+	serial "AN8E"
+	rom ( name "Tales of Phantasia (USA, Australia).gba" size 8388608 crc 01A0FCA8 md5 70FA9E5D34134D1B46D9ABDB43FEA624 sha1 262E9393119CB1991A27A3DDD5A070AE3C60CEE9 serial "AN8E" )
 )
 game (
 	name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)"
@@ -3402,10 +3478,36 @@ game (
 	rom ( name "Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc 584DB6A6 md5 27F9F0E73752CC2DF3B73BC46048E8A2 sha1 E7A2FB1901A691B3FDD0A39FB574E6DD536B165E serial "BY7E" )
 )
 game (
+	name "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AY8P"
+	rom ( name "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 460E073F md5 4F71A4E021F4B9319C9D4443DD710666 sha1 1D33877DCC5EC94CC0D68460163208C7EBFB6AD3 serial "AY8P" )
+)
+game (
+	name "Yu-Gi-Oh! - Reshef of Destruction (USA)"
+	region "USA"
+	serial "AY8E"
+	rom ( name "Yu-Gi-Oh! - Reshef of Destruction (USA).gba" size 16777216 crc 09E0C559 md5 C06DECDF51468503434DCB5E7BBDCCA5 sha1 DAD3AA7DD470C9B475236FED2EA867B04AB1B089 serial "AY8E" )
+)
+game (
 	name "Yu-Gi-Oh! - The Eternal Duelist Soul (USA)"
 	region "USA"
 	serial "AY5E"
 	rom ( name "Yu-Gi-Oh! - The Eternal Duelist Soul (USA).gba" size 8388608 crc DFD07A36 md5 EC3F000FFDE5754CB164A05D2D6F9053 sha1 510FBBA212ACA9BAB95EA12F8FD933E62EE34DEA serial "AY5E" )
+)
+game (
+	name "Yu-Gi-Oh! - The Sacred Cards (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AY7P"
+	rom ( name "Yu-Gi-Oh! - The Sacred Cards (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc D19DB37C md5 C43587FCA1F7E02F611BAAB02D26716D sha1 9A23AD34F67AC1F1343B7009F11AC95C77B782EF serial "AY7P" )
+)
+game (
+	name "Yu-Gi-Oh! - The Sacred Cards (USA)"
+	region "USA"
+	serial "AY7E"
+	rom ( name "Yu-Gi-Oh! - The Sacred Cards (USA).gba" size 16777216 crc 141FB1CC md5 0A7C58069D5390165482E88A22158BD2 sha1 A06735F9C3D10BE9339657026981AEF77AF34B27 serial "AY7E" )
 )
 game (
 	name "Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It)"
@@ -3436,10 +3538,42 @@ game (
 	rom ( name "Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc 69B6F229 md5 8517049CE498D84530C953D6A8B3112E sha1 3A7FCEFFA1405640FE4606E006D272D1AF542F2B serial "BYWE" )
 )
 game (
+	name "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (Europe) (En,Ja,Fr,De,Es,It)"
+	region "Europe"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "AYWP"
+	rom ( name "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (Europe) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc ACA5FFC6 md5 15DBDE22EF467C503E09F75B233DA539 sha1 96A490F9152ACFF2D0F6B2486382F1906B3BAEE8 serial "AYWP" )
+)
+game (
+	name "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It)"
+	region "USA"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "AYWE"
+	rom ( name "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc 39B5E771 md5 1E52D66F5F8A7C4F207D80BA4FCCF55E sha1 53D4AE06D1B605F8925C53D6C585478D73FF55C0 serial "AYWE" )
+)
+game (
 	name "Yu-Gi-Oh! Duel Monsters 5 Expert 1 (Japan)"
 	region "Japan"
 	serial "AY5J"
 	rom ( name "Yu-Gi-Oh! Duel Monsters 5 Expert 1 (Japan).gba" size 8388608 crc F3041E7E md5 31DD0E7EFD461E004CFA6BAD8E7B0E57 sha1 DC25F733CEE913AFDF187EC03DF30909FE28B03C serial "AY5J" )
+)
+game (
+	name "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan)"
+	region "Japan"
+	serial "AY6J"
+	rom ( name "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan).gba" size 16777216 crc A7054D60 md5 2820981C97087B1181FC44E722C64DC3 sha1 E5EE6FB7A6A4EB0E33197549FD30F8FE402B595F serial "AY6J" )
+)
+game (
+	name "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan)"
+	region "Japan"
+	serial "AY7J"
+	rom ( name "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan).gba" size 16777216 crc B9BE9B91 md5 38BE3F2FF554732E3B84003ABE79E2BF sha1 C28F5C0103E3D0E5919C2023044199409375E0CD serial "AY7J" )
+)
+game (
+	name "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)"
+	region "Japan"
+	serial "AY8J"
+	rom ( name "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan).gba" size 16777216 crc 681DAF1F md5 1AF27A924734E9F9E30569633204269C sha1 0C1D5CC4989BC9B5BECC8C1ED962F6CAA55AF342 serial "AY8J" )
 )
 game (
 	name "Yu-Gi-Oh! Duel Monsters Expert 3 (Japan) (En,Ja,Fr,De,Es,It)"
@@ -3449,11 +3583,43 @@ game (
 	rom ( name "Yu-Gi-Oh! Duel Monsters Expert 3 (Japan) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc 7AB1EC04 md5 AC0311B3923D45B89A2DB746280C7915 sha1 1E321DF0DDF6DADE3622624BBC4A1164D5CB8ADD serial "BY3J" )
 )
 game (
+	name "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)"
+	region "Japan"
+	serial "BYGJ"
+	rom ( name "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan).gba" size 33554432 crc F4295DA8 md5 A44251198E1C9087C40262C34531A5A3 sha1 ED6D8A33599EF5BFC27B54830116316ACC811018 serial "BYGJ" )
+)
+game (
+	name "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It)"
+	region "Japan"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "AYWJ"
+	rom ( name "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It).gba" size 16777216 crc 98507497 md5 9A8ABBB9E95AD1EAD235E3ADE9B7B429 sha1 A6EDDD916EFF82FA7841366BAC1932B88201E548 serial "AYWJ" )
+)
+game (
+	name "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It) (Rev 1)"
+	region "Japan"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "AYWJ"
+	rom ( name "Yu-Gi-Oh! Duel Monsters International - Worldwide Edition (Japan) (En,Ja,Fr,De,Es,It) (Rev 1).gba" size 16777216 crc 1BECF9D3 md5 9BC1EE3D43963364AD25E687EC867D26 sha1 E16DD5848BCBAFFDC60D5D5548D60F4311F4615C serial "AYWJ" )
+)
+game (
 	name "Yu-Gi-Oh! Duel Monsters International 2 (Japan) (En,Ja)"
 	region "Japan"
 	language "English / Japanese"
 	serial "BYIJ"
 	rom ( name "Yu-Gi-Oh! Duel Monsters International 2 (Japan) (En,Ja).gba" size 16777216 crc 6DCFB879 md5 026FBEE1949B8508F7EF3F9F92CB1F74 sha1 4E9C134910D43F245AFD648B633A12DFFF2120B6 serial "BYIJ" )
+)
+game (
+	name "Yu-Gi-Oh! GX - Duel Academy (Europe)"
+	region "Europe"
+	serial "BYGP"
+	rom ( name "Yu-Gi-Oh! GX - Duel Academy (Europe).gba" size 33554432 crc 3FB2ABDA md5 E1CC21EBF4C3BE179738EBBF44F25308 sha1 DEB55081C6A567337943D1DDDEC29B1E6968BCCC serial "BYGP" )
+)
+game (
+	name "Yu-Gi-Oh! GX - Duel Academy (USA)"
+	region "USA"
+	serial "BYGE"
+	rom ( name "Yu-Gi-Oh! GX - Duel Academy (USA).gba" size 33554432 crc 3B8A00FE md5 F62C47CBE08E1E3BCFCF9F1B84841A76 sha1 57D6BB789833B62B360072902982D5F1011B3640 serial "BYGE" )
 )
 game (
 	name "Zelda no Densetsu - Fushigi no Boushi (Japan)"

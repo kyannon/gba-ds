@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AC8E` entry (`c2_pages`); `AC8P` and `AC8J` are variants of it (`c2_eur`, `c2_jpn`: their logos' timing), the same RAM for what's read, each with its own pause object's code pointer (`c2_pause_code`) |
 | Tests | `tests/regress/crash-bandicoot-2-n-tranced.json` (`tools/regress.py crash-bandicoot-2-n-tranced`) |
 | Toggle | `pages`: the pause screen's pages (CB2-4) · GEN-14 |
-| Status | new, on its branch (`game/crash-bandicoot-2-n-tranced`) |
+| Status | supported since v1.9.5 (merged Dec 19, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list crash-bandicoot-2-n-tranced`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -50,17 +50,3 @@ The game is played in levels reached from the Warp Zone, a column of platforms i
 - **A level's last moments, dying, a game over, the credits**: not reached; the last picture is expected to stay (CB2-5).
 - **Europe's other languages**: only English tried.
 - **The two-in-one carts** (B8AE, B5AP): not in the fixtures.
-
-## For the merge
-
-**Changelog line** (New games):
-
-- Crash Bandicoot 2: N-Tranced (USA and Europe; Crash Bandicoot Advance 2 in Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, gem shards and relics as the game does; the logo while paused and outside the levels.
-
-**Wiki** (`wiki/Supported-games.md`, table and section):
-
-### Crash Bandicoot 2: N-Tranced
-
-While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, the percentage, and the panel that turns every three seconds through your crystals, powers, gems, gem shards and relics. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Zone show the game's logo.
-
-Known limitations: the special levels (the Atlasphere, the jet board), the end of a level, dying and the credits haven't been tested yet.

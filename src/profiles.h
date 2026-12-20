@@ -1199,6 +1199,9 @@ typedef struct MapProfile {
 	 * always): Lady Sia's HUD only in play, so its menus, credits and
 	 * own pause screen are drawn whole */
 	MemProbe hideWhen[2];
+	/* BG layers (bit n: BGn) left off the game screen with hideSprites, while hideWhen matches (it must be set):
+	 * Tales of Phantasia's little map, on BG0 inside its sprite frame (TOP-8) */
+	unsigned hideLayers;
 	/* Sprites left out of the map capture: prompts the
 	 * game draws over the map as sprites (Fusion's "A OBJECTIVE"), so the map
 	 * underneath shows instead. */
