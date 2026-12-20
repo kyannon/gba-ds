@@ -514,11 +514,11 @@ Late in Final Fantasy the game opens its map in dungeons too; the second screen 
 
 A new second screen since v1.3.2, replacing the earlier one (which moved the game's dialogue and menus there).
 
-- **In a battle, with the cursor on a unit** (yours, an enemy or a guest), the second screen is that unit's **Status** screen, as the game draws it, turning between its Equip and Abilities pages every 5 seconds.
+- **In a battle, with the cursor on a unit** (yours, an enemy or a guest), the second screen is that unit's **Status** screen, as the game draws it, turning between its Equip and Abilities pages every 5 seconds. This includes battles against clans you meet while travelling on the world map.
 - **With the cursor on no unit** (or on the judge, who has no Status), it shows the **turn order** (the list L shows) in two columns, with the **Laws** (forbidden and recommended) below it, on the Status screen's checkerboard. Empty law fields are left out; with very long names, only the first four in the list are shown.
 - All of it is brought up in the background on a silent copy of the game, as the other games' maps are; your game is never paused or touched, and the game screen stays exactly as the game draws it. It's taken again only with the battle map showing: while a unit picks where to move or what to hit, and in scenes, the last picture stays. On a turn that isn't yours (an enemy's, the judge's or a guest's), it shows the turn order and Laws as they were at the start of your last unit's turn.
 - **On the world map**, it shows the **Laws** window (what L opens there), as the game draws it, on the Status screen's checkerboard, without the map behind it, the L Law sign or the pointer: today's laws, taken again as soon as your clan arrives somewhere new, even with the place's menu up (a town's, or a mission's). The Laws window shows another day's laws while the map's pointer is on another place (the day your clan would get there), so the second screen only takes it with the pointer on your clan or between places; in a notice or while your clan travels, the last picture stays.
-- Once a battle is won (from the last enemy defeated through the closing scene), during story scenes on the battle map, and outside battles and the world map (the title, menus, a town's Pub or Shop), the second screen shows the logo.
+- Once a battle is won (from the last enemy defeated through the closing scene), during story scenes on the battle map, and outside battles and the world map (the title, menus, a town's Pub, Shop, Monster Bank or Prison), the second screen shows the logo.
 
 ## Final Fantasy IV Advance
 
