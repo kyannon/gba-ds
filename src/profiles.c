@@ -3278,9 +3278,11 @@ static int gxda_screen(Emu* e) {
 	if (bg0 == 0x000C && bg1 == 0x0105) return GXDA_FIELD;
 	/* (the PDA's Edit Deck has BG1CNT 0x0209 as its list comes in, with BG2CNT 0x010A: GXDA-2) */
 	if (bg0 == 0x0209 && (bg1 == 0x4104 || (bg1 == 0x0209 && emu_io16(e, 0x0C) == 0x010A))) return GXDA_DECK;
-	/* about the island (GXDA-9): its map (BG0CNT 0x1F01, BG3CNT 0x1F02) and its places, conversations over them
-	 * included (0x1C08 0x1D09 0x1E0E); the PDA (DISPCNT 0x1700, BG0CNT 0x0304) keeps the picture */
-	if ((bg0 == 0x1F01 && emu_io16(e, 0x0E) == 0x1F02) || (bg0 == 0x1C08 && bg1 == 0x1D09 && emu_io16(e, 0x0C) == 0x1E0E))
+	/* about the island (GXDA-9): its map (BG0CNT 0x1F01 with BG3CNT 0x1F02, or BG1CNT 0x0209 and BG2CNT 0x0106,
+	 * its BG3CNT 0x0007 back from the PDA) and its places, conversations over them included (0x1C08 0x1D09
+	 * 0x1E0E); the PDA (DISPCNT 0x1700, BG0CNT 0x0304) keeps the picture */
+	if ((bg0 == 0x1F01 && (emu_io16(e, 0x0E) == 0x1F02 || (bg1 == 0x0209 && emu_io16(e, 0x0C) == 0x0106))) ||
+	    (bg0 == 0x1C08 && bg1 == 0x1D09 && emu_io16(e, 0x0C) == 0x1E0E))
 		return GXDA_WALK;
 	if (bg0 == 0x0304 && emu_io16(e, 0x00) == 0x1700) return GXDA_KEEP;
 	return GXDA_NONE;

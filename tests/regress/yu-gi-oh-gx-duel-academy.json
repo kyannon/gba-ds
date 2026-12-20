@@ -1295,6 +1295,57 @@
      "what": "no Detail Screen kept"
     }
    ]
+  },
+  {
+   "id": "gxda-us-pda-back",
+   "state": "yu-gi-oh-gx-duel-academy/us-pda.ss",
+   "rom": "BYGE",
+   "desc": "the PDA's menu, then B back to the island's map (its BG3CNT 0x0007): the PDA's Status (found on the device: the logo stayed)",
+   "rules": [
+    "GXDA-9"
+   ],
+   "input": [
+    [
+     60,
+     "B"
+    ],
+    [
+     66,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 500
+   },
+   "golden": [
+    "map"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-9",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "map",
+     "probes": [
+      [
+       166,
+       290,
+       "7BADF7"
+      ],
+      [
+       166,
+       314,
+       "7BADF7"
+      ],
+      [
+       174,
+       314,
+       "7BADF7"
+      ]
+     ],
+     "what": "the PDA's Status (Result Record)"
+    }
+   ]
   }
  ]
 }
