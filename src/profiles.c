@@ -21801,8 +21801,9 @@ static void rsd_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
 	p->composePages = rsd_compose_jp;
 	p->virt = rsd_virt_jp;
-	/* (a box of the picture, as before the mask: RSD-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .layers = 0x0F, .minY = 4, .maxY = 138 };
+	/* its lettering alone, painted on the picture: a stencil
+	 * (tools/make_logo_masks.py rsd_jpn, RSD-4) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 1 };
 }
 /* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
  * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
