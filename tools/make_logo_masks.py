@@ -10,8 +10,9 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
-    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png  (the Yu-Gi-Oh! Sacred
-        Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png, see ysc, rsd)
+    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
+        Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
+        tools/bg8_index.py AY8E 1300 3, see rsd)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1148,21 +1149,39 @@ def rsd_jpn(a):
 def rsd(a):
     """Yu-Gi-Oh! Reshef of Destruction (USA and Europe: RSD, the USA frame;
     Europe's lettering is in the same place): the lettering alone, the
-    owner's wish of Dec 19 (RSD-5). YU-GI-OH! is what its yellow outline
-    shuts in (the red kanji behind it left out); RESHEF OF DESTRUCTION what
-    its white outline (and DESTRUCTION's yellow) shuts in, the outline made
-    a pixel thicker to close its gaps, without the thick white of the blue
-    swoosh's highlights behind it."""
+    owner's wishes of Dec 19 (RSD-4). YU-GI-OH! is what its yellow outline
+    shuts in (the red kanji behind it left out). RESHEF OF DESTRUCTION is
+    found near what its white outline (and DESTRUCTION's yellow) shuts in,
+    the outline made a pixel thicker to close its gaps, but by the title
+    picture's palette indices (it's one 256-colour layer, BG3: RSDI, from
+    tools/bg8_index.py ROM 1300 3): the letters, their outline and their
+    flames use indices 160 and up, the picture behind them and seen through
+    the letters' own gaps (inside R, O, D...) lower ones. Pieces with no
+    white outline (the kanji's underside) are dropped, and specks of 3
+    pixels or fewer inside a letter are kept as the letter's."""
+    if "RSDI" not in FRAMES:
+        sys.exit("RSD needs RSDI=<the title's BG3 indices, tools/bg8_index.py ROM 1300 3 OUT.png> too")
+    idx = FRAMES["RSDI"][..., 0]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     yellow = (r > 180) & (g > 140) & (b < 150) & (r - b > 70)
     white = (r > 200) & (g > 200) & (b > 180)
     ygo = _keep_big(_walled(yellow, (56, 8, 188, 48)), 30)
-    words = _keep_big(_walled(white | yellow, (0, 44, 240, 120), grow=1), 30)
+    walled = _keep_big(_walled(white | yellow, (0, 44, 240, 120), grow=1), 30)
     lit = np.minimum(np.minimum(r, g), b) > 180
     thick = ndimage.binary_dilation(ndimage.binary_erosion(lit, iterations=1), iterations=2)
     thick[:44] = False
-    return ygo | _keep_big(words & ~thick, 30)
-
+    walled = _keep_big(walled & ~thick, 30)
+    words = (idx >= 160) & ndimage.binary_dilation(walled, iterations=3)
+    words[:44] = False
+    holes = ndimage.binary_fill_holes(words) & ~words
+    lab, n = ndimage.label(holes)
+    if n:
+        sizes = ndimage.sum(holes, lab, range(1, n + 1))
+        words |= np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz <= 3])
+    words = _keep_big(words, 12)
+    lab, n = ndimage.label(words)
+    words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
+    return ygo | words
 
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
@@ -1184,6 +1203,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd))
+# frames some masks read beside their own (FRAMES), not masks themselves
+INPUTS = ("RSDI",)
 
 
 def runs(mask):
@@ -1220,7 +1241,7 @@ def existing_blocks(path):
 
 def main():
     given = dict(arg.split("=", 1) for arg in sys.argv[1:] if "=" in arg)
-    if not given or len(given) != len(sys.argv) - 1 or any(n not in dict(MASKS) for n in given):
+    if not given or len(given) != len(sys.argv) - 1 or any(n not in dict(MASKS) and n not in INPUTS for n in given):
         sys.exit(__doc__)
     out = os.path.join(ROOT, "src", "logo_masks.c")
     old = existing_blocks(out)

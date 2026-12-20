@@ -3591,6 +3591,9 @@ typedef struct {
 } YcsRelease;
 static const YcsRelease ycsUS = { 0x02020AF8 }; /* Europe's too */
 static const YcsRelease ycsJP = { 0x0201E6F8 };
+/* Reshef of Destruction: USA and Europe, Japan's Duel Monsters 8 */
+static const YcsRelease rsdUS = { 0x02021AB4 };
+static const YcsRelease rsdJP = { 0x0201F5D4 };
 static const Probe ycsView[6] = {
 	/* the grey left of the card, the Type and Summon labels' bars, the dark
 	 * blue right of the Type label, the title bar's right end (the same for
@@ -3795,6 +3798,18 @@ static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* stat
 }
 static const char* ycs_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	return ycs_compose_for(&ycsUS, s, state, out, n, step, w, h);
+}
+static uint32_t rsd_virt(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&rsdUS, e, addr);
+}
+static const char* rsd_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return ycs_compose_for(&rsdUS, s, state, out, n, step, w, h);
+}
+static uint32_t rsd_virt_jp(Emu* e, uint32_t addr) {
+	return ycs_virt_for(&rsdJP, e, addr);
+}
+static const char* rsd_compose_jp(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return ycs_compose_for(&rsdJP, s, state, out, n, step, w, h);
 }
 static uint32_t ycs_virt_jp(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&ycsJP, e, addr);
@@ -21566,6 +21581,27 @@ static const MapProfile profiles[] = {
 		 * the kanji behind YU-GI-OH! or the stone (YSC-4) */
 		.logo = { .wait = 1300, .mask = &logoMaskYSCE, .maxY = 120, .rev = 1 },
 	},	{
+		/* Yu-Gi-Oh! Reshef of Destruction (USA; Europe, Japan's Duel Monsters
+		 * 8): The Sacred Cards' engine, its own address: the Details of the
+		 * card under the cursor in the Deck and Trunk lists, see ycs_compose
+		 * (RSD-1, RSD-2) */
+		.codes = { "AY8E" },
+		.title = "Yu-Gi-Oh! Reshef of Destruction",
+		.composePages = rsd_compose,
+		.pages = true, /* (a card's text pages turn: Toggle `pages`, RSD-8) */
+		.pagesRestart = true, /* (from the first with each new card) */
+		.virt = rsd_virt,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { { YCS_V_LIVE, 0xFF, 1, 4 } },
+		/* anywhere else: the logo, the card forgotten (RSD-3) */
+		.menu = { { YCS_V_IDLE, 0xFF, 1, 4 } },
+		.room = { { YCS_V_ROOM, 0, 0, 4 } },
+		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
+		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
+		 * without the kanji or the picture behind it (RSD-4) */
+		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
+	},	{
 		/* Super Monkey Ball Jr. (USA; Europe, its mode elsewhere): the floor's preview,
 		 * its first whole picture, kept through the floor, see smbj_compose
 		 * (SMBJ-1, SMBJ-2) */
@@ -21601,6 +21637,7 @@ static const MapProfile profiles[] = {
 			.black = true,
 		},
 	},
+
 	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
 		 * the card under the cursor, see dmk_compose (DMK-1 to DMK-4) */
@@ -24254,6 +24291,22 @@ static void ycs_jpn(MapProfile* p) {
 	 * (tools/make_logo_masks.py ysc_jpn, YSC-5) */
 	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskYSCJ, .maxY = 120, .rev = 1 };
 }
+/* Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan): its address
+ * (rsdJP) and title, its lettering reaching lower (RSD-5) */
+static void rsd_jpn(MapProfile* p) {
+	p->title = "Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin";
+	p->composePages = rsd_compose_jp;
+	p->virt = rsd_virt_jp;
+	/* its lettering alone, painted on the picture: a stencil
+	 * (tools/make_logo_masks.py rsd_jpn, RSD-4) */
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 1 };
+}
+/* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
+ * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
+static void rsd_eur(MapProfile* p) {
+	ycs_eur(p);
+	p->logo.mask = &logoMaskRSD;
+}
 /* Yu-Gi-Oh! Duel Monsters 5 Expert 1 (Japan), The Eternal Duelist Soul's
  * original: the same second screen with its own screens' registers, pixels
  * and addresses (edsJP, EDS-10); its logo the title's lettering (BG1), above
@@ -24669,6 +24722,10 @@ static const Variant variants[] = {
 	 * Monsters 7 (YSC-5) */
 	{ "AY7P", "AY7E", 0, ycs_eur },
 	{ "AY7J", "AY7E", 0, ycs_jpn },
+	/* Yu-Gi-Oh! Reshef of Destruction: Europe (a language first) and Japan's
+	 * Duel Monsters 8: Hametsu no Daijashin (RSD-5) */
+	{ "AY8P", "AY8E", 0, rsd_eur },
+	{ "AY8J", "AY8E", 0, rsd_jpn },
 	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
 	 * first): the USA release's menu and address (TOP-5) */
 	{ "AN8J", "AN8E", 0, NULL },

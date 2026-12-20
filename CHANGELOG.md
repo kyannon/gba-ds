@@ -14,6 +14,7 @@
 - **Tales of Phantasia** (USA, Europe, Japan): on the world map, the game's little map (START), enlarged to fill the second screen and left off the game screen, with the party's position; walking about elsewhere, the party's boxes from the menu (portrait, level, HP, TP), widened to the screen's width. The menu, the name entry, conversations, scenes and battles: the logo or the last picture. Not yet tried: dungeon maps, the game over, the credits.
 - **Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel** (USA, Europe), **Yu-Gi-Oh! Duel Monsters International: Worldwide Edition** (Japan) and its original, **Yu-Gi-Oh! Duel Monsters 6 Expert 2** (Japan): the Card View of the card under the cursor in duels, the card lists, Deck & Trunk and the cards won, as in The Eternal Duelist Soul.
 - **Yu-Gi-Oh! The Sacred Cards** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu** (Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
+- **Yu-Gi-Oh! Reshef of Destruction** (USA, Europe) and **Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin** (Japan): the Details of the card under the cursor in duels and in the Deck and Trunk, every page of its text in turn; the Status while walking about.
 
 ### Fixes
 - Cheats: an "Enable Code (Must Be On)" or master code no longer stops a file's other cheats from working when it doesn't suit your version of the game. Cheats now work with it on or off (issue #168).

@@ -2892,6 +2892,25 @@
    "Yu-Gi-Oh! Duel Monsters 7 - Kettou Toshi Densetsu (Japan)": {
     "1": ["jp-deck.ss", "A new game's デッキ: the Details of the card under the cursor (YSC-5)"]
    }
+  },
+  "yu-gi-oh-reshef-of-destruction": {
+   "Yu-Gi-Oh! - Reshef of Destruction (USA)": {
+    "1": ["us-deck.ss", "START's Deck, cursor on Castle of Dark Illusions: its Details, no ▽ arrow; move: each card's (RSD-1)"],
+    "2": ["us-deck-popup.ss", "The Deck with the card's popup open: its Details (RSD-1)"],
+    "3": ["us-details-open.ss", "The Details open in the game: the same page on the second screen, without the ▽ (RSD-1)"],
+    "4": ["us-trunk.ss", "START's Trunk, cursor on Blue-Eyes White Dragon: its Details; move: each card's (RSD-2)"],
+    "5": ["us-menu.ss", "START's menu, loaded first: the logo (nothing taken yet); from slot 6, open the menu and the Status: the Status picture stays (RSD-3)"],
+    "6": ["us-town.ss", "Walking in town: START's Status (Name, Deck Capacity, Duelist Level, Life Points, Money) on the second screen (RSD-7)"],
+    "7": ["us-room.ss", "Walking about: the Status (RSD-7)"],
+    "8": ["us-duel.ss", "A duel, your turn, cursor on Hane-Hane in the hand: its Details, then its second page after four seconds (toggle on: the button turns them); move along the hand: each card's; onto an empty square: the last stays (RSD-8, RSD-9)"]
+   },
+   "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-deck.ss", "The Deck (English), cursor on Curtain of the Dark Ones: its Details (RSD-5)"],
+    "2": ["eu-duel.ss", "A duel (English), cursor on Peacock: its Details, both pages in turn; move: each card's (RSD-9, RSD-8)"]
+   },
+   "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
+    "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
+   }
   }
  }
 }
