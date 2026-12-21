@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | Releases | `AOGE` USA · `AOGP` Europe · `AOGJ` Japan (Super Robot Taisen Original Generation) |
+| Dumps | `AOGE` cartridge `58e86266` (tested) · `AOGP` cartridge `bdb86caa` (tested) · `AOGJ` cartridge `75127ec4` (tested) |
 | Profile | `src/profiles.c`: the `AOGE` entry (srtog_compose); variants `AOGP`, `AOGJ` |
 | Tests | `tests/regress/super-robot-taisen-original-generation.json` (`tools/regress.py super-robot-taisen-original-generation`) |
 | Toggle | `pages`: the Mission screen's two (SRTOG-3, SRTOG-10) · GEN-14 |
@@ -14,7 +15,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**SRTOG-1. Logo.** Whenever there's nothing for the second screen (SRTOG-2 to SRTOG-4, SRTOG-6, SRTOG-8 to SRTOG-11), it shows the logo (GEN-1): on the title and the menus between battles, in story scenes and conversations, whatever was held before them (a mission's last attack: the owner's bug reports, Dec 19) (and through the fade to an episode's title and the title itself: the owner's bug report, Dec 19, showed a black picture there), and through the enemy's turn (SRTOG-11). (Until side build 5, Dec 19, also through a unit's turn, now SRTOG-8, and while aiming, now SRTOG-9.) The logo is the title's lettering: in the USA and Europe, Super Robot Taisen and Original Generation as painted into the title picture (with the bits of the ring that touch it), without the sky and planet behind it or the copyright line; in Japan, the lettering and its ring, without the menu and copyright line below.
+**SRTOG-1. Logo.** Whenever there's nothing for the second screen (SRTOG-2 to SRTOG-4, SRTOG-6, SRTOG-8 to SRTOG-12), it shows the logo (GEN-1): on the title and the menus between battles, in story scenes and conversations, whatever was held before them (a mission's last attack: the owner's bug reports, Dec 19) (and through the fade to an episode's title and the title itself: the owner's bug report, Dec 19, showed a black picture there), and through the enemy's turn (SRTOG-11). (Until side build 5, Dec 19, also through a unit's turn, now SRTOG-8, and while aiming, now SRTOG-9.) The logo is the title's lettering: in the USA and Europe, Super Robot Taisen and Original Generation as painted into the title picture (with the bits of the ring that touch it), without the sky and planet behind it or the copyright line; in Japan, the lettering and its ring, without the menu and copyright line below.
 
 **SRTOG-2. The player's unit under the cursor: its window.** On the battle map in the player's turn, with the cursor free (no window, menu or conversation up) on one of the player's units, the second screen is the window B brings up for it, across the whole screen, as for any other unit (SRTOG-4). (The owner's rule, Dec 19, side build 7: until then the unit's status screen, its five pages turning, which came up unreliably and stuck on the active unit as the cursor moved on.) Taken again only when the cursor or a unit changes; the cursor gliding onto a square counts once it's there (device, Dec 19: moving off a unit and back showed the logo).
 
@@ -34,6 +35,8 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **SRTOG-11. The enemy's turn: the logo.** From the moment the player ends the turn (End Phase, or the last unit done) the second screen shows the logo, through the enemy's moves, its attacks (their forecasts, where the player picks a response, and battle scenes) and the change back, until the player has a free cursor on the map again; then SRTOG-2 to SRTOG-4. (The owner's rule, Dec 19.)
 
+**SRTOG-12. An enemy's range and status screen.** A on an enemy shows its move range on the game screen: the second screen is that unit's window (SRTOG-4), wherever the cursor wanders over the range, until it's closed (the owner's bug report, Dec 20: the player's unit was shown). A again brings up the enemy's status screen (its Unit Info / Pilot Info / Weapon Info tabs) on the game screen: the second screen is the Mission screen (SRTOG-3; it was the logo). The same with a unit's own status screen.
+
 **SRTOG-7. Every release.** The USA, Europe and Japan keep the same memory for all of this; each release's screens are its own (Japan's in Japanese).
 
 ## Exceptions
@@ -50,6 +53,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 ## Facts found so far (for sessions)
 
 - The same RAM in every release (checked at the first map in each). The cursor: x at 0x02019B9E, y at 0x02019BA0 (16 bits each). The units: 80 slots of 0x2C bytes from 0x020234F0, side byte first (0 the player's, 1 the enemy's, 2 others, 0xFF none), then x and y.
+- A status screen: its tabs' frame along rows 1 and 6 (srtog_status). An enemy's range: the move range's green with no unit's turn under way; on the copy B closes it and takes the cursor back to that enemy (the player's own move: back to the player's unit), B again its window. The cursor can wander over an enemy's range, and its green pulses away, so a free-looking frame after an enemy's range is checked again on the copy (srtogRange), not taken from the cache.
 - A conversation on the map: its box's frame (srtog_talk); it ends any hold. Scene 2 is also a chapter's prologue text (DISPCNT 0x1D00, BG1 off): a fight's scene has all four layers (0x1F00).
 - 0x02019B71: 1 in the enemy's turn, 0 in the player's (checked through every report on both maps, the enemy forecast fixture, Europe's and Japan's first map: Dec 19). The only RAM the profile reads for the turn.
 - 0x0200194A: 0 the title and menus, 1 the battle map (its story scenes too), 2 a fight's battle scene or SELECT's minimap (DISPCNT mode 2, 0x1402; a fight is mode 0). B closes the minimap, the cursor where it was.

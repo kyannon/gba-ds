@@ -2843,6 +2843,277 @@
      "frac": 0.9
     }
    ]
+  },
+  {
+   "id": "srtog-us-enemy-range",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-enemy-range.state",
+   "desc": "the owner's bug report (Dec 20): A on an enemy (Megillot), its range up, the cursor moved over Elzam inside it: the enemy's window throughout (Elzam's was shown); A again, its status screen: the Mission screen; B, the cursor free on Elzam: his window",
+   "rules": [
+    "SRTOG-12",
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     25,
+     "-"
+    ],
+    [
+     138,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     314,
+     "LEFT"
+    ],
+    [
+     320,
+     "-"
+    ],
+    [
+     373,
+     "A"
+    ],
+    [
+     380,
+     "-"
+    ],
+    [
+     403,
+     "B"
+    ],
+    [
+     411,
+     "-"
+    ],
+    [
+     439,
+     "RIGHT"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     476,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "range": 180,
+    "pulse": 260,
+    "over": 340,
+    "status": 400,
+    "free": 440
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-12",
+     "what": "the enemy's window with its range up",
+     "type": "not_uniform",
+     "shot": "range",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-12",
+     "what": "still, its green pulsed away",
+     "type": "not_uniform",
+     "shot": "pulse",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-12",
+     "what": "still, the cursor over Elzam",
+     "type": "not_uniform",
+     "shot": "over",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-12",
+     "what": "the Mission screen with its status screen up",
+     "type": "not_uniform",
+     "shot": "status",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "Elzam's window, the cursor free on him",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-enemy-status",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-enemy-status.state",
+   "desc": "the owner's bug report (Dec 20): an enemy's range up, the cursor moved off it onto an empty square, A: its status screen (the Mission screen), B, then the range and status again",
+   "rules": [
+    "SRTOG-12"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     74,
+     "LEFT"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     133,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     163,
+     "B"
+    ],
+    [
+     171,
+     "-"
+    ],
+    [
+     199,
+     "RIGHT"
+    ],
+    [
+     207,
+     "-"
+    ],
+    [
+     236,
+     "A"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     452,
+     "A"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "off": 100,
+    "status": 160,
+    "again": 540
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-12",
+     "what": "the enemy's window, the cursor off it",
+     "type": "not_uniform",
+     "shot": "off",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-12",
+     "what": "the Mission screen with its status screen up",
+     "type": "not_uniform",
+     "shot": "status",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-12",
+     "what": "the Mission screen again",
+     "type": "not_uniform",
+     "shot": "again",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }

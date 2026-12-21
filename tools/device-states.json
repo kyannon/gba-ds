@@ -2941,6 +2941,12 @@
     "2": ["jp-roaming-menu.ss", "The same kind of clan battle with the first unit's menu up: its Status on the second screen; move the cursor over other units and play to the next turn: their Status and the turn order, as in a story battle (FT-8, FT-9, FT-13; issue #169)"],
     "3": ["jp-town-arrive.ss", "Cyril's menu on the world map: its Laws on the second screen (FT-14); A into the Pub, then its Shop and Monster Bank: the logo in each, not a Status (FT-7; issue #169's other side)"]
    }
+  },
+  "super-robot-taisen-original-generation": {
+   "Super Robot Taisen - Original Generation (USA)": {
+    "1": ["us-mission1-end.state", "The first mission's last attack, at its forecast (the owner's save, Dec 20): Start, then the mission's end and the next chapter; the logo from the conversation on (SRTOG-1, SRTOG-6)"],
+    "2": ["us-chapter2.state", "The second chapter's map, the player's turn: units' windows, the Mission screen on empty squares (SRTOG-2 to SRTOG-4)"]
+   }
   }
  }
 }

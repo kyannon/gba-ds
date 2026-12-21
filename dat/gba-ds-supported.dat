@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 584 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 587 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3255,6 +3255,24 @@ game (
 	region "USA"
 	serial "ALUE"
 	rom ( name "Super Monkey Ball Jr. (USA).gba" size 4194304 crc 0A8031F0 md5 77EDF4F506B3343E15EFE61D64944EBA sha1 0D994A58B7ACDFE9357E5405ACEBE232128B80FE serial "ALUE" )
+)
+game (
+	name "Super Robot Taisen - Original Generation (Europe)"
+	region "Europe"
+	serial "AOGP"
+	rom ( name "Super Robot Taisen - Original Generation (Europe).gba" size 16777216 crc BDB86CAA md5 4E641232755D9C8CF08C7D678BF7C570 sha1 0ED59C7DC4A68987BA6F1D2E3CE8AF776F868044 serial "AOGP" )
+)
+game (
+	name "Super Robot Taisen - Original Generation (Japan)"
+	region "Japan"
+	serial "AOGJ"
+	rom ( name "Super Robot Taisen - Original Generation (Japan).gba" size 8388608 crc 75127EC4 md5 BE2ED0AE2D2DA48BFE6F9E49EE2DAF7B sha1 15C9A5D9DE4EE2B8D247543C1B0BC73B00138683 serial "AOGJ" )
+)
+game (
+	name "Super Robot Taisen - Original Generation (USA)"
+	region "USA"
+	serial "AOGE"
+	rom ( name "Super Robot Taisen - Original Generation (USA).gba" size 16777216 crc 58E86266 md5 7146102BB4D37865198DBE6881D2AF9A sha1 8512206D86B3E25D86E71FBFF6C56705B1BB6428 serial "AOGE" )
 )
 game (
 	name "Sword of Mana (Europe) (Es,It)"
