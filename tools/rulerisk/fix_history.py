@@ -291,6 +291,7 @@ FIXES = {
 	"49196990": ("crash-bandicoot-the-huge-adventure", "OAM", "RANGE"),  # device (the batch build, USA slot 6): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
 	"6a9943f7": ("crash-bandicoot-2-n-tranced", "OAM", "RANGE"),  # device (the batch build, USA slot 4): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
 	"7e905a28": ("crash-bandicoot-2-n-tranced", "RAM", "INCOMPLETE"),  # device (the owner's bug reports, Dec 20, Spaced Out USA and Lagoony Tunes Europe): "in a level" was the ordinary levels' world pointer: the special levels kept the logo
+	"7f3bd398": ("crash-bandicoot-2-n-tranced", "VIRT", "WRONGVAR"),  # found on the branch while making CB2-7 (Dec 20): the pause object's +8 isn't the last page: TIME TRIAL (and RELICS in the first levels) came after it and were left out
 	"478f4f4d": ("spyro-attack-of-the-rhynocs", "OAM", "INCOMPLETE"),  # device (the batch build): the breath changed with SELECT came up in other tiles and shapes: on the game screen, off the second
 	"a70bbff9": ("spyro-2-season-of-flame", "OAM", "RANGE"),  # device (the batch build): the gem's piece comes in from the top left, x -14, outside the box: flickered on the game screen
 	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
@@ -604,6 +605,7 @@ FIX_DETAIL = {
 	"49196990": dict(rule="CHA-3", fix="patch"),  # the choices' box down to row 140
 	"6a9943f7": dict(rule="CB2-3", fix="patch"),  # the choices' box down to row 140
 	"7e905a28": dict(rule="CB2-3", fix="sturdy"),  # the IWRAM part loaded for every level, not one engine's pointer
+	"7f3bd398": dict(rule="CB2-4", fix="sturdy"),  # the pages turned until the game comes back to the first, not counted from +8
 	"478f4f4d": dict(rule="AR-4", fix="sturdy"),  # the HUD told from Spyro by priority, any shape; all three pieces in place before a capture
 	"a70bbff9": dict(rule="S2-4", fix="patch"),  # the gem's box from x -48
 	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
