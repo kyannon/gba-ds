@@ -18429,6 +18429,35 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* Pac-Man Collection (docs/games/pac-man-collection.md): four games on one cartridge. Which one runs
+ * is a byte in EWRAM (0x0200E980; Japan 0x0200EED8, tools/romxref.py): 0 Pac-Man Arrangement,
+ * 1 Pac-Mania, 2 Pac-Attack, 3 Pac-Man, 4 the collection's own title and game select. The collection's
+ * pause menu (START in any game: Continue, Settings, Tips, Main Menu) keeps the game's value. Each
+ * game is a variant with its own logo (logoPerPick, PMC-2): APC1 Pac-Man, APC2 Pac-Man Arrangement,
+ * APC3 Pac-Attack, APC4 Pac-Mania, their banners on the game select screen (sprites), RIGHT stepping
+ * from Pac-Man Arrangement, the first. */
+static const char* pmc_pick(Emu* e) {
+	static const char* const games[] = { "APC2", "APC4", "APC3", "APC1" };
+	uint8_t g = emu_read8(e, e->gameCode[3] == 'J' ? 0x0200EED8 : 0x0200E980);
+	return g < 4 ? games[g] : NULL;
+}
+/* each game's banner on the game select screen, past the title (START at frame 600), `right` steps
+ * along from Pac-Man Arrangement: the sprites above the arrows and PLAY (PMC-2) */
+static void pmc_game(MapProfile* p, int right) {
+	MacroStep steps[24] = { { 0, 600 }, { K_START, 4 }, { 0, 150 } };
+	int n = 3;
+	for (int i = 0; i < right; ++i) steps[n++] = (MacroStep) { K_RIGHT, 4 }, steps[n++] = (MacroStep) { 0, 90 };
+	if (!right) steps[n++] = (MacroStep) { 0, 90 };
+	memset(p->logo.steps, 0, sizeof(p->logo.steps));
+	memcpy(p->logo.steps, steps, sizeof(steps[0]) * (size_t) n);
+	p->logo.layers = 0x10, p->logo.maxY = 112, p->logo.minY = 0, p->logo.edgeClear[0] = 0;
+	p->pick = NULL, p->logoPerPick = false;
+}
+static void pmc_pacman(MapProfile* p) { pmc_game(p, 1); }
+static void pmc_arrangement(MapProfile* p) { pmc_game(p, 0); }
+static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
+static void pmc_pacmania(MapProfile* p) { pmc_game(p, 3); }
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24016,6 +24045,19 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 1100 } },
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
 	},
+	{
+		/* Pac-Man Collection (USA, Europe, Japan in English; the Wii U Virtual Console dumps the same):
+		 * the collection's title and game select show its own logo, each game its own (pmc_pick,
+		 * logoPerPick: PMC-1, PMC-2). No second screen pictures yet: the logo throughout (PMC-3). */
+		.codes = { "APCE", "APCP", "APCJ" },
+		.title = "Pac-Man Collection",
+		.logoOnly = true,
+		.pick = pmc_pick,
+		.logoPerPick = true,
+		/* the title's PAC-MAN COLLECTION, white on its red banner (BG0, rows 12 to 46): the red
+		 * cleared from the edges (PMC-1) */
+		.logo = { .steps = { { 0, 600 } }, .layer = 0, .minY = 12, .maxY = 46, .edgeClear = { 0x9B1635 } },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -24956,6 +24998,11 @@ static void mr_eur(MapProfile* p) {
 }
 
 static const Variant variants[] = {
+	/* Pac-Man Collection's four games, each with its own logo (PMC-2) */
+	{ "APC1", "APCE", 0, pmc_pacman },
+	{ "APC2", "APCE", 0, pmc_arrangement },
+	{ "APC3", "APCE", 0, pmc_pacattack },
+	{ "APC4", "APCE", 0, pmc_pacmania },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },

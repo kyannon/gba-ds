@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 584 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 590 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2280,6 +2280,44 @@ game (
 	region "Japan"
 	serial "AGFJ"
 	rom ( name "Ougon no Taiyou - Ushinawareshi Toki (Japan) (Virtual Console).gba" size 16777216 crc 8C9EC3DA md5 718285DFBE8B0F7278B024762B5899F7 sha1 BCC1455CB188B48569E3735DA2A926483BC0CF0F serial "AGFJ" )
+)
+game (
+	name "Pac-Man Collection (Europe)"
+	region "Europe"
+	serial "APCP"
+	rom ( name "Pac-Man Collection (Europe).gba" size 4194304 crc E1578D25 md5 3B0DAE8CD1DD848FE201F7CBAF94CED1 sha1 750A6B6C36F75B2605A1DFCEEFCE7F27AA2191E3 serial "APCP" )
+)
+game (
+	name "Pac-Man Collection (Europe) (Virtual Console)"
+	region "Europe"
+	serial "APCP"
+	rom ( name "Pac-Man Collection (Europe) (Virtual Console).gba" size 4194304 crc 1585B57B md5 54DB03F65D646FF884CC1EDE2BF9F2E5 sha1 A12ACC97936DBE32FB10F58B2585C6189182153F serial "APCP" )
+)
+game (
+	name "Pac-Man Collection (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "APCJ"
+	rom ( name "Pac-Man Collection (Japan) (En).gba" size 4194304 crc B0FDDB8F md5 4CE8A88300A6D1EFA22E34271C60FC64 sha1 73C395F79A2615AB2C8FDD4F865219FE2FC5184A serial "APCJ" )
+)
+game (
+	name "Pac-Man Collection (Japan) (En) (Virtual Console)"
+	region "Japan"
+	language "English"
+	serial "APCJ"
+	rom ( name "Pac-Man Collection (Japan) (En) (Virtual Console).gba" size 4194304 crc 0FCB1A0C md5 E963E1B70DDEE0657A91F6D857C4E176 sha1 C2AE5187A0047B18D4DDEE5564310A3257907116 serial "APCJ" )
+)
+game (
+	name "Pac-Man Collection (USA)"
+	region "USA"
+	serial "APCE"
+	rom ( name "Pac-Man Collection (USA).gba" size 4194304 crc 6E5C16F4 md5 ED4304CC4F5BAC34ADFAA750316784A8 sha1 AAAF5496411CDD9315DEBE866E69CA8665468F9B serial "APCE" )
+)
+game (
+	name "Pac-Man Collection (USA) (Virtual Console)"
+	region "USA"
+	serial "APCE"
+	rom ( name "Pac-Man Collection (USA) (Virtual Console).gba" size 4194304 crc 9A8E2EAA md5 A8AF304D0A9A60911018847CDEA41EB8 sha1 AFE4A9DFD653AE2B3589297889105D55EB775C81 serial "APCE" )
 )
 game (
 	name "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It)"

@@ -1313,6 +1313,10 @@ typedef struct MapProfile {
 	 * variants), NULL while none is (its own menus: this profile). Checked
 	 * on the live game; the second screen is set up again when it changes. */
 	const char* (*pick)(Emu* e);
+	/* with pick: each game in the compilation shows its own logo, the picked variant's (its own
+	 * LogoSpec, extracted under its code), the compilation's on its own menus (Pac-Man Collection:
+	 * PMC-1, PMC-2); without, the cartridge's logo throughout (Game Boy Wars Advance 1+2, MOTHER 1+2) */
+	bool logoPerPick;
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);

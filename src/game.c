@@ -372,6 +372,11 @@ static void ahead_stop(void) {
 	ahead.started = false;
 }
 static const MapProfile* pickProf; /* a compilation's profile (pick), or NULL */
+/* the code whose logo the second screen shows: the game's, or with a compilation whose games each have
+ * their own (logoPerPick), the game running in it (sec.subCode) */
+static const char* logo_code(void) {
+	return pickProf && pickProf->logoPerPick && sec.subCode[0] ? sec.subCode : emu.gameCode;
+}
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
@@ -5736,8 +5741,8 @@ static bool logo_kept(void) {
 }
 
 static SDL_Surface* hud_logo_surface(bool* pixelArt, int* sub) {
-	if (!logo_kept()) return ui_logo_surface(cfg, sec.romPath, emu.gameCode, emu.romCrc, pixelArt, sub);
-	if (!hudLogoSurf) hudLogoSurf = ui_logo_surface(cfg, sec.romPath, emu.gameCode, emu.romCrc, &hudLogoPixel, &hudLogoSub);
+	if (!logo_kept()) return ui_logo_surface(cfg, sec.romPath, logo_code(), emu.romCrc, pixelArt, sub);
+	if (!hudLogoSurf) hudLogoSurf = ui_logo_surface(cfg, sec.romPath, logo_code(), emu.romCrc, &hudLogoPixel, &hudLogoSub);
 	*pixelArt = hudLogoPixel, *sub = hudLogoSub;
 	return hudLogoSurf;
 }
@@ -6426,7 +6431,7 @@ static void rebuild_textures(void) {
 	if (hud.hudProf && hud.hooks.layers) hud_layers_stale();
 	else if (hud.hudProf) show_hud(hud.hudCanvas);
 	ui_free_image(logoTex);
-	if (romPath && ui_load_logo(cfg, romPath, emu.gameCode, emu.romCrc, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
+	if (romPath && ui_load_logo(cfg, romPath, logo_code(), emu.romCrc, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
 	else make_logo_canvas();
 	logoProvisional = ui_logo_provisional();
 	ui_textures_reset();
@@ -6442,6 +6447,7 @@ static void ss_switch(const char* rom, const char* code) {
 	ss_setup(rom, sec.subCode);
 	ss_textures();
 	make_logo_canvas();
+	if (pickProf && pickProf->logoPerPick) logo_refresh(); /* (that game's own logo: PMC-2) */
 }
 
 /* ---------------------------------------------------------------- patches (GEN-9)
@@ -6483,7 +6489,7 @@ static void logo_refresh(void) {
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
 	logoSub = 1;
-	bool got = ui_load_logo(cfg, romPath, emu.gameCode, emu.romCrc, logoTex, &logoW, &logoH, &logoPixel);
+	bool got = ui_load_logo(cfg, romPath, logo_code(), emu.romCrc, logoTex, &logoW, &logoH, &logoPixel);
 	Uint64 t1 = SDL_GetPerformanceCounter();
 	logoProvisional = ui_logo_provisional();
 	hud_logo_prime();
@@ -6912,7 +6918,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	bezelKey[0][0] = bezelKey[1][0] = 0;
 	uint32_t logoGen = logo_generation();
 	logoSub = 1;
-	if (ui_load_logo(cfg, rom, emu.gameCode, emu.romCrc, logoTex, &logoW, &logoH, &logoPixel) || emu_is_gb(&emu)) make_logo_canvas();
+	if (ui_load_logo(cfg, rom, logo_code(), emu.romCrc, logoTex, &logoW, &logoH, &logoPixel) || emu_is_gb(&emu)) make_logo_canvas();
 	logoProvisional = ui_logo_provisional();
 	hud_logo_prime();
 	hud_logo_pictures();
