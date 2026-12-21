@@ -1185,6 +1185,21 @@ def rsd(a):
     words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
     return ygo | words
 
+# The owner's touches to Pokemon Pinball (GBC)'s logo (Dec 21, marked on a device screenshot), in the
+# title frame's pixels, all of them white there: made black (the ball's left tip and the pocket beside it)
+PPG_BLACK = (
+        (92, 112), (89, 113), (90, 113), (92, 113), (93, 113), (92, 114), (92, 115))
+# and made see-through (the white line between Pikachu's back and PINBALL's L, specks in the motion lines)
+PPG_CLEAR = (
+        (177, 54), (178, 54), (179, 54), (180, 54), (163, 55), (164, 55), (165, 55), (166, 55), (167, 55),
+        (177, 55), (181, 55), (182, 55), (183, 55), (164, 56), (165, 56), (166, 56), (167, 56), (168, 56),
+        (169, 56), (170, 56), (171, 56), (172, 56), (177, 56), (165, 57), (166, 57), (167, 57), (168, 57),
+        (169, 57), (170, 57), (171, 57), (172, 57), (173, 57), (174, 57), (175, 57), (176, 57), (165, 58),
+        (166, 58), (167, 58), (168, 58), (174, 58), (175, 58), (176, 58), (166, 59), (175, 59), (176, 59),
+        (176, 60), (166, 107), (167, 108), (167, 109), (147, 126), (148, 127), (149, 127), (134, 130),
+        (135, 130))
+
+
 def ppg(a):
     """Pokemon Pinball (GBC)'s title (layer 0; the Game Boy's picture at 40,8, 160x144): Pikachu, the
     name, the tagline, the Poke Ball and its black motion lines down to the bottom (PPG-6). Kept: all
@@ -1193,7 +1208,8 @@ def ppg(a):
     (Game Start, Poke Dex, Option: white strokes outlined in black, in the same tilemap as the art).
     Under "Start" the game has no ball, so its pixels there are drawn (the owner's exception, PPG-6):
     each takes the colour of the nearest pixel that isn't a letter, then the ball's band (white,
-    grey-blue, black) follows two circles fitted to the seams the game does show."""
+    grey-blue, black) follows two circles fitted to the seams the game does show. Then the owner's
+    touches: PPG_BLACK made black, PPG_CLEAR see-through."""
     box = np.zeros((H, W), bool)
     box[8:152, 40:200] = True
     white = (a == 255).all(2) & box
@@ -1253,6 +1269,12 @@ def ppg(a):
                 b[y, x] = bl
             else:
                 b[y, x] = 0
+    for x, y in PPG_BLACK + PPG_CLEAR:
+        assert keep[y, x] and (b[y, x] == wh).all(), (x, y)   # only white pixels change
+    for x, y in PPG_BLACK:
+        b[y, x] = 0
+    for x, y in PPG_CLEAR:
+        keep[y, x] = False
     patch = np.full((H, W), -1, int)
     drawn = keep & (b != a).any(2)
     patch[drawn] = (b[drawn, 0] << 16) | (b[drawn, 1] << 8) | b[drawn, 2]
