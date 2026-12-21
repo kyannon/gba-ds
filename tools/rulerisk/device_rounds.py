@@ -392,9 +392,11 @@ ROUNDS = {
 	],
 	"goodboy-galaxy": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"jet-grind-radio": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"medabots": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
@@ -405,6 +407,7 @@ ROUNDS = {
 		("2026-12-18", "side build crash-spyro 9 (58ec09c5)", 1),  # bug report: a key picked up in a Sparx level dropped the map for a second or two (SOI-11); "otherwise all states seem to work well"
 		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"tales-of-phantasia": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the menu closing faded the second screen (TOP-3); the world map and a battle's slowness were a wish and the game's own pace
@@ -423,6 +426,7 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 7 (a9ce87aa)", 2),  # a whole Beginner playthrough with the extras works; the preview lost mid-floor after a rewind, kept on the ending (SMBJ-3)
 		("2026-12-19", "side build yugioh-tales-monkey 8 (264d426d)", 0),  # "ready to merge into dev"
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"gunstar-super-heroes": [
 		("2026-12-17", "side build new-games-batch", 2),  # HUD back on the game screen after the first area; garbage in the HUD's old rows (GSH-2)
@@ -432,6 +436,7 @@ ROUNDS = {
 		("2026-12-19", "side build gunstar-super-heroes (1820f701)", 2),  # the opening taken for a stage (GSH-4); a boss's explosions in the HUD (GSH-2)
 		("2026-12-19", "side build gunstar-super-heroes (3ae035ab)", 0),  # "everything passes on device"
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"spyro-2-season-of-flame": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
@@ -439,6 +444,7 @@ ROUNDS = {
 		("2026-12-19", "side build crash-spyro 12 (266b48e3)", 1),  # bug report: after entering a new area, the map was only the screen Spyro arrived on (S2-6)
 		("2026-12-19", "side build crash-spyro 14 (7e4c1ae7)", 0),  # "flame passes on device": maps across levels, the logo through a portal (S2-9)
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"spyro-attack-of-the-rhynocs": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the breath off the second screen and on the game screen as SELECT changes it (AR-4, AR-5)
@@ -447,15 +453,18 @@ ROUNDS = {
 		("2026-12-19", "side build crash-spyro 15 (c8fdc5c6)", 1),  # USA fully working; Europe: SELECT didn't change the marker (its lightning is 3, not 4: AR-7)
 		("2026-12-19", "side build crash-spyro 16 (ac38cfa4)", 0),  # "working fully on USA and EUR": maps, the breath markers, the logo
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"crash-bandicoot-2-n-tranced": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 1),  # the special levels (Spaced Out, Lagoony Tunes) kept the logo (CB2-3)
 		("2026-12-20", "side build (fbece1a8), USA and Europe", 0),  # "the new checks pass": the special levels' pause screen
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"crash-bandicoot-purple": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
@@ -464,6 +473,7 @@ ROUNDS = {
 		("2026-12-18", "side build crash-spyro 4 (e184a4c9)", 1),  # the next area: the logo alone and the HUD on the game screen (CBP-2)
 		("2026-12-19", "side build crash-spyro 17 (424d82c0)", 0),  # "tested and working as intended on all regions": the HUD column over the area's dimmed scenery (CBP-7, CBP-8)
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 	"yu-gi-oh-worldwide-edition": [
 		("2026-12-19", "side build yugioh-tales-monkey 4", 0),  # the owner: working on USA, Europe, Japan and Expert 2, ready for dev
@@ -475,5 +485,8 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # walking about and duels: the logo (RSD-7, RSD-9)
 		("2026-12-20", "side build yugioh-tales-monkey 6", 0),  # the owner: ready for dev, Japan's Duel Monsters 8 included
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+	],
+	"baldurs-gate-dark-alliance": [
+		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 	],
 }
