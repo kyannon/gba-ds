@@ -591,6 +591,8 @@ static const KnownDump knownDumps[] = {
 	{ "U3IE", 0xe715ac45, true, false, "Boktai - The Sun Is in Your Hand (USA)" },
 	{ "U3IJ", 0xa09c0807, true, false, "Bokura no Taiyou - Taiyou Action RPG (Japan)" },
 	{ "U3IP", 0x9686c36b, true, false, "Boktai - The Sun Is in Your Hand (Europe) (En,Fr,De,Es,It)" },
+	{ "c49u", 0xc0face3d, true, false, "Korokoro Kirby (Japan)" },
+	{ "c8kl", 0xe541acf1, true, false, "Kirby - Tilt 'n' Tumble (USA)" },
 	{ "A2CE", 0x00d0fddf, true, true, "Symphony of the Colors v1.0 (JonataGuitar)" },
 	{ "A2CE", 0x47a42f0e, true, true, "Recolor v1.02 (JonataGuitar)" },
 	{ "A2TE", 0x9f177a88, true, true, "No Confederate Flag (cmyksoda)" },

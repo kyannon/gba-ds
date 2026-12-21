@@ -77,6 +77,8 @@ static struct {
 	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!, or a tilt cartridge) */
 	bool tiltCart;             /* ...a tilt cartridge (Yoshi Topsy-Turvy: tiltDial): the game reads the angle itself */
 	int flick;                 /* a tilt cartridge: R's flick, frames left */
+	bool gbTilt;               /* ...a Game Boy one (Kirby Tilt 'n' Tumble: KTT-2 to KTT-6): gb_tilt.inc tilts it (the
+	                            * stick and R, the drag in Touch mode only), and sets angle from its tilt for the logo */
 	bool rWas;
 	bool touch;                /* Touch mode */
 	volatile bool down;        /* a finger is on the dial */
@@ -311,7 +313,7 @@ static void yt_step(uint32_t keys) {
 }
 
 static void ww_step(uint32_t keys) {
-	if (!ww.dial) return;
+	if (!ww.dial || ww.gbTilt) return; /* (a Game Boy tilt cartridge: gb_tilt.inc's tilt_step) */
 	if (ww.tiltCart) {
 		yt_step(keys);
 		return;
@@ -385,7 +387,8 @@ static float ww_rumble(float level) {
 static void ww_rest(void) {
 	ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
 	ww.rumOn = ww.rumOff = 0, ww.flick = 0;
-	if (ww.tiltCart) emu_set_tilt(&emu, 0, YT_G); /* (level: gravity straight down the screen) */
+	if (ww.gbTilt) emu_set_tilt(&emu, 0, 0); /* (a Game Boy cartridge: level is 0, 0, GB-17) */
+	else if (ww.tiltCart) emu_set_tilt(&emu, 0, YT_G); /* (level: gravity straight down the screen) */
 	else if (ww.dial) emu_set_gyro(&emu, 0);
 }
 
@@ -673,6 +676,7 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_wheel_stop();
 	ww.dial = lp && (lp->gyroDial || lp->tiltDial);
 	ww.tiltCart = lp && lp->tiltDial;
+	ww.gbTilt = ww.tiltCart && emu_is_gb(&emu);
 	ww.flick = 0, ww.rWas = false;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
 	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
@@ -859,6 +863,7 @@ static bool ww_pointer(const Pointer* p) {
 			}
 		}
 		if (!ww.touch || p->screen != ts) return false; /* (Gyro mode: a tap opens the menu as ever) */
+		if (ww.gbTilt) return false; /* (a Game Boy tilt cartridge has no dial: Touch mode's drag is gb_tilt.inc's, KTT-4) */
 		if (p->y >= screens[ts].rect.h - u * 36) return false; /* (the bottom edge: the quick bar's swipe) */
 		ww.press = WWP_DIAL, ww.down = true, ww.dirKnown = false;
 		ww.downX = p->x, ww.downY = p->y, ww.downFrame = sec.frame, ww.moved = 0;

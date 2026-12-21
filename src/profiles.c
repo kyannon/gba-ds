@@ -18445,6 +18445,12 @@ static void yt_logo_steps(MapProfile* p, int presses, int tail) {
 static void yt_eur(MapProfile* p) { yt_logo_steps(p, 12, 500); }
 static void yt_jpn(MapProfile* p) { yt_logo_steps(p, 10, 700); }
 
+/* Kirby Tilt 'n' Tumble (docs/games/kirby-tilt-n-tumble.md): Japan's Korokoro Kirby, its own lettering a few rows
+ * lower (KTT-1) */
+static void ktt_jpn(MapProfile* p) {
+	p->logo.maxY = 98;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24046,6 +24052,17 @@ static const MapProfile profiles[] = {
 		                     YT_PRESS, YT_PRESS, YT_PRESS, { 0, 600 } },
 		          .layer = 1 },
 	},
+	{
+		/* Kirby Tilt 'n' Tumble (USA; Japan's Korokoro Kirby: ktt_jpn). Tilt and Touch modes (tiltDial on a Game Boy
+		 * tilt cartridge: gb_tilt.inc tilts it, ww_twisted.inc has the buttons and the logo leaning, KTT-2 to KTT-6) */
+		.codes = { "c8kl" }, .gbId = { 0xdcd04825 },
+		.title = "Kirby Tilt 'n' Tumble",
+		.logoOnly = true,
+		.tiltDial = true,
+		/* the title's lettering, KIRBY Tilt 'n' Tumble with Kirby and its cloud (BG, the sky the backdrop), above GAME
+		 * START: past the "hold your Game Boy flat" screen (A, taken level) and the intro (START) (KTT-1) */
+		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 880 } }, .layer = 0, .maxY = 93 },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -24986,6 +25003,8 @@ static void mr_eur(MapProfile* p) {
 }
 
 static const Variant variants[] = {
+	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
+	{ "c49u", "c8kl", 0, ktt_jpn, 0x4cfb4a22 },
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
 	{ "KYGP", "KYGE", 0, yt_eur },
 	{ "KYGJ", "KYGE", 0, yt_jpn },
