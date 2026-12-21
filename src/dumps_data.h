@@ -602,6 +602,8 @@ static const KnownDump knownDumps[] = {
 	{ "U3IE", 0xe715ac45, true, false, "Boktai - The Sun Is in Your Hand (USA)" },
 	{ "U3IJ", 0xa09c0807, true, false, "Bokura no Taiyou - Taiyou Action RPG (Japan)" },
 	{ "U3IP", 0x9686c36b, true, false, "Boktai - The Sun Is in Your Hand (Europe) (En,Fr,De,Es,It)" },
+	{ "c49u", 0xc0face3d, true, false, "Korokoro Kirby (Japan)" },
+	{ "c8kl", 0xe541acf1, true, false, "Kirby - Tilt 'n' Tumble (USA)" },
 	{ "c9wf", 0x13c70de9, true, false, "Pokemon Pinball (Japan) (Rumble Version) (SGB Enhanced) (GB Compatible)" },
 	{ "cjl9", 0x39c432a4, true, false, "Pokemon Pinball (Europe) (En,Fr,De,Es,It) (Rumble Version) (SGB Enhanced) (GB Compatible)" },
 	{ "cjng", 0x03ce8d9a, true, false, "Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible)" },

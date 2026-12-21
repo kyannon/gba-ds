@@ -18533,6 +18533,12 @@ static bool ppg_step(Emu* g, Emu* c) {
 	return true;
 }
 
+/* Kirby Tilt 'n' Tumble (docs/games/kirby-tilt-n-tumble.md): Japan's Korokoro Kirby, its own lettering a few rows
+ * lower (KTT-1) */
+static void ktt_jpn(MapProfile* p) {
+	p->logo.maxY = 98;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24205,6 +24211,17 @@ static const MapProfile profiles[] = {
 			.hold = ppg_hold,
 		},
 	},
+	{
+		/* Kirby Tilt 'n' Tumble (USA; Japan's Korokoro Kirby: ktt_jpn). Tilt and Touch modes (tiltDial on a Game Boy
+		 * tilt cartridge: gb_tilt.inc tilts it, ww_twisted.inc has the buttons and the logo leaning, KTT-2 to KTT-6) */
+		.codes = { "c8kl" }, .gbId = { 0xdcd04825 },
+		.title = "Kirby Tilt 'n' Tumble",
+		.logoOnly = true,
+		.tiltDial = true,
+		/* the title's lettering, KIRBY Tilt 'n' Tumble with Kirby and its cloud (BG, the sky the backdrop), above GAME
+		 * START: past the "hold your Game Boy flat" screen (A, taken level) and the intro (START) (KTT-1) */
+		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 880 } }, .layer = 0, .maxY = 93 },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -25152,6 +25169,8 @@ static const Variant variants[] = {
 	{ "APC2", "APCE", 0, pmc_arrangement },
 	{ "APC3", "APCE", 0, pmc_pacattack },
 	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
+	{ "c49u", "c8kl", 0, ktt_jpn, 0x4cfb4a22 },
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
 	{ "KYGP", "KYGE", 0, yt_eur },
 	{ "KYGJ", "KYGE", 0, yt_jpn },
@@ -25664,7 +25683,7 @@ const char* profile_gb_unsupported(const MapProfile* p) {
 	if (p->pick) return "pick";
 	if (p->romPatch[0].addr) return "romPatch";
 	if (p->cpuSpeed && p->cpuSpeed != 100) return "cpuSpeed";
-	if (p->logo.wait || p->logo.steps[0].frames || p->logoPerRom || p->nLogoFor) return "logo"; /* (logo.c reads a GBA's VRAM: GB-3) */
+	if (p->logoPerRom || p->nLogoFor) return "logo"; /* (a Game Boy game's own logo is one recipe: GB-3) */
 	return NULL;
 }
 

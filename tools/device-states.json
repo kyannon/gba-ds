@@ -6294,6 +6294,28 @@
      "Title: one screen, other grey (PPG-1)"
     ]
    }
+  },
+  "kirby-tilt-n-tumble": {
+   "Kirby - Tilt 'n' Tumble (USA)": {
+    "1": [
+     "us-title.ss",
+     "Title, Tilt mode: KIRBY logo upright on white, Touch button (KTT-1, KTT-2, GB-3's logo)"
+    ],
+    "2": [
+     "us-level.ss",
+     "1-1: stick tips Kirby, logo leans; R jumps; tap Touch: drag tips it both ways, Menu pauses, Tilt returns (KTT-2 to KTT-4)"
+    ]
+   },
+   "Korokoro Kirby (Japan)": {
+    "1": [
+     "jp-title.ss",
+     "Title: コロコロカービィ logo (KTT-1)"
+    ],
+    "2": [
+     "jp-level.ss",
+     "1-1: stick tips it, logo leans (KTT-2)"
+    ]
+   }
   }
  }
 }

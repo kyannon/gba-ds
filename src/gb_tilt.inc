@@ -44,7 +44,7 @@ static void tilt_step(uint32_t keys) {
 	float sx, sy;
 	ui_left_stick(&sx, &sy);
 	float x = tilt_dead(sx), y = -tilt_dead(sy); /* (the stick up: the top edge down, the ball rolls up the screen) */
-	if (tilt.drag) {
+	if (tilt.drag && (!ww.gbTilt || ww.touch)) { /* (with Tilt and Touch modes, KTT-4: the drag is Touch mode's) */
 		float u = ui_px(ui_touch_screen());
 		x += (float) (tilt.x - tilt.downX) / (u * TILT_DRAG);
 		y -= (float) (tilt.y - tilt.downY) / (u * TILT_DRAG);
@@ -57,6 +57,7 @@ static void tilt_step(uint32_t keys) {
 	if (debug && (abs(tx - tilt.lastX) >= 16 || abs(ty - tilt.lastY) >= 16 || (!tx && !ty && (tilt.lastX || tilt.lastY))))
 		fprintf(stderr, "frame %llu: tilt %d, %d\n", (unsigned long long) sec.frame, tx, ty), tilt.lastX = tx, tilt.lastY = ty;
 	emu_set_tilt(&emu, tx, ty);
+	if (ww.gbTilt) ww.angle = 35.0f * (float) tx / TILT_FULL; /* (the logo leans with the left-right tilt, KTT-2) */
 }
 
 /* the touchscreen in a tilt game (before "a tap opens the menu"): true if the touch is its */
@@ -69,6 +70,12 @@ static bool tilt_pointer(const Pointer* p) {
 	float u = ui_px(ts);
 	if (p->kind == 1) {
 		if (p->screen != ts) return false;
+		if (ww.gbTilt) {
+			/* (Tilt and Touch modes, KTT-4: in Tilt mode a touch is as in any game; in Touch mode the drag is its,
+			 * but not on the Tilt and Menu buttons) */
+			int ws = ww_ui_screen();
+			if (!ww.touch || (ws >= 0 && (ww_ui_hit(ws, p->x, p->y, 0) || ww_ui_hit(ws, p->x, p->y, 2)))) return false;
+		}
 		if (p->y >= screens[ts].rect.h - u * 36) return false; /* (the bottom edge: the quick bar's swipe) */
 		tilt.down = true, tilt.drag = false;
 		tilt.downX = tilt.x = p->x, tilt.downY = tilt.y = p->y, tilt.downFrame = sec.frame;
