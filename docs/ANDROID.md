@@ -838,7 +838,9 @@ Player-facing Android changes since the last release, for the main session
 to move into CHANGELOG.md and the release notes (see CLAUDE.md, "More than
 one session"). Empty after each release.
 
-(Empty: the v1.7.1 lines for issues #87, #124 and #36 moved into CHANGELOG.md on Dec 2, 2026. The session notes below stay.)
+(Empty: the v1.9.5 line for issue #168's cheats hint moved into CHANGELOG.md on Dec 20, 2026, as did v1.7.1's for issues #87, #124 and #36 on Dec 2. The session notes below stay.)
+
+Branch `android-files-hint` (notes for sessions): GbaDsActivity sets `GBADS_FILES_ACCESS` (1 / 0, from `Environment.isExternalStorageManager()`, 1 before Android 11) beside GBADS_HOME; game.c `files_access_missing` reads it and, while the Cheats screen finds no cheats, its footer shows the hint with `cheats_own_dir`'s folder, the storage's `/storage/emulated/0/` taken off. A player who tapped "Not now" at the first start isn't asked again (`filesNotNow`), so this is where they find out (issue #168: a Thor player's cheats in `GBA DS/cheats` weren't seen; App info's Permissions page says "No permissions requested", as All files access is listed under Special app access). Cases `fz-us-cheats-no-files-access` and `-small` set the variable on the host.
 
 Notes for sessions (issue #87): the S22 Flip's keypad comes through SDL as keys (D-pad: arrows; OK: Return; 0-9: SDL_SCANCODE_0..9; `*` and `#` are SDL_SCANCODE_UNKNOWN in SDL 2.30's Android table, so they can't be used). ui.c `keyMap` / `ui_load_keys` (keys.txt, `name = scancode`, a controller mapping's names) counts each key as that controller button before the A / B swap; a key set there no longer gives its built-in button (`builtin_key`). Input scripts: `KEY:n` holds scancode n, `KEY:-` lets go. Displays under 240x160 are left out by `LauncherActivity.bigEnough` (both activities' display loops). The APK's ABIs: `scripts/build-android.sh` builds libmgba per ABI (`GBADS_ANDROID_ABIS` to build fewer), CMakeLists.txt sets the CPU flags per `ANDROID_ABI`. The player's own 1.6.1 build was an AI-made fork for ARMv7; their log showed about 5 ms of emulation per frame on the S22's Cortex-A53 at 1.2 GHz.
 

@@ -17,6 +17,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
+| Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
+| Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan) | `BD4E` `BD4P` `BKDJ` | in play: the HUD (fruit, gems, crystals) in a column at twice its size, over the area's own scenery, dimmed | Fusion's Polish and Brazilian Portuguese translations |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
 | DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
@@ -126,7 +128,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 2: Super Mario World | `AA2E` `AA2P` `AA2J` | the SELECT menu on the world map; the status bar in levels; optional SNES layout | Super Mario World Color Restoration v0.91 (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 3: Yoshi's Island | `A3AE` `A3AP` `A3AJ` | the status screen in levels; a world's score page on its panel; optional SNES layout | Colour restoration (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
+| Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
+| Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
@@ -138,6 +142,10 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2) | `AYWE` `AYWP` `AYWJ` `AY6J` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! The Sacred Cards (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu in Japan) | `AY7E` `AY7P` `AY7J` | Details of the card under the cursor; the Status while walking about | |
+| Yu-Gi-Oh! Reshef of Destruction (Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin in Japan) | `AY8E` `AY8P` `AY8J` | Details of the card under the cursor; the Status while walking about | |
+| Yu-Gi-Oh! GX: Duel Academy (Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King! in Japan) | `BYGE` `BYGP` `BYGJ` | Detail Screen of the card under the cursor; the PDA's Status about the island | |
 | Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan) | `BYWE` `BYWP` `BY3J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005 (Yu-Gi-Oh! Duel Monsters International 2 in Japan) | `BY7E` `BYIJ` | Card View of the card under the cursor | |
@@ -272,6 +280,18 @@ The Japanese release (the only one), and its English fan translations, Full Engl
 While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, the percentage, and the panel that turns every three seconds through your crystals, powers, gems, gem shards and relics. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Zone show the game's logo.
 
 Known limitations: the special levels (the Atlasphere, the jet board), the end of a level, dying and the credits haven't been tested yet.
+
+## Crash Bandicoot: The Huge Adventure
+
+While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Room show the game's logo.
+
+Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
+
+## Crash Bandicoot Purple: Ripto's Rampage
+
+In play, the second screen shows the whole HUD that SELECT brings up, kept up to date, its pieces one above another at twice their size (your wumpa fruit, then your gems, then your purple crystals), over a dimmed picture of the area as it first appeared, without its characters and objects. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
+
+Known limitations: the later levels, the bosses and the minigames haven't been tested yet.
 
 ## Crash Nitro Kart
 
@@ -494,11 +514,11 @@ Late in Final Fantasy the game opens its map in dungeons too; the second screen 
 
 A new second screen since v1.3.2, replacing the earlier one (which moved the game's dialogue and menus there).
 
-- **In a battle, with the cursor on a unit** (yours, an enemy or a guest), the second screen is that unit's **Status** screen, as the game draws it, turning between its Equip and Abilities pages every 5 seconds.
+- **In a battle, with the cursor on a unit** (yours, an enemy or a guest), the second screen is that unit's **Status** screen, as the game draws it, turning between its Equip and Abilities pages every 5 seconds. This includes battles against clans you meet while travelling on the world map.
 - **With the cursor on no unit** (or on the judge, who has no Status), it shows the **turn order** (the list L shows) in two columns, with the **Laws** (forbidden and recommended) below it, on the Status screen's checkerboard. Empty law fields are left out; with very long names, only the first four in the list are shown.
 - All of it is brought up in the background on a silent copy of the game, as the other games' maps are; your game is never paused or touched, and the game screen stays exactly as the game draws it. It's taken again only with the battle map showing: while a unit picks where to move or what to hit, and in scenes, the last picture stays. On a turn that isn't yours (an enemy's, the judge's or a guest's), it shows the turn order and Laws as they were at the start of your last unit's turn.
 - **On the world map**, it shows the **Laws** window (what L opens there), as the game draws it, on the Status screen's checkerboard, without the map behind it, the L Law sign or the pointer: today's laws, taken again as soon as your clan arrives somewhere new, even with the place's menu up (a town's, or a mission's). The Laws window shows another day's laws while the map's pointer is on another place (the day your clan would get there), so the second screen only takes it with the pointer on your clan or between places; in a notice or while your clan travels, the last picture stays.
-- Once a battle is won (from the last enemy defeated through the closing scene), during story scenes on the battle map, and outside battles and the world map (the title, menus, a town's Pub or Shop), the second screen shows the logo.
+- Once a battle is won (from the last enemy defeated through the closing scene), during story scenes on the battle map, and outside battles and the world map (the title, menus, a town's Pub, Shop, Monster Bank or Prison), the second screen shows the logo.
 
 ## Final Fantasy IV Advance
 
@@ -1340,6 +1360,13 @@ The USA, European and Japanese releases.
 - The logo is Super Mario Bros. 3's own, from its title screen.
 - Tried on the USA cartridge and its Rev 1, Europe's cartridge, Rev 1 and Virtual Console dump, and Japan's cartridge; the other revisions and dumps (Switch Online, Japan's Rev 1 and 2) are expected to work the same. So does the game's other set of colours, which some colour patches pick.
 
+## Super Monkey Ball Jr.
+
+- **Before each floor** the game shows it turning. The second screen keeps that preview's first picture, dimmed, through the floor, so you can see the whole floor while you play it.
+- **In play,** the score, lives, timer and bananas move there from the top of the game screen, over the preview. READY, GO!, GOAL!, FALL OUT and a Bonus floor's BANANA(S) LEFT stay on the game screen. The small floor number at the bottom left is left out (the preview shows it), and on a Bonus floor BONUS FLOOR moves above the preview's floor number.
+- **The title, the menus** and a mode's Congratulations show the logo.
+- Played through Beginner with its extra floors on the USA release; Europe's tried on its first floors. Not yet tried: Advanced and Expert, the minigames.
+
 ## Sword of Mana
 
 Profile contributed by LucasAlexandrou.
@@ -1359,6 +1386,16 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - **In Organize**, the details of the unit under your cursor, their three pages in turn.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
+
+## Tales of Phantasia
+
+The USA, European and Japanese releases have all been tried.
+
+- **On the world map,** the second screen always shows the game's little map (START), enlarged to fill it, with your party's position. It's left off the game screen, whether you have it up or not.
+- **Walking about elsewhere** (towns, buildings), your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), widened to the screen's width, without the menu's command list.
+- **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
+- Battles run at 30 frames a second, as on a GBA.
+- Not tried yet: dungeon maps, the game over, the credits.
 
 ## TOCA World Touring Cars
 
@@ -1457,6 +1494,27 @@ The USA release and the Japanese original (Yu-Gi-Oh! Duel Monsters 5 Expert 1, w
 - Where there's nothing to look at (an empty zone, a pile, a face-down card of the opponent's, a card a Magic or Trap card asks you to choose), the last card stays.
 - **When you end your turn,** the second screen shows the logo, through the opponent's turn, until your cursor is on a card again.
 - On the title screen, the menus, the conversations and the other screens, and from the moment a duel is won or lost, the second screen shows the logo.
+
+## Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel
+
+The USA, European and Japanese releases (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition), and its Japanese original, Yu-Gi-Oh! Duel Monsters 6 Expert 2, have all been tried.
+
+- **In a duel,** the second screen shows the Card View of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (your own, face-down too, and your opponent's face-up ones).
+- **In the Graveyard and other card lists, Deck & Trunk and the cards you win after a duel,** the same: the card under the cursor.
+- Where the cursor isn't on a card, the last one stays.
+- Between turns, on the Battle City map, in conversations and on the menus, the second screen shows the logo.
+
+## Yu-Gi-Oh! The Sacred Cards
+
+In START's Deck and Trunk, the second screen shows the Details of the card under your cursor (its picture, Type, Summon, Cost and text), as the game draws it. In a duel, it shows the Details of the card under the duel's cursor. Walking about, it shows your Status. A card's text with more than one page turns its pages every few seconds (or with the toggle button, when it's on). Everywhere else it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu).
+
+## Yu-Gi-Oh! Reshef of Destruction
+
+In START's Deck and Trunk, the second screen shows the Details of the card under your cursor (its picture, Type, Summon, Cost and text), as the game draws it. In a duel, it shows the Details of the card under the duel's cursor. Walking about, it shows your Status. A card's text with more than one page turns its pages every few seconds (or with the toggle button, when it's on). Everywhere else it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin).
+
+## Yu-Gi-Oh! GX: Duel Academy
+
+In a duel, the second screen shows the Detail Screen of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (yours, and your opponent's face-up ones), in Timed Duels too; and in Deck Edit, for the card under the cursor. Where the cursor isn't on a card, the last one stays. On the island and in its conversations, it shows your PDA's Status (Result Record). In your opponent's turn and on the title, it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King!).
 
 ## Yu-Gi-Oh! World Championship Tournament 2004
 

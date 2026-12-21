@@ -2002,6 +2002,224 @@
      "match": "ft turn 2 \\(unit 255c\\): turn order taken"
     }
    ]
+  },
+  {
+   "id": "ft-jp-roaming-menu",
+   "rom": "AFXJ",
+   "state": "final-fantasy-tactics-advance/jp-roaming-menu.ss",
+   "desc": "Japan: a battle with a clan met on the world map (FT_MODE 60, as in a town), the first unit's menu up: its Status (issue #169, a player's bug report)",
+   "rules": [
+    "FT-7",
+    "FT-8"
+   ],
+   "shots": {
+    "status": 300
+   },
+   "checks": [
+    {
+     "rule": "FT-8",
+     "what": "the unit's Status, not the logo",
+     "type": "log",
+     "match": "map updated \\("
+    }
+   ]
+  },
+  {
+   "id": "ft-jp-roaming-encounter",
+   "rom": "AFXJ",
+   "state": "final-fantasy-tactics-advance/jp-roaming-engage.ss",
+   "desc": "Japan: the encounter's first frame (the player's bug report), its banner, deployment (one unit), the battle started and played to the first unit's menu: the logo until then, its Status at the menu (issue #169)",
+   "rules": [
+    "FT-7",
+    "FT-8",
+    "FT-13"
+   ],
+   "input": [
+    [
+     600,
+     "A"
+    ],
+    [
+     606,
+     "-"
+    ],
+    [
+     646,
+     "A"
+    ],
+    [
+     652,
+     "-"
+    ],
+    [
+     692,
+     "A"
+    ],
+    [
+     698,
+     "-"
+    ],
+    [
+     738,
+     "A"
+    ],
+    [
+     744,
+     "-"
+    ],
+    [
+     784,
+     "A"
+    ],
+    [
+     790,
+     "-"
+    ],
+    [
+     830,
+     "START"
+    ],
+    [
+     836,
+     "-"
+    ],
+    [
+     1496,
+     "A"
+    ],
+    [
+     1502,
+     "-"
+    ]
+   ],
+   "shots": {
+    "deploy": 820,
+    "menu": 5800
+   },
+   "checks": [
+    {
+     "rule": "FT-8",
+     "what": "a picture taken in the battle",
+     "type": "log",
+     "match": "map updated \\("
+    }
+   ]
+  },
+  {
+   "id": "ft-jp-town",
+   "rom": "AFXJ",
+   "state": "final-fantasy-tactics-advance/jp-town-arrive.ss",
+   "desc": "Japan: Cyril's menu on the world map (its Laws), then A: the Pub (FT_MODE 60, no battle units), then its Shop and Monster Bank: the logo in each (issue #169's other side)",
+   "rules": [
+    "FT-7",
+    "FT-14"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     500,
+     "LOAD:final-fantasy-tactics-advance/jp-cyril-shop.ss"
+    ],
+    [
+     800,
+     "LOAD:final-fantasy-tactics-advance/jp-cyril-bank.ss"
+    ]
+   ],
+   "shots": {
+    "menu": 190,
+    "pub": 480,
+    "shop": 780,
+    "bank": 1080
+   },
+   "checks": [
+    {
+     "rule": "FT-7",
+     "what": "the logo in the Pub",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "ft-us-roaming-scene",
+   "rom": "AFXE",
+   "state": "final-fantasy-tactics-advance/us-roaming-scene.ss",
+   "desc": "USA: a story battle (us-unit-menu) with its scene set to the roaming clan encounter's (0x02002191 60, 0x02002192 0xAA, as Japan's 0xA1 in the same scene group): its Status, not the logo (issue #169; no USA save reaches a real one)",
+   "rules": [
+    "FT-7",
+    "FT-8"
+   ],
+   "shots": {
+    "status": 300
+   },
+   "checks": [
+    {
+     "rule": "FT-8",
+     "what": "the unit's Status, not the logo",
+     "type": "log",
+     "match": "map updated \\("
+    }
+   ]
+  },
+  {
+   "id": "ft-eu-roaming-scene",
+   "rom": "AFXP",
+   "state": "final-fantasy-tactics-advance/eu-roaming-scene.ss",
+   "desc": "Europe: the snowball fight with its scene set to the roaming clan encounter's (as the USA's): its Status, its unit table 8 bytes higher than the USA's (issue #169)",
+   "rules": [
+    "FT-7",
+    "FT-8"
+   ],
+   "shots": {
+    "status": 300
+   },
+   "checks": [
+    {
+     "rule": "FT-8",
+     "what": "the unit's Status, not the logo",
+     "type": "log",
+     "match": "map updated \\("
+    }
+   ]
+  },
+  {
+   "id": "ft-us-shop-prison",
+   "rom": "AFXE",
+   "state": "final-fantasy-tactics-advance/us-worldmap-town-menu.ss",
+   "desc": "USA: Sprohm's menu (its Laws), then its Shop and its Prison (FT_MODE 60, the clan's list in the unit table): the logo in each (issue #169's other side)",
+   "rules": [
+    "FT-7"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:final-fantasy-tactics-advance/us-sprohm-shop.ss"
+    ],
+    [
+     500,
+     "LOAD:final-fantasy-tactics-advance/us-sprohm-prison.ss"
+    ]
+   ],
+   "shots": {
+    "menu": 190,
+    "shop": 480,
+    "prison": 780
+   },
+   "checks": [
+    {
+     "rule": "FT-7",
+     "what": "the logo in the Shop",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
   }
  ]
 }

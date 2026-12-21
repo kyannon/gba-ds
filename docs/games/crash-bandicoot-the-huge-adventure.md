@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ACQE` entry (`cha_pages`); `ACQP` and `ACUJ` are variants of it (`cha_eur`, `cha_jpn`: their logos' timing), the same RAM, each with its own pause object's code pointer (`cha_pause_code`) |
 | Tests | `tests/regress/crash-bandicoot-the-huge-adventure.json` (`tools/regress.py crash-bandicoot-the-huge-adventure`) |
 | Toggle | `pages`: the pause screen's pages (CHA-4) · GEN-14 |
-| Status | new, on its branch (`game/crash-bandicoot-the-huge-adventure`) |
+| Status | supported since v1.9.5 (merged Dec 19, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list crash-bandicoot-the-huge-adventure`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -54,17 +54,3 @@ The rest of the RAM below is the same in the three releases:
 - **The bonus rounds inside a level, the credits**: not reached.
 - **Europe's other languages**: only English tried; the pause screen is the same in each, in its own words.
 - **The two-in-one cart** (B54E): not in the fixtures.
-
-## For the merge
-
-**Changelog line** (New games):
-
-- Crash Bandicoot: The Huge Adventure (USA; Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan): in a level, the pause screen's progress on the second screen without its choices, turning through crystals, powers, gems, relics and time trial as the game does; the logo while paused and outside the levels.
-
-**Wiki** (`wiki/Supported-games.md`, table and section):
-
-### Crash Bandicoot: The Huge Adventure
-
-While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Room show the game's logo.
-
-Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
