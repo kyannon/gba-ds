@@ -18501,6 +18501,13 @@ static void yt_logo_steps(MapProfile* p, int presses, int tail) {
 /* Europe: a language list (English, the first) and a health warning first; Japan: three screens fewer (YTT-1) */
 static void yt_eur(MapProfile* p) { yt_logo_steps(p, 12, 500); }
 static void yt_jpn(MapProfile* p) { yt_logo_steps(p, 10, 700); }
+/* Tom and Jerry in Infurnal Escape (docs/games/tom-and-jerry-in-infurnal-escape.md): Europe chooses its
+ * language first (A: English), and its first title card comes later (TJ-1) */
+static void tj_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1936 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskTJP;
+}
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -24139,6 +24146,14 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS,
 		                     YT_PRESS, YT_PRESS, YT_PRESS, { 0, 600 } },
 		          .layer = 1 },
+		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). The logo throughout for now: the
+		 * levels' map is the next step (TJ-2) */
+		.codes = { "AIFE" },
+		.title = "Tom and Jerry in Infurnal Escape",
+		.logoOnly = true,
+		/* the first title card's TOM and JERRY, painted into the card with Tom, Jerry and the swirl
+		 * behind (BG0): cut out by its shape (tools/make_logo_masks.py, tj) (TJ-1) */
+		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
 	},
 };
 
@@ -25090,6 +25105,8 @@ static const Variant variants[] = {
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
 	{ "KYGP", "KYGE", 0, yt_eur },
 	{ "KYGJ", "KYGE", 0, yt_jpn },
+	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
+	{ "AIFP", "AIFE", 0, tj_eur },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },

@@ -1,0 +1,134 @@
+{
+ "game": "Tom and Jerry in Infurnal Escape",
+ "rules": "docs/games/tom-and-jerry-in-infurnal-escape.md",
+ "cases": [
+  {
+   "id": "tj-us-title",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-title.ss",
+   "desc": "US title (INFURNAL ESCAPE): the logo",
+   "rules": [
+    "TJ-1",
+    "TJ-2"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-level",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
+   "desc": "US Dog Army Camp, Tom running: the logo, the game screen untouched",
+   "rules": [
+    "TJ-2"
+   ],
+   "input": [
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 150
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-eu-title",
+   "rom": "AIFP",
+   "state": "tom-and-jerry-in-infurnal-escape/eu-title.ss",
+   "desc": "EU title (INFURNAL ESCAPE): the logo",
+   "rules": [
+    "TJ-1",
+    "TJ-2"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-eu-level",
+   "rom": "AIFP",
+   "state": "tom-and-jerry-in-infurnal-escape/eu-level.ss",
+   "desc": "EU Dog Army Camp, Tom running: the logo, the game screen untouched",
+   "rules": [
+    "TJ-2"
+   ],
+   "input": [
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 150
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-logo-aife",
+   "kind": "logo",
+   "rom": "AIFE",
+   "desc": "AIFE logo extraction",
+   "rules": [
+    "GEN-1",
+    "TJ-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tj-logo-aifp",
+   "kind": "logo",
+   "rom": "AIFP",
+   "desc": "AIFP logo extraction",
+   "rules": [
+    "GEN-1",
+    "TJ-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

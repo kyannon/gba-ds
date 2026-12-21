@@ -86,5 +86,7 @@ extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
 extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
 /* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */
 extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
+/* Tom and Jerry in Infurnal Escape (USA, Europe): the first title card's TOM and JERRY (TJ-1) */
+extern const LogoMask logoMaskTJ, logoMaskTJP;
 
 #endif
