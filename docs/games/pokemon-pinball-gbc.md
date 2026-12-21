@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `cjng` USA and Australia (Rumble Version). Europe (`cjl9`, five languages) and Japan (`c9wf`): their addresses not checked yet, so not handled: they play on one screen as any Game Boy game (GB-3) |
 | Dumps | `cjng` Rumble Version, SGB Enhanced, GB Compatible `03ce8d9a` (tested) · `cjl9` Rumble Version, SGB Enhanced, GB Compatible `39c432a4` (tested) · `c9wf` Rumble Version, SGB Enhanced, GB Compatible `13c70de9` (tested) |
-| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen, PPG-6; `gbTwin`: GB-18's copy for the other half; `ppg_enter`, `ppg_step`, `ppg_hold`) |
+| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen through `logoMaskPPG`, made by tools/make_logo_masks.py's `ppg`, PPG-6; `gbTwin`: GB-18's copy for the other half; `ppg_enter`, `ppg_step`, `ppg_hold`) |
 | Tests | `tests/regress/pokemon-pinball-gbc.json` (`tools/regress.py pokemon-pinball-gbc`) |
 | Toggle | `none`: one picture (GEN-14) |
 | Status | on its branch, `game/pokemon-pinball-gbc`, first step |
@@ -27,11 +27,13 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 **PPG-5. Paused: one screen.** With the game's Save / Cancel menu up, the game is on one screen and the other shows the game's logo (PPG-6); the field comes back over both when it's closed.
 
-**PPG-6. The logo.** Wherever the field isn't over both screens, the second screen shows the game's own logo: Pikachu and the POKéMON PINBALL name with the "Gotta catch 'em all!" tagline, from the title screen, without the menu below it (GB-3).
+**PPG-6. The logo.** Wherever the field isn't over both screens, the second screen shows the game's own logo from the title screen, down to its bottom: Pikachu, the POKéMON PINBALL name, the "Gotta catch 'em all!" tagline, and the Poké Ball with its black motion lines. What's drawn white in it stays white (Pikachu's eye, the ball's white); only the title's white background is see-through. The menu (Game Start, Poké Dex, Option) is left out. The game draws "Game Start" into the same picture as the ball, so there is no ball under "Start": those pixels are filled in from the ball's own colours around them, its white and grey-blue meeting along the curve the rest of the ball shows (the owner's choice, Dec 20: an exception, below) (GB-3).
 
 ## Exceptions
 
 PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table, nothing new drawn.
+
+PPG-6: the ball's lower edge under "Start" on the logo, about 150 pixels the game never shows, filled in from the ball's own colours (the owner's choice, Dec 20, over a logo with a bite out of the ball). On the Philosophy page's list.
 
 ## Addresses
 
