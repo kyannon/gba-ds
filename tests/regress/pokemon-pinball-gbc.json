@@ -1,0 +1,93 @@
+{
+ "game": "Pokemon Pinball (GBC)",
+ "rules": "docs/games/pokemon-pinball-gbc.md",
+ "cases": [
+  {
+   "id": "ppg-us-title",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-title.ss",
+   "desc": "the title: the game on one screen, the other idle (GB-3)",
+   "rules": [
+    "PPG-1"
+   ],
+   "shots": {
+    "title": 60
+   }
+  },
+  {
+   "id": "ppg-us-red-bottom",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the Red field, the ball in the bottom half: the top half on the top screen from the copy, the game's bottom half on the bottom, its bar on the game's half only",
+   "rules": [
+    "PPG-2",
+    "PPG-4"
+   ],
+   "shots": {
+    "field": 60
+   },
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the view over both screens",
+     "type": "log",
+     "match": "the other screen from the copy \\(game on the bottom\\)"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-paused",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
+   "desc": "paused on the Red field (Save / Cancel): the game on one screen, the other idle",
+   "rules": [
+    "PPG-5"
+   ],
+   "shots": {
+    "paused": 40
+   },
+   "checks": [
+    {
+     "rule": "PPG-5",
+     "what": "no view while paused",
+     "type": "no_log",
+     "match": "the other screen from the copy"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-crossing",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
+   "desc": "unpaused, the ball drops from the top half to the bottom: both screens held through the game's blank frames, then the top half the game left shown until the copy has it",
+   "rules": [
+    "PPG-2",
+    "PPG-3"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     9,
+     "-"
+    ]
+   ],
+   "shots": {
+    "top": 66,
+    "held": 76,
+    "after": 88,
+    "copy": 160
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "held between the halves",
+     "type": "log",
+     "match": "the game between its screens: the pictures held"
+    }
+   ]
+  }
+ ]
+}

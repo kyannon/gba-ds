@@ -18429,6 +18429,31 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* Pokemon Pinball (Game Boy Color; docs/games/pokemon-pinball-gbc.md, docs/PINBALL-GBC.md): each field is two
+ * stages, a screen each (wCurrentStage 0xD4AC: Red 0 top / 1 bottom, Blue 4 / 5; 7 and up the bonus stages),
+ * the game drawing the one the ball is in; the other comes from a copy (GB-18's gbTwin, PPG-2). Names from
+ * the pret/pokepinball disassembly. */
+#define PPG_STAGE 0xD4AC     /* wCurrentStage */
+#define PPG_BALL_YHI 0xD4B6  /* wBallYPos's high byte */
+#define PPG_SHOWN 0xD548     /* wPinballIsVisible */
+/* the copy taken fresh: its ball put past the screen's edge, so the game's own code goes to the other half */
+static void ppg_enter(Emu* c) {
+	emu_write8(c, PPG_BALL_YHI, (emu_read8(c, PPG_STAGE) & 1) ? 0xF0 : 0xB0);
+}
+/* between the halves: the palettes blanked (hBGP 0) or the screen off (LCDC bit 7), PPG-3 */
+static bool ppg_hold(Emu* g) {
+	return emu_read8(g, 0xFFA3) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
+}
+/* every frame of the copy: its ball hidden and held still in the middle of its half, so it stays there */
+static bool ppg_step(Emu* g, Emu* c) {
+	(void) g;
+	emu_write8(c, 0xFFA6, 0xFF); /* (hWY: the copy's bottom bar, the score and messages, left off: the game's alone, PPG-4) */
+	emu_write8(c, PPG_SHOWN, 0);
+	emu_write8(c, PPG_BALL_YHI, 0x50);
+	emu_write8(c, 0xD4BB, 0), emu_write8(c, 0xD4BC, 0), emu_write8(c, 0xD4BD, 0), emu_write8(c, 0xD4BE, 0);
+	return true;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24015,6 +24040,26 @@ static const MapProfile profiles[] = {
 		.room = { { TT_V_PAGE, 0xFF, 0, 4 } },
 		.logo = { .steps = { { 0, 1100 } },
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
+	},
+	{
+		/* Pokemon Pinball (USA, Australia). The fields over both screens: the half the ball is in from the
+		 * game, the other from a copy (PPG-2); elsewhere the game on one screen (PPG-1). */
+		.codes = { "cjng" }, .gbId = { 0x37059bbc },
+		.title = "Pokemon Pinball (GBC)",
+		.logoOnly = true,
+		.gbTwin = {
+			/* stages 0, 1, 4, 5 (the fields), not paused: the pause menu raises the bottom bar (hWY 0x60; in play
+			 * 0x86 or 0x90, PPG-5) */
+			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xFFA6, 0xFF, 0x80, 1, true, 0xFF, true } },
+			.gameTop = { { PPG_STAGE, 0x01, 0x00, 1 } }, /* (a top half: the game on the top screen) */
+			.flip = { { PPG_STAGE, 0x01 } },
+			.enterFrames = 90,
+			.ready = { { 0xFFA3, 0xFF, 0xE4, 1 } },      /* (hBGP: the palettes back on, the transition done) */
+			.keep = { { 0xC700, 0x300 } },               /* (wStageCollisionMap: the half's own) */
+			.enter = ppg_enter,
+			.step = ppg_step,
+			.hold = ppg_hold,
+		},
 	},
 };
 

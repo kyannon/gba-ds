@@ -580,6 +580,10 @@ typedef struct MapProfile {
 		/* (optional) the game's own step on the copy after the flips, every frame (the ball hidden and kept
 		 * still...): false skips the frame */
 		bool (*step)(Emu* game, Emu* copy);
+		/* (optional) true while the game is between its screens (Pokemon Pinball GBC: the palettes blanked and the
+		 * screen off as the ball crosses): both screens keep their last pictures, and once the game is on its new
+		 * screen the one it left shows its last picture of it until the copy is there (PPG-3) */
+		bool (*hold)(Emu* game);
 	} gbTwin;
 	/* A second button layout for games ported from four-face-button
 	 * consoles (Tony Hawk's: GBA L / R stand in for two face buttons). The
