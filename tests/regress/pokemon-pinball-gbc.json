@@ -95,7 +95,7 @@
    "id": "ppg-logo-cjng",
    "kind": "logo",
    "rom": "cjng",
-   "desc": "cjng logo extraction: the title's Pikachu, name and tagline, no menu (PPG-6, GB-3)",
+   "desc": "cjng logo extraction: the title down to its bottom, Pikachu, name, tagline, the ball and its motion lines, its whites kept, the menu's letters out, the ball under \"Start\" filled (PPG-6, GB-3)",
    "rules": [
     "GEN-1",
     "PPG-6"

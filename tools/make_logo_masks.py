@@ -17,6 +17,8 @@ full-screen title picture rather than drawn on a layer of their own.
         the logo's frame, see sims)
     tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
         title card, frame 2000; Europe's 2340 with English chosen, see tj)
+    tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
+        of its title at frame 300, layer 0, see ppg)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1234,6 +1236,79 @@ def tj(a):
     lab, n = ndimage.label(out)
     sizes = ndimage.sum(out, lab, range(1, n + 1))
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 20])
+def ppg(a):
+    """Pokemon Pinball (GBC)'s title (layer 0; the Game Boy's picture at 40,8, 160x144): Pikachu, the
+    name, the tagline, the Poke Ball and its black motion lines down to the bottom (PPG-6). Kept: all
+    inside the art's outline, its own whites too (the eye's highlight, the ball's white). Left out:
+    the white background (reached from the picture's edges through white) and the menu's letters
+    (Game Start, Poke Dex, Option: white strokes outlined in black, in the same tilemap as the art).
+    Under "Start" the game has no ball, so its pixels there are drawn (the owner's exception, PPG-6):
+    each takes the colour of the nearest pixel that isn't a letter, then the ball's band (white,
+    grey-blue, black) follows two circles fitted to the seams the game does show."""
+    box = np.zeros((H, W), bool)
+    box[8:152, 40:200] = True
+    white = (a == 255).all(2) & box
+    dark = (a < 60).all(2)
+
+    def outside(w):
+        lab, _ = ndimage.label(w)
+        edge = set(np.unique(np.r_[lab[8, 40:200], lab[151, 40:200], lab[8:152, 40], lab[8:152, 199]])) - {0}
+        return np.isin(lab, list(edge))
+
+    # the letters: white with dark on both sides within 2 px (strokes 1-2 px wide), and the dark touching them
+    menu = np.zeros((H, W), bool)
+    menu[110:148, 61:130] = True
+    g = np.zeros((H, W), bool)
+    for y in range(110, 148):
+        for x in range(61, 130):
+            if white[y, x]:
+                g[y, x] = (dark[y, x - 2:x].any() and dark[y, x + 1:x + 3].any()) or \
+                          (dark[y - 2:y, x].any() and dark[y + 1:y + 3, x].any())
+    t = (g | (ndimage.binary_dilation(g, np.ones((3, 3), bool)) & dark)) & menu
+    _, (iy, ix) = ndimage.distance_transform_edt(t, return_indices=True)
+    b = a[iy, ix].copy()
+    keep = box & ~outside((b == 255).all(2) & box)
+    lab, n = ndimage.label(keep)
+    keep &= ~(menu & (lab != 1 + int(np.argmax(ndimage.sum(keep, lab, range(1, n + 1))))))
+
+    # the seams the game shows: white | grey-blue (the band's inner edge), grey-blue | black (its outer)
+    wh, bl = np.array([255, 255, 255]), np.array([106, 106, 255])
+    isw, isb = (a == wh).all(2) & ~t, (a == bl).all(2) & ~t
+
+    def seam(A, B, y0, x1):
+        pts = []
+        for y in range(y0, 150):
+            for x in range(60, x1):
+                if A[y, x]:
+                    for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                        if B[y + dy, x + dx]:
+                            pts.append((x + dx / 2, y + dy / 2))
+                            break
+        p = np.array(pts)
+        s = np.linalg.lstsq(np.c_[2 * p[:, 0], 2 * p[:, 1], np.ones(len(p))], (p ** 2).sum(1), rcond=None)[0]
+        return s[0], s[1], np.sqrt(s[2] + s[0] ** 2 + s[1] ** 2)
+
+    inner = seam(isw, isb, 88, 200)
+    outer = seam(isb, dark & ~t, 100, 160)
+    for y in range(104, 128):
+        for x in range(88, 132):
+            # the band under "Start" from x 104 (crumbs of letters too); further left only the drawn ones,
+            # the ball's own outline being there
+            if not keep[y, x] or not (t[y, x] or (x >= 104 and 110 <= y <= 122)):
+                continue
+            if not any((b[y, x] == q).all() for q in (wh, bl, np.zeros(3, int))):
+                continue
+            if np.hypot(x + .5 - inner[0], y + .5 - inner[1]) < inner[2]:
+                b[y, x] = wh
+            elif np.hypot(x + .5 - outer[0], y + .5 - outer[1]) < outer[2]:
+                b[y, x] = bl
+            else:
+                b[y, x] = 0
+    patch = np.full((H, W), -1, int)
+    drawn = keep & (b != a).any(2)
+    patch[drawn] = (b[drawn, 0] << 16) | (b[drawn, 1] << 8) | b[drawn, 2]
+    return keep, patch
+
 
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
@@ -1256,7 +1331,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
          ("SIMS", sims), ("SIMSJ", sims),
-         ("TJ", tj), ("TJP", tj))
+         ("TJ", tj), ("TJP", tj),
+         ("PPG", ppg))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 

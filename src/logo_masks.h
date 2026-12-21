@@ -88,5 +88,6 @@ extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, log
 extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
 /* Tom and Jerry in Infurnal Escape (USA, Europe): the first title card's TOM and JERRY (TJ-1) */
 extern const LogoMask logoMaskTJ, logoMaskTJP;
+extern const LogoMask logoMaskPPG; /* Pokemon Pinball (GBC), PPG-6 */
 
 #endif

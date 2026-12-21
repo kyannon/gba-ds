@@ -18400,7 +18400,6 @@ static void tj_eur(MapProfile* p) {
  * the game drawing the one the ball is in; the other comes from a copy (GB-18's gbTwin, PPG-2). Names from
  * the pret/pokepinball disassembly. */
 #define PPG_STAGE 0xD4AC     /* wCurrentStage */
-#define PPG_LOGO_MAXY 101
 #define PPG_BALL_YHI 0xD4B6  /* wBallYPos's high byte */
 #define PPG_SHOWN 0xD548     /* wPinballIsVisible */
 /* the copy taken fresh: its ball put past the screen's edge, so the game's own code goes to the other half */
@@ -24085,8 +24084,9 @@ static const MapProfile profiles[] = {
 		.codes = { "cjng" }, .gbId = { 0x37059bbc },
 		.title = "Pokemon Pinball (GBC)",
 		.logoOnly = true,
-		/* the title screen: Pikachu and the name over the tagline, the menu below (PPG-6) */
-		.logo = { .steps = { { 0, 300 } }, .layer = 0, .maxY = PPG_LOGO_MAXY },
+		/* the title screen down to its bottom: Pikachu, the name, the tagline, the Poke Ball and its motion
+		 * lines, the menu's letters left out and the ball under "Start" drawn (logo_masks.c's PPG, PPG-6) */
+		.logo = { .steps = { { 0, 300 } }, .layer = 0, .mask = &logoMaskPPG },
 		.gbTwin = {
 			/* stages 0, 1, 4, 5 (the fields), not paused: the pause menu raises the bottom bar (hWY 0x60; in play
 			 * 0x86 or 0x90, PPG-5) */
