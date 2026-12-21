@@ -245,7 +245,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	 * never the LogoSpec, and a romhack's own logo is in logoFor, picked below by
 	 * this job's own ROM's CRC32. */
 	const MapProfile* p = profile_find_stable(gameCode);
-	if (!p || profile_code_is_gb(gameCode)) return false; /* (a Game Boy game has no logo yet: GB-3) */
+	if (!p) return false; /* (a Game Boy game's too: GB-3, its title on the GB core's layers, 0 BG, 1 window, 2 sprites) */
 	Emu e;
 	/* a game whose logos are per ROM file: the file's own logo, whatever
 	 * patch is beside it or switched on (a patched game shows its base's) */
@@ -883,7 +883,7 @@ void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const
 	}
 #endif
 	const MapProfile* p = profile_find_stable(gameCode); /* (as extract's) */
-	if (!p || (!p->logo.wait && !p->logo.steps[0].frames) || profile_code_is_gb(gameCode)) return;
+	if (!p || (!p->logo.wait && !p->logo.steps[0].frames)) return;
 	enqueue(romPath, gameCode, crc, outPng);
 }
 
