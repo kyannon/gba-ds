@@ -595,10 +595,6 @@ typedef struct { struct mRotationSource d; int32_t value, tiltX, tiltY; } EmuGyr
 static int32_t gyro_read_z(struct mRotationSource* s) {
 	return ((EmuGyro*) s)->value;
 }
-static int32_t gyro_read_tilt(struct mRotationSource* s) {
-	(void) s;
-	return 0;
-}
 void emu_set_gyro(Emu* e, int32_t value) {
 	if (e->gyro) ((EmuGyro*) e->gyro)->value = value;
 }
@@ -613,7 +609,15 @@ static int32_t tilt_read_y(struct mRotationSource* s) {
 	return ((EmuGyro*) s)->tiltY;
 }
 void emu_set_tilt(Emu* e, int x, int y) {
-	if (!e->gyro || e->platform != mPLATFORM_GB) return;
+	if (!e->gyro) return;
+	if (e->platform == mPLATFORM_GBA) {
+		/* (a GBA tilt cartridge: Yoshi Topsy-Turvy, YTT-5. mGBA reads 0x3A0 - (value >> 22) for each axis, so the
+		 * game reads 0x3A0 + x and 0x3A0 + y: counts of its sensor's sample, level at 0x3A0) */
+		((EmuGyro*) e->gyro)->tiltX = -(int32_t) ((uint32_t) x << 22);
+		((EmuGyro*) e->gyro)->tiltY = -(int32_t) ((uint32_t) y << 22);
+		return;
+	}
+	if (e->platform != mPLATFORM_GB) return;
 	/* (mGBA's MBC7 reads 0x81D0 minus (value >> 21); Kirby Tilt 'n' Tumble rolls right as X reads
 	 * less and up the screen as Y reads more) */
 	((EmuGyro*) e->gyro)->tiltX = (int32_t) ((uint32_t) x << 21);
@@ -724,7 +728,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		EmuGyro* g = calloc(1, sizeof(*g));
 		if (g) {
 			g->d.readGyroZ = gyro_read_z;
-			g->d.readTiltX = g->d.readTiltY = gyro_read_tilt;
+			/* (a GBA tilt cartridge reads what emu_set_tilt gave it, level until then: YTT-5) */
+			g->d.readTiltX = tilt_read_x, g->d.readTiltY = tilt_read_y;
 			e->gyro = g;
 			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
 		}

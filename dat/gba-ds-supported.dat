@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 584 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 587 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3469,6 +3469,25 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "AZWP"
 	rom ( name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It) (Virtual Console).gba" size 8388608 crc 1FE34E43 md5 19183A3438256A96B07026BC9C2265BF sha1 DCA921C60B3686BE6B3A5FEEEC7A4F37A921AEE3 serial "AZWP" )
+)
+game (
+	name "Yoshi Topsy-Turvy (USA)"
+	region "USA"
+	serial "KYGE"
+	rom ( name "Yoshi Topsy-Turvy (USA).gba" size 8388608 crc E64C265C md5 E66D2E98947A5BD1068228E4084B06DA sha1 947498CB1DB918D305500257E8223DEEADDF561D serial "KYGE" )
+)
+game (
+	name "Yoshi no Banyuuinryoku (Japan)"
+	region "Japan"
+	serial "KYGJ"
+	rom ( name "Yoshi no Banyuuinryoku (Japan).gba" size 8388608 crc 31594B7A md5 91E86D6ADB495236293E75D5F0FA82B8 sha1 A3F2035CA2BDC2BC59E9E46EFBB6187705EBE3D1 serial "KYGJ" )
+)
+game (
+	name "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "KYGP"
+	rom ( name "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 05F4D0AA md5 F9DE621B65084BCDAFF6E6B0CDC7C413 sha1 045BE1369964F141009F3701839EC0A8DCCB25C1 serial "KYGP" )
 )
 game (
 	name "Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It)"
