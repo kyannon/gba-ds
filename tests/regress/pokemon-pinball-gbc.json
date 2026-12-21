@@ -6,9 +6,10 @@
    "id": "ppg-us-title",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-title.ss",
-   "desc": "the title: the game on one screen, the other idle (GB-3)",
+   "desc": "the title: the game on one screen, its logo on the other (PPG-6)",
    "rules": [
-    "PPG-1"
+    "PPG-1",
+    "PPG-6"
    ],
    "shots": {
     "title": 60
@@ -39,9 +40,10 @@
    "id": "ppg-us-paused",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
-   "desc": "paused on the Red field (Save / Cancel): the game on one screen, the other idle",
+   "desc": "paused on the Red field (Save / Cancel): the game on one screen, its logo on the other",
    "rules": [
-    "PPG-5"
+    "PPG-5",
+    "PPG-6"
    ],
    "shots": {
     "paused": 40
@@ -87,6 +89,19 @@
      "type": "log",
      "match": "the game between its screens: the pictures held"
     }
+   ]
+  },
+  {
+   "id": "ppg-logo-cjng",
+   "kind": "logo",
+   "rom": "cjng",
+   "desc": "cjng logo extraction: the title's Pikachu, name and tagline, no menu (PPG-6, GB-3)",
+   "rules": [
+    "GEN-1",
+    "PPG-6"
+   ],
+   "golden": [
+    "logo"
    ]
   }
  ]
