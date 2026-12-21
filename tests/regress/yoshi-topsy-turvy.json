@@ -1,0 +1,443 @@
+{
+ "game": "Yoshi Topsy-Turvy",
+ "rules": "docs/games/yoshi-topsy-turvy.md",
+ "cases": [
+  {
+   "id": "ytt-us-title",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-title.ss",
+   "desc": "the title in Tilt mode: the logo upright on white, the Touch button at the top left",
+   "rules": [
+    "YTT-1",
+    "YTT-2",
+    "YTT-6"
+   ],
+   "shots": {
+    "title": 120
+   }
+  },
+  {
+   "id": "ytt-us-calibrate",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-calibrate.ss",
+   "desc": "the calibration's \"stand straight\" screen, the stick pushed right: the logo turned 35 degrees clockwise, Yoshi leaning",
+   "rules": [
+    "YTT-2",
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "right": 90
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "the stick all the way right: 35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-stick-right",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, the stick pushed right: the game given 35 degrees (x 63, y 90), the logo turned clockwise",
+   "rules": [
+    "YTT-3",
+    "YTT-5"
+   ],
+   "input": [
+    [
+     30,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "level": 20,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-5",
+     "what": "the game's reading for 35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0 \\(x 63, y 90\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-stick-left-back",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "the stick left, then let go: turned anticlockwise, then level and the logo upright",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "JOYAXIS:0,-32767"
+    ],
+    [
+     120,
+     "JOYAXIS:0,0"
+    ]
+   ],
+   "shots": {
+    "left": 90,
+    "level": 200
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "level again",
+     "type": "log",
+     "match": "stick angle 0\\.0 \\(x 0, y 110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-flick",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "R in play: the flick, y -110 for 4 frames",
+   "rules": [
+    "YTT-3",
+    "YTT-5"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ],
+    [
+     34,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flick": 40
+   },
+   "checks": [
+    {
+     "rule": "YTT-5",
+     "what": "R's flick",
+     "type": "log",
+     "match": "\\(x 0, y -110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-touch",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "the Touch button tapped: Touch mode, the Tilt and Menu buttons, the logo upright",
+   "rules": [
+    "YTT-6",
+    "YTT-7"
+   ],
+   "input": [
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ]
+   ],
+   "shots": {
+    "touch": 90
+   },
+   "checks": [
+    {
+     "rule": "YTT-6",
+     "what": "Touch mode",
+     "type": "log",
+     "match": "gyro: Touch mode"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-dial",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "Touch mode, a finger turned a quarter turn round the centre: the logo turned 90 degrees clockwise, the game given it",
+   "rules": [
+    "YTT-4",
+    "YTT-5"
+   ],
+   "input": [
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     60,
+     "SWIPE:0.734,0.75,0.5,0.88"
+    ]
+   ],
+   "shots": {
+    "dial": 120
+   },
+   "checks": [
+    {
+     "rule": "YTT-4",
+     "what": "the dial turned",
+     "type": "log",
+     "match": "dial angle"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-dial-upright",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "Touch mode, turned, then a tap at the centre: upright again",
+   "rules": [
+    "YTT-4"
+   ],
+   "input": [
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     60,
+     "SWIPE:0.734,0.75,0.5,0.88"
+    ],
+    [
+     120,
+     "TAP:0.5,0.75"
+    ]
+   ],
+   "shots": {
+    "turned": 100,
+    "upright": 160
+   },
+   "checks": [
+    {
+     "rule": "YTT-4",
+     "what": "upright",
+     "type": "log",
+     "match": "tapped on the console: upright"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-back-to-tilt",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "Touch mode turned, then the Tilt button: level, Tilt mode",
+   "rules": [
+    "YTT-7"
+   ],
+   "input": [
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     60,
+     "SWIPE:0.734,0.75,0.5,0.88"
+    ],
+    [
+     120,
+     "TAP:0.1445,0.5794"
+    ]
+   ],
+   "shots": {
+    "tilt": 160
+   },
+   "checks": [
+    {
+     "rule": "YTT-7",
+     "what": "Tilt mode again",
+     "type": "log",
+     "match": "gyro: Tilt mode"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-menu-button",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "Touch mode, the Menu button: the pause menu",
+   "rules": [
+    "YTT-7"
+   ],
+   "input": [
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     60,
+     "TAP:0.855,0.5794"
+    ]
+   ],
+   "shots": {
+    "menu": 90
+   },
+   "checks": [
+    {
+     "rule": "YTT-7",
+     "what": "the pause menu opened",
+     "type": "log",
+     "match": "pause button"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-stick-in-touch",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "Touch mode: the stick does nothing",
+   "rules": [
+    "YTT-4"
+   ],
+   "input": [
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     60,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "touch": 120
+   },
+   "checks": [
+    {
+     "rule": "YTT-4",
+     "what": "the stick not read",
+     "type": "no_log",
+     "match": "stick angle 35"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-stick-right",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-level.ss",
+   "desc": "Europe, 1-1, the stick right: its logo turned",
+   "rules": [
+    "YTT-2",
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-jp-stick-right",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-level.ss",
+   "desc": "Japan, 1-1, the stick right: its logo turned",
+   "rules": [
+    "YTT-2",
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-title",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-title.ss",
+   "desc": "Europe's title: its logo",
+   "rules": [
+    "YTT-1",
+    "YTT-2"
+   ],
+   "shots": {
+    "title": 120
+   }
+  },
+  {
+   "id": "ytt-jp-title",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-title.ss",
+   "desc": "Japan's title: its logo",
+   "rules": [
+    "YTT-1",
+    "YTT-2"
+   ],
+   "shots": {
+    "title": 120
+   }
+  },
+  {
+   "id": "ytt-logo-kyge",
+   "kind": "logo",
+   "rom": "KYGE",
+   "desc": "KYGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "YTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ytt-logo-kygp",
+   "kind": "logo",
+   "rom": "KYGP",
+   "desc": "KYGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "YTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ytt-logo-kygj",
+   "kind": "logo",
+   "rom": "KYGJ",
+   "desc": "KYGJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "YTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

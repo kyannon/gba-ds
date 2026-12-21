@@ -9,7 +9,14 @@
  * and what the game reads is how fast the dial's angle changes (the cartridge's gyro reads a turning
  * speed; the game adds it up), so the game's own angle follows the dial's. The second screen shows
  * the game's main menu wheel, taken once from a hidden copy of the game, turned to the dial's angle;
- * a Gyro! button goes back, with a Pause button in the other corner. */
+ * a Gyro! button goes back, with a Pause button in the other corner.
+ *
+ * A tilt cartridge (tiltDial: Yoshi Topsy-Turvy, YTT-2 to YTT-8) has the same two modes, named Tilt and
+ * Touch: the cartridge reads which way gravity pulls, so the game is given the console's angle itself
+ * (x = G sin, y = G cos, in the sensor's counts), from the left stick in Tilt mode (R a flick, the top
+ * edge lifted for a few frames) and from the dial in Touch mode, about the screen's centre. The second
+ * screen is the logo on white turned to that angle in both; there's no wheel, and the buttons read Touch,
+ * Tilt and Menu. */
 
 /* (the web build has no sensors, and no <unistd.h> here: Touch mode only) */
 #ifndef __wasi__
@@ -47,6 +54,10 @@
 #define WW_ROWS GBA_H
 #define WW_CX 119.5f          /* the wheel's centre in the menu's picture */
 #define WW_CY 111.5f
+#define YT_G 110              /* a tilt cartridge: the earth's pull, in its sensor's counts (YTT-5) */
+#define YT_STICK_DEG 35.0f    /* the stick pushed all the way: the console turned this far (YTT-3) */
+#define YT_DEAD 0.12f         /* the stick's dead zone */
+#define YT_FLICK_FRAMES 4     /* R's flick: the top edge lifted for this many frames */
 
 enum { WWP_NONE, WWP_BUTTON, WWP_DIAL, WWP_PAUSE, WWP_IGNORE };
 static void open_menu(void);
@@ -63,7 +74,10 @@ typedef struct {
 } WwWheel;
 
 static struct {
-	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!) */
+	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!, or a tilt cartridge) */
+	bool tiltCart;             /* ...a tilt cartridge (Yoshi Topsy-Turvy: tiltDial): the game reads the angle itself */
+	int flick;                 /* a tilt cartridge: R's flick, frames left */
+	bool rWas;
 	bool touch;                /* Touch mode */
 	volatile bool down;        /* a finger is on the dial */
 	float gameAngle;           /* the angle the game has been given, -180..180 (it chases angle: WWT-6) */
@@ -272,8 +286,36 @@ static float ww_sensor_rate(void) {
 }
 
 /* ---- the dial (WWT-5) and what the game is given (WWT-6): once a frame, before the game runs it */
-static void ww_step(void) {
+/* a tilt cartridge's frame (YTT-3 to YTT-5): the console's angle, from the dial or the stick, given as gravity */
+static void yt_step(uint32_t keys) {
+	float prev = ww.angle;
+	if (ww.touch) {
+		if (fabsf(ww.target) > 360.0f) ww.target -= copysignf(360.0f, ww.target);
+		ww.angle = ww.target;
+	} else {
+		float sx, sy;
+		ui_left_stick(&sx, &sy);
+		float a = fabsf(sx);
+		float v = a <= YT_DEAD ? 0 : copysignf((a - YT_DEAD) / (1.0f - YT_DEAD), sx);
+		ww.angle = SDL_clamp(v, -1.0f, 1.0f) * YT_STICK_DEG;
+	}
+	bool r = keys & K_R;
+	if (r && !ww.rWas) ww.flick = YT_FLICK_FRAMES;
+	ww.rWas = r;
+	float rad = ww.angle * (float) (M_PI / 180.0);
+	int x = (int) lrintf(YT_G * sinf(rad)), y = (int) lrintf(YT_G * cosf(rad));
+	bool flicking = ww.flick > 0;
+	if (flicking) y = -YT_G, --ww.flick;
+	emu_set_tilt(&emu, x, y);
+	if ((prev != ww.angle || flicking) && debug) fprintf(stderr, "tilt: frame %llu %s angle %.1f (x %d, y %d)\n", (unsigned long long) sec.frame, ww.touch ? "dial" : "stick", ww.angle, x, y);
+}
+
+static void ww_step(uint32_t keys) {
 	if (!ww.dial) return;
+	if (ww.tiltCart) {
+		yt_step(keys);
+		return;
+	}
 	float prev = ww.angle, rate;
 	if (ww.touch) {
 		ww.tilt = 0;
@@ -318,7 +360,7 @@ static float ww_motor_strength(void) {
 /* The motor is driven from here, one command a pulse (ui_rumble_once: no refresh, no stop; WWT-11), so what game.c
  * hands ui_rumble is always 0 for this game */
 static float ww_rumble(float level) {
-	if (!ww.dial) return level;
+	if (!ww.dial || ww.tiltCart) return level;
 	if (ww.rumOn > 0) {
 		if (--ww.rumOn == 0) ww.rumOff = WW_RUMBLE_OFF;
 		return 0;
@@ -342,8 +384,9 @@ static float ww_rumble(float level) {
 /* the dial and the game's gyro back to rest (a state loaded, a mode switched) */
 static void ww_rest(void) {
 	ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
-	ww.rumOn = ww.rumOff = 0;
-	if (ww.dial) emu_set_gyro(&emu, 0);
+	ww.rumOn = ww.rumOff = 0, ww.flick = 0;
+	if (ww.tiltCart) emu_set_tilt(&emu, 0, YT_G); /* (level: gravity straight down the screen) */
+	else if (ww.dial) emu_set_gyro(&emu, 0);
 }
 
 /* a state is loaded (WWT-2): Gyro mode, whatever was on */
@@ -362,7 +405,7 @@ static void ww_switch(void) {
 	if (!ww_can_touch()) return;
 	ww.touch = !ww.touch;
 	ww_rest();
-	fprintf(stderr, "frame %llu: gyro: %s mode\n", (unsigned long long) sec.frame, ww.touch ? "Touch" : "Gyro");
+	fprintf(stderr, "frame %llu: gyro: %s mode\n", (unsigned long long) sec.frame, ww.touch ? "Touch" : ww.tiltCart ? "Tilt" : "Gyro");
 }
 
 /* ---- the wheel (WWT-4): the main menu's rings, checkered disc and console, from a hidden copy of the game
@@ -542,7 +585,7 @@ static void ww_wheel_draw(const WwWheel* W, float deg, uint32_t* out) {
 
 /* is the wheel what the second screen shows (Touch mode, once it's taken)? */
 static bool ww_wheel_shown(void) {
-	return ww.dial && ww.touch && ww.wheelReady && ww_can_touch();
+	return ww.dial && !ww.tiltCart && ww.touch && ww.wheelReady && ww_can_touch();
 }
 
 /* ---- Gyro mode's second screen (WWT-2): the logo on white, tilting with the sensor's turning */
@@ -568,7 +611,7 @@ static void ww_logo_load(void) {
 }
 
 static bool ww_gyro_shown(void) {
-	if (!ww.dial || ww.touch || !ww_can_touch()) return false;
+	if (!ww.dial || (ww.touch && !ww.tiltCart) || !ww_can_touch()) return false; /* (a tilt cartridge: both modes, YTT-2) */
 	ww_logo_load();
 	return ww.logo != NULL;
 }
@@ -606,9 +649,10 @@ static void ww_tex_make(bool* fresh) {
 static void ww_gyro_update(void) {
 	bool fresh = false;
 	ww_tex_make(&fresh);
-	if (!fresh && !ww.dirty && ww.shownTilt == ww.tilt) return;
-	ww_gyro_draw(ww.tilt, ww.px);
-	ww.shownTilt = ww.tilt, ww.shownAngle = 1000, ww.dirty = false;
+	float t = ww.tiltCart ? ww.angle : ww.tilt; /* (a tilt cartridge: the angle the game is given, YTT-2) */
+	if (!fresh && !ww.dirty && ww.shownTilt == t) return;
+	ww_gyro_draw(t, ww.px);
+	ww.shownTilt = t, ww.shownAngle = 1000, ww.dirty = false;
 	for (int v = 0; v < nViews; ++v)
 		if (ww.tex[v]) ui_update_texture(ww.tex[v], ww.px, GBA_W * 4);
 }
@@ -627,12 +671,20 @@ static void ww_wheel_update(void) {
 /* ---- starting and ending (a game starts, a state loads, the game ends) */
 static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_wheel_stop();
-	ww.dial = lp && lp->gyroDial;
+	ww.dial = lp && (lp->gyroDial || lp->tiltDial);
+	ww.tiltCart = lp && lp->tiltDial;
+	ww.flick = 0, ww.rWas = false;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
 	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();
+		return;
+	}
+	if (ww.tiltCart) {
+		/* (no sensor read yet, no wheel, no motor of its own: the stick and the dial, YTT-3, YTT-4) */
+		ww_rest();
+		fprintf(stderr, "tilt: tilt cartridge: Tilt mode (the left stick, R a flick), Touch mode (the dial) (YTT-3, YTT-4)\n");
 		return;
 	}
 	ww_cfg_load();
@@ -720,10 +772,10 @@ static void draw_ww_ui(void) {
 	cvBuf = ww.cv, cvRows = WW_ROWS;
 	memset(ww.cv, 0, sizeof(ww.cv));
 	cv_key(key, ww.press == WWP_BUTTON ? KEY_SEL : KEY_PLAIN);
-	cv_label(key.x + key.w / 2, key.y + key.h / 2, true, ww.touch ? "Gyro!" : "Touch!", ui_key_ink(), key.w - 6);
+	cv_label(key.x + key.w / 2, key.y + key.h / 2, true, ww.tiltCart ? (ww.touch ? "Tilt" : "Touch") : ww.touch ? "Gyro!" : "Touch!", ui_key_ink(), key.w - 6);
 	if (ww.touch) {
 		cv_key(wwPause, ww.press == WWP_PAUSE ? KEY_SEL : KEY_PLAIN);
-		cv_label(wwPause.x + wwPause.w / 2, wwPause.y + wwPause.h / 2, true, "Pause", ui_key_ink(), wwPause.w - 6);
+		cv_label(wwPause.x + wwPause.w / 2, wwPause.y + wwPause.h / 2, true, ww.tiltCart ? "Menu" : "Pause", ui_key_ink(), wwPause.w - 6);
 	}
 	cvBuf = barPx, cvRows = GBA_H;
 	for (int v = 0; v < nViews; ++v) {
@@ -759,7 +811,8 @@ static bool ww_dial_offset(int s, int x, int y, float* dx, float* dy, float* u) 
 	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale); /* (where the wheel is drawn) */
 	*u = (float) pic.w / GBA_W;
 	if (*u <= 0) return false;
-	*dx = ((float) x - pic.x) / *u - (WW_CX + 0.5f), *dy = ((float) y - pic.y) / *u - (WW_CY + 0.5f);
+	float cx = ww.tiltCart ? GBA_W / 2.0f : WW_CX + 0.5f, cy = ww.tiltCart ? GBA_H / 2.0f : WW_CY + 0.5f; /* (a tilt cartridge: the logo's centre, YTT-4) */
+	*dx = ((float) x - pic.x) / *u - cx, *dy = ((float) y - pic.y) / *u - cy;
 	return true;
 }
 
