@@ -6179,9 +6179,144 @@ static uint32_t crash_pause(const CrashPause* g, Emu* s) {
 	return 0;
 }
 
+/* The sprites in a box: how many of their pixels are drawn there, and a hash of what's drawn
+ * (each pixel's place and colour, not where the game keeps the sprite, its tiles or its palette:
+ * those move from page to page and from one capture to the next). Regular and affine sprites by their unturned tiles,
+ * 4bpp and 8bpp, 1D or 2D tile mapping (the pause screen: 1D, 4bpp) (CHA-7, CB2-7) */
+static void crash_objs(Emu* s, int x0, int y0, int x1, int y1, int* count, uint32_t* hash) {
+	static const uint8_t ow[3][4] = { { 8, 16, 32, 64 }, { 16, 32, 32, 64 }, { 8, 8, 16, 32 } };
+	static const uint8_t oh[3][4] = { { 8, 16, 32, 64 }, { 8, 8, 16, 32 }, { 16, 32, 32, 64 } };
+	uint16_t oam[512];
+	emu_oam_read(s, oam);
+	const uint16_t* vram = emu_vram(s);
+	const bool map1d = (emu_io16(s, 0) & 0x40) != 0;
+	uint16_t pal[256];
+	for (int i = 0; i < 256; ++i) pal[i] = emu_read16(s, 0x05000200 + (uint32_t) i * 2);
+	uint32_t h = 2166136261u;
+	int n = 0;
+	for (int i = 0; vram && i < 128; ++i) {
+		const uint16_t a0 = oam[i * 4], a1 = oam[i * 4 + 1], a2 = oam[i * 4 + 2];
+		if ((a0 & 0x300) == 0x200) continue; /* (hidden) */
+		const int shape = a0 >> 14, size = a1 >> 14;
+		if (shape == 3) continue;
+		const int w = ow[shape][size], ht = oh[shape][size];
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (x >= 240) x -= 512;
+		if (y >= 160) y -= 256;
+		if (x + w <= x0 || x >= x1 || y + ht <= y0 || y >= y1) continue;
+		const bool c256 = (a0 & 0x2000) != 0, flipH = !(a0 & 0x100) && (a1 & 0x1000), flipV = !(a0 & 0x100) && (a1 & 0x2000);
+		const int tile = a2 & 0x3FF, rowTiles = map1d ? (c256 ? w / 8 * 2 : w / 8) : 32;
+		const uint8_t* obj = (const uint8_t*) vram + 0x10000;
+		for (int py = 0; py < ht; ++py) {
+			const int sy = y + py;
+			if (sy < y0 || sy >= y1) continue;
+			const int ty = flipV ? ht - 1 - py : py;
+			for (int px = 0; px < w; ++px) {
+				const int sx = x + px;
+				if (sx < x0 || sx >= x1) continue;
+				const int tx = flipH ? w - 1 - px : px;
+				const int t = tile + (ty / 8) * rowTiles + (c256 ? (tx / 8) * 2 : tx / 8);
+				uint8_t c;
+				if (c256) c = obj[((t * 32) + (ty % 8) * 8 + tx % 8) & 0x7FFF];
+				else {
+					const uint8_t b = obj[((t * 32) + (ty % 8) * 4 + (tx % 8) / 2) & 0x7FFF];
+					c = tx & 1 ? b >> 4 : b & 0xF;
+				}
+				if (!c) continue;
+				++n;
+				const uint16_t rgb = pal[c256 ? c : (a2 >> 12) << 4 | c];
+				h = (h ^ (uint32_t) (sx << 24 | sy << 16 | rgb)) * 16777619u;
+			}
+		}
+	}
+	*count = n;
+	*hash = h;
+}
+
+/* The page's panel (its turning crystal, cards, gems and relics) and the faces (their blinks):
+ * the pause screen's sprites there, x 150 on and x 88-155, rows 48 on and 48-131 */
+#define CRASH_PANEL 162, 48, 240, 160
+#define CRASH_FACES 96, 48, 152, 132
+/* (a turn: 24 frames the gems, 32 the crystal and relics, 56 the POWERS cards; the faces at rest
+ * hold 20 frames or more, a blink's sprites at most 15) */
+#define CRASH_TURN 60
+#define CRASH_REST 20
+#define CRASH_PAGES_KEPT 8
+/* (frames a page is held for at most: its turn and the faces' rest meet within a few turns) */
+#define CRASH_PAGE_WAIT 300
+
+/* The faces' sprites at rest (eyes open: the state held CRASH_REST frames). Kept from one
+ * capture to the next, with each page's fullest frame, so a refresh waits for those at once
+ * rather than watching a turn first; one that doesn't come within a turn is looked for again
+ * (a crystal picked up, another level) (CHA-7, CB2-7) */
+typedef struct {
+	uint32_t was, rest;
+	int run;
+	bool known;
+	int best[CRASH_PAGES_KEPT];
+	uint32_t bestHash[CRASH_PAGES_KEPT];
+} CrashFaces;
+static CrashFaces crashKept; /* (the hidden copy's thread alone) */
+
+static void crash_faces_step(Emu* s, CrashFaces* f) {
+	int n;
+	uint32_t h;
+	crash_objs(s, CRASH_FACES, &n, &h);
+	f->run = h == f->was ? f->run + 1 : 1;
+	f->was = h;
+	if (f->run >= CRASH_REST) f->rest = h, f->known = true;
+}
+
+/* Up to `budget` frames, drawn, until the panel's sprites are `best` / `hash` with the faces at
+ * rest; true when they are, the frame just drawn showing them (the sprites read after a frame are
+ * the ones it drew: the game sets them before the picture is drawn) */
+static bool crash_page_wait(Emu* s, uint32_t pz, CrashFaces* faces, int best, uint32_t hash, int budget) {
+	for (int f = 0; f < budget; ++f) {
+		emu_write32(s, pz + 0x14, CRASH_PAGE_FRAMES); /* (the page held while it's waited for) */
+		emu_frame(s, 0);
+		crash_faces_step(s, faces);
+		int n;
+		uint32_t h;
+		crash_objs(s, CRASH_PANEL, &n, &h);
+		if (n == best && h == hash && faces->known && faces->was == faces->rest) return true;
+		if (emu_cancelled(s)) return false;
+	}
+	return false;
+}
+
+/* The page up, at its best (CHA-7, CB2-7): the fullest frame of its turn (the most sprite pixels
+ * in the panel; of equal ones, the highest hash, so every capture takes the same one), with the
+ * faces at rest. The last capture's for this page is waited for first, two turns at most; else a
+ * turn is watched for it, then it's waited for. Every frame is drawn (the renderer keeps state
+ * from one drawn frame to the next: a frame drawn after undrawn ones showed the gem a frame off).
+ * The page is held meanwhile (its timer set back), CRASH_PAGE_WAIT frames at most; out of time,
+ * the page as it is. */
+static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int budget) {
+	const bool kept = k < CRASH_PAGES_KEPT && faces->best[k] > 0;
+	if (kept && crash_page_wait(s, pz, faces, faces->best[k], faces->bestHash[k], 2 * CRASH_TURN)) return;
+	if (kept) budget -= 2 * CRASH_TURN;
+	int best = -1;
+	uint32_t bestHash = 0;
+	int f = 0;
+	for (; f < CRASH_TURN && f < budget; ++f) {
+		emu_write32(s, pz + 0x14, CRASH_PAGE_FRAMES);
+		emu_frame(s, 0);
+		int n;
+		uint32_t h;
+		crash_objs(s, CRASH_PANEL, &n, &h);
+		crash_faces_step(s, faces);
+		if (n > best || (n == best && h > bestHash)) best = n, bestHash = h;
+		if (emu_cancelled(s)) return;
+	}
+	if (k < CRASH_PAGES_KEPT) faces->best[k] = best, faces->bestHash[k] = bestHash;
+	crash_page_wait(s, pz, faces, best, bestHash, budget - f);
+}
+
 /* The pause screen's pages, from the first (CRYSTALS): the hidden copy
  * paused (START, unless the state is paused already), faded in, then each
- * page in turn, the game's own timer cut short to turn it */
+ * page in turn, the game's own timer cut short to turn it, until the page
+ * number comes back to 0 (+8, the last page's number, leaves out
+ * N-Tranced's TIME TRIAL: CB2-4). Each page at its best (CHA-7, CB2-7) */
 static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
@@ -6203,23 +6338,27 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 	int f = 0;
 	while (f < 60 && (emu_io16(s, 0x54) & 0x1F)) emu_frame_blind(s, 0), ++f;
 	if (f >= 60) return "the pause didn't fade in";
-	int last = (int) emu_read32(s, pz + 8);
-	if (last + 1 < max) max = last + 1;
-	/* the first page: from the last, the timer at its end */
-	if (emu_read32(s, pz + 0x10) != 0) {
-		emu_write32(s, pz + 0x10, (uint32_t) last);
+	/* the first page: turned to, a page at a time */
+	for (int k = 0; k < 8 && emu_read32(s, pz + 0x10) != 0; ++k) {
+		const uint32_t was = emu_read32(s, pz + 0x10);
 		emu_write32(s, pz + 0x14, 1);
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) == was; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) == was) return "the pages didn't turn";
 	}
+	if (emu_read32(s, pz + 0x10) != 0) return "no first page";
+	CrashFaces* faces = &crashKept;
+	faces->run = 0, faces->was = 0;
 	int n = 0;
 	for (int k = 0; k < max; ++k) {
-		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) != (uint32_t) k; ++f) emu_frame_blind(s, 0);
-		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
-		aw_run(s, 0, 6); /* (the page's sprites drawn) */
+		crash_page_best(s, pz, faces, k, CRASH_PAGE_WAIT);
 		if (emu_cancelled(s)) return "called off";
 		if (emu_read32(s, pz) != crash_pause_code(g, s) || !g->inLevel(s)) return "the pause closed";
+		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
 		fb_out(s, out[k], w, h);
 		++n;
 		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) == (uint32_t) k; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) == 0 || emu_read32(s, pz + 0x10) == (uint32_t) k) break; /* (back to the first, or stuck) */
 	}
 	if (!n) return "no page came up";
 	*nOut = n;
