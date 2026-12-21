@@ -13,6 +13,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
+    tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
+        the logo's frame, see sims)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1183,6 +1185,30 @@ def rsd(a):
     words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
     return ygo | words
 
+
+def sims(a):
+    """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
+    into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
+    the colours whose green is the lowest channel (dark reds, purples, violet blues), the
+    near-black, and below the lettering's middle the blue under BUSTIN' OUT, whose green is
+    under 0.53 of its blue (the lettering's own blues have 0.57 or more); the rest, reached
+    from the frame's edges through none of those, is the logo, within its box (x 56 to 184,
+    above row 124: PRESS START and the bottom corners' glow left out)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    yy = np.arange(H)[:, None] * np.ones((1, W), int)
+    xx = np.ones((H, 1), int) * np.arange(W)[None, :]
+    bgc = (a.max(axis=2) <= 60) | ((a.max(axis=2) <= 215) & (b >= g - 8) & (g <= r + 8)) \
+        | ((yy >= 96) & (r <= 24) & (g * 100 < b * 53)) | (yy >= 124)
+    lab, _ = ndimage.label(bgc)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    logo = ~np.isin(lab, list(edge))
+    lab2, n = ndimage.label(logo)
+    sizes = ndimage.sum(logo, lab2, range(1, n + 1))
+    keep = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= 6])
+    keep = ndimage.binary_fill_holes(keep)
+    nb = ndimage.convolve(keep.astype(int), np.ones((3, 3), int), mode="constant") - keep
+    return keep & (nb >= 2) & (xx >= 56) & (xx <= 184)
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1202,7 +1228,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("AR6", ar6),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
-         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd))
+         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
+         ("SIMS", sims), ("SIMSJ", sims))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 
