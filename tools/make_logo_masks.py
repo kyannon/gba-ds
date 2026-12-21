@@ -13,6 +13,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
+    tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
+        title card, frame 2000; Europe's 2340 with English chosen, see tj)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1183,6 +1185,32 @@ def rsd(a):
     words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
     return ygo | words
 
+
+def tj(a):
+    """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, TOM and JERRY in
+    yellow with its dark outline and shadow, painted with Tom and Jerry over an orange swirl into
+    one picture (BG0) (TJ-1). The lettering is the yellows (red over 150, green over 0.55 of red,
+    blue under 0.75 of green) in its box (rows 107 to 152, x 10 to 230: Jerry's feet above the J
+    left out), closed, its small holes filled (the O's own stays open), and grown three pixels
+    into the dark pixels (110 or under) round it; specks under 20 pixels dropped."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    yy = np.arange(H)[:, None] * np.ones((1, W), int)
+    xx = np.ones((H, 1), int) * np.arange(W)[None, :]
+    box = (yy >= 107) & (yy <= 152) & (xx >= 10) & (xx <= 230)
+    yellow = (r >= 150) & (g >= r * 0.55) & (b <= g * 0.75) & box
+    core = ndimage.binary_closing(yellow, np.ones((3, 3)))
+    holes = ndimage.binary_fill_holes(core) & ~core
+    lab, n = ndimage.label(holes)
+    sizes = ndimage.sum(holes, lab, range(1, n + 1))
+    core |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s <= 12])
+    out = core.copy()
+    dark = (a.max(axis=2) <= 110) & box
+    for _ in range(3):
+        out |= ndimage.binary_dilation(out) & dark
+    lab, n = ndimage.label(out)
+    sizes = ndimage.sum(out, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 20])
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1202,7 +1230,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("AR6", ar6),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
-         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd))
+         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
+         ("TJ", tj), ("TJP", tj))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 

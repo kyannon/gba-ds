@@ -84,5 +84,7 @@ extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
 /* Yu-Gi-Oh! The Sacred Cards (USA, Europe) and Reshef of Destruction (USA and Europe): the
  * lettering alone, without the kanji and the title picture behind it */
 extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
+/* Tom and Jerry in Infurnal Escape (USA, Europe): the first title card's TOM and JERRY (TJ-1) */
+extern const LogoMask logoMaskTJ, logoMaskTJP;
 
 #endif
