@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `cjng` USA and Australia (Rumble Version). Europe (`cjl9`, five languages) and Japan (`c9wf`): their addresses not checked yet, so not handled: they play on one screen as any Game Boy game (GB-3) |
 | Dumps | `cjng` Rumble Version, SGB Enhanced, GB Compatible `03ce8d9a` (tested) · `cjl9` Rumble Version, SGB Enhanced, GB Compatible `39c432a4` (tested) · `c9wf` Rumble Version, SGB Enhanced, GB Compatible `13c70de9` (tested) |
-| Profile | `src/profiles.c`: the `cjng` entry (`gbTwin`: GB-18's copy for the other half; `ppg_enter`, `ppg_step`, `ppg_hold`) |
+| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen, PPG-6; `gbTwin`: GB-18's copy for the other half; `ppg_enter`, `ppg_step`, `ppg_hold`) |
 | Tests | `tests/regress/pokemon-pinball-gbc.json` (`tools/regress.py pokemon-pinball-gbc`) |
 | Toggle | `none`: one picture (GEN-14) |
 | Status | on its branch, `game/pokemon-pinball-gbc`, first step |
@@ -17,7 +17,7 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 ## Rules
 
-**PPG-1. Off the fields: one screen.** On the title, the menus, the field select, the Pokédex, the options and the bonus stages (one screen each, as the GBA game's are), the game plays on one screen and the second is the Game Boy's idle grey (GB-3).
+**PPG-1. Off the fields: one screen.** On the title, the menus, the field select, the Pokédex, the options and the bonus stages (one screen each, as the GBA game's are), the game plays on one screen and the second shows the game's logo (PPG-6).
 
 **PPG-2. A field over both screens.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen: the half the ball is in is the game's own, and the other is drawn by a hidden copy of the game (GB-18) that is in that half with the same lights, scores and Pokémon, its ball hidden. Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
 
@@ -25,7 +25,9 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 **PPG-4. The bottom bar on the game's half.** The black bar along the bottom (the score, BALL SAVED and the other messages) shows only on the game's half, not the copy's.
 
-**PPG-5. Paused: one screen.** With the game's Save / Cancel menu up, the game is on one screen and the other is idle grey; the field comes back over both when it's closed.
+**PPG-5. Paused: one screen.** With the game's Save / Cancel menu up, the game is on one screen and the other shows the game's logo (PPG-6); the field comes back over both when it's closed.
+
+**PPG-6. The logo.** Wherever the field isn't over both screens, the second screen shows the game's own logo: Pikachu and the POKéMON PINBALL name with the "Gotta catch 'em all!" tagline, from the title screen, without the menu below it (GB-3).
 
 ## Exceptions
 
@@ -48,7 +50,7 @@ USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 ## Not covered yet
 
 - **The Blue field:** expected to work as the Red (stages 4, 5), not looked at.
-- **Europe and Japan:** not handled (one screen); their addresses to check.
+- **Europe and Japan:** not handled (one screen, the idle grey: no logo recipe yet); their addresses to check.
 - **The bonus stages, catch and evolution modes on the fields, the end of a ball and the game over:** the first one screen (PPG-1), the others not looked at.
 - **Speed on the device:** the copy runs beside the game every frame, and is taken again at each crossing (up to 90 of its frames in one of the game's).
 
@@ -60,4 +62,4 @@ Wiki section (`wiki/Supported-games.md`):
 
 ### Pokémon Pinball (Game Boy Color)
 
-On the Red and Blue fields, the top half of the field is on the top screen and the bottom half on the bottom screen, as the GBA Pokémon Pinball's table is, so you see where the ball is going. As the ball crosses, both screens hold still instead of flashing white. Off the fields, and in the bonus stages, the game is on one screen. USA release for now. Turn off **Extend screen display** to play it on one screen.
+On the Red and Blue fields, the top half of the field is on the top screen and the bottom half on the bottom screen, as the GBA Pokémon Pinball's table is, so you see where the ball is going. As the ball crosses, both screens hold still instead of flashing white. Off the fields, and in the bonus stages, the game is on one screen and its logo on the other. USA release for now. Turn off **Extend screen display** to play it on one screen.
