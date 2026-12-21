@@ -1,0 +1,518 @@
+{
+ "game": "Pac-Man Collection",
+ "rules": "docs/games/pac-man-collection.md",
+ "cases": [
+  {
+   "id": "pmc-us-title",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-title.ss",
+   "desc": "the collection's title: its logo",
+   "rules": [
+    "PMC-1",
+    "PMC-2"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-select",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-select.ss",
+   "desc": "the game select, on Pac-Man Arrangement: the collection's logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "select": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pacman",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-pm.ss",
+   "desc": "Pac-Man in play (full screen): Pac-Man's logo",
+   "rules": [
+    "PMC-2",
+    "PMC-3"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-arrangement",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arr.ss",
+   "desc": "Pac-Man Arrangement's instructions: its logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "arrangement": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pacattack",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-pa.ss",
+   "desc": "Pac-Attack's level select: its logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "pacattack": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pacmania",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-mania.ss",
+   "desc": "Pac-Mania's title: its logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "pacmania": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-paused",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arrpause.ss",
+   "desc": "the collection's pause menu over Pac-Man Arrangement: Arrangement's logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "paused": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-main-menu",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arrpause.ss",
+   "desc": "the pause menu's Main Menu from Pac-Man Arrangement: the collection's logo again",
+   "rules": [
+    "PMC-2"
+   ],
+   "input": [
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     170,
+     "DOWN"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "menu": 600
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pick-pacattack",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-select.ss",
+   "desc": "Pac-Attack picked on the game select: its logo comes",
+   "rules": [
+    "PMC-2"
+   ],
+   "input": [
+    [
+     80,
+     "RIGHT"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     170,
+     "RIGHT"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "select": 60,
+    "pacattack": 420
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-title",
+   "rom": "APCP",
+   "state": "pac-man-collection/eu-title.ss",
+   "desc": "Europe's title: the collection's logo",
+   "rules": [
+    "PMC-1",
+    "PMC-4"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-pacman",
+   "rom": "APCP",
+   "state": "pac-man-collection/eu-pm.ss",
+   "desc": "Europe, Pac-Man in play: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-title",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-title.ss",
+   "desc": "Japan's title: the collection's logo",
+   "rules": [
+    "PMC-1",
+    "PMC-4"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-pacman",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-pm.ss",
+   "desc": "Japan, Pac-Man in play: its logo (Japan's own address for the game running)",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-pacattack",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-pa.ss",
+   "desc": "Japan, Pac-Attack: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacattack": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-vc-pacman",
+   "rom": "APCE+vc",
+   "state": "pac-man-collection/us-vc-pm.ss",
+   "desc": "the USA's Virtual Console dump, Pac-Man: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-vc-pacmania",
+   "rom": "APCP+vc",
+   "state": "pac-man-collection/eu-vc-mania.ss",
+   "desc": "Europe's Virtual Console dump, Pac-Mania: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacmania": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-logo-apce",
+   "kind": "logo",
+   "rom": "APCE",
+   "desc": "APCE logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apcp",
+   "kind": "logo",
+   "rom": "APCP",
+   "desc": "APCP logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apcj",
+   "kind": "logo",
+   "rom": "APCJ",
+   "desc": "APCJ logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apce-vc",
+   "kind": "logo",
+   "rom": "APCE+vc",
+   "desc": "APCE+vc logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apcp-vc",
+   "kind": "logo",
+   "rom": "APCP+vc",
+   "desc": "APCP+vc logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc1",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC1",
+   "desc": "Pac-Man's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc2",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC2",
+   "desc": "Pac-Man Arrangement's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc3",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC3",
+   "desc": "Pac-Attack's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc4",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC4",
+   "desc": "Pac-Mania's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}
