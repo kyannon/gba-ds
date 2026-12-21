@@ -1,0 +1,63 @@
+# Pokemon Pinball (GBC)
+
+| | |
+|---|---|
+| Releases | `cjng` USA and Australia (Rumble Version). Europe (`cjl9`, five languages) and Japan (`c9wf`): their addresses not checked yet, so not handled: they play on one screen as any Game Boy game (GB-3) |
+| Dumps | `cjng` Rumble Version, SGB Enhanced, GB Compatible `03ce8d9a` (tested) · `cjl9` Rumble Version, SGB Enhanced, GB Compatible `39c432a4` (tested) · `c9wf` Rumble Version, SGB Enhanced, GB Compatible `13c70de9` (tested) |
+| Profile | `src/profiles.c`: the `cjng` entry (`gbTwin`: GB-18's copy for the other half; `ppg_enter`, `ppg_step`, `ppg_hold`) |
+| Tests | `tests/regress/pokemon-pinball-gbc.json` (`tools/regress.py pokemon-pinball-gbc`) |
+| Toggle | `none`: one picture (GEN-14) |
+| Status | on its branch, `game/pokemon-pinball-gbc`, first step |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pokemon-pinball-gbc`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules) and the [Game Boy rules](../GAME-BOY.md).
+
+Unlike the GBA game, which scrolls one tall table, each field here is two screens, a top half and a bottom half, and the game draws only the one the ball is in, going white for a moment as the ball crosses. The owner asked for the ball to pass between the halves as smoothly as possible, so the game plays like the GBA Pokémon Pinball's two-screen table (PP rules). Facts and sources: `docs/PINBALL-GBC.md`.
+
+## Rules
+
+**PPG-1. Off the fields: one screen.** On the title, the menus, the field select, the Pokédex, the options and the bonus stages (one screen each, as the GBA game's are), the game plays on one screen and the second is the Game Boy's idle grey (GB-3).
+
+**PPG-2. A field over both screens.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen: the half the ball is in is the game's own, and the other is drawn by a hidden copy of the game (GB-18) that is in that half with the same lights, scores and Pokémon, its ball hidden. Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
+
+**PPG-3. The ball crossing.** As the ball passes from one half to the other, the game blanks its screen for about a quarter of a second while it loads the other half. Through that, both screens keep the pictures they had, so nothing goes white. Then the game's picture is on its new screen, and the half it left shows the game's own last picture of it until the copy has it there (a moment; the copy taken again for the new half).
+
+**PPG-4. The bottom bar on the game's half.** The black bar along the bottom (the score, BALL SAVED and the other messages) shows only on the game's half, not the copy's.
+
+**PPG-5. Paused: one screen.** With the game's Save / Cancel menu up, the game is on one screen and the other is idle grey; the field comes back over both when it's closed.
+
+## Exceptions
+
+PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table, nothing new drawn.
+
+## Addresses
+
+USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
+- `wCurrentStage` 0xD4AC: 0 Red top, 1 Red bottom, 4 Blue top, 5 Blue bottom; 7 and up the bonus stages.
+- `wBallYPos` high byte 0xD4B6, `wPinballIsVisible` 0xD548, the ball's speed 0xD4BB-0xD4BE: the copy's ball hidden and held mid-half.
+- `wStageCollisionMap` 0xC700 (0x300 bytes): kept by the copy (its half's own).
+- hBGP 0xFFA3: 0xE4 in play, 0 for 17 frames as the ball crosses (the LCD off for 14 of them, LCDC bit 7): the hold (PPG-3).
+- hWY 0xFFA6: the bottom bar, 0x86 or 0x90 in play, 0x60 with the pause menu up (PPG-5); 0xFF on the copy (PPG-4).
+
+## Known issues
+
+- **The copy's half can miss some sprites** after a crossing (the Red field's top half without its Voltorbs and Staryu): which sprites each half draws is still to read (`DrawSpritesForStage`).
+- **A copy taken just as the pause closes** can show a few of the menu's tiles in its half until the next crossing.
+
+## Not covered yet
+
+- **The Blue field:** expected to work as the Red (stages 4, 5), not looked at.
+- **Europe and Japan:** not handled (one screen); their addresses to check.
+- **The bonus stages, catch and evolution modes on the fields, the end of a ball and the game over:** the first one screen (PPG-1), the others not looked at.
+- **Speed on the device:** the copy runs beside the game every frame, and is taken again at each crossing (up to 90 of its frames in one of the game's).
+
+## For the merge
+
+Changelog line: "**Pokémon Pinball (Game Boy Color):** each field's two halves over both screens, the ball passing from one to the other without the white flash."
+
+Wiki section (`wiki/Supported-games.md`):
+
+### Pokémon Pinball (Game Boy Color)
+
+On the Red and Blue fields, the top half of the field is on the top screen and the bottom half on the bottom screen, as the GBA Pokémon Pinball's table is, so you see where the ball is going. As the ball crosses, both screens hold still instead of flashing white. Off the fields, and in the bonus stages, the game is on one screen. USA release for now. Turn off **Extend screen display** to play it on one screen.
