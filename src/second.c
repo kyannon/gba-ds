@@ -1316,7 +1316,9 @@ uint32_t second_idle_back(void) {
 
 int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
 	*px = NULL;
-	if (emu_is_gb(sec.emu)) {
+	const MapProfile* gp = emu_is_gb(sec.emu) ? profile_find(sec.emu->gameCode) : NULL;
+	/* (GB-3: a Game Boy game with a profile and a logo shows it as a GBA game does; any other, plain grey) */
+	if (emu_is_gb(sec.emu) && !(gp && (gp->logo.wait || gp->logo.steps[0].frames))) {
 		uint32_t* grey = malloc((size_t) GBA_W * GBA_H * 4);
 		*sub = 1;
 		if (!grey) return IDLE_NOPIC;
