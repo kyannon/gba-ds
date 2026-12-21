@@ -1241,6 +1241,12 @@ def tj(a):
 # title frame's pixels, all of them white there: made black (the ball's left tip and the pocket beside it)
 PPG_BLACK = (
         (92, 112), (89, 113), (90, 113), (92, 113), (93, 113), (92, 114), (92, 115))
+# The owner's smoothing of the ball's left edge (Dec 21, painted on a screenshot), made black: white
+# pixels at the tip, and see-through ones that fill the notch and the step in the outline below it
+PPG_BLACK_MORE = ((93, 115), (94, 116),)
+PPG_OUTLINE = (
+        (87, 114), (88, 114), (89, 114), (90, 114), (91, 114), (89, 115), (90, 115), (91, 115), (90, 116), (91, 116), (91, 117),
+        (109, 126), (110, 126), (111, 126), (112, 126), (109, 127), (110, 127), (111, 127), (112, 127), (113, 127))
 # and made see-through (the white line between Pikachu's back and PINBALL's L, specks in the motion lines)
 PPG_CLEAR = (
         (177, 54), (178, 54), (179, 54), (180, 54), (163, 55), (164, 55), (165, 55), (166, 55), (167, 55),
@@ -1261,7 +1267,8 @@ def ppg(a):
     Under "Start" the game has no ball, so its pixels there are drawn (the owner's exception, PPG-6):
     each takes the colour of the nearest pixel that isn't a letter, then the ball's band (white,
     grey-blue, black) follows two circles fitted to the seams the game does show. Then the owner's
-    touches: PPG_BLACK made black, PPG_CLEAR see-through."""
+    touches: PPG_BLACK made black, PPG_CLEAR see-through, PPG_BLACK_MORE and PPG_OUTLINE black
+    (the ball's left edge smoothed)."""
     box = np.zeros((H, W), bool)
     box[8:152, 40:200] = True
     white = (a == 255).all(2) & box
@@ -1323,8 +1330,13 @@ def ppg(a):
                 b[y, x] = 0
     for x, y in PPG_BLACK + PPG_CLEAR:
         assert keep[y, x] and (b[y, x] == wh).all(), (x, y)   # only white pixels change
-    for x, y in PPG_BLACK:
+    for x, y in PPG_OUTLINE:
+        assert not keep[y, x], (x, y)   # only see-through pixels
+    for x, y in PPG_BLACK_MORE:
+        assert keep[y, x] and (b[y, x] == wh).all(), (x, y)
+    for x, y in PPG_BLACK + PPG_BLACK_MORE + PPG_OUTLINE:
         b[y, x] = 0
+        keep[y, x] = True
     for x, y in PPG_CLEAR:
         keep[y, x] = False
     patch = np.full((H, W), -1, int)
