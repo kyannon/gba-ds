@@ -288,6 +288,15 @@
      "type": "log",
      "match": "pause button"
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     130,
+     60,
+     "menu"
+    ]
    ]
   },
   {

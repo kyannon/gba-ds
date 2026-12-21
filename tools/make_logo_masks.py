@@ -1255,7 +1255,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
-         ("SIMS", sims), ("SIMSJ", sims))
+         ("SIMS", sims), ("SIMSJ", sims),
          ("TJ", tj), ("TJP", tj))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)

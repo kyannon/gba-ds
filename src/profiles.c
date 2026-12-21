@@ -18507,6 +18507,7 @@ static void tj_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1936 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.mask = &logoMaskTJP;
+}
 /* Pokemon Pinball (Game Boy Color; docs/games/pokemon-pinball-gbc.md, docs/PINBALL-GBC.md): each field is two
  * stages, a screen each (wCurrentStage 0xD4AC: Red 0 top / 1 bottom, Blue 4 / 5; 7 and up the bonus stages),
  * the game drawing the one the ball is in; the other comes from a copy (GB-18's gbTwin, PPG-2). Names from
@@ -24149,6 +24150,8 @@ static const MapProfile profiles[] = {
 		/* Pac-Man Collection (USA, Europe, Japan in English; the Wii U Virtual Console dumps the same):
 		 * the collection's title and game select show its own logo, each game its own (pmc_pick,
 		 * logoPerPick: PMC-1, PMC-2). No second screen pictures yet: the logo throughout (PMC-3). */
+	},
+	{
 		.codes = { "APCE", "APCP", "APCJ" },
 		.title = "Pac-Man Collection",
 		.logoOnly = true,
@@ -24160,6 +24163,8 @@ static const MapProfile profiles[] = {
 		/* Yoshi Topsy-Turvy (USA; Europe's Yoshi's Universal Gravitation and Japan's Yoshi no
 		 * Banyuuinryoku: variants). Tilt and Touch modes (tiltDial, ww_twisted.inc); the second screen
 		 * the logo on white, turned with the console (YTT-2). */
+	},
+	{
 		.codes = { "KYGE" },
 		.title = "Yoshi Topsy-Turvy",
 		.logoOnly = true,
@@ -24171,6 +24176,8 @@ static const MapProfile profiles[] = {
 		          .layer = 1 },
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). The logo throughout for now: the
 		 * levels' map is the next step (TJ-2) */
+	},
+	{
 		.codes = { "AIFE" },
 		.title = "Tom and Jerry in Infurnal Escape",
 		.logoOnly = true,
@@ -24179,6 +24186,8 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
 		/* Pokemon Pinball (USA, Australia). The fields over both screens: the half the ball is in from the
 		 * game, the other from a copy (PPG-2); elsewhere the game on one screen (PPG-1). */
+	},
+	{
 		.codes = { "cjng" }, .gbId = { 0x37059bbc },
 		.title = "Pokemon Pinball (GBC)",
 		.logoOnly = true,

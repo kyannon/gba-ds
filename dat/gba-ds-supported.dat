@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 586 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 598 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2282,6 +2282,44 @@ game (
 	rom ( name "Ougon no Taiyou - Ushinawareshi Toki (Japan) (Virtual Console).gba" size 16777216 crc 8C9EC3DA md5 718285DFBE8B0F7278B024762B5899F7 sha1 BCC1455CB188B48569E3735DA2A926483BC0CF0F serial "AGFJ" )
 )
 game (
+	name "Pac-Man Collection (Europe)"
+	region "Europe"
+	serial "APCP"
+	rom ( name "Pac-Man Collection (Europe).gba" size 4194304 crc E1578D25 md5 3B0DAE8CD1DD848FE201F7CBAF94CED1 sha1 750A6B6C36F75B2605A1DFCEEFCE7F27AA2191E3 serial "APCP" )
+)
+game (
+	name "Pac-Man Collection (Europe) (Virtual Console)"
+	region "Europe"
+	serial "APCP"
+	rom ( name "Pac-Man Collection (Europe) (Virtual Console).gba" size 4194304 crc 1585B57B md5 54DB03F65D646FF884CC1EDE2BF9F2E5 sha1 A12ACC97936DBE32FB10F58B2585C6189182153F serial "APCP" )
+)
+game (
+	name "Pac-Man Collection (Japan) (En)"
+	region "Japan"
+	language "English"
+	serial "APCJ"
+	rom ( name "Pac-Man Collection (Japan) (En).gba" size 4194304 crc B0FDDB8F md5 4CE8A88300A6D1EFA22E34271C60FC64 sha1 73C395F79A2615AB2C8FDD4F865219FE2FC5184A serial "APCJ" )
+)
+game (
+	name "Pac-Man Collection (Japan) (En) (Virtual Console)"
+	region "Japan"
+	language "English"
+	serial "APCJ"
+	rom ( name "Pac-Man Collection (Japan) (En) (Virtual Console).gba" size 4194304 crc 0FCB1A0C md5 E963E1B70DDEE0657A91F6D857C4E176 sha1 C2AE5187A0047B18D4DDEE5564310A3257907116 serial "APCJ" )
+)
+game (
+	name "Pac-Man Collection (USA)"
+	region "USA"
+	serial "APCE"
+	rom ( name "Pac-Man Collection (USA).gba" size 4194304 crc 6E5C16F4 md5 ED4304CC4F5BAC34ADFAA750316784A8 sha1 AAAF5496411CDD9315DEBE866E69CA8665468F9B serial "APCE" )
+)
+game (
+	name "Pac-Man Collection (USA) (Virtual Console)"
+	region "USA"
+	serial "APCE"
+	rom ( name "Pac-Man Collection (USA) (Virtual Console).gba" size 4194304 crc 9A8E2EAA md5 A8AF304D0A9A60911018847CDEA41EB8 sha1 AFE4A9DFD653AE2B3589297889105D55EB775C81 serial "APCE" )
+)
+game (
 	name "Pac-Man Pinball Advance (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -2832,6 +2870,26 @@ game (
 	region "Japan"
 	serial "AVSJ"
 	rom ( name "Shinyaku Seiken Densetsu (Japan).gba" size 16777216 crc 31B220E5 md5 B697E95BB90B9DC670CA4872C72BD36C sha1 2970BD5CC070C989B6C0D486263366EE718E7AEA serial "AVSJ" )
+)
+game (
+	name "Sims, The (Japan)"
+	region "Japan"
+	serial "B4PJ"
+	rom ( name "Sims, The (Japan).gba" size 16777216 crc 89956199 md5 2B05EF0AF7A48729A665A86573AE70B4 sha1 227857E4AE380668CBC467F5A7A30C6A3A77A180 serial "B4PJ" )
+)
+game (
+	name "Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1)"
+	region "USA"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ASIE"
+	rom ( name "Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1).gba" size 16777216 crc D1183501 md5 EB73BDF597637BED97885296A68250DF sha1 7038FA0E4CB8AEAC9E48A0B45574DB66CBA39E73 serial "ASIE" )
+)
+game (
+	name "Sims, The - Bustin' Out (USA, Europe) (En,Fr,De,Es,It,Nl)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ASIE"
+	rom ( name "Sims, The - Bustin' Out (USA, Europe) (En,Fr,De,Es,It,Nl).gba" size 16777216 crc ABAF519C md5 E429CE307FE06DBCD7724552FF0339D7 sha1 FB5662172FADEBF4577F6F6F163741FC041C11E6 serial "ASIE" )
 )
 game (
 	name "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)"
@@ -3482,6 +3540,25 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "AZWP"
 	rom ( name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It) (Virtual Console).gba" size 8388608 crc 1FE34E43 md5 19183A3438256A96B07026BC9C2265BF sha1 DCA921C60B3686BE6B3A5FEEEC7A4F37A921AEE3 serial "AZWP" )
+)
+game (
+	name "Yoshi Topsy-Turvy (USA)"
+	region "USA"
+	serial "KYGE"
+	rom ( name "Yoshi Topsy-Turvy (USA).gba" size 8388608 crc E64C265C md5 E66D2E98947A5BD1068228E4084B06DA sha1 947498CB1DB918D305500257E8223DEEADDF561D serial "KYGE" )
+)
+game (
+	name "Yoshi no Banyuuinryoku (Japan)"
+	region "Japan"
+	serial "KYGJ"
+	rom ( name "Yoshi no Banyuuinryoku (Japan).gba" size 8388608 crc 31594B7A md5 91E86D6ADB495236293E75D5F0FA82B8 sha1 A3F2035CA2BDC2BC59E9E46EFBB6187705EBE3D1 serial "KYGJ" )
+)
+game (
+	name "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "KYGP"
+	rom ( name "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 05F4D0AA md5 F9DE621B65084BCDAFF6E6B0CDC7C413 sha1 045BE1369964F141009F3701839EC0A8DCCB25C1 serial "KYGP" )
 )
 game (
 	name "Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It)"
