@@ -6181,8 +6181,10 @@ static uint32_t crash_pause(const CrashPause* g, Emu* s) {
 
 /* The sprites in a box: how many of their pixels are drawn there, and a hash of what's drawn
  * (each pixel's place and colour, not where the game keeps the sprite, its tiles or its palette:
- * those move from page to page and from one capture to the next). Regular and affine sprites by their unturned tiles,
- * 4bpp and 8bpp, 1D or 2D tile mapping (the pause screen: 1D, 4bpp) (CHA-7, CB2-7) */
+ * those move from page to page and from one capture to the next). Regular and affine sprites
+ * (the GEM SHARDS and the gem turn by their affine matrix: read unturned, every frame of their
+ * turn was the same), 4bpp and 8bpp, 1D or 2D tile mapping (the pause screen: 1D, 4bpp)
+ * (CHA-7, CB2-7) */
 static void crash_objs(Emu* s, int x0, int y0, int x1, int y1, int* count, uint32_t* hash) {
 	static const uint8_t ow[3][4] = { { 8, 16, 32, 64 }, { 16, 32, 32, 64 }, { 8, 8, 16, 32 } };
 	static const uint8_t oh[3][4] = { { 8, 16, 32, 64 }, { 8, 8, 16, 32 }, { 16, 32, 32, 64 } };
@@ -6196,25 +6198,39 @@ static void crash_objs(Emu* s, int x0, int y0, int x1, int y1, int* count, uint3
 	int n = 0;
 	for (int i = 0; vram && i < 128; ++i) {
 		const uint16_t a0 = oam[i * 4], a1 = oam[i * 4 + 1], a2 = oam[i * 4 + 2];
-		if ((a0 & 0x300) == 0x200) continue; /* (hidden) */
+		const bool affine = (a0 & 0x100) != 0;
+		if (!affine && (a0 & 0x200)) continue; /* (hidden) */
 		const int shape = a0 >> 14, size = a1 >> 14;
 		if (shape == 3) continue;
 		const int w = ow[shape][size], ht = oh[shape][size];
+		const int bw = affine && (a0 & 0x200) ? w * 2 : w, bh = affine && (a0 & 0x200) ? ht * 2 : ht; /* (double size) */
 		int x = a1 & 0x1FF, y = a0 & 0xFF;
 		if (x >= 240) x -= 512;
 		if (y >= 160) y -= 256;
-		if (x + w <= x0 || x >= x1 || y + ht <= y0 || y >= y1) continue;
-		const bool c256 = (a0 & 0x2000) != 0, flipH = !(a0 & 0x100) && (a1 & 0x1000), flipV = !(a0 & 0x100) && (a1 & 0x2000);
+		if (x + bw <= x0 || x >= x1 || y + bh <= y0 || y >= y1) continue;
+		int16_t pa = 256, pb = 0, pc = 0, pd = 256;
+		if (affine) {
+			const int g = (a1 >> 9) & 31;
+			pa = (int16_t) oam[g * 16 + 3], pb = (int16_t) oam[g * 16 + 7], pc = (int16_t) oam[g * 16 + 11], pd = (int16_t) oam[g * 16 + 15];
+		}
+		const bool c256 = (a0 & 0x2000) != 0, flipH = !affine && (a1 & 0x1000), flipV = !affine && (a1 & 0x2000);
 		const int tile = a2 & 0x3FF, rowTiles = map1d ? (c256 ? w / 8 * 2 : w / 8) : 32;
 		const uint8_t* obj = (const uint8_t*) vram + 0x10000;
-		for (int py = 0; py < ht; ++py) {
+		for (int py = 0; py < bh; ++py) {
 			const int sy = y + py;
 			if (sy < y0 || sy >= y1) continue;
-			const int ty = flipV ? ht - 1 - py : py;
-			for (int px = 0; px < w; ++px) {
+			for (int px = 0; px < bw; ++px) {
 				const int sx = x + px;
 				if (sx < x0 || sx >= x1) continue;
-				const int tx = flipH ? w - 1 - px : px;
+				int tx = px, ty = py;
+				if (affine) {
+					const int dx = px - bw / 2, dy = py - bh / 2;
+					tx = ((pa * dx + pb * dy) >> 8) + w / 2, ty = ((pc * dx + pd * dy) >> 8) + ht / 2;
+					if (tx < 0 || tx >= w || ty < 0 || ty >= ht) continue;
+				} else {
+					if (flipH) tx = w - 1 - px;
+					if (flipV) ty = ht - 1 - py;
+				}
 				const int t = tile + (ty / 8) * rowTiles + (c256 ? (tx / 8) * 2 : tx / 8);
 				uint8_t c;
 				if (c256) c = obj[((t * 32) + (ty % 8) * 8 + tx % 8) & 0x7FFF];
