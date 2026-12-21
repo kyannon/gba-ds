@@ -1239,7 +1239,7 @@
    ],
    "shots": {
     "walking": 90,
-    "custom": 700,
+    "custom-card": 700,
     "battle": 850
    },
    "checks": [
@@ -1363,37 +1363,37 @@
     },
     {
      "rule": "MMBN4-7",
-     "what": "the box alone, centred: black above it",
+     "what": "the chip and its description in one window: the custom window's fill above them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      991,
-      220
+      56,
+      88,
+      967,
+      176
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
-     "what": "black below it",
+     "what": "the window's fill below them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      548,
-      991,
-      703
+      56,
+      592,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
      "what": "the box in the middle",
      "type": "not_uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
       32,
@@ -1415,8 +1415,8 @@
     "MMBN4-7"
    ],
    "shots": {
-    "custom": 30,
-    "moved": 80,
+    "custom-card": 30,
+    "moved-card": 80,
     "fighting": 240
    },
    "checks": [
@@ -1448,37 +1448,37 @@
     },
     {
      "rule": "MMBN4-7",
-     "what": "the box alone, centred: black above it",
+     "what": "the chip and its description in one window: the custom window's fill above them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      991,
-      220
+      56,
+      88,
+      967,
+      176
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
-     "what": "black below it",
+     "what": "the window's fill below them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      548,
-      991,
-      703
+      56,
+      592,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
      "what": "the box in the middle",
      "type": "not_uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
       32,
@@ -1493,7 +1493,7 @@
      "what": "the cursor on another chip: its description",
      "type": "differs",
      "a": {
-      "shot": "custom",
+      "shot": "custom-card",
       "rect": [
        32,
        300,
@@ -1503,7 +1503,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "moved",
+      "shot": "moved-card",
       "rect": [
        32,
        300,

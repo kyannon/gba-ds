@@ -7135,16 +7135,17 @@ static uint8_t* compose_state(Emu* s, int slot) {
  * live game's state whenever the cursor (or, in the first game, the chips
  * picked) changes, R pressed on it (unless the description is up already: R
  * turns it off), and three frames after the description is up (its box
- * drawn) the picture taken. The first game (an exception, see its rules
- * file): the whole custom screen as R draws it (its own bottom panel holds
- * the description): BG3 alone, against a frame of the backdrop alone (what
- * differs is the custom screen; it ends at x 114-119 by row, the field
- * beyond), x 0-119, in the middle of the second screen. The later games: R
- * opens a box across the bottom of the screen (BG0, its text sprites in the
- * fourth), taken alone (BG0 alone against the backdrop alone says where it
- * is, below row 80: the enemies' names at the top are BG0 too), from the
- * whole frame, its green arrow (the "press A" mark: every description is one
- * page) put back to the box under it, and centred on black. In the
+ * drawn) the picture taken. Since Dec 20, 2026 (the owner's request; an
+ * exception, see the rules files) the chip and its description in one window
+ * across the whole screen, as Advance Wars' unit intel: the custom window's
+ * own fill (BG3 alone, read at `fill`) with its edge's five bands (read at
+ * `band`) round the screen; at the left the chip's card cut from the frame
+ * (`card`; the fourth game's name plate text and picture panel put in one box
+ * of the picture frame's outline and grey, `cardBox`); at the right the
+ * description's text alone: the commonest dark colour inside the box (the
+ * first game's own box in BG3, `text`; the later games' box, where BG0 draws
+ * below row 80 against the backdrop alone, the enemies' names at the top
+ * being BG0 too), its arrow left out. In the
  * tutorials R does nothing: no picture, the status stays. With the cursor on
  * OK or ADD, the last chip's picture stays. */
 typedef struct {
@@ -7157,19 +7158,28 @@ typedef struct {
 	uint8_t arrow[4];   /* the box's arrow, x0, y0, x1, y1 (inclusive) */
 	bool arrowBg;       /* the arrow on BG0 (the second game), else a sprite */
 	uint8_t battle;     /* the mode byte's value in a battle (0: 8; the sixth game's game state: 0x0C) */
+	/* the chip and its description in one window (rule 7, Dec 20, 2026): */
+	uint8_t card[4];    /* the card's cut-out, x0, y0, x1, y1 (exclusive); the fourth game's is rebuilt (cardBox) */
+	bool cardBox;       /* the fourth game: the name plate's text in the picture frame's box, above the picture */
+	uint8_t fill[2];    /* where the custom window's fill is read (BG3 alone) */
+	uint8_t band[5][2]; /* where its edge's five bands are read, outside in */
+	uint8_t text[4];    /* the description's area in BG3 (the first game: its own box); 0: the box BG0 draws */
 } MmbnDesc;
 static const MmbnDesc mmbnDesc[4] = {
 	/* the first game: gCustomScreen +1 4 the chips, 0x14 R's, 8 OK or ADD (0 sliding in, 0x10 going); the
 	 * cursor +4, +5, the chips picked +6..+0xB, ADD +0xF */
-	{ 0x02006CB8, 0x0200C270, 1, 4, 0x14, 8, { 1, 4, 5, 6, 7, 8, 9, 10, 11, 15 }, true, { 0 }, false },
+	{ 0x02006CB8, 0x0200C270, 1, 4, 0x14, 8, { 1, 4, 5, 6, 7, 8, 9, 10, 11, 15 }, true, { 0 }, false, 0,
+	  .card = { 7, 8, 72, 96 }, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } }, .text = { 1, 101, 79, 158 } },
 	/* the second: 0x0C OK or ADD (8 going); +0xC, +0xD count by themselves */
-	{ 0x02009078, 0x0200EEF0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 144, 237, 157 }, true },
+	{ 0x02009078, 0x0200EEF0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 144, 237, 157 }, true, 0,
+	  .card = { 7, 8, 72, 96 }, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } } },
 	/* the third: as the second, its arrow a sprite */
-	{ 0x020097F8, 0x0200F7F0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 145, 238, 156 }, false },
+	{ 0x020097F8, 0x0200F7F0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 145, 238, 156 }, false, 0,
+	  .card = { 2, 7, 78, 97 }, .fill = { 5, 150 }, .band = { { 40, 154 }, { 40, 159 }, { 40, 158 }, { 40, 157 }, { 40, 155 } } },
 	/* the fourth: +0 and +1 4 while it's up, +2 4 the chips, 0x18 R's, 8 OK or ADD; the cursor +0xA, +0xB */
-	{ 0x0200A7E0, 0x02036440, 2, 4, 0x18, 8, { 2, 10, 11 }, false, { 228, 142, 239, 156 }, false },
+	{ 0x0200A7E0, 0x02036440, 2, 4, 0x18, 8, { 2, 10, 11 }, false, { 228, 142, 239, 156 }, false, 0,
+	  .cardBox = true, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } } },
 };
-#define MMBN_CUSTOM_W 120       /* the first game's custom screen's width: the field from x 114-120 */
 static const MmbnDesc* mmbnD = &mmbnDesc[0]; /* the live game's, set as a job starts (read by the worker) */
 static pthread_t mmbnDescThread;
 static WorkHandoff mmbnDescWork;
@@ -7215,39 +7225,35 @@ static void* mmbn_desc_worker(void* arg) {
 	if (work_stopping(&mmbnDescWork) && (why = "called off")) goto out;
 	if ((emu_state_size(e) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
 	/* (the layers take effect as the display registers are loaded) */
-	if (!D->whole) {
-		emu_state_load(e, tmp);
-		emu_frame(e, 0);
-		emu_fb_copy(e, full);
-		emu_layers(e, 0x0F); /* the backgrounds alone: under a sprite arrow, the box */
-		emu_state_load(e, tmp);
-		emu_frame(e, 0);
-		emu_fb_copy(e, bgs);
-	}
-	emu_layers(e, D->whole ? 0x08 : 0x01); /* the custom screen (BG3), or the box (BG0) */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
-	emu_fb_copy(e, part);
+	emu_fb_copy(e, full); /* everything: the card (its code and element are sprites in the fourth and sixth) */
+	emu_layers(e, 0x08); /* the custom window alone (BG3): its fill and edge, and the first game's own box */
+	emu_state_load(e, tmp);
+	emu_frame(e, 0);
+	emu_fb_copy(e, bgs);
+	if (!D->whole) {
+		emu_layers(e, 0x01); /* R's box (BG0) */
+		emu_state_load(e, tmp);
+		emu_frame(e, 0);
+		emu_fb_copy(e, part);
+	}
 	emu_layers(e, 0x00); /* the backdrop alone */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
 	emu_layers(e, 0x1F);
-	emu_state_load(e, tmp);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) mmbnDescPx[i] = 0xFF000000;
-	if (D->whole) {
-		enum { X0 = (GBA_W - MMBN_CUSTOM_W) / 2 }; /* (in the middle) */
-		for (int y = 0; y < GBA_H; ++y) {
-			for (int x = 0; x < MMBN_CUSTOM_W; ++x) {
-				uint32_t c = part[y * GBA_W + x];
-				if (c != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[y * GBA_W + X0 + x] = c;
-			}
-		}
+	const uint32_t* back = emu_fb(e);
+#define MMBN_RGB(c) ((c) & 0xFFFFFFu)
+	/* the description's area: the first game's own box in the custom window;
+	 * the later games' box, where BG0 draws below row 80 */
+	int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
+	const uint32_t* txt = D->whole ? bgs : full;
+	if (D->text[2]) {
+		x0 = D->text[0], y0 = D->text[1], x1 = D->text[2] - 1, y1 = D->text[3] - 1;
 	} else {
-		/* the box: where BG0 draws below row 80 */
-		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
 		for (int y = 80; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
-				if (part[y * GBA_W + x] == emu_fb(e)[y * GBA_W + x]) continue;
+				if (MMBN_RGB(part[y * GBA_W + x]) == MMBN_RGB(back[y * GBA_W + x])) continue;
 				if (x < x0) x0 = x;
 				if (x > x1) x1 = x;
 				if (y < y0) y0 = y;
@@ -7255,27 +7261,100 @@ static void* mmbn_desc_worker(void* arg) {
 			}
 		}
 		if ((x1 - x0 < 160 || y1 - y0 < 40) && (why = "no description box")) goto out;
-		/* its arrow put back to the box under it: a sprite's from the frame
-		 * without sprites; one on BG0 (and its shadow) from the box's
-		 * columns just above it (its inside, light edge and frame carried
-		 * down), the box's light bottom rows from left of it */
-		for (int y = D->arrow[1]; y <= D->arrow[3]; ++y) {
-			for (int x = D->arrow[0]; x <= D->arrow[2]; ++x) {
-				uint32_t* p = &full[y * GBA_W + x];
-				if (!D->arrowBg) *p = bgs[y * GBA_W + x];
-				else if (y <= y1 - 4) *p = full[(D->arrow[1] - 1) * GBA_W + x];
-				else if (y <= y1 - 2 && x <= x1 - 2) *p = full[y * GBA_W + D->arrow[0] - 4];
-			}
-		}
-		int ox = (GBA_W - (x1 - x0 + 1)) / 2 - x0, oy = (GBA_H - (y1 - y0 + 1)) / 2 - y0;
-		for (int y = y0; y <= y1; ++y) {
-			for (int x = x0; x <= x1; ++x) {
-				/* (inside the box's rows and columns: where BG0 draws, or the
-				 * sprites on it, the text; outside its shape, black) */
-				if (part[y * GBA_W + x] != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[(y + oy) * GBA_W + x + ox] = full[y * GBA_W + x];
-			}
+	}
+	/* its text: the commonest dark colour inside the box (the ink; the box's
+	 * edges, the arrow and anything else left out), those pixels alone */
+	const int IN = D->whole ? 2 : 6, INY = D->whole ? 2 : 4;
+	enum { INKS = 16 };
+	uint32_t inkC[INKS] = { 0 };
+	int inkN[INKS] = { 0 };
+#define MMBN_DARK(c) ((int) ((c) & 0xFF) + (int) (((c) >> 8) & 0xFF) + (int) (((c) >> 16) & 0xFF) < 400)
+#define MMBN_IN_ARROW(x, y) (!D->whole && (x) >= D->arrow[0] && (x) <= D->arrow[2] && (y) >= D->arrow[1] && (y) <= D->arrow[3])
+	for (int y = y0 + INY; y <= y1 - INY; ++y) {
+		for (int x = x0 + IN; x <= x1 - IN; ++x) {
+			uint32_t c = txt[y * GBA_W + x] & 0xFFFFFF;
+			if (!MMBN_DARK(c) || MMBN_IN_ARROW(x, y)) continue;
+			int i = 0;
+			while (i < INKS && inkN[i] && inkC[i] != c) ++i;
+			if (i < INKS) inkC[i] = c, ++inkN[i];
 		}
 	}
+	int best = 0;
+	for (int i = 1; i < INKS; ++i) if (inkN[i] > inkN[best]) best = i;
+	if (!inkN[best] && (why = "no description text")) goto out;
+	uint32_t ink = inkC[best];
+	int tx0 = GBA_W, ty0 = GBA_H, tx1 = -1, ty1 = -1;
+	for (int y = y0 + INY; y <= y1 - INY; ++y) {
+		for (int x = x0 + IN; x <= x1 - IN; ++x) {
+			if ((txt[y * GBA_W + x] & 0xFFFFFF) != ink || MMBN_IN_ARROW(x, y)) continue;
+			if (x < tx0) tx0 = x;
+			if (x > tx1) tx1 = x;
+			if (y < ty0) ty0 = y;
+			if (y > ty1) ty1 = y;
+		}
+	}
+	/* the window: the custom window's fill, its edge's five bands round the screen */
+	uint32_t fill = bgs[D->fill[1] * GBA_W + D->fill[0]];
+	for (int i = 0; i < GBA_W * GBA_H; ++i) mmbnDescPx[i] = fill;
+	for (int b = 0; b < 5; ++b) {
+		uint32_t c = bgs[D->band[b][1] * GBA_W + D->band[b][0]];
+		for (int x = b; x < GBA_W - b; ++x) mmbnDescPx[b * GBA_W + x] = mmbnDescPx[(GBA_H - 1 - b) * GBA_W + x] = c;
+		for (int y = b; y < GBA_H - b; ++y) mmbnDescPx[y * GBA_W + b] = mmbnDescPx[y * GBA_W + GBA_W - 1 - b] = c;
+	}
+	/* the card, at the left, in the middle of the screen's height */
+	enum { CX = 14 };
+	int cw, ch;
+	if (!D->cardBox) {
+		cw = D->card[2] - D->card[0], ch = D->card[3] - D->card[1];
+		int cy = (GBA_H - ch) / 2;
+		for (int y = 0; y < ch; ++y)
+			for (int x = 0; x < cw; ++x)
+				mmbnDescPx[(cy + y) * GBA_W + CX + x] = full[(D->card[1] + y) * GBA_W + D->card[0] + x];
+	} else {
+		/* the fourth game: its name plate (rows 8-23, its fill left out) and
+		 * its picture's dark panel (x 14-73, from its top edge to row 95) in
+		 * one box of the picture frame's own outline and grey */
+		uint32_t out = full[7 * GBA_W + 40], grey = full[8 * GBA_W + 40];
+		int nx0 = GBA_W, ny0 = GBA_H, nx1 = -1, ny1 = -1;
+		for (int y = 8; y < 24; ++y) {
+			for (int x = 0; x < 82; ++x) { /* (inside its outline, rows 7 and 24, column 82) */
+				uint32_t c = full[y * GBA_W + x];
+				if (MMBN_RGB(c) == MMBN_RGB(grey)) continue; /* (its text is in the outline's colour) */
+				if (x < nx0) nx0 = x;
+				if (x > nx1) nx1 = x;
+				if (y < ny0) ny0 = y;
+				if (y > ny1) ny1 = y;
+			}
+		}
+		int top = 28;
+		while (top < 60 && MMBN_RGB(full[top * GBA_W + 40]) != MMBN_RGB(out)) ++top;
+		if ((nx1 < 0 || top >= 60) && (why = "no card")) goto out;
+		int nw = nx1 - nx0 + 1, nh = ny1 - ny0 + 1, pw = 74 - 14, ph = 96 - top;
+		cw = (nw > pw ? nw : pw) + 10, ch = 1 + 3 + nh + 3 + ph + 4 + 1;
+		int cy = (GBA_H - ch) / 2;
+		for (int y = 0; y < ch; ++y)
+			for (int x = 0; x < cw; ++x)
+				mmbnDescPx[(cy + y) * GBA_W + CX + x] = (!x || !y || x == cw - 1 || y == ch - 1) ? out : grey;
+		for (int y = 0; y < nh; ++y)
+			for (int x = 0; x < nw; ++x) {
+				uint32_t c = full[(ny0 + y) * GBA_W + nx0 + x];
+				if (MMBN_RGB(c) != MMBN_RGB(grey)) mmbnDescPx[(cy + 4 + y) * GBA_W + CX + (cw - nw) / 2 + x] = c;
+			}
+		for (int y = 0; y < ph; ++y)
+			for (int x = 0; x < pw; ++x)
+				mmbnDescPx[(cy + 4 + nh + 3 + y) * GBA_W + CX + (cw - pw) / 2 + x] = full[(top + y) * GBA_W + 14 + x];
+	}
+	/* the text, in the middle of the room right of the card */
+	if (tx1 >= 0) {
+		int rx0 = CX + cw + 8, rw = GBA_W - 8 - rx0;
+		int ox = rx0 + (rw - (tx1 - tx0 + 1)) / 2 - tx0, oy = (GBA_H - (ty1 - ty0 + 1)) / 2 - ty0;
+		for (int y = ty0; y <= ty1; ++y)
+			for (int x = tx0; x <= tx1; ++x)
+				if ((txt[y * GBA_W + x] & 0xFFFFFF) == ink && !MMBN_IN_ARROW(x, y)) mmbnDescPx[(y + oy) * GBA_W + x + ox] = txt[y * GBA_W + x];
+	}
+#undef MMBN_DARK
+#undef MMBN_IN_ARROW
+#undef MMBN_RGB
 out:
 	/* (always logged: the tests look for it) */
 	fprintf(stderr, "Mega Man Battle Network: chip description %s%s\n", why ? "not taken: " : "taken", why ? why : "");
@@ -8360,7 +8439,8 @@ static const uint32_t* mmbn6_live_view(Emu* live, const char* rom) {
  * games' (R's box on BG0, its arrow a sprite), the battle the game state's
  * 0x0C; the cursor (+7) is the chip described (0x0A OK: R shows nothing
  * there, so the last description stays) */
-static const MmbnDesc mmbn6Desc = { MMBN6_GSTATE, MMBN6_CUSTOM, 1, 4, 0x18, 0xFF, { 1, 7 }, false, { 204, 138, 215, 152 }, false, 0x0C };
+static const MmbnDesc mmbn6Desc = { MMBN6_GSTATE, MMBN6_CUSTOM, 1, 4, 0x18, 0xFF, { 1, 7 }, false, { 204, 138, 215, 152 }, false, 0x0C,
+	.card = { 7, 8, 81, 88 }, .fill = { 0, 150 }, .band = { { 40, 159 }, { 40, 158 }, { 40, 157 }, { 40, 156 }, { 40, 155 } } };
 static const uint32_t* mmbn6_desc_live_view(Emu* live, const char* rom) {
 	const uint32_t* d = mmbn_desc_view(live, rom, &mmbn6Desc);
 	return d ? d : mmbn6_live_view(live, rom);
