@@ -18429,6 +18429,36 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* The Sims Bustin' Out (docs/games/the-sims-bustin-out.md). The game's screen is a byte in IWRAM
+ * (0x03004350 in the first release, ASIE; 0x03004340 in its Rev 1, the header's version byte 1, and
+ * in Japan's The Sims, B4PJ: tools/romxref.py): 1 playing (outdoors and in), 2 an object's menu of
+ * actions, 11 the pause menu (SELECT), 12 the title, 15 a conversation, 19 Create-a-Sim, 22 the map
+ * (the pause menu's Show Map). */
+#define TSB_V_MODE 0xF0000180  /* the screen byte, wherever this release keeps it */
+#define TSB_V_NOMAP 0xF0000181 /* 1 where the map isn't the game's to show: the logo (TSB-3) */
+#define TSB_PLAY 1
+#define TSB_ACTIONS 2
+#define TSB_PAUSE 11
+#define TSB_TITLE 12
+#define TSB_TALK 15
+#define TSB_CAS 19
+#define TSB_MAP 22
+static uint32_t tsb_mode_addr(Emu* e) {
+	return (e->gameCode[3] == 'J' || emu_read8(e, 0x080000BC)) ? 0x03004340 : 0x03004350;
+}
+static uint32_t tsb_virt(Emu* e, uint32_t addr) {
+	uint8_t m = emu_read8(e, tsb_mode_addr(e));
+	if (addr == TSB_V_MODE) return m;
+	if (addr == TSB_V_NOMAP) return m != TSB_PLAY && m != TSB_ACTIONS && m != TSB_PAUSE && m != TSB_TALK && m != TSB_MAP;
+	return 0;
+}
+/* The Sims (Japan): no language list, its own lettering (TSB-1) */
+static void tsb_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSIMSJ;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24016,6 +24046,34 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 1100 } },
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
 	},
+	{
+		/* The Sims Bustin' Out (USA and Europe in one ROM, and its Rev 1; Japan's The Sims: tsb_jpn):
+		 * the game's own town map, SELECT's Show Map, opened on the hidden copy while the Sim is in
+		 * the world; the logo where the map can't be the game's (TSB-2, TSB-3). See tsb_virt. */
+		.codes = { "ASIE" },
+		.title = "The Sims Bustin' Out",
+		.virt = tsb_virt,
+		/* SELECT pauses (the pause menu with Show Map chosen), A opens the map: the town, the
+		 * view on the lot the Sim is on, a little Sim (a sprite) bobbing on it (TSB-2) */
+		.open = { { K_SELECT, 4 }, { 0, 40 }, { K_A, 4 } },
+		.settleMax = 150, .openWithin = 120, .stableFrames = 2,
+		.maxDiff = 260, /* (the marker bobs: 11x17 pixels) */
+		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
+		.bgColor = 0x000000, .minForeground = 20000, .tolerance = 8,
+		/* the map up on the copy (its view moves with the lot, so no fixed pixels) */
+		.mem = { { TSB_V_MODE, 0xFF, TSB_MAP, 1 } },
+		/* taken while the Sim is playing, outdoors or in (TSB-2) */
+		.live = { { TSB_V_MODE, 0xFF, TSB_PLAY, 1 } },
+		/* the title and Create-a-Sim: the map dropped, the logo (TSB-3) */
+		.menu = { { TSB_V_MODE, 0xFF, TSB_TITLE, 1, true, TSB_CAS } },
+		/* anywhere else the game can't open its map (a loading screen, a mini-game): the logo,
+		 * the map kept for after (TSB-3) */
+		.logoIf = { { TSB_V_NOMAP, 0, 1, 4 } },
+		.logoIfLast = true,
+		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
+		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -24956,6 +25014,8 @@ static void mr_eur(MapProfile* p) {
 }
 
 static const Variant variants[] = {
+	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
+	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
