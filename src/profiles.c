@@ -18652,8 +18652,55 @@ static void pmc_game(MapProfile* p, int right) {
 	p->logo.layers = 0x10, p->logo.maxY = 112, p->logo.minY = 0, p->logo.edgeClear[0] = 0;
 	p->pick = NULL, p->logoPerPick = false;
 }
-static void pmc_pacman(MapProfile* p) { pmc_game(p, 1); }
-static void pmc_arrangement(MapProfile* p) { pmc_game(p, 0); }
+/* Pac-Man in Scroll mode and Pac-Man Arrangement: the maze over both screens, standing still
+ * (profiles.h tall.live.fixed, as Mario Power Tennis's court; PMC-5, PMC-6). Two copies of the
+ * game, taken from it every frame, are held one screen apart with the camera's stores no-ops; the
+ * game's score and lives bars (sprites, or Arrangement's BG2) are the HUD split's, the top bar over
+ * the top screen and the bottom bar at the bottom of the bottom screen (hudDown). The USA's,
+ * Europe's and both Virtual Console dumps' code and RAM are the same; Japan's code is elsewhere, so
+ * its copies refuse to open (twin_open's check of the stores) and it keeps the logo. */
+static void pmc_tall(MapProfile* p, uint16_t bg0cnt) {
+	/* (play's BG0: not the collection's pause menu, 0x0005, whose DISPCNT is Scroll mode's play's and
+	 * whose background scrolls) */
+	p->tall.on[0] = (MemProbe) { 0x04000008, 0xFFFF, bg0cnt, 2 };
+	p->tall.rows = 512;
+	p->tall.hudRow = GBA_H;
+	p->tall.live.viewBg = 0;
+	p->tall.live.fixed.camHalf = true;
+	p->tall.live.fixed.hudDown = 140;
+}
+static void pmc_pacman(MapProfile* p) {
+	pmc_game(p, 1);
+	/* Scroll mode (0x02009084 0; Full Screen 1: its maze shrunk on one screen, the logo) in a game
+	 * being played (0x02008F90 1; 0 on the title and in its attract demo, which keep the logo). The
+	 * camera 0x02009082 is BG0's and BG1's VOFS, clamp(Pac-Man's y - 0x48, 0, 0x68) (0x08004FEC,
+	 * 0x08005006; 0x08004DD0 writes 0x68 every frame first). The maze is rows 10-254 of the 512: top 0 */
+	pmc_tall(p, 0x8004);
+	p->tall.on[1] = (MemProbe) { 0x02009084, 0xFF, 0, 1 };
+	p->tall.on[2] = (MemProbe) { 0x02008F90, 0xFF, 1, 1 };
+	p->tall.live.nop[0] = 0x08004DD0, p->tall.live.nop[1] = 0x08004FEC, p->tall.live.nop[2] = 0x08005006;
+	p->tall.live.fixed.cam = 0x02009082, p->tall.live.fixed.top = 0;
+	/* (black from the maze's end down: the map's rows past it hold what the pause menu left there) */
+	p->tall.live.fixed.band = 256;
+	p->tall.live.oam = 0x02009088; /* (the shadow sprite table, DMA'd at the vblank) */
+}
+static void pmc_arrangement(MapProfile* p) {
+	pmc_game(p, 0);
+	/* in a round (0x02014B5A 1 from its ROUND card on, through Continue?; 0 on the title, whose
+	 * registers are play's), not the attract demo's (0x0300053E 1, from the title's instructions;
+	 * the logo, as Scroll mode's demo). The camera 0x0200FBA0, eased toward Pac-Man (0x08012A2E) and clamped to
+	 * 8-0x80 (0x08012A3E, 0x08012A4A); BG0's VOFS is it + 16 (the dots; BG1, the blocks, 4 less), BG2
+	 * the bars, fixed. The maze is rows 24-311 of the 512: top 8, so it sits between the bars */
+	pmc_tall(p, 0x9002);
+	p->tall.on[1] = (MemProbe) { 0x02014B5A, 0xFF, 1, 1 };
+	p->tall.on[2] = (MemProbe) { 0x0300053E, 0xFF, 0, 1 };
+	p->tall.hudBg = 0x04;
+	p->tall.onHold = 8; /* (a frame at each death when the round flag is set again: not a moment of the logo) */
+	p->tall.live.nop[0] = 0x08012A2E, p->tall.live.nop[1] = 0x08012A3E, p->tall.live.nop[2] = 0x08012A4A;
+	p->tall.live.fixed.cam = 0x0200FBA0, p->tall.live.fixed.camAdd = -16, p->tall.live.fixed.top = 8;
+	p->tall.live.fixed.band = 304; /* (black from the maze's end, row 311, down: as Scroll mode's) */
+	p->tall.live.oam = 0x03000000; /* (DMA'd at the vblank by 0x08012164) */
+}
 static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
 static void pmc_pacmania(MapProfile* p) { pmc_game(p, 3); }
 

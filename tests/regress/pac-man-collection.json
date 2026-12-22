@@ -92,7 +92,7 @@
    "id": "pmc-us-arrangement",
    "rom": "APCE",
    "state": "pac-man-collection/us-arr.ss",
-   "desc": "Pac-Man Arrangement's instructions: its logo",
+   "desc": "Pac-Man Arrangement's instructions and the attract demo they run into: its logo",
    "rules": [
     "PMC-2"
    ],
@@ -105,6 +105,12 @@
      "what": "nothing captured",
      "type": "no_log",
      "match": "map updated"
+    },
+    {
+     "rule": "PMC-6",
+     "what": "the demo isn't shown over both screens",
+     "type": "no_log",
+     "match": "live view$"
     }
    ]
   },
@@ -536,6 +542,215 @@
    ],
    "golden": [
     "logo"
+   ]
+  },
+  {
+   "id": "pmc-us-scroll",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-scroll.ss",
+   "desc": "Pac-Man in Scroll mode, READY!: the whole maze over both screens, the score at the top, the lives and fruit at the bottom",
+   "rules": [
+    "PMC-5"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 100,
+    "play": 300
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-5",
+     "what": "the maze over both screens"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-scroll",
+   "rom": "APCP",
+   "state": "pac-man-collection/eu-scroll.ss",
+   "desc": "Europe: Pac-Man in Scroll mode, the maze over both screens",
+   "rules": [
+    "PMC-5",
+    "PMC-4"
+   ],
+   "shots": {
+    "ready": 100
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-4",
+     "what": "the maze over both screens in Europe's release"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-scroll-pause",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-scroll.ss",
+   "desc": "Scroll mode: START opens the collection's pause menu (the game as it is, the logo, nothing black on the second screen as it opens); Continue brings the maze over both screens back at once",
+   "rules": [
+    "PMC-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "opening": 108,
+    "menu": 170,
+    "back": 300
+   },
+   "checks": [
+    {
+     "rule": "PMC-5",
+     "what": "the view let go in the menu",
+     "type": "log",
+     "match": "frame [0-9]+: table gone"
+    },
+    {
+     "rule": "PMC-5",
+     "what": "and back after it",
+     "type": "log",
+     "match": "frame 2[0-9][0-9]: live view"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-scroll-start",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-select.ss",
+   "desc": "Pac-Man, B (Scroll): its CHARACTER / NICKNAME screen with the logo, then A: READY! over both screens",
+   "rules": [
+    "PMC-5",
+    "PMC-2"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     120,
+     "B"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "characters": 180,
+    "ready": 420
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-5",
+     "what": "the maze over both screens once the game starts"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-arr-play",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arr-play.ss",
+   "desc": "Pac-Man Arrangement in play: the whole maze over both screens, the score bar at the top, the lives bar at the bottom",
+   "rules": [
+    "PMC-6"
+   ],
+   "input": [
+    [
+     150,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 100,
+    "moved": 300
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-6",
+     "what": "the maze over both screens"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-arr-round",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arr.ss",
+   "desc": "Pac-Man Arrangement's instructions, A before its attract demo starts: the ROUND card over the maze over both screens, then play",
+   "rules": [
+    "PMC-6",
+    "PMC-2"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     6,
+     "-"
+    ]
+   ],
+   "shots": {
+    "round": 120,
+    "play": 420
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-6",
+     "what": "the maze over both screens from the ROUND card"
+    }
    ]
   }
  ]
