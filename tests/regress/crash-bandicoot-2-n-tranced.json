@@ -115,16 +115,20 @@
    "id": "cb2-us-new-game",
    "rom": "AC8E",
    "state": "crash-bandicoot-2-n-tranced/us-new-game.ss",
-   "desc": "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, four pages",
+   "desc": "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, six pages (RELICS 0, TIME TRIAL 00:00:00)",
    "rules": [
     "CB2-3",
-    "CB2-4"
+    "CB2-4",
+    "CB2-7"
    ],
    "shots": {
     "crystals": 60,
     "powers": 240,
     "gems": 420,
-    "gem-shards": 600
+    "gem-shards": 600,
+    "relics": 780,
+    "time-trial": 960,
+    "crystals-again": 1140
    },
    "checks": [
     {
@@ -155,6 +159,53 @@
        640
       ]
      }
+    },
+    {
+     "rule": "CB2-4",
+     "what": "six pages: after TIME TRIAL, CRYSTALS again",
+     "type": "same",
+     "frac": 0,
+     "a": {
+      "shot": "crystals",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "crystals-again",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    },
+    {
+     "rule": "CB2-4",
+     "what": "RELICS (0) is a page of its own after GEM SHARDS",
+     "type": "differs",
+     "a": {
+      "shot": "gem-shards",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "relics",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
     }
    ]
   },
@@ -162,17 +213,19 @@
    "id": "cb2-us-level",
    "rom": "AC8E",
    "state": "crash-bandicoot-2-n-tranced/us-level.ss",
-   "desc": "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its five pages with RELICS",
+   "desc": "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its six pages, RELICS and TIME TRIAL too",
    "rules": [
     "CB2-3",
-    "CB2-4"
+    "CB2-4",
+    "CB2-7"
    ],
    "shots": {
     "crystals": 60,
     "powers": 240,
     "gems": 420,
     "gem-shards": 600,
-    "relics": 780
+    "relics": 780,
+    "time-trial": 960
    },
    "checks": [
     {
@@ -180,6 +233,68 @@
      "what": "the pause screen was taken",
      "type": "log",
      "match": "map updated"
+    },
+    {
+     "rule": "CB2-4",
+     "what": "TIME TRIAL after RELICS",
+     "type": "differs",
+     "a": {
+      "shot": "relics",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "time-trial",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-pages-again",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "King Too Uncommon: POWERS with its four cards face on and Crash, Coco and the others with their eyes open, and the same picture when the page comes round again after a full turn of the six pages (refreshes wait for the same moment)",
+   "rules": [
+    "CB2-7"
+   ],
+   "shots": {
+    "powers": 240,
+    "powers-again": 1320
+   },
+   "checks": [
+    {
+     "rule": "CB2-7",
+     "what": "the page is the same picture the next time round",
+     "type": "same",
+     "frac": 0,
+     "a": {
+      "shot": "powers",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "powers-again",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     }
     }
    ]
   },
@@ -330,7 +445,8 @@
    "state": "crash-bandicoot-2-n-tranced/us-boss.ss",
    "desc": "the N. Tropy fight: the pause screen with the boss's name",
    "rules": [
-    "CB2-3"
+    "CB2-3",
+    "CB2-7"
    ],
    "shots": {
     "crystals": 60
@@ -544,7 +660,8 @@
    "desc": "Europe, Island Intro in a new game: the pause screen, its pages",
    "rules": [
     "CB2-3",
-    "CB2-4"
+    "CB2-4",
+    "CB2-7"
    ],
    "shots": {
     "crystals": 60,
@@ -601,7 +718,8 @@
    "desc": "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out",
    "rules": [
     "CB2-3",
-    "CB2-4"
+    "CB2-4",
+    "CB2-7"
    ],
    "shots": {
     "crystals": 60,
@@ -643,7 +761,8 @@
    "desc": "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages, as in any level (the owner's bug report, Dec 20, 2026: the logo before)",
    "rules": [
     "CB2-3",
-    "CB2-4"
+    "CB2-4",
+    "CB2-7"
    ],
    "shots": {
     "crystals": 60,

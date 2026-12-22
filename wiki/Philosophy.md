@@ -93,9 +93,9 @@ What this means in practice:
   - a game's own window rearranged where there's no other way to show all of what it holds on one GBA screen, as the game would let the player see it by scrolling: its list split into columns, its heading bar or frame made wider from its own end and middle pieces, its own transparency kept over the background it sits on (Final Fantasy Tactics Advance's turn order in two columns, with the Laws below);
   - Final Fantasy V Advance's party screen, the place of START's list of commands filled by the party window going on, from the game's own edges and gradient, instead of left black;
   - Final Fantasy Tactics Advance's Laws on the world map, on the Status screen's checkerboard, so they look as they do in a battle;
-  - Mega Man Battle Network's status screen and money counter, from two of the PET's screens, in one frame edged with the counter's own orange border;
+  - Mega Man Battle Network's status screen and money counter, from two of the PET's screens, in one frame across the whole screen edged with the counter's own orange border, the money moved below the status;
   - Mega Man Battle Network's maps of the net, which the game doesn't have, drawn from each area's own layout in the game's own tiles, with MegaMan's head marking where he is;
-  - Mega Man Battle Network's custom screen, shown on the second screen as the game draws it with R pressed while you choose chips, so each chip's description is always up, though the chip's name and picture are then on both screens;
+  - Mega Man Battle Network's chips while you choose them: the chip under the cursor and its description (the box R brings up), in one window made of the custom screen's own background across the whole screen, so each chip's description is always up, though the chip's card is then on both screens;
   - Mega Man Battle Network 2's status screen and money, and its maps of the net, as the first game's (the money box's HP line left out, the status below showing it);
   - Mega Man Battle Network 4's maps of the net, as the first two games', with MegaMan's head marking where he is;
   - Mega Man Battle Network 6's maps of the net, as the fourth game's, with MegaMan's head marking where he is; and its START menu's money box split in two, its ZENNY and BUGFRAGS parts side by side under the status screen, each closed with the box's own edges;
