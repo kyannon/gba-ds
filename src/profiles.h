@@ -541,6 +541,13 @@ typedef struct MapProfile {
 				 * left out of the top copy (its window 0 cut: win0v) */
 				int wrapRows;
 				uint32_t win0v; /* (with wrapRows) the game's copy of WIN0V, which it writes at the vblank: window 0 covering its whole screen with every layer, cut in the top copy to below wrapRows, BG2 (effects) and sprites left out above it */
+				/* (Pac-Man Collection) the camera is a halfword holding the view's row plus camAdd
+				 * (in place of the 24.8 word camK - row) */
+				bool camHalf;
+				int camAdd;
+				/* the HUD picture's rows from hudDown down (the game's bottom bar: Pac-Man's lives
+				 * and fruit) are drawn at the bottom of the bottom screen, not over the top screen */
+				int hudDown;
 			} fixed;
 		} live;
 		/* (with live.fixed) the band under the view, rows `rows` tall: px is

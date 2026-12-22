@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `APCE` entry (`pmc_pick`: the game running), with a variant per game, each for its own logo: `APC1` Pac-Man, `APC2` Pac-Man Arrangement, `APC3` Pac-Attack, `APC4` Pac-Mania (`pmc_game`) |
 | Tests | `tests/regress/pac-man-collection.json` (`tools/regress.py pac-man-collection`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | on its branch, `game/pac-man-collection`: first step, the logos (the two scrolling games' tall view is the next step) |
+| Status | on its branch, `game/pac-man-collection`: the logos, and the mazes of Pac-Man's Scroll mode and Pac-Man Arrangement over both screens (Pac-Mania's is the next step) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pac-man-collection`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -18,7 +18,7 @@ Every game also follows the [general rules](README.md#general-rules).
 Four games on one cartridge, picked from the collection's own menu: Pac-Man (1980; in full screen, the maze shrunk to fit, or scrolling), Pac-Man Arrangement (1996; its mazes taller than the screen, scrolling up and down), Pac-Attack (1993, a falling-block puzzle) and Pac-Mania (1987; a 3D-looking maze that scrolls with Pac-Man). START in any game opens the collection's pause menu.
 
 - **Each game's own logo (Philosophy 2, 4).** The owner asked for the logos of Pac-Man and Pac-Attack on the second screen, and the collection's own logo for the collection. Each game's logo is its banner as the collection's game select shows it; the collection's is its title's PAC-MAN COLLECTION.
-- **Pac-Man Arrangement's and Pac-Mania's mazes over both screens** (the owner's ask, as DK: King of Swing's and Mario Power Tennis's tall views): the next step, not in this one (PMC-3).
+- **The scrolling mazes over both screens** (the owner's ask, Dec 21: "the extended views", as Mario Power Tennis's court). Pac-Man's Scroll mode and Pac-Man Arrangement scroll a maze taller than the GBA's screen up and down; on two screens the whole maze fits, as on the arcade's tall screen, so it stands still and you see all of it, the score bar above it and the lives below (PMC-5, PMC-6). Pac-Mania's maze scrolls every way and is far bigger than two screens: the next step (PMC-7).
 
 ## Rules
 
@@ -26,32 +26,43 @@ Four games on one cartridge, picked from the collection's own menu: Pac-Man (198
 
 **PMC-2. Each game's logo.** While one of the four games runs (its own title, menus, attract mode and play, and the collection's pause menu over it), the second screen shows that game's logo instead, idle: its banner from the collection's game select (Pac-Man's on orange, Pac-Man Arrangement's with its ARRANGEMENT plate, Pac-Attack's on purple, Pac-Mania's on blue, each in its frame), without the arrows, PLAY and the button prompts under it. On the collection's own title and game select, and back there by the pause menu's Main Menu, the collection's logo (PMC-1). The switch comes within a quarter of a second of the game changing (GBW-4's way: the game running is looked at every 15 frames), its logo already there: the four games' logos are taken from a hidden copy as the collection starts, right after its own (the owner's note, Dec 21: no moment of the game's name in text the first time a game is played).
 
-**PMC-3. No pictures yet.** Nothing is captured: the logo throughout (PMC-1, PMC-2), and the game screen untouched. *Next step:* Pac-Man Arrangement's and Pac-Mania's mazes over both screens.
+**PMC-3.** *Retired (Dec 22, 2026): replaced by PMC-5 to PMC-7.* No pictures yet: the logo throughout.
 
-**PMC-4. Every release.** The USA, European and Japanese releases and the two Virtual Console dumps show the same: the game running is a byte at 0x0200E980 (Japan: 0x0200EED8).
+**PMC-4. Every release.** The USA, European and Japanese releases and the two Virtual Console dumps show the same logos: the game running is a byte at 0x0200E980 (Japan: 0x0200EED8). The mazes over both screens (PMC-5, PMC-6) are the USA's, Europe's and both Virtual Console dumps' (the same code and RAM); Japan's code is elsewhere, so it keeps the logo there for now (PMC-7).
+
+**PMC-5. Pac-Man's Scroll mode: the maze over both screens.** Playing Pac-Man in Scroll mode (B on the game select), the two screens show the whole maze as one tall picture, standing still: the top screen from the top of the maze, the bottom screen the rest, so Pac-Man and every ghost are always in view. The score (1UP, the score, HIGH) is at the top of the top screen and the lives and fruit at the bottom of the bottom screen, where they are on the game's own screen. Two copies of your game, taken from it every frame and held one screen apart, draw the two screens; your game itself is never changed and plays exactly as on one screen. It's on from READY! through deaths to GAME OVER. The game's title, its CHARACTER / NICKNAME screen and its attract demo, the collection's pause menu (START) and its opening, and Full Screen mode (A on the game select: the maze shrunk on one screen) are the game as it is with the logo (PMC-2) on the second screen. After loading a state, the view comes up two thirds of a second later (as Mario Power Tennis's court).
+
+**PMC-6. Pac-Man Arrangement: the maze over both screens.** The same in Pac-Man Arrangement: from the ROUND card at a round's start through play and deaths, the whole maze on the two screens, standing still, with the score bar at the top of the top screen and the bar under the maze (lives, WORLD, fruit) at the bottom of the bottom screen. What the game shows over its maze at a moment (ROUND, the points for a ghost) is on the top screen where it is on the game's own. CONTINUE? (after the last life), the title, its instructions and the attract demo they run into, its menus, and the pause menu are the game as it is with the logo.
+
+**PMC-7. Everything else: the logo.** Pac-Attack, Pac-Mania and Japan's release (whose camera code is elsewhere: its copies don't open) show the logo of the game being played (PMC-2), nothing captured. *Next step:* Pac-Mania's maze over both screens.
 
 ## Exceptions
 
-None yet (the tall views of the next step will be).
+PMC-5 and PMC-6 (the mazes over both screens, from copies of the game) are exceptions to the philosophy's GBA screen and cost rules and to "nothing split across the screens", as Mario Power Tennis's court and the pinball games' tables are: the owner's request, with `pinball_live = 0` as the way back (the logo, as before).
 
 ## Addresses
 
 - **The game running:** a byte at 0x0200E980 (USA, Europe, both Virtual Console dumps; Japan 0x0200EED8, `tools/romxref.py`): 0 Pac-Man Arrangement, 1 Pac-Mania, 2 Pac-Attack, 3 Pac-Man, 4 the collection's title and game select. It keeps the game's value in the collection's pause menu.
 - **The title** (frame 600 on): DISPCNT 0x1140, BG0 alone (the banner, the pattern, the copyright); the banner's red 0x9B1635.
 - **The game select** (START on the title): DISPCNT 0x1340; the game's banner, the arrows and PLAY are sprites, the pattern BG0; RIGHT steps Pac-Man Arrangement, Pac-Man, Pac-Attack, Pac-Mania (90 frames to settle); on Pac-Man, A is Full Screen and B Scroll.
+- **The collection's pause menu** (START in a game): BG0CNT 0x0005 (play's 0x8004 / 0x9002), its background scrolling; as it opens, DISPCNT 0 (no layers) for 14 frames.
+- **Pac-Man, Scroll mode** (USA, Europe, both Virtual Console dumps): 0x02009084 the mode (0 Scroll, 1 Full Screen), 0x02008F90 1 in a game being played (0 on the title and in the attract demo). The camera, a halfword at 0x02009082, is BG0's and BG1's VOFS (256x512 maps; the maze rows 10-254): clamp(Pac-Man's y (0x0200E530 + 0x1C) - 0x48, 0, 0x68), stored at 0x08004FEC and 0x08005006, after 0x08004DD0 stores 0x68 every frame. The score, lives and fruit are sprites; the shadow sprite table is at 0x02009088.
+- **Pac-Man Arrangement:** 0x02014B5A 1 in a round (from its ROUND card; the attract demo's too), 0 on the title, whose registers are play's (DISPCNT 0x1740, BG0CNT 0x9002); 0x0300053E 1 in the attract demo (from the instructions on), 0 in a game. The camera, a halfword at 0x0200FBA0, is eased toward Pac-Man at 0x08012A2E and clamped to 8-0x80 at 0x08012A3E and 0x08012A4A; BG0's VOFS (the dots) is it + 16, BG1's (the blocks) + 12, and BG2 (the bars) is fixed at 16. The maze is rows 24-311. The shadow sprite table is at 0x03000000.
+- **Pac-Mania:** its maze streams into the tile maps as it scrolls (the scroll registers stay 0-7), every way.
 
 ## Not covered yet
 
-- **Pac-Man in Scroll mode, Pac-Attack's Puzzle mode, each game's own options and high scores:** the logo, as everywhere in the game (PMC-2), not looked at one by one.
+- **Pac-Attack's Puzzle mode, each game's own options and high scores:** the logo (PMC-2), not looked at one by one.
+- **Later mazes, the arcade's intermissions (Scroll mode) and a round's end (the maze flashing):** not reached here; expected to be as play (PMC-5, PMC-6): checked by hand.
 - **Japan's Virtual Console dump** (CRC32 0fcb1a0c): not in the fixtures; expected to be Japan's cartridge's game.
-- **The tall views** (PMC-3's next step).
+- **Pac-Mania's maze over both screens** (PMC-7's next step).
 
 ## For the merge
 
-Changelog line: "**Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus."
+Changelog line: "**Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen."
 
 Wiki section (`wiki/Supported-games.md`):
 
 ### Pac-Man Collection
 
-The second screen shows the logo of whichever of the four games you're playing, taken from the collection's own game select, and the PAC-MAN COLLECTION logo on the collection's title and menus. Works in the USA, European and Japanese releases and their Virtual Console dumps.
+The second screen shows the logo of whichever of the four games you're playing, taken from the collection's own game select, and the PAC-MAN COLLECTION logo on the collection's title and menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze stands still over both screens, the score above it and the lives below, as on the arcade's tall screen; it's drawn by two more copies of the game, and the Pinball two-screen view setting turns it off (`pinball_live = 0`). Works in the USA, European and Japanese releases and their Virtual Console dumps (the mazes over both screens not yet in the Japanese release).

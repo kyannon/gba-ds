@@ -771,7 +771,8 @@ static void twin_first(void* arg) {
 		/* (fixed: the camera's vertical word set for its row, its store a
 		 * no-op; nothing streams, so it's there at once) */
 		if (!emu_state_load(&tw->e, twinStates[twinCur])) return;
-		emu_write32(&tw->e, L->fixed.cam, (uint32_t) (L->fixed.camK - tw->row) << 8);
+		if (L->fixed.camHalf) emu_write16(&tw->e, L->fixed.cam, (uint16_t) (tw->row + L->fixed.camAdd));
+		else emu_write32(&tw->e, L->fixed.cam, (uint32_t) (L->fixed.camK - tw->row) << 8);
 		emu_frame_blind(&tw->e, twinKeys[twinCur] & 0x3FF);
 		tw->up = true;
 		return;
@@ -909,7 +910,11 @@ static void twin_step(void) {
 		/* (held 40 frames: between the camera's sweep over the stands and the
 		 * "Vs." card it's in play's mode for about 20) */
 		twinArmed = !dim && memprobes_match(L->idle, 2, sec.emu) ? twinArmed + 1 : 0;
-		twinRun = twinArmed >= 40;
+		/* (and not on a frame the game shows no layers at all: Pac-Man Collection's pause menu
+		 * opening, black for 14 frames with its play's registers still set; without resetting
+		 * the count, so the view comes back at once after) */
+		uint16_t dc = emu_io16(sec.emu, 0x00);
+		twinRun = twinArmed >= 40 && !(dc & 0x80) && (dc & 0x1F00);
 		return;
 	}
 	if (tall_carry(twinProf)) {
@@ -1211,9 +1216,12 @@ static void update_tall_fixed(const TallEnv* env) {
 	if (getenv("GBADS_TALL_DUMP")) { char fn[256]; snprintf(fn, sizeof fn, "%s/f%llu.raw", getenv("GBADS_TALL_DUMP"), (unsigned long long) env->frame); FILE* f = fopen(fn, "wb"); if (f) { fwrite(twins[0].pic, 4, GBA_W * GBA_H, f); fwrite(env->hudPx, 4, GBA_W * GBA_H, f); for (int i = 0; i < 512; ++i) { uint16_t v = emu_read16(&twins[0].e, 0x07000000 + i * 2); fwrite(&v, 2, 1, f); } fclose(f); } }
 	uint32_t clear = emu_hud_clear();
 	int laid = 0;
+	/* (hudDown: the game's bottom bar at the bottom of the bottom screen, as it is on the game's) */
+	int down = F->hudDown > 0 && F->hudDown < GBA_H ? F->hudDown : GBA_H;
 	for (int i = 0; i < GBA_W * GBA_H; ++i) {
 		if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
-		tallTop[i] = env->hudPx[i] | 0xFF000000u;
+		if (i / GBA_W >= down) tallBot[i] = env->hudPx[i] | 0xFF000000u;
+		else tallTop[i] = env->hudPx[i] | 0xFF000000u;
 		++laid;
 	}
 	if (t->band && band < GBA_H) t->band(sec.emu, env->hudPx, clear, &tallBot[band * GBA_W], GBA_H - band);
