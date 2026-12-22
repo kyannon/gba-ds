@@ -1771,6 +1771,92 @@
    ]
   },
   {
+   "id": "sj-us-fight",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-fight.ss",
+   "desc": "fighting a big enemy, the player hitting back: the map stays up, kept up to date",
+   "rules": [
+    "SJ-2",
+    "SJ-7"
+   ],
+   "input": [
+    [
+     80,
+     "B"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     200,
+     "B"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     320,
+     "B"
+    ],
+    [
+     324,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 60,
+    "end": 600
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "start",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the same map through the fight",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "end",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
    "id": "sj-us-quit",
    "rom": "AJTE",
    "state": "samurai-jack/us-play-100.ss",
@@ -2227,10 +2313,10 @@
    ]
   },
   {
-   "id": "sj-us-spider-lair",
+   "id": "sj-us-gateway",
    "rom": "AJTE",
-   "state": "samurai-jack/us-spider-lair.ss",
-   "desc": "a boss's lair in the mines: its map",
+   "state": "samurai-jack/us-gateway.ss",
+   "desc": "a room with a gateway in it, in the castle: its map",
    "rules": [
     "SJ-2"
    ],

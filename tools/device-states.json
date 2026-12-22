@@ -2950,7 +2950,7 @@
     "4": ["us-talk.ss", "The monk talking, loaded straight in: the logo; A ends it: the map (SJ-4). Talk to him again (A): the map stays"],
     "5": ["us-own-map.ss", "The game's own map open: the logo; SELECT closes it: the map (SJ-5)"],
     "6": ["us-last-room.ss", "The last fight's room: a map with that room alone, then the story picture starts by itself: the logo (SJ-6)"],
-    "7": ["us-spider-lair.ss", "A boss's lair: the map, through the fight too (SJ-2)"],
+    "7": ["us-fight.ss", "Fighting a big enemy: the map all through it (SJ-2)"],
     "8": ["us-opening.ss", "A new game's opening: the logo; START skips it: the map (SJ-3)"],
     "9": ["us-continue.ss", "Do you want to continue: the logo; RIGHT then A (YES): the map as play starts (SJ-3)"]
    }

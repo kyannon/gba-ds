@@ -48,7 +48,7 @@ Found from the game's code (the map screen `0x0801FE14`, the loop a room is play
 ## Not covered yet
 
 - **Real play far into the game:** the states in later areas were made by sending the 100% save through the game's own doors. How they look was checked, but nobody walked there.
-- **A boss fight from its start to its end**, and the conversations around it (random play in several bosses' rooms showed the map throughout).
+- **A boss fight**, and the conversations around it: the room of the last one was reached, not the fight. A fight with a big enemy in the mines was (its map stays up throughout).
 - **The game saving:** the question was reached (SJ-4), not the writing of the save after it.
 - **The ending** was reached by telling the game the last fight was over, not by winning it.
 
