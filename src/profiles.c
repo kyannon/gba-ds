@@ -6122,6 +6122,16 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 #define CHA_IN_LEVEL_EUR 0x03001732
 #define CHA_IN_LEVEL_JPN 0x0300174A
 #define CHA_LEVEL 0x020000E8
+/* CHA_PART  a word in IWRAM: the game's part loaded (N-Tranced's C2_PART). CHA_PART_HUB on the title,
+ *           the menus, the Warp Room and its Load-Save screen, CHA_PART_STORY in the story, 0 at power-on;
+ *           in a level something else (0x428 in the USA and Japan, 0x39C in Europe), Crash invincible or
+ *           not. CHA_IN_LEVEL goes to 0 while Crash is invincible (three Aku Aku masks: the owner's bug
+ *           report, Dec 21, 2026), so a level is CHA_IN_LEVEL at 1 or CHA_PART at none of those (CHA-3) */
+#define CHA_PART 0x03001704
+#define CHA_PART_EUR 0x03001724
+#define CHA_PART_JPN 0x0300173C
+#define CHA_PART_HUB 0x31E
+#define CHA_PART_STORY 0x273
 #define CRASH_PAGE_FRAMES 180 /* (both Crashes' pages) */
 
 /* the list of choices: 8x16 and 16x16 lettering in the left panel (Japan's
@@ -6132,11 +6142,15 @@ static const SpriteRule chaChoices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 0 };
 static uint32_t cha_in_level(const Emu* s) {
 	return s->gameCode[3] == 'P' ? CHA_IN_LEVEL_EUR : s->gameCode[3] == 'J' ? CHA_IN_LEVEL_JPN : CHA_IN_LEVEL;
 }
+static uint32_t cha_part(const Emu* s) {
+	return s->gameCode[3] == 'P' ? CHA_PART_EUR : s->gameCode[3] == 'J' ? CHA_PART_JPN : CHA_PART;
+}
 
 /* The two Crashes' pause screens (this game's and Crash Bandicoot 2: N-Tranced's) are the same object, found and
  * turned the same way: crash_pause and crash_pages. What differs between them:
  *                   The Huge Adventure                      N-Tranced
- *   in a level      CHA_IN_LEVEL's byte 1 (cha_in_level)    C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *   in a level      CHA_IN_LEVEL's byte 1, or CHA_PART not   C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *                   the hub's, the story's or 0 (cha_level_up)
  *   its code        0x0816ADD8 / 0x0816B298 / 0x0816D01C    0x081D0288 / 0x081CDFA4 / 0x081C221C (USA / Europe / Japan)
  *   its choices     chaChoices                              c2Choices (Japan's 16x16 lettering too)
  *   its pages       five (CHA-3, CHA-4)                     five (CB2-3, CB2-4) */
@@ -6382,7 +6396,8 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 }
 
 static bool cha_level_up(Emu* s) {
-	return emu_read8(s, cha_in_level(s)) == 1;
+	const uint32_t part = emu_read32(s, cha_part(s));
+	return emu_read8(s, cha_in_level(s)) == 1 || (part && part != CHA_PART_HUB && part != CHA_PART_STORY);
 }
 static const CrashPause chaPause = { { 0x0816ADD8, 0x0816B298, 0x0816D01C }, cha_level_up, &chaChoices };
 /* (CHA-3, CHA-4) */
@@ -6392,19 +6407,20 @@ static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, in
 
 /* Europe: the language list (A: English) after the Vicarious Visions logo,
  * then the story, skipped as in the USA (CHA-1) */
-static void cha_in_level_at(MapProfile* p, uint32_t addr) {
-	p->live[0].addr = p->menu[0].addr = p->room[0].addr = addr;
+static void cha_in_level_at(MapProfile* p, uint32_t addr, uint32_t part) {
+	p->menu[0].addr = addr;
+	p->menu[1].addr = p->room[0].addr = part;
 }
 static void cha_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
-	cha_in_level_at(p, CHA_IN_LEVEL_EUR);
+	cha_in_level_at(p, CHA_IN_LEVEL_EUR, CHA_PART_EUR);
 }
 /* Japan: Konami's logo first, the story later (CHA-1) */
 static void cha_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1300 }, { K_START, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
-	cha_in_level_at(p, CHA_IN_LEVEL_JPN);
+	cha_in_level_at(p, CHA_IN_LEVEL_JPN, CHA_PART_JPN);
 }
 
 /* ---------------------------------------------------------- Lady Sia
@@ -20967,17 +20983,18 @@ static const MapProfile profiles[] = {
 		/* the GBA's own screen, scaled as the game screen is */
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* in a level, paused or not; the title, the menus, the story, the
-		 * Warp Room: the logo (CHA-2) */
-		.live = { { CHA_IN_LEVEL, 0xFF, 1, 1 } },
-		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 } },
+		/* the title, the menus, the story, the Warp Room: the logo (CHA-2):
+		 * no level, and the hub's or the story's part loaded (Crash invincible
+		 * has no CHA_IN_LEVEL but his level's part: CHA-3). A level, paused or
+		 * not, is anything else (no `live` probe: cha_level_up says) */
+		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
 		/* paused by the player: the logo, the pages back at once after
 		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
 		 * on block 31 at priority 3 */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
-		.room = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_LEVEL, 0xFF, 0, 1 } },
+		.room = { { CHA_PART, 0, 0, 4 }, { CHA_LEVEL, 0xFF, 0, 1 } },
 		/* the title's lettering and its banner (BG2, the sprites above the
 		 * menu), START at frame 1100 skipping the story to it (CHA-1) */
 		.logo = { .steps = { { 0, 1100 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x14, .maxY = 122, .objMaxY = 123 },

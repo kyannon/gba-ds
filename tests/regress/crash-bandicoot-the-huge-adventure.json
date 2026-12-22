@@ -200,6 +200,60 @@
    ]
   },
   {
+   "id": "cha-us-invincible",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-invincible.ss",
+   "desc": "the owner's bug report (Dec 21): Final Countdown, Crash jumps into an Aku Aku crate, his third mask (invincible): the pause screen's pages stay on the second screen, not the logo (CHA_IN_LEVEL goes to 0; the part word stays the level's)",
+   "rules": [
+    "CHA-3"
+   ],
+   "input": [
+    [
+     118,
+     "RIGHT"
+    ],
+    [
+     165,
+     "A+RIGHT"
+    ],
+    [
+     185,
+     "RIGHT"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     288,
+     "RIGHT"
+    ],
+    [
+     301,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 150,
+    "invincible": 300,
+    "later": 371
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "never back to the logo while invincible",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    },
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen taken while invincible",
+     "type": "log",
+     "match": "frame 361: map updated"
+    }
+   ]
+  },
+  {
    "id": "cha-us-paused",
    "rom": "ACQE",
    "state": "crash-bandicoot-the-huge-adventure/us-paused.ss",
