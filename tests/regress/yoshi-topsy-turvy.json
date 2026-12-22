@@ -106,7 +106,7 @@
    "id": "ytt-us-flick",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "R in play: the flick, y -110 for 4 frames",
+   "desc": "L and R together in play: the flick, y -110 for 4 frames",
    "rules": [
     "YTT-3",
     "YTT-5"
@@ -114,7 +114,7 @@
    "input": [
     [
      30,
-     "R"
+     "L+R"
     ],
     [
      34,
@@ -127,9 +127,83 @@
    "checks": [
     {
      "rule": "YTT-5",
-     "what": "R's flick",
+     "what": "the flick (L and R together)",
      "type": "log",
      "match": "\\(x 0, y -110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-shoulder-r",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "R held in play: the console turns right to 35 degrees over 10 frames (the logo with it), back to level after it's let go",
+   "rules": [
+    "YTT-3",
+    "YTT-2"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ],
+    [
+     70,
+     "-"
+    ]
+   ],
+   "shots": {
+    "right": 60,
+    "level": 90
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "R turns it all the way",
+     "type": "log",
+     "match": "stick angle 35\\.0 \\(x 63, y 90\\)"
+    },
+    {
+     "rule": "YTT-3",
+     "what": "half way after 5 frames",
+     "type": "log",
+     "match": "stick angle 17\\.5 "
+    },
+    {
+     "rule": "YTT-3",
+     "what": "back to level",
+     "type": "log",
+     "match": "stick angle 0\\.0 \\(x 0, y 110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-shoulder-l",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "L held in play: the console turns left to 35 degrees",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "L"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "left": 55
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "L turns it all the way left",
+     "type": "log",
+     "match": "stick angle -35\\.0 \\(x -63, y 90\\)"
     }
    ]
   },
