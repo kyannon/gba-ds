@@ -380,15 +380,18 @@ ROUNDS = {
 		("2026-12-20", "side build yugioh-tales-monkey 6", 1),  # back from the PDA to the map: the logo (GXDA-9)
 		("2026-12-20", "side build yugioh-tales-monkey 7 (63391c5c)", 0),  # the owner: "GX checks all pass on device"
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"yu-gi-oh-the-sacred-cards": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (YSC-4); duels not reached yet
 		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # walking about and duels: the logo (YSC-7, YSC-9)
 		("2026-12-20", "side build yugioh-tales-monkey 6", 0),  # the owner: ready for dev, Japan's Duel Monsters 7 included
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"demikids": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"goodboy-galaxy": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
@@ -400,6 +403,7 @@ ROUNDS = {
 	],
 	"medabots": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"spyro-season-of-ice": [
 		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
@@ -416,6 +420,7 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 9 (ff263d69)", 3),  # USA all pass but the menu's Title page (TOP-2); Europe and Japan: no map (TOP-7), Japan's name entry taken (TOP-2)
 		("2026-12-19", "side build yugioh-tales-monkey 10 (36c28a4a)", 0),  # "passes on all regions"
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"super-monkey-ball-jr": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 0),  # no fault; the owner's wishes after trying it: the preview dimmed, the top HUD on the second screen (SMBJ-7)
@@ -460,11 +465,15 @@ ROUNDS = {
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 1),  # the special levels (Spaced Out, Lagoony Tunes) kept the logo (CB2-3)
 		("2026-12-20", "side build (fbece1a8), USA and Europe", 0),  # "the new checks pass": the special levels' pause screen
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+		("2026-12-21", "side build crash-pause-pages (8bea2e1a)", 0),  # "n-tranced is working": the pages facing the player, six pages (CB2-4, CB2-7)
+		("2026-12-21", "side build crash-pause-pages 2 (2f262531)", 0),  # "all tests now pass on device"
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+		("2026-12-21", "side build crash-pause-pages (8bea2e1a)", 1),  # the pages facing the player work; Crash invincible (three Aku Aku masks) sent the second screen to the logo (CHA-3)
+		("2026-12-21", "side build crash-pause-pages 2 (2f262531)", 0),  # "all tests now pass on device": Crash invincible keeps the pages (CHA-3), the pages facing the player (CHA-7)
 	],
 	"crash-bandicoot-purple": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
@@ -478,6 +487,7 @@ ROUNDS = {
 	"yu-gi-oh-worldwide-edition": [
 		("2026-12-19", "side build yugioh-tales-monkey 4", 0),  # the owner: working on USA, Europe, Japan and Expert 2, ready for dev
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"yu-gi-oh-reshef-of-destruction": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (RSD-4); duels not reached yet
@@ -485,8 +495,25 @@ ROUNDS = {
 		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # walking about and duels: the logo (RSD-7, RSD-9)
 		("2026-12-20", "side build yugioh-tales-monkey 6", 0),  # the owner: ready for dev, Japan's Duel Monsters 8 included
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
 	"baldurs-gate-dark-alliance": [
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+	],
+	"yu-gi-oh-the-eternal-duelist-soul": [
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+	],
+	"yu-gi-oh-world-championship-tournament-2004": [
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+	],
+	"yu-gi-oh-ultimate-masters-world-championship-tournament-2006": [
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+	],
+	"yu-gi-oh-7-trials-to-glory": [
+		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+	],
+	"samurai-jack": [
+		("2026-12-21", "side build 1 (8be06d3a)", 0),  # "everything works as expected" (and a change asked for, SJ-5: not a fault)
+		("2026-12-21", "side build 2 (b7296175)", 0),  # "all tests pass on device"
 	],
 }
