@@ -21,9 +21,9 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 **PPG-2. A field over both screens.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen. The half the ball is in is the game itself; the other is a still picture of that half, as the game draws it, with its lights, scores and Pokémon as they were when it was taken, without the ball or the score bar. The still is taken by a hidden copy of the game (GB-18) when the field comes up and each time the ball crosses (PPG-3), and stays as it is between: nothing else runs beside the game (the owner's choice, Dec 21: a copy run every frame made the game slow and broke its pictures). Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
 
-**PPG-3. The ball crossing.** As the ball passes from one half to the other, the game blanks its screen for about a quarter of a second while it loads the other half (on its own screen, as on a Game Boy Color: white while it's off). Through that, the other screen keeps the picture it had. Then the game's picture is on its new screen, and the half it left shows a new still of it (PPG-2), taken once the game is on its new half.
+**PPG-3. Each screen only its own half.** Neither screen ever shows the other half, nor the game's white: as the ball passes from one half to the other the game blanks its screen for about a quarter of a second while it loads the other half (its palettes to white, then the screen off), and it fades to white and back round some reloads of a half (a new ball). Through those, both screens keep the pictures they had, the game's own screen too, until the game is back on its half and the new still of the half it left is taken; then each screen has its half at once (the owner's notes, Dec 21: a one-frame flash of the other half, and the white). A fade is told by the picture (the game keeps no count of it): from when the game's half brightens more than a step in a frame, past its usual brightness, until it stops darkening again.
 
-**PPG-4. The bottom bar on the game's half.** The black bar along the bottom (the score, BALL SAVED and the other messages) shows only on the game's half, not the copy's.
+**PPG-4. The score on the bottom screen.** The black bar of the score and messages is always on the bottom screen, live, and never on the top one (the owner's choice, Dec 21). With the ball in the top half, the game draws its bar there: its rows go on the bottom screen's still, as the game draws them every frame, and the top screen has the top half's last still in those rows, moved sideways to where the half has scrolled. With the ball in the bottom half, the bottom screen is the game as it is: the bar as the game shows it (on the bottom half, only while it has a message up).
 
 **PPG-5. Paused: one screen.** With the game's Save / Cancel menu up, the game is on one screen and the other shows the game's logo (PPG-6); the field comes back over both when it's closed.
 
@@ -32,6 +32,8 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 ## Exceptions
 
 PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table (the other half a still of it), nothing new drawn.
+
+PPG-3, PPG-4: the game's own screen held through its blanks and fades instead of going white, and its score bar moved to the bottom screen while the ball is in the top half (the owner's choice, Dec 21; on the Philosophy page's list).
 
 PPG-6: the ball's lower edge under "Start" on the logo, about 150 pixels the game never shows, filled in from the ball's own colours (the owner's choice, Dec 20, over a logo with a bite out of the ball). On the Philosophy page's list.
 
@@ -46,6 +48,7 @@ USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 
 ## Known issues
 
+- **The ball in the top half's last rows** (under where the bar would be) isn't seen on the top screen: those rows are a still.
 - **The still half is as it was when the ball left it:** lights turned on, scores and Pokémon that change while the ball is in the other half show on the still only at the next crossing (the owner's choice, PPG-2).
 
 ## Not covered yet

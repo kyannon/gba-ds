@@ -129,6 +129,220 @@
    "golden": [
     "logo"
    ]
+  },
+  {
+   "id": "ppg-us-fade",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "play on the Red field: the game fades to white and back for a new ball; both screens keep their pictures through it (PPG-3)",
+   "rules": [
+    "PPG-3"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 260,
+    "fading": 283,
+    "after": 322
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the fade held",
+     "type": "log",
+     "match": "pinball: the game fading"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "and let go",
+     "type": "log",
+     "match": "pinball: the game's fade over"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-top-bar",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "play on the Red field until the ball is in the top half: the score bar on the bottom screen's still, live; none on the top screen (PPG-4)",
+   "rules": [
+    "PPG-4",
+    "PPG-2"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ]
+   ],
+   "shots": {
+    "top": 400,
+    "later": 440
+   },
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the game in the top half",
+     "type": "log",
+     "match": "the game on the top screen"
+    }
+   ]
   }
  ]
 }

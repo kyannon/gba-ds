@@ -1227,7 +1227,8 @@ static void update_gbtwin(void) {
 	 * last picture from the game until the copy's is there) */
 	static uint32_t heldGame[GBA_W * GBA_H];
 	static int heldTop = -1; /* (the screen heldGame is of: 1 top, 0 bottom, -1 none) */
-	bool holding = on && tallLive && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
+	/* (with still: held too while the still is of the half the game has just gone to, the new one not taken yet) */
+	bool holding = on && tallLive && ((gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu)) || gbtwin_stale(sec.emu));
 	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
 	if (!on) gbtwin_reset(), heldTop = -1;
 	if (holding) {
@@ -1262,6 +1263,21 @@ static void update_gbtwin(void) {
 	gameTopWas = gameTop;
 	if (gameTop) emu_fb_copy(sec.emu, tallTop), memcpy(tallBot, other, sizeof(tallBot));
 	else memcpy(tallTop, other, sizeof(tallTop)), emu_fb_copy(sec.emu, tallBot);
+	int bar = gameTop && gbTwinProf->gbTwin.bar ? gbTwinProf->gbTwin.bar(sec.emu) : -1;
+	if (bar >= 0 && bar < GBA_H) {
+		/* (gbTwin.bar: the game's bar on the bottom screen, live, and the top half's last still in its rows up top) */
+		int sd = (emu_read8(sec.emu, gbTwinProf->gbTwin.flip[0].addr) & gbTwinProf->gbTwin.flip[0].bits) ? 1 : 0;
+		const uint32_t* topStill = gbtwin_still_of(sd);
+		/* (that still moved to where the half has scrolled since, sideways: the game's SCX against the still's) */
+		int dx = (int) (int8_t) (uint8_t) (emu_read8(sec.emu, 0xFF43) - gbtwin_still_scx(sd));
+		static uint64_t ownAt;
+		if (dx && sec.frame >= ownAt + 4) gbtwin_want_own(), ownAt = sec.frame; /* (taken again when it has scrolled) */
+		for (int y = bar; y < GBA_H - 8; ++y) {
+			memcpy(&tallBot[y * GBA_W], &tallTop[y * GBA_W], sizeof(uint32_t) * GBA_W);
+			if (topStill)
+				for (int x = 40; x < 200; ++x) tallTop[y * GBA_W + x] = topStill[y * GBA_W + S_CLAMP(x + dx, 40, 199)];
+		}
+	}
 	uint32_t* second = sec.cfg->swap ? tallTop : tallBot;
 	sec.hooks.presentGba(second);
 	if (!tallLive) fprintf(stderr, "frame %llu: the other screen from the copy (game on the %s)\n", (unsigned long long) sec.frame, gameTop ? "top" : "bottom");

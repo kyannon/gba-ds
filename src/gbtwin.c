@@ -27,6 +27,10 @@ static struct {
 	uint8_t flipWas[2]; /* the game's flip bytes the copy was entered with */
 	bool havePic;
 	uint32_t pic[GBA_W * GBA_H];
+	bool haveSide[2];                  /* (still) the last still of each screen, by the first flip byte's bits */
+	uint32_t side[2][GBA_W * GBA_H];
+	int sideScx[2];
+	bool wantOwn;                      /* (still) the game's own screen's still to be taken again at the next frame */
 } T;
 
 bool gbtwin_open(const char* rom, const MapProfile* p, Emu* game) {
@@ -58,6 +62,22 @@ void gbtwin_reset(void) {
 	T.entered = false;
 	T.havePic = false;
 	T.have = false;
+	T.haveSide[0] = T.haveSide[1] = false;
+}
+
+const uint32_t* gbtwin_still_of(int side) {
+	return T.open && side >= 0 && side < 2 && T.haveSide[side] ? T.side[side] : NULL;
+}
+
+int gbtwin_still_scx(int side) {
+	return side >= 0 && side < 2 ? T.sideScx[side] : 0;
+}
+
+bool gbtwin_stale(Emu* game) {
+	if (!T.open || !T.p->gbTwin.still || !T.entered || !T.p->gbTwin.flip[0].addr) return false;
+	for (int i = 0; i < 2 && T.p->gbTwin.flip[i].addr; ++i)
+		if (emu_read8(game, T.p->gbTwin.flip[i].addr) != T.flipWas[i]) return true;
+	return false;
 }
 
 /* the flip bytes: the game's (in the copy, just taken from its state) with their bits turned over */
@@ -103,14 +123,35 @@ void gbtwin_begin(Emu* game, uint32_t keys) {
 	/* (the game's state is saved only while the view is up, and with `still` only when the copy is to be taken) */
 	if (!memprobes_match(T.p->gbTwin.on, 3, game)) return;
 	for (int i = 0; i < 2; ++i) T.flipNow[i] = T.p->gbTwin.flip[i].addr ? emu_read8(game, T.p->gbTwin.flip[i].addr) : 0;
-	if (T.p->gbTwin.still && T.entered && T.havePic && !flip_moved()) return;
+	if (T.p->gbTwin.still && T.entered && T.havePic && !flip_moved() && !T.wantOwn) return;
 	/* (and not while the game is between its screens: it is taken once the game is on its new one) */
 	if (T.p->gbTwin.still && T.p->gbTwin.hold && T.p->gbTwin.hold(game)) return;
 	T.have = emu_state_save(game, T.game);
 	T.keys = keys & 0xFF;
 }
 
+/* (still) a still of the game's own screen, as it is now, with the profile's step: Pokemon Pinball's top half without
+ * its bar, for the bar's rows while the game is there (PPG-4): the copy taken from the game's state, not flipped, two
+ * frames */
+static void own_still(Emu* game, int sd) {
+	if (!T.p->gbTwin.step || !emu_state_load(&T.e, T.game)) return;
+	for (int f = 0; f < 2; ++f) T.p->gbTwin.step(game, &T.e), emu_frame(&T.e, 0);
+	emu_fb_copy(&T.e, T.side[sd]);
+	T.haveSide[sd] = true;
+	T.sideScx[sd] = emu_read8(&T.e, 0xFF43);
+}
+
+void gbtwin_want_own(void) {
+	T.wantOwn = true;
+}
+
 bool gbtwin_step(Emu* game) {
+	if (T.open && T.have && T.wantOwn && T.p->gbTwin.still && T.entered && T.havePic && !flip_moved()) {
+		/* (asked for: the game's own screen's still taken again, the other's kept) */
+		T.have = T.wantOwn = false;
+		own_still(game, (T.flipNow[0] & T.p->gbTwin.flip[0].bits) ? 1 : 0);
+		return true;
+	}
 	if (T.open && !T.have && T.p->gbTwin.still && T.entered && T.havePic) return true; /* (the still kept) */
 	if (!T.open || !T.have) return false;
 	T.have = false;
@@ -128,6 +169,13 @@ bool gbtwin_step(Emu* game) {
 			fprintf(stderr, "gb twin: the other screen's still taken\n");
 		}
 		emu_fb_copy(&T.e, T.pic);
+		if (T.p->gbTwin.still) {
+			int sd = (emu_read8(&T.e, T.p->gbTwin.flip[0].addr) & T.p->gbTwin.flip[0].bits) ? 1 : 0;
+			memcpy(T.side[sd], T.pic, sizeof(T.pic));
+			T.haveSide[sd] = true;
+			T.sideScx[sd] = emu_read8(&T.e, 0xFF43);
+			own_still(game, !sd);
+		}
 		T.havePic = true;
 		return true;
 	}
