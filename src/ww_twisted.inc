@@ -287,26 +287,119 @@ static float ww_sensor_rate(void) {
 	return r;
 }
 
+/* a GBA tilt cartridge (Yoshi Topsy-Turvy): Tilt mode only, no Touch mode or its buttons (YTT-3, the owner's choice,
+ * Dec 21: the device's sensor or L / R) */
+static bool yt_gba(void) {
+	return ww.tiltCart && !emu_is_gb(&emu);
+}
+
+/* ---- a GBA tilt cartridge's own reading of the device (YTT-3): its accelerometer, where it has one (SDL's, else a
+ * Linux IIO device's in_accel_x / y), as the angle the device is turned about its screen's axis, from how it was held
+ * when the game started (that is level). GBADS_TILT_INVERT=1 turns its direction round. */
+static struct {
+	int kind;        /* 0 none, 1 SDL, 2 IIO */
+	void* sdl;       /* SDL_Sensor* */
+	int fdx, fdy;
+	bool restKnown;
+	float rest;      /* the angle as the game started */
+	bool invert;
+} yacc = { 0, NULL, -1, -1, false, 0, false };
+
+static void yt_accel_close(void) {
+#if WW_SDL_SENSOR
+	if (yacc.sdl) SDL_SensorClose((SDL_Sensor*) yacc.sdl);
+#endif
+#if WW_SENSORS
+	if (yacc.fdx >= 0) close(yacc.fdx);
+	if (yacc.fdy >= 0) close(yacc.fdy);
+#endif
+	yacc = (typeof(yacc)) { 0, NULL, -1, -1, false, 0, false };
+}
+
+static void yt_accel_open(void) {
+	yt_accel_close();
+	const char* inv = getenv("GBADS_TILT_INVERT");
+	yacc.invert = inv && *inv == '1';
+#if WW_SDL_SENSOR
+	SDL_InitSubSystem(SDL_INIT_SENSOR);
+	for (int i = 0; i < SDL_NumSensors(); ++i) {
+		if (SDL_SensorGetDeviceType(i) != SDL_SENSOR_ACCEL) continue;
+		SDL_Sensor* sn = SDL_SensorOpen(i);
+		if (!sn) continue;
+		yacc.sdl = sn, yacc.kind = 1;
+		fprintf(stderr, "tilt: the device's accelerometer (SDL: %s) tilts the game, with L and R (YTT-3)\n", SDL_SensorGetName(sn));
+		return;
+	}
+#endif
+#if WW_SENSORS
+	DIR* d = opendir("/sys/bus/iio/devices");
+	struct dirent* e;
+	while (d && (e = readdir(d))) {
+		if (strncmp(e->d_name, "iio:device", 10)) continue;
+		char px[600], py[600];
+		snprintf(px, sizeof(px), "/sys/bus/iio/devices/%s/in_accel_x_raw", e->d_name);
+		snprintf(py, sizeof(py), "/sys/bus/iio/devices/%s/in_accel_y_raw", e->d_name);
+		int fx = open(px, O_RDONLY), fy = fx >= 0 ? open(py, O_RDONLY) : -1;
+		if (fx >= 0 && fy >= 0) {
+			yacc.fdx = fx, yacc.fdy = fy, yacc.kind = 2;
+			fprintf(stderr, "tilt: the device's accelerometer (IIO %s) tilts the game, with L and R (YTT-3)\n", e->d_name);
+			break;
+		}
+		if (fx >= 0) close(fx);
+	}
+	if (d) closedir(d);
+	if (yacc.kind) return;
+#endif
+	fprintf(stderr, "tilt: no accelerometer: L and R tilt the game (YTT-3)\n");
+}
+
+#if WW_SENSORS
+static bool yt_iio_value(int fd, float* v) {
+	char b[32];
+	ssize_t n = pread(fd, b, sizeof(b) - 1, 0);
+	if (n <= 0) return false;
+	b[n] = 0;
+	*v = (float) atof(b);
+	return true;
+}
+#endif
+
+/* the device's turn from how it was held at the start, in degrees clockwise; false: no accelerometer */
+static bool yt_accel_deg(float* deg) {
+	float gx = 0, gy = 0;
+	bool ok = false;
+#if WW_SDL_SENSOR
+	if (yacc.kind == 1) {
+		float d[3];
+		ok = SDL_SensorGetData((SDL_Sensor*) yacc.sdl, d, 3) == 0, gx = d[0], gy = d[1];
+	}
+#endif
+#if WW_SENSORS
+	if (yacc.kind == 2) ok = yt_iio_value(yacc.fdx, &gx) && yt_iio_value(yacc.fdy, &gy);
+#endif
+	if (!ok || (gx == 0 && gy == 0)) return false;
+	float a = atan2f(gx, gy) * (float) (180.0 / M_PI);
+	if (!yacc.restKnown) yacc.rest = a, yacc.restKnown = true;
+	float t = remainderf(a - yacc.rest, 360.0f);
+	*deg = SDL_clamp(yacc.invert ? -t : t, -90.0f, 90.0f);
+	return true;
+}
+
 /* ---- the dial (WWT-5) and what the game is given (WWT-6): once a frame, before the game runs it */
-/* a tilt cartridge's frame (YTT-3 to YTT-5): the console's angle, from the dial or the stick, given as gravity */
+/* a tilt cartridge's frame (YTT-3 to YTT-5): the console's angle, from L / R and the device's accelerometer, given
+ * as gravity */
 static void yt_step(uint32_t keys) {
 	float prev = ww.angle;
-	if (ww.touch) {
-		if (fabsf(ww.target) > 360.0f) ww.target -= copysignf(360.0f, ww.target);
-		ww.angle = ww.target;
-	} else {
-		float sx, sy;
-		ui_left_stick(&sx, &sy);
-		float a = fabsf(sx);
-		float v = a <= YT_DEAD ? 0 : copysignf((a - YT_DEAD) / (1.0f - YT_DEAD), sx);
-		/* L / R (the game reads neither): the console turned left / right while held, gently, and back to level
-		 * when let go; with the stick, added (the owner's choice, Dec 21: the D-pad steers Yoshi meanwhile) */
-		bool l = keys & K_L, r = keys & K_R;
-		float want = l == r ? 0.0f : (r ? 1.0f : -1.0f), step = 1.0f / YT_SHOULDER_FRAMES;
-		ww.shoulder = ww.shoulder < want ? SDL_min(ww.shoulder + step, want) : SDL_max(ww.shoulder - step, want);
-		ww.angle = SDL_clamp(v + ww.shoulder, -1.0f, 1.0f) * YT_STICK_DEG;
-	}
-	bool both = (keys & K_L) && (keys & K_R);
+	/* L / R (the game reads neither): the console turned left / right while held, gently, and back to level when let
+	 * go; added to the accelerometer's turn where the device has one (the owner's choice, Dec 21: the D-pad steers
+	 * Yoshi meanwhile; no stick, no Touch mode) */
+	bool l = keys & K_L, r = keys & K_R;
+	float want = l == r ? 0.0f : (r ? 1.0f : -1.0f), step = 1.0f / YT_SHOULDER_FRAMES;
+	ww.shoulder = ww.shoulder < want ? SDL_min(ww.shoulder + step, want) : SDL_max(ww.shoulder - step, want);
+	float dev = 0;
+	bool sensor = yt_accel_deg(&dev);
+	ww.angle = SDL_clamp(ww.shoulder * YT_STICK_DEG + dev, -90.0f, 90.0f);
+	bool both = l && r;
 	if (both && !ww.rWas) ww.flick = YT_FLICK_FRAMES; /* (L and R together: the flick, YTT-3) */
 	ww.rWas = both;
 	float rad = ww.angle * (float) (M_PI / 180.0);
@@ -314,7 +407,7 @@ static void yt_step(uint32_t keys) {
 	bool flicking = ww.flick > 0;
 	if (flicking) y = -YT_G, --ww.flick;
 	emu_set_tilt(&emu, x, y);
-	if ((prev != ww.angle || flicking) && debug) fprintf(stderr, "tilt: frame %llu %s angle %.1f (x %d, y %d)\n", (unsigned long long) sec.frame, ww.touch ? "dial" : "stick", ww.angle, x, y);
+	if ((prev != ww.angle || flicking) && debug) fprintf(stderr, "tilt: frame %llu %s angle %.1f (x %d, y %d)\n", (unsigned long long) sec.frame, sensor ? "sensor" : "stick", ww.angle, x, y);
 }
 
 static void ww_step(uint32_t keys) {
@@ -409,7 +502,7 @@ static bool ww_can_touch(void) {
 
 /* the hotkey and the buttons: Touch mode and back (WWT-3, WWT-9) */
 static void ww_switch(void) {
-	if (!ww_can_touch()) return;
+	if (!ww_can_touch() || yt_gba()) return;
 	ww.touch = !ww.touch;
 	ww_rest();
 	fprintf(stderr, "frame %llu: gyro: %s mode\n", (unsigned long long) sec.frame, ww.touch ? "Touch" : ww.tiltCart ? "Tilt" : "Gyro");
@@ -640,6 +733,168 @@ static void ww_gyro_draw(float deg, uint32_t* out) {
 		}
 }
 
+/* ---- Yoshi Topsy-Turvy's second screen in a level (YTT-2, the owner's design, Dec 21): drawn from the game's own
+ * video memory each frame, the game screen untouched: BG1 (the sky) dimmed behind, BG3 (the HUD bar) and its apple
+ * sprites where the game has them, Yoshi's own sprite (the 256-colour 64 x 64 one) half as large again in the middle,
+ * turned with the console, and "Press L and R to tilt!" along the top in GBA DS's pixel font (an exception, YTT-8).
+ * A level is told by its layers: DISPCNT BG0, BG1, BG3 and sprites on, BG3CNT 0x1E08 (the HUD's), and the sprite. */
+#define YT_SCALE 1.5f
+static uint32_t yt_rgb(uint16_t c) {
+	unsigned r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
+	return 0xFF000000u | ((b << 3 | b >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (r << 3 | r >> 2);
+}
+/* a text BG's pixel at the screen's x, y: its colour index (0: see-through) and palette entry in pal */
+static int yt_bg_px(const uint8_t* vram, uint16_t cnt, int hofs, int vofs, int x, int y, int* pal) {
+	static const int W[4] = { 256, 512, 256, 512 }, H[4] = { 256, 256, 512, 512 };
+	int sz = cnt >> 14, mx = (x + hofs) & (W[sz] - 1), my = (y + vofs) & (H[sz] - 1);
+	int blk = sz == 1 ? mx / 256 : sz == 2 ? my / 256 : sz == 3 ? mx / 256 + (my / 256) * 2 : 0;
+	uint32_t ea = ((cnt >> 8) & 31) * 0x800 + blk * 0x800 + (((my & 255) / 8) * 32 + (mx & 255) / 8) * 2;
+	uint16_t en = vram[ea] | vram[ea + 1] << 8;
+	int px = mx & 7, py = my & 7;
+	if (en & 0x400) px = 7 - px;
+	if (en & 0x800) py = 7 - py;
+	uint32_t cb = ((cnt >> 2) & 3) * 0x4000;
+	int tile = en & 0x3FF, idx;
+	if (cnt & 0x80) {
+		idx = vram[(cb + tile * 64 + py * 8 + px) & 0xFFFF];
+		*pal = idx;
+	} else {
+		uint8_t b = vram[(cb + tile * 32 + py * 4 + px / 2) & 0xFFFF];
+		idx = px & 1 ? b >> 4 : b & 15;
+		*pal = (en >> 12) * 16 + idx;
+	}
+	return idx;
+}
+static const int ytObjW[3][4] = { { 8, 16, 32, 64 }, { 16, 32, 32, 64 }, { 8, 8, 16, 32 } };
+static const int ytObjH[3][4] = { { 8, 16, 32, 64 }, { 8, 8, 16, 32 }, { 16, 32, 32, 64 } };
+/* a sprite's pixel at u, v of its own w x h (flips applied): its OBJ palette entry, or -1 */
+static int yt_obj_px(const uint8_t* vram, const uint16_t* a, bool oneD, int u, int v) {
+	int shape = a[0] >> 14, size = a[1] >> 14, w = ytObjW[shape % 3][size], h = ytObjH[shape % 3][size];
+	(void) h;
+	if (a[1] & 0x1000) u = w - 1 - u;
+	if (a[1] & 0x2000) v = h - 1 - v;
+	bool c256 = a[0] & 0x2000;
+	int tile = a[2] & 0x3FF, tx = u / 8, ty = v / 8, px = u & 7, py = v & 7;
+	uint32_t base = 0x10000;
+	if (c256) {
+		uint32_t t = oneD ? tile * 32 + (ty * (w / 8) + tx) * 64 : (tile + ty * 32 + tx * 2) * 32;
+		int idx = vram[(base + t + py * 8 + px) & 0x17FFF];
+		return idx ? idx : -1;
+	}
+	uint32_t t = (oneD ? tile + ty * (w / 8) + tx : tile + ty * 32 + tx) * 32;
+	uint8_t b = vram[(base + t + py * 4 + px / 2) & 0x17FFF];
+	int idx = px & 1 ? b >> 4 : b & 15;
+	return idx ? (a[2] >> 12) * 16 + idx : -1;
+}
+/* is this a level, and which sprite is Yoshi (-1: none) */
+static int yt_level(uint16_t* oam) {
+	if ((emu_io16(&emu, 0) & 0x1B00) != 0x1B00 || emu_io16(&emu, 0x0E) != 0x1E08) return -1;
+	emu_oam_read(&emu, oam);
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* a = &oam[i * 4];
+		if ((a[0] & 0x300) == 0x200) continue; /* (hidden) */
+		if ((a[0] & 0x2000) && (a[0] >> 14) == 0 && (a[1] >> 14) == 3) return i;
+	}
+	return -1;
+}
+/* the text along the top: GBA DS's pixel font, white, outlined in black */
+static void yt_text(uint32_t* out, const char* t) {
+	const PixFont* f = &pixfont_large;
+	int w = pixfont_width(f, t), x0 = (GBA_W - w) / 2, y0 = 4;
+	static uint8_t ink[GBA_H][GBA_W];
+	memset(ink, 0, sizeof(ink));
+	int x = x0;
+	for (const char* c = t; *c; ++c) {
+		if (*c == ' ') { x += f->space; continue; }
+		const PixGlyph* g = &f->g[(unsigned char) *c - 32];
+		for (int r = 0; r < f->height; ++r)
+			for (int k = 0; k < g->w; ++k)
+				if (g->row[r] >> (g->w - 1 - k) & 1) {
+					int px = x + k, py = y0 + r;
+					if (px >= 0 && px < GBA_W && py >= 0 && py < GBA_H) ink[py][px] = 1;
+				}
+		x += g->w + 1;
+	}
+	for (int y = 0; y < GBA_H; ++y)
+		for (int xx = 0; xx < GBA_W; ++xx) {
+			if (ink[y][xx]) continue;
+			bool edge = false;
+			for (int dy = -1; dy <= 1 && !edge; ++dy)
+				for (int dx = -1; dx <= 1 && !edge; ++dx) {
+					int yy = y + dy, xxx = xx + dx;
+					edge = yy >= 0 && yy < GBA_H && xxx >= 0 && xxx < GBA_W && ink[yy][xxx];
+				}
+			if (edge) out[y * GBA_W + xx] = 0xFF000000u;
+		}
+	for (int y = 0; y < GBA_H; ++y)
+		for (int xx = 0; xx < GBA_W; ++xx)
+			if (ink[y][xx]) out[y * GBA_W + xx] = 0xFFFFFFFFu;
+}
+/* the picture; false when it isn't a level (the logo instead) */
+static bool yt_draw(uint32_t* out) {
+	static uint16_t oam[512];
+	int yi = yt_level(oam);
+	if (yi < 0) return false;
+	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
+	uint32_t pal[512];
+	for (int i = 0; i < 512; ++i) pal[i] = yt_rgb(emu_read16(&emu, 0x05000000 + i * 2));
+	uint16_t cnt1 = emu_io16(&emu, 0x0A), cnt3 = emu_io16(&emu, 0x0E);
+	int h1 = emu_io16(&emu, 0x14) & 511, v1 = emu_io16(&emu, 0x16) & 511, h3 = emu_io16(&emu, 0x1C) & 511, v3 = emu_io16(&emu, 0x1E) & 511;
+	/* the sky, at half strength, and the HUD over it */
+	for (int y = 0; y < GBA_H; ++y)
+		for (int x = 0; x < GBA_W; ++x) {
+			int p;
+			uint32_t c = yt_bg_px(vram, cnt1, h1, v1, x, y, &p) ? pal[p] : pal[0];
+			c = 0xFF000000u | ((c >> 1) & 0x7F7F7Fu);
+			if (yt_bg_px(vram, cnt3, h3, v3, x, y, &p)) c = pal[p];
+			out[y * GBA_W + x] = c;
+		}
+	bool oneD = emu_io16(&emu, 0) & 0x40;
+	/* the HUD's sprites: the ones of BG3's priority over the bar's rows (the apples) */
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* a = &oam[i * 4];
+		if (i == yi || (a[0] & 0x300) == 0x200 || (a[0] & 0x100)) continue;
+		int y = a[0] & 255, x = a[1] & 511, shape = a[0] >> 14, size = a[1] >> 14;
+		if (shape > 2) continue;
+		int w = ytObjW[shape][size], h = ytObjH[shape][size];
+		if (y >= 160) y -= 256;
+		if (x >= 240) x -= 512;
+		if (y < 96 || ((a[2] >> 10) & 3) != (cnt3 & 3)) continue;
+		for (int v = 0; v < h; ++v)
+			for (int u = 0; u < w; ++u) {
+				int sx = x + u, sy = y + v;
+				if (sx < 0 || sy < 0 || sx >= GBA_W || sy >= GBA_H) continue;
+				int pe = yt_obj_px(vram, a, oneD, u, v);
+				if (pe >= 0) out[sy * GBA_W + sx] = pal[256 + pe];
+			}
+	}
+	/* Yoshi: his pixels' box in the sprite, drawn half as large again about its middle, turned with the console */
+	static uint32_t spr[64 * 64];
+	const uint16_t* a = &oam[yi * 4];
+	int bx0 = 64, by0 = 64, bx1 = -1, by1 = -1;
+	for (int v = 0; v < 64; ++v)
+		for (int u = 0; u < 64; ++u) {
+			int pe = yt_obj_px(vram, a, oneD, u, v);
+			spr[v * 64 + u] = pe >= 0 ? pal[256 + pe] : 0;
+			if (pe >= 0) bx0 = SDL_min(bx0, u), by0 = SDL_min(by0, v), bx1 = SDL_max(bx1, u), by1 = SDL_max(by1, v);
+		}
+	if (bx1 >= 0) {
+		float cx = (bx0 + bx1 + 1) / 2.0f, cy = (by0 + by1 + 1) / 2.0f, ox = GBA_W / 2.0f, oy = 62.0f;
+		float rad = ww.angle * (float) (M_PI / 180.0), ca = cosf(rad), sa = sinf(rad);
+		int reach = (int) (YT_SCALE * 46);
+		for (int y = (int) oy - reach; y < (int) oy + reach; ++y)
+			for (int x = (int) ox - reach; x < (int) ox + reach; ++x) {
+				if (x < 0 || y < 0 || x >= GBA_W || y >= GBA_H) continue;
+				float dx = x + 0.5f - ox, dy = y + 0.5f - oy;
+				int u = (int) floorf((dx * ca + dy * sa) / YT_SCALE + cx), v = (int) floorf((-dx * sa + dy * ca) / YT_SCALE + cy);
+				if (u < 0 || v < 0 || u >= 64 || v >= 64 || !spr[v * 64 + u]) continue;
+				out[y * GBA_W + x] = spr[v * 64 + u];
+			}
+	}
+	yt_text(out, "Press L and R to tilt!");
+	return true;
+}
+
 static void ww_tex_make(bool* fresh) {
 	for (int v = 0; v < nViews; ++v) {
 		if (ww.tex[v] && ww.texRen[v] != views[v].ren) ww.tex[v] = NULL;
@@ -656,6 +911,13 @@ static void ww_tex_make(bool* fresh) {
 static void ww_gyro_update(void) {
 	bool fresh = false;
 	ww_tex_make(&fresh);
+	if (yt_gba() && yt_draw(ww.px)) {
+		/* (Yoshi in a level: drawn every frame, the HUD and the sky are the game's as they are) */
+		ww.shownTilt = 1000, ww.dirty = true;
+		for (int v = 0; v < nViews; ++v)
+			if (ww.tex[v]) ui_update_texture(ww.tex[v], ww.px, GBA_W * 4);
+		return;
+	}
 	float t = ww.tiltCart ? ww.angle : ww.tilt; /* (a tilt cartridge: the angle the game is given, YTT-2) */
 	if (!fresh && !ww.dirty && ww.shownTilt == t) return;
 	ww_gyro_draw(t, ww.px);
@@ -686,12 +948,14 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();
+		yt_accel_close();
 		return;
 	}
 	if (ww.tiltCart) {
-		/* (no sensor read yet, no wheel, no motor of its own: the stick and the dial, YTT-3, YTT-4) */
+		/* (no wheel, no motor of its own: L and R, and the device's accelerometer where it has one, YTT-3) */
 		ww_rest();
-		fprintf(stderr, "tilt: tilt cartridge: Tilt mode (the left stick, L and R; both together a flick), Touch mode (the dial) (YTT-3, YTT-4)\n");
+		fprintf(stderr, "tilt: tilt cartridge: L and R tilt it, both together a flick (YTT-3)\n");
+		if (!emu_is_gb(&emu)) yt_accel_open();
 		return;
 	}
 	ww_cfg_load();
@@ -738,7 +1002,7 @@ static void ww_free(void) {
 /* ---- the buttons and the slider (WWT-3, WWT-7, WWT-9), drawn on the quick bar's canvas at the second
  * screen's own pixel size, in the toggle button's look and place (GEN-14) but larger */
 static int ww_ui_screen(void) {
-	if (!ww_can_touch() || menuOpen || barOpen || barShown > 0) return -1;
+	if (!ww_can_touch() || yt_gba() || menuOpen || barOpen || barShown > 0) return -1;
 	int s = 1 - game_screen();
 	return s == ui_touch_screen() ? s : -1;
 }
@@ -850,7 +1114,7 @@ static void ww_dial_move(int s, int x, int y) {
 
 /* ---- touches (WWT-5, WWT-8): true when the event is the dial's or one of the buttons' */
 static bool ww_pointer(const Pointer* p) {
-	if (!ww_can_touch() || barOpen || barShown > 0) return false;
+	if (!ww_can_touch() || yt_gba() || barOpen || barShown > 0) return false;
 	int ts = ui_touch_screen();
 	float u = ui_px(ts);
 	if (p->kind == 1) {

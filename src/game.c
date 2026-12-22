@@ -7150,7 +7150,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			lastLoop = SDL_GetTicks();
 		}
-		ui_stick_dpad((cfg->leftStickDpad && !tilt.on && !ww.tiltCart) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17, YTT-3: a tilt game's stick tilts) */
+		ui_stick_dpad((cfg->leftStickDpad && !tilt.on) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17: a Game Boy tilt game's stick tilts) */
 		menu_layout_sync();
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;

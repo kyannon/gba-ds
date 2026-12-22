@@ -6,7 +6,7 @@
    "id": "ytt-us-title",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-title.ss",
-   "desc": "the title in Tilt mode: the logo upright on white, the Touch button at the top left",
+   "desc": "the title in Tilt mode: the logo upright on white, no buttons",
    "rules": [
     "YTT-1",
     "YTT-2",
@@ -20,7 +20,7 @@
    "id": "ytt-us-calibrate",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-calibrate.ss",
-   "desc": "the calibration's \"stand straight\" screen, the stick pushed right: the logo turned 35 degrees clockwise, Yoshi leaning",
+   "desc": "the calibration's \"stand straight\" screen, R held: the logo turned 35 degrees clockwise, Yoshi leaning",
    "rules": [
     "YTT-2",
     "YTT-3"
@@ -28,7 +28,7 @@
    "input": [
     [
      30,
-     "JOYAXIS:0,32767"
+     "R"
     ]
    ],
    "shots": {
@@ -47,15 +47,16 @@
    "id": "ytt-us-stick-right",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "1-1, the stick pushed right: the game given 35 degrees (x 63, y 90), the logo turned clockwise",
+   "desc": "1-1, R held: the game given 35 degrees (x 63, y 90); the second screen the level's: the sky dimmed, the HUD, Yoshi turned, the line to tilt (YTT-2, YTT-3)",
    "rules": [
+    "YTT-2",
     "YTT-3",
     "YTT-5"
    ],
    "input": [
     [
      30,
-     "JOYAXIS:0,32767"
+     "R"
     ]
    ],
    "shots": {
@@ -75,18 +76,18 @@
    "id": "ytt-us-stick-left-back",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "the stick left, then let go: turned anticlockwise, then level and the logo upright",
+   "desc": "L held, then let go: turned anticlockwise, then level and the logo upright",
    "rules": [
     "YTT-3"
    ],
    "input": [
     [
      30,
-     "JOYAXIS:0,-32767"
+     "L"
     ],
     [
      120,
-     "JOYAXIS:0,0"
+     "-"
     ]
    ],
    "shots": {
@@ -208,206 +209,10 @@
    ]
   },
   {
-   "id": "ytt-us-touch",
-   "rom": "KYGE",
-   "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "the Touch button tapped: Touch mode, the Tilt and Menu buttons, the logo upright",
-   "rules": [
-    "YTT-6",
-    "YTT-7"
-   ],
-   "input": [
-    [
-     30,
-     "TAP:0.1445,0.5794"
-    ]
-   ],
-   "shots": {
-    "touch": 90
-   },
-   "checks": [
-    {
-     "rule": "YTT-6",
-     "what": "Touch mode",
-     "type": "log",
-     "match": "gyro: Touch mode"
-    }
-   ]
-  },
-  {
-   "id": "ytt-us-dial",
-   "rom": "KYGE",
-   "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "Touch mode, a finger turned a quarter turn round the centre: the logo turned 90 degrees clockwise, the game given it",
-   "rules": [
-    "YTT-4",
-    "YTT-5"
-   ],
-   "input": [
-    [
-     30,
-     "TAP:0.1445,0.5794"
-    ],
-    [
-     60,
-     "SWIPE:0.734,0.75,0.5,0.88"
-    ]
-   ],
-   "shots": {
-    "dial": 120
-   },
-   "checks": [
-    {
-     "rule": "YTT-4",
-     "what": "the dial turned",
-     "type": "log",
-     "match": "dial angle"
-    }
-   ]
-  },
-  {
-   "id": "ytt-us-dial-upright",
-   "rom": "KYGE",
-   "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "Touch mode, turned, then a tap at the centre: upright again",
-   "rules": [
-    "YTT-4"
-   ],
-   "input": [
-    [
-     30,
-     "TAP:0.1445,0.5794"
-    ],
-    [
-     60,
-     "SWIPE:0.734,0.75,0.5,0.88"
-    ],
-    [
-     120,
-     "TAP:0.5,0.75"
-    ]
-   ],
-   "shots": {
-    "turned": 100,
-    "upright": 160
-   },
-   "checks": [
-    {
-     "rule": "YTT-4",
-     "what": "upright",
-     "type": "log",
-     "match": "tapped on the console: upright"
-    }
-   ]
-  },
-  {
-   "id": "ytt-us-back-to-tilt",
-   "rom": "KYGE",
-   "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "Touch mode turned, then the Tilt button: level, Tilt mode",
-   "rules": [
-    "YTT-7"
-   ],
-   "input": [
-    [
-     30,
-     "TAP:0.1445,0.5794"
-    ],
-    [
-     60,
-     "SWIPE:0.734,0.75,0.5,0.88"
-    ],
-    [
-     120,
-     "TAP:0.1445,0.5794"
-    ]
-   ],
-   "shots": {
-    "tilt": 160
-   },
-   "checks": [
-    {
-     "rule": "YTT-7",
-     "what": "Tilt mode again",
-     "type": "log",
-     "match": "gyro: Tilt mode"
-    }
-   ]
-  },
-  {
-   "id": "ytt-us-menu-button",
-   "rom": "KYGE",
-   "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "Touch mode, the Menu button: the pause menu",
-   "rules": [
-    "YTT-7"
-   ],
-   "input": [
-    [
-     30,
-     "TAP:0.1445,0.5794"
-    ],
-    [
-     60,
-     "TAP:0.855,0.5794"
-    ]
-   ],
-   "shots": {
-    "menu": 90
-   },
-   "checks": [
-    {
-     "rule": "YTT-7",
-     "what": "the pause menu opened",
-     "type": "log",
-     "match": "pause button"
-    }
-   ],
-   "golden_mask": [
-    [
-     0,
-     0,
-     130,
-     60,
-     "menu"
-    ]
-   ]
-  },
-  {
-   "id": "ytt-us-stick-in-touch",
-   "rom": "KYGE",
-   "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "Touch mode: the stick does nothing",
-   "rules": [
-    "YTT-4"
-   ],
-   "input": [
-    [
-     30,
-     "TAP:0.1445,0.5794"
-    ],
-    [
-     60,
-     "JOYAXIS:0,32767"
-    ]
-   ],
-   "shots": {
-    "touch": 120
-   },
-   "checks": [
-    {
-     "rule": "YTT-4",
-     "what": "the stick not read",
-     "type": "no_log",
-     "match": "stick angle 35"
-    }
-   ]
-  },
-  {
    "id": "ytt-eu-stick-right",
    "rom": "KYGP",
    "state": "yoshi-topsy-turvy/eu-level.ss",
-   "desc": "Europe, 1-1, the stick right: its logo turned",
+   "desc": "Europe, 1-1, R held: its logo turned",
    "rules": [
     "YTT-2",
     "YTT-3"
@@ -415,7 +220,7 @@
    "input": [
     [
      30,
-     "JOYAXIS:0,32767"
+     "R"
     ]
    ],
    "shots": {
@@ -434,7 +239,7 @@
    "id": "ytt-jp-stick-right",
    "rom": "KYGJ",
    "state": "yoshi-topsy-turvy/jp-level.ss",
-   "desc": "Japan, 1-1, the stick right: its logo turned",
+   "desc": "Japan, 1-1, R held: its logo turned",
    "rules": [
     "YTT-2",
     "YTT-3"
@@ -442,7 +247,7 @@
    "input": [
     [
      30,
-     "JOYAXIS:0,32767"
+     "R"
     ]
    ],
    "shots": {
@@ -520,6 +325,71 @@
    ],
    "golden": [
     "logo"
+   ]
+  },
+  {
+   "id": "ytt-us-stick-no-tilt",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, the stick pushed right: no tilt (it's the D-pad again: Yoshi walks), level (YTT-3)",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     10,
+     "JOYAXIS:0,32767"
+    ],
+    [
+     50,
+     "JOYAXIS:0,0"
+    ]
+   ],
+   "shots": {
+    "walk": 45
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "no tilt from the stick",
+     "type": "no_log",
+     "match": "angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-no-touch",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, a tap at the top left of the second screen (where Touch was): the pause menu, as in any game; no Touch mode (YTT-3)",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ]
+   ],
+   "shots": {
+    "menu": 30
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "no Touch mode",
+     "type": "no_log",
+     "match": "gyro: Touch mode"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     130,
+     60,
+     "menu"
+    ]
    ]
   }
  ]
