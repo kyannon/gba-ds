@@ -35,6 +35,10 @@ ROUNDS = {
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 0),  # "descriptions look good"
+		("2026-12-21", "side build mmbn-chip-card 2 (d88f5eb2)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build mmbn-chip-card 3 (040ac90a)", 0),  # "all tests pass on device"
+		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
@@ -169,6 +173,10 @@ ROUNDS = {
 	],
 	"mega-man-battle-network": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
+		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 1),  # the chip's description cut at its right and bottom (MMBN-7)
+		("2026-12-21", "side build mmbn-chip-card 2 (d88f5eb2)", 0),  # "descriptions look good"
+		("2026-12-21", "side build mmbn-chip-card 3 (040ac90a)", 0),  # "all tests pass on device"
+		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 	],
 	"final-fantasy-iv-advance": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -306,6 +314,10 @@ ROUNDS = {
 	],
 	"mega-man-battle-network-4": [
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
+		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 1),  # some descriptions a blue horizontal line (MMBN4-7, two bug reports)
+		("2026-12-21", "side build mmbn-chip-card 2 (d88f5eb2)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build mmbn-chip-card 3 (040ac90a)", 0),  # "all tests pass on device"
+		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 	],
 	"toca-world-touring-cars": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 2),  # the floodlights by the track on the second screen (TOCA-2); the rev dial's needle left on the game screen (a known issue for now)
@@ -499,6 +511,18 @@ ROUNDS = {
 	],
 	"baldurs-gate-dark-alliance": [
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+	],
+	"mega-man-battle-network-2": [
+		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 0),  # "descriptions look good"
+		("2026-12-21", "side build mmbn-chip-card 2 (d88f5eb2)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build mmbn-chip-card 3 (040ac90a)", 0),  # "all tests pass on device"
+		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
+	],
+	"mega-man-battle-network-3": [
+		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 0),  # "descriptions look good"
+		("2026-12-21", "side build mmbn-chip-card 2 (d88f5eb2)", 0),  # "all tests pass on device"
+		("2026-12-21", "side build mmbn-chip-card 3 (040ac90a)", 0),  # "all tests pass on device"
+		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 	],
 	"yu-gi-oh-the-eternal-duelist-soul": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32

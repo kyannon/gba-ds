@@ -156,6 +156,8 @@ FIXES = {
 	"94b46b2d": ("ninja-five-o", "LOGO", "CONTENT"),
 	"4b4f5463": ("mega-man-battle-network", "RAM", "INCOMPLETE"),
 	"277a40e8": ("mega-man-battle-network", "GEO", "CONTENT"),
+	"d88f5eb2": ("mega-man-battle-network", "GEO", "INCOMPLETE"),  # device: the description's text area too narrow
+	"d88f5eb2/2": ("mega-man-battle-network-4", "PIX", "CONTENT"),  # device (two bug reports): Blue Moon's blue line taken for the ink
 	"62f8cc64": ("tactics-ogre", "PIX", "OVERLOAD"),
 	"62f8cc64/2": ("tactics-ogre", "TIM", "RACE"),
 	"a92989aa": ("tactics-ogre", "RAM", "REGION"),
@@ -461,6 +463,8 @@ FIX_DETAIL = {
 	"94b46b2d": dict(rule="NFO-1", fix="patch"),  # the mask
 	"4b4f5463": dict(rule="MMBN-4", fix="sturdy"),  # the custom screen by its scroll, not the battle's step
 	"277a40e8": dict(rule="MMBN-2", fix="sturdy"),  # the counter taken from a BG0-only frame
+	"d88f5eb2": dict(rule="MMBN-7", fix="sturdy"),  # the text area is the box's whole inside
+	"d88f5eb2/2": dict(rule="MMBN4-7", fix="sturdy"),  # the ink must be a dark grey
 	"62f8cc64": dict(rule="TO-17", fix="patch"),  # HELP only with the world map under it
 	"62f8cc64/2": dict(rule="TO-11", fix="sturdy"),  # waits for the roster
 	"a92989aa": dict(rule="TO-14/jp", fix="patch"),  # Japan's address
