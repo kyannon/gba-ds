@@ -7447,14 +7447,24 @@ static const uint32_t* mmbn3_live_view(Emu* live, const char* rom) {
 }
 
 /* MMBN-2, MMBN2-2 (the owner, Dec 21, 2026): the status frame across the
- * whole screen. Below the panel, its grid carried down to the bottom edge:
- * the grid's last 8 rows (its own period) of its left 8 columns, which are
- * the grid alone in every game and release, repeated across and down, so
- * the arcs, MegaMan's feet and the boxes end with the panel. */
+ * whole screen. Below the panel (where its orange arcs end) to the bottom
+ * edge, the grid's plain grey: the commonest colour of the panel's left 8
+ * columns in its last 8 rows (the grid alone in every game and release; the
+ * grid's lines are the fewer pixels there). Grid lines carried down were
+ * tried first; the owner wanted the plain grey. */
 static void mmbn_grid_down(uint32_t* out, const uint32_t* panel, int y0, int y1) {
 	enum { P = 8, R = MMBN_PANEL_ROWS };
-	for (int y = y0; y < y1; ++y)
-		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = panel[(R - P + (y - y0) % P) * GBA_W + x % P];
+	uint32_t col[P * P];
+	int cnt[P * P], n = 0, best = 0;
+	for (int r = R - P; r < R; ++r)
+		for (int x = 0; x < P; ++x) {
+			uint32_t c = panel[r * GBA_W + x];
+			int i = 0;
+			while (i < n && (col[i] & 0xFFFFFF) != (c & 0xFFFFFF)) ++i;
+			if (i == n) col[n] = c, cnt[n++] = 0;
+			if (++cnt[i] > cnt[best]) best = i;
+		}
+	for (int i = y0 * GBA_W; i < y1 * GBA_W; ++i) out[i] = col[best];
 }
 
 static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
