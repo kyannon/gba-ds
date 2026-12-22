@@ -5363,11 +5363,26 @@
   },
   "tales-of-phantasia": {
    "Tales of Phantasia (USA, Australia)": {
-    "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) widened to the screen's width, no command list (TOP-1)"],
-    "2": ["us-menu.ss", "The menu open: the logo (TOP-2); go to Title: the logo still; B closes it: the party back after the game screen fades back in (TOP-1, TOP-2)"],
-    "3": ["us-conversation.ss", "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"],
-    "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking, and never on the game screen (START twice: still not drawn there) (TOP-7, TOP-8)"],
-    "5": ["us-battle.ss", "A battle (your bug report, saved with its own party picture, which comes back with it: GEN-7): the party, no captures tried (TOP-3)"]
+    "1": [
+     "us-totus.ss",
+     "Walking in Totus: the party's boxes (Cress, Chester) widened to the screen's width, no command list (TOP-1)"
+    ],
+    "2": [
+     "us-menu.ss",
+     "The menu open: the logo (TOP-2); go to Title: the logo still; B closes it: the party back after the game screen fades back in (TOP-1, TOP-2)"
+    ],
+    "3": [
+     "us-conversation.ss",
+     "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"
+    ],
+    "4": [
+     "us-world.ss",
+     "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking, and never on the game screen (START twice: still not drawn there) (TOP-7, TOP-8)"
+    ],
+    "5": [
+     "us-battle.ss",
+     "A battle (your bug report, saved with its own party picture, which comes back with it: GEN-7): the party, no captures tried (TOP-3)"
+    ]
    },
    "Tales of Phantasia (Japan)": {
     "1": [
@@ -5650,15 +5665,42 @@
   },
   "crash-bandicoot-2-n-tranced": {
    "Crash Bandicoot 2 - N-Tranced (USA)": {
-    "1": ["us-title.ss", "The title (PRESS START): the logo, idle (CB2-2)"],
-    "2": ["us-warp-zone.ss", "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"],
-    "3": ["us-new-game.ss", "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, six pages (RELICS 0, TIME TRIAL 00:00:00) (CB2-3, CB2-4)"],
-    "4": ["us-level.ss", "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its six pages, RELICS and TIME TRIAL too, each facing the player, eyes open (CB2-3, CB2-4, CB2-7)"],
-    "5": ["us-paused.ss", "King Too Uncommon paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CB2-6)"],
-    "6": ["us-boss.ss", "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"],
-    "7": ["us-pad.ss", "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"],
-    "8": ["us-time-trial.ss", "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"],
-    "9": ["us-spaced-out.ss", "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages on the second screen, as in any level (your bug report); START: the logo while paused; START again: the pages back; START, WARP ZONE: the logo in the Warp Zone (CB2-2, CB2-3, CB2-6)"]
+    "1": [
+     "us-title.ss",
+     "The title (PRESS START): the logo, idle (CB2-2)"
+    ],
+    "2": [
+     "us-warp-zone.ss",
+     "The Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle (CB2-2)"
+    ],
+    "3": [
+     "us-new-game.ss",
+     "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, six pages (RELICS 0, TIME TRIAL 00:00:00) (CB2-3, CB2-4)"
+    ],
+    "4": [
+     "us-level.ss",
+     "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its six pages, RELICS and TIME TRIAL too, each facing the player, eyes open (CB2-3, CB2-4, CB2-7)"
+    ],
+    "5": [
+     "us-paused.ss",
+     "King Too Uncommon paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CB2-6)"
+    ],
+    "6": [
+     "us-boss.ss",
+     "The N. Tropy fight: the pause screen with the boss's name (CB2-3)"
+    ],
+    "7": [
+     "us-pad.ss",
+     "On King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up (CB2-2, CB2-3)"
+    ],
+    "8": [
+     "us-time-trial.ss",
+     "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL (CB2-3)"
+    ],
+    "9": [
+     "us-spaced-out.ss",
+     "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages on the second screen, as in any level (your bug report); START: the logo while paused; START again: the pages back; START, WARP ZONE: the logo in the Warp Zone (CB2-2, CB2-3, CB2-6)"
+    ]
    },
    "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": [
@@ -6183,15 +6225,15 @@
    "Yoshi Topsy-Turvy (USA)": {
     "1": [
      "us-title.ss",
-     "Title, Tilt mode: logo upright on white, Touch button top left (YTT-1, YTT-2, YTT-6)"
+     "Title: the logo upright on white, no buttons (YTT-1, YTT-2)"
     ],
     "2": [
      "us-calibrate.ss",
-     "Calibration 'stand straight': push the stick right, the logo and Yoshi turn; let go, level (YTT-3)"
+     "Calibration 'stand straight': hold R, the logo and Yoshi turn; let go, level (YTT-3)"
     ],
     "3": [
      "us-level.ss",
-     "Level 1-1: L / R tilt it (logo turns, Yoshi slides) while the D-pad steers, the stick too, L+R flicks; tap Touch: drag round the second screen turns it, tap the middle: upright, Menu: pause menu, Tilt: back (YTT-3 to YTT-7)"
+     "Level 1-1: the second screen is the HUD and apples, the sky dimmed, Yoshi larger in the middle and 'Press L and R to tilt!'; hold L / R while steering with the D-pad: Yoshi turns there and the world tilts; L+R flicks; the stick only walks; a tap pauses (YTT-2, YTT-3)"
     ]
    },
    "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)": {
@@ -6201,7 +6243,7 @@
     ],
     "2": [
      "eu-level.ss",
-     "1-1: stick tilts, logo turns (YTT-3)"
+     "1-1: the level's second screen; L / R tilt, Yoshi turns (YTT-2, YTT-3)"
     ]
    },
    "Yoshi no Banyuuinryoku (Japan)": {
@@ -6211,7 +6253,7 @@
     ],
     "2": [
      "jp-level.ss",
-     "1-1: stick tilts, logo turns (YTT-3)"
+     "1-1: the level's second screen; L / R tilt, Yoshi turns (YTT-2, YTT-3)"
     ]
    }
   },
@@ -6241,7 +6283,7 @@
    "Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible)": {
     "1": [
      "us-red-bottom.ss",
-     "Red field, ball in the bottom half: the game on the bottom, a still of the top half above (no ball, no score bar); play: full speed, the ball crossing gives a new still of the half it left (PPG-2 to PPG-4)"
+     "Red field: the game on the bottom, a still of the top half above; play: no flash of the other half and no white as the ball crosses or a new ball comes; with the ball up top, the score bar on the bottom screen, none on top (PPG-2 to PPG-4)"
     ],
     "2": [
      "us-red-top-paused.ss",
@@ -6261,7 +6303,7 @@
     ],
     "2": [
      "us-level.ss",
-     "1-1: stick tips Kirby, logo leans; R jumps; tap Touch: drag tips it both ways, a tap jumps, Menu pauses, Tilt returns (KTT-2 to KTT-4)"
+     "1-1: stick tips Kirby, the logo leans and moves up / down with it; R jumps; tap Touch: a drag tips it both ways and lifting doesn't jump, a short tap jumps, Menu pauses, Tilt returns (KTT-2 to KTT-4)"
     ]
    },
    "Korokoro Kirby (Japan)": {
@@ -6277,15 +6319,42 @@
   },
   "samurai-jack": {
    "Samurai Jack - The Amulet of Time (USA, Europe)": {
-    "1": ["us-play-100.ss", "The 100% save's first room: the map, this room lit white (SJ-2); walk right through the door: it follows at once. SELECT: the START menu's figures, without its choices and button names, while the game's own map is open; the map back as it closes (SJ-5)"],
-    "2": ["us-new-game.ss", "A new game, two rooms on: a small map of just the rooms seen (SJ-2)"],
-    "3": ["us-pedestal.ss", "At a save pedestal in the city: the map; A asks whether to save: the map stays (SJ-4)"],
-    "4": ["us-talk.ss", "The monk talking, loaded straight in: the logo; A ends it: the map (SJ-4). Talk to him again (A): the map stays"],
-    "5": ["us-own-map.ss", "The game's own map open: the START menu's figures; SELECT closes it: the map (SJ-5)"],
-    "6": ["us-last-room.ss", "The last fight's room: a map with that room alone, then the story picture starts by itself: the logo (SJ-6)"],
-    "7": ["us-fight.ss", "Fighting a big enemy: the map all through it (SJ-2)"],
-    "8": ["us-opening.ss", "A new game's opening: the logo; START skips it: the map (SJ-3)"],
-    "9": ["us-continue.ss", "Do you want to continue: the logo; RIGHT then A (YES): the map as play starts (SJ-3)"]
+    "1": [
+     "us-play-100.ss",
+     "The 100% save's first room: the map, this room lit white (SJ-2); walk right through the door: it follows at once. SELECT: the START menu's figures, without its choices and button names, while the game's own map is open; the map back as it closes (SJ-5)"
+    ],
+    "2": [
+     "us-new-game.ss",
+     "A new game, two rooms on: a small map of just the rooms seen (SJ-2)"
+    ],
+    "3": [
+     "us-pedestal.ss",
+     "At a save pedestal in the city: the map; A asks whether to save: the map stays (SJ-4)"
+    ],
+    "4": [
+     "us-talk.ss",
+     "The monk talking, loaded straight in: the logo; A ends it: the map (SJ-4). Talk to him again (A): the map stays"
+    ],
+    "5": [
+     "us-own-map.ss",
+     "The game's own map open: the START menu's figures; SELECT closes it: the map (SJ-5)"
+    ],
+    "6": [
+     "us-last-room.ss",
+     "The last fight's room: a map with that room alone, then the story picture starts by itself: the logo (SJ-6)"
+    ],
+    "7": [
+     "us-fight.ss",
+     "Fighting a big enemy: the map all through it (SJ-2)"
+    ],
+    "8": [
+     "us-opening.ss",
+     "A new game's opening: the logo; START skips it: the map (SJ-3)"
+    ],
+    "9": [
+     "us-continue.ss",
+     "Do you want to continue: the logo; RIGHT then A (YES): the map as play starts (SJ-3)"
+    ]
    }
   }
  }
