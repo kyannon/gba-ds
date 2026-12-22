@@ -1215,29 +1215,49 @@ def sims(a):
     nb = ndimage.convolve(keep.astype(int), np.ones((3, 3), int), mode="constant") - keep
     return keep & (nb >= 2) & (xx >= 56) & (xx <= 184)
 def tj(a):
-    """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, TOM and JERRY in
-    yellow with its dark outline and shadow, painted with Tom and Jerry over an orange swirl into
-    one picture (BG0) (TJ-1). The lettering is the yellows (red over 150, green over 0.55 of red,
-    blue under 0.75 of green) in its box (rows 107 to 152, x 10 to 230: Jerry's feet above the J
-    left out), closed, its small holes filled (the O's own stays open), and grown three pixels
-    into the dark pixels (110 or under) round it; specks under 20 pixels dropped."""
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    yy = np.arange(H)[:, None] * np.ones((1, W), int)
-    xx = np.ones((H, 1), int) * np.arange(W)[None, :]
-    box = (yy >= 107) & (yy <= 152) & (xx >= 10) & (xx <= 230)
-    yellow = (r >= 150) & (g >= r * 0.55) & (b <= g * 0.75) & box
-    core = ndimage.binary_closing(yellow, np.ones((3, 3)))
-    holes = ndimage.binary_fill_holes(core) & ~core
-    lab, n = ndimage.label(holes)
-    sizes = ndimage.sum(holes, lab, range(1, n + 1))
-    core |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s <= 12])
-    out = core.copy()
-    dark = (a.max(axis=2) <= 110) & box
-    for _ in range(3):
-        out |= ndimage.binary_dilation(out) & dark
-    lab, n = ndimage.label(out)
-    sizes = ndimage.sum(out, lab, range(1, n + 1))
-    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 20])
+    """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, one picture (BG0) of Tom,
+    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its dark
+    outline and shadow; left out: the rings (the owner's note, Dec 21: the characters in, only the
+    background out). The rings are circles about the screen's middle (120, 80), one colour at each
+    distance: that colour is the median of the ring-coloured pixels (orange to brown: green under half of
+    red, blue under a quarter) at that distance, filled in from its neighbours where Tom covers it; a
+    pixel 30 or more off it is the picture's, its holes filled and specks under 40 pixels dropped. Where
+    Tom and Jerry darken the rings (a shadow: the ring's colour scaled by one factor) at the picture's
+    edge, above the lettering, it is peeled off (four pixels); the lettering keeps its outline whole."""
+    H_, W_ = a.shape[:2]
+    a = a.astype(float)
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    r = np.hypot(xx - 120, yy - 80).astype(int)
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    ringlike = (G < 0.5 * R) & (B < 0.25 * R + 8) & (R > 60)
+    med = np.full((r.max() + 1, 3), np.nan)
+    for rr in range(r.max() + 1):
+        sel = (r == rr) & ringlike
+        if sel.sum() >= 3:
+            med[rr] = np.median(a[sel], axis=0)
+    for k in range(3):
+        v = med[:, k]
+        ok = ~np.isnan(v)
+        med[:, k] = np.interp(np.arange(len(v)), np.nonzero(ok)[0], v[ok])
+    m = med[r]
+    fg = np.abs(a - m).sum(2) >= 30
+    fg = ndimage.binary_fill_holes(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+
+    def specks(f):
+        lab, n = ndimage.label(f)
+        sizes = ndimage.sum(f, lab, range(1, n + 1))
+        return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
+
+    fg = specks(fg)
+    ratio = a / np.maximum(m, 1)
+    k = ratio[..., 0]
+    shadow = (k > 0.3) & (k < 0.88) & (np.abs(ratio[..., 1] - k) < 0.18) & (np.abs(B - m[..., 2] * k) < 20)
+    above = np.zeros_like(fg)
+    above[:104, :] = True
+    for _ in range(4):
+        edge = fg & ~ndimage.binary_erosion(fg, np.ones((3, 3), bool))
+        fg &= ~(edge & shadow & above)
+    return specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
 
 # The owner's touches to Pokemon Pinball (GBC)'s logo (Dec 21, marked on a device screenshot), in the
 # title frame's pixels, all of them white there: made black (the ball's left tip and the pocket beside it)

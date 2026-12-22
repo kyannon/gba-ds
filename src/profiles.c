@@ -18289,7 +18289,7 @@ static void yt_jpn(MapProfile* p) { yt_logo_steps(p, 10, 700); }
 /* Tom and Jerry in Infurnal Escape (docs/games/tom-and-jerry-in-infurnal-escape.md): Europe chooses its
  * language first (A: English), and its first title card comes later (TJ-1) */
 static void tj_eur(MapProfile* p) {
-	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 1936 } };
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 2000 } }; /* (the card faded in by 2368) */
 	SET_LOGO_STEPS(p, steps);
 	p->logo.mask = &logoMaskTJP;
 }
@@ -23973,8 +23973,8 @@ static const MapProfile profiles[] = {
 		.codes = { "AIFE" },
 		.title = "Tom and Jerry in Infurnal Escape",
 		.logoOnly = true,
-		/* the first title card's TOM and JERRY, painted into the card with Tom, Jerry and the swirl
-		 * behind (BG0): cut out by its shape (tools/make_logo_masks.py, tj) (TJ-1) */
+		/* the first title card, Tom, Jerry and TOM and JERRY with its outline, without the rings behind them (one
+		 * picture, BG0: cut out by tools/make_logo_masks.py's tj) (TJ-1) */
 		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
 		/* Pokemon Pinball (USA, Australia). The fields over both screens: the half the ball is in from the
 		 * game, the other from a copy (PPG-2); elsewhere the game on one screen (PPG-1). */
