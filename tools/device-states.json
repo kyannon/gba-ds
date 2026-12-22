@@ -6142,7 +6142,7 @@
    "Pac-Man Collection (USA)": {
     "1": [
      "us-title.ss",
-     "Collection title: PAC-MAN COLLECTION logo (PMC-1)"
+     "Collection title: PAC-MAN COLLECTION logo, no red in its O's and P's (PMC-1); the four games' logos are taken now, so slot 2 shows each at once (PMC-2)"
     ],
     "2": [
      "us-select.ss",
@@ -6218,7 +6218,7 @@
     ],
     "3": [
      "us-level.ss",
-     "Level 1-1: stick tilts (logo turns, Yoshi slides), R flicks; tap Touch: drag round the second screen turns it, tap the middle: upright, Menu: pause menu, Tilt: back (YTT-3 to YTT-7)"
+     "Level 1-1: L / R tilt it (logo turns, Yoshi slides) while the D-pad steers, the stick too, L+R flicks; tap Touch: drag round the second screen turns it, tap the middle: upright, Menu: pause menu, Tilt: back (YTT-3 to YTT-7)"
     ]
    },
    "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)": {
@@ -6246,7 +6246,7 @@
    "Tom and Jerry in Infurnal Escape (USA)": {
     "1": [
      "us-title.ss",
-     "Title: TOM and JERRY logo (TJ-1)"
+     "Title: logo with Tom, Jerry and TOM and JERRY, no rings (TJ-1)"
     ],
     "2": [
      "us-level.ss",
@@ -6256,7 +6256,7 @@
    "Tom and Jerry in Infurnal Escape (Europe) (En,Fr,De,Es,It)": {
     "1": [
      "eu-title.ss",
-     "Title: TOM and JERRY logo (TJ-1)"
+     "Title: logo with Tom, Jerry and TOM and JERRY, no rings (TJ-1)"
     ],
     "2": [
      "eu-level.ss",
@@ -6268,7 +6268,7 @@
    "Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible)": {
     "1": [
      "us-red-bottom.ss",
-     "Red field, ball in the bottom half: top half on the top screen, bottom on the bottom, score bar only at the bottom (PPG-2, PPG-4)"
+     "Red field, ball in the bottom half: the game on the bottom, a still of the top half above (no ball, no score bar); play: full speed, the ball crossing gives a new still of the half it left (PPG-2 to PPG-4)"
     ],
     "2": [
      "us-red-top-paused.ss",
@@ -6284,11 +6284,11 @@
    "Kirby - Tilt 'n' Tumble (USA)": {
     "1": [
      "us-title.ss",
-     "Title, Tilt mode: KIRBY logo upright on white, Touch button (KTT-1, KTT-2, GB-3's logo)"
+     "Title, Tilt mode: KIRBY logo on its whole cloud, upright on white, Touch button (KTT-1, KTT-2)"
     ],
     "2": [
      "us-level.ss",
-     "1-1: stick tips Kirby, logo leans; R jumps; tap Touch: drag tips it both ways, Menu pauses, Tilt returns (KTT-2 to KTT-4)"
+     "1-1: stick tips Kirby, logo leans; R jumps; tap Touch: drag tips it both ways, a tap jumps, Menu pauses, Tilt returns (KTT-2 to KTT-4)"
     ]
    },
    "Korokoro Kirby (Japan)": {
