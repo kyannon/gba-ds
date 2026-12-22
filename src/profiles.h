@@ -165,6 +165,8 @@ typedef struct {
 	 * sky, its shadow's specks), or a layer's own background
 	 * (Battle Network Rockman EXE's blue) */
 	uint32_t edgeClear[8];
+	bool edgeClearAll;  /* with edgeClear: its colours cleared wherever they are, inside closed shapes too (the banner's
+	                     * red in Pac-Man Collection's O and P counters, PMC-1) */
 	bool cyanEdgeClear; /* with edgeClear's flood: any teal to cyan pixel too (green and blue well over red:
 	                     * the water round Spyro: Attack of the Rhynocs' scroll, many shades: AR-1) */
 	/* a drop shadow of this colour (0xRRGGBB; either of a game's two
@@ -1317,6 +1319,9 @@ typedef struct MapProfile {
 	 * LogoSpec, extracted under its code), the compilation's on its own menus (Pac-Man Collection:
 	 * PMC-1, PMC-2); without, the cartridge's logo throughout (Game Boy Wars Advance 1+2, MOTHER 1+2) */
 	bool logoPerPick;
+	/* with logoPerPick: every code pick can return, whose logos are all taken as the game starts (after the
+	 * compilation's own), so none is missing the first time its game is played (Pac-Man Collection: PMC-2) */
+	const char* pickCodes[6];
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);
