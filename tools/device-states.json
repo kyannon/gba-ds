@@ -1626,16 +1626,16 @@
    "Mega Man - Battle Network (USA)": {
     "1": ["us-before-battle.ss", "On the net: the area's map; walk up and down into a random battle: as the custom screen slides in, the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; LEFT / RIGHT: the description follows the cursor; OK: MegaMan's status for the fighting (MMBN-7, MMBN-4, issue #125)."],
     "2": ["us-tutorial-talk-over-custom.ss", "The first tutorial battle, the teacher talking over the custom screen: no description (R shows nothing there); the second screen keeps what it had, the logo when loaded straight (MMBN-4, MMBN-7)."],
-    "3": ["us-room-endgame.ss", "Lan's room: MegaMan's status and money in one frame across the whole screen: the orange edges at the very top and bottom, the grey-blue carried up above the money, the panel's grid carried down below it, no black (MMBN-2)."]
+    "3": ["us-room-endgame.ss", "Lan's room: MegaMan's status across the whole screen: orange edges at the very top and bottom; a grey-blue box with MegaMan.exe and his level in its middle; the grid (HP, armor, buster) in the middle of the screen; an orange line under it; a grey-blue box with the money in its middle; no black (MMBN-2)."]
    },
    "Battle Network - Rockman EXE (Japan)": {
     "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's (MMBN-7)."],
-    "2": ["jp-room.ss", "Japan, Lan's room: MegaMan's status and money in one frame across the whole screen, no black (MMBN-2)."]
+    "2": ["jp-room.ss", "Japan, Lan's room: MegaMan's status across the whole screen as in the USA's slot 3, the money in the box at the bottom, no black (MMBN-2)."]
    }
   },
   "mega-man-battle-network-2": {
    "Mega Man - Battle Network 2 (USA)": {
-    "1": ["us-town.ss", "ACDC Town: MegaMan's status and money in one frame across the whole screen: the orange edges at the very top and bottom, the dark band right under the top one, the lighter grey-blue down to the money, the panel's grid carried down below it, no black (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's card and description (MMBN2-4, MMBN2-7)."],
+    "1": ["us-town.ss", "ACDC Town: MegaMan's status across the whole screen: orange edges at the very top and bottom, the dark band right under the top one; a grey-blue box with MegaMan.exe and his level in its middle; the grid (HP, buster) in the middle of the screen; an orange line under it; a grey-blue box with the money in its middle; no black (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's card and description (MMBN2-4, MMBN2-7)."],
     "2": ["us-battle-custom.ss", "A battle's custom screen, loaded cold: the chip's card and its description in one window of the custom screen's own colours, no black; RIGHT twice: another chip's; OK: the logo while fighting (no status taken before it) (MMBN2-7, MMBN2-4, issue #125)."]
    },
    "Battle Network - Rockman EXE 2 (Japan)": {

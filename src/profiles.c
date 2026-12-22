@@ -7448,23 +7448,60 @@ static const uint32_t* mmbn3_live_view(Emu* live, const char* rom) {
 
 /* MMBN-2, MMBN2-2 (the owner, Dec 21, 2026): the status frame across the
  * whole screen. Below the panel (where its orange arcs end) to the bottom
- * edge, the grid's plain grey: the commonest colour of the panel's left 8
- * columns in its last 8 rows (the grid alone in every game and release; the
- * grid's lines are the fewer pixels there). Grid lines carried down were
- * tried first; the owner wanted the plain grey. */
-static void mmbn_grid_down(uint32_t* out, const uint32_t* panel, int y0, int y1) {
-	enum { P = 8, R = MMBN_PANEL_ROWS };
-	uint32_t col[P * P];
-	int cnt[P * P], n = 0, best = 0;
-	for (int r = R - P; r < R; ++r)
-		for (int x = 0; x < P; ++x) {
-			uint32_t c = panel[r * GBA_W + x];
-			int i = 0;
-			while (i < n && (col[i] & 0xFFFFFF) != (c & 0xFFFFFF)) ++i;
-			if (i == n) col[n] = c, cnt[n++] = 0;
-			if (++cnt[i] > cnt[best]) best = i;
+ * edge, one row of the bottom edge's orange line (drawn by the composers),
+ * then the panel's top row's grey-blue (behind "MegaMan.exe" and the money),
+ * plain. The grid carried down, its dark ground and its lines' grey were
+ * tried first; the owner wanted the top's colour. */
+static void mmbn_grid_down(uint32_t* out, uint32_t head, int y0, int y1) {
+	for (int i = y0 * GBA_W; i < y1 * GBA_W; ++i) out[i] = head;
+}
+
+/* MMBN-2, MMBN2-2 (the owner, Dec 21, 2026): the frame laid out again.
+ * The panel's grid (from where its top band ends, at its left, to its last
+ * row) in the middle of the screen top to bottom; above it, from under the
+ * top edge (and the second game's dark band) to the grid, a box of the top's
+ * grey-blue with the panel's top band's text ("MegaMan.exe" and the level)
+ * in its middle top to bottom; below it one row of the bottom edge's orange
+ * line, then a box of that grey-blue down to the bottom edge with the money
+ * (what differs from the grey-blue in its rows: the amount alone) in its
+ * middle, across and top to bottom. Everything else as the game draws it. */
+static void mmbn_rows_of(const uint32_t* px, uint32_t h, int y0, int y1, int x0, int x1, int* top, int* bot, int* left, int* right) {
+	*top = *left = 1 << 20, *bot = *right = -1;
+	for (int y = y0; y < y1; ++y)
+		for (int x = x0; x < x1; ++x) {
+			if ((px[y * GBA_W + x] & 0xFFFFFF) == h) continue;
+			if (y < *top) *top = y;
+			if (y > *bot) *bot = y;
+			if (x < *left) *left = x;
+			if (x > *right) *right = x;
 		}
-	for (int i = y0 * GBA_W; i < y1 * GBA_W; ++i) out[i] = col[best];
+}
+static void mmbn_status_layout(uint32_t* out, uint32_t head, int topY, int moneyY, int moneyH, int panelY, int edge) {
+	static uint32_t was[GBA_W * GBA_H];
+	memcpy(was, out, sizeof(was));
+	uint32_t h = head & 0xFFFFFF;
+	int band = panelY;
+	while (band < panelY + 32 && (was[band * GBA_W + 2] & 0xFFFFFF) == h) ++band;
+	int grid = panelY + MMBN_PANEL_ROWS - band; /* the grid's rows */
+	int gridY = (GBA_H - grid) / 2, lineY = gridY + grid, boxY = lineY + 1, boxEnd = GBA_H - edge;
+	/* the top box: the band's text in the middle */
+	for (int i = topY * GBA_W; i < boxEnd * GBA_W; ++i) out[i] = head;
+	int t, b, l, r;
+	mmbn_rows_of(was, h, panelY, band, 0, GBA_W, &t, &b, &l, &r);
+	if (b >= 0) {
+		int ty = topY + (gridY - topY - (b - t + 1)) / 2;
+		for (int y = t; y <= b; ++y) memcpy(&out[(ty + y - t) * GBA_W], &was[y * GBA_W], sizeof(uint32_t) * GBA_W);
+	}
+	/* the grid, the orange line under it */
+	memcpy(&out[gridY * GBA_W], &was[band * GBA_W], sizeof(uint32_t) * GBA_W * grid);
+	memcpy(&out[lineY * GBA_W], &was[(GBA_H - edge) * GBA_W], sizeof(uint32_t) * GBA_W);
+	/* the bottom box: the money in the middle */
+	mmbn_rows_of(was, h, moneyY, moneyY + moneyH, 0, GBA_W, &t, &b, &l, &r);
+	if (b >= 0 && b - t + 1 <= boxEnd - boxY) {
+		int ox = (GBA_W - (r - l + 1)) / 2, oy = boxY + (boxEnd - boxY - (b - t + 1)) / 2;
+		for (int y = t; y <= b; ++y)
+			memcpy(&out[(oy + y - t) * GBA_W + ox], &was[y * GBA_W + l], sizeof(uint32_t) * (r - l + 1));
+	}
 }
 
 static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -7529,7 +7566,7 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	int glow0 = (GBA_W - (GBA_W - MMBN_GLOW_X)) / 2; /* (the glow in the middle) */
 	uint32_t head = panel[2 * GBA_W + 2], light = money[(MMBN_MONEY_Y + 6) * GBA_W + MMBN_MONEY_X + 2];
 	for (int i = MMBN_EDGE * GBA_W; i < (y0 + MMBN_EDGE) * GBA_W; ++i) out[i] = head;
-	mmbn_grid_down(out, panel, y0 + all - MMBN_EDGE, GBA_H - MMBN_EDGE);
+	mmbn_grid_down(out, head, y0 + all - MMBN_EDGE, GBA_H - MMBN_EDGE);
 	for (int e = 0; e < 2; ++e) {
 		int from = e ? 32 - MMBN_EDGE : 0, to = e ? GBA_H - MMBN_EDGE : 0;
 		for (int r = 0; r < MMBN_EDGE; ++r) {
@@ -7540,6 +7577,9 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 			}
 		}
 	}
+	/* right under the panel, where its arcs end, one row of the bottom
+	 * edge's orange line (its top row, with its glow) */
+	memcpy(&out[(y0 + all - MMBN_EDGE) * GBA_W], &out[(GBA_H - MMBN_EDGE) * GBA_W], sizeof(uint32_t) * GBA_W);
 	/* the counter's row in the panel's top row's colour (its own lighter
 	 * grey behind the amount too), so the two read as one piece */
 	for (int r = 0; r < MMBN_MONEY_H; ++r) {
@@ -7548,6 +7588,7 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 		for (int x = 0; x < GBA_W; ++x) o[x] = x < MMBN_MONEY_X || m[x] == light ? head : m[x];
 	}
 	memcpy(&out[(y0 + MMBN_EDGE + MMBN_MONEY_H) * GBA_W], panel, (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
+	mmbn_status_layout(out, head, MMBN_EDGE, y0 + MMBN_EDGE, MMBN_MONEY_H, y0 + MMBN_EDGE + MMBN_MONEY_H, MMBN_EDGE);
 	return NULL;
 }
 
@@ -7668,7 +7709,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 	int glow0 = (GBA_W - MMBN2_GLOW_W) / 2; /* (the glow in the middle) */
 	uint32_t head = panel[2 * GBA_W + 2], light = box[(MMBN2_MONEY_Y + 1) * GBA_W + MMBN2_BOX_X + 2];
 	for (int i = (MMBN2_EDGE + MMBN2_BAND_H) * GBA_W; i < (y0 + MMBN2_EDGE + MMBN2_BAND_H) * GBA_W; ++i) out[i] = head;
-	mmbn_grid_down(out, panel, y0 + all - MMBN2_EDGE, GBA_H - MMBN2_EDGE);
+	mmbn_grid_down(out, head, y0 + all - MMBN2_EDGE, GBA_H - MMBN2_EDGE);
 	for (int e = 0; e < 2; ++e) {
 		int from = e ? MMBN2_BOX_H - MMBN2_EDGE : 0, to = e ? GBA_H - MMBN2_EDGE : 0;
 		for (int r = 0; r < MMBN2_EDGE; ++r) {
@@ -7679,6 +7720,9 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 			}
 		}
 	}
+	/* right under the panel, where its arcs end, one row of the bottom
+	 * edge's orange line (its top row, with its glow) */
+	memcpy(&out[(y0 + all - MMBN2_EDGE) * GBA_W], &out[(GBA_H - MMBN2_EDGE) * GBA_W], sizeof(uint32_t) * GBA_W);
 	/* the box's dark band carried across the screen, then the money's rows
 	 * in the panel's top row's colour (the box's lighter grey too), so the
 	 * two read as one piece */
@@ -7692,6 +7736,7 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = x < MMBN2_BOX_X || m[x] == light ? head : m[x];
 	}
 	memcpy(&out[y * GBA_W], panel, (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
+	mmbn_status_layout(out, head, MMBN2_EDGE + MMBN2_BAND_H, y - MMBN2_MONEY_H, MMBN2_MONEY_H, y, MMBN2_EDGE);
 	return NULL;
 }
 

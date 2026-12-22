@@ -76,43 +76,43 @@
     },
     {
      "rule": "MMBN-2",
-     "what": "the frame across the whole screen: its orange edge at the screen's top, the panel's top row's colour under it (no black)",
+     "what": "the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
      "shot": "status-full",
      "screen": "second",
      "rect": [
       32,
-      88,
-      712,
-      127
+      84,
+      991,
+      119
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-2",
-     "what": "the money counter's row left of it in the panel's top row's colour",
+     "what": "the money moved into the box below the grid: the box's grey-blue left of it",
      "type": "uniform",
      "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
-      148,
-      720,
-      236
+      556,
+      372,
+      679
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-2",
-     "what": "the amount at the top right",
+     "what": "the amount in the middle of the box below the grid",
      "type": "not_uniform",
      "shot": "status-full",
      "screen": "second",
      "rect": [
-      740,
-      148,
-      991,
-      236
+      392,
+      584,
+      632,
+      651
      ],
      "color": "4A5A63"
     }
@@ -322,43 +322,43 @@
     },
     {
      "rule": "MMBN-2",
-     "what": "the frame across the whole screen: its orange edge at the screen's top, the panel's top row's colour under it (no black)",
+     "what": "the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
      "shot": "status-full",
      "screen": "second",
      "rect": [
       32,
-      88,
-      712,
-      127
+      84,
+      991,
+      119
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-2",
-     "what": "the money counter's row left of it in the panel's top row's colour",
+     "what": "the money moved into the box below the grid: the box's grey-blue left of it",
      "type": "uniform",
      "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
-      148,
-      720,
-      236
+      556,
+      372,
+      679
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-2",
-     "what": "the amount at the top right",
+     "what": "the amount in the middle of the box below the grid",
      "type": "not_uniform",
      "shot": "status-full",
      "screen": "second",
      "rect": [
-      740,
-      148,
-      991,
-      236
+      392,
+      584,
+      632,
+      651
      ],
      "color": "4A5A63"
     }
@@ -561,29 +561,29 @@
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: the frame across the whole screen: its orange edge at the screen's top, the panel's top row's colour under it (no black)",
+     "what": "in the battle: the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
      "shot": "battle-full",
      "screen": "second",
      "rect": [
       32,
-      88,
-      712,
-      127
+      84,
+      991,
+      119
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: the money counter's row in the panel's top row's colour",
+     "what": "in the battle: the money moved into the box below the grid: the box's grey-blue left of it",
      "type": "uniform",
      "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
-      148,
-      720,
-      236
+      556,
+      372,
+      679
      ],
      "color": "4A5A63"
     },
@@ -774,29 +774,29 @@
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: the frame across the whole screen: its orange edge at the screen's top, the panel's top row's colour under it (no black)",
+     "what": "in the battle: the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
      "shot": "battle-full",
      "screen": "second",
      "rect": [
       32,
-      88,
-      712,
-      127
+      84,
+      991,
+      119
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: the money counter's row in the panel's top row's colour",
+     "what": "in the battle: the money moved into the box below the grid: the box's grey-blue left of it",
      "type": "uniform",
      "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
-      148,
-      720,
-      236
+      556,
+      372,
+      679
      ],
      "color": "4A5A63"
     },
