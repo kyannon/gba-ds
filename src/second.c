@@ -1264,6 +1264,9 @@ static void update_gbtwin(void) {
 	if (gameTop) emu_fb_copy(sec.emu, tallTop), memcpy(tallBot, other, sizeof(tallBot));
 	else memcpy(tallTop, other, sizeof(tallTop)), emu_fb_copy(sec.emu, tallBot);
 	int bar = gameTop && gbTwinProf->gbTwin.bar ? gbTwinProf->gbTwin.bar(sec.emu) : -1;
+	static uint32_t barClean[GBA_W * GBA_H]; /* (gbTwin.barKeep: the bar's rows without the ball) */
+	static int barCleanFrom = -1;            /* (the bar's row they're of; -1: none yet, taken afresh) */
+	if (bar < 0) barCleanFrom = -1;
 	if (bar >= 0 && bar < GBA_H) {
 		/* (gbTwin.bar: the game's bar on the bottom screen, live, and the top half's last still in its rows up top) */
 		int sd = (emu_read8(sec.emu, gbTwinProf->gbTwin.flip[0].addr) & gbTwinProf->gbTwin.flip[0].bits) ? 1 : 0;
@@ -1272,11 +1275,21 @@ static void update_gbtwin(void) {
 		int dx = (int) (int8_t) (uint8_t) (emu_read8(sec.emu, 0xFF43) - gbtwin_still_scx(sd));
 		static uint64_t ownAt;
 		if (dx && sec.frame >= ownAt + 4) gbtwin_want_own(), ownAt = sec.frame; /* (taken again when it has scrolled) */
-		for (int y = bar; y < GBA_H - 8; ++y) {
-			memcpy(&tallBot[y * GBA_W], &tallTop[y * GBA_W], sizeof(uint32_t) * GBA_W);
-			if (topStill)
-				for (int x = 40; x < 200; ++x) tallTop[y * GBA_W + x] = topStill[y * GBA_W + S_CLAMP(x + dx, 40, 199)];
-		}
+		/* (gbTwin.barKeep: the ball over the bar's rows stays on the top screen, over the still, and the bottom one has the
+		 * bar as it was without it there) */
+		int box[4] = { 0, 0, -1, -1 };
+		bool keep = gbTwinProf->gbTwin.barKeep && gbTwinProf->gbTwin.barKeep(sec.emu, box);
+		for (int y = bar; y < GBA_H - 8; ++y)
+			for (int x = 0; x < GBA_W; ++x) {
+				int i = y * GBA_W + x;
+				uint32_t g = tallTop[i];
+				bool inBall = keep && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
+				if (!inBall || barCleanFrom != bar) barClean[i] = g; /* (the bar without the ball, kept) */
+				bool ball = inBall && barCleanFrom == bar && g != barClean[i];
+				tallBot[i] = inBall ? barClean[i] : g;
+				if (topStill && x >= 40 && x < 200 && !ball) tallTop[i] = topStill[y * GBA_W + S_CLAMP(x + dx, 40, 199)];
+			}
+		barCleanFrom = bar;
 	}
 	uint32_t* second = sec.cfg->swap ? tallTop : tallBot;
 	sec.hooks.presentGba(second);

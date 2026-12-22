@@ -10,6 +10,8 @@
  * changing), its picture kept: no state is saved or run on the frames between. */
 #include "gbtwin.h"
 
+#define STILL_FRAMES 3 /* (gbTwin.still) frames the copy runs with the profile's step before a still is taken */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -135,7 +137,7 @@ void gbtwin_begin(Emu* game, uint32_t keys) {
  * frames */
 static void own_still(Emu* game, int sd) {
 	if (!T.p->gbTwin.step || !emu_state_load(&T.e, T.game)) return;
-	for (int f = 0; f < 2; ++f) T.p->gbTwin.step(game, &T.e), emu_frame(&T.e, 0);
+	for (int f = 0; f < STILL_FRAMES; ++f) T.p->gbTwin.step(game, &T.e), emu_frame(&T.e, 0);
 	emu_fb_copy(&T.e, T.side[sd]);
 	T.haveSide[sd] = true;
 	T.sideScx[sd] = emu_read8(&T.e, 0xFF43);
@@ -163,9 +165,10 @@ bool gbtwin_step(Emu* game) {
 		T.havePic = false;
 		if (!(T.entered = enter())) return false;
 		if (T.p->gbTwin.still && T.p->gbTwin.step) {
-			/* (the profile's step once, and a frame for it to show: the copy's ball hidden, its bar off) */
-			T.p->gbTwin.step(game, &T.e);
-			emu_frame(&T.e, 0);
+			/* (the profile's step, and frames for it to show: the copy's ball hidden, its bar off; three, since a game's
+			 * sprite list can show a frame late: Pokemon Pinball's ball stayed in the still after one, the owner's note,
+			 * Dec 22) */
+			for (int f = 0; f < STILL_FRAMES; ++f) T.p->gbTwin.step(game, &T.e), emu_frame(&T.e, 0);
 			fprintf(stderr, "gb twin: the other screen's still taken\n");
 		}
 		emu_fb_copy(&T.e, T.pic);

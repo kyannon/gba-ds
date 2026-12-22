@@ -604,6 +604,10 @@ typedef struct MapProfile {
 		 * -1 for none: while the game is on the top screen its bar is shown live on the bottom screen's still, and the
 		 * top screen has its half's last still in those rows (Pokemon Pinball GBC's score: PPG-4) */
 		int (*bar)(Emu* game);
+		/* (optional, with bar) the box (x0, y0, x1, y1 of the GBA frame, inclusive) a sprite of the game's is in that is
+		 * the top screen's, not the bar's, false for none: in the bar's rows it stays on the top screen and is kept off
+		 * the bottom one (Pokemon Pinball GBC's ball falling past the bar's rows: PPG-4) */
+		bool (*barKeep)(Emu* game, int box[4]);
 	} gbTwin;
 	/* A second button layout for games ported from four-face-button
 	 * consoles (Tony Hawk's: GBA L / R stand in for two face buttons). The
