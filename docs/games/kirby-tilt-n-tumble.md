@@ -17,15 +17,15 @@ Kirby rolls where the Game Boy Color is tipped: its cartridge (MBC7) feels tippi
 
 ## Rules
 
-**KTT-1. Logo.** The logo is the title's lettering on its cloud: KIRBY Tilt 'n' Tumble with Kirby and its ™ (USA), コロコロカービィ with Kirby (Japan); without GAME START, OPTIONS or the copyright lines, the sky clear. Taken past the "hold your Game Boy flat, then press A" screen (A, the sensor level) and the intro (START), at frame ~1190 (GB-3).
+**KTT-1. Logo.** The logo is the title's lettering on its cloud: KIRBY Tilt 'n' Tumble with Kirby, his motion lines and its ™ (USA), コロコロカービィ with Kirby on his little clouds and its ™ (Japan), the cloud whole with all its colours: its white, its outline, and the light blue of its shading and of the dither along its bottom, which is the sky's colour but the cloud's (the owner's note, Dec 21: rows at the bottom and the cloud's inner detail were missing). Left out: the sky, Japan's sparkles, GAME START, OPTIONS, the lower clouds and the copyright lines. Taken past the "hold your Game Boy flat, then press A" screen (A, the sensor level) and the intro (START), at frame ~1190 (GB-3).
 
 **KTT-2. The second screen: the logo, leaning.** Everywhere in the game, the second screen is the logo at full strength on white, centred, turned with the left-and-right tipping the game is given: 35 degrees clockwise for the right edge all the way down, in proportion between, upright when level (forward and back isn't shown).
 
 **KTT-3. Tilt mode.** Every start and every load of a state is in Tilt mode: the left stick tips the console both ways and R flicks it (GB-17); a touch on the second screen is as in any game (a tap opens the pause menu), except on the **Touch** button along its top.
 
-**KTT-4. Touch mode.** A tap on Touch (or the contextual toggle's hotkey, HOME + A) goes to Touch mode: a drag on the touchscreen tips the console towards the finger, both ways, as GB-17's drag (32 of the GBA's pixels from where it went down is all the way; level again when it lifts; a tap still opens the pause menu); the stick and R still work. **Tilt** (where Touch was, or the hotkey) goes back, level; **Menu**, in the opposite top corner, opens the pause menu. The bottom strip still brings the quick bar.
+**KTT-4. Touch mode.** A tap on Touch (or the contextual toggle's hotkey, HOME + A) goes to Touch mode: a drag on the touchscreen tips the console towards the finger, both ways, as GB-17's drag (32 of the GBA's pixels from where it went down is all the way; level again when it lifts; a **tap** is R's flick, Kirby's jump, set off as the finger lifts: the owner's choice, Dec 21); the stick and R still work. **Tilt** (where Touch was, or the hotkey) goes back, level; **Menu**, in the opposite top corner, opens the pause menu. The bottom strip still brings the quick bar.
 
-**KTT-5. Exceptions.** As Yoshi Topsy-Turvy's YTT-8 and GB-17's drag: the touchscreen tips the game in Touch mode (no in-game touch, 5), the Touch, Tilt and Menu buttons are GBA DS's own and the logo is drawn turned (2, 4), the second screen is a touch surface (1).
+**KTT-5. Exceptions.** As Yoshi Topsy-Turvy's YTT-8 and GB-17's drag: the touchscreen tips the game and a tap jumps in Touch mode (no in-game touch, 5), the Touch, Tilt and Menu buttons are GBA DS's own and the logo is drawn turned (2, 4), the second screen is a touch surface (1).
 
 ## Addresses
 

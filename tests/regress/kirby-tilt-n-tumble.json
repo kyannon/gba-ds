@@ -117,6 +117,42 @@
    ]
   },
   {
+   "id": "ktt-us-touch-tap",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, a tap in the middle of the second screen: R's flick (Kirby jumps), no pause menu",
+   "rules": [
+    "KTT-4"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     40,
+     "TAP:0.5,0.75"
+    ]
+   ],
+   "shots": {
+    "jump": 50
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "Touch mode",
+     "type": "log",
+     "match": "gyro: Touch mode"
+    },
+    {
+     "rule": "KTT-4",
+     "what": "the tap flicks",
+     "type": "log",
+     "match": "tilt: a tap: the flick"
+    }
+   ]
+  },
+  {
    "id": "ktt-us-menu",
    "rom": "c8kl",
    "state": "kirby-tilt-n-tumble/us-level.ss",

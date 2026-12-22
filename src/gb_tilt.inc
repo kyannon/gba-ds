@@ -4,7 +4,8 @@
  * Each frame the game runs it is given a tilt (emu_set_tilt, in the cartridge's counts): the left stick's
  * (which then presses no D-pad in the game), plus a drag on the touchscreen's (an exception to principle 5:
  * the finger's offset from where it went down, like a stick), and R's flick (the top edge lifted for a few
- * frames: Kirby's jump). A tap on the touchscreen still opens the pause menu, on lifting. Only the game
+ * frames: Kirby's jump). A tap on the touchscreen still opens the pause menu, on lifting (in Kirby's Touch
+ * mode it is the flick instead, KTT-4). Only the game
  * being played is given anything: the hidden copies' cartridges read level. */
 
 #define TILT_FULL 64          /* counts for the stick pushed all the way, or a drag of TILT_DRAG (about 35 degrees) */
@@ -93,6 +94,12 @@ static bool tilt_pointer(const Pointer* p) {
 	if (p->kind == 2) {
 		bool tap = !tilt.drag && sec.frame - tilt.downFrame <= TILT_TAP_FRAMES;
 		tilt.down = tilt.drag = false;
+		if (tap && ww.gbTilt && ww.touch) {
+			/* (Touch mode, KTT-4: a tap is R's, the flick: Kirby's jump; the pause menu is the Menu button's) */
+			tilt.flick = TILT_FLICK_FRAMES;
+			fprintf(stderr, "frame %llu: tilt: a tap: the flick\n", (unsigned long long) sec.frame);
+			return true;
+		}
 		if (tap && !cfg->menuHomeOnly) {
 			open_menu();
 			ignorePointerUp = false;

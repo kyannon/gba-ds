@@ -84,5 +84,6 @@ extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
 /* Yu-Gi-Oh! The Sacred Cards (USA, Europe) and Reshef of Destruction (USA and Europe): the
  * lettering alone, without the kanji and the title picture behind it */
 extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
+extern const LogoMask logoMaskKTT, logoMaskKTTJ; /* Kirby Tilt 'n' Tumble, KTT-1 */
 
 #endif
