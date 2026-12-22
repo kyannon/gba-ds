@@ -19,6 +19,8 @@ full-screen title picture rather than drawn on a layer of their own.
         title card, frame 2000; Europe's 2340 with English chosen, see tj)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg)
+    tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
+        .fg.png of each title, see ktt)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1343,6 +1345,33 @@ def ppg(a):
     drawn = keep & (b != a).any(2)
     patch[drawn] = (b[drawn, 0] << 16) | (b[drawn, 1] << 8) | b[drawn, 2]
     return keep, patch
+def ktt(a, lines=None):
+    """Kirby Tilt 'n' Tumble's title (layer 0; the Game Boy's picture at 40,8): the name on its cloud with
+    Kirby, and the ™ beside it (KTT-1). The sky is the light blue reached from the picture's edges through
+    light blue; the same light blue inside the cloud (its shading, the dither at its bottom) is the cloud's
+    and kept. Taken: the cloud (the largest piece above the menu, rows < 97), the ™ (a small piece at its
+    bottom right) and, in the USA, Kirby's motion lines just outside the cloud (`lines`: a box); left out:
+    the sky, the sparkles (Japan), the menu, the lower cloud band and the copyright."""
+    box = np.zeros((H, W), bool)
+    box[8:152, 40:200] = True
+    sky = a[12, 44]
+    lab, _ = ndimage.label((a == sky).all(2) & box)
+    edge = set(np.unique(np.r_[lab[8, 40:200], lab[151, 40:200], lab[8:152, 40], lab[8:152, 199]])) - {0}
+    keep = box & ~np.isin(lab, list(edge))
+    keep[97:, :] = False
+    lab2, n2 = ndimage.label(keep, np.ones((3, 3), bool))
+    out = lab2 == 1 + int(np.argmax(ndimage.sum(keep, lab2, range(1, n2 + 1))))
+    for i in range(1, n2 + 1):
+        ys, xs = np.nonzero(lab2 == i)
+        tm = xs.min() >= 184 and ys.min() >= 78 and ys.max() <= 94 and len(xs) < 40
+        inl = lines and xs.min() >= lines[0] and xs.max() <= lines[1] and ys.min() >= lines[2] and ys.max() <= lines[3]
+        if tm or inl:
+            out |= lab2 == i
+    return out
+
+
+def ktt_usa(a):
+    return ktt(a, (186, 200, 48, 64))
 
 
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
@@ -1367,7 +1396,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
          ("SIMS", sims), ("SIMSJ", sims),
          ("TJ", tj), ("TJP", tj),
-         ("PPG", ppg))
+         ("PPG", ppg),
+         ("KTT", ktt_usa), ("KTTJ", ktt))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 

@@ -18321,7 +18321,7 @@ static bool ppg_step(Emu* g, Emu* c) {
 /* Kirby Tilt 'n' Tumble (docs/games/kirby-tilt-n-tumble.md): Japan's Korokoro Kirby, its own lettering a few rows
  * lower (KTT-1) */
 static void ktt_jpn(MapProfile* p) {
-	p->logo.maxY = 98;
+	p->logo.mask = &logoMaskKTTJ;
 }
 
 static const MapProfile profiles[] = {
@@ -24006,9 +24006,9 @@ static const MapProfile profiles[] = {
 		.title = "Kirby Tilt 'n' Tumble",
 		.logoOnly = true,
 		.tiltDial = true,
-		/* the title's lettering, KIRBY Tilt 'n' Tumble with Kirby and its cloud (BG, the sky the backdrop), above GAME
-		 * START: past the "hold your Game Boy flat" screen (A, taken level) and the intro (START) (KTT-1) */
-		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 880 } }, .layer = 0, .maxY = 93 },
+		/* the title's lettering, KIRBY Tilt 'n' Tumble with Kirby and its cloud, all the cloud's colours (logo_masks.c's
+		 * KTT: the sky left out, the light blue inside the cloud kept), above GAME START: past the "hold your Game Boy flat" screen (A, taken level) and the intro (START) (KTT-1) */
+		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 880 } }, .layer = 0, .mask = &logoMaskKTT },
 	},
 };
 
