@@ -1477,7 +1477,9 @@
     "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
     "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."],
     "3": ["us-blue-acdc-near-pad.ss", "MMBN4-6 (issue #122): ACDC Area beside the pad to Lan's homepage. Walk onto the pad (down-right): the homepage's map comes while MegaMan is still arriving, not his status for seconds. Then walk straight back to ACDC Area: its map whole (no paths missing) and his head, not a cyan shape."],
-    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."]
+    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."],
+    "5": ["us-blue-desc-recov.state", "Your bug report: a battle's custom screen on Recov10: the card and the text Recovers 10HP, no blue line across the window (MMBN4-7). RIGHT: the other chips, each with its text."],
+    "6": ["us-blue-desc-crakout.state", "Your second bug report: CrakOut: the card and Destroys 1 panel in front, no blue line (MMBN4-7)."]
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
     "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
@@ -1623,15 +1625,17 @@
   "mega-man-battle-network": {
    "Mega Man - Battle Network (USA)": {
     "1": ["us-before-battle.ss", "On the net: the area's map; walk up and down into a random battle: as the custom screen slides in, the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; LEFT / RIGHT: the description follows the cursor; OK: MegaMan's status for the fighting (MMBN-7, MMBN-4, issue #125)."],
-    "2": ["us-tutorial-talk-over-custom.ss", "The first tutorial battle, the teacher talking over the custom screen: no description (R shows nothing there); the second screen keeps what it had, the logo when loaded straight (MMBN-4, MMBN-7)."]
+    "2": ["us-tutorial-talk-over-custom.ss", "The first tutorial battle, the teacher talking over the custom screen: no description (R shows nothing there); the second screen keeps what it had, the logo when loaded straight (MMBN-4, MMBN-7)."],
+    "3": ["us-room-endgame.ss", "Lan's room: MegaMan's status and money in one frame across the whole screen: the orange edges at the very top and bottom, the grey-blue carried up above the money, the panel's grid carried down below it, no black (MMBN-2)."]
    },
    "Battle Network - Rockman EXE (Japan)": {
-    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's (MMBN-7)."]
+    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's (MMBN-7)."],
+    "2": ["jp-room.ss", "Japan, Lan's room: MegaMan's status and money in one frame across the whole screen, no black (MMBN-2)."]
    }
   },
   "mega-man-battle-network-2": {
    "Mega Man - Battle Network 2 (USA)": {
-    "1": ["us-town.ss", "ACDC Town: MegaMan's status and money (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's description (MMBN2-4, MMBN2-7)."],
+    "1": ["us-town.ss", "ACDC Town: MegaMan's status and money in one frame across the whole screen: the orange edges at the very top and bottom, the dark band right under the top one, the lighter grey-blue down to the money, the panel's grid carried down below it, no black (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's card and description (MMBN2-4, MMBN2-7)."],
     "2": ["us-battle-custom.ss", "A battle's custom screen, loaded cold: the chip's card and its description in one window of the custom screen's own colours, no black; RIGHT twice: another chip's; OK: the logo while fighting (no status taken before it) (MMBN2-7, MMBN2-4, issue #125)."]
    },
    "Battle Network - Rockman EXE 2 (Japan)": {

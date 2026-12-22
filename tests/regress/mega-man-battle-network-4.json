@@ -2488,6 +2488,102 @@
     "MMBN4-1"
    ],
    "checks": []
+  },
+  {
+   "id": "mmbn4-us-blue-desc-recov",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-desc-recov.state",
+   "desc": "the owner's bug report (Dec 21, 2026), Blue Moon's custom screen on Recov10: its description was a blue horizontal line (the blue line under the box's text taken for its ink); now the text",
+   "rules": [
+    "MMBN4-7"
+   ],
+   "shots": {
+    "card": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "no blue line across the window right of the text (the text's ink, not the box's blue line)",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      792,
+      368,
+      952,
+      404
+     ],
+     "color": "F7FFFF"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the description's text right of the card",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      432,
+      300,
+      912,
+      460
+     ],
+     "color": "F7FFFF"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-blue-desc-crakout",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-desc-crakout.state",
+   "desc": "the owner's bug report (Dec 21, 2026), Blue Moon's custom screen on CrakOut: its description was a blue horizontal line (the blue line under the box's text taken for its ink); now the text",
+   "rules": [
+    "MMBN4-7"
+   ],
+   "shots": {
+    "card": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "no blue line across the window right of the text (the text's ink, not the box's blue line)",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      792,
+      368,
+      952,
+      404
+     ],
+     "color": "F7FFFF"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the description's text right of the card",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      432,
+      300,
+      912,
+      460
+     ],
+     "color": "F7FFFF"
+    }
+   ]
   }
  ]
 }

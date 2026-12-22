@@ -31,7 +31,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -42,23 +42,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "status"
+     "color": "5A6B6B",
+     "shot": "status-full"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -72,7 +72,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -93,7 +93,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -104,23 +104,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "status"
+     "color": "5A6B6B",
+     "shot": "status-full"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -134,7 +134,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -155,10 +155,10 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90,
-    "again": 150,
-    "again2": 210,
-    "again3": 270
+    "status-full": 90,
+    "again-full": 150,
+    "again2-full": 210,
+    "again3-full": 270
    },
    "checks": [
     {
@@ -171,7 +171,7 @@
      "rule": "MMBN2-2",
      "what": "no cursor by STYLE (the stats' box's colour there)",
      "type": "pixels",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "probes": [
       [
@@ -183,23 +183,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "status"
+     "color": "5A6B6B",
+     "shot": "status-full"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -213,7 +213,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -228,7 +228,7 @@
      "what": "the flashing lights steady: the same picture a second later",
      "type": "same",
      "a": {
-      "shot": "status",
+      "shot": "status-full",
       "rect": [
        0,
        768,
@@ -237,7 +237,7 @@
       ]
      },
      "b": {
-      "shot": "again",
+      "shot": "again-full",
       "rect": [
        0,
        768,
@@ -251,7 +251,7 @@
      "what": "the flashing lights steady: the same picture a second later",
      "type": "same",
      "a": {
-      "shot": "status",
+      "shot": "status-full",
       "rect": [
        0,
        768,
@@ -260,7 +260,7 @@
       ]
      },
      "b": {
-      "shot": "again2",
+      "shot": "again2-full",
       "rect": [
        0,
        768,
@@ -274,7 +274,7 @@
      "what": "the flashing lights steady: the same picture a second later",
      "type": "same",
      "a": {
-      "shot": "status",
+      "shot": "status-full",
       "rect": [
        0,
        768,
@@ -283,7 +283,7 @@
       ]
      },
      "b": {
-      "shot": "again3",
+      "shot": "again3-full",
       "rect": [
        0,
        768,
@@ -303,7 +303,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -314,23 +314,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000"
+     "color": "5A6B6B"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -344,7 +344,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -622,28 +622,28 @@
    "shots": {
     "walking": 200,
     "custom-card": 640,
-    "battle": 790
+    "battle-full": 790
    },
    "checks": [
     {
      "rule": "MMBN2-4",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000"
+     "color": "5A6B6B"
     },
     {
      "rule": "MMBN2-4",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
@@ -657,7 +657,7 @@
      "rule": "MMBN2-4",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       760,
@@ -760,7 +760,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -771,23 +771,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000"
+     "color": "5A6B6B"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -801,7 +801,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -1046,7 +1046,7 @@
    "shots": {
     "walking": 200,
     "custom-card": 520,
-    "battle": 670
+    "battle-full": 670
    },
    "checks": [
     {
@@ -1057,23 +1057,23 @@
     },
     {
      "rule": "MMBN2-4",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "battle"
+     "color": "5A6B6B",
+     "shot": "battle-full"
     },
     {
      "rule": "MMBN2-4",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
@@ -1087,7 +1087,7 @@
      "rule": "MMBN2-4",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       760,
@@ -1198,9 +1198,9 @@
     ]
    ],
    "shots": {
-    "before": 90,
-    "menu": 140,
-    "megaman": 300
+    "before-full": 90,
+    "menu-full": 140,
+    "megaman-full": 300
    },
    "checks": [
     {
@@ -1208,7 +1208,7 @@
      "what": "the same picture with the MegaMan screen open",
      "type": "same",
      "a": {
-      "shot": "before",
+      "shot": "before-full",
       "rect": [
        0,
        768,
@@ -1217,7 +1217,7 @@
       ]
      },
      "b": {
-      "shot": "megaman",
+      "shot": "megaman-full",
       "rect": [
        0,
        768,
@@ -1255,8 +1255,8 @@
     ]
    ],
    "shots": {
-    "before": 90,
-    "talking": 300
+    "before-full": 90,
+    "talking-full": 300
    },
    "checks": [
     {
@@ -1264,7 +1264,7 @@
      "what": "the same picture while MegaMan talks",
      "type": "same",
      "a": {
-      "shot": "before",
+      "shot": "before-full",
       "rect": [
        0,
        768,
@@ -1273,7 +1273,7 @@
       ]
      },
      "b": {
-      "shot": "talking",
+      "shot": "talking-full",
       "rect": [
        0,
        768,
@@ -1461,28 +1461,28 @@
    ],
    "shots": {
     "custom-card": 160,
-    "fighting": 300
+    "fighting-full": 300
    },
    "checks": [
     {
      "rule": "MMBN2-4",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "fighting"
+     "color": "5A6B6B",
+     "shot": "fighting-full"
     },
     {
      "rule": "MMBN2-4",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "fighting",
+     "shot": "fighting-full",
      "screen": "second",
      "rect": [
       40,
@@ -1496,7 +1496,7 @@
      "rule": "MMBN2-4",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "fighting",
+     "shot": "fighting-full",
      "screen": "second",
      "rect": [
       760,
@@ -1634,29 +1634,29 @@
     ]
    ],
    "shots": {
-    "battle": 130,
+    "battle-full": 130,
     "game_over": 400
    },
    "checks": [
     {
      "rule": "MMBN2-4",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "battle"
+     "color": "5A6B6B",
+     "shot": "battle-full"
     },
     {
      "rule": "MMBN2-4",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
@@ -1670,7 +1670,7 @@
      "rule": "MMBN2-4",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       760,
@@ -1728,7 +1728,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -1739,23 +1739,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "status"
+     "color": "5A6B6B",
+     "shot": "status-full"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -1769,7 +1769,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -1810,7 +1810,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -1821,23 +1821,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "status"
+     "color": "5A6B6B",
+     "shot": "status-full"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -1851,7 +1851,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -1872,7 +1872,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -1883,23 +1883,23 @@
     },
     {
      "rule": "MMBN2-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge and dark band at the screen's top, the panel's top row's colour under them (no black)",
      "type": "uniform",
      "screen": "second",
      "rect": [
       32,
-      70,
-      991,
-      124
+      104,
+      712,
+      159
      ],
-     "color": "000000",
-     "shot": "status"
+     "color": "5A6B6B",
+     "shot": "status-full"
     },
     {
      "rule": "MMBN2-2",
      "what": "the money's row left of it in the panel's top row's colour",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       40,
@@ -1913,7 +1913,7 @@
      "rule": "MMBN2-2",
      "what": "the amount at the top right",
      "type": "not_uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       760,
@@ -1954,7 +1954,7 @@
     "MMBN2-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
