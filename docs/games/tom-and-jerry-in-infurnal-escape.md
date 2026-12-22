@@ -19,7 +19,7 @@ Tom runs through side-scrolling levels (the first, Dog Army Camp, with his lives
 
 ## Rules
 
-**TJ-1. Logo.** The logo is the first title card's lettering, TOM and JERRY (TOM, the small "and", JERRY, yellow with their dark outline and shadow), without Tom, Jerry and the orange swirl the card paints them over, cut out by its shape (`tools/make_logo_masks.py`, tj); not the second card's INFURNAL ESCAPE. USA: taken at frame 2000; Europe: English chosen on the language list (A at frame 400), taken at frame 2340.
+**TJ-1. Logo.** The logo is the first title card without its background: Tom's head, Jerry, and TOM and JERRY (TOM, the small "and", JERRY) in yellow with all of their dark outline and shadow; left out, the orange rings behind them, and the shadow Tom and Jerry cast on the rings (the owner's note, Dec 21: a little more outline round the lettering, and the characters in). It's cut out by its shape (`tools/make_logo_masks.py`, tj: the rings are circles about the screen's middle, one colour at each distance); not the second card's INFURNAL ESCAPE. USA: taken at frame 2000; Europe: English chosen on the language list (A at frame 400), taken at frame 2404, once the card has faded in (from 2368 it's the USA's to the pixel).
 
 **TJ-2. The logo throughout (first step).** From power-on through the language list, the publishers' logos, both title cards, the menus, the story scenes and the levels, the second screen shows the logo, idle; nothing is captured and the game screen is untouched. *Next step:* in a level, a stitched map of the level with Tom marked on it (the owner's ask).
 
