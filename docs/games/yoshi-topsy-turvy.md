@@ -6,42 +6,38 @@
 | Dumps | `KYGE` cartridge `e64c265c` (tested) · `KYGP` cartridge `05f4d0aa` (tested) · `KYGJ` cartridge `31594b7a` (tested) |
 | Profile | `src/profiles.c`: the `KYGE` entry (logo-only, `tiltDial`: the tilt and the dial, in `src/ww_twisted.inc` with WarioWare: Twisted!'s); `KYGP` and `KYGJ` are variants of it (`yt_eur`, `yt_jpn`: their steps to the title). `emu.c` gives a GBA tilt cartridge its reading (`emu_set_tilt`) |
 | Tests | `tests/regress/yoshi-topsy-turvy.json` (`tools/regress.py yoshi-topsy-turvy`) |
-| Toggle | `none`: the second screen has no pages or views to turn. The contextual toggle's hotkey is the Touch / Tilt switch's too (YTT-6), whether the Contextual toggle setting is on or not · GEN-14 |
+| Toggle | `none`: the second screen has no pages or views to turn (the hotkey does nothing in this game: no Touch mode, YTT-3) · GEN-14 |
 | Status | on its branch, `game/yoshi-topsy-turvy` |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yoshi-topsy-turvy`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
 Every game also follows the [general rules](README.md#general-rules), except where the exceptions below say otherwise.
 
-Yoshi Topsy-Turvy is played by tilting the console: its cartridge has a tilt sensor that feels which way gravity pulls, and turning the GBA like a steering wheel turns Yoshi's world (and every start begins by calibrating it: "tilt until Yoshi stands straight, then press A", once to the right, once to the left). Like WarioWare: Twisted! ([its rules](warioware-twisted.md)), the owner's model for it, its second screen has a job of its own, in two modes, named here and on its buttons **Tilt mode** and **Touch mode**.
-
-- **Tilt mode** (how every game starts): L and R or the left stick turn the console (L and R together flick it). The second screen shows the logo, turned with it, and a **Touch** button.
-- **Touch mode**: the touchscreen is a dial. A finger dragged round the second screen's centre turns the console, and the logo with it. A **Tilt** button takes you back, with a **Menu** button in the opposite corner.
+Yoshi Topsy-Turvy is played by tilting the console: its cartridge has a tilt sensor that feels which way gravity pulls, and turning the GBA like a steering wheel turns Yoshi's world (and every start begins by calibrating it: "tilt until Yoshi stands straight, then press A", once to the right, once to the left). Like WarioWare: Twisted! ([its rules](warioware-twisted.md)), the owner's model for it, its second screen has a job of its own: **L and R tilt the console** (both together flick it), so the D-pad can steer Yoshi meanwhile, or the device's own accelerometer where it has one. In a level the second screen shows the game's HUD and its sky, Yoshi turned with the console, and "Press L and R to tilt!"; elsewhere the logo, turned.
 
 ## Rules
 
 **YTT-1. Logo.** The logo is the title's lettering (BG1 alone): in the USA YOSHI with its egg and Topsy-Turvy, in Europe YOSHI'S with its egg and Universal Gravitation, in Japan ヨッシーの万有引力 with Yoshi's Universal Gravitation under it, each with its ™; without the scenery, the cherries, PRESS START or the copyright line. It's taken past the tilt sensor's calibration (A through every screen; the sensor taken as it is): USA at frame ~2400 (11 presses), Europe ~2800 (12: its language list, English first, and a health warning first), Japan ~2600 (10).
 
-**YTT-2. The second screen: the logo, turned.** In every part of the game (the calibration, the title, the menus, the story, the levels), the second screen is the logo at full strength on white, centred, turned about its centre to the angle the game is given (YTT-5): clockwise as the console is turned to the right. Level, it's upright.
+**YTT-2. The second screen.** In a level, the second screen is drawn from the game's own pictures every frame, the game screen untouched (the owner's design, Dec 21): the level's sky (BG1) at half strength behind; the HUD bar along the bottom (BG3, the coin count) with its apples, where the game has them; Yoshi's own sprite in the middle, half as large again, turned about its centre to the angle the game is given (clockwise as the console turns right, YTT-5); and "Press L and R to tilt!" along the top, centred, white with a black outline in GBA DS's pixel font. A level is told by its layers (BG0, BG1, BG3 and sprites on, BG3's settings the HUD's) and Yoshi's 256-colour 64 x 64 sprite. Elsewhere (the calibration, the title, the menus, the story) it is the logo at full strength on white, centred, turned to that angle.
 
-**YTT-3. Tilt mode.** Every start of the game is in Tilt mode, and so is every load of a state (the mode is never kept). **L** and **R** turn the console left and right while held, about the axis through its screen: from level to 35 degrees in a sixth of a second (10 frames), back to level as fast when let go, so a short press is a small turn (the game reads neither button: the owner's choice, Dec 21, so the D-pad can steer Yoshi meanwhile). The **left stick** does the same: pushed all the way right, 35 degrees to the right, in proportion between, with a small dead zone; with L or R, the two are added (35 degrees at most). In this game the stick presses no D-pad (it still does in the menus and the quick bar). **L and R together** flick it: the top edge lifted hard for 4 frames, then back. The device's own motion sensor isn't read yet.
+**YTT-3. Tilting: L and R, or the device.** The console is tilted only by **L** and **R** (the game reads neither: the owner's choice, Dec 21, so the D-pad steers Yoshi meanwhile) and by the device's own accelerometer where it has one (SDL's, else a Linux IIO device's; read from how the device was held when the game started, which is level; GBADS_TILT_INVERT=1 turns its direction round; not tried on a device that has one). L and R turn it left and right while held, about the axis through its screen: from level to 35 degrees in a sixth of a second (10 frames), back to level as fast when let go, so a short press is a small turn; with the accelerometer, the two are added. **L and R together** flick it: the top edge lifted hard for 4 frames, then back. Every start and state load is level. The left stick doesn't tilt: it's the D-pad, as in any game. There is no Touch mode: a touch on the second screen is as in any game (a tap opens the pause menu).
 
-**YTT-4. Touch mode: the dial.** In Touch mode a finger on the touchscreen (except on the buttons along the top and the strip along the bottom edge, where a swipe up brings the quick bar) turns a dial about the second screen's centre, one for one, as WarioWare's does (WWT-5): from the top of the screen to its bottom round one side is half a turn, and there's no end stop; within 8 of the GBA's pixels of the centre the finger's direction isn't read. Let go, the dial stays where it's left; a tap (lifted within half a second, moved less than 4 pixels) within 34 pixels of the centre puts it upright at once. The game is given the dial's angle at once, every frame (a tilt sensor reads where the console is, not how fast it turns, so nothing chases it). The stick does nothing in Touch mode.
+**YTT-4. (Retired Dec 21: Touch mode and its dial, the owner's choice.)**
 
 **YTT-5. What the game is given.** The cartridge's sensor reads the pull of gravity along the screen's two axes, in counts of its sample (level at 0x3A0 on each). For the console at an angle θ the game reads 0x3A0 + 110 sin θ across and 0x3A0 + 110 cos θ down (110 counts standing for the earth's pull: the game's own calibration takes whatever it's given, so the player's "stand straight" sets how far a tilt goes); the flick (L and R together) makes the downward reading −110 for its 4 frames. Only the game being played is given anything: hidden copies (the logo's) read 0x3A0 on both.
 
-**YTT-6. The Touch button.** In Tilt mode the second screen has a **Touch** button along the top of the picture, where the contextual toggle's button goes (left, centre or right by the toggle_button setting; left when that's off), in that button's look but larger, partly see-through. A tap on it, or the contextual toggle's hotkey (**HOME + A**, `hotkey_toggle`), goes to Touch mode; the hotkey works whether the Contextual toggle setting is on or off, in this game; it does nothing with the second screen off or with one screen.
+**YTT-6. (Retired Dec 21: the Touch button.)**
 
-**YTT-7. The Tilt and Menu buttons.** In Touch mode the **Tilt** button is where the Touch button was; a tap on it or the hotkey goes back to Tilt mode, the console level at once (the stick's from the next frame). The **Menu** button, in the top corner opposite, opens the pause menu, since a tap on the picture is the dial's (the hotkey and the swipe up from the bottom edge work as ever).
+**YTT-7. (Retired Dec 21: the Tilt and Menu buttons.)**
 
-**YTT-8. Exceptions.** This game is an exception to the Philosophy page's rules, as WarioWare: Twisted! is (WWT-10), the owner's model for it: the game can't be played without tilting something, and the RG DS Plus can't be tilted while it's open.
-- **No in-game touch (5):** in Touch mode the touchscreen sends the game the console's angle.
-- **Nothing on the second screen to act on (2), only the game's own graphics (4):** the Touch, Tilt and Menu buttons are GBA DS's own, and the logo is drawn turned.
-- **A GBA with two non-touch screens (1):** the second screen is a dial in Touch mode.
+**YTT-8. Exceptions.** This game is an exception to the Philosophy page's rules, as WarioWare: Twisted! is (WWT-10): the game can't be played without tilting something, and the RG DS Plus can't be tilted while it's open. L and R stand in for tilting the console; the second screen's Yoshi is drawn turned and larger, and its line "Press L and R to tilt!" is GBA DS's own text (the owner's choice, Dec 21).
+- **Nothing on the second screen that makes the player look twice (2):** a line of text telling the player to press L and R.
+- **Only the game's own graphics (4):** that line is GBA DS's own text, and Yoshi and the logo are drawn turned (Yoshi larger).
 
 ## Exceptions
 
-YTT-8 (as WarioWare: Twisted!'s WWT-10): the dial and the buttons on the second screen, the turned logo, and the left stick standing in for turning the console.
+YTT-8 (as WarioWare: Twisted!'s WWT-10): L and R standing in for turning the console, the turned logo and Yoshi, and the line "Press L and R to tilt!" on the second screen.
 
 ## Addresses
 
@@ -60,10 +56,10 @@ YTT-8 (as WarioWare: Twisted!'s WWT-10): the dial and the buttons on the second 
 
 ## For the merge
 
-Changelog line: "**Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R or the left stick (both together flick it), or switch the second screen to Touch mode and turn the game by dragging round it, as in WarioWare: Twisted!; the logo on the second screen turns with the game."
+Changelog line: "**Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R (both together flick it) while you steer Yoshi with the D-pad, or with the device's accelerometer where it has one; in a level the second screen shows the game's HUD, its sky and Yoshi turning with you."
 
 Wiki section (`wiki/Supported-games.md`):
 
 ### Yoshi Topsy-Turvy
 
-The cartridge feels how you tilt the Game Boy Advance, so GBA DS gives you two ways to tilt it, as it does for WarioWare: Twisted!. In **Tilt mode** (how the game starts) L and R tilt it left and right while you steer Yoshi with the D-pad (the left stick works too), and L and R together give it a quick flick. Tap **Touch** on the second screen (or press HOME + A) for **Touch mode**: drag your finger round the second screen to turn it, and tap the middle to put it level again; **Tilt** goes back, and **Menu** opens the pause menu. The game's logo on the second screen turns as you tilt. Calibrate as the game asks at each start: tilt until Yoshi stands straight, then press A. Works in the USA, European and Japanese releases.
+The cartridge feels how you tilt the Game Boy Advance, so GBA DS lets you tilt it with **L and R**: hold one to lean the world that way, a short press for a small lean, while you steer Yoshi with the D-pad; press both together for a quick flick. On a device with an accelerometer, tilting the device works too. In a level the second screen shows the game's coin count and apples, its sky, and Yoshi turning as you tilt, with a reminder to press L and R; elsewhere the game's logo, turning. Calibrate as the game asks at each start: tilt until Yoshi stands straight, then press A. Works in the USA, European and Japanese releases.
