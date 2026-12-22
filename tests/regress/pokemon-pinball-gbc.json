@@ -13,13 +13,27 @@
    ],
    "shots": {
     "title": 60
-   }
+   },
+   "checks": [
+    {
+     "rule": "PPG-1",
+     "what": "no copy taken off the fields (the title)",
+     "type": "no_log",
+     "match": "gb twin: on its screen"
+    },
+    {
+     "rule": "PPG-1",
+     "what": "no copy tried off the fields",
+     "type": "no_log",
+     "match": "not on its screen"
+    }
+   ]
   },
   {
    "id": "ppg-us-red-bottom",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-bottom.ss",
-   "desc": "the Red field, the ball in the bottom half: the top half on the top screen from the copy, the game's bottom half on the bottom, its bar on the game's half only",
+   "desc": "Red field, the ball in the bottom half: the top half a still (no ball, no bar) on the top screen, the game on the bottom (PPG-2, PPG-4)",
    "rules": [
     "PPG-2",
     "PPG-4"
@@ -61,7 +75,7 @@
    "id": "ppg-us-crossing",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
-   "desc": "unpaused, the ball drops from the top half to the bottom: both screens held through the game's blank frames, then the top half the game left shown until the copy has it",
+   "desc": "unpaused, the ball drops from the top half to the bottom: the other screen held through the game's blank frames, then a new still of the top half the game left (PPG-2, PPG-3)",
    "rules": [
     "PPG-2",
     "PPG-3"
@@ -88,6 +102,18 @@
      "what": "held between the halves",
      "type": "log",
      "match": "the game between its screens: the pictures held"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "the still taken again after the crossing",
+     "type": "log",
+     "match": "gb twin: on its screen after 18 frame"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "never tried while the game is between its halves",
+     "type": "no_log",
+     "match": "not on its screen"
     }
    ]
   },

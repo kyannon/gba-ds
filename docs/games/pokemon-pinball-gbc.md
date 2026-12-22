@@ -19,9 +19,9 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 **PPG-1. Off the fields: one screen.** On the title, the menus, the field select, the Pokédex, the options and the bonus stages (one screen each, as the GBA game's are), the game plays on one screen and the second shows the game's logo (PPG-6).
 
-**PPG-2. A field over both screens.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen: the half the ball is in is the game's own, and the other is drawn by a hidden copy of the game (GB-18) that is in that half with the same lights, scores and Pokémon, its ball hidden. Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
+**PPG-2. A field over both screens.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen. The half the ball is in is the game itself; the other is a still picture of that half, as the game draws it, with its lights, scores and Pokémon as they were when it was taken, without the ball or the score bar. The still is taken by a hidden copy of the game (GB-18) when the field comes up and each time the ball crosses (PPG-3), and stays as it is between: nothing else runs beside the game (the owner's choice, Dec 21: a copy run every frame made the game slow and broke its pictures). Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
 
-**PPG-3. The ball crossing.** As the ball passes from one half to the other, the game blanks its screen for about a quarter of a second while it loads the other half. Through that, both screens keep the pictures they had, so nothing goes white. Then the game's picture is on its new screen, and the half it left shows the game's own last picture of it until the copy has it there (a moment; the copy taken again for the new half).
+**PPG-3. The ball crossing.** As the ball passes from one half to the other, the game blanks its screen for about a quarter of a second while it loads the other half (on its own screen, as on a Game Boy Color: white while it's off). Through that, the other screen keeps the picture it had. Then the game's picture is on its new screen, and the half it left shows a new still of it (PPG-2), taken once the game is on its new half.
 
 **PPG-4. The bottom bar on the game's half.** The black bar along the bottom (the score, BALL SAVED and the other messages) shows only on the game's half, not the copy's.
 
@@ -31,7 +31,7 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 ## Exceptions
 
-PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table, nothing new drawn.
+PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table (the other half a still of it), nothing new drawn.
 
 PPG-6: the ball's lower edge under "Start" on the logo, about 150 pixels the game never shows, filled in from the ball's own colours (the owner's choice, Dec 20, over a logo with a bite out of the ball). On the Philosophy page's list.
 
@@ -46,15 +46,14 @@ USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 
 ## Known issues
 
-- **The copy's half can miss some sprites** after a crossing (the Red field's top half without its Voltorbs and Staryu): which sprites each half draws is still to read (`DrawSpritesForStage`).
-- **A copy taken just as the pause closes** can show a few of the menu's tiles in its half until the next crossing.
+- **The still half is as it was when the ball left it:** lights turned on, scores and Pokémon that change while the ball is in the other half show on the still only at the next crossing (the owner's choice, PPG-2).
 
 ## Not covered yet
 
 - **The Blue field:** expected to work as the Red (stages 4, 5), not looked at.
 - **Europe and Japan:** not handled (one screen, the idle grey: no logo recipe yet); their addresses to check.
 - **The bonus stages, catch and evolution modes on the fields, the end of a ball and the game over:** the first one screen (PPG-1), the others not looked at.
-- **Speed on the device:** the copy runs beside the game every frame, and is taken again at each crossing (up to 90 of its frames in one of the game's).
+- **Speed on the device:** nothing runs beside the game; at each crossing the copy runs about 20 of its frames once, in one of the game's (on the host: 1,800 frames in 0.6 s on the field, 33.4 s before the still).
 
 ## For the merge
 

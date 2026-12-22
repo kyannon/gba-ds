@@ -6,7 +6,8 @@
  * bits turned over (the screen the copy is on). The first time, and whenever a flip byte changes in the
  * game, the copy is taken fresh, flipped and run until `ready` matches: the game's own code draws the
  * other screen into its VRAM, as it does when the game goes there itself. Run on the caller's thread: a
- * Game Boy frame is cheap. */
+ * Game Boy frame is cheap. With gbTwin.still the copy is taken only then (the view coming up, a flip byte
+ * changing), its picture kept: no state is saved or run on the frames between. */
 #include "gbtwin.h"
 
 #include <stdio.h>
@@ -98,12 +99,19 @@ static bool enter(void) {
 
 void gbtwin_begin(Emu* game, uint32_t keys) {
 	if (!T.open) return;
+	T.have = false;
+	/* (the game's state is saved only while the view is up, and with `still` only when the copy is to be taken) */
+	if (!memprobes_match(T.p->gbTwin.on, 3, game)) return;
+	for (int i = 0; i < 2; ++i) T.flipNow[i] = T.p->gbTwin.flip[i].addr ? emu_read8(game, T.p->gbTwin.flip[i].addr) : 0;
+	if (T.p->gbTwin.still && T.entered && T.havePic && !flip_moved()) return;
+	/* (and not while the game is between its screens: it is taken once the game is on its new one) */
+	if (T.p->gbTwin.still && T.p->gbTwin.hold && T.p->gbTwin.hold(game)) return;
 	T.have = emu_state_save(game, T.game);
 	T.keys = keys & 0xFF;
-	for (int i = 0; i < 2; ++i) T.flipNow[i] = T.p->gbTwin.flip[i].addr ? emu_read8(game, T.p->gbTwin.flip[i].addr) : 0;
 }
 
 bool gbtwin_step(Emu* game) {
+	if (T.open && !T.have && T.p->gbTwin.still && T.entered && T.havePic) return true; /* (the still kept) */
 	if (!T.open || !T.have) return false;
 	T.have = false;
 	if (T.entered && flip_moved()) {
@@ -113,6 +121,12 @@ bool gbtwin_step(Emu* game) {
 	if (!T.entered) {
 		T.havePic = false;
 		if (!(T.entered = enter())) return false;
+		if (T.p->gbTwin.still && T.p->gbTwin.step) {
+			/* (the profile's step once, and a frame for it to show: the copy's ball hidden, its bar off) */
+			T.p->gbTwin.step(game, &T.e);
+			emu_frame(&T.e, 0);
+			fprintf(stderr, "gb twin: the other screen's still taken\n");
+		}
 		emu_fb_copy(&T.e, T.pic);
 		T.havePic = true;
 		return true;
