@@ -490,7 +490,9 @@ static void ww_rest(void) {
 }
 
 /* a state is loaded (WWT-2): Gyro mode, whatever was on */
+static bool ytStillDrop; /* (a state loaded: Yoshi's second-screen still taken again, YTT-2) */
 static void ww_state_loaded(void) {
+	ytStillDrop = true;
 	if (!ww.dial) return;
 	ww.touch = false;
 	ww_rest();
@@ -830,26 +832,59 @@ static void yt_text(uint32_t* out, const char* t) {
 		for (int xx = 0; xx < GBA_W; ++xx)
 			if (ink[y][xx]) out[y * GBA_W + xx] = 0xFFFFFFFFu;
 }
+/* (the still: the sky and Yoshi's sprite taken once as a level comes up, kept until it ends or a state is loaded;
+ * the owner's note, Dec 22: the game's text boxes came through live) */
+static struct {
+	bool have;
+	uint32_t sky[GBA_W * GBA_H];
+	uint32_t spr[64 * 64];
+	int bx0, by0, bx1, by1;
+} ytStill;
+#define YT_HUD_ROW 128 /* (BG3 from this row down: the HUD's bar; its text boxes are above it) */
+
 /* the picture; false when it isn't a level (the logo instead) */
 static bool yt_draw(uint32_t* out) {
 	static uint16_t oam[512];
 	int yi = yt_level(oam);
-	if (yi < 0) return false;
+	if (ytStillDrop) ytStill.have = false, ytStillDrop = false;
+	if (yi < 0) {
+		ytStill.have = false;
+		return false;
+	}
 	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
 	uint32_t pal[512];
 	for (int i = 0; i < 512; ++i) pal[i] = yt_rgb(emu_read16(&emu, 0x05000000 + i * 2));
 	uint16_t cnt1 = emu_io16(&emu, 0x0A), cnt3 = emu_io16(&emu, 0x0E);
 	int h1 = emu_io16(&emu, 0x14) & 511, v1 = emu_io16(&emu, 0x16) & 511, h3 = emu_io16(&emu, 0x1C) & 511, v3 = emu_io16(&emu, 0x1E) & 511;
-	/* the sky, at half strength, and the HUD over it */
-	for (int y = 0; y < GBA_H; ++y)
+	bool oneD = emu_io16(&emu, 0) & 0x40;
+	if (!ytStill.have) {
+		/* the sky at half strength, and Yoshi's sprite (his pixels' box), taken once */
+		for (int y = 0; y < GBA_H; ++y)
+			for (int x = 0; x < GBA_W; ++x) {
+				int p;
+				uint32_t c = yt_bg_px(vram, cnt1, h1, v1, x, y, &p) ? pal[p] : pal[0];
+				ytStill.sky[y * GBA_W + x] = 0xFF000000u | ((c >> 1) & 0x7F7F7Fu);
+			}
+		const uint16_t* ya = &oam[yi * 4];
+		ytStill.bx0 = ytStill.by0 = 64, ytStill.bx1 = ytStill.by1 = -1;
+		for (int v = 0; v < 64; ++v)
+			for (int u = 0; u < 64; ++u) {
+				int pe = yt_obj_px(vram, ya, oneD, u, v);
+				ytStill.spr[v * 64 + u] = pe >= 0 ? pal[256 + pe] : 0;
+				if (pe >= 0)
+					ytStill.bx0 = SDL_min(ytStill.bx0, u), ytStill.by0 = SDL_min(ytStill.by0, v),
+					ytStill.bx1 = SDL_max(ytStill.bx1, u), ytStill.by1 = SDL_max(ytStill.by1, v);
+			}
+		ytStill.have = true;
+		fprintf(stderr, "frame %llu: yoshi: the sky and Yoshi taken for the second screen (YTT-2)\n", (unsigned long long) sec.frame);
+	}
+	memcpy(out, ytStill.sky, sizeof(ytStill.sky));
+	/* the HUD's bar, live, from its row down */
+	for (int y = YT_HUD_ROW; y < GBA_H; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			int p;
-			uint32_t c = yt_bg_px(vram, cnt1, h1, v1, x, y, &p) ? pal[p] : pal[0];
-			c = 0xFF000000u | ((c >> 1) & 0x7F7F7Fu);
-			if (yt_bg_px(vram, cnt3, h3, v3, x, y, &p)) c = pal[p];
-			out[y * GBA_W + x] = c;
+			if (yt_bg_px(vram, cnt3, h3, v3, x, y, &p)) out[y * GBA_W + x] = pal[p];
 		}
-	bool oneD = emu_io16(&emu, 0) & 0x40;
 	/* the HUD's sprites: the ones of BG3's priority over the bar's rows (the apples) */
 	for (int i = 0; i < 128; ++i) {
 		const uint16_t* a = &oam[i * 4];
@@ -868,16 +903,10 @@ static bool yt_draw(uint32_t* out) {
 				if (pe >= 0) out[sy * GBA_W + sx] = pal[256 + pe];
 			}
 	}
-	/* Yoshi: his pixels' box in the sprite, drawn half as large again about its middle, turned with the console */
-	static uint32_t spr[64 * 64];
-	const uint16_t* a = &oam[yi * 4];
-	int bx0 = 64, by0 = 64, bx1 = -1, by1 = -1;
-	for (int v = 0; v < 64; ++v)
-		for (int u = 0; u < 64; ++u) {
-			int pe = yt_obj_px(vram, a, oneD, u, v);
-			spr[v * 64 + u] = pe >= 0 ? pal[256 + pe] : 0;
-			if (pe >= 0) bx0 = SDL_min(bx0, u), by0 = SDL_min(by0, v), bx1 = SDL_max(bx1, u), by1 = SDL_max(by1, v);
-		}
+	/* Yoshi: the still of his sprite (his pixels' box), drawn half as large again about its middle, turned with the
+	 * console */
+	const uint32_t* spr = ytStill.spr;
+	int bx0 = ytStill.bx0, by0 = ytStill.by0, bx1 = ytStill.bx1, by1 = ytStill.by1;
 	if (bx1 >= 0) {
 		float cx = (bx0 + bx1 + 1) / 2.0f, cy = (by0 + by1 + 1) / 2.0f, ox = GBA_W / 2.0f, oy = 62.0f;
 		float rad = ww.angle * (float) (M_PI / 180.0), ca = cosf(rad), sa = sinf(rad);

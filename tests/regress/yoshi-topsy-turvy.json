@@ -391,6 +391,32 @@
      "menu"
     ]
    ]
+  },
+  {
+   "id": "ytt-us-text-box",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, walking right: the game's \"Give It a Try\" box on the game screen only; the second screen's sky and Yoshi the still taken as the level came up (YTT-2)",
+   "rules": [
+    "YTT-2"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "box": 300
+   },
+   "checks": [
+    {
+     "rule": "YTT-2",
+     "what": "the still taken",
+     "type": "log",
+     "match": "yoshi: the sky and Yoshi taken for the second screen"
+    }
+   ]
   }
  ]
 }
