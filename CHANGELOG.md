@@ -2,6 +2,11 @@
 
 ## v1.9.6 (not yet released)
 
+### Fixes
+- Crash Bandicoot: The Huge Adventure and Crash Bandicoot 2: N-Tranced: the pause screen's pages on the second screen now show their crystal, power cards, gem shards and relics facing you, and Crash, Coco and the others with their eyes open, the same picture every time a page comes round. Before, the cards could be caught edge-on and Crash mid-blink.
+- Crash Bandicoot 2: N-Tranced: the second screen now turns through all six of the pause screen's pages, as the game does. TIME TRIAL was never shown, and RELICS was missing in the first levels.
+- Crash Bandicoot: The Huge Adventure: Crash's third Aku Aku mask (invincible) no longer sends the second screen back to the logo until it wears off.
+
 ## v1.9.5 (2026-12-20)
 
 ### New games
