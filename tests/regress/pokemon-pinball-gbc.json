@@ -107,7 +107,7 @@
      "rule": "PPG-3",
      "what": "the still taken again after the crossing",
      "type": "log",
-     "match": "gb twin: on its screen after 18 frame"
+     "match": "gb twin: the game went to another screen: the copy taken again"
     },
     {
      "rule": "PPG-3",
