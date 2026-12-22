@@ -912,7 +912,7 @@
    "id": "sj-us-own-map",
    "rom": "AJTE",
    "state": "samurai-jack/us-play-100.ss",
-   "desc": "the game's own map opened, scrolled and closed: the logo, then the last map at once",
+   "desc": "the game's own map opened, scrolled and closed: the START menu's figures at once, then the map at once",
    "rules": [
     "SJ-5"
    ],
@@ -944,70 +944,51 @@
    ],
    "shots": {
     "before": 120,
-    "open": 170,
+    "open": 156,
     "scrolled": 300,
     "closed": 368
    },
    "checks": [
     {
      "rule": "SJ-5",
-     "what": "the logo as it opens",
+     "what": "the figures as it opens",
      "type": "pixels",
      "shot": "open",
      "probes": [
       [
-       40,
-       72,
-       "303030"
-      ],
-      [
-       980,
-       72,
-       "303030"
-      ],
-      [
-       40,
-       690,
-       "303030"
-      ],
-      [
-       980,
-       690,
-       "303030"
+       50,
+       82,
+       "6B3131"
       ]
      ]
     },
     {
      "rule": "SJ-5",
-     "what": "and as it scrolls",
-     "type": "pixels",
-     "shot": "scrolled",
-     "probes": [
-      [
-       40,
-       72,
-       "303030"
-      ],
-      [
-       980,
-       72,
-       "303030"
-      ],
-      [
-       40,
-       690,
-       "303030"
-      ],
-      [
-       980,
-       690,
-       "303030"
+     "what": "and still as it scrolls",
+     "type": "same",
+     "a": {
+      "shot": "open",
+      "rect": [
+       32,
+       64,
+       992,
+       704
       ]
-     ]
+     },
+     "b": {
+      "shot": "scrolled",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
     },
     {
      "rule": "SJ-5",
-     "what": "the last map back within a few frames",
+     "what": "the map back within a few frames",
      "type": "same",
      "a": {
       "shot": "before",
@@ -1028,6 +1009,52 @@
       ]
      },
      "frac": 0
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no blue bar on a choice",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       586,
+       270,
+       "3163D6"
+      ],
+      [
+       590,
+       270,
+       "3163D6"
+      ],
+      [
+       858,
+       270,
+       "3163D6"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no button names on the bottom plate",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       186,
+       642,
+       "FFFFFF"
+      ],
+      [
+       246,
+       658,
+       "FFFFFF"
+      ],
+      [
+       818,
+       670,
+       "FFFFFF"
+      ]
+     ]
     }
    ],
    "driver": true
@@ -1036,7 +1063,190 @@
    "id": "sj-us-own-map-menu",
    "rom": "AJTE",
    "state": "samurai-jack/us-play-100.ss",
-   "desc": "MAP in the START menu: the logo, the last map back in the menu",
+   "desc": "MAP in the START menu: the figures; SELECT, back in play: the map",
+   "rules": [
+    "SJ-5",
+    "SJ-4"
+   ],
+   "input": [
+    [
+     80,
+     "START"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     130,
+     "DOWN"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     270,
+     "SELECT"
+    ],
+    [
+     274,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "menu": 170,
+    "map": 240,
+    "back": 320
+   },
+   "checks": [
+    {
+     "rule": "SJ-4",
+     "what": "the map in the menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-5",
+     "what": "the START menu's figures: its red background",
+     "type": "pixels",
+     "shot": "map",
+     "probes": [
+      [
+       50,
+       82,
+       "6B3131"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "the map back in play",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no blue bar on a choice",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       586,
+       270,
+       "3163D6"
+      ],
+      [
+       590,
+       270,
+       "3163D6"
+      ],
+      [
+       858,
+       270,
+       "3163D6"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no button names on the bottom plate",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       186,
+       642,
+       "FFFFFF"
+      ],
+      [
+       246,
+       658,
+       "FFFFFF"
+      ],
+      [
+       818,
+       670,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-own-map-back",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "MAP in the START menu closed with B: the map, back in the menu",
    "rules": [
     "SJ-5",
     "SJ-4"
@@ -1101,66 +1311,26 @@
    ],
    "shots": {
     "before": 60,
-    "menu": 170,
     "map": 240,
     "back": 320
    },
    "checks": [
     {
-     "rule": "SJ-4",
-     "what": "the map in the menu",
-     "type": "same",
-     "a": {
-      "shot": "before",
-      "rect": [
-       32,
-       64,
-       992,
-       704
-      ]
-     },
-     "b": {
-      "shot": "menu",
-      "rect": [
-       32,
-       64,
-       992,
-       704
-      ]
-     },
-     "frac": 0
-    },
-    {
      "rule": "SJ-5",
-     "what": "the logo while the map is open",
+     "what": "the START menu's figures: its red background",
      "type": "pixels",
      "shot": "map",
      "probes": [
       [
-       40,
-       72,
-       "303030"
-      ],
-      [
-       980,
-       72,
-       "303030"
-      ],
-      [
-       40,
-       690,
-       "303030"
-      ],
-      [
-       980,
-       690,
-       "303030"
+       50,
+       82,
+       "6B3131"
       ]
      ]
     },
     {
-     "rule": "SJ-5",
-     "what": "the last map back in the menu",
+     "rule": "SJ-4",
+     "what": "the map again in the menu",
      "type": "same",
      "a": {
       "shot": "before",
@@ -1188,7 +1358,7 @@
    "id": "sj-us-own-map-loaded",
    "rom": "AJTE",
    "state": "samurai-jack/us-own-map.ss",
-   "desc": "a state loaded with the game's own map open: the logo, then the map as it closes",
+   "desc": "a state loaded with the game's own map open: the figures, then the map as it closes",
    "rules": [
     "SJ-5"
    ],
@@ -1204,34 +1374,19 @@
    ],
    "shots": {
     "open": 100,
-    "closed": 220
+    "closed": 160
    },
    "checks": [
     {
      "rule": "SJ-5",
-     "what": "the logo",
+     "what": "the START menu's figures: its red background",
      "type": "pixels",
      "shot": "open",
      "probes": [
       [
-       40,
-       72,
-       "303030"
-      ],
-      [
-       980,
-       72,
-       "303030"
-      ],
-      [
-       40,
-       690,
-       "303030"
-      ],
-      [
-       980,
-       690,
-       "303030"
+       50,
+       82,
+       "6B3131"
       ]
      ]
     },
@@ -1276,8 +1431,211 @@
      ],
      "color": "000000",
      "frac": 0.998
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no blue bar on a choice",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       586,
+       270,
+       "3163D6"
+      ],
+      [
+       590,
+       270,
+       "3163D6"
+      ],
+      [
+       858,
+       270,
+       "3163D6"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no button names on the bottom plate",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       186,
+       642,
+       "FFFFFF"
+      ],
+      [
+       246,
+       658,
+       "FFFFFF"
+      ],
+      [
+       818,
+       670,
+       "FFFFFF"
+      ]
+     ]
     }
    ]
+  },
+  {
+   "id": "sj-us-own-map-new-game",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-new-game.ss",
+   "desc": "a new game's map opened: that game's own figures",
+   "rules": [
+    "SJ-5"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "open": 120
+   },
+   "checks": [
+    {
+     "rule": "SJ-5",
+     "what": "the START menu's figures: its red background",
+     "type": "pixels",
+     "shot": "open",
+     "probes": [
+      [
+       50,
+       82,
+       "6B3131"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no blue bar on a choice",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       586,
+       270,
+       "3163D6"
+      ],
+      [
+       590,
+       270,
+       "3163D6"
+      ],
+      [
+       858,
+       270,
+       "3163D6"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "no button names on the bottom plate",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       186,
+       642,
+       "FFFFFF"
+      ],
+      [
+       246,
+       658,
+       "FFFFFF"
+      ],
+      [
+       818,
+       670,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-toggle",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "the contextual toggle on: turned to the figures by hand and back",
+   "rules": [
+    "SJ-5"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     150,
+     "HOME+A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "figures": 140,
+    "back": 180
+   },
+   "checks": [
+    {
+     "rule": "SJ-5",
+     "what": "the START menu's figures: its red background",
+     "type": "pixels",
+     "shot": "figures",
+     "probes": [
+      [
+       50,
+       82,
+       "6B3131"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the map again",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
   },
   {
    "id": "sj-us-item",
