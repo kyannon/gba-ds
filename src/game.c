@@ -6919,6 +6919,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	uint32_t logoGen = logo_generation();
 	logoSub = 1;
 	if (ui_load_logo(cfg, rom, logo_code(), emu.romCrc, logoTex, &logoW, &logoH, &logoPixel) || emu_is_gb(&emu)) make_logo_canvas();
+	if (pickProf && pickProf->logoPerPick)
+		/* (each game's own logo taken now, behind the compilation's, not when it's first played: PMC-2) */
+		for (int i = 0; i < 6 && pickProf->pickCodes[i]; ++i) ui_logo_queue(cfg, rom, pickProf->pickCodes[i], emu.romCrc);
 	logoProvisional = ui_logo_provisional();
 	hud_logo_prime();
 	hud_logo_pictures();

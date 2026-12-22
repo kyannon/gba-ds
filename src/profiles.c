@@ -23948,9 +23948,10 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.pick = pmc_pick,
 		.logoPerPick = true,
+		.pickCodes = { "APC2", "APC1", "APC3", "APC4" }, /* (each game's logo taken as the collection starts, PMC-2) */
 		/* the title's PAC-MAN COLLECTION, white on its red banner (BG0, rows 12 to 46): the red
-		 * cleared from the edges (PMC-1) */
-		.logo = { .steps = { { 0, 600 } }, .layer = 0, .minY = 12, .maxY = 46, .edgeClear = { 0x9B1635 } },
+		 * cleared, from the edges and inside the letters' counters (PMC-1) */
+		.logo = { .steps = { { 0, 600 } }, .layer = 0, .minY = 12, .maxY = 46, .edgeClear = { 0x9B1635 }, .edgeClearAll = true },
 		/* Yoshi Topsy-Turvy (USA; Europe's Yoshi's Universal Gravitation and Japan's Yoshi no
 		 * Banyuuinryoku: variants). Tilt and Touch modes (tiltDial, ww_twisted.inc); the second screen
 		 * the logo on white, turned with the console (YTT-2). */

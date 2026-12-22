@@ -20,6 +20,30 @@
      "what": "nothing captured",
      "type": "no_log",
      "match": "map updated"
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC1's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC1 "
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC2's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC2 "
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC3's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC3 "
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC4's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC4 "
     }
    ]
   },
