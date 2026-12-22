@@ -9,7 +9,8 @@
  * being played is given anything: the hidden copies' cartridges read level. */
 
 #define TILT_FULL 64          /* counts for the stick pushed all the way, or a drag of TILT_DRAG (about 35 degrees) */
-#define TILT_DEAD 0.12f       /* the stick's dead zone (of its full push) */
+#define TILT_DEAD 0.15f       /* the stick's dead zone (of its full push), about where it rests */
+#define TILT_REST_MAX 0.35f   /* a stick resting further off than this when the game starts isn't taken as its rest */
 #define TILT_DRAG 32.0f       /* a drag this many of the GBA's pixels from where the finger went down tilts all the way */
 #define TILT_TAP_MOVE 4.0f    /* a touch that moves less than this many of the GBA's pixels... */
 #define TILT_TAP_FRAMES 30    /* ...and lifts within this many frames is a tap: the pause menu */
@@ -29,6 +30,8 @@ static struct {
 	bool rWas;
 	int lastX, lastY;
 	int tyWas;    /* the forward reading given last frame */
+	bool restKnown;
+	float restX, restY; /* where the stick rests (read as the game starts): its centre (KTT-3) */
 } tilt;
 
 static void tilt_setup(void) {
@@ -48,6 +51,15 @@ static void tilt_step(uint32_t keys) {
 	if (!tilt.on) return;
 	float sx, sy;
 	ui_left_stick(&sx, &sy);
+	if (!tilt.restKnown) {
+		/* (the stick's rest, as the game starts: a device's stick resting a little off centre would tip the console
+		 * all the time; the owner's note, Dec 22: Kirby rolled down untouched) */
+		tilt.restKnown = true;
+		tilt.restX = fabsf(sx) <= TILT_REST_MAX ? sx : 0, tilt.restY = fabsf(sy) <= TILT_REST_MAX ? sy : 0;
+		fprintf(stderr, "tilt: the stick rests at %.3f, %.3f%s\n", sx, sy,
+		        fabsf(sx) > TILT_REST_MAX || fabsf(sy) > TILT_REST_MAX ? " (too far off to be its centre: not taken)" : ": its centre");
+	}
+	sx -= tilt.restX, sy -= tilt.restY;
 	float x = tilt_dead(sx), y = -tilt_dead(sy); /* (the stick up: the top edge down, the ball rolls up the screen) */
 	if (tilt.drag && (!ww.gbTilt || ww.touch)) { /* (with Tilt and Touch modes, KTT-4: the drag is Touch mode's) */
 		float u = ui_px(ui_touch_screen());
