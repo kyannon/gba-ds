@@ -104,6 +104,32 @@ static void rows_out(const uint32_t* px, uint32_t* out, int w, int h, int y0, in
 static void fb_out(Emu* s, uint32_t* out, int w, int h) {
 	rows_out(emu_fb(s), out, w, h, 0, GBA_H);
 }
+/* frames run (drawn) until `up` has been true for `need` frames running, at most `max` (a pause screen coming up after
+ * START: Gunstar Super Heroes', Jet Grind Radio's; Goodboy Galaxy's pages sliding in; DemiKids' and Medabots' screens,
+ * DK_SETTLE); false if it wasn't, or the capture was called off */
+static bool up_held(Emu* s, bool (*up)(Emu*), int need, int max) {
+	int held = 0;
+	for (int f = 0; f < max && held < need && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = up(s) ? held + 1 : 0;
+	}
+	return held >= need;
+}
+/* rows y0..y1, columns x0..x1 of `out` from the same frame drawn again with only `layers` (DISPCNT's bits 8-12 as 0-4:
+ * BG0-BG3, sprites), the frame put back after: a prompt painted over with what's behind it (DemiKids', Medabots') */
+static void paint_layers(Emu* s, uint32_t* out, int w, unsigned layers, int x0, int y0, int x1, int y1) {
+	void* st = malloc(emu_state_size(s));
+	if (!st) return;
+	emu_state_save(s, st);
+	emu_layers(s, layers);
+	emu_state_load(s, st);
+	emu_frame(s, 0);
+	const uint32_t* fb = emu_fb(s);
+	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &fb[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
+	emu_layers(s, 0x1F);
+	emu_state_load(s, st);
+	free(st);
+}
 /* The paged composers' pages, taken one by one before they're put into out (Golden Sun's and The Lost Age's Status
  * and battle pages, Tactics Ogre's, MOTHER 3's and MOTHER 1+2's): one set, as only one game is played at a time and
  * its captures run one at a time. Pages a composer keeps from one capture to the next (Fire Emblem's, Final Fantasy
@@ -2720,6 +2746,56 @@ static bool held_still(Emu* s, bool up, int* still, int frames) {
 static bool card_held(Emu* s, bool up, int* still) {
 	return held_still(s, up, still, 3);
 }
+/* Runs frames until `up` and the picture has held still for 3 (card_held); false if not within max, or called off.
+ * The card games' Card View / Details / Detail Screen waits, and their Status screens' */
+static bool card_wait_held(Emu* s, bool (*up)(Emu*), int max) {
+	int still = 0;
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (card_held(s, up(s), &still)) return true;
+	}
+	return false;
+}
+/* A card's commands up on a duel field, told by their sprites: the one for the card's page (its magnifier, tile
+ * `glass`) shown, and (name >= 0) the chosen command's name (tile `name`) shown too, `dx` pixels right of the
+ * magnifier (the last sprite of each tile; CARD_ANY_DX: anywhere). What each game has:
+ *                                  glass  name  dx
+ *   The Eternal Duelist Soul USA,   548    612    0   (EdsRelease's cmdGlass, cmdName, cmdDx; Worldwide Edition's
+ *     Japan                         436    468    2    and Expert 2's the USA's)
+ *   WCT 2004                        324    376  -16
+ *   Ultimate Masters 2006           448    520   any
+ *   GX: Duel Academy                448     -         */
+#define CARD_ANY_DX 0x7FFF
+static bool card_commands_up(Emu* s, int glass, int name, int dx) {
+	int gx = -1, nx = -1;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
+		if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
+		if ((a2 & 0x3FF) == glass) gx = a1 & 0x1FF;
+		else if (name >= 0 && (a2 & 0x3FF) == name) nx = a1 & 0x1FF;
+	}
+	if (gx < 0) return false;
+	if (name < 0) return true;
+	return nx >= 0 && (dx == CARD_ANY_DX || nx - gx == dx);
+}
+/* runs frames until the card's commands are up (card_commands_up); false if they don't come within max (A chose a
+ * target, or the cursor isn't free) */
+static bool card_wait_commands(Emu* s, int glass, int name, int dx, int max) {
+	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (card_commands_up(s, glass, name, dx)) return true;
+	}
+	return false;
+}
+/* START pressed (again every 30 frames: it's ignored for a while after a door or a conversation's line) until `up`,
+ * for up to 4 seconds: The Sacred Cards' and GX: Duel Academy's Status from walking about */
+static bool card_start_menu(Emu* s, bool (*up)(Emu*)) {
+	for (int f = 0; f < 240 && !emu_cancelled(s); ++f) {
+		emu_frame(s, f % 30 < 6 ? K_START : 0);
+		if (up(s)) return true;
+	}
+	return false;
+}
 /* Pixels not black among the picture's first n (a page up, not the black of
  * a fade: its probes are black panels) */
 static int fb_lit(Emu* s, int n) {
@@ -2825,7 +2901,7 @@ typedef struct {
 	bool jp;
 	/* the card's commands on the field: the magnifier's tile (Card View, the
 	 * first), the chosen command's name's tile, and how far right of its
-	 * icon the name is (eds_wait_commands) */
+	 * icon the name is (card_commands_up) */
 	uint16_t cmdGlass, cmdName;
 	int cmdDx;
 	/* the USA engine's RAM moved (Worldwide Edition and Duel Monsters 6
@@ -2835,15 +2911,20 @@ typedef struct {
 	uint32_t deckList;
 } EdsRelease;
 #define EDS_RAM(r, a) ((uint32_t) ((a) + (r)->ramShift))
-static const EdsRelease edsUS = {
-	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 },
-	/* the blue name bar's end (the name never reaches it), the darker bar
-	 * under it, the black left of and under the card and between the card
-	 * and its text */
-	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 },
-	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } },
-	false, 548, 612, 0, 0, 0x0201F73C
-};
+/* The USA engine's screens: its registers, Card View's pixels (the blue
+ * name bar's end, the name never reaching it, the darker bar under it, the
+ * black left of and under the card and between the card and its text) and
+ * the commands' tiles. The releases on it differ only in their RAM:
+ *                            ramShift   deckList
+ *   The Eternal Duelist Soul        0   0x0201F73C   (edsUS)
+ *   Worldwide Edition          -0x300   0x0201F864   (wweUS)
+ *   Duel Monsters 6 Expert 2  -0x6F60   0x02018C7C   (wwe6J) */
+#define EDS_USA_ENGINE \
+	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 }, \
+	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 }, \
+	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } }, \
+	false, 548, 612, 0
+static const EdsRelease edsUS = { EDS_USA_ENGINE, 0, 0x0201F73C };
 static const EdsRelease edsJP = {
 	{ 0x0087, 0x8186 }, { 0x0005, 0x0187 }, { 0x0004, 0x0185 }, 0x1F40, { 0xFFFF, 0xFFFF },
 	/* the card's dark grey edge (left, bottom), its pale silver right edge,
@@ -2944,26 +3025,6 @@ static uint32_t eds_virt(Emu* e, uint32_t addr) {
 static uint32_t eds_virt_jp(Emu* e, uint32_t addr) {
 	return eds_virt_for(&edsJP, e, addr);
 }
-/* On the field: runs frames until the card's commands are up with Card View
- * chosen (its magnifier with the chosen command's name under it: USA tiles
- * 548 and 612, Japan 436 and 468, 2 pixels right of the icon); false if
- * they don't come (A chose a target: an attack's, Snatch Steal's; Japan's
- * Battle Phase: A on the player's monster chooses it to attack) */
-static bool eds_wait_commands(const EdsRelease* r, Emu* s, int max) {
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		int glass = -1, name = -2;
-		for (int i = 0; i < 128; ++i) {
-			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8),
-			         a2 = emu_read16(s, 0x07000004 + i * 8);
-			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
-			if ((a2 & 0x3FF) == r->cmdGlass) glass = a1 & 0x1FF;
-			else if ((a2 & 0x3FF) == r->cmdName) name = a1 & 0x1FF;
-		}
-		if (glass >= 0 && name - glass == r->cmdDx) return true;
-	}
-	return false;
-}
 /* runs frames until Card View is up and has held still for 3 (its fade-in
  * done) */
 static bool eds_wait_view(const EdsRelease* r, Emu* s, int max) {
@@ -3010,7 +3071,8 @@ static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) 
 	if (side != 1 || zone != 0 || col > 4) return false;
 	/* the name in the info bar, to check the same card's reached */
 	static uint32_t bar[8 * 118];
-	for (int y = 0; y < 8; ++y) memcpy(&bar[y * 118], &emu_fb(s)[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t));
+	const uint32_t* fb = emu_fb(s);
+	for (int y = 0; y < 8; ++y) memcpy(&bar[y * 118], &fb[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t));
 	aw_tap(s, K_B, 1);
 	eds_settle(s);
 	if (!(emu_read8(s, EDS_RAM(r, 0x0201D7B8)) & 0x08) || emu_read8(s, EDS_RAM(r, 0x0201D7D4)) != 0 || emu_read8(s, EDS_RAM(r, 0x0201D7D8)) != 0) return false;
@@ -3024,10 +3086,11 @@ static bool eds_target_commands(const EdsRelease* r, Emu* s, const void* state) 
 		eds_settle(s);
 	}
 	if (emu_read8(s, EDS_RAM(r, 0x0201D7DC)) != col || emu_read8(s, EDS_RAM(r, 0x0201D7D4)) != 1 || !eds_named(r, s)) return false;
+	fb = emu_fb(s);
 	for (int y = 0; y < 8; ++y)
-		if (memcmp(&bar[y * 118], &emu_fb(s)[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t))) return false;
+		if (memcmp(&bar[y * 118], &fb[(151 + y) * GBA_W + 2], 118 * sizeof(uint32_t))) return false;
 	aw_tap(s, K_A, 1);
-	return eds_wait_commands(r, s, 20);
+	return card_wait_commands(s, r->cmdGlass, r->cmdName, r->cmdDx, 20);
 }
 static const char* eds_compose_for(const EdsRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -3051,7 +3114,11 @@ static const char* eds_compose_for(const EdsRelease* r, Emu* s, const void* stat
 			 * attack): nothing taken, cheaply (EDS-5, EDS-10). Or it isn't
 			 * a card (Japan: a pile's list): the same. */
 			aw_tap(s, K_A, 1);
-			if (!eds_wait_commands(r, s, 20) && !eds_target_commands(r, s, state)) return "map button did nothing";
+			/* (the commands, Card View chosen: its magnifier with the chosen command's name under it; none
+			 * where A chose a target: an attack's, Snatch Steal's; Japan's Battle Phase, A on the player's
+			 * monster choosing it to attack) */
+			if (!card_wait_commands(s, r->cmdGlass, r->cmdName, r->cmdDx, 20) && !eds_target_commands(r, s, state))
+				return "map button did nothing";
 			aw_tap(s, K_A, 1);
 		} else if (sc == EDS_DECK) {
 			aw_tap(s, K_A, 1);
@@ -3099,18 +3166,8 @@ static const char* eds_compose_jp(Emu* s, const void* state, uint32_t* out, int 
  * flag 0x0201AAAC / 0x02013E4C, the field cursor 0x0201D4D4 / 0x02016874,
  * the life points 0x02018FE4 / 0x02012384); Deck Edit's list (0 Trunk, 1
  * Deck, 2 Side Deck) is 0x0201F864 / 0x02018C7C. */
-static const EdsRelease wweUS = {
-	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 },
-	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 },
-	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } },
-	false, 548, 612, 0, -0x300, 0x0201F864
-};
-static const EdsRelease wwe6J = {
-	{ 0x0007, 0x8106 }, { 0x0044, 0x0186 }, { 0x0004, 0x0104 }, 0, { 0x1800, 0x1A01 },
-	{ { 239, 0, 0x0000FF }, { 239, 12, 0x0000FF }, { 239, 22, 0x000084 }, { 1, 20, 0x000000 },
-	  { 102, 60, 0x000000 }, { 102, 140, 0x000000 }, { 1, 159, 0x000000 }, { 60, 159, 0x000000 } },
-	false, 548, 612, 0, -0x6F60, 0x02018C7C
-};
+static const EdsRelease wweUS = { EDS_USA_ENGINE, -0x300, 0x0201F864 };
+static const EdsRelease wwe6J = { EDS_USA_ENGINE, -0x6F60, 0x02018C7C };
 static uint32_t wwe_virt(Emu* e, uint32_t addr) {
 	return eds_virt_for(&wweUS, e, addr);
 }
@@ -3207,35 +3264,6 @@ static uint32_t wct_virt(Emu* e, uint32_t addr) {
 	}
 	return 0;
 }
-/* On the field: runs frames until the card's commands are up with Card View
- * chosen (its magnifier, a 16x16 sprite of tile 324, with the chosen
- * command's name under it, a 64x32 sprite of tile 376, 16 pixels left of
- * the icon); false if they don't come (A chose a target: an attack's) */
-static bool wct_wait_commands(Emu* s, int max) {
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		int glass = -1, name = -99;
-		for (int i = 0; i < 128; ++i) {
-			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a1 = emu_read16(s, 0x07000002 + i * 8),
-			         a2 = emu_read16(s, 0x07000004 + i * 8);
-			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
-			if ((a2 & 0x3FF) == 324) glass = a1 & 0x1FF;
-			else if ((a2 & 0x3FF) == 376) name = a1 & 0x1FF;
-		}
-		if (glass >= 0 && name - glass == -16) return true;
-	}
-	return false;
-}
-/* runs frames until Card View is up and has held still for 3 (its fade-in
- * done) */
-static bool wct_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, wct_view(s), &still)) return true;
-	}
-	return false;
-}
 /* a list after A: runs frames until its screen gives way to another it
  * knows; true if to Card View (false: elsewhere, A chose the card; or
  * still the list after max frames). The frames between, blanked for the
@@ -3267,7 +3295,9 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			 * a card effect's) or it isn't a card (a pile's list): nothing
 			 * taken, cheaply (WCT-5). */
 			aw_tap(s, K_A, 1);
-			if (!wct_wait_commands(s, 20)) return "map button did nothing";
+			/* (Card View chosen: its magnifier, a 16x16 sprite of tile 324, with the chosen command's name
+			 * under it, a 64x32 sprite of tile 376, 16 pixels left of the icon) */
+			if (!card_wait_commands(s, 324, 376, -16, 20)) return "map button did nothing";
 			/* the commands take a press only a little after they are drawn */
 			aw_run(s, 0, 12);
 			aw_tap(s, K_A, 1);
@@ -3284,7 +3314,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			if (!wct_wait_leave(s, sc, 48)) return "map button did nothing";
 		}
 	}
-	if (!wct_view(s) && !wct_wait_view(s, 60)) return "Card View didn't open";
+	if (!wct_view(s) && !card_wait_held(s, wct_view, 60)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
 	fb_out(s, out, w, h);
 	return NULL;
@@ -3292,7 +3322,7 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* ------------------------------ Super Monkey Ball Jr.
  *
- * The second screen (SMBJ-1, SMBJ-2): the floor's preview, the game's own
+ * docs/games/super-monkey-ball-jr.md. The second screen (SMBJ-1, SMBJ-2): the floor's preview, the game's own
  * turning view of the floor with FLOOR n under it, shown before each floor:
  * its first picture once the screen wipe that brings it in is over, kept
  * through the floor. It's taken on the shadow core from the live state while
@@ -3312,8 +3342,9 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define SMBJ_V_ROOM 0xF0000172 /* the mode */
 #define SMBJ_V_HUD 0xF0000173 /* the top HUD drawn: the split (SMBJ-7) */
 /* a picture taken in this preview (the hidden copy's thread sets it, the game's frames clear it when the preview is
- * over: an int) */
+ * over: an int), and the title's and menus' checks running (the frame thread's): both reset by profiles_shutdown */
 static volatile int smbjTaken = 0;
+static int smbjIdleFor;
 /* the HUD's SCORE label: palette 2, 32x8 (shape 1, size 1), at 7, 6 (its tile moves: 648 on the floors, 617 on a
  * Bonus floor: the owner's bug report, Dec 19) */
 static bool smbj_hud(Emu* e) {
@@ -3351,9 +3382,8 @@ static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
 	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
 	if (addr == SMBJ_V_IDLE) {
-		static int idleFor;
-		idleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? idleFor + 1 : 0;
-		return idleFor >= 2;
+		smbjIdleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
+		return smbjIdleFor >= 2;
 	}
 	if (addr == SMBJ_V_ROOM) return mode;
 	if (addr == SMBJ_V_HUD) return smbj_hud(e);
@@ -3412,8 +3442,9 @@ static const char* smbj_compose_eu(Emu* s, const void* state, uint32_t* out, int
  * game's own menu (SELECT): its four party boxes (each member's portrait,
  * name, level, HP, TP and the experience to the next level), opened on the
  * shadow core from the live state, the menu's command list at the left
- * taken away and the boxes moved to the middle of the screen, on the
- * menu's black. The menu's hand (on the command list) and its ▼ (more
+ * taken away and the boxes widened to the screen's width (top_compose's
+ * columns). On the world map, its little map instead (TOP-7: top_map). The
+ * menu's hand (on the command list) and its ▼ (more
  * members below the fourth box: a scroll prompt) are hidden. With the menu
  * open in the game, the same picture is taken from it as it is.
  *
@@ -3459,7 +3490,6 @@ static bool top_zoom(Emu* e) {
 static uint32_t top_map_up(Emu* e) {
 	return e->gameCode[3] == 'P' ? 0x02017D75 : e->gameCode[3] == 'J' ? 0x02017B15 : 0x02017B35;
 }
-#define TOP_MAP_UP top_map_up(e)
 static uint32_t top_virt(Emu* e, uint32_t addr) {
 	if (addr == TOP_V_FREE)
 		return !top_faded(e) && !top_battle(e) && (emu_read8(e, 0x03001A16) & 1) && !top_menu(e);
@@ -3468,11 +3498,11 @@ static uint32_t top_virt(Emu* e, uint32_t addr) {
 	if (addr == TOP_V_MENU) return top_menu(e);
 	/* the world map (display mode 1, BG0 on) with its little map up or its frame still drawn */
 	if (addr == TOP_V_MAP)
-		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, TOP_MAP_UP) & 1) || top_map_obj(e) >= 0 || top_zoom(e));
+		return (emu_io16(e, 0x00) & 0x107) == 0x101 && ((emu_read8(e, top_map_up(e)) & 1) || top_map_obj(e) >= 0 || top_zoom(e));
 	return 0;
 }
-/* The world map's little map (TOP-7): START toggles it (0x02017B35 1 while
- * it's up); its frame is a 64x64 sprite (tile 32, palette 1) that slides in
+/* The world map's little map (TOP-7): START toggles it (top_map_up's flag 1
+ * while it's up); its frame is a 64x64 sprite (tile 32, palette 1) that slides in
  * over some 8 frames, the party's mark blinking in it; the map itself is BG0
  * inside the frame, blended over the field (BG2). Returns the sprite's OAM
  * entry, or -1. */
@@ -3539,6 +3569,9 @@ static bool top_map(Emu* s, uint32_t* out, int w, int h) {
 		for (int x = 0; x < 160 && x + 40 < w; ++x) out[y * w + x + 40] = best[(y * 2 / 5) * 64 + x * 2 / 5] | 0xFF000000u;
 	return true;
 }
+static bool top_menu_lit(Emu* e) {
+	return top_menu(e) && !top_faded(e);
+}
 static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
@@ -3557,12 +3590,7 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	/* the menu up, not fading, and still for 3 frames (it draws its boxes
 	 * over a few; closing, its registers stay while it darkens: TOP-3) */
-	int still = 0;
-	bool up = false;
-	for (int f = 0; f < 90 && !up && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		up = held_still(s, top_menu(s) && !top_faded(s), &still, 3);
-	}
+	bool up = card_wait_held(s, top_menu_lit, 90);
 	emu_hide_sprites(s, NULL, 0);
 	if (!up) return "the menu didn't open";
 	if (emu_cancelled(s)) return "called off";
@@ -3668,15 +3696,9 @@ static uint32_t ycs_virt_for(const YcsRelease* r, Emu* e, uint32_t addr) {
 static uint32_t ycs_virt(Emu* e, uint32_t addr) {
 	return ycs_virt_for(&ycsUS, e, addr);
 }
-/* runs frames until the Details are up and have held still for 3 (the fade
- * done) */
-static bool ycs_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, ycs_screen(s) == YCS_VIEW, &still)) return true;
-	}
-	return false;
+/* the Details up (from a list) */
+static bool ycs_view_up(Emu* e) {
+	return ycs_screen(e) == YCS_VIEW;
 }
 /* The Details into out, the text's page arrow (▽, at the right end of the
  * text panel's last line, on BG2: the game leaves that line short for it)
@@ -3710,29 +3732,24 @@ static uint32_t ycs_text_sum(Emu* s) {
 		for (int x = 116; x < 220; ++x) k = (k ^ fb[y * GBA_W + x]) * 16777619u;
 	return k;
 }
-/* The Status screen from walking about: START (the menu: DISPCNT 0x3C00, its words on BG0 0x1C09), UP twice (its
- * cursor to Status, at the top; it doesn't wrap), A (the Status: DISPCNT 0x6C00), held still (YSC-7) */
+/* START's menu (DISPCNT 0x3C00, its words on BG0 0x1C09) and its Status (DISPCNT 0x6C00) */
+static bool ycs_menu_up(Emu* e) {
+	return emu_io16(e, 0x00) == 0x3C00 && emu_io16(e, 0x08) == 0x1C09;
+}
+static bool ycs_status_up(Emu* e) {
+	return emu_io16(e, 0x00) == 0x6C00 && emu_io16(e, 0x08) == 0x1C09;
+}
+/* The Status screen from walking about: START (card_start_menu: it's ignored for a while after a door or a talk), UP
+ * twice (its cursor to Status, at the top; it doesn't wrap), A, held still (YSC-7) */
 static const char* ycs_status(Emu* s, uint32_t* out, int w, int h) {
-	/* (START is ignored for a while after a door or a talk: pressed again every 30 frames, for up to 4 seconds) */
-	bool up = false;
-	for (int f = 0; f < 240 && !up && !emu_cancelled(s); ++f) {
-		emu_frame(s, f % 30 < 6 ? K_START : 0);
-		up = emu_io16(s, 0x00) == 0x3C00 && emu_io16(s, 0x08) == 0x1C09;
-	}
-	if (!up) return "map button did nothing";
+	if (!card_start_menu(s, ycs_menu_up)) return "map button did nothing";
 	aw_run(s, 0, 12);
 	aw_tap(s, K_UP, 1);
 	aw_run(s, 0, 8);
 	aw_tap(s, K_UP, 1);
 	aw_run(s, 0, 8);
 	aw_tap(s, K_A, 1);
-	int still = 0;
-	up = false;
-	for (int f = 0; f < 90 && !up && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		up = card_held(s, emu_io16(s, 0x00) == 0x6C00 && emu_io16(s, 0x08) == 0x1C09, &still);
-	}
-	if (!up) return "the Status didn't open";
+	if (!card_wait_held(s, ycs_status_up, 90)) return "the Status didn't open";
 	fb_out(s, out, w, h);
 	return NULL;
 }
@@ -3803,14 +3820,8 @@ static const char* ycs_compose_for(const YcsRelease* r, Emu* s, const void* stat
 	}
 	if (sc == YCS_DUEL) {
 		/* (the duel's Details: BG1CNT 0x1D81 over the field's BG0, held still) */
-		int still = 0;
-		bool up = false;
-		for (int f = 0; f < 120 && !up && !emu_cancelled(s); ++f) {
-			emu_frame(s, 0);
-			up = card_held(s, ycs_duel_view(s), &still);
-		}
-		if (!up) return "Details didn't open";
-	} else if (ycs_screen(s) != YCS_VIEW && !ycs_wait_view(s, 90)) return "Details didn't open";
+		if (!card_wait_held(s, ycs_duel_view, 120)) return "Details didn't open";
+	} else if (ycs_screen(s) != YCS_VIEW && !card_wait_held(s, ycs_view_up, 90)) return "Details didn't open";
 	if (emu_cancelled(s)) return "called off";
 	return ycs_view_pages(s, out, nOut, w, h);
 }
@@ -3850,7 +3861,7 @@ static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* const* ou
  *
  * Which screen is up: BG0CNT and BG1CNT (the duel field 0x000C 0x0105, every
  * duel's: the Campus duels, Timed Duels, the tutorial; Deck Edit 0x0209
- * 0x4104; the Detail Screen 0x0086 0x4104, with its pixels: gxView). In a
+ * 0x4104; the Detail Screen 0x0086 0x4104, with its pixels: gxdaView). In a
  * duel the life points 0x02022250 (the player's) and 0x02024D58 (the
  * opponent's, set to 0 by the game's own "instant win" code) are both
  * non-zero: one is 0 once a duel is decided, both before the first since
@@ -3896,33 +3907,28 @@ static int gxda_screen(Emu* e) {
 	return GXDA_NONE;
 }
 /* a Status taken since the island was last entered from a duel or the title (the hidden copy's thread sets it, the
- * game's frames clear it): till then the island shows the logo (GXDA-9) */
+ * game's frames clear it; profiles_shutdown at a game's end): till then the island shows the logo (GXDA-9) */
 static volatile int gxdaStatusOk = 0;
 /* the PDA's Result Record (Status): its blue Win label */
 static const Probe gxdaRecord[3] = { { 33, 56, 0x7BADF7 }, { 33, 62, 0x7BADF7 }, { 35, 62, 0x7BADF7 } };
 /* The PDA's Status, its Result Record, from about the island: START (the PDA's menu, pressed again while the game
  * takes no buttons: a conversation's line, a place coming in), UP three times and LEFT four (its cursor to Status,
  * the top left; it doesn't wrap), A; taken once it has held still (GXDA-9) */
+static bool gxda_pda_up(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1700 && emu_io16(e, 0x08) == 0x0304;
+}
+static bool gxda_record_up(Emu* e) {
+	return emu_io16(e, 0x08) == 0x0304 && som_probes(e, gxdaRecord, 3, 3, 8);
+}
 static const char* gxda_status(Emu* s, uint32_t* out, int w, int h) {
-	bool up = false;
-	for (int f = 0; f < 240 && !up && !emu_cancelled(s); ++f) {
-		emu_frame(s, f % 30 < 6 ? K_START : 0);
-		up = emu_io16(s, 0x00) == 0x1700 && emu_io16(s, 0x08) == 0x0304;
-	}
-	if (!up) return "map button did nothing";
+	if (!card_start_menu(s, gxda_pda_up)) return "map button did nothing";
 	aw_run(s, 0, 40);
 	for (int i = 0; i < 7 && !emu_cancelled(s); ++i) {
 		aw_run(s, i < 3 ? K_UP : K_LEFT, 4);
 		aw_run(s, 0, 10);
 	}
 	aw_tap(s, K_A, 1);
-	int still = 0;
-	up = false;
-	for (int f = 0; f < 120 && !up && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		up = card_held(s, emu_io16(s, 0x08) == 0x0304 && som_probes(s, gxdaRecord, 3, 3, 8), &still);
-	}
-	if (!up) return "the Status didn't open";
+	if (!card_wait_held(s, gxda_record_up, 120)) return "the Status didn't open";
 	fb_out(s, out, w, h);
 	gxdaStatusOk = 1;
 	return NULL;
@@ -3974,29 +3980,9 @@ static uint32_t gxda_virt_for(const GxdaRelease* r, Emu* e, uint32_t addr) {
 static uint32_t gxda_virt(Emu* e, uint32_t addr) {
 	return gxda_virt_for(&gxdaUS, e, addr);
 }
-/* On the field: runs frames until the card's commands are up with Detail
- * Screen chosen (its magnifier icon, tile 448, beside the chosen command);
- * false if they don't come (A chose a target, or the cursor isn't free) */
-static bool gxda_wait_commands(Emu* s, int max) {
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		for (int i = 0; i < 128; ++i) {
-			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
-			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
-			if ((a2 & 0x3FF) == 448) return true;
-		}
-	}
-	return false;
-}
-/* runs frames until the Detail Screen is up and has held still for 3 (its
- * fade-in done) */
-static bool gxda_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, gxda_screen(s) == GXDA_VIEW, &still)) return true;
-	}
-	return false;
+/* the Detail Screen up (its registers and pixels: gxda_screen) */
+static bool gxda_view_up(Emu* e) {
+	return gxda_screen(e) == GXDA_VIEW;
 }
 static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
 	(void) r;
@@ -4016,7 +4002,8 @@ static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* st
 			 * A chose a target or the cursor wasn't free: nothing taken
 			 * (GXDA-3) */
 			aw_tap(s, K_A, 1);
-			if (!gxda_wait_commands(s, 24)) return "map button did nothing";
+			/* (Detail Screen chosen: its magnifier icon, tile 448, beside the chosen command) */
+			if (!card_wait_commands(s, 448, -1, 0, 24)) return "map button did nothing";
 			aw_run(s, 0, 8);
 			aw_tap(s, K_A, 1);
 		} else {
@@ -4032,7 +4019,7 @@ static const char* gxda_compose_for(const GxdaRelease* r, Emu* s, const void* st
 			if (gxda_screen(s) == GXDA_DECK) return "map button did nothing";
 		}
 	}
-	if (gxda_screen(s) != GXDA_VIEW && !gxda_wait_view(s, 90)) return "the Detail Screen didn't open";
+	if (gxda_screen(s) != GXDA_VIEW && !card_wait_held(s, gxda_view_up, 90)) return "the Detail Screen didn't open";
 	if (emu_cancelled(s)) return "called off";
 	fb_out(s, out, w, h);
 	return NULL;
@@ -4137,32 +4124,9 @@ static uint32_t um6_virt(Emu* e, uint32_t addr) {
 	}
 	return 0;
 }
-/* On the field: runs frames until the card's commands are up (the magnifier,
- * tile 448, with the chosen command's name's two sprites, tiles 520 and 524);
- * false if they don't come (A chose a target, or the cursor isn't free) */
-static bool um6_wait_commands(Emu* s, int max) {
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		bool glass = false, name = false;
-		for (int i = 0; i < 128; ++i) {
-			uint16_t a0 = emu_read16(s, 0x07000000 + i * 8), a2 = emu_read16(s, 0x07000004 + i * 8);
-			if ((a0 & 0x0300) == 0x0200) continue; /* hidden */
-			glass |= (a2 & 0x3FF) == 448;
-			name |= (a2 & 0x3FF) == 520;
-		}
-		if (glass && name) return true;
-	}
-	return false;
-}
-/* runs frames until Card View is up and has held still for 3 (its fade-in
- * done) */
-static bool um6_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, um6_screen(s) == UM6_VIEW, &still)) return true;
-	}
-	return false;
+/* Card View up (its registers and pixels: um6_screen) */
+static bool um6_view_up(Emu* e) {
+	return um6_screen(e) == UM6_VIEW;
 }
 static const char* um6_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -4181,7 +4145,9 @@ static const char* um6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			 * sprites. Where none come, A chose a target or the cursor wasn't
 			 * free (a banner, a question): nothing taken (UM6-3). */
 			aw_tap(s, K_A, 1);
-			if (!um6_wait_commands(s, 20)) return "map button did nothing";
+			/* (the commands: the magnifier, tile 448, with the chosen command's name's two sprites, tiles 520 and
+			 * 524) */
+			if (!card_wait_commands(s, 448, 520, CARD_ANY_DX, 20)) return "map button did nothing";
 			aw_run(s, 0, 16); /* (the bar takes a few frames to take A) */
 			aw_tap(s, K_A, 1);
 		} else {
@@ -4195,7 +4161,7 @@ static const char* um6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			aw_tap(s, K_A, 1);
 		}
 	}
-	if (um6_screen(s) != UM6_VIEW && !um6_wait_view(s, 120)) return "Card View didn't open";
+	if (um6_screen(s) != UM6_VIEW && !card_wait_held(s, um6_view_up, 120)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
 	fb_out(s, out, w, h);
 	return NULL;
@@ -4670,14 +4636,6 @@ static uint32_t yw_virt_for(const YwRelease* r, Emu* e, uint32_t addr) {
 	}
 	return 0;
 }
-static bool yw_wait_view(Emu* s, int max) {
-	int still = 0;
-	for (int f = 0; f < max && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		if (card_held(s, yw_view(s), &still)) return true;
-	}
-	return false;
-}
 static const char* yw_compose_for(const YwRelease* r, Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
@@ -4692,14 +4650,14 @@ static const char* yw_compose_for(const YwRelease* r, Emu* s, const void* state,
 		 * so up to four; a list's are exactly two (a third would go into
 		 * Deck mode's first card from Deck select). A press that leaves the
 		 * screen starts the page fading in, or is something else, which
-		 * yw_wait_view gives up on. */
+		 * the wait for Card View (card_wait_held) gives up on. */
 		for (int n = 0; n < (sc == YW_FIELD ? 4 : 2); ++n) {
 			aw_tap(s, K_A, 1);
 			aw_run(s, 0, sc == YW_LIST ? 30 : 12);
 			if (yw_screen(s) != sc) break;
 		}
 	}
-	if (!yw_view(s) && !yw_wait_view(s, 60)) return "Card View didn't open";
+	if (!yw_view(s) && !card_wait_held(s, yw_view, 60)) return "Card View didn't open";
 	if (emu_cancelled(s)) return "called off";
 	fb_out(s, out, w, h);
 	return NULL;
@@ -6103,15 +6061,15 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
  *                 17 is level 18, No-Fly Zone; 23 Neo Cortex), kept through
  *                 the level (EWRAM, the same in every release)
  * The pause screen is an object the game makes in its heap when START is
- * pressed (and frees when it closes): its first word the code pointer
- * below, +8 the last page's number (4: five pages), +0x10 the page up,
+ * pressed (and frees when it closes): its first word its code pointer
+ * (chaPause), +8 the last page's number (4: five pages), +0x10 the page up,
  * +0x14 the frames left before the next page (180 each). Its place moves
  * with the level, so it's found by that pointer and those fields. */
 #define CHA_IN_LEVEL 0x03001712
 #define CHA_IN_LEVEL_EUR 0x03001732
 #define CHA_IN_LEVEL_JPN 0x0300174A
 #define CHA_LEVEL 0x020000E8
-#define CHA_PAGE_FRAMES 180
+#define CRASH_PAGE_FRAMES 180 /* (both Crashes' pages) */
 
 /* the list of choices: 8x16 and 16x16 lettering in the left panel (Japan's
  * too), x 2-92, rows 66-120, RESTART TRIAL at 130 in a time trial; the level's name (row 14), LEVEL nn (38) and
@@ -6122,23 +6080,32 @@ static uint32_t cha_in_level(const Emu* s) {
 	return s->gameCode[3] == 'P' ? CHA_IN_LEVEL_EUR : s->gameCode[3] == 'J' ? CHA_IN_LEVEL_JPN : CHA_IN_LEVEL;
 }
 
-static uint32_t cha_pause_code(const Emu* s) {
-	switch (s->gameCode[3]) {
-	case 'P': return 0x0816B298;
-	case 'J': return 0x0816D01C;
-	default: return 0x0816ADD8;
-	}
+/* The two Crashes' pause screens (this game's and Crash Bandicoot 2: N-Tranced's) are the same object, found and
+ * turned the same way: crash_pause and crash_pages. What differs between them:
+ *                   The Huge Adventure                      N-Tranced
+ *   in a level      CHA_IN_LEVEL's byte 1 (cha_in_level)    C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *   its code        0x0816ADD8 / 0x0816B298 / 0x0816D01C    0x081D0288 / 0x081CDFA4 / 0x081C221C (USA / Europe / Japan)
+ *   its choices     chaChoices                              c2Choices (Japan's 16x16 lettering too)
+ *   its pages       five (CHA-3, CHA-4)                     five (CB2-3, CB2-4) */
+typedef struct {
+	uint32_t code[3]; /* the pause object's code pointer: USA, Europe, Japan */
+	bool (*inLevel)(Emu* s);
+	const SpriteRule* choices;
+} CrashPause;
+
+static uint32_t crash_pause_code(const CrashPause* g, const Emu* s) {
+	return g->code[s->gameCode[3] == 'P' ? 1 : s->gameCode[3] == 'J' ? 2 : 0];
 }
 
 /* The pause object's address, 0 when there's none. Closing the pause
  * leaves the object's words in the heap as they were, so one that looks
  * right may be an old one: the live one counts its timer down (or turns its
  * page) over a frame, which this runs. */
-static uint32_t cha_pause(Emu* s) {
+static uint32_t crash_pause(const CrashPause* g, Emu* s) {
 	size_t size = 0;
 	const uint8_t* ram = emu_memory(s, 2, &size);
 	if (!ram || size < 0x40000) return 0;
-	const uint32_t code = cha_pause_code(s);
+	const uint32_t code = crash_pause_code(g, s);
 	uint32_t at[8], was[8];
 	int n = 0;
 	for (size_t i = 0; i + 0x18 <= 0x40000 && n < 8; i += 4) {
@@ -6147,7 +6114,7 @@ static uint32_t cha_pause(Emu* s) {
 		if (w != code) continue;
 		uint32_t last, page, left;
 		memcpy(&last, ram + i + 8, 4), memcpy(&page, ram + i + 0x10, 4), memcpy(&left, ram + i + 0x14, 4);
-		if (last >= 1 && last <= 7 && page <= last && left <= CHA_PAGE_FRAMES) {
+		if (last >= 1 && last <= 7 && page <= last && left <= CRASH_PAGE_FRAMES) {
 			at[n] = 0x02000000 + (uint32_t) i, was[n++] = page << 16 | left;
 		}
 	}
@@ -6161,23 +6128,23 @@ static uint32_t cha_pause(Emu* s) {
 
 /* The pause screen's pages, from the first (CRYSTALS): the hidden copy
  * paused (START, unless the state is paused already), faded in, then each
- * page in turn, the game's own timer cut short to turn it (CHA-3, CHA-4) */
-static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+ * page in turn, the game's own timer cut short to turn it */
+static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
-	*step = CHA_PAGE_FRAMES; /* (as long as the game shows each) */
+	*step = CRASH_PAGE_FRAMES; /* (as long as the game shows each) */
 	if (!emu_state_load(s, state)) return "state load failed";
-	emu_hide_sprites(s, &chaChoices, 1);
+	emu_hide_sprites(s, g->choices, 1);
 	emu_frame_blind(s, 0);
-	if (emu_read8(s, cha_in_level(s)) != 1) return "not in a level";
-	uint32_t pz = cha_pause(s);
+	if (!g->inLevel(s)) return "not in a level";
+	uint32_t pz = crash_pause(g, s);
 	if (!pz) {
 		aw_run_blind(s, K_START, 2);
 		for (int f = 0; f < 60 && !pz; ++f) {
 			emu_frame_blind(s, 0);
-			pz = cha_pause(s);
+			pz = crash_pause(g, s);
 		}
-		if (!pz) return "map button did nothing"; /* (a scene, the level's end: CHA-5) */
+		if (!pz) return "map button did nothing"; /* (a scene, Crash arriving, the level's end: CHA-5, CB2-5) */
 	}
 	/* faded in (BLDY down to 0 over about 22 frames) */
 	int f = 0;
@@ -6196,14 +6163,23 @@ static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, in
 		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
 		aw_run(s, 0, 6); /* (the page's sprites drawn) */
 		if (emu_cancelled(s)) return "called off";
-		if (emu_read32(s, pz) != cha_pause_code(s) || emu_read8(s, cha_in_level(s)) != 1) return "the pause closed";
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
+		if (emu_read32(s, pz) != crash_pause_code(g, s) || !g->inLevel(s)) return "the pause closed";
+		fb_out(s, out[k], w, h);
 		++n;
 		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
 	}
 	if (!n) return "no page came up";
 	*nOut = n;
 	return NULL;
+}
+
+static bool cha_level_up(Emu* s) {
+	return emu_read8(s, cha_in_level(s)) == 1;
+}
+static const CrashPause chaPause = { { 0x0816ADD8, 0x0816B298, 0x0816D01C }, cha_level_up, &chaChoices };
+/* (CHA-3, CHA-4) */
+static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	return crash_pages(&chaPause, s, state, out, nOut, step, w, h);
 }
 
 /* Europe: the language list (A: English) after the Vicarious Visions logo,
@@ -6401,10 +6377,10 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
  *             once one has been played.
  * The pause screen is an object the game makes in its heap when START is
  * pressed, as Crash Bandicoot: The Huge Adventure's: its first word the
- * code pointer below, +8 the last page's number, +0x10 the page up, +0x14
+ * code pointer (c2Pause), +8 the last page's number, +0x10 the page up, +0x14
  * the frames left before the next page (180 each). Closing the pause leaves
  * its words in the heap unchanged: the live one is the one whose timer
- * moves. */
+ * moves (crash_pause). */
 #define C2_LEVEL 0x020001D4
 /* C2_PART   a word in IWRAM: C2_PART_LEVEL in every level, ordinary or
  *           special (the jet board's, Coco's space levels, which leave
@@ -6415,97 +6391,20 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 #define C2_PART 0x030030EC
 #define C2_PART_LEVEL 0x31E
 #define C2_PART_HUB 0x214
-#define C2_PAGE_FRAMES 180
 
 /* the list of choices: 8x16 lettering (Japan's 16x16 and 8x16) in the left
  * panel, x 2-92, rows 66-120, RESTART TRIAL at 130 in a time trial; Crash's
  * and Coco's faces beside it are 8x8 and 32x32 sprites, left as they are */
 static const SpriteRule c2Choices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 1 << 1 | 1 << 8, 0, 0 };
 
-static uint32_t c2_pause_code(const Emu* s) {
-	switch (s->gameCode[3]) {
-	case 'P': return 0x081CDFA4;
-	case 'J': return 0x081C221C;
-	default: return 0x081D0288;
-	}
-}
-
 static bool c2_in_level(Emu* s) {
 	return emu_read8(s, C2_LEVEL + 3) == 2 || emu_read32(s, C2_PART) == C2_PART_LEVEL;
 }
 
-/* the live pause object's address (a frame run to see its timer move), 0
- * when there's none */
-static uint32_t c2_pause(Emu* s) {
-	size_t size = 0;
-	const uint8_t* ram = emu_memory(s, 2, &size);
-	if (!ram || size < 0x40000) return 0;
-	const uint32_t code = c2_pause_code(s);
-	uint32_t at[8], was[8];
-	int n = 0;
-	for (size_t i = 0; i + 0x18 <= 0x40000 && n < 8; i += 4) {
-		uint32_t w;
-		memcpy(&w, ram + i, 4);
-		if (w != code) continue;
-		uint32_t last, page, left;
-		memcpy(&last, ram + i + 8, 4), memcpy(&page, ram + i + 0x10, 4), memcpy(&left, ram + i + 0x14, 4);
-		if (last >= 1 && last <= 7 && page <= last && left <= C2_PAGE_FRAMES) {
-			at[n] = 0x02000000 + (uint32_t) i, was[n++] = page << 16 | left;
-		}
-	}
-	if (!n) return 0;
-	emu_frame_blind(s, 0);
-	for (int k = 0; k < n; ++k) {
-		if ((emu_read32(s, at[k] + 0x10) << 16 | emu_read32(s, at[k] + 0x14)) != was[k]) return at[k];
-	}
-	return 0;
-}
-
-/* The pause screen's pages, from the first (CRYSTALS): the hidden copy
- * paused (START, unless the state is paused already), faded in, then each
- * page in turn, the game's own timer cut short to turn it (CB2-3, CB2-4) */
+/* (crash_pages, in The Huge Adventure's section: CB2-3, CB2-4) */
+static const CrashPause c2Pause = { { 0x081D0288, 0x081CDFA4, 0x081C221C }, c2_in_level, &c2Choices };
 static const char* c2_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
-	int max = *nOut;
-	*nOut = 1;
-	*step = C2_PAGE_FRAMES; /* (as long as the game shows each) */
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_hide_sprites(s, &c2Choices, 1);
-	emu_frame_blind(s, 0);
-	if (!c2_in_level(s)) return "not in a level";
-	uint32_t pz = c2_pause(s);
-	if (!pz) {
-		aw_run_blind(s, K_START, 2);
-		for (int f = 0; f < 60 && !pz; ++f) {
-			emu_frame_blind(s, 0);
-			pz = c2_pause(s);
-		}
-		if (!pz) return "map button did nothing"; /* (Crash arriving, a scene: CB2-5) */
-	}
-	/* faded in (BLDY down to 0) */
-	int f = 0;
-	while (f < 60 && (emu_io16(s, 0x54) & 0x1F)) emu_frame_blind(s, 0), ++f;
-	if (f >= 60) return "the pause didn't fade in";
-	int last = (int) emu_read32(s, pz + 8);
-	if (last + 1 < max) max = last + 1;
-	/* the first page: from the last, the timer at its end */
-	if (emu_read32(s, pz + 0x10) != 0) {
-		emu_write32(s, pz + 0x10, (uint32_t) last);
-		emu_write32(s, pz + 0x14, 1);
-	}
-	int n = 0;
-	for (int k = 0; k < max; ++k) {
-		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) != (uint32_t) k; ++f) emu_frame_blind(s, 0);
-		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
-		aw_run(s, 0, 6); /* (the page's sprites drawn) */
-		if (emu_cancelled(s)) return "called off";
-		if (emu_read32(s, pz) != c2_pause_code(s) || !c2_in_level(s)) return "the pause closed";
-		for (int y = 0; y < h && y < GBA_H; ++y) memcpy(&out[k][y * w], &emu_fb(s)[y * GBA_W], (w < GBA_W ? w : GBA_W) * sizeof(uint32_t));
-		++n;
-		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
-	}
-	if (!n) return "no page came up";
-	*nOut = n;
-	return NULL;
+	return crash_pages(&c2Pause, s, state, out, nOut, step, w, h);
 }
 
 /* Europe: the language list (A: English) before the title (CB2-1) */
@@ -11368,6 +11267,41 @@ static bool bgd_go(Emu* e, int x, int y, uint16_t hp) {
 	return false;
 }
 
+/* (the worker) the copy's screen with only `layers` on laid into the area's picture where the camera's top left is
+ * (cx, cy, camera coordinates): the moment saved, drawn again with those layers, put back. Baldur's Gate's map and
+ * the Spyros' (Season of Ice's, Season of Flame's, Attack of the Rhynocs') */
+static void bgd_lay(Emu* e, BgdMap* m, void* st, int layers, int cx, int cy) {
+	emu_state_save(e, st);
+	emu_layers(e, layers);
+	emu_state_load(e, st);
+	emu_frame(e, 0);
+	const uint32_t* fb = emu_fb(e);
+	for (int r = 0; r < GBA_H; ++r) {
+		int py = cy - m->y0 + r;
+		if (py < 0 || py >= m->h) continue;
+		for (int c = 0; c < GBA_W; ++c) {
+			int qx = cx - m->x0 + c;
+			if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = fb[r * GBA_W + c] & 0xFFFFFF;
+		}
+	}
+	emu_layers(e, 0x1F);
+	emu_state_load(e, st);
+}
+
+/* (the worker) the area's edges: its last drawn pixels (the rest is black); false if nothing was drawn */
+static bool bgd_edges(BgdMap* m) {
+	m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
+	for (int y = 0; y < m->h; ++y)
+		for (int x = 0; x < m->w; ++x)
+			if (m->px[(size_t) y * m->w + x]) {
+				if (x < m->ex0) m->ex0 = x;
+				if (x >= m->ex1) m->ex1 = x + 1;
+				if (y < m->ey0) m->ey0 = y;
+				if (y >= m->ey1) m->ey1 = y + 1;
+			}
+	return m->ex1 > m->ex0;
+}
+
 /* where the view starts along one axis: around the hero (cam) within the area's edges, or an area no longer than it in its middle */
 static int bgd_view_start(int e0, int e1, int cam, int span) {
 	if (e1 - e0 <= span) return (e0 + e1) / 2 - span / 2;
@@ -11445,38 +11379,15 @@ static void* bgd_worker(void* arg) {
 				continue;
 			}
 			for (int i = 0; i < 2; ++i) emu_frame_blind(e, 0); /* (its last strips drawn) */
-			int cx = (int32_t) emu_read32(e, BGD_CAMX), cy = (int32_t) emu_read32(e, BGD_CAMY);
-			emu_state_save(e, st);
-			emu_layers(e, 0x07);
-			emu_state_load(e, st);
-			emu_frame(e, 0);
-			for (int r = 0; r < GBA_H; ++r) {
-				int py = cy - m->y0 + r;
-				if (py < 0 || py >= m->h) continue;
-				for (int c = 0; c < GBA_W; ++c) {
-					int qx = cx - m->x0 + c;
-					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + c] & 0xFFFFFF;
-				}
-			}
-			emu_layers(e, 0x1F);
-			emu_state_load(e, st);
+			bgd_lay(e, m, st, 0x07, (int32_t) emu_read32(e, BGD_CAMX), (int32_t) emu_read32(e, BGD_CAMY));
 			++stops;
 		}
 		if (y == Y1) break;
 	}
 	if (!stops && !work_stopping(&bgdWork) && (why = "the camera wouldn't move")) goto out;
 	if (!work_stopping(&bgdWork)) {
-		/* the area's edges: its last drawn pixels (the rest is black) */
-		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
-		for (int y = 0; y < m->h; ++y)
-			for (int x = 0; x < m->w; ++x)
-				if (m->px[(size_t) y * m->w + x]) {
-					if (x < m->ex0) m->ex0 = x;
-					if (x >= m->ex1) m->ex1 = x + 1;
-					if (y < m->ey0) m->ey0 = y;
-					if (y >= m->ey1) m->ey1 = y + 1;
-				}
-		if (m->ex1 <= m->ex0 && (why = "nothing drawn")) goto out;
+		/* the area's edges (the rest is black) */
+		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
 		if (!bgd_means(m) && (why = "out of memory")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE); /* (the view reads px and vw once it sees this) */
 		struct timespec t1;
@@ -11671,13 +11582,14 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
  *   SOI_MODE   USA; Europe 0x030014E4, Japan 0x03001508: 4 playing, 12
  *              pausing, 8 paused, 20 the Atlas opening, 22 the Atlas (Japan:
  *              its map), 0 in a conversation
- *   the camera a heap object, its address at SOI_CAM (soi_cam_at): +0x14 /
+ *   the camera a heap object, its address at soi_cam_at's: +0x14 /
  *              +0x18 its place (the screen's top left, pixels << 10),
  *              +0x20 / +0x24 its target (Spyro less 120, 80 px: not held
  *              within the edges), copied over its place each frame by the
- *              stm at SOI_STM (soi_stm_at), then held within the edges;
+ *              stm at soi_stm_at's, then held within the edges;
  *              +0x34 / +0x36 the place's size in pixels
- *   the layers four structs of 0x44 bytes from *(*SOI_LAYERS + 0x28): +4 /
+ *   the layers four structs of 0x44 bytes from *(*0x03000888 + 0x28) (Europe's
+ *              0x03000898: soi_area_key): +4 /
  *              +6 the size in tiles, +0x0A a count that differs from place
  *              to place (the place's key, with its size)
  * A copy of the game (its own Emu, on its own thread; inline in exact runs
@@ -11695,6 +11607,8 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 #define SOI_V_NEVER 0xF0000140 /* (no captures in the USA and Europe: the map is drawn live) */
 #define SOI_SETTLE 30          /* frames in a place before it's mapped */
 #define SOI_MARK_S 48          /* the markers' canvas: the lives counter's head, Sparx's portrait (SOI-8) */
+#define SOI_SPARX 0x03002134        /* a Sparx level's object (see "the Sparx levels" below) */
+#define SOI_SPARX_LAYERS 0x0300221C /* its layers' structs */
 
 static uint32_t soi_mode_at(const Emu* s) {
 	return s->gameCode[3] == 'P' ? SOI_MODE_EUR : s->gameCode[3] == 'J' ? SOI_MODE_JPN : SOI_MODE;
@@ -11713,21 +11627,18 @@ static uint32_t soi_cam(Emu* e) {
 	return c >= 0x02000000 && c < 0x0203FFC0 ? c : 0;
 }
 
-/* runs frames until the mode is `want` and the screen is faded in (DISPCNT
- * shows something, BLDCNT's fade off or BLDY at 0); false if not within max */
+/* the screen faded in: DISPCNT shows something, BLDCNT's fade off or BLDY at 0 */
+static bool soi_shown(Emu* e) {
+	return emu_io16(e, 0) != 0 && ((emu_io16(e, 0x50) & 0xC0) < 0x80 || !(emu_io16(e, 0x54) & 0x1F));
+}
+
+/* runs frames until the mode is `want` and the screen is faded in; false if not within max */
 static bool soi_wait(Emu* s, int want, int max) {
 	for (int f = 0; f < max; ++f) {
-		if (emu_read8(s, soi_mode_at(s)) == want && emu_io16(s, 0) != 0 &&
-		    ((emu_io16(s, 0x50) & 0xC0) < 0x80 || !(emu_io16(s, 0x54) & 0x1F)))
-			return true;
+		if (emu_read8(s, soi_mode_at(s)) == want && soi_shown(s)) return true;
 		emu_frame_blind(s, 0);
 	}
 	return false;
-}
-
-/* the screen faded in (as soi_wait) */
-static bool soi_shown(Emu* e) {
-	return emu_io16(e, 0) != 0 && ((emu_io16(e, 0x50) & 0xC0) < 0x80 || !(emu_io16(e, 0x54) & 0x1F));
 }
 
 /* which place: BG0-BG2's sizes and counts and the place's size; a Sparx
@@ -11736,7 +11647,7 @@ static uint32_t soi_sparx(Emu* e);
 static uint32_t soi_area_key(Emu* e) {
 	uint32_t sp = soi_sparx(e);
 	if (sp) {
-		uint32_t L = emu_read32(e, 0x0300221C);
+		uint32_t L = emu_read32(e, SOI_SPARX_LAYERS);
 		if (L < 0x03000000 || L >= 0x03007F00) return 0;
 		uint32_t k = 2166136261u ^ (uint32_t) emu_read16(e, L + 0x25);
 		for (int o = 0x08; o <= 0x24; o += 4) k = (k ^ emu_read32(e, L + o)) * 16777619u;
@@ -11789,7 +11700,8 @@ static bool soi_mark_take(Emu* e, SoiMark* mk, int x0, int y0, int x1, int y1, u
 	enum { N = 8, S = SOI_MARK_S };
 	static const int dims[12][2] = { { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 }, { 16, 8 }, { 32, 8 },
 		                             { 32, 16 }, { 64, 32 }, { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } };
-	static uint32_t seen[N][S * S];
+	BIG2(uint32_t, seen, N, S * S); /* (the pictures seen: the worker's alone) */
+	if (!seen) return false;
 	int count[N] = { 0 }, light[N] = { 0 }, kinds = 0;
 	for (int f = 0; f < 120 && !work_stopping(w); ++f) {
 		emu_frame_blind(e, 0);
@@ -11873,7 +11785,7 @@ static bool soi_head(Emu* e) {
  * left), +0x4C / +0x50 where it's going (words): set each frame from Sparx
  * by the stores at 0x08045930 / 0x0804594E (an eighth of the way), the layers
  * scrolled to it by 0x08050DC4 a pixel at a time (at most 255 a frame). The
- * layers' structs (0x5C bytes) from *0x0300221C: the level data's ROM
+ * layers' structs (0x5C bytes) from *SOI_SPARX_LAYERS: the level data's ROM
  * pointers at +0x08 to +0x24, the level's size in 16-pixel blocks at +0x25 /
  * +0x26 (bytes; the camera stops a screen short of it). (The object's +0x00
  * / +0x04 looked like the camera's reach in the first state tried, but
@@ -11881,8 +11793,6 @@ static bool soi_head(Emu* e) {
  * test.) Its pause: BG3 on (DISPCNT 0x1F60; play 0x1740).
  * The portrait at the bottom right of its HUD: a 32x16 and a 32x8 sprite at
  * x 212, rows 132 and 148. */
-#define SOI_SPARX 0x03002134
-#define SOI_SPARX_LAYERS 0x0300221C
 static const uint32_t soiSparxStores[] = { 0x08045930, 0x0804594E };
 
 static uint32_t soi_sparx(Emu* e) {
@@ -11939,21 +11849,7 @@ static const char* soi_sparx_map(Emu* e, BgdMap* m, void* st, int* stops) {
 			soi_sparx_go(e, s, x, y);
 			for (int i = 0; i < 2; ++i) emu_frame_blind(e, 0); /* (its last strips drawn) */
 			if (soi_sparx(e) != s) return "the level changed";
-			int cx = emu_read16(e, s + 0x48), cy = emu_read16(e, s + 0x4A);
-			emu_state_save(e, st);
-			emu_layers(e, 0x0F);
-			emu_state_load(e, st);
-			emu_frame(e, 0);
-			for (int r = 0; r < GBA_H; ++r) {
-				int py = cy + r;
-				if (py < 0 || py >= m->h) continue;
-				for (int q = 0; q < GBA_W; ++q) {
-					int qx = cx + q;
-					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + q] & 0xFFFFFF;
-				}
-			}
-			emu_layers(e, 0x1F);
-			emu_state_load(e, st);
+			bgd_lay(e, m, st, 0x0F, emu_read16(e, s + 0x48), emu_read16(e, s + 0x4A));
 			++*stops;
 			if (x == X1) break;
 		}
@@ -12021,21 +11917,7 @@ static void* soi_worker(void* arg) {
 				why = "the place changed";
 				goto out;
 			}
-			int cx = (int32_t) emu_read32(e, c + 0x14) >> 10, cy = (int32_t) emu_read32(e, c + 0x18) >> 10;
-			emu_state_save(e, st);
-			emu_layers(e, 0x0F);
-			emu_state_load(e, st);
-			emu_frame(e, 0);
-			for (int r = 0; r < GBA_H; ++r) {
-				int py = cy + r;
-				if (py < 0 || py >= m->h) continue;
-				for (int q = 0; q < GBA_W; ++q) {
-					int qx = cx + q;
-					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + q] & 0xFFFFFF;
-				}
-			}
-			emu_layers(e, 0x1F);
-			emu_state_load(e, st);
+			bgd_lay(e, m, st, 0x0F, (int32_t) emu_read32(e, c + 0x14) >> 10, (int32_t) emu_read32(e, c + 0x18) >> 10);
 			++stops;
 			if (x == X1) break;
 		}
@@ -12043,17 +11925,8 @@ static void* soi_worker(void* arg) {
 	}
 made:
 	if (!why && !work_stopping(&soiWork)) {
-		/* the place's edges: its last drawn pixels (the rest is black) */
-		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
-		for (int y = 0; y < m->h; ++y)
-			for (int x = 0; x < m->w; ++x)
-				if (m->px[(size_t) y * m->w + x]) {
-					if (x < m->ex0) m->ex0 = x;
-					if (x >= m->ex1) m->ex1 = x + 1;
-					if (y < m->ey0) m->ey0 = y;
-					if (y >= m->ey1) m->ey1 = y + 1;
-				}
-		if (m->ex1 <= m->ex0 && (why = "nothing drawn")) goto out;
+		/* the place's edges (the rest is black) */
+		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
 		if (!bgd_means(m) && (why = "out of memory")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
 		struct timespec t1;
@@ -12131,7 +12004,7 @@ static const uint32_t* soi_live_view(Emu* live, const char* rom) {
 		m->x0 = m->y0 = 0;
 		if (sp) {
 			/* (its layers' size, in 16-pixel blocks) */
-			uint32_t L = emu_read32(live, 0x0300221C);
+			uint32_t L = emu_read32(live, SOI_SPARX_LAYERS);
 			m->w = 16 * emu_read8(live, L + 0x25), m->h = 16 * emu_read8(live, L + 0x26);
 			if (m->w < GBA_W || m->h < GBA_H || m->w > BGD_MAX || m->h > BGD_MAX) return NULL;
 		} else {
@@ -12210,7 +12083,7 @@ static const char* soi_jp_compose(Emu* s, const void* state, uint32_t* out, int 
 	aw_run_blind(s, 0, 60); /* (it fades in from dim: about 60 frames) */
 	if (emu_cancelled(s)) return "called off";
 	emu_frame(s, 0);
-	memcpy(out, emu_fb(s), GBA_W * GBA_H * 4);
+	emu_fb_copy(s, out);
 	return NULL;
 }
 
@@ -13179,8 +13052,9 @@ static const LogoFor pkLogos[] = {
  * Both games are Digital Eclipse's isometric engine. In the world, the
  * area's map: the games have none, so GBA DS makes one of each area (S2-6,
  * AR-6: an exception, as Season of Ice's SOI-7 and Baldur's Gate's BGD-10),
- * shown by iso_live_view at a quarter of its size around Spyro, a portrait
- * from the pause screen's HUD where he is (S2-7, AR-7); the game screen
+ * shown by iso_view at a quarter of its size around Spyro, a marker from
+ * the pause screen's HUD where he is (his head, S2-7; the breath selected's
+ * icon, AR-7); the game screen
  * untouched; the title and menus, the logo.
  *   the scene byte (IsoGame.scene): playing, paused, the title (and, for
  *             the Rhynocs, a place as it opens: 0)
@@ -13365,12 +13239,9 @@ static void iso_go(IsoState* S, Emu* e, uint32_t c, int x, int y) {
 	emu_write32(e, ISO_MAIL + 8, 0);
 }
 
-/* the pause opened on the copy and settled (the counts bounce into place) */
 /* which marker: the breath selected's value (AR-7: 1 fire, 2 ice, 4
  * lightning in the USA, 3 lightning in Europe), or 0 for a game with one;
  * -1 if none is selected */
-static bool iso_pause_open(IsoState* S, Emu* e);
-
 static int iso_power(const IsoGame* g, Emu* s) {
 	if (!g->power) return 0;
 	unsigned b = emu_read8(s, g->power);
@@ -13379,6 +13250,18 @@ static int iso_power(const IsoGame* g, Emu* s) {
 
 static const char* iso_mark_name(const IsoGame* g) {
 	return g->power ? "breath" : g->eye == SOI_EYE_CREAM ? "head" : "Sparx's portrait";
+}
+
+/* the pause opened on the copy and settled (the counts bounce into place) */
+static bool iso_pause_open(IsoState* S, Emu* e) {
+	const IsoGame* g = S->g;
+	uint32_t sc = iso_scene_at(g, e);
+	aw_run_blind(e, K_START, 4);
+	int f = 0;
+	while (f < 120 && (emu_read8(e, sc) != g->paused || emu_io16(e, 0) == 0 || iso_fading(e))) emu_frame_blind(e, 0), ++f;
+	if (f >= 120) return false;
+	aw_run_blind(e, 0, 40);
+	return true;
 }
 
 /* the copy's marker for the power it has, from its pause screen: true if
@@ -13408,17 +13291,6 @@ static bool iso_mark(IsoState* S, Emu* e, void* st, WorkHandoff* w) {
 	emu_state_load(e, st);
 	emu_frame_blind(e, 0);
 	return ok;
-}
-
-static bool iso_pause_open(IsoState* S, Emu* e) {
-	const IsoGame* g = S->g;
-	uint32_t sc = iso_scene_at(g, e);
-	aw_run_blind(e, K_START, 4);
-	int f = 0;
-	while (f < 120 && (emu_read8(e, sc) != g->paused || emu_io16(e, 0) == 0 || iso_fading(e))) emu_frame_blind(e, 0), ++f;
-	if (f >= 120) return false;
-	aw_run_blind(e, 0, 40);
-	return true;
 }
 
 static void* iso_worker(void* arg) {
@@ -13484,36 +13356,14 @@ static void* iso_worker(void* arg) {
 				why = "the area changed, or a conversation began";
 				goto out;
 			}
-			int cx = (int32_t) emu_read32(e, c + g->place) >> 8, cy = (int32_t) emu_read32(e, c + g->place + 4) >> 8;
-			emu_state_save(e, st);
-			emu_layers(e, 0x0F);
-			emu_state_load(e, st);
-			emu_frame(e, 0);
-			for (int r = 0; r < GBA_H; ++r) {
-				int py = cy + r;
-				if (py < 0 || py >= m->h) continue;
-				for (int q = 0; q < GBA_W; ++q) {
-					int qx = cx + q;
-					if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = emu_fb(e)[r * GBA_W + q] & 0xFFFFFF;
-				}
-			}
-			emu_layers(e, 0x1F);
-			emu_state_load(e, st);
+			bgd_lay(e, m, st, 0x0F, (int32_t) emu_read32(e, c + g->place) >> 8, (int32_t) emu_read32(e, c + g->place + 4) >> 8);
 			++stops;
 		}
 		if (y == Y1) break;
 	}
 	if (!work_stopping(&S->work)) {
-		m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
-		for (int y = 0; y < m->h; ++y)
-			for (int x = 0; x < m->w; ++x)
-				if (m->px[(size_t) y * m->w + x]) {
-					if (x < m->ex0) m->ex0 = x;
-					if (x >= m->ex1) m->ex1 = x + 1;
-					if (y < m->ey0) m->ey0 = y;
-					if (y >= m->ey1) m->ey1 = y + 1;
-				}
-		if (m->ex1 <= m->ex0 && (why = "nothing drawn")) goto out;
+		/* the area's edges (the rest is black) */
+		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
 		if (!bgd_means(m) && (why = "out of memory")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
 		struct timespec t1;
@@ -13909,7 +13759,7 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 /* ---------------------------------------------------------- Spyro: Attack of the Rhynocs
  *
  * docs/games/spyro-attack-of-the-rhynocs.md. In the world, the place's map
- * with Sparx's portrait: Digital Eclipse's engine's code above (isoAR,
+ * with the breath selected's icon: Digital Eclipse's engine's code above (isoAR,
  * ar_live_view; AR-6, AR-7); the logo elsewhere (AR-2).
  *   AR_MODE  3 playing, 4 paused, 0 the title, its menus, the story and a
  *            place's name as it opens (the same in both releases) */
@@ -15843,11 +15693,18 @@ static bool cbp_faded(Emu* s) {
 	return white * 2 > n || black * 10 > n * 9;
 }
 
+/* the area whose scenery cbp_compose holds (its state pointer; 0: none yet): kept from one capture to the next,
+ * forgotten as a game starts (composers_forget) */
+static uint32_t cbpBgArea;
+
 /* The HUD opened whole with SELECT on the hidden copy, its three pieces in
  * a column at 3x over the area's scenery as it first appeared, dimmed
  * (CBP-7, CBP-8) */
 static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (w != CBP_W || h != CBP_H) return "unexpected size";
+	BIG(uint32_t, bg, GBA_W * GBA_H);
+	BIG(uint32_t, hud, GBA_W * CBP_HUD_ROWS); /* (the capture's thread's alone) */
+	if (!bg || !hud) return "out of memory";
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_layers(s, 0x1F);
 	emu_keep_sprites(s, NULL, 0);
@@ -15871,9 +15728,8 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (cbp_faded(s)) return "a fade";
 	/* the area as it first appears, its background layers alone (CBP-8):
 	 * taken the first time the HUD is taken there */
-	static uint32_t bg[GBA_W * GBA_H], bgArea;
 	uint32_t area = emu_read32(s, CBP_STATE);
-	if (area != bgArea) {
+	if (area != cbpBgArea) {
 		/* (no sprites: kept only those matching a rule nothing matches; the
 		 * OBJ layer's switch alone left them drawn here) */
 		static const SpriteRule none = { -999, -999, -999, -999, 2000, 2000, -1, 0, 0, 0, 0, 0 };
@@ -15881,12 +15737,12 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		emu_layers(s, 0x0F);
 		emu_write16(s, 0x04000000, emu_io16(s, 0)); /* (the renderer takes it at DISPCNT's next write) */
 		emu_frame(s, 0);
-		memcpy(bg, emu_fb(s), sizeof(bg));
+		emu_fb_copy(s, bg);
 		emu_layers(s, 0x1F);
 		emu_keep_sprites(s, NULL, 0);
 		emu_write16(s, 0x04000000, emu_io16(s, 0));
 		if (cbp_faded(s)) return "a fade";
-		bgArea = area;
+		cbpBgArea = area;
 	}
 	aw_run_blind(s, K_SELECT, 4);
 	uint32_t was = 0, pal = 0;
@@ -15940,8 +15796,7 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 			if ((p & 0xF0F0F0) == 0xF0F0F0) ++white;
 		}
 	/* (taken: the picture can be made) */
-	static uint32_t hud[GBA_W * CBP_HUD_ROWS]; /* (the capture's thread's alone) */
-	memcpy(hud, fb, sizeof(hud));
+	memcpy(hud, fb, GBA_W * CBP_HUD_ROWS * sizeof(uint32_t));
 	emu_layers(s, 0x1F);
 	emu_keep_sprites(s, NULL, 0);
 	if (!found) return "no HUD";
@@ -15972,20 +15827,19 @@ static const char* cbp_compose(Emu* s, const void* state, uint32_t* out, int w, 
 
 /* Europe (Crash Bandicoot Fusion; its fan translations too) and Japan: the
  * same screens at their own code's addresses (CBP-1 to CBP-5) */
-static void cbp_region(MapProfile* p, uint32_t pause, uint32_t mode, uint32_t wumpa) {
-	(void) pause;
+static void cbp_region(MapProfile* p, uint32_t mode, uint32_t wumpa) {
 	p->live[0].addr = mode, p->hideWhen[0].addr = mode;
 	p->menu[0].addr = mode, p->logoIf[0].addr = mode;
 	p->room[0].addr = wumpa;
 }
 static void cbp_eur(MapProfile* p) {
-	cbp_region(p, CBP_PAUSE_EU, CBP_MODE_EU, CBP_WUMPA_EU);
+	cbp_region(p, CBP_MODE_EU, CBP_WUMPA_EU);
 	/* (the language list first: A, English) */
 	static const MacroStep steps[] = { { 0, 600 }, { K_A, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
 }
 static void cbp_jpn(MapProfile* p) {
-	cbp_region(p, CBP_PAUSE_JP, CBP_MODE_JP, CBP_WUMPA_JP);
+	cbp_region(p, CBP_MODE_JP, CBP_WUMPA_JP);
 	/* (its lettering slides in for longer) */
 	static const MacroStep steps[] = { { 0, 900 } };
 	SET_LOGO_STEPS(p, steps);
@@ -16213,6 +16067,7 @@ static void gta_forget(void);
 static void crgx_forget(void);
 static void mpt_forget(void);
 static void composers_forget(void);
+static void gsh_forget(void);
 void profiles_shutdown(void) {
 	work_stop(&mmbnWork), work_stop(&mmbn4Run.work), work_stop(&mmbn6Run.work), work_stop(&bgdWork), work_stop(&mmbnDescWork);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
@@ -16245,6 +16100,11 @@ void profiles_shutdown(void) {
 	/* Season of Ice's settle count and Spyro's head, taken again */
 	soiSettledKey = 0, soiSettledFor = 0, soiHead.made = soiSparxMark.made = false;
 	iso_resets();
+	/* Super Monkey Ball Jr.'s preview taken and its menus' count; Gunstar Super Heroes' last modes and scenes */
+	smbjTaken = 0, smbjIdleFor = 0;
+	gsh_forget();
+	/* GX: Duel Academy's Status taken since the island was entered */
+	gxdaStatusOk = 0;
 	/* the composers' pictures given back (issue #140), and what said what they held */
 	gta_forget();
 	crgx_forget();
@@ -16916,7 +16776,11 @@ static struct {
 	Emu* e;
 	uint8_t last;   /* the last mode seen other than 0 (gsh_transit) */
 	uint32_t scene; /* the last scene other than the loader */
-} gshLast[4]; /* (one per emulator asking: the game's and the hidden copies', which go through other modes) */
+} gshLast[4]; /* (one per emulator asking: the game's and the hidden copies', which go through other modes; reset by
+               * profiles_shutdown) */
+static void gsh_forget(void) {
+	memset(gshLast, 0, sizeof(gshLast));
+}
 static int gsh_slot(Emu* s) {
 	int i = 0;
 	while (i < 4 && gshLast[i].e && gshLast[i].e != s) ++i;
@@ -16993,19 +16857,14 @@ static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_frame(s, 0);
 	if (!gsh_stage(s)) return "not in a stage";
 	aw_tap(s, K_START, 1);
-	int held = 0;
-	for (int f = 0; f < 90 && held < 20 && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		held = gsh_paused(s) ? held + 1 : 0;
-	}
-	if (held < 20) return "the pause screen didn't come up";
+	if (!up_held(s, gsh_paused, 20, 90)) return "the pause screen didn't come up";
 	void* st = malloc(emu_state_size(s));
-	if (!st) return "no memory";
+	if (!st) return "out of memory";
 	emu_state_save(s, st);
 	emu_layers(s, 0x01);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+	fb_out(s, out, w, h);
 	emu_layers(s, 0x1F);
 	emu_state_load(s, st);
 	free(st);
@@ -17126,19 +16985,13 @@ static const char* jg_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	emu_frame(s, 0);
 	if (!jg_skating(s)) return "not skating";
 	aw_tap(s, K_START, 1);
-	int held = 0;
-	for (int f = 0; f < 90 && held < 30 && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		held = jg_paused(s) ? held + 1 : 0;
-	}
-	if (held < 30) return "the pause screen didn't come up";
+	if (!up_held(s, jg_paused, 30, 90)) return "the pause screen didn't come up";
 	emu_hide_sprites(s, jgPauseHide, COUNT(jgPauseHide));
 	bool arrow = false;
 	for (int f = 0; f < 60 && !(arrow = jg_arrow(s)) && !emu_cancelled(s); ++f) emu_frame(s, 0);
 	emu_frame(s, 0);
 	arrow = arrow && jg_arrow(s);
-	if (arrow)
-		for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
+	if (arrow) fb_out(s, out, w, h);
 	emu_hide_sprites(s, NULL, 0);
 	return arrow ? NULL : "the map's arrow never showed";
 }
@@ -17217,7 +17070,6 @@ static bool gg_sprite(Emu* s, int tile, int pal, int sizeBits, int x0, int x1, i
 #define GG_ANY -1
 /* START's pause screen up: its START icon, palette 11, 32x32, bottom right (GG-3) */
 static bool gg_paused(Emu* s) { return gg_sprite(s, GG_ANY, 11, 2, 200, 215, 120, 132); }
-/* the page shown: 0 MAP, 2 TASKS, 1 ITEMS (or turning: none of them), by where its 32x32 icon (palette 12) sits */
 /* The pause screen's pages are on the bottom bar in a row, the shown one a 32x32 icon (palette 12), the others
  * 16x16 beside it: MAP first, TASKS last, between them those unlocked (F.CARDS, ITEMS...: the owner's bug report,
  * Dec 18, 2026; the shown icon's place moves with how many there are). The shown page's place in the row (0 MAP),
@@ -17241,7 +17093,7 @@ static int gg_index(Emu* s, int* count) {
 	if (count) *count = n + 1;
 	return left;
 }
-static int gg_want; /* (gg_settle's page: gg_pages runs on the capture's own thread) */
+static int gg_want; /* (gg_page_up's page: gg_pages runs on the capture's own thread) */
 static bool gg_page_up(Emu* s) { return gg_index(s, NULL) == gg_want; }
 
 /* The player's own pause screen on MAP: TASKS kept on the second screen (the last page), not MAP twice; on any
@@ -17260,35 +17112,20 @@ static uint32_t gg_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
-/* frames until `up` has held for 20 running (the pages slide in; the map's unexplored static never
- * holds still); false if not in limit */
-static bool gg_settle(Emu* s, bool (*up)(Emu*), int limit) {
-	int held = 0;
-	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		held = up(s) ? held + 1 : 0;
-		if (held >= 20) return true;
-	}
-	return false;
-}
-
 /* what the second screen leaves out of the pages (GG-2): the L and R prompts at the bottom bar's
  * ends, the START icon (its exit door and START), and the other pages' small icons (palette 12, 16x16:
  * MAP's pin tile 56, ITEMS' briefcase 60, TASKS' list 64; the one beside the shown page's, half cut
  * off at the screen's edge on TASKS: the owner's note, Dec 17, 2026) */
-static const SpriteRule ggHide[] = {
-	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
-	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
-	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 },
-	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 },
-};
+#define GG_HIDE_RULES \
+	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 }, \
+	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 }, \
+	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 }, \
+	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 }
+static const SpriteRule ggHide[] = { GG_HIDE_RULES };
 /* and, for the picture under them, the shown page's big icon (palette 12, 32x32) and its name below the bar
  * (palette 10, 16x8 pieces) too (gg_take) */
 static const SpriteRule ggHideIcon[] = {
-	{ -8, 128, 16, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
-	{ 96, 128, 120, 145, 0, 1023, -1, 1 << 11, 0, 1 << 1 },
-	{ 196, 116, 239, 159, 0, 1023, -1, 1 << 11, 0, 1 << 2 },
-	{ -32, 110, 120, 159, 0, 1023, -1, 1 << 12, 0, 1 << 1 },
+	GG_HIDE_RULES,
 	{ -32, 110, 120, 135, 0, 1023, -1, 1 << 12, 0, 1 << 2 },
 	{ -16, 146, 130, 159, 0, 1023, -1, 1 << 10, 0, 1 << 4 },
 };
@@ -17301,10 +17138,6 @@ static void gg_arrows(uint32_t* out, int w) {
 	for (size_t t = 0; t < COUNT(arrow); ++t)
 		for (int y = arrow[t].y0; y <= arrow[t].y1; ++y)
 			for (int x = arrow[t].x0; x <= arrow[t].x1; ++x) out[y * w + x] = 0xFFD65A10; /* 105AD6, the tab's blue (ABGR) */
-}
-
-static void gg_copy(Emu* s, uint32_t* out, int w) {
-	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
 }
 
 /* the bottom bar's dim strip (palette 10, 32x16 pieces in rows 130-145): its left and right
@@ -17327,30 +17160,33 @@ static bool gg_bar(Emu* s, int* barL, int* barR, int* iconX) {
  * twice from the same moment, with and without them; what differs (them, in the bar's rows and below)
  * put back moved across by the strip's middle less the icon's (the owner's note, Dec 17, 2026: on the
  * MAP page the pin sat at the strip's left) */
+typedef struct {
+	short x, y;
+	uint32_t c;
+} GgPx;
 static void gg_take(Emu* s, uint32_t* out, int w) {
-	size_t n = emu_state_size(s);
-	void* st = malloc(n);
-	uint32_t* with = malloc((size_t) GBA_W * GBA_H * 4);
+	BIG(uint32_t, with, GBA_W * GBA_H);
+	BIG(GgPx, px, 130 * (GBA_H - 110)); /* (the moved pixels: the capture's thread's alone) */
+	void* st = malloc(emu_state_size(s));
 	int barL, barR, iconX;
-	if (!st || !with || !gg_bar(s, &barL, &barR, &iconX)) {
-		gg_copy(s, out, w);
-		free(st), free(with);
+	if (!st || !with || !px || !gg_bar(s, &barL, &barR, &iconX)) {
+		fb_out(s, out, w, GBA_H);
+		free(st);
 		return;
 	}
 	emu_state_save(s, st);
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	memcpy(with, emu_fb(s), (size_t) GBA_W * GBA_H * 4);
+	emu_fb_copy(s, with);
 	emu_hide_sprites(s, ggHideIcon, COUNT(ggHideIcon));
 	emu_state_load(s, st);
 	emu_frame(s, 0);
-	gg_copy(s, out, w);
+	fb_out(s, out, w, GBA_H);
 	emu_hide_sprites(s, ggHide, COUNT(ggHide));
 	emu_state_load(s, st);
 	free(st);
 	int dx = (barL + barR) / 2 - (iconX + 16);
 	/* (`out` holds the page without them; the moved pixels gathered first, then put down) */
-	static struct { short x, y; uint32_t c; } px[130 * (GBA_H - 110)];
 	int np = 0;
 	for (int y = 110; y < GBA_H; ++y)
 		for (int x = 0; x < 130; ++x) {
@@ -17358,7 +17194,6 @@ static void gg_take(Emu* s, uint32_t* out, int w) {
 			if (c != out[y * w + x] && x + dx >= 0 && x + dx < GBA_W) px[np].x = (short) (x + dx), px[np].y = (short) y, px[np++].c = c;
 		}
 	for (int i = 0; i < np; ++i) out[px[i].y * w + px[i].x] = px[i].c;
-	free(with);
 }
 
 /* The pages (GG-2): START on the hidden copy, L to MAP (the game opens on the page last left), its
@@ -17385,7 +17220,8 @@ static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int
 	const char* why = NULL;
 	gg_want = 0;
 	int count = 0;
-	if (!gg_settle(s, gg_page_up, 90)) why = "the MAP page didn't come up";
+	/* (held 20 frames: the pages slide in; by the shown icon, as the map's unexplored static never holds still) */
+	if (!up_held(s, gg_page_up, 20, 90)) why = "the MAP page didn't come up";
 	else {
 		gg_index(s, &count);
 		gg_take(s, out[0], w);
@@ -17396,7 +17232,7 @@ static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int
 			aw_tap(s, K_R, 1);
 			aw_run(s, 0, 30);
 			gg_want = k;
-			if (!gg_settle(s, gg_page_up, 90)) break;
+			if (!up_held(s, gg_page_up, 20, 90)) break;
 			gg_take(s, out[k], w);
 			*nOut = k + 1;
 		}
@@ -17494,16 +17330,8 @@ static uint32_t dk_virt(Emu* e, uint32_t addr) {
 	return 1;
 }
 
-/* frames until `up` has held for 12 running; false if not in limit */
-static bool dk_settle(Emu* s, bool (*up)(Emu*), int limit) {
-	int held = 0;
-	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		held = up(s) ? held + 1 : 0;
-		if (held >= 12) return true;
-	}
-	return false;
-}
+/* a screen up and settled: `up` held for 12 frames running (up_held), within limit; Medabots' too */
+#define DK_SETTLE(s, up, limit) up_held(s, up, 12, limit)
 
 /* the Status screen's cursor (its hand, tile 1020 in palette 14): the ally it's on, 0 the top
  * one (rows 32 apart from row 8), -1 none */
@@ -17516,24 +17344,6 @@ static int dk_ally(Emu* s) {
 		return (y - 8 + 16) / 32;
 	}
 	return -1;
-}
-
-static void dk_copy(Emu* s, uint32_t* out, int w) {
-	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
-}
-
-/* rows y0..y1, columns x0..x1 of `out` from the same frame drawn without the layers in `off` */
-static void dk_paint(Emu* s, uint32_t* out, int w, unsigned off, int x0, int y0, int x1, int y1) {
-	void* st = malloc(emu_state_size(s));
-	if (!st) return;
-	emu_state_save(s, st);
-	emu_layers(s, 0x1F & ~off);
-	emu_state_load(s, st);
-	emu_frame(s, 0);
-	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &emu_fb(s)[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
-	emu_layers(s, 0x1F);
-	emu_state_load(s, st);
-	free(st);
 }
 
 /* the Status screen's cursor (the hand) left out (DK-3, DK-4) */
@@ -17552,10 +17362,10 @@ static const char* dk_status_pages(Emu* s, uint32_t* const* out, int* nOut, int 
 	if (dk_ally(s) != 0) return "the Status's cursor didn't reach the top ally";
 	emu_hide_sprites(s, dkHand, COUNT(dkHand));
 	while (*nOut < max && !emu_cancelled(s)) {
-		if (!dk_settle(s, dk_status_up, 60)) break;
+		if (!DK_SETTLE(s, dk_status_up, 60)) break;
 		aw_run(s, 0, 8); /* (the ally's picture drawn in) */
-		dk_copy(s, out[*nOut], w);
-		dk_paint(s, out[*nOut], w, 0x01, 0, 144, 95, GBA_H - 1);
+		fb_out(s, out[*nOut], w, GBA_H);
+		paint_layers(s, out[*nOut], w, 0x1E, 0, 144, 95, GBA_H - 1); /* (BG0 left out) */
 		++*nOut;
 		int was = dk_ally(s);
 		aw_tap(s, K_DOWN, 1);
@@ -17587,12 +17397,12 @@ static const char* dk_pages(Emu* s, const void* state, uint32_t* const* out, int
 		}
 		if (!aw_px(s, 170, 108, 0x42FF63)) return "no battle commands up";
 		aw_tap(s, K_A, 1);
-		if (!dk_settle(s, dk_status_up, 120)) return "the battle's Status didn't come up";
+		if (!DK_SETTLE(s, dk_status_up, 120)) return "the battle's Status didn't come up";
 		return dk_status_pages(s, out, nOut, max, w);
 	}
 	if (!dk_field(s) || dk_box(s)) return "not walking around";
 	aw_tap(s, K_START, 1);
-	if (!dk_settle(s, dk_pause_up, 90)) return "START's menu didn't come up";
+	if (!DK_SETTLE(s, dk_pause_up, 90)) return "START's menu didn't come up";
 	aw_run(s, 0, 20);
 	aw_tap(s, K_A, 1);
 	int f = 0;
@@ -17600,18 +17410,18 @@ static const char* dk_pages(Emu* s, const void* state, uint32_t* const* out, int
 	if (dk_vine_up(s)) {
 		aw_run(s, 0, 30);
 		aw_tap(s, K_A, 1);
-		if (!dk_settle(s, dk_status_up, 120)) return "the Vinecom's Status didn't come up";
+		if (!DK_SETTLE(s, dk_status_up, 120)) return "the Vinecom's Status didn't come up";
 		return dk_status_pages(s, out, nOut, max, w);
 	}
-	if (!dk_items_up(s) || !dk_settle(s, dk_items_up, 60)) return "neither the Vinecom nor Items";
+	if (!dk_items_up(s) || !DK_SETTLE(s, dk_items_up, 60)) return "neither the Vinecom nor Items";
 	aw_run(s, 0, 20);
 	aw_tap(s, K_B, 1);
 	aw_run(s, 0, 20);
 	emu_hide_sprites(s, dkPauseHide, COUNT(dkPauseHide));
-	bool up = dk_settle(s, dk_pause_up, 90);
+	bool up = DK_SETTLE(s, dk_pause_up, 90);
 	if (up) {
 		aw_run(s, 0, 20);
-		dk_copy(s, out[0], w);
+		fb_out(s, out[0], w, GBA_H);
 		*nOut = 1;
 	}
 	emu_hide_sprites(s, NULL, 0);
@@ -18037,17 +17847,9 @@ static bool mb_watch_up(Emu* s) { return mb_screen(s) && aw_px(s, 40, 60, 0xD6CE
 static bool mb_list_up(Emu* s) { return mb_screen(s) && aw_px(s, 15, 121, 0xFF8484) && !aw_px(s, 20, 150, 0x7B7BB5); }
 static bool mb_build_up(Emu* s) { return mb_screen(s) && aw_px(s, 15, 121, 0xFF8484) && aw_px(s, 20, 150, 0x7B7BB5); }
 
-/* frames until `up` has held for 12 running (the screens' own animations never hold the picture
- * still: the MEDAWATCH's sweep, the pods' lights); false if not in limit */
-static bool mb_settle(Emu* s, bool (*up)(Emu*), int limit) {
-	int held = 0;
-	for (int f = 0; f < limit && !emu_cancelled(s); ++f) {
-		emu_frame(s, 0);
-		held = up(s) ? held + 1 : 0;
-		if (held >= 12) return true;
-	}
-	return false;
-}
+/* (the screens are waited for as DemiKids' are, DK_SETTLE: `up` held 12 frames running, not the picture held still,
+ * as their own animations never hold it: the MEDAWATCH's sweep, the pods' lights. DemiKids' code is the model; what
+ * differs: Medabots' prompts are painted over from BG3 alone, DemiKids' with BG0 left out) */
 
 /* a cursor brought to 0 with UP (a menu whose cursor the game keeps from its last use) */
 static bool mb_cursor_top(Emu* s, uint32_t at, int most) {
@@ -18055,20 +17857,8 @@ static bool mb_cursor_top(Emu* s, uint32_t at, int most) {
 	return emu_read8(s, at) == 0;
 }
 
-/* rows y0..y1 of x0..x1 of `out` from a render of the same frame with only BG3 (the screens'
- * hexagon pattern): a button prompt painted over (MB-2, MB-3) */
-static void mb_paint(Emu* s, uint32_t* out, int w, int x0, int y0, int x1, int y1) {
-	void* st = malloc(emu_state_size(s));
-	if (!st) return;
-	emu_state_save(s, st);
-	emu_layers(s, 0x08);
-	emu_state_load(s, st);
-	emu_frame(s, 0);
-	for (int y = y0; y <= y1; ++y) memcpy(&out[y * w + x0], &emu_fb(s)[y * GBA_W + x0], (size_t) (x1 - x0 + 1) * 4);
-	emu_layers(s, 0x1F);
-	emu_state_load(s, st);
-	free(st);
-}
+/* a button prompt painted over from BG3 alone (the screens' hexagon pattern: MB-2, MB-3) */
+#define MB_PAINT(s, out, w, x0, y0, x1, y1) paint_layers(s, out, w, 0x08, x0, y0, x1, y1)
 
 /* the arrows either side of a BUILD screen's medal (LEFT / RIGHT turn to the next Medabot: a prompt,
  * which blinks) left out (MB-2) */
@@ -18076,10 +17866,6 @@ static const SpriteRule mbBuildHide[] = {
 	{ 92, 76, 114, 98, 0, 1023, -1, 0, 0, LS_SHAPE(0, 0) | LS_SHAPE(0, 1) },
 	{ 216, 76, 239, 98, 0, 1023, -1, 0, 0, LS_SHAPE(0, 0) | LS_SHAPE(0, 1) },
 };
-
-static void mb_copy(Emu* s, uint32_t* out, int w) {
-	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &emu_fb(s)[y * GBA_W], GBA_W * 4);
-}
 
 /* The battle's Status (MB-3): the dial turned to Status, A; the screen as it's drawn, without the
  * arrow at the Medabot's little figure (the cursor) and SIDE CHANGE with its R (painted over) */
@@ -18098,10 +17884,10 @@ static const char* mb_status(Emu* s, uint32_t* const* out, int* nOut, int w) {
 	if (emu_read8(s, MB_DIAL) != MB_DIAL_STATUS) return "the dial didn't turn to Status";
 	aw_tap(s, K_A, 1);
 	emu_hide_sprites(s, mbStatusHide, COUNT(mbStatusHide));
-	bool up = mb_settle(s, mb_status_up, 90);
+	bool up = DK_SETTLE(s, mb_status_up, 90);
 	if (up) {
-		mb_copy(s, out[0], w);
-		mb_paint(s, out[0], w, 0, 134, GBA_W - 1, GBA_H - 1);
+		fb_out(s, out[0], w, GBA_H);
+		MB_PAINT(s, out[0], w, 0, 134, GBA_W - 1, GBA_H - 1);
 		*nOut = 1;
 	}
 	emu_hide_sprites(s, NULL, 0);
@@ -18128,10 +17914,10 @@ static const char* mb_pages(Emu* s, const void* state, uint32_t* const* out, int
 	}
 	if (!mb_cursor_top(s, MB_MENU_CUR, 4)) return "the menu's cursor didn't reach MEDAWATCH";
 	aw_tap(s, K_A, 1);
-	if (!mb_settle(s, mb_watch_up, 90)) return "no MEDAWATCH (none yet, or not walking around)";
+	if (!DK_SETTLE(s, mb_watch_up, 90)) return "no MEDAWATCH (none yet, or not walking around)";
 	if (!mb_cursor_top(s, MB_WATCH_CUR, 4)) return "the MEDAWATCH's cursor didn't reach MEDABOTS";
 	aw_tap(s, K_A, 1);
-	if (!mb_settle(s, mb_list_up, 120)) return "the MEDABOTS list didn't come up";
+	if (!DK_SETTLE(s, mb_list_up, 120)) return "the MEDABOTS list didn't come up";
 	if (!mb_cursor_top(s, MB_LIST_CUR, 4)) return "the list's cursor didn't reach the first pod";
 	/* each pod in turn: down its column (three, the third press back at the top), then right */
 	bool seen[32] = { false };
@@ -18145,17 +17931,17 @@ static const char* mb_pages(Emu* s, const void* state, uint32_t* const* out, int
 			if (mb_list_up(s) && aw_px(s, 12, 140, 0xD6AD00)) {
 				aw_tap(s, K_A, 1);
 				emu_hide_sprites(s, mbBuildHide, COUNT(mbBuildHide));
-				bool up = mb_settle(s, mb_build_up, 90);
+				bool up = DK_SETTLE(s, mb_build_up, 90);
 				if (!up) {
 					emu_hide_sprites(s, NULL, 0);
 					break;
 				}
-				mb_copy(s, out[*nOut], w);
-				mb_paint(s, out[*nOut], w, 0, 126, 104, GBA_H - 1);
+				fb_out(s, out[*nOut], w, GBA_H);
+				MB_PAINT(s, out[*nOut], w, 0, 126, 104, GBA_H - 1);
 				emu_hide_sprites(s, NULL, 0);
 				++*nOut;
 				aw_tap(s, K_B, 1);
-				if (!mb_settle(s, mb_list_up, 90) || emu_read8(s, MB_LIST_CUR) != pod) break;
+				if (!DK_SETTLE(s, mb_list_up, 90) || emu_read8(s, MB_LIST_CUR) != pod) break;
 			}
 		} else if (pod < 32 && seen[pod] && move % 3 == 0) {
 			/* (back at a pod already seen at a column's turn: every pod's been) */
@@ -18166,7 +17952,6 @@ static const char* mb_pages(Emu* s, const void* state, uint32_t* const* out, int
 	}
 	return *nOut ? NULL : "no Medabot's BUILD screen taken";
 }
-
 
 /* ---------------------------------------------------------------- The Lord of the Rings: The Two Towers
  *
@@ -19825,7 +19610,6 @@ static const MapProfile profiles[] = {
 			.freeze = { { 0x0400000C, 0xFFFF, 0xDC00, 2 }, { 0x0400001A, 0x01FF, 0x1E0, 2, true, 0x1FF, true } },
 		},
 	},
-
 	{
 		/* the second screen is put together by ft_compose: a unit's Status,
 		 * or the turn order with the Laws */
@@ -19863,7 +19647,6 @@ static const MapProfile profiles[] = {
 		 * copyright line below it is cut off by maxY) */
 		.logo = { .wait = 400, .pressStart = true, .wait2 = 200, .layers = 0x6, .maxY = 72 },
 	},
-
 	{
 		.codes = { "AMKE", "AMKP", "AMKJ" },
 		.title = "Mario Kart: Super Circuit",
@@ -21843,7 +21626,8 @@ static const MapProfile profiles[] = {
 		 * (painted on the stone: a mask, tools/make_logo_masks.py ysc), without
 		 * the kanji behind YU-GI-OH! or the stone (YSC-4) */
 		.logo = { .wait = 1300, .mask = &logoMaskYSCE, .maxY = 120, .rev = 1 },
-	},	{
+	},
+	{
 		/* Yu-Gi-Oh! Reshef of Destruction (USA; Europe, Japan's Duel Monsters
 		 * 8): The Sacred Cards' engine, its own address: the Details of the
 		 * card under the cursor in the Deck and Trunk lists, see ycs_compose
@@ -21864,7 +21648,8 @@ static const MapProfile profiles[] = {
 		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
 		 * without the kanji or the picture behind it (RSD-4) */
 		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
-	},	{
+	},
+	{
 		/* Yu-Gi-Oh! GX: Duel Academy (USA; Europe and Japan's Duel Monsters
 		 * GX: Mezase Duel King!): the Detail Screen of the card under the
 		 * cursor, see gxda_compose (GXDA-1 to GXDA-3) */
@@ -21882,7 +21667,8 @@ static const MapProfile profiles[] = {
 		/* the title's emblem (BG1) over Duel Academy and the sky, above New
 		 * Game and the copyright lines (GXDA-6) */
 		.logo = { .wait = 1400, .layer = 1, .maxY = 132 },
-	},	{
+	},
+	{
 		/* Super Monkey Ball Jr. (USA; Europe, its mode elsewhere): the floor's preview,
 		 * its first whole picture, kept through the floor, see smbj_compose
 		 * (SMBJ-1, SMBJ-2) */
@@ -21918,7 +21704,6 @@ static const MapProfile profiles[] = {
 			.black = true,
 		},
 	},
-
 	{
 		/* Duel Masters: Kaijudo Showdown (USA; Europe): the Card Details of
 		 * the card under the cursor, see dmk_compose (DMK-1 to DMK-4) */
@@ -25366,6 +25151,8 @@ static void composers_forget(void) {
 	bof2Kept.ok = false;
 	/* Slime Morimori's walking pages kept for the pause menu */
 	slmKept.ok = false, slmKept.clock = 0, slmKept.lastOpen = 0;
+	/* Crash Bandicoot Purple's scenery behind the HUD */
+	cbpBgArea = 0;
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
