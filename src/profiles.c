@@ -2261,6 +2261,16 @@ static bool srtog_forecast(const uint32_t* f) {
 	       (f[85 * GBA_W + 121] & 0xFFFFFF) == 0x73CEEF && (f[2 * GBA_W + 119] & 0xFFFFFF) == 0x393939;
 }
 
+/* B's terrain window on an empty square (top right): its frame's dark grey 0x393939 down x 124 and 127,
+ * and at x 232 and 235 */
+static bool srtog_terrain(const uint32_t* f) {
+	static const int at[6][2] = { { 124, 10 }, { 127, 10 }, { 124, 60 }, { 124, 75 }, { 232, 10 }, { 235, 10 } };
+	for (int k = 0; k < 6; ++k) {
+		if ((f[at[k][1] * GBA_W + at[k][0]] & 0xFFFFFF) != 0x393939) return false;
+	}
+	return true;
+}
+
 /* a unit's status screen (A on an enemy twice, or a unit's Status): its tabs along the top, their frame's
  * dark grey 0x393939 across row 6 (B's window has the map's colours there) */
 static bool srtog_status(const uint32_t* f) {
@@ -2455,9 +2465,11 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 		/* a fight's battle scene: the player's attack, its unit held (SRTOG-6, SRTOG-8: the owner's bug
 		 * report, Dec 19); anything else (a state loaded in a fight): the logo */
 		srtogInFight = true;
-		/* (a fight's scene draws in mode 0 with all four layers; a story's, as the next chapter's
-		 * prologue, leaves BG1 off: 0x1D00) */
-		if (srtogFight && !srtogSceneDone && srtogUnitN && (emu_io16(s, 0x00) & 0x0F07) == 0x0F00) unit = true;
+		/* (a fight's scene draws in mode 0 with all four layers, its first frames with none, sprites
+		 * alone: the owner's report, Dec 21, a flicker of the logo there; a story's, as the next
+		 * chapter's prologue, leaves BG1 alone off: 0x1D00) */
+		uint16_t bgs = emu_io16(s, 0x00) & 0x0F07;
+		if (srtogFight && !srtogSceneDone && srtogUnitN && (bgs == 0x0F00 || bgs == 0)) unit = true;
 	} else if (scene == 1) {
 		/* (back from a fight: the unit's turn is over, its window held until the cursor is free again) */
 		if (srtogInFight) srtogInFight = srtogTurn = false, srtogSceneDone = true;
@@ -2533,8 +2545,49 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			 * it, SRTOG-9) or its window (B, as wide as the screen: any unit, the player's too, SRTOG-2;
 			 * the owner's rule, Dec 19); on an empty square, the Mission screen (SRTOG-3). Through a
 			 * conversation's fade or an episode's title none of these comes up: the logo */
+			if (srtogTurn) {
+				/* a unit's turn under way (picked, moving, its menus, aiming): the unit held, whatever
+				 * the cursor wanders over (SRTOG-8; the owner's rule, Dec 21: the cursor's own pictures
+				 * on the way behaved oddly). Aiming at an enemy: its forecast as A would show it
+				 * (SRTOG-9). The copy asks only whether the turn is over: B brings up a unit's window or
+				 * the terrain window only with the cursor really free (in the move B takes the cursor
+				 * back or opens the unit's menu again; aiming, the weapon list) */
+				int side = srtog_unit_at(s);
+				aw_run(s, 0, 16);
+				if (side > 0) {
+					aw_tap(s, K_A, 1);
+					for (int k = 0; k < 64 && !pages; k += 4) {
+						aw_run(s, 0, 4);
+						emu_fb_copy(s, fresh[0]);
+						if (srtog_forecast(fresh[0])) {
+							srtog_paint(fresh[0], 91, 99, 148, 156);
+							memcpy(page[0], fresh[0], GBA_W * GBA_H * 4);
+							pages = 1;
+						}
+					}
+					if (!pages && emu_state_load(s, state)) emu_frame(s, 0), aw_run(s, 0, 16);
+				}
+				bool over = false;
+				if (!pages) {
+					aw_tap(s, K_B, 1);
+					aw_run(s, 0, 30);
+					emu_fb_copy(s, fresh[0]);
+					over = srtog_window(fresh[0]) || srtog_terrain(fresh[0]);
+				}
+				if (emu_cancelled(s)) return "called off";
+				srtogKey = 0, srtogN = pages;
+				if (!pages && !over) unit = true;
+				if (over) {
+					/* the turn over (Standby, B back to the cursor): the cursor's own pictures again */
+					srtogTurn = srtogFight = false;
+					if (!emu_state_load(s, state)) return "state load failed";
+					emu_frame(s, 0);
+				}
+			}
 			uint32_t key = srtog_key(s);
-			if (key == srtogKey && !srtogRange) {
+			if (unit || pages) {
+				/* (held, or the forecast while aiming) */
+			} else if (key == srtogKey && !srtogRange) {
 				pages = srtogN;
 			} else {
 				int side = srtog_unit_at(s);

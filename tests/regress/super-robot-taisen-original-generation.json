@@ -1731,7 +1731,7 @@
    "id": "srtog-us-attack",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-attack.state",
-   "desc": "the owner's bug report (Dec 19), carried on: Elzam picked, moved, Attack, aiming (himself, the enemy), A on the enemy, battle animations switched on, Start: his window held, the enemy's forecast only while aimed at it, then his window again through the forecast, the battle scene and the results; refreshed once the cursor is free",
+   "desc": "the owner's bug report (Dec 19), carried on: Elzam picked, moved, Attack, aiming (himself, the enemy), A on the enemy, battle animations switched on, Start: his window held, the enemy's forecast only while aimed at it, then his window again through the forecast, the battle scene and the results; refreshed once the cursor is free; no flicker of the logo between Start and the battle scene (the owner's report, Dec 21)",
    "rules": [
     "SRTOG-8",
     "SRTOG-9",
@@ -1878,7 +1878,11 @@
     "scene": 1140,
     "results": 1700,
     "free": 1980,
-    "self": 500
+    "self": 500,
+    "fade": 915,
+    "dark": 925,
+    "sprites": 931,
+    "start": 940
    },
    "checks": [
     {
@@ -1978,6 +1982,98 @@
      ],
      "color": "303030",
      "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held as the map fades out after Start",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "fade",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held in the dark",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "dark",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held at the battle scene's first frames (sprites alone): no flicker of the logo",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "sprites",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-6",
+     "what": "held as the scene comes up",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
     }
    ]
   },
@@ -3112,6 +3208,384 @@
      ],
      "color": "303030",
      "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-move-wander",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-free.ss",
+   "desc": "Elzam picked, Move, the cursor wandered over the enemy, empty squares and back onto his own square, B (the move called off), B (his menu closed): his window held throughout (the owner's rule, Dec 21); the cursor free again: the Mission screen on an empty square, the enemy's window on it",
+   "rules": [
+    "SRTOG-8",
+    "SRTOG-3",
+    "SRTOG-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     120,
+     "UP"
+    ],
+    [
+     125,
+     "-"
+    ],
+    [
+     145,
+     "UP"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     170,
+     "UP"
+    ],
+    [
+     175,
+     "-"
+    ],
+    [
+     195,
+     "UP"
+    ],
+    [
+     200,
+     "-"
+    ],
+    [
+     220,
+     "RIGHT"
+    ],
+    [
+     225,
+     "-"
+    ],
+    [
+     245,
+     "RIGHT"
+    ],
+    [
+     250,
+     "-"
+    ],
+    [
+     270,
+     "LEFT"
+    ],
+    [
+     275,
+     "-"
+    ],
+    [
+     295,
+     "LEFT"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     320,
+     "DOWN"
+    ],
+    [
+     325,
+     "-"
+    ],
+    [
+     345,
+     "DOWN"
+    ],
+    [
+     350,
+     "-"
+    ],
+    [
+     370,
+     "DOWN"
+    ],
+    [
+     375,
+     "-"
+    ],
+    [
+     395,
+     "DOWN"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     480,
+     "B"
+    ],
+    [
+     486,
+     "-"
+    ],
+    [
+     540,
+     "B"
+    ],
+    [
+     546,
+     "-"
+    ],
+    [
+     700,
+     "UP"
+    ],
+    [
+     705,
+     "-"
+    ],
+    [
+     725,
+     "UP"
+    ],
+    [
+     730,
+     "-"
+    ],
+    [
+     750,
+     "UP"
+    ],
+    [
+     755,
+     "-"
+    ],
+    [
+     775,
+     "UP"
+    ],
+    [
+     780,
+     "-"
+    ],
+    [
+     999,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 40,
+    "menu": 60,
+    "range": 140,
+    "enemy": 215,
+    "empty": 290,
+    "own": 420,
+    "called": 600,
+    "mission": 740,
+    "after": 820
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-8",
+     "what": "held with his menu",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held in his move range",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "range",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held with the cursor on the enemy",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "enemy",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held on an empty square",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held on his own square",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-8",
+     "what": "held with the move called off",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "called",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen once the cursor is free",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "mission",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-4",
+     "what": "the enemy's window once the cursor is free",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
     }
    ]
   }
