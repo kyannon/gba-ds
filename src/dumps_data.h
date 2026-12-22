@@ -180,6 +180,7 @@ static const KnownDump knownDumps[] = {
 	{ "AIFP", 0x2db83271, true, false, "Tom and Jerry in Infurnal Escape (Europe) (En,Fr,De,Es,It)" },
 	{ "AJRE", 0xae4142b5, true, false, "Jet Grind Radio (USA)" },
 	{ "AJRP", 0x716dc010, true, false, "Jet Set Radio (Europe)" },
+	{ "AJTE", 0xb250366c, true, false, "Samurai Jack - The Amulet of Time (USA, Europe)" },
 	{ "AKRJ", 0x8a6a900b, true, false, "Kurukuru Kururin (Japan)" },
 	{ "AKRP", 0xc4dab956, true, false, "Kurukuru Kururin (Europe)" },
 	{ "AKWE", 0x95ccc956, false, false, "Konami Krazy Racers (USA) (Virtual Console)" },

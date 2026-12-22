@@ -6069,6 +6069,16 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 #define CHA_IN_LEVEL_EUR 0x03001732
 #define CHA_IN_LEVEL_JPN 0x0300174A
 #define CHA_LEVEL 0x020000E8
+/* CHA_PART  a word in IWRAM: the game's part loaded (N-Tranced's C2_PART). CHA_PART_HUB on the title,
+ *           the menus, the Warp Room and its Load-Save screen, CHA_PART_STORY in the story, 0 at power-on;
+ *           in a level something else (0x428 in the USA and Japan, 0x39C in Europe), Crash invincible or
+ *           not. CHA_IN_LEVEL goes to 0 while Crash is invincible (three Aku Aku masks: the owner's bug
+ *           report, Dec 21, 2026), so a level is CHA_IN_LEVEL at 1 or CHA_PART at none of those (CHA-3) */
+#define CHA_PART 0x03001704
+#define CHA_PART_EUR 0x03001724
+#define CHA_PART_JPN 0x0300173C
+#define CHA_PART_HUB 0x31E
+#define CHA_PART_STORY 0x273
 #define CRASH_PAGE_FRAMES 180 /* (both Crashes' pages) */
 
 /* the list of choices: 8x16 and 16x16 lettering in the left panel (Japan's
@@ -6079,11 +6089,15 @@ static const SpriteRule chaChoices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 0 };
 static uint32_t cha_in_level(const Emu* s) {
 	return s->gameCode[3] == 'P' ? CHA_IN_LEVEL_EUR : s->gameCode[3] == 'J' ? CHA_IN_LEVEL_JPN : CHA_IN_LEVEL;
 }
+static uint32_t cha_part(const Emu* s) {
+	return s->gameCode[3] == 'P' ? CHA_PART_EUR : s->gameCode[3] == 'J' ? CHA_PART_JPN : CHA_PART;
+}
 
 /* The two Crashes' pause screens (this game's and Crash Bandicoot 2: N-Tranced's) are the same object, found and
  * turned the same way: crash_pause and crash_pages. What differs between them:
  *                   The Huge Adventure                      N-Tranced
- *   in a level      CHA_IN_LEVEL's byte 1 (cha_in_level)    C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *   in a level      CHA_IN_LEVEL's byte 1, or CHA_PART not   C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *                   the hub's, the story's or 0 (cha_level_up)
  *   its code        0x0816ADD8 / 0x0816B298 / 0x0816D01C    0x081D0288 / 0x081CDFA4 / 0x081C221C (USA / Europe / Japan)
  *   its choices     chaChoices                              c2Choices (Japan's 16x16 lettering too)
  *   its pages       five (CHA-3, CHA-4)                     five (CB2-3, CB2-4) */
@@ -6126,9 +6140,160 @@ static uint32_t crash_pause(const CrashPause* g, Emu* s) {
 	return 0;
 }
 
+/* The sprites in a box: how many of their pixels are drawn there, and a hash of what's drawn
+ * (each pixel's place and colour, not where the game keeps the sprite, its tiles or its palette:
+ * those move from page to page and from one capture to the next). Regular and affine sprites
+ * (the GEM SHARDS and the gem turn by their affine matrix: read unturned, every frame of their
+ * turn was the same), 4bpp and 8bpp, 1D or 2D tile mapping (the pause screen: 1D, 4bpp)
+ * (CHA-7, CB2-7) */
+static void crash_objs(Emu* s, int x0, int y0, int x1, int y1, int* count, uint32_t* hash) {
+	static const uint8_t ow[3][4] = { { 8, 16, 32, 64 }, { 16, 32, 32, 64 }, { 8, 8, 16, 32 } };
+	static const uint8_t oh[3][4] = { { 8, 16, 32, 64 }, { 8, 8, 16, 32 }, { 16, 32, 32, 64 } };
+	uint16_t oam[512];
+	emu_oam_read(s, oam);
+	const uint16_t* vram = emu_vram(s);
+	const bool map1d = (emu_io16(s, 0) & 0x40) != 0;
+	uint16_t pal[256];
+	for (int i = 0; i < 256; ++i) pal[i] = emu_read16(s, 0x05000200 + (uint32_t) i * 2);
+	uint32_t h = 2166136261u;
+	int n = 0;
+	for (int i = 0; vram && i < 128; ++i) {
+		const uint16_t a0 = oam[i * 4], a1 = oam[i * 4 + 1], a2 = oam[i * 4 + 2];
+		const bool affine = (a0 & 0x100) != 0;
+		if (!affine && (a0 & 0x200)) continue; /* (hidden) */
+		const int shape = a0 >> 14, size = a1 >> 14;
+		if (shape == 3) continue;
+		const int w = ow[shape][size], ht = oh[shape][size];
+		const int bw = affine && (a0 & 0x200) ? w * 2 : w, bh = affine && (a0 & 0x200) ? ht * 2 : ht; /* (double size) */
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (x >= 240) x -= 512;
+		if (y >= 160) y -= 256;
+		if (x + bw <= x0 || x >= x1 || y + bh <= y0 || y >= y1) continue;
+		int16_t pa = 256, pb = 0, pc = 0, pd = 256;
+		if (affine) {
+			const int g = (a1 >> 9) & 31;
+			pa = (int16_t) oam[g * 16 + 3], pb = (int16_t) oam[g * 16 + 7], pc = (int16_t) oam[g * 16 + 11], pd = (int16_t) oam[g * 16 + 15];
+		}
+		const bool c256 = (a0 & 0x2000) != 0, flipH = !affine && (a1 & 0x1000), flipV = !affine && (a1 & 0x2000);
+		const int tile = a2 & 0x3FF, rowTiles = map1d ? (c256 ? w / 8 * 2 : w / 8) : 32;
+		const uint8_t* obj = (const uint8_t*) vram + 0x10000;
+		for (int py = 0; py < bh; ++py) {
+			const int sy = y + py;
+			if (sy < y0 || sy >= y1) continue;
+			for (int px = 0; px < bw; ++px) {
+				const int sx = x + px;
+				if (sx < x0 || sx >= x1) continue;
+				int tx = px, ty = py;
+				if (affine) {
+					const int dx = px - bw / 2, dy = py - bh / 2;
+					tx = ((pa * dx + pb * dy) >> 8) + w / 2, ty = ((pc * dx + pd * dy) >> 8) + ht / 2;
+					if (tx < 0 || tx >= w || ty < 0 || ty >= ht) continue;
+				} else {
+					if (flipH) tx = w - 1 - px;
+					if (flipV) ty = ht - 1 - py;
+				}
+				const int t = tile + (ty / 8) * rowTiles + (c256 ? (tx / 8) * 2 : tx / 8);
+				uint8_t c;
+				if (c256) c = obj[((t * 32) + (ty % 8) * 8 + tx % 8) & 0x7FFF];
+				else {
+					const uint8_t b = obj[((t * 32) + (ty % 8) * 4 + (tx % 8) / 2) & 0x7FFF];
+					c = tx & 1 ? b >> 4 : b & 0xF;
+				}
+				if (!c) continue;
+				++n;
+				const uint16_t rgb = pal[c256 ? c : (a2 >> 12) << 4 | c];
+				h = (h ^ (uint32_t) (sx << 24 | sy << 16 | rgb)) * 16777619u;
+			}
+		}
+	}
+	*count = n;
+	*hash = h;
+}
+
+/* The page's panel (its turning crystal, cards, gems and relics) and the faces (their blinks):
+ * the pause screen's sprites there, x 150 on and x 88-155, rows 48 on and 48-131 */
+#define CRASH_PANEL 162, 48, 240, 160
+#define CRASH_FACES 96, 48, 152, 132
+/* (a turn: 24 frames the gems, 32 the crystal and relics, 56 the POWERS cards; the faces at rest
+ * hold 20 frames or more, a blink's sprites at most 15) */
+#define CRASH_TURN 60
+#define CRASH_REST 20
+#define CRASH_PAGES_KEPT 8
+/* (frames a page is held for at most: its turn and the faces' rest meet within a few turns) */
+#define CRASH_PAGE_WAIT 300
+
+/* The faces' sprites at rest (eyes open: the state held CRASH_REST frames). Kept from one
+ * capture to the next, with each page's fullest frame, so a refresh waits for those at once
+ * rather than watching a turn first; one that doesn't come within a turn is looked for again
+ * (a crystal picked up, another level) (CHA-7, CB2-7) */
+typedef struct {
+	uint32_t was, rest;
+	int run;
+	bool known;
+	int best[CRASH_PAGES_KEPT];
+	uint32_t bestHash[CRASH_PAGES_KEPT];
+} CrashFaces;
+static CrashFaces crashKept; /* (the hidden copy's thread alone) */
+
+static void crash_faces_step(Emu* s, CrashFaces* f) {
+	int n;
+	uint32_t h;
+	crash_objs(s, CRASH_FACES, &n, &h);
+	f->run = h == f->was ? f->run + 1 : 1;
+	f->was = h;
+	if (f->run >= CRASH_REST) f->rest = h, f->known = true;
+}
+
+/* Up to `budget` frames, drawn, until the panel's sprites are `best` / `hash` with the faces at
+ * rest; true when they are, the frame just drawn showing them (the sprites read after a frame are
+ * the ones it drew: the game sets them before the picture is drawn) */
+static bool crash_page_wait(Emu* s, uint32_t pz, CrashFaces* faces, int best, uint32_t hash, int budget) {
+	for (int f = 0; f < budget; ++f) {
+		emu_write32(s, pz + 0x14, CRASH_PAGE_FRAMES); /* (the page held while it's waited for) */
+		emu_frame(s, 0);
+		crash_faces_step(s, faces);
+		int n;
+		uint32_t h;
+		crash_objs(s, CRASH_PANEL, &n, &h);
+		if (n == best && h == hash && faces->known && faces->was == faces->rest) return true;
+		if (emu_cancelled(s)) return false;
+	}
+	return false;
+}
+
+/* The page up, at its best (CHA-7, CB2-7): the fullest frame of its turn (the most sprite pixels
+ * in the panel; of equal ones, the highest hash, so every capture takes the same one), with the
+ * faces at rest. The last capture's for this page is waited for first, two turns at most; else a
+ * turn is watched for it, then it's waited for. Every frame is drawn (the renderer keeps state
+ * from one drawn frame to the next: a frame drawn after undrawn ones showed the gem a frame off).
+ * The page is held meanwhile (its timer set back), CRASH_PAGE_WAIT frames at most; out of time,
+ * the page as it is. */
+static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int budget) {
+	const bool kept = k < CRASH_PAGES_KEPT && faces->best[k] > 0;
+	if (kept && crash_page_wait(s, pz, faces, faces->best[k], faces->bestHash[k], 2 * CRASH_TURN)) return;
+	if (kept) budget -= 2 * CRASH_TURN;
+	int best = -1;
+	uint32_t bestHash = 0;
+	int f = 0;
+	for (; f < CRASH_TURN && f < budget; ++f) {
+		emu_write32(s, pz + 0x14, CRASH_PAGE_FRAMES);
+		emu_frame(s, 0);
+		int n;
+		uint32_t h;
+		crash_objs(s, CRASH_PANEL, &n, &h);
+		crash_faces_step(s, faces);
+		if (n > best || (n == best && h > bestHash)) best = n, bestHash = h;
+		if (emu_cancelled(s)) return;
+	}
+	if (k < CRASH_PAGES_KEPT) faces->best[k] = best, faces->bestHash[k] = bestHash;
+	crash_page_wait(s, pz, faces, best, bestHash, budget - f);
+}
+
 /* The pause screen's pages, from the first (CRYSTALS): the hidden copy
  * paused (START, unless the state is paused already), faded in, then each
- * page in turn, the game's own timer cut short to turn it */
+ * page in turn, the game's own timer cut short to turn it, until the page
+ * number comes back to 0 (+8, the last page's number, leaves out
+ * N-Tranced's TIME TRIAL: CB2-4). Each page at its best (CHA-7, CB2-7) */
 static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
@@ -6150,23 +6315,27 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 	int f = 0;
 	while (f < 60 && (emu_io16(s, 0x54) & 0x1F)) emu_frame_blind(s, 0), ++f;
 	if (f >= 60) return "the pause didn't fade in";
-	int last = (int) emu_read32(s, pz + 8);
-	if (last + 1 < max) max = last + 1;
-	/* the first page: from the last, the timer at its end */
-	if (emu_read32(s, pz + 0x10) != 0) {
-		emu_write32(s, pz + 0x10, (uint32_t) last);
+	/* the first page: turned to, a page at a time */
+	for (int k = 0; k < 8 && emu_read32(s, pz + 0x10) != 0; ++k) {
+		const uint32_t was = emu_read32(s, pz + 0x10);
 		emu_write32(s, pz + 0x14, 1);
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) == was; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) == was) return "the pages didn't turn";
 	}
+	if (emu_read32(s, pz + 0x10) != 0) return "no first page";
+	CrashFaces* faces = &crashKept;
+	faces->run = 0, faces->was = 0;
 	int n = 0;
 	for (int k = 0; k < max; ++k) {
-		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) != (uint32_t) k; ++f) emu_frame_blind(s, 0);
-		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
-		aw_run(s, 0, 6); /* (the page's sprites drawn) */
+		crash_page_best(s, pz, faces, k, CRASH_PAGE_WAIT);
 		if (emu_cancelled(s)) return "called off";
 		if (emu_read32(s, pz) != crash_pause_code(g, s) || !g->inLevel(s)) return "the pause closed";
+		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
 		fb_out(s, out[k], w, h);
 		++n;
 		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) == (uint32_t) k; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) == 0 || emu_read32(s, pz + 0x10) == (uint32_t) k) break; /* (back to the first, or stuck) */
 	}
 	if (!n) return "no page came up";
 	*nOut = n;
@@ -6174,7 +6343,8 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 }
 
 static bool cha_level_up(Emu* s) {
-	return emu_read8(s, cha_in_level(s)) == 1;
+	const uint32_t part = emu_read32(s, cha_part(s));
+	return emu_read8(s, cha_in_level(s)) == 1 || (part && part != CHA_PART_HUB && part != CHA_PART_STORY);
 }
 static const CrashPause chaPause = { { 0x0816ADD8, 0x0816B298, 0x0816D01C }, cha_level_up, &chaChoices };
 /* (CHA-3, CHA-4) */
@@ -6184,19 +6354,20 @@ static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, in
 
 /* Europe: the language list (A: English) after the Vicarious Visions logo,
  * then the story, skipped as in the USA (CHA-1) */
-static void cha_in_level_at(MapProfile* p, uint32_t addr) {
-	p->live[0].addr = p->menu[0].addr = p->room[0].addr = addr;
+static void cha_in_level_at(MapProfile* p, uint32_t addr, uint32_t part) {
+	p->menu[0].addr = addr;
+	p->menu[1].addr = p->room[0].addr = part;
 }
 static void cha_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
-	cha_in_level_at(p, CHA_IN_LEVEL_EUR);
+	cha_in_level_at(p, CHA_IN_LEVEL_EUR, CHA_PART_EUR);
 }
 /* Japan: Konami's logo first, the story later (CHA-1) */
 static void cha_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1300 }, { K_START, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
-	cha_in_level_at(p, CHA_IN_LEVEL_JPN);
+	cha_in_level_at(p, CHA_IN_LEVEL_JPN, CHA_PART_JPN);
 }
 
 /* ---------------------------------------------------------- Lady Sia
@@ -6225,6 +6396,89 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 		return ((l >= 0x10 && l <= 0x33) || l == LS_JAIL) && emu_read8(e, LS_PAUSE) == 3;
 	}
 	return 0;
+}
+
+/* ------------------------------ Samurai Jack: The Amulet of Time
+ *
+ * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
+#define SJ_LOOP 0x03007DD8 /* the return address of the loop a room is played in, at its place on the stack */
+#define SJ_IN_GAME 0x0801902B /* what it is from a game's first frame of play to its last */
+#define SJ_ROOM_ON 0x0200C54C /* 1 once a room is set up and takes buttons, 0 as one goes and the next loads */
+#define SJ_BG0_KIND 0x02001148 /* what BG0 is showing: 5 a room, 9 the map (set by the map screen alone), 0 a menu, 2 a story picture */
+#define SJ_STORY 0x0200C2E8 /* the story picture to show, 0 for none */
+#define SJ_V_OFFGAME 0xF0000060 /* 1 outside a game: the logo (SJ-3) */
+static uint32_t sj_virt(Emu* e, uint32_t addr) {
+	return addr == SJ_V_OFFGAME && emu_read32(e, SJ_LOOP) != SJ_IN_GAME;
+}
+static uint32_t sj_kind(Emu* e) {
+	return emu_read32(e, SJ_BG0_KIND);
+}
+static bool sj_map_up(Emu* e) {
+	return sj_kind(e) == 9;
+}
+/* the game's own map open: the figures (SJ-5) */
+static int sj_hold(Emu* live) {
+	return sj_map_up(live) ? 1 : -1;
+}
+/* `key` pressed till BG0 shows `kind`. The buttons are let go first (SELECT may still be held in the state taken), and
+ * it's tried three times: none counts while a room fades in after a continue (32 frames). */
+static bool sj_press(Emu* s, uint32_t key, uint32_t kind) {
+	for (int t = 0; t < 3 && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, 0, 2);
+		aw_run_blind(s, key, 4);
+		for (int f = 0; f < 10; ++f) {
+			if (sj_kind(s) == kind) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* the state taken, in the room: the game's own map closed if it's open */
+static bool sj_room(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return false;
+	emu_frame_blind(s, 0);
+	return !sj_map_up(s) || sj_press(s, K_SELECT, 5);
+}
+/* The two pictures (docs/games/samurai-jack.md): the map (SJ-2), then the START menu's figures (SJ-5) without its
+ * choices and button names: those parts drawn with the plates and the background alone */
+static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!sj_room(s, state) || !sj_press(s, K_SELECT, 9) || !up_held(s, sj_map_up, 3, 10)) return "map button did nothing";
+	fb_out(s, out[0], w, GBA_H);
+	if (!sj_room(s, state) || !sj_press(s, K_START, 0)) return "map button did nothing (START)";
+	/* drawn in from black over some 20 frames: whole once it's lit and has held still */
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	int still = 0;
+	for (int f = 0; f < 90 && still < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		bool lit = (fb[4 * GBA_W + 4] & 0xFFFFFF) != 0; /* (the red background's corner) */
+		still = lit && !memcmp(fb, last, PICTURE_BYTES) ? still + 1 : 0;
+		memcpy(last, fb, PICTURE_BYTES);
+	}
+	if (still < 6 || sj_kind(s) != 0) return "the START menu didn't settle";
+	fb_out(s, out[1], w, GBA_H);
+	void* st = malloc(emu_state_size(s));
+	if (!st || !emu_state_save(s, st)) {
+		free(st);
+		return "no memory for the START menu";
+	}
+	emu_layers(s, 0x0A);
+	emu_state_load(s, st); /* (layer switches apply as a state loads) */
+	free(st);
+	emu_frame(s, 0);
+	const uint32_t* bare = emu_fb(s);
+	for (int y = 46; y < GBA_H; ++y) {
+		/* the choices: the right-hand plate, below the completion's; the button names: the whole bottom plate */
+		int x0 = y < 136 ? 130 : 0;
+		memcpy(&out[1][y * w + x0], &bare[y * GBA_W + x0], (size_t) (GBA_W - x0) * sizeof(uint32_t));
+	}
+	emu_layers(s, 0x1F);
+	*n = 2;
+	return NULL;
 }
 
 /* ------------------------------ Banjo-Kazooie: Grunty's Revenge
@@ -20695,6 +20949,29 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
 	},
 	{
+		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
+		 * START menu's figures, for while the player has the map open: sj_pages. */
+		.codes = { "AJTE" },
+		.title = "Samurai Jack: The Amulet of Time",
+		/* the sign is a sprite, as is Jack running lower down (SJ-1) */
+		.logo = { .wait = 1700, .layers = 0x10, .maxY = 90 },
+		.composePages = sj_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = sj_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* in a room, nothing over it but the game's own map: elsewhere SELECT opens nothing, and the last
+		 * map stays (SJ-4) */
+		.live = { { SJ_LOOP, 0xFFFFFFFF, SJ_IN_GAME, 4 }, { SJ_ROOM_ON, 0xFFFFFFFF, 1, 4 },
+		          { SJ_BG0_KIND, 0xFFFFFFFF, 5, 4, true, 9 } },
+		.menu = { { SJ_V_OFFGAME, 0, 1, 1 } },
+		.virt = sj_virt,
+		.room = { { 0x0200C1E0, 0xFF, 0, 1 } },
+		/* a story picture (SJ-6) */
+		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
+		.logoIfLast = true,
+	},
+	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where
 		 * the game is: LS_LEVEL (the level, 0x10-0x33; ls_virt) and
 		 * LS_PAUSE (the pause screen up). (0x03003090 looked like it at
@@ -20818,17 +21095,18 @@ static const MapProfile profiles[] = {
 		/* the GBA's own screen, scaled as the game screen is */
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* in a level, paused or not; the title, the menus, the story, the
-		 * Warp Room: the logo (CHA-2) */
-		.live = { { CHA_IN_LEVEL, 0xFF, 1, 1 } },
-		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 } },
+		/* the title, the menus, the story, the Warp Room: the logo (CHA-2):
+		 * no level, and the hub's or the story's part loaded (Crash invincible
+		 * has no CHA_IN_LEVEL but his level's part: CHA-3). A level, paused or
+		 * not, is anything else (no `live` probe: cha_level_up says) */
+		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
 		/* paused by the player: the logo, the pages back at once after
 		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
 		 * on block 31 at priority 3 */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
-		.room = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_LEVEL, 0xFF, 0, 1 } },
+		.room = { { CHA_PART, 0, 0, 4 }, { CHA_LEVEL, 0xFF, 0, 1 } },
 		/* the title's lettering and its banner (BG2, the sprites above the
 		 * menu), START at frame 1100 skipping the story to it (CHA-1) */
 		.logo = { .steps = { { 0, 1100 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x14, .maxY = 122, .objMaxY = 123 },
