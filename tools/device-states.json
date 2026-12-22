@@ -545,91 +545,91 @@
    "Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It)": {
     "1": [
      "us-hand.ss",
-     "Duel, main phase, cursor on a hand card: its Card View. LEFT / RIGHT: another card. UP to the Magic & Trap row and the monster rows, over empty zones, then the Deck pile: the last card stays (UM6-1, WCT-5, WCT-8)"
+     "Duel, main phase, cursor on a hand card: its Card View. LEFT / RIGHT: another card. UP to the Magic & Trap row and the monster rows, over empty zones, then the Deck pile: the last card stays (WCT-1, WCT-5, WCT-8)"
     ],
     "2": [
      "us-graveyard.ss",
-     "Your Graveyard's list open (one card, Pot of Greed): its Card View (UM6-2). B closes it: the last card stays (UM6-5)"
+     "Your Graveyard's list open (one card, Pot of Greed): its Card View (WCT-2). B closes it: the last card stays (WCT-5)"
     ],
     "3": [
      "us-deck-edit.ss",
-     "Deck Edit, list open on a card: Card View. UP / DOWN: another card each time. Don't press L / R (they change the deck) (UM6-3)"
+     "Deck Edit, list open on a card: Card View. UP / DOWN: another card each time. Don't press L / R (they change the deck) (WCT-3)"
     ],
     "4": [
      "us-booster-packs.ss",
-     "You Win, booster pack choice: the logo at half strength, no card (UM6-6)"
+     "You Win, booster pack choice: the logo at half strength, no card (WCT-6)"
     ],
     "5": [
      "us-cards-won.ss",
-     "Cards won list: Card View of the card under the cursor. UP / DOWN: another card (UM6-4)"
+     "Cards won list: Card View of the card under the cursor. UP / DOWN: another card (WCT-4)"
     ],
     "6": [
      "us-hand.ss",
-     "The same duel as slot 1, for the turn handover: press B, then YES. The logo from the question until the opponent's turn is over and your cursor is back on a card (UM6-9)"
+     "The same duel as slot 1, for the turn handover: press B, then YES. The logo from the question until the opponent's turn is over and your cursor is back on a card (WCT-9)"
     ],
     "7": [
      "us-title.ss",
-     "Title screen: this release's own logo, at half strength (UM6-6, WCT-7)"
+     "Title screen: this release's own logo, at half strength (WCT-6, WCT-7)"
     ]
    },
    "Yu-Gi-Oh! - World Championship Tournament 2004 (Europe) (En,Ja,Fr,De,Es,It)": {
     "1": [
      "eu-hand.ss",
-     "Duel, main phase, cursor on a hand card: its Card View. LEFT / RIGHT: another card. UP to the Magic & Trap row and the monster rows, over empty zones, then the Deck pile: the last card stays (UM6-1, WCT-5, WCT-8)"
+     "Duel, main phase, cursor on a hand card: its Card View. LEFT / RIGHT: another card. UP to the Magic & Trap row and the monster rows, over empty zones, then the Deck pile: the last card stays (WCT-1, WCT-5, WCT-8)"
     ],
     "2": [
      "eu-graveyard.ss",
-     "Your Graveyard's list open (one card, Pot of Greed): its Card View (UM6-2). B closes it: the last card stays (UM6-5)"
+     "Your Graveyard's list open (one card, Pot of Greed): its Card View (WCT-2). B closes it: the last card stays (WCT-5)"
     ],
     "3": [
      "eu-deck-edit.ss",
-     "Deck Edit, list open on a card: Card View. UP / DOWN: another card each time. Don't press L / R (they change the deck) (UM6-3)"
+     "Deck Edit, list open on a card: Card View. UP / DOWN: another card each time. Don't press L / R (they change the deck) (WCT-3)"
     ],
     "4": [
      "eu-booster-packs.ss",
-     "You Win, booster pack choice: the logo at half strength, no card (UM6-6)"
+     "You Win, booster pack choice: the logo at half strength, no card (WCT-6)"
     ],
     "5": [
      "eu-cards-won.ss",
-     "Cards won list: Card View of the card under the cursor. UP / DOWN: another card (UM6-4)"
+     "Cards won list: Card View of the card under the cursor. UP / DOWN: another card (WCT-4)"
     ],
     "6": [
      "eu-hand.ss",
-     "The same duel as slot 1, for the turn handover: press B, then YES. The logo from the question until the opponent's turn is over and your cursor is back on a card (UM6-9)"
+     "The same duel as slot 1, for the turn handover: press B, then YES. The logo from the question until the opponent's turn is over and your cursor is back on a card (WCT-9)"
     ],
     "7": [
      "eu-title.ss",
-     "Title screen: this release's own logo, at half strength (UM6-6, WCT-7)"
+     "Title screen: this release's own logo, at half strength (WCT-6, WCT-7)"
     ]
    },
    "Yu-Gi-Oh! Duel Monsters Expert 3 (Japan) (En,Ja,Fr,De,Es,It)": {
     "1": [
      "jp-hand.ss",
-     "Duel, main phase, cursor on a hand card: its Card View. LEFT / RIGHT: another card. UP to the Magic & Trap row and the monster rows, over empty zones, then the Deck pile: the last card stays (UM6-1, WCT-5, WCT-8)"
+     "Duel, main phase, cursor on a hand card: its Card View. LEFT / RIGHT: another card. UP to the Magic & Trap row and the monster rows, over empty zones, then the Deck pile: the last card stays (WCT-1, WCT-5, WCT-8)"
     ],
     "2": [
      "jp-graveyard.ss",
-     "Your Graveyard's list open (one card, Pot of Greed): its Card View (UM6-2). B closes it: the last card stays (UM6-5)"
+     "Your Graveyard's list open (one card, Pot of Greed): its Card View (WCT-2). B closes it: the last card stays (WCT-5)"
     ],
     "3": [
      "jp-deck-edit.ss",
-     "Deck Edit, list open on a card: Card View. UP / DOWN: another card each time. Don't press L / R (they change the deck) (UM6-3)"
+     "Deck Edit, list open on a card: Card View. UP / DOWN: another card each time. Don't press L / R (they change the deck) (WCT-3)"
     ],
     "4": [
      "jp-booster-packs.ss",
-     "You Win, booster pack choice: the logo at half strength, no card (UM6-6)"
+     "You Win, booster pack choice: the logo at half strength, no card (WCT-6)"
     ],
     "5": [
      "jp-cards-won.ss",
-     "Cards won list: Card View of the card under the cursor. UP / DOWN: another card (UM6-4)"
+     "Cards won list: Card View of the card under the cursor. UP / DOWN: another card (WCT-4)"
     ],
     "6": [
      "jp-hand.ss",
-     "The same duel as slot 1, for the turn handover: press B, then YES. The logo from the question until the opponent's turn is over and your cursor is back on a card (UM6-9)"
+     "The same duel as slot 1, for the turn handover: press B, then YES. The logo from the question until the opponent's turn is over and your cursor is back on a card (WCT-9)"
     ],
     "7": [
      "jp-title.ss",
-     "Title screen: this release's own logo, at half strength (UM6-6, WCT-7)"
+     "Title screen: this release's own logo, at half strength (WCT-6, WCT-7)"
     ]
    }
   },
@@ -2679,11 +2679,11 @@
   },
   "tales-of-phantasia": {
    "Tales of Phantasia (USA, Australia)": {
-    "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) in the middle, no command list (TOP-1)"],
+    "1": ["us-totus.ss", "Walking in Totus: the party's boxes (Cress, Chester) widened to the screen's width, no command list (TOP-1)"],
     "2": ["us-menu.ss", "The menu open: the logo (TOP-2); go to Title: the logo still; B closes it: the party back after the game screen fades back in (TOP-1, TOP-2)"],
     "3": ["us-conversation.ss", "Load slot 1 first, then this: a conversation, the party stays (TOP-3); loaded first: the logo (TOP-4)"],
     "4": ["us-world.ss", "The world map (your bug report): the little map enlarged to fill the second screen, the party's mark blinking, and never on the game screen (START twice: still not drawn there) (TOP-7, TOP-8)"],
-    "5": ["us-battle.ss", "Load slot 1 first, then this: a battle (your bug report), the party stays, no captures tried (TOP-3)"]
+    "5": ["us-battle.ss", "A battle (your bug report, saved with its own party picture, which comes back with it: GEN-7): the party, no captures tried (TOP-3)"]
    },
    "Tales of Phantasia (Japan)": {
     "1": ["jp-castle.ss", "Late in the game, five members: the first four's boxes, no ▼ (TOP-1, TOP-5)"],
