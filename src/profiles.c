@@ -18682,6 +18682,15 @@ static int ppg_bar(Emu* g) {
 	int wy = emu_read8(g, 0xFFA6);
 	return wy < 144 ? 8 + wy : -1;
 }
+/* the ball's box on the screen: DrawPinball's place for it (wBallXPos + 1 and wBallYPos + 1, less hSCX and 16 + hSCY),
+ * its 16 x 16 about there, while it's shown (wPinballIsVisible) (PPG-4) */
+static bool ppg_ball(Emu* g, int box[4]) {
+	if (!emu_read8(g, PPG_SHOWN)) return false;
+	int x = (uint8_t) (emu_read8(g, 0xD4B4) + 1 - emu_read8(g, 0xFFA1)), y = (uint8_t) (emu_read8(g, PPG_BALL_YHI) + 1 - 16 - emu_read8(g, 0xFFA0));
+	if (x >= 176 || y >= 168) return false;
+	box[0] = 40 + x - 10, box[1] = 8 + y - 13, box[2] = 40 + x + 9, box[3] = 8 + y + 6;
+	return true;
+}
 /* every frame of the copy: its ball hidden and held still in the middle of its half, so it stays there */
 static bool ppg_step(Emu* g, Emu* c) {
 	(void) g;
@@ -24329,6 +24338,7 @@ static const MapProfile profiles[] = {
 			/* (a still of the half the ball isn't in, taken as the field comes up and as the ball crosses: PPG-2) */
 			.still = true,
 			.bar = ppg_bar,
+			.barKeep = ppg_ball,
 		},
 	},
 };

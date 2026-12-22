@@ -343,6 +343,117 @@
      "match": "the game on the top screen"
     }
    ]
+  },
+  {
+   "id": "ppg-us-ball-falls",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the ball falling from the top half past the bar's rows: on the top screen over the still, never on the bottom screen's bar (PPG-4)",
+   "rules": [
+    "PPG-4"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ]
+   ],
+   "shots": {
+    "falling": 456,
+    "past": 464
+   }
   }
  ]
 }
