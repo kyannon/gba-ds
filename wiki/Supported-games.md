@@ -107,6 +107,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
@@ -1188,6 +1189,16 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - At the Story / Manage Data menu, the title card and through a story's opening conversation, the second screen shows the logo.
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - Shops, restaurants and two players haven't been tried yet.
+
+## Samurai Jack: The Amulet of Time
+
+The one release, for the USA and Europe.
+
+- **While you play** (the fights too), the second screen shows the map that SELECT opens, with the room you're in lit up white. It follows you from room to room.
+- **While you have the game's own map open** (SELECT, or MAP in the START menu), the second screen shows the START menu's figures instead: time, completion, health, special, and attack and defence for each element. Its options and button prompts are left out. The map is back as soon as you close it.
+- **During conversations,** in the START menu, when Jack gets an item and when the game asks whether to save, the map from just before stays up.
+- **Elsewhere** (the title, the menus, a new game's opening, the full-screen story pictures, "Do you want to continue?", the ending), the second screen shows the logo.
+- With the contextual toggle on, HOME + A (or its button) turns between the map and the figures while you play.
 
 ## SEGA Rally Championship
 
