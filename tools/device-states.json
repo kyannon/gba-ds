@@ -6036,7 +6036,9 @@
     "7": [
      "us-arrpause.ss",
      "Collection pause over Arrangement: Arrangement's banner; Main Menu, Yes: collection logo (PMC-2)"
-    ]
+    ],
+    "8": ["us-scroll.ss", "Pac-Man, Scroll mode (B on the game select), READY!: the whole maze over both screens, standing still: the score at the top of the top screen, the lives and fruit at the bottom of the bottom screen (PMC-5). Play: Pac-Man and the ghosts in view on both screens; START: the pause menu as it is, the logo (nothing black on the second screen); Continue: the maze back at once; a death and READY! again over both screens"],
+    "9": ["us-arr-play.ss", "Pac-Man Arrangement in play: the whole maze over both screens, the score bar at the top of the top screen, the lives/WORLD/fruit bar at the bottom of the bottom screen (PMC-6). Play through a death; lose every life: CONTINUE? as it is with the logo; then the title: the logo"]
    },
    "Pac-Man Collection (Europe)": {
     "1": [
