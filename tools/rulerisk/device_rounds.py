@@ -512,4 +512,8 @@ ROUNDS = {
 	"yu-gi-oh-7-trials-to-glory": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 	],
+	"samurai-jack": [
+		("2026-12-21", "side build 1 (8be06d3a)", 0),  # "everything works as expected" (and a change asked for, SJ-5: not a fault)
+		("2026-12-21", "side build 2 (b7296175)", 0),  # "all tests pass on device"
+	],
 }

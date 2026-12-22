@@ -2,6 +2,9 @@
 
 ## v1.9.6 (not yet released)
 
+### New games
+- **Samurai Jack: The Amulet of Time** (USA and Europe): while you play, the game's map on the second screen, following Jack from room to room. While you have the map open yourself, the START menu's figures instead (time, completion, health, special and status), without its options. The logo on the title, in the menus and through the story scenes.
+
 ### Fixes
 - Crash Bandicoot: The Huge Adventure and Crash Bandicoot 2: N-Tranced: the pause screen's pages on the second screen now show their crystal, power cards, gem shards and relics facing you, and Crash, Coco and the others with their eyes open, the same picture every time a page comes round. Before, the cards could be caught edge-on and Crash mid-blink.
 - Crash Bandicoot 2: N-Tranced: the second screen now turns through all six of the pause screen's pages, as the game does. TIME TRIAL was never shown, and RELICS was missing in the first levels.

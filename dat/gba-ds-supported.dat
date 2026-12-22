@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 584 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 585 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2797,6 +2797,12 @@ game (
 	region "Japan"
 	serial "ATHJ"
 	rom ( name "SK8 - Tony Hawk's Pro Skater 2 (Japan).gba" size 8388608 crc 91F93500 md5 E43C13764AF931EC97E828EB15E2BC04 sha1 1B90FB68A7FB15B5EFA6BED5080639229C77977A serial "ATHJ" )
+)
+game (
+	name "Samurai Jack - The Amulet of Time (USA, Europe)"
+	region "USA / Europe"
+	serial "AJTE"
+	rom ( name "Samurai Jack - The Amulet of Time (USA, Europe).gba" size 8388608 crc B250366C md5 473C1F5BD97F5F96A5B19F3E18121D81 sha1 27A5604B4AA89D2FEC216AEAC2B99E76165F531F serial "AJTE" )
 )
 game (
 	name "Shantae Advance - Risky Revolution (World) (Limited Run Games)"

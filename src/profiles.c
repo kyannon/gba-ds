@@ -6398,6 +6398,89 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* ------------------------------ Samurai Jack: The Amulet of Time
+ *
+ * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
+#define SJ_LOOP 0x03007DD8 /* the return address of the loop a room is played in, at its place on the stack */
+#define SJ_IN_GAME 0x0801902B /* what it is from a game's first frame of play to its last */
+#define SJ_ROOM_ON 0x0200C54C /* 1 once a room is set up and takes buttons, 0 as one goes and the next loads */
+#define SJ_BG0_KIND 0x02001148 /* what BG0 is showing: 5 a room, 9 the map (set by the map screen alone), 0 a menu, 2 a story picture */
+#define SJ_STORY 0x0200C2E8 /* the story picture to show, 0 for none */
+#define SJ_V_OFFGAME 0xF0000060 /* 1 outside a game: the logo (SJ-3) */
+static uint32_t sj_virt(Emu* e, uint32_t addr) {
+	return addr == SJ_V_OFFGAME && emu_read32(e, SJ_LOOP) != SJ_IN_GAME;
+}
+static uint32_t sj_kind(Emu* e) {
+	return emu_read32(e, SJ_BG0_KIND);
+}
+static bool sj_map_up(Emu* e) {
+	return sj_kind(e) == 9;
+}
+/* the game's own map open: the figures (SJ-5) */
+static int sj_hold(Emu* live) {
+	return sj_map_up(live) ? 1 : -1;
+}
+/* `key` pressed till BG0 shows `kind`. The buttons are let go first (SELECT may still be held in the state taken), and
+ * it's tried three times: none counts while a room fades in after a continue (32 frames). */
+static bool sj_press(Emu* s, uint32_t key, uint32_t kind) {
+	for (int t = 0; t < 3 && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, 0, 2);
+		aw_run_blind(s, key, 4);
+		for (int f = 0; f < 10; ++f) {
+			if (sj_kind(s) == kind) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* the state taken, in the room: the game's own map closed if it's open */
+static bool sj_room(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return false;
+	emu_frame_blind(s, 0);
+	return !sj_map_up(s) || sj_press(s, K_SELECT, 5);
+}
+/* The two pictures (docs/games/samurai-jack.md): the map (SJ-2), then the START menu's figures (SJ-5) without its
+ * choices and button names: those parts drawn with the plates and the background alone */
+static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!sj_room(s, state) || !sj_press(s, K_SELECT, 9) || !up_held(s, sj_map_up, 3, 10)) return "map button did nothing";
+	fb_out(s, out[0], w, GBA_H);
+	if (!sj_room(s, state) || !sj_press(s, K_START, 0)) return "map button did nothing (START)";
+	/* drawn in from black over some 20 frames: whole once it's lit and has held still */
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	int still = 0;
+	for (int f = 0; f < 90 && still < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		bool lit = (fb[4 * GBA_W + 4] & 0xFFFFFF) != 0; /* (the red background's corner) */
+		still = lit && !memcmp(fb, last, PICTURE_BYTES) ? still + 1 : 0;
+		memcpy(last, fb, PICTURE_BYTES);
+	}
+	if (still < 6 || sj_kind(s) != 0) return "the START menu didn't settle";
+	fb_out(s, out[1], w, GBA_H);
+	void* st = malloc(emu_state_size(s));
+	if (!st || !emu_state_save(s, st)) {
+		free(st);
+		return "no memory for the START menu";
+	}
+	emu_layers(s, 0x0A);
+	emu_state_load(s, st); /* (layer switches apply as a state loads) */
+	free(st);
+	emu_frame(s, 0);
+	const uint32_t* bare = emu_fb(s);
+	for (int y = 46; y < GBA_H; ++y) {
+		/* the choices: the right-hand plate, below the completion's; the button names: the whole bottom plate */
+		int x0 = y < 136 ? 130 : 0;
+		memcpy(&out[1][y * w + x0], &bare[y * GBA_W + x0], (size_t) (GBA_W - x0) * sizeof(uint32_t));
+	}
+	emu_layers(s, 0x1F);
+	*n = 2;
+	return NULL;
+}
+
 /* ------------------------------ Banjo-Kazooie: Grunty's Revenge
  *
  * Every release (USA and Europe, Europe's English, French and German, Italy,
@@ -20754,6 +20837,29 @@ static const MapProfile profiles[] = {
 		/* the title, the intro, between levels, the continue screen: the
 		 * logo (SMM-3) */
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
+	},
+	{
+		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
+		 * START menu's figures, for while the player has the map open: sj_pages. */
+		.codes = { "AJTE" },
+		.title = "Samurai Jack: The Amulet of Time",
+		/* the sign is a sprite, as is Jack running lower down (SJ-1) */
+		.logo = { .wait = 1700, .layers = 0x10, .maxY = 90 },
+		.composePages = sj_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = sj_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* in a room, nothing over it but the game's own map: elsewhere SELECT opens nothing, and the last
+		 * map stays (SJ-4) */
+		.live = { { SJ_LOOP, 0xFFFFFFFF, SJ_IN_GAME, 4 }, { SJ_ROOM_ON, 0xFFFFFFFF, 1, 4 },
+		          { SJ_BG0_KIND, 0xFFFFFFFF, 5, 4, true, 9 } },
+		.menu = { { SJ_V_OFFGAME, 0, 1, 1 } },
+		.virt = sj_virt,
+		.room = { { 0x0200C1E0, 0xFF, 0, 1 } },
+		/* a story picture (SJ-6) */
+		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
+		.logoIfLast = true,
 	},
 	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where
