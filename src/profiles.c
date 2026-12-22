@@ -6280,6 +6280,19 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* ------------------------------ Samurai Jack: The Amulet of Time
+ *
+ * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
+#define SJ_LOOP 0x03007DD8 /* the return address of the loop a room is played in, at its place on the stack */
+#define SJ_IN_GAME 0x0801902B /* what it is from a game's first frame of play to its last */
+#define SJ_ROOM_ON 0x0200C54C /* 1 once a room is set up and takes buttons, 0 as one goes and the next loads */
+#define SJ_BG0_KIND 0x02001148 /* what BG0 is showing: 5 a room, 9 the map (set by the map screen alone), 0 a menu, 2 a story picture */
+#define SJ_STORY 0x0200C2E8 /* the story picture to show, 0 for none */
+#define SJ_V_OFFGAME 0xF0000060 /* 1 outside a game: the logo (SJ-3) */
+static uint32_t sj_virt(Emu* e, uint32_t addr) {
+	return addr == SJ_V_OFFGAME && emu_read32(e, SJ_LOOP) != SJ_IN_GAME;
+}
+
 /* ------------------------------ Banjo-Kazooie: Grunty's Revenge
  *
  * Every release (USA and Europe, Europe's English, French and German, Italy,
@@ -20687,6 +20700,31 @@ static const MapProfile profiles[] = {
 		/* the title, the intro, between levels, the continue screen: the
 		 * logo (SMM-3) */
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
+	},
+	{
+		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens. The game sets it up in
+		 * one frame, on BG0 alone, with nothing in it that moves. */
+		.codes = { "AJTE" },
+		.title = "Samurai Jack: The Amulet of Time",
+		/* the sign is a sprite, as is Jack running lower down (SJ-1) */
+		.logo = { .wait = 1700, .layers = 0x10, .maxY = 90 },
+		/* the buttons let go first: SELECT still held from closing the game's own map isn't a press */
+		.open = { { 0, 2 }, { K_SELECT, 4 } },
+		/* it opens the frame after a press that counts; none does while a room fades in after a
+		 * continue (32 frames), so up to three tries, 16 frames apart */
+		.settleMax = 60, .openWithin = 10, .openTries = 3, .stableFrames = 3,
+		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
+		.bgColor = 0x000000, .minForeground = 40, .tolerance = 8,
+		.mem = { { SJ_BG0_KIND, 0xFFFFFFFF, 9, 4 } },
+		/* in a room, nothing over it: elsewhere SELECT opens nothing, and the last map stays (SJ-4) */
+		.live = { { SJ_LOOP, 0xFFFFFFFF, SJ_IN_GAME, 4 }, { SJ_ROOM_ON, 0xFFFFFFFF, 1, 4 }, { SJ_BG0_KIND, 0xFFFFFFFF, 5, 4 } },
+		.menu = { { SJ_V_OFFGAME, 0, 1, 1 } },
+		.virt = sj_virt,
+		.room = { { 0x0200C1E0, 0xFF, 0, 1 } },
+		/* a story picture (SJ-6), or the game's own map open (SJ-5) */
+		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
+		.logoIfOr = { { SJ_BG0_KIND, 0xFFFFFFFF, 9, 4 } },
+		.logoIfLast = true,
 	},
 	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where

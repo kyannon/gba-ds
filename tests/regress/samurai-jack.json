@@ -1,0 +1,2471 @@
+{
+ "game": "Samurai Jack: The Amulet of Time",
+ "rules": "docs/games/samurai-jack.md",
+ "cases": [
+  {
+   "id": "sj-logo-ajte",
+   "kind": "logo",
+   "rom": "AJTE",
+   "desc": "USA and Europe: the logo taken from the title screen",
+   "rules": [
+    "SJ-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sj-us-title",
+   "rom": "AJTE",
+   "desc": "from power-on to the title: the logo",
+   "rules": [
+    "SJ-1",
+    "SJ-3"
+   ],
+   "shots": {
+    "start": 60,
+    "title": 1750
+   },
+   "checks": [
+    {
+     "rule": "SJ-3",
+     "what": "the logo at the title",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sj-us-continue-save",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-slots.ss",
+   "desc": "the save slots, then the 100% save continued: the logo, then the map",
+   "rules": [
+    "SJ-2",
+    "SJ-3"
+   ],
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     140,
+     "LEFT"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     170,
+     "A"
+    ],
+    [
+     174,
+     "-"
+    ]
+   ],
+   "shots": {
+    "slots": 40,
+    "map": 420
+   },
+   "checks": [
+    {
+     "rule": "SJ-3",
+     "what": "the logo at the save slots",
+     "type": "pixels",
+     "shot": "slots",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the map once play starts",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    }
+   ],
+   "save": "AJTE-100-percent.sav"
+  },
+  {
+   "id": "sj-us-castle",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-castle.ss",
+   "desc": "a new game's castle scene: the logo",
+   "rules": [
+    "SJ-3"
+   ],
+   "shots": {
+    "scene": 120
+   },
+   "checks": [
+    {
+     "rule": "SJ-3",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "scene",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-opening",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-opening.ss",
+   "desc": "a new game's opening, Jack and the monk: the logo",
+   "rules": [
+    "SJ-3"
+   ],
+   "shots": {
+    "walk": 60,
+    "words": 400
+   },
+   "checks": [
+    {
+     "rule": "SJ-3",
+     "what": "the logo while they walk",
+     "type": "pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-3",
+     "what": "the logo while they talk",
+     "type": "pixels",
+     "shot": "words",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-opening-skip",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-opening.ss",
+   "desc": "a new game's opening skipped with START: the logo, then the map as play starts",
+   "rules": [
+    "SJ-2",
+    "SJ-3"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walk": 50,
+    "play": 240
+   },
+   "checks": [
+    {
+     "rule": "SJ-3",
+     "what": "the logo while they walk",
+     "type": "pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the map as play starts",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "play",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    }
+   ]
+  },
+  {
+   "id": "sj-us-new-game",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-new-game.ss",
+   "desc": "a new game, two rooms on: a map of the rooms so far",
+   "rules": [
+    "SJ-2",
+    "SJ-7"
+   ],
+   "shots": {
+    "start": 60,
+    "end": 480
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "end",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    }
+   ]
+  },
+  {
+   "id": "sj-us-play-100",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "a 100% save in play: the whole map round the room",
+   "rules": [
+    "SJ-2",
+    "SJ-7"
+   ],
+   "shots": {
+    "start": 60,
+    "end": 480
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "start",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "nothing on it moves",
+     "type": "same",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "end",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-room-change",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "through a door: the map follows at once",
+   "rules": [
+    "SJ-2",
+    "GEN-6"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 130,
+    "after": 156,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "the next room's map, a few frames after the door",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.002
+    },
+    {
+     "rule": "SJ-2",
+     "what": "and it stays",
+     "type": "same",
+     "a": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "after",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "sj-us-talk",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "talking to the monk in play: the last map stays",
+   "rules": [
+    "SJ-4"
+   ],
+   "input": [
+    [
+     80,
+     "LEFT"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     340,
+     "A"
+    ],
+    [
+     344,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "words": 300,
+    "after": 420
+   },
+   "checks": [
+    {
+     "rule": "SJ-4",
+     "what": "the map from before while he talks",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "words",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-4",
+     "what": "and after",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-talk-loaded",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-talk.ss",
+   "desc": "a state loaded while the monk talks: the logo till he's done, then the map",
+   "rules": [
+    "SJ-4",
+    "GEN-3"
+   ],
+   "input": [
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "words": 100,
+    "after": 300
+   },
+   "checks": [
+    {
+     "rule": "GEN-3",
+     "what": "no map can be opened yet: the logo",
+     "type": "pixels",
+     "shot": "words",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-4",
+     "what": "the map once he's done",
+     "type": "not_pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-start-menu",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "the START menu opened and closed: the last map stays",
+   "rules": [
+    "SJ-4"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     620,
+     "START"
+    ],
+    [
+     624,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "menu": 600,
+    "after": 680
+   },
+   "checks": [
+    {
+     "rule": "SJ-4",
+     "what": "the map stays under the menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-4",
+     "what": "and after it",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-start-menu-loaded",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-start-menu.ss",
+   "desc": "a state loaded in the START menu: the logo, then the map as it closes",
+   "rules": [
+    "SJ-4",
+    "GEN-3"
+   ],
+   "input": [
+    [
+     140,
+     "START"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 100,
+    "after": 240
+   },
+   "checks": [
+    {
+     "rule": "GEN-3",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-4",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-own-map",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "the game's own map opened, scrolled and closed: the logo, then the last map at once",
+   "rules": [
+    "SJ-5"
+   ],
+   "input": [
+    [
+     150,
+     "SELECT"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     260,
+     "-"
+    ],
+    [
+     360,
+     "SELECT"
+    ],
+    [
+     364,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 120,
+    "open": 170,
+    "scrolled": 300,
+    "closed": 368
+   },
+   "checks": [
+    {
+     "rule": "SJ-5",
+     "what": "the logo as it opens",
+     "type": "pixels",
+     "shot": "open",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "and as it scrolls",
+     "type": "pixels",
+     "shot": "scrolled",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "the last map back within a few frames",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closed",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "sj-us-own-map-menu",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "MAP in the START menu: the logo, the last map back in the menu",
+   "rules": [
+    "SJ-5",
+    "SJ-4"
+   ],
+   "input": [
+    [
+     80,
+     "START"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     130,
+     "DOWN"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     270,
+     "B"
+    ],
+    [
+     274,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "menu": 170,
+    "map": 240,
+    "back": 320
+   },
+   "checks": [
+    {
+     "rule": "SJ-4",
+     "what": "the map in the menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-5",
+     "what": "the logo while the map is open",
+     "type": "pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "the last map back in the menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-own-map-loaded",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-own-map.ss",
+   "desc": "a state loaded with the game's own map open: the logo, then the map as it closes",
+   "rules": [
+    "SJ-5"
+   ],
+   "input": [
+    [
+     140,
+     "SELECT"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "open": 100,
+    "closed": 220
+   },
+   "checks": [
+    {
+     "rule": "SJ-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "open",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-5",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "closed",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "closed",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    }
+   ]
+  },
+  {
+   "id": "sj-us-item",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "the message for an item Jack is given: the last map stays (the message set off in memory)",
+   "rules": [
+    "SJ-4"
+   ],
+   "input": [
+    [
+     80,
+     "LOAD:samurai-jack/us-item.ss"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "item": 140,
+    "after": 260
+   },
+   "checks": [
+    {
+     "rule": "SJ-4",
+     "what": "the map from before",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "item",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-4",
+     "what": "and after",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-save",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-pedestal.ss",
+   "desc": "at a save pedestal, asked whether to save: the last map stays",
+   "rules": [
+    "SJ-4",
+    "SJ-2"
+   ],
+   "input": [
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "ask": 180,
+    "after": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "before",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-4",
+     "what": "the map from before",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "ask",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-4",
+     "what": "and after",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-story",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "a story picture in play (set off in memory): the logo, then the last map at once",
+   "rules": [
+    "SJ-6"
+   ],
+   "input": [
+    [
+     80,
+     "LOAD:samurai-jack/us-story.ss"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "picture": 140,
+    "after": 460
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "the map before it",
+     "type": "not_pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "picture",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-6",
+     "what": "the last map as play goes on",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-death",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "Jack dies (set off in memory), and the question to continue: the logo",
+   "rules": [
+    "SJ-3"
+   ],
+   "input": [
+    [
+     80,
+     "LOAD:samurai-jack/us-death.ss"
+    ],
+    [
+     180,
+     "LOAD:samurai-jack/us-continue.ss"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "death": 140,
+    "question": 240
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "the map before",
+     "type": "not_pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-3",
+     "what": "the logo as he dies",
+     "type": "pixels",
+     "shot": "death",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-3",
+     "what": "and while it asks",
+     "type": "pixels",
+     "shot": "question",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-continue-yes",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-continue.ss",
+   "desc": "YES to the question to continue: the map as play starts again",
+   "rules": [
+    "SJ-2",
+    "SJ-3"
+   ],
+   "input": [
+    [
+     50,
+     "RIGHT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ]
+   ],
+   "shots": {
+    "question": 40,
+    "play": 130
+   },
+   "checks": [
+    {
+     "rule": "SJ-3",
+     "what": "the logo while it asks",
+     "type": "pixels",
+     "shot": "question",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the map within a few frames of play",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "play",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    }
+   ]
+  },
+  {
+   "id": "sj-us-quit",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "QUIT GAME in the START menu: the logo from then on",
+   "rules": [
+    "SJ-3"
+   ],
+   "input": [
+    [
+     70,
+     "START"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     110,
+     "UP"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     180,
+     "RIGHT"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "menu": 120,
+    "title": 460
+   },
+   "checks": [
+    {
+     "rule": "SJ-4",
+     "what": "the map in the menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "SJ-3",
+     "what": "the logo at the title",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-ending",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-play-100.ss",
+   "desc": "the last scene and the credits, after a map was up: the logo",
+   "rules": [
+    "SJ-3"
+   ],
+   "input": [
+    [
+     80,
+     "LOAD:samurai-jack/us-ending.ss"
+    ],
+    [
+     200,
+     "LOAD:samurai-jack/us-credits.ss"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "scene": 160,
+    "credits": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "the map before",
+     "type": "not_pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-3",
+     "what": "the logo in the last scene",
+     "type": "pixels",
+     "shot": "scene",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SJ-3",
+     "what": "and through the credits",
+     "type": "pixels",
+     "shot": "credits",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj-us-mines",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-mines.ss",
+   "desc": "the mines: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-woods",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-woods.ss",
+   "desc": "the woods: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-lab",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-lab.ss",
+   "desc": "the laboratory under the city: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-castle-hall",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-castle-hall.ss",
+   "desc": "the knights' castle: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-spider-lair",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-spider-lair.ss",
+   "desc": "a boss's lair in the mines: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-ice",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-ice.ss",
+   "desc": "the ice caves: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-city",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-city.ss",
+   "desc": "the city at night: its map",
+   "rules": [
+    "SJ-2"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-2",
+     "what": "still there",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "sj-us-last-room",
+   "rom": "AJTE",
+   "state": "samurai-jack/us-last-room.ss",
+   "desc": "the last fight's room, on its own on the map: its map, then the story picture that starts the fight: the logo",
+   "rules": [
+    "SJ-2",
+    "SJ-6"
+   ],
+   "shots": {
+    "map": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SJ-2",
+     "what": "a capture was shown",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SJ-2",
+     "what": "the room he is in, lit up near the middle",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      352,
+      244,
+      672,
+      524
+     ],
+     "color": "000000",
+     "frac": 0.998
+    },
+    {
+     "rule": "SJ-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
