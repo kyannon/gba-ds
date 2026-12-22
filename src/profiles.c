@@ -23940,7 +23940,9 @@ static const MapProfile profiles[] = {
 		.gbTwin = {
 			/* stages 0, 1, 4, 5 (the fields), not paused: the pause menu raises the bottom bar (hWY 0x60; in play
 			 * 0x86 or 0x90, PPG-5) */
-			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xFFA6, 0xFF, 0x80, 1, true, 0xFF, true } },
+			/* (and wCurrentScreen 0xD8F1 the pinball game, 4: the stage byte is 0 on the title too, where the copy
+			 * tried every frame to reach a field and the game fell under 10 fps) */
+			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xFFA6, 0xFF, 0x80, 1, true, 0xFF, true }, { 0xD8F1, 0xFF, 0x04, 1 } },
 			.gameTop = { { PPG_STAGE, 0x01, 0x00, 1 } }, /* (a top half: the game on the top screen) */
 			.flip = { { PPG_STAGE, 0x01 } },
 			.enterFrames = 90,
@@ -23949,6 +23951,8 @@ static const MapProfile profiles[] = {
 			.enter = ppg_enter,
 			.step = ppg_step,
 			.hold = ppg_hold,
+			/* (a still of the half the ball isn't in, taken as the field comes up and as the ball crosses: PPG-2) */
+			.still = true,
 		},
 	},
 };
