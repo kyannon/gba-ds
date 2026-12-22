@@ -123,6 +123,8 @@ static struct {
 	bool threadStarted;
 	uint32_t px[GBA_W * GBA_H];
 	float shownAngle;
+	float lift, shownLift;     /* a Game Boy tilt cartridge: the logo moved down this many of the GBA's pixels (up: less than 0)
+	                            * with the forward and back tilt (KTT-2) */
 	SDL_Texture* tex[2];
 	SDL_Renderer* texRen[2];
 	/* the buttons' canvas */
@@ -623,7 +625,7 @@ static void ww_gyro_draw(float deg, uint32_t* out) {
 	float a = deg * (float) (M_PI / 180.0), ca = cosf(a), sa = sinf(a);
 	for (int y = 0; y < GBA_H; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
-			float dx = x + 0.5f - GBA_W / 2.0f, dy = y + 0.5f - GBA_H / 2.0f;
+			float dx = x + 0.5f - GBA_W / 2.0f, dy = y + 0.5f - GBA_H / 2.0f - ww.lift;
 			int sx = (int) floorf((dx * ca + dy * sa) * ww.logoK + ww.logoW / 2.0f);
 			int sy = (int) floorf((-dx * sa + dy * ca) * ww.logoK + ww.logoH / 2.0f);
 			uint32_t c = 0xFFFFFFFF;
@@ -653,9 +655,9 @@ static void ww_gyro_update(void) {
 	bool fresh = false;
 	ww_tex_make(&fresh);
 	float t = ww.tiltCart ? ww.angle : ww.tilt; /* (a tilt cartridge: the angle the game is given, YTT-2) */
-	if (!fresh && !ww.dirty && ww.shownTilt == t) return;
+	if (!fresh && !ww.dirty && ww.shownTilt == t && ww.shownLift == ww.lift) return;
 	ww_gyro_draw(t, ww.px);
-	ww.shownTilt = t, ww.shownAngle = 1000, ww.dirty = false;
+	ww.shownTilt = t, ww.shownLift = ww.lift, ww.shownAngle = 1000, ww.dirty = false;
 	for (int v = 0; v < nViews; ++v)
 		if (ww.tex[v]) ui_update_texture(ww.tex[v], ww.px, GBA_W * 4);
 }
@@ -679,7 +681,7 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww.gbTilt = ww.tiltCart && emu_is_gb(&emu);
 	ww.flick = 0, ww.rWas = false;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
-	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
+	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000, ww.lift = 0;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();

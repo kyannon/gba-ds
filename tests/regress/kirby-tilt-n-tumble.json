@@ -44,6 +44,37 @@
    ]
   },
   {
+   "id": "ktt-us-stick-up",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "the stick pushed up: the top edge down, Kirby rolls up the screen, the logo moves up (KTT-2)",
+   "rules": [
+    "KTT-2",
+    "KTT-3"
+   ],
+   "input": [
+    [
+     10,
+     "JOYAXIS:1,-32767"
+    ],
+    [
+     40,
+     "JOYAXIS:1,0"
+    ]
+   ],
+   "shots": {
+    "up": 38
+   },
+   "checks": [
+    {
+     "rule": "KTT-3",
+     "what": "tipped forward",
+     "type": "log",
+     "match": "tilt 0, 64"
+    }
+   ]
+  },
+  {
    "id": "ktt-us-tilt-drag-ignored",
    "rom": "c8kl",
    "state": "kirby-tilt-n-tumble/us-level.ss",
@@ -149,6 +180,43 @@
      "what": "the tap flicks",
      "type": "log",
      "match": "tilt: a tap: the flick"
+    }
+   ]
+  },
+  {
+   "id": "ktt-us-drag-up-release",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, a drag upwards, lifted: the console levels gently, Kirby doesn't jump; no tap (KTT-3, KTT-4)",
+   "rules": [
+    "KTT-4"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     40,
+     "SWIPE:0.5,0.80,0.5,0.66"
+    ]
+   ],
+   "shots": {
+    "lifted": 52,
+    "after": 70
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "a drag",
+     "type": "log",
+     "match": "tilt: dragging"
+    },
+    {
+     "rule": "KTT-4",
+     "what": "no tap's jump",
+     "type": "no_log",
+     "match": "a tap: the flick"
     }
    ]
   },

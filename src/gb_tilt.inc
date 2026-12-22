@@ -15,6 +15,9 @@
 #define TILT_TAP_FRAMES 30    /* ...and lifts within this many frames is a tap: the pause menu */
 #define TILT_FLICK 0x70       /* R's flick: the top edge lifted this many counts (the earth's pull)... */
 #define TILT_FLICK_FRAMES 4   /* ...for this many frames, then back */
+#define TILT_FALL 8           /* the forward reading falls at most this many counts a frame, but in the flick: a faster fall
+                               * is the game's jump (Kirby jumps when the console's top edge is jerked up), which a finger
+                               * lifted after a drag upwards, or the stick let go, made at once (KTT-3, KTT-4) */
 
 static struct {
 	bool on;      /* the game's cartridge has the sensor */
@@ -25,6 +28,7 @@ static struct {
 	int flick;    /* frames of the flick left */
 	bool rWas;
 	int lastX, lastY;
+	int tyWas;    /* the forward reading given last frame */
 } tilt;
 
 static void tilt_setup(void) {
@@ -55,10 +59,17 @@ static void tilt_step(uint32_t keys) {
 	if (r && !tilt.rWas) tilt.flick = TILT_FLICK_FRAMES;
 	tilt.rWas = r;
 	if (tilt.flick > 0) ty = -TILT_FLICK, --tilt.flick;
+	else if (ty < tilt.tyWas - TILT_FALL) ty = tilt.tyWas - TILT_FALL; /* (no jump the player didn't ask for) */
+	tilt.tyWas = ty;
 	if (debug && (abs(tx - tilt.lastX) >= 16 || abs(ty - tilt.lastY) >= 16 || (!tx && !ty && (tilt.lastX || tilt.lastY))))
 		fprintf(stderr, "frame %llu: tilt %d, %d\n", (unsigned long long) sec.frame, tx, ty), tilt.lastX = tx, tilt.lastY = ty;
 	emu_set_tilt(&emu, tx, ty);
-	if (ww.gbTilt) ww.angle = 35.0f * (float) tx / TILT_FULL; /* (the logo leans with the left-right tilt, KTT-2) */
+	if (ww.gbTilt) {
+		ww.angle = 35.0f * (float) tx / TILT_FULL; /* (the logo leans with the left-right tilt, KTT-2) */
+		/* (and moves with the forward and back: up as the top edge goes down, the way the ball rolls, 20 of the GBA's
+		 * pixels at a full tilt; down with the flick) */
+		ww.lift = -20.0f * SDL_clamp((float) ty / TILT_FULL, -1.0f, 1.0f);
+	}
 }
 
 /* the touchscreen in a tilt game (before "a tap opens the menu"): true if the touch is its */
