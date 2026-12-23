@@ -320,6 +320,12 @@ FIXES = {
 	"139fa2d5": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device, Dec 18: a HUD row under the bar; the logo between areas (mode 0 there too)
 	"c9d6c1af": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device bug report, Dec 18: the text box flag 0 at some moments of a conversation
 	"f2dfd746": ("gunstar-super-heroes", "RAM", "OVERLOAD"),  # bug report, Dec 19: the mode byte a countdown in the opening, taken for a stage; and in play: a boss's explosions in the HUD's sprite rule, the text flag set in the caves
+	"7dcbd066": ("densetsu-no-stafy-2", "RAM", "OVERLOAD"),  # device (the owner, Dec 23): "in a stage" is a byte that is 00 in the talks and on the boards too: the backdrop alone there
+	"7dcbd066/2": ("mario-pinball-land", "PIX", "OVERLOAD"),  # found on the branch while making a door's case (Dec 23): two lawns have the same colours, so the last room's backdrop stayed
+	"7dcbd066/3": ("mario-vs-donkey-kong", "OAM", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the toy box's B button has the HUD's priority and rows
+	"7dcbd066/4": ("ninja-five-o", "OAM", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the X over a lost hostage is a sprite in the bottom row, whose HUD is a layer
+	"7dcbd066/5": ("densetsu-no-stafy-3", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the far layer's top rows are empty in a room with a sky
+	"7dcbd066/6": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # found while making test states (Dec 23): a cave's moving ground is on the backdrop's layer
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -632,4 +638,10 @@ FIX_DETAIL = {
 	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
 	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
+	"7dcbd066": dict(rule="ST2-5", fix="sturdy"),  # the HUD's own face sprite as well
+	"7dcbd066/2": dict(rule="MPL-2", fix="sturdy"),  # compared place by place
+	"7dcbd066/3": dict(rule="MVDK-4", fix="patch"),  # its shape (16x32) left out
+	"7dcbd066/4": dict(rule="NFO-2", fix="patch"),  # one more sprite rule
+	"7dcbd066/5": dict(rule="ST3-2", fix="sturdy"),  # the rows with anything on them found in the picture
+	"7dcbd066/6": dict(rule="SMA-2", fix="patch"),  # not taken unless it reaches across
 }

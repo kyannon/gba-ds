@@ -268,6 +268,7 @@ ROUNDS = {
 	],
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # rooms looking broken without their sprites
 	],
 	"super-mario-advance-2": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
@@ -540,5 +541,20 @@ ROUNDS = {
 	"samurai-jack": [
 		("2026-12-21", "side build 1 (8be06d3a)", 0),  # "everything works as expected" (and a change asked for, SJ-5: not a fault)
 		("2026-12-21", "side build 2 (b7296175)", 0),  # "all tests pass on device"
+	],
+	"densetsu-no-stafy-2": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the backdrop on boards, in talks and on menus
+	],
+	"densetsu-no-stafy-3": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 2),  # boards; a black band behind a room
+	],
+	"ninja-five-o": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # a lost hostage's X
+	],
+	"mario-vs-donkey-kong": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the toy box's B button
+	],
+	"shantae-advance-risky-revolution": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 0),  # "fine as-is" (and a change asked for, SAR-5)
 	],
 }
