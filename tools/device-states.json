@@ -1466,7 +1466,7 @@
     "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
-    "9": ["us-title.ss", "The title menu: the logo at its own size, centred, idle, with no purple at its edges; also look at the game list's logo (MP-1, MP-2)."]
+    "9": ["us-title.ss", "The title menu: the logo at its own size, centred, idle, with no purple at its edges; also look at the game list's logo (MMBN4-1)."]
    },
    "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console)": {
     "1": ["us-room.ss", "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."],
