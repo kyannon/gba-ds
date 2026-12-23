@@ -1401,6 +1401,10 @@
      "us-level.ss",
      "Vegetable Valley, no copy ability: the pause page's tip about copying; the HUD on the game screen (KND-2, KND-3)"
     ],
+   "3": [
+    "us-all-levels.ss",
+    "Every level open (the eight and the Final Confrontation): START, Select Level, pick any; each level gets its own map with Tom's head at game size; the level select itself keeps the logo (TJ-3, TJ-4)"
+   ],
     "2": [
      "us-spark.ss",
      "Kirby with Spark: the Spark page (KND-2)"
@@ -1427,6 +1431,10 @@
      "eu-level.ss",
      "Europe: Vegetable Valley, no copy ability: the pause page's tip about copying (KND-2, KND-3)"
     ],
+   "3": [
+    "eu-all-levels.ss",
+    "Every level open, as the USA's slot 3 (TJ-3, TJ-5)"
+   ],
     "2": [
      "eu-spark.ss",
      "Europe: Kirby with Spark: the Spark page (KND-2)"
