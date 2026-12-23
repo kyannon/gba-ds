@@ -18668,7 +18668,7 @@ static Emu tjEmu;
 static bool tjEmuOpen;
 static uint32_t tjSettledKey;
 static int tjSettledFor;
-static uint32_t tjHead[16 * 16];
+static uint32_t tjHead[32 * 32];
 static bool tjHeadMade;
 
 /* a level's struct and size in pixels; false off a level */
@@ -18723,7 +18723,10 @@ static void* tj_worker(void* arg) {
 	emu_layers(e, 0x1F);
 	if (!emu_state_load(e, tjJob) && (why = "the game's moment didn't load")) goto out;
 	/* the camera held where it's put: the setter's two stores blanked (mov r8, r8) */
-	if ((emu_read16(e, TJ_SET) >> 11) != 0x0C || (emu_read16(e, TJ_SET + 2) >> 11) != 0x0C) {
+	/* (or already blanked: the copy is kept from level to level, its ROM as the last map left it; found Dec 23, every
+	 * level after the first was left on the logo) */
+	uint16_t s0 = emu_read16(e, TJ_SET), s1 = emu_read16(e, TJ_SET + 2);
+	if ((s0 >> 11 != 0x0C || s1 >> 11 != 0x0C) && (s0 != 0x46C0 || s1 != 0x46C0)) {
 		why = "the camera's setter isn't where it was found (another dump?)";
 		goto out;
 	}
@@ -18782,15 +18785,25 @@ static bool tj_drop(void) {
 	return true;
 }
 
-/* the marker (TJ-4): the lives counter's head, the game's 32 x 32 sprite at the screen's top left, its picture
- * halved (each 2 x 2 its first drawn pixel) to 16 x 16; taken from the game once it shows; false if not up */
+/* the marker (TJ-4): the lives counter's head, the game's 32 x 32 sprite at the screen's top left, as it is (the size
+ * it is on the game screen: the owner's note, Dec 23); taken from the game once it shows; false if not up */
+static bool tj_head_sprite(uint16_t a0, uint16_t a1) {
+	int y = a0 & 0xFF, x = a1 & 0x1FF;
+	return !((a0 & 0x0300) == 0x0200 || (a0 >> 14) != 0 || (a1 >> 14) != 2 || (a0 & 0x2000) || x > 8 || y > 8);
+}
+/* in play: the lives counter's head up (not in the pause menu's screens, whose layers are all on too: a map made from
+ * its level select was the menu's stripes, Dec 23) */
+static bool tj_playing(Emu* e) {
+	for (int i = 0; i < 128; ++i)
+		if (tj_head_sprite(emu_read16(e, 0x07000000 + 8 * i), emu_read16(e, 0x07000002 + 8 * i))) return true;
+	return false;
+}
 static bool tj_head(Emu* e) {
 	if (tjHeadMade) return true;
 	bool oneD = emu_io16(e, 0x00) & 0x40;
 	for (int i = 0; i < 128; ++i) {
 		uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i), a2 = emu_read16(e, 0x07000004 + 8 * i);
-		int y = a0 & 0xFF, x = a1 & 0x1FF;
-		if ((a0 & 0x0300) == 0x0200 || (a0 >> 14) != 0 || (a1 >> 14) != 2 || (a0 & 0x2000) || x > 8 || y > 8) continue;
+		if (!tj_head_sprite(a0, a1)) continue;
 		int tile = a2 & 0x3FF, pal = a2 >> 12;
 		uint32_t px[32 * 32];
 		int drawn = 0;
@@ -18809,12 +18822,7 @@ static bool tj_head(Emu* e) {
 				px[r * 32 + q] = v;
 			}
 		if (drawn < 64) continue;
-		for (int r = 0; r < 16; ++r)
-			for (int q = 0; q < 16; ++q) {
-				uint32_t v = 0;
-				for (int k = 0; k < 4 && !v; ++k) v = px[(2 * r + k / 2) * 32 + 2 * q + k % 2];
-				tjHead[r * 16 + q] = v;
-			}
+		memcpy(tjHead, px, sizeof(px));
 		tjHeadMade = true;
 		return true;
 	}
@@ -18833,7 +18841,8 @@ static const uint32_t* tj_live_view(Emu* live, const char* rom) {
 	bool in = tj_level(live, &lvl, &w, &h);
 	uint32_t key = in ? lvl : 0;
 	if (key != tjSettledKey) tjSettledKey = key, tjSettledFor = 0, tjHeadMade = tjHeadMade && key;
-	else if (in) ++tjSettledFor;
+	else if (in && tj_playing(live)) ++tjSettledFor;
+	else if (in) tjSettledFor = 0; /* (a map only from play: TJ_SETTLE frames of it) */
 	if (in) tj_head(live);
 	bool busy = work_busy(&tjWork);
 	if ((m->px || busy) && key && m->key != key) {
@@ -18862,7 +18871,15 @@ static const uint32_t* tj_live_view(Emu* live, const char* rom) {
 	}
 	if (work_busy(&tjWork) || m->failed || !m->done || !tjHeadMade) return NULL;
 	int tx = (int32_t) emu_read32(live, TJ_TOM) >> 8, ty = ((int32_t) emu_read32(live, TJ_TOM + 4) >> 8) - 16;
-	bgd_compose(m, tx, ty, tjHead, out);
+	/* (as bgd_compose, the marker 32 x 32) */
+	int left = bgd_view_start(m->ex0, m->ex1, tx, GBA_W * BGD_Z), top = bgd_view_start(m->ey0, m->ey1, ty, GBA_H * BGD_Z);
+	bgd_view(m, left, top, out);
+	int hx = (tx - left) / BGD_Z - 16, hy = (ty - top) / BGD_Z - 16;
+	for (int r = 0; r < 32; ++r) {
+		if (hy + r < 0 || hy + r >= GBA_H) continue;
+		for (int c = 0; c < 32; ++c)
+			if (tjHead[r * 32 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = tjHead[r * 32 + c];
+	}
 	return out;
 }
 
