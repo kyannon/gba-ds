@@ -422,7 +422,16 @@ static bool ytHudOff;
 /* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
  * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
 static const SpriteRule ytApples[] = { { -64, 100, 239, 108, 0, 1023, -1, 1u << 3, 0, (1u << 2) | (1u << 10) } };
-#define YT_FILL_ROW 136 /* (the game's camera stops with the level's bottom here: the rows under it are never drawn) */
+#define YT_FILL_ROW 136 /* (with the camera at its lowest, the level's bottom is here: the rows under it are never drawn) */
+/* the first row past the level's bottom on screen: its height (the level's header: width, height in tiles; 0x03003C80,
+ * Europe's 0x03003C90) less the camera's y (24.8: 0x03001E4C, Europe's 0x03001E5C; x is the word before); GBA_H when the edge is below the
+ * screen (the camera has risen: the owner's note, Dec 23); YT_FILL_ROW if they don't make sense */
+static int yt_fill_row(void) {
+	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
+	int h = emu_read16(&emu, 0x03003C82 + d) * 8, cy = (int) (emu_read32(&emu, 0x03001E4C + d) >> 8);
+	if (h < GBA_H || cy < 0 || cy > h) return YT_FILL_ROW;
+	return h - cy < GBA_H ? h - cy : GBA_H;
+}
 static int yt_level(uint16_t* oam);
 static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
@@ -435,7 +444,16 @@ static void yt_hud_off_step(void) {
 		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
 	}
 	if (!want) return;
-	/* the rows the bar covered, from YT_FILL_ROW down, hold the playfield's stale tiles (the owner's note, Dec 22):
+	int from = yt_fill_row();
+	static int lastFrom = -1;
+	if (debug && from != lastFrom) fprintf(stderr, "frame %llu: Yoshi's fill from row %d\n", (unsigned long long) sec.frame, from);
+	lastFrom = from;
+	if (from >= GBA_H) {
+		emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
+		return;
+	}
+	if (from < 1) from = 1;
+	/* the rows the bar covered, past the level's bottom, hold the playfield's stale tiles (the owner's note, Dec 22):
 	 * BG0 off there, covered by the level's own fill: its most common green BG0 tile without a see-through pixel on
 	 * screen (at least 8 times: the green inside the ground, as the owner asked), else its most common such tile,
 	 * lined up with BG0's scroll; none: the sky shows */
@@ -448,7 +466,7 @@ static void yt_hud_off_step(void) {
 	static bool green[32 * 32];
 	int nEnt = 0, best = -1, bestGreen = -1;
 	if (!(cnt0 & 0x80)) { /* (16 colours, as every level seen) */
-		for (int ty = 0; ty <= YT_FILL_ROW / 8; ++ty)
+		for (int ty = 0; ty <= from / 8; ++ty)
 			for (int tx = 0; tx <= GBA_W / 8; ++tx) {
 				int my = ((v0 >> 3) + ty) & 31, mx = ((h0 >> 3) + tx) & 31;
 				uint16_t en = vram[sb + (my * 32 + mx) * 2] | vram[sb + (my * 32 + mx) * 2 + 1] << 8;
@@ -474,7 +492,7 @@ static void yt_hud_off_step(void) {
 	}
 	if (bestGreen >= 0) best = bestGreen;
 	if (best < 0) {
-		emu_hud_rows_fill(&emu, YT_FILL_ROW, 0x01, NULL, 0, 0);
+		emu_hud_rows_fill(&emu, from, 0x01, NULL, 0, 0);
 		return;
 	}
 	uint16_t en = ent[best];
@@ -489,7 +507,7 @@ static void yt_hud_off_step(void) {
 			/* (the picture's own colours: mGBA's M_RGB5_TO_BGR8) */
 			tile[py * 8 + px] = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
 		}
-	emu_hud_rows_fill(&emu, YT_FILL_ROW, 0x01, tile, h0, v0);
+	emu_hud_rows_fill(&emu, from, 0x01, tile, h0, v0);
 	return;
 }
 
