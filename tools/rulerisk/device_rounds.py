@@ -540,4 +540,7 @@ ROUNDS = {
 		("2026-12-21", "side build 1 (8be06d3a)", 0),  # "everything works as expected" (and a change asked for, SJ-5: not a fault)
 		("2026-12-21", "side build 2 (b7296175)", 0),  # "all tests pass on device"
 	],
+	"pokemon-pinball-gbc": [
+		("2026-12-22", "batch build 12 (36368352)", 2),  # a freeze at each crossing; the ball back late and further on
+	],
 }
