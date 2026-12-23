@@ -477,6 +477,26 @@
      "match": "Yoshi's HUD off the game screen"
     }
    ]
+  },
+  {
+   "id": "ytt-us-tree-hud-off",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level-tree.state",
+   "desc": "The owner's report (Dec 22), the tree level: both apples off the game screen (their tiles are 154 on here), the rows under the floor the level's green, not the playfield's stale tiles",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
   }
  ]
 }
