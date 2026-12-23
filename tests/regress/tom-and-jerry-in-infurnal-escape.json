@@ -27,9 +27,10 @@
    "id": "tj-us-level",
    "rom": "AIFE",
    "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
-   "desc": "US Dog Army Camp, Tom running: the logo, the game screen untouched",
+   "desc": "US Dog Army Camp, Tom running: the logo, the game screen untouched (since TJ-3: the level's map on the second screen)",
    "rules": [
-    "TJ-2"
+    "TJ-2",
+    "TJ-3"
    ],
    "input": [
     [
@@ -78,9 +79,10 @@
    "id": "tj-eu-level",
    "rom": "AIFP",
    "state": "tom-and-jerry-in-infurnal-escape/eu-level.ss",
-   "desc": "EU Dog Army Camp, Tom running: the logo, the game screen untouched",
+   "desc": "EU Dog Army Camp, Tom running: the logo, the game screen untouched (since TJ-3: the level's map on the second screen)",
    "rules": [
-    "TJ-2"
+    "TJ-2",
+    "TJ-3"
    ],
    "input": [
     [
@@ -128,6 +130,126 @@
    ],
    "golden": [
     "logo"
+   ]
+  },
+  {
+   "id": "tj-us-level-map",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
+   "desc": "Dog Army Camp: the logo while the level is mapped, then the level's map at a quarter size around Tom, his head from the lives counter on him; running right, the map moves with him",
+   "rules": [
+    "TJ-3",
+    "TJ-4"
+   ],
+   "input": [
+    [
+     80,
+     "RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "mapping": 20,
+    "map": 60,
+    "ran": 200
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "Tom and Jerry: level mapped",
+     "rule": "TJ-3",
+     "what": "the level mapped"
+    },
+    {
+     "rule": "TJ-3",
+     "what": "the map shown",
+     "type": "log",
+     "match": "frame [0-9]+: live view on"
+    }
+   ]
+  },
+  {
+   "id": "tj-eu-level-map",
+   "rom": "AIFP",
+   "state": "tom-and-jerry-in-infurnal-escape/eu-level.ss",
+   "desc": "Europe: Dog Army Camp's map around Tom (its own addresses)",
+   "rules": [
+    "TJ-3",
+    "TJ-5"
+   ],
+   "input": [
+    [
+     80,
+     "RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ran": 200
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "Tom and Jerry: level mapped",
+     "rule": "TJ-5",
+     "what": "the level mapped in Europe's release"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-pause-map",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
+   "desc": "The pause menu over the level: the map stays",
+   "rules": [
+    "TJ-3"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "TJ-3",
+     "what": "the map not dropped in the pause menu",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-title-logo",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-title.ss",
+   "desc": "The title card: the logo, no map",
+   "rules": [
+    "TJ-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "no map made off a level",
+     "type": "no_log",
+     "match": "level mapped"
+    }
    ]
   }
  ]
