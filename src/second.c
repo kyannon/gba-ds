@@ -1220,6 +1220,7 @@ static void update_climb(void) {
 /* profile.gbTwin (GB-18): while `on` matches, the game's picture and the copy's (the other screen) over
  * both screens, the game's on top while gameTop matches; the copy's picture comes from the frame the
  * game has just run. Called after each frame by second_step, as update_climb. */
+static bool gbHeldNow; /* (update_gbtwin: the game held between its screens this frame, for second_fast_runs) */
 static void update_gbtwin(void) {
 	bool on = memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu);
 	const uint32_t* other = NULL;
@@ -1227,8 +1228,12 @@ static void update_gbtwin(void) {
 	 * last picture from the game until the copy's is there) */
 	static uint32_t heldGame[GBA_W * GBA_H];
 	static int heldTop = -1; /* (the screen heldGame is of: 1 top, 0 bottom, -1 none) */
-	/* (with still: held too while the still is of the half the game has just gone to, the new one not taken yet) */
-	bool holding = on && tallLive && ((gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu)) || gbtwin_stale(sec.emu));
+	/* (with still: not held while the still is of the half the game has just gone to, the new one not taken yet: the
+	 * game shows at once and the other screen keeps the game's last picture of the half it left until the copy's is
+	 * there; held, the game came back about 28 frames after itself: the owner's note, Dec 22) */
+	bool stale = on && gbtwin_stale(sec.emu);
+	bool holding = on && tallLive && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
+	gbHeldNow = holding;
 	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
 	if (!on) gbtwin_reset(), heldTop = -1;
 	if (holding) {
@@ -1245,7 +1250,7 @@ static void update_gbtwin(void) {
 	}
 	if (on && tallLive && heldTop >= 0) {
 		bool gt = gbTwinProf->gbTwin.gameTop[0].addr && memprobes_match(gbTwinProf->gbTwin.gameTop, 2, sec.emu);
-		if (!other && (int) !gt == heldTop) other = heldGame; /* (the copy not there yet: the game's own last picture) */
+		if ((!other || stale) && (int) !gt == heldTop) other = heldGame; /* (the copy's not there yet: the game's own last picture) */
 		else heldTop = -1;
 	}
 	if (!other) {
@@ -1322,6 +1327,11 @@ void second_step(int screens) {
 
 /* a frame run with emu_frame alone: what second_step draws onto the game's
  * picture (second.h) */
+int second_fast_runs(void) {
+	if (!gbTwinProf || !gbHeldNow || gbTwinProf->gbTwin.fastHold <= 1) return 1;
+	return gbTwinProf->gbTwin.fastHold;
+}
+
 void second_game_pieces(void) {
 	hud_game_pieces();
 }

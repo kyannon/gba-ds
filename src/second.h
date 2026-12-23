@@ -145,6 +145,9 @@ void second_drop(void);
  * second_step */
 void second_run_frame(uint32_t keys);
 void second_step(int screens);
+/* How many of the game's frames the app runs in the next display frame: a gbTwin profile's fastHold while the game is
+ * held between its screens (its play stopped), else 1 (a core may ignore it: the game plays the same either way). */
+int second_fast_runs(void);
 /* A frame the module doesn't see, run with emu_frame alone instead (a
  * frontend's speculative frame or replay): what second_step draws onto the
  * game's picture (the HUD's pieces put back on it) drawn onto this frame's,

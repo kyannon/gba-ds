@@ -24339,6 +24339,7 @@ static const MapProfile profiles[] = {
 			.still = true,
 			.bar = ppg_bar,
 			.barKeep = ppg_ball,
+			.fastHold = 6, /* (PPG-2: the crossing's 45 or so frames of fades and screen off in about 8) */
 		},
 	},
 };

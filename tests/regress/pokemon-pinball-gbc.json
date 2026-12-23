@@ -332,8 +332,8 @@
     ]
    ],
    "shots": {
-    "top": 400,
-    "later": 440
+    "top": 330,
+    "later": 360
    },
    "checks": [
     {
@@ -451,8 +451,8 @@
     ]
    ],
    "shots": {
-    "falling": 456,
-    "past": 464
+    "falling": 380,
+    "past": 384
    }
   }
  ]
