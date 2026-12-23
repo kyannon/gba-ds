@@ -94,8 +94,8 @@ and checks its picture isn't blank. A change to shared code that leaves
 - Saves are beside the ROMs (`.sav`), save states and settings in
   `sdmc:/3ds/gba-ds/states/`, the log in `sdmc:/3ds/gba-ds/log.txt` (the run
   before it: `log-prev.txt`).
-  Save states are mGBA's, as on every other system: states made with the desktop build load on the 3DS
-  (the other way hasn't been tried).
+  Save states are armGBA's own (about 0.77 MB, mGBA's 0.4): the other systems' don't load on the 3DS, nor
+  the 3DS's there.
 
 Buttons: A, B, L, R, START, SELECT and the D-pad (or the Circle Pad) are the
 GBA's. **ZL** is GBA DS's menu button (its HOME: the pause menu, and held

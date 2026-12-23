@@ -7522,12 +7522,11 @@ static void* mmbn_desc_worker(void* arg) {
 	const MmbnDesc* D = mmbnD;
 	Emu* e = &mmbnDescEmu;
 	const char* why = NULL;
-	BIG(uint8_t, tmp, 0x80000);
 	BIG(uint32_t, full, GBA_W * GBA_H);
 	BIG(uint32_t, part, GBA_W * GBA_H);
 	BIG(uint32_t, bgs, GBA_W * GBA_H);
 	uint32_t* const mmbnDescPx = mmbnDescPxGet();
-	if ((!tmp || !full || !part || !bgs || !mmbnDescPx) && (why = "no memory")) goto out; /* (issue #140) */
+	if ((!full || !part || !bgs || !mmbnDescPx) && (why = "no memory")) goto out; /* (issue #140) */
 	if (mmbnDescEmuOpen && strcmp(mmbnDescOpened, mmbnDescRom)) emu_close(e), mmbnDescEmuOpen = false; /* (another game) */
 	if (!mmbnDescEmuOpen) mmbnDescEmuOpen = emu_open(e, mmbnDescRom, NULL, false);
 	if (!mmbnDescEmuOpen && (why = "the ROM didn't open")) goto out;
@@ -7542,7 +7541,9 @@ static void* mmbn_desc_worker(void* arg) {
 	}
 	for (int f = 0; f < (D->ownBox ? 3 : 10); ++f) emu_frame_blind(e, 0); /* (its box drawn, its text printed) */
 	if (work_stopping(&mmbnDescWork) && (why = "called off")) goto out;
-	if ((emu_state_size(e) > 0x80000 || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
+	/* (kept over the game's moment, loaded and done with: as large as this emulator's states are) */
+	uint8_t* const tmp = mmbnDescJob;
+	if (!emu_state_save(e, tmp) && (why = "state save failed")) goto out;
 	/* (the layers take effect as the display registers are loaded) */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
@@ -7983,9 +7984,8 @@ static const char* mmbn3_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the window without the NAVIGATOR box (BG3) or sprites, then MegaMan
 	 * (sprites, under BG2's style name) from a frame with sprites, left of
 	 * the MEGA BUSTER box and above the NAVIGATOR box */
-	BIG(uint8_t, tmp, 0x80000);
-	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
-	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
@@ -8519,9 +8519,8 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the screen without its message box (BG3) or sprites, then its top
 	 * with the sprites (the layers take effect as the display registers
 	 * are loaded) */
-	BIG(uint8_t, tmp, 0x80000);
-	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
-	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
@@ -8723,9 +8722,8 @@ static const char* mmbn6_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the screen without its NAVIGATOR box (BG0) or sprites, then its top
 	 * with the sprites (the layers take effect as the display registers are
 	 * loaded) */
-	BIG(uint8_t, tmp, 0x80000);
-	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
-	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x0E);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
