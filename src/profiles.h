@@ -130,6 +130,17 @@ typedef struct {
 	 * on the screen's middle and kept inside; its size is the most it has been since the place (hud.still) changed
 	 * (Pokemon Mystery Dungeon's floor map, PMD-2) */
 	struct { int x0, y0, x1, y1; } fit;
+	/* racing moves: only while no sprite with this tile is shown (Mario vs. Donkey Kong's row of Mini-Marios where there's
+	 * no Donkey Kong to face it: MVDK-2); 0: always */
+	int noTile;
+	/* Placed by the widest it has been, till it has been narrower for this many frames: a part of it that blinks doesn't
+	 * shift it (Ninja Five-O's RESCUE, NFO-2). One piece at most; 0: as it is each frame */
+	int steady;
+	/* With q and vhow 'Y': the game slides its HUD off the top, and this piece is further down here, where that would cut it
+	 * off in the middle of the screen: as it last was at rest, it goes all the way up instead, off the top once the sprite
+	 * with this tile (palette 0, priority 0; at row y at rest) has gone `over` rows up, and back likewise (Shantae Advance's
+	 * gems, SAR-5). One piece at most. over 0: none */
+	struct { int tile, y, over; } rise;
 } HudMove;
 
 /* A backdrop of the game's own behind the HUD (GEN-29), held still: taken once the place has faded in, again when the
@@ -137,7 +148,7 @@ typedef struct {
 typedef struct {
 	/* the BG layers it's made of, as the game stacks them, no sprites */
 	unsigned layers;
-	/* or the game screen itself, sprites and all, but for the HUD's and `hide` */
+	/* or the game screen itself, sprites and all, but for the HUD's and `hide` (`layers` then only tell the place) */
 	bool frame;
 	SpriteRule hide[4];
 	/* rows 0 to overRows - 1 have these layers over it (the F-Zero games: the sky over the ground plane) */
@@ -154,6 +165,11 @@ typedef struct {
 	bool fill;
 	/* ... or the game's own backdrop colour there, as it's written line by line (palette 0: Super Mario Advance 2's sky) */
 	bool sky;
+	/* rows its layers leave empty at the top or bottom are cut off, and the rest scaled to cover the screen (Densetsu no
+	 * Stafy 3: the deep sea of a room with a sky above it) */
+	bool crop;
+	/* not taken unless it reaches all the way across: a bit of moving ground isn't scenery (Super Mario Advance 2's caves) */
+	bool wide;
 	/* taken only while these match (none: once the HUD is up) */
 	MemProbe when[2];
 	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the

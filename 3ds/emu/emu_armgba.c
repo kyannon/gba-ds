@@ -2981,6 +2981,16 @@ void emu_hud_grab_whole(Emu* e) {
 	(void) e; /* (armGBA draws every line of a picture it makes) */
 }
 
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
+	(void) e;
+	*bits = NULL, *colour = 0, *ragged = false;
+	return 0; /* (not known here: the HUD stays through a wipe) */
+}
+
+void emu_hud_no_windows(bool on) {
+	(void) on;
+}
+
 void emu_hud_grab_sky(Emu* e) {
 	(void) e;
 	if (split.grabBuf) split.grabSky = true;

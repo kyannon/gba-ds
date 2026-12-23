@@ -487,6 +487,12 @@ void emu_hud_grab_sky(Emu* e);
 /* After emu_hud_grab: that grab draws every line, where the renderer would skip those nothing has changed on (black in the
  * grab: a still scene) */
 void emu_hud_grab_whole(Emu* e);
+/* While split: which of the game screen's pixels its windows hide or fade out whole (a wipe's black), as the last frame
+ * drew them: how many, 30 bytes a row with the leftmost pixel in bit 0 of the first, the colour there, and whether some
+ * row is only partly so (not a letterbox's bars). 0 where the renderer isn't mGBA's own */
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged);
+/* The HUD's renderer draws without the game's windows, from the next frame (the wipe is laid on the finished picture) */
+void emu_hud_no_windows(bool on);
 /* hud.redraw (the racing games): the backdrop's take draws every line, and a layer the split turns on or off
  * has the game's lines drawn again. Off: lines nothing changed on are kept, as before */
 void emu_hud_redraw(bool on);

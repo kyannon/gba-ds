@@ -899,6 +899,71 @@
      "match": "^frame \\d+: game keys 100$"
     }
    ]
+  },
+  {
+   "id": "sma2-us-goal",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-goal.ss",
+   "desc": "Yoshi's Island 1's goal: the HUD closes with the game's circle round Mario, then the logo as the world map comes, never the level's HUD again",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "shots": {
+    "clear": 300,
+    "closing": 512,
+    "small": 536,
+    "map": 572
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    },
+    {
+     "rule": "GEN-30",
+     "what": "the HUD gone as the circle closes",
+     "type": "log",
+     "match": "HUD gone .closed by the wipe"
+    }
+   ]
+  },
+  {
+   "id": "sma2-us-cave-ground",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-cave.ss",
+   "desc": "Donut Plains 2: the cave's rising ground isn't taken for the backdrop: black behind the HUD",
+   "rules": [
+    "SMA-2"
+   ],
+   "shots": {
+    "rising": 300,
+    "risen": 540
+   }
+  },
+  {
+   "id": "sma2-us-boss-room",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-castle-room.ss",
+   "desc": "through the castle's red door to Iggy: the castle's backdrop stays in his room",
+   "rules": [
+    "SMA-2"
+   ],
+   "input": [
+    [
+     20,
+     "UP"
+    ],
+    [
+     26,
+     "-"
+    ]
+   ],
+   "shots": {
+    "room": 300
+   }
   }
  ]
 }

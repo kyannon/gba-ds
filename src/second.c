@@ -1276,7 +1276,7 @@ void second_step(int screens) {
 	}
 	if (sec.climbProf) update_climb();
 	if (gbTwinProf) update_gbtwin();
-	if (hud.hudProf) update_hud();
+	if (hud.hudProf) update_hud(), hud_wipe_step();
 	if (hud.combatProf) hud_combat_step();
 	trace_step_end();
 }

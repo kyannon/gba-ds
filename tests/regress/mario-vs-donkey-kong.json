@@ -950,6 +950,46 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "mvdk-us-toy-box",
+   "rom": "BM5E",
+   "state": "mario-vs-donkey-kong/us-toy-box.ss",
+   "desc": "the owner's report (Dec 23, 2026), its keys replayed: 1-MM with every Mini-Mario in the toy box: the B button over it stays on the game screen, the row of Mini-Marios in the middle of the second",
+   "rules": [
+    "MVDK-4",
+    "MVDK-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     24,
+     "LEFT"
+    ],
+    [
+     39,
+     "A+LEFT"
+    ],
+    [
+     52,
+     "LEFT"
+    ],
+    [
+     65,
+     "-"
+    ],
+    [
+     163,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 40,
+    "prompt": 160
+   }
   }
  ]
 }

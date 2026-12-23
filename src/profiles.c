@@ -12686,9 +12686,10 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define MVDK_PAUSE 0x10
 #define MVDK_HELP 0x11
 #define MVDK_VIEWER 0x21
-/* the HUD's sprite shapes: all but 32x32 (shape 0 size 2) and 8x32 (shape
- * 2 size 1) */
-#define MVDK_HUD_SHAPES (0xFFFu & ~(1u << 2 | 1u << 9))
+/* the HUD's sprite shapes: all but 32x32 (shape 0 size 2), 8x32 (shape
+ * 2 size 1) and 16x32 (shape 2 size 2: the B that says how to pick up the
+ * toy box, over it, MVDK-4) */
+#define MVDK_HUD_SHAPES (0xFFFu & ~(1u << 2 | 1u << 9 | 1u << 10))
 /* the HUD along the second screen's top, from row MVDK_HUD_TOP (the
  * game's from row 3); the pause box closed up (MVDK-9: its frame and LEVEL
  * and HI SCORE lines, 26 rows, and its bottom edge, 5) in the middle */
@@ -19844,7 +19845,7 @@ static const MapProfile profiles[] = {
 			           { 177, 9, 239, 15, 'X', 150, 'Y', 142, .q = 3, .ox = 1, .oy = 1 } },
 			.black = true,
 			/* the level's far background; not the boss rooms', whose BG2 is the turning platform (they keep the last) */
-			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .when = { { 0x04000000, 0x0007, 0, 2 } } },
+			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .wide = true, .when = { { 0x04000000, 0x0007, 0, 2 } } },
 			/* the status bar's rows; below them BG3 stays in the game, drawn
 			 * by it at its own priority: message and pause boxes in front,
 			 * a cave's scenery behind (until v1.4 those rows were laid
@@ -19972,7 +19973,11 @@ static const MapProfile profiles[] = {
 			/* the P meter twice its size at the top centre; the rest 1 1/2 times: the time and the lives side by side
 			 * under it, WORLD at the bottom left (World-e's coin count above it), the coins over the score at the
 			 * bottom right (SM4-2, GEN-29) */
-			.moves = { { 0, 16, 239, 149, 0, 0, 0, 0, true }, { 0, 150, 239, 159, 'C', 120, 'T', 8, .q = 4 },
+			/* the three boxes for the cards won, sprites at the bottom right as a level begins and ends: twice their size in
+			 * the middle (SM4-3) */
+			.objs = { { 185, 143, 221, 143, 0, 63, 0, 1u << 8, 0, 1u << 1 } },
+			.moves = { { 185, 143, 239, 159, 'C', 120, 'T', 66, .q = 4 },
+			           { 0, 16, 239, 149, 0, 0, 0, 0, true }, { 0, 150, 184, 159, 'C', 120, 'T', 8, .q = 4 },
 			           { 95, 0, 139, 15, 'X', 47, 'Y', 32, .q = 3, .ox = 1 },
 			           { 48, 0, 94, 15, 'X', 118, 'Y', 32, .q = 3, .ox = 1 },
 			           { 0, 0, 47, 7, 'X', -4, 'Y', 141, .q = 3, .ox = 1 },
@@ -19981,7 +19986,8 @@ static const MapProfile profiles[] = {
 			           { 173, 0, 239, 15, 'X', 144, 'Y', 141, .q = 3, .ox = 1 } },
 			.black = true,
 			/* a level's far background (its status bar at the top: BG0's scroll 0) */
-			.still = { .layers = 1u << 2, .dim = 50, .when = { { 0x04000012, 0x01FF, 0, 2 } } },
+			/* (and not World-e's map, whose own bar is on that layer) */
+			.still = { .layers = 1u << 2, .dim = 50, .when = { { 0x04000012, 0x01FF, 0, 2 }, { 0x0400000C, 0x0003, 1, 2, true, 3, true } } },
 			/* On the world map (inventory closed; 0x41) and in Toad
 			 * Houses, Spade games and kings' rooms (0x08-0x09) the status
 			 * bar along the bottom (BG0, rows 139-159: world, lives,
@@ -19998,6 +20004,7 @@ static const MapProfile profiles[] = {
 			                 { 0x04000000, 0x0300, 0x0300, 2 }, { 0x03003759, 0xFF, 0, 1 },
 			                 { 0x0400000C, 0x000C, 0, 2 } },
 			         .bgMask = 1,
+			         .objs = { { 1000, 1000, 1000, 1000, 1, 1, 0 } }, /* (none of the sprites there) */
 			         .moves = { { 0, 0, 239, 127, 0, 0, 0, 0, true }, { 0, 128, 239, 159, 0, 0, 'T', 0 } },
 			         .mapBelow = true },
 			/* the inventory, the START menu or the e-Reader menu open
@@ -21301,12 +21308,13 @@ static const MapProfile profiles[] = {
 			/* the bars, points or time, the boss's bar and the Launch
 			 * Site's countdown: priority 1 at the top (the stage's own
 			 * things are 2, the card and pause menu 0) */
-			.objs = { { -16, -16, 255, 24, 0, 1023, 1, 0 } },
+			/* and the X over a hostage lost, in RESCUE's row for a second (NFO-2) */
+			.objs = { { -16, -16, 255, 24, 0, 1023, 1, 0 }, { 105, 140, 239, 159, 84, 87, 1, 1u << 2 } },
 			/* twice their size, centred: the bars, with the shuriken's level and the keys under them (they are the
 			 * bottom row's), the boss's bar, the points or the time, RESCUE along the bottom (NFO-2, GEN-29) */
 			.moves = { { 0, 0, 87, 24, 'X', 30, 'Y', 0, .q = 4 }, { 0, 152, 104, 159, 'X', 30, 'Y', 48, .q = 4 },
 			           { 151, 0, 239, 14, 'C', 120, 'T', 76, .q = 4 }, { 88, 0, 150, 14, 'C', 120, 'T', 110, .q = 4 },
-			           { 105, 152, 239, 159, 'C', 120, 'T', 138, .q = 4 } },
+			           { 105, 144, 239, 159, 'C', 120, 'Y', 122, .q = 4, .steady = 40 } },
 			.black = true,
 			/* the stage's far scenery */
 			.still = { .layers = 1u << 3, .dim = 60 },
@@ -22753,7 +22761,8 @@ static const MapProfile profiles[] = {
 			 * Kong's hits left below them, likewise (MVDK-2, GEN-29) */
 			.moves = { { 0, 0, 63, 15, 'X', -14, 'Y', -4, .q = 4 }, { 160, 0, 239, 15, 'X', 80, 'Y', -4, .q = 4 },
 			           { 64, 0, 159, 15, 'X', 37, 'Y', 52, .q = 3, .oy = 1 },
-			           { 0, 16, 98, 44, 'L', 4, 'T', 103, .q = 3 },
+			           { 0, 16, 98, 44, 'L', 4, 'T', 103, .q = 3, .ifTile = 218 }, /* (a fight's: DK's hits across from them) */
+			           { 0, 16, 98, 44, 'C', 120, 'T', 103, .q = 3, .noTile = 218 },
 			           { 139, 16, 239, 44, 'R', 235, 'T', 101, .q = 3, .ifTile = 218 }, /* (his hits: DK's head) */
 			           { 99, 16, 160, 44, 'C', 120, 'Y', 76, .q = 3, .oy = 1 } },
 			/* the level's box (the map picture's) at the bottom, in its own size (MVDK-9) */
@@ -23141,7 +23150,7 @@ static const MapProfile profiles[] = {
 			           { 180, 136, 239, 159, 'R', 233, 'T', 126, .q = 4 } },
 			.black = true,
 			/* the far rock wall */
-			.still = { .layers = 1u << 1, .dim = 50 },
+			.still = { .layers = 1u << 1, .dim = 50, .crop = true },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (STF-5) */
 		.logoIf = { { 0x03000EB0, 0xFF, 0x02, 1 }, { 0x03000EB1, 0xFF, 0x10, 1 } },
@@ -23159,13 +23168,18 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* 0x0200002C: 00 in a stage and its pause screens (which have no HUD sprites of their own: ST2-4) */
 			.on = { { 0x0200002C, 0xFF, 0x00, 1 } },
+			/* and only while the HUD's face shows (palette 1): that byte is 00 in the talks between stages, on a
+			 * signpost's board and on the menus too (ST2-5) */
+			.onWith = { 0, 136, 239, 143, 0, 1023, 1, 0x2, 0, 0x2 },
+			.onLost = 2,
+			.goneAfter = 4,
 			/* the HUD's sprites (priority 1); a stage's other sprites are at priority 2 */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 1 } },
 			/* laid out as Densetsu no Stafy's (ST2-2, GEN-29), over the water and its bubbles */
 			.moves = { { 56, 136, 83, 159, 'L', 6, 'T', 124, .q = 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4, .q = 3, .ox = -1, .oy = -1 },
 			           { 168, 136, 239, 159, 'R', 233, 'T', 126, .q = 4 } },
 			.black = true,
-			.still = { .layers = 1u << 2, .dim = 50 },
+			.still = { .layers = 1u << 2, .dim = 50, .crop = true },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (ST2-4) */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x7F40, 2 } },
@@ -23182,16 +23196,17 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* DISPCNT bit 15 (the sprite window) and BG0CNT 0x0Fxx are a stage's, 0x1Exx its pause screens' */
 			.on = { { 0x04000000, 0x8000, 0x8000, 2 }, { 0x04000008, 0xFF00, 0x0F00, 2 } },
-			/* the black comes with the HUD's face (palette 1), after the opening conversation, and stays through later ones, which hide the HUD */
+			/* and only while the HUD's face shows (palette 1): a talk or a signpost's board hides it (ST3-2, ST3-5) */
 			.onWith = { 0, 136, 239, 159, 0, 1023, 0, 0x2 },
-			.onLost = 1 << 30,
+			.onLost = 2,
+			.goneAfter = 4,
 			/* the HUD's palettes (0 and 1) only: a signpost's board has its prompts at the same priority, in palette 15, in rows 145 and up */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 0, 0x3 } },
 			/* laid out as Densetsu no Stafy's (ST3-2, GEN-29), over the deep sea */
 			.moves = { { 56, 136, 83, 159, 'L', 6, 'T', 124, .q = 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4, .q = 3, .ox = -1, .oy = -1 },
 			           { 168, 136, 239, 159, 'R', 233, 'T', 126, .q = 4 } },
 			.black = true,
-			.still = { .layers = 1u << 3, .dim = 55 },
+			.still = { .layers = 1u << 3, .dim = 55, .crop = true },
 		},
 		/* the game's own pause screens (BG0CNT 0x1E00; the Stuff page's 0x1E01) */
 		.logoIf = { { 0x04000008, 0xFFFC, 0x1E00, 2 } },
@@ -23225,8 +23240,11 @@ static const MapProfile profiles[] = {
 			           /* (the falling item above that: off the screen) */
 			           { 206, 17, 239, 33, 'X', 206, 'Y', 200, .q = 4, .ifObj = &(const SpriteRule) { 206, -32, 206, 33, 0, 399, 1, 0, 0, 1u << 2 } } },
 			.black = true,
-			/* the room without its sprites, in grey */
-			.still = { .layers = 0x3, .dim = 45, .grey = true, .fill = true },
+			/* the room as it is, with everything in it but the ball (Mario, and his shadow), panels and a price's hints, in grey */
+			.still = { .frame = true, .layers = 0x3, .dim = 45, .grey = true,
+			           .hide = { { -64, -64, 255, 191, 64, 67, 2, 1u << 0, 0, 1u << 1 }, { -64, -64, 255, 191, 72, 73, -1, 1u << 5, 0, 1u << 4 },
+			                     { -512, -256, 511, 139, 0, 1023, 1 }, /* (what the game puts over a room: PAUSED, the roulette, a mini game's counter) */
+			                     { 80, 128, 140, 140, 256, 275, 2 } } },
 		},
 	},
 	{
@@ -23428,7 +23446,8 @@ static const MapProfile profiles[] = {
 			/* twice their size: the circle and the bar at the top left, the hearts beside them, the gems and the
 			 * dance indicator at the bottom right; by their boxes, so they slide as the game's do (SAR-3, SAR-5) */
 			.moves = { { 0, 0, 24, 63, 'X', 0, 'Y', 0, .q = 4 }, { 25, 0, 180, 63, 'X', 52, 'Y', 0, .q = 4 },
-			           { 181, 0, 239, 63, 'X', 122, 'Y', 92, .q = 4 } },
+			           /* (as it was at rest, all the way off the top in the 44 rows that take the bar off it: SAR-5) */
+			           { 181, 0, 239, 63, 'X', 122, 'Y', 92, .q = 4, .rise = { .tile = 0, .y = 2, .over = 44 } } },
 			.black = true,
 			/* the sky and the sea */
 			.still = { .layers = 1u << 2, .dim = 50 },

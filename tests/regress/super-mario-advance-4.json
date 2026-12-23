@@ -3207,6 +3207,85 @@
     }
    ],
    "patch_on": "smb3gba_voice_removal(E)0.2.ips"
+  },
+  {
+   "id": "sm4-us-goal-cards",
+   "rom": "AX4E",
+   "state": "super-mario-advance-4/us-goal.ss",
+   "desc": "World 1-1's goal: the three boxes for the cards in the middle of the second screen at twice their size, the mushroom just won in the first",
+   "rules": [
+    "SM4-2",
+    "SM4-3"
+   ],
+   "shots": {
+    "empty": 60,
+    "won": 150
+   }
+  },
+  {
+   "id": "sm4-us-enter-wipe",
+   "rom": "AX4E",
+   "state": "super-mario-advance-4/us-worldmap-level1.ss",
+   "desc": "into 1-1 from the world map: the HUD opens with the game's circle over the level's own backdrop",
+   "rules": [
+    "GEN-30",
+    "SM4-2"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closed": 180,
+    "opening": 196,
+    "open": 223
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    }
+   ]
+  },
+  {
+   "id": "sm4-vc-worlde-enter-wipe",
+   "rom": "AX4P+vc",
+   "state": "super-mario-advance-4/eu-vc-worlde-level-spot.ss",
+   "desc": "into a World-e level: the same, with nothing of the map's own status bar behind the HUD",
+   "rules": [
+    "GEN-30",
+    "SM4-2"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "opening": 208,
+    "open": 228
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    }
+   ]
   }
  ]
 }

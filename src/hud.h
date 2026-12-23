@@ -183,6 +183,7 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+void hud_wipe_step(void); /* after it, once a frame (GEN-30) */
 /* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
  * loaded nor a restart) */
 void hud_rewound(void);

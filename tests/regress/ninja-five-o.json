@@ -546,6 +546,57 @@
      "match": "HUD on the second screen"
     }
    ]
+  },
+  {
+   "id": "nfo-us-hostage-lost",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-hostage-lost.ss",
+   "desc": "the owner's report (Dec 23, 2026), its keys replayed: through a door, the HUD closing and opening with the game's circle; the last hostage killed: the red X in RESCUE's row on the second screen, the row still while it blinks",
+   "rules": [
+    "NFO-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     114,
+     "A"
+    ],
+    [
+     133,
+     "A+B"
+    ],
+    [
+     135,
+     "B"
+    ],
+    [
+     141,
+     "-"
+    ],
+    [
+     147,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closing": 10,
+    "opening": 36,
+    "x": 180,
+    "blink": 185,
+    "done": 240
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    }
+   ]
   }
  ]
 }

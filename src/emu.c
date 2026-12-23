@@ -2047,6 +2047,12 @@ typedef struct {
 	uint16_t map0[4]; /* and the tile map entry each text BG showed at its top left then */
 	bool vofs0Have;
 	bool grabbing, grabbed;
+	/* emu_hud_wipe: the game screen's pixels no layer reaches, or darkened or brightened all the way, by its windows,
+	 * as last drawn (a bit each), how many on each line, and the colour one of them shows */
+	uint8_t wipe[GBA_H][GBA_W / 8];
+	uint8_t wipeN[GBA_H];
+	uint32_t wipeColour;
+	bool wipeOn, wipeSet; /* emu_hud_no_windows: asked for, and as the HUD's renderer has it */
 	bool gameBackOn; /* emu_hud_game_backdrop */
 	uint32_t* hudBuf;
 	/* emu_hud_key: a renderer drawing layer keyBg alone on the key's rows, its palette entries keyLo..keyHi in their
@@ -2098,8 +2104,50 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y);
  * no brightening or darkening of it (BLDCNT's backdrop first target; Super
  * Mario Advance 2 darkens the bottom rows a little more each line). */
 static uint16_t hud_reg(uint32_t a, uint16_t v) {
+	if (split.wipeSet) {
+		/* (emu_hud_no_windows: the wipe is laid on the finished picture; its darkening isn't the HUD's own) */
+		if (a == 0x00) return v & ~0xE000;
+		if (a == 0x50 && ((v >> 6) & 3) >= 2 && (split.gba->memory.io[0] & 0xE000)) return v & ~0x00E0;
+	}
 	return a == 0x50 ? v & ~0x0020 : v;
 }
+/* emu_hud_wipe: line y as the game's renderer has just drawn it. A pixel is wiped where its window leaves out every layer
+ * that's on, or fades every one of them all the way to black or white */
+static void wipe_line(const struct GBAVideoSoftwareRenderer* g, int y) {
+	const unsigned on = (g->dispcnt >> 8) & 0x1F;
+	unsigned faded = 0; /* the layers BLDCNT fades all the way */
+	if (g->blendEffect >= BLEND_BRIGHTEN && g->bldy >= 16) {
+		for (int i = 0; i < 4; ++i) faded |= (unsigned) (g->bg[i].target1 != 0) << i;
+		faded |= (unsigned) g->target1Obj << 4;
+		if (!g->target1Bd) faded = 0;
+	}
+#define WIPED(c) (!((c) & on) || (((c) & 0x20) && ((c) & on & ~faded) == 0))
+	memset(split.wipe[y], 0, sizeof(split.wipe[y]));
+	split.wipeN[y] = 0;
+	if (!(g->dispcnt & 0xE000) || (g->dispcnt & 0x80)) return;
+	const bool objwin = (g->dispcnt & 0x8000) != 0;
+	const bool ow = objwin && WIPED(g->objwin.packed);
+	int x = 0, n = 0;
+	for (int w = 0; w < g->nWindows; ++w) {
+		const int end = g->windows[w].endX > GBA_W ? GBA_W : g->windows[w].endX;
+		const bool here = WIPED(g->windows[w].control.packed);
+		if (!here && !ow) {
+			x = end;
+			continue;
+		}
+		for (; x < end; ++x) {
+			if (!(objwin && (g->row[x] & FLAG_OBJWIN) ? ow : here)) continue;
+			/* (faded, but for a sprite the fade leaves out: a title card's) */
+			if (faded && (g->row[x] & 0xF8F8F8) != 0 && (g->row[x] & 0xF8F8F8) != 0xF8F8F8) continue;
+			split.wipe[y][x >> 3] |= (uint8_t) (1u << (x & 7));
+			split.wipeColour = g->row[x];
+			++n;
+		}
+	}
+#undef WIPED
+	split.wipeN[y] = (uint8_t) n;
+}
+
 /* emu_hud_bg's renderer: the scenery laid still has no scroll, and none of
  * the game's windows (an iris), blends, mosaic or layers switched off */
 static uint16_t bg_reg(uint32_t a, uint16_t v) {
@@ -2484,6 +2532,12 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			if ((split.bgMask >> i) & 1) r->disableBG[i] = off;
 		}
 	}
+	if (y == 0 && split.wipeOn != split.wipeSet) {
+		split.wipeSet = split.wipeOn;
+		const uint16_t* io = split.gba->memory.io;
+		for (uint32_t a = 0; a <= 0x50; a += 0x50) split.hud.d.writeVideoRegister(&split.hud.d, a, hud_reg(a, io[a >> 1]));
+		memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
+	}
 	if (split.active) {
 		if (split.prioBelow) {
 			/* the game moves its map and menus between layers (between
@@ -2580,7 +2634,13 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		if (split.bgOn) bg_draw_scanline(y);
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
-	split.drawScanline(r, y);
+	{
+		/* (a line nothing has changed on isn't drawn again: its wipe is as it was) */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		g->nWindows = 0;
+		split.drawScanline(r, y);
+		if (g->nWindows) wipe_line(g, y);
+	}
 	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
 		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
@@ -3060,6 +3120,22 @@ void emu_hud_redraw(bool on) {
 void emu_hud_grab_sky(Emu* e) {
 	(void) e;
 	if (split.grabBuf) split.grabSky = true;
+}
+
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
+	struct GBA* gba = gba_of(e);
+	*bits = NULL, *ragged = false;
+	if (!gba || !split.installed || gba->video.renderer != split.main) return 0;
+	if (split.gameBackOn) return 0; /* (its backdrop is emu_hud_clear's colour, for what's laid there) */
+	int n = 0;
+	for (int y = 0; y < GBA_H; ++y) n += split.wipeN[y], *ragged |= split.wipeN[y] && split.wipeN[y] < GBA_W;
+	*bits = split.wipe[0];
+	*colour = split.wipeColour & 0xFFFFFF;
+	return n;
+}
+
+void emu_hud_no_windows(bool on) {
+	split.wipeOn = on;
 }
 
 void emu_hud_grab_whole(Emu* e) {
