@@ -417,6 +417,66 @@
      "match": "yoshi: the sky and Yoshi taken for the second screen"
     }
    ]
+  },
+  {
+   "id": "ytt-us-hud-off",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "In a level: the HUD bar and its apples off the game screen (the level behind them shows), on the second screen",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-hud-off",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-level.ss",
+   "desc": "In a level: the HUD bar and its apples off the game screen (the level behind them shows), on the second screen",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-jp-hud-off",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-level.ss",
+   "desc": "In a level: the HUD bar and its apples off the game screen (the level behind them shows), on the second screen",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
   }
  ]
 }

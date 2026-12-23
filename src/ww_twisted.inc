@@ -414,10 +414,28 @@ static void yt_step(uint32_t keys) {
 	if ((prev != ww.angle || flicking) && debug) fprintf(stderr, "tilt: frame %llu %s angle %.1f (x %d, y %d)\n", (unsigned long long) sec.frame, sensor ? "sensor" : "stick", ww.angle, x, y);
 }
 
+/* YTT-9: in a level, the HUD (BG3 from its bar's row down, and the apples) off the game screen: the HUD split takes
+ * them (its own picture unused: yt_draw draws the second screen), BG3 left on the game above the bar (its text boxes);
+ * the owner's ask, Dec 22. Switched as a level starts and ends, on the frame's own path */
+static uint32_t ytHudPx[GBA_W * GBA_H];
+static bool ytHudOff;
+static const SpriteRule ytApples[] = { { -64, 96, 239, 159, 162, 209, -1, 1u << 3 } };
+static int yt_level(uint16_t* oam);
+static void yt_hud_off_step(void) {
+	static uint16_t oam[512];
+	bool want = yt_gba() && yt_level(oam) >= 0;
+	if (want == ytHudOff) return;
+	ytHudOff = want;
+	emu_hud_split(&emu, want, 0x08, ytApples, want ? 1 : 0, ytHudPx);
+	if (want) emu_hud_copy_above(128);
+	if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
+}
+
 static void ww_step(uint32_t keys) {
 	if (!ww.dial || ww.gbTilt) return; /* (a Game Boy tilt cartridge: gb_tilt.inc's tilt_step) */
 	if (ww.tiltCart) {
 		yt_step(keys);
+		yt_hud_off_step();
 		return;
 	}
 	float prev = ww.angle, rate;
@@ -977,6 +995,8 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww.dial = lp && (lp->gyroDial || lp->tiltDial);
 	ww.tiltCart = lp && lp->tiltDial;
 	ww.gbTilt = ww.tiltCart && emu_is_gb(&emu);
+	if (ytHudOff) emu_hud_split(&emu, false, 0, NULL, 0, ytHudPx); /* (YTT-9: switched again on the next frame if wanted) */
+	ytHudOff = false;
 	ww.flick = 0, ww.rWas = false, ww.shoulder = 0;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
 	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000, ww.lift = 0;
