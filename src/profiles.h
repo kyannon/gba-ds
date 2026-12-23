@@ -597,9 +597,9 @@ typedef struct MapProfile {
 		 * the top screen's, not the bar's, false for none: in the bar's rows it stays on the top screen and is kept off
 		 * the bottom one (Pokemon Pinball GBC's ball falling past the bar's rows: PPG-4) */
 		bool (*barKeep)(Emu* game, int box[4]);
-		/* while hold holds (the game between its screens, its play stopped: Pokemon Pinball's fades and screen off at a
-		 * crossing), this many of the game's frames are run each display frame, their sound thinned as fast forward's,
-		 * so the wait is that much shorter (the owner's ask, Dec 22); 0: one, as always */
+		/* while hold holds (the game between its screens, its play stopped: Pokemon Pinball's screen off at a crossing), up
+		 * to this many of the game's frames are run in a display frame, as many as fit, and no further than the first one
+		 * that hold lets go of, which is shown; only the last one's sound is kept (PPG-3); 0: one, as always */
 		int fastHold;
 	} gbTwin;
 	/* A second button layout for games ported from four-face-button

@@ -48,6 +48,7 @@ static bool frame_is_dark(Emu* e);
 /* a loaded state's block, not yet put back, dropped (second_open) */
 static void second_restore_drop(void);
 static const MapProfile* gbTwinProf; /* (GB-18) a Game Boy game's copy for its other screen (gbtwin.c) */
+static bool gbHeldBefore; /* (gbTwin.hold) held as the last frame began: its picture is the first since the game's screen came on */
 /* the climb view's counters (update_climb), started again by second_open */
 static int climbMissing; /* frames in a level with no picture from the copy */
 static int climbBetween; /* frames of black since a level went, with the view still up */
@@ -919,6 +920,7 @@ void second_run_frame(uint32_t keys) {
 	twins_second_start(keys);
 	if (sec.climbProf) climb_begin(sec.emu, keys, sec.climbOn);
 	if (gbTwinProf) gbtwin_begin(sec.emu, keys);
+	gbHeldBefore = gbTwinProf && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
 	emu_frame(sec.emu, keys & 0x3FF);
 	if (sec.climbProf) climb_end(sec.emu);
 	twins_after(live);
@@ -1220,7 +1222,6 @@ static void update_climb(void) {
 /* profile.gbTwin (GB-18): while `on` matches, the game's picture and the copy's (the other screen) over
  * both screens, the game's on top while gameTop matches; the copy's picture comes from the frame the
  * game has just run. Called after each frame by second_step, as update_climb. */
-static bool gbHeldNow; /* (update_gbtwin: the game held between its screens this frame, for second_fast_runs) */
 static void update_gbtwin(void) {
 	bool on = memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu);
 	const uint32_t* other = NULL;
@@ -1232,8 +1233,9 @@ static void update_gbtwin(void) {
 	 * game shows at once and the other screen keeps the game's last picture of the half it left until the copy's is
 	 * there; held, the game came back about 28 frames after itself: the owner's note, Dec 22) */
 	bool stale = on && gbtwin_stale(sec.emu);
-	bool holding = on && tallLive && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
-	gbHeldNow = holding;
+	/* (and through the first frame the game plays again, at its own speed: its screen has just come on, with the sprites
+	 * of the half it left drawn from the new half's tiles; a Game Boy shows nothing for that frame) */
+	bool holding = on && tallLive && gbTwinProf->gbTwin.hold && (gbHeldBefore || gbTwinProf->gbTwin.hold(sec.emu));
 	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
 	if (!on) gbtwin_reset(), heldTop = -1;
 	if (holding) {
@@ -1279,7 +1281,8 @@ static void update_gbtwin(void) {
 		/* (that still moved to where the half has scrolled since, sideways: the game's SCX against the still's) */
 		int dx = (int) (int8_t) (uint8_t) (emu_read8(sec.emu, 0xFF43) - gbtwin_still_scx(sd));
 		static uint64_t ownAt;
-		if (dx && sec.frame >= ownAt + 4) gbtwin_want_own(), ownAt = sec.frame; /* (taken again when it has scrolled) */
+		/* (taken again when it has scrolled; ownAt past now: another game's) */
+		if (dx && (sec.frame >= ownAt + 4 || sec.frame < ownAt)) gbtwin_want_own(), ownAt = sec.frame;
 		/* (gbTwin.barKeep: the ball over the bar's rows stays on the top screen, over the still, and the bottom one has the
 		 * bar as it was without it there) */
 		int box[4] = { 0, 0, -1, -1 };
@@ -1325,12 +1328,14 @@ void second_step(int screens) {
 	trace_step_end();
 }
 
+/* (gbTwin.fastHold: asked after each of the game's frames, so the run stops at the first frame of play) */
+bool second_run_on(int ran) {
+	return gbTwinProf && tallLive && ran < gbTwinProf->gbTwin.fastHold && gbTwinProf->gbTwin.hold &&
+	       memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu) && gbTwinProf->gbTwin.hold(sec.emu);
+}
+
 /* a frame run with emu_frame alone: what second_step draws onto the game's
  * picture (second.h) */
-int second_fast_runs(void) {
-	if (!gbTwinProf || !gbHeldNow || gbTwinProf->gbTwin.fastHold <= 1) return 1;
-	return gbTwinProf->gbTwin.fastHold;
-}
 
 void second_game_pieces(void) {
 	hud_game_pieces();

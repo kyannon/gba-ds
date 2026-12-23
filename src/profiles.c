@@ -18639,42 +18639,13 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 static void ppg_enter(Emu* c) {
 	emu_write8(c, PPG_BALL_YHI, (emu_read8(c, PPG_STAGE) & 1) ? 0xF0 : 0xB0);
 }
-/* between the halves: the palettes blanked (hBGP 0) or the screen off (LCDC bit 7), PPG-3 */
-/* the game's fades to white and back (FadeOut_GameboyColor / FadeIn: its colour palettes stepped to white over 16
- * frames, with no counter in RAM), told by the picture: held from when it brightens more than 2.5 in a frame and is
- * 3 over its usual brightness, until it stops darkening again (normal play stays within a point or two) */
-static struct { bool on; float base, last; int still; unsigned long at; } ppgFade = { false, -1, -1, 0, 0 };
-static bool ppg_fading(Emu* g) {
-	if (g->frames == ppgFade.at && ppgFade.last >= 0) return ppgFade.on; /* (once a frame: asked before it and after) */
-	ppgFade.at = g->frames;
-	const uint32_t* fb = emu_fb(g);
-	long sum = 0;
-	for (int y = 8; y < 152; y += 2)
-		for (int x = 40; x < 200; x += 2) {
-			uint32_t c = fb[y * GBA_W + x];
-			sum += (c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF);
-		}
-	float lum = (float) sum / (80 * 72 * 3);
-	if (ppgFade.last < 0 || ppgFade.base < 20) ppgFade.base = ppgFade.last = lum; /* (not from a black first frame) */
-	float d = lum - ppgFade.last;
-	if (!ppgFade.on && d > 2.5f && lum > ppgFade.base + 3) {
-		ppgFade.on = true, ppgFade.still = 0;
-		fprintf(stderr, "pinball: the game fading (%.1f over its usual %.1f): the pictures held\n", lum, ppgFade.base);
-	} else if (ppgFade.on) {
-		ppgFade.still = d > -1.0f && d < 1.0f && lum < 200 ? ppgFade.still + 1 : 0;
-		if (ppgFade.still >= 2) {
-			ppgFade.on = false, ppgFade.base = lum;
-			fprintf(stderr, "pinball: the game's fade over (%.1f)\n", lum);
-		}
-	}
-	if (!ppgFade.on) ppgFade.base += (lum - ppgFade.base) * 0.1f;
-	ppgFade.last = lum;
-	return ppgFade.on;
-}
+/* the game stopped, its picture blank or fading (PPG-3): between the halves (hBGP 0, or the screen off: LCDC bit 7), or
+ * wScreenState away from play (2) and a lost ball (3): a ball loaded and faded in, or faded out at its end. Read from the
+ * game and not told by the picture's brightness, which play changes too (a ball by the flippers, the other half) */
+#define PPG_STATE 0xD8F2     /* wScreenState */
 static bool ppg_hold(Emu* g) {
-	bool fading = ppg_fading(g);
-	/* (the game between its halves: the palettes blanked, the screen off; or a fade to white and back: PPG-3) */
-	return fading || emu_read8(g, 0xFFA3) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
+	int st = emu_read8(g, PPG_STATE);
+	return (st != 2 && st != 3) || emu_read8(g, 0xFFA3) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
 }
 /* the score bar: the game's window, from hWY (0x86 on a top half, 0x86 or 0x90 on a bottom one) to the picture's
  * bottom, GB row 144 (PPG-4) */
@@ -24339,7 +24310,7 @@ static const MapProfile profiles[] = {
 			.still = true,
 			.bar = ppg_bar,
 			.barKeep = ppg_ball,
-			.fastHold = 6, /* (PPG-2: the crossing's 45 or so frames of fades and screen off in about 8) */
+			.fastHold = 24, /* (PPG-3: a crossing's 14 to 18 stopped frames in one display frame, if they fit) */
 		},
 	},
 };

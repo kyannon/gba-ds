@@ -7838,7 +7838,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		const bool ffMax = ff && cfg->ffSpeed <= 0;
 		static int maxRan = 4;
 		int runs = ffMax ? FF_MAX_RUNS : ff ? cfg->ffSpeed : 1;
-		if (!ff && !rewinding) runs = second_fast_runs(); /* (a game held between its screens: run faster, gbTwin.fastHold) */
 		int thin = ffMax ? maxRan : runs; /* every thin-th sound sample kept */
 		/* Audio keeps flowing during fast-forward: every runs-th sample is kept,
 		 * so the device gets real-time worth of (sped-up) sound. Starving it
@@ -7888,10 +7887,15 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			Uint64 raT0 = SDL_GetPerformanceCounter();
 			ra_frame();
 			raT += SDL_GetPerformanceCounter() - raT0;
+			/* (a game stopped between its screens, gbTwin.fastHold: its next frame in this display frame too, while they
+			 * fit, always in exact runs; the last one's sound is the one heard) */
+			bool runOn = !ff && !rewinding && second_run_on(ran) &&
+			             (emu_sync_work() || (SDL_GetPerformanceCounter() - emuT0) / freq < frameSec * 0.7);
+			if (runOn) ++runs;
 			Uint64 audT0 = SDL_GetPerformanceCounter();
 			size_t got;
 			while ((got = emu_audio_read(&emu, samples, 4096)) > 0) {
-				if (!audio || dropAudio) continue;
+				if (!audio || dropAudio || runOn) continue;
 				if (testStarve && sec.frame > 200 && sec.frame % 100 >= 20 && sec.frame % 100 < 40) continue;
 				if (thin > 1) {
 					size_t outN = 0;
@@ -7943,6 +7947,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			audT += SDL_GetPerformanceCounter() - audT0;
 		}
 		if (ffMax) maxRan = SDL_max(1, ran);
+		if (!ff && ran > 1) fprintf(stderr, "frame %llu: %d of the game's stopped frames run at once in %.1f ms\n", (unsigned long long) sec.frame, ran - 1, (SDL_GetPerformanceCounter() - emuT0) * 1000.0 / freq);
 		runs = rewinding ? runs : SDL_max(1, ran); /* (the frames run, for the rewind buffer and the speed) */
 		hl.emuFrames += runs; /* (the health report's speed) */
 		Uint64 emuT1 = SDL_GetPerformanceCounter();

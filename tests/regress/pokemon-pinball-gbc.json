@@ -75,7 +75,7 @@
    "id": "ppg-us-crossing",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
-   "desc": "unpaused, the ball drops from the top half to the bottom: the other screen held through the game's blank frames, then a new still of the top half the game left (PPG-2, PPG-3)",
+   "desc": "unpaused, the ball drops from the top half to the bottom: both screens held through the game's stopped frames, run at once, then the ball in the bottom half two pictures later, and the still of the top half the game left without the ball (PPG-2, PPG-3)",
    "rules": [
     "PPG-2",
     "PPG-3"
@@ -92,8 +92,8 @@
    ],
    "shots": {
     "top": 66,
-    "held": 76,
-    "after": 88,
+    "held": 68,
+    "after": 70,
     "copy": 160
    },
    "checks": [
@@ -105,15 +105,21 @@
     },
     {
      "rule": "PPG-3",
-     "what": "the still taken again after the crossing",
+     "what": "the still of the half the ball left, from the game's last frame there",
      "type": "log",
-     "match": "gb twin: the game went to another screen: the copy taken again"
+     "match": "gb twin: the still of the screen the game left"
     },
     {
      "rule": "PPG-3",
      "what": "never tried while the game is between its halves",
      "type": "no_log",
      "match": "not on its screen"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "the stopped frames all in one display frame",
+     "type": "log",
+     "match": "1[4-9] of the game's stopped frames run at once"
     }
    ]
   },
@@ -206,21 +212,21 @@
    ],
    "shots": {
     "before": 260,
-    "fading": 283,
-    "after": 322
+    "fading": 264,
+    "after": 270
    },
    "checks": [
     {
      "rule": "PPG-3",
      "what": "the fade held",
      "type": "log",
-     "match": "pinball: the game fading"
+     "match": "the game between its screens: the pictures held"
     },
     {
      "rule": "PPG-3",
-     "what": "and let go",
+     "what": "its stopped frames run at once",
      "type": "log",
-     "match": "pinball: the game's fade over"
+     "match": "23 of the game's stopped frames run at once"
     }
    ]
   },
@@ -332,8 +338,8 @@
     ]
    ],
    "shots": {
-    "top": 330,
-    "later": 360
+    "top": 300,
+    "later": 330
    },
    "checks": [
     {
@@ -451,8 +457,152 @@
     ]
    ],
    "shots": {
-    "falling": 380,
-    "past": 384
+    "falling": 391,
+    "past": 395
+   }
+  },
+  {
+   "id": "ppg-us-flippers",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "play on the Red field, the ball low by the flippers, the field brighter for it: the game shown live, never held (PPG-3)",
+   "rules": [
+    "PPG-3"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ],
+    [
+     570,
+     "A+LEFT"
+    ],
+    [
+     578,
+     "-"
+    ],
+    [
+     610,
+     "A+LEFT"
+    ],
+    [
+     618,
+     "-"
+    ]
+   ],
+   "shots": {
+    "low1": 517,
+    "low2": 522,
+    "low3": 527
    }
   }
  ]

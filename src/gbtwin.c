@@ -7,8 +7,11 @@
  * game, the copy is taken fresh, flipped and run until `ready` matches: the game's own code draws the
  * other screen into its VRAM, as it does when the game goes there itself. Run on the caller's thread: a
  * Game Boy frame is cheap. With gbTwin.still the copy is taken only then (the view coming up, a flip byte
- * changing), its picture kept: no state is saved or run on the frames between. */
+ * changing), its picture kept, and nothing is run on the frames between. When the game goes across, the still is of the
+ * screen it left, from its state before the frame it left in (saved each frame of play): a few frames of the copy,
+ * with nothing to load. */
 #include "gbtwin.h"
+#include "trace.h"
 
 #define STILL_FRAMES 3 /* (gbTwin.still) frames the copy runs with the profile's step before a still is taken */
 
@@ -22,6 +25,7 @@ static struct {
 	const MapProfile* p;
 	void *game, *own; /* states: the game's before its frame, the copy's after its last */
 	bool have;        /* game holds this frame's */
+	bool before;      /* (still) game holds the last frame's on the screen of flipWas: for the still as the game leaves it */
 	uint32_t keys;
 	uint8_t flipNow[2]; /* the game's flip bytes before its frame */
 	size_t size;
@@ -63,7 +67,7 @@ void gbtwin_reset(void) {
 	if (T.entered) fprintf(stderr, "gb twin: the game jumped: the copy taken again\n");
 	T.entered = false;
 	T.havePic = false;
-	T.have = false;
+	T.have = T.before = false;
 	T.haveSide[0] = T.haveSide[1] = false;
 }
 
@@ -122,19 +126,22 @@ static bool enter(void) {
 void gbtwin_begin(Emu* game, uint32_t keys) {
 	if (!T.open) return;
 	T.have = false;
-	/* (the game's state is saved only while the view is up, and with `still` only when the copy is to be taken) */
+	/* (the game's state is saved only while the view is up) */
 	if (!memprobes_match(T.p->gbTwin.on, 3, game)) return;
 	for (int i = 0; i < 2; ++i) T.flipNow[i] = T.p->gbTwin.flip[i].addr ? emu_read8(game, T.p->gbTwin.flip[i].addr) : 0;
-	if (T.p->gbTwin.still && T.entered && T.havePic && !flip_moved() && !T.wantOwn) return;
-	/* (and not while the game is between its screens: it is taken once the game is on its new one) */
+	/* (still: the game has gone across and its state from before is here: kept for the still) */
+	if (T.p->gbTwin.still && T.entered && T.havePic && T.before && flip_moved()) return;
+	/* (and not while the game is between its screens) */
 	if (T.p->gbTwin.still && T.p->gbTwin.hold && T.p->gbTwin.hold(game)) return;
-	T.have = emu_state_save(game, T.game);
+	bool saved = emu_state_save(game, T.game);
+	T.before = saved && T.p->gbTwin.still && T.entered && T.havePic && !flip_moved();
+	T.have = saved && (!T.before || T.wantOwn);
 	T.keys = keys & 0xFF;
 }
 
 /* (still) a still of the game's own screen, as it is now, with the profile's step: Pokemon Pinball's top half without
- * its bar, for the bar's rows while the game is there (PPG-4): the copy taken from the game's state, not flipped, two
- * frames */
+ * its bar, for the bar's rows while the game is there (PPG-4), and any screen as the game leaves it: the copy taken from
+ * the game's state, not flipped, STILL_FRAMES frames */
 static void own_still(Emu* game, int sd) {
 	if (!T.p->gbTwin.step || !emu_state_load(&T.e, T.game)) return;
 	for (int f = 0; f < STILL_FRAMES; ++f) T.p->gbTwin.step(game, &T.e), emu_frame(&T.e, 0);
@@ -148,6 +155,18 @@ void gbtwin_want_own(void) {
 }
 
 bool gbtwin_step(Emu* game) {
+	if (T.open && T.before && T.p->gbTwin.still && T.entered && T.havePic && flip_moved()) {
+		/* (the game went across: the still of the screen it left, from its last frame there; it is now the other one) */
+		double t0 = trace_ms();
+		int sd = (T.flipWas[0] & T.p->gbTwin.flip[0].bits) ? 1 : 0;
+		T.before = T.have = false;
+		own_still(game, sd);
+		memcpy(T.pic, T.side[sd], sizeof(T.pic));
+		memcpy(T.flipWas, T.flipNow, sizeof(T.flipWas));
+		T.wantOwn = T.p->gbTwin.bar && memprobes_match(T.p->gbTwin.gameTop, 2, game); /* (its bar's rows: the still of the screen it is on now, as it is now) */
+		fprintf(stderr, "gb twin: the still of the screen the game left in %.1f ms\n", trace_ms() - t0);
+		return true;
+	}
 	if (T.open && T.have && T.wantOwn && T.p->gbTwin.still && T.entered && T.havePic && !flip_moved()) {
 		/* (asked for: the game's own screen's still taken again, the other's kept) */
 		T.have = T.wantOwn = false;
