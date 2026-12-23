@@ -542,5 +542,6 @@ ROUNDS = {
 	],
 	"pokemon-pinball-gbc": [
 		("2026-12-22", "batch build 12 (36368352)", 2),  # a freeze at each crossing; the ball back late and further on
+		("2026-12-23", "side build 1 (8eddf566)", 2),  # "much smoother"; the music's skip, the ball glitchy going down
 	],
 }
