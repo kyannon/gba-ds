@@ -1221,6 +1221,8 @@ static void update_tall_fixed(const TallEnv* env) {
 	for (int i = 0; i < GBA_W * GBA_H; ++i) {
 		if ((env->hudPx[i] & 0xFFFFFF) == clear) continue;
 		if (i / GBA_W >= down) tallBot[i] = env->hudPx[i] | 0xFF000000u;
+		else if (i / GBA_W < F->hudUp && F->hudUpAt + F->hudUp <= GBA_H)
+			tallBot[(F->hudUpAt + i / GBA_W) * GBA_W + i % GBA_W] = env->hudPx[i] | 0xFF000000u;
 		else tallTop[i] = env->hudPx[i] | 0xFF000000u;
 		++laid;
 	}

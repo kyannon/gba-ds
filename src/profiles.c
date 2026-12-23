@@ -18682,18 +18682,20 @@ static void pmc_pacman(MapProfile* p) {
 	p->tall.live.fixed.cam = 0x02009082, p->tall.live.fixed.top = 0;
 	/* (black from the maze's end down: the map's rows past it hold what the pause menu left there) */
 	p->tall.live.fixed.band = 256;
+	/* the score bar (sprite rows 0-7) just above the lives and fruit (146-158): the owner's ask, Dec 22 */
+	p->tall.live.fixed.hudUp = 8, p->tall.live.fixed.hudUpAt = 136;
 	p->tall.live.oam = 0x02009088; /* (the shadow sprite table, DMA'd at the vblank) */
 }
 static void pmc_arrangement(MapProfile* p) {
 	pmc_game(p, 0);
-	/* in a round (0x02014B5A 1 from its ROUND card on, through Continue?; 0 on the title, whose
-	 * registers are play's), not the attract demo's (0x0300053E 1, from the title's instructions;
-	 * the logo, as Scroll mode's demo). The camera 0x0200FBA0, eased toward Pac-Man (0x08012A2E) and clamped to
+	/* in a round (0x02014B5A 1 from its ROUND card on, through Continue?, the attract demo's too;
+	 * 0 on the title, whose registers are play's). (0x0300053E, taken for a demo flag at first, is 1
+	 * from round 2 on: the view was off there, found on the device, Dec 22; no clean demo flag
+	 * found, so the demo is shown over both screens too.) The camera 0x0200FBA0, eased toward Pac-Man (0x08012A2E) and clamped to
 	 * 8-0x80 (0x08012A3E, 0x08012A4A); BG0's VOFS is it + 16 (the dots; BG1, the blocks, 4 less), BG2
 	 * the bars, fixed. The maze is rows 24-311 of the 512: top 8, so it sits between the bars */
 	pmc_tall(p, 0x9002);
 	p->tall.on[1] = (MemProbe) { 0x02014B5A, 0xFF, 1, 1 };
-	p->tall.on[2] = (MemProbe) { 0x0300053E, 0xFF, 0, 1 };
 	p->tall.hudBg = 0x04;
 	p->tall.onHold = 8; /* (a frame at each death when the round flag is set again: not a moment of the logo) */
 	p->tall.live.nop[0] = 0x08012A2E, p->tall.live.nop[1] = 0x08012A3E, p->tall.live.nop[2] = 0x08012A4A;
