@@ -6030,8 +6030,8 @@
      "Pac-Attack: its banner (PMC-2)"
     ],
     "6": [
-     "us-mania.ss",
-     "Pac-Mania: its banner (PMC-2)"
+     "us-mania-play.ss",
+     "Pac-Mania in play: the bottom screen shows the maze a screen further down, joining the top one, its dots live (eat one near the seam: it goes from both); no score, lives, Pac-Man or ghosts on it (PMC-8). START: the pause menu as it is, Pac-Mania's banner (PMC-2, PMC-7); Continue: the maze below back at once"
     ],
     "7": [
      "us-arrpause.ss",
@@ -6074,6 +6074,10 @@
     "1": [
      "eu-vc-mania.ss",
      "Pac-Mania: its banner (PMC-4)"
+    ],
+    "2": [
+     "eu-vc-mania-play.ss",
+     "Pac-Mania in play: the maze below on the bottom screen, no ghosts on it (PMC-8)"
     ]
    }
   },
