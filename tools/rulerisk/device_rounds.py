@@ -177,6 +177,7 @@ ROUNDS = {
 		("2026-12-21", "side build mmbn-chip-card 2 (d88f5eb2)", 0),  # "descriptions look good"
 		("2026-12-21", "side build mmbn-chip-card 3 (040ac90a)", 0),  # "all tests pass on device"
 		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
+		("2026-12-22", "side build v1.9.6-changelog-win-build (7734646c)", 0),  # "all looks good on device"
 	],
 	"final-fantasy-iv-advance": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
