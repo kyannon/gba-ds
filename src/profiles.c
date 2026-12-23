@@ -7299,6 +7299,7 @@ static void bgd_live_end(void);
 static void gzd_live_end(void);
 static void soi_live_end(void);
 static void iso_live_end(void);
+static void pmm_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
@@ -7318,6 +7319,7 @@ void profile_live_end(void) {
 	gzd_live_end();
 	soi_live_end();
 	iso_live_end();
+	pmm_live_end();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -18704,7 +18706,105 @@ static void pmc_arrangement(MapProfile* p) {
 	p->tall.live.oam = 0x03000000; /* (DMA'd at the vblank by 0x08012164) */
 }
 static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
-static void pmc_pacmania(MapProfile* p) { pmc_game(p, 3); }
+/* Pac-Mania: the maze below Pac-Man's view on the second screen (PMC-8; the owner's choice, Dec 22). Each frame a copy
+ * of the game is given its moment, the camera routine's four stores blanked (0x0803547C the focus's y, 0x08035496 its
+ * x, 0x080354A2 / 0x080354A8 the camera's), and its focus (0x0200FF40 x, 0x0200FF44 y: a point in screen space from
+ * Pac-Man's place) and camera (0x02009080 x = 0x110 - focus x, 0x02009082 y = focus y + 0x30) put a screen lower; one
+ * frame undrawn (the maze's blocks and dots are sprites placed from the camera: the shadow table built for the lower
+ * view, DMA'd at its vblank), one drawn. The characters (Pac-Man, the ghosts, their shadows) are placed from Pac-Man's
+ * own place in the world, not the camera, so the copy has them where the game does: its sprites exactly like the
+ * game's (the same slot, place and tile) are left out. Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 /
+ * 0x0005, the title 0x0340 / 0x1082). USA, Europe and both Virtual Console dumps (Japan's code is elsewhere: its
+ * stores aren't there, so no view). */
+static Emu pmmEmu;
+static bool pmmEmuOpen, pmmBad;
+static uint8_t* pmmState;
+static size_t pmmStateSize;
+static const uint32_t pmmNops[] = { 0x0803547C, 0x08035496, 0x080354A2, 0x080354A8 };
+static uint32_t pmm_virt(Emu* e, uint32_t addr) {
+	(void) e;
+	(void) addr;
+	return 0;
+}
+#define PMM_NEAR 4
+#define PMM_OAM 0x02009088
+static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out || pmmBad) return NULL;
+	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) return NULL;
+	/* (the stores this needs: str / strh, else another dump, no view) */
+	for (size_t i = 0; i < COUNT(pmmNops); ++i) {
+		uint16_t op = emu_read16(live, pmmNops[i]);
+		if ((op & 0xF800) != 0x6000 && (op & 0xF800) != 0x8000) { /* (str / strh with an offset) */
+			pmmBad = true;
+			fprintf(stderr, "Pac-Mania: the camera's code isn't where it was found: no view below\n");
+			return NULL;
+		}
+	}
+	Emu* e = &pmmEmu;
+	if (!pmmEmuOpen && !(pmmEmuOpen = emu_open(e, rom, NULL, false))) {
+		pmmBad = true;
+		return NULL;
+	}
+	size_t sz = emu_state_size(live);
+	if (sz > pmmStateSize) free(pmmState), pmmState = malloc(sz), pmmStateSize = pmmState ? sz : 0;
+	if (!pmmState || !emu_state_save(live, pmmState) || !emu_state_load(e, pmmState)) return NULL;
+	for (size_t i = 0; i < COUNT(pmmNops); ++i) emu_write16(e, pmmNops[i], 0x46C0);
+	emu_layers(e, 0x1B); /* (not BG2: the score and lives, the game screen's own) */
+	int32_t fx = (int32_t) emu_read32(e, 0x0200FF40), fy = (int32_t) emu_read32(e, 0x0200FF44) + GBA_H;
+	uint16_t game[128][3], hide[128][3];
+	int n = 0, m = 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(live, 0x07000000 + 8 * i);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		game[n][0] = a0, game[n][1] = emu_read16(live, 0x07000002 + 8 * i), game[n][2] = emu_read16(live, 0x07000004 + 8 * i);
+		++n;
+	}
+	for (int f = 0; f < 2; ++f) {
+		emu_write32(e, 0x0200FF40, (uint32_t) fx), emu_write32(e, 0x0200FF44, (uint32_t) fy);
+		emu_write16(e, 0x02009080, (uint16_t) (0x110 - fx)), emu_write16(e, 0x02009082, (uint16_t) (fy + 0x30));
+		if (f == 0) {
+			emu_frame_blind(e, 0);
+			/* (the copy's characters: the sprites it will draw, its shadow table, copied in at the vblank that starts its
+			 * next frame, within a few pixels of one of the game's in the same palette: they move a pixel or two in two
+			 * frames; its blocks are 160 rows from the game's, 8 off their 24-row lattice) */
+			for (int i = 0; i < 128; ++i) {
+				uint16_t c0 = emu_read16(e, PMM_OAM + 8 * i), c1 = emu_read16(e, PMM_OAM + 2 + 8 * i);
+				uint16_t c2 = emu_read16(e, PMM_OAM + 4 + 8 * i);
+				if ((c0 & 0x0300) == 0x0200) continue;
+				int cx = c1 & 0x1FF, cy = c0 & 0xFF;
+				for (int k = 0; k < n; ++k) {
+					int dx = abs(cx - (game[k][1] & 0x1FF)), dy = abs(cy - (game[k][0] & 0xFF));
+					if (dx > 256) dx = 512 - dx;
+					if (dy > 128) dy = 256 - dy;
+					if (dx <= PMM_NEAR && dy <= PMM_NEAR && (c2 >> 12) == (game[k][2] >> 12)) {
+						hide[m][0] = c0, hide[m][1] = c1, hide[m][2] = c2, ++m;
+						break;
+					}
+				}
+			}
+		} else {
+			emu_hide_exact(e, (const uint16_t(*)[3]) hide, m);
+			emu_frame(e, 0);
+		}
+	}
+	memcpy(out, emu_fb(e), sizeof(uint32_t) * GBA_W * GBA_H);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000u;
+	return out;
+}
+static void pmm_live_end(void) {
+	if (pmmEmuOpen) emu_close(&pmmEmu), pmmEmuOpen = false;
+	free(pmmState), pmmState = NULL, pmmStateSize = 0, pmmBad = false;
+}
+static void pmc_pacmania(MapProfile* p) {
+	pmc_game(p, 3);
+	/* (a map profile with no captures, as Tom and Jerry's: the live view is the second screen) */
+	p->logoOnly = false;
+	p->crop_w = GBA_W, p->crop_h = GBA_H;
+	p->virt = pmm_virt;
+	p->live[0] = (MemProbe) { 0xF0000140, 0xFF, 1, 1 };
+	p->liveView = pmm_live_view;
+}
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE

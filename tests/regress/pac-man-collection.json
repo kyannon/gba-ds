@@ -776,6 +776,74 @@
      "match": "frame [0-9]+: live view"
     }
    ]
+  },
+  {
+   "id": "pmc-us-mania-below",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-mania-play.ss",
+   "desc": "Pac-Mania's play: the maze below on the second screen, without the characters or the score",
+   "rules": [
+    "PMC-8"
+   ],
+   "input": [
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "below": 30,
+    "moving": 100,
+    "turned": 170
+   },
+   "checks": [
+    {
+     "rule": "PMC-8",
+     "what": "the view below is on",
+     "type": "log",
+     "match": "frame [0-9]+: live view on"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-vc-mania-below",
+   "rom": "APCP+vc",
+   "state": "pac-man-collection/eu-vc-mania-play.ss",
+   "desc": "Europe's Virtual Console dump, Pac-Mania's play: the maze below",
+   "rules": [
+    "PMC-8",
+    "PMC-4"
+   ],
+   "input": [
+    [
+     40,
+     "LEFT"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "below": 30,
+    "moved": 130
+   },
+   "checks": [
+    {
+     "rule": "PMC-8",
+     "what": "the view below is on",
+     "type": "log",
+     "match": "frame [0-9]+: live view on"
+    }
+   ]
   }
  ]
 }
