@@ -251,6 +251,95 @@
      "match": "level mapped"
     }
    ]
+  },
+  {
+   "id": "tj-us-castle-map",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-all-levels.ss",
+   "desc": "Every level open (the device test state): the pause menu's level select, world 2's first level (Kitties in the Castle), its own map with Tom's head",
+   "rules": [
+    "TJ-3",
+    "TJ-4"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     70,
+     "DOWN"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     1200,
+     "A"
+    ],
+    [
+     1204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "select": 150,
+    "castle": 1500,
+    "map": 1800
+   },
+   "checks": [
+    {
+     "rule": "TJ-3",
+     "what": "the map made",
+     "type": "log",
+     "match": "map"
+    }
+   ]
   }
  ]
 }
