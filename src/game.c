@@ -7847,6 +7847,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		const bool ffMax = ff && cfg->ffSpeed <= 0;
 		static int maxRan = 4;
 		int runs = ffMax ? FF_MAX_RUNS : ff ? cfg->ffSpeed : 1;
+		if (!ff && !rewinding) runs = second_fast_runs(); /* (a game held between its screens: run faster, gbTwin.fastHold) */
 		int thin = ffMax ? maxRan : runs; /* every thin-th sound sample kept */
 		/* Audio keeps flowing during fast-forward: every runs-th sample is kept,
 		 * so the device gets real-time worth of (sped-up) sound. Starving it
