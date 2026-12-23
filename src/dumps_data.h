@@ -178,6 +178,7 @@ static const KnownDump knownDumps[] = {
 	{ "AH6E", 0x5466c757, true, false, "Hardcore Pinball (USA, Europe)" },
 	{ "AJRE", 0xae4142b5, true, false, "Jet Grind Radio (USA)" },
 	{ "AJRP", 0x716dc010, true, false, "Jet Set Radio (Europe)" },
+	{ "AJTE", 0xb250366c, true, false, "Samurai Jack - The Amulet of Time (USA, Europe)" },
 	{ "AKRJ", 0x8a6a900b, true, false, "Kurukuru Kururin (Japan)" },
 	{ "AKRP", 0xc4dab956, true, false, "Kurukuru Kururin (Europe)" },
 	{ "AKWE", 0x95ccc956, false, false, "Konami Krazy Racers (USA) (Virtual Console)" },

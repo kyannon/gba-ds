@@ -2,6 +2,18 @@
 
 ## v1.9.6 (not yet released)
 
+### New games
+- **Samurai Jack: The Amulet of Time** (USA and Europe): while you play, the game's map on the second screen, following Jack from room to room. While you have the map open yourself, the START menu's figures instead (time, completion, health, special and status), without its options. Conversations and the START menu keep the last map; the title and its menus, the full-screen story pictures and the ending show the logo. Not yet tried: boss fights.
+
+### Changes
+- **Mega Man Battle Network 1-4 and 6: the chip and its description together.** While you choose chips, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the whole screen. Before, it showed the description alone on black (in Battle Network 1, the custom screen in the middle of black).
+- **Mega Man Battle Network 1 and 2: MegaMan's status fills the whole screen.** Top to bottom: MegaMan.exe and his level, his HP, armor or style and buster in the middle, then your money below, between the PET's orange edges. Before, it sat in the middle with black above and below.
+
+### Fixes
+- Crash Bandicoot: The Huge Adventure and Crash Bandicoot 2: N-Tranced: the pause screen's pages on the second screen now show their crystal, power cards, gem shards and relics facing you, and Crash, Coco and the others with their eyes open, the same picture every time a page comes round. Before, the cards could be caught edge-on and Crash mid-blink.
+- Crash Bandicoot 2: N-Tranced: the second screen now turns through all six of the pause screen's pages, as the game does. TIME TRIAL was never shown, and RELICS was missing in the first levels.
+- Crash Bandicoot: The Huge Adventure: Crash's third Aku Aku mask (invincible) no longer sends the second screen back to the logo until it wears off.
+
 ## v1.9.5 (2026-12-20)
 
 ### New games
