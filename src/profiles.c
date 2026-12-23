@@ -18635,10 +18635,6 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 #define PPG_STAGE 0xD4AC     /* wCurrentStage */
 #define PPG_BALL_YHI 0xD4B6  /* wBallYPos's high byte */
 #define PPG_SHOWN 0xD548     /* wPinballIsVisible */
-/* the copy taken fresh: its ball put past the screen's edge, so the game's own code goes to the other half */
-static void ppg_enter(Emu* c) {
-	emu_write8(c, PPG_BALL_YHI, (emu_read8(c, PPG_STAGE) & 1) ? 0xF0 : 0xB0);
-}
 /* the game stopped, its picture blank or fading (PPG-3): between the halves (hBGP 0, or the screen off: LCDC bit 7), or
  * wScreenState away from play (2) and a lost ball (3): a ball loaded and faded in, or faded out at its end. Read from the
  * game and not told by the picture's brightness, which play changes too (a ball by the flippers, the other half) */
@@ -18647,30 +18643,59 @@ static bool ppg_hold(Emu* g) {
 	int st = emu_read8(g, PPG_STATE);
 	return (st != 2 && st != 3) || emu_read8(g, 0xFFA3) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
 }
-/* the score bar: the game's window, from hWY (0x86 on a top half, 0x86 or 0x90 on a bottom one) to the picture's
- * bottom, GB row 144 (PPG-4) */
-static int ppg_bar(Emu* g) {
-	int wy = emu_read8(g, 0xFFA6);
-	return wy < 144 ? 8 + wy : -1;
+/* the ball within a few rows of where CheckStageTransition takes it across (wBallYPos + 0x10 under 0x18, or 0xB8 and up):
+ * it moves under 8 a frame */
+static bool ppg_armed(Emu* g) {
+	uint8_t y = (uint8_t) (emu_read8(g, PPG_BALL_YHI) + 0x10);
+	return emu_read8(g, 0xD8F1) == 4 && (y < 0x28 || y >= 0xA4);
 }
-/* the ball's box on the screen: DrawPinball's place for it (wBallXPos + 1 and wBallYPos + 1, less hSCX and 16 + hSCY),
- * its 16 x 16 about there, while it's shown (wPinballIsVisible) (PPG-4) */
-static bool ppg_ball(Emu* g, int box[4]) {
-	if (!emu_read8(g, PPG_SHOWN)) return false;
-	int x = (uint8_t) (emu_read8(g, 0xD4B4) + 1 - emu_read8(g, 0xFFA1)), y = (uint8_t) (emu_read8(g, PPG_BALL_YHI) + 1 - 16 - emu_read8(g, 0xFFA0));
-	if (x >= 176 || y >= 168) return false;
-	box[0] = 40 + x - 10, box[1] = 8 + y - 13, box[2] = 40 + x + 9, box[3] = 8 + y + 6;
-	return true;
+/* the copy on the other half (the stage's bit 0): the ball where it is on the field, the halves 0x88 rows apart, so it is
+ * drawn as it comes over the edge between them, and hidden where it's off this half. To be drawn in a mode (wInSpecialMode),
+ * the Red top half has the structures the mode has asked for (wRedStageStructureBackup): the game puts them in as the ball
+ * comes up, and the mode's own things use the old ones' tiles meanwhile. */
+static void ppg_place(Emu* c, bool draw) {
+	EmuGbMem m = emu_gb_mem(c);
+	uint8_t* w = m.wram - 0xC000;
+	uint8_t st = w[PPG_STAGE] ^= 1;
+	int y = w[PPG_BALL_YHI] + ((st & 1) ? -0x88 : 0x88);
+	if (y < 0 || y > 0xB8) w[PPG_SHOWN] = 0, y = 0;
+	w[PPG_BALL_YHI] = (uint8_t) y;
+	if (draw && st == 0 && w[0xD54B] && !(w[0xD7AD] & 0x80)) w[0xD4AF] = (uint8_t) ((w[0xD4AF] & 1) | w[0xD7AD]);
 }
-/* every frame of the copy: its ball hidden and held still in the middle of its half, so it stays there */
-static bool ppg_step(Emu* g, Emu* c) {
-	(void) g;
-	emu_write8(c, 0xFFA6, 0xFF); /* (hWY: the copy's bottom bar, the score and messages, left off: the game's alone, PPG-4) */
-	emu_write8(c, PPG_SHOWN, 0);
-	emu_write8(c, PPG_BALL_YHI, 0x50);
-	emu_write8(c, 0xD4BB, 0), emu_write8(c, 0xD4BC, 0), emu_write8(c, 0xD4BD, 0), emu_write8(c, 0xD4BE, 0);
-	return true;
-}
+/* (the disassembly's names; the banks' addresses are checked by FieldVerticalTransition's first bytes) */
+static const GbLive ppgLive = {
+	.cross = { 0x6674, 3 }, /* FieldVerticalTransition */
+	.crossIs = { 0xF5, 0xFA, 0x48, 0xD5, 0xF5, 0xAF, 0xEA, 0x48 },
+	.crossSkip = { { 0x0E5D, 0 }, { 0x0588, 0 } }, /* ToggleAudioEngineUpdateMethod, EnableLCD: the screen never went off */
+	.armed = ppg_armed,
+	.move = { 0x281C, 0 },    /* ResolveGameObjectCollisions */
+	.sprites = { 0x44B7, 2 }, /* DrawSpritesForStage */
+	.load = { 0x66C2, 3 },    /* LoadStageData */
+	.skip = { { 0x75A4, 5 } }, /* DrawTimer: the modes' clock is on the game's half alone */
+	.bank = 0xFFF8,           /* hLoadedROMBank */
+	.list = 0xD000, .listN = 0xD802, /* wSpriteBuffer, wSpriteBufferSize */
+	.lcdc = 0xFF9E, .lcdcMask = 0xFFAF,
+	.own = { { 0xC000, 0xC200 }, /* pictures on their way to VRAM */
+	         { 0xC500, 0xD0A0 }, /* the bar's text, wStageCollisionMap, the graphics queue, wSpriteBuffer */
+	         { 0xD200, 0xD300 }, /* the palettes */
+	         { 0xD5CA, 0xD5F3 }, /* the bar's text */
+	         { 0xD7EC, 0xD7F3 }, { 0xD7FA, 0xD7FD }, /* the collision map's place, the queue's */
+	         { 0xD800, 0xD860 }, /* sound effects, the sprites' count, rumble, buttons, the random numbers */
+	         { 0xDD00, 0xE000 }, /* the sound, the stack */ },
+	.game = { { 0xD400, 0xD47E }, /* the score */
+	          { 0xD4AC, 0xD4AF }, { 0xD4B3, 0xD4C9 }, /* the stage, the ball */
+	          { 0xD548, 0xD549 }, { 0xD54B, 0xD5CA }, { 0xD5F3, 0xD5F7 }, /* the ball shown, the modes, a catch */
+	          { 0xD79F, 0xD7AD }, { 0xD7AE, 0xD7EC }, { 0xD7F3, 0xD7FA } /* the tilt, the flippers, the ball's collisions */ },
+	/* wWhichVoltorb, wWhichBumper, wPinballLaunchCollision, wWhichDiglett, wBellsproutCollision, wStaryuCollision,
+	 * wSpinnerCollision, the CAVE lights, Pikachu, the board triggers, the wild Pokemon, the ball upgrades, Ditto, the
+	 * slot, the bonus railings, Slowpoke, Cloyster */
+	.none = { 0xD4CB, 0xD4D8, 0xD4DC, 0xD4ED, 0xD4FB, 0xD500, 0xD507, 0xD50D, 0xD515, 0xD51F, 0xD5C7, 0xD5F7, 0xD5FE, 0xD601, 0xD60A, 0xD630, 0xD635 },
+	.moreNone = 0xD578, /* wCollidedPointIndex */
+	.ball = { 0xD4B3, 0xD4C9 },
+	.queue = { 0xD7FB, 0xD7FC },
+	.drawOnly = 0xD4AF,       /* wStageCollisionState */
+	.place = ppg_place,
+};
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -24300,17 +24325,8 @@ static const MapProfile profiles[] = {
 			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xFFA6, 0xFF, 0x80, 1, true, 0xFF, true }, { 0xD8F1, 0xFF, 0x04, 1 } },
 			.gameTop = { { PPG_STAGE, 0x01, 0x00, 1 } }, /* (a top half: the game on the top screen) */
 			.flip = { { PPG_STAGE, 0x01 } },
-			.enterFrames = 90,
-			.ready = { { 0xFFA3, 0xFF, 0xE4, 1 } },      /* (hBGP: the palettes back on, the transition done) */
-			.keep = { { 0xC700, 0x300 } },               /* (wStageCollisionMap: the half's own) */
-			.enter = ppg_enter,
-			.step = ppg_step,
 			.hold = ppg_hold,
-			/* (a still of the half the ball isn't in, taken as the field comes up and as the ball crosses: PPG-2) */
-			.still = true,
-			.bar = ppg_bar,
-			.barKeep = ppg_ball,
-			.fastHold = 24, /* (PPG-3: a crossing's 14 to 18 stopped frames in one display frame, if they fit) */
+			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
 		},
 	},
 };

@@ -75,7 +75,7 @@
    "id": "ppg-us-crossing",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
-   "desc": "unpaused, the ball drops from the top half to the bottom: both screens held through the game's stopped frames, run at once, then the ball in the bottom half two pictures later, and the still of the top half the game left without the ball (PPG-2, PPG-3)",
+   "desc": "unpaused, the ball drops from the top half to the bottom: on both screens as it goes over the edge between them, in the bottom half in the next picture, the top half live after (PPG-2, PPG-3)",
    "rules": [
     "PPG-2",
     "PPG-3"
@@ -91,35 +91,17 @@
     ]
    ],
    "shots": {
-    "top": 66,
-    "held": 68,
-    "after": 70,
+    "before": 66,
+    "over": 68,
+    "after": 69,
     "copy": 160
    },
    "checks": [
     {
      "rule": "PPG-3",
-     "what": "held between the halves",
+     "what": "the crossing with nothing stopped",
      "type": "log",
-     "match": "the game between its screens: the pictures held"
-    },
-    {
-     "rule": "PPG-3",
-     "what": "the still of the half the ball left, from the game's last frame there",
-     "type": "log",
-     "match": "gb twin: the still of the screen the game left"
-    },
-    {
-     "rule": "PPG-3",
-     "what": "never tried while the game is between its halves",
-     "type": "no_log",
-     "match": "not on its screen"
-    },
-    {
-     "rule": "PPG-3",
-     "what": "the stopped frames all in one display frame",
-     "type": "log",
-     "match": "1[4-9] of the game's stopped frames run at once"
+     "match": "the game went to the bottom screen, loaded in .* nothing stopped"
     }
    ]
   },
@@ -140,7 +122,7 @@
    "id": "ppg-us-fade",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-bottom.ss",
-   "desc": "play on the Red field: the game fades to white and back for a new ball; both screens keep their pictures through it (PPG-3)",
+   "desc": "a ball lost and the next one brought on: both screens keep their pictures through the game's fades, at the game's own speed (PPG-3)",
    "rules": [
     "PPG-3"
    ],
@@ -212,150 +194,19 @@
    ],
    "shots": {
     "before": 260,
-    "fading": 264,
-    "after": 270
+    "fading": 290,
+    "after": 316
    },
-   "checks": [
-    {
-     "rule": "PPG-3",
-     "what": "the fade held",
-     "type": "log",
-     "match": "the game between its screens: the pictures held"
-    },
-    {
-     "rule": "PPG-3",
-     "what": "its stopped frames run at once",
-     "type": "log",
-     "match": "23 of the game's stopped frames run at once"
-    }
-   ]
+   "checks": []
   },
   {
    "id": "ppg-us-top-bar",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-bottom.ss",
-   "desc": "play on the Red field until the ball is in the top half: the score bar on the bottom screen's still, live; none on the top screen (PPG-4)",
+   "desc": "the ball shot up the lane into the top half: over the edge, then in it; the halves level with each other, the bar on the bottom screen (PPG-2, PPG-3, PPG-4)",
    "rules": [
-    "PPG-4",
-    "PPG-2"
-   ],
-   "input": [
-    [
-     10,
-     "A+LEFT"
-    ],
-    [
-     18,
-     "-"
-    ],
-    [
-     50,
-     "A+LEFT"
-    ],
-    [
-     58,
-     "-"
-    ],
-    [
-     90,
-     "A+LEFT"
-    ],
-    [
-     98,
-     "-"
-    ],
-    [
-     130,
-     "A+LEFT"
-    ],
-    [
-     138,
-     "-"
-    ],
-    [
-     170,
-     "A+LEFT"
-    ],
-    [
-     178,
-     "-"
-    ],
-    [
-     210,
-     "A+LEFT"
-    ],
-    [
-     218,
-     "-"
-    ],
-    [
-     250,
-     "A+LEFT"
-    ],
-    [
-     258,
-     "-"
-    ],
-    [
-     290,
-     "A+LEFT"
-    ],
-    [
-     298,
-     "-"
-    ],
-    [
-     330,
-     "A+LEFT"
-    ],
-    [
-     338,
-     "-"
-    ],
-    [
-     370,
-     "A+LEFT"
-    ],
-    [
-     378,
-     "-"
-    ],
-    [
-     410,
-     "A+LEFT"
-    ],
-    [
-     418,
-     "-"
-    ],
-    [
-     450,
-     "A+LEFT"
-    ],
-    [
-     458,
-     "-"
-    ]
-   ],
-   "shots": {
-    "top": 300,
-    "later": 330
-   },
-   "checks": [
-    {
-     "rule": "PPG-2",
-     "what": "the game in the top half",
-     "type": "log",
-     "match": "the game on the top screen"
-    }
-   ]
-  },
-  {
-   "id": "ppg-us-ball-falls",
-   "rom": "cjng",
-   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
-   "desc": "the ball falling from the top half past the bar's rows: on the top screen over the still, never on the bottom screen's bar (PPG-4)",
-   "rules": [
+    "PPG-2",
+    "PPG-3",
     "PPG-4"
    ],
    "input": [
@@ -454,20 +305,184 @@
     [
      458,
      "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
     ]
    ],
    "shots": {
-    "falling": 391,
-    "past": 395
-   }
+    "up": 344,
+    "top": 345,
+    "later": 380
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in .* nothing stopped"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-ball-falls",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the ball falling from the top half to the bottom: whole on the way, on both screens over the edge, no bar over it on the top one (PPG-2, PPG-3, PPG-4)",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "falling": 445,
+    "over": 447,
+    "past": 450
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in .* nothing stopped"
+    }
+   ]
   },
   {
    "id": "ppg-us-flippers",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-bottom.ss",
-   "desc": "play on the Red field, the ball low by the flippers, the field brighter for it: the game shown live, never held (PPG-3)",
+   "desc": "play on the Red field, the ball low by the flippers: live, the bar going down for it (PPG-3, PPG-4)",
    "rules": [
-    "PPG-3"
+    "PPG-3",
+    "PPG-4"
    ],
    "input": [
     [
@@ -597,13 +612,182 @@
     [
      618,
      "-"
+    ],
+    [
+     650,
+     "A+LEFT"
+    ],
+    [
+     658,
+     "-"
     ]
    ],
    "shots": {
-    "low1": 517,
-    "low2": 522,
-    "low3": 527
+    "low1": 564,
+    "low2": 570,
+    "low3": 576
    }
+  },
+  {
+   "id": "ppg-us-blue",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-blue-play.ss",
+   "desc": "the Blue field over both screens: the ball falls to the bottom half, then up again (PPG-2, PPG-3)",
+   "rules": [
+    "PPG-2",
+    "PPG-3"
+   ],
+   "input": [
+    [
+     20,
+     "A+LEFT"
+    ],
+    [
+     28,
+     "-"
+    ],
+    [
+     60,
+     "A+LEFT"
+    ],
+    [
+     68,
+     "-"
+    ],
+    [
+     100,
+     "A+LEFT"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     140,
+     "A+LEFT"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A+LEFT"
+    ],
+    [
+     188,
+     "-"
+    ],
+    [
+     220,
+     "A+LEFT"
+    ],
+    [
+     228,
+     "-"
+    ],
+    [
+     260,
+     "A+LEFT"
+    ],
+    [
+     268,
+     "-"
+    ],
+    [
+     300,
+     "A+LEFT"
+    ],
+    [
+     308,
+     "-"
+    ],
+    [
+     340,
+     "A+LEFT"
+    ],
+    [
+     348,
+     "-"
+    ],
+    [
+     380,
+     "A+LEFT"
+    ],
+    [
+     388,
+     "-"
+    ],
+    [
+     420,
+     "A+LEFT"
+    ],
+    [
+     428,
+     "-"
+    ],
+    [
+     460,
+     "A+LEFT"
+    ],
+    [
+     468,
+     "-"
+    ],
+    [
+     500,
+     "A+LEFT"
+    ],
+    [
+     508,
+     "-"
+    ],
+    [
+     540,
+     "A+LEFT"
+    ],
+    [
+     548,
+     "-"
+    ],
+    [
+     580,
+     "A+LEFT"
+    ],
+    [
+     588,
+     "-"
+    ],
+    [
+     620,
+     "A+LEFT"
+    ],
+    [
+     628,
+     "-"
+    ]
+   ],
+   "shots": {
+    "top": 30,
+    "over": 42,
+    "bottom": 60,
+    "up": 600,
+    "later": 620
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in .* nothing stopped"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in .* nothing stopped"
+    }
+   ]
   }
  ]
 }

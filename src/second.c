@@ -48,7 +48,6 @@ static bool frame_is_dark(Emu* e);
 /* a loaded state's block, not yet put back, dropped (second_open) */
 static void second_restore_drop(void);
 static const MapProfile* gbTwinProf; /* (GB-18) a Game Boy game's copy for its other screen (gbtwin.c) */
-static bool gbHeldBefore; /* (gbTwin.hold) held as the last frame began: its picture is the first since the game's screen came on */
 /* the climb view's counters (update_climb), started again by second_open */
 static int climbMissing; /* frames in a level with no picture from the copy */
 static int climbBetween; /* frames of black since a level went, with the view still up */
@@ -920,7 +919,6 @@ void second_run_frame(uint32_t keys) {
 	twins_second_start(keys);
 	if (sec.climbProf) climb_begin(sec.emu, keys, sec.climbOn);
 	if (gbTwinProf) gbtwin_begin(sec.emu, keys);
-	gbHeldBefore = gbTwinProf && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
 	emu_frame(sec.emu, keys & 0x3FF);
 	if (sec.climbProf) climb_end(sec.emu);
 	twins_after(live);
@@ -1219,42 +1217,42 @@ static void update_climb(void) {
 	sec.mapShownIdx = 0;
 }
 
+/* gbTwin.live: both screens' pictures from gbtwin_live, while `on` matches; while the game stands still between them
+ * (gbTwin.hold), the last ones */
+static void update_gblive(bool on) {
+	bool hold = on && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
+	bool gameTop = memprobes_match(gbTwinProf->gbTwin.gameTop, 2, sec.emu);
+	if (!on || hold) gbtwin_reset(); /* (the copy taken again after) */
+	if (hold && tallLive) {
+		sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+		return;
+	}
+	if (!on || hold || !gbtwin_live(sec.emu, gameTop, tallTop, tallBot)) {
+		if (tallLive) {
+			sec.mapShownIdx = -1;
+			fprintf(stderr, "frame %llu: one screen again\n", (unsigned long long) sec.frame);
+		}
+		tallLive = false;
+		return;
+	}
+	sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+	if (!tallLive) fprintf(stderr, "frame %llu: the other screen from the copy (game on the %s)\n", (unsigned long long) sec.frame, gameTop ? "top" : "bottom");
+	tallLive = true;
+	sec.mapShownIdx = 0;
+}
+
 /* profile.gbTwin (GB-18): while `on` matches, the game's picture and the copy's (the other screen) over
  * both screens, the game's on top while gameTop matches; the copy's picture comes from the frame the
  * game has just run. Called after each frame by second_step, as update_climb. */
 static void update_gbtwin(void) {
 	bool on = memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu);
 	const uint32_t* other = NULL;
-	/* (gbTwin.hold: the game between its screens; held, the last pictures stay, and the screen the game left keeps its
-	 * last picture from the game until the copy's is there) */
-	static uint32_t heldGame[GBA_W * GBA_H];
-	static int heldTop = -1; /* (the screen heldGame is of: 1 top, 0 bottom, -1 none) */
-	/* (with still: not held while the still is of the half the game has just gone to, the new one not taken yet: the
-	 * game shows at once and the other screen keeps the game's last picture of the half it left until the copy's is
-	 * there; held, the game came back about 28 frames after itself: the owner's note, Dec 22) */
-	bool stale = on && gbtwin_stale(sec.emu);
-	/* (and through the first frame the game plays again, at its own speed: its screen has just come on, with the sprites
-	 * of the half it left drawn from the new half's tiles; a Game Boy shows nothing for that frame) */
-	bool holding = on && tallLive && gbTwinProf->gbTwin.hold && (gbHeldBefore || gbTwinProf->gbTwin.hold(sec.emu));
-	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
-	if (!on) gbtwin_reset(), heldTop = -1;
-	if (holding) {
-		static int gameTopHeld;
-		bool gt = gbTwinProf->gbTwin.gameTop[0].addr && memprobes_match(gbTwinProf->gbTwin.gameTop, 2, sec.emu);
-		if (heldTop < 0 || gameTopHeld != (int) gt) {
-			/* the game's own last picture, of the screen it's leaving: the one that isn't now its own */
-			memcpy(heldGame, gt ? tallBot : tallTop, sizeof(heldGame));
-			heldTop = gt ? 0 : 1, gameTopHeld = gt;
-			fprintf(stderr, "frame %llu: gb twin: the game between its screens: the pictures held\n", (unsigned long long) sec.frame);
-		}
-		sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+	if (gbTwinProf->gbTwin.live) {
+		update_gblive(on);
 		return;
 	}
-	if (on && tallLive && heldTop >= 0) {
-		bool gt = gbTwinProf->gbTwin.gameTop[0].addr && memprobes_match(gbTwinProf->gbTwin.gameTop, 2, sec.emu);
-		if ((!other || stale) && (int) !gt == heldTop) other = heldGame; /* (the copy's not there yet: the game's own last picture) */
-		else heldTop = -1;
-	}
+	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
+	if (!on) gbtwin_reset();
 	if (!other) {
 		if (tallLive) {
 			sec.mapShownIdx = -1;
@@ -1270,35 +1268,6 @@ static void update_gbtwin(void) {
 	gameTopWas = gameTop;
 	if (gameTop) emu_fb_copy(sec.emu, tallTop), memcpy(tallBot, other, sizeof(tallBot));
 	else memcpy(tallTop, other, sizeof(tallTop)), emu_fb_copy(sec.emu, tallBot);
-	int bar = gameTop && gbTwinProf->gbTwin.bar ? gbTwinProf->gbTwin.bar(sec.emu) : -1;
-	static uint32_t barClean[GBA_W * GBA_H]; /* (gbTwin.barKeep: the bar's rows without the ball) */
-	static int barCleanFrom = -1;            /* (the bar's row they're of; -1: none yet, taken afresh) */
-	if (bar < 0) barCleanFrom = -1;
-	if (bar >= 0 && bar < GBA_H) {
-		/* (gbTwin.bar: the game's bar on the bottom screen, live, and the top half's last still in its rows up top) */
-		int sd = (emu_read8(sec.emu, gbTwinProf->gbTwin.flip[0].addr) & gbTwinProf->gbTwin.flip[0].bits) ? 1 : 0;
-		const uint32_t* topStill = gbtwin_still_of(sd);
-		/* (that still moved to where the half has scrolled since, sideways: the game's SCX against the still's) */
-		int dx = (int) (int8_t) (uint8_t) (emu_read8(sec.emu, 0xFF43) - gbtwin_still_scx(sd));
-		static uint64_t ownAt;
-		/* (taken again when it has scrolled; ownAt past now: another game's) */
-		if (dx && (sec.frame >= ownAt + 4 || sec.frame < ownAt)) gbtwin_want_own(), ownAt = sec.frame;
-		/* (gbTwin.barKeep: the ball over the bar's rows stays on the top screen, over the still, and the bottom one has the
-		 * bar as it was without it there) */
-		int box[4] = { 0, 0, -1, -1 };
-		bool keep = gbTwinProf->gbTwin.barKeep && gbTwinProf->gbTwin.barKeep(sec.emu, box);
-		for (int y = bar; y < GBA_H - 8; ++y)
-			for (int x = 0; x < GBA_W; ++x) {
-				int i = y * GBA_W + x;
-				uint32_t g = tallTop[i];
-				bool inBall = keep && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
-				if (!inBall || barCleanFrom != bar) barClean[i] = g; /* (the bar without the ball, kept) */
-				bool ball = inBall && barCleanFrom == bar && g != barClean[i];
-				tallBot[i] = inBall ? barClean[i] : g;
-				if (topStill && x >= 40 && x < 200 && !ball) tallTop[i] = topStill[y * GBA_W + S_CLAMP(x + dx, 40, 199)];
-			}
-		barCleanFrom = bar;
-	}
 	uint32_t* second = sec.cfg->swap ? tallTop : tallBot;
 	sec.hooks.presentGba(second);
 	if (!tallLive) fprintf(stderr, "frame %llu: the other screen from the copy (game on the %s)\n", (unsigned long long) sec.frame, gameTop ? "top" : "bottom");
@@ -1328,15 +1297,8 @@ void second_step(int screens) {
 	trace_step_end();
 }
 
-/* (gbTwin.fastHold: asked after each of the game's frames, so the run stops at the first frame of play) */
-bool second_run_on(int ran) {
-	return gbTwinProf && tallLive && ran < gbTwinProf->gbTwin.fastHold && gbTwinProf->gbTwin.hold &&
-	       memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu) && gbTwinProf->gbTwin.hold(sec.emu);
-}
-
 /* a frame run with emu_frame alone: what second_step draws onto the game's
  * picture (second.h) */
-
 void second_game_pieces(void) {
 	hud_game_pieces();
 }

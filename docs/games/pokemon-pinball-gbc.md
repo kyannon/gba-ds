@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `cjng` USA and Australia (Rumble Version). Europe (`cjl9`, five languages) and Japan (`c9wf`): their addresses not checked yet, so not handled: they play on one screen as any Game Boy game (GB-3) |
 | Dumps | `cjng` Rumble Version, SGB Enhanced, GB Compatible `03ce8d9a` (tested) · `cjl9` Rumble Version, SGB Enhanced, GB Compatible `39c432a4` (tested) · `c9wf` Rumble Version, SGB Enhanced, GB Compatible `13c70de9` (tested) |
-| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen through `logoMaskPPG`, made by tools/make_logo_masks.py's `ppg`, PPG-6; `gbTwin`: GB-18's copy for the other half; `ppg_enter`, `ppg_step`, `ppg_hold`) |
+| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen through `logoMaskPPG`, made by tools/make_logo_masks.py's `ppg`, PPG-6; `gbTwin`: GB-18's live copy for the other half, `ppgLive`; `ppg_place`, `ppg_armed`, `ppg_hold`) |
 | Tests | `tests/regress/pokemon-pinball-gbc.json` (`tools/regress.py pokemon-pinball-gbc`) |
 | Toggle | `none`: one picture (GEN-14) |
 | Status | on its branch, `game/pokemon-pinball-gbc`, first step |
@@ -19,11 +19,11 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 **PPG-1. Off the fields: one screen.** On the title, the menus, the field select, the Pokédex, the options and the bonus stages (one screen each, as the GBA game's are), the game plays on one screen and the second shows the game's logo (PPG-6).
 
-**PPG-2. A field over both screens.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen. The half the ball is in is the game itself; the other is a still picture of that half, as the game draws it, with its lights, scores and Pokémon as they were when it was taken, without the ball or the score bar (taken three frames after the copy's ball is hidden: the game's sprites show a frame late, and a still taken sooner kept the ball, the owner's note, Dec 22). The still is taken by a hidden copy of the game (GB-18) when the field comes up, and each time the ball crosses: then it is of the half the ball has just left, from the game's own last moment there, so it takes three of the copy's frames and is there before the ball is back (it was about 25, in the very frame the ball came back in, Dec 22). It stays as it is between: nothing else runs beside the game (the owner's choice, Dec 21: a copy run every frame made the game slow and broke its pictures). Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
+**PPG-2. A field over both screens, live.** On the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom screen, both moving: the half the ball is in is the game itself; the other is drawn by a hidden copy of the game (GB-18), its Pokémon, lights, arrows, billboard and trinkets going on as the game itself would have them there (the owner's ask, Dec 23; a still from Dec 21 until then). The halves scroll sideways together. The ball is drawn where it is on the field, so as it goes over the edge between the halves it shows on both screens, each its own part of it. What the copy works out is only shown: the game never sees it, and scores, modes and the ball are the game's alone. The flippers are the game's: with the ball in the top half they stay as they were, as on a Game Boy. The clock of a mode is on the half the ball is in, as the game draws it. Each is the Game Boy's picture in the GBA's frame at the GBA's pixel size (GEN-5).
 
-**PPG-3. Each screen only its own half, and play never hidden.** Neither screen ever shows the other half, nor the game's white. As the ball passes from one half to the other the game stops and blanks its screen for about 14 to 18 frames while it loads the other half; it fades to white and back, stopped, round a new ball. Through those, and only those, both screens keep the pictures they had. GBA DS runs the stopped frames at once, as many in a display frame as fit, up to 24, so the ball is on the other screen in the next picture or two, where it was going, instead of a quarter of a second later (the owner's notes, Dec 21 and 22: the white; a freeze at each crossing; the ball further on than it should be). The first frame of play after a stop has the old half's sprites in the new half's shapes (a Game Boy's screen shows nothing for the frame it comes on in), so it isn't shown either, but it runs at its own speed; from the next one on, everything shows. No other frame of play is ever held or hurried. When the game is stopped is read from the game itself (its screen's step, its blanked palettes, its screen off), not judged from the picture: lights and a ball near the flippers brighten the field too, and that froze play (Dec 22). Of the stopped frames' sound, the last of each display frame is heard, the rest dropped, so the music skips that much.
+**PPG-3. The ball crosses with nothing stopped.** As the ball passes from one half to the other, a Game Boy blanks its screen and stops for about 14 to 18 frames while it loads the other half. Here that load, the game's own code, is run between two moments of the game, so no time passes for it: the ball is in the other half in the next picture, where it was going, no frame of play is held, hurried or hidden, and the music and sounds go straight on (the owner's notes, Dec 21 to 23: the white; a freeze at each crossing; the ball further on than it should be; the music skipping). The frame it crosses in shows both halves whole. The game's other stop, the fade to white and back round a new ball, is the game's own pause: it runs at the game's speed, its music going on, and both screens keep the pictures they had instead of going white. When that is is read from the game's own step, not judged from the picture.
 
-**PPG-4. The score on the bottom screen.** The black bar of the score and messages is always on the bottom screen, live, and never on the top one (the owner's choice, Dec 21). With the ball in the top half, the game draws its bar there: its rows go on the bottom screen's still, as the game draws them every frame, and the top screen has the top half's last still in those rows, moved sideways to where the half has scrolled; the ball falling past those rows stays on the top screen, over the still, and is kept off the bottom screen's bar (the owner's note, Dec 22: it showed on both). With the ball in the bottom half, the bottom screen is the game as it is: the bar as the game shows it (on the bottom half, only while it has a message up).
+**PPG-4. The score on the bottom screen.** The black bar of the score and messages is always on the bottom screen, live, and never on the top one (the owner's choice, Dec 21): the top half is drawn whole, without it. With the ball in the bottom half the bar is as the game has it there: it goes down as the ball comes low by the flippers and comes back after. As the ball comes down into the bottom half the game's load drops the bar off the screen and it slides back up; here it stays where it was.
 
 **PPG-5. Paused: one screen.** With the game's Save / Cancel menu up, the game is on one screen and the other shows the game's logo (PPG-6); the field comes back over both when it's closed.
 
@@ -31,9 +31,11 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 ## Exceptions
 
-PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table (the other half a still of it), nothing new drawn.
+PPG-2 to PPG-4: the two-screen field, as the GBA Pokémon Pinball's (already on the Philosophy page's list: the pinball games' tables over both screens) and GB-18's: the game's own graphics, its own table, nothing new drawn; the ball on both screens for the moment it's over the edge between them.
 
-PPG-3, PPG-4: the game's own screen held through its blanks and fades instead of going white, the time the game stands still for them run through at once (the game itself is unchanged and plays every frame), and its score bar moved to the bottom screen while the ball is in the top half (the owner's choice, Dec 21; on the Philosophy page's list).
+PPG-3: **the game isn't quite untouched.** Its program and memory are never changed, but its load of the other half takes no time, where a Game Boy stops for about a quarter of a second: the ball, the timers and the music are that much ahead of a Game Boy's after each crossing (the owner's ask, Dec 23: the music's skip gone). With Extend screen display off, it plays exactly as on a Game Boy.
+
+PPG-3, PPG-4: both screens' pictures held through the game's fades round a new ball instead of going white, and its score bar moved to the bottom screen while the ball is in the top half (the owner's choice, Dec 21; on the Philosophy page's list).
 
 PPG-6: the ball's lower edge under "Start" on the logo, about 150 pixels the game never shows, filled in from the ball's own colours (the owner's choice, Dec 20, over a logo with a bite out of the ball). On the Philosophy page's list.
 
@@ -41,29 +43,31 @@ PPG-6: the ball's lower edge under "Start" on the logo, about 150 pixels the gam
 
 USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 - `wCurrentStage` 0xD4AC: 0 Red top, 1 Red bottom, 4 Blue top, 5 Blue bottom; 7 and up the bonus stages.
-- `wBallYPos` high byte 0xD4B6, `wPinballIsVisible` 0xD548, the ball's speed 0xD4BB-0xD4BE: the copy's ball hidden and held mid-half.
-- `wStageCollisionMap` 0xC700 (0x300 bytes): kept by the copy (its half's own).
+- `wBallYPos` high byte 0xD4B6, `wPinballIsVisible` 0xD548: the copy's ball, 0x88 rows on or back for its half, hidden when off it. The halves share 8 rows (the top's 136 to 143 are the bottom's 0 to 7).
+- Routines (bank:address): `FieldVerticalTransition` 3:6674, run with no time passing, less `ToggleAudioEngineUpdateMethod` 0:0E5D and `EnableLCD` 0:0588, which wait on the clock and the screen. On the copy each frame: `ResolveGameObjectCollisions` 0:281C (nothing touched), `DrawSpritesForStage` 2:44B7, less `DrawTimer` 5:75A4. `LoadStageData` 3:66C2 when something it reads has changed (which is found out by watching it read), at most every 20 frames. The first 8 bytes of the first are checked: another ROM plays on one screen.
+- The work RAM: which of it is each half's own, the game's alone or shared is in `ppgLive` (`src/profiles.c`), by the disassembly's names.
+- `wRedStageStructureBackup` 0xD7AD: in a mode, the structures the Red top half is to have; the copy draws them already, as the mode's own things use the old ones' tiles.
 - `wScreenState` 0xD8F2: 0 loading, 1 a ball starting (loaded with the screen off, then faded in), 2 play, 3 the ball lost, 4 the ball's end (faded out). Stopped for the pictures' sake: 0, 1, 4 (PPG-3).
-- hBGP 0xFFA3: 0xE4 in play, 0 for 14 to 18 frames as the ball crosses (the LCD off for most of them, LCDC bit 7), no fade: the hold (PPG-3).
-- hWY 0xFFA6: the bottom bar, 0x86 or 0x90 in play, 0x60 with the pause menu up (PPG-5); 0xFF on the copy (PPG-4).
+- hBGP 0xFFA3: 0xE4 in play; 0, or LCDC bit 7 off, while the screen is blanked (PPG-3).
+- hWY 0xFFA6: the bottom bar, 0x86 or 0x90 in play, 0x60 with the pause menu up (PPG-5).
 
 ## Known issues
 
-- **The still half is as it was when the ball left it:** lights turned on, scores and Pokémon that change while the ball is in the other half show on the still only at the next crossing (the owner's choice, PPG-2).
+- **The flippers stay still while the ball is in the top half,** as on a Game Boy (PPG-2).
+- **A mode's clock changes screens with the ball,** as the game draws it on the ball's half (PPG-2).
 
 ## Not covered yet
 
-- **The Blue field:** expected to work as the Red (stages 4, 5), not looked at.
 - **Europe and Japan:** not handled (one screen, the idle grey: no logo recipe yet); their addresses to check.
 - **The bonus stages, catch and evolution modes on the fields, the end of a ball and the game over:** the first one screen (PPG-1), the others not looked at.
-- **Speed on the device:** the log has each crossing's time ("frame N: K of the game's stopped frames run at once in X ms", "the still of the screen the game left in X ms"). On the host 14 to 18 frames in about 3 ms, the still in under 1.
+- **Speed on the device:** the log has each crossing's time ("the game went to the top screen, loaded in X ms") and every 600 frames the copy's ("live: a frame X ms drawing, Y ms moving"). On the host about 2 ms and 0.2 ms, the game's own frame being about 0.3.
 
 ## For the merge
 
-Changelog line: "**Pokémon Pinball (Game Boy Color):** each field's two halves over both screens, the ball passing from one to the other without the white flash."
+Changelog line: "**Pokémon Pinball (Game Boy Color):** each field's two halves over both screens, both live, the ball passing from one to the other without the white flash or the pause."
 
 Wiki section (`wiki/Supported-games.md`):
 
 ### Pokémon Pinball (Game Boy Color)
 
-On the Red and Blue fields, the top half of the field is on the top screen and the bottom half on the bottom screen, as the GBA Pokémon Pinball's table is, so you see where the ball is going. As the ball crosses, both screens hold still instead of flashing white. Off the fields, and in the bonus stages, the game is on one screen and its logo on the other. USA release for now. Turn off **Extend screen display** to play it on one screen.
+On the Red and Blue fields, the top half of the field is on the top screen and the bottom half on the bottom screen, as the GBA Pokémon Pinball's table is, so you see where the ball is going. Both halves are live, and the ball passes from one to the other without the white flash or the pause. Off the fields, and in the bonus stages, the game is on one screen and its logo on the other. USA release for now. Turn off **Extend screen display** to play it on one screen.

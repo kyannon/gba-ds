@@ -101,6 +101,7 @@ typedef struct Emu {
 	 * frames don't run, so whatever the capture waits for gives up at
 	 * once; emu_cancelled says so, so it keeps nothing of that run */
 	volatile bool* cancel;
+	const struct EmuGbHook* gbHook; /* (GB-18) a Game Boy game's routine run with no time passing (emu_frame), NULL: none */
 } Emu;
 
 /* The picture is read and painted through these, never through fbRaw: a core may keep it some other way than as
@@ -249,6 +250,36 @@ bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32
 /* (GB-18) a part of a Game Boy game's RAM: addr as emu_read8 takes it (GB_BANK for a work RAM bank) */
 typedef struct { uint32_t addr; uint16_t len; } EmuGbRange;
 bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n);
+/* (GB-18) A place in a Game Boy game's program: an address, and its ROM bank from 0x4000 up. */
+typedef struct { uint16_t pc; uint8_t bank; } EmuGbAt;
+/* A routine of the game's that emu_frame runs with no time passing on the Game Boy, its screen reading as off, the
+ * routines in `skip` returned from at once: Pokemon Pinball's load of a field's other half. The program and its memory
+ * are the game's own. armed: whether this frame may come to it (it is looked for one instruction at a time then);
+ * before, after: called as it is reached and once it has returned. */
+typedef struct EmuGbHook {
+	EmuGbAt at;
+	const EmuGbAt* skip;
+	int nskip;
+	bool (*armed)(Emu* e);
+	void (*before)(Emu* e);
+	void (*after)(Emu* e);
+} EmuGbHook;
+/* a Game Boy core's own memory, to read and write in place (NULLs for a GBA core) */
+typedef struct {
+	uint8_t *wram, *hram, *vram, *oam, *io; /* 0x8000 (8 banks), 0x7F, 0x4000 (2 banks), 0xA0, 0x80 */
+	uint16_t* pal;                          /* 32 colours of the background, 32 of the sprites */
+} EmuGbMem;
+EmuGbMem emu_gb_mem(Emu* e);
+/* A copy's routine called with no time passing and no interrupts, its screen reading as off: at most `ticks` machine
+ * cycles of it now; true once it has returned. *busy: false to start it, true while there is more of it to run. */
+bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy);
+/* While map is set, the addresses of work RAM (0xC000 to 0xDFFF, a byte each) that calls read before writing them are
+ * marked in it; fresh: what was written before now is forgotten. */
+void emu_gb_watch_reads(uint8_t* map, bool fresh);
+/* Rows y0 to y1 - 1 of the Game Boy's screen drawn from the memory given, with e's renderer (a copy's, that runs no
+ * frames of its own), into a GBA frame at the Game Boy picture's place. */
+typedef struct { const uint8_t *vram, *oam; const uint16_t* pal; uint8_t lcdc, scx, scy, wx, wy; } EmuGbScene;
+void emu_gb_draw(Emu* e, const EmuGbScene* s, int y0, int y1, uint32_t* frame);
 bool emu_state_save(Emu* e, void* buf);
 bool emu_state_load(Emu* e, const void* buf);
 /* Rewind (mGBA's, one buffer of `entries` states for one core): append a

@@ -20,6 +20,7 @@
 #include "../src/emu.h"
 #include "../src/mapcap.h"
 #include "../src/profiles.h"
+#include "../src/gbtwin.h"
 #include "../src/logo.h"
 
 #ifndef GBADS_ARMGBA
@@ -98,6 +99,11 @@ int main(int argc, char** argv) {
 	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known mod's own profile, as the app has it) */
 	/* the profile's ROM patches, as the app applies them (HUD split games) */
 	if (profile_patch_rom(profile_find(emu.gameCode), &emu)) fprintf(stderr, "ROM patched\n");
+	/* (GB-18: the game's going across run as the app runs it with the view over both screens, so a bug report's keys play
+	 * back the same; HARNESS_GBHOOK=0: as on one screen) */
+	static EmuGbHook gbHook;
+	const char* hookOff = getenv("HARNESS_GBHOOK");
+	if (!(hookOff && *hookOff == '0') && gbtwin_hook(profile_find(emu.gameCode), &emu, &gbHook)) emu.gbHook = &gbHook;
 	MapCapture* mc = mapcap_create(argv[1], emu.gameCode, getenv("FULLMAP") == NULL);
 
 	char line[2048];
