@@ -6037,8 +6037,8 @@
      "us-arrpause.ss",
      "Collection pause over Arrangement: Arrangement's banner; Main Menu, Yes: collection logo (PMC-2)"
     ],
-    "8": ["us-scroll.ss", "Pac-Man, Scroll mode (B on the game select), READY!: the whole maze over both screens, standing still: the score at the top of the top screen, the lives and fruit at the bottom of the bottom screen (PMC-5). Play: Pac-Man and the ghosts in view on both screens; START: the pause menu as it is, the logo (nothing black on the second screen); Continue: the maze back at once; a death and READY! again over both screens"],
-    "9": ["us-arr-play.ss", "Pac-Man Arrangement in play: the whole maze over both screens, the score bar at the top of the top screen, the lives/WORLD/fruit bar at the bottom of the bottom screen (PMC-6). Play through a death; lose every life: CONTINUE? as it is with the logo; then the title: the logo"]
+    "8": ["us-scroll.ss", "Pac-Man, Scroll mode (B on the game select), READY!: the whole maze over both screens, standing still: the lives and fruit at the bottom of the bottom screen with the score just above them (PMC-5). Play: Pac-Man and the ghosts in view on both screens; START: the pause menu as it is, the logo (nothing black on the second screen); Continue: the maze back at once; a death and READY! again over both screens"],
+    "9": ["us-arr-play.ss", "Pac-Man Arrangement in play: the whole maze over both screens, the score bar at the top of the top screen, the lives/WORLD/fruit bar at the bottom of the bottom screen (PMC-6). Play through a death and on into round 2 (still over both screens); lose every life: CONTINUE? as it is with the logo; then the title: the logo"]
    },
    "Pac-Man Collection (Europe)": {
     "1": [
@@ -6089,7 +6089,7 @@
     ],
     "3": [
      "us-level.ss",
-     "Level 1-1: the second screen is the HUD and apples (live), the sky dimmed and Yoshi larger in the middle (a still taken as the level came up: walk right, the 'Give It a Try' box stays off it) and 'Press L and R to tilt!'; hold L / R while steering with the D-pad: Yoshi turns there and the world tilts; L+R flicks; the stick only walks; a tap pauses (YTT-2, YTT-3)"
+     "Level 1-1: the game screen without its HUD bar and apples (YTT-9; the sun and the game's boxes stay); the second screen is the HUD and apples (live), the sky dimmed and Yoshi larger in the middle (a still taken as the level came up: walk right, the 'Give It a Try' box stays off it) and 'Press L and R to tilt!'; hold L / R while steering with the D-pad: Yoshi turns there and the world tilts; L+R flicks; the stick only walks; a tap pauses (YTT-2, YTT-3)"
     ]
    },
    "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)": {
