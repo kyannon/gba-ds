@@ -21,30 +21,40 @@ Tom runs through side-scrolling levels (the first, Dog Army Camp, with his lives
 
 **TJ-1. Logo.** The logo is the first title card without its background: Tom's head, Jerry, and TOM and JERRY (TOM, the small "and", JERRY) in yellow with all of their dark outline and shadow; left out, the orange rings behind them, and the shadow Tom and Jerry cast on the rings (the owner's note, Dec 21: a little more outline round the lettering, and the characters in). It's cut out by its shape (`tools/make_logo_masks.py`, tj: the rings are circles about the screen's middle, one colour at each distance); not the second card's INFURNAL ESCAPE. USA: taken at frame 2000; Europe: English chosen on the language list (A at frame 400), taken at frame 2404, once the card has faded in (from 2368 it's the USA's to the pixel).
 
-**TJ-2. The logo throughout (first step).** From power-on through the language list, the publishers' logos, both title cards, the menus, the story scenes and the levels, the second screen shows the logo, idle; nothing is captured and the game screen is untouched. *Next step:* in a level, a stitched map of the level with Tom marked on it (the owner's ask).
+**TJ-2. The logo off the levels.** From power-on through the language list, the publishers' logos, both title cards, the menus and the story scenes, the second screen shows the logo, idle, and in a level until its map is made (TJ-3). The game screen is untouched throughout.
+
+**TJ-3. In a level: the level's map.** The game has no map, so GBA DS makes one of each level from the game's own playfield (the owner's ask, Dec 21): once a level has been up for half a second, a hidden copy of the game is given that moment and its camera is walked over the whole level, row by row, the playfield layer (BG0) alone kept at each step; the hills and the sky behind (BG1-BG3) and every sprite are left out, so the map is the level's ground, platforms, fences and buildings over the game's sky colour. It takes a few seconds beside the game (the logo meanwhile), once per level. Then the second screen shows the map at a quarter of its size, centred on Tom and kept within the level's edges, moving as he moves. It stays up through the game's pause menu (drawn over the level). A new level is mapped afresh. A level is told by the game showing all four of its layers (the title cards show one) and its camera's level being one of the game's levels with a plausible size; a level's size is the game's own, read from its level data.
+
+**TJ-4. Tom marked on the map.** Where Tom is, the map shows the head from the game's lives counter (its 32 x 32 sprite at the top left, halved to 16 x 16), centred on him: the game's own picture of him, as Spyro's maps mark him (SOI-8).
+
+**TJ-5. Every release.** The USA's and Europe's releases (Europe's camera, Tom and the camera's code at other addresses: the same layout) map their levels the same way.
 
 ## Exceptions
 
-None yet (the stitched map of the next step will be, as Spyro's and Mega Man Battle Network's are).
+TJ-3 and TJ-4 (the level's map, made from the game's own playfield by a copy of the game and shrunk, and the lives counter's head marking Tom) are exceptions to principles 3 and 4 (a screen the game never draws, put together from its own pictures), as Spyro's maps are (SOI-7, SOI-8): the owner's ask.
 
 ## Addresses
 
 - **The title cards:** both full-screen pictures on BG0 alone (DISPCNT 0x1140): TOM and JERRY at frame ~1900 to ~2150 (USA), INFURNAL ESCAPE with Press start from ~2500.
 - **The menu:** START on the title: New game, Continue, Options.
 - **The first level** (New game, about 30 presses of A through the story): Dog Army Camp, a side-scroller; the HUD is Tom's head and lives (top left) and the bones (bottom left, 00/30).
+- **A level's layers:** BG0 the playfield (a 256 x 256 ring of its tile map, streamed a column or row a frame at the edge the camera moves toward: a jump doesn't redraw it, and walking leftward leaves stale columns), BG1 empty in Dog Army Camp, BG2 and BG3 the parallax hills and sky; DISPCNT 0x1F40, the pause menu (Resume, Select level, Exit to menu) sprites over it with the same registers. The HUD: sprites.
+- **The camera** (USA; Europe 0x20 further on, 0x030015C0): an object at 0x030015A0: +0 its level's struct in ROM (+0x10 / +0x12 the level's size in tiles: Dog Army Camp 480 x 120), +0x18 / +0x1C x, y (the screen's top left, pixels << 8), set every frame by the setter at 0x080180D4 (Europe 0x080183E4): `str r1, [r0, #0x18]; str r2, [r0, #0x1c]; bx lr`.
+- **Tom:** x, y at 0x03002918 / 0x0300291C (Europe 0x03002938), pixels << 8, y his feet.
+- **The lives counter's head:** a 32 x 32 sprite at (2, 2), 1D mapping.
 
 ## Not covered yet
 
-- **The stitched map** (the next step): the camera, the level's size and where its screens come from are still to find; the `.cht` files (USA, Europe) may name the level and position.
-- **Later levels, bosses, the ending:** the logo (TJ-2), not looked at one by one.
+- **Later levels, bosses, the ending:** mapped as TJ-3 says, but only Dog Army Camp has been looked at; a level with another layout (a vertical one, BG1 used) may need its layers added.
+- **A level paused within its first half second:** the copy is given a paused moment and may not walk; the map would be wrong until the next level. Not seen.
 - **Europe's other languages:** only English tried.
 
 ## For the merge
 
-Changelog line: "**Tom and Jerry in Infurnal Escape:** the game's logo on the second screen."
+Changelog line: "**Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is."
 
 Wiki section (`wiki/Supported-games.md`):
 
 ### Tom and Jerry in Infurnal Escape
 
-The second screen shows the game's TOM and JERRY logo. Works in the USA and European releases. A map of each level is planned.
+In a level, the second screen shows a map of the whole level at a quarter of its size, made from the game's own pictures by a hidden copy of the game in the first few seconds of the level (the game's logo meanwhile), with Tom's head from the lives counter where he is; elsewhere, the game's TOM and JERRY logo. Works in the USA and European releases.
