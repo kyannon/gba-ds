@@ -7465,7 +7465,7 @@ static void* mmbn_desc_worker(void* arg) {
 	}
 	/* its text: the commonest dark colour inside the box (the ink; the box's
 	 * edges, the arrow and anything else left out), those pixels alone */
-	const int IN = D->whole ? 0 : 6, INY = D->whole ? 0 : 4; /* (the first game's area is its box's inside) */
+	const int inX = D->whole ? 0 : 6, inY = D->whole ? 0 : 4; /* (the first game's area is its box's inside; not IN: a macro in Windows' headers) */
 	enum { INKS = 16 };
 	uint32_t inkC[INKS] = { 0 };
 	int inkN[INKS] = { 0 };
@@ -7475,8 +7475,8 @@ static void* mmbn_desc_worker(void* arg) {
 #define MMBN_DARK(c) (MMBN_CH(c, 0) + MMBN_CH(c, 8) + MMBN_CH(c, 16) < 400 \
 	&& abs(MMBN_CH(c, 0) - MMBN_CH(c, 8)) < 40 && abs(MMBN_CH(c, 8) - MMBN_CH(c, 16)) < 40 && abs(MMBN_CH(c, 0) - MMBN_CH(c, 16)) < 40)
 #define MMBN_IN_ARROW(x, y) (!D->whole && (x) >= D->arrow[0] && (x) <= D->arrow[2] && (y) >= D->arrow[1] && (y) <= D->arrow[3])
-	for (int y = y0 + INY; y <= y1 - INY; ++y) {
-		for (int x = x0 + IN; x <= x1 - IN; ++x) {
+	for (int y = y0 + inY; y <= y1 - inY; ++y) {
+		for (int x = x0 + inX; x <= x1 - inX; ++x) {
 			uint32_t c = txt[y * GBA_W + x] & 0xFFFFFF;
 			if (!MMBN_DARK(c) || MMBN_IN_ARROW(x, y)) continue;
 			int i = 0;
@@ -7489,8 +7489,8 @@ static void* mmbn_desc_worker(void* arg) {
 	if (!inkN[best] && (why = "no description text")) goto out;
 	uint32_t ink = inkC[best];
 	int tx0 = GBA_W, ty0 = GBA_H, tx1 = -1, ty1 = -1;
-	for (int y = y0 + INY; y <= y1 - INY; ++y) {
-		for (int x = x0 + IN; x <= x1 - IN; ++x) {
+	for (int y = y0 + inY; y <= y1 - inY; ++y) {
+		for (int x = x0 + inX; x <= x1 - inX; ++x) {
 			if ((txt[y * GBA_W + x] & 0xFFFFFF) != ink || MMBN_IN_ARROW(x, y)) continue;
 			if (x < tx0) tx0 = x;
 			if (x > tx1) tx1 = x;

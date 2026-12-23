@@ -3,7 +3,7 @@
 ## v1.9.6 (not yet released)
 
 ### New games
-- **Samurai Jack: The Amulet of Time** (USA and Europe): while you play, the game's map on the second screen, following Jack from room to room. While you have the map open yourself, the START menu's figures instead (time, completion, health, special and status), without its options. The logo on the title, in the menus and through the story scenes.
+- **Samurai Jack: The Amulet of Time** (USA and Europe): while you play, the game's map on the second screen, following Jack from room to room. While you have the map open yourself, the START menu's figures instead (time, completion, health, special and status), without its options. Conversations and the START menu keep the last map; the title and its menus, the full-screen story pictures and the ending show the logo. Not yet tried: boss fights.
 
 ### Changes
 - **Mega Man Battle Network 1-4 and 6: the chip and its description together.** While you choose chips, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the whole screen. Before, it showed the description alone on black (in Battle Network 1, the custom screen in the middle of black).
