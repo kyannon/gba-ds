@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.9.6 (not yet released)
+## v1.9.6 (2026-12-23)
 
 ### New games
 - **Samurai Jack: The Amulet of Time** (USA and Europe): while you play, the game's map on the second screen, following Jack from room to room. While you have the map open yourself, the START menu's figures instead (time, completion, health, special and status), without its options. Conversations and the START menu keep the last map; the title and its menus, the full-screen story pictures and the ending show the logo. Not yet tried: boss fights.
