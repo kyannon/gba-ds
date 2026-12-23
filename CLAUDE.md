@@ -44,6 +44,16 @@ it lives here:
   a part of the live screen moved over (a HUD split, a snapshot); the
   logo. Rebuilding a screen from the game's memory, or drawing anything
   new (GBA DS's font, panels, icons), is out (principles 3 and 4).
+- **Make the second screen look intentional** (principle 4, GEN-29). Where
+  a moved HUD or window would sit on a mostly black screen, propose a
+  backdrop from the game's own pictures (the level captured without
+  sprites or HUD, a skybox or one BG layer, or a pattern repeated from a
+  piece of a screen the game draws that way), held still and dimmed (or
+  greyscale), and HUD pieces at 1½ or 2 times their size where that makes
+  one layout. Use the logo on a live screen sparingly: it can read as a
+  placeholder. Write it in
+  the game's rules like any other picture; it no longer needs an entry in
+  the Philosophy page's exceptions.
 - **When unsure, show less.** If a situation can't be detected reliably,
   show the logo or keep the last good picture and list it as a known
   issue. Don't guess.
