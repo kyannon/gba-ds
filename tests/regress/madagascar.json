@@ -246,21 +246,6 @@
     },
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -409,7 +394,7 @@
    "id": "mdg-us-training",
    "rom": "BGZE",
    "state": "madagascar/us-training.ss",
-   "desc": "Alex's Double Jump, a training level, loaded in play: the objective counter top left, Alex's portrait and health at the bottom, the logo between; none of them on the game screen",
+   "desc": "Alex's Double Jump, a training level, loaded in play: the objective counter top left, Alex's portrait and health at the bottom, over the level's own scenery; none of them on the game screen",
    "rules": [
     "MDG-2"
    ],
@@ -417,21 +402,6 @@
     "play": 40
    },
    "checks": [
-    {
-     "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-2",
      "what": "the objective counter top left",
@@ -478,21 +448,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the coins",
      "type": "not_uniform",
      "shot": "play",
@@ -520,6 +475,99 @@
      ],
      "color": "000000",
      "frac": 0.97
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the coins where the game has them, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       678,
+       94,
+       "D6BD10"
+      ],
+      [
+       770,
+       110,
+       "FFFFFF"
+      ],
+      [
+       678,
+       118,
+       "FFFF18"
+      ],
+      [
+       870,
+       122,
+       "FFFFFF"
+      ],
+      [
+       830,
+       130,
+       "FFFFFF"
+      ],
+      [
+       870,
+       142,
+       "D6D6D6"
+      ]
+     ]
+    },
+    {
+     "rule": "MDG-2",
+     "what": "the characters and their health at 1 1/2 times their size, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       274,
+       542,
+       "FFEF00"
+      ],
+      [
+       442,
+       566,
+       "A5949C"
+      ],
+      [
+       418,
+       590,
+       "DECED6"
+      ],
+      [
+       454,
+       614,
+       "DECED6"
+      ],
+      [
+       418,
+       662,
+       "FFFFFF"
+      ],
+      [
+       766,
+       670,
+       "C6B508"
+      ]
+     ]
+    },
+    {
+     "rule": "MDG-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.6
     }
    ]
   },
@@ -535,21 +583,6 @@
     "play": 40
    },
    "checks": [
-    {
-     "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-2",
      "what": "the alert meter",
@@ -611,21 +644,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the alert meter",
      "type": "not_uniform",
      "shot": "play",
@@ -668,21 +686,6 @@
     "play": 40
    },
    "checks": [
-    {
-     "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-2",
      "what": "the dancer's health",
@@ -729,21 +732,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the count and its box",
      "type": "not_uniform",
      "shot": "play",
@@ -771,21 +759,6 @@
     "play": 40
    },
    "checks": [
-    {
-     "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-2",
      "what": "the toy penguins' count",
@@ -847,21 +820,6 @@
    "checks": [
     {
      "rule": "MDG-4",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "end",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-4",
      "what": "the coins",
      "type": "not_uniform",
      "shot": "end",
@@ -907,21 +865,6 @@
     "resumed": 260
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the coins kept",
@@ -1003,21 +946,6 @@
     },
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "resumed",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the portrait and health bar",
      "type": "not_uniform",
      "shot": "resumed",
@@ -1058,21 +986,6 @@
    "checks": [
     {
      "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "talk",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-3",
      "what": "the portrait and health bar kept",
      "type": "not_uniform",
      "shot": "talk",
@@ -1108,21 +1021,6 @@
     "list": 400
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "question",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-5",
      "what": "the logo, idle",
@@ -1287,21 +1185,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -1346,21 +1229,6 @@
     "paused": 160
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the portrait and health bar kept",
@@ -1523,21 +1391,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -1582,21 +1435,6 @@
     "paused": 160
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the portrait and health bar kept",
@@ -1759,21 +1597,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -1818,21 +1641,6 @@
     "paused": 160
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the portrait and health bar kept",
@@ -1995,21 +1803,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -2054,21 +1847,6 @@
     "paused": 160
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the portrait and health bar kept",
@@ -2231,21 +2009,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -2290,21 +2053,6 @@
     "paused": 160
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the portrait and health bar kept",
@@ -2467,21 +2215,6 @@
    "checks": [
     {
      "rule": "MDG-2",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "play",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
-    {
-     "rule": "MDG-2",
      "what": "the objective counter top left",
      "type": "not_uniform",
      "shot": "play",
@@ -2526,21 +2259,6 @@
     "paused": 160
    },
    "checks": [
-    {
-     "rule": "MDG-3",
-     "what": "live: black behind the HUD and the logo",
-     "type": "uniform",
-     "shot": "paused",
-     "screen": "second",
-     "rect": [
-      32,
-      64,
-      992,
-      704
-     ],
-     "color": "000000",
-     "frac": 0.5
-    },
     {
      "rule": "MDG-3",
      "what": "the portrait and health bar kept",

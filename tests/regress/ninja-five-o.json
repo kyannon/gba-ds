@@ -113,7 +113,7 @@
    "id": "nfo-us-stage-card",
    "rom": "ANXE",
    "state": "ninja-five-o/us-stage-card.ss",
-   "desc": "the Bank's first stage starting: STAGE 1 on the game screen, the HUD on the second with the logo below",
+   "desc": "the Bank's first stage starting: STAGE 1 on the game screen, the HUD on the second",
    "rules": [
     "NFO-2",
     "NFO-3"
@@ -150,6 +150,177 @@
      "what": "the HUD on the second screen",
      "type": "log",
      "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NFO-2",
+     "what": "the bars, centred at the top, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       178,
+       98,
+       "ADADAD"
+      ],
+      [
+       234,
+       114,
+       "FF8C00"
+      ],
+      [
+       258,
+       130,
+       "FFB500"
+      ],
+      [
+       290,
+       146,
+       "FF4A00"
+      ],
+      [
+       346,
+       194,
+       "ADADAD"
+      ],
+      [
+       846,
+       238,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "the shuriken's level under them, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       282,
+       258,
+       "39DEFF"
+      ],
+      [
+       294,
+       274,
+       "39DEFF"
+      ],
+      [
+       418,
+       282,
+       "FFFFFF"
+      ],
+      [
+       294,
+       298,
+       "009CFF"
+      ],
+      [
+       378,
+       306,
+       "FFFFFF"
+      ],
+      [
+       342,
+       318,
+       "39DEFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "the score, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       442,
+       514,
+       "FFFFFF"
+      ],
+      [
+       442,
+       526,
+       "FFFFFF"
+      ],
+      [
+       438,
+       534,
+       "FFFFFF"
+      ],
+      [
+       446,
+       542,
+       "FFFFFF"
+      ],
+      [
+       490,
+       550,
+       "FFFFFF"
+      ],
+      [
+       590,
+       558,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "RESCUE along the bottom, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       170,
+       626,
+       "FFFFFF"
+      ],
+      [
+       718,
+       630,
+       "ADADAD"
+      ],
+      [
+       334,
+       642,
+       "FFFFFF"
+      ],
+      [
+       838,
+       650,
+       "FFFFFF"
+      ],
+      [
+       574,
+       658,
+       "FFFFFF"
+      ],
+      [
+       854,
+       662,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.6
     }
    ],
    "input": [
@@ -167,7 +338,7 @@
    "id": "nfo-us-doorway",
    "rom": "ANXE",
    "state": "ninja-five-o/us-doorway.ss",
-   "desc": "the owner's state: through a doorway between rooms; the circle closes and opens on the game screen, the HUD taken away and drawn back on the second screen with the logo at full strength throughout (no flash of the idle logo)",
+   "desc": "the owner's state: through a doorway between rooms; the circle closes and opens on the game screen, the HUD taken away and drawn back on the second screen over its backdrop (no flash of the idle logo)",
    "rules": [
     "NFO-2"
    ],
@@ -250,7 +421,7 @@
    "id": "nfo-us-launch-site",
    "rom": "ANXE",
    "state": "ninja-five-o/us-launch-site.ss",
-   "desc": "the Launch Site: its countdown's red figures on the second screen with the bars, over the logo's top",
+   "desc": "the Launch Site: its countdown's red figures on the second screen under the bars",
    "rules": [
     "NFO-2"
    ],
@@ -359,7 +530,7 @@
    "id": "nfo-eu-airport",
    "rom": "ANXP",
    "state": "ninja-five-o/eu-airport.ss",
-   "desc": "Ninja Cop, the Airport's second stage: the same HUD on the second screen, Ninja Cop's logo below",
+   "desc": "Ninja Cop, the Airport's second stage: the same HUD on the second screen",
    "rules": [
     "NFO-2",
     "NFO-6"

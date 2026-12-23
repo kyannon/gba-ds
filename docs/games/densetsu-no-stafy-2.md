@@ -13,13 +13,13 @@ What GBA DS does with this game. Each rule is a promise the profile keeps; the r
 
 Every game also follows the [general rules](README.md#general-rules).
 
-The game came out only in Japan. The English patch (v0.9.9) is supported as fully as the Japanese game (ST2-6). The second screen is the same as [Densetsu no Stafy](densetsu-no-stafy.md)'s: the HUD along its top over the logo in a stage (ST2-2), never the game's pause screen.
+The game came out only in Japan. The English patch (v0.9.9) is supported as fully as the Japanese game (ST2-6). The second screen is the same as [Densetsu no Stafy](densetsu-no-stafy.md)'s: the HUD laid out over the stage's own background in a stage (ST2-2), never the game's pause screen.
 
 ## Rules
 
 **ST2-1. Logo.** The logo is the title's lettering: 伝説のスタフィー2 with its ® (BG1 above row 96, without the reef behind it, the characters and PRESS START, or the copyright line), taken from power-on with START pressed through the opening.
 
-**ST2-2. In a stage: the HUD and the logo.** While Starfy is in a stage, the HUD leaves the game screen and is drawn along the top of the second screen, on black (a live screen, GEN-1), with the game's logo in the middle at its own size, where the idle logo sits (ST2-5): Starfy's face at the left edge, the hearts in the middle, and the pearls with the TOTAL counter at the right edge, the left and right pieces 8 pixels in, on the same rows as in Densetsu no Stafy (STF-2, rows 4 to 19). Each piece is the game's own, drawn as it changes, so it dims with the game as a stage fades out and in; the logo under it stays as it is.
+**ST2-2. In a stage: the HUD over the water.** While Starfy is in a stage, the HUD leaves the game screen and is laid out on the second screen as in Densetsu no Stafy (STF-2, GEN-29): the hearts along the top, centred, at 1½ times their size (their top on row 4); Starfy's face at the bottom left, twice its size, 6 pixels in and from row 124 down; and the pearls with the TOTAL counter at the bottom right, twice their size, their right edge 6 pixels from the screen's (the counter's width goes with its words, so it's placed by that edge). Behind it is the stage's own water alone (its rocks and bubbles in the first stage), at half its brightness, held still, taken as GEN-29 says, for each stage and area. No logo. Each piece is the game's own, drawn as it changes, and HUD and backdrop dim with the game as a stage fades out and in. (Until Dec 22, 2026: along the top at their own size, over the logo on black.)
 
 **ST2-3. What stays on the game screen.** Everything but the HUD stays where the game draws it. The HUD is the sprites at its priority (1) whose top is in rows 136 to 159; nothing else was seen at that priority in the stage. With the one-screen layout nothing moves: the HUD stays on the game screen.
 
@@ -32,7 +32,7 @@ The game came out only in Japan. The English patch (v0.9.9) is supported as full
 ## Not covered yet
 
 - The stage select between stages, the shop, talking to a character in the middle of a stage and the minigames: not reached in the emulator yet (the first stage has no way out in the scouting). The profile asks only for the stage (0x0200002C), so the HUD should stay on the second screen through a conversation.
-- Signpost boards (UP at a sign: a full-screen board over the stage, DISPCNT 0x1F40 and 0x3F40): the game hides its HUD then, and the second screen keeps the logo on black until the board closes; not tuned.
+- Signpost boards (UP at a sign: a full-screen board over the stage, DISPCNT 0x1F40 and 0x3F40): the game hides its HUD then, and the second screen keeps the backdrop alone (black, with a state loaded there) until the board closes; not tuned.
 
 ## Notes
 

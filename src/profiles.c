@@ -19833,13 +19833,23 @@ static const MapProfile profiles[] = {
 			.alt = { .on = { { 0x03002BC6, 0xFF, 0x24, 1 }, { 0x04000000, 0x0107, 0x0101, 2 },
 			                 { 0x04000008, 0xFFFC, 0xD044, 2 } },
 			         .bgMask = 1 },
-			.moves = { { 104, 0, 135, 15, 0, 0, 0, 0, true } },
+			/* the item in the blue box, a sprite over it (SMA-2) */
+			.objs = { { 104, -8, 128, 8, 0, 1023, 0 } },
+			/* the lives and Dragon Coins at the top left, TIME at the top right, the stars at the bottom left, the coins and
+			 * the points at the bottom right, 1 1/2 times their size; the item box twice in the middle; each by its
+			 * box, so a figure that grows doesn't shift it (SMA-2, GEN-29) */
+			.moves = { { 0, 0, 57, 15, 'X', -8, 'Y', 17, .q = 3, .oy = 1 }, { 58, 0, 103, 15, 'X', -1, 'Y', 130, .q = 3, .ox = 1 },
+			           { 104, 0, 136, 15, 'X', 86, 'Y', 62, .q = 4 }, { 140, 0, 176, 15, 'X', 189, 'Y', 17, .q = 3, .oy = 1 },
+			           { 177, 0, 239, 8, 'X', 150, 'Y', 124, .q = 3, .oy = 1 },
+			           { 177, 9, 239, 15, 'X', 150, 'Y', 142, .q = 3, .ox = 1, .oy = 1 } },
+			.black = true,
+			/* the level's far background; not the boss rooms', whose BG2 is the turning platform (they keep the last) */
+			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .when = { { 0x04000000, 0x0007, 0, 2 } } },
 			/* the status bar's rows; below them BG3 stays in the game, drawn
 			 * by it at its own priority: message and pause boxes in front,
 			 * a cave's scenery behind (until v1.4 those rows were laid
 			 * back over the game's picture: the scenery in front) */
 			.rows = 16,
-			.logoBelow = true,
 			/* the level list's title row (the level's name) above it */
 			.mapTitleRows = 14,
 		},
@@ -19959,7 +19969,19 @@ static const MapProfile profiles[] = {
 			 * it, 8-15), the P meter 150-157: what BG0 has between (LEVEL
 			 * CLEARED! and the card won, at the goal, from row 27) stays
 			 * on the game screen (SM4-3) */
-			.moves = { { 0, 16, 239, 149, 0, 0, 0, 0, true }, { 0, 150, 239, 159, 'C', 120, 0, 0 } },
+			/* the P meter twice its size at the top centre; the rest 1 1/2 times: the time and the lives side by side
+			 * under it, WORLD at the bottom left (World-e's coin count above it), the coins over the score at the
+			 * bottom right (SM4-2, GEN-29) */
+			.moves = { { 0, 16, 239, 149, 0, 0, 0, 0, true }, { 0, 150, 239, 159, 'C', 120, 'T', 8, .q = 4 },
+			           { 95, 0, 139, 15, 'X', 47, 'Y', 32, .q = 3, .ox = 1 },
+			           { 48, 0, 94, 15, 'X', 118, 'Y', 32, .q = 3, .ox = 1 },
+			           { 0, 0, 47, 7, 'X', -4, 'Y', 141, .q = 3, .ox = 1 },
+			           { 0, 8, 47, 15, 'X', -4, 'Y', 126, .q = 3, .ox = 1 },
+			           { 140, 0, 172, 15, 'X', 191, 'Y', 124, .q = 3, .ox = 1 },
+			           { 173, 0, 239, 15, 'X', 144, 'Y', 141, .q = 3, .ox = 1 } },
+			.black = true,
+			/* a level's far background (its status bar at the top: BG0's scroll 0) */
+			.still = { .layers = 1u << 2, .dim = 50, .when = { { 0x04000012, 0x01FF, 0, 2 } } },
 			/* On the world map (inventory closed; 0x41) and in Toad
 			 * Houses, Spade games and kings' rooms (0x08-0x09) the status
 			 * bar along the bottom (BG0, rows 139-159: world, lives,
@@ -23201,7 +23223,7 @@ static const MapProfile profiles[] = {
 			 * down its column (MPL-2, GEN-29) */
 			.moves = { { 0, 112, 60, 159, 'X', 0, 'Y', 64, .q = 4 }, { 170, 34, 239, 159, 'X', 100, 'Y', -92, .q = 4 },
 			           /* (the falling item above that: off the screen) */
-			           { 206, 17, 239, 33, 'X', 206, 'Y', 200, .q = 4, .ifTile = 222 } },
+			           { 206, 17, 239, 33, 'X', 206, 'Y', 200, .q = 4, .ifObj = &(const SpriteRule) { 206, -32, 206, 33, 0, 399, 1, 0, 0, 1u << 2 } } },
 			.black = true,
 			/* the room without its sprites, in grey */
 			.still = { .layers = 0x3, .dim = 45, .grey = true, .fill = true },
@@ -23523,7 +23545,11 @@ static const MapProfile profiles[] = {
 		 * Europe's ADVANCE after it left out; its clear pixels black, not the title's magenta backdrop
 		 * (rev 1: MP-1) */
 		.logo = { .steps = { { 0, 1100 }, { K_A, 4 }, { 0, 150 } }, .layer = 0, .maxY = 40, .maxX = 108,
-		          .clearBlack = true, .rev = 1 },
+		          .clearBlack = true, .rev = 2,
+		          /* the title menu without its title, menu and Select prompt, and without the black band over its top
+		           * rows: the HUD's backdrop (MP-3). The clouds (BG2) and Max and the city (BG1); a dark sprite over rows 0-95 */
+		          .back = { .under = 0x6, .below = 0x4, .top = 11, .shade = 95, .pct = 43,
+		                    .box = { { 14, 44, 90, 112 }, { 174, 140, 239, 159 } } } },
 		.logoOnly = true,
 		.hud = {
 			/* mode 0 with sprites on, and the health figure (16x32, priority 0, at the bottom left):
@@ -23563,15 +23589,12 @@ static const MapProfile profiles[] = {
 				{ 0, 104, 119, 159, 'L', 4, 'B', 157, .scale = 2 },
 				/* the ammo and the weapon's name twice as big, right-aligned where the game has them (MP-3) */
 				{ 120, 104, 239, 159, 'R', 237, 'B', 157, .scale = 2 },
-				/* New York Minute's timer twice as big, at the top right (MP-5) */
-				{ 120, 0, 239, 20, 'R', 237, 'T', 0, .scale = 2 },
+				/* New York Minute's timer twice as big, at the top left (MP-5) */
+				{ 120, 0, 239, 20, 'L', 3, 'T', 2, .scale = 2 },
 			},
-			.logoBelow = true,
-			/* the logo at its own size at the top left, 4 pixels in from the left and the top as the HUD's
-			 * left group is (rows 4-20; New York Minute's timer is at the right, from column 158) (MP-4) */
-			.logoTop = 4,
-			.logoAbove = 21,
-			.logoLeft = 4,
+			.black = true,
+			/* the title menu's picture (.logo.back) behind it (MP-3, GEN-29) */
+			.still = { .title = true, .dim = 55 },
 		},
 	},
 	/* DemiKids (Light and Dark Version; Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho

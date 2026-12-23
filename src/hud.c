@@ -5,6 +5,7 @@
  * changing what they do. Their state is hud (hud.h); what puts their pictures
  * on screen, and the logo, are the app's (hud.hooks). */
 #include "hud.h"
+#include "logo.h"
 #include "second.h"
 #include "toggle.h"
 #include <limits.h>
@@ -103,13 +104,6 @@ static void bg_pal_levels(long out[8]) {
 			out[p] += (c & 31) + ((c >> 5) & 31) + ((c >> 10) & 31);
 		}
 	}
-}
-
-/* ref raised to how bright they are now, where that's more */
-static void bg_pal_raise(long ref[8]) {
-	long cur[8];
-	bg_pal_levels(cur);
-	for (int p = 0; p < 8; ++p) ref[p] = S_MAX(ref[p], cur[p]);
 }
 
 /* How far the palettes have faded since ref, in 64ths: negative to black,
@@ -319,7 +313,6 @@ static struct {
 	uint32_t* prev; /* the last place's on the canvas (HUD_CW x HUD_CH), while the new one's fades in over it */
 	int mix; /* frames of that left, of 16 */
 	bool quick; /* a state was loaded: its first take shows at once, till one that has held steady */
-	long shown; /* the brightness of the one shown (-1: none) */
 	bool look; /* the HUD came back, the screen was blank, or a rewind: is it another place? */
 	bool again; /* another place: taken again */
 	int blank; /* frames the game screen has been blank */
@@ -457,19 +450,22 @@ static void still_look(const HudStill* st) {
 		/* (the same place after all, back from a pause; or nothing to take there, a signpost's board over a stage: the
 		 * last one stays) */
 		still.again = false, still.last = -1, still.tries = 0, still.sig = still_sig(st);
+		if (good) bg_pal_levels(hud.hudPalRef);
 		if (sec.debug) fprintf(stderr, "frame %llu: the backdrop kept\n", (unsigned long long) sec.frame);
 		return;
 	}
 	if (lit < GBA_W * GBA_H / 50 || !(good || (still.quick && !hud.hudBackValid))) return;
 	still.have = true, still.again = !good;
 	if (good) still.last = -1, still.tries = 0;
-	/* (the one put up at once was as bright: it stays, not moved on by a few frames' scrolling) */
-	const bool stays = good && still.quick && hud.hudBackValid && labs(luma - still.shown) <= S_MAX(8, luma / 64);
+	/* (the one put up at once was much the same: it stays, not moved on by a few frames' scrolling) */
+	const bool stays = good && still.quick && hud.hudBackValid && still_alike();
 	if (good) still.quick = false;
-	if (stays) return;
+	if (stays) {
+		bg_pal_levels(hud.hudPalRef);
+		return;
+	}
 	uint32_t* t = still.src;
 	still.src = still.cand, still.cand = t;
-	still.shown = luma;
 	still.sig = still_sig(st);
 	if (other && still.prev) memcpy(still.prev, hud.hudBack, sizeof(hud.hudBack)), still.mix = 16; /* (over the last place's) */
 	still_draw(st);
@@ -500,7 +496,18 @@ static void still_grabbed(const HudStill* st) {
 
 /* Once a frame while the HUD is on the second screen (held: a pause or the like, whose picture stays) */
 static void still_step(const HudStill* st, bool held) {
-	if (!still.src || st->title) return;
+	if (!still.src) return;
+	if (st->title) {
+		/* (made with the logo, which may come some seconds after a first start) */
+		if (still.have || (still.next > 0 && --still.next > 0)) return;
+		char logo[1024];
+		logo_cache_path(sec.cfg->stateDir, sec.emu->gameCode, sec.emu->romCrc, sec.emu->fileCrc, logo, sizeof(logo));
+		still.next = 30;
+		if (!logo_back_load(logo, still.src)) return;
+		still.have = true;
+		still_draw(st);
+		return;
+	}
 	const bool blank = frame_is_flat(sec.emu, NULL);
 	if (blank) {
 		if (++still.blank == 3) still.look = true;
@@ -527,12 +534,13 @@ static void still_step(const HudStill* st, bool held) {
 	}
 	emu_hud_grab(sec.emu, st->layers, hud.hudGrab);
 	emu_hud_grab_whole(sec.emu);
+	if (st->sky) emu_hud_grab_sky(sec.emu);
 	still.phase = 1;
 }
 
 const uint32_t* hud_still_picture(uint32_t* sig) {
 	*sig = still.sig;
-	return hud.hudProf && still.have && !still.again && hud.hudBackValid ? still.src : NULL;
+	return hud.hudProf && !hud.hudProf->hud.still.title && still.have && !still.again && hud.hudBackValid ? still.src : NULL;
 }
 
 void hud_still_loaded(const void* px, uint32_t sig) {
@@ -1156,6 +1164,7 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 		const HudMove* mv = &moves[m];
 		if (!mv->how && !mv->vhow && !mv->toGame) continue;
 		if (mv->ifTile && !oam_has_tile(mv->ifTile)) continue;
+		if (mv->ifObj && !oam_rule_shown(mv->ifObj)) continue;
 		if (!found.have[m]) {
 			int lo = GBA_W, hi = -1, top = GBA_H, bot = -1;
 			for (int y = S_MAX(mv->y0, 0); y <= S_MIN(mv->y1, GBA_H - 1); ++y) {
@@ -1478,7 +1487,8 @@ static void hud_compose(int band) {
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 		hud_base_changed(0);
-	} else if (h->logoBelow || h->logoBehind) {
+	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow))) {
+		/* (with hud.still: only on the other layer, where there's no map picture: Super Mario Advance 4's houses) */
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
 	} else if (hud.hudBackValid) {
@@ -1497,10 +1507,9 @@ static void hud_compose(int band) {
 		if (h->still.dim && eff == 2 && fade && !frame_is_flat(sec.emu, NULL)) fade = 0;
 		/* or by scaling its palettes (to black, or white): against how
 		 * bright they were as the backdrop was taken (in 64ths) */
-		/* (hud.still: against the brightest they've been since, and to black only: a palette the game fills after
-		 * the take isn't a fade to white) */
-		if (h->still.dim) bg_pal_raise(hud.hudPalRef);
 		int pf = fade || h->card.whole ? 0 : bg_pal_fade(hud.hudPalRef);
+		/* (hud.still: to black only: a palette the game fills after the take isn't a fade to white) */
+		if (h->still.dim) pf = S_MIN(pf, 0);
 		if (pf <= -2) eff = 3, fade = -pf;
 		else if (pf >= 2) eff = 2, fade = pf;
 		else fade *= 4;
@@ -1578,7 +1587,7 @@ static void hud_compose(int band) {
 	int titleDy = h->mapTitleRows && hud.mapTitleN ? hud.mapTitleN + 2 : 0; /* (2 rows apart) */
 	/* (a kept backdrop still has the name on it: laid over again, the whole canvas would be sent every frame) */
 	const bool titleKept = lay && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && hud.hudTitleGen == hud.mapTitleGen;
-	for (int y = 0; canvas && y < titleDy && !titleKept; ++y) {
+	for (int y = 0; canvas && y < (h->still.dim ? S_MIN(titleDy, hud.mapTitleN) : titleDy) && !titleKept; ++y) {
 		if (y * 2 < cr0 || y * 2 >= cr1) continue;
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
@@ -1638,7 +1647,7 @@ static void hud_compose(int band) {
 				if (!ms.moving[m] || mv->toGame || y < mv->y0 || y > mv->y1) continue;
 				int sc = mv->scale > 1 ? mv->scale : 1;
 				int rr = (ms.top[m] + ms.dy[m] + (y - ms.top[m]) * sc + titleDy) * 2, rn = 2 * sc;
-				if (ms.q[m]) rr = ms.cy[m] + (y - ms.top[m]) * ms.q[m] + titleDy * 2, rn = ms.q[m];
+				if (ms.q[m]) rr = ms.cy[m] + (y - ms.top[m]) * ms.q[m], rn = ms.q[m];
 				may = rr + rn - 1 >= cr0 && rr < cr1;
 			}
 			if (!may) continue;
@@ -1683,7 +1692,7 @@ static void hud_compose(int band) {
 			}
 			if (qm >= 0) {
 				/* (HudMove.q: each of the piece's pixels q x q canvas pixels) */
-				const int q = ms.q[qm], oy = ms.cy[qm] + (y - ms.top[qm]) * q + titleDy * 2;
+				const int q = ms.q[qm], oy = ms.cy[qm] + (y - ms.top[qm]) * q; /* (its own place, the level's name or not) */
 				for (int x = a; (x = next_lit(row, x, b - 1, clear)) < b; ++x) {
 					const int ox = ms.cx[qm] + (x - ms.lo[qm]) * q;
 					const uint32_t c = (dark ? hud_dark(row[x], dark) : row[x]) | 0xFF000000;
@@ -2601,7 +2610,7 @@ void update_hud(void) {
 		const bool frozenNow = (h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) || (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu));
 		if (h->still.dim && still.src) {
 			if (still.phase && emu_hud_grabbed()) still_grabbed(&h->still);
-			still_step(&h->still, frozenNow || (hud.hudAlt && h->alt.rows));
+			still_step(&h->still, frozenNow || sec.logoForced || (hud.hudAlt && h->alt.rows)); /* (logoForced: a pause screen of the game's) */
 		}
 		bool seeHeld = false;
 		if (see >= 0 && !alt) {
@@ -3246,7 +3255,7 @@ void hud_state_loaded(void) {
 	hud.retakeBack = RETAKE_LOADED;
 	/* (hud.still: the loaded moment's own, from its block, or taken again) */
 	if (still.src && !hud.hudProf->hud.still.title) {
-		still.have = still.again = false, still.mix = 0, still.phase = still.next = still.tries = 0, still.last = still.shown = -1;
+		still.have = still.again = false, still.mix = 0, still.phase = still.next = still.tries = 0, still.last = -1;
 		still.quick = true;
 		still.box[0] = GBA_W, still.box[1] = GBA_H, still.box[2] = still.box[3] = -1;
 		hud.hudBackValid = false, hud.hudFadeEff = hud.hudFadeIn = 0;

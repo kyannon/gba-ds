@@ -325,16 +325,252 @@
     },
     {
      "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
+     "what": "the P meter at the top centre, as in the approved picture",
+     "type": "pixels",
      "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       666,
+       98,
+       "42ADF7"
+      ],
+      [
+       702,
+       114,
+       "42ADF7"
+      ],
+      [
+       558,
+       126,
+       "42ADF7"
+      ],
+      [
+       686,
+       134,
+       "FFFFFF"
+      ],
+      [
+       486,
+       146,
+       "42ADF7"
+      ],
+      [
+       742,
+       158,
+       "42ADF7"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the time, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       290,
+       206,
+       "FFFFFF"
+      ],
+      [
+       286,
+       210,
+       "FFFFFF"
+      ],
+      [
+       382,
+       214,
+       "FFEFC6"
+      ],
+      [
+       286,
+       222,
+       "FFFFFF"
+      ],
+      [
+       402,
+       226,
+       "FFD642"
+      ],
+      [
+       442,
+       230,
+       "FFD642"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the lives, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       538,
+       206,
+       "F72129"
+      ],
+      [
+       586,
+       210,
+       "F72129"
+      ],
+      [
+       618,
+       214,
+       "FFFFFF"
+      ],
+      [
+       722,
+       218,
+       "FFFFFF"
+      ],
+      [
+       562,
+       226,
+       "FFFFFF"
+      ],
+      [
+       730,
+       230,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "WORLD, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       66,
+       642,
+       "FFEFC6"
+      ],
+      [
+       106,
+       646,
+       "FFEFC6"
+      ],
+      [
+       230,
+       650,
+       "FFEFC6"
+      ],
+      [
+       114,
+       658,
+       "FFD642"
+      ],
+      [
+       234,
+       662,
+       "FFD642"
+      ],
+      [
+       242,
+       666,
+       "FFD642"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the coins, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       842,
+       566,
+       "FFD642"
+      ],
+      [
+       942,
+       574,
+       "FFFFFF"
+      ],
+      [
+       842,
+       582,
+       "FFFFFF"
+      ],
+      [
+       926,
+       586,
+       "FFFFFF"
+      ],
+      [
+       838,
+       594,
+       "FF9400"
+      ],
+      [
+       950,
+       598,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the score, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       642,
+       642,
+       "FFFFFF"
+      ],
+      [
+       758,
+       646,
+       "FFFFFF"
+      ],
+      [
+       898,
+       650,
+       "FFFFFF"
+      ],
+      [
+       686,
+       658,
+       "FFFFFF"
+      ],
+      [
+       826,
+       662,
+       "FFFFFF"
+      ],
+      [
+       950,
+       666,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
      "rect": [
-      48,
-      664,
-      272,
-      692
+      32,
+      64,
+      992,
+      704
      ],
-     "color": "000000"
+     "color": "000000",
+     "frac": 0.6
     }
    ]
   },
@@ -445,19 +681,6 @@
      ],
      "color": "000000",
      "frac": 0.5
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "level",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     }
    ]
   },
@@ -523,16 +746,28 @@
     },
     {
      "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "room",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
+     "what": "another room's backdrop after the pipe (GEN-29: taken again)",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       32,
+       300,
+       992,
+       560
+      ]
+     },
+     "b": {
+      "shot": "room",
+      "screen": "second",
+      "rect": [
+       32,
+       300,
+       992,
+       560
+      ]
+     }
     }
    ]
   },
@@ -620,19 +855,6 @@
      ],
      "color": "000000",
      "shot": "map"
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "cleared",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     },
     {
      "rule": "SM4-6",
@@ -940,19 +1162,6 @@
      ],
      "color": "000000",
      "frac": 0.97
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "start",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     }
    ]
   },
@@ -1065,19 +1274,6 @@
      ],
      "color": "000000",
      "frac": 0.97
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "start",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     }
    ]
   },

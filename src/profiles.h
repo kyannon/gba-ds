@@ -123,6 +123,8 @@ typedef struct {
 	 * screen's GBA pixels all the same: its lit left / right / middle by how, top / bottom / middle by vhow, or with
 	 * how 'X' and vhow 'Y' its box's own left and top edge, so a figure that changes width never shifts it */
 	int q;
+	/* racing moves: only while a sprite like this is shown (Mario Pinball Land's falling item); NULL: always */
+	const SpriteRule* ifObj;
 	int ox, oy; /* with q: and this many canvas pixels (half a GBA pixel each) further */
 	/* With q: in this room of the second screen instead, as large as fits there of 4, 3 and 2 canvas pixels, centred
 	 * on the screen's middle and kept inside; its size is the most it has been since the place (hud.still) changed
@@ -150,6 +152,8 @@ typedef struct {
 	bool grey;
 	/* where its layers draw nothing (a sprite of the scene stands there): filled from either side of the row, not black */
 	bool fill;
+	/* ... or the game's own backdrop colour there, as it's written line by line (palette 0: Super Mario Advance 2's sky) */
+	bool sky;
 	/* taken only while these match (none: once the HUD is up) */
 	MemProbe when[2];
 	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the
@@ -233,6 +237,16 @@ typedef struct {
 	 * The Lost Age shows its title only with a save, so its save check
 	 * answers "one" there */
 	RomPatch patch[2];
+	/* The title screen kept too, as a backdrop for the HUD (hud.still.title), beside the logo's file: its frame, with the
+	 * layers in `under` alone where the logo (`layer`) was, in the boxes (its menu) and in the rows above `top` (a black
+	 * band of the game's: `below` there, the other layers over it only where they aren't black). In rows up to `shade`
+	 * those pixels are darkened to pct per cent, as a sprite over the whole picture does there (Max Payne, MP-3).
+	 * under 0: none */
+	struct {
+		unsigned under, below;
+		int top, shade, pct;
+		struct { int x0, y0, x1, y1; } box[2];
+	} back;
 } LogoSpec;
 
 /* A romhack's own logo recipe, by its ROM's CRC32 (the Pokémon games:
