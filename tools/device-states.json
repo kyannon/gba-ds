@@ -2945,7 +2945,8 @@
   "super-robot-taisen-original-generation": {
    "Super Robot Taisen - Original Generation (USA)": {
     "1": ["us-mission1-end.state", "The first mission's last attack, at its forecast (the owner's save, Dec 20): Start, then the mission's end and the next chapter; the logo from the conversation on (SRTOG-1, SRTOG-6)"],
-    "2": ["us-chapter2.state", "The second chapter's map, the player's turn: units' windows, the Mission screen on empty squares (SRTOG-2 to SRTOG-4)"]
+    "2": ["us-chapter2.state", "The second chapter's map, the player's turn: units' windows, the Mission screen on empty squares (SRTOG-2 to SRTOG-4)"],
+    "3": ["us-m2-r01.state", "Mission 2's start (the owner's report, Dec 22), the cursor on Ryusei: his window; several units later in the mission; End Phase: the Mission screen through the enemy's turn (SRTOG-2, SRTOG-11)"]
    }
   }
  }

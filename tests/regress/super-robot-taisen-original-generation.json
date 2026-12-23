@@ -430,7 +430,7 @@
    "id": "srtog-us-forecast",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-enemy-forecast.ss",
-   "desc": "the enemy's attack (its turn): the logo while its forecast is up and through the battle scene (SRTOG-11; until Dec 19 the forecast)",
+   "desc": "the enemy's attack (its turn), loaded there: no Mission screen kept yet, the logo while its forecast is up and through the battle scene (SRTOG-11)",
    "rules": [
     "SRTOG-1",
     "SRTOG-11"
@@ -723,7 +723,7 @@
    "id": "srtog-us-aiming",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-aiming.state",
-   "desc": "the owner's bug report (Dec 19): Elzam picked, moved, Attack, his weapons, aiming at the enemy beside him: his window held through the menus, then the forecast A would bring up",
+   "desc": "the owner's bug report (Dec 19): Elzam picked, moved, Attack, his weapons, aiming at the enemy beside him: his window held through the menus, then the targeted enemy's window (the owner's rule, Dec 22; the forecast before)",
    "rules": [
     "SRTOG-8",
     "SRTOG-9"
@@ -851,17 +851,17 @@
     },
     {
      "rule": "SRTOG-9",
-     "what": "the forecast, its middle window emptied",
-     "type": "uniform",
+     "what": "the targeted enemy's window (Megillot), widened",
+     "type": "not_uniform",
      "shot": "aim",
      "rect": [
-      400,
-      464,
-      624,
-      688
+      40,
+      80,
+      240,
+      200
      ],
-     "color": "313952",
-     "frac": 0.97
+     "color": "303030",
+     "frac": 0.5
     }
    ]
   },
@@ -1731,7 +1731,7 @@
    "id": "srtog-us-attack",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-attack.state",
-   "desc": "the owner's bug report (Dec 19), carried on: Elzam picked, moved, Attack, aiming (himself, the enemy), A on the enemy, battle animations switched on, Start: his window held, the enemy's forecast only while aimed at it, then his window again through the forecast, the battle scene and the results; refreshed once the cursor is free; no flicker of the logo between Start and the battle scene (the owner's report, Dec 21)",
+   "desc": "the owner's bug report (Dec 19), carried on: Elzam picked, moved, Attack, aiming (himself, the enemy), A on the enemy, battle animations switched on, Start: his window held, the enemy's window only while aimed at it, then his window again through the forecast, the battle scene and the results; refreshed once the cursor is free; no flicker of the logo between Start and the battle scene (the owner's report, Dec 21)",
    "rules": [
     "SRTOG-8",
     "SRTOG-9",
@@ -1915,7 +1915,7 @@
     },
     {
      "rule": "SRTOG-9",
-     "what": "the forecast aimed at the enemy",
+     "what": "the targeted enemy's window",
      "type": "not_uniform",
      "shot": "aimed",
      "rect": [
@@ -2265,7 +2265,7 @@
    "id": "srtog-us-end-phase",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-end-phase.state",
-   "desc": "the owner's bug report (Dec 19): the map menu, End Phase, Yes, then the enemy's turn (its attack on Elzam, the player answering its forecast): the logo from End Phase on",
+   "desc": "the owner's bug report (Dec 19): the map menu, End Phase, Yes, then the enemy's turn (its attack on Elzam, the player answering its forecast): the Mission screen through it (the owner's rule, Dec 22; the logo before)",
    "rules": [
     "SRTOG-11"
    ],
@@ -2523,31 +2523,31 @@
     },
     {
      "rule": "SRTOG-11",
-     "what": "the logo in the enemy's turn",
-     "type": "uniform",
+     "what": "the Mission screen in the enemy's turn",
+     "type": "not_uniform",
      "shot": "enemy",
      "rect": [
       40,
       80,
       240,
-      120
+      200
      ],
      "color": "303030",
-     "frac": 0.9
+     "frac": 0.5
     },
     {
      "rule": "SRTOG-11",
-     "what": "the logo through its battle scene",
-     "type": "uniform",
+     "what": "the Mission screen through its battle scene",
+     "type": "not_uniform",
      "shot": "battle",
      "rect": [
       40,
       80,
       240,
-      120
+      200
      ],
      "color": "303030",
-     "frac": 0.9
+     "frac": 0.5
     }
    ]
   },
@@ -2555,7 +2555,7 @@
    "id": "srtog-us-enemy-turn-end",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-enemy-turn-end.ss",
-   "desc": "the enemy's last attack's end, the change back to the player's turn: the logo until the cursor is free, then Elzam's window",
+   "desc": "the enemy's last attack's end (loaded in the enemy's turn: no Mission screen kept yet, the logo), the change back to the player's turn: the logo until the cursor is free, then Elzam's window",
    "rules": [
     "SRTOG-11",
     "SRTOG-2"
@@ -3586,6 +3586,877 @@
        704
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-m2-start",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-m2-r01.state",
+   "desc": "the owner's report (Dec 22), mission 2's start: the cursor free on Ryusei: his window (the logo before: the map's grass taken for a move range's green)",
+   "rules": [
+    "SRTOG-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 100,
+    "later": 500
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "Ryusei's window",
+     "type": "not_uniform",
+     "shot": "start",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "still",
+     "type": "not_uniform",
+     "shot": "later",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-m2-units",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-m2-r04.state",
+   "desc": "the owner's report (Dec 22): several of the player's units, the player's turn: each one's window under the cursor, the Mission screen off them",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     270,
+     "LEFT"
+    ],
+    [
+     276,
+     "-"
+    ],
+    [
+     281,
+     "LEFT"
+    ],
+    [
+     287,
+     "-"
+    ],
+    [
+     294,
+     "UP"
+    ],
+    [
+     299,
+     "-"
+    ],
+    [
+     535,
+     "RIGHT"
+    ],
+    [
+     541,
+     "-"
+    ],
+    [
+     550,
+     "RIGHT"
+    ],
+    [
+     558,
+     "-"
+    ],
+    [
+     570,
+     "DOWN"
+    ],
+    [
+     576,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 100,
+    "other": 320,
+    "empty": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "a unit's window",
+     "type": "not_uniform",
+     "shot": "first",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "another unit's window",
+     "type": "not_uniform",
+     "shot": "other",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "a different unit",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "other",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen",
+     "type": "not_uniform",
+     "shot": "empty",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-m2-standby",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-m2-r05.state",
+   "desc": "the owner's report (Dec 22): one unit on Standby, others still to act: windows and the Mission screen as the cursor moves",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     32,
+     "LEFT"
+    ],
+    [
+     38,
+     "-"
+    ],
+    [
+     42,
+     "LEFT"
+    ],
+    [
+     49,
+     "-"
+    ],
+    [
+     86,
+     "LEFT"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     96,
+     "LEFT"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     137,
+     "RIGHT"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     149,
+     "RIGHT"
+    ],
+    [
+     155,
+     "-"
+    ],
+    [
+     205,
+     "DOWN"
+    ],
+    [
+     211,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     255,
+     "-"
+    ],
+    [
+     305,
+     "UP"
+    ],
+    [
+     310,
+     "-"
+    ],
+    [
+     366,
+     "DOWN"
+    ],
+    [
+     373,
+     "-"
+    ],
+    [
+     386,
+     "RIGHT"
+    ],
+    [
+     391,
+     "-"
+    ],
+    [
+     401,
+     "UP"
+    ],
+    [
+     407,
+     "-"
+    ],
+    [
+     436,
+     "LEFT"
+    ],
+    [
+     443,
+     "-"
+    ],
+    [
+     471,
+     "LEFT"
+    ],
+    [
+     478,
+     "-"
+    ],
+    [
+     486,
+     "LEFT"
+    ],
+    [
+     490,
+     "-"
+    ],
+    [
+     500,
+     "DOWN"
+    ],
+    [
+     507,
+     "-"
+    ],
+    [
+     518,
+     "RIGHT"
+    ],
+    [
+     524,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "unit": 20,
+    "empty": 200,
+    "other": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "a unit's window",
+     "type": "not_uniform",
+     "shot": "unit",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen",
+     "type": "not_uniform",
+     "shot": "empty",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "another unit's window",
+     "type": "not_uniform",
+     "shot": "other",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-m2-all-standby",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-m2-r06.state",
+   "desc": "the owner's report (Dec 22): every unit on Standby, still the player's turn: the Mission screen and the units' windows",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     8,
+     "UP"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     36,
+     "UP"
+    ],
+    [
+     52,
+     "-"
+    ],
+    [
+     84,
+     "UP"
+    ],
+    [
+     89,
+     "-"
+    ],
+    [
+     121,
+     "RIGHT"
+    ],
+    [
+     125,
+     "-"
+    ],
+    [
+     156,
+     "RIGHT"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     169,
+     "RIGHT"
+    ],
+    [
+     175,
+     "-"
+    ],
+    [
+     180,
+     "RIGHT"
+    ],
+    [
+     185,
+     "-"
+    ],
+    [
+     195,
+     "DOWN"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     206,
+     "DOWN"
+    ],
+    [
+     213,
+     "-"
+    ],
+    [
+     288,
+     "UP"
+    ],
+    [
+     293,
+     "-"
+    ],
+    [
+     298,
+     "UP"
+    ],
+    [
+     302,
+     "-"
+    ],
+    [
+     307,
+     "UP"
+    ],
+    [
+     313,
+     "-"
+    ],
+    [
+     319,
+     "RIGHT"
+    ],
+    [
+     327,
+     "-"
+    ],
+    [
+     368,
+     "LEFT"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     378,
+     "LEFT"
+    ],
+    [
+     383,
+     "-"
+    ],
+    [
+     389,
+     "LEFT"
+    ],
+    [
+     394,
+     "-"
+    ],
+    [
+     398,
+     "LEFT"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     409,
+     "LEFT"
+    ],
+    [
+     415,
+     "-"
+    ],
+    [
+     421,
+     "DOWN"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     489,
+     "LEFT"
+    ],
+    [
+     495,
+     "-"
+    ],
+    [
+     515,
+     "LEFT"
+    ],
+    [
+     521,
+     "-"
+    ],
+    [
+     535,
+     "LEFT"
+    ],
+    [
+     541,
+     "-"
+    ],
+    [
+     579,
+     "RIGHT"
+    ],
+    [
+     584,
+     "-"
+    ],
+    [
+     600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "empty": 100,
+    "unit": 260
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen",
+     "type": "not_uniform",
+     "shot": "empty",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "a unit's window",
+     "type": "not_uniform",
+     "shot": "unit",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "srtog-us-m2-enemy-turn",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-m2-r02.state",
+   "desc": "the owner's reports (Dec 22), loaded one after another keeping the second screen: the player's turn ending (End Phase), the enemy attacking, the player answering its forecast: the Mission screen kept from the player's turn; the last enemy shot down, the battle's rewards, the story after: the logo",
+   "rules": [
+    "SRTOG-11",
+    "SRTOG-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     5,
+     "-"
+    ],
+    [
+     86,
+     "DOWN"
+    ],
+    [
+     91,
+     "-"
+    ],
+    [
+     96,
+     "DOWN"
+    ],
+    [
+     101,
+     "-"
+    ],
+    [
+     106,
+     "DOWN"
+    ],
+    [
+     112,
+     "-"
+    ],
+    [
+     117,
+     "DOWN"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     167,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     195,
+     "B"
+    ],
+    [
+     203,
+     "-"
+    ],
+    [
+     286,
+     "B"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     395,
+     "B"
+    ],
+    [
+     403,
+     "-"
+    ],
+    [
+     413,
+     "LEFT"
+    ],
+    [
+     420,
+     "-"
+    ],
+    [
+     447,
+     "A"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     521,
+     "DOWN"
+    ],
+    [
+     530,
+     "-"
+    ],
+    [
+     551,
+     "UP"
+    ],
+    [
+     557,
+     "-"
+    ],
+    [
+     580,
+     "-"
+    ],
+    [
+     600,
+     "LOAD:super-robot-taisen-original-generation/us-m2-r03.state"
+    ],
+    [
+     601,
+     "-"
+    ],
+    [
+     800,
+     "LOAD:super-robot-taisen-original-generation/us-m2-r07.state"
+    ],
+    [
+     801,
+     "-"
+    ],
+    [
+     1000,
+     "LOAD:super-robot-taisen-original-generation/us-m2-r09.state"
+    ],
+    [
+     1001,
+     "-"
+    ],
+    [
+     1400,
+     "LOAD:super-robot-taisen-original-generation/us-m2-r10.state"
+    ],
+    [
+     1401,
+     "-"
+    ],
+    [
+     1700,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 520,
+    "attack": 700,
+    "answer": 900,
+    "rewards": 1460,
+    "story": 1650
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-3",
+     "what": "the Mission screen with End Phase up",
+     "type": "not_uniform",
+     "shot": "menu",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-11",
+     "what": "the Mission screen as the enemy attacks",
+     "type": "not_uniform",
+     "shot": "attack",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-11",
+     "what": "the Mission screen as the player answers",
+     "type": "not_uniform",
+     "shot": "answer",
+     "rect": [
+      40,
+      80,
+      240,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo once no enemy is left",
+     "type": "uniform",
+     "shot": "rewards",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTOG-1",
+     "what": "the logo in the story after",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
     }
    ]
   }
