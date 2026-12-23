@@ -2409,6 +2409,11 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
 static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
+/* emu_hud_rows_fill: from row fillFrom down, the layers fillOff off on the game and the line covered by an 8x8 tile */
+static int fillFrom, fillSx, fillSy;
+static unsigned fillOff;
+static bool fillHave;
+static uint32_t fillTile[64];
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2582,7 +2587,18 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		if (split.bgOn) bg_draw_scanline(y);
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
+	if (split.active && fillFrom) {
+		for (int i = 0; i < 4; ++i)
+			if ((fillOff >> i) & 1) r->disableBG[i] = y >= fillFrom;
+	}
 	split.drawScanline(r, y);
+	if (split.active && fillFrom && fillHave && y >= fillFrom) {
+		/* emu_hud_rows_fill: the tile, lined up with the layer's scroll, over the line */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
+		const uint32_t* t = &fillTile[((y + fillSy) & 7) * 8];
+		for (int x = 0; x < GBA_W; ++x) row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
+	}
 	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
 		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
@@ -2675,6 +2691,7 @@ static void split_release(Emu* e) {
 	 * the same run kept its HUD on both screens) */
 	splitCopying = false;
 	copyAbove = 0;
+	fillFrom = 0, fillOff = 0, fillHave = false;
 }
 
 bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int nObjs, uint32_t* hud) {
@@ -2939,6 +2956,17 @@ void emu_hud_copy_above(int row) {
 
 void emu_hud_rows(int rows) {
 	splitRows = rows;
+}
+
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy) {
+	struct GBA* gba = gba_of(e);
+	if (fillFrom && !from && gba && gba->video.renderer && split.installed && gba->video.renderer == split.main) {
+		for (int i = 0; i < 4; ++i)
+			if ((fillOff >> i) & 1) gba->video.renderer->disableBG[i] = false; /* (the layers back on every line) */
+	}
+	fillFrom = from, fillOff = from ? layersOff : 0, fillSx = sx, fillSy = sy;
+	fillHave = from && tile;
+	if (fillHave) memcpy(fillTile, tile, sizeof(fillTile));
 }
 
 void emu_hud_rows_black(int rows) {

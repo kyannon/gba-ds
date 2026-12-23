@@ -419,16 +419,78 @@ static void yt_step(uint32_t keys) {
  * the owner's ask, Dec 22. Switched as a level starts and ends, on the frame's own path */
 static uint32_t ytHudPx[GBA_W * GBA_H];
 static bool ytHudOff;
-static const SpriteRule ytApples[] = { { -64, 96, 239, 159, 162, 209, -1, 1u << 3 } };
+/* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
+ * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
+static const SpriteRule ytApples[] = { { -64, 100, 239, 108, 0, 1023, -1, 1u << 3, 0, (1u << 2) | (1u << 10) } };
+#define YT_FILL_ROW 136 /* (the game's camera stops with the level's bottom here: the rows under it are never drawn) */
 static int yt_level(uint16_t* oam);
 static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
 	bool want = yt_gba() && yt_level(oam) >= 0;
-	if (want == ytHudOff) return;
-	ytHudOff = want;
-	emu_hud_split(&emu, want, 0x08, ytApples, want ? 1 : 0, ytHudPx);
-	if (want) emu_hud_copy_above(128);
-	if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
+	if (want != ytHudOff) {
+		ytHudOff = want;
+		emu_hud_split(&emu, want, 0x08, ytApples, want ? 1 : 0, ytHudPx);
+		if (want) emu_hud_copy_above(128);
+		else emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
+		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
+	}
+	if (!want) return;
+	/* the rows the bar covered, from YT_FILL_ROW down, hold the playfield's stale tiles (the owner's note, Dec 22):
+	 * BG0 off there, covered by the level's own fill: its most common green BG0 tile without a see-through pixel on
+	 * screen (at least 8 times: the green inside the ground, as the owner asked), else its most common such tile,
+	 * lined up with BG0's scroll; none: the sky shows */
+	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
+	uint16_t cnt0 = emu_io16(&emu, 0x08);
+	int h0 = emu_io16(&emu, 0x10) & 511, v0 = emu_io16(&emu, 0x12) & 511;
+	uint32_t sb = ((cnt0 >> 8) & 31) * 0x800, cb = ((cnt0 >> 2) & 3) * 0x4000;
+	static uint16_t ent[32 * 32];
+	static uint16_t cnt[32 * 32];
+	static bool green[32 * 32];
+	int nEnt = 0, best = -1, bestGreen = -1;
+	if (!(cnt0 & 0x80)) { /* (16 colours, as every level seen) */
+		for (int ty = 0; ty <= YT_FILL_ROW / 8; ++ty)
+			for (int tx = 0; tx <= GBA_W / 8; ++tx) {
+				int my = ((v0 >> 3) + ty) & 31, mx = ((h0 >> 3) + tx) & 31;
+				uint16_t en = vram[sb + (my * 32 + mx) * 2] | vram[sb + (my * 32 + mx) * 2 + 1] << 8;
+				const uint8_t* tp = &vram[(cb + (en & 0x3FF) * 32) & 0xFFFF];
+				bool solid = true;
+				for (int k = 0; k < 32 && solid; ++k) solid = (tp[k] & 15) && (tp[k] >> 4);
+				if (!solid) continue;
+				int i = 0;
+				while (i < nEnt && ent[i] != en) ++i;
+				if (i == nEnt) {
+					/* (green: its colours' green, summed, above their red and their blue) */
+					int sr = 0, sg = 0, sbl = 0;
+					for (int k = 0; k < 64; ++k) {
+						uint16_t c = emu_read16(&emu, 0x05000000 + ((en >> 12) * 16 + (k & 1 ? tp[k / 2] >> 4 : tp[k / 2] & 15)) * 2);
+						sr += c & 31, sg += (c >> 5) & 31, sbl += (c >> 10) & 31;
+					}
+					green[nEnt] = sg > sr && sg > sbl;
+					ent[nEnt] = en, cnt[nEnt++] = 0;
+				}
+				if (++cnt[i] >= 8 && (best < 0 || cnt[i] > cnt[best])) best = i;
+				if (green[i] && cnt[i] >= 8 && (bestGreen < 0 || cnt[i] > cnt[bestGreen])) bestGreen = i;
+			}
+	}
+	if (bestGreen >= 0) best = bestGreen;
+	if (best < 0) {
+		emu_hud_rows_fill(&emu, YT_FILL_ROW, 0x01, NULL, 0, 0);
+		return;
+	}
+	uint16_t en = ent[best];
+	const uint8_t* tp = &vram[(cb + (en & 0x3FF) * 32) & 0xFFFF];
+	uint32_t tile[64];
+	for (int py = 0; py < 8; ++py)
+		for (int px = 0; px < 8; ++px) {
+			int sx = en & 0x400 ? 7 - px : px, sy = en & 0x800 ? 7 - py : py;
+			uint8_t b = tp[sy * 4 + sx / 2];
+			int idx = sx & 1 ? b >> 4 : b & 15;
+			uint16_t c = emu_read16(&emu, 0x05000000 + ((en >> 12) * 16 + idx) * 2);
+			/* (the picture's own colours: mGBA's M_RGB5_TO_BGR8) */
+			tile[py * 8 + px] = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
+		}
+	emu_hud_rows_fill(&emu, YT_FILL_ROW, 0x01, tile, h0, v0);
+	return;
 }
 
 static void ww_step(uint32_t keys) {
