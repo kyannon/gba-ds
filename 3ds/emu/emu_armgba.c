@@ -3050,6 +3050,20 @@ bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const Em
 	(void) e, (void) into, (void) from, (void) vram, (void) ram, (void) n;
 	return false;
 }
+EmuGbMem emu_gb_mem(Emu* e) {
+	(void) e;
+	return (EmuGbMem) { 0 };
+}
+bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy) {
+	(void) e, (void) at, (void) skip, (void) nskip, (void) ticks, (void) busy;
+	return false;
+}
+void emu_gb_watch_reads(uint8_t* map, bool fresh) {
+	(void) map, (void) fresh;
+}
+void emu_gb_draw(Emu* e, const EmuGbScene* s, int y0, int y1, uint32_t* frame) {
+	(void) e, (void) s, (void) y0, (void) y1, (void) frame;
+}
 /* (GB-17: no Game Boy games here) */
 void emu_set_tilt(Emu* e, int x, int y) {
 	(void) e, (void) x, (void) y;
