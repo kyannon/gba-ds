@@ -118,7 +118,8 @@
    "desc": "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds",
    "rules": [
     "CHA-3",
-    "CHA-4"
+    "CHA-4",
+    "CHA-7"
    ],
    "shots": {
     "crystals": 60,
@@ -156,6 +157,99 @@
        640
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "cha-us-pages-again",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level.ss",
+   "desc": "Final Countdown: POWERS with its four cards face on and Crash's eyes open, and the same picture when the page comes round again after a full turn of the pages (refreshes wait for the same moment)",
+   "rules": [
+    "CHA-7"
+   ],
+   "shots": {
+    "powers": 240,
+    "powers-again": 1140
+   },
+   "checks": [
+    {
+     "rule": "CHA-7",
+     "what": "the page is the same picture the next time round",
+     "type": "same",
+     "frac": 0,
+     "a": {
+      "shot": "powers",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "powers-again",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cha-us-invincible",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-invincible.ss",
+   "desc": "the owner's bug report (Dec 21): Final Countdown, Crash jumps into an Aku Aku crate, his third mask (invincible): the pause screen's pages stay on the second screen, not the logo (CHA_IN_LEVEL goes to 0; the part word stays the level's)",
+   "rules": [
+    "CHA-3"
+   ],
+   "input": [
+    [
+     118,
+     "RIGHT"
+    ],
+    [
+     165,
+     "A+RIGHT"
+    ],
+    [
+     185,
+     "RIGHT"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     288,
+     "RIGHT"
+    ],
+    [
+     301,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 150,
+    "invincible": 300,
+    "later": 371
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "never back to the logo while invincible",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    },
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen taken while invincible",
+     "type": "log",
+     "match": "frame 361: map updated"
     }
    ]
   },
@@ -563,7 +657,8 @@
    "desc": "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE)",
    "rules": [
     "CHA-3",
-    "CHA-4"
+    "CHA-4",
+    "CHA-7"
    ],
    "shots": {
     "crystals": 60,
@@ -620,7 +715,8 @@
    "desc": "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out",
    "rules": [
     "CHA-3",
-    "CHA-4"
+    "CHA-4",
+    "CHA-7"
    ],
    "shots": {
     "crystals": 60,

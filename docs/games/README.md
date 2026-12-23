@@ -152,6 +152,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Super Monkey Ball Jr.](super-monkey-ball-jr.md) | SMBJ | `ALUE` `ALUP` |
 | [Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan)](crash-bandicoot-purple.md) | CBP | `BD4E` + 2 |
 | [Tales of Phantasia](tales-of-phantasia.md) | TOP | `AN8E` + 2 |
+| [Samurai Jack: The Amulet of Time](samurai-jack.md) | SJ | `AJTE` |
 
 ## General rules
 

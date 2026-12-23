@@ -6069,6 +6069,16 @@ static const char* to_compose_(Emu* s, const void* state, uint32_t* const* out, 
 #define CHA_IN_LEVEL_EUR 0x03001732
 #define CHA_IN_LEVEL_JPN 0x0300174A
 #define CHA_LEVEL 0x020000E8
+/* CHA_PART  a word in IWRAM: the game's part loaded (N-Tranced's C2_PART). CHA_PART_HUB on the title,
+ *           the menus, the Warp Room and its Load-Save screen, CHA_PART_STORY in the story, 0 at power-on;
+ *           in a level something else (0x428 in the USA and Japan, 0x39C in Europe), Crash invincible or
+ *           not. CHA_IN_LEVEL goes to 0 while Crash is invincible (three Aku Aku masks: the owner's bug
+ *           report, Dec 21, 2026), so a level is CHA_IN_LEVEL at 1 or CHA_PART at none of those (CHA-3) */
+#define CHA_PART 0x03001704
+#define CHA_PART_EUR 0x03001724
+#define CHA_PART_JPN 0x0300173C
+#define CHA_PART_HUB 0x31E
+#define CHA_PART_STORY 0x273
 #define CRASH_PAGE_FRAMES 180 /* (both Crashes' pages) */
 
 /* the list of choices: 8x16 and 16x16 lettering in the left panel (Japan's
@@ -6079,11 +6089,15 @@ static const SpriteRule chaChoices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 0 };
 static uint32_t cha_in_level(const Emu* s) {
 	return s->gameCode[3] == 'P' ? CHA_IN_LEVEL_EUR : s->gameCode[3] == 'J' ? CHA_IN_LEVEL_JPN : CHA_IN_LEVEL;
 }
+static uint32_t cha_part(const Emu* s) {
+	return s->gameCode[3] == 'P' ? CHA_PART_EUR : s->gameCode[3] == 'J' ? CHA_PART_JPN : CHA_PART;
+}
 
 /* The two Crashes' pause screens (this game's and Crash Bandicoot 2: N-Tranced's) are the same object, found and
  * turned the same way: crash_pause and crash_pages. What differs between them:
  *                   The Huge Adventure                      N-Tranced
- *   in a level      CHA_IN_LEVEL's byte 1 (cha_in_level)    C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *   in a level      CHA_IN_LEVEL's byte 1, or CHA_PART not   C2_LEVEL's top byte 2, or C2_PART at C2_PART_LEVEL
+ *                   the hub's, the story's or 0 (cha_level_up)
  *   its code        0x0816ADD8 / 0x0816B298 / 0x0816D01C    0x081D0288 / 0x081CDFA4 / 0x081C221C (USA / Europe / Japan)
  *   its choices     chaChoices                              c2Choices (Japan's 16x16 lettering too)
  *   its pages       five (CHA-3, CHA-4)                     five (CB2-3, CB2-4) */
@@ -6126,9 +6140,160 @@ static uint32_t crash_pause(const CrashPause* g, Emu* s) {
 	return 0;
 }
 
+/* The sprites in a box: how many of their pixels are drawn there, and a hash of what's drawn
+ * (each pixel's place and colour, not where the game keeps the sprite, its tiles or its palette:
+ * those move from page to page and from one capture to the next). Regular and affine sprites
+ * (the GEM SHARDS and the gem turn by their affine matrix: read unturned, every frame of their
+ * turn was the same), 4bpp and 8bpp, 1D or 2D tile mapping (the pause screen: 1D, 4bpp)
+ * (CHA-7, CB2-7) */
+static void crash_objs(Emu* s, int x0, int y0, int x1, int y1, int* count, uint32_t* hash) {
+	static const uint8_t ow[3][4] = { { 8, 16, 32, 64 }, { 16, 32, 32, 64 }, { 8, 8, 16, 32 } };
+	static const uint8_t oh[3][4] = { { 8, 16, 32, 64 }, { 8, 8, 16, 32 }, { 16, 32, 32, 64 } };
+	uint16_t oam[512];
+	emu_oam_read(s, oam);
+	const uint16_t* vram = emu_vram(s);
+	const bool map1d = (emu_io16(s, 0) & 0x40) != 0;
+	uint16_t pal[256];
+	for (int i = 0; i < 256; ++i) pal[i] = emu_read16(s, 0x05000200 + (uint32_t) i * 2);
+	uint32_t h = 2166136261u;
+	int n = 0;
+	for (int i = 0; vram && i < 128; ++i) {
+		const uint16_t a0 = oam[i * 4], a1 = oam[i * 4 + 1], a2 = oam[i * 4 + 2];
+		const bool affine = (a0 & 0x100) != 0;
+		if (!affine && (a0 & 0x200)) continue; /* (hidden) */
+		const int shape = a0 >> 14, size = a1 >> 14;
+		if (shape == 3) continue;
+		const int w = ow[shape][size], ht = oh[shape][size];
+		const int bw = affine && (a0 & 0x200) ? w * 2 : w, bh = affine && (a0 & 0x200) ? ht * 2 : ht; /* (double size) */
+		int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (x >= 240) x -= 512;
+		if (y >= 160) y -= 256;
+		if (x + bw <= x0 || x >= x1 || y + bh <= y0 || y >= y1) continue;
+		int16_t pa = 256, pb = 0, pc = 0, pd = 256;
+		if (affine) {
+			const int g = (a1 >> 9) & 31;
+			pa = (int16_t) oam[g * 16 + 3], pb = (int16_t) oam[g * 16 + 7], pc = (int16_t) oam[g * 16 + 11], pd = (int16_t) oam[g * 16 + 15];
+		}
+		const bool c256 = (a0 & 0x2000) != 0, flipH = !affine && (a1 & 0x1000), flipV = !affine && (a1 & 0x2000);
+		const int tile = a2 & 0x3FF, rowTiles = map1d ? (c256 ? w / 8 * 2 : w / 8) : 32;
+		const uint8_t* obj = (const uint8_t*) vram + 0x10000;
+		for (int py = 0; py < bh; ++py) {
+			const int sy = y + py;
+			if (sy < y0 || sy >= y1) continue;
+			for (int px = 0; px < bw; ++px) {
+				const int sx = x + px;
+				if (sx < x0 || sx >= x1) continue;
+				int tx = px, ty = py;
+				if (affine) {
+					const int dx = px - bw / 2, dy = py - bh / 2;
+					tx = ((pa * dx + pb * dy) >> 8) + w / 2, ty = ((pc * dx + pd * dy) >> 8) + ht / 2;
+					if (tx < 0 || tx >= w || ty < 0 || ty >= ht) continue;
+				} else {
+					if (flipH) tx = w - 1 - px;
+					if (flipV) ty = ht - 1 - py;
+				}
+				const int t = tile + (ty / 8) * rowTiles + (c256 ? (tx / 8) * 2 : tx / 8);
+				uint8_t c;
+				if (c256) c = obj[((t * 32) + (ty % 8) * 8 + tx % 8) & 0x7FFF];
+				else {
+					const uint8_t b = obj[((t * 32) + (ty % 8) * 4 + (tx % 8) / 2) & 0x7FFF];
+					c = tx & 1 ? b >> 4 : b & 0xF;
+				}
+				if (!c) continue;
+				++n;
+				const uint16_t rgb = pal[c256 ? c : (a2 >> 12) << 4 | c];
+				h = (h ^ (uint32_t) (sx << 24 | sy << 16 | rgb)) * 16777619u;
+			}
+		}
+	}
+	*count = n;
+	*hash = h;
+}
+
+/* The page's panel (its turning crystal, cards, gems and relics) and the faces (their blinks):
+ * the pause screen's sprites there, x 150 on and x 88-155, rows 48 on and 48-131 */
+#define CRASH_PANEL 162, 48, 240, 160
+#define CRASH_FACES 96, 48, 152, 132
+/* (a turn: 24 frames the gems, 32 the crystal and relics, 56 the POWERS cards; the faces at rest
+ * hold 20 frames or more, a blink's sprites at most 15) */
+#define CRASH_TURN 60
+#define CRASH_REST 20
+#define CRASH_PAGES_KEPT 8
+/* (frames a page is held for at most: its turn and the faces' rest meet within a few turns) */
+#define CRASH_PAGE_WAIT 300
+
+/* The faces' sprites at rest (eyes open: the state held CRASH_REST frames). Kept from one
+ * capture to the next, with each page's fullest frame, so a refresh waits for those at once
+ * rather than watching a turn first; one that doesn't come within a turn is looked for again
+ * (a crystal picked up, another level) (CHA-7, CB2-7) */
+typedef struct {
+	uint32_t was, rest;
+	int run;
+	bool known;
+	int best[CRASH_PAGES_KEPT];
+	uint32_t bestHash[CRASH_PAGES_KEPT];
+} CrashFaces;
+static CrashFaces crashKept; /* (the hidden copy's thread alone) */
+
+static void crash_faces_step(Emu* s, CrashFaces* f) {
+	int n;
+	uint32_t h;
+	crash_objs(s, CRASH_FACES, &n, &h);
+	f->run = h == f->was ? f->run + 1 : 1;
+	f->was = h;
+	if (f->run >= CRASH_REST) f->rest = h, f->known = true;
+}
+
+/* Up to `budget` frames, drawn, until the panel's sprites are `best` / `hash` with the faces at
+ * rest; true when they are, the frame just drawn showing them (the sprites read after a frame are
+ * the ones it drew: the game sets them before the picture is drawn) */
+static bool crash_page_wait(Emu* s, uint32_t pz, CrashFaces* faces, int best, uint32_t hash, int budget) {
+	for (int f = 0; f < budget; ++f) {
+		emu_write32(s, pz + 0x14, CRASH_PAGE_FRAMES); /* (the page held while it's waited for) */
+		emu_frame(s, 0);
+		crash_faces_step(s, faces);
+		int n;
+		uint32_t h;
+		crash_objs(s, CRASH_PANEL, &n, &h);
+		if (n == best && h == hash && faces->known && faces->was == faces->rest) return true;
+		if (emu_cancelled(s)) return false;
+	}
+	return false;
+}
+
+/* The page up, at its best (CHA-7, CB2-7): the fullest frame of its turn (the most sprite pixels
+ * in the panel; of equal ones, the highest hash, so every capture takes the same one), with the
+ * faces at rest. The last capture's for this page is waited for first, two turns at most; else a
+ * turn is watched for it, then it's waited for. Every frame is drawn (the renderer keeps state
+ * from one drawn frame to the next: a frame drawn after undrawn ones showed the gem a frame off).
+ * The page is held meanwhile (its timer set back), CRASH_PAGE_WAIT frames at most; out of time,
+ * the page as it is. */
+static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int budget) {
+	const bool kept = k < CRASH_PAGES_KEPT && faces->best[k] > 0;
+	if (kept && crash_page_wait(s, pz, faces, faces->best[k], faces->bestHash[k], 2 * CRASH_TURN)) return;
+	if (kept) budget -= 2 * CRASH_TURN;
+	int best = -1;
+	uint32_t bestHash = 0;
+	int f = 0;
+	for (; f < CRASH_TURN && f < budget; ++f) {
+		emu_write32(s, pz + 0x14, CRASH_PAGE_FRAMES);
+		emu_frame(s, 0);
+		int n;
+		uint32_t h;
+		crash_objs(s, CRASH_PANEL, &n, &h);
+		crash_faces_step(s, faces);
+		if (n > best || (n == best && h > bestHash)) best = n, bestHash = h;
+		if (emu_cancelled(s)) return;
+	}
+	if (k < CRASH_PAGES_KEPT) faces->best[k] = best, faces->bestHash[k] = bestHash;
+	crash_page_wait(s, pz, faces, best, bestHash, budget - f);
+}
+
 /* The pause screen's pages, from the first (CRYSTALS): the hidden copy
  * paused (START, unless the state is paused already), faded in, then each
- * page in turn, the game's own timer cut short to turn it */
+ * page in turn, the game's own timer cut short to turn it, until the page
+ * number comes back to 0 (+8, the last page's number, leaves out
+ * N-Tranced's TIME TRIAL: CB2-4). Each page at its best (CHA-7, CB2-7) */
 static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
@@ -6150,23 +6315,27 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 	int f = 0;
 	while (f < 60 && (emu_io16(s, 0x54) & 0x1F)) emu_frame_blind(s, 0), ++f;
 	if (f >= 60) return "the pause didn't fade in";
-	int last = (int) emu_read32(s, pz + 8);
-	if (last + 1 < max) max = last + 1;
-	/* the first page: from the last, the timer at its end */
-	if (emu_read32(s, pz + 0x10) != 0) {
-		emu_write32(s, pz + 0x10, (uint32_t) last);
+	/* the first page: turned to, a page at a time */
+	for (int k = 0; k < 8 && emu_read32(s, pz + 0x10) != 0; ++k) {
+		const uint32_t was = emu_read32(s, pz + 0x10);
 		emu_write32(s, pz + 0x14, 1);
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) == was; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) == was) return "the pages didn't turn";
 	}
+	if (emu_read32(s, pz + 0x10) != 0) return "no first page";
+	CrashFaces* faces = &crashKept;
+	faces->run = 0, faces->was = 0;
 	int n = 0;
 	for (int k = 0; k < max; ++k) {
-		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) != (uint32_t) k; ++f) emu_frame_blind(s, 0);
-		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
-		aw_run(s, 0, 6); /* (the page's sprites drawn) */
+		crash_page_best(s, pz, faces, k, CRASH_PAGE_WAIT);
 		if (emu_cancelled(s)) return "called off";
 		if (emu_read32(s, pz) != crash_pause_code(g, s) || !g->inLevel(s)) return "the pause closed";
+		if (emu_read32(s, pz + 0x10) != (uint32_t) k) break;
 		fb_out(s, out[k], w, h);
 		++n;
 		emu_write32(s, pz + 0x14, 1); /* (the next page at the next frame) */
+		for (f = 0; f < 10 && emu_read32(s, pz + 0x10) == (uint32_t) k; ++f) emu_frame_blind(s, 0);
+		if (emu_read32(s, pz + 0x10) == 0 || emu_read32(s, pz + 0x10) == (uint32_t) k) break; /* (back to the first, or stuck) */
 	}
 	if (!n) return "no page came up";
 	*nOut = n;
@@ -6174,7 +6343,8 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 }
 
 static bool cha_level_up(Emu* s) {
-	return emu_read8(s, cha_in_level(s)) == 1;
+	const uint32_t part = emu_read32(s, cha_part(s));
+	return emu_read8(s, cha_in_level(s)) == 1 || (part && part != CHA_PART_HUB && part != CHA_PART_STORY);
 }
 static const CrashPause chaPause = { { 0x0816ADD8, 0x0816B298, 0x0816D01C }, cha_level_up, &chaChoices };
 /* (CHA-3, CHA-4) */
@@ -6184,19 +6354,20 @@ static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, in
 
 /* Europe: the language list (A: English) after the Vicarious Visions logo,
  * then the story, skipped as in the USA (CHA-1) */
-static void cha_in_level_at(MapProfile* p, uint32_t addr) {
-	p->live[0].addr = p->menu[0].addr = p->room[0].addr = addr;
+static void cha_in_level_at(MapProfile* p, uint32_t addr, uint32_t part) {
+	p->menu[0].addr = addr;
+	p->menu[1].addr = p->room[0].addr = part;
 }
 static void cha_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
-	cha_in_level_at(p, CHA_IN_LEVEL_EUR);
+	cha_in_level_at(p, CHA_IN_LEVEL_EUR, CHA_PART_EUR);
 }
 /* Japan: Konami's logo first, the story later (CHA-1) */
 static void cha_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1300 }, { K_START, 4 }, { 0, 400 } };
 	SET_LOGO_STEPS(p, steps);
-	cha_in_level_at(p, CHA_IN_LEVEL_JPN);
+	cha_in_level_at(p, CHA_IN_LEVEL_JPN, CHA_PART_JPN);
 }
 
 /* ---------------------------------------------------------- Lady Sia
@@ -6225,6 +6396,89 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 		return ((l >= 0x10 && l <= 0x33) || l == LS_JAIL) && emu_read8(e, LS_PAUSE) == 3;
 	}
 	return 0;
+}
+
+/* ------------------------------ Samurai Jack: The Amulet of Time
+ *
+ * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
+#define SJ_LOOP 0x03007DD8 /* the return address of the loop a room is played in, at its place on the stack */
+#define SJ_IN_GAME 0x0801902B /* what it is from a game's first frame of play to its last */
+#define SJ_ROOM_ON 0x0200C54C /* 1 once a room is set up and takes buttons, 0 as one goes and the next loads */
+#define SJ_BG0_KIND 0x02001148 /* what BG0 is showing: 5 a room, 9 the map (set by the map screen alone), 0 a menu, 2 a story picture */
+#define SJ_STORY 0x0200C2E8 /* the story picture to show, 0 for none */
+#define SJ_V_OFFGAME 0xF0000060 /* 1 outside a game: the logo (SJ-3) */
+static uint32_t sj_virt(Emu* e, uint32_t addr) {
+	return addr == SJ_V_OFFGAME && emu_read32(e, SJ_LOOP) != SJ_IN_GAME;
+}
+static uint32_t sj_kind(Emu* e) {
+	return emu_read32(e, SJ_BG0_KIND);
+}
+static bool sj_map_up(Emu* e) {
+	return sj_kind(e) == 9;
+}
+/* the game's own map open: the figures (SJ-5) */
+static int sj_hold(Emu* live) {
+	return sj_map_up(live) ? 1 : -1;
+}
+/* `key` pressed till BG0 shows `kind`. The buttons are let go first (SELECT may still be held in the state taken), and
+ * it's tried three times: none counts while a room fades in after a continue (32 frames). */
+static bool sj_press(Emu* s, uint32_t key, uint32_t kind) {
+	for (int t = 0; t < 3 && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, 0, 2);
+		aw_run_blind(s, key, 4);
+		for (int f = 0; f < 10; ++f) {
+			if (sj_kind(s) == kind) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* the state taken, in the room: the game's own map closed if it's open */
+static bool sj_room(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return false;
+	emu_frame_blind(s, 0);
+	return !sj_map_up(s) || sj_press(s, K_SELECT, 5);
+}
+/* The two pictures (docs/games/samurai-jack.md): the map (SJ-2), then the START menu's figures (SJ-5) without its
+ * choices and button names: those parts drawn with the plates and the background alone */
+static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!sj_room(s, state) || !sj_press(s, K_SELECT, 9) || !up_held(s, sj_map_up, 3, 10)) return "map button did nothing";
+	fb_out(s, out[0], w, GBA_H);
+	if (!sj_room(s, state) || !sj_press(s, K_START, 0)) return "map button did nothing (START)";
+	/* drawn in from black over some 20 frames: whole once it's lit and has held still */
+	BIG(uint32_t, last, GBA_W * GBA_H);
+	int still = 0;
+	for (int f = 0; f < 90 && still < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		bool lit = (fb[4 * GBA_W + 4] & 0xFFFFFF) != 0; /* (the red background's corner) */
+		still = lit && !memcmp(fb, last, PICTURE_BYTES) ? still + 1 : 0;
+		memcpy(last, fb, PICTURE_BYTES);
+	}
+	if (still < 6 || sj_kind(s) != 0) return "the START menu didn't settle";
+	fb_out(s, out[1], w, GBA_H);
+	void* st = malloc(emu_state_size(s));
+	if (!st || !emu_state_save(s, st)) {
+		free(st);
+		return "no memory for the START menu";
+	}
+	emu_layers(s, 0x0A);
+	emu_state_load(s, st); /* (layer switches apply as a state loads) */
+	free(st);
+	emu_frame(s, 0);
+	const uint32_t* bare = emu_fb(s);
+	for (int y = 46; y < GBA_H; ++y) {
+		/* the choices: the right-hand plate, below the completion's; the button names: the whole bottom plate */
+		int x0 = y < 136 ? 130 : 0;
+		memcpy(&out[1][y * w + x0], &bare[y * GBA_W + x0], (size_t) (GBA_W - x0) * sizeof(uint32_t));
+	}
+	emu_layers(s, 0x1F);
+	*n = 2;
+	return NULL;
 }
 
 /* ------------------------------ Banjo-Kazooie: Grunty's Revenge
@@ -7082,16 +7336,17 @@ static uint8_t* compose_state(Emu* s, int slot) {
  * live game's state whenever the cursor (or, in the first game, the chips
  * picked) changes, R pressed on it (unless the description is up already: R
  * turns it off), and three frames after the description is up (its box
- * drawn) the picture taken. The first game (an exception, see its rules
- * file): the whole custom screen as R draws it (its own bottom panel holds
- * the description): BG3 alone, against a frame of the backdrop alone (what
- * differs is the custom screen; it ends at x 114-119 by row, the field
- * beyond), x 0-119, in the middle of the second screen. The later games: R
- * opens a box across the bottom of the screen (BG0, its text sprites in the
- * fourth), taken alone (BG0 alone against the backdrop alone says where it
- * is, below row 80: the enemies' names at the top are BG0 too), from the
- * whole frame, its green arrow (the "press A" mark: every description is one
- * page) put back to the box under it, and centred on black. In the
+ * drawn) the picture taken. Since Dec 20, 2026 (the owner's request; an
+ * exception, see the rules files) the chip and its description in one window
+ * across the whole screen, as Advance Wars' unit intel: the custom window's
+ * own fill (BG3 alone, read at `fill`) with its edge's five bands (read at
+ * `band`) round the screen; at the left the chip's card cut from the frame
+ * (`card`; the fourth game's name plate text and picture panel put in one box
+ * of the picture frame's outline and grey, `cardBox`); at the right the
+ * description's text alone: the commonest dark colour inside the box (the
+ * first game's own box in BG3, `text`; the later games' box, where BG0 draws
+ * below row 80 against the backdrop alone, the enemies' names at the top
+ * being BG0 too), its arrow left out. In the
  * tutorials R does nothing: no picture, the status stays. With the cursor on
  * OK or ADD, the last chip's picture stays. */
 typedef struct {
@@ -7104,19 +7359,28 @@ typedef struct {
 	uint8_t arrow[4];   /* the box's arrow, x0, y0, x1, y1 (inclusive) */
 	bool arrowBg;       /* the arrow on BG0 (the second game), else a sprite */
 	uint8_t battle;     /* the mode byte's value in a battle (0: 8; the sixth game's game state: 0x0C) */
+	/* the chip and its description in one window (rule 7, Dec 20, 2026): */
+	uint8_t card[4];    /* the card's cut-out, x0, y0, x1, y1 (exclusive); the fourth game's is rebuilt (cardBox) */
+	bool cardBox;       /* the fourth game: the name plate's text in the picture frame's box, above the picture */
+	uint8_t fill[2];    /* where the custom window's fill is read (BG3 alone) */
+	uint8_t band[5][2]; /* where its edge's five bands are read, outside in */
+	uint8_t text[4];    /* the description's area in BG3 (the first game: its own box); 0: the box BG0 draws */
 } MmbnDesc;
 static const MmbnDesc mmbnDesc[4] = {
 	/* the first game: gCustomScreen +1 4 the chips, 0x14 R's, 8 OK or ADD (0 sliding in, 0x10 going); the
 	 * cursor +4, +5, the chips picked +6..+0xB, ADD +0xF */
-	{ 0x02006CB8, 0x0200C270, 1, 4, 0x14, 8, { 1, 4, 5, 6, 7, 8, 9, 10, 11, 15 }, true, { 0 }, false },
+	{ 0x02006CB8, 0x0200C270, 1, 4, 0x14, 8, { 1, 4, 5, 6, 7, 8, 9, 10, 11, 15 }, true, { 0 }, false, 0,
+	  .card = { 7, 8, 72, 96 }, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } }, .text = { 3, 104, 112, 152 } },
 	/* the second: 0x0C OK or ADD (8 going); +0xC, +0xD count by themselves */
-	{ 0x02009078, 0x0200EEF0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 144, 237, 157 }, true },
+	{ 0x02009078, 0x0200EEF0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 144, 237, 157 }, true, 0,
+	  .card = { 7, 8, 72, 96 }, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } } },
 	/* the third: as the second, its arrow a sprite */
-	{ 0x020097F8, 0x0200F7F0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 145, 238, 156 }, false },
+	{ 0x020097F8, 0x0200F7F0, 1, 4, 0x14, 0x0C, { 1, 4, 5 }, false, { 224, 145, 238, 156 }, false, 0,
+	  .card = { 2, 7, 78, 97 }, .fill = { 5, 150 }, .band = { { 40, 154 }, { 40, 159 }, { 40, 158 }, { 40, 157 }, { 40, 155 } } },
 	/* the fourth: +0 and +1 4 while it's up, +2 4 the chips, 0x18 R's, 8 OK or ADD; the cursor +0xA, +0xB */
-	{ 0x0200A7E0, 0x02036440, 2, 4, 0x18, 8, { 2, 10, 11 }, false, { 228, 142, 239, 156 }, false },
+	{ 0x0200A7E0, 0x02036440, 2, 4, 0x18, 8, { 2, 10, 11 }, false, { 228, 142, 239, 156 }, false, 0,
+	  .cardBox = true, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } } },
 };
-#define MMBN_CUSTOM_W 120       /* the first game's custom screen's width: the field from x 114-120 */
 static const MmbnDesc* mmbnD = &mmbnDesc[0]; /* the live game's, set as a job starts (read by the worker) */
 static pthread_t mmbnDescThread;
 static WorkHandoff mmbnDescWork;
@@ -7162,39 +7426,35 @@ static void* mmbn_desc_worker(void* arg) {
 	if (work_stopping(&mmbnDescWork) && (why = "called off")) goto out;
 	if ((emu_state_size(e) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
 	/* (the layers take effect as the display registers are loaded) */
-	if (!D->whole) {
-		emu_state_load(e, tmp);
-		emu_frame(e, 0);
-		emu_fb_copy(e, full);
-		emu_layers(e, 0x0F); /* the backgrounds alone: under a sprite arrow, the box */
-		emu_state_load(e, tmp);
-		emu_frame(e, 0);
-		emu_fb_copy(e, bgs);
-	}
-	emu_layers(e, D->whole ? 0x08 : 0x01); /* the custom screen (BG3), or the box (BG0) */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
-	emu_fb_copy(e, part);
+	emu_fb_copy(e, full); /* everything: the card (its code and element are sprites in the fourth and sixth) */
+	emu_layers(e, 0x08); /* the custom window alone (BG3): its fill and edge, and the first game's own box */
+	emu_state_load(e, tmp);
+	emu_frame(e, 0);
+	emu_fb_copy(e, bgs);
+	if (!D->whole) {
+		emu_layers(e, 0x01); /* R's box (BG0) */
+		emu_state_load(e, tmp);
+		emu_frame(e, 0);
+		emu_fb_copy(e, part);
+	}
 	emu_layers(e, 0x00); /* the backdrop alone */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
 	emu_layers(e, 0x1F);
-	emu_state_load(e, tmp);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) mmbnDescPx[i] = 0xFF000000;
-	if (D->whole) {
-		enum { X0 = (GBA_W - MMBN_CUSTOM_W) / 2 }; /* (in the middle) */
-		for (int y = 0; y < GBA_H; ++y) {
-			for (int x = 0; x < MMBN_CUSTOM_W; ++x) {
-				uint32_t c = part[y * GBA_W + x];
-				if (c != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[y * GBA_W + X0 + x] = c;
-			}
-		}
+	const uint32_t* back = emu_fb(e);
+#define MMBN_RGB(c) ((c) & 0xFFFFFFu)
+	/* the description's area: the first game's own box in the custom window;
+	 * the later games' box, where BG0 draws below row 80 */
+	int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
+	const uint32_t* txt = D->whole ? bgs : full;
+	if (D->text[2]) {
+		x0 = D->text[0], y0 = D->text[1], x1 = D->text[2] - 1, y1 = D->text[3] - 1;
 	} else {
-		/* the box: where BG0 draws below row 80 */
-		int x0 = GBA_W, y0 = GBA_H, x1 = -1, y1 = -1;
 		for (int y = 80; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
-				if (part[y * GBA_W + x] == emu_fb(e)[y * GBA_W + x]) continue;
+				if (MMBN_RGB(part[y * GBA_W + x]) == MMBN_RGB(back[y * GBA_W + x])) continue;
 				if (x < x0) x0 = x;
 				if (x > x1) x1 = x;
 				if (y < y0) y0 = y;
@@ -7202,27 +7462,105 @@ static void* mmbn_desc_worker(void* arg) {
 			}
 		}
 		if ((x1 - x0 < 160 || y1 - y0 < 40) && (why = "no description box")) goto out;
-		/* its arrow put back to the box under it: a sprite's from the frame
-		 * without sprites; one on BG0 (and its shadow) from the box's
-		 * columns just above it (its inside, light edge and frame carried
-		 * down), the box's light bottom rows from left of it */
-		for (int y = D->arrow[1]; y <= D->arrow[3]; ++y) {
-			for (int x = D->arrow[0]; x <= D->arrow[2]; ++x) {
-				uint32_t* p = &full[y * GBA_W + x];
-				if (!D->arrowBg) *p = bgs[y * GBA_W + x];
-				else if (y <= y1 - 4) *p = full[(D->arrow[1] - 1) * GBA_W + x];
-				else if (y <= y1 - 2 && x <= x1 - 2) *p = full[y * GBA_W + D->arrow[0] - 4];
-			}
-		}
-		int ox = (GBA_W - (x1 - x0 + 1)) / 2 - x0, oy = (GBA_H - (y1 - y0 + 1)) / 2 - y0;
-		for (int y = y0; y <= y1; ++y) {
-			for (int x = x0; x <= x1; ++x) {
-				/* (inside the box's rows and columns: where BG0 draws, or the
-				 * sprites on it, the text; outside its shape, black) */
-				if (part[y * GBA_W + x] != emu_fb(e)[y * GBA_W + x]) mmbnDescPx[(y + oy) * GBA_W + x + ox] = full[y * GBA_W + x];
-			}
+	}
+	/* its text: the commonest dark colour inside the box (the ink; the box's
+	 * edges, the arrow and anything else left out), those pixels alone */
+	const int inX = D->whole ? 0 : 6, inY = D->whole ? 0 : 4; /* (the first game's area is its box's inside; not IN: a macro in Windows' headers) */
+	enum { INKS = 16 };
+	uint32_t inkC[INKS] = { 0 };
+	int inkN[INKS] = { 0 };
+/* dark and grey: the ink (41,41,41 / 66,57,57 / 82,74,82); not the blue of a line
+ * Blue Moon's box has under its text (0,107,189: a bug report, Dec 21, 2026) */
+#define MMBN_CH(c, n) ((int) (((c) >> (n)) & 0xFF))
+#define MMBN_DARK(c) (MMBN_CH(c, 0) + MMBN_CH(c, 8) + MMBN_CH(c, 16) < 400 \
+	&& abs(MMBN_CH(c, 0) - MMBN_CH(c, 8)) < 40 && abs(MMBN_CH(c, 8) - MMBN_CH(c, 16)) < 40 && abs(MMBN_CH(c, 0) - MMBN_CH(c, 16)) < 40)
+#define MMBN_IN_ARROW(x, y) (!D->whole && (x) >= D->arrow[0] && (x) <= D->arrow[2] && (y) >= D->arrow[1] && (y) <= D->arrow[3])
+	for (int y = y0 + inY; y <= y1 - inY; ++y) {
+		for (int x = x0 + inX; x <= x1 - inX; ++x) {
+			uint32_t c = txt[y * GBA_W + x] & 0xFFFFFF;
+			if (!MMBN_DARK(c) || MMBN_IN_ARROW(x, y)) continue;
+			int i = 0;
+			while (i < INKS && inkN[i] && inkC[i] != c) ++i;
+			if (i < INKS) inkC[i] = c, ++inkN[i];
 		}
 	}
+	int best = 0;
+	for (int i = 1; i < INKS; ++i) if (inkN[i] > inkN[best]) best = i;
+	if (!inkN[best] && (why = "no description text")) goto out;
+	uint32_t ink = inkC[best];
+	int tx0 = GBA_W, ty0 = GBA_H, tx1 = -1, ty1 = -1;
+	for (int y = y0 + inY; y <= y1 - inY; ++y) {
+		for (int x = x0 + inX; x <= x1 - inX; ++x) {
+			if ((txt[y * GBA_W + x] & 0xFFFFFF) != ink || MMBN_IN_ARROW(x, y)) continue;
+			if (x < tx0) tx0 = x;
+			if (x > tx1) tx1 = x;
+			if (y < ty0) ty0 = y;
+			if (y > ty1) ty1 = y;
+		}
+	}
+	/* the window: the custom window's fill, its edge's five bands round the screen */
+	uint32_t fill = bgs[D->fill[1] * GBA_W + D->fill[0]];
+	for (int i = 0; i < GBA_W * GBA_H; ++i) mmbnDescPx[i] = fill;
+	for (int b = 0; b < 5; ++b) {
+		uint32_t c = bgs[D->band[b][1] * GBA_W + D->band[b][0]];
+		for (int x = b; x < GBA_W - b; ++x) mmbnDescPx[b * GBA_W + x] = mmbnDescPx[(GBA_H - 1 - b) * GBA_W + x] = c;
+		for (int y = b; y < GBA_H - b; ++y) mmbnDescPx[y * GBA_W + b] = mmbnDescPx[y * GBA_W + GBA_W - 1 - b] = c;
+	}
+	/* the card, at the left, in the middle of the screen's height */
+	enum { CX = 14 };
+	int cw, ch;
+	if (!D->cardBox) {
+		cw = D->card[2] - D->card[0], ch = D->card[3] - D->card[1];
+		int cy = (GBA_H - ch) / 2;
+		for (int y = 0; y < ch; ++y)
+			for (int x = 0; x < cw; ++x)
+				mmbnDescPx[(cy + y) * GBA_W + CX + x] = full[(D->card[1] + y) * GBA_W + D->card[0] + x];
+	} else {
+		/* the fourth game: its name plate (rows 8-23, its fill left out) and
+		 * its picture's dark panel (x 14-73, from its top edge to row 95) in
+		 * one box of the picture frame's own outline and grey */
+		uint32_t out = full[7 * GBA_W + 40], grey = full[8 * GBA_W + 40];
+		int nx0 = GBA_W, ny0 = GBA_H, nx1 = -1, ny1 = -1;
+		for (int y = 8; y < 24; ++y) {
+			for (int x = 0; x < 82; ++x) { /* (inside its outline, rows 7 and 24, column 82) */
+				uint32_t c = full[y * GBA_W + x];
+				if (MMBN_RGB(c) == MMBN_RGB(grey)) continue; /* (its text is in the outline's colour) */
+				if (x < nx0) nx0 = x;
+				if (x > nx1) nx1 = x;
+				if (y < ny0) ny0 = y;
+				if (y > ny1) ny1 = y;
+			}
+		}
+		int top = 28;
+		while (top < 60 && MMBN_RGB(full[top * GBA_W + 40]) != MMBN_RGB(out)) ++top;
+		if ((nx1 < 0 || top >= 60) && (why = "no card")) goto out;
+		int nw = nx1 - nx0 + 1, nh = ny1 - ny0 + 1, pw = 74 - 14, ph = 96 - top;
+		cw = (nw > pw ? nw : pw) + 10, ch = 1 + 3 + nh + 3 + ph + 4 + 1;
+		int cy = (GBA_H - ch) / 2;
+		for (int y = 0; y < ch; ++y)
+			for (int x = 0; x < cw; ++x)
+				mmbnDescPx[(cy + y) * GBA_W + CX + x] = (!x || !y || x == cw - 1 || y == ch - 1) ? out : grey;
+		for (int y = 0; y < nh; ++y)
+			for (int x = 0; x < nw; ++x) {
+				uint32_t c = full[(ny0 + y) * GBA_W + nx0 + x];
+				if (MMBN_RGB(c) != MMBN_RGB(grey)) mmbnDescPx[(cy + 4 + y) * GBA_W + CX + (cw - nw) / 2 + x] = c;
+			}
+		for (int y = 0; y < ph; ++y)
+			for (int x = 0; x < pw; ++x)
+				mmbnDescPx[(cy + 4 + nh + 3 + y) * GBA_W + CX + (cw - pw) / 2 + x] = full[(top + y) * GBA_W + 14 + x];
+	}
+	/* the text, in the middle of the room right of the card */
+	if (tx1 >= 0) {
+		int rx0 = CX + cw + 8, rw = GBA_W - 8 - rx0;
+		int ox = rx0 + (rw - (tx1 - tx0 + 1)) / 2 - tx0, oy = (GBA_H - (ty1 - ty0 + 1)) / 2 - ty0;
+		for (int y = ty0; y <= ty1; ++y)
+			for (int x = tx0; x <= tx1; ++x)
+				if ((txt[y * GBA_W + x] & 0xFFFFFF) == ink && !MMBN_IN_ARROW(x, y)) mmbnDescPx[(y + oy) * GBA_W + x + ox] = txt[y * GBA_W + x];
+	}
+#undef MMBN_DARK
+#undef MMBN_CH
+#undef MMBN_IN_ARROW
+#undef MMBN_RGB
 out:
 	/* (always logged: the tests look for it) */
 	fprintf(stderr, "Mega Man Battle Network: chip description %s%s\n", why ? "not taken: " : "taken", why ? why : "");
@@ -7309,6 +7647,64 @@ static const uint32_t* mmbn3_live_view(Emu* live, const char* rom) {
 	return d ? d : mmbn_live_view(live, rom);
 }
 
+/* MMBN-2, MMBN2-2 (the owner, Dec 21, 2026): the status frame across the
+ * whole screen. Below the panel (where its orange arcs end) to the bottom
+ * edge, one row of the bottom edge's orange line (drawn by the composers),
+ * then the panel's top row's grey-blue (behind "MegaMan.exe" and the money),
+ * plain. The grid carried down, its dark ground and its lines' grey were
+ * tried first; the owner wanted the top's colour. */
+static void mmbn_grid_down(uint32_t* out, uint32_t head, int y0, int y1) {
+	for (int i = y0 * GBA_W; i < y1 * GBA_W; ++i) out[i] = head;
+}
+
+/* MMBN-2, MMBN2-2 (the owner, Dec 21, 2026): the frame laid out again.
+ * The panel's grid (from where its top band ends, at its left, to its last
+ * row) in the middle of the screen top to bottom; above it, from under the
+ * top edge (and the second game's dark band) to the grid, a box of the top's
+ * grey-blue with the panel's top band's text ("MegaMan.exe" and the level)
+ * in its middle top to bottom; below it one row of the bottom edge's orange
+ * line, then a box of that grey-blue down to the bottom edge with the money
+ * (what differs from the grey-blue in its rows: the amount alone) in its
+ * middle, across and top to bottom. Everything else as the game draws it. */
+static void mmbn_rows_of(const uint32_t* px, uint32_t h, int y0, int y1, int x0, int x1, int* top, int* bot, int* left, int* right) {
+	*top = *left = 1 << 20, *bot = *right = -1;
+	for (int y = y0; y < y1; ++y)
+		for (int x = x0; x < x1; ++x) {
+			if ((px[y * GBA_W + x] & 0xFFFFFF) == h) continue;
+			if (y < *top) *top = y;
+			if (y > *bot) *bot = y;
+			if (x < *left) *left = x;
+			if (x > *right) *right = x;
+		}
+}
+static void mmbn_status_layout(uint32_t* out, uint32_t head, int topY, int moneyY, int moneyH, int panelY, int edge) {
+	static uint32_t was[GBA_W * GBA_H];
+	memcpy(was, out, sizeof(was));
+	uint32_t h = head & 0xFFFFFF;
+	int band = panelY;
+	while (band < panelY + 32 && (was[band * GBA_W + 2] & 0xFFFFFF) == h) ++band;
+	int grid = panelY + MMBN_PANEL_ROWS - band; /* the grid's rows */
+	int gridY = (GBA_H - grid) / 2, lineY = gridY + grid, boxY = lineY + 1, boxEnd = GBA_H - edge;
+	/* the top box: the band's text in the middle */
+	for (int i = topY * GBA_W; i < boxEnd * GBA_W; ++i) out[i] = head;
+	int t, b, l, r;
+	mmbn_rows_of(was, h, panelY, band, 0, GBA_W, &t, &b, &l, &r);
+	if (b >= 0) {
+		int ty = topY + (gridY - topY - (b - t + 1)) / 2;
+		for (int y = t; y <= b; ++y) memcpy(&out[(ty + y - t) * GBA_W], &was[y * GBA_W], sizeof(uint32_t) * GBA_W);
+	}
+	/* the grid, the orange line under it */
+	memcpy(&out[gridY * GBA_W], &was[band * GBA_W], sizeof(uint32_t) * GBA_W * grid);
+	memcpy(&out[lineY * GBA_W], &was[(GBA_H - edge) * GBA_W], sizeof(uint32_t) * GBA_W);
+	/* the bottom box: the money in the middle */
+	mmbn_rows_of(was, h, moneyY, moneyY + moneyH, 0, GBA_W, &t, &b, &l, &r);
+	if (b >= 0 && b - t + 1 <= boxEnd - boxY) {
+		int ox = (GBA_W - (r - l + 1)) / 2, oy = boxY + (boxEnd - boxY - (b - t + 1)) / 2;
+		for (int y = t; y <= b; ++y)
+			memcpy(&out[(oy + y - t) * GBA_W + ox], &was[y * GBA_W + l], sizeof(uint32_t) * (r - l + 1));
+	}
+}
+
 static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (w != GBA_W || h != GBA_H) return "not a GBA screen";
 	if (!emu_state_load(s, state)) return "state load failed";
@@ -7363,12 +7759,17 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 	}
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
-	/* the frame: edge, money, panel, edge, centred top to bottom */
-	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
+	/* the frame: edge, money, panel, edge, across the whole screen (MMBN-2):
+	 * the edges at its top and bottom, the money and panel where they were
+	 * when the frame was centred, the panel's top row's colour above them
+	 * and the panel's grid below */
 	int all = 2 * MMBN_EDGE + MMBN_MONEY_H + MMBN_PANEL_ROWS, y0 = (GBA_H - all) / 2;
 	int glow0 = (GBA_W - (GBA_W - MMBN_GLOW_X)) / 2; /* (the glow in the middle) */
+	uint32_t head = panel[2 * GBA_W + 2], light = money[(MMBN_MONEY_Y + 6) * GBA_W + MMBN_MONEY_X + 2];
+	for (int i = MMBN_EDGE * GBA_W; i < (y0 + MMBN_EDGE) * GBA_W; ++i) out[i] = head;
+	mmbn_grid_down(out, head, y0 + all - MMBN_EDGE, GBA_H - MMBN_EDGE);
 	for (int e = 0; e < 2; ++e) {
-		int from = e ? 32 - MMBN_EDGE : 0, to = e ? y0 + all - MMBN_EDGE : y0;
+		int from = e ? 32 - MMBN_EDGE : 0, to = e ? GBA_H - MMBN_EDGE : 0;
 		for (int r = 0; r < MMBN_EDGE; ++r) {
 			const uint32_t* src = &money[(from + r) * GBA_W];
 			for (int x = 0; x < GBA_W; ++x) {
@@ -7377,15 +7778,18 @@ static const char* mmbn_compose(Emu* s, const void* state, uint32_t* out, int w,
 			}
 		}
 	}
+	/* right under the panel, where its arcs end, one row of the bottom
+	 * edge's orange line (its top row, with its glow) */
+	memcpy(&out[(y0 + all - MMBN_EDGE) * GBA_W], &out[(GBA_H - MMBN_EDGE) * GBA_W], sizeof(uint32_t) * GBA_W);
 	/* the counter's row in the panel's top row's colour (its own lighter
 	 * grey behind the amount too), so the two read as one piece */
-	uint32_t head = panel[2 * GBA_W + 2], light = money[(MMBN_MONEY_Y + 6) * GBA_W + MMBN_MONEY_X + 2];
 	for (int r = 0; r < MMBN_MONEY_H; ++r) {
 		uint32_t* o = &out[(y0 + MMBN_EDGE + r) * GBA_W];
 		const uint32_t* m = &money[(MMBN_MONEY_Y + r) * GBA_W];
 		for (int x = 0; x < GBA_W; ++x) o[x] = x < MMBN_MONEY_X || m[x] == light ? head : m[x];
 	}
 	memcpy(&out[(y0 + MMBN_EDGE + MMBN_MONEY_H) * GBA_W], panel, (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
+	mmbn_status_layout(out, head, MMBN_EDGE, y0 + MMBN_EDGE, MMBN_MONEY_H, y0 + MMBN_EDGE + MMBN_MONEY_H, MMBN_EDGE);
 	return NULL;
 }
 
@@ -7497,12 +7901,18 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 		for (int x = MMBN2_CURSOR_X0; x <= MMBN2_CURSOR_X1; ++x) panel[y * GBA_W + x] = emu_fb(s)[y * GBA_W + x];
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
-	/* the frame: edge, money, panel, edge, centred top to bottom */
-	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
+	/* the frame: edge, dark band, money, panel, edge, across the whole screen
+	 * (MMBN2-2): the edges at its top and bottom, the dark band right under
+	 * the top one, the money and panel where they were when the frame was
+	 * centred, the panel's top row's colour between the band and the money,
+	 * the panel's grid below */
 	int all = 2 * MMBN2_EDGE + MMBN2_BAND_H + MMBN2_MONEY_H + MMBN_PANEL_ROWS, y0 = (GBA_H - all) / 2;
 	int glow0 = (GBA_W - MMBN2_GLOW_W) / 2; /* (the glow in the middle) */
+	uint32_t head = panel[2 * GBA_W + 2], light = box[(MMBN2_MONEY_Y + 1) * GBA_W + MMBN2_BOX_X + 2];
+	for (int i = (MMBN2_EDGE + MMBN2_BAND_H) * GBA_W; i < (y0 + MMBN2_EDGE + MMBN2_BAND_H) * GBA_W; ++i) out[i] = head;
+	mmbn_grid_down(out, head, y0 + all - MMBN2_EDGE, GBA_H - MMBN2_EDGE);
 	for (int e = 0; e < 2; ++e) {
-		int from = e ? MMBN2_BOX_H - MMBN2_EDGE : 0, to = e ? y0 + all - MMBN2_EDGE : y0;
+		int from = e ? MMBN2_BOX_H - MMBN2_EDGE : 0, to = e ? GBA_H - MMBN2_EDGE : 0;
 		for (int r = 0; r < MMBN2_EDGE; ++r) {
 			const uint32_t* src = &box[(from + r) * GBA_W];
 			for (int x = 0; x < GBA_W; ++x) {
@@ -7511,20 +7921,23 @@ static const char* mmbn2_compose(Emu* s, const void* state, uint32_t* out, int w
 			}
 		}
 	}
+	/* right under the panel, where its arcs end, one row of the bottom
+	 * edge's orange line (its top row, with its glow) */
+	memcpy(&out[(y0 + all - MMBN2_EDGE) * GBA_W], &out[(GBA_H - MMBN2_EDGE) * GBA_W], sizeof(uint32_t) * GBA_W);
 	/* the box's dark band carried across the screen, then the money's rows
 	 * in the panel's top row's colour (the box's lighter grey too), so the
 	 * two read as one piece */
-	uint32_t head = panel[2 * GBA_W + 2], light = box[(MMBN2_MONEY_Y + 1) * GBA_W + MMBN2_BOX_X + 2];
-	int y = y0 + MMBN2_EDGE;
-	for (int r = 0; r < MMBN2_BAND_H; ++r, ++y) {
+	for (int r = 0; r < MMBN2_BAND_H; ++r) {
 		const uint32_t* m = &box[(MMBN2_BAND_Y + r) * GBA_W];
-		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = m[x < MMBN2_BOX_X ? MMBN2_BOX_X : x];
+		for (int x = 0; x < GBA_W; ++x) out[(MMBN2_EDGE + r) * GBA_W + x] = m[x < MMBN2_BOX_X ? MMBN2_BOX_X : x];
 	}
+	int y = y0 + MMBN2_EDGE + MMBN2_BAND_H;
 	for (int r = 0; r < MMBN2_MONEY_H; ++r, ++y) {
 		const uint32_t* m = &box[(MMBN2_MONEY_Y + r) * GBA_W];
 		for (int x = 0; x < GBA_W; ++x) out[y * GBA_W + x] = x < MMBN2_BOX_X || m[x] == light ? head : m[x];
 	}
 	memcpy(&out[y * GBA_W], panel, (sizeof(uint32_t) * (MMBN_PANEL_ROWS * GBA_W)));
+	mmbn_status_layout(out, head, MMBN2_EDGE + MMBN2_BAND_H, y - MMBN2_MONEY_H, MMBN2_MONEY_H, y, MMBN2_EDGE);
 	return NULL;
 }
 
@@ -8307,7 +8720,8 @@ static const uint32_t* mmbn6_live_view(Emu* live, const char* rom) {
  * games' (R's box on BG0, its arrow a sprite), the battle the game state's
  * 0x0C; the cursor (+7) is the chip described (0x0A OK: R shows nothing
  * there, so the last description stays) */
-static const MmbnDesc mmbn6Desc = { MMBN6_GSTATE, MMBN6_CUSTOM, 1, 4, 0x18, 0xFF, { 1, 7 }, false, { 204, 138, 215, 152 }, false, 0x0C };
+static const MmbnDesc mmbn6Desc = { MMBN6_GSTATE, MMBN6_CUSTOM, 1, 4, 0x18, 0xFF, { 1, 7 }, false, { 204, 138, 215, 152 }, false, 0x0C,
+	.card = { 7, 8, 81, 88 }, .fill = { 0, 150 }, .band = { { 40, 159 }, { 40, 158 }, { 40, 157 }, { 40, 156 }, { 40, 155 } } };
 static const uint32_t* mmbn6_desc_live_view(Emu* live, const char* rom) {
 	const uint32_t* d = mmbn_desc_view(live, rom, &mmbn6Desc);
 	return d ? d : mmbn6_live_view(live, rom);
@@ -20593,6 +21007,29 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
 	},
 	{
+		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
+		 * START menu's figures, for while the player has the map open: sj_pages. */
+		.codes = { "AJTE" },
+		.title = "Samurai Jack: The Amulet of Time",
+		/* the sign is a sprite, as is Jack running lower down (SJ-1) */
+		.logo = { .wait = 1700, .layers = 0x10, .maxY = 90 },
+		.composePages = sj_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = sj_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* in a room, nothing over it but the game's own map: elsewhere SELECT opens nothing, and the last
+		 * map stays (SJ-4) */
+		.live = { { SJ_LOOP, 0xFFFFFFFF, SJ_IN_GAME, 4 }, { SJ_ROOM_ON, 0xFFFFFFFF, 1, 4 },
+		          { SJ_BG0_KIND, 0xFFFFFFFF, 5, 4, true, 9 } },
+		.menu = { { SJ_V_OFFGAME, 0, 1, 1 } },
+		.virt = sj_virt,
+		.room = { { 0x0200C1E0, 0xFF, 0, 1 } },
+		/* a story picture (SJ-6) */
+		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
+		.logoIfLast = true,
+	},
+	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where
 		 * the game is: LS_LEVEL (the level, 0x10-0x33; ls_virt) and
 		 * LS_PAUSE (the pause screen up). (0x03003090 looked like it at
@@ -20716,17 +21153,18 @@ static const MapProfile profiles[] = {
 		/* the GBA's own screen, scaled as the game screen is */
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* in a level, paused or not; the title, the menus, the story, the
-		 * Warp Room: the logo (CHA-2) */
-		.live = { { CHA_IN_LEVEL, 0xFF, 1, 1 } },
-		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 } },
+		/* the title, the menus, the story, the Warp Room: the logo (CHA-2):
+		 * no level, and the hub's or the story's part loaded (Crash invincible
+		 * has no CHA_IN_LEVEL but his level's part: CHA-3). A level, paused or
+		 * not, is anything else (no `live` probe: cha_level_up says) */
+		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
 		/* paused by the player: the logo, the pages back at once after
 		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
 		 * on block 31 at priority 3 */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
-		.room = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_LEVEL, 0xFF, 0, 1 } },
+		.room = { { CHA_PART, 0, 0, 4 }, { CHA_LEVEL, 0xFF, 0, 1 } },
 		/* the title's lettering and its banner (BG2, the sprites above the
 		 * menu), START at frame 1100 skipping the story to it (CHA-1) */
 		.logo = { .steps = { { 0, 1100 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x14, .maxY = 122, .objMaxY = 123 },
