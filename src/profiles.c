@@ -18711,9 +18711,14 @@ static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
  * x, 0x080354A2 / 0x080354A8 the camera's), and its focus (0x0200FF40 x, 0x0200FF44 y: a point in screen space from
  * Pac-Man's place) and camera (0x02009080 x = 0x110 - focus x, 0x02009082 y = focus y + 0x30) put a screen lower; one
  * frame undrawn (the maze's blocks and dots are sprites placed from the camera: the shadow table built for the lower
- * view, DMA'd at its vblank), one drawn. The characters (Pac-Man, the ghosts, their shadows) are placed from Pac-Man's
- * own place in the world, not the camera, so the copy has them where the game does: its sprites exactly like the
- * game's (the same slot, place and tile) are left out. Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 /
+ * view, DMA'd at its vblank), one drawn. The characters (Pac-Man, the ghosts, their shadows, a fruit) are placed from
+ * Pac-Man's place as the display has it (0x08040CB0 makes it from his own, less 0xD8 and 0xB5 on the maze's two
+ * axes, at 0x08040CCA / 0x08040D14), not from the camera: the copy's is made a screen lower too (less 0x88 and 0x15:
+ * the display's x 80 more and its y 160 more; on screen y is the maze's y + 57 and x its y / 2 less its x + 777.5, so
+ * that's 160 rows down, x as it was), so it draws them for its own view, the ghosts below where they are and the
+ * game screen's above its top (the owner's ask, Dec 23; until then the copy had them where the game screen has them
+ * and its sprites near the game's were hidden, which let some flicker through). The game's own Pac-Man, and his
+ * place in the maze, are untouched: only the copy's display moves. Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 /
  * 0x0005, the title 0x0340 / 0x1082). USA, Europe and both Virtual Console dumps (Japan's code is elsewhere: its
  * stores aren't there, so no view). */
 static Emu pmmEmu;
@@ -18721,6 +18726,7 @@ static bool pmmEmuOpen, pmmBad;
 static uint8_t* pmmState;
 static size_t pmmStateSize;
 static const uint32_t pmmNops[] = { 0x0803547C, 0x08035496, 0x080354A2, 0x080354A8 };
+static const uint32_t pmmRef[][3] = { { 0x08040CCA, 0x38D8, 0x3888 }, { 0x08040D14, 0x38B5, 0x3815 } };
 static uint32_t pmm_virt(Emu* e, uint32_t addr) {
 	(void) e;
 	(void) addr;
@@ -18733,9 +18739,11 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	if (!out || pmmBad) return NULL;
 	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) return NULL;
 	/* (the stores this needs: str / strh, else another dump, no view) */
-	for (size_t i = 0; i < COUNT(pmmNops); ++i) {
-		uint16_t op = emu_read16(live, pmmNops[i]);
-		if ((op & 0xF800) != 0x6000 && (op & 0xF800) != 0x8000) { /* (str / strh with an offset) */
+	for (size_t i = 0; i < COUNT(pmmNops) + COUNT(pmmRef); ++i) {
+		uint16_t op = emu_read16(live, i < COUNT(pmmNops) ? pmmNops[i] : pmmRef[i - COUNT(pmmNops)][0]);
+		bool ok = i < COUNT(pmmNops) ? (op & 0xF800) == 0x6000 || (op & 0xF800) == 0x8000 /* (str / strh with an offset) */
+		                             : op == pmmRef[i - COUNT(pmmNops)][1];
+		if (!ok) {
 			pmmBad = true;
 			fprintf(stderr, "Pac-Mania: the camera's code isn't where it was found: no view below\n");
 			return NULL;
@@ -18750,6 +18758,7 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	if (sz > pmmStateSize) free(pmmState), pmmState = malloc(sz), pmmStateSize = pmmState ? sz : 0;
 	if (!pmmState || !emu_state_save(live, pmmState) || !emu_state_load(e, pmmState)) return NULL;
 	for (size_t i = 0; i < COUNT(pmmNops); ++i) emu_write16(e, pmmNops[i], 0x46C0);
+	for (size_t i = 0; i < COUNT(pmmRef); ++i) emu_write16(e, pmmRef[i][0], pmmRef[i][2]);
 	emu_layers(e, 0x1B); /* (not BG2: the score and lives, the game screen's own) */
 	int32_t fx = (int32_t) emu_read32(e, 0x0200FF40), fy = (int32_t) emu_read32(e, 0x0200FF44) + GBA_H;
 	uint16_t game[128][3], hide[128][3];
@@ -18765,9 +18774,10 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 		emu_write16(e, 0x02009080, (uint16_t) (0x110 - fx)), emu_write16(e, 0x02009082, (uint16_t) (fy + 0x30));
 		if (f == 0) {
 			emu_frame_blind(e, 0);
-			/* (the copy's characters: the sprites it will draw, its shadow table, copied in at the vblank that starts its
-			 * next frame, within a few pixels of one of the game's in the same palette: they move a pixel or two in two
-			 * frames; its blocks are 160 rows from the game's, 8 off their 24-row lattice) */
+			/* (the copy's own Pac-Man and his shadow: the display moved with him, so they're in the middle of its view,
+			 * where the game screen has him; the sprites it will draw (its shadow table, copied in at its next vblank)
+			 * within a few pixels of one of the game's in the same palette; its ghosts are 160 rows from the game's, its
+			 * blocks 8 rows off their lattice) */
 			for (int i = 0; i < 128; ++i) {
 				uint16_t c0 = emu_read16(e, PMM_OAM + 8 * i), c1 = emu_read16(e, PMM_OAM + 2 + 8 * i);
 				uint16_t c2 = emu_read16(e, PMM_OAM + 4 + 8 * i);
