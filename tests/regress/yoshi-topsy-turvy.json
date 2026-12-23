@@ -497,6 +497,48 @@
      "match": "Yoshi's HUD off the game screen"
     }
    ]
+  },
+  {
+   "id": "ytt-us-jump-fill",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "A jump (the flick): the camera rises, the level's bottom edge goes below the screen and the rows under the bar show the level with nothing painted; landing, the fill comes back from the level's bottom",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     410,
+     "L+R"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     420,
+     "LEFT"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 200,
+    "b": 400,
+    "c": 430,
+    "d": 600,
+    "e": 800
+   }
   }
  ]
 }
