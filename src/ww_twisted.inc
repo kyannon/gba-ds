@@ -418,6 +418,9 @@ static bool ytHudOff;
 /* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
  * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
 static const SpriteRule ytApples[] = { { -64, 100, 239, 108, 0, 1023, -1, 1u << 3, 0, (1u << 2) | (1u << 10) } };
+#define YT_HOLD 20 /* (frames a level's picture and HUD are held over a moment that fails the level test) */
+static uint32_t ytFillColor;
+static bool ytFillHave;
 #define YT_FILL_ROW 136 /* (with the camera at its lowest, the level's bottom is here: the rows under it are never drawn) */
 /* the first row past the level's bottom on screen: its height (the level's header: width, height in tiles; 0x03003C80,
  * Europe's 0x03003C90) less the camera's y (24.8: 0x03001E4C, Europe's 0x03001E5C; x is the word before); GBA_H when the edge is below the
@@ -431,12 +434,17 @@ static int yt_fill_row(void) {
 static int yt_level(uint16_t* oam);
 static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
-	bool want = yt_gba() && yt_level(oam) >= 0;
+	static int miss;
+	/* (held over a frame or so between a level's screens, as the second screen's picture is: the HUD steady) */
+	bool lvl = yt_level(oam) >= 0;
+	miss = lvl ? 0 : miss + 1;
+	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD));
 	if (want != ytHudOff) {
 		ytHudOff = want;
 		emu_hud_split(&emu, want, 0x08, ytApples, want ? 1 : 0, ytHudPx);
 		if (want) emu_hud_copy_above(128);
 		else emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
+		ytFillHave = false; /* (a level's colour, chosen again for the next) */
 		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
 	}
 	if (!want) return;
@@ -444,7 +452,9 @@ static void yt_hud_off_step(void) {
 	static int lastFrom = -1;
 	if (debug && from != lastFrom) fprintf(stderr, "frame %llu: Yoshi's fill from row %d\n", (unsigned long long) sec.frame, from);
 	lastFrom = from;
-	if (from >= GBA_H) {
+	/* (none while the game draws through a window: a level fades in through one, and its page turn between levels
+	 * was painted over at the bottom, the owner's note, Dec 23) */
+	if (from >= GBA_H || (emu_io16(&emu, 0) & 0xE000)) {
 		emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
 		return;
 	}
@@ -487,6 +497,14 @@ static void yt_hud_off_step(void) {
 			}
 	}
 	if (bestGreen >= 0) best = bestGreen;
+	if (ytFillHave) {
+		/* (one colour for the whole level, chosen once: choosing a tile again as the screen changed flickered, the
+		 * owner's note, Dec 23) */
+		uint32_t tile[64];
+		for (int k = 0; k < 64; ++k) tile[k] = ytFillColor;
+		emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
+		return;
+	}
 	if (best < 0) {
 		emu_hud_rows_fill(&emu, from, 0x01, NULL, 0, 0);
 		return;
@@ -503,7 +521,18 @@ static void yt_hud_off_step(void) {
 			/* (the picture's own colours: mGBA's M_RGB5_TO_BGR8) */
 			tile[py * 8 + px] = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
 		}
-	emu_hud_rows_fill(&emu, from, 0x01, tile, h0, v0);
+	/* the tile's most common colour, the level's from now on */
+	int bestK = 0, n[64] = { 0 };
+	for (int k = 0; k < 64; ++k)
+		for (int q = 0; q <= k; ++q)
+			if (tile[q] == tile[k]) {
+				if (++n[q] > n[bestK]) bestK = q;
+				break;
+			}
+	ytFillColor = tile[bestK], ytFillHave = true;
+	if (debug) fprintf(stderr, "frame %llu: Yoshi's fill colour %06x for this level\n", (unsigned long long) sec.frame, ytFillColor);
+	for (int k = 0; k < 64; ++k) tile[k] = ytFillColor;
+	emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
 	return;
 }
 
@@ -938,17 +967,27 @@ static struct {
 	uint32_t spr[64 * 64];
 	int bx0, by0, bx1, by1;
 } ytStill;
+static uint32_t ytLast[GBA_W * GBA_H];
+static bool ytLastHave;
+static int ytMiss;
 #define YT_HUD_ROW 128 /* (BG3 from this row down: the HUD's bar; its text boxes are above it) */
 
 /* the picture; false when it isn't a level (the logo instead) */
 static bool yt_draw(uint32_t* out) {
 	static uint16_t oam[512];
 	int yi = yt_level(oam);
-	if (ytStillDrop) ytStill.have = false, ytStillDrop = false;
+	if (ytStillDrop) ytStill.have = false, ytStillDrop = false, ytLastHave = false;
 	if (yi < 0) {
-		ytStill.have = false;
+		/* (a moment between a level's screens fails the test for a frame or so: the last picture held, YT_HOLD frames,
+		 * not the logo: the owner's note, Dec 23) */
+		if (ytLastHave && ++ytMiss <= YT_HOLD) {
+			memcpy(out, ytLast, sizeof(ytLast));
+			return true;
+		}
+		ytStill.have = false, ytLastHave = false;
 		return false;
 	}
+	ytMiss = 0;
 	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
 	uint32_t pal[512];
 	for (int i = 0; i < 512; ++i) pal[i] = yt_rgb(emu_read16(&emu, 0x05000000 + i * 2));
@@ -1019,6 +1058,8 @@ static bool yt_draw(uint32_t* out) {
 			}
 	}
 	yt_text(out, "Press L and R to tilt!");
+	memcpy(ytLast, out, sizeof(ytLast));
+	ytLastHave = true;
 	return true;
 }
 
