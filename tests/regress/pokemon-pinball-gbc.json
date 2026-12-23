@@ -54,21 +54,31 @@
    "id": "ppg-us-paused",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
-   "desc": "paused on the Red field (Save / Cancel): the game on one screen, its logo on the other",
+   "desc": "paused with the ball in the top half: the Save / Cancel menu on the bottom screen, the top half up on the top one (PPG-5)",
    "rules": [
-    "PPG-5",
-    "PPG-6"
+    "PPG-5"
    ],
    "shots": {
-    "paused": 40
+    "paused": 10,
+    "save": 30
    },
    "checks": [
     {
      "rule": "PPG-5",
-     "what": "no view while paused",
-     "type": "no_log",
-     "match": "the other screen from the copy"
+     "what": "the view kept while paused",
+     "type": "log",
+     "match": "the other screen from the copy \\(game on the top\\)"
     }
+   ],
+   "input": [
+    [
+     12,
+     "UP"
+    ],
+    [
+     16,
+     "-"
+    ]
    ]
   },
   {
@@ -786,6 +796,203 @@
      "what": "the crossing with nothing stopped",
      "type": "log",
      "match": "the game went to the top screen, loaded in .* nothing stopped"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-flippers-top",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "both flippers held with the ball in the top half: they go up, and are up as the ball comes down; then paused with the ball in the bottom half (PPG-2, PPG-5)",
+   "rules": [
+    "PPG-2",
+    "PPG-5"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     396,
+     "A+LEFT"
+    ],
+    [
+     470,
+     "-"
+    ],
+    [
+     480,
+     "START"
+    ],
+    [
+     486,
+     "-"
+    ]
+   ],
+   "shots": {
+    "rest": 396,
+    "up": 404,
+    "down": 450,
+    "paused": 500
+   }
+  },
+  {
+   "id": "ppg-us-catch-mode",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-catch-mode.ss",
+   "desc": "catch mode, the ball falling from the top half to the bottom: the clock stays on the top screen (PPG-2)",
+   "rules": [
+    "PPG-2",
+    "PPG-3"
+   ],
+   "input": [],
+   "shots": {
+    "a": 4,
+    "b": 20,
+    "c": 60
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-ball-ends",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-ball-ends.ss",
+   "desc": "the end of a ball: its count on the bottom screen, the top half still up; then the next ball, both halves whole at once (PPG-5, PPG-3)",
+   "rules": [
+    "PPG-5",
+    "PPG-3"
+   ],
+   "input": [
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     86,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     102,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     118,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     134,
+     "A"
+    ],
+    [
+     138,
+     "-"
+    ]
+   ],
+   "shots": {
+    "count": 60,
+    "total": 110,
+    "next": 152,
+    "later": 160
+   },
+   "checks": [
+    {
+     "rule": "PPG-5",
+     "what": "the view kept through it",
+     "type": "no_log",
+     "match": "one screen again"
     }
    ]
   }

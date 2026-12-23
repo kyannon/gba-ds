@@ -19,6 +19,7 @@ static void live_close(void);
 static void live_reset(void);
 static void live_begin(void);
 static bool live_open(Emu* game);
+static bool gbtwin_hook(const MapProfile* p, Emu* game, EmuGbHook* h);
 
 static struct {
 	bool open;
@@ -193,7 +194,11 @@ static int count_at(const EmuGbAt* a, int most) {
 }
 
 static void live_crossed(Emu* game) {
-	if (game == V.game) V.msCross = trace_ms() - V.msCross;
+	if (game != V.game) return;
+	V.msCross = trace_ms() - V.msCross;
+	/* (what the buttons moved on the bottom screen is where it was shown as the game comes to it) */
+	if (V.up && !memprobes_match(T.p->gbTwin.gameTop, 2, game))
+		memcpy(emu_gb_mem(game).wram + (V.L->keysAt.from - 0xC000), emu_gb_mem(&T.e).wram + (V.L->keysAt.from - 0xC000), (size_t) (V.L->keysAt.to - V.L->keysAt.from));
 }
 
 static void live_crossing(Emu* game) {
@@ -207,7 +212,7 @@ static void live_crossing(Emu* game) {
 	V.crossed = true;
 }
 
-bool gbtwin_hook(const MapProfile* p, Emu* game, EmuGbHook* h) {
+static bool gbtwin_hook(const MapProfile* p, Emu* game, EmuGbHook* h) {
 	const GbLive* L = p ? p->gbTwin.live : NULL;
 	if (!L || !emu_is_gb(game)) return false;
 	for (int i = 0; i < 8; ++i)
@@ -255,9 +260,9 @@ static void live_take(EmuGbMem* c, const EmuGbMem* g, bool again) {
 	c->wram[V.L->queue[0] - 0xC000] = c->wram[V.L->queue[1] - 0xC000];
 }
 
-static bool live_call(EmuGbMem* c, EmuGbAt at, long ticks, bool* busy) {
+static bool live_call(EmuGbMem* c, EmuGbAt at, bool noClock, long ticks, bool* busy) {
 	if (!*busy) c->hram[V.L->bank - 0xFF80] = at.bank ? at.bank : 1;
-	return emu_gb_call(&T.e, at, V.L->skip, count_at(V.L->skip, 4), ticks, busy);
+	return emu_gb_call(&T.e, at, &V.L->clock, noClock ? 1 : 0, ticks, busy);
 }
 
 /* the copy's screen loaded by the game's own load, `ticks` of it now; what of the work RAM it reads is noted: a change
@@ -269,12 +274,11 @@ static bool live_load(EmuGbMem* c, long ticks) {
 		memcpy(V.seen, c->wram, WRAM);
 		emu_gb_watch_reads(V.reads, true);
 	} else emu_gb_watch_reads(V.reads, false);
-	bool done = live_call(c, V.L->load, ticks, &V.call);
+	bool done = live_call(c, V.L->load, false, ticks, &V.call);
 	emu_gb_watch_reads(NULL, false);
 	if (!done) return false;
 	for (int a = V.L->ball.from; a < V.L->ball.to; ++a) V.reads[a - 0xC000] = 0;
 	V.loading = false, V.since = 0, ++V.loads;
-	if (getenv("GBADS_LIVE_WHY")) { fprintf(stderr, "deps %d:", c->wram[0xD4AC-0xC000]); for (int k = 0; k < WRAM; ++k) if (V.reads[k] && V.cls[k] != C_OWN) fprintf(stderr, " %04x", 0xC000 + k); fprintf(stderr, "\n"); }
 	return true;
 }
 
@@ -288,6 +292,23 @@ static void live_say(void) {
 static void live_bar(EmuGbScene s, uint8_t mask, uint32_t* out) {
 	s.lcdc = (uint8_t) (0x80 | ((s.lcdc ^ 0x10) & mask & ~0x02));
 	if (s.wy < 144) emu_gb_draw(&T.e, &s, s.wy, 144, out);
+}
+
+/* the copy's sprites listed, on the game's work RAM as the copy last took it */
+static bool live_sprites(EmuGbMem* c, const EmuGbMem* g, bool gameTop) {
+	const GbLive* L = V.L;
+	live_take(c, g, true);
+	uint8_t* only = L->drawOnly ? &c->wram[L->drawOnly - 0xC000] : NULL;
+	uint8_t keep = only ? *only : 0;
+	L->place(&T.e, true);
+	c->wram[L->listN - 0xC000] = 0;
+	bool busy = false, ok = live_call(c, L->sprites, gameTop, CALL_TICKS, &busy);
+	if (only) *only = keep;
+	if (!ok) return false;
+	int n = S_MIN(0xA0, (int) c->wram[L->listN - 0xC000]);
+	memcpy(V.oam, c->wram + (L->list - 0xC000), (size_t) n);
+	memset(V.oam + n, 0, sizeof(V.oam) - (size_t) n);
+	return true;
 }
 
 bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
@@ -310,6 +331,7 @@ bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
 		}
 		memset(V.oam, 0, sizeof(V.oam));
 		V.up = true, V.crossed = false;
+		live_sprites(&c, &g, gameTop);
 		fprintf(stderr, "gb twin: the other screen loaded in %.1f ms\n", trace_ms() - t0);
 	}
 	/* the game's registers as this frame began */
@@ -319,6 +341,7 @@ bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
 	if (V.crossed) V.barWy = s.wy, V.barWait = BAR_WAIT;
 	else if (V.barWait > 0 && (--V.barWait == 0 || s.wy <= V.barWy)) V.barWait = 0;
 	if (V.barWait > 0) s.wy = (uint8_t) V.barWy;
+	bool panel = g.io[0x4A] < L->panel;
 	EmuGbScene other = s, mine = s;
 	other.lcdc &= ~0x20, other.vram = V.loading ? V.safeVram : c.vram, other.pal = V.loading ? V.safePal : c.pal, other.oam = V.oam; /* (not half loaded) */
 	/* the game's own: this frame's picture; the one it left, whole, as it was when it went across in this frame */
@@ -326,7 +349,15 @@ bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
 	mine.vram = V.crossed ? V.left.vram : g.vram, mine.pal = V.crossed ? V.left.pal : g.pal, mine.oam = V.crossed ? V.left.oam : g.oam;
 	memset(mineTop ? bot : top, 0, GBA_W * GBA_H * sizeof(uint32_t));
 	emu_gb_draw(&T.e, &other, 0, 144, mineTop ? bot : top);
-	if (mineTop || V.crossed || V.barWait > 0) {
+	/* (the clock is the top screen's: the game's own goes from the bottom one, the first of its sprites) */
+	bool clock = !mineTop && g.wram[L->clockOn - 0xC000];
+	uint8_t oam[0xA0];
+	if (clock) {
+		memcpy(oam, mine.oam, sizeof(oam));
+		memset(oam, 0, (size_t) L->clockN * 4);
+		mine.oam = oam;
+	}
+	if (mineTop || V.crossed || V.barWait > 0 || clock) {
 		EmuGbScene m = mine;
 		m.lcdc &= ~0x20;
 		memset(mineTop ? top : bot, 0, GBA_W * GBA_H * sizeof(uint32_t));
@@ -348,28 +379,15 @@ bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
 	/* (a load still going is finished as the ball comes: its place on this screen is wanted) */
 	bool near = L->armed(game);
 	if (V.loading) live_load(&c, near ? LOAD_ALL : LOAD_TICKS);
-	if (!V.loading) {
+	if (!V.loading && !panel) {
 		memcpy(V.safe, c.wram, WRAM), memcpy(V.safeVram, c.vram, sizeof(V.safeVram)), memcpy(V.safePal, c.pal, sizeof(V.safePal));
 		live_take(&c, &g, false);
 		L->place(&T.e, false);
 		for (int i = 0; i < 20 && L->none[i]; ++i) c.wram[L->none[i] - 0xC000] = c.wram[L->none[i] + 1 - 0xC000] = 0;
 		if (L->moreNone) c.wram[L->moreNone - 0xC000] = 0;
-		bool busy = false, ok = live_call(&c, L->move, CALL_TICKS, &busy);
-		if (ok) {
-			live_take(&c, &g, true);
-			uint8_t* only = L->drawOnly ? &c.wram[L->drawOnly - 0xC000] : NULL;
-			uint8_t keep = only ? *only : 0;
-			L->place(&T.e, true);
-			c.wram[L->listN - 0xC000] = 0;
-			busy = false;
-			ok = live_call(&c, L->sprites, CALL_TICKS, &busy);
-			if (only) *only = keep;
-		}
-		if (ok) {
-			int n = S_MIN(0xA0, (int) c.wram[L->listN - 0xC000]);
-			memcpy(V.oam, c.wram + (L->list - 0xC000), (size_t) n);
-			memset(V.oam + n, 0, sizeof(V.oam) - (size_t) n);
-		} else {
+		bool busy = false, ok = live_call(&c, L->move, false, CALL_TICKS, &busy);
+		if (ok && gameTop) ok = live_call(&c, L->keys, false, CALL_TICKS, &busy);
+		if (!ok || !live_sprites(&c, &g, gameTop)) {
 			memcpy(c.wram, V.safe, WRAM), memcpy(c.vram, V.safeVram, sizeof(V.safeVram)), memcpy(c.pal, V.safePal, sizeof(V.safePal));
 			++V.fails;
 			if (!V.failed++) fprintf(stderr, "gb twin: a routine of the other screen's didn't return: its picture kept\n");
@@ -378,7 +396,6 @@ bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
 		if (++V.since >= LOAD_EVERY && !near)
 			for (int i = 0; i < WRAM; ++i)
 				if (V.reads[i] && V.cls[i] != C_OWN && c.wram[i] != V.seen[i]) {
-					if (getenv("GBADS_LIVE_WHY")) for (int k = i; k < WRAM; ++k) if (V.reads[k] && V.cls[k] != C_OWN && c.wram[k] != V.seen[k]) fprintf(stderr, "why %d %04x %02x->%02x\n", gameTop, 0xC000 + k, V.seen[k], c.wram[k]);
 					memcpy(V.safeVram, c.vram, sizeof(V.safeVram)), memcpy(V.safePal, c.pal, sizeof(V.safePal));
 					live_take(&c, &g, true);
 					L->place(&T.e, true);
@@ -391,4 +408,11 @@ bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot) {
 	if (t2 - t0 > V.msWorst) V.msWorst = t2 - t0;
 	live_say();
 	return true;
+}
+
+void gbtwin_follow(Emu* game) {
+	static uint32_t top[GBA_W * GBA_H], bot[GBA_W * GBA_H];
+	if (!T.open || !V.L) return;
+	if (!memprobes_match(T.p->gbTwin.on, 3, game) || (T.p->gbTwin.hold && T.p->gbTwin.hold(game))) gbtwin_reset();
+	else gbtwin_live(game, memprobes_match(T.p->gbTwin.gameTop, 2, game), top, bot);
 }

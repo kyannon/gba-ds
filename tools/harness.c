@@ -62,7 +62,9 @@ static uint32_t parse_keys(const char* s) {
 
 static void run(uint32_t keys, int n) {
 	for (int i = 0; i < n; ++i) {
+		gbtwin_begin(&emu, keys); /* (GB-18's live copy, below; nothing for any other game) */
 		emu_frame(&emu, keys);
+		gbtwin_follow(&emu);
 		++frameNo;
 	}
 }
@@ -101,9 +103,9 @@ int main(int argc, char** argv) {
 	if (profile_patch_rom(profile_find(emu.gameCode), &emu)) fprintf(stderr, "ROM patched\n");
 	/* (GB-18: the game's going across run as the app runs it with the view over both screens, so a bug report's keys play
 	 * back the same; HARNESS_GBHOOK=0: as on one screen) */
-	static EmuGbHook gbHook;
 	const char* hookOff = getenv("HARNESS_GBHOOK");
-	if (!(hookOff && *hookOff == '0') && gbtwin_hook(profile_find(emu.gameCode), &emu, &gbHook)) emu.gbHook = &gbHook;
+	const MapProfile* gbProf = profile_find(emu.gameCode);
+	if (!(hookOff && *hookOff == '0') && gbProf && gbProf->gbTwin.live) gbtwin_open(argv[1], gbProf, &emu);
 	MapCapture* mc = mapcap_create(argv[1], emu.gameCode, getenv("FULLMAP") == NULL);
 
 	char line[2048];
@@ -157,6 +159,7 @@ int main(int argc, char** argv) {
 			if (strchr(a1, '/')) snprintf(path, sizeof(path), "%s", a1);
 			else snprintf(path, sizeof(path), "%s/%s.ss", outdir, a1);
 			bool ok = cmd[0] == 's' ? emu_state_save_file(&emu, path) : emu_state_load_file(&emu, path);
+			if (cmd[0] == 'l') gbtwin_reset();
 			if (!ok) fprintf(stderr, "%s %s failed\n", cmd, path);
 		} else if (!strcmp(cmd, "map")) {
 			if (!mc) {

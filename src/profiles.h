@@ -214,7 +214,12 @@ typedef struct GbLive {
 	EmuGbAt crossSkip[4];  /* what in it waits on the screen or the clock */
 	bool (*armed)(Emu* game); /* the coming frame may go across */
 	EmuGbAt move, sprites, load; /* on the copy: the things' routine, the sprites', the screen's whole load */
-	EmuGbAt skip[4];       /* what the copy leaves out of them */
+	EmuGbAt clock;         /* a clock drawn first of the sprites on whichever screen the game is on: it is the top screen's alone */
+	uint16_t clockOn;      /* not 0 while there is one */
+	int clockN;            /* its sprites */
+	EmuGbAt keys;          /* on the copy of the bottom screen: what the buttons move there, which the game leaves alone from the top one */
+	struct { uint16_t from, to; } keysAt; /* its state: the copy's own then, given to the game as it comes to that screen */
+	uint8_t panel;         /* the bar's row above which it is a panel (a menu, a count) and the game stands still for it: the copy too */
 	uint16_t bank;         /* where the game keeps the number of the ROM bank it has in */
 	uint16_t list, listN;  /* the sprites' list (0xA0 bytes) and its length */
 	uint16_t lcdc, lcdcMask; /* the game's LCDC for its next frame, and what of it the bar's rows turn over bit 4 of */

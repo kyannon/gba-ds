@@ -14,5 +14,6 @@ const uint32_t* gbtwin_picture(void); /* (GBA_W x GBA_H, the Game Boy's picture 
 void gbtwin_reset(void); /* a load, a rewind, a restart: the copy is taken fresh at the next step */
 /* (gbTwin.live) after the game's frame: both screens' pictures (GBA frames), the game's own and the copy's; false: none */
 bool gbtwin_live(Emu* game, bool gameTop, uint32_t* top, uint32_t* bot);
-/* (gbTwin.live) the game's going across run with no time passing: on the game's Emu while h is kept (the harness too) */
-bool gbtwin_hook(const MapProfile* p, Emu* game, EmuGbHook* h);
+/* (gbTwin.live) for a program with no second screen (the harness), after each frame (gbtwin_begin before it): the copy
+ * kept up, as the game takes a little from it */
+void gbtwin_follow(Emu* game);

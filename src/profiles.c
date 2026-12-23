@@ -18628,7 +18628,9 @@ static const GbLive ppgLive = {
 	.move = { 0x281C, 0 },    /* ResolveGameObjectCollisions */
 	.sprites = { 0x44B7, 2 }, /* DrawSpritesForStage */
 	.load = { 0x66C2, 3 },    /* LoadStageData */
-	.skip = { { 0x75A4, 5 } }, /* DrawTimer: the modes' clock is on the game's half alone */
+	.clock = { 0x75A4, 5 }, .clockOn = 0xD57D, .clockN = 4, /* DrawTimer, wTimerActive */
+	.keys = { 0x6118, 3 }, .keysAt = { 0xD7AE, 0xD7B8 },    /* UpdateFlipperStates, wLeftFlipperState on */
+	.panel = 0x80,            /* (0x60: Save / Cancel, the end of a ball's bonus, the evolution's choice) */
 	.bank = 0xFFF8,           /* hLoadedROMBank */
 	.list = 0xD000, .listN = 0xD802, /* wSpriteBuffer, wSpriteBufferSize */
 	.lcdc = 0xFF9E, .lcdcMask = 0xFFAF,
@@ -18636,6 +18638,7 @@ static const GbLive ppgLive = {
 	         { 0xC500, 0xD0A0 }, /* the bar's text, wStageCollisionMap, the graphics queue, wSpriteBuffer */
 	         { 0xD200, 0xD300 }, /* the palettes */
 	         { 0xD5CA, 0xD5F3 }, /* the bar's text */
+	         { 0xD7AE, 0xD7B8 }, /* the flippers */
 	         { 0xD7EC, 0xD7F3 }, { 0xD7FA, 0xD7FD }, /* the collision map's place, the queue's */
 	         { 0xD800, 0xD860 }, /* sound effects, the sprites' count, rumble, buttons, the random numbers */
 	         { 0xDD00, 0xE000 }, /* the sound, the stack */ },
@@ -24275,11 +24278,9 @@ static const MapProfile profiles[] = {
 		 * lines, the menu's letters left out and the ball under "Start" drawn (logo_masks.c's PPG, PPG-6) */
 		.logo = { .steps = { { 0, 300 } }, .layer = 0, .mask = &logoMaskPPG },
 		.gbTwin = {
-			/* stages 0, 1, 4, 5 (the fields), not paused: the pause menu raises the bottom bar (hWY 0x60; in play
-			 * 0x86 or 0x90, PPG-5) */
-			/* (and wCurrentScreen 0xD8F1 the pinball game, 4: the stage byte is 0 on the title too, where the copy
-			 * tried every frame to reach a field and the game fell under 10 fps) */
-			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xFFA6, 0xFF, 0x80, 1, true, 0xFF, true }, { 0xD8F1, 0xFF, 0x04, 1 } },
+			/* stages 0, 1, 4, 5 (the fields), and wCurrentScreen 0xD8F1 the pinball game, 4: the stage byte is 0 on the
+			 * title too */
+			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xD8F1, 0xFF, 0x04, 1 } },
 			.gameTop = { { PPG_STAGE, 0x01, 0x00, 1 } }, /* (a top half: the game on the top screen) */
 			.flip = { { PPG_STAGE, 0x01 } },
 			.hold = ppg_hold,
