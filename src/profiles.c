@@ -18922,6 +18922,20 @@ static uint32_t tjSettledKey;
 static int tjSettledFor;
 static uint32_t tjHead[32 * 32];
 static bool tjHeadMade;
+static int tjHeadSame;
+#define TJ_HEAD_LIT 64 /* (its drawn pixels' mean, of 255: the grey and pink head is well over it) */
+/* TJ-6: the HUD (palette 1's sprites at priority 0: the head and lives along the top, a timed level's clock there, the
+ * counter at the bottom left) taken off the game screen by the HUD split and laid over the second screen's picture */
+static uint32_t tjHudPx[GBA_W * GBA_H];
+static bool tjHudOn;
+static const SpriteRule tjHud[] = { { -64, -64, 511, 40, 0, 1023, 0, 1u << 1, 0, 0, 0, 0 },
+                                    { -64, 120, 130, 159, 0, 1023, 0, 1u << 1, 0, 0, 0, 0 } };
+/* TJ-7: the Final Confrontation: no map (Tom falls through it as it starts), a still of its background */
+#define TJ_FINAL (e->gameCode[3] == 'P' ? 0x082119B8u : 0x0817E470u)
+static uint32_t tjStill[GBA_W * GBA_H];
+static uint32_t tjStillKey;
+static int tjCamStill, tjCamStart;
+static bool tjCamMoved, tjFell;
 
 /* a level's struct and size in pixels; false off a level */
 static bool tj_level(Emu* e, uint32_t* lvl, int* w, int* h) {
@@ -18963,6 +18977,23 @@ static void tj_go(Emu* e, BgdMap* m, int* cx, int* cy, int x, int y, int step, b
 	}
 }
 
+/* (the worker) the level's strips past its walls taken off the map's sides: Kitties in the Castle's fourth level's data
+ * runs on past its walls, each row of tiles there the one above it moved a tile over, and the walk draws that as it
+ * draws the rest (its far right and left, the owner's report of Dec 23; Tom never gets there). A test of that shear
+ * on the map's pixels didn't hold apart from the level's art (stale tiles mixed in), so the levels it's seen in are
+ * listed with their walls' x: USA's and Europe's level structs */
+static const struct { uint32_t us, eu; int x0, x1; } tjWalls[] = { { 0x0817E4C4, 0x08211A0C, 128, 1208 } };
+static void tj_unshear(Emu* e, BgdMap* m) {
+	for (size_t k = 0; k < COUNT(tjWalls); ++k) {
+		if (m->key != (e->gameCode[3] == 'P' ? tjWalls[k].eu : tjWalls[k].us)) continue;
+		int l = tjWalls[k].x0, r = tjWalls[k].x1 < m->w ? tjWalls[k].x1 : m->w;
+		for (int y = 0; y < m->h; ++y) {
+			memset(&m->px[(size_t) y * m->w], 0, (size_t) l * 4);
+			memset(&m->px[(size_t) y * m->w + r], 0, (size_t) (m->w - r) * 4);
+		}
+	}
+}
+
 static void* tj_worker(void* arg) {
 	(void) arg;
 	Emu* e = &tjEmu;
@@ -18994,6 +19025,7 @@ static void* tj_worker(void* arg) {
 	}
 	if (!work_stopping(&tjWork)) {
 		m->x0 = m->y0 = 0;
+		tj_unshear(e, m);
 		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
 		if (!bgd_means(m) && (why = "out of memory")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
@@ -19022,7 +19054,7 @@ static void tj_live_end(void) {
 	free(tjMap.px);
 	memset(&tjMap, 0, sizeof(tjMap));
 	work_reset(&tjWork);
-	tjSettledKey = 0, tjSettledFor = 0, tjHeadMade = false;
+	tjSettledKey = 0, tjSettledFor = 0, tjHeadMade = false, tjHeadSame = 0, tjHudOn = false, tjStillKey = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false;
 }
 
 static bool tj_drop(void) {
@@ -19074,17 +19106,71 @@ static bool tj_head(Emu* e) {
 				px[r * 32 + q] = v;
 			}
 		if (drawn < 64) continue;
+		/* (taken once it's lit and has held still for 8 frames: a level fades in from black, and a head taken then was a
+		 * black shape on the map, the owner's report of Dec 23, after finishing a level) */
+		uint32_t sum = 0;
+		for (int k = 0; k < 32 * 32; ++k)
+			if (px[k]) sum += (px[k] & 255) + ((px[k] >> 8) & 255) + ((px[k] >> 16) & 255);
+		if (sum / (3u * (uint32_t) drawn) < TJ_HEAD_LIT) {
+			tjHeadSame = 0;
+			return false;
+		}
+		tjHeadSame = memcmp(tjHead, px, sizeof(px)) ? 0 : tjHeadSame + 1;
 		memcpy(tjHead, px, sizeof(px));
-		tjHeadMade = true;
-		return true;
+		tjHeadMade = tjHeadSame >= 8;
+		return tjHeadMade;
 	}
 	return false;
 }
 
-/* the level's map at a quarter of its size around Tom, the lives counter's head where he is (TJ-3, TJ-4); a new
- * level's map made beside the game; elsewhere, and until it's made, the logo */
+/* TJ-7: the Final Confrontation's still: a second after the arena comes up (after the fall), the game's moment drawn
+ * once in the map's copy with its background layers alone (no sprites) */
+static bool tj_final_still(Emu* live, uint32_t key) {
+	if (tjStillKey == key) return true;
+	/* (the arena: first the fall down the shaft, which the game scrolls on its own (the camera's value moves to the
+	 * arena's while the shaft still shows): BG0 scrolling up and down with its x the same; the arena once its x is more
+	 * than 32 from the fall's; then 60 frames, the arena faded in) */
+	int hx = emu_io16(live, 0x10), vy = emu_io16(live, 0x12);
+	if (!tjCamMoved) {
+		if (tjCamStart && (tjCamStart & 0xFFFF) - 1 == hx && (tjCamStart >> 16) != vy) tjFell = true;
+		else if (tjFell && abs((((tjCamStart & 0xFFFF) - 1 - hx) & 511) - 256) < 224) tjCamMoved = true; /* (more than 32 away: the landing shakes it) */
+		if (!tjFell) tjCamStart = (hx + 1) | vy << 16;
+	}
+	if (tjCamMoved) ++tjCamStill;
+	if (tjCamStill < 60 || work_busy(&tjWork)) return false;
+	Emu* c = &tjEmu;
+	if (!tjEmuOpen && !(tjEmuOpen = emu_open(c, tjRom[0] ? tjRom : NULL, NULL, false))) return false;
+	size_t sz = emu_state_size(live);
+	if (sz > tjJobSize) free(tjJob), tjJob = malloc(sz), tjJobSize = tjJob ? sz : 0;
+	if (!tjJob || !emu_state_save(live, tjJob) || !emu_state_load(c, tjJob)) return false;
+	emu_layers(c, 0x0F);
+	emu_frame_blind(c, 0); /* (one first: the renderer drew the shaft for a frame after the load) */
+	emu_frame(c, 0);
+	const uint32_t* fb = emu_fb(c);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) tjStill[i] = fb[i] | 0xFF000000u;
+	tjStillKey = key;
+	return true;
+}
+
+/* TJ-6: the HUD over the second screen's picture */
+static const uint32_t* tj_hud_over(uint32_t* out) {
+	if (!tjHudOn) return out;
+	uint32_t clear = emu_hud_clear();
+	for (int i = 0; i < GBA_W * GBA_H; ++i)
+		if ((tjHudPx[i] & 0xFFFFFF) != clear) out[i] = tjHudPx[i] | 0xFF000000u; /* (its top byte isn't the colour's) */
+	return out;
+}
+static const uint32_t* tj_black_hud(uint32_t* out) {
+	if (!tjHudOn) return NULL; /* (the menus: the logo, as before) */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000u;
+	return tj_hud_over(out);
+}
+
+/* the level's map at a quarter of its size around Tom, the lives counter's head where he is (TJ-3, TJ-4), the HUD over
+ * it (TJ-6); a new level's map made beside the game, black under the HUD until it's made; the Final Confrontation, a
+ * still (TJ-7); elsewhere, the logo */
 static const uint32_t* tj_live_view(Emu* live, const char* rom) {
-	Emu* e = live; /* (TJ_CAM, TJ_TOM) */
+	Emu* e = live; /* (TJ_CAM, TJ_TOM, TJ_FINAL) */
 	BIG(uint32_t, out, GBA_W * GBA_H);
 	if (!out) return NULL;
 	BgdMap* m = &tjMap;
@@ -19092,36 +19178,49 @@ static const uint32_t* tj_live_view(Emu* live, const char* rom) {
 	int w, h;
 	bool in = tj_level(live, &lvl, &w, &h);
 	uint32_t key = in ? lvl : 0;
-	if (key != tjSettledKey) tjSettledKey = key, tjSettledFor = 0, tjHeadMade = tjHeadMade && key;
+	if (key != tjSettledKey) tjSettledKey = key, tjSettledFor = 0, tjHeadMade = tjHeadMade && key, tjHeadSame = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false, tjCamStart = 0;
 	else if (in && tj_playing(live)) ++tjSettledFor;
 	else if (in) tjSettledFor = 0; /* (a map only from play: TJ_SETTLE frames of it) */
+	/* (the HUD moves only in play, the lives head up: the pause menu's words and its level select's are palette 1's too) */
+	bool play = in && tj_playing(live);
+	if (play != tjHudOn) {
+		tjHudOn = play;
+		uint32_t clear = emu_hud_clear();
+		for (int i = 0; i < GBA_W * GBA_H; ++i) tjHudPx[i] = clear;
+		emu_hud_split(live, play, 0, tjHud, (int) COUNT(tjHud), tjHudPx);
+	}
 	if (in) tj_head(live);
 	bool busy = work_busy(&tjWork);
 	if ((m->px || busy) && key && m->key != key) {
-		if (!tj_drop()) return NULL;
+		if (!tj_drop()) return tj_black_hud(out);
 	}
 	if (!in) return NULL; /* (the map kept for the level's return: the pause menu's own screens, a fade) */
+	snprintf(tjRom, sizeof(tjRom), "%s", rom);
+	if (key == TJ_FINAL) {
+		if (!tj_final_still(live, key)) return tj_black_hud(out);
+		memcpy(out, tjStill, sizeof(tjStill));
+		return tj_hud_over(out);
+	}
 	if (!m->px) {
-		if (tjSettledFor < TJ_SETTLE || busy) return NULL;
+		if (tjSettledFor < TJ_SETTLE || busy) return tj_black_hud(out);
 		if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
 		work_reset(&tjWork);
 		m->key = key, m->x0 = m->y0 = 0, m->w = w, m->h = h;
 		if (!(m->px = calloc((size_t) w * h, 4))) {
 			memset(m, 0, sizeof(*m));
-			return NULL;
+			return tj_black_hud(out);
 		}
 		size_t sz = emu_state_size(live);
 		if (sz > tjJobSize) free(tjJob), tjJob = malloc(sz), tjJobSize = tjJob ? sz : 0;
 		if (!tjJob || !emu_state_save(live, tjJob)) {
 			free(m->px);
 			memset(m, 0, sizeof(*m));
-			return NULL;
+			return tj_black_hud(out);
 		}
-		snprintf(tjRom, sizeof(tjRom), "%s", rom);
 		work_begin(&tjWork);
 		if (emu_sync_work() || pthread_create(&tjThread, NULL, tj_worker, NULL)) tjThread = 0, tj_worker(NULL);
 	}
-	if (work_busy(&tjWork) || m->failed || !m->done || !tjHeadMade) return NULL;
+	if (work_busy(&tjWork) || m->failed || !m->done || !tjHeadMade) return tj_black_hud(out);
 	int tx = (int32_t) emu_read32(live, TJ_TOM) >> 8, ty = ((int32_t) emu_read32(live, TJ_TOM + 4) >> 8) - 16;
 	/* (as bgd_compose, the marker 32 x 32) */
 	int left = bgd_view_start(m->ex0, m->ex1, tx, GBA_W * BGD_Z), top = bgd_view_start(m->ey0, m->ey1, ty, GBA_H * BGD_Z);
@@ -19132,7 +19231,7 @@ static const uint32_t* tj_live_view(Emu* live, const char* rom) {
 		for (int c = 0; c < 32; ++c)
 			if (tjHead[r * 32 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = tjHead[r * 32 + c];
 	}
-	return out;
+	return tj_hud_over(out);
 }
 
 static void tj_eur(MapProfile* p) {
