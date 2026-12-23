@@ -548,6 +548,9 @@ typedef struct MapProfile {
 				/* the HUD picture's rows from hudDown down (the game's bottom bar: Pac-Man's lives
 				 * and fruit) are drawn at the bottom of the bottom screen, not over the top screen */
 				int hudDown;
+				/* the HUD picture's top hudUp rows (Pac-Man's score bar) drawn on the bottom screen from
+				 * its row hudUpAt (just above the bottom bar), not over the top screen */
+				int hudUp, hudUpAt;
 			} fixed;
 		} live;
 		/* (with live.fixed) the band under the view, rows `rows` tall: px is

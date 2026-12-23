@@ -92,7 +92,7 @@
    "id": "pmc-us-arrangement",
    "rom": "APCE",
    "state": "pac-man-collection/us-arr.ss",
-   "desc": "Pac-Man Arrangement's instructions and the attract demo they run into: its logo",
+   "desc": "Pac-Man Arrangement's instructions (the logo), then the attract demo they run into: over both screens, as a round played (no clean demo flag)",
    "rules": [
     "PMC-2"
    ],
@@ -101,16 +101,10 @@
    },
    "checks": [
     {
-     "rule": "PMC-3",
-     "what": "nothing captured",
-     "type": "no_log",
-     "match": "map updated"
-    },
-    {
      "rule": "PMC-6",
-     "what": "the demo isn't shown over both screens",
-     "type": "no_log",
-     "match": "live view$"
+     "what": "the demo's round over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
     }
    ]
   },
@@ -548,7 +542,7 @@
    "id": "pmc-us-scroll",
    "rom": "APCE",
    "state": "pac-man-collection/us-scroll.ss",
-   "desc": "Pac-Man in Scroll mode, READY!: the whole maze over both screens, the score at the top, the lives and fruit at the bottom",
+   "desc": "Pac-Man in Scroll mode, READY!: the whole maze over both screens; the score bar just above the lives and fruit at the bottom of the bottom screen",
    "rules": [
     "PMC-5"
    ],
@@ -750,6 +744,36 @@
      "match": "frame [0-9]+: live view",
      "rule": "PMC-6",
      "what": "the maze over both screens from the ROUND card"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-vc-arr-round2",
+   "rom": "APCE+vc",
+   "state": "pac-man-collection/us-vc-arr-round2.state",
+   "desc": "Pac-Man Arrangement's round 2 (the owner's bug report, Dec 22: the logo there): the maze over both screens",
+   "rules": [
+    "PMC-6"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "round2": 200
+   },
+   "checks": [
+    {
+     "rule": "PMC-6",
+     "what": "the maze over both screens in round 2",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
     }
    ]
   }
