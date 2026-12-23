@@ -44,7 +44,7 @@ typedef struct {
 /* How many pieces a split-off HUD can move (hud.moves, alt.moves,
  * scene.moves). hud.overMap's pieces are the first 4 only. (6 since F-Zero:
  * Maximum Velocity: BOOST under POW as well as GP Legend's four.) */
-#define HUD_MOVES 6
+#define HUD_MOVES 10
 
 /* A piece of a split-off HUD moved on the way to the screen: what's inside
  * the box (inclusive, HUD pixels), measured each frame, is placed by its
@@ -118,7 +118,46 @@ typedef struct {
 	 * stay where they are too. It owns nothing, so list it after the moves that own its box (Digimon Racing: a bit of
 	 * the frame's own plain edge over a notch the game cuts in it, by its LAP pipe) */
 	bool copy;
+	/* The piece laid out on the HUD's canvas, twice the GBA's resolution (GEN-29): canvas pixels to each of its own
+	 * (3: 1 1/2 times its size, 4: twice, 2: its own); 0: placed on GBA pixels, as above. x and y are the second
+	 * screen's GBA pixels all the same: its lit left / right / middle by how, top / bottom / middle by vhow, or with
+	 * how 'X' and vhow 'Y' its box's own left and top edge, so a figure that changes width never shifts it */
+	int q;
+	int ox, oy; /* with q: and this many canvas pixels (half a GBA pixel each) further */
+	/* With q: in this room of the second screen instead, as large as fits there of 4, 3 and 2 canvas pixels, centred
+	 * on the screen's middle and kept inside; its size is the most it has been since the place (hud.still) changed
+	 * (Pokemon Mystery Dungeon's floor map, PMD-2) */
+	struct { int x0, y0, x1, y1; } fit;
 } HudMove;
+
+/* A backdrop of the game's own behind the HUD (GEN-29), held still: taken once the place has faded in, again when the
+ * place changes, kept through pauses and in saved states; black before the first */
+typedef struct {
+	/* the BG layers it's made of, as the game stacks them, no sprites */
+	unsigned layers;
+	/* or the game screen itself, sprites and all, but for the HUD's and `hide` */
+	bool frame;
+	SpriteRule hide[4];
+	/* rows 0 to overRows - 1 have these layers over it (the F-Zero games: the sky over the ground plane) */
+	unsigned over;
+	int overRows;
+	/* the part of it used, scaled smoothly to cover the screen, centred (none: all of it, pixel for pixel);
+	 * `tile`: repeated over the screen at its own size instead */
+	struct { int x0, y0, x1, y1; } from;
+	bool tile;
+	/* its brightness, per cent, and whether it's in grey */
+	int dim;
+	bool grey;
+	/* where its layers draw nothing (a sprite of the scene stands there): filled from either side of the row, not black */
+	bool fill;
+	/* taken only while these match (none: once the HUD is up) */
+	MemProbe when[2];
+	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the
+	 * HUD comes back or the game screen has been blank) */
+	MemProbe place[2];
+	/* the logo's own title screen instead (LogoSpec.back: Max Payne) */
+	bool title;
+} HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
  * while `take` matches, wherever the game screen draws nothing, black till taken (emu_hud_game_backdrop) (WarioWare,
@@ -837,7 +876,8 @@ typedef struct MapProfile {
 			 * dots go under the HUD's other pieces (GT Advance's TOTALTIME) */
 			bool under;
 			/* not 0: the map centred between rows top and bottom (the first and last it may use), instead of its
-			 * bottom on bottom; by the `with` sprite's own rows (GT Advance, between its readouts) */
+			 * bottom on bottom; by the `with` sprite's own rows (GT Advance, between its readouts), or the
+			 * holdTile one's (the F-Zero games) */
 			int top;
 		} mapAt;
 		/* While `on` matches but the HUD has drawn nothing for a third of a
@@ -949,6 +989,11 @@ typedef struct MapProfile {
 			bool hideTillTake;
 			MemProbe pre[2];
 		} card;
+		/* a backdrop behind the HUD (GEN-29) instead of black or the logo */
+		HudStill still;
+		/* this box of the map picture (its pixels with alpha) over the backdrop, its top left at x, y (Mario vs.
+		 * Donkey Kong: the level's box, MVDK-9); none: x1 0 */
+		struct { int x0, y0, x1, y1, x, y; } mapPiece;
 		/* moves while racing (with the `layout` probes; no layout probes:
 		 * always). A move with toGame and no how / vhow copies its box back
 		 * onto the game picture where it was. */

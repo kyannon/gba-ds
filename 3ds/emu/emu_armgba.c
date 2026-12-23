@@ -2977,6 +2977,10 @@ void emu_hud_redraw(bool on) {
 	(void) on;
 }
 
+void emu_hud_grab_whole(Emu* e) {
+	(void) e; /* (armGBA draws every line of a picture it makes) */
+}
+
 void emu_hud_grab_sky(Emu* e) {
 	(void) e;
 	if (split.grabBuf) split.grabSky = true;

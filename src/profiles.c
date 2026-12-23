@@ -12812,7 +12812,7 @@ static const char* mvdk_compose(Emu* s, const void* state, uint32_t* out, int w,
 			goto done;
 		}
 		int dx = (GBA_W - (x1 - x0 + 1)) / 2 - x0;
-		for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000;
+		for (int i = 0; i < w * h; ++i) out[i] = 0; /* (clear round the box: hud.mapPiece) */
 		for (int r = 0; r < MVDK_BOX_ROWS; ++r) {
 			int sy = r < upper ? top + r : bottom - (MVDK_BOX_ROWS - 1 - r);
 			for (int x = x0; x <= x1; ++x)
@@ -21274,16 +21274,20 @@ static const MapProfile profiles[] = {
 			.alt = { .on = { { 0x04000008, 0xFFFC, 0x1F0C, 2 }, { 0x04000000, 0x0100, 0x0100, 2 },
 			                 { 0x03003D41, 0xFF, 5, 1 }, { 0x03003D52, 0xFF, 0, 1 } },
 			         .bgMask = 0,
-			         .moves = { { 0, 159, 0, 159, 0, 0, 'T', 159 } } },
+			         .moves = { { 0, 0, 88, 24, 'X', 30, 'Y', 0, .q = 4 }, { 89, 0, 150, 12, 'C', 120, 'T', 110, .q = 4 },
+			                    { 89, 13, 150, 60, 'C', 120, 'T', 46, .q = 4 } } },
 			/* the bars, points or time, the boss's bar and the Launch
 			 * Site's countdown: priority 1 at the top (the stage's own
 			 * things are 2, the card and pause menu 0) */
 			.objs = { { -16, -16, 255, 24, 0, 1023, 1, 0 } },
-			/* the bottom row (shuriken level, keys, RESCUE) up under
-			 * the bars, the logo below them both */
-			.moves = { { 0, 152, 239, 159, 0, 0, 'T', 24 } },
-			.logoBelow = true,
-			.logoTop = 32,
+			/* twice their size, centred: the bars, with the shuriken's level and the keys under them (they are the
+			 * bottom row's), the boss's bar, the points or the time, RESCUE along the bottom (NFO-2, GEN-29) */
+			.moves = { { 0, 0, 87, 24, 'X', 30, 'Y', 0, .q = 4 }, { 0, 152, 104, 159, 'X', 30, 'Y', 48, .q = 4 },
+			           { 151, 0, 239, 14, 'C', 120, 'T', 76, .q = 4 }, { 88, 0, 150, 14, 'C', 120, 'T', 110, .q = 4 },
+			           { 105, 152, 239, 159, 'C', 120, 'T', 138, .q = 4 } },
+			.black = true,
+			/* the stage's far scenery */
+			.still = { .layers = 1u << 3, .dim = 60 },
 		},
 	},
 	{
@@ -22714,7 +22718,7 @@ static const MapProfile profiles[] = {
 			.on = { { MVDK_STATE, 0xFF, MVDK_PLAY, 1, true, MVDK_PAUSE } },
 			.freeze = { { MVDK_STATE, 0xFF, MVDK_PAUSE, 1 } },
 			/* the level viewer (L+R): the same, as in play (MVDK-5) */
-			.alt = { .on = { { MVDK_STATE, 0xFF, MVDK_VIEWER, 1 } }, .bgMask = 0, .mapBelow = true },
+			.alt = { .on = { { MVDK_STATE, 0xFF, MVDK_VIEWER, 1 } }, .bgMask = 0 },
 			/* a life lost, the mute after it, a help sign's screen: the
 			 * last HUD picture (MVDK-6) */
 			.keep = { { MVDK_STATE, 0xFF, MVDK_PLAY + 1, 1, true, MVDK_HELP, true } },
@@ -22722,12 +22726,19 @@ static const MapProfile profiles[] = {
 			 * (to 20 for slack); not the fights' rope (8x32, at the top
 			 * too) or the viewer's arrows (32x32) (MVDK-4) */
 			.objs = { { -32, -16, 239, 20, 0, 1023, 0, 0, 0, MVDK_HUD_SHAPES } },
-			/* the HUD along the top: its top (the game's row 3) at row
-			 * MVDK_HUD_TOP, over the box in the middle (MVDK-2) */
-			.moves = { { 0, 0, 239, 40, 0, 0, 'T', MVDK_HUD_TOP } },
-			/* the box (the map picture) behind it; black without one */
-			.mapBelow = true,
+			/* the lives and the time twice their size in the top corners; the score in the middle, and what's under it
+			 * (the presents, the T, O and Y blocks, a fight's badge), 1 1/2 times; a row of Mini-Marios and Donkey
+			 * Kong's hits left below them, likewise (MVDK-2, GEN-29) */
+			.moves = { { 0, 0, 63, 15, 'X', -14, 'Y', -4, .q = 4 }, { 160, 0, 239, 15, 'X', 80, 'Y', -4, .q = 4 },
+			           { 64, 0, 159, 15, 'X', 37, 'Y', 52, .q = 3, .oy = 1 },
+			           { 0, 16, 98, 44, 'L', 4, 'T', 103, .q = 3 },
+			           { 139, 16, 239, 44, 'R', 235, 'T', 101, .q = 3, .ifTile = 218 }, /* (his hits: DK's head) */
+			           { 99, 16, 160, 44, 'C', 120, 'Y', 76, .q = 3, .oy = 1 } },
+			/* the level's box (the map picture's) at the bottom, in its own size (MVDK-9) */
+			.mapPiece = { (GBA_W - 94) / 2, MVDK_BOX_TOP, (GBA_W + 94) / 2, MVDK_BOX_TOP + MVDK_BOX_ROWS - 1, (GBA_W - 94) / 2, 124 },
 			.black = true,
+			/* the level's scenery */
+			.still = { .layers = 0xC, .dim = 35 },
 			.emptyIsOff = true,
 		},
 	},
@@ -23102,10 +23113,13 @@ static const MapProfile profiles[] = {
 			.on = { { 0x03000EC1, 0xFF, 0x00, 1 } },
 			/* the face, hearts, arrow, pearls and counter (rows 140-155); not a signpost's label, at the same priority but higher up */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 0 } },
-			/* along the top: the face at the left, the hearts in the middle, the score at the right, 8 pixels in;
-			 * the hearts' piece has a black row over its art, so its top is row 4 and the art starts on row 5 like the score's */
-			.moves = { { 56, 136, 99, 159, 'L', 8, 'T', 4 }, { 100, 136, 179, 159, 'C', 120, 'T', 4 }, { 180, 136, 239, 159, 'R', 231, 'T', 5 } },
-			.logoBelow = true,
+			/* the hearts 1 1/2 times their size along the top, the face twice at the bottom left, the pearls and their
+			 * counter twice at the bottom right (its width goes with the words: by its right edge) (STF-2, GEN-29) */
+			.moves = { { 56, 136, 99, 159, 'L', 6, 'T', 124, .q = 4 }, { 100, 136, 179, 159, 'C', 120, 'T', 4, .q = 3, .ox = -1, .oy = -1 },
+			           { 180, 136, 239, 159, 'R', 233, 'T', 126, .q = 4 } },
+			.black = true,
+			/* the far rock wall */
+			.still = { .layers = 1u << 1, .dim = 50 },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (STF-5) */
 		.logoIf = { { 0x03000EB0, 0xFF, 0x02, 1 }, { 0x03000EB1, 0xFF, 0x10, 1 } },
@@ -23125,8 +23139,11 @@ static const MapProfile profiles[] = {
 			.on = { { 0x0200002C, 0xFF, 0x00, 1 } },
 			/* the HUD's sprites (priority 1); a stage's other sprites are at priority 2 */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 1 } },
-			.moves = { { 56, 136, 83, 159, 'L', 8, 'T', 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4 }, { 168, 136, 239, 159, 'R', 231, 'T', 5 } },
-			.logoBelow = true,
+			/* laid out as Densetsu no Stafy's (ST2-2, GEN-29), over the water and its bubbles */
+			.moves = { { 56, 136, 83, 159, 'L', 6, 'T', 124, .q = 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4, .q = 3, .ox = -1, .oy = -1 },
+			           { 168, 136, 239, 159, 'R', 233, 'T', 126, .q = 4 } },
+			.black = true,
+			.still = { .layers = 1u << 2, .dim = 50 },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (ST2-4) */
 		.logoIf = { { 0x04000000, 0xFFFF, 0x7F40, 2 } },
@@ -23148,9 +23165,11 @@ static const MapProfile profiles[] = {
 			.onLost = 1 << 30,
 			/* the HUD's palettes (0 and 1) only: a signpost's board has its prompts at the same priority, in palette 15, in rows 145 and up */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 0, 0x3 } },
-			/* the game draws the HUD two rows lower than the other two; along the top all three sit on the same rows */
-			.moves = { { 56, 136, 83, 159, 'L', 8, 'T', 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4 }, { 168, 136, 239, 159, 'R', 231, 'T', 5 } },
-			.logoBelow = true,
+			/* laid out as Densetsu no Stafy's (ST3-2, GEN-29), over the deep sea */
+			.moves = { { 56, 136, 83, 159, 'L', 6, 'T', 124, .q = 4 }, { 84, 136, 167, 159, 'C', 120, 'T', 4, .q = 3, .ox = -1, .oy = -1 },
+			           { 168, 136, 239, 159, 'R', 233, 'T', 126, .q = 4 } },
+			.black = true,
+			.still = { .layers = 1u << 3, .dim = 55 },
 		},
 		/* the game's own pause screens (BG0CNT 0x1E00; the Stuff page's 0x1E01) */
 		.logoIf = { { 0x04000008, 0xFFFC, 0x1E00, 2 } },
@@ -23178,7 +23197,14 @@ static const MapProfile profiles[] = {
 			.objs = { { -512, -256, 511, 19, 0, 1023, 1, 1u << 0 | 1u << 2, 0, 1u << 1 }, { -512, 112, 60, 255, 0, 1023, 1, 0x1F, 0, 1u << 1 },
 			          { 170, 112, 511, 255, 0, 1023, 1, 0x1F, 0, 1u << 1 }, { 206, -32, 206, 255, 0, 399, 1, 0, 0, 1u << 2 },
 			          { 170, 80, 511, 255, 0, 1023, 1, 0, 0, 1u << 3 } },
-			.logoBelow = true,
+			/* the bottom corners twice their size: the coins, and the B button with the slot and the item falling
+			 * down its column (MPL-2, GEN-29) */
+			.moves = { { 0, 112, 60, 159, 'X', 0, 'Y', 64, .q = 4 }, { 170, 34, 239, 159, 'X', 100, 'Y', -92, .q = 4 },
+			           /* (the falling item above that: off the screen) */
+			           { 206, 17, 239, 33, 'X', 206, 'Y', 200, .q = 4, .ifTile = 222 } },
+			.black = true,
+			/* the room without its sprites, in grey */
+			.still = { .layers = 0x3, .dim = 45, .grey = true, .fill = true },
 		},
 	},
 	{
@@ -23377,7 +23403,13 @@ static const MapProfile profiles[] = {
 			/* the held item's circle, the magic bar, hearts, gems and dance indicator: the only sprites at
 			 * priority 0 in palette 0 */
 			.objs = { { 0, -64, 239, 63, 0, 43, 0, 0x1 } },
-			.logoBelow = true,
+			/* twice their size: the circle and the bar at the top left, the hearts beside them, the gems and the
+			 * dance indicator at the bottom right; by their boxes, so they slide as the game's do (SAR-3, SAR-5) */
+			.moves = { { 0, 0, 24, 63, 'X', 0, 'Y', 0, .q = 4 }, { 25, 0, 180, 63, 'X', 52, 'Y', 0, .q = 4 },
+			           { 181, 0, 239, 63, 'X', 122, 'Y', 92, .q = 4 } },
+			.black = true,
+			/* the sky and the sea */
+			.still = { .layers = 1u << 2, .dim = 50 },
 		},
 		/* 0x03000F34, the pause screen: 3 open, 4 its closing (a wipe); the logo then, not the same
 		 * screen twice */
@@ -23850,9 +23882,12 @@ static const MapProfile profiles[] = {
 				{ -64, -64, 255, 47, 0, 1023, 0, 0xFE00 },
 				{ -64, 120, 255, 255, 0, 1023, 0, 0xFE00 },
 			},
-			/* the pieces where the game draws them, the logo in the middle between them, at its own
-			 * size, at full strength on black (MDG-2, GEN-1) */
-			.logoBelow = true,
+			/* the characters and their health 1 1/2 times their size at the bottom, the rest where the game draws
+			 * it (MDG-2, GEN-29) */
+			.moves = { { 60, 120, 190, 159, 'X', 24, 'Y', 103, .q = 3 } },
+			.black = true,
+			/* the level's far scenery: the trees (BG1), what's behind them (BG0) where they leave off */
+			.still = { .layers = 0x3, .dim = 50, .from = { 0, 32, 239, 159 } },
 		},
 		/* the title's lettering (MADAGASCAR and its ™): sprites above row 86, Start Game and View
 		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
