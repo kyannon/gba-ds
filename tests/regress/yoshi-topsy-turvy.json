@@ -639,6 +639,21 @@
    "shots": {
     "stage2": 30
    }
+  },
+  {
+   "id": "ytt-us-level-end",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level-end.state",
+   "desc": "A level's end (the owner's report of Dec 23): the fill under the level fades with the game, and the screen after it comes up with nothing of the bar's rows left over it",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [],
+   "shots": {
+    "fading": 230,
+    "balloon": 253,
+    "medal": 290
+   }
   }
  ]
 }

@@ -423,6 +423,7 @@ static const SpriteRule ytApples[] = { { -8, 100, 48, 108, 0, 1023, 0, 0, 0, (1u
                                        { 176, 100, 216, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) } };
 #define YT_HOLD 20 /* (frames a level's picture and HUD are held over a moment that fails the level test) */
 static uint32_t ytFillColor;
+static uint16_t ytFillIdx; /* (its palette entry: read every frame, so it fades as the game fades the level out) */
 static bool ytFillHave;
 #define YT_FILL_ROW 136 /* (with the camera at its lowest, the level's bottom is here: the rows under it are never drawn) */
 /* the first row past the level's bottom on screen: its height (the level's header: width, height in tiles; 0x03003C80,
@@ -446,8 +447,16 @@ static void yt_hud_off_step(void) {
 	static int miss;
 	/* (held over a frame or so between a level's screens, as the second screen's picture is: the HUD steady) */
 	bool lvl = yt_level(oam) >= 0;
+	/* (a screen faded all the way to black, the game's whole palette black: nothing to hide, and the screen after it may
+	 * come up at the next frame, a frame before the test can see it: the split dropped here, no hold) */
+	bool dark = true;
+	for (int i = 0; i < 512 && dark; i += 2) dark = !emu_read16(&emu, 0x05000000 + i);
+	if (dark) lvl = false, miss = YT_HOLD;
 	miss = lvl ? 0 : miss + 1;
-	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD));
+	/* (held only while BG3 is still the bar's: the screen after a level, its BG3 its own, dropped them at once, else the
+	 * bar's rows and the fill stayed over it as it faded in: the owner's report of Dec 23) */
+	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD && emu_io16(&emu, 0x0E) == 0x1E08 &&
+	                             (emu_io16(&emu, 0x00) & 0x1B00) == 0x1B00));
 	if (want != ytHudOff) {
 		ytHudOff = want;
 		emu_hud_split(&emu, want, 0x08, ytApples, want ? (int) (sizeof(ytApples) / sizeof(ytApples[0])) : 0, ytHudPx);
@@ -509,6 +518,8 @@ static void yt_hud_off_step(void) {
 	if (ytFillHave) {
 		/* (one colour for the whole level, chosen once: choosing a tile again as the screen changed flickered, the
 		 * owner's note, Dec 23) */
+		uint16_t c = emu_read16(&emu, 0x05000000 + ytFillIdx * 2);
+		ytFillColor = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
 		uint32_t tile[64];
 		for (int k = 0; k < 64; ++k) tile[k] = ytFillColor;
 		emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
@@ -521,11 +532,13 @@ static void yt_hud_off_step(void) {
 	uint16_t en = ent[best];
 	const uint8_t* tp = &vram[(cb + (en & 0x3FF) * 32) & 0xFFFF];
 	uint32_t tile[64];
+	uint16_t pidx[64];
 	for (int py = 0; py < 8; ++py)
 		for (int px = 0; px < 8; ++px) {
 			int sx = en & 0x400 ? 7 - px : px, sy = en & 0x800 ? 7 - py : py;
 			uint8_t b = tp[sy * 4 + sx / 2];
 			int idx = sx & 1 ? b >> 4 : b & 15;
+			pidx[py * 8 + px] = (uint16_t) ((en >> 12) * 16 + idx);
 			uint16_t c = emu_read16(&emu, 0x05000000 + ((en >> 12) * 16 + idx) * 2);
 			/* (the picture's own colours: mGBA's M_RGB5_TO_BGR8) */
 			tile[py * 8 + px] = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
@@ -538,7 +551,7 @@ static void yt_hud_off_step(void) {
 				if (++n[q] > n[bestK]) bestK = q;
 				break;
 			}
-	ytFillColor = tile[bestK], ytFillHave = true;
+	ytFillColor = tile[bestK], ytFillIdx = pidx[bestK], ytFillHave = true;
 	if (debug) fprintf(stderr, "frame %llu: Yoshi's fill colour %06x for this level\n", (unsigned long long) sec.frame, ytFillColor);
 	for (int k = 0; k < 64; ++k) tile[k] = ytFillColor;
 	emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
