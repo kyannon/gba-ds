@@ -18680,6 +18680,12 @@ static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
  * in the same palette). Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 / 0x0005, the title 0x0340 /
  * 0x1082). USA, Europe and both Virtual Console dumps (Japan's code is elsewhere: its stores aren't there, so no
  * view). */
+/* (Japan's: its code 0x19FC on (the camera's stores) and 0x1A04 on (the display place), its RAM 0x558 on: found by
+ * the bytes round each store and tools/romxref.py; the owner's report of Dec 24, its view missing) */
+#define PMM_J(e) ((e)->gameCode[3] == 'J')
+#define PMM_NOP(e, a) ((a) + (PMM_J(e) ? 0x19FCu : 0u))
+#define PMM_REF(e, a) ((a) + (PMM_J(e) ? 0x1A04u : 0u))
+#define PMM_RAM(e, a) ((a) + (PMM_J(e) ? 0x558u : 0u))
 static Emu pmmEmu;
 static bool pmmEmuOpen, pmmBad;
 static uint8_t* pmmState;
@@ -18723,7 +18729,7 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	}
 	/* (the stores this needs: str / strh, else another dump, no view) */
 	for (size_t i = 0; i < COUNT(pmmNops) + COUNT(pmmRef); ++i) {
-		uint16_t op = emu_read16(live, i < COUNT(pmmNops) ? pmmNops[i] : pmmRef[i - COUNT(pmmNops)][0]);
+		uint16_t op = emu_read16(live, i < COUNT(pmmNops) ? PMM_NOP(live, pmmNops[i]) : PMM_REF(live, pmmRef[i - COUNT(pmmNops)][0]));
 		bool ok = i < COUNT(pmmNops) ? (op & 0xF800) == 0x6000 || (op & 0xF800) == 0x8000 /* (str / strh with an offset) */
 		                             : op == pmmRef[i - COUNT(pmmNops)][1];
 		if (!ok) {
@@ -18740,10 +18746,10 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	size_t sz = emu_state_size(live);
 	if (sz > pmmStateSize) free(pmmState), pmmState = malloc(sz), pmmStateSize = pmmState ? sz : 0;
 	if (!pmmState || !emu_state_save(live, pmmState) || !emu_state_load(e, pmmState)) return NULL;
-	for (size_t i = 0; i < COUNT(pmmNops); ++i) emu_write16(e, pmmNops[i], 0x46C0);
-	for (size_t i = 0; i < COUNT(pmmRef); ++i) emu_write16(e, pmmRef[i][0], pmmRef[i][2]);
+	for (size_t i = 0; i < COUNT(pmmNops); ++i) emu_write16(e, PMM_NOP(e, pmmNops[i]), 0x46C0);
+	for (size_t i = 0; i < COUNT(pmmRef); ++i) emu_write16(e, PMM_REF(e, pmmRef[i][0]), pmmRef[i][2]);
 	emu_layers(e, 0x1B); /* (not BG2: the score and lives, the game screen's own) */
-	int32_t fx = (int32_t) emu_read32(e, 0x0200FF40), fy = (int32_t) emu_read32(e, 0x0200FF44) - GBA_H; /* (a screen above: PMC-8) */
+	int32_t fx = (int32_t) emu_read32(e, PMM_RAM(e, 0x0200FF40)), fy = (int32_t) emu_read32(e, PMM_RAM(e, 0x0200FF44)) - GBA_H; /* (a screen above: PMC-8) */
 	uint16_t game[128][3], hide[128][3];
 	int n = 0, m = 0;
 	for (int i = 0; i < 128; ++i) {
@@ -18753,8 +18759,8 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 		++n;
 	}
 	for (int f = 0; f < 2; ++f) {
-		emu_write32(e, 0x0200FF40, (uint32_t) fx), emu_write32(e, 0x0200FF44, (uint32_t) fy);
-		emu_write16(e, 0x02009080, (uint16_t) (0x110 - fx)), emu_write16(e, 0x02009082, (uint16_t) (fy + 0x30));
+		emu_write32(e, PMM_RAM(e, 0x0200FF40), (uint32_t) fx), emu_write32(e, PMM_RAM(e, 0x0200FF44), (uint32_t) fy);
+		emu_write16(e, PMM_RAM(e, 0x02009080), (uint16_t) (0x110 - fx)), emu_write16(e, PMM_RAM(e, 0x02009082), (uint16_t) (fy + 0x30));
 		if (f == 0) {
 			emu_frame_blind(e, 0);
 			/* (the copy's own Pac-Man and his shadow: the display moved with him, so they're in the middle of its view,
@@ -18762,8 +18768,8 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 			 * within a few pixels of one of the game's in the same palette; its ghosts are 160 rows from the game's, its
 			 * blocks 8 rows off their lattice) */
 			for (int i = 0; i < 128; ++i) {
-				uint16_t c0 = emu_read16(e, PMM_OAM + 8 * i), c1 = emu_read16(e, PMM_OAM + 2 + 8 * i);
-				uint16_t c2 = emu_read16(e, PMM_OAM + 4 + 8 * i);
+				uint16_t c0 = emu_read16(e, PMM_RAM(e, PMM_OAM) + 8 * i), c1 = emu_read16(e, PMM_RAM(e, PMM_OAM) + 2 + 8 * i);
+				uint16_t c2 = emu_read16(e, PMM_RAM(e, PMM_OAM) + 4 + 8 * i);
 				if ((c0 & 0x0300) == 0x0200) continue;
 				int cx = c1 & 0x1FF, cy = c0 & 0xFF;
 				for (int k = 0; k < n; ++k) {
