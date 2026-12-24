@@ -34,7 +34,3 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 - A game over (MZM-5) is reached in play in the USA release (`us-low-energy.ss`); in Europe and Japan by setting the energy to 0 (`eu-dying.ss`, `jp-dying.ss`).
 - Each release has one moment of play, its pause screen and the file menu. The Status with an item (MZM-6's help text) is run with the Morph Ball given in RAM (`us-play-morph-ball.ss`: 0x0300153E / 0x0300153F set to 0x40), not a real run's. Boss fights (Kraid, Ridley, Mother Brain), Chozodia's stretch without the Power Suit and the ending haven't been run.
 - The original Metroid (unlocked by finishing the game, played inside it from the gallery) hasn't been tried: what the second screen shows there isn't known.
-
-## For the merge
-
-- Changelog: Metroid: Zero Mission: after a game over the second screen goes back to the logo, instead of keeping the old map up through the title and file menu.

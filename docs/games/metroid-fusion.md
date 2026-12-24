@@ -36,7 +36,3 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 - A game over (MF-5) is reached in play in the USA release (`us-low-energy.ss`, from a TAS replayed from power-on); in Europe and Japan by setting the energy to 0 (`eu-dying.ss`, `jp-dying.ss`).
 - The toggle's Status (MF-7) is run in each release's moment of play, not in a Navigation Room's briefing (where the game takes no R: the old picture would come back after the wait, GEN-14).
 - Each release has one moment of play, its pause screen (both pages, MF-6) and the file menu; the USA release also a Navigation Room's briefing (MF-6). Boss fights, an SA-X chase, Europe's and Japan's briefings and the ending haven't been run.
-
-## For the merge
-
-- Changelog: Metroid Fusion: after a game over the second screen goes back to the logo, instead of keeping the old map up through the title and file menu.
