@@ -41,6 +41,10 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
+	"76b610e2/2": ("v-rally-3", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): black for 2 1/2 seconds as a stage loads: the logo came back before the HUD
+	"76b610e2/3": ("gt-advance-3-pro-concept-racing", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the same, for a few frames before the fade in
+	"76b610e2/4": ("racing-gears-advance", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo lit while the game cut to black into a race
 	"1249c778": ("super-mario-advance-2", "TIM", "RACE"),  # device (the owner, Dec 24): the game sets its circle a moment late for the first row: a line of the picture flickering at the second screen's top
 	"1249c778/2": ("super-mario-advance-2", "REG", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the keyhole leaves sprites in its shape, so it wasn't taken for a wipe
 	"1249c778/3": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # found replaying that report: 0x1B, the fade out of a level, wasn't a level: the status bar on both screens for 16 frames

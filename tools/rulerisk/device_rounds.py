@@ -10,6 +10,30 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"tony-hawks-pro-skater-3": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"super-mario-advance-3": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"f-zero-climax": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"f-zero-gp-legend": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"f-zero-maximum-velocity": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"lady-sia": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"gt-advance-3-pro-concept-racing": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+	],
+	"v-rally-3": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 2),
+	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
 		("2026-12-09", "side build 4 (52d33fb)", 0),  # "works great in testing"
@@ -239,12 +263,14 @@ ROUNDS = {
 	"pokemon-mystery-dungeon-red-rescue-team": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
 	],
 	"kurukuru-kururin": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 	],
 	"car-battler-joe": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 	],
 	"mario-party-advance": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -280,6 +306,7 @@ ROUNDS = {
 	],
 	"cruisn-velocity": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 	],
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
@@ -319,6 +346,7 @@ ROUNDS = {
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build 2 (972ba9e3), USA", 0),  # the weapon's icon (RGA-4): "works"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -376,6 +404,7 @@ ROUNDS = {
 	],
 	"banjo-kazooie-gruntys-revenge": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 	],
 	"eragon": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
