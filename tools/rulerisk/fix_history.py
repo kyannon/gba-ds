@@ -388,7 +388,6 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
-	"97dea2c0": dict(rule="PMC-8", fix="patch"),  # Japan's addresses beside the others'
 	"3e7f4df5": dict(rule="FT-7", fix="sturdy"),  # a town told from a battle by the unit table, the game's own units, not the mode byte alone
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
@@ -399,6 +398,7 @@ FIX_DETAIL = {
 	"242f9d60": dict(rule="PMC-1", fix="patch"),  # the four logos queued at start
 	"242f9d60/2": dict(rule="PMC-2", fix="patch"),  # the banner's edge colour cleared all round
 	"3707cf03": dict(rule="PMC-6", fix="patch"),  # round 2's camera and maze handled too
+	"97dea2c0": dict(rule="PMC-8", fix="patch"),  # Japan's addresses beside the others'
 	"39c5231d": dict(rule="PMC-8", fix="sturdy"),  # the point the game places its characters from moved in the copy as its camera is
 	"fff68f52": dict(rule="PMC-8/score", fix="patch"),  # a fallback, the cause not found
 	"8640d750/2": dict(rule="TOP-7", fix="patch"),  # the flag's address by the release
