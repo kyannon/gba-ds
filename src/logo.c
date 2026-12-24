@@ -446,7 +446,17 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		 * Rockman EXE's blue) */
 		for (int i = 0; stack && seen && i < GBA_W * maxY; ++i) {
 			int x = i % GBA_W, y = i / GBA_W;
-			if (!opaque[i] || x == 0 || x == GBA_W - 1 || y == 0 || y == maxY - 1) stack[n++] = i, seen[i] = 1;
+			bool seed = !opaque[i] || x == 0 || x == GBA_W - 1 || y == 0 || y == maxY - 1;
+			if (!seed && L->edgeClearAll) {
+				/* (edgeClearAll: every pixel of a clear colour starts a flood, inside a closed shape too) */
+				uint32_t c = fg[i];
+				int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
+				for (int k = 0; k < 8 && L->edgeClear[k] && !seed; ++k) {
+					uint32_t e = L->edgeClear[k];
+					seed = abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20;
+				}
+			}
+			if (seed) stack[n++] = i, seen[i] = 1;
 		}
 		while (stack && seen && n) {
 			int i = stack[--n], x = i % GBA_W, y = i / GBA_W;

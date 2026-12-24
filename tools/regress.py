@@ -535,7 +535,8 @@ def run_logo(case, args, workdir):
     os.symlink(rom, os.path.join(workdir, "rom", case["rom"] + ".zip"))
     rom = os.path.join(workdir, "rom", case["rom"] + ".zip")
     script = os.path.join(workdir, "logo.txt")
-    open(script, "w").write("logo logo\n")
+    # (a "code": a variant's own logo, a compilation's game: logoPerPick)
+    open(script, "w").write("logo logo %s\n" % case.get("code", ""))
     p = subprocess.run([args.harness, rom, workdir, script], capture_output=True, text=True, errors="replace",
                        timeout=args.timeout)
     r.log = p.stdout + p.stderr

@@ -543,6 +543,82 @@
    ]
   },
   {
+   "id": "mmbn3-us-custom-loads",
+   "rom": "A3XE",
+   "state": "mega-man-battle-network-3/us-battle-custom-2.state",
+   "desc": "one battle's custom screen, then another's loaded with the cursor on the same place, then the first again: each time the loaded moment's chip",
+   "rules": [
+    "MMBN3-7"
+   ],
+   "shots": {
+    "loads-first": 40,
+    "loads-second": 120,
+    "loads-first-again": 200
+   },
+   "checks": [
+    {
+     "rule": "MMBN3-7",
+     "what": "another battle's state loaded, the cursor in the same place: its own chip",
+     "type": "differs",
+     "a": {
+      "shot": "loads-first",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "loads-second",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    },
+    {
+     "rule": "MMBN3-7",
+     "what": "and back",
+     "type": "differs",
+     "a": {
+      "shot": "loads-second",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "loads-first-again",
+      "rect": [
+       32,
+       300,
+       991,
+       460
+      ],
+      "screen": "second"
+     }
+    }
+   ],
+   "input": [
+    [
+     50,
+     "LOAD:mega-man-battle-network-3/us-battle-custom.ss"
+    ],
+    [
+     130,
+     "LOAD:mega-man-battle-network-3/us-battle-custom-2.state"
+    ]
+   ]
+  },
+  {
    "id": "mmbn3-us-battle-status",
    "rom": "A3XE",
    "state": "mega-man-battle-network-3/us-newgame.ss",

@@ -1,0 +1,43 @@
+# The real 3DS build in the Azahar emulator, with the small heap the Homebrew Launcher gives: what the desktop build of
+# it (3ds/sim) can't show. Mega Man Battle Network's net map, a battle's chips and loading states, by an input script
+# (3ds/test/azahar_play.sh, 3ds/test/azahar_mmbn.py). Azahar's speed here says nothing of a console's.
+#
+# By hand from the Actions tab (once the file is on main), and on a push to a 3ds-azahar/** branch. The fixtures are private, as
+# regress.yml's; the run's log has GBA DS's own log and small screenshots, no ROM or state.
+name: 3DS in Azahar
+on:
+  push:
+    branches: ["3ds-azahar/**"]
+    paths: ['src/**', '3ds/**', '.github/workflows/3ds-azahar.yml']
+  workflow_dispatch:
+concurrency:
+  group: 3ds-azahar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [AREE, A3XE, B4WE, BR5E]
+    steps:
+      - uses: actions/checkout@v5
+      - run: git submodule update --init --depth 1 third_party/armgba
+      - name: gba-ds.3dsx
+        run: make -C 3ds 3ds > build3ds.log 2>&1 || { tail -n 60 build3ds.log; exit 1; }
+      - name: Fixtures
+        env:
+          TOKEN: ${{ secrets.GBA_DS_TESTS_TOKEN }}
+        run: |
+          git init -q fixtures && cd fixtures
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/kyannon/gba-ds-tests.git"
+          git sparse-checkout set --no-cone "/roms/${{ matrix.code }}.zip" "/states-3ds/${{ matrix.code }}/"
+          timeout 300 git fetch -q --depth 1 --filter=blob:none origin main && git checkout -q FETCH_HEAD
+      - name: Play
+        run: python3 3ds/test/azahar_mmbn.py prepare ${{ matrix.code }} fixtures run && docker run --rm -v "$PWD:/repo:ro" -v "$PWD/run/roms:/roms:ro" -v "$PWD/run/sd:/sd:ro" -v "$PWD/run/out:/out" --entrypoint /bin/sh lscr.io/linuxserver/azahar:latest /repo/3ds/test/azahar_play.sh
+      - name: What it did
+        if: always()
+        run: |
+          pip install --quiet --break-system-packages pillow
+          python3 3ds/test/azahar_mmbn.py report ${{ matrix.code }} fixtures run

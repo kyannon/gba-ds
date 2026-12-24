@@ -15,6 +15,10 @@ full-screen title picture rather than drawn on a layer of their own.
         tools/bg8_index.py AY8E 1300 3, see rsd)
     tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
         .fg.png of each title, see ktt)
+    tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
+        title card, frame 2000; Europe's 2340 with English chosen, see tj)
+    tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
+        the logo's frame, see sims)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1214,6 +1218,73 @@ def ktt_usa(a):
     return ktt(a, (186, 200, 48, 64))
 
 
+def tj(a):
+    """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, one picture (BG0) of Tom,
+    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its dark
+    outline and shadow; left out: the rings (the owner's note, Dec 21: the characters in, only the
+    background out). The rings are circles about the screen's middle (120, 80), one colour at each
+    distance: that colour is the median of the ring-coloured pixels (orange to brown: green under half of
+    red, blue under a quarter) at that distance, filled in from its neighbours where Tom covers it; a
+    pixel 30 or more off it is the picture's, its holes filled and specks under 40 pixels dropped. Where
+    Tom and Jerry darken the rings (a shadow: the ring's colour scaled by one factor) at the picture's
+    edge, above the lettering, it is peeled off (four pixels); the lettering keeps its outline whole."""
+    H_, W_ = a.shape[:2]
+    a = a.astype(float)
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    r = np.hypot(xx - 120, yy - 80).astype(int)
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    ringlike = (G < 0.5 * R) & (B < 0.25 * R + 8) & (R > 60)
+    med = np.full((r.max() + 1, 3), np.nan)
+    for rr in range(r.max() + 1):
+        sel = (r == rr) & ringlike
+        if sel.sum() >= 3:
+            med[rr] = np.median(a[sel], axis=0)
+    for k in range(3):
+        v = med[:, k]
+        ok = ~np.isnan(v)
+        med[:, k] = np.interp(np.arange(len(v)), np.nonzero(ok)[0], v[ok])
+    m = med[r]
+    fg = np.abs(a - m).sum(2) >= 30
+    fg = ndimage.binary_fill_holes(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+
+    def specks(f):
+        lab, n = ndimage.label(f)
+        sizes = ndimage.sum(f, lab, range(1, n + 1))
+        return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
+
+    fg = specks(fg)
+    ratio = a / np.maximum(m, 1)
+    k = ratio[..., 0]
+    shadow = (k > 0.3) & (k < 0.88) & (np.abs(ratio[..., 1] - k) < 0.18) & (np.abs(B - m[..., 2] * k) < 20)
+    above = np.zeros_like(fg)
+    above[:104, :] = True
+    for _ in range(4):
+        edge = fg & ~ndimage.binary_erosion(fg, np.ones((3, 3), bool))
+        fg &= ~(edge & shadow & above)
+    return specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+def sims(a):
+    """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
+    into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
+    the colours whose green is the lowest channel (dark reds, purples, violet blues), the
+    near-black, and below the lettering's middle the blue under BUSTIN' OUT, whose green is
+    under 0.53 of its blue (the lettering's own blues have 0.57 or more); the rest, reached
+    from the frame's edges through none of those, is the logo, within its box (x 56 to 184,
+    above row 124: PRESS START and the bottom corners' glow left out)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    yy = np.arange(H)[:, None] * np.ones((1, W), int)
+    xx = np.ones((H, 1), int) * np.arange(W)[None, :]
+    bgc = (a.max(axis=2) <= 60) | ((a.max(axis=2) <= 215) & (b >= g - 8) & (g <= r + 8)) \
+        | ((yy >= 96) & (r <= 24) & (g * 100 < b * 53)) | (yy >= 124)
+    lab, _ = ndimage.label(bgc)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    logo = ~np.isin(lab, list(edge))
+    lab2, n = ndimage.label(logo)
+    sizes = ndimage.sum(logo, lab2, range(1, n + 1))
+    keep = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= 6])
+    keep = ndimage.binary_fill_holes(keep)
+    nb = ndimage.convolve(keep.astype(int), np.ones((3, 3), int), mode="constant") - keep
+    return keep & (nb >= 2) & (xx >= 56) & (xx <= 184)
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1234,7 +1305,9 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
-         ("KTT", ktt_usa), ("KTTJ", ktt))
+         ("KTT", ktt_usa), ("KTTJ", ktt),
+         ("TJ", tj), ("TJP", tj),
+         ("SIMS", sims), ("SIMSJ", sims))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 
