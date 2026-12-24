@@ -2901,12 +2901,6 @@ void emu_hud_copy_above(int row) {
 	copyAbove = row;
 }
 
-/* (src/emu.h: a layer's pixels in some colours the other way, TOCA's rev needle and SEGA Rally's snow. Not on armGBA
- * yet: those games' HUDs keep the layer as it is, the needle on the game and the snow on the HUD) */
-void emu_hud_key(Emu* e, int bg, int lo, int hi, int x0, int y0, int x1, int y1, bool toHud) {
-	(void) e, (void) bg, (void) lo, (void) hi, (void) x0, (void) y0, (void) x1, (void) y1, (void) toHud;
-}
-
 void emu_hud_rows(int rows) {
 	splitRows = rows;
 }
