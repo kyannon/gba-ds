@@ -9,7 +9,17 @@ mkdir -p "$SD/3ds/gba-ds" "$SD/roms/gba" /out/fb
 cp /roms/* "$SD/roms/gba/"
 cp -r /sd/. "$SD/3ds/gba-ds/"
 printf 'rom_dir = /roms/gba\nscale = fit\nmap_scale = fit\nrewind = 0\nquick_bar_hint = 0\ninput_script = /3ds/gba-ds/play.txt\n' > "$SD/3ds/gba-ds/gba-ds.cfg"
-Xvfb :1 -screen 0 1280x960x24 -fbdir /out/fb > /out/xvfb.log 2>&1 &
+# (the image has shown its window with Wayland since: an X server of our own, and Mesa's software OpenGL)
+if ! command -v Xvfb > /dev/null; then
+	. /etc/os-release; echo "image: $PRETTY_NAME"
+	if command -v apt-get > /dev/null; then
+		(apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xvfb libxcb-cursor0 libgl1-mesa-dri libglx-mesa0) > /out/install.log 2>&1
+	elif command -v pacman > /dev/null; then
+		pacman -Sy --noconfirm xorg-server-xvfb xcb-util-cursor mesa > /out/install.log 2>&1
+	fi
+	command -v Xvfb || { echo "no Xvfb:"; tail -15 /out/install.log; }
+fi
+Xvfb :1 -screen 0 1280x960x24 -fbdir /out/fb +extension GLX > /out/xvfb.log 2>&1 &
 sleep 2
 export DISPLAY=:1 LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb
 # (where the image keeps it has changed: on the PATH, or an unpacked AppImage's AppRun or program)
@@ -20,7 +30,6 @@ if [ -z "$BIN" ]; then
 	find / -xdev \( -path /proc -o -path /sys -o -path /repo \) -prune -o -iname '*azahar*' -print 2>/dev/null | head -20
 	cat /defaults/autostart 2>/dev/null
 fi
-command -v Xvfb || echo "no Xvfb"
 "$BIN" "/repo/3ds/ctr/gba-ds.3dsx" > /out/azahar.log 2>&1 &
 AZ=$!
 LOG="$SD/3ds/gba-ds/log.txt"
