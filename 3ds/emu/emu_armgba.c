@@ -2023,6 +2023,10 @@ typedef struct {
 	uint32_t extraSize;
 } StateFileHeader;
 
+void emu_code_drop(Emu* e) {
+	if (e->core && AC(e)->gba->jit) jitFlush(AC(e)->gba);
+}
+
 /* Room for a state. With none, the game's compiled code is let go (compiled again as it runs: a hitch, not a state lost)
  * and it's asked for once more. */
 static void* state_room(ArmCore* c, size_t n) {

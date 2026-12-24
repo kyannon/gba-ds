@@ -6839,7 +6839,10 @@ static bool work_stopping(WorkHandoff* w) {
 }
 
 static const MmbnNet* mmbnN = &mmbnNet[0]; /* the live game's, set as a map is asked for (read by the worker) */
-#define MMBN_SETTLE 4           /* frames from setting him down to the screen drawn */
+/* frames from setting him down to the screen drawn: the screen is whole and the camera there from the first, and by the
+ * fifth a moving panel he was set down on carries him off, the picture then a frame behind the camera read (a seam of 2
+ * pixels in Battle Network 3's 0092). Two: four, with the drawn one after, were most of the time a map takes */
+#define MMBN_SETTLE 2
 #define MMBN_Z 3                /* the view's pixel: the mean of MMBN_Z x MMBN_Z of the map's */
 #define MMBN_PAD (MMBN_Z - 1)   /* the map has this many blank pixels before its first row and column: where the first windows start */
 /* the map's pixel (x, y), from -MMBN_PAD */
@@ -6907,19 +6910,46 @@ static void mmbn_map_drop(void) {
 	if (!mmbnMapJob.map) return;
 	if (*mmbnMapJob.thread) pthread_join(*mmbnMapJob.thread, NULL), *mmbnMapJob.thread = 0;
 	work_reset(mmbnMapJob.work);
-	free(mmbnMapJob.map->px);
 	memset(mmbnMapJob.map, 0, sizeof(*mmbnMapJob.map));
 }
 
-/* a map's picture, 0 everywhere; NULL with no room for it (logged once an area) */
-static uint32_t* mmbn_map_room(uint16_t area, size_t pixels) {
-	static uint16_t told;
+/* A map's picture (MmbnMap.px), 0 everywhere; NULL with no room for it. One is kept for as long as the game's played, and
+ * used again for each map it's large enough for: given back between maps, the 3DS's heap was in pieces by the time it was
+ * wanted again and no map was made for the rest of the run (after a battle's chips; the owner's Azahar log, Dec 24, 2026).
+ * With no room, the compiled code of the game and of the copy is let go and it's tried again, then every two seconds. */
+static struct {
+	uint32_t* px;
+	size_t pixels;
+	int wait;
+} mmbnMapBuf;
+static uint32_t* mmbn_map_room(Emu* live, uint16_t area, size_t pixels) {
 	enum { LEFT = 2 << 20 }; /* (left for a state to be loaded) */
-	uint32_t* px = calloc(pixels, sizeof(uint32_t));
-	if (px && !emu_heap_spare(LEFT)) free(px), px = NULL;
-	if (!px && told != area) fprintf(stderr, "Mega Man Battle Network: area %04X not mapped: no memory for its %u KiB\n", area, (unsigned) (pixels >> 8));
-	told = px ? 0 : area;
-	return px;
+	if (mmbnMapBuf.px && mmbnMapBuf.pixels >= pixels) {
+		memset(mmbnMapBuf.px, 0, pixels * sizeof(uint32_t));
+		return mmbnMapBuf.px;
+	}
+	if (mmbnMapBuf.wait && --mmbnMapBuf.wait) return NULL;
+	free(mmbnMapBuf.px), mmbnMapBuf.px = NULL, mmbnMapBuf.pixels = 0;
+	for (int k = 0; k < 2 && !mmbnMapBuf.px; ++k) {
+		if (k) {
+			emu_code_drop(live);
+			if (mmbnLent) emu_code_drop(mmbnLent);
+		}
+		mmbnMapBuf.px = calloc(pixels, sizeof(uint32_t));
+		if (mmbnMapBuf.px && !emu_heap_spare(LEFT)) free(mmbnMapBuf.px), mmbnMapBuf.px = NULL;
+	}
+	if (mmbnMapBuf.px) {
+		mmbnMapBuf.pixels = pixels;
+		return mmbnMapBuf.px;
+	}
+	fprintf(stderr, "Mega Man Battle Network: area %04X not mapped yet: no memory for its %u KiB\n", area, (unsigned) (pixels >> 8));
+	mmbnMapBuf.wait = 120;
+	return NULL;
+}
+/* (its worker done) */
+static void mmbn_map_free(void) {
+	free(mmbnMapBuf.px);
+	memset(&mmbnMapBuf, 0, sizeof(mmbnMapBuf));
 }
 
 /* on the net */
@@ -7150,7 +7180,7 @@ static void* mmbn_worker(void* arg) {
 	unsigned layers = 0;
 	for (int L = 2; L <= 3 && !work_stopping(&mmbnWork); ++L) {
 		long clear = 0, drawn = 0;
-		for (int k = 0; k < 9 && !work_stopping(&mmbnWork); ++k) {
+		for (int k = 0; k < 9 && !(drawn && clear) && !work_stopping(&mmbnWork); ++k) {
 			if (!mmbn_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
 				if ((emu_fb(e)[i] & 0xFFFFFF) == magenta) ++clear;
@@ -7258,7 +7288,6 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		}
 		if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 		work_reset(&mmbnWork);
-		free(m->px);
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
@@ -7270,7 +7299,7 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		if (!mmbn_take_copy()) return NULL;
 		m->area = area;
 		m->w = tw * 8, m->h = th * 8, m->x0 = -tw * 4, m->y0 = -th * 4;
-		if (!(m->px = mmbn_map_room(area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
+		if (!(m->px = mmbn_map_room(live, area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
 			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
@@ -7279,7 +7308,6 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		if (sz > mmbnJobSize) free(mmbnJob), mmbnJob = malloc(sz), mmbnJobSize = mmbnJob ? sz : 0;
 		if (!mmbnJob || !emu_state_save(live, mmbnJob)) {
 			mmbn_copy_done();
-			free(m->px);
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
@@ -7302,7 +7330,6 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		if (++mmbnEarly <= 10) {
 			if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 			work_reset(&mmbnWork);
-			free(m->px);
 			memset(m, 0, sizeof(*m));
 			mmbnSettledFor = -30;
 		}
@@ -7333,7 +7360,7 @@ void profile_live_end(void) {
 	free(mmbnJob);
 	mmbnJob = NULL;
 	mmbnJobSize = 0;
-	free(mmbnMap.px);
+	mmbn_map_free();
 	memset(&mmbnMap, 0, sizeof(mmbnMap));
 	work_reset(&mmbnWork), work_reset(&mmbnDescWork);
 	for (int i = 0; i < SCRATCH_N; ++i) free(scratch[i].p);
@@ -8339,7 +8366,7 @@ static void* mmbn_iso_worker(void* arg) {
 	unsigned layers = 0;
 	for (int L = 1; L <= 2 && !work_stopping(&R->work); ++L) {
 		long clear = 0, drawn = 0;
-		for (int k = 0; k < 9 && !work_stopping(&R->work); ++k) {
+		for (int k = 0; k < 9 && !(drawn && clear) && !work_stopping(&R->work); ++k) {
 			if (!mmbn_iso_look(e, G, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			const uint32_t* fb = emu_fb(e);
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
@@ -8436,7 +8463,6 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		}
 		if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
 		work_reset(&R->work);
-		free(m->px);
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
@@ -8452,7 +8478,7 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		m->area = area;
 		m->x0 = bx0 - GBA_W / 2, m->y0 = by0 - GBA_H / 2;
 		m->w = bx1 - bx0 + GBA_W, m->h = by1 - by0 + GBA_H;
-		if (!(m->px = mmbn_map_room(area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
+		if (!(m->px = mmbn_map_room(live, area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
 			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
@@ -8461,7 +8487,6 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		if (sz > R->jobSize) free(R->job), R->job = malloc(sz), R->jobSize = R->job ? sz : 0;
 		if (!R->job || !emu_state_save(live, R->job)) {
 			mmbn_copy_done();
-			free(m->px);
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
@@ -8480,7 +8505,6 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		if (++R->early <= 10) {
 			if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
 			work_reset(&R->work);
-			free(m->px);
 			memset(m, 0, sizeof(*m));
 			R->settledFor = -30;
 		}
@@ -8494,7 +8518,6 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 static void mmbn_iso_forget(MmbnIsoRun* R) {
 	work_stop(&R->work);
 	if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
-	free(R->map.px);
 	memset(&R->map, 0, sizeof(R->map));
 	free(R->job), R->job = NULL, R->jobSize = 0;
 	work_reset(&R->work);
@@ -16494,7 +16517,7 @@ void profiles_shutdown(void) {
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
 	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
 	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
-	free(mmbnMap.px);
+	mmbn_map_free();
 	memset(&mmbnMap, 0, sizeof(mmbnMap));
 	memset(&mmbnMapJob, 0, sizeof(mmbnMapJob));
 	free(mmbnJob), mmbnJob = NULL, mmbnJobSize = 0;

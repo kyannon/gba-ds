@@ -4,8 +4,9 @@
   azahar_mmbn.py prepare CODE FIXTURES RUN   the ROM, the states and the input script, for azahar_play.sh
   azahar_mmbn.py report CODE FIXTURES RUN    GBA DS's log, small screenshots (base64), and whether it passed
 
-The script: the game started from the list, the state on the net loaded, its map waited for, up and down into a battle,
-its chips; then a battle's state and the net's again, loaded over the running game.
+The script: the game started from the list; the state on the net loaded, and a battle's before the net's map is done;
+the battle's chips, many of them; the net again, its map waited for; up and down into a battle, its chips; then a battle's
+state and the net's again, loaded over the running game.
 """
 import base64, glob, gzip, io, os, re, subprocess, sys, zipfile
 
@@ -19,15 +20,22 @@ if what == 'prepare':
     open(f'{run}/roms/{code}.gba', 'wb').write(z.read(rom))
     for s in ('net', 'battle'):
         open(f'{run}/sd/{s}.state', 'wb').write(gzip.open(f'{fixtures}/states-3ds/{code}/{s}.state.gz').read())
-    L = [(240, 'A'), (250, '-'), (900, f'LOAD:{G}net.state'), (2300, f'SHOT:{G}1net.bmp')]
-    t = 2310
+    L = [(240, 'A'), (250, '-')]
+    # the owner's session of Dec 24, 2026: a battle before the net's map is done (called off), chips and more chips, then
+    # the net again, its map made now
+    L += [(900, f'LOAD:{G}net.state'), (1160, f'LOAD:{G}battle.state'), (1190, 'R'), (1196, '-')]
+    t = 1420
+    for i in range(40):
+        L += [(t, ('RIGHT', 'RIGHT', 'RIGHT', 'LEFT', 'DOWN', 'LEFT', 'LEFT', 'UP')[i % 8]), (t + 5, '-')]
+        t += 40
+    L += [(t, f'SHOT:{G}1chips.bmp'), (t + 60, f'LOAD:{G}net.state'), (t + 1400, f'SHOT:{G}2net.bmp')]
+    t += 1460
     for i in range(30):
         L.append((t, 'UP' if i % 2 == 0 else 'DOWN'))
         t += 45
-    L += [(t, '-'), (t + 600, f'SHOT:{G}2walked.bmp'), (t + 620, f'LOAD:{G}battle.state'), (t + 640, 'R'), (t + 646, '-'),
-          (t + 1200, f'SHOT:{G}3battle.bmp'), (t + 1220, 'RIGHT'), (t + 1226, '-'), (t + 1600, f'SHOT:{G}4right.bmp'),
-          (t + 1620, f'LOAD:{G}net.state'), (t + 3000, f'SHOT:{G}5net.bmp'), (t + 3020, f'LOAD:{G}battle.state'), (t + 3040, 'R'), (t + 3046, '-'),
-          (t + 3500, f'SHOT:{G}6battle.bmp'), (t + 3520, 'QUIT')]
+    L += [(t, '-'), (t + 600, f'SHOT:{G}3walked.bmp'), (t + 660, f'LOAD:{G}battle.state'), (t + 680, 'R'), (t + 686, '-'),
+          (t + 1200, f'SHOT:{G}4battle.bmp'), (t + 1260, 'RIGHT'), (t + 1266, '-'), (t + 1600, f'SHOT:{G}5right.bmp'),
+          (t + 1660, f'LOAD:{G}net.state'), (t + 3000, f'SHOT:{G}6net.bmp'), (t + 3060, 'QUIT')]
     open(f'{run}/sd/play.txt', 'w').write(''.join(f'{a} {b}\n' for a, b in L))
 else:
     from PIL import Image
@@ -50,11 +58,13 @@ else:
         im.thumbnail((480, 480))
         b = io.BytesIO(); im.save(b, 'JPEG', quality=70)
         print(f'PIC {code}-{os.path.basename(f)} {base64.b64encode(b.getvalue()).decode()}')
+    times = re.findall(r'area ([0-9A-F]+) mapped \((\d+x\d+), layers \w+, (\d+) ms\)', log)
+    print('maps:', ', '.join(f'{a} {s} {ms} ms' for a, s, ms in times))
     free = [int(x) for x in re.findall(r'memory: (\d+) KiB of the heap free', log)]
     checks = {
         'a map made': bool(re.search(r'area [0-9A-F]+ mapped', log)),
-        'chip descriptions taken': log.count('chip description taken') >= 2,
-        'every state loaded': 'not loaded' not in log and log.count('.state: loaded') >= 4,
+        'chip descriptions taken': log.count('chip description taken') >= 5,
+        'every state loaded': 'not loaded' not in log and log.count('.state: loaded') >= 5,
         'left the game': 'leaving game' in log,
         'saved on leaving': 'leaving game' in log and 'auto-save failed' not in log,
         'nothing short of memory': not re.search(r'no memory|no executable memory', log),
