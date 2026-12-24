@@ -374,6 +374,128 @@
    ]
   },
   {
+   "id": "mf-us-briefing-run",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-before-nav-room.ss",
+   "desc": "the room before a Navigation Room (reached by replaying Reseren's TAS from power-on; its buttons go on): Samus runs in and onto the console, where the map can't be opened for two tries, and the briefing begins: the Status all the same",
+   "rules": [
+    "MF-6"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     75,
+     "RIGHT+A"
+    ],
+    [
+     76,
+     "RIGHT"
+    ],
+    [
+     81,
+     "-"
+    ],
+    [
+     87,
+     "LEFT"
+    ],
+    [
+     88,
+     "-"
+    ],
+    [
+     129,
+     "RIGHT"
+    ],
+    [
+     170,
+     "-"
+    ],
+    [
+     174,
+     "RIGHT+A"
+    ],
+    [
+     175,
+     "RIGHT"
+    ],
+    [
+     345,
+     "-"
+    ],
+    [
+     346,
+     "LEFT+A"
+    ],
+    [
+     347,
+     "LEFT"
+    ],
+    [
+     348,
+     "UP"
+    ],
+    [
+     349,
+     "DOWN"
+    ],
+    [
+     350,
+     "-"
+    ],
+    [
+     479,
+     "-"
+    ]
+   ],
+   "shots": {
+    "room": 330,
+    "briefing": 800,
+    "later": 1300
+   },
+   "checks": [
+    {
+     "rule": "MF-6",
+     "what": "the briefing shows the map: the Status on the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "room",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "briefing",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.3
+    },
+    {
+     "rule": "MF-6",
+     "what": "the Status was had from play",
+     "type": "no_log",
+     "match": "no other page here"
+    },
+    {
+     "rule": "MF-6",
+     "what": "tries on the way in failed",
+     "type": "log",
+     "match": "map capture failed \\(2 in a row\\)"
+    }
+   ]
+  },
+  {
    "id": "mf-us-menu",
    "rom": "AMTE",
    "state": "metroid-fusion/us-menu.ss",

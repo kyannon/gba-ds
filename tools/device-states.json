@@ -1604,7 +1604,8 @@
     "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
     "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
     "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."],
-    "4": ["us-low-energy.ss", "MF-5: a lab with 35 energy left: the map. Walk LEFT to the infected crewman and let him kill Samus: at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the briefing), until the first new map in play."]
+    "4": ["us-low-energy.ss", "MF-5: a lab with 35 energy left: the map. Walk LEFT to the infected crewman and let him kill Samus: at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the briefing), until the first new map in play."],
+    "5": ["us-before-nav-room.ss", "MF-6: the room before a Navigation Room. Give it 5 seconds for the map, then run RIGHT through the door into the Navigation Room and straight onto its console without stopping: during the briefing the second screen shows the Status, never the map on both screens."]
    },
    "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."],
