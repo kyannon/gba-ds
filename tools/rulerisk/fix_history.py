@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"6111db75": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (scripted play from power-on): no menu probes: the old map up through GAME OVER, the title and the file menu
+	"6111db75/2": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (the same looked for here; seen in play with a TAS): the same
 	"3e7f4df5": ("final-fantasy-tactics-advance", "RAM", "OVERLOAD"),  # player (GitHub issue #169, Japan): FT_MODE 60 is also a battle with a clan met on the world map: the logo all through it
 	"f7092af7": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, round 2): the picture inside the subtitle's letters, the U's spike cut off
 	"32d491b2": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and picture round the lettering
@@ -634,4 +636,6 @@ FIX_DETAIL = {
 	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
 	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
+	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
+	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 }
