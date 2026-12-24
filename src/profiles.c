@@ -18737,54 +18737,42 @@ static void pmc_arrangement(MapProfile* p) {
 	p->tall.live.oam = 0x03000000; /* (DMA'd at the vblank by 0x08012164) */
 }
 static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
-/* Pac-Mania: the maze below Pac-Man's view on the second screen (PMC-8; the owner's choice, Dec 22). Each frame a copy
- * of the game is given its moment, the camera routine's four stores blanked (0x0803547C the focus's y, 0x08035496 its
- * x, 0x080354A2 / 0x080354A8 the camera's), and its focus (0x0200FF40 x, 0x0200FF44 y: a point in screen space from
- * Pac-Man's place) and camera (0x02009080 x = 0x110 - focus x, 0x02009082 y = focus y + 0x30) put a screen lower; one
- * frame undrawn (the maze's blocks and dots are sprites placed from the camera: the shadow table built for the lower
- * view, DMA'd at its vblank), one drawn. The characters (Pac-Man, the ghosts, their shadows, a fruit) are placed from
- * Pac-Man's place as the display has it (0x08040CB0 makes it from his own, less 0xD8 and 0xB5 on the maze's two
- * axes, at 0x08040CCA / 0x08040D14), not from the camera: the copy's is made a screen lower too (less 0x88 and 0x15:
- * the display's x 80 more and its y 160 more; on screen y is the maze's y + 57 and x its y / 2 less its x + 777.5, so
- * that's 160 rows down, x as it was), so it draws them for its own view, the ghosts below where they are and the
- * game screen's above its top (the owner's ask, Dec 23; until then the copy had them where the game screen has them
- * and its sprites near the game's were hidden, which let some flicker through). The game's own Pac-Man, and his
- * place in the maze, are untouched: only the copy's display moves. Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 /
- * 0x0005, the title 0x0340 / 0x1082). USA, Europe and both Virtual Console dumps (Japan's code is elsewhere: its
- * stores aren't there, so no view). */
+/* Pac-Mania: the maze above Pac-Man's view on the top screen, the game on the bottom one (PMC-8; the owner's choice,
+ * Dec 22, turned round Dec 23: Pac-Man starts near the maze's bottom, so the view above shows more maze and less floor
+ * past its edge; the profile's gameBelow puts the game on the second screen). Each frame a copy of the game is given
+ * its moment, the camera routine's four stores blanked (0x0803547C the focus's y, 0x08035496 its x, 0x080354A2 /
+ * 0x080354A8 the camera's), and its focus (0x0200FF40 x, 0x0200FF44 y: a point in screen space from Pac-Man's place)
+ * and camera (0x02009080 x = 0x110 - focus x, 0x02009082 y = focus y + 0x30) put a screen higher; one frame undrawn
+ * (the maze's blocks and dots are sprites placed from the camera: the shadow table built for the view above, DMA'd at
+ * its vblank), one drawn, BG2 (the score, lives and fruit) off. The characters (the ghosts, their shadows, a fruit,
+ * the power pellets) are placed from Pac-Man's place as the display has it (0x08040CB0 makes it from his own, less
+ * 0xD8 and 0xB5 on the maze's two axes), not from the camera: the copy's is made a screen higher too (display x 80
+ * less and y 160 less: on screen y is the maze's y + 57 and x its y / 2 less its x + 777.5, fitted from his walk), so
+ * it draws them for its own view, the ghosts above where they are (the owner's ask, Dec 23). The copy's own Pac-Man,
+ * in the middle of its view as he is in the game's, is left out (its sprites within a few pixels of one of the game's
+ * in the same palette). Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 / 0x0005, the title 0x0340 /
+ * 0x1082). USA, Europe and both Virtual Console dumps (Japan's code is elsewhere: its stores aren't there, so no
+ * view). */
 static Emu pmmEmu;
 static bool pmmEmuOpen, pmmBad;
 static uint8_t* pmmState;
 static size_t pmmStateSize;
 static const uint32_t pmmNops[] = { 0x0803547C, 0x08035496, 0x080354A2, 0x080354A8 };
-static const uint32_t pmmRef[][3] = { { 0x08040CCA, 0x38D8, 0x3888 }, { 0x08040D14, 0x38B5, 0x3815 } };
+/* (the display place made a screen higher in the copy: each axis's raw value stored to a scratch word, then less 0xD8 /
+ * 0xB5; the store made a second subtraction, as the 8-bit immediates can't hold 0xD8 + 80 or 0xB5 + 160) */
+static const uint32_t pmmRef[][3] = { { 0x08040CC8, 0x83D0, 0x3880 }, { 0x08040CCA, 0x38D8, 0x38A8 },
+                                      { 0x08040D12, 0x83D0, 0x38A0 }, { 0x08040D14, 0x38B5, 0x38B5 } };
 static uint32_t pmm_virt(Emu* e, uint32_t addr) {
 	(void) e;
 	(void) addr;
 	return 0;
-}
-/* PMC-9: the lives and fruit counters (BG2 from PMM_HUD_ROW down; the score at its top stays) taken off the game screen by
- * the HUD split and laid over the second screen's bottom rows, where they were (the owner's ask, Dec 23) */
-#define PMM_HUD_ROW 136
-static uint32_t pmmHudPx[GBA_W * GBA_H];
-static bool pmmHudOn;
-static void pmm_hud(Emu* live, bool on) {
-	if (on == pmmHudOn) return;
-	pmmHudOn = on;
-	uint32_t clear = emu_hud_clear();
-	for (int i = 0; i < GBA_W * GBA_H; ++i) pmmHudPx[i] = clear;
-	emu_hud_split(live, on, 0x04, NULL, 0, pmmHudPx);
-	if (on) emu_hud_copy_above(PMM_HUD_ROW);
 }
 #define PMM_NEAR 4
 #define PMM_OAM 0x02009088
 static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	BIG(uint32_t, out, GBA_W * GBA_H);
 	if (!out || pmmBad) return NULL;
-	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) {
-		pmm_hud(live, false);
-		return NULL;
-	}
+	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) return NULL;
 	/* (the stores this needs: str / strh, else another dump, no view) */
 	for (size_t i = 0; i < COUNT(pmmNops) + COUNT(pmmRef); ++i) {
 		uint16_t op = emu_read16(live, i < COUNT(pmmNops) ? pmmNops[i] : pmmRef[i - COUNT(pmmNops)][0]);
@@ -18807,7 +18795,7 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	for (size_t i = 0; i < COUNT(pmmNops); ++i) emu_write16(e, pmmNops[i], 0x46C0);
 	for (size_t i = 0; i < COUNT(pmmRef); ++i) emu_write16(e, pmmRef[i][0], pmmRef[i][2]);
 	emu_layers(e, 0x1B); /* (not BG2: the score and lives, the game screen's own) */
-	int32_t fx = (int32_t) emu_read32(e, 0x0200FF40), fy = (int32_t) emu_read32(e, 0x0200FF44) + GBA_H;
+	int32_t fx = (int32_t) emu_read32(e, 0x0200FF40), fy = (int32_t) emu_read32(e, 0x0200FF44) - GBA_H; /* (a screen above: PMC-8) */
 	uint16_t game[128][3], hide[128][3];
 	int n = 0, m = 0;
 	for (int i = 0; i < 128; ++i) {
@@ -18847,14 +18835,9 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	}
 	memcpy(out, emu_fb(e), sizeof(uint32_t) * GBA_W * GBA_H);
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000u;
-	pmm_hud(live, true);
-	uint32_t clear = emu_hud_clear();
-	for (int i = PMM_HUD_ROW * GBA_W; i < GBA_W * GBA_H; ++i)
-		if ((pmmHudPx[i] & 0xFFFFFF) != clear) out[i] = pmmHudPx[i] | 0xFF000000u;
 	return out;
 }
 static void pmm_live_end(void) {
-	pmmHudOn = false;
 	if (pmmEmuOpen) emu_close(&pmmEmu), pmmEmuOpen = false;
 	free(pmmState), pmmState = NULL, pmmStateSize = 0, pmmBad = false;
 }
@@ -18866,6 +18849,7 @@ static void pmc_pacmania(MapProfile* p) {
 	p->virt = pmm_virt;
 	p->live[0] = (MemProbe) { 0xF0000140, 0xFF, 1, 1 };
 	p->liveView = pmm_live_view;
+	p->gameBelow = true; /* (the game on the bottom screen, the maze above it on the top: the owner's ask, Dec 23) */
 }
 /* Yoshi Topsy-Turvy (docs/games/yoshi-topsy-turvy.md): a tilt cartridge, played as WarioWare: Twisted! is
  * (ww_twisted.inc, tiltDial: Tilt and Touch modes, YTT-2 to YTT-8). Its logo comes after the tilt sensor's

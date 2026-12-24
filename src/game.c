@@ -5199,7 +5199,8 @@ static void draw_toggle_btn(void) {
 
 static int game_screen(void) {
 	if (nScreens < 2) return 0;
-	return cfg->swap ? 1 : 0;
+	const MapProfile* gp = sec.mc ? mapcap_profile(sec.mc) : NULL;
+	return (cfg->swap != (gp && gp->gameBelow)) ? 1 : 0; /* (profile gameBelow: Pac-Mania) */
 }
 
 /* Frame pacing. The GBA runs at 59.73 frames a second; a 60 Hz screen then

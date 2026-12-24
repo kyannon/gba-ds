@@ -259,6 +259,9 @@ typedef struct MapProfile {
 	/* No map yet: the game is listed and the second screen shows its logo,
 	 * but nothing is captured. */
 	bool logoOnly;
+	/* The game on the second screen and the second screen's picture on the first: the player's swap turned round while
+	 * the profile is up (Pac-Mania: its maze above Pac-Man on the top screen, the game on the bottom, PMC-8) */
+	bool gameBelow;
 	/* The emulated CPU's speed in percent (0 or 100: a GBA's own), for a game held back by its
 	 * CPU, used while the player's cpu_boost setting (Speed and sound > Faster CPU, per game, off
 	 * by default) is on: each instruction counts 100 / cpuSpeed of its cycles, so more of them fit
