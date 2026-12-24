@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The New 3DS's menu font (rule HW-18): Jost Bold Italic and Medium Italic drawn
-on whole pixels, one bitmap per size, so the 3DS's 320 x 240 and 400 x 240
+"""The New 3DS's menu font (rule HW-18): Jost Bold and Medium, upright, drawn
+on whole pixels (italics, as the other devices draw Jost, don't read at the
+3DS's pixel sizes: the owner, Dec 23, 2026), one bitmap per size, so the 3DS's 320 x 240 and 400 x 240
 screens get text with no grey edges (anti-aliased Jost at 6 to 10 pixels tall
 came out blurry there).
 
@@ -18,11 +19,19 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONTS = {'TF_BOLD': 'Jost-700-BoldItalic.ttf', 'TF_BODY': 'Jost-500-MediumItalic.ttf'}
+FONTS = {'TF_BOLD': 'Jost-700-Bold.ttf', 'TF_BODY': 'Jost-500-Medium.ttf'}
 CAPS = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20]
 CODEPOINTS = list(range(0x21, 0x7F)) + list(range(0xA1, 0x180)) + [
     0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x2039, 0x203A,
     0x2190, 0x2191, 0x2192, 0x2193, 0x2122, 0x2212, 0x00D7]
+
+
+# Glyphs FreeType's hinting left unclear at a size, drawn by hand (rows top to bottom, 'X' a pixel; the top row
+# stays where FreeType put it): Bold at 8 drew t's crossbar on one side only, like a 1, and f's stem a pixel thin.
+OVERRIDES = {
+    ('TF_BOLD', 8, 't'): ".XX.\n.XX.\nXXXX\n.XX.\n.XX.\n.XX.\n.XX.",
+    ('TF_BOLD', 8, 'f'): ".XXX\n.XX.\nXXXX\n.XX.\n.XX.\n.XX.\n.XX.\n.XX.",
+}
 
 
 def font_for_cap(path, cap):
@@ -63,7 +72,7 @@ def space_glyph(rows, x, top, adv, xh, gap):
     apostrophe, a caret) uses its whole width. Returns (x offset from the pen, advance in 1/64 pixel)."""
     if not rows:
         return x, adv
-    band = [y for y in range(len(rows)) if -xh <= top + y < 0]
+    band = [y for y in range(len(rows)) if -xh <= top + y < 0]  # (upright letters: the same as their whole width, but for f's and j's overhangs)
     cols = [xx for y in (band or range(len(rows))) for xx, v in enumerate(rows[y]) if v]
     if not cols:
         cols = [xx for r in rows for xx, v in enumerate(r) if v]
@@ -100,6 +109,9 @@ def build():
             for cp in CODEPOINTS:
                 if cmap is not None and cp not in cmap: continue
                 rows, x, top, adv = glyph(f, chr(cp))
+                o = OVERRIDES.get((style, cap, chr(cp)))
+                if o:
+                    rows = [[1 if c == 'X' else 0 for c in r] for r in o.split('\n')]
                 x, adv = space_glyph(rows, x, top, adv, xh, gap)
                 gl.append((cp, rows, x, top, adv))
             # the space
@@ -139,7 +151,7 @@ def write_c(fonts):
     for gname, fd in names:
         lines.append('\t{ %s, %d, %d, %d, %d, %s, %d, ctrBits }, /* Jost %s, em %d px */' % (
             fd['style'], fd['cap'], fd['asc'], fd['desc'], fd['space'], gname, len(fd['glyphs']),
-            'Bold Italic' if fd['style'] == 'TF_BOLD' else 'Medium Italic', fd['size']))
+            'Bold' if fd['style'] == 'TF_BOLD' else 'Medium', fd['size']))
     lines.append('};')
     lines.append('const int ctrFontCount = %d;' % len(names))
     open(os.path.join(ROOT, 'src', 'ctrfont.c'), 'w').write('\n'.join(lines) + '\n')

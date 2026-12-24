@@ -204,11 +204,7 @@ static bool ctr_render(const CtrFont* f, int capPx, const char* text, TfBitmap* 
 	out->baseline = base + (capPx - f->cap) / 2;
 	return true;
 }
-/* (pixfont slanted like Jost's italics: the rows above the x-height a pixel to the right; bold: every pixel
- * doubled to the right) */
-static int pix_slant(const PixFont* f, int row) {
-	return row < f->cap - f->xh ? 1 : 0;
-}
+/* (pixfont upright, as the 3DS's other sizes; bold: every pixel doubled to the right) */
 static int pix_width(const PixFont* f, int font, const char* text) {
 	int w = pixfont_width(f, text);
 	if (font == TF_BOLD)
@@ -231,7 +227,7 @@ static bool pix_render(const PixFont* f, int font, int capPx, const char* text, 
 		for (int y = 0; y < f->height && y < 9; ++y)
 			for (int c = 0; c < g->w; ++c)
 				if (g->row[y] & (1u << (g->w - 1 - c))) {
-					int tx = x + c + pix_slant(f, y);
+					int tx = x + c;
 					a[(y + 1) * w + tx] = 255;
 					if (bold && tx + 1 < w) a[(y + 1) * w + tx + 1] = 255;
 				}

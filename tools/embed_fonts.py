@@ -9,6 +9,8 @@ Font License 1.1 (assets/fonts/Jost-OFL.txt), which allows bundling it.
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# (assets/fonts/Jost-700-Bold.ttf and Jost-500-Medium.ttf are not embedded: tools/make_ctrfont.py draws the
+# 3DS's whole-pixel font from them, src/ctrfont.c)
 FONTS = [("jost_bold_italic", "Jost-700-BoldItalic.ttf"), ("jost_medium_italic", "Jost-500-MediumItalic.ttf"),
          # the Chinese interfaces' faces (tools/make_zh_font.py): used for the characters Jost lacks
          ("noto_sc_bold", "NotoSansSC-Bold-subset.ttf"), ("noto_sc_regular", "NotoSansSC-Regular-subset.ttf"),

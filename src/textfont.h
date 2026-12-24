@@ -34,7 +34,7 @@ typedef struct {
 bool tf_render(int font, int capPx, const char* text, TfBitmap* out);
 void tf_free(TfBitmap* b);
 
-/* HW-18: text on whole pixels (the New 3DS): Latin from ctrfont.c's bitmaps of Jost (pixfont under 8 pixels
+/* HW-18: text on whole pixels (the New 3DS): Latin from ctrfont.c's bitmaps of upright Jost (pixfont under 8 pixels
  * tall), the rest as before but each glyph on a whole pixel */
 void tf_pixel(bool on);
 

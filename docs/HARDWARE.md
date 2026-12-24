@@ -365,8 +365,10 @@ One Android display spanned over two screens with a hinge.
   no three-across grid. First-time setup skips How do you play and asks only for the frame in Your
   screens. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
   Pad) and a few long values are shortened. Drawn on whole pixels (Dec 23, 2026: anti-aliased Jost and
-  the scaled disc corners came out blurred there): text from `src/ctrfont.c` (Jost drawn on whole pixels at
-  fixed sizes by `tools/make_ctrfont.py`; under 8 pixels tall, pixfont slanted, doubled for bold), every
+  the scaled disc corners came out blurred there): text from `src/ctrfont.c` (upright Jost Bold and Medium,
+  `assets/fonts/Jost-700-Bold.ttf` / `Jost-500-Medium.ttf`, drawn on whole pixels at fixed sizes by
+  `tools/make_ctrfont.py`: italics don't read at its pixel sizes, the owner, Dec 23, 2026; under 8 pixels
+  tall, pixfont, doubled for bold), every
   rounded shape's corners stepped (`fill_round_px`) and keys in whole-pixel layers (`key_px`); Chinese,
   Japanese and Korean stay anti-aliased. Why, and what to check: `docs/3DS-MENUS.md`.
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a

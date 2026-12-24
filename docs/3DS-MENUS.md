@@ -52,10 +52,12 @@ This happens in one place (`i18n_ctr_words`), so it covers every translated text
 letter was Jost drawn with soft grey edges, placed at fractions of a pixel. Every rounded corner was a large
 disc picture shrunk to 2 to 4 pixels. At the 3DS's pixel sizes both come out as smears. The 3DS build now
 draws its menus for its own pixels:
-- **Text:** a bitmap font made from Jost (`tools/make_ctrfont.py` writes `src/ctrfont.c`). Each size,
-  8 to 20 pixels tall, is drawn by FreeType in its black-and-white mode, so every pixel is fully on or off.
-  Letters are spaced evenly, a pixel apart. Below 8 pixels tall it uses GBA DS's own pixel font (the quick
-  bar's), slanted one pixel to match Jost's italics and doubled for bold. Chinese, Japanese and Korean
+- **Text:** a bitmap font made from upright Jost Bold and Medium (`tools/make_ctrfont.py` writes
+  `src/ctrfont.c`). Other devices use Jost's italics, but slanted letters don't read at the 3DS's pixel
+  sizes, so the 3DS's are upright. Each size, 8 to 20 pixels tall, is drawn by FreeType in its
+  black-and-white mode, so every pixel is fully on or off, and a few letters FreeType left unclear are
+  drawn by hand. Letters are spaced evenly, a pixel apart. Below 8 pixels tall it uses GBA DS's own pixel
+  font (the quick bar's), doubled for bold. Chinese, Japanese and Korean
   text keeps the smooth fonts: a 1-bit kanji at that size can't be read.
 - **Buttons and rows:** the same layers as everywhere else (the coloured ring round the chosen one, the
   dark edge under it, the border and the lighter rim, a darker body with a lighter upper part and a
@@ -68,8 +70,8 @@ draws its menus for its own pixels:
 - Game options and the save state grid are unchanged.
 - First-time setup still lays out at 1 pixel a unit on the 3DS. Its smallest text now uses the pixel
   font (6 pixels tall), which is readable but tight.
-- Pictures stay scaled smoothly: the GBA DS logo in the bottom bars, the L1 / R1 button pictures and
-  game logos. They are artwork, not drawn shapes.
+- Pictures stay scaled smoothly: the GBA DS logo in the bottom bars, the L1 / R1 button pictures (still
+  slanted) and game logos. They are artwork, not drawn shapes.
 
 ## Outstanding questions
 
