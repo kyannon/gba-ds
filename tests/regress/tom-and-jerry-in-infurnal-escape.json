@@ -1,0 +1,480 @@
+{
+ "game": "Tom and Jerry in Infurnal Escape",
+ "rules": "docs/games/tom-and-jerry-in-infurnal-escape.md",
+ "cases": [
+  {
+   "id": "tj-us-title",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-title.ss",
+   "desc": "US title (INFURNAL ESCAPE): the logo",
+   "rules": [
+    "TJ-1",
+    "TJ-2"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-level",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
+   "desc": "US Dog Army Camp, Tom running: the logo, the game screen untouched (since TJ-3: the level's map on the second screen)",
+   "rules": [
+    "TJ-2",
+    "TJ-3"
+   ],
+   "input": [
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 150
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-eu-title",
+   "rom": "AIFP",
+   "state": "tom-and-jerry-in-infurnal-escape/eu-title.ss",
+   "desc": "EU title (INFURNAL ESCAPE): the logo",
+   "rules": [
+    "TJ-1",
+    "TJ-2"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-eu-level",
+   "rom": "AIFP",
+   "state": "tom-and-jerry-in-infurnal-escape/eu-level.ss",
+   "desc": "EU Dog Army Camp, Tom running: the logo, the game screen untouched (since TJ-3: the level's map on the second screen)",
+   "rules": [
+    "TJ-2",
+    "TJ-3"
+   ],
+   "input": [
+    [
+     30,
+     "RIGHT"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 150
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tj-logo-aife",
+   "kind": "logo",
+   "rom": "AIFE",
+   "desc": "AIFE logo extraction",
+   "rules": [
+    "GEN-1",
+    "TJ-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tj-logo-aifp",
+   "kind": "logo",
+   "rom": "AIFP",
+   "desc": "AIFP logo extraction",
+   "rules": [
+    "GEN-1",
+    "TJ-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tj-us-level-map",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
+   "desc": "Dog Army Camp: the logo while the level is mapped, then the level's map at a quarter size around Tom, his head from the lives counter on him; running right, the map moves with him",
+   "rules": [
+    "TJ-3",
+    "TJ-4"
+   ],
+   "input": [
+    [
+     80,
+     "RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "mapping": 20,
+    "map": 60,
+    "ran": 200
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "Tom and Jerry: level mapped",
+     "rule": "TJ-3",
+     "what": "the level mapped"
+    },
+    {
+     "rule": "TJ-3",
+     "what": "the map shown",
+     "type": "log",
+     "match": "frame [0-9]+: live view on"
+    }
+   ]
+  },
+  {
+   "id": "tj-eu-level-map",
+   "rom": "AIFP",
+   "state": "tom-and-jerry-in-infurnal-escape/eu-level.ss",
+   "desc": "Europe: Dog Army Camp's map around Tom (its own addresses)",
+   "rules": [
+    "TJ-3",
+    "TJ-5"
+   ],
+   "input": [
+    [
+     80,
+     "RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ran": 200
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "Tom and Jerry: level mapped",
+     "rule": "TJ-5",
+     "what": "the level mapped in Europe's release"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-pause-map",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-level.ss",
+   "desc": "The pause menu over the level: the map stays",
+   "rules": [
+    "TJ-3"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "TJ-3",
+     "what": "the map not dropped in the pause menu",
+     "type": "no_log",
+     "match": "live view off"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-title-logo",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-title.ss",
+   "desc": "The title card: the logo, no map",
+   "rules": [
+    "TJ-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "TJ-2",
+     "what": "no map made off a level",
+     "type": "no_log",
+     "match": "level mapped"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-castle-map",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-all-levels.ss",
+   "desc": "Every level open (the device test state): the pause menu's level select, world 2's first level (Kitties in the Castle), its own map with Tom's head",
+   "rules": [
+    "TJ-3",
+    "TJ-4"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     70,
+     "DOWN"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     1200,
+     "A"
+    ],
+    [
+     1204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "select": 150,
+    "castle": 1500,
+    "map": 1800
+   },
+   "checks": [
+    {
+     "rule": "TJ-3",
+     "what": "the map made",
+     "type": "log",
+     "match": "map"
+    }
+   ]
+  },
+  {
+   "id": "tj-us-health-hud",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-health-pickup.state",
+   "desc": "A health pickup (the lives head blinks): the HUD stays on the game screen, the second screen the map with Tom's head only (TJ-6 retired, Dec 24)",
+   "rules": [
+    "TJ-3"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     28,
+     "RIGHT"
+    ],
+    [
+     38,
+     "-"
+    ],
+    [
+     59,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     111,
+     "LEFT"
+    ],
+    [
+     129,
+     "-"
+    ],
+    [
+     138,
+     "RIGHT"
+    ],
+    [
+     205,
+     "-"
+    ],
+    [
+     214,
+     "UP"
+    ],
+    [
+     225,
+     "-"
+    ],
+    [
+     232,
+     "RIGHT"
+    ],
+    [
+     283,
+     "-"
+    ],
+    [
+     291,
+     "A"
+    ],
+    [
+     315,
+     "-"
+    ],
+    [
+     329,
+     "B"
+    ],
+    [
+     368,
+     "B+LEFT"
+    ],
+    [
+     372,
+     "LEFT"
+    ],
+    [
+     375,
+     "-"
+    ],
+    [
+     426,
+     "B+LEFT"
+    ],
+    [
+     432,
+     "LEFT"
+    ],
+    [
+     467,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 420,
+    "blink1": 438,
+    "blink2": 444,
+    "after": 470
+   }
+  },
+  {
+   "id": "tj-us-glasses-hud",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-glasses.state",
+   "desc": "The invisibility glasses picked up: their burst stays on the game screen with the rest of the HUD (TJ-6 retired, Dec 24)",
+   "rules": [
+    "TJ-3"
+   ],
+   "input": [],
+   "shots": {
+    "glasses": 30
+   }
+  },
+  {
+   "id": "tj-us-club-hud",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-club-pickup.state",
+   "desc": "A club picked up (the owner's report of Dec 24): it and the HUD stay on the game screen; the second screen nothing of them",
+   "rules": [
+    "TJ-3"
+   ],
+   "input": [],
+   "shots": {
+    "club": 30
+   }
+  }
+ ]
+}

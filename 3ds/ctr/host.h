@@ -22,6 +22,9 @@ uint8_t* host_top_alloc(size_t size);
 /* The game's code memory at the top as well, under its ROM, if the heap's break leaves it room (NULL: it doesn't; given back with
  * host_rom_free). Made in the heap, its peak takes the break up with it, and what the game leaves behind there holds it. */
 uint8_t* host_top_alloc_code(size_t size);
+/* The same in a gap a ROM left between two others (a logo's, still loading as a game started: its ROM went above the game's),
+ * which nothing else can use (NULL: none that large; given back with host_rom_free). */
+uint8_t* host_top_gap_alloc(size_t size);
 bool host_top_free(void* p); /* false: not one of those */
 bool host_top_owns(const void* p);
 void host_rom_free(void* p); /* either kind */
@@ -116,7 +119,7 @@ double host_line_wait_ms(void);
 void host_ui_busy(void);
 void host_fs_yield(void);
 void host_mem_note(const char* what);
-void host_jit_main(bool main, size_t romToLoad, bool hiddenCopy);
+void host_jit_main(bool main, size_t romToLoad, bool hiddenCopy, size_t liveRoom);
 /* The game's ROM size while it plays (0 once it's closed): armgba_copy_code_mib's default depends on it. */
 void host_jit_game_rom(size_t bytes);
 /* A folder on the SD card listed in one go: its entries (malloc'd, the
