@@ -6,10 +6,12 @@
  *          bytes watched
  *   OUT    the keys for this emulator, a hex number per frame (tools/movie.py makes scripts of them)
  *   --drop=N   frames at the start of REF that GBA DS doesn't play (the BIOS's own intro)
- *   --watch    the bytes REF has: the places the run goes through are compared, in order
+ *   --watch    the bytes REF has: the places the run goes through are compared, in order, and written to
+ *              OUT.places (the frame here, the bytes): where to look for a moment (tools/harvest.py)
  *   --save=FILE the battery save it starts with, written to as the game saves (give a copy). None: a new
  *              cartridge, all FF. BizHawk before 2.3 had new ones all 00, and a game can tell
- * HARNESS_BIOS=FILE: with that GBA BIOS, as the harness.
+ * HARNESS_BIOS=FILE: with that GBA BIOS, as the harness. Not needed: the built-in one has done as well, and
+ * its states load in any case.
  *
  * Two emulators (or two versions of one) take a frame more or less over a load, so keys played frame by
  * frame soon come at the wrong moment. The game itself only knows the times it reads the buttons: each
@@ -135,6 +137,17 @@ int main(int argc, char** argv) {
 		place(&here, ++n, v, nWatch);
 	}
 	fclose(f);
+	if (nWatch) {
+		char path[4096];
+		snprintf(path, sizeof(path), "%s.places", arg[2]);
+		f = fopen(path, "w");
+		for (int i = 0; f && i < here.n; ++i) {
+			fprintf(f, "%ld", here.p[i].frame);
+			for (int b = 0; b < nWatch; ++b) fprintf(f, " %02X", here.p[i].v[b]);
+			fputc('\n', f);
+		}
+		if (f) fclose(f);
+	}
 	printf("%ld of %ld button reads, %ld frames here, %ld there\n", at, nReads, n, frame - drop);
 	if (!nWatch) return at < nReads;
 	/* (a place that held for hardly longer than HOLD can count on one side alone: left out) */
