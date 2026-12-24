@@ -490,8 +490,10 @@ release zip, which replaces the main install.
   game's battery save beside the ROM (`ROM.sav`): don't run it on the fixtures'
   ROMs in place, or delete those `.sav` files after (never commit them). `HARNESS_BIOS=FILE` runs it with that GBA BIOS (the fixtures' `bios/gba_bios.bin`, issue #78), `HARNESS_SAVE=PATH` with that battery save instead (written to as the game saves; `tools/pokemon/saves.py state` uses it).
 - **A recorded run (TAS) as a check of natural play:** `tools/movie.py` reads a `.bk2` / `.vbm` into
-  keys, `build/host/movie-sync` fits them to this emulator, and the app plays them from power-on with
-  both screens (docs/TESTING.md, "Playing a recorded run"). Faults it shows become ordinary cases.
+  keys, `movie-ref` (scripts/build-movie-ref.sh: BizHawk's own mGBA) notes when the game reads the
+  buttons, `build/host/movie-sync` fits the keys to this emulator by those reads, and the app plays
+  them from power-on with both screens (docs/TESTING.md, "Playing a recorded run"). Faults it shows
+  become ordinary cases.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log

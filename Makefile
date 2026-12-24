@@ -105,7 +105,7 @@ $(OUT)/harness: tools/harness.c tools/png.c $(CORE_SRC) src/logo.c src/*.h $(RZS
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $@ tools/harness.c tools/png.c $(CORE_SRC) src/logo.c $(RZSTD_OBJ) $(MGBA_BUILD)/libmgba.a $(ZLIB_A) -lpng -lpthread -lm
 
-# fits a recorded run to this emulator (docs/TESTING.md, "Playing a recorded run")
+# fits a recorded run to this emulator (docs/TESTING.md, "Playing a recorded run"; movie-ref: scripts/build-movie-ref.sh)
 $(OUT)/movie-sync: tools/movie_sync.c $(CORE_SRC) src/logo.c src/*.h $(RZSTD_OBJ)
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $@ tools/movie_sync.c $(CORE_SRC) src/logo.c $(RZSTD_OBJ) $(MGBA_BUILD)/libmgba.a $(ZLIB_A) -lpthread -lm

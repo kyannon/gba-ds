@@ -2,9 +2,8 @@
 """Recorded runs (TAS movies) as keys GBA DS can play. docs/TESTING.md, "Playing a recorded run".
 
 movie.py info MOVIE                       what the file says of itself (game, emulator, BIOS, frames)
-movie.py keys MOVIE OUT [--drop N]        one line per frame, the keys as hex, for movie-sync; N frames
-                                          left out at the start (a movie that plays the BIOS's own intro,
-                                          which GBA DS starts past)
+movie.py keys MOVIE OUT [--drop N]        one line per frame, the keys as hex, for movie-ref (N frames
+                                          left out at the start)
 movie.py harness KEYS OUT [--shots N]     a script for build/host/harness (a picture every N frames)
 movie.py app KEYS OUT [--shots N]         a script for the app's --input-script (a picture every N frames)
 

@@ -360,31 +360,33 @@ the one before, deaths, cutscenes and briefings where they come. It's for lookin
 what it finds becomes an ordinary case, from a state saved on the way. The movies aren't in the
 repository (they're their authors'): ask for one, or have it attached.
 
-A movie made on another emulator, or an older mGBA, slips where a load takes a frame more or less
-here. `movie-sync` (tools/movie_sync.c, `make tools`) plays it and, where the game stops getting to
-new places, goes back over the loads before and tries a few frames more or fewer at each, keeping
-what gets furthest:
+Played frame by frame here, a movie made on another emulator (or an older mGBA) soon goes wrong: a
+load takes a frame more or less. The game only knows the times it reads the buttons, so the movie is
+played once on the core it was made on (`movie-ref`, BizHawk's own mGBA, built apart by
+`scripts/build-movie-ref.sh`), which writes down each read, and `movie-sync` gives each read here the
+keys the same read got there, and compares the places the run goes through:
 
 ```sh
-tools/movie.py info RUN.bk2                       # the ROM, the emulator, whether it used the real BIOS
-tools/movie.py keys RUN.bk2 run.keys --drop 269   # the keys, one line a frame
-HARNESS_BIOS=../gba-ds-tests/bios/gba_bios.bin GBADS_RTC_FIXED=1262304000 \
-  build/host/movie-sync COPY-OF-ROM.zip run.keys fitted.keys --watch=ADDR:LEN,... --over=ADDR:VALUE
-tools/movie.py app fitted.keys script.txt --shots 600    # for the app's --input-script, a picture every 10 s
+scripts/build-movie-ref.sh                        # once; BIZ_MGBA=COMMIT for another BizHawk's mGBA
+tools/movie.py info RUN.bk2                       # the ROM, the emulator, the frames
+tools/movie.py keys RUN.bk2 run.keys              # the keys, one line a frame
+build/host/movie-ref BIOS ROM.gba run.keys run.ref 0x0300002C 0x0300002D 0x03000BDE
+HARNESS_BIOS=BIOS GBADS_RTC_FIXED=1262304000 build/host/movie-sync COPY-OF-ROM.zip run.ref fitted.keys \
+  --drop=269 --watch=0x0300002C,0x0300002D,0x03000BDE
+tools/movie.py app fitted.keys script.txt --shots 300      # for the app's --input-script, a picture every 5 s
 tools/movie.py harness fitted.keys script.txt
 ```
 
-- `--drop`: a movie that plays the BIOS's own intro has about 270 frames GBA DS doesn't. The exact
-  number is the one with which the first menus go right: try each around it.
-- `--watch`: RAM that says the game gets on (the area and room, the mode byte, items got; not the
-  energy or a clock). `--over`: the game over screen's mode. `--start`: the end of a long intro,
-  where none of that changes. `fitted.keys.log` lists every place reached, `fitted.keys.edits` the
-  frames added or dropped; `--edits` starts from an earlier one.
-- With the real BIOS the app needs it too (`--asset_dir=DIR --gba_bios=1`, the file in `DIR/bios/`). A state saved on
-  it loads on the built-in one only if the game wasn't inside the BIOS that frame: save every few frames near the
-  moment and keep one that loads.
-- An input script runs one key change a line; the app takes them a frame later than the harness
-  (movie.py allows for it).
+- First look at `run.ref`: if the run doesn't get to its end there, the core isn't the movie's.
+- The addresses are bytes that say where the run is (here Metroid Fusion's area, room and mode).
+- `--drop`: the BIOS's intro, which BizHawk's movies have (about 270 frames) and GBA DS starts past.
+- BIOS: the fixtures' `bios/gba_bios.bin`. The app needs it too (`--asset_dir=DIR --gba_bios=1`, the file in
+  `DIR/bios/`). A state saved on it loads on the built-in one only if the game wasn't inside the BIOS
+  that frame: save every few frames near the moment and keep one that loads.
+- An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
+
+Done so far (Dec 24, 2026): Metroid Fusion USA, Reseren's any% (TASVideos submission 7027, BizHawk
+2.3.0): 635 of 635 places the same, power-on to the ending, 72 minutes.
 
 ## Rumble (issue #83)
 
