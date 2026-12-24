@@ -96,6 +96,9 @@ FIXES = {
 	"3200f7ce": ("toca-world-touring-cars", "OAM", "OVERLOAD"),  # device (the owner's bug report, the racing batch's side build): the course's floodlights share the HUD's palettes and passed through its corner boxes
 	"e4556ad4": ("lord-of-the-rings-the-two-towers", "REG", "INCOMPLETE"),  # device (the owner's bug report): a shrine's shop opening (faded black, its own layers before the menu word) read as off-game: the logo for good; the shop taken for the Backpack
 	"79b3d920": ("lord-of-the-rings-the-two-towers", "RAM", "WRONGVAR"),  # device (the owner's bug report): the scene word read 0 in Caradhras' second stretch, in play, as on the title: the logo, no captures
+	"5692a079": ("kirby-tilt-n-tumble", "LOGO", "CONTENT"),  # device (the owner's notes, Dec 21, side build 6): the cloud's light blue cut out of the logo with the sky
+	"5a05278a": ("kirby-tilt-n-tumble", "TIM", "OVERLOAD"),  # device (the owner's notes, Dec 21, side build 7): the game jumps on a fast fall of the forward reading: lifting a finger after a drag upwards made Kirby jump
+	"69155b6c": ("kirby-tilt-n-tumble", "TIM", "CONTENT"),  # device (the owner's notes, Dec 22, side build 8): Kirby rolled with nothing touched: the device's stick doesn't rest at its centre; not reproduced on the host
 	"4fbaeaa3": ("kurukuru-kururin", "RAM", "INCOMPLETE"),  # tests (v1.9.1's final dev build): Play Again's frames with the course let go turned the HUD off with its sprites still drawn: on the game screen
 	"56396bcc": ("the-pinball-of-the-dead", "COPY", "RACE"),  # tests (flaky on GitHub): both copies' tile queues in one buffer, from two threads (Sonic Pinball Party and Muppet Pinball Mayhem too)
 	"d7a10be2": ("slime-morimori-dragon-quest", "RAM", "WRONGVAR"),  # device: 0x0200460F was a task slot's byte, not the pause flag: other rooms read 8, no pages
@@ -435,6 +438,9 @@ FIX_DETAIL = {
 	"3200f7ce": dict(rule="TOCA-2", fix="sturdy"),  # the HUD's sprites told by their tiles too
 	"e4556ad4": dict(rule="TT-11", fix="sturdy"),  # the shop told by its missing corner arrows over 20 frames; faded black held
 	"79b3d920": dict(rule="TT-5", fix="sturdy"),  # a level told by its map's layers, a conversation by window 0; the word not read
+	"5692a079": dict(rule="KTT-1", fix="patch"),  # the sky by a flood from the edges
+	"5a05278a": dict(rule="KTT-4", fix="patch"),  # the fall spread over frames
+	"69155b6c": dict(rule="KTT-3", fix="sturdy"),  # the stick's rest at start taken as its centre
 	"56396bcc": dict(rule="POTD-2", fix="sturdy"),  # a buffer for each copy
 	"d7a10be2": dict(rule="SLM-2", fix="sturdy"),  # the sub-scene alone, checked across rooms
 	"d7a10be2/2": dict(rule="SLM-6", fix="sturdy"),  # the logo only away from play
