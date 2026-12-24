@@ -446,16 +446,26 @@ static int yt_fill_row(void) {
 	return h - cy < GBA_H ? h - cy : GBA_H;
 }
 static int yt_level(uint16_t* oam);
+/* BG3 the bar's, BG1 and BG3 on and BG2 off (the fade out after a level has BG2 on, the screen after it BG1 off, the
+ * mission screen its own BG3), and a level's size in its header: a level for the HUD's split from the frame before it
+ * shows (BG0 not on yet), before Yoshi's sprite is up: the bar and apples were on the game screen for its first frames,
+ * the owner's report of Dec 24 */
+static bool yt_level_regs(void) {
+	if ((emu_io16(&emu, 0) & 0x1E00) != 0x1A00 || emu_io16(&emu, 0x0E) != 0x1E08) return false;
+	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
+	int w = emu_read16(&emu, 0x03003C80 + d), h = emu_read16(&emu, 0x03003C82 + d);
+	return w >= 30 && h >= 20 && w <= 1024 && h <= 1024;
+}
 static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
 	static int miss;
 	/* (held over a frame or so between a level's screens, as the second screen's picture is: the HUD steady) */
-	bool lvl = yt_level(oam) >= 0;
+	bool lvl = yt_level(oam) >= 0 || yt_level_regs();
 	/* (a screen faded all the way to black, the game's whole palette black: nothing to hide, and the screen after it may
 	 * come up at the next frame, a frame before the test can see it: the split dropped here, no hold) */
 	bool dark = true;
 	for (int i = 0; i < 512 && dark; i += 2) dark = !emu_read16(&emu, 0x05000000 + i);
-	if (dark) lvl = false, miss = YT_HOLD;
+	if (dark && !yt_level_regs()) lvl = false, miss = YT_HOLD;
 	miss = lvl ? 0 : miss + 1;
 	/* (held only while BG3 is still the bar's: the screen after a level, its BG3 its own, dropped them at once, else the
 	 * bar's rows and the fill stayed over it as it faded in: the owner's report of Dec 23) */
@@ -481,6 +491,10 @@ static void yt_hud_off_step(void) {
 		return;
 	}
 	if (from < 1) from = 1;
+	if (!(emu_io16(&emu, 0x00) & 0x100)) { /* (BG0 not on yet: the frame before a level shows, its tiles not the level's) */
+		emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
+		return;
+	}
 	/* the rows the bar covered, past the level's bottom, hold the playfield's stale tiles (the owner's note, Dec 22):
 	 * BG0 off there, covered by the level's own fill: its most common green BG0 tile without a see-through pixel on
 	 * screen (at least 8 times: the green inside the ground, as the owner asked), else its most common such tile,
@@ -529,7 +543,9 @@ static void yt_hud_off_step(void) {
 		emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
 		return;
 	}
-	if (best < 0) {
+	if (best < 0 || (emu_io16(&emu, 0x00) & 0x6000)) {
+		/* (none, or the level fading in through its window, its colours not up yet: chosen then, a bright green came up
+		 * over the dark level for a frame, Dec 24; the sky shows there meanwhile) */
 		emu_hud_rows_fill(&emu, from, 0x01, NULL, 0, 0);
 		return;
 	}
@@ -993,6 +1009,7 @@ static struct {
 	uint32_t sky[GBA_W * GBA_H];
 	uint32_t spr[64 * 64];
 	int bx0, by0, bx1, by1;
+	uint32_t lum; /* (the palette's brightness as it was taken: YTT-2's fades) */
 } ytStill;
 static uint32_t ytLast[GBA_W * GBA_H];
 static bool ytLastHave;
@@ -1025,6 +1042,12 @@ static bool yt_draw(uint32_t* out) {
 	uint16_t cnt1 = emu_io16(&emu, 0x0A), cnt3 = emu_io16(&emu, 0x0E);
 	int h1 = emu_io16(&emu, 0x14) & 511, v1 = emu_io16(&emu, 0x16) & 511, h3 = emu_io16(&emu, 0x1C) & 511, v3 = emu_io16(&emu, 0x1E) & 511;
 	bool oneD = emu_io16(&emu, 0) & 0x40;
+	/* the palette's brightness: the game fades a level in and out by its colours; the still (taken from them) taken again
+	 * once they're clearly brighter than they were (taken while the level faded in, Yoshi was a black shape: the owner's
+	 * report of Dec 24), and the whole picture dimmed with them as they fade (only the bar faded with the game) */
+	uint32_t lum = 0;
+	for (int i = 0; i < 512; ++i) lum += (pal[i] & 255) + ((pal[i] >> 8) & 255) + ((pal[i] >> 16) & 255);
+	if (ytStill.have && lum > ytStill.lum + ytStill.lum / 10) ytStill.have = false;
 	if (!ytStill.have) {
 		/* the sky at half strength, and Yoshi's sprite (his pixels' box), taken once */
 		for (int y = 0; y < GBA_H; ++y)
@@ -1043,7 +1066,7 @@ static bool yt_draw(uint32_t* out) {
 					ytStill.bx0 = SDL_min(ytStill.bx0, u), ytStill.by0 = SDL_min(ytStill.by0, v),
 					ytStill.bx1 = SDL_max(ytStill.bx1, u), ytStill.by1 = SDL_max(ytStill.by1, v);
 			}
-		ytStill.have = true;
+		ytStill.have = true, ytStill.lum = lum;
 		fprintf(stderr, "frame %llu: yoshi: the sky and Yoshi taken for the second screen (YTT-2)\n", (unsigned long long) sec.frame);
 	}
 	memcpy(out, ytStill.sky, sizeof(ytStill.sky));
@@ -1093,6 +1116,14 @@ static bool yt_draw(uint32_t* out) {
 			}
 	}
 	yt_text(out, "Press L and R to tilt!");
+	if (lum < ytStill.lum - ytStill.lum / 32) {
+		/* (fading: everything as dim as the game's colours; the bar, live, goes a little faster) */
+		uint32_t f = ytStill.lum ? (uint32_t) ((uint64_t) lum * 256 / ytStill.lum) : 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) {
+			uint32_t c = out[i];
+			out[i] = 0xFF000000u | ((((c & 255) * f) >> 8) & 255) | (((((c >> 8) & 255) * f) >> 8) << 8) | (((((c >> 16) & 255) * f) >> 8) << 16);
+		}
+	}
 	memcpy(ytLast, out, sizeof(ytLast));
 	ytLastHave = true;
 	return true;
