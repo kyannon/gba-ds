@@ -17,6 +17,10 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"the-sims-bustin-out": [
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
+		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on all regions"
+	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
 		("2026-12-05", "side build 2", 1),  # Select course taken for the HUD (00242f6a)
@@ -44,6 +48,19 @@ ROUNDS = {
 		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
 	],
+	"pac-man-collection": [
+		("2026-12-21", "side build 6 (b107b51c)", 2),  # the logos made late, the banner's red (242f9d60)
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
+		("2026-12-22", "side build 10 (1a85bbe6)", 1),  # Arrangement's round 2 (3707cf03)
+		("2026-12-22", "side build 12 (36368352)", 0),  # "looks good, ready for Pac-Mania"
+		("2026-12-23", "side build 14 (f6b56a99)", 1),  # Pac-Mania's ghosts flickered (39c5231d)
+		("2026-12-23", "side build 15 (51dd3633)", 0),  # "pac-mania runs well" (the lives moved over: an ask, not a fault)
+		("2026-12-23", "side build 16 (d26297b0)", 1),  # the second life's icon cut at the seam (PMC-9's split; the view turned round, 79e3e6cf, the owner's design)
+		("2026-12-23", "side build 17 (c6c6cb30)", 0),  # the score's place: the owner's choice, not a fault
+		("2026-12-24", "side build 18 (782f9f16)", 1),  # the score on neither screen (fff68f52)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "pac-mania seems to work great now" (bug report: the score caught)
+		("2026-12-24", "side build 19 (0db02ce3), every release", 1),  # Japan's Pac-Mania without its view (97dea2c0); USA, Europe and both Virtual Console dumps clean
+	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
 		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
@@ -57,6 +74,19 @@ ROUNDS = {
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+	],
+	"yoshi-topsy-turvy": [
+		("2026-12-21", "side build 6 (b107b51c)", 0),  # tilting: the owner's choice of L and R, not a fault
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # the second screen drawn from the game: the owner's design, not a fault
+		("2026-12-22", "side build 8 (86ed13cb)", 1),  # "Give It a Try" through (97da3de7)
+		("2026-12-22", "side build 11 (b2239025)", 1),  # an apple left (a4d1caf6); the rows under the bar filled: an ask
+		("2026-12-23", "side build 14 (f6b56a99)", 1),  # the fill where the level has rows (072f2bcd)
+		("2026-12-23", "side build 15 (51dd3633)", 3),  # the logo flash, the fill's flashing, the page turn (3f56b37e)
+		("2026-12-23", "side build 16 (d26297b0)", 3),  # stage 2's apples, the page turn, the bar's flicker (92201d2c)
+		("2026-12-23", "side build 17 (c6c6cb30)", 1),  # stray rows after a level (11f4e2da)
+		("2026-12-24", "side build 18 (782f9f16)", 3),  # the fade, the black Yoshi, the bar's first frames (d03fd0db)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
+		("2026-12-24", "side build 19 (0db02ce3), 1-3", 1),  # the snowball painted over by the fill (6df537db)
 	],
 	"custom-robo-gx": [
 		("2026-12-05", "build 1", 0),  # the owner: every device test worked as described
@@ -72,6 +102,17 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (d02e5ef1)", 0),  # "tests pass on device": the band after a state load (MPT-4)
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"tom-and-jerry-in-infurnal-escape": [
+		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo (8af78259)
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Tom and Jerry's logo: fine"
+		("2026-12-23", "side build 14 (f6b56a99)", 0),  # the head larger, all-levels states: asks, not faults
+		("2026-12-23", "side build 15 (51dd3633)", 3),  # the Final Confrontation, castle 4's far right, the black head (e15a232f)
+		("2026-12-23", "side build 16 (d26297b0)", 2),  # the HUD at a health pickup, the first level's far right (441b777a)
+		("2026-12-23", "side build 17 (c6c6cb30)", 1),  # the glasses' burst (7e425a3d)
+		("2026-12-24", "side build 18 (782f9f16)", 1),  # props twice on the map (23c1cda4)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
+		("2026-12-24", "side build 19 (0db02ce3), castle 3 and a club", 2),  # the HUD flickering through cat rescues, a club on the wrong screen: TJ-6 retired (f638ca7d), no fix
+	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
@@ -81,6 +122,13 @@ ROUNDS = {
 		("2026-12-03", "build 2", 0),  # every test worked; the tunnel's logo agreed (the work between was more cases, not fixes)
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+	],
+	"kirby-tilt-n-tumble": [
+		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo's cloud (5692a079); a tap to jump: an ask
+		("2026-12-21", "side build 7 (e1600e7d)", 1),  # a jump on lifting a finger (5a05278a)
+		("2026-12-22", "side build 8 (86ed13cb)", 1),  # rolled with nothing touched (69155b6c)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "kirby's working well"
+		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on both regions"
 	],
 	"grand-theft-auto": [
 		("2026-12-03", "side build", 0),  # "all working well on device"

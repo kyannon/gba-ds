@@ -408,11 +408,16 @@ def measured(report_dir, games):
 		d = json.load(open(path, encoding="utf-8"))
 		for c in (d.get("cases", []) if isinstance(d, dict) else d):
 			log = os.path.join(report_dir, c["id"], "gba-ds.log")
-			if not os.path.exists(log):
+			# (read in one step, not checked first: a regress.py run going at the same time removes each
+			# case's folder and copies it again as the case ends, so a log seen a moment ago can be gone)
+			try:
+				with open(log, errors="replace") as f:
+					text = f.read()
+			except OSError:
 				continue
 			p = per[slug]
 			p["cases"] += 1
-			for m in re.finditer(r"^capture: (\d+) ms, (\d+) frames(.*)$", open(log, errors="replace").read(), re.M):
+			for m in re.finditer(r"^capture: (\d+) ms, (\d+) frames(.*)$", text, re.M):
 				tail = m.group(3)
 				if "called off" in tail:
 					p["cancelled"] += 1

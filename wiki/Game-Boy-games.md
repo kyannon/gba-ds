@@ -1,4 +1,4 @@
-GBA DS also plays Game Boy and Game Boy Color games, the way a Game Boy Advance itself did: **on one screen, with the other screen idle**. There are no second-screen features for these games (yet). This page is what is different about them.
+GBA DS also plays Game Boy and Game Boy Color games, the way a Game Boy Advance itself did: **on one screen, with the other screen idle**. A Game Boy game GBA DS knows (Kirby Tilt 'n' Tumble, see [Supported games](Supported-games)) shows its logo on the other screen, as GBA games do; the rest leave it plain dark grey. This page is what is different about them.
 
 ## Getting the games in
 
@@ -6,7 +6,7 @@ Put `.gb` and `.gbc` files (or a `.zip` / `.7z` of one) in your GBA folder, or i
 
 ## How they look
 
-By default the game's picture (160×144) is shown at the GBA's own pixel size, in the middle of the 240×160 screen with black around it, in the colours a Game Boy Color gave it (a game made for the plain Game Boy gets the palette the Color's boot screen gave it, grey if it had none). The second screen is plain dark grey.
+By default the game's picture (160×144) is shown at the GBA's own pixel size, in the middle of the 240×160 screen with black around it, in the colours a Game Boy Color gave it (a game made for the plain Game Boy gets the palette the Color's boot screen gave it, grey if it had none). The second screen is plain dark grey, or the game's logo for a game GBA DS knows.
 
 The pause menu's **Display** page (and Settings > Display) has a group of **Game Boy** rows for these games only:
 
@@ -28,13 +28,13 @@ A row that can't apply to the game you're playing is greyed out and says why.
 A few Game Boy cartridges read how the console is tilted (Kirby Tilt 'n' Tumble). In those games:
 
 - **The left stick tilts the cartridge**: push it the way the ball should roll. In these games it doesn't press the D-pad (it still does in the menus).
-- **Drag on the touchscreen** to tilt it the same way: the further from where your finger went down, the more it tilts. Lift to level it again. A quick tap still opens the pause menu.
 - **R flicks the console upwards**: in Kirby Tilt 'n' Tumble, that's a jump.
+- **Touch** on the second screen (or HOME + A) switches to tipping it by touch: drag on the touchscreen and the game tips towards your finger, the further from where it went down, the more; lift to level it again; a quick tap is the flick (Kirby jumps). **Tilt** switches back and **Menu** opens the pause menu.
 
 When the game asks you to hold the Game Boy flat and press A, just press A.
 
 ## Known issues
 
 - The shades of DMG, Pocket and Light, the Game Boy Color's colour matrix and the dot matrix's look are first guesses and may change.
-- A Super Game Boy game runs about 2 % slower than on a real Super Game Boy (GBA DS keeps every Game Boy game at the GBA's speed), and the Super Game Boy's own sound effects and controller features aren't played. No rumble, Game Boy Camera or link cable. A tilt cartridge reads the stick, a drag and R, not the device's own motion sensor. No RetroAchievements for these games, and RetroArch's shared save states aren't checked.
+- A Super Game Boy game runs about 2 % slower than on a real Super Game Boy (GBA DS keeps every Game Boy game at the GBA's speed), and the Super Game Boy's own sound effects and controller features aren't played. No rumble, Game Boy Camera or link cable. A tilt cartridge reads the stick, R and the touchscreen, not the device's own motion sensor. No RetroAchievements for these games, and RetroArch's shared save states aren't checked.
 - mGBA's Game Boy core is mGBA's: a timing-sensitive game may show problems that belong to it.
