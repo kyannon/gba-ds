@@ -58,6 +58,7 @@ typedef struct {
 	 * without a map): keep showing the last map, dimmed. */
 	bool mapInactive;
 	bool logoForced;        /* the profile's logoIf matches (or held): the logo for now */
+	int gameFade;           /* GEN-30: how lit the game screen is as it fades to black and back, 256 (as it is) to 0 */
 	int blackLevel;         /* the profile's blackIf: the second screen this dark, 0 (as it is) to 255 (black) */
 	int logoHolding;        /* frames logoIf's logo is held after it stops matching */
 	bool overOn, overDirty; /* the HUD's pieces over the map (hud.overMap); the picture to be uploaded again */
@@ -184,6 +185,14 @@ size_t second_state_max_size(void);
  * (see second.c) */
 enum { SHOWN_OFF, SHOWN_COMBAT, SHOWN_HUD, SHOWN_MAP, SHOWN_LOGO };
 int second_shown(bool* dim);
+/* How much black goes over the second screen's picture this frame, 0 to 255 (GEN-30: the logo, or a HUD's picture held as
+ * the game left it, fading out and in with the game screen): over the picture only, not a bezel round it. shown: what
+ * second_shown said */
+int second_fade_black(int shown);
+/* hud.c: the game screen opens again from black: what comes up fades in, after `hold` frames */
+void second_fade_dark(int hold);
+/* the game screen is black all over */
+bool second_game_black(void);
 /* the idle second screen's picture (the logo on grey, or plain grey for a
  * Game Boy game): IDLE_PIC with *px (malloc'd, *w x *h, *sub pixels per GBA
  * pixel); IDLE_PIC_2X the same at 2x as the HUD's picture is (HUD_CW x HUD_CH,

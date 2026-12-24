@@ -136,6 +136,9 @@ typedef struct {
 	/* Placed by the widest it has been, till it has been narrower for this many frames: a part of it that blinks doesn't
 	 * shift it (Ninja Five-O's RESCUE, NFO-2). One piece at most; 0: as it is each frame */
 	int steady;
+	/* not drawn as a place begins: from a wipe closed all the way (GEN-30), or the HUD's other layer, till it's been gone for
+	 * half a second (Super Mario Advance 4's card boxes, up for the first two seconds of a level: SM4-3) */
+	bool notFirst;
 	/* With q and vhow 'Y': the game slides its HUD off the top, and this piece is further down here, where that would cut it
 	 * off in the middle of the screen: as it last was at rest, it goes all the way up instead, off the top once the sprite
 	 * with this tile (palette 0, priority 0; at row y at rest) has gone `over` rows up, and back likewise (Shantae Advance's

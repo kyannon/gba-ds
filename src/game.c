@@ -5883,6 +5883,9 @@ static void draw_game(void) {
 			area = (SDL_Rect) { area.x + in, area.y + in, area.w - in * 2, area.h - in * 2 };
 			if (tp) ui_title_block(s, area, tp->title, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
 		}
+		/* (GEN-30: fading with the game screen, the picture and not the bezel) */
+		int fadeBlack = ww_wheel_shown() || ww_gyro_shown() ? 0 : second_fade_black(shown);
+		if (fadeBlack > 0) ui_dim(s, (Uint8) fadeBlack);
 		/* whatever this screen shows: map, HUD, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);
 		if (dim) ui_dim(s, 120);

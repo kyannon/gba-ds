@@ -19931,9 +19931,9 @@ static const MapProfile profiles[] = {
 			 * under it, WORLD at the bottom left (World-e's coin count above it), the coins over the score at the
 			 * bottom right (SM4-2, GEN-29) */
 			/* the three boxes for the cards won, sprites at the bottom right as a level begins and ends: twice their size in
-			 * the middle (SM4-3) */
+			 * the middle at its end; as it begins, nowhere (SM4-3) */
 			.objs = { { 185, 143, 221, 143, 0, 63, 0, 1u << 8, 0, 1u << 1 } },
-			.moves = { { 185, 143, 239, 159, 'C', 120, 'T', 66, .q = 4 },
+			.moves = { { 185, 143, 239, 159, 'C', 120, 'T', 66, .q = 4, .notFirst = true },
 			           { 0, 16, 239, 149, 0, 0, 0, 0, true }, { 0, 150, 184, 159, 'C', 120, 'T', 8, .q = 4 },
 			           { 95, 0, 139, 15, 'X', 47, 'Y', 32, .q = 3, .ox = 1 },
 			           { 48, 0, 94, 15, 'X', 118, 'Y', 32, .q = 3, .ox = 1 },
@@ -23128,6 +23128,8 @@ static const MapProfile profiles[] = {
 			/* and only while the HUD's face shows (palette 1): that byte is 00 in the talks between stages, on a
 			 * signpost's board and on the menus too (ST2-5) */
 			.onWith = { 0, 136, 239, 143, 0, 1023, 1, 0x2, 0, 0x2 },
+			/* (the face in the game's own sprite list, a frame before it's drawn) */
+			.onSoon = { { 0x0200002C, 0xFF, 0x00, 1 }, { 0x03004424, 0xFF, 140, 1 }, { 0x03004426, 0xFFFF, 0x4040, 2 }, { 0x03004428, 0xFFFF, 0x1500, 2 } },
 			.onLost = 2,
 			.goneAfter = 4,
 			/* the HUD's sprites (priority 1); a stage's other sprites are at priority 2 */
@@ -23139,7 +23141,8 @@ static const MapProfile profiles[] = {
 			.still = { .layers = 1u << 2, .dim = 50, .crop = true },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (ST2-4) */
-		.logoIf = { { 0x04000000, 0xFFFF, 0x7F40, 2 } },
+		/* (DISPCNT is a stage's too where the view is high enough for the far wall to show: BG0CNT is 0x0F42 there) */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x7F40, 2 }, { 0x04000008, 0xFF00, 0x1C00, 2 } },
 		.logoIfLast = true,
 		/* the lettering and its (c) line (BG1) above the PRESS START sprites; START cuts the opening short */
 		.logo = { .steps = { { 0, 1600 }, { K_START, 4 }, { 0, 200 } }, .layer = 1, .maxY = 96 },
@@ -23155,6 +23158,10 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x8000, 0x8000, 2 }, { 0x04000008, 0xFF00, 0x0F00, 2 } },
 			/* and only while the HUD's face shows (palette 1): a talk or a signpost's board hides it (ST3-2, ST3-5) */
 			.onWith = { 0, 136, 239, 159, 0, 1023, 0, 0x2 },
+			/* (the face in the game's own sprite list, copied to the OAM for the next frame: never a frame of it on the
+			 * game screen as a talk ends) */
+			.onSoon = { { 0x04000000, 0x8000, 0x8000, 2 }, { 0x04000008, 0xFF00, 0x0F00, 2 }, { 0x03004594, 0xFF, 142, 1 },
+			            { 0x03004596, 0xFFFF, 0x4040, 2 }, { 0x03004598, 0xFFFF, 0x1100, 2 } },
 			.onLost = 2,
 			.goneAfter = 4,
 			/* the HUD's palettes (0 and 1) only: a signpost's board has its prompts at the same priority, in palette 15, in rows 145 and up */

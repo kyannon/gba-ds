@@ -2109,12 +2109,15 @@ static uint16_t hud_reg(uint32_t a, uint16_t v) {
 		if (a == 0x00) return v & ~0xE000;
 		if (a == 0x50 && ((v >> 6) & 3) >= 2 && (split.gba->memory.io[0] & 0xE000)) return v & ~0x00E0;
 	}
+	if (a == 0x4C) return 0; /* (no mosaic: a blocky fade is the game screen's; the HUD's pieces stay whole, GEN-30) */
 	return a == 0x50 ? v & ~0x0020 : v;
 }
 /* emu_hud_wipe: line y as the game's renderer has just drawn it. A pixel is wiped where its window leaves out every layer
  * that's on, or fades every one of them all the way to black or white */
 static void wipe_line(const struct GBAVideoSoftwareRenderer* g, int y) {
-	const unsigned on = (g->dispcnt >> 8) & 0x1F;
+	/* (the HUD's own layers aren't drawn here: an iris that leaves them out of it closes on all there is: Super Mario
+	 * Advance 4's world map, whose status bar stays while the map goes) */
+	const unsigned on = (g->dispcnt >> 8) & 0x1F & ~split.bgMask;
 	unsigned faded = 0; /* the layers BLDCNT fades all the way */
 	if (g->blendEffect >= BLEND_BRIGHTEN && g->bldy >= 16) {
 		for (int i = 0; i < 4; ++i) faded |= (unsigned) (g->bg[i].target1 != 0) << i;
@@ -2124,7 +2127,7 @@ static void wipe_line(const struct GBAVideoSoftwareRenderer* g, int y) {
 #define WIPED(c) (!((c) & on) || (((c) & 0x20) && ((c) & on & ~faded) == 0))
 	memset(split.wipe[y], 0, sizeof(split.wipe[y]));
 	split.wipeN[y] = 0;
-	if (!(g->dispcnt & 0xE000) || (g->dispcnt & 0x80)) return;
+	if (!(g->dispcnt & 0xE000) || (g->dispcnt & 0x80) || !on) return;
 	const bool objwin = (g->dispcnt & 0x8000) != 0;
 	const bool ow = objwin && WIPED(g->objwin.packed);
 	int x = 0, n = 0;
@@ -2527,9 +2530,12 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 	if (split.active && splitRows && !splitCopying) {
 		/* the HUD's layers leave the game only on its rows; below, the
 		 * game draws them as it does, behind or in front of the rest */
-		bool off = y < splitRows;
+		const int block = ((split.gba->memory.io[0x4C >> 1] >> 4) & 15) + 1;
 		for (int i = 0; i < 4; ++i) {
-			if ((split.bgMask >> i) & 1) r->disableBG[i] = off;
+			if (!((split.bgMask >> i) & 1)) continue;
+			/* (a mosaic draws a whole block from its first row: one that begins in the HUD's rows ends below them) */
+			const bool mosaic = (split.gba->memory.io[(0x08 >> 1) + i] & 0x40) != 0;
+			r->disableBG[i] = (mosaic ? y - y % block : y) < splitRows;
 		}
 	}
 	if (y == 0 && split.wipeOn != split.wipeSet) {

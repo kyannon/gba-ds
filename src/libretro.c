@@ -62,6 +62,7 @@ static int idleKind, idleW, idleH, idleSub;
 static uint32_t framePx[CORE_W * CORE_H]; /* the frame, when the frontend lends none */
 static int shownKind;                     /* the last frame's second screen (SHOWN_*), dimmed or not */
 static bool shownDim;
+static int shownBlack; /* second_fade_black's */
 static bool viewsCleared; /* the frontend presents no views, and the map is cleared */
 static unsigned audioRate; /* the sample rate the frontend was last told (the game's at load: a copy isn't asked) */
 
@@ -300,9 +301,10 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 	else if (shownKind == SHOWN_LOGO || (shownKind == SHOWN_OFF && emu_is_gb(&emu)))
 		core_put(other, pitchPx, idlePx, idleW, idleH, 2 / (idleSub > 0 ? idleSub : 1), idlePx ? 0 : core_xrgb(SCREEN_GREY), shownDim);
 	else core_put(other, pitchPx, NULL, 0, 0, 2, 0, shownDim);
-	if (sec.blackLevel > 0) {
+	const int black = S_MAX(sec.blackLevel, shownBlack);
+	if (black > 0) {
 		/* (the profile's blackIf, as the app draws it: black at that alpha over the second screen) */
-		unsigned keep = 255 - (unsigned) sec.blackLevel;
+		unsigned keep = 255 - (unsigned) black;
 		for (int y = 0; y < CORE_HALF; ++y)
 			for (int x = 0; x < CORE_W; ++x) {
 				uint32_t q = other[y * pitchPx + x];
@@ -814,7 +816,7 @@ bool retro_load_game(const struct retro_game_info* game) {
 	core_input_descriptors();
 	audioRate = emu_audio_rate(&emu);
 	loaded = true, looping = false;
-	shownKind = SHOWN_OFF, shownDim = viewsCleared = false;
+	shownKind = SHOWN_OFF, shownBlack = 0, shownDim = viewsCleared = false;
 	return true;
 }
 
@@ -856,6 +858,7 @@ void retro_run(void) {
 	core_pick_check();
 	second_step(2);
 	shownKind = second_shown(&shownDim);
+	shownBlack = second_fade_black(shownKind);
 	core_output(true);
 }
 

@@ -27,6 +27,10 @@ static struct {
 	int emptyFor; /* update_hud: frames of an empty HUD (hud.emptyIsOff) */
 	int darkRun; /* update_hud: frames of a dark game screen (a scene change) */
 	int goneFor; /* update_hud: frames since the HUD went */
+	bool first; /* HudMove.notFirst: a place has just begun */
+	int firstGone; /* ... and for how many frames the piece has been gone */
+	bool soonWas; /* hud.onSoon matched last frame */
+	bool withDark; /* hud.onWith: the game screen has been black with no such sprite */
 	bool splitting; /* update_hud: the HUD split is on in emu.c */
 	unsigned long long onOffAt; /* update_hud: when the split last went off (hud.onAgain) */
 	bool onAgainOk; /* ... and an onWith sprite has shown since it last came on, so `on` may bring it back */
@@ -306,7 +310,7 @@ static struct {
 	int stood; /* frames under way with none more or fewer */
 	bool fresh; /* the canvas was made again since it was last wiped: src isn't its picture */
 	bool on; /* the canvas has the wipe on it */
-	uint32_t colour;
+	uint32_t colour, shut; /* what it wipes to; and what it was as it closed */
 	uint32_t* src; /* the canvas without it (HUD_CW x HUD_CH, made at the first wipe) */
 } wipe = { .last = -1 };
 
@@ -1216,11 +1220,12 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 			movesIn = ms->copy;
 		}
 	}
-	/* with a BG mosaic on (fading out through a pipe), the boxes' top and
+	/* (the 3DS's own core only: emu.c's HUD has no mosaic, GEN-30)
+	 * with a BG mosaic on (fading out through a pipe), the boxes' top and
 	 * bottom go to the blocks' edges: a block across a box's edge is drawn
 	 * from its first row, so it goes with the box above */
 	const HudMove* moves = movesIn;
-	int mosV = ((emu_io16(sec.emu, 0x4C) >> 4) & 15) + 1;
+	int mosV = HUD_TEX_SHARED ? ((emu_io16(sec.emu, 0x4C) >> 4) & 15) + 1 : 1;
 	if (movesIn && mosV > 1) {
 		for (int m = 0; m < HUD_MOVES; ++m) {
 			ms->copy[m] = movesIn[m];
@@ -1278,6 +1283,10 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 			was.at = sec.frame;
 			if (hi >= 0) lo = was.lo, hi = was.hi;
 		}
+		if (mv->notFirst && run.first) {
+			run.firstGone = hi < 0 && !wipe.phase ? run.firstGone + 1 : 0;
+			if (run.firstGone > 30) run.first = false;
+		}
 		if (hi < 0) continue;
 		ms->moving[m] = true;
 		ms->dx[m] = mv->how == 'C' ? mv->x - (lo + hi) / 2 : mv->how == 'R' ? mv->x - hi : mv->how == 'L' ? mv->x - lo : 0;
@@ -1309,6 +1318,7 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 			}
 			ms->cx[m] += mv->ox, ms->cy[m] += mv->oy;
 			if (mv->rise.over && rise.up > 0) ms->cy[m] -= (ms->cy[m] + hh * q) * S_MIN(rise.up, mv->rise.over) / mv->rise.over;
+			if (mv->notFirst && run.first) ms->cy[m] = HUD_CH; /* (off the picture) */
 			ms->q[m] = q;
 			ms->dx[m] = ms->dy[m] = 0;
 		}
@@ -1557,6 +1567,7 @@ static void hud_compose(int band) {
 	uint32_t plain = h->mapCnt ? (hud.hudFadeEff == 2 ? 0xFFFFFFFF : 0xFF000000) : h->black ? SCREEN_LIVE : 0xFF1A1010;
 	/* (the level's name has gone: the backdrop it was laid on is made again) */
 	if (lay && canvas && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && !(h->mapTitleRows && hud.mapTitleN)) hud.hudBaseKey = 0;
+	bool lit = false; /* (a base that isn't the game's own fades with the game screen: GEN-30) */
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
@@ -1584,6 +1595,7 @@ static void hud_compose(int band) {
 		if (h->logoOverMap && !hud.hudAlt)
 			logo_draw_scaled(hud.hudCanvas, HUD_CW, h->logoAbove ? S_MIN(h->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, h->logoTop * 2, 255, 1, 1);
 		hud_base_changed(0);
+		lit = !(sec.liveOn && sec.livePx);
 	} else if (h->logoBelow && h->bgLive.layers && kbgp) {
 		if (!hud.kbgLogoDone) kbg_make_logo();
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
@@ -1593,6 +1605,7 @@ static void hud_compose(int band) {
 		/* (with hud.still: only on the other layer, where there's no map picture: Super Mario Advance 4's houses) */
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
+		lit = true;
 	} else if (hud.hudBackValid) {
 		/* the game fading the whole screen to black or white: the
 		 * backdrop too. By BLDCNT (every BG layer, darken or brighten, by
@@ -1666,6 +1679,14 @@ static void hud_compose(int band) {
 			hud_base_changed(HUD_KEY(5, plain));
 		}
 	}
+	if (lit && sec.gameFade < 256 && !hud_layers()) {
+		const uint32_t k = (uint32_t) sec.gameFade;
+		for (size_t i = c0; i < c0 + cn; ++i) {
+			const uint32_t c = hud.hudCanvas[i];
+			hud.hudCanvas[i] = 0xFF000000u | (((c & 0xFF00FFu) * k >> 8) & 0xFF00FFu) | (((c & 0x00FF00u) * k >> 8) & 0x00FF00u);
+		}
+		hud_base_changed(0);
+	}
 	/* hud.mapPiece: a box of the map picture on the backdrop */
 	if (canvas && h->mapPiece.x1 && sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)) {
 		const uint32_t* mp = map_px(sec.mapShownIdx);
@@ -1690,13 +1711,16 @@ static void hud_compose(int band) {
 	/* hud.mapTitleRows: the level's name from the map picture on top, the
 	 * HUD that far down */
 	int titleDy = h->mapTitleRows && hud.mapTitleN ? hud.mapTitleN + 2 : 0; /* (2 rows apart) */
+	const uint32_t titleLit = (uint32_t) sec.gameFade; /* (GEN-30) */
 	/* (a kept backdrop still has the name on it: laid over again, the whole canvas would be sent every frame) */
 	const bool titleKept = lay && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && hud.hudTitleGen == hud.mapTitleGen;
 	for (int y = 0; canvas && y < (h->still.dim ? S_MIN(titleDy, hud.mapTitleN) : titleDy) && !titleKept; ++y) {
 		if (y * 2 < cr0 || y * 2 >= cr1) continue;
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
-			o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = hud.mapTitle[y * GBA_W + x];
+			uint32_t c = hud.mapTitle[y * GBA_W + x];
+			if (!lay && titleLit < 256) c = 0xFF000000u | (((c & 0xFF00FFu) * titleLit >> 8) & 0xFF00FFu) | (((c & 0x00FF00u) * titleLit >> 8) & 0x00FF00u);
+			o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
 		}
 	}
 	if (titleDy && !titleKept) {
@@ -2539,7 +2563,15 @@ void update_hud(void) {
 		}
 	}
 	bool main = memprobes_match(h->on, 4, sec.emu);
-	if (!main && !hud.hudOn && h->onSoon[0].addr && memprobes_match(h->onSoon, 5, sec.emu)) main = true;
+	bool soon = !hud.hudOn && h->onSoon[0].addr && memprobes_match(h->onSoon, 5, sec.emu);
+	if (rule_count(&h->onWith, 1)) {
+		/* (with hud.onWith, only as they begin to match: the game's own sprite list can stay as it was, undrawn, behind
+		 * a signpost's board) */
+		const bool now = h->onSoon[0].addr && memprobes_match(h->onSoon, 5, sec.emu);
+		soon = soon && !run.soonWas;
+		run.soonWas = now;
+	}
+	if (soon) main = true;
 	/* hud.alt.onOr: the other layer's moments that the main one mustn't take */
 	bool altOr = false;
 	for (int i = 0; !altOr && i < (int) (sizeof h->alt.onOr / sizeof h->alt.onOr[0]) && h->alt.onOr[i][0].addr; ++i)
@@ -2553,7 +2585,7 @@ void update_hud(void) {
 		bool with = main && oam_rule_shown(&h->onWith);
 		if (with) hud.onWithAt = sec.frame;
 		if (main && (!hud.hudOn || hud.hudAlt)) {
-			main = with || (h->onAgain && run.onAgainOk && sec.frame - run.onOffAt <= (unsigned long long) h->onAgain) ||
+			main = with || soon || (h->onAgain && run.onAgainOk && sec.frame - run.onOffAt <= (unsigned long long) h->onAgain) ||
 			       (h->onCold[0].addr && memprobes_match(h->onCold, 2, sec.emu));
 			if (main) hud.onWithAt = sec.frame;
 		} else if (main && sec.frame - hud.onWithAt > (unsigned long long) h->onLost) {
@@ -2561,6 +2593,17 @@ void update_hud(void) {
 			if (sec.debug) fprintf(stderr, "frame %llu: HUD off: no onWith sprite\n", (unsigned long long) sec.frame);
 		}
 		if (with) run.onAgainOk = true;
+		/* (the game screen went black without it and has opened on something: another screen, not this one's next place.
+		 * Mario Pinball Land's cannon) */
+		const bool dark = main && !with && hud.hudOn && !hud.hudAlt && h->still.frame && frame_is_flat(sec.emu, NULL);
+		if (with || !main) run.withDark = false;
+		else if (dark) run.withDark = true;
+		else if (run.withDark) {
+			run.withDark = main = false;
+			hud.hudShown = hud.hudHeldOk = false, run.goneFor = 0;
+			second_fade_dark(0);
+			if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (another screen)\n", (unsigned long long) sec.frame);
+		}
 		if (!main && hud.hudOn && !hud.hudAlt) run.onOffAt = sec.frame;
 	}
 	bool altOn = altOr || (!main && h->alt.on[0].addr &&
@@ -2592,6 +2635,7 @@ void update_hud(void) {
 	}
 	/* the HUD's other layer (alt): kept while it stays on through a fade */
 	bool alt = main ? false : altOn ? true : hud.hudAlt;
+	if (main && hud.hudOn && hud.hudAlt) run.first = true, run.firstGone = 0; /* (HudMove.notFirst) */
 	/* the map layer: which BG has it (none: not on a map) */
 	int mapBg = -1;
 	bool world = false;
@@ -3076,10 +3120,46 @@ void update_hud(void) {
 }
 
 
+/* A map under the HUD's other layer (hud.alt.mapBelow), and that layer empty: the game has left the map for something else
+ * (Super Mario Advance 4's MARIO START!), though its probes don't say so yet */
+static bool map_unlit(void) {
+	if (!hud.hudOn || !hud.hudAlt || !hud.hudProf || !hud.hudProf->hud.alt.mapBelow) return false;
+	const uint32_t clear = emu_hud_clear();
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		if ((hud.hudPx[i] & 0xFFFFFF) != clear) return false;
+	}
+	return true;
+}
+
+bool hud_wiped_shut(void) {
+	return hud.hudProf && hud.hudShown && wipe.phase == 2;
+}
+
+/* second.c: the game screen has faded to black: a HUD picture that's only held (the split's off, and it isn't kept for
+ * after) goes, so what comes up next is the logo or the map */
+void hud_faded_out(void) {
+	if (!hud.hudProf || !hud.hudShown || hud.hudOn || hud.hudProf->hud.card.tile) return;
+	if (hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu)) return;
+	hud.hudShown = hud.hudHeldOk = false, run.goneFor = 0;
+	if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (faded out)\n", (unsigned long long) sec.frame);
+}
+
 /* hud.alt.shade: a pixel darkened (to a third) */
 /* GEN-30, once a frame after update_hud. The game's renderer says which pixels its windows hide (emu_hud_wipe); they are a
  * wipe while their number goes one way, frame after frame, in a shape that isn't a letterbox's bars. Closed all the way,
  * the picture stays so until the game shows something again */
+/* nothing on the game screen but a few words at most */
+static bool mostly_black(void) {
+	int lit = 0;
+	for (int i = 0; i < GBA_W * GBA_H; i += 7) lit += (emu_pixel_n(sec.emu, i) & 0xF0F0F0) != 0;
+	return lit < GBA_W * GBA_H / 7 / 20;
+}
+static bool wipe_like(uint32_t a, uint32_t b) {
+	for (int sh = 0; sh < 24; sh += 8) {
+		if (abs((int) (a >> sh & 0xFF) - (int) (b >> sh & 0xFF)) > 0x10) return false;
+	}
+	return true;
+}
 void hud_wipe_step(void) {
 	const uint8_t* bits;
 	uint32_t colour;
@@ -3095,18 +3175,25 @@ void hud_wipe_step(void) {
 	wipe.stood = way ? 0 : wipe.stood + 1;
 	/* (all of it at once, in white, is a fade: the HUD follows those by itself) */
 	const bool black = !((colour | colour >> 8 | colour >> 16) & 0xF0);
-	if (full) wipe.phase = wipe.phase || black ? 2 : 0;
-	else if (wipe.phase == 2) wipe.phase = n ? 1 : frame_is_flat(sec.emu, NULL) ? 2 : 0;
+	/* (all the layers still out, over a backdrop that isn't the colour it closed in any more, isn't closed: the next place
+	 * is coming in. And a picture with a hole in it opens only as something shows there, and as the hole grows: words
+	 * over the black aren't one) */
+	const bool lit = full && wipe.phase == 2 && !wipe_like(colour, wipe.shut);
+	if (full) wipe.phase = lit ? 0 : wipe.phase || black ? 2 : 0;
+	else if (wipe.phase == 2) wipe.phase = n ? way < 0 && !second_game_black() ? 1 : 2 : mostly_black() || map_unlit() ? 2 : 0;
 	else if (wipe.phase == 1) wipe.phase = !n || wipe.stood > WIPE_STOOD ? 0 : 1;
 	else if (n && ragged && way && wipe.run >= 2) wipe.phase = 1;
 	wipe.last = n;
+	if (wipe.phase == 2) run.first = true, run.firstGone = 0; /* (HudMove.notFirst) */
 	if (n) wipe.colour = 0xFF000000u | colour;
+	if (wipe.phase == 2 && was != 2) wipe.shut = wipe.colour;
 	if (sec.debug && wipe.phase != was) fprintf(stderr, "frame %llu: wipe %s (%d pixels, colour %06X)\n", (unsigned long long) sec.frame,
 	                                            wipe.phase == 2 ? "closed" : wipe.phase ? "under way" : "over", n, (unsigned) (wipe.colour & 0xFFFFFF));
 	if (was == 2 && wipe.phase != 2 && !hud.hudOn && hud.hudShown && hud.hudProf && !hud.hudProf->hud.card.tile &&
 	    !(hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu))) {
 		/* (what comes after it has no HUD: the logo or the map at once, not the last picture again) */
 		hud.hudShown = hud.hudHeldOk = false, run.goneFor = 0;
+		second_fade_dark(10); /* (the HUD can come back a few frames later: a door between two stars) */
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (closed by the wipe)\n", (unsigned long long) sec.frame);
 	}
 	/* (hud.card: the Sonic Advance games' act cards sweep in and off over black, and have the second screen to themselves) */
