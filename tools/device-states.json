@@ -6031,7 +6031,7 @@
     ],
     "6": [
      "us-mania-play.ss",
-     "Pac-Mania in play: the bottom screen shows the maze a screen further down, joining the top one, its dots live (eat one near the seam: it goes from both); no score, lives, Pac-Man or ghosts on it (PMC-8). START: the pause menu as it is, Pac-Mania's banner (PMC-2, PMC-7); Continue: the maze below back at once"
+     "Pac-Mania in play: the game on the bottom screen; the top screen the maze a screen higher, joining it, its dots and the ghosts up there live; no Pac-Man there (PMC-8). START: the pause menu on the bottom screen, Pac-Mania's banner on top (PMC-2, PMC-7); Continue: the maze above back at once"
     ],
     "7": [
      "us-arrpause.ss",
@@ -6077,7 +6077,7 @@
     ],
     "2": [
      "eu-vc-mania-play.ss",
-     "Pac-Mania in play: the maze below on the bottom screen, no ghosts on it (PMC-8)"
+     "Pac-Mania in play: the game on the bottom screen, the maze above it on top (PMC-8)"
     ]
    }
   },
