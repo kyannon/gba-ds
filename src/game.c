@@ -470,6 +470,19 @@ static const char* game_scale(void) {
 	return gb_native() ? cfg->gbScale : cfg->scale;
 }
 static SDL_Texture* mapTex[2];
+/* A Game Boy game's own second picture (GB-18: the other half of its field) as its 160x144 alone: with the Game Boy
+ * screen size the second screen's picture is that, as the game's is (GB-2), in the second screen's scale. */
+static SDL_Texture* gbMapTex[2];
+static bool map_native(void) {
+	return tallLive && !emu_gb_border(&emu) && gb_native() && (gbMapTex[0] || gbMapTex[1]);
+}
+/* the second screen's picture's size */
+static int map_tex_w(void) {
+	return map_native() ? emu.picW : GBA_W;
+}
+static int map_tex_h(void) {
+	return map_native() ? emu.picH : GBA_H;
+}
 static SDL_Texture* combatTex[2];
 static SDL_Texture* hudTex[2]; /* the HUD's second screen (HUD_CW x HUD_CH) */
 static SDL_Texture* logoTex[2];
@@ -3950,7 +3963,16 @@ static void tall_show(const uint32_t* second) {
 static void tall_flush(void) {
 	if (!tallHavePending) return;
 	tallHavePending = false;
-	for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], tallPending, GBA_W * 4);
+	for (int i = 0; i < nViews; ++i) {
+		ui_update_texture(mapTex[i], tallPending, GBA_W * 4);
+		if (!emu_is_gb(&emu)) continue;
+		/* (both kept up: the size can be changed with the game paused) */
+		if (!gbMapTex[i]) {
+			gbMapTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, emu.picW, emu.picH);
+			if (gbMapTex[i]) SDL_SetTextureBlendMode(gbMapTex[i], SDL_BLENDMODE_NONE);
+		}
+		if (gbMapTex[i]) ui_update_texture(gbMapTex[i], tallPending + emu.picY * GBA_W + emu.picX, GBA_W * 4);
+	}
 }
 
 
@@ -5516,6 +5538,16 @@ static SDL_Texture* const* game_textures(void) {
 	return gameTex;
 }
 
+/* A live view over both screens (profile tall, climb, gbTwin): each screen's half put up again as it last was. The menu
+ * runs no frame to give new ones, and the game's own picture is the half it is in, whichever screen that is. */
+static bool tall_put(void) {
+	if (!tallLive || nScreens < 2) return false;
+	for (int i = 0; i < nViews; ++i) game_upload(i, cfg->swap ? tallBot : tallTop, GBA_W);
+	tall_show(cfg->swap ? tallTop : tallBot);
+	tall_flush();
+	return true;
+}
+
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
 	 * (frames go only where the game is shown; the menu uploads none) */
@@ -5527,6 +5559,7 @@ static void swap_screens(void) {
 		return;
 	}
 	cfg->swap = !cfg->swap;
+	tall_put();
 	commit_current("swap"); /* (the layer in force: this game's own, or all games') */
 }
 
@@ -5682,7 +5715,7 @@ static void draw_overlay(int s, int which) {
 			return;
 		}
 	}
-	if (which) draw_bezel(s, GBA_W, GBA_H, cfg->mapScale, cfg->overlayMode != OVM_GENERATED);
+	if (which) draw_bezel(s, map_tex_w(), map_tex_h(), cfg->mapScale, cfg->overlayMode != OVM_GENERATED);
 	else draw_bezel(s, game_tex_w(), game_tex_h(), game_scale(), cfg->overlayMode != OVM_GENERATED);
 }
 
@@ -5706,7 +5739,7 @@ static void draw_osd(void) {
 	int s = ui_touch_screen();
 	SDL_Rect r = screens[s].rect;
 	bool gameHere = nScreens == 1 || s == game_screen() || !((sec.mc || sec.logoOnly) && cfg->map);
-	SDL_Rect img = gameHere ? ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale()) : ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
+	SDL_Rect img = gameHere ? ui_image_rect(s, game_tex_w(), game_tex_h(), game_scale()) : ui_image_rect(s, map_tex_w(), map_tex_h(), cfg->mapScale);
 	int gap = r.h - (img.y + img.h);
 	int fpx = small_text_px(s);
 	int fy = gap >= 7 * fpx + 2 ? img.y + img.h + (gap - 7 * fpx) / 2 : r.h - fpx * 9;
@@ -5858,7 +5891,8 @@ static void draw_game(void) {
 			else ui_image_pixels(s, hudTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
 		} else if (shown == SHOWN_MAP) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			if (map_native()) ui_image_pixels(s, gbMapTex, map_tex_w(), map_tex_h(), cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
+			else ui_image_pixels(s, mapTex, sec.mapW, sec.mapH, cfg->mapScale, SHADER_ON | UI_PIX_UPSCALE);
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoCanvas2x) {
 			/* hud.logoScale: the logo made at 2x like the HUD picture, a grid cell per GBA pixel */
 			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
@@ -5981,6 +6015,7 @@ static void setting_applied(const Setting* st) {
 		if (emu_fb_ready(&emu)) {
 			for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
 		}
+		tall_put(); /* (a live view: each screen's own half) */
 	} else if (!strcmp(k, "single_layout") || !strcmp(k, "single_size") || !strcmp(k, "pad_cover")) {
 		ui_layout(); /* (the screens are cut again from the window) */
 		overlays_reload();
@@ -6392,6 +6427,8 @@ static void ss_textures(void) {
 	hud.hudBaseKey = 0;
 	for (int i = 0; i < nViews; ++i) {
 		if (mapTex[i]) SDL_DestroyTexture(mapTex[i]);
+		if (gbMapTex[i]) SDL_DestroyTexture(gbMapTex[i]);
+		gbMapTex[i] = NULL; /* (made with its next picture) */
 		if (combatTex[i]) SDL_DestroyTexture(combatTex[i]);
 		if (hudTex[i] && (i == 0 || hudTex[i] != hudTex[0])) SDL_DestroyTexture(hudTex[i]);
 		mapTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, sec.mapW, sec.mapH);
@@ -6409,6 +6446,7 @@ static void ss_textures(void) {
 static const char* romPath;
 static Uint32 lastLoop; /* the last pass of the play loop (SDL_GetTicks) */
 static void show_hud(const uint32_t* canvas);
+static bool tall_put(void);
 static void rebuild_textures(void) {
 	for (int i = 0; i < nViews; ++i) {
 		if (gameTex[i]) SDL_DestroyTexture(gameTex[i]);
@@ -6416,7 +6454,7 @@ static void rebuild_textures(void) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	ss_textures();
-	if (emu_fb_ready(&emu)) for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
+	if (!tall_put() && emu_fb_ready(&emu)) for (int i = 0; i < nViews; ++i) game_upload(i, NULL, GBA_W);
 	if (sec.mapShownIdx >= 0) {
 		int idx = sec.mapShownIdx;
 		sec.overDirty = true;
@@ -8242,6 +8280,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	for (int i = 0; i < nViews; ++i) {
 		SDL_DestroyTexture(gameTex[i]);
 		SDL_DestroyTexture(mapTex[i]);
+		if (gbMapTex[i]) SDL_DestroyTexture(gbMapTex[i]);
+		gbMapTex[i] = NULL;
 		if (hudTex[i] && (i == 0 || hudTex[i] != hudTex[0])) SDL_DestroyTexture(hudTex[i]);
 		gameTex[i] = mapTex[i] = hudTex[i] = NULL;
 	}

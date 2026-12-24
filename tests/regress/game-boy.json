@@ -2656,37 +2656,28 @@
   {
    "id": "gb-twin-native-size",
    "rom": "glba",
-   "desc": "With Display > Game Boy size at Game Boy screen the copy isn't run (its picture would be another size than the game's): one screen, the second idle, and the log says why (GB-18)",
+   "desc": "With Display > Game Boy size at Game Boy screen both rooms are the 160x144 alone, each in its screen's scale: here Fit and Full Width, from the top to the bottom of the screens (GB-18, GB-2a)",
    "rules": [
-    "GB-18"
+    "GB-18",
+    "GB-2a"
    ],
    "config": {
-    "gb_size": "native"
+    "gb_size": "native",
+    "gb_scale": "fit",
+    "map_scale": "fit"
    },
    "shots": {
-    "s": 60
+    "both": 60
    },
-   "golden": [],
+   "golden": [
+    "both"
+   ],
    "checks": [
-    {
-     "type": "uniform",
-     "rule": "GB-18",
-     "what": "the second screen idle grey",
-     "screen": "second",
-     "shot": "s",
-     "rect": [
-      100,
-      100,
-      900,
-      600
-     ],
-     "color": "303030"
-    },
     {
      "type": "log",
      "rule": "GB-18",
-     "what": "why",
-     "match": "gb twin: off with the Game Boy screen size"
+     "what": "both screens, the game on the top",
+     "match": "the other screen from the copy \\(game on the top\\)"
     }
    ]
   }

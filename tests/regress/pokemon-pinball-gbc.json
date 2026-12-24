@@ -995,6 +995,322 @@
      "match": "one screen again"
     }
    ]
+  },
+  {
+   "id": "ppg-us-gb-screen",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the Game Boy screen size, Pixel Perfect: both halves the 160x144 alone, 5x",
+   "rules": [
+    "PPG-2",
+    "GB-2a"
+   ],
+   "config": {
+    "gb_size": "native"
+   },
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "past": 450
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-gb-screen-fit",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the Game Boy screen size, Game Boy scale Fit and Second screen scale Full Width: both halves from the top to the bottom of their screens",
+   "rules": [
+    "PPG-2",
+    "GB-2a"
+   ],
+   "config": {
+    "gb_size": "native",
+    "gb_scale": "fit",
+    "map_scale": "fit"
+   },
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "past": 450
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-gb-size-menu",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "Game Boy size changed to Game Boy screen in the pause menu (Display's first row): both halves take the size at once",
+   "rules": [
+    "PPG-2",
+    "GB-2a"
+   ],
+   "config": {},
+   "input": [
+    [
+     210,
+     "HOME"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     240,
+     "R"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     275,
+     "RIGHT"
+    ],
+    [
+     279,
+     "-"
+    ],
+    [
+     320,
+     "HOME"
+    ],
+    [
+     324,
+     "-"
+    ]
+   ],
+   "shots": {
+    "after": 380
+   },
+   "golden": [
+    "after"
+   ],
+   "checks": []
   }
  ]
 }

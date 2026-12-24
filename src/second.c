@@ -858,8 +858,8 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	/* (GB-18) a Game Boy game's other screen from a copy */
 	gbTwinProf = NULL;
 	if (sec.logoOnly && lp->gbTwin.on[0].addr && sec.cfg->tallLive && screens > 1 && emu_is_gb(sec.emu)) {
-		/* (both screens one picture size: the game screen in the GBA's frame, GB-2, as the copy's) */
-		if (!strcmp(sec.cfg->gbSize, "native") || emu_gb_border(sec.emu)) fprintf(stderr, "gb twin: off with the Game Boy screen size or the Super Game Boy border (GB-18)\n");
+		/* (the border is around the game's picture alone: the two screens' would be different sizes) */
+		if (emu_gb_border(sec.emu)) fprintf(stderr, "gb twin: off with the Super Game Boy border (GB-18)\n");
 		else if (gbtwin_open(rom, lp, sec.emu)) gbTwinProf = lp;
 	}
 	sec.overOn = false;
