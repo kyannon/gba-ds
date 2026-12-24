@@ -352,6 +352,14 @@ uint8_t* emu_rom_read_played(const char* path, size_t* size, int* patch, char* p
 
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
+size_t emuLiveRoom;
+bool emu_heap_spare(size_t bytes) {
+	(void) bytes;
+	return true;
+}
+void emu_code_drop(Emu* e) {
+	(void) e;
+}
 /* The game cartridge's sun sensor (Boktai): there's none on the device, so
  * the sunlight the games are given is a setting (solar_level, 0-10, as
  * mGBA's own levels). Every core reads it: the game, the hidden copies, the

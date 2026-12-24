@@ -1603,13 +1603,16 @@
    "Metroid Fusion (USA)": {
     "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
     "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
-    "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."]
+    "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."],
+    "4": ["us-low-energy.ss", "MF-5: a lab with 35 energy left: the map. Walk LEFT to the infected crewman and let him kill Samus: at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the briefing), until the first new map in play."]
    },
    "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+    "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."],
+    "2": ["eu-dying.ss", "MF-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
    },
    "Metroid Fusion (Japan)": {
-    "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
+    "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."],
+    "2": ["jp-dying.ss", "MF-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
    }
   },
   "sonic-pinball-party": {
@@ -2169,13 +2172,16 @@
    "Metroid - Zero Mission (USA, Australia)": {
     "1": ["us-play.ss", "MZM-1, MZM-2: in play: the tidied map, dark top bar, the arrow pieces dark grey. MZM-7 (contextual toggle on): HOME + A or its button fades to black, then the Status; again: the map. START: MZM-6, the second screen shows the other page (the Status while the game shows the map; R: the map while it shows the Status)."],
     "2": ["us-play-morph-ball.ss", "MZM-6, MZM-7: Morph Ball: the Status as in slot 1, still and tidied (no help text, no cursor)."],
-    "3": ["us-menu.ss", "MZM-5: the title or file menu: the logo."]
+    "3": ["us-menu.ss", "MZM-5: the title or file menu: the logo."],
+    "4": ["us-low-energy.ss", "MZM-5: Brinstar with 29 energy left: the map. Stand still and let the enemies kill Samus (about 15 seconds): at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the ship's landing), until the first new map in play."]
    },
    "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-play.ss", "MZM-1, MZM-6, MZM-7: Europe, in play: as the USA's slot 1."]
+    "1": ["eu-play.ss", "MZM-1, MZM-6, MZM-7: Europe, in play: as the USA's slot 1."],
+    "2": ["eu-dying.ss", "MZM-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
    },
    "Metroid - Zero Mission (Japan)": {
-    "1": ["jp-play.ss", "MZM-1, MZM-6, MZM-7: Japan, in play: as the USA's slot 1."]
+    "1": ["jp-play.ss", "MZM-1, MZM-6, MZM-7: Japan, in play: as the USA's slot 1."],
+    "2": ["jp-dying.ss", "MZM-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
    }
   },
   "warioware-twisted": {
@@ -2937,16 +2943,17 @@
     "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
     "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
     "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
-    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
+    "7": ["us-deck-edit.ss", "Deck Edit, cursor on Sangan: its Detail Screen; move: each card's. A, A moves it to the Trunk: the Detail Screens go on, not the logo (GXDA-2; issue #170)"],
     "8": ["us-pda.ss", "The PDA's menu, loaded first: the logo (nothing taken yet); from slot 9, START: the Status stays while the PDA is open (GXDA-4)"],
     "9": ["us-after-duel.ss", "The island after a duel won: the PDA's Status (Result Record) on the second screen, a moment later (GXDA-9)"]
    },
    "Yu-Gi-Oh! GX - Duel Academy (Europe)": {
     "1": ["eu-island.ss", "The island's map (Slifer Red Dorm): the PDA's Status (Result Record); walk into a place and talk: it stays up, taken again (GXDA-9)"],
-    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's (GXDA-2)"]
+    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's. A, A moves it to the Main Deck (A, DOWN, A: the Side Deck): the Detail Screens go on, not the logo (GXDA-2; issue #170)"]
    },
    "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
-    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
+    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"],
+    "2": ["jp-deck-edit.ss", "Deck Edit (in Japanese), the Trunk: the card's Detail Screen; RIGHT to the Deck, A, A moves a card to the Trunk: the Detail Screens go on, not the logo (GXDA-2, GXDA-8; issue #170)"]
    }
   },
   "final-fantasy-tactics-advance": {

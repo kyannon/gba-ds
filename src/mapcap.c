@@ -60,6 +60,7 @@ struct MapCapture {
 	bool pending; /* a snapshot is waiting for the worker */
 	bool busy;
 	volatile bool cancel; /* mapcap_cancel: the capture running is called off */
+	bool lent;    /* the shadow core is a profile's worker's (mapcap_lend) */
 	void* snapshot;
 	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
 	void* playOld;
@@ -973,6 +974,27 @@ static void publish(MapCapture* mc, const char* err) {
 	__atomic_store_n(&mc->serial, mc->serial + 1, __ATOMIC_RELEASE);
 }
 
+static MapCapture* lender; /* the last one made: the game's */
+
+bool mapcap_lends(void) {
+#ifdef GBADS_ARMGBA
+	return lender != NULL;
+#else
+	return false;
+#endif
+}
+Emu* mapcap_lend(void) {
+	MapCapture* mc = mapcap_lends() ? lender : NULL;
+	if (!mc || pthread_mutex_trylock(&mc->lock) != 0) return NULL;
+	bool ok = !mc->busy && !mc->pending && !__atomic_load_n(&mc->lent, __ATOMIC_ACQUIRE);
+	if (ok) mc->lent = true;
+	pthread_mutex_unlock(&mc->lock);
+	return ok ? &mc->shadow : NULL;
+}
+void mapcap_lend_end(void) {
+	if (lender) __atomic_store_n(&lender->lent, false, __ATOMIC_RELEASE);
+}
+
 MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight) {
 	const MapProfile* p = profile_find(gameCode);
 	if (!p || p->logoOnly) {
@@ -1028,6 +1050,7 @@ MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight)
 		mapcap_destroy(mc);
 		return NULL;
 	}
+	lender = mc;
 #ifdef __wasi__
 	snprintf(webRom, sizeof(webRom), "%s", romPath);
 	snprintf(webCode, sizeof(webCode), "%s", gameCode);
@@ -1055,6 +1078,7 @@ void mapcap_destroy(MapCapture* mc) {
 	if (!mc) {
 		return;
 	}
+	if (lender == mc) lender = NULL;
 #ifdef __wasi__
 	if (webLive == mc) webLive = NULL;
 #endif
@@ -1268,6 +1292,7 @@ bool mapcap_request(MapCapture* mc, Emu* live) {
 		return true;
 	}
 #endif
+	if (__atomic_load_n(&mc->lent, __ATOMIC_ACQUIRE)) return false;
 	start_thread(mc);
 	if (mc->noThread) {
 		/* no threads: the capture now, the game waiting for it */
