@@ -80,6 +80,16 @@ FIXES = {
 	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
 	"c173433a/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # device (the owner's bug report): Arcade's "timer" label (32x16) and checkpoint flag with 0/8 stayed on the game screen
 	"c173433a": ("top-gear-rally", "LOGO", "CONTENT"),  # device (the racing batch's side build): the logo's clear pixels magenta, a purple fringe when smoothly scaled
+	"8af78259": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # device (the owner's notes, Dec 21, side build 6): the logo without Tom and Jerry, the title's rings in it
+	"c5975d0b": ("tom-and-jerry-in-infurnal-escape", "COPY", "STICKY"),  # tests (the all-levels states, Dec 23): the copy kept from level to level had its setter already blanked, and the check refused it: every level after the first on the logo
+	"c5975d0b/2": ("tom-and-jerry-in-infurnal-escape", "REG", "OVERLOAD"),  # tests (Dec 23): the pause menu's level select has every layer on: a map made from it
+	"e15a232f": ("tom-and-jerry-in-infurnal-escape", "COPY", "CONTENT"),  # device (the owner's notes, Dec 23, side build 15): the Final Confrontation falls the moment it loads: its map broken
+	"e15a232f/2": ("tom-and-jerry-in-infurnal-escape", "COPY", "CONTENT"),  # device (the owner's notes): Kitties in the Castle level 4's map broken at its far right: the level's data runs on past its walls
+	"e15a232f/3": ("tom-and-jerry-in-infurnal-escape", "TIM", "RACE"),  # device (the owner's bug report): Tom's head taken as the next level faded in from black: a black shape
+	"441b777a": ("tom-and-jerry-in-infurnal-escape", "OAM", "RACE"),  # device (the owner's bug report, Dec 23, side build 16): the lives head blinks on a health pickup: the HUD back on the game screen
+	"441b777a/2": ("tom-and-jerry-in-infurnal-escape", "COPY", "CONTENT"),  # device (the owner's bug report): the first level's map broken at its far right
+	"7e425a3d": ("tom-and-jerry-in-infurnal-escape", "OAM", "RANGE"),  # device (the owner's bug report, Dec 23, side build 17): the invisibility glasses' burst in the bottom-right corner, outside the HUD's boxes
+	"23c1cda4": ("tom-and-jerry-in-infurnal-escape", "COPY", "WRONGVAR"),  # device (the owner's screenshot, Dec 24, side build 18): props twice on the map (the first hut's roof): the game streams tiles for its layers' own positions, which went toward Tom while the copy's camera was held elsewhere
 	"db189f2c": ("moto-racer-advance", "GEO", "CONTENT"),  # device (the racing batch's side build): the game's own garbage first row in a race, plainer with the split's redraw
 	"68d4bb61": ("sega-rally-championship", "GEO", "CONTENT"),  # device (the racing batch's side build): the snow is on the HUD's layer; flakes in the HUD's corners went to the second screen
 	"991d0bfb": ("toca-world-touring-cars", "GEO", "OVERLOAD"),  # device (the racing batch's side build): the rev needle is drawn into the kerbs' layer, so the split by layer left it on the game screen
@@ -409,6 +419,16 @@ FIX_DETAIL = {
 	"c173433a/3": dict(rule="TGR-4", fix="sturdy"),  # taken once the game's own fade (BLDY) is done
 	"c173433a/2": dict(rule="TGR-4", fix="patch"),  # the label's shape and the flag's corner added
 	"c173433a": dict(rule="TGR-1", fix="sturdy"),  # the clear pixels black (logo.clearBlack)
+	"8af78259": dict(rule="TJ-1", fix="patch"),  # a mask with Tom and Jerry, the rings out
+	"c5975d0b": dict(rule="TJ-3", fix="sturdy"),  # the setter's check accepts it already blanked
+	"c5975d0b/2": dict(rule="TJ-3", fix="sturdy"),  # maps only while the lives head shows
+	"e15a232f": dict(rule="TJ-7", fix="sturdy"),  # a still of the arena instead of a map
+	"e15a232f/2": dict(rule="TJ-3/edges", fix="patch"),  # a table of the levels' walls
+	"e15a232f/3": dict(rule="TJ-4", fix="patch"),  # taken once lit and unchanged for 8 frames
+	"441b777a": dict(rule="TJ-6", fix="patch"),  # play held 60 frames after the head, menus told apart
+	"441b777a/2": dict(rule="TJ-3/edges", fix="patch"),  # one more level in the walls table
+	"7e425a3d": dict(rule="TJ-6", fix="patch"),  # a third box
+	"23c1cda4": dict(rule="TJ-3", fix="sturdy"),  # the game's own camera move fed the walk's steps
 	"db189f2c": dict(rule="MRA-3", fix="patch"),  # row 0 drawn as row 1 while split
 	"68d4bb61": dict(rule="SR-3", fix="sturdy"),  # the snow told by its palette (hud.key)
 	"991d0bfb": dict(rule="TOCA-2", fix="sturdy"),  # the needle told by its own palette entry (hud.key)

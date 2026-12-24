@@ -97,6 +97,16 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (d02e5ef1)", 0),  # "tests pass on device": the band after a state load (MPT-4)
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"tom-and-jerry-in-infurnal-escape": [
+		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo (8af78259)
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Tom and Jerry's logo: fine"
+		("2026-12-23", "side build 14 (f6b56a99)", 0),  # the head larger, all-levels states: asks, not faults
+		("2026-12-23", "side build 15 (51dd3633)", 3),  # the Final Confrontation, castle 4's far right, the black head (e15a232f)
+		("2026-12-23", "side build 16 (d26297b0)", 2),  # the HUD at a health pickup, the first level's far right (441b777a)
+		("2026-12-23", "side build 17 (c6c6cb30)", 1),  # the glasses' burst (7e425a3d)
+		("2026-12-24", "side build 18 (782f9f16)", 1),  # props twice on the map (23c1cda4)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
+	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
