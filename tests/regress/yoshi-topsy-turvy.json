@@ -502,7 +502,7 @@
    "id": "ytt-us-jump-fill",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-level.ss",
-   "desc": "A jump (the flick): the camera rises, the level's bottom edge goes below the screen and the rows under the bar show the level with nothing painted; landing, the fill comes back from the level's bottom",
+   "desc": "Jumping near a level's bottom: the game's rows show above the bar, nothing painted there; the bar on the game screen redrawn without its apples and counter (YTT-9)",
    "rules": [
     "YTT-9"
    ],
@@ -687,6 +687,20 @@
     "first": 122,
     "fading_in": 126,
     "up": 180
+   }
+  },
+  {
+   "id": "ytt-us-snowball",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-snowball.state",
+   "desc": "Level 1-3's snowball grown down to the bar (the owner's report of Dec 24): the snowball as the game draws it, nothing painted over it; the bar redrawn without apples or counter on the game screen, whole on the second (YTT-9)",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [],
+   "shots": {
+    "snowball": 2,
+    "later": 200
    }
   }
  ]

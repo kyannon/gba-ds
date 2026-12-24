@@ -2414,6 +2414,10 @@ static int fillFrom, fillSx, fillSy;
 static unsigned fillOff;
 static bool fillHave;
 static uint32_t fillTile[64];
+/* emu_hud_rows_pic: a picture for those rows instead of the tile, over what the game drew (a line's per-pixel flags are
+ * gone where it blends), pixels with no top byte left */
+static bool fillPicOn;
+static uint32_t fillPic[GBA_W * GBA_H];
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2592,11 +2596,12 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			if ((fillOff >> i) & 1) r->disableBG[i] = y >= fillFrom;
 	}
 	split.drawScanline(r, y);
-	if (split.active && fillFrom && fillHave && y >= fillFrom) {
+	if (split.active && fillFrom && (fillHave || fillPicOn) && y >= fillFrom) {
 		/* emu_hud_rows_fill: the tile, lined up with the layer's scroll, over the line */
 		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
 		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
 		const uint32_t* t = &fillTile[((y + fillSy) & 7) * 8];
+		const uint32_t* pic = &fillPic[(y - fillFrom) * GBA_W];
 		/* (only where the covered layer would have shown: over the layers behind it and the backdrop, by the line's own
 		 * per-pixel flags; sprites and the layers in front stay, and so does whatever the line's windows keep the layer
 		 * from. Yoshi Topsy-Turvy's page turn between a level's stages, drawn by the game into its layers with a sprite
@@ -2611,7 +2616,9 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 				unsigned pr = f >> OFFSET_PRIORITY, ix = (f & FLAG_INDEX) >> OFFSET_INDEX;
 				under = pr > fp || (pr == fp && (int) ix > fl);
 			}
-			if (under && (row[x] & 0xFFFFFF)) /* (pure black stays: the turn's page drawn away, the backdrop black there) */
+			if (fillPicOn) {
+				if (pic[x] >> 24) row[x] = (row[x] & 0xFF000000u) | (pic[x] & 0xFFFFFF);
+			} else if (under && (row[x] & 0xFFFFFF)) /* (pure black stays: the turn's page drawn away, the backdrop black there) */
 				row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
 		}
 	}
@@ -2707,7 +2714,7 @@ static void split_release(Emu* e) {
 	 * the same run kept its HUD on both screens) */
 	splitCopying = false;
 	copyAbove = 0;
-	fillFrom = 0, fillOff = 0, fillHave = false;
+	fillFrom = 0, fillOff = 0, fillHave = false, fillPicOn = false;
 }
 
 bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int nObjs, uint32_t* hud) {
@@ -2982,7 +2989,15 @@ void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* til
 	}
 	fillFrom = from, fillOff = from ? layersOff : 0, fillSx = sx, fillSy = sy;
 	fillHave = from && tile;
+	fillPicOn = false;
 	if (fillHave) memcpy(fillTile, tile, sizeof(fillTile));
+}
+
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic) {
+	emu_hud_rows_fill(e, from, layersOff, NULL, 0, 0);
+	if (!from || !pic || from >= GBA_H) return;
+	memcpy(fillPic, pic, sizeof(uint32_t) * GBA_W * (GBA_H - from));
+	fillPicOn = true;
 }
 
 void emu_hud_rows_black(int rows) {
