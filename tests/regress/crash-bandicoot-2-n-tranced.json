@@ -1,0 +1,960 @@
+{
+ "game": "Crash Bandicoot 2: N-Tranced",
+ "rules": "docs/games/crash-bandicoot-2-n-tranced.md",
+ "cases": [
+  {
+   "id": "cb2-logo-ac8e",
+   "kind": "logo",
+   "rom": "AC8E",
+   "desc": "AC8E logo extraction (the title's lettering and gears, without its red cloud)",
+   "rules": [
+    "GEN-1",
+    "CB2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cb2-logo-ac8p",
+   "kind": "logo",
+   "rom": "AC8P",
+   "desc": "AC8P logo extraction (Europe's own title lettering, after the language list)",
+   "rules": [
+    "GEN-1",
+    "CB2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cb2-logo-ac8j",
+   "kind": "logo",
+   "rom": "AC8J",
+   "desc": "AC8J logo extraction (the Japanese lettering, after Konami's logo)",
+   "rules": [
+    "GEN-1",
+    "CB2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cb2-us-title",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-title.ss",
+   "desc": "the title (PRESS START): the logo, idle",
+   "rules": [
+    "CB2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CB2-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-warp-zone",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-warp-zone.ss",
+   "desc": "the Warp Zone after leaving King Too Uncommon (a 101% save): the logo, idle",
+   "rules": [
+    "CB2-2"
+   ],
+   "shots": {
+    "warp-zone": 120
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CB2-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-new-game",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-new-game.ss",
+   "desc": "Island Intro (level 1) in a new game: the pause screen without its choices, POWERS: NONE, six pages (RELICS 0, TIME TRIAL 00:00:00)",
+   "rules": [
+    "CB2-3",
+    "CB2-4",
+    "CB2-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240,
+    "gems": 420,
+    "gem-shards": 600,
+    "relics": 780,
+    "time-trial": 960,
+    "crystals-again": 1140
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CB2-4",
+     "what": "the panel turns: CRYSTALS then POWERS",
+     "type": "differs",
+     "a": {
+      "shot": "crystals",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "powers",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    },
+    {
+     "rule": "CB2-4",
+     "what": "six pages: after TIME TRIAL, CRYSTALS again",
+     "type": "same",
+     "frac": 0,
+     "a": {
+      "shot": "crystals",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "crystals-again",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    },
+    {
+     "rule": "CB2-4",
+     "what": "RELICS (0) is a page of its own after GEM SHARDS",
+     "type": "differs",
+     "a": {
+      "shot": "gem-shards",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "relics",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-level",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "King Too Uncommon (level 21, a 101% save), playing: the pause screen, its six pages, RELICS and TIME TRIAL too",
+   "rules": [
+    "CB2-3",
+    "CB2-4",
+    "CB2-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240,
+    "gems": 420,
+    "gem-shards": 600,
+    "relics": 780,
+    "time-trial": 960
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CB2-4",
+     "what": "TIME TRIAL after RELICS",
+     "type": "differs",
+     "a": {
+      "shot": "relics",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "time-trial",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-pages-again",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "King Too Uncommon: POWERS with its four cards face on and Crash, Coco and the others with their eyes open, and the same picture when the page comes round again after a full turn of the six pages (refreshes wait for the same moment)",
+   "rules": [
+    "CB2-7"
+   ],
+   "shots": {
+    "powers": 240,
+    "powers-again": 1320
+   },
+   "checks": [
+    {
+     "rule": "CB2-7",
+     "what": "the page is the same picture the next time round",
+     "type": "same",
+     "frac": 0,
+     "a": {
+      "shot": "powers",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "powers-again",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-paused",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-paused.ss",
+   "desc": "King Too Uncommon paused by the player: the logo on the second screen (the pages taken on the copy meanwhile); START: the pages at once",
+   "rules": [
+    "CB2-6",
+    "CB2-3"
+   ],
+   "shots": {
+    "paused": 240,
+    "unpaused": 400
+   },
+   "checks": [
+    {
+     "rule": "CB2-6",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the pages once unpaused",
+     "type": "not_uniform",
+     "shot": "unpaused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "cb2-us-pause-logo",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "in a level, the pages up; START: the logo while paused (the owner's request, Dec 19, 2026); START again: the pages back at once",
+   "rules": [
+    "CB2-6"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "START"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 290,
+    "paused": 450,
+    "back": 540
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pages in play",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CB2-6",
+     "what": "the pages back at once",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-boss",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-boss.ss",
+   "desc": "the N. Tropy fight: the pause screen with the boss's name",
+   "rules": [
+    "CB2-3",
+    "CB2-7"
+   ],
+   "shots": {
+    "crystals": 60
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-into-level",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-pad.ss",
+   "desc": "on King Too Uncommon's pad in the Warp Zone (logo), A into the level: the pause screen once the level is up",
+   "rules": [
+    "CB2-2",
+    "CB2-3"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     203,
+     "-"
+    ]
+   ],
+   "shots": {
+    "warp-zone": 100,
+    "level": 900
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-pause-not-open",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "King Too Uncommon's pause screen up, then a state of the same level as Crash arrives, before START opens anything: the pause screen stays, then is taken again once START works",
+   "rules": [
+    "CB2-5"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:crash-bandicoot-2-n-tranced/us-level-loading.ss"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "loading": 310,
+    "after": 700
+   },
+   "checks": [
+    {
+     "rule": "CB2-5",
+     "what": "the last picture stays while the pause can't be opened",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "loading",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "CB2-5",
+     "what": "a capture failed there",
+     "type": "log",
+     "match": "map capture failed"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-out-of-level",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-paused.ss",
+   "desc": "paused in King Too Uncommon (the logo: CB2-6), WARP ZONE chosen: the logo in the Warp Zone",
+   "rules": [
+    "CB2-2",
+    "CB2-6"
+   ],
+   "input": [
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     74,
+     "DOWN"
+    ],
+    [
+     78,
+     "-"
+    ],
+    [
+     88,
+     "DOWN"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     102,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 50,
+    "warp-zone": 400
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cb2-eu-title",
+   "rom": "AC8P",
+   "state": "crash-bandicoot-2-n-tranced/eu-title.ss",
+   "desc": "Europe's title (English): the logo, idle",
+   "rules": [
+    "CB2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CB2-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-eu-level",
+   "rom": "AC8P",
+   "state": "crash-bandicoot-2-n-tranced/eu-level.ss",
+   "desc": "Europe, Island Intro in a new game: the pause screen, its pages",
+   "rules": [
+    "CB2-3",
+    "CB2-4",
+    "CB2-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-jp-title",
+   "rom": "AC8J",
+   "state": "crash-bandicoot-2-n-tranced/jp-title.ss",
+   "desc": "Japan's title: the logo, idle",
+   "rules": [
+    "CB2-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CB2-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-jp-level",
+   "rom": "AC8J",
+   "state": "crash-bandicoot-2-n-tranced/jp-level.ss",
+   "desc": "Japan, Island Intro in a new game: the pause screen in Japanese, its choices left out",
+   "rules": [
+    "CB2-3",
+    "CB2-4",
+    "CB2-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-time-trial",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-time-trial.ss",
+   "desc": "King Too Uncommon in a time trial (its golden timer picked up): the pause screen without RESTART TRIAL",
+   "rules": [
+    "CB2-3"
+   ],
+   "shots": {
+    "crystals": 60
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-special-level",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-spaced-out.ss",
+   "desc": "Spaced Out (level 20, Coco's space level, a 101% save), playing: the pause screen and its pages, as in any level (the owner's bug report, Dec 20, 2026: the logo before)",
+   "rules": [
+    "CB2-3",
+    "CB2-4",
+    "CB2-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "gems": 420
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-eu-special-level",
+   "rom": "AC8P",
+   "state": "crash-bandicoot-2-n-tranced/eu-lagoony-tunes.ss",
+   "desc": "Europe, Lagoony Tunes (level 3, the jet board), playing: the pause screen and its pages (the owner's bug report, Dec 20, 2026: the logo before)",
+   "rules": [
+    "CB2-3",
+    "CB2-4"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240
+   },
+   "checks": [
+    {
+     "rule": "CB2-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-special-pause-logo",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-spaced-out.ss",
+   "desc": "Spaced Out, the pages up; START: the logo while paused; START again: the pages back at once",
+   "rules": [
+    "CB2-6",
+    "CB2-3"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "START"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 290,
+    "paused": 450,
+    "back": 540
+   },
+   "checks": [
+    {
+     "rule": "CB2-6",
+     "what": "the logo while paused",
+     "shot": "paused",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-special-out",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-spaced-out.ss",
+   "desc": "Spaced Out paused, WARP ZONE chosen: the logo in the Warp Zone (the game keeps a special level's own flag set there)",
+   "rules": [
+    "CB2-2"
+   ],
+   "input": [
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     270,
+     "DOWN"
+    ],
+    [
+     274,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     310,
+     "DOWN"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     334,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 190,
+    "warp-zone": 800
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cb2-eu-special-pad",
+   "rom": "AC8P",
+   "state": "crash-bandicoot-2-n-tranced/eu-lagoony-tunes-pad.ss",
+   "desc": "Europe, the Warp Zone beside Lagoony Tunes' pad, before going in: the logo, idle",
+   "rules": [
+    "CB2-2"
+   ],
+   "shots": {
+    "warp-zone": 120
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "shot": "warp-zone",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CB2-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

@@ -2781,3 +2781,8 @@ msgstr "Indicadores en pantalla de rebobinado/avance rápido"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "Lo que se muestra al rebobinar o avanzar rápido. Con dos pantallas, un recuadro en el centro de la segunda pantalla. Con una, un pequeño símbolo en una esquina superior."
+
+#: src/game.c:998
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS no ve tu carpeta \"GBA DS\": permítele el acceso a todos los archivos en los ajustes de Android, o pon los archivos de trucos en %s"

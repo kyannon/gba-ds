@@ -16,8 +16,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
+| Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
+| Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
+| Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan) | `BD4E` `BD4P` `BKDJ` | in play: the HUD (fruit, gems, crystals) in a column at twice its size, over the area's own scenery, dimmed | Fusion's Polish and Brazilian Portuguese translations |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
 | Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
+| DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
 | Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
 | Densetsu no Stafy 2 | `AVFJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 2 English v0.9.9 |
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 3 English v1.0.5 |
@@ -45,15 +49,18 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Goodboy Galaxy | `2GBP` (the cartridge and digital release; not the Evercade one yet) | in play: the map from the pause screen, the toggle turning through its other pages | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
+| Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
 | Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
 | James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
+| Jet Grind Radio (Jet Set Radio in Europe) | `AJRE` `AJRP` (no Japanese release) | while skating: the area's map from the pause screen, the HUD in a row below it | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
@@ -73,11 +80,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
 | Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan) | `BTME` (USA and Australia) `BTMP` `BTMJ` | in a match: the court over both screens, standing still, with the last score under it | |
 | Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
-| Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
-| Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
-| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
-| Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
-| Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip's description while you choose chips; on the net, a map of the area | |
+| Medabots (Medarot Ni Core in Japan) | `A8BE` `A9BE` (Metabee, Rokusho) `A8BP` `A9BP` `A8BS` `A9BS` (Spain) `A5KJ` `A5QJ` (Kabuto, Kuwagata) | walking around: each Medabot's BUILD screen, in turn; in battles: the Status of the Medabot choosing its command | |
+| Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
+| Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
@@ -99,6 +107,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
@@ -110,6 +119,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Sonic Advance 3 | `B3SE` `B3SP` `B3SJ` | the act card, with the rings, time and lives; the hubs' keys and zone label | |
 | Sonic Pinball Party | `A3VE` `A3VP` | the table twice as tall over both screens, live (work in progress) | |
 | Spider-Man: Mysterio's Menace (Spider-Man: Mysterio no Kyoui in Japan) | `ASEE` (USA and Europe) `ASEJ` | the Select menu: the objective, password, suits, upgrades and web containers | |
+| Spyro 2: Season of Flame | `A2SE` `A2SP` | in the Dragon Realms: a map of the whole area, following Spyro, the lives counter's head where he is; the logo through a portal | |
+| Spyro: Attack of the Rhynocs (Spyro Adventure in Europe) | `AOWE` `AOWP` | in the world: a map of the whole place, following Spyro, the icon of the breath he has selected where he is | |
+| Spyro: Season of Ice (Spyro Advance in Japan) | `ASYE` `ASYP` `A4SJ` | in the Fairy Homes and levels: a map of the whole place, following Spyro (Japan: the game's own map); in the Sparx levels (USA): the level's map | |
 | Street Fighter Alpha 3 | `AZUE` `AZUP` `AZUJ` (Japan: Street Fighter Zero 3 Upper) | in a fight: the health bars, timer and -ism gauges, over the VS screen from before it | |
 | Summon Night: Swordcraft Story (Craft Sword Monogatari in Japan) | `AB4E` `AB4J` (no European release) | the Status screen, with where you are | |
 | Summon Night: Swordcraft Story 2 (Craft Sword Monogatari 2 in Japan) | `BSKE` `BSKJ` (no European release) | the Status screen | |
@@ -117,7 +129,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 2: Super Mario World | `AA2E` `AA2P` `AA2J` | the SELECT menu on the world map; the status bar in levels; optional SNES layout | Super Mario World Color Restoration v0.91 (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 3: Yoshi's Island | `A3AE` `A3AP` `A3AJ` | the status screen in levels; a world's score page on its panel; optional SNES layout | Colour restoration (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
+| Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
+| Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
@@ -129,6 +143,10 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2) | `AYWE` `AYWP` `AYWJ` `AY6J` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! The Sacred Cards (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu in Japan) | `AY7E` `AY7P` `AY7J` | Details of the card under the cursor; the Status while walking about | |
+| Yu-Gi-Oh! Reshef of Destruction (Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin in Japan) | `AY8E` `AY8P` `AY8J` | Details of the card under the cursor; the Status while walking about | |
+| Yu-Gi-Oh! GX: Duel Academy (Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King! in Japan) | `BYGE` `BYGP` `BYGJ` | Detail Screen of the card under the cursor; the PDA's Status about the island | |
 | Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan) | `BYWE` `BYWP` `BY3J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005 (Yu-Gi-Oh! Duel Monsters International 2 in Japan) | `BY7E` `BYIJ` | Card View of the card under the cursor | |
@@ -258,6 +276,24 @@ The Japanese release (the only one), and its English fan translations, Full Engl
 - **Everywhere else** (the title, the story's scenes and maps, the menus, shops, Customize, the menu before a battle and the results), the second screen shows the logo, each translation's own title's.
 - Known: a battle loaded from a save state made somewhere else (or by GBA DS before this version) shows the logo, as the map can only be taken before a battle; a state GBA DS saved in a battle keeps the map, without the markers until the next battle. Only two arenas have been tried (Basic Stage A and Practice Stage); linked VS battles haven't been tried.
 
+## Crash Bandicoot 2: N-Tranced
+
+While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, the percentage, and the panel that turns every three seconds through your crystals, powers, gems, gem shards and relics. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Zone show the game's logo.
+
+Known limitations: the special levels (the Atlasphere, the jet board), the end of a level, dying and the credits haven't been tested yet.
+
+## Crash Bandicoot: The Huge Adventure
+
+While you play a level (boss fights too), the second screen shows the game's pause screen, without its choices: the level, Crash's percentage, and the panel that turns every three seconds through your crystals, powers, gems, relics and the level's time trial. It's kept up to date as you collect things. With the contextual toggle on, a press turns to the next page. While you're paused, the second screen shows the logo. The title, the menus, the story and the Warp Room show the game's logo.
+
+Known limitations: the end of a level, dying, the bonus rounds and the credits haven't been tested yet.
+
+## Crash Bandicoot Purple: Ripto's Rampage
+
+In play, the second screen shows the whole HUD that SELECT brings up, kept up to date, its pieces one above another at twice their size (your wumpa fruit, then your gems, then your purple crystals), over a dimmed picture of the area as it first appeared, without its characters and objects. Its pieces no longer come down over the top of the game screen when you pick things up. The title, the menus, the shops, the minigames and the story show the logo.
+
+Known limitations: the later levels, the bosses and the minigames haven't been tested yet.
+
 ## Crash Nitro Kart
 
 The HUD is moved off the game screen rather than copied, as in Mario Kart: Super Circuit.
@@ -281,6 +317,10 @@ The one release, for the USA and Europe. Added by cmyksoda (pull request #98).
 - **Elsewhere** (the title, the menus, the race's intro page, the standings, GAME OVER), the second screen shows the logo.
 - Playing on one screen, the time and the lap box stay on the game screen.
 - Not tried yet: the cup's podium after a race won in a cup, the tracks after Vegas, and Multi Player.
+
+## DemiKids
+
+Walking around, the second screen shows the Vinecom's Status: your allies, one drawn large at a time, turning every 5 seconds (or by hand with the contextual toggle). Before you have the Vinecom, it shows START's menu with Akira's level and experience. In a battle it shows the battle's Status, the same way. In conversations, on the title and with a menu open, it shows the logo: DemiKids over the version's sphere (in Japan, デビルチルドレン with the book's name just below it). Light and Dark Version in the USA, and Shin Megami Tensei: Devil Children Hikari no Sho and Yami no Sho in Japan.
 
 ## Densetsu no Stafy
 
@@ -475,11 +515,11 @@ Late in Final Fantasy the game opens its map in dungeons too; the second screen 
 
 A new second screen since v1.3.2, replacing the earlier one (which moved the game's dialogue and menus there).
 
-- **In a battle, with the cursor on a unit** (yours, an enemy or a guest), the second screen is that unit's **Status** screen, as the game draws it, turning between its Equip and Abilities pages every 5 seconds.
+- **In a battle, with the cursor on a unit** (yours, an enemy or a guest), the second screen is that unit's **Status** screen, as the game draws it, turning between its Equip and Abilities pages every 5 seconds. This includes battles against clans you meet while travelling on the world map.
 - **With the cursor on no unit** (or on the judge, who has no Status), it shows the **turn order** (the list L shows) in two columns, with the **Laws** (forbidden and recommended) below it, on the Status screen's checkerboard. Empty law fields are left out; with very long names, only the first four in the list are shown.
 - All of it is brought up in the background on a silent copy of the game, as the other games' maps are; your game is never paused or touched, and the game screen stays exactly as the game draws it. It's taken again only with the battle map showing: while a unit picks where to move or what to hit, and in scenes, the last picture stays. On a turn that isn't yours (an enemy's, the judge's or a guest's), it shows the turn order and Laws as they were at the start of your last unit's turn.
 - **On the world map**, it shows the **Laws** window (what L opens there), as the game draws it, on the Status screen's checkerboard, without the map behind it, the L Law sign or the pointer: today's laws, taken again as soon as your clan arrives somewhere new, even with the place's menu up (a town's, or a mission's). The Laws window shows another day's laws while the map's pointer is on another place (the day your clan would get there), so the second screen only takes it with the pointer on your clan or between places; in a notice or while your clan travels, the last picture stays.
-- Once a battle is won (from the last enemy defeated through the closing scene), during story scenes on the battle map, and outside battles and the world map (the title, menus, a town's Pub or Shop), the second screen shows the logo.
+- Once a battle is won (from the last enemy defeated through the closing scene), during story scenes on the battle map, and outside battles and the world map (the title, menus, a town's Pub, Shop, Monster Bank or Prison), the second screen shows the logo.
 
 ## Final Fantasy IV Advance
 
@@ -553,6 +593,10 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
 - On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
 
+## Goodboy Galaxy
+
+In play, the second screen shows the planet's MAP from Maxwell's pawsOS (the pause screen), without its L, R and START prompts or the other pages' icons. With the contextual toggle on, it turns through every page you have (MAP, F.CARDS, ITEMS, TASKS). While you have the pause screen open on MAP yourself, it shows the TASK MANAGER instead. On the title and through the opening, it shows the logo. The release tested is the cartridge / digital one (game code 2GBP); the Evercade release isn't tested yet.
+
 ## Grand Theft Auto Advance
 
 The USA and European releases.
@@ -609,6 +653,10 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 
 Known issues: link play and the Wireframe and Radio Con extra modes haven't been tried.
 
+## Gunstar Super Heroes
+
+In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. Pausing fades the second screen to black until you go on playing. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+
 ## Hardcore Pinball
 
 The USA and European release (one cartridge for both). Added by cmyksoda (pull requests #133 and #138).
@@ -655,6 +703,10 @@ USA and Europe (one ROM: English, French and German) and Japan.
 - During M's prompts and conversations the HUD and objectives stay as they were, and paused too.
 - Outside missions (menus, Q-Lab, the world map, briefings, mission cards, films, Mission Complete! and Mission Failed), the game's logo.
 - Known limitations: the objectives appear a few seconds into a mission, once the game lets it pause; a mission's opening conversation shows the logo or the HUD alone; the Japanese release is tested in its first mission only.
+
+## Jet Grind Radio
+
+While you skate, the second screen shows the area's map from the pause screen, with the arrow where you are, and the health and spray meter, the can count and the countdown in a row below it, off the game screen. Pausing fades the second screen to black until you go on skating. On the title and through the comic scenes it shows the logo. Jet Grind Radio in the USA and Jet Set Radio in Europe.
 
 ## Kingdom Hearts: Chain of Memories
 
@@ -852,17 +904,21 @@ The game has no status screen of its own, so in a level its HUD is moved off the
 
 Known issues: the Expert and e-Reader levels haven't been tried yet, nor Europe in a language other than English. The Plus worlds' last fight can't be paused for its first few seconds, so the LEVEL box comes a few seconds after the HUD there.
 
+## Medabots
+
+Walking around, the second screen shows the BUILD screen of each Medabot you own, from the MEDAWATCH, one at a time, turning every 5 seconds (or by hand with the contextual toggle). In a battle, while you choose a command, it shows the battle's Status for that Medabot: its parts and the armor left on each. While the battle plays out, and before you have the Medawatch, it shows the logo. Metabee and Rokusho in every region, and Medarot Ni Core: Kabuto and Kuwagata in Japan.
+
 ## Mega Man Battle Network
 
 The USA, European and Japanese (Battle Network Rockman EXE) releases.
 
-Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his armor and his buster's Attack, Rapid and Charge, and the zenny counter from the PET's menu. They're put together in one frame edged with the money counter's own orange border; the MegaMan screen's question box and cursor are left out.
+Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his armor and his buster's Attack, Rapid and Charge, and the zenny counter from the PET's menu. They're put together in one frame across the whole screen, between the money counter's own orange edges: MegaMan.exe and his level at the top, the rest of the MegaMan screen in the middle, and your money below it; the MegaMan screen's question box and cursor are left out.
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. The game has no map, so GBA DS draws one as you arrive (about two seconds after a warp): a hidden copy of the game draws the whole area from the layout the game holds for it, in the game's own tiles, paths and panels only. Navis, viruses, Mystery Data and the net's sky aren't on it.
 
 Battles play on the game screen as the game draws them: the field, the custom screen with its chips and cursor, the tutorials' messages and arrows, and the results. The second screen shows MegaMan's status and money as they were when the battle began (his HP there is the one he went in with; his HP in the battle is on the game screen), taken again as the battle ends. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
-While you choose chips in a battle, the second screen shows the chip-select screen as the game draws it with R pressed, with the description of the chip under the cursor, in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts. In the tutorial battles, where R shows nothing, the status stays.
+While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts. In the tutorial battles, where R shows nothing, the status stays.
 
 Known issues: the later tutorial battles, boss battles and link-cable net battles haven't been tried.
 
@@ -870,11 +926,11 @@ Known issues: the later tutorial battles, boss battles and link-cable net battle
 
 The USA, European and Japanese (Battle Network Rockman EXE 2) releases, and the USA's Wii U Virtual Console release, as Mega Man Battle Network.
 
-Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his style once he has one (with its V2 or V3) and his buster's Attack, Rapid and Charge, with the money from the PET's menu. They're put together in one frame edged with the money box's own orange border; the MegaMan screen's question box and cursor are left out, and lights the game flashes while you have a PowerUP to use are shown steady.
+Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his style once he has one (with its V2 or V3) and his buster's Attack, Rapid and Charge, with the money from the PET's menu. They're put together in one frame across the whole screen, between the money box's own orange edges: MegaMan.exe and his level at the top, the rest of the MegaMan screen in the middle, and your money below it; the MegaMan screen's question box and cursor are left out, and lights the game flashes while you have a PowerUP to use are shown steady.
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it; on a homepage, its patterned floor is part of the sky, so only the floor's outline is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status and money as they were when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
-While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
+While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss battles, Hard mode and link-cable net battles haven't been tried. On the Japanese release's logo, a few pixels of the title's grid stay above ロ.
 
@@ -901,7 +957,7 @@ Walking about in the real world, the second screen shows the PET's MegaMan scree
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
-While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
+While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss battles and link-cable net battles haven't been tried.
 
@@ -913,7 +969,7 @@ Walking about in the real world, the second screen shows the PET's MegaMan scree
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data, a homepage's link mats and the net's backdrop aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
-While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
+While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss and tournament battles and link-cable net battles haven't been tried, nor the net in Blue Moon's European and Japanese releases. Japan's Tournament Blue Moon Rev 1 (Wii U Virtual Console) is shown as a modified ROM in the game list (the dump list GBA DS uses doesn't give its game code); it plays the same.
 
@@ -925,7 +981,7 @@ Walking about in the real world, the second screen shows the PET's STATUS screen
 
 On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's backdrop aren't on it; a homepage's patterned floor is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
-While you choose chips in a battle, the second screen shows the description of the chip under the cursor, in the box R brings up in the game, on its own in the middle of the screen; it follows the cursor, keeps the last chip's description with the cursor on OK, and gives way to MegaMan's status once the fighting starts.
+While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss battles, Cross Fusion and Beast Out, the Cybeast's battles and link battles haven't been tried; on the net only Lan's homepage and Central Area 1 have been tried.
 
@@ -1134,6 +1190,16 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - Shops, restaurants and two players haven't been tried yet.
 
+## Samurai Jack: The Amulet of Time
+
+The one release, for the USA and Europe.
+
+- **While you play** (the fights too), the second screen shows the map that SELECT opens, with the room you're in lit up white. It follows you from room to room.
+- **While you have the game's own map open** (SELECT, or MAP in the START menu), the second screen shows the START menu's figures instead: time, completion, health, special, and attack and defence for each element. Its options and button prompts are left out. The map is back as soon as you close it.
+- **During conversations,** in the START menu, when Jack gets an item and when the game asks whether to save, the map from just before stays up.
+- **Elsewhere** (the title, the menus, a new game's opening, the full-screen story pictures, "Do you want to continue?", the ending), the second screen shows the logo.
+- With the contextual toggle on, HOME + A (or its button) turns between the map and the figures while you play.
+
 ## SEGA Rally Championship
 
 The USA, Japanese (in English) and European releases.
@@ -1225,6 +1291,24 @@ The USA and European release (one cartridge) and the Japanese one (Spider-Man: M
 - At the title, through the intro and the screens between levels (story pictures, the city map with the next mission), and on the continue screen after you quit a level, the second screen shows the logo.
 - Every level has been tried (in the Japanese release, the first only); the boss fights haven't been yet.
 
+## Spyro 2: Season of Flame
+
+In the Dragon Realms, the second screen shows a map of the whole area, at a quarter of its size, following Spyro, with the head from the lives counter marking where he is. The game has no map, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile; in a conversation as an area opens, until it's over); it shows the ground, paths and buildings, not gems, enemies or characters. Going through a portal, the logo shows from the moment the screen closes through the flight and the treasure count, until the next area's map is ready. The title, the menus and the story show the game's logo.
+
+Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet.
+
+## Spyro: Attack of the Rhynocs
+
+In the world, the second screen shows a map of the whole place you're in, at a quarter of its size, made from the game's own pictures by a hidden copy of the game, with the icon of the breath he has selected (as the pause screen shows it, changing when you press SELECT) marking where Spyro is. It follows him and stays up while paused. It's made each time you arrive in a place (the logo for a moment meanwhile). The title, the menus, the story and a place as it opens show the game's logo.
+
+Known limitations: the Sparx levels, the boss fights and the credits haven't been tested yet. Characters, enemies and items aren't on the map.
+
+## Spyro: Season of Ice
+
+In the Fairy Homes and levels, the second screen shows a map of the whole place, at a quarter of its size, following Spyro, with the head from the lives counter marking where he is. The game has no map, so GBA DS makes one from the game's own pictures as you arrive (the logo for a moment meanwhile); it shows the ground, paths and buildings, not gems, enemies or characters. In the Japanese release (Spyro Advance), it's the map the game itself shows on SELECT. The title and menus show the game's logo.
+
+In the Sparx levels (USA), the map is of the level, with Sparx's portrait where he is. Known limitations: Europe's and Japan's Sparx levels show the logo; Dragonfly X, the boss fights and the credits haven't been tested yet.
+
 ## Street Fighter Alpha 3
 
 The USA and European releases, and the Japanese one (Street Fighter Zero 3 Upper).
@@ -1287,6 +1371,13 @@ The USA, European and Japanese releases.
 - The logo is Super Mario Bros. 3's own, from its title screen.
 - Tried on the USA cartridge and its Rev 1, Europe's cartridge, Rev 1 and Virtual Console dump, and Japan's cartridge; the other revisions and dumps (Switch Online, Japan's Rev 1 and 2) are expected to work the same. So does the game's other set of colours, which some colour patches pick.
 
+## Super Monkey Ball Jr.
+
+- **Before each floor** the game shows it turning. The second screen keeps that preview's first picture, dimmed, through the floor, so you can see the whole floor while you play it.
+- **In play,** the score, lives, timer and bananas move there from the top of the game screen, over the preview. READY, GO!, GOAL!, FALL OUT and a Bonus floor's BANANA(S) LEFT stay on the game screen. The small floor number at the bottom left is left out (the preview shows it), and on a Bonus floor BONUS FLOOR moves above the preview's floor number.
+- **The title, the menus** and a mode's Congratulations show the logo.
+- Played through Beginner with its extra floors on the USA release; Europe's tried on its first floors. Not yet tried: Advanced and Expert, the minigames.
+
 ## Sword of Mana
 
 Profile contributed by LucasAlexandrou.
@@ -1306,6 +1397,16 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 - **In Organize**, the details of the unit under your cursor, their three pages in turn.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
+
+## Tales of Phantasia
+
+The USA, European and Japanese releases have all been tried.
+
+- **On the world map,** the second screen always shows the game's little map (START), enlarged to fill it, with your party's position. It's left off the game screen, whether you have it up or not.
+- **Walking about elsewhere** (towns, buildings), your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), widened to the screen's width, without the menu's command list.
+- **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
+- Battles run at 30 frames a second, as on a GBA.
+- Not tried yet: dungeon maps, the game over, the credits.
 
 ## TOCA World Touring Cars
 
@@ -1404,6 +1505,27 @@ The USA release and the Japanese original (Yu-Gi-Oh! Duel Monsters 5 Expert 1, w
 - Where there's nothing to look at (an empty zone, a pile, a face-down card of the opponent's, a card a Magic or Trap card asks you to choose), the last card stays.
 - **When you end your turn,** the second screen shows the logo, through the opponent's turn, until your cursor is on a card again.
 - On the title screen, the menus, the conversations and the other screens, and from the moment a duel is won or lost, the second screen shows the logo.
+
+## Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel
+
+The USA, European and Japanese releases (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition), and its Japanese original, Yu-Gi-Oh! Duel Monsters 6 Expert 2, have all been tried.
+
+- **In a duel,** the second screen shows the Card View of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (your own, face-down too, and your opponent's face-up ones).
+- **In the Graveyard and other card lists, Deck & Trunk and the cards you win after a duel,** the same: the card under the cursor.
+- Where the cursor isn't on a card, the last one stays.
+- Between turns, on the Battle City map, in conversations and on the menus, the second screen shows the logo.
+
+## Yu-Gi-Oh! The Sacred Cards
+
+In START's Deck and Trunk, the second screen shows the Details of the card under your cursor (its picture, Type, Summon, Cost and text), as the game draws it. In a duel, it shows the Details of the card under the duel's cursor. Walking about, it shows your Status. A card's text with more than one page turns its pages every few seconds (or with the toggle button, when it's on). Everywhere else it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters 7: Kettou Toshi Densetsu).
+
+## Yu-Gi-Oh! Reshef of Destruction
+
+In START's Deck and Trunk, the second screen shows the Details of the card under your cursor (its picture, Type, Summon, Cost and text), as the game draws it. In a duel, it shows the Details of the card under the duel's cursor. Walking about, it shows your Status. A card's text with more than one page turns its pages every few seconds (or with the toggle button, when it's on). Everywhere else it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin).
+
+## Yu-Gi-Oh! GX: Duel Academy
+
+In a duel, the second screen shows the Detail Screen of the card under your cursor (its picture, type and text), as the game draws it, for the cards in your hand and on the field (yours, and your opponent's face-up ones), in Timed Duels too; and in Deck Edit, for the card under the cursor. Where the cursor isn't on a card, the last one stays. On the island and in its conversations, it shows your PDA's Status (Result Record). In your opponent's turn and on the title, it shows the logo. USA, Europe and Japan (Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King!).
 
 ## Yu-Gi-Oh! World Championship Tournament 2004
 

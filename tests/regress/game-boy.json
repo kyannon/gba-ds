@@ -1904,6 +1904,796 @@
    "config": {
     "show_all": 1
    }
+  },
+  {
+   "id": "gb-profile-map-captured",
+   "rom": "cnkv",
+   "desc": "A Game Boy Color game with a profile (GBA DS's test ROM, gbads-test-map.gbc): its map screen, opened with SELECT on the hidden copy and found by a flag in work RAM bank 2, is on the second screen at the game's own size, centred in the GBA frame; the game screen goes on playing (GB-15, GB-16)",
+   "rules": [
+    "GB-15",
+    "GB-16"
+   ],
+   "config": {},
+   "shots": {
+    "s": 200
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-16",
+     "what": "the checkerboard: white and blue 8x8 squares from (40,8) of the GBA frame",
+     "screen": "second",
+     "shot": "s",
+     "probes": [
+      [
+       208,
+       112,
+       "FFFFFF"
+      ],
+      [
+       240,
+       112,
+       "0000FF"
+      ],
+      [
+       208,
+       144,
+       "0000FF"
+      ],
+      [
+       240,
+       144,
+       "FFFFFF"
+      ],
+      [
+       816,
+       656,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "pixels",
+     "rule": "GB-16",
+     "what": "black around it: the picture is 160x144 at the GBA's pixel size, not stretched",
+     "screen": "second",
+     "shot": "s",
+     "probes": [
+      [
+       150,
+       384,
+       "000000"
+      ],
+      [
+       870,
+       384,
+       "000000"
+      ],
+      [
+       500,
+       80,
+       "000000"
+      ],
+      [
+       500,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "type": "log",
+     "rule": "GB-15",
+     "what": "the profile is found by the app's code",
+     "match": "map profile: GBA DS test: Game Boy map screen"
+    },
+    {
+     "type": "not_pixels",
+     "rule": "GB-5",
+     "what": "the game screen isn't on the map: its stripes (no white square at the checkerboard's first)",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       208,
+       112,
+       "FFFFFF"
+      ],
+      [
+       240,
+       112,
+       "0000FF"
+      ],
+      [
+       208,
+       144,
+       "0000FF"
+      ]
+     ],
+     "tol": 4
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "gb-profile-map-in-game",
+   "rom": "cnkv",
+   "desc": "The same game with its map opened in the game itself (SELECT): the hidden copy's capture is refused, the second screen keeps the last map (GB-16, as a GBA game's)",
+   "rules": [
+    "GB-16"
+   ],
+   "config": {},
+   "input": [
+    [
+     220,
+     "SELECT"
+    ],
+    [
+     230,
+     "-"
+    ]
+   ],
+   "shots": {
+    "s": 400
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-16",
+     "what": "the checkerboard on both screens",
+     "screen": "second",
+     "shot": "s",
+     "probes": [
+      [
+       208,
+       112,
+       "FFFFFF"
+      ],
+      [
+       240,
+       112,
+       "0000FF"
+      ]
+     ]
+    },
+    {
+     "type": "pixels",
+     "rule": "GB-16",
+     "what": "the game shows its map too",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       208,
+       112,
+       "FFFFFF"
+      ],
+      [
+       240,
+       112,
+       "0000FF"
+      ]
+     ]
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "gb-profile-code-claimed",
+   "rom": "c09e",
+   "desc": "A ROM whose header comes to the profiled test ROM's code (cnkv) but is another game (gbads-test-collide.gbc): it gets another code (c09e), no profile, and the idle second screen (GB-15, GB-3)",
+   "rules": [
+    "GB-15",
+    "GB-3"
+   ],
+   "config": {},
+   "shots": {
+    "s": 200
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GB-15",
+     "what": "known by another code",
+     "match": "^game c09e \\(c09e\\)"
+    },
+    {
+     "type": "no_log",
+     "rule": "GB-15",
+     "what": "no profile",
+     "match": "map profile: GBA DS test"
+    },
+    {
+     "type": "uniform",
+     "rule": "GB-3",
+     "what": "the second screen is idle grey, 303030",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "gb-library-profile-supported",
+   "kind": "library",
+   "rom": "cnkv",
+   "desc": "The game list without Show all: a Game Boy game with a profile is listed, as a supported game (GB-4, GB-15)",
+   "rules": [
+    "GB-4",
+    "GB-15"
+   ],
+   "shots": {
+    "list": 40
+   },
+   "golden": [
+    "list"
+   ],
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "config": {
+    "show_all": 0
+   }
+  },
+  {
+   "id": "gb-tilt-level",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; nothing touched: level, the square in the middle (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square in the middle, at (76, 64) of the Game Boy's picture",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       512,
+       368,
+       "000000"
+      ],
+      [
+       480,
+       368,
+       "FFFFFF"
+      ],
+      [
+       544,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "log",
+     "rule": "GB-17",
+     "what": "the cartridge's sensor found",
+     "match": "tilt: the cartridge has a tilt sensor"
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-stick-right",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; the left stick pushed right all the way: the right edge down, 64 counts (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square 64 pixels right",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       768,
+       368,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-stick-up",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; the left stick pushed up all the way: the top edge down, the square up 64 (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "JOYAXIS:1,-32767"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square at the top",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       512,
+       112,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-stick-no-dpad",
+   "rom": "gca0",
+   "desc": "In a tilt game the left stick presses no D-pad: held left, the square goes left and the game reads no LEFT (its shades stay as they are; LEFT on the D-pad turns them round) (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "JOYAXIS:0,-32767"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square 64 pixels left, on white (no LEFT read)",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       256,
+       368,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ],
+      [
+       600,
+       500,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-dpad-left",
+   "rom": "gca0",
+   "desc": "The tilt test ROM with LEFT held on the D-pad: its shades turned round, so gb-tilt-stick-no-dpad's white means no LEFT (GB-17's test)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the shades turned round: black where it was white",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       600,
+       500,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-drag",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; a finger dragged left on the touchscreen by 16 of the GBA's pixels (half of all the way): the square 32 left; lifted: level again (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     10,
+     "DRAG:0.5,0.75"
+    ],
+    [
+     12,
+     "MOVE:0.47,0.75"
+    ],
+    [
+     14,
+     "MOVE:0.4375,0.75"
+    ],
+    [
+     40,
+     "LIFT"
+    ]
+   ],
+   "shots": {
+    "s": 30,
+    "lifted": 60
+   },
+   "golden": [
+    "s",
+    "lifted"
+   ],
+   "checks": [
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "the square 32 pixels left",
+     "screen": "game",
+     "shot": "s",
+     "probes": [
+      [
+       384,
+       368,
+       "000000"
+      ],
+      [
+       512,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "lifted: the square in the middle again",
+     "screen": "game",
+     "shot": "lifted",
+     "probes": [
+      [
+       512,
+       368,
+       "000000"
+      ],
+      [
+       384,
+       368,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "type": "log",
+     "rule": "GB-17",
+     "what": "a drag, not a tap",
+     "match": "tilt: dragging"
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-flick",
+   "rom": "gca0",
+   "desc": "GBA DS's tilt test ROM (gbads-test-tilt.gb, an MBC7 cartridge): its square sits where a ball would roll; R: the flick, the top edge lifted hard for 4 frames (the square off the bottom of the picture), then level again (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     10,
+     "R"
+    ],
+    [
+     13,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flick": 12,
+    "after": 30
+   },
+   "golden": [
+    "flick",
+    "after"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "rule": "GB-17",
+     "what": "during the flick: no square in the picture",
+     "screen": "game",
+     "shot": "flick",
+     "rect": [
+      192,
+      96,
+      832,
+      672
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "type": "pixels",
+     "rule": "GB-17",
+     "what": "after: the square in the middle again",
+     "screen": "game",
+     "shot": "after",
+     "probes": [
+      [
+       512,
+       368,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb-tilt-tap-menu",
+   "rom": "gca0",
+   "desc": "In a tilt game a tap on the touchscreen still opens the pause menu, when the finger lifts (GB-17)",
+   "rules": [
+    "GB-17"
+   ],
+   "config": {},
+   "input": [
+    [
+     10,
+     "TAP:0.5,0.75"
+    ]
+   ],
+   "shots": {
+    "s": 30
+   },
+   "golden": [
+    "s"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
+   ],
+   "checks": []
+  },
+  {
+   "id": "gb-twin-other-room",
+   "rom": "glba",
+   "desc": "GBA DS's two-room test ROM (gbads-test-rooms.gb, a profile with gbTwin): each room drawn into the tile map only when it goes there, as Pokemon Pinball's table halves are; in room 0 (stripes): the game on the top screen, room 1 (the checkerboard) on the bottom one from a copy, scrolled as the game is (GB-18)",
+   "rules": [
+    "GB-18"
+   ],
+   "config": {},
+   "shots": {
+    "s": 60
+   },
+   "golden": [
+    "s"
+   ],
+   "driver": true,
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "the copy on its screen",
+     "match": "gb twin: on its screen after"
+    },
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "both screens, the game on the top",
+     "match": "the other screen from the copy \\(game on the top\\)"
+    },
+    {
+     "type": "uniform",
+     "rule": "GB-18",
+     "what": "no idle grey under the copy's picture: its black margin",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      40,
+      120,
+      150,
+      640
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "gb-twin-switch",
+   "rom": "glba",
+   "desc": "GBA DS's two-room test ROM (gbads-test-rooms.gb, a profile with gbTwin): each room drawn into the tile map only when it goes there, as Pokemon Pinball's table halves are; SELECT: the game goes to room 1 and onto the bottom screen, the copy taken again for room 0 on the top (GB-18)",
+   "rules": [
+    "GB-18"
+   ],
+   "config": {},
+   "input": [
+    [
+     80,
+     "SELECT"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "s": 140
+   },
+   "golden": [
+    "s"
+   ],
+   "driver": true,
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "the game on the bottom screen",
+     "match": "the game on the bottom screen"
+    },
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "the copy taken again for the other room",
+     "match": "gb twin: the game went to another screen"
+    }
+   ]
+  },
+  {
+   "id": "gb-twin-off",
+   "rom": "glba",
+   "desc": "With Extend screen display off (pinball_live = 0) a Game Boy game's copy isn't run: one screen, the second idle (GB-18, GB-3)",
+   "rules": [
+    "GB-18",
+    "GB-3"
+   ],
+   "config": {
+    "pinball_live": 0
+   },
+   "shots": {
+    "s": 60
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "uniform",
+     "rule": "GB-3",
+     "what": "the second screen idle grey",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "303030"
+    },
+    {
+     "type": "no_log",
+     "rule": "GB-18",
+     "what": "no copy",
+     "match": "gb twin: a copy"
+    }
+   ]
+  },
+  {
+   "id": "gb-twin-native-size",
+   "rom": "glba",
+   "desc": "With Display > Game Boy size at Game Boy screen the copy isn't run (its picture would be another size than the game's): one screen, the second idle, and the log says why (GB-18)",
+   "rules": [
+    "GB-18"
+   ],
+   "config": {
+    "gb_size": "native"
+   },
+   "shots": {
+    "s": 60
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "uniform",
+     "rule": "GB-18",
+     "what": "the second screen idle grey",
+     "screen": "second",
+     "shot": "s",
+     "rect": [
+      100,
+      100,
+      900,
+      600
+     ],
+     "color": "303030"
+    },
+    {
+     "type": "log",
+     "rule": "GB-18",
+     "what": "why",
+     "match": "gb twin: off with the Game Boy screen size"
+    }
+   ]
   }
  ]
 }

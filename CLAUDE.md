@@ -141,7 +141,9 @@ it lives here:
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
   Then bump `dev` to the next `-dev` version (`3ds/VERSION` too) with an empty changelog
-  section. (Both are direct commits on `dev`: see Branches.)
+  section. (Both are direct commits on `dev`: see Branches.) The last number in
+  `3ds/VERSION` goes up to 15 at most (makerom refuses a higher one, and no
+  `.cia` is made): after `0.1.15` comes `0.2.0`.
   **The full regression suite runs once per release, when the owner asks to
   cut it,** and nowhere else (see "Regression tests" below). Dispatch it on
   `dev` ("Run workflow", full) on the last commit before the release commit:
@@ -845,6 +847,12 @@ release zip, which replaces the main install.
   udev calibration puts bottom-panel touches in the right half of the layout.
   `dist/screens.sh` (run by launch.sh) powers DSI-1 on, places it right of
   DSI-2, maps touch to the whole layout, and restores all of it on exit.
+  **Since Dec 5, 2026 ROCKNIX runs KWin, not sway** (no swaymsg; outputs via
+  kscreen-doctor): DSI-1 stays on below DSI-2, lit only while a window covers
+  it, and fullscreen windows go to the top panel unless their title says
+  "Bottom" (or another word its `dualscreen.js` knows). ui.c names the window
+  on `DEVICE_SECOND_SCREEN` for it; screens.sh logs "no sway" and does
+  nothing (HW-3).
 - ROCKNIXDS (github.com/JorreFog/ROCKNIXDS, no longer developed) is ROCKNIX
   with dual-screen fixes (DSI-1 on, side by side, sway-touch off). The owner
   developed against it at first; GBA DS must work on stock ROCKNIX on its own.

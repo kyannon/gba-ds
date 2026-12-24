@@ -41,6 +41,13 @@ void ui_stick_dpad(bool on) {
 	stickDpad = on;
 }
 
+/* the left stick as it was last read (the pad pushed furthest), -1 to 1, right and down positive
+ * (GB-17: a Game Boy cartridge's tilt) */
+static float stickX, stickY;
+void ui_left_stick(float* x, float* y) {
+	*x = stickX, *y = stickY;
+}
+
 /* Retained views (below): Android's, and a leased panel's on Linux */
 #if defined(__ANDROID__) || defined(GBADS_DRM_LEASE)
 #define UI_RETAINED 1
@@ -854,8 +861,21 @@ bool ui_init(Config* c, bool wantDual) {
 #endif
 	if (dual && displays >= 2) {
 		nViews = 2;
-		if (!create_view(&views[0], 0, "GBA DS", true, 720, 480) ||
-		    !create_view(&views[1], 1, "GBA DS map", true, 720, 480)) {
+		/* HW-3, HW-2: ROCKNIX's KWin session (Dec 2026) sends every fullscreen
+		 * window to the top panel unless its title has a word such as "Bottom"
+		 * (its dualscreen.js), and lights the second panel (DEVICE_SECOND_SCREEN,
+		 * DSI-1) only while a window covers it: the window on that panel says so */
+		const char* secondOut = getenv("DEVICE_SECOND_SCREEN");
+		const char* titles[2] = { "GBA DS", "GBA DS map" };
+		for (int i = 0; i < 2 && secondOut && secondOut[0]; ++i) {
+			const char* name = SDL_GetDisplayName(i);
+			if (name && !strcmp(name, secondOut)) {
+				titles[i] = "GBA DS Bottom screen";
+				fprintf(stderr, "display %d (%s) is the system's second screen: its window is named for it\n", i, name);
+			}
+		}
+		if (!create_view(&views[0], 0, titles[0], true, 720, 480) ||
+		    !create_view(&views[1], 1, titles[1], true, 720, 480)) {
 			return false;
 		}
 	} else {
@@ -1133,15 +1153,29 @@ static void layout_screens(void) {
 			fprintf(stderr, "screens: %s on top (%dx%d over %dx%d; top_screen = %s)\n", appOnTop ? "the app's display" : "the second display",
 			        appOnTop ? w0 : w1, appOnTop ? h0 : h1, appOnTop ? w1 : w0, appOnTop ? h1 : h0, cfg->topScreen);
 		}
+#else
+		/* HW-3: a window per display, the top screen the one whose display is
+		 * higher in the layout (ROCKNIX's KWin, Dec 2026, numbers the bottom
+		 * panel DSI-1 display 0, at 0,768 below DSI-2). Displays side by side
+		 * or all at 0,0 (SDL's KMSDRM on BananaOS) keep display 0 on top, as
+		 * before. top_screen = app / second says which instead. */
+		SDL_Rect b0 = { 0 }, b1 = { 0 };
+		int d0 = SDL_GetWindowDisplayIndex(views[0].win), d1 = SDL_GetWindowDisplayIndex(views[1].win);
+		bool placed = d0 >= 0 && d1 >= 0 && d0 != d1 && SDL_GetDisplayBounds(d0, &b0) == 0 && SDL_GetDisplayBounds(d1, &b1) == 0;
+		bool appOnTop = !strcmp(cfg->topScreen, "app") ? true
+		                : !strcmp(cfg->topScreen, "second") ? false
+		                : !(placed && b1.y + b1.h <= b0.y);
+		static int logged = -1;
+		if (logged != appOnTop) {
+			logged = appOnTop;
+			fprintf(stderr, "screens: display %d on top (display %d at %d,%d, display %d at %d,%d; top_screen = %s)\n", appOnTop ? d0 : d1,
+			        d0, b0.x, b0.y, d1, b1.x, b1.y, cfg->topScreen);
+		}
 #endif
 		for (int i = 0; i < 2; ++i) {
 			int w, h;
 			view_size(i, &w, &h);
-#ifdef __ANDROID__
 			screens[appOnTop ? i : 1 - i] = (Screen) { i, { 0, 0, w, h } };
-#else
-			screens[i] = (Screen) { i, { 0, 0, w, h } };
-#endif
 		}
 		return;
 	}
@@ -1747,6 +1781,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
 	bool stick[8] = { 0 }; /* B_LS_UP.. B_RS_RIGHT */
+	float sx = 0, sy = 0;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
@@ -1799,13 +1834,14 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
 		for (int sI = 0; sI < 2; ++sI) {
-			int sx = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX);
-			int sy = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTY : SDL_CONTROLLER_AXIS_LEFTY);
-			if (sy < -16000) stick[sI * 4 + 0] = true;
-			if (sy > 16000) stick[sI * 4 + 1] = true;
-			if (sx < -16000) stick[sI * 4 + 2] = true;
-			if (sx > 16000) stick[sI * 4 + 3] = true;
+			int ax = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX);
+			int ay = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTY : SDL_CONTROLLER_AXIS_LEFTY);
+			if (ay < -16000) stick[sI * 4 + 0] = true;
+			if (ay > 16000) stick[sI * 4 + 1] = true;
+			if (ax < -16000) stick[sI * 4 + 2] = true;
+			if (ax > 16000) stick[sI * 4 + 3] = true;
 		}
+		if (fabsf(lx / 32767.0f) + fabsf(ly / 32767.0f) > fabsf(sx) + fabsf(sy)) sx = SDL_clamp(lx / 32767.0f, -1.0f, 1.0f), sy = SDL_clamp(ly / 32767.0f, -1.0f, 1.0f);
 		if (stickDpad) { /* (left_stick_dpad: off in a game, the stick does nothing there) */
 			if (lx < -16000) phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT] = true;
 			if (lx > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = true;
@@ -1813,6 +1849,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
+	if (consume) stickX = sx, stickY = sy;
 	/* keys set with the button mapper count as those controller buttons */
 	const Uint8* k = SDL_GetKeyboardState(NULL);
 	for (int i = 0; i < nKeyMap; ++i) {
@@ -3116,7 +3153,14 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 		if (grid) put_pic(ren, grid, &dst);
 		return;
 	}
-	SDL_Texture* target = SDL_RenderTargetSupported(ren) ? pipe_target(v, w * k, h * k) : NULL;
+	/* The whole multiple the picture is made at before its linear scale to dst: the one nearest dst's size. The one
+	 * under it is enlarged, and its blended edges are as wide as that stretch (x1.33 from 2x on a 640x480 screen's
+	 * Full Width: a third of every GBA pixel's width each side, blurred); the one over it is shrunk, which blends at
+	 * most a screen pixel at each edge. Where the one under is nearer (x1.07 from 4x on a 1024x768 screen), it
+	 * stays: a smaller picture to make, and as sharp. */
+	int kt = k;
+	if (!exact && !halved && (double) dst.w / (w * k) > (double) (w * (k + 1)) / dst.w) kt = k + 1;
+	SDL_Texture* target = SDL_RenderTargetSupported(ren) ? pipe_target(v, w * kt, h * kt) : NULL;
 	if (!target) {
 		/* no render targets: draw directly, grid on top */
 		SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
@@ -3135,9 +3179,9 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	SDL_SetRenderTarget(ren, target);
 	SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 	SDL_RenderCopy(ren, src, NULL, NULL);
-	draw_layers(ren, v, layers, nLayers, 0, 0, k);
+	draw_layers(ren, v, layers, nLayers, 0, 0, kt);
 	if (lcd && !halved) {
-		SDL_Texture* grid = shader_mask(v, w * k, h * k, gw, gh, k * c);
+		SDL_Texture* grid = shader_mask(v, w * kt, h * kt, gw, gh, kt * c);
 		if (grid) SDL_RenderCopy(ren, grid, NULL, NULL);
 	}
 	SDL_SetRenderTarget(ren, NULL);

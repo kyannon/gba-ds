@@ -1,0 +1,816 @@
+{
+ "game": "Spyro: Season of Ice",
+ "rules": "docs/games/spyro-season-of-ice.md",
+ "cases": [
+  {
+   "id": "soi-logo-asye",
+   "kind": "logo",
+   "rom": "ASYE",
+   "desc": "ASYE logo extraction (the title's lettering, BG0)",
+   "rules": [
+    "GEN-1",
+    "SOI-1"
+   ],
+   "golden": [
+    "logo"
+   ],
+   "checks": []
+  },
+  {
+   "id": "soi-logo-asyp",
+   "kind": "logo",
+   "rom": "ASYP",
+   "desc": "ASYP logo extraction (after the language list)",
+   "rules": [
+    "GEN-1",
+    "SOI-1"
+   ],
+   "golden": [
+    "logo"
+   ],
+   "checks": []
+  },
+  {
+   "id": "soi-logo-a4sj",
+   "kind": "logo",
+   "rom": "A4SJ",
+   "desc": "A4SJ logo extraction (SPYRO ADVANCE, after Konami's logo)",
+   "rules": [
+    "GEN-1",
+    "SOI-1"
+   ],
+   "golden": [
+    "logo"
+   ],
+   "checks": []
+  },
+  {
+   "id": "soi-us-title",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-title.ss",
+   "desc": "the title (PRESS START): the logo, idle",
+   "rules": [
+    "SOI-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SOI-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SOI-2",
+     "what": "no map made",
+     "type": "no_log",
+     "match": "place mapped"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-home",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "Spring Fairy Home, playing: the place's map at a quarter, Spyro's head where he is (near the left edge: the map held at it)",
+   "rules": [
+    "SOI-7",
+    "SOI-8",
+    "SOI-10"
+   ],
+   "shots": {
+    "logo": 10,
+    "home": 90
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "the lives counter's head taken, its eye open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: head 28x26"
+    },
+    {
+     "rule": "SOI-7",
+     "what": "the logo until the map is ready",
+     "type": "log",
+     "match": "live view on"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-walk",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "walking right, then down: the map follows him, his head with him",
+   "rules": [
+    "SOI-7",
+    "SOI-8"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     230,
+     "DOWN"
+    ],
+    [
+     330,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "right": 220,
+    "down": 330
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-7",
+     "what": "the map moves with him",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "soi-us-pause-and-back",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "START and START again: the map stays through the pause; the HUD on the game screen as the game draws it",
+   "rules": [
+    "SOI-7",
+    "SOI-10"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 200,
+    "closing": 345,
+    "back": 420
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-7",
+     "what": "the map stays through the pause",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "soi-us-paused",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-paused.ss",
+   "desc": "a state loaded paused: the copy closes the pause and maps the place (its colours back first)",
+   "rules": [
+    "SOI-7",
+    "SOI-8"
+   ],
+   "shots": {
+    "paused": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "the lives counter's head taken, its eye open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: head 28x26"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-atlas",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-atlas.ss",
+   "desc": "the Atlas open (SELECT): the copy closes it and maps the place",
+   "rules": [
+    "SOI-7",
+    "SOI-8"
+   ],
+   "shots": {
+    "atlas": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "the lives counter's head taken, its eye open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: head 28x26"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-arriving",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-arriving.ss",
+   "desc": "arriving through a portal, the place's counts up: the logo, then the new place's map with the lives counter's head",
+   "rules": [
+    "SOI-7",
+    "SOI-8",
+    "SOI-10"
+   ],
+   "shots": {
+    "arriving": 5,
+    "later": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "the lives counter's head taken, its eye open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: head 28x26"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-flight",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-home.ss",
+   "desc": "the map up in Spring Fairy Home, then a state in the flight from a portal: the logo",
+   "rules": [
+    "SOI-7"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:spyro-season-of-ice/us-flight.ss"
+    ]
+   ],
+   "shots": {
+    "before": 190,
+    "flight": 260
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-7",
+     "what": "the logo in the flight",
+     "type": "uniform",
+     "shot": "flight",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx.ss",
+   "desc": "a Sparx level (the owner's bug report, Dec 18, 2026): the logo for a moment, then the level's map, narrower than the screen and in its middle, Sparx's portrait where he is",
+   "rules": [
+    "SOI-11",
+    "SOI-8"
+   ],
+   "shots": {
+    "logo": 10,
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "Sparx's portrait taken, eyes open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx's portrait 22x24"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "no Spyro place mapped",
+     "type": "no_log",
+     "match": "place mapped"
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-fly",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx.ss",
+   "desc": "flying about the Sparx level, near its bottom edge: the map held at the edge, his portrait moving with him",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     170,
+     "DOWN"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "moved": 320
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the portrait moves with him",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-pause",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx.ss",
+   "desc": "START in the Sparx level: the map stays through the pause",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 140,
+    "paused": 260
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the map stays",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-arriving",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx-arriving.ss",
+   "desc": "arriving in the Sparx level (the bug report's rewound state, its level not yet loaded): the logo, then its map once he flies",
+   "rules": [
+    "SOI-11",
+    "SOI-7"
+   ],
+   "shots": {
+    "arriving": 10,
+    "map": 600
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the logo while it loads",
+     "type": "uniform",
+     "shot": "arriving",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "soi-us-sparx-key",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/us-sparx-key.ss",
+   "desc": "down to the key in the Sparx level (the owner's bug report, Dec 18, 2026): picking it up keeps the map (it went to the logo for a second or two, the level read as a new one)",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     10,
+     "DOWN"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 60,
+    "key": 120,
+    "after": 260
+   },
+   "checks": [
+    {
+     "rule": "SOI-11",
+     "what": "the Sparx level mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: Sparx level mapped \\(1024x1024"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "mapped once, the map not dropped",
+     "type": "no_log",
+     "match": "live view off"
+    },
+    {
+     "rule": "SOI-11",
+     "what": "the map still up after the key (not the logo)",
+     "type": "not_uniform",
+     "shot": "after",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "soi-eu-title",
+   "rom": "ASYP",
+   "state": "spyro-season-of-ice/eu-title.ss",
+   "desc": "Europe's title (English): the logo",
+   "rules": [
+    "SOI-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SOI-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SOI-2",
+     "what": "no map made",
+     "type": "no_log",
+     "match": "place mapped"
+    }
+   ]
+  },
+  {
+   "id": "soi-eu-home",
+   "rom": "ASYP",
+   "state": "spyro-season-of-ice/eu-home.ss",
+   "desc": "Europe, Spring Fairy Home, playing: the map and his head",
+   "rules": [
+    "SOI-7",
+    "SOI-8"
+   ],
+   "shots": {
+    "home": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "the lives counter's head taken, its eye open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: head 28x26"
+    }
+   ]
+  },
+  {
+   "id": "soi-eu-paused",
+   "rom": "ASYP",
+   "state": "spyro-season-of-ice/eu-paused.ss",
+   "desc": "Europe, a state loaded paused: the map",
+   "rules": [
+    "SOI-7",
+    "SOI-8"
+   ],
+   "shots": {
+    "paused": 120
+   },
+   "checks": [
+    {
+     "rule": "SOI-7",
+     "what": "the place mapped",
+     "type": "log",
+     "match": "Spyro: Season of Ice: place mapped"
+    },
+    {
+     "rule": "SOI-8",
+     "what": "the lives counter's head taken, its eye open",
+     "type": "log",
+     "match": "Spyro: Season of Ice: head 28x26"
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-title",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-title.ss",
+   "desc": "Japan's title: the logo",
+   "rules": [
+    "SOI-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SOI-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "SOI-2",
+     "what": "no map made",
+     "type": "no_log",
+     "match": "place mapped"
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-home",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-home.ss",
+   "desc": "Japan, Autumn Fairy Home: the map SELECT opens, its arrow where Spyro is",
+   "rules": [
+    "SOI-9"
+   ],
+   "shots": {
+    "home": 150
+   },
+   "checks": [
+    {
+     "rule": "SOI-9",
+     "what": "the game's own map taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SOI-9",
+     "what": "no map made by GBA DS",
+     "type": "no_log",
+     "match": "place mapped"
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-walk",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-home.ss",
+   "desc": "Japan, walking up: the map taken again, the arrow following him within a second",
+   "rules": [
+    "SOI-9"
+   ],
+   "input": [
+    [
+     100,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 90,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SOI-9",
+     "what": "the game's own map taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "soi-jp-paused",
+   "rom": "A4SJ",
+   "state": "spyro-season-of-ice/jp-paused.ss",
+   "desc": "Japan, paused: the copy closes the pause, then opens the map",
+   "rules": [
+    "SOI-9"
+   ],
+   "shots": {
+    "paused": 200
+   },
+   "checks": [
+    {
+     "rule": "SOI-9",
+     "what": "the game's own map taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

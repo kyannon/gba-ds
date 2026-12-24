@@ -185,6 +185,9 @@ int main(int argc, char** argv) {
 			printf("IO %03X:", off);
 			for (uint32_t i = 0; i < n; ++i) printf(" %04X", emu_io16(&emu, off + i * 2));
 			printf("\n");
+		} else if (!strcmp(cmd, "tilt")) {
+			/* tilt X Y: what a Game Boy cartridge's tilt sensor reads from now on, in counts (GB-17) */
+			emu_set_tilt(&emu, (int) strtol(a1, NULL, 0), (int) strtol(a2, NULL, 0));
 		} else if (!strcmp(cmd, "poke")) {
 			uint32_t addr = strtoul(a1, NULL, 0), len = strtoul(a2, NULL, 0), val = strtoul(a3, NULL, 0);
 			/* (little-endian: len bytes of val) */

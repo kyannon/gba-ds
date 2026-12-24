@@ -220,6 +220,7 @@ static struct {
 static void ww_step(void);
 static void ww_state_loaded(void);
 static float ww_rumble(float level);
+static void tilt_step(uint32_t keys);
 
 /* profile swallow: the game's keys held back while it matches (set in ss_setup) */
 static const MapProfile* swallowProf;
@@ -250,6 +251,7 @@ static void run_frame_body(uint32_t keys) {
 		}
 	}
 	ww_step();
+	tilt_step(keys); /* (GB-17) */
 	second_run_frame(keys); /* (second.c: the game's frame, with the Pinball and climb copies around it) */
 	++bugFrame;
 }
@@ -374,7 +376,8 @@ static const MapProfile* pickProf; /* a compilation's profile (pick), or NULL */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
-	if (profile_code_is_gb(emu.gameCode)) { /* (GB-14: No-Intro's Game Boy lists) */
+	/* (GB-14: No-Intro's Game Boy lists; a Game Boy game with a profile has its dumps listed as a GBA game's, GB-15) */
+	if (profile_code_is_gb(emu.gameCode) && profile_dump(emu.gameCode, emu.romCrc, NULL) == DUMP_UNLISTED) {
 		if (profile_gb_dump_known(emu.romCrc)) snprintf(buf, n, "CRC32 %08x, a known Game Boy dump", emu.romCrc);
 		else snprintf(buf, n, "CRC32 %08x, not a known Game Boy dump: modified (a hack, translation or patch), trimmed or a bad dump", emu.romCrc);
 	} else switch (profile_dump(emu.gameCode, emu.romCrc, &name)) {
@@ -1015,6 +1018,24 @@ static void cheat_move(int dir) {
 	}
 }
 
+/* Android without All files access (GbaDsActivity sets GBADS_FILES_ACCESS=0;
+ * a test sets it on the host): GBA DS keeps its files in the app's own folder,
+ * so cheat files a player put in "GBA DS/cheats" on the storage aren't seen
+ * (issue #168). The Cheats screen says so while it finds none, and where
+ * they go meanwhile. */
+static bool files_access_missing(void) {
+	const char* v = getenv("GBADS_FILES_ACCESS");
+	return v && !strcmp(v, "0");
+}
+
+static void files_access_hint(char* out, size_t size) {
+	const char* dir = cheats_dir();
+	static const char storage[] = "/storage/emulated/0/";
+	if (!strncmp(dir, storage, sizeof(storage) - 1)) dir += sizeof(storage) - 1;
+	snprintf(out, size,
+	         tr("GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"),
+	         dir);
+}
 
 /* The cheats the game runs with: the ones that are on, but none in hardcore
  * (switching hardcore off brings them back). */
@@ -1149,7 +1170,11 @@ static void draw_cheats(int scr) {
 		ui_fill_round(scr, (SDL_Rect) { r.w - px * 4, by, px * 2, bh }, C_BTN_EDGE, px);
 	}
 	/* footer: the download's outcome or what it does, or the selected cheat's whole name when the row had to cut it */
-	if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
+	if (!cheatNote[0] && !cheats.n && files_access_missing()) {
+		char hint[400];
+		files_access_hint(hint, sizeof(hint));
+		ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, hint, C_GOLD);
+	} else if (cheatNote[0] || (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] == CHEAT_ROW_DL)) {
 		const char* note = cheatNote[0] ? cheatNote
 		                   : cheatDlHave ? tr("Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)")
 		                                 : tr("Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)");
@@ -5334,6 +5359,7 @@ static void make_logo_canvas(void) {
 
 
 #include "ww_twisted.inc"
+#include "gb_tilt.inc" /* (GB-17: a Game Boy cartridge's tilt sensor) */
 
 static void draw_game(void);
 static void draw_menu(void);
@@ -5437,6 +5463,7 @@ static void draw_game(void) {
 		/* whatever this screen shows: map, HUD, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);
 		if (dim) ui_dim(s, 120);
+		if (sec.blackLevel > 0) ui_dim(s, (Uint8) sec.blackLevel); /* (the profile's blackIf: a pause) */
 	}
 	draw_osd();
 }
@@ -6811,6 +6838,7 @@ static void take_screenshot(void) {
 static void ss_setup(const char* rom, const char* code) {
 	singleShowsMap = false;
 	ww_setup(NULL, rom);
+	tilt_setup(); /* (GB-17) */
 	{
 		const MapProfile* cp = profile_find(code);
 		ctlProf = cp && (cp->controls.fourFace || cp->controls.snes.bottom) ? cp : NULL;
@@ -7615,7 +7643,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			lastLoop = SDL_GetTicks();
 		}
-		ui_stick_dpad(cfg->leftStickDpad || menuOpen || barShown > 0); /* (#57: off for the game only) */
+		ui_stick_dpad((cfg->leftStickDpad && !tilt.on) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17: a tilt game's stick tilts) */
 		menu_layout_sync();
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;
@@ -7641,6 +7669,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				int ts = ui_touch_screen();
 				float u = ui_px(ts);
 				if (ww_pointer(&p)) continue; /* WarioWare: Twisted!'s dial and buttons */
+				if (!tbDown && tilt_pointer(&p)) continue; /* GB-17: a Game Boy tilt cartridge's drag (and taps) */
 				if (p.kind == 1 && toggle_btn_hit(p.screen, p.x, p.y)) {
 					/* the toggle button: its tap is its own, before "a tap opens the menu" */
 					tbDown = true, tbGX = p.x, tbGY = p.y;

@@ -287,9 +287,11 @@ static void code_cache_save(const Config* cfg) {
 static bool game_code(const char* path, const struct stat* st, char code[5]) {
 	CodeCache* c = code_cache_find(path);
 	/* ("____", no code in its header, is looked at again if it's the size of a dump known by its
-	 * CRC32 (profile_codeless_size): a newer build may know it. Other sizes are kept.) */
+	 * CRC32 (profile_codeless_size): a newer build may know it. Other sizes are kept. A Game Boy
+	 * game's code that a profile claims is looked at again too: a newer build's profile may have
+	 * moved another game that came to the same code onto one of its own, GB-15.) */
 	if (c && c->size == (long long) st->st_size && c->mtime == (long long) st->st_mtime &&
-	    (strcmp(c->code, "____") || !profile_codeless_size(st->st_size))) {
+	    (strcmp(c->code, "____") || !profile_codeless_size(st->st_size)) && profile_gb_claim(c->code, 0) == 0) {
 		c->used = true;
 		memcpy(code, c->code, 5);
 		return true;
@@ -1378,8 +1380,8 @@ static void game_note(GameEntry* g, char* line, size_t n) {
 		snprintf(line, n, tr("Patch not applied because %s is for another ROM"), g->patch);
 	} else if (patch == PATCH_UNREADABLE) {
 		snprintf(line, n, tr("Patch not applied because %s can't be read"), g->patch);
-	} else if (profile_code_is_gb(g->code)) {
-		/* (a Game Boy game: no second screen to lose, GB-14) */
+	} else if (profile_code_is_gb(g->code) && profile_dump(g->code, crc, NULL) == DUMP_UNLISTED) {
+		/* (a Game Boy game: no second screen to lose, GB-14; one with a profile has its own dumps, GB-15) */
 		if (!profile_gb_dump_known(crc)) snprintf(line, n, "%s", patch == PATCH_APPLIED ? tr("Patched ROM, not a known copy") : tr("Modified ROM, not a known copy"));
 	} else {
 		switch (profile_dump(g->code, crc, &name)) {

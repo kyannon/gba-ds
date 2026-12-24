@@ -2777,3 +2777,8 @@ msgstr "倒带/快进屏幕提示"
 
 msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
 msgstr "倒带或快进时显示的内容。两个屏幕时，第二屏幕中间显示一个框；一个屏幕时，在上方角落显示一个小标志。"
+
+#: src/game.c:998
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS 看不到你的“GBA DS”文件夹：在 Android 设置里给它“所有文件访问权限”，或者把金手指文件放到 %s"

@@ -1,0 +1,755 @@
+{
+ "game": "Crash Bandicoot: The Huge Adventure",
+ "rules": "docs/games/crash-bandicoot-the-huge-adventure.md",
+ "cases": [
+  {
+   "id": "cha-logo-acqe",
+   "kind": "logo",
+   "rom": "ACQE",
+   "desc": "ACQE logo extraction (the title's lettering, banner and spears, without the menu)",
+   "rules": [
+    "GEN-1",
+    "CHA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cha-logo-acqp",
+   "kind": "logo",
+   "rom": "ACQP",
+   "desc": "ACQP logo extraction (CRASH BANDICOOT XS, after the language list)",
+   "rules": [
+    "GEN-1",
+    "CHA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cha-logo-acuj",
+   "kind": "logo",
+   "rom": "ACUJ",
+   "desc": "ACUJ logo extraction (the Japanese lettering, after Konami's logo)",
+   "rules": [
+    "GEN-1",
+    "CHA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cha-us-title",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-title.ss",
+   "desc": "the title menu: the logo, idle",
+   "rules": [
+    "CHA-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CHA-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-warp-room",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-warp-room.ss",
+   "desc": "the Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle",
+   "rules": [
+    "CHA-2"
+   ],
+   "shots": {
+    "warp-room": 120
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "shot": "warp-room",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CHA-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-level",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level.ss",
+   "desc": "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds",
+   "rules": [
+    "CHA-3",
+    "CHA-4",
+    "CHA-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240,
+    "gems": 420,
+    "relics": 600,
+    "time-trial": 780
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CHA-4",
+     "what": "the panel turns: CRYSTALS then POWERS",
+     "type": "differs",
+     "a": {
+      "shot": "crystals",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "powers",
+      "rect": [
+       640,
+       224,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cha-us-pages-again",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level.ss",
+   "desc": "Final Countdown: POWERS with its four cards face on and Crash's eyes open, and the same picture when the page comes round again after a full turn of the pages (refreshes wait for the same moment)",
+   "rules": [
+    "CHA-7"
+   ],
+   "shots": {
+    "powers": 240,
+    "powers-again": 1140
+   },
+   "checks": [
+    {
+     "rule": "CHA-7",
+     "what": "the page is the same picture the next time round",
+     "type": "same",
+     "frac": 0,
+     "a": {
+      "shot": "powers",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     },
+     "b": {
+      "shot": "powers-again",
+      "rect": [
+       0,
+       0,
+       960,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cha-us-invincible",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-invincible.ss",
+   "desc": "the owner's bug report (Dec 21): Final Countdown, Crash jumps into an Aku Aku crate, his third mask (invincible): the pause screen's pages stay on the second screen, not the logo (CHA_IN_LEVEL goes to 0; the part word stays the level's)",
+   "rules": [
+    "CHA-3"
+   ],
+   "input": [
+    [
+     118,
+     "RIGHT"
+    ],
+    [
+     165,
+     "A+RIGHT"
+    ],
+    [
+     185,
+     "RIGHT"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     288,
+     "RIGHT"
+    ],
+    [
+     301,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 150,
+    "invincible": 300,
+    "later": 371
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "never back to the logo while invincible",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    },
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen taken while invincible",
+     "type": "log",
+     "match": "frame 361: map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-paused",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-paused.ss",
+   "desc": "Final Countdown paused by the player: the logo on the second screen (the pages taken on the copy meanwhile); START: the pages at once",
+   "rules": [
+    "CHA-6",
+    "CHA-3"
+   ],
+   "shots": {
+    "paused": 240,
+    "unpaused": 400
+   },
+   "checks": [
+    {
+     "rule": "CHA-6",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the pages once unpaused",
+     "type": "not_uniform",
+     "shot": "unpaused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "cha-us-pause-logo",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level.ss",
+   "desc": "in a level, the pages up; START: the logo while paused (the owner's request, Dec 19, 2026); START again: the pages back at once",
+   "rules": [
+    "CHA-6"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "START"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 290,
+    "paused": 450,
+    "back": 540
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pages in play",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the logo while paused",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    },
+    {
+     "rule": "CHA-6",
+     "what": "the pages back at once",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "cha-us-flying",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-flying.ss",
+   "desc": "No-Fly Zone (level 18), flying with the jetpack: the pause screen",
+   "rules": [
+    "CHA-3"
+   ],
+   "shots": {
+    "crystals": 60,
+    "gems": 420
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-underwater",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-underwater.ss",
+   "desc": "Air Supply (level 17), underwater: the pause screen",
+   "rules": [
+    "CHA-3"
+   ],
+   "shots": {
+    "crystals": 60
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-boss",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-boss.ss",
+   "desc": "the Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it",
+   "rules": [
+    "CHA-3",
+    "CHA-4"
+   ],
+   "shots": {
+    "crystals": 60,
+    "time-trial": 780
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-into-level",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-pad.ss",
+   "desc": "standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up",
+   "rules": [
+    "CHA-2",
+    "CHA-3"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     203,
+     "-"
+    ]
+   ],
+   "shots": {
+    "warp-room": 100,
+    "level": 900
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "shot": "warp-room",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cha-us-pause-not-open",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-flying.ss",
+   "desc": "No-Fly Zone's pause screen up, then a state of the same level a moment after it was entered, before START opens anything: the pause screen stays as it was, then is taken again once START works",
+   "rules": [
+    "CHA-5"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:crash-bandicoot-the-huge-adventure/us-level-loading.ss"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "loading": 330,
+    "after": 700
+   },
+   "checks": [
+    {
+     "rule": "CHA-5",
+     "what": "the last picture stays while the pause can't be opened",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "loading",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "CHA-5",
+     "what": "a capture failed there",
+     "type": "log",
+     "match": "map capture failed"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-out-of-level",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-paused.ss",
+   "desc": "paused in Final Countdown (the logo: CHA-6), WARP ROOM chosen: the logo in the Warp Room",
+   "rules": [
+    "CHA-2",
+    "CHA-6"
+   ],
+   "input": [
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     74,
+     "DOWN"
+    ],
+    [
+     78,
+     "-"
+    ],
+    [
+     88,
+     "DOWN"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     102,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 50,
+    "warp-room": 400
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "shot": "warp-room",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cha-eu-title",
+   "rom": "ACQP",
+   "state": "crash-bandicoot-the-huge-adventure/eu-title.ss",
+   "desc": "Europe's title menu (English): the logo, idle",
+   "rules": [
+    "CHA-2"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "shot": "title",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CHA-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-eu-level",
+   "rom": "ACQP",
+   "state": "crash-bandicoot-the-huge-adventure/eu-level.ss",
+   "desc": "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE)",
+   "rules": [
+    "CHA-3",
+    "CHA-4",
+    "CHA-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-jp-warp-room",
+   "rom": "ACUJ",
+   "state": "crash-bandicoot-the-huge-adventure/jp-warp-room.ss",
+   "desc": "Japan, the Warp Room by Neo Cortex's sphere: the logo",
+   "rules": [
+    "CHA-2"
+   ],
+   "shots": {
+    "warp-room": 120
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "shot": "warp-room",
+     "type": "uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CHA-2",
+     "what": "no pause screen taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-jp-boss",
+   "rom": "ACUJ",
+   "state": "crash-bandicoot-the-huge-adventure/jp-boss.ss",
+   "desc": "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out",
+   "rules": [
+    "CHA-3",
+    "CHA-4",
+    "CHA-7"
+   ],
+   "shots": {
+    "crystals": 60,
+    "powers": 240
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cha-us-time-trial",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-time-trial.ss",
+   "desc": "Air Supply in a time trial (its timer picked up): the pause screen without RESTART TRIAL",
+   "rules": [
+    "CHA-3"
+   ],
+   "shots": {
+    "crystals": 60
+   },
+   "checks": [
+    {
+     "rule": "CHA-3",
+     "what": "the pause screen was taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

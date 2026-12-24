@@ -65,7 +65,7 @@
     "MMBN-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -76,43 +76,43 @@
     },
     {
      "rule": "MMBN-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       32,
-      64,
+      84,
       991,
-      124
-     ],
-     "color": "000000"
-    },
-    {
-     "rule": "MMBN-2",
-     "what": "the money counter's row left of it in the panel's top row's colour",
-     "type": "uniform",
-     "shot": "status",
-     "screen": "second",
-     "rect": [
-      40,
-      148,
-      720,
-      236
+      119
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-2",
-     "what": "the amount at the top right",
-     "type": "not_uniform",
-     "shot": "status",
+     "what": "the money moved into the box below the grid: the box's grey-blue left of it",
+     "type": "uniform",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
-      740,
-      148,
-      991,
-      236
+      40,
+      556,
+      372,
+      679
+     ],
+     "color": "4A5A63"
+    },
+    {
+     "rule": "MMBN-2",
+     "what": "the amount in the middle of the box below the grid",
+     "type": "not_uniform",
+     "shot": "status-full",
+     "screen": "second",
+     "rect": [
+      392,
+      584,
+      632,
+      651
      ],
      "color": "4A5A63"
     }
@@ -311,7 +311,7 @@
     "MMBN-2"
    ],
    "shots": {
-    "status": 90
+    "status-full": 90
    },
    "checks": [
     {
@@ -322,43 +322,43 @@
     },
     {
      "rule": "MMBN-2",
-     "what": "black above the frame (centred top to bottom)",
+     "what": "the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
-     "shot": "status",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
       32,
-      64,
+      84,
       991,
-      124
-     ],
-     "color": "000000"
-    },
-    {
-     "rule": "MMBN-2",
-     "what": "the money counter's row left of it in the panel's top row's colour",
-     "type": "uniform",
-     "shot": "status",
-     "screen": "second",
-     "rect": [
-      40,
-      148,
-      720,
-      236
+      119
      ],
      "color": "4A5A63"
     },
     {
      "rule": "MMBN-2",
-     "what": "the amount at the top right",
-     "type": "not_uniform",
-     "shot": "status",
+     "what": "the money moved into the box below the grid: the box's grey-blue left of it",
+     "type": "uniform",
+     "shot": "status-full",
      "screen": "second",
      "rect": [
-      740,
-      148,
-      991,
-      236
+      40,
+      556,
+      372,
+      679
+     ],
+     "color": "4A5A63"
+    },
+    {
+     "rule": "MMBN-2",
+     "what": "the amount in the middle of the box below the grid",
+     "type": "not_uniform",
+     "shot": "status-full",
+     "screen": "second",
+     "rect": [
+      392,
+      584,
+      632,
+      651
      ],
      "color": "4A5A63"
     }
@@ -543,8 +543,8 @@
    ],
    "shots": {
     "walking": 60,
-    "custom": 900,
-    "battle": 1050
+    "custom-card": 900,
+    "battle-full": 1050
    },
    "checks": [
     {
@@ -561,29 +561,29 @@
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: black above the status frame",
+     "what": "in the battle: the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       32,
-      64,
+      84,
       991,
-      124
+      119
      ],
-     "color": "000000"
+     "color": "4A5A63"
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: the money counter's row in the panel's top row's colour",
+     "what": "in the battle: the money moved into the box below the grid: the box's grey-blue left of it",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
-      148,
-      720,
-      236
+      556,
+      372,
+      679
      ],
      "color": "4A5A63"
     },
@@ -602,7 +602,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "battle",
+      "shot": "battle-full",
       "rect": [
        0,
        0,
@@ -620,38 +620,38 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen: the chip's description in the middle, black to its right",
+     "what": "the custom screen: the window's fill right of the text, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      756,
-      64,
-      991,
-      703
+      944,
+      88,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen: the chip's description in the middle, black to its left",
+     "what": "the custom screen: the chip and its description in one window: the custom window's fill left of the card, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      268,
-      703
+      56,
+      88,
+      84,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
      "what": "the description while choosing chips, the status once fighting",
      "type": "differs",
      "a": {
-      "shot": "custom",
+      "shot": "custom-card",
       "rect": [
        272,
        64,
@@ -661,7 +661,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "battle",
+      "shot": "battle-full",
       "rect": [
        272,
        64,
@@ -756,8 +756,8 @@
    ],
    "shots": {
     "walking": 60,
-    "custom": 400,
-    "battle": 550
+    "custom-card": 400,
+    "battle-full": 550
    },
    "checks": [
     {
@@ -774,29 +774,29 @@
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: black above the status frame",
+     "what": "in the battle: the frame across the whole screen: its orange edge at the screen's top, the top box's grey-blue under it, above the name (no black)",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       32,
-      64,
+      84,
       991,
-      124
+      119
      ],
-     "color": "000000"
+     "color": "4A5A63"
     },
     {
      "rule": "MMBN-4",
-     "what": "in the battle: the money counter's row in the panel's top row's colour",
+     "what": "in the battle: the money moved into the box below the grid: the box's grey-blue left of it",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-full",
      "screen": "second",
      "rect": [
       40,
-      148,
-      720,
-      236
+      556,
+      372,
+      679
      ],
      "color": "4A5A63"
     },
@@ -815,7 +815,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "battle",
+      "shot": "battle-full",
       "rect": [
        0,
        0,
@@ -833,38 +833,38 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen: the chip's description in the middle, black to its right",
+     "what": "the custom screen: the window's fill right of the text, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      756,
-      64,
-      991,
-      703
+      944,
+      88,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen: the chip's description in the middle, black to its left",
+     "what": "the custom screen: the chip and its description in one window: the custom window's fill left of the card, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      268,
-      703
+      56,
+      88,
+      84,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
      "what": "the description while choosing chips, the status once fighting",
      "type": "differs",
      "a": {
-      "shot": "custom",
+      "shot": "custom-card",
       "rect": [
        272,
        64,
@@ -874,7 +874,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "battle",
+      "shot": "battle-full",
       "rect": [
        272,
        64,
@@ -954,37 +954,37 @@
     ]
    ],
    "shots": {
-    "battle": 400,
+    "battle-card": 400,
     "game_over": 480
    },
    "checks": [
     {
      "rule": "MMBN-7",
-     "what": "the custom screen in the battle: the chip's description, in the middle, black to its right (not the logo)",
+     "what": "the custom screen: the window's fill right of the text, no black",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-card",
      "screen": "second",
      "rect": [
-      756,
-      64,
-      991,
-      703
+      944,
+      88,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen in the battle: the chip's description, in the middle, black to its left (not the logo)",
+     "what": "the custom screen: the chip and its description in one window: the custom window's fill left of the card, no black",
      "type": "uniform",
-     "shot": "battle",
+     "shot": "battle-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      268,
-      703
+      56,
+      88,
+      84,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-1",
@@ -1048,8 +1048,8 @@
    ],
    "shots": {
     "fighting": 50,
-    "open": 120,
-    "picked": 150,
+    "open-card": 120,
+    "picked-card": 150,
     "closing": 182,
     "after": 260
    },
@@ -1073,7 +1073,7 @@
      "what": "the custom screen on the game screen: it follows the pick",
      "type": "differs",
      "a": {
-      "shot": "open",
+      "shot": "open-card",
       "rect": [
        0,
        0,
@@ -1083,7 +1083,7 @@
       "screen": "game"
      },
      "b": {
-      "shot": "picked",
+      "shot": "picked-card",
       "rect": [
        0,
        0,
@@ -1101,31 +1101,31 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen open: the chip's description in the middle, black to its right",
+     "what": "the custom screen: the window's fill right of the text, no black",
      "type": "uniform",
-     "shot": "open",
+     "shot": "open-card",
      "screen": "second",
      "rect": [
-      756,
-      64,
-      991,
-      703
+      944,
+      88,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
-     "what": "the custom screen open: the chip's description in the middle, black to its left",
+     "what": "the custom screen: the chip and its description in one window: the custom window's fill left of the card, no black",
      "type": "uniform",
-     "shot": "open",
+     "shot": "open-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      268,
-      703
+      56,
+      88,
+      84,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
@@ -1142,7 +1142,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "open",
+      "shot": "open-card",
       "rect": [
        272,
        64,
@@ -1154,25 +1154,25 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the chip picked down its right side",
-     "type": "differs",
+     "what": "a chip picked: the chips picked aren't on the second screen (only the chip under the cursor and its description), so the same chip's window stays",
+     "type": "same",
      "a": {
-      "shot": "open",
+      "shot": "open-card",
       "rect": [
-       272,
+       32,
        64,
-       752,
-       703
+       992,
+       704
       ],
       "screen": "second"
      },
      "b": {
-      "shot": "picked",
+      "shot": "picked-card",
       "rect": [
-       272,
+       32,
        64,
-       752,
-       703
+       992,
+       704
       ],
       "screen": "second"
      }
@@ -1239,7 +1239,7 @@
     "MMBN-7"
    ],
    "shots": {
-    "open": 30
+    "open-card": 30
    },
    "checks": [
     {
@@ -1250,31 +1250,31 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "the chip's description in the middle, black to its right",
+     "what": "the window's fill right of the text, no black",
      "type": "uniform",
-     "shot": "open",
+     "shot": "open-card",
      "screen": "second",
      "rect": [
-      756,
-      64,
-      991,
-      703
+      944,
+      88,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
-     "what": "the chip's description in the middle, black to its left",
+     "what": "the chip and its description in one window: the custom window's fill left of the card, no black",
      "type": "uniform",
-     "shot": "open",
+     "shot": "open-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      268,
-      703
+      56,
+      88,
+      84,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     }
    ]
   },
@@ -1744,7 +1744,7 @@
     "MMBN-7"
    ],
    "shots": {
-    "custom": 30
+    "custom-card": 30
    },
    "checks": [
     {
@@ -1755,31 +1755,31 @@
     },
     {
      "rule": "MMBN-7",
-     "what": "black to its left",
+     "what": "the chip and its description in one window: the custom window's fill left of the card, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      268,
-      703
+      56,
+      88,
+      84,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     },
     {
      "rule": "MMBN-7",
-     "what": "black to its right",
+     "what": "the window's fill right of the text, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      756,
-      64,
-      991,
-      703
+      944,
+      88,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7EFCE"
     }
    ]
   }
