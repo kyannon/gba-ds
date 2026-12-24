@@ -41,6 +41,12 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"7d5332f9": ("densetsu-no-stafy-2", "REG", "OVERLOAD"),  # device (the owner's bug reports, Dec 23): the pause's DISPCNT is also a stage's where the far wall shows: the logo while Starfy was high up
+	"7d5332f9/2": ("densetsu-no-stafy-3", "TIM", "RACE"),  # device (the owner's bug report, Dec 23): the split came on a frame after the face showed again: the HUD on the game screen for one frame
+	"7d5332f9/3": ("mario-pinball-land", "TIM", "RACE"),  # device (the owner's bug reports, Dec 23): the slot's absence waited 30 frames: the cannon's view taken for a room
+	"7d5332f9/4": ("super-mario-advance-4", "OAM", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the card boxes are up as a level begins too
+	"7d5332f9/5": ("densetsu-no-stafy", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the pause's registers for a frame as a place loads: the logo between two stars
+	"7d5332f9/6": ("super-mario-advance-2", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): a mosaic's block that begins in the status bar's rows ends below them: a row of it on the game screen
 	"3e7f4df5": ("final-fantasy-tactics-advance", "RAM", "OVERLOAD"),  # player (GitHub issue #169, Japan): FT_MODE 60 is also a battle with a clan met on the world map: the logo all through it
 	"f7092af7": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, round 2): the picture inside the subtitle's letters, the U's spike cut off
 	"32d491b2": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and picture round the lettering
@@ -644,4 +650,10 @@ FIX_DETAIL = {
 	"7dcbd066/4": dict(rule="NFO-2", fix="patch"),  # one more sprite rule
 	"7dcbd066/5": dict(rule="ST3-2", fix="sturdy"),  # the rows with anything on them found in the picture
 	"7dcbd066/6": dict(rule="SMA-2", fix="patch"),  # not taken unless it reaches across
+	"7d5332f9": dict(rule="ST2-4", fix="sturdy"),  # BG0CNT as well
+	"7d5332f9/2": dict(rule="ST3-5", fix="sturdy"),  # the game's own sprite list, a frame ahead
+	"7d5332f9/3": dict(rule="MPL-2", fix="sturdy"),  # dark without it, then lit
+	"7d5332f9/4": dict(rule="SM4-2", fix="patch"),  # not from a wipe till they've been gone
+	"7d5332f9/5": dict(rule="STF-5", fix="sturdy"),  # never behind a closed wipe
+	"7d5332f9/6": dict(rule="SMA-2", fix="sturdy"),  # by the block's first row
 }

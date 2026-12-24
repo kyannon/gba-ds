@@ -3089,7 +3089,8 @@ void update_hud(void) {
 	}
 	if (run.resumeLeft > 0) --run.resumeLeft;
 	run.goneFor = gone ? run.goneFor + 1 : 0;
-	if (run.goneFor >= (h->goneAfter ? h->goneAfter : 20)) {
+	/* (after a fade out, sooner: the game screen's lit and this one is still black) */
+	if (run.goneFor >= S_MIN(h->goneAfter ? h->goneAfter : 20, second_fade_hud_black() ? 8 : 20)) {
 		hud.hudShown = false;
 		hud.hudHeldOk = false;
 		run.goneFor = 0;
@@ -3194,7 +3195,7 @@ void hud_wipe_step(void) {
 	    !(hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu))) {
 		/* (what comes after it has no HUD: the logo or the map at once, not the last picture again) */
 		hud.hudShown = hud.hudHeldOk = false, run.goneFor = 0;
-		second_fade_dark(10); /* (the HUD can come back a few frames later: a door between two stars) */
+		second_fade_dark(4); /* (the HUD can come back a few frames later: a door between two stars) */
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (closed by the wipe)\n", (unsigned long long) sec.frame);
 	}
 	/* (hud.card: the Sonic Advance games' act cards sweep in and off over black, and have the second screen to themselves) */

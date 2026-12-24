@@ -1290,7 +1290,10 @@ void second_fade_dark(int hold) {
 }
 
 void second_fade_hud_gone(void) {
-	if (fade.frozen <= 64 && fade.phase != 1) second_fade_dark(0);
+	if (fade.frozen <= 64 && fade.phase != 1 && !sec.logoForced) second_fade_dark(0); /* (logoForced: the logo's up already) */
+}
+bool second_fade_hud_black(void) {
+	return fade.frozen <= 64 && !hud.hudOn && fade.phase != 2;
 }
 
 /* how bright the game's colours are, all of them */

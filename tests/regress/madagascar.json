@@ -2373,6 +2373,89 @@
      "-"
     ]
    ]
+  },
+  {
+   "id": "mdg-us-quit-fade",
+   "rom": "BGZE",
+   "state": "madagascar/us-daily-grind.ss",
+   "desc": "Quit Level from play: the HUD kept through the pause fades out with the game screen, and the logo in with the level list (the owner's report, Dec 23, 2026)",
+   "rules": [
+    "MDG-5",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     10,
+     "START"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     70,
+     "DOWN"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 140,
+    "out": 164,
+    "dark": 176,
+    "coming": 190,
+    "after": 215
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "dark",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ],
+   "golden": [
+    "paused",
+    "out",
+    "dark",
+    "coming",
+    "after"
+   ]
   }
  ]
 }

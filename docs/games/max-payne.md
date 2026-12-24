@@ -35,7 +35,7 @@ Max Payne is played from above at an angle, with its HUD drawn over the scene al
 
 **MP-5. New York Minute's timer at the top left.** In New York Minute, the timer ("00:46") leaves the game screen and is on the second screen at twice its size, in the top left corner, as far in from the edges as the HUD is (its figures from 4 pixels in, row 2 down). (Until Dec 22, 2026: at the top right, with the logo at the other end of the row.)
 
-**MP-6. The game screen.** In play only the HUD's pieces of MP-3 and MP-5 leave the game screen; the scene, Max and the enemies, the things on the floor wherever they are, the message boxes at the top, the weapon wheel and the pause box are as the game draws them. Coming back from the pause, the HUD never shows on the game screen, not for a frame (until Dec 8, 2026's second build it did for one, as the pause had turned the HUD off). Elsewhere the game screen is untouched.
+**MP-6. The game screen.** In play only the HUD's pieces of MP-3 and MP-5 leave the game screen; the scene, Max and the enemies, the things on the floor wherever they are, the message boxes at the top, the weapon wheel and the pause box are as the game draws them. Coming back from the pause, the HUD never shows on the game screen, not for a frame (until Dec 8, 2026's second build it did for one, as the pause had turned the HUD off). Elsewhere the game screen is untouched. Quitting from the pause box, the HUD and the picture behind it fade out with the game screen, and the logo in with the menu (GEN-30).
 
 ## Addresses
 

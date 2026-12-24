@@ -964,6 +964,59 @@
    "shots": {
     "room": 300
    }
+  },
+  {
+   "id": "sma-us-pipe-blocks",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-pipe-walk.ss",
+   "desc": "Into a pipe in Yoshi's Island 4: the game screen breaks into blocks and fades out and in; the HUD's pieces stay whole and fade with it, and no row of the status bar shows on the game screen (the owner's report, Dec 23, 2026)",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "input": [
+    [
+     2,
+     "RIGHT"
+    ],
+    [
+     150,
+     "-"
+    ]
+   ],
+   "shots": {
+    "out": 112,
+    "out2": 120,
+    "black": 136,
+    "back": 148,
+    "back2": 160,
+    "after": 190
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ],
+   "golden": [
+    "out",
+    "out2",
+    "black",
+    "back",
+    "back2",
+    "after"
+   ]
   }
  ]
 }

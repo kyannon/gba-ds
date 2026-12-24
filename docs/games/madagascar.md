@@ -31,7 +31,7 @@ Asked what the game would have put on a second GBA screen: Madagascar is a platf
 
 **MDG-4. A level's end.** As a level ends (the character standing at its last place, before "Please wait"), the HUD is still the game's and stays on the second screen, live.
 
-**MDG-5. The logo elsewhere.** From power-on through the company screens (DreamWorks, Activision, Vicarious Visions; Bandai in Japan), the Fr-De-Pt release's language list, the title, the slots, the initials, the Adventure / Bonus leaf, the level list, the dialogue before a level's first moment of play, the story's pictures, "Please wait", the tips after a level and the credits, the second screen shows the logo, idle (GEN-1). Quitting a level goes back to the level list and the logo.
+**MDG-5. The logo elsewhere.** From power-on through the company screens (DreamWorks, Activision, Vicarious Visions; Bandai in Japan), the Fr-De-Pt release's language list, the title, the slots, the initials, the Adventure / Bonus leaf, the level list, the dialogue before a level's first moment of play, the story's pictures, "Please wait", the tips after a level and the credits, the second screen shows the logo, idle (GEN-1). Quitting a level goes back to the level list and the logo: the HUD kept through the pause (MDG-3) fades out with the game screen, and the logo in (GEN-30).
 
 **MDG-6. Every release.** All seven releases have the same HUD and the same screens in their own language, and the same rules hold in each: USA and Europe's English release keep the game's state (MDG-2 to MDG-5) at the same place, the four European releases in other languages 0xE0 further on, Japan 0xC8 (see Addresses).
 

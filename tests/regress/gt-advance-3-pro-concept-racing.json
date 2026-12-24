@@ -79,7 +79,8 @@
     "GT3-2",
     "GT3-3",
     "GT3-4",
-    "GT3-7"
+    "GT3-7",
+    "GEN-30"
    ],
    "input": [
     [
@@ -104,16 +105,18 @@
    "checks": [
     {
      "rule": "GT3-7",
-     "what": "the logo while loading",
-     "type": "pixels",
+     "what": "the logo while loading, dark with the game screen (GEN-30)",
+     "type": "not_uniform",
      "shot": "loading",
-     "probes": [
-      [
-       100,
-       532,
-       "303030"
-      ]
-     ]
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
     },
     {
      "rule": "GT3-2",

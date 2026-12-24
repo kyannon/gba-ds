@@ -193,6 +193,8 @@ int second_fade_black(int shown);
 void second_fade_dark(int hold);
 /* hud.c: a HUD's held picture goes: if it was left black, what comes up fades in from there */
 void second_fade_hud_gone(void);
+/* a HUD picture that faded out live is held, black, and the game screen is lit again */
+bool second_fade_hud_black(void);
 /* the game screen is black all over */
 bool second_game_black(void);
 /* the idle second screen's picture (the logo on grey, or plain grey for a

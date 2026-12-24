@@ -125,6 +125,7 @@ ROUNDS = {
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # a change asked for (GEN-30: the fade), not a fault
 	],
 	# The v1.9 final dev build (69668266), Dec 8, 2026: the owner's "all tests pass on this build"
 	"golden-sun": [
@@ -209,6 +210,7 @@ ROUNDS = {
 		("2026-12-10", "side build 3 (c31342f)", 1),  # the bug report: the health figure's hurt flash left on the game screen (Europe)
 		("2026-12-10", "side build 4 (f1f48d8)", 0),  # every slot passed; played to level 3 with no faults (the owner)
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # a change asked for (GEN-30: the fade), not a fault
 	],
 	"duel-masters-shadow-of-the-code": [
 		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
@@ -273,9 +275,11 @@ ROUNDS = {
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # rooms looking broken without their sprites
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the cannon's view in grey
 	],
 	"super-mario-advance-2": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # a row of the status bar in a blocky fade (and the pieces' blocks: a change asked for)
 	],
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
@@ -560,17 +564,28 @@ ROUNDS = {
 	],
 	"densetsu-no-stafy-2": [
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the backdrop on boards, in talks and on menus
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the logo while Starfy is high up
 	],
 	"densetsu-no-stafy-3": [
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 2),  # boards; a black band behind a room
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the HUD on the game screen for a frame
 	],
 	"ninja-five-o": [
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # a lost hostage's X
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
 	],
 	"mario-vs-donkey-kong": [
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the toy box's B button
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
 	],
 	"shantae-advance-risky-revolution": [
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 0),  # "fine as-is" (and a change asked for, SAR-5)
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
+	],
+	"densetsu-no-stafy": [
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the logo for a frame between two stars
+	],
+	"super-mario-advance-4": [
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the card boxes as a level begins (and the map's wipe: a change asked for)
 	],
 }

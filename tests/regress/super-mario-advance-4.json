@@ -3286,6 +3286,75 @@
      "match": "wipe closed"
     }
    ]
+  },
+  {
+   "id": "sm4-us-level-wipe",
+   "rom": "AX4E",
+   "state": "super-mario-advance-4/us-worldmap-level1.ss",
+   "desc": "From the world map into World 1-1: the circle closes on the inventory too, the second screen stays black through MARIO START!, and the level's HUD opens with it, without the empty card boxes (the owner's report, Dec 23, 2026)",
+   "rules": [
+    "SM4-6",
+    "SM4-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closing": 48,
+    "closed": 72,
+    "start": 100,
+    "start2": 152,
+    "opening": 196,
+    "level": 230
+   },
+   "checks": [
+    {
+     "rule": "SM4-6",
+     "what": "black through MARIO START!",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SM4-6",
+     "what": "still black as the level's HUD comes on",
+     "type": "uniform",
+     "shot": "start2",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ],
+   "golden": [
+    "closing",
+    "closed",
+    "start",
+    "start2",
+    "opening",
+    "level"
+   ]
   }
  ]
 }
