@@ -12,7 +12,16 @@ printf 'rom_dir = /roms/gba\nscale = fit\nmap_scale = fit\nrewind = 0\nquick_bar
 Xvfb :1 -screen 0 1280x960x24 -fbdir /out/fb > /out/xvfb.log 2>&1 &
 sleep 2
 export DISPLAY=:1 LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb
-azahar "/repo/3ds/ctr/gba-ds.3dsx" > /out/azahar.log 2>&1 &
+# (where the image keeps it has changed: on the PATH, or an unpacked AppImage's AppRun or program)
+BIN=$(command -v azahar || command -v azahar-emu || find / -xdev \( -path /proc -o -path /sys -o -path /repo \) -prune -o -type f \
+	\( -name azahar -o -name azahar-emu -o -name 'azahar*.AppImage' -o -name AppRun \) -perm -u+x -print 2>/dev/null | sort | head -1)
+echo "azahar: ${BIN:-not found}"
+if [ -z "$BIN" ]; then
+	find / -xdev \( -path /proc -o -path /sys -o -path /repo \) -prune -o -iname '*azahar*' -print 2>/dev/null | head -20
+	cat /defaults/autostart 2>/dev/null
+fi
+command -v Xvfb || echo "no Xvfb"
+"$BIN" "/repo/3ds/ctr/gba-ds.3dsx" > /out/azahar.log 2>&1 &
 AZ=$!
 LOG="$SD/3ds/gba-ds/log.txt"
 i=0
