@@ -22,6 +22,9 @@ uint8_t* host_top_alloc(size_t size);
 /* The game's code memory at the top as well, under its ROM, if the heap's break leaves it room (NULL: it doesn't; given back with
  * host_rom_free). Made in the heap, its peak takes the break up with it, and what the game leaves behind there holds it. */
 uint8_t* host_top_alloc_code(size_t size);
+/* The same in a gap a ROM left between two others (a logo's, still loading as a game started: its ROM went above the game's),
+ * which nothing else can use (NULL: none that large; given back with host_rom_free). */
+uint8_t* host_top_gap_alloc(size_t size);
 bool host_top_free(void* p); /* false: not one of those */
 bool host_top_owns(const void* p);
 void host_rom_free(void* p); /* either kind */

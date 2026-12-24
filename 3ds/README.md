@@ -177,6 +177,10 @@ this). The hidden copy's scratch states go back with the game for the same reaso
 textures (made again when next needed) and Baldur's Gate: Dark Alliance's copy of the game for its live map: kept,
 they held the break up after the game, and no 32 MiB game could start after Baldur's Gate in the same run. mGBA's own
 large blocks (a ROM copy for a copy of the game that writes to it) come from there too.
+A game started while the list is still making a logo has its ROM placed under that logo's; the logo's then leaves a gap
+above it that the heap can't reach. The copies' code memory goes there first (`host_top_gap_alloc`), and the gap isn't
+counted as free: counted, the log said 9 MiB where no 256 KiB could be had, so Mega Man Battle Network's chip window
+and every save state failed for want of memory, and the recompilers never saw the heap low (Azahar, 2026-12-23).
 The 32 MiB games need more than the 64 MB mode's heap (tried in Azahar with it, before GBA DS 1.6 and since); the CIA
 asks for the 80 MB mode. The Azahar emulator gives 124 MiB; `host.c` keeps the heap to the console's size there, so
 that what is tested is what the console has.

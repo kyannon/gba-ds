@@ -211,9 +211,21 @@ void* jitHostAllocCode(size_t* size) {
 		if (spare < least && avail > least + HEAP_LOW) {
 			spare = least;
 		}
+		/* (a copy: first in a gap at the top of the heap, up to its most, as nothing else can use that) */
+		uint8_t* gap = NULL;
+		if (!main) {
+			size_t room = (*size < most ? *size : most) & ~(size_t) 0xFFFFF;
+			for (; room >= least && !gap; room -= 1 << 20) {
+				gap = host_top_gap_alloc(room);
+				if (gap) {
+					spare = room;
+					break;
+				}
+			}
+		}
 		for (; spare >= least; spare -= 1 << 20) {
 			/* (on a smaller heap the top block crashed in the game's code memory at under 1 MiB free) */
-			uint8_t* code = main && __ctru_heap_size >= 64u << 20 ? host_top_alloc_code(spare) : NULL;
+			uint8_t* code = main && __ctru_heap_size >= 64u << 20 ? host_top_alloc_code(spare) : gap;
 			if (!code) {
 				code = memalign(0x1000, spare);
 			}
@@ -229,7 +241,7 @@ void* jitHostAllocCode(size_t* size) {
 			buffers[slot].size = spare;
 			buffers[slot].protected = protected;
 			*size = spare;
-			logLine("jit: %u KiB of code memory at %p (%s)", (unsigned) (spare >> 10), (void*) code, main ? "the game" : "a copy");
+			logLine("jit: %u KiB of code memory at %p (%s)", (unsigned) (spare >> 10), (void*) code, main ? "the game" : gap ? "a copy, in a gap at the top" : "a copy");
 			result = code;
 			break;
 		}
