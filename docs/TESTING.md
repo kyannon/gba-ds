@@ -388,6 +388,35 @@ tools/movie.py harness fitted.keys script.txt
 Done so far (Dec 24, 2026): Metroid Fusion USA, Reseren's any% (TASVideos submission 7027, BizHawk
 2.3.0): 604 of 604 places the same, power-on to the ending, 72 minutes.
 
+## Recording a session
+
+A dev build records every session: each button the game gets, from its start to its end, in
+`recordings/GAME-DATE.gbrec` in the data folder (`src/record.h` has the format). Nothing has to be
+switched on. An hour is roughly a megabyte, the folder is kept under 256 MB (the oldest go first), and a
+session cut short (the battery, a crash) is whole up to its last ten seconds. `record_play = 0` in
+gba-ds.cfg turns it off; releases never record, nor do the 3DS and the web player. A bug report's info
+says which recording it's in and at which frame, so a report's ten seconds can be widened to the session.
+
+It has what a TAS doesn't: dying, pausing, menus, loading states, wandering about. To play one again:
+
+```sh
+build/host/replay info FILE.gbrec                      # the game, the build, its states and notes
+build/host/replay check ROM.zip FILE.gbrec             # all of it, against the checksums of the game's memory
+build/host/replay state ROM.zip FILE.gbrec FRAME OUT.ss    # the game at any frame, for a case
+build/host/replay app ROM.zip FILE.gbrec DIR --from=FRAME --to=FRAME --shots=300
+```
+
+`app` writes `script.txt` for `--input-script`, `game.sav` (the ROM's battery save, put beside a copy of
+the ROM) and, unless it's from power-on, `start.ss` for `--load-state`. `check` first: if it isn't all the
+same, what's looked at isn't what the player saw. `info` saying `bios: 1` means `HARNESS_BIOS=BIOS`, and
+patches go beside the ROM as they were.
+
+What isn't replayed: cheats (`info` says how many were on), and in the app (not in `check` and `state`) the
+SNES layout's camera pans and the gyro and tilt. The second screen's own buttons (the toggle, the quick bar)
+aren't recorded. With RetroArch's or another program's save changed under a running game, all bets are off.
+
+Good moments become cases as a movie's do (the fixtures' `movies/README.md`).
+
 ## Rumble (issue #83)
 
 `tools/rumble_test.py` builds a tiny test ROM that switches the cartridge's rumble pin on and

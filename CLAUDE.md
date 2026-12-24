@@ -494,6 +494,10 @@ release zip, which replaces the main install.
   buttons, `build/host/movie-sync` fits the keys to this emulator by those reads, and the app plays
   them from power-on with both screens (docs/TESTING.md, "Playing a recorded run"). Faults it shows
   become ordinary cases.
+- **The owner's own play, recorded:** dev builds keep every session's buttons in `recordings/*.gbrec`
+  (`src/record.c`; docs/TESTING.md, "Recording a session"), which `build/host/replay` plays again exactly:
+  ask for the file when a report's ten seconds aren't enough, or for ordinary play a movie doesn't have
+  (dying, menus, loading states). Every test build has it, since every one is a `-dev` version.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log
