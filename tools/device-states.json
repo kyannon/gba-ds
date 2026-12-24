@@ -2982,6 +2982,226 @@
     "8": ["us-opening.ss", "A new game's opening: the logo; START skips it: the map (SJ-3)"],
     "9": ["us-continue.ss", "Do you want to continue: the logo; RIGHT then A (YES): the map as play starts (SJ-3)"]
    }
+  },
+  "the-sims-bustin-out": {
+   "Sims, The - Bustin' Out (USA, Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": [
+     "us-play.ss",
+     "On the farm, playing: the town map from Show Map, the little Sim on the farm (TSB-2)"
+    ],
+    "2": [
+     "us-indoors.ss",
+     "In Uncle Hayseed's house: the town map all the same (TSB-2)"
+    ],
+    "3": [
+     "us-actions.ss",
+     "An object's menu up (Turn On): logo; press B, the map comes (TSB-4)"
+    ],
+    "4": [
+     "us-talk.ss",
+     "Talking with Uncle Hayseed, loaded so: logo. Load slot 1 first, then this: the map stays (TSB-4)"
+    ],
+    "5": [
+     "us-paused.ss",
+     "The game's pause menu: load slot 1 first, then this: the map stays (TSB-4)"
+    ],
+    "6": [
+     "us-title.ss",
+     "The title: logo, no map (TSB-1, TSB-3)"
+    ]
+   },
+   "Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": [
+     "rev1-play.ss",
+     "Rev 1 playing: the town map (TSB-5)"
+    ]
+   },
+   "Sims, The (Japan)": {
+    "1": [
+     "jp-play.ss",
+     "Japan playing: the town map (TSB-5)"
+    ],
+    "2": [
+     "jp-title.ss",
+     "Japan's title: its logo, ザ・シムズ (TSB-1)"
+    ]
+   }
+  },
+  "pac-man-collection": {
+   "Pac-Man Collection (USA)": {
+    "1": [
+     "us-title.ss",
+     "Collection title: PAC-MAN COLLECTION logo, no red in its O's and P's (PMC-1); the four games' logos are taken now, so slot 2 shows each at once (PMC-2)"
+    ],
+    "2": [
+     "us-select.ss",
+     "Game select: collection logo; pick a game: its logo comes (PMC-2)"
+    ],
+    "3": [
+     "us-pm.ss",
+     "Pac-Man in play: Pac-Man's banner (PMC-2)"
+    ],
+    "4": [
+     "us-arr.ss",
+     "Pac-Man Arrangement: its banner with ARRANGEMENT (PMC-2)"
+    ],
+    "5": [
+     "us-pa.ss",
+     "Pac-Attack: its banner (PMC-2)"
+    ],
+    "6": [
+     "us-mania-play.ss",
+     "Pac-Mania in play: the game on the bottom screen, its lives and fruit at its bottom; the top screen the maze a screen higher, joining it, its dots and the ghosts up there live, the score (1UP, HI-SCORE) along its top; no Pac-Man there (PMC-8). START: the pause menu on the bottom screen, Pac-Mania's banner on top (PMC-2, PMC-7); Continue: the maze above back at once"
+    ],
+    "7": [
+     "us-arrpause.ss",
+     "Collection pause over Arrangement: Arrangement's banner; Main Menu, Yes: collection logo (PMC-2)"
+    ],
+    "8": [
+     "us-scroll.ss",
+     "Pac-Man, Scroll mode (B on the game select), READY!: the whole maze over both screens, standing still: the lives and fruit at the bottom of the bottom screen with the score just above them (PMC-5). Play: Pac-Man and the ghosts in view on both screens; START: the pause menu as it is, the logo (nothing black on the second screen); Continue: the maze back at once; a death and READY! again over both screens"
+    ],
+    "9": [
+     "us-arr-play.ss",
+     "Pac-Man Arrangement in play: the whole maze over both screens, the score bar at the top of the top screen, the lives/WORLD/fruit bar at the bottom of the bottom screen (PMC-6). Play through a death and on into round 2 (still over both screens); lose every life: CONTINUE? as it is with the logo; then the title: the logo"
+    ]
+   },
+   "Pac-Man Collection (Europe)": {
+    "1": [
+     "eu-title.ss",
+     "Europe's title: collection logo (PMC-1)"
+    ],
+    "2": [
+     "eu-pm.ss",
+     "Pac-Man: its banner (PMC-2)"
+    ]
+   },
+   "Pac-Man Collection (Japan) (En)": {
+    "1": [
+     "jp-title.ss",
+     "Japan's title: collection logo (PMC-1)"
+    ],
+    "2": [
+     "jp-pm.ss",
+     "Pac-Man: its banner (PMC-4)"
+    ],
+    "3": [
+     "jp-pa.ss",
+     "Pac-Attack: its banner (PMC-4)"
+    ],
+    "4": [
+     "jp-mania-play.state",
+     "Pac-Mania in play (your report of Dec 24): the game on the bottom screen, its lives and fruit at its bottom; the top screen the maze a screen higher, joining it, the ghosts up there live, the score along its top; no Pac-Man there (PMC-8)"
+    ]
+   },
+   "Pac-Man Collection (USA) (Virtual Console)": {
+    "1": [
+     "us-vc-pm.ss",
+     "Pac-Man: its banner (PMC-4)"
+    ]
+   },
+   "Pac-Man Collection (Europe) (Virtual Console)": {
+    "1": [
+     "eu-vc-mania.ss",
+     "Pac-Mania: its banner (PMC-4)"
+    ],
+    "2": [
+     "eu-vc-mania-play.ss",
+     "Pac-Mania in play: the game on the bottom screen, the maze above it on top (PMC-8)"
+    ]
+   }
+  },
+  "yoshi-topsy-turvy": {
+   "Yoshi Topsy-Turvy (USA)": {
+    "1": [
+     "us-title.ss",
+     "Title: the logo upright on white, no buttons (YTT-1, YTT-2)"
+    ],
+    "2": [
+     "us-calibrate.ss",
+     "Calibration 'stand straight': hold R, the logo and Yoshi turn; let go, level (YTT-3)"
+    ],
+    "3": [
+     "us-level.ss",
+     "Level 1-1: the game screen's bar at the bottom redrawn without its apples or egg counter: its dark top line right across, a plain medium-pink bar with the bar's own little apples and dots, one medium apple where each big apple was and two where the counter was (YTT-9; the sun and the game's boxes stay); in later levels neither apple left behind; the second screen is the HUD and apples (live), the sky dimmed and Yoshi larger in the middle (a still taken as the level came up: walk right, the 'Give It a Try' box stays off it) and 'Press L and R to tilt!'; hold L / R while steering with the D-pad: Yoshi turns there and the world tilts; L+R flicks; the stick only walks; a tap pauses (YTT-2, YTT-3)"
+    ],
+    "4": [
+     "us-snowball.state",
+     "1-3, the snowball grown down to the bar (your report of Dec 24): the snowball as the game draws it, nothing painted over it; the game screen's bar redrawn without apples or counter, the whole HUD on the second screen (YTT-9)"
+    ]
+   },
+   "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-title.ss",
+     "Europe's title: its logo (YTT-1)"
+    ],
+    "2": [
+     "eu-level.ss",
+     "1-1: the level's second screen; L / R tilt, Yoshi turns (YTT-2, YTT-3)"
+    ]
+   },
+   "Yoshi no Banyuuinryoku (Japan)": {
+    "1": [
+     "jp-title.ss",
+     "Japan's title: its logo (YTT-1)"
+    ],
+    "2": [
+     "jp-level.ss",
+     "1-1: the level's second screen; L / R tilt, Yoshi turns (YTT-2, YTT-3)"
+    ]
+   }
+  },
+  "tom-and-jerry-in-infurnal-escape": {
+   "Tom and Jerry in Infurnal Escape (USA)": {
+    "1": [
+     "us-title.ss",
+     "Title: logo with Tom, Jerry and TOM and JERRY, no rings (TJ-1)"
+    ],
+    "2": [
+     "us-level.ss",
+     "Dog Army Camp: the logo for a few seconds while the level is mapped, then the whole level's map at a quarter size around Tom, his head from the lives counter on him; run left and right: the map follows; START: the map stays (TJ-3, TJ-4)"
+    ],
+    "3": [
+     "us-all-levels.ss",
+     "Every level open (the eight and the Final Confrontation): START, Select Level, pick any; each level gets its own map with Tom's head at game size; the level select itself keeps the logo (TJ-3, TJ-4)"
+    ]
+   },
+   "Tom and Jerry in Infurnal Escape (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-title.ss",
+     "Title: logo with Tom, Jerry and TOM and JERRY, no rings (TJ-1)"
+    ],
+    "2": [
+     "eu-level.ss",
+     "Dog Army Camp: the level's map around Tom after a few seconds, as the USA's (TJ-5)"
+    ],
+    "3": [
+     "eu-all-levels.ss",
+     "Every level open, as the USA's slot 3 (TJ-3, TJ-5)"
+    ]
+   }
+  },
+  "kirby-tilt-n-tumble": {
+   "Kirby - Tilt 'n' Tumble (USA)": {
+    "1": [
+     "us-title.ss",
+     "Title, Tilt mode: KIRBY logo on its whole cloud, upright on white, Touch button (KTT-1, KTT-2)"
+    ],
+    "2": [
+     "us-level.ss",
+     "1-1: untouched, Kirby stays still; stick tips Kirby, the logo leans and moves up / down with it; R jumps; tap Touch: a drag tips it both ways and lifting doesn't jump, a short tap jumps, Menu pauses, Tilt returns (KTT-2 to KTT-4)"
+    ]
+   },
+   "Korokoro Kirby (Japan)": {
+    "1": [
+     "jp-title.ss",
+     "Title: コロコロカービィ logo (KTT-1)"
+    ],
+    "2": [
+     "jp-level.ss",
+     "1-1: stick tips it, logo leans (KTT-2)"
+    ]
+   }
   }
  }
 }

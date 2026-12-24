@@ -1,0 +1,289 @@
+{
+ "game": "The Sims Bustin' Out",
+ "rules": "docs/games/the-sims-bustin-out.md",
+ "cases": [
+  {
+   "id": "tsb-us-title",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-title.ss",
+   "desc": "the title: the logo, no map",
+   "rules": [
+    "TSB-1",
+    "TSB-3"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "TSB-3",
+     "what": "no map taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tsb-us-play",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-play.ss",
+   "desc": "on the farm, playing: the town map from Show Map, the view on the farm with the little Sim on it",
+   "rules": [
+    "TSB-2"
+   ],
+   "shots": {
+    "map": 240,
+    "later": 600
+   }
+  },
+  {
+   "id": "tsb-us-indoors",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-indoors.ss",
+   "desc": "in Uncle Hayseed's house: the map all the same",
+   "rules": [
+    "TSB-2"
+   ],
+   "shots": {
+    "map": 240
+   }
+  },
+  {
+   "id": "tsb-us-actions",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-actions.ss",
+   "desc": "an object's menu of actions up (Turn On): SELECT does nothing there, so no map yet (the logo); closed with B, the map",
+   "rules": [
+    "TSB-2",
+    "TSB-4"
+   ],
+   "input": [
+    [
+     150,
+     "B"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 120,
+    "closed": 480
+   }
+  },
+  {
+   "id": "tsb-us-talk",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-talk.ss",
+   "desc": "talking with Uncle Hayseed, loaded so: no map yet, the logo",
+   "rules": [
+    "TSB-4"
+   ],
+   "shots": {
+    "talk": 200
+   },
+   "checks": [
+    {
+     "rule": "TSB-4",
+     "what": "no map taken in a conversation",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tsb-us-play-then-talk",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-play.ss",
+   "desc": "the map in play, then a conversation: the map stays up",
+   "rules": [
+    "TSB-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:the-sims-bustin-out/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "talk": 420
+   }
+  },
+  {
+   "id": "tsb-us-play-then-paused",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-play.ss",
+   "desc": "the map in play, then the game's own pause menu: the map stays up",
+   "rules": [
+    "TSB-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:the-sims-bustin-out/us-paused.ss"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "paused": 420
+   }
+  },
+  {
+   "id": "tsb-us-play-then-map",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-play.ss",
+   "desc": "the map in play, then the game's own map open on the game screen: the second screen's map stays up",
+   "rules": [
+    "TSB-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:the-sims-bustin-out/us-map-open.ss"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "mapopen": 420
+   }
+  },
+  {
+   "id": "tsb-us-play-then-title",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-play.ss",
+   "desc": "the map in play, then the title: the logo",
+   "rules": [
+    "TSB-3"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:the-sims-bustin-out/us-title.ss"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "title": 420
+   }
+  },
+  {
+   "id": "tsb-us-select-in-game",
+   "rom": "ASIE",
+   "state": "the-sims-bustin-out/us-play.ss",
+   "desc": "the map up, then SELECT and A in the game: the game's own map on the game screen, the second screen's kept",
+   "rules": [
+    "TSB-4"
+   ],
+   "input": [
+    [
+     300,
+     "SELECT"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     354,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "gamemap": 480
+   }
+  },
+  {
+   "id": "tsb-rev1-play",
+   "rom": "ASIE+rev1",
+   "state": "the-sims-bustin-out/rev1-play.ss",
+   "desc": "USA Rev 1, playing: the map",
+   "rules": [
+    "TSB-2",
+    "TSB-5"
+   ],
+   "shots": {
+    "map": 240
+   }
+  },
+  {
+   "id": "tsb-jp-play",
+   "rom": "B4PJ",
+   "state": "the-sims-bustin-out/jp-play.ss",
+   "desc": "Japan (The Sims), playing: the map",
+   "rules": [
+    "TSB-2",
+    "TSB-5"
+   ],
+   "shots": {
+    "map": 240
+   }
+  },
+  {
+   "id": "tsb-jp-title",
+   "rom": "B4PJ",
+   "state": "the-sims-bustin-out/jp-title.ss",
+   "desc": "Japan's title: its logo, no map",
+   "rules": [
+    "TSB-1",
+    "TSB-3"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "TSB-3",
+     "what": "no map taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tsb-logo-asie",
+   "kind": "logo",
+   "rom": "ASIE",
+   "desc": "ASIE logo extraction",
+   "rules": [
+    "GEN-1",
+    "TSB-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tsb-logo-asie-rev1",
+   "kind": "logo",
+   "rom": "ASIE+rev1",
+   "desc": "ASIE+rev1 logo extraction",
+   "rules": [
+    "GEN-1",
+    "TSB-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tsb-logo-b4pj",
+   "kind": "logo",
+   "rom": "B4PJ",
+   "desc": "B4PJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "TSB-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}
