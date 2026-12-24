@@ -53,6 +53,7 @@ ROUNDS = {
 		("2026-12-23", "side build 17 (c6c6cb30)", 0),  # the score's place: the owner's choice, not a fault
 		("2026-12-24", "side build 18 (782f9f16)", 1),  # the score on neither screen (fff68f52)
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "pac-mania seems to work great now" (bug report: the score caught)
+		("2026-12-24", "side build 19 (0db02ce3), every release", 1),  # Japan's Pac-Mania without its view (97dea2c0); USA, Europe and both Virtual Console dumps clean
 	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
