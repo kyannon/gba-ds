@@ -380,7 +380,7 @@ build/host/movie-ref-2.2.2 BIOS ROM.gba run.keys run.ref 0x03000054 0x03000055 0
 # a .vbm: the movie itself, whose header says how VBA was set
 build/host/movie-ref-vba BIOS ROM.gba RUN.vbm run.ref --after=20000 0x03000054 0x03000055 0x03000C70
 # then, for either
-HARNESS_BIOS=BIOS GBADS_RTC_FIXED=1262304000 build/host/movie-sync COPY-OF-ROM.zip run.ref fitted.keys \
+GBADS_RTC_FIXED=1262304000 build/host/movie-sync ROM.zip run.ref fitted.keys \
   --drop=269 --watch=0x03000054,0x03000055,0x03000C70
 tools/movie.py app fitted.keys script.txt --shots 300      # for the app's --input-script, a picture every 5 s
 tools/movie.py harness fitted.keys script.txt
@@ -393,14 +393,16 @@ tools/movie.py harness fitted.keys script.txt
 - `--drop`: the BIOS's intro, which BizHawk's movies have (about 270 frames) and GBA DS starts past. A `.vbm`
   has none unless `info` says UsesBiosFile and not SkipBios.
 - A movie ends at its last press, often before the ending: `--after` plays on.
-- BIOS: the fixtures' `bios/gba_bios.bin`. The app needs it too (`--asset_dir=DIR --gba_bios=1`, the file in
-  `DIR/bios/`). A state saved on it loads on the built-in one only if the game wasn't inside the BIOS
-  that frame: save every few frames near the moment and keep one that loads.
+- Only the references need the GBA BIOS (the fixtures' `bios/gba_bios.bin`). Here the runs match as well on
+  the built-in one (both games below), and a state from such a run loads in any case; one saved on the real
+  BIOS mostly doesn't (the game waits inside it).
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
 
-**What to do with a matched movie** (looking through it, harvesting cases, where it's kept) is in the
-fixtures repository's `movies/README.md`: it's a step of a game's work whenever a movie can be had.
+**What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
+kept: look through it, then harvest a few cases from it with `tools/harvest.py` (a state a few seconds
+before each moment, and the movie's own buttons from there). It's a step of a game's work whenever a
+movie can be had. A whole run is never a regression case: it costs as much as a fifth of the suite.
 
 Done so far:
 
@@ -410,7 +412,7 @@ Done so far:
 | Metroid: Zero Mission (USA) | Dragonfangs' 100%, TASVideos 6446, BizHawk 2.2.2 | 234,523 of 234,523 | 570 of 570 |
 
 The `.vbm` way has been tried on a made-up movie only (219,165 frames of Zero Mission with the buttons of
-another run: it wanders, dies 20-odd times and starts again; every read the same, 238 of 239 places and the
+another run: it wanders, dies 30 times and starts again; every read the same, 238 of 239 places and the
 rest too brief to count). A real one, made by someone else, will say whether VBA-rr's last version plays
 older versions' movies.
 

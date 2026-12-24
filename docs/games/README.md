@@ -234,6 +234,14 @@ A **Toggle** row says what GEN-14's toggle does in the game: `pages` (which rule
 
 A **Mods** row (only for games with one) lists the romhacks and patches checked to work with the profile, written by hand: per release, each mod's name and version and the CRC32 of the ROM once patched (onto the tested dump), items separated by commas (so none in the names), the ones the tests run on marked *tested*. A mod gets its own rule saying which rules hold for it and anything that differs, and its own cases, whose `rom` is the release's code, a `+` and the mod (`A88E+mlssplus-100`: the fixture `roms/A88E+mlssplus-100.zip`). `tools/make_dumps.py` puts the Mods rows into `src/dumps_data.h` too, so GBA DS knows the mod when it's loaded. `tools/romhack.py PATCH` (an IPS with `--base CODE`; a UPS or BPS finds its release itself; or an already patched ROM) is where to start with a mod someone asks for: it applies the patch, says what it changes and runs the release's cases on the patched ROM (checks that fail mean a rule broke; pictures that differ are often the mod's own content), and writes out the patched ROM and the Mods row entry to add. For players, a tested mod goes in the wiki's Supported games table, in its game's "Romhacks tested" column (never a row of its own: mods don't count as games), and its differences in the game's section there.
 
+## A movie of the game
+
+A recorded run (a TAS) plays the whole game as a player meets it, and reaches what no save does: bosses,
+later areas, endings. Whenever one can be had, playing it through with both screens is part of a game's
+work, before its cases are written: see `docs/TESTING.md`, "Playing a recorded run", and `movies/README.md`
+in the fixtures repository. Zero Mission's, looked through once, showed the Status on both screens at every
+item found (MZM-6), which no state had.
+
 ## Writing rules
 
 - One behaviour per rule, in the player's terms, with where (which screen, where on it) and when (which game state).
