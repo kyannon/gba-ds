@@ -19,6 +19,7 @@ ROUNDS = {
 	],
 	"the-sims-bustin-out": [
 		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
+		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on all regions"
 	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
