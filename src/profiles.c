@@ -18729,8 +18729,10 @@ static void tj_go(Emu* e, BgdMap* m, int* cx, int* cy, int x, int y, int step, b
  * runs on past its walls, each row of tiles there the one above it moved a tile over, and the walk draws that as it
  * draws the rest (its far right and left, the owner's report of Dec 23; Tom never gets there). A test of that shear
  * on the map's pixels didn't hold apart from the level's art (stale tiles mixed in), so the levels it's seen in are
- * listed with their walls' x: USA's and Europe's level structs */
-static const struct { uint32_t us, eu; int x0, x1; } tjWalls[] = { { 0x0817E4C4, 0x08211A0C, 128, 1208 } };
+ * listed with their walls' x: USA's and Europe's level structs (in both so far it starts 8 past the camera's
+ * furthest x) */
+static const struct { uint32_t us, eu; int x0, x1; } tjWalls[] = { { 0x0817E4C4, 0x08211A0C, 128, 1208 },
+                                                                   { 0x0817E224, 0x0821176C, 0, 3608 } }; /* (Dog Army Camp's first level: its far right, Dec 23) */
 static void tj_unshear(Emu* e, BgdMap* m) {
 	for (size_t k = 0; k < COUNT(tjWalls); ++k) {
 		if (m->key != (e->gameCode[3] == 'P' ? tjWalls[k].eu : tjWalls[k].us)) continue;
@@ -18828,6 +18830,17 @@ static bool tj_head_sprite(uint16_t a0, uint16_t a1) {
 static bool tj_playing(Emu* e) {
 	for (int i = 0; i < 128; ++i)
 		if (tj_head_sprite(emu_read16(e, 0x07000000 + 8 * i), emu_read16(e, 0x07000002 + 8 * i))) return true;
+	return false;
+}
+/* a menu over the level: palette 1's sprites at priority 0 in the screen's middle (the pause menu's words, the level
+ * select's); the HUD has none there */
+static bool tj_menu(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i), a2 = emu_read16(e, 0x07000004 + 8 * i);
+		if ((a0 & 0x0300) == 0x0200 || (a2 >> 12) != 1 || ((a2 >> 10) & 3)) continue;
+		int y = a0 & 0xFF, x = a1 & 0x1FF;
+		if (y >= 48 && y <= 120 && x >= 40 && x <= 200) return true;
+	}
 	return false;
 }
 static bool tj_head(Emu* e) {
@@ -18929,8 +18942,12 @@ static const uint32_t* tj_live_view(Emu* live, const char* rom) {
 	if (key != tjSettledKey) tjSettledKey = key, tjSettledFor = 0, tjHeadMade = tjHeadMade && key, tjHeadSame = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false, tjCamStart = 0;
 	else if (in && tj_playing(live)) ++tjSettledFor;
 	else if (in) tjSettledFor = 0; /* (a map only from play: TJ_SETTLE frames of it) */
-	/* (the HUD moves only in play, the lives head up: the pause menu's words and its level select's are palette 1's too) */
-	bool play = in && tj_playing(live);
+	/* (the HUD moves only in play: the lives head up, or up within the last second (it blinks as Tom picks up health,
+	 * and the HUD flashed back onto the game screen, the owner's report of Dec 23), and no menu's words (the pause
+	 * menu's and its level select's are palette 1's too, in the screen's middle, where the HUD has nothing)) */
+	static int headAgo = 1000;
+	headAgo = in && tj_playing(live) ? 0 : headAgo + 1;
+	bool play = in && headAgo <= 60 && !tj_menu(live);
 	if (play != tjHudOn) {
 		tjHudOn = play;
 		uint32_t clear = emu_hud_clear();
