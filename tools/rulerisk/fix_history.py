@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"4907ba61": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (a whole game played from a TAS): the ending's modes not among those off the game: the last map up through it
+	"4907ba61/2": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (looked for after Fusion's): the same
+	"521f754a": ("metroid-fusion", "MAC", "NAV"),  # tests (a TAS replayed from power-on): the states a briefing's Status comes from kept where the pause doesn't open: the map on both screens
 	"6111db75": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (scripted play from power-on): no menu probes: the old map up through GAME OVER, the title and the file menu
 	"6111db75/2": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (the same looked for here; seen in play with a TAS): the same
 	"a9dcf0cc": ("mega-man-battle-network-3", "COPY", "STICKY"),  # session (the Azahar job's pictures): a state loaded, the cursor in the same place, kept the last battle's chip
@@ -646,4 +649,7 @@ FIX_DETAIL = {
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
 	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
 	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
+	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
+	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
+	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 }
