@@ -609,6 +609,7 @@ void* second_state_save(size_t* n) {
 	if (hudPic) blob_section(&b, "HUDP", hudPic, sizeof(hud.hudPx));
 	uint32_t sig;
 	const uint32_t* backPic = hud_still_picture(&sig);
+	if (!backPic) backPic = mapcap_back(sec.mc, &sig);
 	if (backPic) {
 		Blob c = { 0 };
 		blob_u32(&c, sig), blob_add(&c, backPic, (size_t) GBA_W * GBA_H * 4);
@@ -719,6 +720,8 @@ void second_state_load(const uint8_t* b, size_t n) {
 		hud_state_picture_loaded(d);
 	if (hud.hudProf && hud.hudProf->hud.still.dim && (d = blob_find(b, n, "BACK", &sz)) && sz == 4 + (size_t) GBA_W * GBA_H * 4)
 		hud_still_loaded(d + 4, rd32(d));
+	else if (sec.mc && (d = blob_find(b, n, "BACK", &sz)) && sz == 4 + (size_t) GBA_W * GBA_H * 4)
+		mapcap_back_set(sec.mc, d + 4, rd32(d));
 	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "", blob_find(b, n, "TITL", &sz) ? " title" : "", blob_find(b, n, "CARD", &sz) ? " card" : "",
 	                   blob_find(b, n, "HELD", &sz) ? " held" : "", blob_find(b, n, "HUDP", &sz) ? " HUD" : "",

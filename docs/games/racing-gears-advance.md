@@ -23,13 +23,13 @@ The second screen follows the other racing games' ([V-Rally 3](v-rally-3.md), [M
 
 **RGA-3. Racing: game screen.** The game screen keeps the game's messages where the game draws them, in the middle of the screen: THIS WAY!, WEAPONS ENABLED, FINAL LAP! and FINISHED! with the lap's time, and the music's name as it slides up from the bottom (at a race's start, and when SELECT changes the music).
 
-**RGA-4. Racing: second screen.** On the second screen, on black, where the game draws them: POS and your place in the top-left corner, the weapon you hold beside it, whole (nothing there without one), DAM and the damage bar in the top-right corner, LAP and the lap count in the bottom-left corner with the `$` sign beside it, MPH and your speed in the bottom-right corner. The course map with every racer's dot is in the middle, twice as big, between the weapon's rows and the bottom row (1.5x for a map too big for that: none of the 15 tracks' maps is).
+**RGA-4. Racing: second screen.** On the second screen, over the course itself from above as the race starts (without the cars or the HUD, held still at about a third of its brightness: GEN-29), where the game draws them: POS and your place in the top-left corner, the weapon you hold beside it, whole (nothing there without one), DAM and the damage bar in the top-right corner, LAP and the lap count in the bottom-left corner with the `$` sign beside it, MPH and your speed in the bottom-right corner. The course map with every racer's dot is in the middle, twice as big, between the weapon's rows and the bottom row (1.5x for a map too big for that: none of the 15 tracks' maps is).
 
 **RGA-5. Pause.** The pause box (PAUSED, CONTINUE, EXIT GAME) stays on the game screen; the HUD stays on the second screen.
 
 **RGA-6. Logo elsewhere.** Everywhere outside a race the second screen shows the idle logo: the intro (and Europe's language list and Saving screen), the title, every menu (the game type, the vehicles, the circuits and tracks, the weather, NEXT TRACK and its garage, RACE!), the starting grid, and after a race (RACE RANKINGS and the menus after it).
 
-**RGA-7. Finish.** As you cross the line on the last lap, the HUD stays on the second screen while FINISHED! and the lap's time show on the game screen; when the game fades to black before RACE RANKINGS, the logo comes back.
+**RGA-7. Finish.** As you cross the line on the last lap, the HUD stays on the second screen while FINISHED! and the lap's time show on the game screen; when the game goes black before RACE RANKINGS, the second screen goes black too, then the logo comes back.
 
 **RGA-8. One screen.** With `layout = single` the HUD stays where the game draws it.
 

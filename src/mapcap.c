@@ -69,6 +69,12 @@ struct MapCapture {
 	uint32_t* mapTop; /* the last map's pixels, for the second page's pageBFromMap rects (MZM-6) */
 	bool mapTopValid;
 
+	/* MapProfile.mapBack: the backdrop as the game drew it, and its place (worker thread; from the game's thread only
+	 * while no capture runs) */
+	uint32_t* back;
+	uint32_t backSig;
+	int backTakes; /* 0: none yet */
+
 	uint32_t* published[MAP_MAX_FRAMES];
 	int pubFrames;
 	int pubStep;
@@ -570,6 +576,99 @@ void mapcap_work_totals(uint32_t* us, uint32_t* frames) {
 	}
 	pthread_mutex_unlock(&workLock);
 }
+/* MapProfile.mapBack: whether two views have much the same colours in much the same amounts */
+static bool back_alike(const uint32_t* a, const uint32_t* b) {
+	static uint16_t n[2][512]; /* (one capture at a time) */
+	memset(n, 0, sizeof(n));
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		++n[0][(a[i] >> 5 & 7) | (a[i] >> 13 & 7) << 3 | (a[i] >> 21 & 7) << 6];
+		++n[1][(b[i] >> 5 & 7) | (b[i] >> 13 & 7) << 3 | (b[i] >> 21 & 7) << 6];
+	}
+	int same = 0;
+	for (int i = 0; i < 512; ++i) same += n[0][i] < n[1][i] ? n[0][i] : n[1][i];
+	return same > GBA_W * GBA_H / 2;
+}
+
+static long back_luma(const uint32_t* px) {
+	long sum = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) sum += (long) ((px[i] & 0xFF) + (px[i] >> 8 & 0xFF) + (px[i] >> 16 & 0xFF));
+	return sum;
+}
+
+/* MapProfile.mapBack: the pictures just captured, from `state`, laid on the backdrop */
+static void map_back(MapCapture* mc, const void* state) {
+	const MapProfile* p = mc->prof;
+	Emu* s = &mc->shadow;
+	if (mc->cropPixels != (size_t) GBA_W * GBA_H || mc->cancel) return;
+	if (!mc->back && !(mc->back = calloc((size_t) GBA_W * GBA_H, sizeof(uint32_t)))) return;
+	if (!emu_state_load(s, state)) return;
+	bool on = !p->mapBack.when[0].addr || memprobes_match(p->mapBack.when, 2, s);
+	if (on) {
+		uint32_t sig = 2166136261u;
+		for (int i = 0; i < 2 && p->mapBack.place[i].addr; ++i) sig = (sig ^ (memprobe_read(s, &p->mapBack.place[i]) & p->mapBack.place[i].mask)) * 16777619u;
+		if (!mc->backTakes || sig != mc->backSig || mc->backTakes < 2 || p->mapBack.alike) {
+			emu_layers(s, p->mapBack.layers & 0xF);
+			emu_write16(s, 0x04000000, emu_read16(s, 0x04000000)); /* (the renderer takes them at DISPCNT's next write) */
+			emu_frame(s, 0);
+			if (mc->cancel) on = false;
+			else {
+				const uint32_t* fb = emu_fb(s);
+				const long lit = back_luma(fb);
+				const bool other = !mc->backTakes || sig != mc->backSig || (p->mapBack.alike && !back_alike(mc->back, fb));
+				/* (the first can be from a place still fading in: the second, if it's brighter) */
+				if (lit > (long) GBA_W * GBA_H * 8 && (other || (mc->backTakes < 2 && lit > back_luma(mc->back) * 5 / 4))) {
+					for (int i = 0; i < GBA_W * GBA_H; ++i) mc->back[i] = fb[i] | 0xFF000000u;
+					mc->backTakes = other ? 1 : 2, mc->backSig = sig;
+				} else if (!other) {
+					mc->backTakes = 2;
+				}
+			}
+			emu_layers(s, p->captureLayers ? (p->captureLayers & 0xF) | 0x10 : 0x1F);
+			emu_write16(s, 0x04000000, emu_read16(s, 0x04000000));
+		}
+		on = on && mc->backTakes && sig == mc->backSig;
+	}
+	const unsigned dim = (unsigned) (p->mapBack.dim * 256 + 50) / 100;
+	for (int k = 0; k < mc->workFrames; ++k) {
+		uint32_t* o = mc->work[k];
+		const int d = p->mapBack.down;
+		if (d > 0) {
+			memmove(o + d * GBA_W, o, (size_t) (GBA_H - d) * GBA_W * sizeof(uint32_t));
+			for (int i = 0; i < d * GBA_W; ++i) o[i] = 0xFF000000u;
+		}
+		if (!on) continue;
+		static uint8_t lit[GBA_W * GBA_H];
+		for (int i = 0; i < GBA_W * GBA_H; ++i) lit[i] = (o[i] & 0xFFFFFF) != 0;
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				const int i = y * GBA_W + x;
+				if (lit[i]) continue;
+				bool by = false;
+				for (int yy = y > 0 ? y - 1 : 0; yy <= y + 1 && yy < GBA_H && !by; ++yy) {
+					for (int xx = x > 0 ? x - 1 : 0; xx <= x + 1 && xx < GBA_W && !by; ++xx) by = lit[yy * GBA_W + xx];
+				}
+				if (by) continue;
+				uint32_t r = mc->back[i] & 0xFF, g = mc->back[i] >> 8 & 0xFF, b = mc->back[i] >> 16 & 0xFF;
+				if (p->mapBack.grey) r = g = b = (r * 77 + g * 150 + b * 29) >> 8;
+				o[i] = 0xFF000000u | (b * dim >> 8) << 16 | (g * dim >> 8) << 8 | (r * dim >> 8);
+			}
+		}
+	}
+}
+
+const uint32_t* mapcap_back(MapCapture* mc, uint32_t* sig) {
+	if (!mc || !mc->backTakes || mapcap_busy(mc)) return NULL;
+	*sig = mc->backSig;
+	return mc->back;
+}
+
+void mapcap_back_set(MapCapture* mc, const void* px, uint32_t sig) {
+	if (!mc || !mc->prof->mapBack.dim || mapcap_busy(mc)) return;
+	if (!mc->back && !(mc->back = malloc((size_t) GBA_W * GBA_H * sizeof(uint32_t)))) return;
+	memcpy(mc->back, px, (size_t) GBA_W * GBA_H * sizeof(uint32_t));
+	mc->backSig = sig, mc->backTakes = 2;
+}
+
 /* A capture, timed for GBADS_DEBUG: how long, how many of the shadow
  * core's frames */
 static const char* do_capture(MapCapture* mc, const void* state) {
@@ -582,6 +681,7 @@ static const char* do_capture(MapCapture* mc, const void* state) {
 	work.since = clock_us(&t0), work.f0 = f0, work.mc = mc;
 	pthread_mutex_unlock(&workLock);
 	const char* err = do_capture_(mc, state);
+	if (!err && mc->prof->mapBack.dim) map_back(mc, state);
 	pthread_mutex_lock(&workLock);
 	clock_gettime(CLOCK_MONOTONIC, &t1);
 	work.us += clock_us(&t1) - clock_us(&t0), work.frames += (uint32_t) (mc->shadow.frames - f0), work.mc = NULL;
@@ -1098,6 +1198,7 @@ void mapcap_destroy(MapCapture* mc) {
 	}
 	free(mc->prev);
 	free(mc->under);
+	free(mc->back);
 	free(mc->underState);
 	free(mc->rateRef);
 	free(mc->mapTop);

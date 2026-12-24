@@ -19791,6 +19791,10 @@ static const MapProfile profiles[] = {
 		.live = { { 0x04000000, 0xFFFF, 0x1C40, 2 } },
 		.menu = { { 0x04000000, 0x0400, 0x0000, 2 } },
 		.captureLayers = 0x1,
+		/* the level behind the panel, in dark grey; the panel, with DECK under it, in the middle (TH3-1) */
+		.mapBack = { .layers = 0x8, .dim = 30, .grey = true, .down = 8,
+		             /* (each level's own colours) */
+		             .place = { { 0x05000002, 0xFFFFFFFF, 0, 4 }, { 0x05000006, 0xFFFFFFFF, 0, 4 } } },
 		.captureHide = { { -64, -64, 255, 24, 0, 1023, -1 }, { -64, 126, 255, 159, 0, 1023, -1 },
 		                 { -512, -256, 511, 255, 0, 1023, 1 }, { -512, -256, 511, 255, 0, 1023, 2 },
 		                 { -512, -256, 511, 255, 0, 1023, 3 } },
@@ -20254,7 +20258,11 @@ static const MapProfile profiles[] = {
 			 * the game draws it every other frame, the dots (tile 679)
 			 * every frame: held between (FZ-4) */
 			.map = { 0, 88, 63, 159 },
-			.mapAt = { 2, 120, 159, 882, 679 },
+			.mapAt = { 2, 120, 157, 882, 679, .top = 22 },
+			/* the backdrop: the ground plane, the sky and skyline over it above the horizon, without the track
+			 * (GEN-29) */
+			.black = true,
+			.still = { .layers = 1u << 3, .over = 1u << 2, .overRows = 38, .dim = 45, .anew = true },
 			/* the course fly-in: the race's registers, no HUD yet (FZ-6) */
 			.emptyIsOff = true,
 			/* RANK to the game screen's bottom left (FZ-3); POWER to the top
@@ -20349,7 +20357,11 @@ static const MapProfile profiles[] = {
 			          { -64, 88, 64, 150, 882, 882, 0, 1u << 15 },
 			          { -16, 88, 64, 159, 654, 654, 0 } },
 			.map = { 0, 88, 63, 159 },
-			.mapAt = { 2, 120, 159, 882, 654 },
+			.mapAt = { 2, 120, 157, 882, 654, .top = 13 },
+			/* the backdrop: the ground plane, the sky and skyline over it above the horizon, without the track
+			 * (GEN-29) */
+			.black = true,
+			.still = { .layers = 1u << 3, .over = 1u << 2, .overRows = 28, .dim = 45, .anew = true },
 			.emptyIsOff = true,
 			.moves = { { 0, 0, 100, 12, 'L', 4, 'B', 155, true, .ifTile = 666 },
 			           { 150, 0, 239, 11, 'C', 120, 'T', 2 },
@@ -20479,7 +20491,11 @@ static const MapProfile profiles[] = {
 			 * twice as big at the bottom centre; the game draws it every
 			 * other frame, the dot every frame: held between (FZM-4) */
 			.map = { 0, 90, 63, 159 },
-			.mapAt = { 2, 120, 159, 884, 675 },
+			.mapAt = { 2, 120, 157, 884, 675, .top = 21 },
+			/* the backdrop: the ground plane, the sky and skyline over it above the horizon, without the track
+			 * (GEN-29) */
+			.black = true,
+			.still = { .layers = 1u << 3, .over = 1u << 2, .overRows = 31, .dim = 45, .anew = true },
 			/* RANK to the game screen's bottom left (FZM-3), only with its
 			 * label (Training has none); POW to the top centre; LAST under
 			 * SPARE MACHINES, two rows below, lined up with it, or in the
@@ -20668,7 +20684,7 @@ static const MapProfile profiles[] = {
 		 * The countdown, NEW RECORD, the hazard boards, the pause box and
 		 * the in-car dashboard are drawn into the bitmap: they stay on the
 		 * game screen with the track (VR3-2). */
-		.codes = { "AVRE", "AVRP" },
+		.codes = { "AVRE" },
 		.title = "V-Rally 3",
 		.logoOnly = true,
 		/* no title screen: the main menu's heading, V-RALLY 3, painted into
@@ -20703,7 +20719,14 @@ static const MapProfile profiles[] = {
 			/* the map's box (the 64x64 sprite at 176, 96 and its backing),
 			 * twice as big at the bottom centre (VR3-4) */
 			.map = { 176, 96, 239, 159 },
-			.mapAt = { 2, 120, 158 },
+			.mapAt = { 2, 120, 152 },
+			.black = true,
+			/* the backdrop: the sky, its clouds and the hills, above the road and clear of the trees at the sides (VR3-4) */
+			.still = { .frame = true, .from = { 60, 14, 179, 93 }, .dim = 50, .anew = true,
+			           /* without the pace-note arrow */
+			           .hide = { { -8, 0, 240, 60, 996, 996, 0, 1u << 5 } },
+			           /* not paused (its box is in the picture), nor through the countdown (3 to GO: 1 to 4) */
+			           .when = { { 0x0203E827, 0xFF, 0, 1 }, { 0x03007179, 0xFF, 0, 1, true, 5 } } },
 			/* POS up into BEST TIME's corner of the game screen (VR3-3);
 			 * LAP up into POS's place on the second screen (VR3-4) */
 			.moves = { { 0, 26, 80, 39, 'L', 7, 'T', 6, true },
@@ -20819,6 +20842,8 @@ static const MapProfile profiles[] = {
 			/* the map's 64x64 sprite, twice as big in the middle (GT3-4) */
 			.map = { 0, 16, 63, 79 },
 			.mapAt = { 2, 120, 140 },
+			/* the backdrop: the sky and the scenery along the horizon (GT3-4) */
+			.still = { .layers = 0x3, .from = { 0, 0, 239, 52 }, .dim = 50, .anew = true },
 			/* POSITION back onto the game screen, into the top-left
 			 * corner, where TOTAL TIME was; the rev counter with the speed
 			 * and gear where they were (GT3-3) */
@@ -21116,6 +21141,8 @@ static const MapProfile profiles[] = {
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.probes = { { 61, 128, 0x000000 }, { 42, 143, 0x000000 }, { 62, 157, 0x000000 }, { 84, 154, 0x000000 },
 		            { 60, 42, 0x000000 }, { 120, 42, 0x000000 }, { 180, 42, 0x000000 }, { 120, 118, 0x000000 } },
+		/* the level's ruins behind the status picture (LS-2) */
+		.mapBack = { .layers = 0x2, .dim = 50, .place = { { 0x03000B50, 0xFF, 0, 1 } } },
 		.bgColor = 0x000000, .minForeground = 2000, .tolerance = 8,
 		/* tidied: the rows of Pause and its choice, arrows included, in
 		 * the screen's black (LS-2) */
@@ -21297,6 +21324,8 @@ static const MapProfile profiles[] = {
 		/* sprites only, on black: the level the pause screen darkens is
 		 * the game screen's (BK-2) */
 		.captureLayers = 0x10,
+		/* ... but for the area itself behind both pages, in dark grey (BK-2) */
+		.mapBack = { .layers = 0xF, .dim = 40, .grey = true, .place = { { BK_AREA, 0xFF, 0, 1 } } },
 		/* about (BK_OBJS), not paused (the player's own pause screen
 		 * stays on the game screen, the last picture kept: BK-5) */
 		.live = { { BK_OBJS, 0xFF000000, 0x02000000, 4 }, { BK_PAUSE, 0xFF, 0, 1 } },
@@ -21606,6 +21635,8 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
 		.virt = sm3_virt,
+		/* the level's far background behind the status screen, in dark grey (SM3-1); not behind a score page */
+		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true },
 		/* in a level or on a world's panel: taken (about once a second;
 		 * the score page only when its world or scores change) */
 		.live = { { SM3_V_LIVE, 0, 1, 1 } },
@@ -23111,14 +23142,20 @@ static const MapProfile profiles[] = {
 			/* the player's dot on the map: a blinking 8x8 sprite, tile 533, palette 15 */
 			.objs = { { -16, -16, 255, 175, 533, 533, 0, 1u << 15 } },
 			.black = true,
+			/* the backdrop: the floor's own ground; another floor by its number on the status line (PMD-2) */
+			.still = { .layers = 1u << 3, .block = { 24, 24, 108, 80 }, .dim = 45, .anew = true,
+			           .place = { { 0x06006000, 0xFFFFFFFF, 0, 4 }, { 0x06006004, 0xFFFFFFFF, 0, 4 } } },
 			/* the message box (rows 15-19) clears only the canvas's bottom rows: while its window is in VRAM it goes back onto the game screen, the map stays live (PMD-3) */
 			.layout = { { 0x06006404, 0xF000, 0xF000, 2 } },
 			.moves = {
 				/* the game's black line down column 0, over the field's first column: stays on the game screen (PMD-2) */
 				{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = 159, .toGame = true, .always = true },
 				/* the status line (x 8 to 174) centred across the top of the second screen (PMD-2) */
-				{ .x0 = 1, .y0 = 0, .x1 = 239, .y1 = 7, .how = 'L', .x = 37, .always = true },
+				{ .x0 = 1, .y0 = 0, .x1 = 239, .y1 = 7, .how = 'L', .x = 37, .vhow = 'F', .y = 1, .always = true },
 				{ 0, 120, 239, 159, 0, 0, 0, 0, true },
+				/* the floor map, as large as fits, in the middle (PMD-2); its lowest rows only without the message box */
+				{ .x0 = 1, .y0 = 8, .x1 = 239, .y1 = 119, .how = 'X', .vhow = 'Y', .always = true, .q = 4, .fit = { 2, 11, 237, 157 } },
+				{ .x0 = 1, .y0 = 120, .x1 = 239, .y1 = 159, .how = 'X', .vhow = 'Y', .always = true, .plain = true, .q = 4, .fit = { 2, 11, 237, 157 } },
 			},
 			/* menus, dialogue, the stairs prompt and the floor banner clear the canvas: the game draws BG0 below its
 			 * status line, which stays on the second screen, live, over the map as it was (PMD-3) */
@@ -23308,9 +23345,17 @@ static const MapProfile profiles[] = {
 			.freeze = { { 0x03000000, 0xFF, 1, 1, true, 16, true } },
 			.retile = crv_retile,
 			.emptyIsOff = true,
-			.logoBelow = true,
+			.black = true,
+			/* the backdrop: the sky and the far scenery (CRV-2) */
+			.still = { .layers = 0x4, .from = { 0, 2, 239, 57 }, .dim = 50, .anew = true },
+			/* the time and the lap twice their size along the top, the speed and the revs 1 1/2 times theirs along the
+			 * bottom (CRV-2) */
+			.moves = { { 0, 0, 67, 19, 'X', 2, 'Y', 2, .q = 4 }, { 103, 0, 137, 27, 'X', 166, 'Y', 2, .q = 4 },
+			           { 0, 129, 69, 159, 'X', 1, 'Y', 112, .q = 3, .oy = -1 }, { 174, 129, 239, 159, 'X', 137, 'Y', 112, .q = 3, .oy = -1 } },
 			/* (from off screen: the boxes slide in as the race starts) */
-			.objs = { { -64, -48, 60, 8, 512, 1023, 0 }, { 100, -48, 130, 16, 512, 1023, 0 } },
+			.objs = { { -64, -48, 60, 8, 512, 1023, 0 }, { 100, -48, 130, 16, 512, 1023, 0 },
+			          /* the speed with the turbos (bottom left), the gear and rev bar (bottom right) */
+			          { -64, 112, 69, 175, 512, 1023, 0 }, { 170, 112, 303, 175, 512, 1023, 0 } },
 		},
 	},
 	{
@@ -23466,7 +23511,8 @@ static const MapProfile profiles[] = {
 			.map = { 0, 96, 61, 159 },
 			.mapAt = { 2, 120, 134 }, /* (its bottom at row 134: CBJ-5) */
 			/* HP and SP (rows 140-150) to the top, centred */
-			.moves = { { 62, 128, 239, 159, 'C', 120, 'T', 6 } },
+			.moves = { { 62, 128, 149, 159, 'L', 26, 'T', 10, .q = 4, .most = 134 }, { 150, 128, 239, 159, 'L', 164, 'T', 10, .q = 4, .most = 74 } },
+			.still = { .layers = 0x4, .block = { 64, 32 }, .dim = 45 },
 			.black = true,
 		},
 		/* the title's lettering, painted into its picture with Joe: a mask; PRESS START (sprites
@@ -24146,6 +24192,8 @@ static const MapProfile profiles[] = {
 			/* (the tallest map, rows 88-151, and its box's 2 rows above, 2x: its top row at 24, below the weapon
 			 * you hold, rows 0-23, and its bottom one at 151, above the bottom bar) */
 			.mapFit = { 0, 20, 239, 152 },
+			/* the backdrop: the course from above, no cars (RGA-4) */
+			.still = { .layers = 0xA, .dim = 35, .anew = true },
 			/* the middle of BG0 goes back onto the game screen where it is: the game's messages, the pause box and
 			 * the music's name, which slides up over the bottom bar's empty middle (x 64-178) as a race starts or
 			 * SELECT changes the music (RGA-3, RGA-5); the bars, the weapon you hold (its icon a 4x3-cell block
@@ -24773,6 +24821,11 @@ static void dr_jpn(MapProfile* p) {
 
 /* V-Rally 3 in Japan: no language screen, so the main menu (the logo's
  * place, VR3-1) is up three presses sooner; the HUD the same */
+/* V-Rally 3, Europe: the countdown's byte 0x68 lower (VR3-4) */
+static void vr3_eur(MapProfile* p) {
+	p->hud.still.when[1].addr -= 0x68;
+}
+
 static void vr3_jpn(MapProfile* p) {
 	p->logo.steps[13].frames = 0;
 	p->logo.mask = &logoMaskVR3J;
@@ -25360,6 +25413,7 @@ static const Variant variants[] = {
 	{ "AFZC", "AFZE", 0, fzm_chn },
 	{ "BCNJ", "BCNE", 0, cnk_jpn },
 	{ "AKWJ", "AKWE", 0, kkr_jpn },
+	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },

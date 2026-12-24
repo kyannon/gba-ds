@@ -98,7 +98,7 @@
       "id": "crv-race",
       "rom": "ACFE",
       "state": "cruisn-velocity/race-lap1-driving.ss",
-      "desc": "driving: the time and lap boxes over the logo, the rest on the game screen",
+      "desc": "driving: the time, lap, speed and revs large in the second screen's corners over the course's sky, the place on the game screen",
       "rules": [
         "CRV-2",
         "CRV-3"
@@ -108,6 +108,29 @@
       },
       "golden": [
         "racing"
+      ],
+      "checks": [
+        {
+          "rule": "CRV-2",
+          "what": "the course's sky behind the boxes",
+          "type": "log",
+          "match": "backdrop taken"
+        },
+        {
+          "rule": "CRV-2",
+          "what": "no speed box on the game screen",
+          "type": "not_pixels",
+          "shot": "racing",
+          "screen": "game",
+          "probes": [
+            [
+              128,
+              614,
+              "000000"
+            ]
+          ],
+          "tol": 3
+        }
       ]
     },
     {

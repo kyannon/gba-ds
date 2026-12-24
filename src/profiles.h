@@ -110,6 +110,8 @@ typedef struct {
 	 * Dungeon's black left edge back onto the game screen, its status
 	 * line centred) */
 	bool always;
+	/* with always: but not while the `layout` probes match (Pokemon Mystery Dungeon's map under its message box) */
+	bool plain;
 	/* The piece drawn this many second-screen pixels to each of its own (0 or 1: its own size; 2: twice
 	 * as big), placed by how / vhow as it is then (its right edge at x for 'R'); on the second screen
 	 * only, not with toGame (Max Payne's HUD, MP-3: an exception) */
@@ -125,6 +127,7 @@ typedef struct {
 	int q;
 	/* racing moves: only while a sprite like this is shown (Mario Pinball Land's falling item); NULL: always */
 	const SpriteRule* ifObj;
+	int most; /* with q: smaller (3, then 2) if it would be wider than this many GBA pixels; 0: never */
 	int ox, oy; /* with q: and this many canvas pixels (half a GBA pixel each) further */
 	/* With q: in this room of the second screen instead, as large as fits there of 4, 3 and 2 canvas pixels, centred
 	 * on the screen's middle and kept inside; its size is the most it has been since the place (hud.still) changed
@@ -161,6 +164,10 @@ typedef struct {
 	 * `tile`: repeated over the screen at its own size instead */
 	struct { int x0, y0, x1, y1; } from;
 	bool tile;
+	/* ... or the brightest block w x h of it, repeated over the screen (Car Battler Joe: the arena's sand, not its cliffs
+	 * nor its floor); with x and y, a cell of a grid instead, the one at x, y the ground you stand on: of the cells in
+	 * its shades, the plainest (Pokemon Mystery Dungeon: the floor, not its edges nor the walls) */
+	struct { int w, h, x, y; } block;
 	/* its brightness, per cent, and whether it's in grey */
 	int dim;
 	bool grey;
@@ -180,6 +187,9 @@ typedef struct {
 	MemProbe place[2];
 	/* the logo's own title screen instead (LogoSpec.back: Max Payne) */
 	bool title;
+	/* taken anew each time the HUD comes back over the logo (a race: its course's, never the last one's), and only
+	 * while the HUD has something drawn (hud.emptyIsOff: a course's fly-in uses the race's registers) */
+	bool anew;
 } HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
@@ -1306,6 +1316,18 @@ typedef struct MapProfile {
 	 * hidden only by the capture's tidying): Tony Hawk's Pro Skater 3's goal list,
 	 * its panel without the scene behind. */
 	unsigned captureLayers;
+	/* The captured picture's black (but what touches something drawn: a black outline round each piece) shows a backdrop
+	 * of the game's own instead (GEN-29): these BG layers of the game screen, no sprites, as the first capture in a place
+	 * finds them, held still from there; kept in saved states. dim 0: none */
+	struct {
+		unsigned layers;
+		int dim; /* its brightness, per cent */
+		bool grey;
+		int down; /* the captured picture this many rows lower first */
+		MemProbe when[2]; /* only while these match (none: every capture) */
+		MemProbe place[2]; /* the place: other values here are another place, and its own backdrop */
+		bool alike; /* another place too where the layers have other colours (a level's rooms, told by nothing else) */
+	} mapBack;
 	/* with captureLayers: the colour behind them (GBA BGR555; 0: black):
 	 * River City Ransom EX's Status screen on the game's pause blue */
 	uint16_t captureBack;

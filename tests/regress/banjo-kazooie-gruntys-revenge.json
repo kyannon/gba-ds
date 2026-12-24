@@ -323,8 +323,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -332,7 +332,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -349,8 +350,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -358,7 +359,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -453,8 +455,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -462,7 +464,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -479,8 +482,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -488,7 +491,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -760,8 +764,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -769,7 +773,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -786,8 +791,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -795,7 +800,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1026,8 +1032,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1035,7 +1041,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1052,8 +1059,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -1061,7 +1068,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1202,8 +1210,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1211,7 +1219,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1228,8 +1237,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -1237,7 +1246,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1332,8 +1342,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1341,7 +1351,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1358,8 +1369,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -1367,7 +1378,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1439,8 +1451,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1448,7 +1460,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1465,8 +1478,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -1474,7 +1487,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1546,8 +1560,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1555,7 +1569,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1572,8 +1587,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
@@ -1581,7 +1596,8 @@
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",

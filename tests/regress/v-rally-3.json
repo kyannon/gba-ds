@@ -113,16 +113,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "three",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
@@ -160,16 +162,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "arrow",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "VR3-2",
@@ -213,16 +217,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "arrow",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "VR3-2",
@@ -266,16 +272,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "arrow",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "VR3-2",
@@ -319,16 +327,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "arrow",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "VR3-2",
@@ -372,16 +382,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "arrow",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "VR3-2",
@@ -425,16 +437,18 @@
     },
     {
      "rule": "VR3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "arrow",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "VR3-2",
@@ -481,16 +495,18 @@
     },
     {
      "rule": "VR3-5",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "cursor",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
@@ -525,16 +541,18 @@
     },
     {
      "rule": "VR3-6",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "later",
      "probes": [
       [
        100,
        532,
-       "10101A"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
