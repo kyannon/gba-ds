@@ -141,7 +141,9 @@ it lives here:
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
   Then bump `dev` to the next `-dev` version (`3ds/VERSION` too) with an empty changelog
-  section. (Both are direct commits on `dev`: see Branches.)
+  section. (Both are direct commits on `dev`: see Branches.) The last number in
+  `3ds/VERSION` goes up to 15 at most (makerom refuses a higher one, and no
+  `.cia` is made): after `0.1.15` comes `0.2.0`.
   **The full regression suite runs once per release, when the owner asks to
   cut it,** and nowhere else (see "Regression tests" below). Dispatch it on
   `dev` ("Run workflow", full) on the last commit before the release commit:
