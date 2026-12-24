@@ -154,6 +154,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Tales of Phantasia](tales-of-phantasia.md) | TOP | `AN8E` + 2 |
 | [Samurai Jack: The Amulet of Time](samurai-jack.md) | SJ | `AJTE` |
 | [The Sims Bustin' Out (The Sims in Japan)](the-sims-bustin-out.md) | TSB | `ASIE` `B4PJ` |
+| [Pac-Man Collection](pac-man-collection.md) | PMC | `APCE` `APCP` `APCJ` |
 
 ## General rules
 

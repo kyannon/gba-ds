@@ -3,6 +3,7 @@
 ## v1.9.7 (not yet released)
 
 ### New games
+- **Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top.
 - **The Sims Bustin' Out** (and The Sims in Japan): the town map from the pause menu's Show Map is always up on the second screen while you play.
 
 ### Fixes

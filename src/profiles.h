@@ -165,6 +165,8 @@ typedef struct {
 	 * sky, its shadow's specks), or a layer's own background
 	 * (Battle Network Rockman EXE's blue) */
 	uint32_t edgeClear[8];
+	bool edgeClearAll;  /* with edgeClear: its colours cleared wherever they are, inside closed shapes too (the banner's
+	                     * red in Pac-Man Collection's O and P counters, PMC-1) */
 	bool cyanEdgeClear; /* with edgeClear's flood: any teal to cyan pixel too (green and blue well over red:
 	                     * the water round Spyro: Attack of the Rhynocs' scroll, many shades: AR-1) */
 	/* a drop shadow of this colour (0xRRGGBB; either of a game's two
@@ -253,6 +255,9 @@ typedef struct MapProfile {
 	/* No map yet: the game is listed and the second screen shows its logo,
 	 * but nothing is captured. */
 	bool logoOnly;
+	/* The game on the second screen and the second screen's picture on the first: the player's swap turned round while
+	 * the profile is up (Pac-Mania: its maze above Pac-Man on the top screen, the game on the bottom, PMC-8) */
+	bool gameBelow;
 	/* The emulated CPU's speed in percent (0 or 100: a GBA's own), for a game held back by its
 	 * CPU, used while the player's cpu_boost setting (Speed and sound > Faster CPU, per game, off
 	 * by default) is on: each instruction counts 100 / cpuSpeed of its cycles, so more of them fit
@@ -530,6 +535,16 @@ typedef struct MapProfile {
 				 * left out of the top copy (its window 0 cut: win0v) */
 				int wrapRows;
 				uint32_t win0v; /* (with wrapRows) the game's copy of WIN0V, which it writes at the vblank: window 0 covering its whole screen with every layer, cut in the top copy to below wrapRows, BG2 (effects) and sprites left out above it */
+				/* (Pac-Man Collection) the camera is a halfword holding the view's row plus camAdd
+				 * (in place of the 24.8 word camK - row) */
+				bool camHalf;
+				int camAdd;
+				/* the HUD picture's rows from hudDown down (the game's bottom bar: Pac-Man's lives
+				 * and fruit) are drawn at the bottom of the bottom screen, not over the top screen */
+				int hudDown;
+				/* the HUD picture's top hudUp rows (Pac-Man's score bar) drawn on the bottom screen from
+				 * its row hudUpAt (just above the bottom bar), not over the top screen */
+				int hudUp, hudUpAt;
 			} fixed;
 		} live;
 		/* (with live.fixed) the band under the view, rows `rows` tall: px is
@@ -1314,6 +1329,13 @@ typedef struct MapProfile {
 	 * variants), NULL while none is (its own menus: this profile). Checked
 	 * on the live game; the second screen is set up again when it changes. */
 	const char* (*pick)(Emu* e);
+	/* with pick: each game in the compilation shows its own logo, the picked variant's (its own
+	 * LogoSpec, extracted under its code), the compilation's on its own menus (Pac-Man Collection:
+	 * PMC-1, PMC-2); without, the cartridge's logo throughout (Game Boy Wars Advance 1+2, MOTHER 1+2) */
+	bool logoPerPick;
+	/* with logoPerPick: every code pick can return, whose logos are all taken as the game starts (after the
+	 * compilation's own), so none is missing the first time its game is played (Pac-Man Collection: PMC-2) */
+	const char* pickCodes[6];
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);

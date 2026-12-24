@@ -1,0 +1,863 @@
+{
+ "game": "Pac-Man Collection",
+ "rules": "docs/games/pac-man-collection.md",
+ "cases": [
+  {
+   "id": "pmc-us-title",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-title.ss",
+   "desc": "the collection's title: its logo",
+   "rules": [
+    "PMC-1",
+    "PMC-2"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC1's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC1 "
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC2's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC2 "
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC3's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC3 "
+    },
+    {
+     "rule": "PMC-2",
+     "what": "APC4's logo taken as the collection starts",
+     "type": "log",
+     "match": "logo: APC4 "
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-select",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-select.ss",
+   "desc": "the game select, on Pac-Man Arrangement: the collection's logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "select": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pacman",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-pm.ss",
+   "desc": "Pac-Man in play (full screen): Pac-Man's logo",
+   "rules": [
+    "PMC-2",
+    "PMC-3"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-arrangement",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arr.ss",
+   "desc": "Pac-Man Arrangement's instructions (the logo), then the attract demo they run into: over both screens, as a round played (no clean demo flag)",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "arrangement": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-6",
+     "what": "the demo's round over both screens",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pacattack",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-pa.ss",
+   "desc": "Pac-Attack's level select: its logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "pacattack": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pacmania",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-mania.ss",
+   "desc": "Pac-Mania's title: its logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "pacmania": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-paused",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arrpause.ss",
+   "desc": "the collection's pause menu over Pac-Man Arrangement: Arrangement's logo",
+   "rules": [
+    "PMC-2"
+   ],
+   "shots": {
+    "paused": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-main-menu",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arrpause.ss",
+   "desc": "the pause menu's Main Menu from Pac-Man Arrangement: the collection's logo again",
+   "rules": [
+    "PMC-2"
+   ],
+   "input": [
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     170,
+     "DOWN"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 120,
+    "menu": 600
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-pick-pacattack",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-select.ss",
+   "desc": "Pac-Attack picked on the game select: its logo comes",
+   "rules": [
+    "PMC-2"
+   ],
+   "input": [
+    [
+     80,
+     "RIGHT"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     170,
+     "RIGHT"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "select": 60,
+    "pacattack": 420
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-title",
+   "rom": "APCP",
+   "state": "pac-man-collection/eu-title.ss",
+   "desc": "Europe's title: the collection's logo",
+   "rules": [
+    "PMC-1",
+    "PMC-4"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-pacman",
+   "rom": "APCP",
+   "state": "pac-man-collection/eu-pm.ss",
+   "desc": "Europe, Pac-Man in play: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-title",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-title.ss",
+   "desc": "Japan's title: the collection's logo",
+   "rules": [
+    "PMC-1",
+    "PMC-4"
+   ],
+   "shots": {
+    "title": 120
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-pacman",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-pm.ss",
+   "desc": "Japan, Pac-Man in play: its logo (Japan's own address for the game running)",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-pacattack",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-pa.ss",
+   "desc": "Japan, Pac-Attack: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacattack": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-vc-pacman",
+   "rom": "APCE+vc",
+   "state": "pac-man-collection/us-vc-pm.ss",
+   "desc": "the USA's Virtual Console dump, Pac-Man: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacman": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-vc-pacmania",
+   "rom": "APCP+vc",
+   "state": "pac-man-collection/eu-vc-mania.ss",
+   "desc": "Europe's Virtual Console dump, Pac-Mania: its logo",
+   "rules": [
+    "PMC-2",
+    "PMC-4"
+   ],
+   "shots": {
+    "pacmania": 180
+   },
+   "checks": [
+    {
+     "rule": "PMC-3",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "pmc-logo-apce",
+   "kind": "logo",
+   "rom": "APCE",
+   "desc": "APCE logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apcp",
+   "kind": "logo",
+   "rom": "APCP",
+   "desc": "APCP logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apcj",
+   "kind": "logo",
+   "rom": "APCJ",
+   "desc": "APCJ logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apce-vc",
+   "kind": "logo",
+   "rom": "APCE+vc",
+   "desc": "APCE+vc logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apcp-vc",
+   "kind": "logo",
+   "rom": "APCP+vc",
+   "desc": "APCP+vc logo extraction (the collection's)",
+   "rules": [
+    "GEN-1",
+    "PMC-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc1",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC1",
+   "desc": "Pac-Man's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc2",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC2",
+   "desc": "Pac-Man Arrangement's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc3",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC3",
+   "desc": "Pac-Attack's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-logo-apc4",
+   "kind": "logo",
+   "rom": "APCE",
+   "code": "APC4",
+   "desc": "Pac-Mania's own logo (USA), from the game select",
+   "rules": [
+    "GEN-1",
+    "PMC-2"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "pmc-us-scroll",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-scroll.ss",
+   "desc": "Pac-Man in Scroll mode, READY!: the whole maze over both screens; the score bar just above the lives and fruit at the bottom of the bottom screen",
+   "rules": [
+    "PMC-5"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     200,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 100,
+    "play": 300
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-5",
+     "what": "the maze over both screens"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-scroll",
+   "rom": "APCP",
+   "state": "pac-man-collection/eu-scroll.ss",
+   "desc": "Europe: Pac-Man in Scroll mode, the maze over both screens",
+   "rules": [
+    "PMC-5",
+    "PMC-4"
+   ],
+   "shots": {
+    "ready": 100
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-4",
+     "what": "the maze over both screens in Europe's release"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-scroll-pause",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-scroll.ss",
+   "desc": "Scroll mode: START opens the collection's pause menu (the game as it is, the logo, nothing black on the second screen as it opens); Continue brings the maze over both screens back at once",
+   "rules": [
+    "PMC-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "opening": 108,
+    "menu": 170,
+    "back": 300
+   },
+   "checks": [
+    {
+     "rule": "PMC-5",
+     "what": "the view let go in the menu",
+     "type": "log",
+     "match": "frame [0-9]+: table gone"
+    },
+    {
+     "rule": "PMC-5",
+     "what": "and back after it",
+     "type": "log",
+     "match": "frame 2[0-9][0-9]: live view"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-scroll-start",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-select.ss",
+   "desc": "Pac-Man, B (Scroll): its CHARACTER / NICKNAME screen with the logo, then A: READY! over both screens",
+   "rules": [
+    "PMC-5",
+    "PMC-2"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     120,
+     "B"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "characters": 180,
+    "ready": 420
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-5",
+     "what": "the maze over both screens once the game starts"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-arr-play",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arr-play.ss",
+   "desc": "Pac-Man Arrangement in play: the whole maze over both screens, the score bar at the top, the lives bar at the bottom",
+   "rules": [
+    "PMC-6"
+   ],
+   "input": [
+    [
+     150,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 100,
+    "moved": 300
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-6",
+     "what": "the maze over both screens"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-arr-round",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-arr.ss",
+   "desc": "Pac-Man Arrangement's instructions, A before its attract demo starts: the ROUND card over the maze over both screens, then play",
+   "rules": [
+    "PMC-6",
+    "PMC-2"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     6,
+     "-"
+    ]
+   ],
+   "shots": {
+    "round": 120,
+    "play": 420
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "frame [0-9]+: live view",
+     "rule": "PMC-6",
+     "what": "the maze over both screens from the ROUND card"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-vc-arr-round2",
+   "rom": "APCE+vc",
+   "state": "pac-man-collection/us-vc-arr-round2.state",
+   "desc": "Pac-Man Arrangement's round 2 (the owner's bug report, Dec 22: the logo there): the maze over both screens",
+   "rules": [
+    "PMC-6"
+   ],
+   "input": [
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "round2": 200
+   },
+   "checks": [
+    {
+     "rule": "PMC-6",
+     "what": "the maze over both screens in round 2",
+     "type": "log",
+     "match": "frame [0-9]+: live view"
+    }
+   ]
+  },
+  {
+   "id": "pmc-us-mania-below",
+   "rom": "APCE",
+   "state": "pac-man-collection/us-mania-play.ss",
+   "desc": "Pac-Mania's play: the maze below on the second screen, without the characters or the score",
+   "rules": [
+    "PMC-8"
+   ],
+   "input": [
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "below": 30,
+    "moving": 100,
+    "turned": 170
+   },
+   "checks": [
+    {
+     "rule": "PMC-8",
+     "what": "the view below is on",
+     "type": "log",
+     "match": "frame [0-9]+: live view on"
+    }
+   ]
+  },
+  {
+   "id": "pmc-eu-vc-mania-below",
+   "rom": "APCP+vc",
+   "state": "pac-man-collection/eu-vc-mania-play.ss",
+   "desc": "Europe's Virtual Console dump, Pac-Mania's play: the maze below",
+   "rules": [
+    "PMC-8",
+    "PMC-4"
+   ],
+   "input": [
+    [
+     40,
+     "LEFT"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "below": 30,
+    "moved": 130
+   },
+   "checks": [
+    {
+     "rule": "PMC-8",
+     "what": "the view below is on",
+     "type": "log",
+     "match": "frame [0-9]+: live view on"
+    }
+   ]
+  },
+  {
+   "id": "pmc-jp-mania-above",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-mania-play.state",
+   "desc": "Japan's Pac-Mania in play (the owner's report of Dec 24: no view there): the game on the bottom screen, the maze a screen higher on the top one, the score along its top (PMC-8)",
+   "rules": [
+    "PMC-8"
+   ],
+   "input": [],
+   "shots": {
+    "above": 30,
+    "later": 90
+   }
+  }
+ ]
+}

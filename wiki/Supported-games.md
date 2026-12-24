@@ -96,6 +96,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
 | Ottifanten Pinball | `BOFD` (Germany only) | the table twice as tall over both screens, live, with the balls and score |  |
+| Pac-Man Collection | `APCE` `APCP` `APCJ` (and the Virtual Console dumps) | the logo of the game you're playing; Pac-Man's Scroll mode and Pac-Man Arrangement: the whole maze over both screens; Pac-Mania: the maze above the game on the top screen, the game on the bottom | |
 | Pac-Man Pinball Advance | `BP8E` `BP8P` (no Japanese release) | the table twice as tall over both screens, live, with the lives, score and marquee |  |
 | Pinball Challenge Deluxe | `APLP` (Europe only) | the table twice as tall over both screens, live, with the score bar |  |
 | The Pinball of the Dead | `APDE` `APDP` `AZOJ` | the table twice as tall over both screens, live, with the score and balls |  |
@@ -1071,6 +1072,10 @@ The German release (the only one). Added by cmyksoda (pull requests #133 and #13
 - On the title, the table select (Tischauswahl), the high scores and the credits, the second screen shows the logo.
 
 Known issues: when the game's work runs long for a frame (the spinner turning), a screen can show its picture from a frame or two before, so nothing tears.
+
+## Pac-Man Collection
+
+The second screen shows the logo of whichever of the four games you're playing, taken from the collection's own game select, and the PAC-MAN COLLECTION logo on the collection's title and menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze stands still over both screens, the score above it and the lives below, as on the arcade's tall screen. In Pac-Mania the game plays on the bottom screen, and the top screen shows the maze above it, live, with its ghosts and the score along its top. These views are drawn by more copies of the game, and the Pinball two-screen view setting turns them off (`pinball_live = 0`). Works in the USA, European and Japanese releases and their Virtual Console dumps (Pac-Man's Scroll mode and Pac-Man Arrangement keep the logo in the Japanese release).
 
 ## Pac-Man Pinball Advance
 
