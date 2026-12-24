@@ -56,6 +56,18 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 	],
+	"yoshi-topsy-turvy": [
+		("2026-12-21", "side build 6 (b107b51c)", 0),  # tilting: the owner's choice of L and R, not a fault
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # the second screen drawn from the game: the owner's design, not a fault
+		("2026-12-22", "side build 8 (86ed13cb)", 1),  # "Give It a Try" through (97da3de7)
+		("2026-12-22", "side build 11 (b2239025)", 1),  # an apple left (a4d1caf6); the rows under the bar filled: an ask
+		("2026-12-23", "side build 14 (f6b56a99)", 1),  # the fill where the level has rows (072f2bcd)
+		("2026-12-23", "side build 15 (51dd3633)", 3),  # the logo flash, the fill's flashing, the page turn (3f56b37e)
+		("2026-12-23", "side build 16 (d26297b0)", 3),  # stage 2's apples, the page turn, the bar's flicker (92201d2c)
+		("2026-12-23", "side build 17 (c6c6cb30)", 1),  # stray rows after a level (11f4e2da)
+		("2026-12-24", "side build 18 (782f9f16)", 3),  # the fade, the black Yoshi, the bar's first frames (d03fd0db)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
+	],
 	"custom-robo-gx": [
 		("2026-12-05", "build 1", 0),  # the owner: every device test worked as described
 		("2026-12-07", "build 2", 0),  # the owner: done (the work between was more cases, not fixes)

@@ -54,6 +54,21 @@ FIXES = {
 	"bdf6353a": ("super-monkey-ball-jr", "RAM", "RACE"),  # device (the owner's bug reports, round 7, Europe and USA): the mode read 0 at one menu check mid-floor (after rewinding): the preview dropped, the HUD on black
 	"bdf6353a/2": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner's bug report, round 7): Beginner's Congratulations is mode 9, as a goal: the preview kept
 	"431b71a5": ("super-monkey-ball-jr", "PIX", "CONTENT"),  # device (the owner's bug report, round 6): Floor 6's rocks black at the edges read as the wipe: the preview taken again every second
+	"97da3de7": ("yoshi-topsy-turvy", "GEO", "OVERLOAD"),  # device (the owner's notes, Dec 22, side build 8): BG3 holds the game's "Give It a Try" boxes as well as the bar: they came through on the second screen
+	"a4d1caf6": ("yoshi-topsy-turvy", "OAM", "EXACT"),  # device (the owner's report, Dec 22, side build 11): an apple stayed on the game screen: their tiles change from level to level
+	"072f2bcd": ("yoshi-topsy-turvy", "GEO", "OVERLOAD"),  # device (the owner's notes, Dec 23, side build 14): the rows under the bar painted even where the level has its own rows (a jump raises the camera)
+	"072f2bcd/2": ("yoshi-topsy-turvy", "RAM", "WRONGVAR"),  # found fixing it: 0x03001E5C, taken for the camera, is the sky's scroll
+	"3f56b37e": ("yoshi-topsy-turvy", "TIM", "RACE"),  # device (the owner's notes, Dec 23, side build 15): the level test fails for a frame between screens: a one-frame logo flash
+	"3f56b37e/2": ("yoshi-topsy-turvy", "PIX", "CONTENT"),  # device (the owner's notes, Dec 23): the fill's tile chosen again as the screen changed: flashing
+	"92201d2c": ("yoshi-topsy-turvy", "OAM", "CONTENT"),  # device (the owner's bug reports, Dec 23, side build 16): stage 2's apples are palette 4, not 3: the HUD partly on the game screen again
+	"92201d2c/2": ("yoshi-topsy-turvy", "GEO", "OVERLOAD"),  # device (the owner's bug report): the page turn is drawn into the level's layers, no window: the fill went over its bottom
+	"92201d2c/3": ("yoshi-topsy-turvy", "TIM", "RACE"),  # device (the owner's bug report): the bar mostly cleared in the page turn: it flickered on the second screen
+	"92201d2c/4": ("yoshi-topsy-turvy", "TIM", "STICKY"),  # device (the owner's bug report): a new stage kept the last stage's sky and Yoshi
+	"11f4e2da": ("yoshi-topsy-turvy", "TIM", "OVERLOAD"),  # device (the owner's bug report, Dec 23, side build 17): the hold over a failed level test also held over the screen after a level: stray rows along its bottom
+	"11f4e2da/2": ("yoshi-topsy-turvy", "PIX", "CONTENT"),  # device (the owner's bug report): the game fades by its palette: the fill kept its full colour
+	"d03fd0db": ("yoshi-topsy-turvy", "PIX", "CONTENT"),  # device (the owner's notes, Dec 24, side build 18): the second screen's still didn't fade with the game's palette
+	"d03fd0db/2": ("yoshi-topsy-turvy", "TIM", "RACE"),  # device (the owner's notes, Dec 24): the still taken while the level faded in: Yoshi a black shape
+	"d03fd0db/3": ("yoshi-topsy-turvy", "REG", "INCOMPLETE"),  # device (the owner's notes, Dec 24): the level test needed Yoshi's sprite, up a frame after the level: the bar on the game screen for its first frames
 	"a5843f8a": ("super-monkey-ball-jr", "OAM", "EXACT"),  # device (the owner's bug report, round 4): the SCORE label's tile is 617 on a Bonus floor, not 648: no HUD split, no preview
 	"485846a5": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner, round 3): 0x02011FCD is 2 in Floor 3's preview, not 4: no preview taken from Floor 3 on
 	"236dbb6d": ("super-monkey-ball-jr", "TIM", "RACE"),  # device (the owner's bug report, round 2): Floor 3 kept Floor 2's preview: the take only in the 33-frame wipe
@@ -363,6 +378,21 @@ FIX_DETAIL = {
 	"bdf6353a": dict(rule="SMBJ-3", fix="patch"),  # two menu checks running
 	"bdf6353a/2": dict(rule="SMBJ-3", fix="sturdy"),  # DISPCNT bit 5 beside the mode
 	"431b71a5": dict(rule="SMBJ-1", fix="sturdy"),  # taken once a preview; the wipe over when its black stops shrinking
+	"97da3de7": dict(rule="YTT-2", fix="sturdy"),  # the sky and Yoshi a still taken as the level comes up
+	"a4d1caf6": dict(rule="YTT-9/apples", fix="patch"),  # by place, size and palette
+	"072f2bcd": dict(rule="YTT-9/fill", fix="sturdy"),  # the level's own height and camera
+	"072f2bcd/2": dict(rule="YTT-9/fill", fix="sturdy"),  # the playfield's camera
+	"3f56b37e": dict(rule="YTT-2", fix="patch"),  # held 20 frames
+	"3f56b37e/2": dict(rule="YTT-9/fill", fix="patch"),  # one colour per level
+	"92201d2c": dict(rule="YTT-9/apples", fix="patch"),  # any palette
+	"92201d2c/2": dict(rule="YTT-9/fill", fix="sturdy"),  # by the renderer's own per-pixel layer flags
+	"92201d2c/3": dict(rule="YTT-2", fix="patch"),  # the bar held while mostly cleared
+	"92201d2c/4": dict(rule="YTT-2", fix="sturdy"),  # a stage told by the level's header
+	"11f4e2da": dict(rule="YTT-9", fix="patch"),  # held only while BG3 and the layers are the level's; dropped on a black palette
+	"11f4e2da/2": dict(rule="YTT-9/fill", fix="sturdy"),  # the fill's palette entry, read each frame
+	"d03fd0db": dict(rule="YTT-2", fix="sturdy"),  # dimmed by the palette's brightness
+	"d03fd0db/2": dict(rule="YTT-2", fix="patch"),  # taken again as the colours brighten
+	"d03fd0db/3": dict(rule="YTT-9", fix="patch"),  # the registers and the level header too
 	"a5843f8a": dict(rule="SMBJ-7", fix="sturdy"),  # the label by palette, size and place, not its tile
 	"485846a5": dict(rule="SMBJ-1", fix="sturdy"),  # the preview told from the Ready by the HUD, not a RAM byte
 	"236dbb6d": dict(rule="SMBJ-1", fix="sturdy"),  # the floor's own number in the room key; taken while the preview is up
