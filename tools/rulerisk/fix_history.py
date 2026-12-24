@@ -341,6 +341,7 @@ REVIEWED_NOT_FIXES = {
 	"76425418", "7a8f6660", "7bcb611e", "7fc76fd6", "80bc0b1e", "812055c7", "83a06233", "8957a1f0",
 	"89c8ebe3", "8aa2d8df", "8ad967e8", "8b019f86", "8c46179e", "8c9ee902", "8cfe359a", "8e3eac88",
 	"8e66856f", "8f259e96", "90b8105d", "91ef306c", "940062fe", "95ae482e", "96854a66", "96d522e6",
+	"3e461e75",  # the Dec 20 batch: the game added, the owner's asks
 	"971559a1", "9904a5cb", "999df010", "9b634f62", "9b8a2ccc", "9ccaa9fc", "9e0ffe22", "9f04e0e4",
 	"a067c9af", "a14b0545", "a173cffa", "a36552c9", "a4087c2c", "a4605e76", "a5a1c046", "a62aa40c",
 	"a64b0460", "a815c29a", "a8ad6ea5", "a99d2839", "a9efef13", "ae17d870", "aee232e2", "b09d01c4",
