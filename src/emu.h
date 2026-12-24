@@ -245,6 +245,12 @@ void emu_set_gyro(Emu* e, int32_t value);
  * edge down, y the top edge down (away from the player), 0 level, about 0x70 the earth's pull */
 void emu_set_tilt(Emu* e, int x, int y);
 bool emu_gb_tilt(const Emu* e); /* the game's cartridge has one */
+/* what the two above were last given, as the cartridge reads it (gyro, tilt x, tilt y), and given back:
+ * a recorded session's (record.h, tools/replay.c) */
+void emu_motion(const Emu* e, int32_t v[3]);
+void emu_motion_set(Emu* e, const int32_t v[3]);
+bool emu_has_clock(Emu* e); /* the cartridge has a clock (the time of day) */
+uint32_t emu_ram_crc(Emu* e); /* a checksum of the game's work RAM */
 /* true while this core's capture has been called off (Emu.cancel) */
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);

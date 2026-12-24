@@ -627,6 +627,14 @@ void emu_set_tilt(Emu* e, int x, int y) {
 	((EmuGyro*) e->gyro)->tiltX = (int32_t) ((uint32_t) x << 21);
 	((EmuGyro*) e->gyro)->tiltY = -(int32_t) ((uint32_t) y << 21);
 }
+void emu_motion(const Emu* e, int32_t v[3]) {
+	const EmuGyro* g = e->gyro;
+	v[0] = g ? g->value : 0, v[1] = g ? g->tiltX : 0, v[2] = g ? g->tiltY : 0;
+}
+void emu_motion_set(Emu* e, const int32_t v[3]) {
+	EmuGyro* g = e->gyro;
+	if (g) g->value = v[0], g->tiltX = v[1], g->tiltY = v[2];
+}
 bool emu_gb_tilt(const Emu* e) {
 	return e && e->platform == mPLATFORM_GB && e->gbTilt;
 }
@@ -1690,6 +1698,25 @@ size_t emu_save_memory_size(Emu* e) {
 
 size_t emu_save_clock_size(Emu* e) {
 	return e->core && e->platform == mPLATFORM_GB && ((struct GB*) e->core->board)->memory.mbcType == GB_MBC3_RTC ? sizeof(struct GBMBCRTCSaveBuffer) : 0;
+}
+
+bool emu_has_clock(Emu* e) {
+	struct GBA* gba = gba_of(e);
+	if (gba) return (gba->memory.hw.devices & HW_RTC) != 0;
+	return emu_save_clock_size(e) != 0;
+}
+
+uint32_t emu_ram_crc(Emu* e) {
+	/* (mGBA's numbers for the blocks: a GBA game's two work RAMs, a Game Boy game's one) */
+	const int gba[2] = { 2, 3 }, gb[1] = { 0xC };
+	const bool isGba = gba_of(e) != NULL;
+	uint32_t crc = 0;
+	for (int i = 0; i < (isGba ? 2 : 1); ++i) {
+		size_t n = 0;
+		uint8_t* p = emu_memory(e, isGba ? gba[i] : gb[i], &n);
+		if (p) crc = crc * 31 + doCrc32(p, n);
+	}
+	return crc;
 }
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {

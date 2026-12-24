@@ -52,6 +52,7 @@ void config_defaults(Config* c) {
 	strcpy(c->toggleButton, "left");
 	c->customLogos = CL_PIXELATED;
 	c->rewind = true;
+	c->recordPlay = true;
 	c->rewindSeconds = 30;
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_BOTH;
@@ -272,6 +273,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("match_display", matchDisplay)
 	BOOL("hud_layers", hudLayers)
 	BOOL("rewind", rewind)
+	BOOL("record_play", recordPlay)
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
 	INT("rewind_seconds", rewindSeconds)
