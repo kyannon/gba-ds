@@ -2,8 +2,9 @@
 """Recorded runs (TAS movies) as keys GBA DS can play. docs/TESTING.md, "Playing a recorded run".
 
 movie.py info MOVIE                       what the file says of itself (game, emulator, BIOS, frames)
-movie.py keys MOVIE OUT [--drop N]        one line per frame, the keys as hex, for movie-ref (N frames
-                                          left out at the start)
+movie.py keys MOVIE OUT [--drop N] [--after N]
+                                          one line per frame, the keys as hex, for movie-ref (N frames
+                                          left out at the start; N more with nothing held at the end)
 movie.py harness KEYS OUT [--shots N]     a script for build/host/harness (a picture every N frames)
 movie.py app KEYS OUT [--shots N]         a script for the app's --input-script (a picture every N frames)
 
@@ -64,7 +65,8 @@ def read_vbm(d):
         frames.append(v & 0x3FF)
     info = {"emuVersion": "VisualBoyAdvance-rr", "GameName": d[0x24:0x30].split(b"\0")[0].decode("latin-1"),
             "Author": d[0x40:0x80].split(b"\0")[0].decode("latin-1"),
-            "SkipBios": str(bool(d[0x17] & 2)), "UsesBiosFile": str(bool(d[0x17] & 1))}
+            "SkipBios": str(bool(d[0x17] & 2)), "UsesBiosFile": str(bool(d[0x17] & 1)),
+            "Rerecords": str(struct.unpack_from("<I", d, 0x10)[0])}
     return info, frames
 
 
@@ -74,6 +76,18 @@ def read_movie(data):
     if data[:2] == b"PK":
         return read_bk2(data)
     sys.exit("not a .bk2, .gbmv or .vbm movie")
+
+
+def reference(info):
+    """What plays the movie as it was made (docs/TESTING.md, "Playing a recorded run")."""
+    ver = info.get("emuVersion", "")
+    if ver.startswith("VisualBoyAdvance"):
+        return "movie-ref-vba (scripts/build-movie-ref-vba.sh), given the movie itself"
+    if info.get("Core", "mGBA") != "mGBA":
+        return "nothing here: made on BizHawk's %s core" % info["Core"]
+    v = ver.split()[1] if ver.startswith("Version ") else ""
+    v = v[:-2] if v.count(".") == 2 and v.endswith(".0") else v  # (2.3.0 is 2.3)
+    return "movie-ref-%s (scripts/build-movie-ref.sh %s)" % (v, v) if v else "movie-ref; which BizHawk isn't said"
 
 
 def read_keys(path):
@@ -90,6 +104,7 @@ def main():
     ap.add_argument("file")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--drop", type=int, default=0)
+    ap.add_argument("--after", type=int, default=0)
     ap.add_argument("--shots", type=int, default=0)
     a = ap.parse_args()
     if a.what != "info" and not a.out:
@@ -101,10 +116,11 @@ def main():
             print("Frames: %d (%d:%02d)" % (len(fr), len(fr) / 59.7275 // 60, len(fr) / 59.7275 % 60))
             first = next((i for i, k in enumerate(fr) if k), None)
             print("First key: frame %s" % first)
+            print("Play it with: " + reference(info))
             return
         if any(fr[:a.drop]):
             sys.exit("keys are pressed in the first %d frames" % a.drop)
-        open(a.out, "w").write("".join("%03x\n" % k for k in fr[a.drop:]))
+        open(a.out, "w").write("".join("%03x\n" % k for k in fr[a.drop:] + [0] * a.after))
         return
     fr, out, i = read_keys(a.file), [], 0
     # the app takes a script line's keys a frame later than the harness does

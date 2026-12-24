@@ -1,12 +1,14 @@
 /* Fits a recorded run (a TAS) to GBA DS's emulator. docs/TESTING.md, "Playing a recorded run".
  *
- * usage: movie-sync ROM REF OUT [--drop=N] [--watch=ADDR[,ADDR...]]
+ * usage: movie-sync ROM REF OUT [--drop=N] [--watch=ADDR[,ADDR...]] [--save=FILE]
  *   REF    what tools/movie_ref.c wrote as the run played on the emulator it was made on: a line per
  *          frame, whether the game left the buttons unread (1: a lag frame), the keys held as hex, and the
  *          bytes watched
  *   OUT    the keys for this emulator, a hex number per frame (tools/movie.py makes scripts of them)
  *   --drop=N   frames at the start of REF that GBA DS doesn't play (the BIOS's own intro)
  *   --watch    the bytes REF has: the places the run goes through are compared, in order
+ *   --save=FILE the battery save it starts with, written to as the game saves (give a copy). None: a new
+ *              cartridge, all FF. BizHawk before 2.3 had new ones all 00, and a game can tell
  * HARNESS_BIOS=FILE: with that GBA BIOS, as the harness.
  *
  * Two emulators (or two versions of one) take a frame more or less over a load, so keys played frame by
@@ -62,13 +64,18 @@ static void place(Places* l, long frame, const uint8_t* v, int n) {
 	memcpy(l->p[l->n++].v, v, n);
 }
 
+static bool is_brief(const Places* l, int i) {
+	return i + 1 < l->n && l->p[i + 1].frame - l->p[i].frame < 40;
+}
+
 int main(int argc, char** argv) {
-	const char* arg[3] = { NULL };
+	const char *arg[3] = { NULL }, *save = NULL;
 	int nArg = 0, nWatch = 0;
 	uint32_t watch[MAX_WATCH];
 	long drop = 0;
 	for (int i = 1; i < argc; ++i) {
 		if (!strncmp(argv[i], "--drop=", 7)) drop = atol(argv[i] + 7);
+		else if (!strncmp(argv[i], "--save=", 7)) save = argv[i] + 7;
 		else if (!strncmp(argv[i], "--watch=", 8)) {
 			for (char* s = argv[i] + 8; *s && nWatch < MAX_WATCH;) {
 				watch[nWatch++] = strtoul(s, &s, 0);
@@ -78,7 +85,7 @@ int main(int argc, char** argv) {
 		} else if (nArg < 3) arg[nArg++] = argv[i];
 	}
 	if (nArg < 3) {
-		fprintf(stderr, "usage: %s ROM REF OUT [--drop=N] [--watch=ADDR[,ADDR...]]\n", argv[0]);
+		fprintf(stderr, "usage: %s ROM REF OUT [--drop=N] [--watch=ADDR[,ADDR...]] [--save=FILE]\n", argv[0]);
 		return 1;
 	}
 	FILE* f = fopen(arg[1], "r");
@@ -109,8 +116,7 @@ int main(int argc, char** argv) {
 	fclose(f);
 
 	if (getenv("HARNESS_BIOS")) snprintf(emu_bios_path, sizeof(emu_bios_path), "%s", getenv("HARNESS_BIOS"));
-	/* (no battery save: the run starts on a new cartridge) */
-	if (!emu_open(&emu, arg[0], NULL, false)) return 1;
+	if (!emu_open(&emu, arg[0], save, false)) return 1;
 	struct mCoreCallbacks cb = { .keysRead = keys_read };
 	emu.core->addCoreCallbacks(emu.core, &cb);
 	f = fopen(arg[2], "w");
@@ -131,15 +137,24 @@ int main(int argc, char** argv) {
 	fclose(f);
 	printf("%ld of %ld button reads, %ld frames here, %ld there\n", at, nReads, n, frame - drop);
 	if (!nWatch) return at < nReads;
-	int same = 0;
-	while (same < there.n && same < here.n && !memcmp(there.p[same].v, here.p[same].v, nWatch)) ++same;
-	printf("%d of %d places the same%s\n", same, there.n, same == there.n ? "" : ", then:");
-	for (int w = 0; w < 2 && same < there.n; ++w) {
+	/* (a place that held for hardly longer than HOLD can count on one side alone: left out) */
+	int same = 0, brief = 0, i = 0, j = 0;
+	while (i < there.n && j < here.n) {
+		if (!memcmp(there.p[i].v, here.p[j].v, nWatch)) ++same, ++i, ++j;
+		else if (is_brief(&there, i)) ++brief, ++i;
+		else if (is_brief(&here, j)) ++brief, ++j;
+		else break;
+	}
+	printf("%d of %d places the same", same, there.n);
+	if (brief) printf(" (%d brief ones on one side left out)", brief);
+	printf(i == there.n ? "\n" : ", then:\n");
+	for (int w = 0; w < 2 && i < there.n; ++w) {
 		const Places* l = w ? &here : &there;
-		if (same >= l->n) continue;
-		printf(w ? "  here  frame %ld:" : "  there frame %ld:", l->p[same].frame);
-		for (int i = 0; i < nWatch; ++i) printf(" %02X", l->p[same].v[i]);
+		int k = w ? j : i;
+		if (k >= l->n) continue;
+		printf(w ? "  here  frame %ld:" : "  there frame %ld:", l->p[k].frame);
+		for (int b = 0; b < nWatch; ++b) printf(" %02X", l->p[k].v[b]);
 		printf("\n");
 	}
-	return same < there.n;
+	return i < there.n;
 }
