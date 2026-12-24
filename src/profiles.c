@@ -18741,13 +18741,18 @@ static uint32_t pmm_virt(Emu* e, uint32_t addr) {
 #define PMM_SCORE_ROWS 8
 static uint32_t pmmHudPx[GBA_W * GBA_H];
 static bool pmmHudOn;
+static bool pmmHudGaveUp; /* (no score caught for 2 s with the split on: it stays off, the score on the game screen) */
+static int pmmHudEmpty;
 static void pmm_hud(Emu* live, bool on) {
+	if (pmmHudGaveUp) on = false;
 	if (on == pmmHudOn) return;
+	pmmHudEmpty = 0;
 	pmmHudOn = on;
 	uint32_t clear = emu_hud_clear();
 	for (int i = 0; i < GBA_W * GBA_H; ++i) pmmHudPx[i] = clear;
-	emu_hud_split(live, on, 0x04, NULL, 0, pmmHudPx);
+	bool ok = emu_hud_split(live, on, 0x04, NULL, 0, pmmHudPx);
 	emu_hud_rows(on ? PMM_SCORE_ROWS : 0);
+	fprintf(stderr, "Pac-Mania: the score's split %s%s\n", on ? "on" : "off", ok ? "" : " (refused)");
 }
 #define PMM_NEAR 4
 #define PMM_OAM 0x02009088
@@ -18822,12 +18827,29 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000u;
 	pmm_hud(live, true);
 	uint32_t clear = emu_hud_clear();
+	int got = 0;
 	for (int i = 0; i < PMM_SCORE_ROWS * GBA_W; ++i)
-		if ((pmmHudPx[i] & 0xFFFFFF) != clear) out[i] = pmmHudPx[i] | 0xFF000000u;
+		if ((pmmHudPx[i] & 0xFFFFFF) != clear) out[i] = pmmHudPx[i] | 0xFF000000u, ++got;
+	/* (logged when it changes between none and some: the owner's device showed the score on neither screen, Dec 24,
+	 * not reproduced on the host) */
+	static int gotWas = -1;
+	static unsigned calls;
+	++calls;
+	if ((got > 0) != (gotWas > 0)) fprintf(stderr, "Pac-Mania: the score's rows %s (%d pixels; clear %06X, split %s, view frame %u)\n",
+	                                        got ? "caught, on the top screen" : "empty", got, (unsigned) clear,
+	                                        pmmHudOn ? "on" : "off", calls);
+	gotWas = got;
+	if (pmmHudOn && !got && ++pmmHudEmpty >= 120) {
+		fprintf(stderr, "Pac-Mania: no score caught for 2 s: it's left on the game screen\n");
+		pmmHudGaveUp = true;
+		pmm_hud(live, false);
+	} else if (got) {
+		pmmHudEmpty = 0;
+	}
 	return out;
 }
 static void pmm_live_end(void) {
-	pmmHudOn = false;
+	pmmHudOn = false, pmmHudGaveUp = false;
 	if (pmmEmuOpen) emu_close(&pmmEmu), pmmEmuOpen = false;
 	free(pmmState), pmmState = NULL, pmmStateSize = 0, pmmBad = false;
 }
