@@ -99,11 +99,16 @@ $(OUT)/rzstd/%.o: $(RZSTD_DIR)/src/%.c $(shell find $(RZSTD_DIR)/include -name '
 	$(CC) $(OPTFLAGS) -std=gnu11 -I$(RZSTD_DIR)/include -c $< -o $@
 
 # development tools (host only; need libpng)
-tools: $(OUT)/harness $(OUT)/second-driver
+tools: $(OUT)/harness $(OUT)/second-driver $(OUT)/movie-sync
 
 $(OUT)/harness: tools/harness.c tools/png.c $(CORE_SRC) src/logo.c src/*.h $(RZSTD_OBJ)
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $@ tools/harness.c tools/png.c $(CORE_SRC) src/logo.c $(RZSTD_OBJ) $(MGBA_BUILD)/libmgba.a $(ZLIB_A) -lpng -lpthread -lm
+
+# fits a recorded run to this emulator (docs/TESTING.md, "Playing a recorded run")
+$(OUT)/movie-sync: tools/movie_sync.c $(CORE_SRC) src/logo.c src/*.h $(RZSTD_OBJ)
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ tools/movie_sync.c $(CORE_SRC) src/logo.c $(RZSTD_OBJ) $(MGBA_BUILD)/libmgba.a $(ZLIB_A) -lpthread -lm
 
 clean:
 	rm -rf build

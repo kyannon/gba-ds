@@ -352,6 +352,40 @@ When a change is meant to alter what a game shows:
 A golden that changes without a rule changing is a regression until shown
 otherwise.
 
+## Playing a recorded run
+
+A TAS (a tool-assisted speedrun, as on tasvideos.org) is a file of the buttons held on every frame
+from power-on, so it plays a whole game as a player meets it: no states, every room entered from
+the one before, deaths, cutscenes and briefings where they come. It's for looking for faults the cases don't look for;
+what it finds becomes an ordinary case, from a state saved on the way. The movies aren't in the
+repository (they're their authors'): ask for one, or have it attached.
+
+A movie made on another emulator, or an older mGBA, slips where a load takes a frame more or less
+here. `movie-sync` (tools/movie_sync.c, `make tools`) plays it and, where the game stops getting to
+new places, goes back over the loads before and tries a few frames more or fewer at each, keeping
+what gets furthest:
+
+```sh
+tools/movie.py info RUN.bk2                       # the ROM, the emulator, whether it used the real BIOS
+tools/movie.py keys RUN.bk2 run.keys --drop 269   # the keys, one line a frame
+HARNESS_BIOS=../gba-ds-tests/bios/gba_bios.bin GBADS_RTC_FIXED=1262304000 \
+  build/host/movie-sync COPY-OF-ROM.zip run.keys fitted.keys --watch=ADDR:LEN,... --over=ADDR:VALUE
+tools/movie.py app fitted.keys script.txt --shots 600    # for the app's --input-script, a picture every 10 s
+tools/movie.py harness fitted.keys script.txt
+```
+
+- `--drop`: a movie that plays the BIOS's own intro has about 270 frames GBA DS doesn't. The exact
+  number is the one with which the first menus go right: try each around it.
+- `--watch`: RAM that says the game gets on (the area and room, the mode byte, items got; not the
+  energy or a clock). `--over`: the game over screen's mode. `--start`: the end of a long intro,
+  where none of that changes. `fitted.keys.log` lists every place reached, `fitted.keys.edits` the
+  frames added or dropped; `--edits` starts from an earlier one.
+- With the real BIOS the app needs it too (`--asset_dir=DIR --gba_bios=1`, the file in `DIR/bios/`). A state saved on
+  it loads on the built-in one only if the game wasn't inside the BIOS that frame: save every few frames near the
+  moment and keep one that loads.
+- An input script runs one key change a line; the app takes them a frame later than the harness
+  (movie.py allows for it).
+
 ## Rumble (issue #83)
 
 `tools/rumble_test.py` builds a tiny test ROM that switches the cartridge's rumble pin on and
