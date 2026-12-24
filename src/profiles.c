@@ -32,6 +32,26 @@ static uint8_t* scratch_state(Emu* s, int slot) {
 /* Values below were found with tools/harness + tools/ramdiff.py against the
  * USA releases. Each profile describes how to bring up the in-game map and
  * how to tell, from memory and from the picture, that it is really showing. */
+/* Both Metroids: 1 off the game, where the map is of a game that is over: GAME OVER, the title with the
+ * intro before it, and the file menu (MZM-5, MF-5). The game's own mode byte; its other values keep the map
+ * (play, the pause, cutscenes, escapes). A game over reached by play and by an energy of 0, then both of its
+ * answers, in all six releases (Dec 24, 2026). */
+#define MZM_MODE 0x03000C70 /* 0 starting up, 1 the intro, 2 the title, 3 the file menu, 4 play, 5 paused, 6 GAME OVER, 0x0A a cutscene */
+#define MF_MODE 0x03000BDE /* (Japan 0x34 higher) 0 the intro and title, 1 play, 3 the map screen or a briefing, 7 the file menu and a
+                            * new game's story, 8 GAME OVER (Japan 9) */
+#define METROID_V_OFFGAME 0xF0000060
+static uint32_t mzm_virt(Emu* e, uint32_t addr) {
+	if (addr != METROID_V_OFFGAME) return 0;
+	uint8_t m = emu_read8(e, MZM_MODE);
+	return m <= 3 || m == 6;
+}
+static uint32_t mf_virt(Emu* e, uint32_t addr) {
+	if (addr != METROID_V_OFFGAME) return 0;
+	bool jpn = e->gameCode[3] == 'J';
+	uint8_t m = emu_read8(e, jpn ? MF_MODE + 0x34 : MF_MODE);
+	return m == 0 || m == 7 || m == (jpn ? 9 : 8);
+}
+
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes
  * (green, teal, blue, bright blue): body, edge, lettering. */
 #define PLATE_TEXT { 0x10FF84, 0x31FFAD, 0x52FFD6, 0x7BFFFF, 0x10B55A, 0x18B594, 0x29ADCE, 0x39A5FF }
@@ -18754,6 +18774,8 @@ static const MapProfile profiles[] = {
 		         .colors = { 0x000000, 0xFFFFFF, 0xCEDECE, 0xCEDECE, 0x94A594, 0x637363, 0x637363, 0x314231, 0x000000 } },
 		.mem = { { 0x03000C70, 0xFF, 0x05, 1 } },
 		.live = { { 0x03000C70, 0xFF, 0x04, 1 } },
+		/* GAME OVER, the title, the file menu: the logo, until the next map (MZM-5) */
+		.menu = { { METROID_V_OFFGAME, 0, 1, 1 } }, .virt = mzm_virt,
 		/* pause page, 0x030016C8: 0 the map (and in play), 1 the Status, 0x0A Easy Sleep, 0x0B / 0x0C turning;
 		 * paused on one, the second screen shows the other (MZM-6) */
 		.pageA = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x00, 1 } },
@@ -18806,6 +18828,8 @@ static const MapProfile profiles[] = {
 		.gridX = 0, .gridY = 0, .gridCell = 8,
 		.mem = { { 0x03000BDE, 0xFF, 0x03, 1 } },
 		.live = { { 0x03000BDE, 0xFF, 0x01, 1 } },
+		/* GAME OVER, the title, the file menu: the logo, until the next map (MF-5) */
+		.menu = { { METROID_V_OFFGAME, 0, 1, 1 } }, .virt = mf_virt,
 		/* pause page, 0x030000CF: 1 map, 2 Status, 0 in play (MF-6) */
 		.pageA = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x01, 1 } },
 		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
@@ -24316,6 +24340,7 @@ static void nbc_jpn(MapProfile* p) {
 /* Metroid Fusion in Japan: the pause page byte is 4 higher, not 0x34 like the rest (MF-6) */
 static void mf_jpn(MapProfile* p) {
 	p->pageA[1].addr = p->pageB[1].addr = p->room[0].addr = 0x030000D3;
+	p->menu[0].addr = METROID_V_OFFGAME; /* (no RAM address: not moved with the rest; mf_virt has Japan's) (MF-5) */
 }
 /* Final Fantasy I & II in Europe: its language screen first (A:
  * English). In Japan: FINAL FANTASY I・II, the ADVANCE bar

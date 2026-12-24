@@ -1686,6 +1686,475 @@
      "frac": 0.0
     }
    ]
+  },
+  {
+   "id": "mzm-us-game-over-no",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-low-energy.ss",
+   "desc": "Brinstar with 29 energy, a new game played from power-on: Samus stands still and dies: GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     1300,
+     "DOWN"
+    ],
+    [
+     1305,
+     "-"
+    ],
+    [
+     1330,
+     "A"
+    ],
+    [
+     1335,
+     "-"
+    ],
+    [
+     1690,
+     "START"
+    ],
+    [
+     1695,
+     "-"
+    ],
+    [
+     1840,
+     "START"
+    ],
+    [
+     1845,
+     "-"
+    ],
+    [
+     1990,
+     "START"
+    ],
+    [
+     1995,
+     "-"
+    ],
+    [
+     2140,
+     "START"
+    ],
+    [
+     2145,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 1250,
+    "title": 1800,
+    "file-menu": 2200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-game-over-yes",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-low-energy.ss",
+   "desc": "Brinstar with 29 energy, a new game played from power-on: Samus stands still and dies: GAME OVER, Yes: the logo until a new map",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     1330,
+     "A"
+    ],
+    [
+     1335,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 1250,
+    "back": 1600
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "back in the game, before a new map: the logo",
+     "type": "uniform",
+     "shot": "back",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-eu-game-over-no",
+   "rom": "BMXP",
+   "state": "metroid-zero-mission/eu-play.ss",
+   "desc": "Europe: a map up, then Samus dies (eu-dying.ss: energy set to 0, the game's own death): GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/eu-dying.ss"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     805,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     835,
+     "-"
+    ],
+    [
+     1190,
+     "START"
+    ],
+    [
+     1195,
+     "-"
+    ],
+    [
+     1340,
+     "START"
+    ],
+    [
+     1345,
+     "-"
+    ],
+    [
+     1490,
+     "START"
+    ],
+    [
+     1495,
+     "-"
+    ],
+    [
+     1640,
+     "START"
+    ],
+    [
+     1645,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 700,
+    "title": 1300,
+    "file-menu": 1700
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-jp-game-over-no",
+   "rom": "BMXJ",
+   "state": "metroid-zero-mission/jp-play.ss",
+   "desc": "Japan: a map up, then Samus dies (jp-dying.ss: energy set to 0, the game's own death): GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/jp-dying.ss"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     805,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     835,
+     "-"
+    ],
+    [
+     1190,
+     "START"
+    ],
+    [
+     1195,
+     "-"
+    ],
+    [
+     1340,
+     "START"
+    ],
+    [
+     1345,
+     "-"
+    ],
+    [
+     1490,
+     "START"
+    ],
+    [
+     1495,
+     "-"
+    ],
+    [
+     1640,
+     "START"
+    ],
+    [
+     1645,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 700,
+    "title": 1300,
+    "file-menu": 1700
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
   }
  ]
 }

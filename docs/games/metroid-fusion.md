@@ -23,7 +23,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **MF-4. Last good map stays.** When the map can't be opened (the intro, a briefing the Status can't be had for: MF-6), the last good map stays up, or the logo if there's none yet.
 
-**MF-5. Logo before the first map.** Until the first map is captured, and at the title and file menus, the second screen shows the logo.
+**MF-5. Logo off the game.** Until the first map is captured, and on the GAME OVER screen, at the title and in the file menu, the second screen shows the logo. A map from the game that just ended doesn't stay up: once GAME OVER appears the logo is back within half a second, whichever answer is chosen there, and it stays (through a briefing, too) until a new map is captured in play. (Until Dec 24, 2026 the old map stayed up through all of these.)
 
 **MF-6. The other page while the game is paused.** The game's own pause screen has two pages, the map and the Status (the suit screen). While the game shows one of them, the second screen shows the other: the Status while the game shows the map, the map while it shows the Status, tidied as in MF-2 (the key and title plates left out). Turning the game's page turns the second screen's; leaving the pause (or a page the game shows that is neither, such as Sleep) goes back to MF-1's map as soon as it is captured, the last picture staying until then. The hidden copy presses R (to the Status) or L (back to the map) from the game's own pause state; the page is read from RAM (`0x030000CF`, Japan `0x030000D3`: 1 the map, 2 the Status, 0 in play). A Navigation Room's briefing, which shows the map but takes no R, gets the Status too, taken from the last moment of play. *By hand:* the Status page's tidy-up and how quickly the pages follow each other, on the device (checked on the RG DS Plus, USA, Nov 29, 2026).
 
@@ -33,5 +33,10 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Not covered yet
 
+- A game over (MF-5) is reached in play in the USA release (`us-low-energy.ss`, from a TAS replayed from power-on); in Europe and Japan by setting the energy to 0 (`eu-dying.ss`, `jp-dying.ss`).
 - The toggle's Status (MF-7) is run in each release's moment of play, not in a Navigation Room's briefing (where the game takes no R: the old picture would come back after the wait, GEN-14).
 - Each release has one moment of play, its pause screen (both pages, MF-6) and the file menu; the USA release also a Navigation Room's briefing (MF-6). Boss fights, an SA-X chase, Europe's and Japan's briefings and the ending haven't been run.
+
+## For the merge
+
+- Changelog: Metroid Fusion: after a game over the second screen goes back to the logo, instead of keeping the old map up through the title and file menu.
