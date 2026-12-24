@@ -65,13 +65,14 @@ def main():
     for f in sorted(glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))):
         game = os.path.basename(f)[:-5]
         for c in json.load(open(f))["cases"]:
-            if c.get("kind") != "logo" or len(c["rom"]) != 4 or c["rom"] in prints:
+            key = c.get("code", c["rom"])  # (a "code": a compilation's game's own logo, logoPerPick)
+            if c.get("kind") != "logo" or len(c["rom"]) != 4 or key in prints:
                 continue  # (a mod's or another dump's logo: only the release's own, from its tested dump)
             g = os.path.join(args.fixtures, "golden", game, c["id"], "logo.png")
             if not os.path.exists(g):
                 missing.append(c["id"])
                 continue
-            prints[c["rom"]] = logo_print(g)
+            prints[key] = logo_print(g)
     if missing:
         sys.exit("make_logo_prints: no golden for " + ", ".join(missing))
     lines = [

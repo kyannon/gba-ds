@@ -1,0 +1,358 @@
+{
+ "game": "Kirby Tilt 'n' Tumble",
+ "rules": "docs/games/kirby-tilt-n-tumble.md",
+ "cases": [
+  {
+   "id": "ktt-us-title",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-title.ss",
+   "desc": "the title, Tilt mode: the logo upright on white, the Touch button (GB-3's logo)",
+   "rules": [
+    "KTT-1",
+    "KTT-2",
+    "KTT-3"
+   ],
+   "shots": {
+    "title": 60
+   }
+  },
+  {
+   "id": "ktt-us-stick-right",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "1-1, the stick right: Kirby rolls right, the logo leans 35 degrees",
+   "rules": [
+    "KTT-2",
+    "KTT-3"
+   ],
+   "input": [
+    [
+     20,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "right": 80
+   },
+   "checks": [
+    {
+     "rule": "KTT-3",
+     "what": "the stick tips it",
+     "type": "log",
+     "match": "tilt 64, 0"
+    }
+   ]
+  },
+  {
+   "id": "ktt-us-stick-up",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "the stick pushed up: the top edge down, Kirby rolls up the screen, the logo moves up (KTT-2)",
+   "rules": [
+    "KTT-2",
+    "KTT-3"
+   ],
+   "input": [
+    [
+     10,
+     "JOYAXIS:1,-32767"
+    ],
+    [
+     40,
+     "JOYAXIS:1,0"
+    ]
+   ],
+   "shots": {
+    "up": 38
+   },
+   "checks": [
+    {
+     "rule": "KTT-3",
+     "what": "tipped forward",
+     "type": "log",
+     "match": "tilt 0, 64"
+    }
+   ]
+  },
+  {
+   "id": "ktt-us-tilt-drag-ignored",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Tilt mode: a drag doesn't tip it; the touch is an ordinary one (the pause menu)",
+   "rules": [
+    "KTT-3"
+   ],
+   "input": [
+    [
+     20,
+     "SWIPE:0.5,0.75,0.6,0.75"
+    ]
+   ],
+   "shots": {
+    "drag": 80
+   },
+   "checks": [
+    {
+     "rule": "KTT-3",
+     "what": "no drag",
+     "type": "no_log",
+     "match": "tilt: dragging"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     130,
+     60,
+     "drag"
+    ]
+   ]
+  },
+  {
+   "id": "ktt-us-touch-drag",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, a drag to the right: the console tips right, the logo leans",
+   "rules": [
+    "KTT-4",
+    "KTT-2"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     40,
+     "SWIPE:0.5,0.75,0.6,0.75"
+    ]
+   ],
+   "shots": {
+    "touch": 30,
+    "drag": 43
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "Touch mode",
+     "type": "log",
+     "match": "gyro: Touch mode"
+    },
+    {
+     "rule": "KTT-4",
+     "what": "the drag tips it",
+     "type": "log",
+     "match": "tilt: dragging"
+    }
+   ]
+  },
+  {
+   "id": "ktt-us-touch-tap",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, a tap in the middle of the second screen: R's flick (Kirby jumps), no pause menu",
+   "rules": [
+    "KTT-4"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     40,
+     "TAP:0.5,0.75"
+    ]
+   ],
+   "shots": {
+    "jump": 50
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "Touch mode",
+     "type": "log",
+     "match": "gyro: Touch mode"
+    },
+    {
+     "rule": "KTT-4",
+     "what": "the tap flicks",
+     "type": "log",
+     "match": "tilt: a tap: the flick"
+    }
+   ]
+  },
+  {
+   "id": "ktt-us-drag-up-release",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, a drag upwards, lifted: the console levels gently, Kirby doesn't jump; no tap (KTT-3, KTT-4)",
+   "rules": [
+    "KTT-4"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     40,
+     "SWIPE:0.5,0.80,0.5,0.66"
+    ]
+   ],
+   "shots": {
+    "lifted": 52,
+    "after": 70
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "a drag",
+     "type": "log",
+     "match": "tilt: dragging"
+    },
+    {
+     "rule": "KTT-4",
+     "what": "no tap's jump",
+     "type": "no_log",
+     "match": "a tap: the flick"
+    }
+   ]
+  },
+  {
+   "id": "ktt-us-menu",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, Menu: the pause menu",
+   "rules": [
+    "KTT-4"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     30,
+     "TAP:0.855,0.5794"
+    ]
+   ],
+   "shots": {
+    "menu": 60
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "the pause menu",
+     "type": "log",
+     "match": "pause button"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     130,
+     60,
+     "menu"
+    ]
+   ]
+  },
+  {
+   "id": "ktt-us-back-to-tilt",
+   "rom": "c8kl",
+   "state": "kirby-tilt-n-tumble/us-level.ss",
+   "desc": "Touch mode, then Tilt: Tilt mode again",
+   "rules": [
+    "KTT-4"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ],
+    [
+     30,
+     "TAP:0.1445,0.5794"
+    ]
+   ],
+   "shots": {
+    "tilt": 60
+   },
+   "checks": [
+    {
+     "rule": "KTT-4",
+     "what": "Tilt mode",
+     "type": "log",
+     "match": "gyro: Tilt mode"
+    }
+   ]
+  },
+  {
+   "id": "ktt-jp-title",
+   "rom": "c49u",
+   "state": "kirby-tilt-n-tumble/jp-title.ss",
+   "desc": "Japan's title: its logo",
+   "rules": [
+    "KTT-1"
+   ],
+   "shots": {
+    "title": 60
+   }
+  },
+  {
+   "id": "ktt-jp-stick-right",
+   "rom": "c49u",
+   "state": "kirby-tilt-n-tumble/jp-level.ss",
+   "desc": "Japan, 1-1, the stick right: the logo leans",
+   "rules": [
+    "KTT-2",
+    "KTT-3"
+   ],
+   "input": [
+    [
+     20,
+     "JOYAXIS:0,32767"
+    ]
+   ],
+   "shots": {
+    "right": 80
+   },
+   "checks": [
+    {
+     "rule": "KTT-3",
+     "what": "the stick tips it",
+     "type": "log",
+     "match": "tilt 64, 0"
+    }
+   ]
+  },
+  {
+   "id": "ktt-logo-c8kl",
+   "kind": "logo",
+   "rom": "c8kl",
+   "desc": "c8kl logo extraction (GB-3)",
+   "rules": [
+    "GEN-1",
+    "KTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ktt-logo-c49u",
+   "kind": "logo",
+   "rom": "c49u",
+   "desc": "c49u logo extraction (GB-3)",
+   "rules": [
+    "GEN-1",
+    "KTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

@@ -313,7 +313,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	 * never the LogoSpec, and a romhack's own logo is in logoFor, picked below by
 	 * this job's own ROM's CRC32. */
 	const MapProfile* p = profile_find_stable(gameCode);
-	if (!p || profile_code_is_gb(gameCode)) return false; /* (a Game Boy game has no logo yet: GB-3) */
+	if (!p) return false; /* (a Game Boy game's too: GB-3, its title on the GB core's layers, 0 BG, 1 window, 2 sprites) */
 	Emu e;
 	/* a game whose logos are per ROM file: the file's own logo, whatever
 	 * patch is beside it or switched on (a patched game shows its base's) */
@@ -361,7 +361,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		for (int i = 0; i < r->len; ++i) emu_write8(&e, r->addr + i, r->bytes[i]);
 	}
 
-	for (int i = 0; i < 24 && L->steps[i].frames && !stopped(); ++i) {
+	for (int i = 0; i < LOGO_STEPS && L->steps[i].frames && !stopped(); ++i) {
 		for (int f = 0; f < L->steps[i].frames && !stopped(); ++f) job_frame(&e, L->steps[i].keys);
 	}
 	for (int f = 0; f < L->wait && !stopped(); ++f) job_frame(&e, 0);
@@ -515,7 +515,17 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		 * Rockman EXE's blue) */
 		for (int i = 0; stack && seen && i < GBA_W * maxY; ++i) {
 			int x = i % GBA_W, y = i / GBA_W;
-			if (!opaque[i] || x == 0 || x == GBA_W - 1 || y == 0 || y == maxY - 1) stack[n++] = i, seen[i] = 1;
+			bool seed = !opaque[i] || x == 0 || x == GBA_W - 1 || y == 0 || y == maxY - 1;
+			if (!seed && L->edgeClearAll) {
+				/* (edgeClearAll: every pixel of a clear colour starts a flood, inside a closed shape too) */
+				uint32_t c = fg[i];
+				int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
+				for (int k = 0; k < 8 && L->edgeClear[k] && !seed; ++k) {
+					uint32_t e = L->edgeClear[k];
+					seed = abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20;
+				}
+			}
+			if (seed) stack[n++] = i, seen[i] = 1;
 		}
 		while (stack && seen && n) {
 			int i = stack[--n], x = i % GBA_W, y = i / GBA_W;
@@ -952,7 +962,7 @@ void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const
 	}
 #endif
 	const MapProfile* p = profile_find_stable(gameCode); /* (as extract's) */
-	if (!p || (!p->logo.wait && !p->logo.steps[0].frames) || profile_code_is_gb(gameCode)) return;
+	if (!p || (!p->logo.wait && !p->logo.steps[0].frames)) return;
 	enqueue(romPath, gameCode, crc, outPng);
 }
 

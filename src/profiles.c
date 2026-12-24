@@ -7461,6 +7461,8 @@ static void bgd_live_end(void);
 static void gzd_live_end(void);
 static void soi_live_end(void);
 static void iso_live_end(void);
+static void pmm_live_end(void);
+static void tj_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
@@ -7486,6 +7488,8 @@ void profile_live_end(void) {
 	gzd_live_end();
 	soi_live_end();
 	iso_live_end();
+	pmm_live_end();
+	tj_live_end();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -18791,6 +18795,658 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* Pac-Man Collection (docs/games/pac-man-collection.md): four games on one cartridge. Which one runs
+ * is a byte in EWRAM (0x0200E980; Japan 0x0200EED8, tools/romxref.py): 0 Pac-Man Arrangement,
+ * 1 Pac-Mania, 2 Pac-Attack, 3 Pac-Man, 4 the collection's own title and game select. The collection's
+ * pause menu (START in any game: Continue, Settings, Tips, Main Menu) keeps the game's value. Each
+ * game is a variant with its own logo (logoPerPick, PMC-2): APC1 Pac-Man, APC2 Pac-Man Arrangement,
+ * APC3 Pac-Attack, APC4 Pac-Mania, their banners on the game select screen (sprites), RIGHT stepping
+ * from Pac-Man Arrangement, the first. */
+static const char* pmc_pick(Emu* e) {
+	static const char* const games[] = { "APC2", "APC4", "APC3", "APC1" };
+	uint8_t g = emu_read8(e, e->gameCode[3] == 'J' ? 0x0200EED8 : 0x0200E980);
+	return g < 4 ? games[g] : NULL;
+}
+/* each game's banner on the game select screen, past the title (START at frame 600), `right` steps
+ * along from Pac-Man Arrangement: the sprites above the arrows and PLAY (PMC-2) */
+static void pmc_game(MapProfile* p, int right) {
+	MacroStep steps[24] = { { 0, 600 }, { K_START, 4 }, { 0, 150 } };
+	int n = 3;
+	for (int i = 0; i < right; ++i) steps[n++] = (MacroStep) { K_RIGHT, 4 }, steps[n++] = (MacroStep) { 0, 90 };
+	if (!right) steps[n++] = (MacroStep) { 0, 90 };
+	memset(p->logo.steps, 0, sizeof(p->logo.steps));
+	memcpy(p->logo.steps, steps, sizeof(steps[0]) * (size_t) n);
+	p->logo.layers = 0x10, p->logo.maxY = 112, p->logo.minY = 0, p->logo.edgeClear[0] = 0;
+	p->pick = NULL, p->logoPerPick = false;
+}
+/* Pac-Man in Scroll mode and Pac-Man Arrangement: the maze over both screens, standing still
+ * (profiles.h tall.live.fixed, as Mario Power Tennis's court; PMC-5, PMC-6). Two copies of the
+ * game, taken from it every frame, are held one screen apart with the camera's stores no-ops; the
+ * game's score and lives bars (sprites, or Arrangement's BG2) are the HUD split's, the top bar over
+ * the top screen and the bottom bar at the bottom of the bottom screen (hudDown). The USA's,
+ * Europe's and both Virtual Console dumps' code and RAM are the same; Japan's code is elsewhere, so
+ * its copies refuse to open (twin_open's check of the stores) and it keeps the logo. */
+static void pmc_tall(MapProfile* p, uint16_t bg0cnt) {
+	/* (play's BG0: not the collection's pause menu, 0x0005, whose DISPCNT is Scroll mode's play's and
+	 * whose background scrolls) */
+	p->tall.on[0] = (MemProbe) { 0x04000008, 0xFFFF, bg0cnt, 2 };
+	p->tall.rows = 512;
+	p->tall.hudRow = GBA_H;
+	p->tall.live.viewBg = 0;
+	p->tall.live.fixed.camHalf = true;
+	p->tall.live.fixed.hudDown = 140;
+}
+static void pmc_pacman(MapProfile* p) {
+	pmc_game(p, 1);
+	/* Scroll mode (0x02009084 0; Full Screen 1: its maze shrunk on one screen, the logo) in a game
+	 * being played (0x02008F90 1; 0 on the title and in its attract demo, which keep the logo). The
+	 * camera 0x02009082 is BG0's and BG1's VOFS, clamp(Pac-Man's y - 0x48, 0, 0x68) (0x08004FEC,
+	 * 0x08005006; 0x08004DD0 writes 0x68 every frame first). The maze is rows 10-254 of the 512: top 0 */
+	pmc_tall(p, 0x8004);
+	p->tall.on[1] = (MemProbe) { 0x02009084, 0xFF, 0, 1 };
+	p->tall.on[2] = (MemProbe) { 0x02008F90, 0xFF, 1, 1 };
+	p->tall.live.nop[0] = 0x08004DD0, p->tall.live.nop[1] = 0x08004FEC, p->tall.live.nop[2] = 0x08005006;
+	p->tall.live.fixed.cam = 0x02009082, p->tall.live.fixed.top = 0;
+	/* (black from the maze's end down: the map's rows past it hold what the pause menu left there) */
+	p->tall.live.fixed.band = 256;
+	/* the score bar (sprite rows 0-7) just above the lives and fruit (146-158): the owner's ask, Dec 22 */
+	p->tall.live.fixed.hudUp = 8, p->tall.live.fixed.hudUpAt = 136;
+	p->tall.live.oam = 0x02009088; /* (the shadow sprite table, DMA'd at the vblank) */
+}
+static void pmc_arrangement(MapProfile* p) {
+	pmc_game(p, 0);
+	/* in a round (0x02014B5A 1 from its ROUND card on, through Continue?, the attract demo's too;
+	 * 0 on the title, whose registers are play's). (0x0300053E, taken for a demo flag at first, is 1
+	 * from round 2 on: the view was off there, found on the device, Dec 22; no clean demo flag
+	 * found, so the demo is shown over both screens too.) The camera 0x0200FBA0, eased toward Pac-Man (0x08012A2E) and clamped to
+	 * 8-0x80 (0x08012A3E, 0x08012A4A); BG0's VOFS is it + 16 (the dots; BG1, the blocks, 4 less), BG2
+	 * the bars, fixed. The maze is rows 24-311 of the 512: top 8, so it sits between the bars */
+	pmc_tall(p, 0x9002);
+	p->tall.on[1] = (MemProbe) { 0x02014B5A, 0xFF, 1, 1 };
+	p->tall.hudBg = 0x04;
+	p->tall.onHold = 8; /* (a frame at each death when the round flag is set again: not a moment of the logo) */
+	p->tall.live.nop[0] = 0x08012A2E, p->tall.live.nop[1] = 0x08012A3E, p->tall.live.nop[2] = 0x08012A4A;
+	p->tall.live.fixed.cam = 0x0200FBA0, p->tall.live.fixed.camAdd = -16, p->tall.live.fixed.top = 8;
+	p->tall.live.fixed.band = 304; /* (black from the maze's end, row 311, down: as Scroll mode's) */
+	p->tall.live.oam = 0x03000000; /* (DMA'd at the vblank by 0x08012164) */
+}
+static void pmc_pacattack(MapProfile* p) { pmc_game(p, 2); }
+/* Pac-Mania: the maze above Pac-Man's view on the top screen, the game on the bottom one (PMC-8; the owner's choice,
+ * Dec 22, turned round Dec 23: Pac-Man starts near the maze's bottom, so the view above shows more maze and less floor
+ * past its edge; the profile's gameBelow puts the game on the second screen). Each frame a copy of the game is given
+ * its moment, the camera routine's four stores blanked (0x0803547C the focus's y, 0x08035496 its x, 0x080354A2 /
+ * 0x080354A8 the camera's), and its focus (0x0200FF40 x, 0x0200FF44 y: a point in screen space from Pac-Man's place)
+ * and camera (0x02009080 x = 0x110 - focus x, 0x02009082 y = focus y + 0x30) put a screen higher; one frame undrawn
+ * (the maze's blocks and dots are sprites placed from the camera: the shadow table built for the view above, DMA'd at
+ * its vblank), one drawn, BG2 (the score, lives and fruit) off. The characters (the ghosts, their shadows, a fruit,
+ * the power pellets) are placed from Pac-Man's place as the display has it (0x08040CB0 makes it from his own, less
+ * 0xD8 and 0xB5 on the maze's two axes), not from the camera: the copy's is made a screen higher too (display x 80
+ * less and y 160 less: on screen y is the maze's y + 57 and x its y / 2 less its x + 777.5, fitted from his walk), so
+ * it draws them for its own view, the ghosts above where they are (the owner's ask, Dec 23). The copy's own Pac-Man,
+ * in the middle of its view as he is in the game's, is left out (its sprites within a few pixels of one of the game's
+ * in the same palette). Play: DISPCNT 0x1740, BG0CNT 0x1D03 (the pause menu 0x1340 / 0x0005, the title 0x0340 /
+ * 0x1082). USA, Europe and both Virtual Console dumps (Japan's code is elsewhere: its stores aren't there, so no
+ * view). */
+/* (Japan's: its code 0x19FC on (the camera's stores) and 0x1A04 on (the display place), its RAM 0x558 on: found by
+ * the bytes round each store and tools/romxref.py; the owner's report of Dec 24, its view missing) */
+#define PMM_J(e) ((e)->gameCode[3] == 'J')
+#define PMM_NOP(e, a) ((a) + (PMM_J(e) ? 0x19FCu : 0u))
+#define PMM_REF(e, a) ((a) + (PMM_J(e) ? 0x1A04u : 0u))
+#define PMM_RAM(e, a) ((a) + (PMM_J(e) ? 0x558u : 0u))
+static Emu pmmEmu;
+static bool pmmEmuOpen, pmmBad;
+static uint8_t* pmmState;
+static size_t pmmStateSize;
+static const uint32_t pmmNops[] = { 0x0803547C, 0x08035496, 0x080354A2, 0x080354A8 };
+/* (the display place made a screen higher in the copy: each axis's raw value stored to a scratch word, then less 0xD8 /
+ * 0xB5; the store made a second subtraction, as the 8-bit immediates can't hold 0xD8 + 80 or 0xB5 + 160) */
+static const uint32_t pmmRef[][3] = { { 0x08040CC8, 0x83D0, 0x3880 }, { 0x08040CCA, 0x38D8, 0x38A8 },
+                                      { 0x08040D12, 0x83D0, 0x38A0 }, { 0x08040D14, 0x38B5, 0x38B5 } };
+static uint32_t pmm_virt(Emu* e, uint32_t addr) {
+	(void) e;
+	(void) addr;
+	return 0;
+}
+/* PMC-8: the score (BG2's top rows) taken off the game screen by the HUD split, only on its rows (the lives and fruit
+ * further down BG2 stay where the game draws them), and laid over the top of the top screen (the owner's ask, Dec 23) */
+#define PMM_SCORE_ROWS 8
+static uint32_t pmmHudPx[GBA_W * GBA_H];
+static bool pmmHudOn;
+static bool pmmHudGaveUp; /* (no score caught for 2 s with the split on: it stays off, the score on the game screen) */
+static int pmmHudEmpty;
+static void pmm_hud(Emu* live, bool on) {
+	if (pmmHudGaveUp) on = false;
+	if (on == pmmHudOn) return;
+	pmmHudEmpty = 0;
+	pmmHudOn = on;
+	uint32_t clear = emu_hud_clear();
+	for (int i = 0; i < GBA_W * GBA_H; ++i) pmmHudPx[i] = clear;
+	bool ok = emu_hud_split(live, on, 0x04, NULL, 0, pmmHudPx);
+	emu_hud_rows(on ? PMM_SCORE_ROWS : 0);
+	fprintf(stderr, "Pac-Mania: the score's split %s%s\n", on ? "on" : "off", ok ? "" : " (refused)");
+}
+#define PMM_NEAR 4
+#define PMM_OAM 0x02009088
+static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out || pmmBad) return NULL;
+	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) {
+		pmm_hud(live, false);
+		return NULL;
+	}
+	/* (the stores this needs: str / strh, else another dump, no view) */
+	for (size_t i = 0; i < COUNT(pmmNops) + COUNT(pmmRef); ++i) {
+		uint16_t op = emu_read16(live, i < COUNT(pmmNops) ? PMM_NOP(live, pmmNops[i]) : PMM_REF(live, pmmRef[i - COUNT(pmmNops)][0]));
+		bool ok = i < COUNT(pmmNops) ? (op & 0xF800) == 0x6000 || (op & 0xF800) == 0x8000 /* (str / strh with an offset) */
+		                             : op == pmmRef[i - COUNT(pmmNops)][1];
+		if (!ok) {
+			pmmBad = true;
+			fprintf(stderr, "Pac-Mania: the camera's code isn't where it was found: no view below\n");
+			return NULL;
+		}
+	}
+	Emu* e = &pmmEmu;
+	if (!pmmEmuOpen && !(pmmEmuOpen = emu_open(e, rom, NULL, false))) {
+		pmmBad = true;
+		return NULL;
+	}
+	size_t sz = emu_state_size(live);
+	if (sz > pmmStateSize) free(pmmState), pmmState = malloc(sz), pmmStateSize = pmmState ? sz : 0;
+	if (!pmmState || !emu_state_save(live, pmmState) || !emu_state_load(e, pmmState)) return NULL;
+	for (size_t i = 0; i < COUNT(pmmNops); ++i) emu_write16(e, PMM_NOP(e, pmmNops[i]), 0x46C0);
+	for (size_t i = 0; i < COUNT(pmmRef); ++i) emu_write16(e, PMM_REF(e, pmmRef[i][0]), pmmRef[i][2]);
+	emu_layers(e, 0x1B); /* (not BG2: the score and lives, the game screen's own) */
+	int32_t fx = (int32_t) emu_read32(e, PMM_RAM(e, 0x0200FF40)), fy = (int32_t) emu_read32(e, PMM_RAM(e, 0x0200FF44)) - GBA_H; /* (a screen above: PMC-8) */
+	uint16_t game[128][3], hide[128][3];
+	int n = 0, m = 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(live, 0x07000000 + 8 * i);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		game[n][0] = a0, game[n][1] = emu_read16(live, 0x07000002 + 8 * i), game[n][2] = emu_read16(live, 0x07000004 + 8 * i);
+		++n;
+	}
+	for (int f = 0; f < 2; ++f) {
+		emu_write32(e, PMM_RAM(e, 0x0200FF40), (uint32_t) fx), emu_write32(e, PMM_RAM(e, 0x0200FF44), (uint32_t) fy);
+		emu_write16(e, PMM_RAM(e, 0x02009080), (uint16_t) (0x110 - fx)), emu_write16(e, PMM_RAM(e, 0x02009082), (uint16_t) (fy + 0x30));
+		if (f == 0) {
+			emu_frame_blind(e, 0);
+			/* (the copy's own Pac-Man and his shadow: the display moved with him, so they're in the middle of its view,
+			 * where the game screen has him; the sprites it will draw (its shadow table, copied in at its next vblank)
+			 * within a few pixels of one of the game's in the same palette; its ghosts are 160 rows from the game's, its
+			 * blocks 8 rows off their lattice) */
+			for (int i = 0; i < 128; ++i) {
+				uint16_t c0 = emu_read16(e, PMM_RAM(e, PMM_OAM) + 8 * i), c1 = emu_read16(e, PMM_RAM(e, PMM_OAM) + 2 + 8 * i);
+				uint16_t c2 = emu_read16(e, PMM_RAM(e, PMM_OAM) + 4 + 8 * i);
+				if ((c0 & 0x0300) == 0x0200) continue;
+				int cx = c1 & 0x1FF, cy = c0 & 0xFF;
+				for (int k = 0; k < n; ++k) {
+					int dx = abs(cx - (game[k][1] & 0x1FF)), dy = abs(cy - (game[k][0] & 0xFF));
+					if (dx > 256) dx = 512 - dx;
+					if (dy > 128) dy = 256 - dy;
+					if (dx <= PMM_NEAR && dy <= PMM_NEAR && (c2 >> 12) == (game[k][2] >> 12)) {
+						hide[m][0] = c0, hide[m][1] = c1, hide[m][2] = c2, ++m;
+						break;
+					}
+				}
+			}
+		} else {
+			emu_hide_exact(e, (const uint16_t(*)[3]) hide, m);
+			emu_frame(e, 0);
+		}
+	}
+	memcpy(out, emu_fb(e), sizeof(uint32_t) * GBA_W * GBA_H);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000u;
+	pmm_hud(live, true);
+	uint32_t clear = emu_hud_clear();
+	int got = 0;
+	for (int i = 0; i < PMM_SCORE_ROWS * GBA_W; ++i)
+		if ((pmmHudPx[i] & 0xFFFFFF) != clear) out[i] = pmmHudPx[i] | 0xFF000000u, ++got;
+	/* (logged when it changes between none and some: the owner's device showed the score on neither screen, Dec 24,
+	 * not reproduced on the host) */
+	static int gotWas = -1;
+	static unsigned calls;
+	++calls;
+	if ((got > 0) != (gotWas > 0)) fprintf(stderr, "Pac-Mania: the score's rows %s (%d pixels; clear %06X, split %s, view frame %u)\n",
+	                                        got ? "caught, on the top screen" : "empty", got, (unsigned) clear,
+	                                        pmmHudOn ? "on" : "off", calls);
+	gotWas = got;
+	if (pmmHudOn && !got && ++pmmHudEmpty >= 120) {
+		fprintf(stderr, "Pac-Mania: no score caught for 2 s: it's left on the game screen\n");
+		pmmHudGaveUp = true;
+		pmm_hud(live, false);
+	} else if (got) {
+		pmmHudEmpty = 0;
+	}
+	return out;
+}
+static void pmm_live_end(void) {
+	pmmHudOn = false, pmmHudGaveUp = false;
+	if (pmmEmuOpen) emu_close(&pmmEmu), pmmEmuOpen = false;
+	free(pmmState), pmmState = NULL, pmmStateSize = 0, pmmBad = false;
+}
+static void pmc_pacmania(MapProfile* p) {
+	pmc_game(p, 3);
+	/* (a map profile with no captures, as Tom and Jerry's: the live view is the second screen) */
+	p->logoOnly = false;
+	p->crop_w = GBA_W, p->crop_h = GBA_H;
+	p->virt = pmm_virt;
+	p->live[0] = (MemProbe) { 0xF0000140, 0xFF, 1, 1 };
+	p->liveView = pmm_live_view;
+	p->gameBelow = true; /* (the game on the bottom screen, the maze above it on the top: the owner's ask, Dec 23) */
+}
+
+/* The Sims Bustin' Out (docs/games/the-sims-bustin-out.md). The game's screen is a byte in IWRAM
+ * (0x03004350 in the first release, ASIE; 0x03004340 in its Rev 1, the header's version byte 1, and
+ * in Japan's The Sims, B4PJ: tools/romxref.py): 1 playing (outdoors and in), 2 an object's menu of
+ * actions, 11 the pause menu (SELECT), 12 the title, 15 a conversation, 19 Create-a-Sim, 22 the map
+ * (the pause menu's Show Map). */
+#define TSB_V_MODE 0xF0000180  /* the screen byte, wherever this release keeps it */
+#define TSB_V_NOMAP 0xF0000181 /* 1 where the map isn't the game's to show: the logo (TSB-3) */
+#define TSB_PLAY 1
+#define TSB_ACTIONS 2
+#define TSB_PAUSE 11
+#define TSB_TITLE 12
+#define TSB_TALK 15
+#define TSB_CAS 19
+#define TSB_MAP 22
+static uint32_t tsb_mode_addr(Emu* e) {
+	return (e->gameCode[3] == 'J' || emu_read8(e, 0x080000BC)) ? 0x03004340 : 0x03004350;
+}
+static uint32_t tsb_virt(Emu* e, uint32_t addr) {
+	uint8_t m = emu_read8(e, tsb_mode_addr(e));
+	if (addr == TSB_V_MODE) return m;
+	if (addr == TSB_V_NOMAP) return m != TSB_PLAY && m != TSB_ACTIONS && m != TSB_PAUSE && m != TSB_TALK && m != TSB_MAP;
+	return 0;
+}
+/* The Sims (Japan): no language list, its own lettering (TSB-1) */
+static void tsb_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSIMSJ;
+}
+
+/* Tom and Jerry in Infurnal Escape (docs/games/tom-and-jerry-in-infurnal-escape.md): Europe chooses its
+ * language first (A: English), and its first title card comes later (TJ-1) */
+/* ---------------------------------------------------------- Tom and Jerry in Infurnal Escape: the level's map
+ *
+ * docs/games/tom-and-jerry-in-infurnal-escape.md, TJ-3 to TJ-5. The game has no map, so GBA DS makes one of each level
+ * from the game's own playfield (as Spyro's, SOI-7): a copy of the game (its own Emu, on its own thread; inline in exact
+ * runs) is given the live game's state once a level has been up for half a second, its camera's setter blanked, and its
+ * camera walked over the level row by row, rightward, 8 pixels a frame (the game streams a column or row of its tile
+ * map a frame at the edge it moves toward: a jump doesn't redraw, and walking leftward left stale columns), back to the
+ * left edge undrawn at 16; at each frame BG0 alone (the playfield; BG1-BG3 are the parallax hills and sky) goes into
+ * the level's picture. It's shown with Baldur's Gate's helpers at a quarter of its size around Tom, the lives
+ * counter's head where he is (TJ-4).
+ *   TJ_CAM   the camera object: +0 its level's struct in ROM (+0x10 / +0x12 the level's size in tiles),
+ *            +0x18 / +0x1C x, y (the screen's top left, pixels << 8), set every frame by the setter at TJ_SET
+ *            (str r1, [r0, #0x18]; str r2, [r0, #0x1C])
+ *   TJ_TOM   Tom's x, y (pixels << 8; y his feet)
+ *   a level: DISPCNT with all four BGs on (the title 0x1140, a level 0x1F40, its pause menu too: sprites over it) */
+/* (the USA's; Europe's 0x20 further on in IWRAM and its setter at 0x080183E4, the same object and level layout) */
+#define TJ_CAM (e->gameCode[3] == 'P' ? 0x030015C0u : 0x030015A0u)
+#define TJ_TOM (e->gameCode[3] == 'P' ? 0x03002938u : 0x03002918u)
+#define TJ_SET (e->gameCode[3] == 'P' ? 0x080183E4u : 0x080180D4u)
+#define TJ_SETTLE 30
+/* The camera's move toward Tom (clamped to a tile a frame, then handed to 0x08017AB8, which moves the layers' own
+ * positions, the ones its tiles are streamed for, and the camera by it): in the copy it's read from TJ_STEP instead, the
+ * walk's own step, so the tiles streamed are the copy's view's; else the layers moved toward Tom while the camera was
+ * held elsewhere, and props came out twice, a strip off (the first level's hut roof, the owner's report of Dec 24).
+ * TJ_STEP: the end of EWRAM, power-on noise the game never writes. Europe's code is 0x310 on. */
+#define TJ_OFF (e->gameCode[3] == 'P' ? 0x310u : 0u)
+#define TJ_STEP 0x0203FFF0u
+static bool tjStepOn;
+static bool tj_step_patch(Emu* e) {
+	const uint32_t o = TJ_OFF;
+	uint16_t br = emu_read16(e, 0x08017976 + o), ld = emu_read16(e, 0x0801798C + o);
+	uint32_t lit = emu_read32(e, 0x080179CC + o);
+	if (!((br == 0xDD09 && lit == 0xFFFFF800u) || (br == 0xE009 && lit == TJ_STEP)) || ld != 0x480F) return false;
+	emu_write16(e, 0x08017976 + o, 0xE009); /* (b to the loads: the x clamp's other way out went past them) */
+	emu_write16(e, 0x0801798E + o, 0x6802); /* ldr r2, [r0] */
+	emu_write16(e, 0x08017990 + o, 0x6843); /* ldr r3, [r0, #4] */
+	emu_write16(e, 0x08017992 + o, 0xE007); /* b 0x080179A4: the call */
+	emu_write32(e, 0x080179CC + o, TJ_STEP);
+	return true;
+}
+#define TJ_V_NEVER 0xF0000140 /* (no captures: the map is drawn live) */
+static uint32_t tj_virt(Emu* e, uint32_t addr) {
+	(void) e;
+	(void) addr;
+	return 0;
+}
+static BgdMap tjMap;
+static pthread_t tjThread;
+static WorkHandoff tjWork;
+static uint8_t* tjJob;
+static size_t tjJobSize;
+static char tjRom[1024];
+static Emu tjEmu;
+static bool tjEmuOpen;
+static uint32_t tjSettledKey;
+static int tjSettledFor;
+static uint32_t tjHead[32 * 32];
+static bool tjHeadMade;
+static int tjHeadSame;
+#define TJ_HEAD_LIT 64 /* (its drawn pixels' mean, of 255: the grey and pink head is well over it) */
+/* TJ-7: the Final Confrontation: no map (Tom falls through it as it starts), a still of its background */
+#define TJ_FINAL (e->gameCode[3] == 'P' ? 0x082119B8u : 0x0817E470u)
+static uint32_t tjStill[GBA_W * GBA_H];
+static uint32_t tjStillKey;
+static int tjCamStill, tjCamStart;
+static bool tjCamMoved, tjFell;
+
+/* a level's struct and size in pixels; false off a level */
+static bool tj_level(Emu* e, uint32_t* lvl, int* w, int* h) {
+	if ((emu_io16(e, 0x00) & 0x0F00) != 0x0F00) return false;
+	uint32_t l = emu_read32(e, TJ_CAM);
+	if (l < 0x08000000 || l >= 0x0A000000) return false;
+	int tw = emu_read16(e, l + 0x10), th = emu_read16(e, l + 0x12);
+	if (tw < 30 || th < 20 || tw > 1024 || th > 512) return false;
+	*lvl = l, *w = tw * 8, *h = th * 8;
+	return true;
+}
+
+/* (the worker) the copy's camera put at x, y and a frame run (drawn when lay, then laid into the map) */
+static void tj_step(Emu* e, BgdMap* m, int x, int y, bool lay) {
+	if (tjStepOn) {
+		emu_write32(e, TJ_STEP, ((uint32_t) x << 8) - emu_read32(e, TJ_CAM + 0x18));
+		emu_write32(e, TJ_STEP + 4, ((uint32_t) y << 8) - emu_read32(e, TJ_CAM + 0x1C));
+	}
+	emu_write32(e, TJ_CAM + 0x18, (uint32_t) x << 8);
+	emu_write32(e, TJ_CAM + 0x1C, (uint32_t) y << 8);
+	if (!lay) {
+		emu_frame_blind(e, 0);
+		return;
+	}
+	emu_frame(e, 0);
+	const uint32_t* fb = emu_fb(e);
+	for (int r = 0; r < GBA_H; ++r) {
+		int py = y + r;
+		if (py < 0 || py >= m->h) continue;
+		for (int c = 0; c < GBA_W; ++c) {
+			int qx = x + c;
+			if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = fb[r * GBA_W + c] & 0xFFFFFF;
+		}
+	}
+}
+/* (the worker) walked to x, y, at most step pixels a frame each way */
+static void tj_go(Emu* e, BgdMap* m, int* cx, int* cy, int x, int y, int step, bool lay) {
+	while ((*cx != x || *cy != y) && !work_stopping(&tjWork)) {
+		int dx = x - *cx, dy = y - *cy;
+		*cx += dx > step ? step : dx < -step ? -step : dx;
+		*cy += dy > step ? step : dy < -step ? -step : dy;
+		tj_step(e, m, *cx, *cy, lay);
+	}
+}
+
+/* (the worker) the level's strips past its walls taken off the map's sides: Kitties in the Castle's fourth level's data
+ * runs on past its walls, each row of tiles there the one above it moved a tile over, and the walk draws that as it
+ * draws the rest (its far right and left, the owner's report of Dec 23; Tom never gets there). A test of that shear
+ * on the map's pixels didn't hold apart from the level's art (stale tiles mixed in), so the levels it's seen in are
+ * listed with their walls' x: USA's and Europe's level structs (in both so far it starts 8 past the camera's
+ * furthest x) */
+static const struct { uint32_t us, eu; int x0, x1; } tjWalls[] = { { 0x0817E4C4, 0x08211A0C, 128, 1208 },
+                                                                   { 0x0817E224, 0x0821176C, 0, 3608 } }; /* (Dog Army Camp's first level: its far right, Dec 23) */
+static void tj_unshear(Emu* e, BgdMap* m) {
+	for (size_t k = 0; k < COUNT(tjWalls); ++k) {
+		if (m->key != (e->gameCode[3] == 'P' ? tjWalls[k].eu : tjWalls[k].us)) continue;
+		int l = tjWalls[k].x0, r = tjWalls[k].x1 < m->w ? tjWalls[k].x1 : m->w;
+		for (int y = 0; y < m->h; ++y) {
+			memset(&m->px[(size_t) y * m->w], 0, (size_t) l * 4);
+			memset(&m->px[(size_t) y * m->w + r], 0, (size_t) (m->w - r) * 4);
+		}
+	}
+}
+
+static void* tj_worker(void* arg) {
+	(void) arg;
+	Emu* e = &tjEmu;
+	BgdMap* m = &tjMap;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	const char* why = NULL;
+	if (!tjEmuOpen) tjEmuOpen = emu_open(e, tjRom, NULL, false);
+	if (!tjEmuOpen && (why = "the ROM didn't open")) goto out;
+	emu_layers(e, 0x1F);
+	if (!emu_state_load(e, tjJob) && (why = "the game's moment didn't load")) goto out;
+	/* the camera held where it's put: the setter's two stores blanked (mov r8, r8) */
+	/* (or already blanked: the copy is kept from level to level, its ROM as the last map left it; found Dec 23, every
+	 * level after the first was left on the logo) */
+	uint16_t s0 = emu_read16(e, TJ_SET), s1 = emu_read16(e, TJ_SET + 2);
+	if ((s0 >> 11 != 0x0C || s1 >> 11 != 0x0C) && (s0 != 0x46C0 || s1 != 0x46C0)) {
+		why = "the camera's setter isn't where it was found (another dump?)";
+		goto out;
+	}
+	emu_write16(e, TJ_SET, 0x46C0), emu_write16(e, TJ_SET + 2, 0x46C0);
+	if (!(tjStepOn = tj_step_patch(e))) fprintf(stderr, "Tom and Jerry: the camera's step isn't where it was found: the map as before\n");
+	emu_layers(e, 0x01);
+	int cx = (int32_t) emu_read32(e, TJ_CAM + 0x18) >> 8, cy = (int32_t) emu_read32(e, TJ_CAM + 0x1C) >> 8;
+	int X1 = m->w - GBA_W, Y1 = m->h - GBA_H;
+	for (int y = 0; !work_stopping(&tjWork); y += GBA_H - 16) {
+		if (y > Y1) y = Y1;
+		/* (back to the left at a tile a frame, the most the game's camera moves in one: its tiles are streamed for each
+		 * step, TJ_STEP) */
+		tj_go(e, m, &cx, &cy, 0, y, 8, false);
+		tj_go(e, m, &cx, &cy, X1, y, 8, true);
+		if (y == Y1) break;
+	}
+	if (!work_stopping(&tjWork)) {
+		m->x0 = m->y0 = 0;
+		tj_unshear(e, m);
+		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
+		if (!bgd_means(m) && (why = "out of memory")) goto out;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		struct timespec t1;
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		fprintf(stderr, "Tom and Jerry: level mapped (%dx%d, %ld ms)\n", m->w, m->h,
+		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
+	}
+out:
+	if (why) {
+		m->failed = true;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		fprintf(stderr, "Tom and Jerry: level not mapped: %s\n", why);
+	}
+	work_publish(&tjWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
+	return NULL;
+}
+
+static void tj_live_end(void) {
+	work_stop(&tjWork);
+	if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
+	if (tjEmuOpen) emu_close(&tjEmu), tjEmuOpen = false;
+	free(tjJob);
+	tjJob = NULL;
+	tjJobSize = 0;
+	free(tjMap.px);
+	memset(&tjMap, 0, sizeof(tjMap));
+	work_reset(&tjWork);
+	tjSettledKey = 0, tjSettledFor = 0, tjHeadMade = false, tjHeadSame = 0, tjStillKey = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false;
+}
+
+static bool tj_drop(void) {
+	if (work_busy(&tjWork)) {
+		work_stop(&tjWork);
+		return false;
+	}
+	if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
+	work_reset(&tjWork);
+	free(tjMap.px);
+	memset(&tjMap, 0, sizeof(tjMap));
+	return true;
+}
+
+/* the marker (TJ-4): the lives counter's head, the game's 32 x 32 sprite at the screen's top left, as it is (the size
+ * it is on the game screen: the owner's note, Dec 23); taken from the game once it shows; false if not up */
+static bool tj_head_sprite(uint16_t a0, uint16_t a1) {
+	int y = a0 & 0xFF, x = a1 & 0x1FF;
+	return !((a0 & 0x0300) == 0x0200 || (a0 >> 14) != 0 || (a1 >> 14) != 2 || (a0 & 0x2000) || x > 8 || y > 8);
+}
+/* in play: the lives counter's head up (not in the pause menu's screens, whose layers are all on too: a map made from
+ * its level select was the menu's stripes, Dec 23) */
+static bool tj_playing(Emu* e) {
+	for (int i = 0; i < 128; ++i)
+		if (tj_head_sprite(emu_read16(e, 0x07000000 + 8 * i), emu_read16(e, 0x07000002 + 8 * i))) return true;
+	return false;
+}
+static bool tj_head(Emu* e) {
+	if (tjHeadMade) return true;
+	bool oneD = emu_io16(e, 0x00) & 0x40;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i), a2 = emu_read16(e, 0x07000004 + 8 * i);
+		if (!tj_head_sprite(a0, a1)) continue;
+		int tile = a2 & 0x3FF, pal = a2 >> 12;
+		uint32_t px[32 * 32];
+		int drawn = 0;
+		for (int r = 0; r < 32; ++r)
+			for (int q = 0; q < 32; ++q) {
+				int t = oneD ? tile + (r / 8) * 4 + q / 8 : tile + (r / 8) * 32 + q / 8;
+				uint8_t b = emu_read8(e, 0x06010000 + 32 * (t & 0x3FF) + (r % 8) * 4 + (q % 8) / 2);
+				int c = q & 1 ? b >> 4 : b & 15;
+				uint32_t v = 0;
+				if (c) {
+					uint16_t k = emu_read16(e, 0x05000200 + 32 * pal + 2 * c);
+					uint32_t R = k & 31, G = (k >> 5) & 31, B = (k >> 10) & 31;
+					v = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
+					++drawn;
+				}
+				px[r * 32 + q] = v;
+			}
+		if (drawn < 64) continue;
+		/* (taken once it's lit and has held still for 8 frames: a level fades in from black, and a head taken then was a
+		 * black shape on the map, the owner's report of Dec 23, after finishing a level) */
+		uint32_t sum = 0;
+		for (int k = 0; k < 32 * 32; ++k)
+			if (px[k]) sum += (px[k] & 255) + ((px[k] >> 8) & 255) + ((px[k] >> 16) & 255);
+		if (sum / (3u * (uint32_t) drawn) < TJ_HEAD_LIT) {
+			tjHeadSame = 0;
+			return false;
+		}
+		tjHeadSame = memcmp(tjHead, px, sizeof(px)) ? 0 : tjHeadSame + 1;
+		memcpy(tjHead, px, sizeof(px));
+		tjHeadMade = tjHeadSame >= 8;
+		return tjHeadMade;
+	}
+	return false;
+}
+
+/* TJ-7: the Final Confrontation's still: a second after the arena comes up (after the fall), the game's moment drawn
+ * once in the map's copy with its background layers alone (no sprites) */
+static bool tj_final_still(Emu* live, uint32_t key) {
+	if (tjStillKey == key) return true;
+	/* (the arena: first the fall down the shaft, which the game scrolls on its own (the camera's value moves to the
+	 * arena's while the shaft still shows): BG0 scrolling up and down with its x the same; the arena once its x is more
+	 * than 32 from the fall's; then 60 frames, the arena faded in) */
+	int hx = emu_io16(live, 0x10), vy = emu_io16(live, 0x12);
+	if (!tjCamMoved) {
+		if (tjCamStart && (tjCamStart & 0xFFFF) - 1 == hx && (tjCamStart >> 16) != vy) tjFell = true;
+		else if (tjFell && abs((((tjCamStart & 0xFFFF) - 1 - hx) & 511) - 256) < 224) tjCamMoved = true; /* (more than 32 away: the landing shakes it) */
+		if (!tjFell) tjCamStart = (hx + 1) | vy << 16;
+	}
+	if (tjCamMoved) ++tjCamStill;
+	if (tjCamStill < 60 || work_busy(&tjWork)) return false;
+	Emu* c = &tjEmu;
+	if (!tjEmuOpen && !(tjEmuOpen = emu_open(c, tjRom[0] ? tjRom : NULL, NULL, false))) return false;
+	size_t sz = emu_state_size(live);
+	if (sz > tjJobSize) free(tjJob), tjJob = malloc(sz), tjJobSize = tjJob ? sz : 0;
+	if (!tjJob || !emu_state_save(live, tjJob) || !emu_state_load(c, tjJob)) return false;
+	emu_layers(c, 0x0F);
+	emu_frame_blind(c, 0); /* (one first: the renderer drew the shaft for a frame after the load) */
+	emu_frame(c, 0);
+	const uint32_t* fb = emu_fb(c);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) tjStill[i] = fb[i] | 0xFF000000u;
+	tjStillKey = key;
+	return true;
+}
+
+/* the level's map at a quarter of its size around Tom, the lives counter's head where he is (TJ-3, TJ-4); a new level's
+ * map made beside the game, the logo until it's made; the Final Confrontation, a still (TJ-7); elsewhere, the logo. The
+ * HUD stays on the game screen (TJ-6 retired, the owner's choice of Dec 24) */
+static const uint32_t* tj_live_view(Emu* live, const char* rom) {
+	Emu* e = live; /* (TJ_CAM, TJ_TOM, TJ_FINAL) */
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL;
+	BgdMap* m = &tjMap;
+	uint32_t lvl;
+	int w, h;
+	bool in = tj_level(live, &lvl, &w, &h);
+	uint32_t key = in ? lvl : 0;
+	if (key != tjSettledKey) tjSettledKey = key, tjSettledFor = 0, tjHeadMade = tjHeadMade && key, tjHeadSame = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false, tjCamStart = 0;
+	else if (in && tj_playing(live)) ++tjSettledFor;
+	else if (in) tjSettledFor = 0; /* (a map only from play: TJ_SETTLE frames of it) */
+	if (in) tj_head(live);
+	bool busy = work_busy(&tjWork);
+	if ((m->px || busy) && key && m->key != key) {
+		if (!tj_drop()) return NULL;
+	}
+	if (!in) return NULL; /* (the map kept for the level's return: the pause menu's own screens, a fade) */
+	snprintf(tjRom, sizeof(tjRom), "%s", rom);
+	if (key == TJ_FINAL) {
+		if (!tj_final_still(live, key)) return NULL;
+		memcpy(out, tjStill, sizeof(tjStill));
+		return out;
+	}
+	if (!m->px) {
+		if (tjSettledFor < TJ_SETTLE || busy) return NULL;
+		if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
+		work_reset(&tjWork);
+		m->key = key, m->x0 = m->y0 = 0, m->w = w, m->h = h;
+		if (!(m->px = calloc((size_t) w * h, 4))) {
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		size_t sz = emu_state_size(live);
+		if (sz > tjJobSize) free(tjJob), tjJob = malloc(sz), tjJobSize = tjJob ? sz : 0;
+		if (!tjJob || !emu_state_save(live, tjJob)) {
+			free(m->px);
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		work_begin(&tjWork);
+		if (emu_sync_work() || pthread_create(&tjThread, NULL, tj_worker, NULL)) tjThread = 0, tj_worker(NULL);
+	}
+	if (work_busy(&tjWork) || m->failed || !m->done || !tjHeadMade) return NULL;
+	int tx = (int32_t) emu_read32(live, TJ_TOM) >> 8, ty = ((int32_t) emu_read32(live, TJ_TOM + 4) >> 8) - 16;
+	/* (as bgd_compose, the marker 32 x 32) */
+	int left = bgd_view_start(m->ex0, m->ex1, tx, GBA_W * BGD_Z), top = bgd_view_start(m->ey0, m->ey1, ty, GBA_H * BGD_Z);
+	bgd_view(m, left, top, out);
+	int hx = (tx - left) / BGD_Z - 16, hy = (ty - top) / BGD_Z - 16;
+	for (int r = 0; r < 32; ++r) {
+		if (hy + r < 0 || hy + r >= GBA_H) continue;
+		for (int c = 0; c < 32; ++c)
+			if (tjHead[r * 32 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = tjHead[r * 32 + c];
+	}
+	return out;
+}
+
+static void tj_eur(MapProfile* p) {
+	/* (the level's map: the addresses by the release, TJ_CAM) */
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 2000 } }; /* (the card faded in by 2368) */
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskTJP;
+}
+
+/* Yoshi Topsy-Turvy (docs/games/yoshi-topsy-turvy.md): a tilt cartridge, played as WarioWare: Twisted! is
+ * (ww_twisted.inc, tiltDial: Tilt and Touch modes, YTT-2 to YTT-8). Its logo comes after the tilt sensor's
+ * calibration, every start: A through each screen (a level sensor is taken as it is), to the title (YTT-1).
+ * Each press is A for 4 frames, then 158 without. */
+#define YT_PRESS { K_A, 4 }, { 0, 158 }
+static void yt_logo_steps(MapProfile* p, int presses, int tail) {
+	MacroStep st[LOGO_STEPS] = { { 0, 300 } };
+	int k = 1;
+	for (int i = 0; i < presses && k + 2 < LOGO_STEPS; ++i) st[k++] = (MacroStep) { K_A, 4 }, st[k++] = (MacroStep) { 0, 158 };
+	st[k++] = (MacroStep) { 0, tail };
+	memcpy(p->logo.steps, st, sizeof(st));
+}
+/* Europe: a language list (English, the first) and a health warning first; Japan: three screens fewer (YTT-1) */
+static void yt_eur(MapProfile* p) { yt_logo_steps(p, 12, 500); }
+static void yt_jpn(MapProfile* p) { yt_logo_steps(p, 10, 700); }
+
+/* Kirby Tilt 'n' Tumble (docs/games/kirby-tilt-n-tumble.md): Japan's Korokoro Kirby, its own lettering a few rows
+ * lower (KTT-1) */
+static void ktt_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskKTTJ;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24567,6 +25223,88 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 1100 } },
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
 	},
+	{
+		/* Pac-Man Collection (USA, Europe, Japan in English; the Wii U Virtual Console dumps the same):
+		 * the collection's title and game select show its own logo, each game its own (pmc_pick,
+		 * logoPerPick: PMC-1, PMC-2). No second screen pictures yet: the logo throughout (PMC-3). */
+		.codes = { "APCE", "APCP", "APCJ" },
+		.title = "Pac-Man Collection",
+		.logoOnly = true,
+		.pick = pmc_pick,
+		.logoPerPick = true,
+		.pickCodes = { "APC2", "APC1", "APC3", "APC4" }, /* (each game's logo taken as the collection starts, PMC-2) */
+		/* the title's PAC-MAN COLLECTION, white on its red banner (BG0, rows 12 to 46): the red
+		 * cleared, from the edges and inside the letters' counters (PMC-1) */
+		.logo = { .steps = { { 0, 600 } }, .layer = 0, .minY = 12, .maxY = 46, .edgeClear = { 0x9B1635 }, .edgeClearAll = true },
+	},
+	{
+		/* The Sims Bustin' Out (USA and Europe in one ROM, and its Rev 1; Japan's The Sims: tsb_jpn):
+		 * the game's own town map, SELECT's Show Map, opened on the hidden copy while the Sim is in
+		 * the world; the logo where the map can't be the game's (TSB-2, TSB-3). See tsb_virt. */
+		.codes = { "ASIE" },
+		.title = "The Sims Bustin' Out",
+		.virt = tsb_virt,
+		/* SELECT pauses (the pause menu with Show Map chosen), A opens the map: the town, the
+		 * view on the lot the Sim is on, a little Sim (a sprite) bobbing on it (TSB-2) */
+		.open = { { K_SELECT, 4 }, { 0, 40 }, { K_A, 4 } },
+		.settleMax = 150, .openWithin = 120, .stableFrames = 2,
+		.maxDiff = 260, /* (the marker bobs: 11x17 pixels) */
+		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
+		.bgColor = 0x000000, .minForeground = 20000, .tolerance = 8,
+		/* the map up on the copy (its view moves with the lot, so no fixed pixels) */
+		.mem = { { TSB_V_MODE, 0xFF, TSB_MAP, 1 } },
+		/* taken while the Sim is playing, outdoors or in (TSB-2) */
+		.live = { { TSB_V_MODE, 0xFF, TSB_PLAY, 1 } },
+		/* the title and Create-a-Sim: the map dropped, the logo (TSB-3) */
+		.menu = { { TSB_V_MODE, 0xFF, TSB_TITLE, 1, true, TSB_CAS } },
+		/* anywhere else the game can't open its map (a loading screen, a mini-game): the logo,
+		 * the map kept for after (TSB-3) */
+		.logoIf = { { TSB_V_NOMAP, 0, 1, 4 } },
+		.logoIfLast = true,
+		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
+		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS },
+	},
+	{
+		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
+		 * elsewhere the logo (TJ-2) */
+		.codes = { "AIFE" },
+		.title = "Tom and Jerry in Infurnal Escape",
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = tj_virt,
+		.liveView = tj_live_view, /* (the level's map, TJ-3) */
+		.live = { { TJ_V_NEVER, 0xFF, 1, 1 } }, /* (no captures: the map is the live view's) */
+		/* the first title card, Tom, Jerry and TOM and JERRY with its outline, without the rings behind them (one
+		 * picture, BG0: cut out by tools/make_logo_masks.py's tj) (TJ-1) */
+		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
+	},
+	{
+		/* Yoshi Topsy-Turvy (USA; Europe's Yoshi's Universal Gravitation and Japan's Yoshi no
+		 * Banyuuinryoku: variants). Tilt and Touch modes (tiltDial, ww_twisted.inc); the second screen
+		 * the logo on white, turned with the console (YTT-2). */
+		.codes = { "KYGE" },
+		.title = "Yoshi Topsy-Turvy",
+		.logoOnly = true,
+		.tiltDial = true,
+		/* the title's lettering: BG1 alone (YOSHI with its egg, Topsy-Turvy, the TM), at the title past
+		 * the calibration (YTT-1) */
+		.logo = { .steps = { { 0, 300 }, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS,
+		                     YT_PRESS, YT_PRESS, YT_PRESS, { 0, 600 } },
+		          .layer = 1 },
+	},
+	{
+		/* Kirby Tilt 'n' Tumble (USA; Japan's Korokoro Kirby: ktt_jpn). Tilt and Touch modes (tiltDial on a Game Boy
+		 * tilt cartridge: gb_tilt.inc tilts it, ww_twisted.inc has the buttons and the logo leaning, KTT-2 to KTT-6) */
+		.codes = { "c8kl" }, .gbId = { 0xdcd04825 },
+		.title = "Kirby Tilt 'n' Tumble",
+		.logoOnly = true,
+		.tiltDial = true,
+		/* the title's lettering, KIRBY Tilt 'n' Tumble with Kirby and its cloud, all the cloud's colours (logo_masks.c's
+		 * KTT: the sky left out, the light blue inside the cloud kept), above GAME START: past the "hold your Game Boy flat" screen (A, taken level) and the intro (START) (KTT-1) */
+		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 880 } }, .layer = 0, .mask = &logoMaskKTT },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -25516,6 +26254,20 @@ static void mr_eur(MapProfile* p) {
 }
 
 static const Variant variants[] = {
+	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
+	{ "c49u", "c8kl", 0, ktt_jpn, 0x4cfb4a22 },
+	/* Pac-Man Collection's four games, each with its own logo (PMC-2) */
+	{ "APC1", "APCE", 0, pmc_pacman },
+	{ "APC2", "APCE", 0, pmc_arrangement },
+	{ "APC3", "APCE", 0, pmc_pacattack },
+	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
+	{ "B4PJ", "ASIE", 0, tsb_jpn },
+	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
+	{ "AIFP", "AIFE", 0, tj_eur },
+	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
+	{ "KYGP", "KYGE", 0, yt_eur },
+	{ "KYGJ", "KYGE", 0, yt_jpn },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
@@ -26028,7 +26780,7 @@ const char* profile_gb_unsupported(const MapProfile* p) {
 	if (p->pick) return "pick";
 	if (p->romPatch[0].addr) return "romPatch";
 	if (p->cpuSpeed && p->cpuSpeed != 100) return "cpuSpeed";
-	if (p->logo.wait || p->logo.steps[0].frames || p->logoPerRom || p->nLogoFor) return "logo"; /* (logo.c reads a GBA's VRAM: GB-3) */
+	if (p->logoPerRom || p->nLogoFor) return "logo"; /* (a Game Boy game's own logo is one recipe: GB-3) */
 	return NULL;
 }
 

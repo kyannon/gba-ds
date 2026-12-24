@@ -499,11 +499,16 @@ release zip, which replaces the main install.
   OBJ alone), `map NAME` (run a map capture), `logo NAME`. It writes the
   game's battery save beside the ROM (`ROM.sav`): don't run it on the fixtures'
   ROMs in place, or delete those `.sav` files after (never commit them). `HARNESS_BIOS=FILE` runs it with that GBA BIOS (the fixtures' `bios/gba_bios.bin`, issue #78), `HARNESS_SAVE=PATH` with that battery save instead (written to as the game saves; `tools/pokemon/saves.py state` uses it).
-- **A recorded run (TAS) as a check of natural play:** `tools/movie.py` reads a `.bk2` / `.vbm` into
-  keys, `movie-ref` (scripts/build-movie-ref.sh: BizHawk's own mGBA) notes when the game reads the
-  buttons, `build/host/movie-sync` fits the keys to this emulator by those reads, and the app plays
-  them from power-on with both screens (docs/TESTING.md, "Playing a recorded run"). Faults it shows
-  become ordinary cases.
+- **A recorded run (TAS) as a check of natural play, whenever one can be had** (the owner's rule, Dec 24,
+  2026: a step of any work on a game, new or old): look in the fixtures' `movies/` first (runs matched
+  already), then ask the owner for one (`claude/features/tas-wanted-list.md` in the project says which are
+  known). `tools/movie.py` reads a `.bk2` / `.vbm`, `movie-ref-VERSION` (BizHawk's own mGBA) or
+  `movie-ref-vba` (VisualBoyAdvance's core) notes when the game reads the buttons, and
+  `build/host/movie-sync` fits the keys to this emulator by those reads (docs/TESTING.md, "Playing a
+  recorded run"). Then, as `gba-ds-tests/movies/README.md` says: play it all in the app with both screens
+  and look at it; fix what it shows; harvest a few cases (`tools/harvest.py`) for rules or situations no
+  case has; keep the movie and its fitted keys there. **A whole run is never a regression case**, and a
+  harvested case that replaces one made by poking memory takes its place.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log
