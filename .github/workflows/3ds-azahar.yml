@@ -2,12 +2,12 @@
 # it (3ds/sim) can't show. Mega Man Battle Network's net map, a battle's chips and loading states, by an input script
 # (3ds/test/azahar_play.sh, 3ds/test/azahar_mmbn.py). Azahar's speed here says nothing of a console's.
 #
-# By hand from the Actions tab, and on a push to a 3ds-azahar/** or mmbn-3ds-states branch. The fixtures are private, as
+# By hand from the Actions tab (once the file is on main), and on a push to a 3ds-azahar/** branch. The fixtures are private, as
 # regress.yml's; the run's log has GBA DS's own log and small screenshots, no ROM or state.
 name: 3DS in Azahar
 on:
   push:
-    branches: [mmbn-3ds-states, "3ds-azahar/**"]
+    branches: ["3ds-azahar/**"]
     paths: ['src/**', '3ds/**', '.github/workflows/3ds-azahar.yml']
   workflow_dispatch:
 concurrency:

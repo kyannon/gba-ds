@@ -138,6 +138,17 @@ repos/kyannon/gba-ds/actions/runs/RUN_ID/rerun-failed-jobs`), and if it
 fails again, run that share locally (`python3 tools/regress.py GAMES
 --shard N/K`).
 
+### The 3DS build in Azahar
+
+`.github/workflows/3ds-azahar.yml` builds the real `.3dsx` and plays it in the Azahar emulator on GitHub's runners, with
+the small heap the Homebrew Launcher gives: what the desktop build of it (`3ds/sim`) doesn't have. Run it for a change to
+the 3DS's memory (`3ds/ctr/host.c`, `jitmem.c`), to copies of the game or to Battle Network's maps and chips: push the
+branch as `3ds-azahar/NAME` too, or "Run workflow" once the file is on `main`. It plays Mega Man Battle Network 1, 3, 4
+and 6 by an input script (`3ds/test/azahar_mmbn.py`: the net's map, called off by a battle and made again, chips, state
+loads, the auto-save) and checks GBA DS's log, which is in the run's log with small pictures of the emulator's window
+(`PIC` lines, base64). Its states are in the fixtures' `states-3ds/`, in armGBA's format: made again if armGBA's state
+size changes (they show the game's start-up screen for a moment as they load). Its speed says nothing of a console's.
+
 ## The leased panel's second screen (Armada, issue #86)
 
 `GBADS_DRM_LEASE=DSI-1 GBADS_DRM_LEASE_TEST=1240x1080,270,/tmp/panel.png` runs the app with a panel of that size and orientation in memory instead of a compositor's lease (nothing is leased), and writes what the panel would show to the PNG at exit: the second screen drawn by the software renderer, turned by the rotation, as the panel scans it out. Use it with `GBADS_WINDOW=1920x1080` and `--input-script`; the regression suite doesn't set it, so its cases run the ordinary path.

@@ -185,7 +185,9 @@ and every save state failed for want of memory, and the recompilers never saw th
 Mega Man Battle Network's net maps take up to 5.3 MiB, which with a third copy of the game left the 64 MB mode's heap
 nothing to load a state with. They, and the chip's description, run on the hidden copy, lent between captures
 (`mapcap_lend`); `MapProfile.liveRoom` has the game's code memory leave them room, and on a heap under 64 MiB the hidden
-copy gets 3 MiB of code; a map that would leave under 2 MiB isn't made (logged). A state with no memory to load or save
+copy gets 3 MiB of code; a map that would leave under 2 MiB isn't made (logged,
+and tried again). A map's memory is kept while the game's played: given back between maps, the heap was in pieces when it
+was wanted again. A state with no memory to load or save
 has the game's compiled code let go first, and is tried again.
 The 32 MiB games need more than the 64 MB mode's heap (tried in Azahar with it, before GBA DS 1.6 and since); the CIA
 asks for the 80 MB mode. The Azahar emulator gives 124 MiB; `host.c` keeps the heap to the console's size there, so
