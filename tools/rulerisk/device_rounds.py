@@ -109,6 +109,7 @@ ROUNDS = {
 		("2026-12-23", "side build 17 (c6c6cb30)", 1),  # the glasses' burst (7e425a3d)
 		("2026-12-24", "side build 18 (782f9f16)", 1),  # props twice on the map (23c1cda4)
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
+		("2026-12-24", "side build 19 (0db02ce3), castle 3 and a club", 2),  # the HUD flickering through cat rescues, a club on the wrong screen: TJ-6 retired (f638ca7d), no fix
 	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"

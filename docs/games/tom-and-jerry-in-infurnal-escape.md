@@ -27,7 +27,7 @@ Tom runs through side-scrolling levels (the first, Dog Army Camp, with his lives
 
 **TJ-4. Tom marked on the map.** Where Tom is, the map shows the head from the game's lives counter (its 32 x 32 sprite at the top left), the size it is on the game screen (the owner's note, Dec 23: at half its size it was too small to find), centred on him: the game's own picture of him, as Spyro's maps mark him (SOI-8). It's taken from each level once it's lit and has held still for 8 frames: a level fades in from black, and a head taken then was a black shape (the owner's report of Dec 23, after finishing a level).
 
-**TJ-6. The HUD on the second screen.** In play (the lives counter's head up, or up within the last second: it blinks as Tom picks up health, and the HUD flashed back onto the game screen then, the owner's report of Dec 23; and no menu's words in the screen's middle, where the HUD has nothing), the whole HUD (Tom's head and lives along the top, a timed level's clock there, the counter at the bottom left, a power-up's burst at the bottom right (the invisibility glasses: they stayed on the game screen, the owner's report of Dec 23): the game's palette-1 sprites at priority 0 in those places) is taken off the game screen and laid over the second screen's picture where it was (the owner's ask, Dec 23): over the map, the Final Confrontation's still, or black until they're made. The pause menu and its level select keep their own words on the game screen, the second screen then the map without the HUD (or the logo before a map). A thing of the level's in palette 1 passing those corners (a sparkle) would go across with the HUD while there; not seen.
+**TJ-6. (Retired Dec 24.)** The HUD was moved to the second screen (Dec 23); the owner chose on Dec 24 to keep it on the game screen as the game draws it (it flickered there through Kitties in the Castle level 3's cat rescues, and a club pickup went across): the second screen shows only the map and Tom's head (TJ-3, TJ-4), or the Final Confrontation's still (TJ-7), the logo until they're made.
 
 **TJ-7. The Final Confrontation: a still.** The last level starts with Tom falling down a shaft into the boss's arena, which a map can't be made of (the owner's report of Dec 23): instead, a second after the arena comes up (BG0's x scroll jumps from the shaft's), the second screen shows the arena's background as it was then, without Tom or the boss (the moment drawn once by the map's copy with its background layers alone), the HUD over it; black under the HUD before that. (The owner asked for a snapshot from when you first load in; that moment is the shaft, so the arena, which the whole fight is in, was taken instead: to confirm.)
 
@@ -35,7 +35,7 @@ Tom runs through side-scrolling levels (the first, Dog Army Camp, with his lives
 
 ## Exceptions
 
-TJ-3 and TJ-4 (the level's map, made from the game's own playfield by a copy of the game and shrunk, and the lives counter's head marking Tom) are exceptions to principles 3 and 4 (a screen the game never draws, put together from its own pictures), as Spyro's maps are (SOI-7, SOI-8): the owner's ask. TJ-6 (the HUD moved off the game screen onto the second one) is an exception to principle 1 (the game screen as the game draws it), as Yoshi Topsy-Turvy's HUD is (YTT-9): the owner's ask, Dec 23.
+TJ-3 and TJ-4 (the level's map, made from the game's own playfield by a copy of the game and shrunk, and the lives counter's head marking Tom) are exceptions to principles 3 and 4 (a screen the game never draws, put together from its own pictures), as Spyro's maps are (SOI-7, SOI-8): the owner's ask.
 
 ## Addresses
 
@@ -55,10 +55,10 @@ TJ-3 and TJ-4 (the level's map, made from the game's own playfield by a copy of 
 
 ## For the merge
 
-Changelog line: "**Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level its HUD and a map of the whole level, made from the game's own pictures, with Tom's head where he is."
+Changelog line: "**Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is."
 
 Wiki section (`wiki/Supported-games.md`):
 
 ### Tom and Jerry in Infurnal Escape
 
-In a level, the HUD moves to the second screen, over a map of the whole level at a quarter of its size, made from the game's own pictures by a hidden copy of the game in the first few seconds of the level (black meanwhile), with Tom's head from the lives counter where he is; in the Final Confrontation, over a still of its arena. Elsewhere, the game's TOM and JERRY logo. Works in the USA and European releases.
+In a level, the second screen shows a map of the whole level at a quarter of its size, made from the game's own pictures by a hidden copy of the game in the first few seconds of the level (the logo meanwhile), with Tom's head from the lives counter where he is; in the Final Confrontation, a still of its arena. Elsewhere, the game's TOM and JERRY logo. Works in the USA and European releases.
