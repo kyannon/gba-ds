@@ -41,6 +41,15 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"4907ba61": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (a whole game played from a TAS): the ending's modes not among those off the game: the last map up through it
+	"4907ba61/2": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (looked for after Fusion's): the same
+	"521f754a": ("metroid-fusion", "MAC", "NAV"),  # tests (a TAS replayed from power-on): the states a briefing's Status comes from kept where the pause doesn't open: the map on both screens
+	"6111db75": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (scripted play from power-on): no menu probes: the old map up through GAME OVER, the title and the file menu
+	"6111db75/2": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (the same looked for here; seen in play with a TAS): the same
+	"a9dcf0cc": ("mega-man-battle-network-3", "COPY", "STICKY"),  # session (the Azahar job's pictures): a state loaded, the cursor in the same place, kept the last battle's chip
+	"fa51831e": ("mega-man-battle-network-3", "TIM", "RACE"),  # session: the net map's screen drawn after a moving panel had carried him off
+	"fa51831e/2": ("mega-man-battle-network", "COPY", "CONTENT"),  # device (the owner's Azahar): no room for the map again after a battle's chips
+	"13f1ad5c": ("mega-man-battle-network", "COPY", "CONTENT"),  # device (the owner's Azahar): no memory for a third copy beside the map
 	"3e7f4df5": ("final-fantasy-tactics-advance", "RAM", "OVERLOAD"),  # player (GitHub issue #169, Japan): FT_MODE 60 is also a battle with a clan met on the world map: the logo all through it
 	"f7092af7": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, round 2): the picture inside the subtitle's letters, the U's spike cut off
 	"32d491b2": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, the batch side build): the logo a box of the title picture, the kanji and picture round the lettering
@@ -156,6 +165,8 @@ FIXES = {
 	"94b46b2d": ("ninja-five-o", "LOGO", "CONTENT"),
 	"4b4f5463": ("mega-man-battle-network", "RAM", "INCOMPLETE"),
 	"277a40e8": ("mega-man-battle-network", "GEO", "CONTENT"),
+	"d88f5eb2": ("mega-man-battle-network", "GEO", "INCOMPLETE"),  # device: the description's text area too narrow
+	"d88f5eb2/2": ("mega-man-battle-network-4", "PIX", "CONTENT"),  # device (two bug reports): Blue Moon's blue line taken for the ink
 	"62f8cc64": ("tactics-ogre", "PIX", "OVERLOAD"),
 	"62f8cc64/2": ("tactics-ogre", "TIM", "RACE"),
 	"a92989aa": ("tactics-ogre", "RAM", "REGION"),
@@ -282,15 +293,17 @@ FIXES = {
 	"b02b1377": ("lord-of-the-rings-the-return-of-the-king", "RAM", "OVERLOAD"),  # device: a conversation in a level reads mode 0, as the story's pictures: the logo; now the level's own object
 	"2eff2558": ("lord-of-the-rings-the-return-of-the-king", "MAC", "RACE"),  # device: a pickup didn't always reach the second screen (not reproduced); START pressed again, failures retried each refresh
 	"ecdc0f7c": ("lord-of-the-rings-the-return-of-the-king", "RAM", "INCOMPLETE"),  # device bug report: play read as mode 1 only, 12 elsewhere; and the stats page with points never still (a cursor)
-	"ff48c5c1": ("crash-bandicoot-purple", "RAM", "VALUE"),  # device (bug report, Dec 18): "in play" was one area's state pointer: the next area went to the logo alone, the HUD on the game screen
+	"ff48c5c1": ("crash-bandicoot-purple", "RAM", "INCOMPLETE"),  # device (bug report, Dec 18): "in play" was one area's state pointer: the next area went to the logo alone, the HUD on the game screen
 	"5aa6409e": ("crash-bandicoot-purple", "OAM", "INCOMPLETE"),  # device (bug report, Dec 17): a fruit landing at the counter (its sparkle, the icon squashing) and the gem turning: pieces below the HUD's rows on the game screen
-	"9317d087": ("crash-bandicoot-purple", "SIZE", "SHAPE"),  # device (the batch build 2, USA slot 5, frame on): a 240x192 picture cropped to the frame's 3:2 window: the HUD cut off
+	"9317d087": ("crash-bandicoot-purple", "GEO", "RANGE"),  # device (the batch build 2, USA slot 5, frame on): a 240x192 picture cropped to the frame's 3:2 window: the HUD cut off
 	"9317d087/2": ("crash-bandicoot-purple", "OAM", "RANGE"),  # device (the batch build 2): the crystal's glint, 16x16 at row 25, flickered on the game screen with SELECT
 	"afd7424b": ("crash-bandicoot-purple", "OAM", "OVERLOAD"),  # device (the batch build, Europe and USA slot 3): a conversation's box in the HUD's tiles: broken on the game screen, part of it on the second
 	"afd7424b/2": ("crash-bandicoot-purple", "TIM", "RACE"),  # device (the batch build): the HUD taken part-way down, cut off at the top
 	"49196990": ("crash-bandicoot-the-huge-adventure", "OAM", "RANGE"),  # device (the batch build, USA slot 6): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
 	"6a9943f7": ("crash-bandicoot-2-n-tranced", "OAM", "RANGE"),  # device (the batch build, USA slot 4): a time trial's RESTART TRIAL, row 130, below the choices' box: on the second screen
 	"7e905a28": ("crash-bandicoot-2-n-tranced", "RAM", "INCOMPLETE"),  # device (the owner's bug reports, Dec 20, Spaced Out USA and Lagoony Tunes Europe): "in a level" was the ordinary levels' world pointer: the special levels kept the logo
+	"7f3bd398": ("crash-bandicoot-2-n-tranced", "VIRT", "WRONGVAR"),  # found on the branch while making CB2-7 (Dec 20): the pause object's +8 isn't the last page: TIME TRIAL (and RELICS in the first levels) came after it and were left out
+	"1fd2791c": ("crash-bandicoot-the-huge-adventure", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 21, Final Countdown USA): "in a level" was a byte that also goes to 0 while Crash is invincible (three Aku Aku masks): the logo
 	"478f4f4d": ("spyro-attack-of-the-rhynocs", "OAM", "INCOMPLETE"),  # device (the batch build): the breath changed with SELECT came up in other tiles and shapes: on the game screen, off the second
 	"a70bbff9": ("spyro-2-season-of-flame", "OAM", "RANGE"),  # device (the batch build): the gem's piece comes in from the top left, x -14, outside the box: flickered on the game screen
 	"1baef438": ("spyro-season-of-ice", "RAM", "INCOMPLETE"),  # device bug report: the Sparx levels (scene 3, an engine of their own) had no map; their level object read
@@ -306,13 +319,14 @@ FIXES = {
 	"16ca836c": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 17: the pause screen's sprites had other tiles away from the first area; nothing was taken
 	"edfc4c97": ("goodboy-galaxy", "OAM", "INCOMPLETE"),  # device bug report, Dec 18: the page told by its icon's x, which moves with the page count
 	"bc22f40c": ("jet-grind-radio", "OAM", "OVERLOAD"),  # device bug report, Dec 17: GRAFFITI LEFT shares palette 6 with SLEEP and RADIO; it went with them
-	"381c52d1": ("jet-grind-radio", "IO", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
+	"381c52d1": ("jet-grind-radio", "REG", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
 	"e2248629": ("yu-gi-oh-gx-duel-academy", "REG", "INCOMPLETE"),  # device (the owner's bug reports, Europe): the PDA's Edit Deck not told apart (BG1CNT 0x0209); the island showed the logo where the Status was wanted
 	"a411337e": ("yu-gi-oh-gx-duel-academy", "REG", "EXACT"),  # device (the owner, USA slot 8): the island's map back from the PDA (BG3CNT 0x0007) not taken for the island
+	"ed30658f": ("yu-gi-oh-gx-duel-academy", "REG", "EXACT"),  # player (GitHub issue #170, Europe): Deck Edit after a card is moved (BG1CNT 0x4308, a layer that is off) not taken for Deck Edit
 	"b4d5db04": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 17: the far scenery on the HUD's layer was cut off at the HUD's rows on the game screen
 	"d6c526c1": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device bug reports, Dec 18: garbage in the HUD's old rows; conversation banner taken for the HUD
 	"91caadbd": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 18: garbage in the HUD's old rows, the HUD flickering back
-	"aa6c4856": ("gunstar-super-heroes", "IO", "OVERLOAD"),  # device bug report, Dec 18: the sprite window is on in some rooms in play, taken for a conversation
+	"aa6c4856": ("gunstar-super-heroes", "REG", "OVERLOAD"),  # device bug report, Dec 18: the sprite window is on in some rooms in play, taken for a conversation
 	"139fa2d5": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device, Dec 18: a HUD row under the bar; the logo between areas (mode 0 there too)
 	"c9d6c1af": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device bug report, Dec 18: the text box flag 0 at some moments of a conversation
 	"f2dfd746": ("gunstar-super-heroes", "RAM", "OVERLOAD"),  # bug report, Dec 19: the mode byte a countdown in the opening, taken for a stage; and in play: a boss's explosions in the HUD's sprite rule, the text flag set in the caves
@@ -345,6 +359,10 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
+	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
+	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played
+	"13f1ad5c": dict(rule="MMBN-7", fix="sturdy"),  # the hidden copy lent, no third one
 	"3e7f4df5": dict(rule="FT-7", fix="sturdy"),  # a town told from a battle by the unit table, the game's own units, not the mode byte alone
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
@@ -459,6 +477,8 @@ FIX_DETAIL = {
 	"94b46b2d": dict(rule="NFO-1", fix="patch"),  # the mask
 	"4b4f5463": dict(rule="MMBN-4", fix="sturdy"),  # the custom screen by its scroll, not the battle's step
 	"277a40e8": dict(rule="MMBN-2", fix="sturdy"),  # the counter taken from a BG0-only frame
+	"d88f5eb2": dict(rule="MMBN-7", fix="sturdy"),  # the text area is the box's whole inside
+	"d88f5eb2/2": dict(rule="MMBN4-7", fix="sturdy"),  # the ink must be a dark grey
 	"62f8cc64": dict(rule="TO-17", fix="patch"),  # HELP only with the world map under it
 	"62f8cc64/2": dict(rule="TO-11", fix="sturdy"),  # waits for the roster
 	"a92989aa": dict(rule="TO-14/jp", fix="patch"),  # Japan's address
@@ -604,6 +624,8 @@ FIX_DETAIL = {
 	"49196990": dict(rule="CHA-3", fix="patch"),  # the choices' box down to row 140
 	"6a9943f7": dict(rule="CB2-3", fix="patch"),  # the choices' box down to row 140
 	"7e905a28": dict(rule="CB2-3", fix="sturdy"),  # the IWRAM part loaded for every level, not one engine's pointer
+	"7f3bd398": dict(rule="CB2-4", fix="sturdy"),  # the pages turned until the game comes back to the first, not counted from +8
+	"1fd2791c": dict(rule="CHA-3", fix="sturdy"),  # the game's part word decides, as N-Tranced's C2_PART
 	"478f4f4d": dict(rule="AR-4", fix="sturdy"),  # the HUD told from Spyro by priority, any shape; all three pieces in place before a capture
 	"a70bbff9": dict(rule="S2-4", fix="patch"),  # the gem's box from x -48
 	"1baef438": dict(rule="SOI-11", fix="sturdy"),  # the Sparx level's own object, not the places' camera
@@ -617,6 +639,7 @@ FIX_DETAIL = {
 	"381c52d1": dict(rule="JGR-2", fix="sturdy"),  # layers plus the HUD meter / RESUME sprite
 	"e2248629": dict(rule="GXDA-2", fix="sturdy"),  # the PDA's Edit Deck by its registers
 	"a411337e": dict(rule="GXDA-9", fix="patch"),  # one more register combination
+	"ed30658f": dict(rule="GXDA-2", fix="sturdy"),  # by the layers Deck Edit shows, not the one that is off
 	"f2dfd746": dict(rule="GSH-4", fix="sturdy"),  # the game's own scene handler, not the mode byte alone
 	"b4d5db04": dict(rule="GSH-2", fix="sturdy"),  # the rows above drawn from the layer as the game sets it up below the HUD
 	"d6c526c1": dict(rule="GSH-2", fix="sturdy"),  # the HUD's old rows: only the continued scenery
@@ -624,4 +647,9 @@ FIX_DETAIL = {
 	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
 	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
+	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
+	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
+	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
+	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
+	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 }

@@ -170,6 +170,12 @@ extern int emuRenderWorkers;
 /* (3DS: the game will have a hidden copy (map captures): its recompiler leaves
  * the heap more room, set before emu_open) */
 extern bool emuHiddenCopy;
+/* (3DS: heap the game's profile wants for a live picture of its own (MapProfile.liveRoom), set with it) */
+extern size_t emuLiveRoom;
+/* there are this many bytes of the heap to spare (always, but on the 3DS) */
+bool emu_heap_spare(size_t bytes);
+/* (the 3DS's emulator) the core's compiled code let go, for its memory: compiled again as it runs */
+void emu_code_drop(Emu* e);
 /* While on, this thread's emu_open loads the ROM file as it is: no patch
  * beside it, none planned (the logo of a game whose logos are per ROM file
  * is its unpatched file's). */

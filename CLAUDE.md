@@ -141,7 +141,9 @@ it lives here:
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
   Then bump `dev` to the next `-dev` version (`3ds/VERSION` too) with an empty changelog
-  section. (Both are direct commits on `dev`: see Branches.)
+  section. (Both are direct commits on `dev`: see Branches.) The last number in
+  `3ds/VERSION` goes up to 15 at most (makerom refuses a higher one, and no
+  `.cia` is made): after `0.1.15` comes `0.2.0`.
   **The full regression suite runs once per release, when the owner asks to
   cut it,** and nowhere else (see "Regression tests" below). Dispatch it on
   `dev` ("Run workflow", full) on the last commit before the release commit:
@@ -487,6 +489,11 @@ release zip, which replaces the main install.
   OBJ alone), `map NAME` (run a map capture), `logo NAME`. It writes the
   game's battery save beside the ROM (`ROM.sav`): don't run it on the fixtures'
   ROMs in place, or delete those `.sav` files after (never commit them). `HARNESS_BIOS=FILE` runs it with that GBA BIOS (the fixtures' `bios/gba_bios.bin`, issue #78), `HARNESS_SAVE=PATH` with that battery save instead (written to as the game saves; `tools/pokemon/saves.py state` uses it).
+- **A recorded run (TAS) as a check of natural play:** `tools/movie.py` reads a `.bk2` / `.vbm` into
+  keys, `movie-ref` (scripts/build-movie-ref.sh: BizHawk's own mGBA) notes when the game reads the
+  buttons, `build/host/movie-sync` fits the keys to this emulator by those reads, and the app plays
+  them from power-on with both screens (docs/TESTING.md, "Playing a recorded run"). Faults it shows
+  become ordinary cases.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log

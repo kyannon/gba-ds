@@ -71,6 +71,20 @@ FAILURE_NAMES = {
 }
 
 
+def check_history():
+	"""Every entry of fix_history.py uses the codes above: one that doesn't is left out of the tables, or stops them."""
+	bad = ["  %s (%s): %s" % (h, slug, ", ".join(["no method %s" % m] * (m not in METHOD_NAMES)
+	                                             + ["no failure mode %s" % fm] * (fm not in FAILURE_NAMES)))
+	       for h, (slug, m, fm) in FIXES.items() if m not in METHOD_NAMES or fm not in FAILURE_NAMES]
+	bad += ["  %s: in FIX_DETAIL, not in FIXES" % h for h in FIX_DETAIL if h not in FIXES]
+	if bad:
+		sys.exit("rule_risk.py: tools/rulerisk/fix_history.py has entries it doesn't know (the codes are at the top of that file):\n"
+		         + "\n".join(bad))
+
+
+check_history()
+
+
 # ------------------------------------------------------------------ C source
 
 def strip_comments(src):
