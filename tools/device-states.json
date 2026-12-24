@@ -2937,16 +2937,17 @@
     "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
     "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
     "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
-    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
+    "7": ["us-deck-edit.ss", "Deck Edit, cursor on Sangan: its Detail Screen; move: each card's. A, A moves it to the Trunk: the Detail Screens go on, not the logo (GXDA-2; issue #170)"],
     "8": ["us-pda.ss", "The PDA's menu, loaded first: the logo (nothing taken yet); from slot 9, START: the Status stays while the PDA is open (GXDA-4)"],
     "9": ["us-after-duel.ss", "The island after a duel won: the PDA's Status (Result Record) on the second screen, a moment later (GXDA-9)"]
    },
    "Yu-Gi-Oh! GX - Duel Academy (Europe)": {
     "1": ["eu-island.ss", "The island's map (Slifer Red Dorm): the PDA's Status (Result Record); walk into a place and talk: it stays up, taken again (GXDA-9)"],
-    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's (GXDA-2)"]
+    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's. A, A moves it to the Main Deck (A, DOWN, A: the Side Deck): the Detail Screens go on, not the logo (GXDA-2; issue #170)"]
    },
    "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
-    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
+    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"],
+    "2": ["jp-deck-edit.ss", "Deck Edit (in Japanese), the Trunk: the card's Detail Screen; RIGHT to the Deck, A, A moves a card to the Trunk: the Detail Screens go on, not the logo (GXDA-2, GXDA-8; issue #170)"]
    }
   },
   "final-fantasy-tactics-advance": {
