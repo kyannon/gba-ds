@@ -345,9 +345,9 @@
    "id": "tj-us-health-hud",
    "rom": "AIFE",
    "state": "tom-and-jerry-in-infurnal-escape/us-health-pickup.state",
-   "desc": "Picking up health (the owner's report of Dec 23): the lives head blinks, and the HUD stays on the second screen through it",
+   "desc": "A health pickup (the lives head blinks): the HUD stays on the game screen, the second screen the map with Tom's head only (TJ-6 retired, Dec 24)",
    "rules": [
-    "TJ-6"
+    "TJ-3"
    ],
    "input": [
     [
@@ -454,13 +454,26 @@
    "id": "tj-us-glasses-hud",
    "rom": "AIFE",
    "state": "tom-and-jerry-in-infurnal-escape/us-glasses.state",
-   "desc": "The invisibility glasses picked up (the owner's report of Dec 23): their burst in the bottom-right corner goes to the second screen with the rest of the HUD",
+   "desc": "The invisibility glasses picked up: their burst stays on the game screen with the rest of the HUD (TJ-6 retired, Dec 24)",
    "rules": [
-    "TJ-6"
+    "TJ-3"
    ],
    "input": [],
    "shots": {
     "glasses": 30
+   }
+  },
+  {
+   "id": "tj-us-club-hud",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-club-pickup.state",
+   "desc": "A club picked up (the owner's report of Dec 24): it and the HUD stay on the game screen; the second screen nothing of them",
+   "rules": [
+    "TJ-3"
+   ],
+   "input": [],
+   "shots": {
+    "club": 30
    }
   }
  ]
