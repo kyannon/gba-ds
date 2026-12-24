@@ -72,7 +72,7 @@ What this means in practice:
   - the four-button and SNES layouts;
   - Pokémon Pinball's, Sonic Pinball Party's and Muppet Pinball Mayhem's tables spread over both screens as one tall view;
   - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the last score the game showed over the court kept in the space under it;
-  - Pac-Man Collection's scrolling mazes (Pac-Man's Scroll mode, Pac-Man Arrangement) shown whole over both screens, standing still, with the score bar above and the lives below, as on the arcade's tall screen;
+  - Pac-Man Collection's scrolling mazes (Pac-Man's Scroll mode, Pac-Man Arrangement) shown whole over both screens, standing still, with the score bar above and the lives below, as on the arcade's tall screen; Pac-Mania's maze running on above the game onto the top screen, live, with the score moved to its top;
   - DK: King of Swing's levels over both screens as one tall view, the game on the bottom screen and the level above it on the top, with DK climbing across the gap between them;
   - Mario Kart's, the F-Zero games', Crash Nitro Kart's, V-Rally 3's and GT Advance 3's race screen course maps, drawn larger than the game's;
   - Dragon Ball Z: The Legacy of Goku II's and Buu's Fury's small world maps, shown while flying, drawn twice as big;

@@ -36,13 +36,13 @@ Four games on one cartridge, picked from the collection's own menu: Pac-Man (198
 
 **PMC-7. Everything else: the logo.** Pac-Attack, Pac-Mania off its play (its title, menus, pause menu) and Japan's release (whose camera code is elsewhere: its copies don't open) show the logo of the game being played (PMC-2), nothing captured.
 
-**PMC-8. Pac-Mania: the game on the bottom screen, the maze above it on the top.** Pac-Mania plays on the bottom screen, from its title on (the logo on the top screen off play), and in play the top screen shows the maze one screen higher, live, as one tall view: its blocks, dots and power pellets as they are this moment, and the ghosts that are up there, where they are (the owner's asks, Dec 22 and 23: turned round on Dec 23 so Pac-Man, who starts near the maze's bottom, has more maze and less floor past its edge above him). It's drawn by a copy of your game, taken from it every frame with its view, and the point its characters are placed from, a screen higher; your game itself is never changed. Pac-Man is only on the game screen (the copy's own Pac-Man, at the same place on its screen, is left out), as are the score, lives and fruit (the score at the top of the bottom screen, under the seam, where the game draws it). Where the maze ends, the top screen shows what the game draws past its edge (its floor). The player's swap of the screens still works (it turns this round too).
+**PMC-8. Pac-Mania: the game on the bottom screen, the maze above it on the top.** Pac-Mania plays on the bottom screen, from its title on (the logo on the top screen off play), and in play the top screen shows the maze one screen higher, live, as one tall view: its blocks, dots and power pellets as they are this moment, and the ghosts that are up there, where they are (the owner's asks, Dec 22 and 23: turned round on Dec 23 so Pac-Man, who starts near the maze's bottom, has more maze and less floor past its edge above him). It's drawn by a copy of your game, taken from it every frame with its view, and the point its characters are placed from, a screen higher; your game itself is never changed. Pac-Man is only on the game screen (the copy's own Pac-Man, at the same place on its screen, is left out), as are the lives and fruit, at the bottom of the bottom screen where the game draws them; the score (the game's top 8 rows: 1UP, HI-SCORE) is taken off the game screen and laid over the top of the top screen, where it was on the game's (the owner's ask, Dec 23: at the top of the bottom screen it sat under the seam). Where the maze ends, the top screen shows what the game draws past its edge (its floor). The player's swap of the screens still works (it turns this round too).
 
 **PMC-9. (Retired Dec 23.)** Pac-Mania's lives and fruit were moved to the bottom of the second screen; with the game on the bottom screen (PMC-8) they're there in its own picture.
 
 ## Exceptions
 
-PMC-5, PMC-6 and PMC-8 (the mazes over both screens, from copies of the game, and Pac-Mania on the bottom screen) are exceptions to the philosophy's GBA screen and cost rules and to "nothing split across the screens", as Mario Power Tennis's court and the pinball games' tables are: the owner's request, with `pinball_live = 0` as the way back (the logo, as before).
+PMC-5, PMC-6 and PMC-8 (the mazes over both screens, from copies of the game, and Pac-Mania on the bottom screen, its maze above on the top one with the score moved over it) are exceptions to the philosophy's GBA screen and cost rules and to "nothing split across the screens", as Mario Power Tennis's court and the pinball games' tables are: the owner's request, with `pinball_live = 0` as the way back (the logo, as before).
 
 ## Addresses
 
@@ -62,7 +62,7 @@ PMC-5, PMC-6 and PMC-8 (the mazes over both screens, from copies of the game, an
 
 ## For the merge
 
-Changelog line: "**Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it."
+Changelog line: "**Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top."
 
 Wiki section (`wiki/Supported-games.md`):
 
