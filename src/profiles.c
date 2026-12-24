@@ -6582,6 +6582,67 @@ static bool bk_settle(Emu* s, int limit) {
 	return false;
 }
 
+/* The area's name (BK-6): the orange lettering the game puts over the foot of its screen for two seconds as Banjo comes in
+ * (sprites, palette 1, in front of everything, at y 120), kept as the first capture there finds it. The Totals page has the
+ * same name in white along its top: the name kept is this area's while that and BK_AREA are the same; in another, or with none
+ * seen yet (a state loaded later on), the white one. */
+#define BK_NAME_ROWS 24
+#define BK_NAME_Y0 116 /* the name's rows on the game screen */
+#define BK_NAME_AT 130 /* ... and their first on the second: level with the counters' last row */
+#define BK_NAME_X 115 /* its middle: between the counters down the left and the right */
+#define BK_NAME_RULE { -8, 104, 247, 136, 0, 1023, 0, 1u << 1 }
+static struct {
+	uint32_t world; /* the white name it goes with, summed up (0: not known yet) */
+	uint32_t area; /* BK_AREA there: an area inside a world has a name of its own (Spiral Rise in Spiral Mountain) */
+	uint32_t have;
+	uint32_t px[GBA_W * BK_NAME_ROWS]; /* 0: nothing drawn */
+} bkName;
+
+/* the name's sprites in the game's list */
+static bool bk_name_up(Emu* s) {
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t a0 = emu_read16(s, 0x07000000 + (uint32_t) i * 8), a2 = emu_read16(s, 0x07000004 + (uint32_t) i * 8);
+		if ((a0 >> 8 & 3) != 2 && (a0 & 0xFF) >= 104 && (a0 & 0xFF) <= 136 && a2 >> 12 == 1 && (a2 >> 10 & 3) == 0) return true;
+	}
+	return false;
+}
+
+/* taken from `state`, the name up in it: those sprites alone, on black */
+static bool bk_name_take(Emu* s, const void* state) {
+	static const SpriteRule name = BK_NAME_RULE;
+	emu_keep_sprites(s, &name, 1);
+	bool ok = emu_state_load(s, state);
+	emu_write16(s, 0x05000000, 0);
+	emu_frame(s, 0);
+	emu_keep_sprites(s, NULL, 0);
+	if (!ok || emu_cancelled(s)) return false;
+	long lit = 0;
+	const uint32_t* fb = emu_fb(s) + BK_NAME_Y0 * GBA_W;
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
+	if (!lit) return false;
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bkName.px[i] = (fb[i] & 0xFFFFFF) ? fb[i] | 0xFF000000u : 0;
+	return true;
+}
+
+/* laid on a page: the orange one, or the Totals page's (its rows, as captured) */
+static void bk_name_put(uint32_t* out, int w, const uint32_t* white) {
+	int lo = GBA_W, hi = -1;
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) {
+		if (!((white ? white[i] : bkName.px[i]) & 0xFFFFFF)) continue;
+		const int x = i % GBA_W;
+		if (x < lo) lo = x;
+		if (x > hi) hi = x;
+	}
+	if (hi < 0) return;
+	const int dx = BK_NAME_X - (lo + hi) / 2;
+	for (int y = 0; y < BK_NAME_ROWS && BK_NAME_AT + y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t c = white ? white[y * GBA_W + x] : bkName.px[y * GBA_W + x];
+			if ((c & 0xFFFFFF) && x + dx >= 0 && x + dx < GBA_W) out[(BK_NAME_AT + y) * w + x + dx] = c | 0xFF000000u;
+		}
+	}
+}
+
 /* Two pages, 5 seconds each (BK-2): the pause screen without its menu,
  * then the current world's Totals, its name left out and the pause
  * screen's health bar in its place, where the pause screen has it (held
@@ -6596,6 +6657,12 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	if (bk_paused(s)) return "screen already looks like the map";
+	bool taken = false;
+	if (bk_name_up(s)) {
+		taken = bk_name_take(s, state);
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame(s, 0);
+	}
 	aw_run(s, K_START, 4);
 	int f = 0;
 	while (f < 20 && !bk_paused(s)) emu_frame(s, 0), ++f;
@@ -6609,6 +6676,8 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	for (int y = BK_MENU_Y0; y <= BK_MENU_Y1; ++y) {
 		for (int x = BK_MENU_X0; x <= BK_MENU_X1; ++x) out[0][y * w + x] = black;
 	}
+	/* (the Totals page not reached: the name if it's just been seen) */
+	if (taken) bk_name_put(out[0], w, NULL);
 	if (max < 2) return NULL;
 	/* TOTALS: down a row, then A */
 	for (int tries = 0; tries < 3 && bk_white(emu_fb(s), 60) < 40; ++tries) {
@@ -6625,12 +6694,23 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	/* (not the pause screen again: its menu's first row, gone) */
 	if (bk_white(emu_fb(s), 36) >= 40 || bk_white(emu_fb(s), 60) >= 40) return NULL;
 	fb_out(s, out[1], w, h);
+	/* which world it is, by the name along the top; and the name on both pages */
+	static uint32_t white[GBA_W * BK_NAME_ROWS];
+	uint32_t world = 2166136261u;
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) {
+		white[i] = out[1][(BK_TOP_Y0 + i / GBA_W) * w + i % GBA_W];
+		world = (world ^ (white[i] & 0xFFFFFF)) * 16777619u;
+	}
+	const uint32_t area = emu_read8(s, BK_AREA);
+	if (taken) bkName.world = world, bkName.area = area, bkName.have = 1;
+	const bool orange = bkName.have && bkName.world == world && bkName.area == area;
 	/* the world's name out, the health bar from the first page in its
 	 * place, where it is there */
 	for (int y = BK_TOP_Y0; y <= BK_TOP_Y1; ++y) {
 		for (int x = 0; x < GBA_W; ++x) out[1][y * w + x] = black;
 		for (int x = 0; x < BK_HEALTH_X1; ++x) out[1][y * w + x] = out[0][y * w + x];
 	}
+	for (int k = 0; k < 2; ++k) bk_name_put(out[k], w, orange ? NULL : white);
 	*nOut = 2;
 	return NULL;
 }
@@ -20726,6 +20806,8 @@ static const MapProfile profiles[] = {
 			 * (VR3-2, VR3-7) */
 			.on = { { 0x04000004, 0x0020, 0x0020, 2 }, { 0x04000000, 0x0007, 4, 2 } },
 			.emptyIsOff = true,
+			/* the HUD is up a few frames after a stage's picture: no logo before it, faded in (VR3-7) */
+			.comeUp = { .wait = 20 },
 			.objs = { /* BEST TIME / CHECK POINT and its time */
 			          { -8, -8, 80, 24, 816, 831, 0, 1u << 5 },
 			          /* the clock */
@@ -20749,6 +20831,9 @@ static const MapProfile profiles[] = {
 			.still = { .frame = true, .from = { 60, 14, 179, 93 }, .dim = 50, .anew = true,
 			           /* without the pace-note arrow */
 			           .hide = { { -8, 0, 240, 60, 996, 996, 0, 1u << 5 } },
+			           /* V-Rally Cross (its LAP is up), which starts under a gate: the sky, the clouds and the mountains, which are
+			            * sprites, without the painted track */
+			           .bare = { -8, 40, 80, 56, 808, 815, 0, 1u << 5 }, .bareFrom = { 66, 14, 173, 85 },
 			           /* not paused (its box is in the picture), nor through the countdown (3 to GO: 1 to 4) */
 			           .when = { { 0x0203E827, 0xFF, 0, 1 }, { 0x03007179, 0xFF, 0, 1, true, 5 } } },
 			/* POS up into BEST TIME's corner of the game screen (VR3-3);
@@ -21166,7 +21251,7 @@ static const MapProfile profiles[] = {
 		.probes = { { 61, 128, 0x000000 }, { 42, 143, 0x000000 }, { 62, 157, 0x000000 }, { 84, 154, 0x000000 },
 		            { 60, 42, 0x000000 }, { 120, 42, 0x000000 }, { 180, 42, 0x000000 }, { 120, 118, 0x000000 } },
 		/* the level's ruins behind the status picture (LS-2) */
-		.mapBack = { .layers = 0x2, .dim = 50, .place = { { 0x03000B50, 0xFF, 0, 1 } } },
+		.mapBack = { .layers = 0xF, .dim = 50, .place = { { 0x03000B50, 0xFF, 0, 1 } } },
 		.bgColor = 0x000000, .minForeground = 2000, .tolerance = 8,
 		/* tidied: the rows of Pause and its choice, arrows included, in
 		 * the screen's black (LS-2) */
@@ -21341,6 +21426,10 @@ static const MapProfile profiles[] = {
 		/* the pause screen and the world's Totals, as pages, the health
 		 * bar on both (BK-2, BK-3) */
 		.composePages = bk_compose,
+		.composeKeep = { &bkName, sizeof(bkName) },
+		/* the area's name is the second screen's (BK-6) */
+		.hideSprites = { BK_NAME_RULE },
+		.hideWhen = { { BK_OBJS, 0xFF000000, 0x02000000, 4 } },
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W,
@@ -23166,6 +23255,8 @@ static const MapProfile profiles[] = {
 			/* the player's dot on the map: a blinking 8x8 sprite, tile 533, palette 15 */
 			.objs = { { -16, -16, 255, 175, 533, 533, 0, 1u << 15 } },
 			.black = true,
+			/* the dungeon's own colours, which fade while the words on the black don't (PMD-3) */
+			.fadeBanks = 10,
 			/* the backdrop: the floor's own ground; another floor by its number on the status line (PMD-2) */
 			.still = { .layers = 1u << 3, .block = { 24, 24, 108, 80 }, .dim = 45, .anew = true,
 			           .place = { { 0x06006000, 0xFFFFFFFF, 0, 4 }, { 0x06006004, 0xFFFFFFFF, 0, 4 } } },
@@ -23372,10 +23463,12 @@ static const MapProfile profiles[] = {
 			.black = true,
 			/* the backdrop: the sky and the far scenery (CRV-2) */
 			.still = { .layers = 0x4, .from = { 0, 2, 239, 57 }, .dim = 50, .anew = true },
-			/* the time and the lap twice their size along the top, the speed and the revs 1 1/2 times theirs along the
-			 * bottom (CRV-2) */
-			.moves = { { 0, 0, 67, 19, 'X', 2, 'Y', 2, .q = 4 }, { 103, 0, 137, 27, 'X', 166, 'Y', 2, .q = 4 },
-			           { 0, 129, 69, 159, 'X', 1, 'Y', 112, .q = 3, .oy = -1 }, { 174, 129, 239, 159, 'X', 137, 'Y', 112, .q = 3, .oy = -1 } },
+			/* all 1 1/2 times their size: the lap at the top centre, the time in the middle, the speed and the revs right in
+			 * the bottom corners (CRV-2) */
+			.moves = { { 0, 0, 67, 19, 'X', 68, 'Y', 64, .q = 3, .ox = 2, .oy = 1 }, { 103, 0, 137, 27, 'X', 94, 'Y', 2, .q = 3, .oy = 1 },
+			           { 0, 129, 69, 159, 'L', 0, 'B', 159, .q = 3 }, { 174, 129, 239, 159, 'R', 239, 'B', 159, .q = 3 } },
+			/* once the boxes have slid into place, all four at once (the time's is the last to stop, with the others) */
+			.drawWith = { 2, 2, 2, 2, 736, 736, 0 },
 			/* (from off screen: the boxes slide in as the race starts) */
 			.objs = { { -64, -48, 60, 8, 512, 1023, 0 }, { 100, -48, 130, 16, 512, 1023, 0 },
 			          /* the speed with the turbos (bottom left), the gear and rev bar (bottom right) */
@@ -24205,6 +24298,8 @@ static const MapProfile profiles[] = {
 			        { 0x0600F800, 0xF3FF, 0xE2ED, 2 }, { 0x0600FCC0, 0xF3FF, 0xE2E5, 2 } },
 			/* the black screen between FINISHED! and the tables (RGA-7) */
 			.emptyIsOff = true,
+			/* the game cuts to black between the grid and the race (RGA-6) */
+			.comeUp = { .wait = 20, .cut = true },
 			.black = true,
 			.bgMask = 1,
 			/* the racers' dots on the course map */

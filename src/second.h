@@ -198,6 +198,8 @@ void second_fade_hud_gone(void);
 bool second_fade_hud_black(void);
 /* hud.fadeAll: how far the game's fade is, 256 (none) to 0, or -1 where the profile doesn't say */
 int second_fade_all(void);
+/* hud.fadeBanks: the place is fading in after the black (hud.c: its backdrop is taken as it brightens) */
+bool second_place_rising(void);
 int second_fade_step_at(void); /* its step, 31 (none) to 0: no colour is over it */
 /* the game screen is black all over */
 bool second_game_black(void);

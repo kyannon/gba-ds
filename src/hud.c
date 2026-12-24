@@ -337,7 +337,9 @@ static struct {
 	int riseAt; /* ... how far the fade was at src's take, of 31 */
 	bool rise; /* the place is fading in, its takes shown as they get brighter (hud.fadeAll) */
 	bool cut; /* the game opened a wipe on another place: the first take shows at once, not over the last place's (GEN-30) */
+	long lit; /* hud.still.anew: how bright src is (still.last's measure) */
 	bool loaded; /* a state's own is in (hud.still.anew: not dropped as the HUD comes on) */
+	bool bare; /* hud.still.bare: src was taken that way */
 	int rows[2]; /* hud.still.crop: src's first and last rows with anything on them */
 	int box[4], boxGen; /* HudMove.fit: the piece's extent since the place changed (box[2] < box[0]: none) */
 } still = { .last = -1, .box = { GBA_W, GBA_H, -1, -1 } };
@@ -438,6 +440,7 @@ static void still_draw(const HudStill* st) {
 	const bool part = st->from.x1 > st->from.x0 || crop;
 	int x0 = part && !crop ? st->from.x0 : 0, y0 = crop ? still.rows[0] : part ? st->from.y0 : 0;
 	int w = part && !crop ? st->from.x1 - x0 + 1 : GBA_W, h = crop ? still.rows[1] - y0 + 1 : part ? st->from.y1 - y0 + 1 : GBA_H;
+	if (still.bare) x0 = st->bareFrom.x0, y0 = st->bareFrom.y0, w = st->bareFrom.x1 - x0 + 1, h = st->bareFrom.y1 - y0 + 1;
 	if (st->block.w) still_block(st, still.src, &x0, &y0), w = st->block.w, h = st->block.h;
 	if (!part || st->tile) {
 		for (int y = 0; y < GBA_H; ++y) {
@@ -544,7 +547,7 @@ static void still_look(const HudStill* st) {
 	const bool same = still.last >= 0 && labs(luma - still.last) <= S_MAX(8, luma / 64);
 	const int all = still.rise ? second_fade_all() : -1;
 	const bool rising = all >= 0 && all < 256;
-	const bool brighter = still.last >= 0 && (rising ? luma > still.last : (st->frame || st->anew) && luma > still.last + still.last / 8); /* (still fading in) */
+	const bool brighter = still.last >= 0 && (rising ? luma > still.last : st->anew ? luma > still.lit + still.lit / 32 : st->frame && luma > still.last + still.last / 8); /* (still fading in) */
 	still.last = luma;
 	still.next = rising || (st->anew && brighter && still.quick) ? 2 : /* (the HUD's renderer draws the takes: its pieces need the frames between) */ ++still.tries > 20 ? 30 : 5;
 	still.held = same && !rising ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
@@ -564,13 +567,13 @@ static void still_look(const HudStill* st) {
 		return;
 	}
 	if (lit < GBA_W * GBA_H / 50 || !(good || (still.quick && (!hud.hudBackValid || brighter)))) return;
-	still.have = true, still.again = !good;
+	still.have = true, still.again = !good, still.lit = luma;
 	if (good) still.last = -1, still.tries = 0;
 	/* (the one put up at once was much the same: it stays, not moved on by a few frames' scrolling) */
 	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && (moving || still_alike());
 	if (good) still.rise = false;
 	if (good) still.quick = false;
-	if (stays) {
+	if (stays && !(st->anew && brighter)) {
 		bg_pal_levels(hud.hudPalRef);
 		return;
 	}
@@ -624,6 +627,8 @@ static void still_rise(const HudStill* st) {
 	still_draw(st);
 }
 
+static bool oam_rule_shown(const SpriteRule* r);
+
 static void still_step(const HudStill* st, bool held) {
 	if (!still.src) return;
 	if (st->title) {
@@ -668,7 +673,10 @@ static void still_step(const HudStill* st, bool held) {
 	if (st->when[0].addr && !memprobes_match(st->when, 2, sec.emu)) return;
 	if (st->frame) {
 		if (wipe.phase) return; /* (it would have the wipe in it) */
+		still.bare = rule_count(&st->bare, 1) && oam_rule_shown(&st->bare);
+		if (still.bare) emu_layers(sec.emu, 0x10);
 		snapshot_hiding_sprites(st->hide, rule_count(st->hide, 4), hud.hudObjs, rule_count(hud.hudObjs, 12), still.cand);
+		if (still.bare) emu_layers(sec.emu, 0x1F);
 		still_look(st);
 		return;
 	}
@@ -1725,7 +1733,7 @@ static void hud_compose(int band) {
 		if (h->still.dim && eff == 2 && fade && !frame_is_flat(sec.emu, NULL)) fade = 0;
 		/* or by scaling its palettes (to black, or white): against how
 		 * bright they were as the backdrop was taken (in 64ths) */
-		int pf = fade || h->card.whole ? 0 : bg_pal_fade(hud.hudPalRef);
+		int pf = fade || h->card.whole || h->fadeBanks ? 0 : bg_pal_fade(hud.hudPalRef);
 		/* (hud.still: to black only: a palette the game fills after the take isn't a fade to white) */
 		if (h->still.dim) pf = S_MIN(pf, 0);
 		if (pf <= -2) eff = 3, fade = -pf;
@@ -2872,7 +2880,7 @@ void update_hud(void) {
 		const bool frozenNow = (h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) || (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu));
 		if (h->still.dim && still.src) {
 			if (still.phase && emu_hud_grabbed()) still_grabbed(&h->still);
-			still_step(&h->still, frozenNow || (h->still.anew && empty) || sec.logoForced || (hud.hudAlt && h->alt.rows)); /* (logoForced: a pause screen of the game's) */
+			still_step(&h->still, frozenNow || (h->still.anew && empty) || sec.logoForced || (hud.hudAlt && h->alt.rows && !(h->fadeBanks && !hud.hudHeldOk))); /* (logoForced: a pause screen of the game's) */
 		}
 		bool seeHeld = false;
 		if (see >= 0 && !alt) {
@@ -3264,6 +3272,16 @@ bool hud_wiped_shut(void) {
 
 /* second.c: the game screen has faded to black: a HUD picture that's only held (the split's off, and it isn't kept for
  * after) goes, so what comes up next is the logo or the map */
+void hud_place_gone(void) {
+	hud.hudHeldOk = hud.hudBackValid = still.have = still.again = false;
+	still.quick = true, still.last = -1, still.tries = still.next = 0, still.phase = 0, still.lit = 0;
+	still.box[0] = GBA_W, still.box[1] = GBA_H, still.box[2] = still.box[3] = -1;
+}
+
+bool hud_ready(void) {
+	return hud.hudOn && hud.hudShown && (!hud.hudProf->hud.still.dim || hud.hudBackValid);
+}
+
 bool hud_faded_out(void) {
 	if (!hud.hudProf || !hud.hudShown || hud.hudOn || hud.hudProf->hud.card.tile) return false;
 	if (hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu)) return false;

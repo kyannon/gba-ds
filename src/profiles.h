@@ -11,6 +11,7 @@
 #define SCREEN_GREY 0xFF303030u
 /* behind something live on the second screen (a HUD, a card's pieces, the
  * podium): black, the idle logo's dark grey being for idle (GEN-1) */
+#define COMPOSE_KEEP_MAX 32768 /* MapProfile.composeKeep */
 #define SCREEN_LIVE 0xFF000000u
 
 typedef struct {
@@ -157,6 +158,10 @@ typedef struct {
 	/* or the game screen itself, sprites and all, but for the HUD's and `hide` (`layers` then only tell the place) */
 	bool frame;
 	SpriteRule hide[4];
+	/* with frame: while a sprite like this shows, the sprites and the backdrop colour alone, no BG layer, and this part
+	 * of it (V-Rally 3: a race under a gate, which is painted with the track) */
+	SpriteRule bare;
+	struct { int x0, y0, x1, y1; } bareFrom;
 	/* rows 0 to overRows - 1 have these layers over it (the F-Zero games: the sky over the ground plane) */
 	unsigned over;
 	int overRows;
@@ -839,6 +844,15 @@ typedef struct MapProfile {
 			MemProbe heldWhen[2];
 		} alt;
 		SpriteRule objs[12]; /* the sprites that move with it */
+		/* The game's screen going black before the HUD comes up (GEN-30): the logo doesn't come back in between, the second
+		 * screen stays black till the HUD's there with its backdrop, `wait` frames of the lit game screen at most, and
+		 * fades in then (V-Rally 3, a stage's start); cut: the game cuts to black and back, so it does too (Racing Gears
+		 * Advance, from the starting grid) */
+		struct { int wait; bool cut; } comeUp;
+		/* BG palettes 0 to fadeBanks - 1 are the place's own, which the game fades alone (words stay lit on the black): the
+		 * HUD's picture, held or not, fades out with them, and at black it's done: the next place's comes in with the
+		 * game's fade in (Pokemon Mystery Dungeon's stairs, PMD-3) */
+		int fadeBanks;
 		int goneAfter; /* frames with neither the HUD nor `keep` before the logo comes back (0: 20) */
 		/* The other layer (alt) coming on while the second screen shows the logo: the game screen's picture (the live HUD
 		 * picture if that's dark) slides across the seam over `frames` frames, the live one fading in over the last `lit`;
@@ -1316,6 +1330,9 @@ typedef struct MapProfile {
 	 * hidden only by the capture's tidying): Tony Hawk's Pro Skater 3's goal list,
 	 * its panel without the scene behind. */
 	unsigned captureLayers;
+	/* What the profile's composer keeps from one capture to the next (Banjo-Kazooie's area name): saved in states and
+	 * put back from them; `n` bytes, at most COMPOSE_KEEP_MAX */
+	struct { void* p; size_t n; } composeKeep;
 	/* The captured picture's black (but what touches something drawn: a black outline round each piece) shows a backdrop
 	 * of the game's own instead (GEN-29): these BG layers of the game screen, no sprites, as the first capture in a place
 	 * finds them, held still from there; kept in saved states. dim 0: none */

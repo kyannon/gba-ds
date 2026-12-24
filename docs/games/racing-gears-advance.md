@@ -27,7 +27,7 @@ The second screen follows the other racing games' ([V-Rally 3](v-rally-3.md), [M
 
 **RGA-5. Pause.** The pause box (PAUSED, CONTINUE, EXIT GAME) stays on the game screen; the HUD stays on the second screen.
 
-**RGA-6. Logo elsewhere.** Everywhere outside a race the second screen shows the idle logo: the intro (and Europe's language list and Saving screen), the title, every menu (the game type, the vehicles, the circuits and tracks, the weather, NEXT TRACK and its garage, RACE!), the starting grid, and after a race (RACE RANKINGS and the menus after it).
+**RGA-6. Logo elsewhere.** Everywhere outside a race the second screen shows the idle logo: the intro (and Europe's language list and Saving screen), the title, every menu (the game type, the vehicles, the circuits and tracks, the weather, NEXT TRACK and its garage, RACE!), the starting grid, and after a race (RACE RANKINGS and the menus after it). Between the starting grid and the race the game cuts to black and back: the second screen cuts to black with it, and the race's HUD and track come up together with the race (the owner's choice, Dec 24, 2026).
 
 **RGA-7. Finish.** As you cross the line on the last lap, the HUD stays on the second screen while FINISHED! and the lap's time show on the game screen; when the game goes black before RACE RANKINGS, the second screen goes black too, then the logo comes back.
 

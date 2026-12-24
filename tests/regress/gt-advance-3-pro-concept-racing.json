@@ -97,7 +97,7 @@
     ]
    ],
    "shots": {
-    "loading": 60,
+    "loading": 152,
     "three": 280,
     "one": 400,
     "go": 520,
@@ -145,6 +145,20 @@
      ],
      "screen": "second",
      "tol": 3
+    },
+    {
+     "rule": "GT3-7",
+     "what": "no logo in the black before the race",
+     "type": "uniform",
+     "shot": "loading",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "000000"
     }
    ]
   },

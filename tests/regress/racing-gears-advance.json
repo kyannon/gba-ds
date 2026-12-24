@@ -98,7 +98,9 @@
    "input": [],
    "shots": {
     "grid": 5,
-    "race": 400
+    "race": 400,
+    "cut": 45,
+    "up": 69
    },
    "checks": [
     {
@@ -134,6 +136,20 @@
      ],
      "screen": "second",
      "tol": 3
+    },
+    {
+     "rule": "RGA-6",
+     "what": "black with the game screen, on the same frame",
+     "type": "uniform",
+     "shot": "cut",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "000000"
     }
    ]
   },

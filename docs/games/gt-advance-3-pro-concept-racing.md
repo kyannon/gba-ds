@@ -28,7 +28,7 @@ The second screen follows the other racing games' ([V-Rally 3](v-rally-3.md), [M
 
 **GT3-6. Finish.** At the finish, GOAL! (PASSED after a licence test) stays on the game screen with the rev counter while the camera turns round the car; the second screen keeps the times until the game fades out; the map slides off the second screen to the left as the game takes it away.
 
-**GT3-7. Logo elsewhere.** Wherever the race's HUD is gone, the second screen shows the logo: the intro, the title, every menu (the modes, the classes, the races, the garage, the courses, options), the black loading screens, the replay after a race (REPLAY, no HUD), the results and RETRY menu after it.
+**GT3-7. Logo elsewhere.** Wherever the race's HUD is gone, the second screen shows the logo: the intro, the title, every menu (the modes, the classes, the races, the garage, the courses, options), the replay after a race (REPLAY, no HUD), the results and RETRY menu after it. Through the black before a race it's black with the game screen, all the way to the race's fade in.
 
 **GT3-8. One screen.** With `layout = single` the HUD stays where the game draws it.
 

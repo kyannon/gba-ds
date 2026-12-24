@@ -81,7 +81,9 @@
     "loading": 100,
     "before": 250,
     "three": 300,
-    "go": 500
+    "go": 500,
+    "waiting": 205,
+    "rising": 226
    },
    "checks": [
     {
@@ -125,6 +127,20 @@
      ],
      "screen": "second",
      "tol": 3
+    },
+    {
+     "rule": "VR3-7",
+     "what": "no logo again before the HUD, the game screen still loading",
+     "type": "uniform",
+     "shot": "waiting",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "000000"
     }
    ]
   },
