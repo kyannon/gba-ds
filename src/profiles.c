@@ -19784,6 +19784,8 @@ static const MapProfile profiles[] = {
 			 * map's into a level: on only from a level), the level loading
 			 * again (0x20-0x23) */
 			.stay = { { 0x03002BC6, 0xFF, 0x1F, 1, true, 0x23, true } },
+			/* ... and the fade out of a level, left by a keyhole or by dying (0x1B; SMA-2: the status bar never on both) */
+			.stayOr = { { 0x03002BC6, 0xFF, 0x1B, 1 } },
 			/* to the world map (0x1B, 0x1D) or the title it goes */
 			.keep = { { 0x03002BC6, 0xFF, 0x1F, 1, true, 0x23, true } },
 			.bgMask = 8,
@@ -23546,8 +23548,10 @@ static const MapProfile profiles[] = {
 			.stay = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
 			.freezeOr = { { 0x07000000, 0xC0FF, 0x4044, 2 }, { 0x07000002, 0xC1FF, 0x4000, 2 } },
 			/* a doorway's fade: the game steps its palettes down and back (the HUD's white, OBJ palette 0
-			 * entry 15, 0x7BDE in play, below it only then): the last picture held (MP-3) */
+			 * entry 15, 0x7BDE in play, below it only then): the last picture held, and as dark as that (MP-3) */
 			.freeze = { { 0x0500021E, 0x7FFF, 0x0000, 2, true, 0x7BDD, true } },
+			.fadeBy = 0x0500021E,
+			.fadeFull = 0x7BDE,
 			.bgMask = 0,
 			.objs = {
 				/* each of the HUD's pieces by the exact place of its top-left corner and its shape (the

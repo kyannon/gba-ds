@@ -185,7 +185,7 @@ extern HudState hud;
 void update_hud(void);
 void hud_wipe_step(void); /* after it, once a frame (GEN-30) */
 bool hud_wiped_shut(void); /* a wipe has closed all the way over the HUD, and the game screen hasn't opened again */
-void hud_faded_out(void); /* the game screen has faded to black (second.c) */
+bool hud_faded_out(void); /* the game screen has faded to black (second.c) */
 /* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
  * loaded nor a restart) */
 void hud_rewound(void);

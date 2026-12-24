@@ -53,7 +53,7 @@ static int climbMissing; /* frames in a level with no picture from the copy */
 static int climbBetween; /* frames of black since a level went, with the view still up */
 static bool climbBlackTop;
 
-SecondState sec = { .mapW = GBA_W, .mapH = GBA_H, .mapShownIdx = -1, .fadeLevel = 256, .gameFade = 256, .tgWait = -1 };
+SecondState sec = { .mapW = GBA_W, .mapH = GBA_H, .mapShownIdx = -1, .fadeLevel = 256, .gameFade = 256, .gameLit = 256, .tgWait = -1 };
 
 /* GEN-7: a state GBA DS saved for this game while the second screen showed
  * the logo (its block, without a picture) leaves the picture from before the
@@ -1275,17 +1275,19 @@ static struct {
 	int run, stood; /* steps down, and frames since the last one */
 	int black; /* frames in phase 2 */
 	int hold; /* second_fade_dark's */
+	bool map; /* a map comes up in the HUD's place as it lights up again, so it fades in too */
 	int frozen; /* gameFade as the HUD's split went off, its picture held from then */
 } fade;
 
 static void fade_reset(void) {
 	memset(&fade, 0, sizeof(fade));
 	fade.last = -1, fade.frozen = 256, fade.steady = 12;
-	sec.gameFade = 256;
+	sec.gameFade = sec.gameLit = 256;
 }
 
 void second_fade_dark(int hold) {
 	fade.phase = 2, fade.black = 0, fade.hold = hold;
+	fade.map = true;
 	sec.gameFade = 0;
 }
 
@@ -1346,18 +1348,31 @@ static void second_fade_step(void) {
 		sec.gameFade = S_MIN(256, sec.gameFade + 16);
 		if (sec.gameFade == 256) fade.phase = 0;
 	}
+	/* (a fade that stops half way: back up from there) */
+	if (fade.phase == 1) sec.gameLit = fade.run >= 2 ? S_MIN(sec.gameLit, (int) (now * 256 / S_MAX(fade.ref, 1))) : sec.gameLit;
+	else sec.gameLit = S_MIN(sec.gameFade, sec.gameLit + 16);
 	/* (a HUD picture held as it was before the fade, the game paused say, and not after it; one that faded live and went
 	 * in the dark stays black till it's gone, as the next room's can be a few frames away) */
-	if (fade.phase >= 2 && fade.frozen > 64) hud_faded_out();
+	/* (hud.keep says which it is) */
+	if (fade.phase >= 2 && (fade.frozen > 64 || (hud.hudProf && hud.hudProf->hud.keep[0].addr)) && hud_faded_out()) fade.map = true;
+	if (fade.phase < 2) fade.map = false;
 	fade.last = now;
 	if (sec.debug && fade.phase != was && (fade.phase == 2 || was == 2 || (was == 3 && fade.phase == 0)))
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
-	if (hud.hudOn) fade.frozen = sec.gameFade;
+	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
+}
+/* hud.fadeBy: how lit the game is by it, 0 to 256 */
+static int fade_by(const typeof(hud.hudProf->hud)* h) {
+	const uint16_t now = emu_read16(sec.emu, h->fadeBy);
+	int a = 0, b = 0;
+	for (int s = 0; s < 15; s += 5) a += (now >> s) & 31, b += (h->fadeFull >> s) & 31;
+	return b ? S_MIN(256, a * 256 / b) : 256;
 }
 
 int second_fade_black(int shown) {
 	int lit = 256;
-	if (shown == SHOWN_LOGO) lit = sec.gameFade;
+	if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
+	else if (shown == SHOWN_HUD && hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeBy) lit = fade_by(&hud.hudProf->hud);
 	/* (the HUD live fades by its own colours; its picture held, from as dark as it was) */
 	else if (shown == SHOWN_HUD && !hud.hudOn && hud.hudProf && !hud.hudProf->hud.bgLive.layers && !hud.hudProf->hud.card.tile)
 		lit = fade.frozen > 0 ? S_MIN(256, sec.gameFade * 256 / fade.frozen) : sec.gameFade;

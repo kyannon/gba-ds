@@ -2052,6 +2052,8 @@ typedef struct {
 	uint8_t wipe[GBA_H][GBA_W / 8];
 	uint8_t wipeN[GBA_H];
 	uint32_t wipeColour;
+	int wipeSprites; /* of them, those with only sprites left on them; */
+	bool wipeShape; /* and that they've been a part of the screen since there were any */
 	bool wipeOn, wipeSet; /* emu_hud_no_windows: asked for, and as the HUD's renderer has it */
 	bool gameBackOn; /* emu_hud_game_backdrop */
 	uint32_t* hudBuf;
@@ -2124,9 +2126,14 @@ static void wipe_line(const struct GBAVideoSoftwareRenderer* g, int y) {
 		faded |= (unsigned) g->target1Obj << 4;
 		if (!g->target1Bd) faded = 0;
 	}
+	/* (only sprites left, over a backdrop that's black there: a shape in black with the hero still in it, Super Mario
+	 * Advance 2's keyhole) */
+	const bool dark = g->blendEffect == BLEND_DARKEN && g->bldy >= 16 && g->target1Bd;
+#define SPRITES(c) (dark && ((c) & 0x20) && ((c) & on) == 0x10)
 #define WIPED(c) (!((c) & on) || (((c) & 0x20) && ((c) & on & ~faded) == 0))
 	memset(split.wipe[y], 0, sizeof(split.wipe[y]));
 	split.wipeN[y] = 0;
+	if (!y) split.wipeSprites = 0;
 	if (!(g->dispcnt & 0xE000) || (g->dispcnt & 0x80) || !on) return;
 	const bool objwin = (g->dispcnt & 0x8000) != 0;
 	const bool ow = objwin && WIPED(g->objwin.packed);
@@ -2134,6 +2141,15 @@ static void wipe_line(const struct GBAVideoSoftwareRenderer* g, int y) {
 	for (int w = 0; w < g->nWindows; ++w) {
 		const int end = g->windows[w].endX > GBA_W ? GBA_W : g->windows[w].endX;
 		const bool here = WIPED(g->windows[w].control.packed);
+		if (SPRITES(g->windows[w].control.packed)) {
+			for (; x < end; ++x) {
+				if (objwin && (g->row[x] & FLAG_OBJWIN)) continue;
+				split.wipe[y][x >> 3] |= (uint8_t) (1u << (x & 7));
+				++n, ++split.wipeSprites;
+			}
+			split.wipeColour = 0;
+			continue;
+		}
 		if (!here && !ow) {
 			x = end;
 			continue;
@@ -2148,6 +2164,7 @@ static void wipe_line(const struct GBAVideoSoftwareRenderer* g, int y) {
 		}
 	}
 #undef WIPED
+#undef SPRITES
 	split.wipeN[y] = (uint8_t) n;
 }
 
@@ -3128,11 +3145,22 @@ void emu_hud_grab_sky(Emu* e) {
 	if (split.grabBuf) split.grabSky = true;
 }
 
+bool emu_hud_wipe_sprites(void) {
+	return split.wipeShape;
+}
+
 int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
 	struct GBA* gba = gba_of(e);
 	*bits = NULL, *ragged = false;
 	if (!gba || !split.installed || gba->video.renderer != split.main) return 0;
 	if (split.gameBackOn) return 0; /* (its backdrop is emu_hud_clear's colour, for what's laid there) */
+	/* (a game that sets its shape line by line can be a moment late for the first: Super Mario Advance 2's circle) */
+	memcpy(split.wipe[0], split.wipe[1], sizeof(split.wipe[0]));
+	split.wipeN[0] = split.wipeN[1];
+	/* (sprites alone on a black screen, all of it at once, aren't a shape closing) */
+	if (!split.wipeSprites) split.wipeShape = false;
+	else if (split.wipeSprites < GBA_W * GBA_H * 9 / 10) split.wipeShape = true;
+	else if (!split.wipeShape) return 0;
 	int n = 0;
 	for (int y = 0; y < GBA_H; ++y) n += split.wipeN[y], *ragged |= split.wipeN[y] && split.wipeN[y] < GBA_W;
 	*bits = split.wipe[0];

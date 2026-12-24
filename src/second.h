@@ -58,6 +58,7 @@ typedef struct {
 	 * without a map): keep showing the last map, dimmed. */
 	bool mapInactive;
 	bool logoForced;        /* the profile's logoIf matches (or held): the logo for now */
+	int gameLit;            /* ... and from the first step down, not from half way: beside pieces that fade by themselves */
 	int gameFade;           /* GEN-30: how lit the game screen is as it fades to black and back, 256 (as it is) to 0 */
 	int blackLevel;         /* the profile's blackIf: the second screen this dark, 0 (as it is) to 255 (black) */
 	int logoHolding;        /* frames logoIf's logo is held after it stops matching */

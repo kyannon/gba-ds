@@ -310,6 +310,7 @@ static struct {
 	int stood; /* frames under way with none more or fewer */
 	bool fresh; /* the canvas was made again since it was last wiped: src isn't its picture */
 	bool on; /* the canvas has the wipe on it */
+	int tail; /* frames the HUD's renderer goes without windows after it */
 	uint32_t colour, shut; /* what it wipes to; and what it was as it closed */
 	uint32_t* src; /* the canvas without it (HUD_CW x HUD_CH, made at the first wipe) */
 } wipe = { .last = -1 };
@@ -1711,7 +1712,7 @@ static void hud_compose(int band) {
 	/* hud.mapTitleRows: the level's name from the map picture on top, the
 	 * HUD that far down */
 	int titleDy = h->mapTitleRows && hud.mapTitleN ? hud.mapTitleN + 2 : 0; /* (2 rows apart) */
-	const uint32_t titleLit = (uint32_t) sec.gameFade; /* (GEN-30) */
+	const uint32_t titleLit = (uint32_t) sec.gameLit; /* (GEN-30) */
 	/* (a kept backdrop still has the name on it: laid over again, the whole canvas would be sent every frame) */
 	const bool titleKept = lay && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && hud.hudTitleGen == hud.mapTitleGen;
 	for (int y = 0; canvas && y < (h->still.dim ? S_MIN(titleDy, hud.mapTitleN) : titleDy) && !titleKept; ++y) {
@@ -2611,7 +2612,8 @@ void update_hud(void) {
 	if (altOn && !altOr) run.altOrLeft = h->alt.onOrHold;
 	/* (the other layer counts as the split just gone: `on` alone takes over from it) */
 	if (h->onAgain && altOn && rule_count(&h->onWith, 1)) run.onAgainOk = true, run.onOffAt = sec.frame;
-	bool race = main || altOn || (hud.hudOn && h->stay[0].addr && memprobes_match(h->stay, 2, sec.emu));
+	bool race = main || altOn || (hud.hudOn && ((h->stay[0].addr && memprobes_match(h->stay, 2, sec.emu)) ||
+	                                             (h->stayOr[0].addr && memprobes_match(h->stayOr, 2, sec.emu))));
 	/* hud.statePic: a state loaded while paused puts its HUD picture up at once, till the backdrop has faded in under it
 	 * (200 frames at most); `freeze` holds it from there */
 	bool fromState = hud_from_state(h);
@@ -3139,11 +3141,12 @@ bool hud_wiped_shut(void) {
 
 /* second.c: the game screen has faded to black: a HUD picture that's only held (the split's off, and it isn't kept for
  * after) goes, so what comes up next is the logo or the map */
-void hud_faded_out(void) {
-	if (!hud.hudProf || !hud.hudShown || hud.hudOn || hud.hudProf->hud.card.tile) return;
-	if (hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu)) return;
+bool hud_faded_out(void) {
+	if (!hud.hudProf || !hud.hudShown || hud.hudOn || hud.hudProf->hud.card.tile) return false;
+	if (hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu)) return false;
 	hud.hudShown = hud.hudHeldOk = false, run.goneFor = 0;
 	if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (faded out)\n", (unsigned long long) sec.frame);
+	return true;
 }
 
 /* hud.alt.shade: a pixel darkened (to a third) */
@@ -3200,7 +3203,12 @@ void hud_wipe_step(void) {
 	}
 	/* (hud.card: the Sonic Advance games' act cards sweep in and off over black, and have the second screen to themselves) */
 	const bool on = wipe.phase && hud.hudShown && !hud.hooks.layers && hud.hudProf && !hud.hudProf->hud.card.tile;
-	emu_hud_no_windows(on);
+	/* (a shape with sprites in it that has come and gone, a keyhole: the game leaves its windows on, and the HUD's sprites
+	 * out of them, till it has faded out: the pieces stay whole till then) */
+	if (wipe.phase == 1 && emu_hud_wipe_sprites()) wipe.tail = 60;
+	else if (wipe.phase || !hud.hudOn) wipe.tail = 0;
+	else if (wipe.tail) --wipe.tail;
+	emu_hud_no_windows(on || wipe.tail > 0);
 	if (on) {
 		if (!wipe.src && !(wipe.src = malloc(sizeof(hud.hudCanvas)))) return;
 		if (wipe.fresh || !wipe.on) memcpy(wipe.src, hud.hudCanvas, sizeof(hud.hudCanvas));

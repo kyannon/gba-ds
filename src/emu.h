@@ -491,6 +491,8 @@ void emu_hud_grab_whole(Emu* e);
  * drew them: how many, 30 bytes a row with the leftmost pixel in bit 0 of the first, the colour there, and whether some
  * row is only partly so (not a letterbox's bars). 0 where the renderer isn't mGBA's own */
 int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged);
+/* ... and whether they're a shape with sprites left in it */
+bool emu_hud_wipe_sprites(void);
 /* The HUD's renderer draws without the game's windows, from the next frame (the wipe is laid on the finished picture) */
 void emu_hud_no_windows(bool on);
 /* hud.redraw (the racing games): the backdrop's take draws every line, and a layer the split turns on or off

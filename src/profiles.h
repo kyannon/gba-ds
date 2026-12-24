@@ -771,6 +771,8 @@ typedef struct MapProfile {
 		 * turned on by them): Super Mario Advance 2 fading out through a
 		 * pipe, which the world map does too on the way into a level. */
 		MemProbe stay[2];
+		/* ... or while these do (Super Mario Advance 2 again: the fade out of a level to the world map) */
+		MemProbe stayOr[2];
 		/* Layer bg1 - 1's pixels in palette entries lo..hi, inside x0..x1, y0..y1, go the other way from the rest of
 		 * the layer (emu_hud_key): to the second screen from a layer the game screen keeps (TOCA World Touring Cars'
 		 * rev needle, drawn into its kerbs' layer), or back onto the game screen from one in bgMask, over everything
@@ -1052,6 +1054,10 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* A palette entry that says how far the game's fade is, its colour in full in fadeFull: the held picture is darkened
+		 * as much (GEN-30; Max Payne's doorways, whose fade is over in 8 frames) */
+		uint32_t fadeBy;
+		uint16_t fadeFull;
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];

@@ -2981,6 +2981,10 @@ void emu_hud_grab_whole(Emu* e) {
 	(void) e; /* (armGBA draws every line of a picture it makes) */
 }
 
+bool emu_hud_wipe_sprites(void) {
+	return false;
+}
+
 int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
 	(void) e;
 	*bits = NULL, *colour = 0, *ragged = false;

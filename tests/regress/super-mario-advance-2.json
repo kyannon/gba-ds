@@ -1017,6 +1017,177 @@
     "back2",
     "after"
    ]
+  },
+  {
+   "id": "sma-us-keyhole",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-keyhole.ss",
+   "desc": "Leaving Donut Plains 1 by its keyhole: the keyhole's shape grows and shrinks on both screens, the HUD's pieces whole around it; both fade out, the status bar never on the game screen; the world map comes in on both (the owner's report, Dec 24, 2026)",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "input": [
+    [
+     4,
+     "B"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "growing": 48,
+    "whole": 90,
+    "shrinking": 130,
+    "over": 149,
+    "out": 158,
+    "black": 170,
+    "back": 182,
+    "after": 200
+   },
+   "golden": [
+    "growing",
+    "whole",
+    "shrinking",
+    "over",
+    "out",
+    "black",
+    "back",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the keyhole on the second screen",
+     "type": "uniform",
+     "shot": "whole",
+     "screen": "second",
+     "rect": [
+      320,
+      160,
+      448,
+      280
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "GEN-30",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ]
+  },
+  {
+   "id": "sma-us-goal-circle",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-goal.ss",
+   "desc": "The circle closing on Mario at a level's end: closed at the second screen's top edge, no line of the backdrop left there (the owner's report, Dec 24, 2026)",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "shots": {
+    "f508": 508,
+    "f513": 513,
+    "f518": 518,
+    "f523": 523,
+    "f528": 528
+   },
+   "golden": [
+    "f508",
+    "f518",
+    "f528"
+   ],
+   "checks": [
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f508",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      300,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f513",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      400,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f518",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f523",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f528",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ]
   }
  ]
 }
