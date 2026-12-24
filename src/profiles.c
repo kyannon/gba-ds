@@ -18652,6 +18652,26 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 #define TJ_TOM (e->gameCode[3] == 'P' ? 0x03002938u : 0x03002918u)
 #define TJ_SET (e->gameCode[3] == 'P' ? 0x080183E4u : 0x080180D4u)
 #define TJ_SETTLE 30
+/* The camera's move toward Tom (clamped to a tile a frame, then handed to 0x08017AB8, which moves the layers' own
+ * positions, the ones its tiles are streamed for, and the camera by it): in the copy it's read from TJ_STEP instead, the
+ * walk's own step, so the tiles streamed are the copy's view's; else the layers moved toward Tom while the camera was
+ * held elsewhere, and props came out twice, a strip off (the first level's hut roof, the owner's report of Dec 24).
+ * TJ_STEP: the end of EWRAM, power-on noise the game never writes. Europe's code is 0x310 on. */
+#define TJ_OFF (e->gameCode[3] == 'P' ? 0x310u : 0u)
+#define TJ_STEP 0x0203FFF0u
+static bool tjStepOn;
+static bool tj_step_patch(Emu* e) {
+	const uint32_t o = TJ_OFF;
+	uint16_t br = emu_read16(e, 0x08017976 + o), ld = emu_read16(e, 0x0801798C + o);
+	uint32_t lit = emu_read32(e, 0x080179CC + o);
+	if (!((br == 0xDD09 && lit == 0xFFFFF800u) || (br == 0xE009 && lit == TJ_STEP)) || ld != 0x480F) return false;
+	emu_write16(e, 0x08017976 + o, 0xE009); /* (b to the loads: the x clamp's other way out went past them) */
+	emu_write16(e, 0x0801798E + o, 0x6802); /* ldr r2, [r0] */
+	emu_write16(e, 0x08017990 + o, 0x6843); /* ldr r3, [r0, #4] */
+	emu_write16(e, 0x08017992 + o, 0xE007); /* b 0x080179A4: the call */
+	emu_write32(e, 0x080179CC + o, TJ_STEP);
+	return true;
+}
 #define TJ_V_NEVER 0xF0000140 /* (no captures: the map is drawn live) */
 static uint32_t tj_virt(Emu* e, uint32_t addr) {
 	(void) e;
@@ -18700,6 +18720,10 @@ static bool tj_level(Emu* e, uint32_t* lvl, int* w, int* h) {
 
 /* (the worker) the copy's camera put at x, y and a frame run (drawn when lay, then laid into the map) */
 static void tj_step(Emu* e, BgdMap* m, int x, int y, bool lay) {
+	if (tjStepOn) {
+		emu_write32(e, TJ_STEP, ((uint32_t) x << 8) - emu_read32(e, TJ_CAM + 0x18));
+		emu_write32(e, TJ_STEP + 4, ((uint32_t) y << 8) - emu_read32(e, TJ_CAM + 0x1C));
+	}
 	emu_write32(e, TJ_CAM + 0x18, (uint32_t) x << 8);
 	emu_write32(e, TJ_CAM + 0x1C, (uint32_t) y << 8);
 	if (!lay) {
@@ -18766,12 +18790,15 @@ static void* tj_worker(void* arg) {
 		goto out;
 	}
 	emu_write16(e, TJ_SET, 0x46C0), emu_write16(e, TJ_SET + 2, 0x46C0);
+	if (!(tjStepOn = tj_step_patch(e))) fprintf(stderr, "Tom and Jerry: the camera's step isn't where it was found: the map as before\n");
 	emu_layers(e, 0x01);
 	int cx = (int32_t) emu_read32(e, TJ_CAM + 0x18) >> 8, cy = (int32_t) emu_read32(e, TJ_CAM + 0x1C) >> 8;
 	int X1 = m->w - GBA_W, Y1 = m->h - GBA_H;
 	for (int y = 0; !work_stopping(&tjWork); y += GBA_H - 16) {
 		if (y > Y1) y = Y1;
-		tj_go(e, m, &cx, &cy, 0, y, 16, false);
+		/* (back to the left at a tile a frame, the most the game's camera moves in one: its tiles are streamed for each
+		 * step, TJ_STEP) */
+		tj_go(e, m, &cx, &cy, 0, y, 8, false);
 		tj_go(e, m, &cx, &cy, X1, y, 8, true);
 		if (y == Y1) break;
 	}
