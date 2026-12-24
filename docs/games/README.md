@@ -153,6 +153,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan)](crash-bandicoot-purple.md) | CBP | `BD4E` + 2 |
 | [Tales of Phantasia](tales-of-phantasia.md) | TOP | `AN8E` + 2 |
 | [Samurai Jack: The Amulet of Time](samurai-jack.md) | SJ | `AJTE` |
+| [The Sims Bustin' Out (The Sims in Japan)](the-sims-bustin-out.md) | TSB | `ASIE` `B4PJ` |
 
 ## General rules
 

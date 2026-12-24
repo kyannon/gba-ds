@@ -335,6 +335,7 @@ FIXES = {
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
 # tools/rulerisk/mine.py leaves them out.
 REVIEWED_NOT_FIXES = {
+	"5f3f093a",  # the Dec 20 batch: the game added, the owner's asks
 	"02bfc831", "08084631", "08795921", "0a8e2e3f", "0a9f1983", "0e1e0a9a", "0ec43a88", "0ee5a98c",
 	"0eea842e", "0f4d5d41", "1223f03f", "132d9594", "15c9e252", "16e5042a", "182187bd", "19318426",
 	"1b98615a", "1c782449", "1e655764", "21feb2cf", "225b4718", "25b2061f", "28b618ca", "28eb891a",
