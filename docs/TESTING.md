@@ -386,7 +386,7 @@ tools/movie.py harness fitted.keys script.txt
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 
 Done so far (Dec 24, 2026): Metroid Fusion USA, Reseren's any% (TASVideos submission 7027, BizHawk
-2.3.0): 635 of 635 places the same, power-on to the ending, 72 minutes.
+2.3.0): 604 of 604 places the same, power-on to the ending, 72 minutes.
 
 ## Rumble (issue #83)
 
