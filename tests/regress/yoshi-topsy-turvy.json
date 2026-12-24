@@ -644,7 +644,7 @@
    "id": "ytt-us-level-end",
    "rom": "KYGE",
    "state": "yoshi-topsy-turvy/us-level-end.state",
-   "desc": "A level's end (the owner's report of Dec 23): the fill under the level fades with the game, and the screen after it comes up with nothing of the bar's rows left over it",
+   "desc": "A level's end (the owner's report of Dec 23): the fill under the level fades with the game, and the screen after it comes up with nothing of the bar's rows left over it; the whole second screen fades with it (the owner's note, Dec 24)",
    "rules": [
     "YTT-9"
    ],
@@ -652,7 +652,41 @@
    "shots": {
     "fading": 230,
     "balloon": 253,
-    "medal": 290
+    "medal": 290,
+    "dimming": 238
+   }
+  },
+  {
+   "id": "ytt-us-level-start",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-chapter-select.state",
+   "desc": "A level started from its mission screen (the owner's note, Dec 24): no bar or apples on the game screen once the level is up, the fill only after it has faded in, and Yoshi on the second screen in his colours, not a dark shape",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 122,
+    "fading_in": 126,
+    "up": 180
    }
   }
  ]
