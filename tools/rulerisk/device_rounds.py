@@ -286,6 +286,7 @@ ROUNDS = {
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # a row of the status bar in a blocky fade (and the pieces' blocks: a change asked for)
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 2),  # a line at the top edge as the circle closes; the keyhole's shape missing, and biting the pieces
 		("2026-12-24", "side build intentional-second-screen 4 (1249c778)", 0),  # a change asked for (the level list's fade), not a fault
+		("2026-12-24", "side build intentional-second-screen 5 (7c4e470a)", 0),  # "now works well"
 	],
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
