@@ -45,6 +45,18 @@ ROUNDS = {
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
 	],
+	"pac-man-collection": [
+		("2026-12-21", "side build 6 (b107b51c)", 2),  # the logos made late, the banner's red (242f9d60)
+		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
+		("2026-12-22", "side build 10 (1a85bbe6)", 1),  # Arrangement's round 2 (3707cf03)
+		("2026-12-22", "side build 12 (36368352)", 0),  # "looks good, ready for Pac-Mania"
+		("2026-12-23", "side build 14 (f6b56a99)", 1),  # Pac-Mania's ghosts flickered (39c5231d)
+		("2026-12-23", "side build 15 (51dd3633)", 0),  # "pac-mania runs well" (the lives moved over: an ask, not a fault)
+		("2026-12-23", "side build 16 (d26297b0)", 1),  # the second life's icon cut at the seam (PMC-9's split; the view turned round, 79e3e6cf, the owner's design)
+		("2026-12-23", "side build 17 (c6c6cb30)", 0),  # the score's place: the owner's choice, not a fault
+		("2026-12-24", "side build 18 (782f9f16)", 1),  # the score on neither screen (fff68f52)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "pac-mania seems to work great now" (bug report: the score caught)
+	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
 		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
