@@ -434,6 +434,7 @@ static uint32_t yt_stage(void) {
 	return emu_read32(&emu, 0x03003C80 + d) ^ emu_read32(&emu, 0x03003C88 + d) * 2654435761u;
 }
 static int yt_level(uint16_t* oam);
+static void yt_text_at(uint32_t* out, int rows, int y0, const char* t, uint32_t dim);
 /* BG3 the bar's, BG1 and BG3 on and BG2 off (the fade out after a level has BG2 on, the screen after it BG1 off, the
  * mission screen its own BG3), and a level's size in its header: a level for the HUD's split from the frame before it
  * shows (BG0 not on yet), before Yoshi's sprite is up: the bar and apples were on the game screen for its first frames,
@@ -503,7 +504,7 @@ static void yt_hud_off_step(void) {
 		for (int x = 0; x < GBA_W; ++x)
 			if (YT_C(x) != line) pic[x] = line | 0xFF000000u;
 		/* the medium apple, in the middles of the spaces */
-		int at[4] = { -1, -1, 89 + 65 / 3, 89 + 2 * 65 / 3 };
+		int at[4] = { -1, -1, -1, -1 }; /* (the counter's space has the line of text: below) */
 		if (rx[0] >= 0) at[0] = (lx[0] + rx[0]) / 2;
 		if (rx[1] >= 0) at[1] = (lx[1] + rx[1]) / 2;
 		for (int a = 0; a < 4; ++a) {
@@ -515,6 +516,18 @@ static void yt_hud_off_step(void) {
 					if (v != mid && v != clear && x >= 0 && x < GBA_W) pic[y * GBA_W + x] = v | 0xFF000000u;
 				}
 		}
+		/* GBA DS's line, centred in the strip (the owner's ask, Dec 24: moved from the second screen's top), dimmed with the
+		 * game's colours as they fade */
+		uint32_t lum = 0;
+		for (int i = 0; i < 512; ++i) {
+			uint16_t c = emu_read16(&emu, 0x05000000 + i * 2);
+			lum += (c & 31) * 8 + ((c >> 5) & 31) * 8 + ((c >> 10) & 31) * 8;
+		}
+		static uint32_t lumLevel;
+		static uint32_t lumStage;
+		if (yt_stage() != lumStage || lum > lumLevel) lumLevel = lum, lumStage = yt_stage();
+		uint32_t dim = lumLevel ? (uint32_t) ((uint64_t) lum * 256 / lumLevel) : 256;
+		yt_text_at(pic + GBA_W, H - 1, (H - 1 - pixfont_large.height) / 2, "Press L and R to tilt!", dim);
 	}
 #undef YT_C
 paint:
@@ -852,7 +865,7 @@ static void ww_gyro_draw(float deg, uint32_t* out) {
  * sprites where the game has them, Yoshi's own sprite (the 256-colour 64 x 64 one) half as large again in the middle,
  * turned with the console, and "Press L and R to tilt!" along the top in GBA DS's pixel font (an exception, YTT-8).
  * A level is told by its layers: DISPCNT BG0, BG1, BG3 and sprites on, BG3CNT 0x1E08 (the HUD's), and the sprite. */
-#define YT_SCALE 1.5f
+#define YT_SCALE 2.0f /* (the owner's ask, Dec 24: twice as large, the line of text moved to the game screen's bar) */
 static uint32_t yt_rgb(uint16_t c) {
 	unsigned r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
 	return 0xFF000000u | ((b << 3 | b >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (r << 3 | r >> 2);
@@ -911,10 +924,11 @@ static int yt_level(uint16_t* oam) {
 	}
 	return -1;
 }
-/* the text along the top: GBA DS's pixel font, white, outlined in black */
-static void yt_text(uint32_t* out, const char* t) {
+/* a line of GBA DS's pixel font, centred, white (dimmed by dim, of 256), outlined in black, into a picture GBA_W wide and
+ * rows high, its top row y0 */
+static void yt_text_at(uint32_t* out, int rows, int y0, const char* t, uint32_t dim) {
 	const PixFont* f = &pixfont_large;
-	int w = pixfont_width(f, t), x0 = (GBA_W - w) / 2, y0 = 4;
+	int w = pixfont_width(f, t), x0 = (GBA_W - w) / 2;
 	static uint8_t ink[GBA_H][GBA_W];
 	memset(ink, 0, sizeof(ink));
 	int x = x0;
@@ -925,24 +939,25 @@ static void yt_text(uint32_t* out, const char* t) {
 			for (int k = 0; k < g->w; ++k)
 				if (g->row[r] >> (g->w - 1 - k) & 1) {
 					int px = x + k, py = y0 + r;
-					if (px >= 0 && px < GBA_W && py >= 0 && py < GBA_H) ink[py][px] = 1;
+					if (px >= 0 && px < GBA_W && py >= 0 && py < rows) ink[py][px] = 1;
 				}
 		x += g->w + 1;
 	}
-	for (int y = 0; y < GBA_H; ++y)
+	for (int y = 0; y < rows; ++y)
 		for (int xx = 0; xx < GBA_W; ++xx) {
 			if (ink[y][xx]) continue;
 			bool edge = false;
 			for (int dy = -1; dy <= 1 && !edge; ++dy)
 				for (int dx = -1; dx <= 1 && !edge; ++dx) {
 					int yy = y + dy, xxx = xx + dx;
-					edge = yy >= 0 && yy < GBA_H && xxx >= 0 && xxx < GBA_W && ink[yy][xxx];
+					edge = yy >= 0 && yy < rows && xxx >= 0 && xxx < GBA_W && ink[yy][xxx];
 				}
 			if (edge) out[y * GBA_W + xx] = 0xFF000000u;
 		}
-	for (int y = 0; y < GBA_H; ++y)
+	uint32_t white = dim >= 255 ? 255 : dim;
+	for (int y = 0; y < rows; ++y)
 		for (int xx = 0; xx < GBA_W; ++xx)
-			if (ink[y][xx]) out[y * GBA_W + xx] = 0xFFFFFFFFu;
+			if (ink[y][xx]) out[y * GBA_W + xx] = 0xFF000000u | white << 16 | white << 8 | white;
 }
 /* (the still: the sky and Yoshi's sprite taken once as a level comes up, kept until it ends or a state is loaded;
  * the owner's note, Dec 22: the game's text boxes came through live) */
@@ -1040,8 +1055,7 @@ static bool yt_draw(uint32_t* out) {
 				if (pe >= 0) out[sy * GBA_W + sx] = pal[256 + pe];
 			}
 	}
-	/* Yoshi: the still of his sprite (his pixels' box), drawn half as large again about its middle, turned with the
-	 * console */
+	/* Yoshi: the still of his sprite (his pixels' box), drawn twice as large about its middle, turned with the console */
 	const uint32_t* spr = ytStill.spr;
 	int bx0 = ytStill.bx0, by0 = ytStill.by0, bx1 = ytStill.bx1, by1 = ytStill.by1;
 	if (bx1 >= 0) {
@@ -1057,7 +1071,6 @@ static bool yt_draw(uint32_t* out) {
 				out[y * GBA_W + x] = spr[v * 64 + u];
 			}
 	}
-	yt_text(out, "Press L and R to tilt!");
 	if (lum < ytStill.lum - ytStill.lum / 32) {
 		/* (fading: everything as dim as the game's colours; the bar, live, goes a little faster) */
 		uint32_t f = ytStill.lum ? (uint32_t) ((uint64_t) lum * 256 / ytStill.lum) : 0;
