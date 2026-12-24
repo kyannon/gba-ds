@@ -366,7 +366,6 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
-	"6df537db": dict(rule="YTT-9/fill", fix="sturdy"),  # the fill gone: the bar redrawn on the game screen from its own pixels
 	"3e7f4df5": dict(rule="FT-7", fix="sturdy"),  # a town told from a battle by the unit table, the game's own units, not the mode byte alone
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
@@ -395,6 +394,7 @@ FIX_DETAIL = {
 	"d03fd0db": dict(rule="YTT-2", fix="sturdy"),  # dimmed by the palette's brightness
 	"d03fd0db/2": dict(rule="YTT-2", fix="patch"),  # taken again as the colours brighten
 	"d03fd0db/3": dict(rule="YTT-9", fix="patch"),  # the registers and the level header too
+	"6df537db": dict(rule="YTT-9/fill", fix="sturdy"),  # the fill gone: the bar redrawn on the game screen from its own pixels
 	"a5843f8a": dict(rule="SMBJ-7", fix="sturdy"),  # the label by palette, size and place, not its tile
 	"485846a5": dict(rule="SMBJ-1", fix="sturdy"),  # the preview told from the Ready by the HUD, not a RAM byte
 	"236dbb6d": dict(rule="SMBJ-1", fix="sturdy"),  # the floor's own number in the room key; taken while the preview is up
