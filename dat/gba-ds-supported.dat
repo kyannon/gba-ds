@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 591 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 594 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2876,6 +2876,26 @@ game (
 	region "Japan"
 	serial "AVSJ"
 	rom ( name "Shinyaku Seiken Densetsu (Japan).gba" size 16777216 crc 31B220E5 md5 B697E95BB90B9DC670CA4872C72BD36C sha1 2970BD5CC070C989B6C0D486263366EE718E7AEA serial "AVSJ" )
+)
+game (
+	name "Sims, The (Japan)"
+	region "Japan"
+	serial "B4PJ"
+	rom ( name "Sims, The (Japan).gba" size 16777216 crc 89956199 md5 2B05EF0AF7A48729A665A86573AE70B4 sha1 227857E4AE380668CBC467F5A7A30C6A3A77A180 serial "B4PJ" )
+)
+game (
+	name "Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1)"
+	region "USA"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ASIE"
+	rom ( name "Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1).gba" size 16777216 crc D1183501 md5 EB73BDF597637BED97885296A68250DF sha1 7038FA0E4CB8AEAC9E48A0B45574DB66CBA39E73 serial "ASIE" )
+)
+game (
+	name "Sims, The - Bustin' Out (USA, Europe) (En,Fr,De,Es,It,Nl)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ASIE"
+	rom ( name "Sims, The - Bustin' Out (USA, Europe) (En,Fr,De,Es,It,Nl).gba" size 16777216 crc ABAF519C md5 E429CE307FE06DBCD7724552FF0339D7 sha1 FB5662172FADEBF4577F6F6F163741FC041C11E6 serial "ASIE" )
 )
 game (
 	name "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)"

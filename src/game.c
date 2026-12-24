@@ -6825,6 +6825,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (emu_rom_header(rom, hdr, sizeof(hdr))) memcpy(code, hdr + 0xAC, 4);
 		const MapProfile* wp = code[0] ? profile_find(code) : NULL;
 		emuHiddenCopy = cfg->map && wp && !wp->logoOnly;
+		emuLiveRoom = emuHiddenCopy ? (size_t) wp->liveRoom << 10 : 0;
 		if (emuHiddenCopy) emuRenderWorkers = 1;
 	}
 #endif

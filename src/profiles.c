@@ -32,6 +32,29 @@ static uint8_t* scratch_state(Emu* s, int slot) {
 /* Values below were found with tools/harness + tools/ramdiff.py against the
  * USA releases. Each profile describes how to bring up the in-game map and
  * how to tell, from memory and from the picture, that it is really showing. */
+/* Both Metroids: 1 off the game, where the map is of a game that is over: GAME OVER, the ending and its
+ * credits, the title with the intro before it, and the file menu with its galleries (MZM-5, MF-5). The
+ * game's own mode byte; its other values keep the map (play, the pause, cutscenes, briefings, Zero
+ * Mission's escape from Tourian). A game over reached by play and by an energy of 0, then both of its
+ * answers, in all six releases; Fusion's modes from a whole game played (USA, a TAS), the other endings by
+ * setting the byte in play (Dec 24, 2026). */
+#define MZM_MODE 0x03000C70 /* 0 starting up, 1 the intro, 2 the title, 3 the file menu, 4 play, 5 paused, 6 GAME OVER, 7 the last
+                             * escape, 8 the credits, 9 Tourian's escape, 0x0A a cutscene, 0x0B a demo, 0x0C and 0x0D galleries */
+#define MF_MODE 0x03000BDE /* (Japan 0x34 higher) 0 the intro and title, 1 play, 3 the map screen or a briefing, 4 Samus's thoughts,
+                            * 5 the SA-X, 7 the file menu and a new game's story, 8 GAME OVER, 9 the ending, 0x0A the escape
+                            * failed, 0x0B the credits and result (Japan: 8 a gallery, those after it 1 higher) */
+#define METROID_V_OFFGAME 0xF0000060
+static uint32_t mzm_virt(Emu* e, uint32_t addr) {
+	if (addr != METROID_V_OFFGAME) return 0;
+	uint8_t m = emu_read8(e, MZM_MODE);
+	return m <= 3 || (m >= 6 && m <= 8) || m == 0x0C || m == 0x0D;
+}
+static uint32_t mf_virt(Emu* e, uint32_t addr) {
+	if (addr != METROID_V_OFFGAME) return 0;
+	uint8_t m = emu_read8(e, e->gameCode[3] == 'J' ? MF_MODE + 0x34 : MF_MODE);
+	return m == 0 || m >= 7;
+}
+
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes
  * (green, teal, blue, bright blue): body, edge, lettering. */
 #define PLATE_TEXT { 0x10FF84, 0x31FFAD, 0x52FFD6, 0x7BFFFF, 0x10B55A, 0x18B594, 0x29ADCE, 0x39A5FF }
@@ -6840,7 +6863,10 @@ static bool work_stopping(WorkHandoff* w) {
 }
 
 static const MmbnNet* mmbnN = &mmbnNet[0]; /* the live game's, set as a map is asked for (read by the worker) */
-#define MMBN_SETTLE 4           /* frames from setting him down to the screen drawn */
+/* frames from setting him down to the screen drawn: the screen is whole and the camera there from the first, and by the
+ * fifth a moving panel he was set down on carries him off, the picture then a frame behind the camera read (a seam of 2
+ * pixels in Battle Network 3's 0092). Two: four, with the drawn one after, were most of the time a map takes */
+#define MMBN_SETTLE 2
 #define MMBN_Z 3                /* the view's pixel: the mean of MMBN_Z x MMBN_Z of the map's */
 #define MMBN_PAD (MMBN_Z - 1)   /* the map has this many blank pixels before its first row and column: where the first windows start */
 /* the map's pixel (x, y), from -MMBN_PAD */
@@ -6860,8 +6886,95 @@ static WorkHandoff mmbnWork;
 static uint8_t* mmbnJob; /* the state it starts from */
 static size_t mmbnJobSize;
 static char mmbnRom[1024];
+/* The one copy of the game the maps' workers and the chip description's (mmbn_desc_worker) run, one at a time:
+ * the frame thread starts either only while the other isn't working. One each was more than the 3DS's heap holds
+ * beside the game, the hidden copy and a map (no chip on the second screen: the owner's Azahar log, Dec 23, 2026). */
 static Emu mmbnEmu;
 static bool mmbnEmuOpen;
+static char mmbnOpened[1024]; /* the ROM it has open (Red Sun, then Blue Moon from the game list) */
+static pthread_t mmbnDescThread; /* the chip description's worker */
+static WorkHandoff mmbnDescWork;
+/* (the frame thread's) the map last asked for: its picture, its worker */
+static struct {
+	MmbnMap* map;
+	WorkHandoff* work;
+	pthread_t* thread;
+} mmbnMapJob;
+
+/* On the 3DS the copy is the hidden one map captures run, lent (mapcap_lend): with one more, a net map and the game there
+ * was no memory left to load a state (the owner's Azahar log, Dec 23, 2026). */
+static Emu* mmbnLent;
+/* (the frame thread) the copy taken for a job; false: a capture is running on it, asked again next frame */
+static bool mmbn_take_copy(void) {
+	return !mapcap_lends() || (mmbnLent = mapcap_lend()) != NULL;
+}
+/* (whoever took it, or its worker, done with it: before the job's published) */
+static void mmbn_copy_done(void) {
+	if (!mmbnLent) return;
+	emu_layers(mmbnLent, 0x1F);
+	mmbnLent = NULL;
+	mapcap_lend_end();
+}
+
+/* (a worker) the copy, opened if it isn't, all its layers on; NULL: no room for it */
+static Emu* mmbn_copy(const char* rom) {
+	if (mmbnLent) {
+		emu_layers(mmbnLent, 0x1F);
+		return mmbnLent;
+	}
+	if (mmbnEmuOpen && strcmp(mmbnOpened, rom)) emu_close(&mmbnEmu), mmbnEmuOpen = false;
+	if (!mmbnEmuOpen && (mmbnEmuOpen = emu_open(&mmbnEmu, rom, NULL, false))) snprintf(mmbnOpened, sizeof(mmbnOpened), "%s", rom);
+	if (!mmbnEmuOpen) return NULL;
+	emu_layers(&mmbnEmu, 0x1F);
+	return &mmbnEmu;
+}
+
+/* (the frame thread, its worker done) the map dropped, to be made again when it's next wanted */
+static void mmbn_map_drop(void) {
+	if (!mmbnMapJob.map) return;
+	if (*mmbnMapJob.thread) pthread_join(*mmbnMapJob.thread, NULL), *mmbnMapJob.thread = 0;
+	work_reset(mmbnMapJob.work);
+	memset(mmbnMapJob.map, 0, sizeof(*mmbnMapJob.map));
+}
+
+/* A map's picture (MmbnMap.px), 0 everywhere; NULL with no room for it. One is kept for as long as the game's played, and
+ * used again for each map it's large enough for: given back between maps, the 3DS's heap was in pieces by the time it was
+ * wanted again and no map was made for the rest of the run (after a battle's chips; the owner's Azahar log, Dec 24, 2026).
+ * With no room, the compiled code of the game and of the copy is let go and it's tried again, then every two seconds. */
+static struct {
+	uint32_t* px;
+	size_t pixels;
+	int wait;
+} mmbnMapBuf;
+static uint32_t* mmbn_map_room(Emu* live, uint16_t area, size_t pixels) {
+	enum { LEFT = 2 << 20 }; /* (left for a state to be loaded) */
+	if (mmbnMapBuf.px && mmbnMapBuf.pixels >= pixels) {
+		memset(mmbnMapBuf.px, 0, pixels * sizeof(uint32_t));
+		return mmbnMapBuf.px;
+	}
+	if (mmbnMapBuf.wait && --mmbnMapBuf.wait) return NULL;
+	free(mmbnMapBuf.px), mmbnMapBuf.px = NULL, mmbnMapBuf.pixels = 0;
+	for (int k = 0; k < 2 && !mmbnMapBuf.px; ++k) {
+		if (k) {
+			emu_code_drop(live);
+			if (mmbnLent) emu_code_drop(mmbnLent);
+		}
+		mmbnMapBuf.px = calloc(pixels, sizeof(uint32_t));
+		if (mmbnMapBuf.px && !emu_heap_spare(LEFT)) free(mmbnMapBuf.px), mmbnMapBuf.px = NULL;
+	}
+	if (mmbnMapBuf.px) {
+		mmbnMapBuf.pixels = pixels;
+		return mmbnMapBuf.px;
+	}
+	fprintf(stderr, "Mega Man Battle Network: area %04X not mapped yet: no memory for its %u KiB\n", area, (unsigned) (pixels >> 8));
+	mmbnMapBuf.wait = 120;
+	return NULL;
+}
+/* (its worker done) */
+static void mmbn_map_free(void) {
+	free(mmbnMapBuf.px);
+	memset(&mmbnMapBuf, 0, sizeof(mmbnMapBuf));
+}
 
 /* on the net */
 static bool mmbn_area_net(uint16_t area) {
@@ -6869,8 +6982,8 @@ static bool mmbn_area_net(uint16_t area) {
 }
 
 /* (the worker) the area's edges: its last paths and panels, seen; the whole
- * picture if nothing was. Battle Network 4's map (rows of w, no padding);
- * the first three games' are padded and averaged once (MMBN_PX, mmbn_means) */
+ * picture if nothing was. Battle Network 4's and 6's map, its rows still side
+ * by side (then mmbn_map_pad, mmbn_means) */
 static void mmbn_map_edges(MmbnMap* m) {
 	m->ex0 = m->w, m->ey0 = m->h, m->ex1 = m->ey1 = 0;
 	for (int y = 0; y < m->h; ++y)
@@ -6882,58 +6995,6 @@ static void mmbn_map_edges(MmbnMap* m) {
 				if (y >= m->ey1) m->ey1 = y + 1;
 			}
 	if (m->ex1 <= m->ex0) m->ex0 = 0, m->ey0 = 0, m->ex1 = m->w, m->ey1 = m->h;
-}
-
-/* (the frame thread) Battle Network 4's and 6's finished map on the second screen
- * (MMBN4-6; the first three games' are drawn by mmbn_view from means worked
- * out once per area): at a third of its size, each pixel the mean of
- * 3x3 of the picture's, centred on MegaMan (his screen position: x + y,
- * (y - x) / 2 - z) but kept within the area's edges, an area smaller than
- * the screen in its middle; his head where he stands at the game's size.
- * `cam` is the game's camera (its player position pointer at +posAt: 0x10,
- * Battle Network 6's 0x14) */
-static void mmbn_map_draw(Emu* live, uint32_t cam, int posAt, const MmbnMap* m, uint32_t* out) {
-	enum { Z = 3 };
-	int camx = (int16_t) emu_read16(live, cam + 4), camy = (int16_t) emu_read16(live, cam + 6);
-	uint32_t pos = emu_read32(live, cam + posAt);
-	if (pos >= 0x02000000 && pos < 0x02040000) {
-		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
-		int z = (int32_t) emu_read32(live, pos + 8) >> 16; /* (his height: on a raised floor, higher up) */
-		camx = x + y, camy = (y - x) / 2 - z;
-	}
-	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
-	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
-	else if (left < m->ex0) left = m->ex0;
-	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
-	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
-	else if (top < m->ey0) top = m->ey0;
-	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
-	for (int oy = 0; oy < GBA_H; ++oy) {
-		int py = top + oy * Z;
-		for (int ox = 0; ox < GBA_W; ++ox) {
-			int qx = left + ox * Z;
-			unsigned r = 0, g = 0, b = 0;
-			for (int dy = 0; dy < Z; ++dy) {
-				if (py + dy < 0 || py + dy >= m->h) continue;
-				for (int dx = 0; dx < Z; ++dx) {
-					if (qx + dx < 0 || qx + dx >= m->w) continue;
-					uint32_t c = m->px[(size_t) (py + dy) * m->w + qx + dx];
-					r += c & 0xFF, g += (c >> 8) & 0xFF, b += (c >> 16) & 0xFF;
-				}
-			}
-			out[oy * GBA_W + ox] = 0xFF000000 | (b / (Z * Z)) << 16 | (g / (Z * Z)) << 8 | r / (Z * Z);
-		}
-	}
-	/* his head where he stands, at the game's size: centred on where his
-	 * sprite, at a third, would be */
-	if (m->headH) {
-		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
-		for (int r = 0; r < m->headH; ++r) {
-			if (hy + r < 0 || hy + r >= GBA_H) continue;
-			for (int c = 0; c < m->headW; ++c)
-				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
-		}
-	}
 }
 
 /* the copy's camera brought to (cx, cy), as near as the game takes it, and
@@ -7082,16 +7143,48 @@ static void mmbn_view(const MmbnMap* m, int left, int top, uint32_t* out) {
 	}
 }
 
+/* (the frame thread) a finished map on the second screen: at a third of its size, each pixel the mean of 3x3 of the
+ * picture's (mmbn_means), centred on MegaMan (his screen position: x + y, (y - x) / 2 - z) but kept within the area's
+ * edges, an area smaller than the screen in its middle; his head where he stands at the game's size. `cam` is the
+ * game's camera (its player position pointer at +posAt: 0x10, Battle Network 6's 0x14) */
+static void mmbn_map_draw(Emu* live, uint32_t cam, int posAt, const MmbnMap* m, uint32_t* out) {
+	enum { Z = MMBN_Z };
+	int camx = (int16_t) emu_read16(live, cam + 4), camy = (int16_t) emu_read16(live, cam + 6);
+	uint32_t pos = emu_read32(live, cam + posAt);
+	if (pos >= 0x02000000 && pos < 0x02040000) {
+		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
+		int z = (int32_t) emu_read32(live, pos + 8) >> 16; /* (his height: on a raised floor, higher up) */
+		camx = x + y, camy = (y - x) / 2 - z;
+	}
+	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
+	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
+	else if (left < m->ex0) left = m->ex0;
+	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
+	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
+	else if (top < m->ey0) top = m->ey0;
+	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
+	mmbn_view(m, left, top, out);
+	/* his head where he stands, at the game's size: centred on where his
+	 * sprite, at a third, would be */
+	if (m->headH) {
+		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
+		for (int r = 0; r < m->headH; ++r) {
+			if (hy + r < 0 || hy + r >= GBA_H) continue;
+			for (int c = 0; c < m->headW; ++c)
+				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
+		}
+	}
+}
+
 static void* mmbn_worker(void* arg) {
 	const MmbnNet* N = mmbnN;
 	(void) arg;
-	Emu* e = &mmbnEmu;
+	Emu* e = mmbn_copy(mmbnRom);
 	MmbnMap* m = &mmbnMap;
 	struct timespec t0;
 	clock_gettime(CLOCK_MONOTONIC, &t0);
 	const char* why = NULL;
-	if (!mmbnEmuOpen) mmbnEmuOpen = emu_open(e, mmbnRom, NULL, false);
-	if (!mmbnEmuOpen && (why = "the ROM didn't open")) goto out;
+	if (!e && (why = "the ROM didn't open")) goto out;
 	if (!emu_state_load(e, mmbnJob) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, N->cam + 0x10);
@@ -7111,7 +7204,7 @@ static void* mmbn_worker(void* arg) {
 	unsigned layers = 0;
 	for (int L = 2; L <= 3 && !work_stopping(&mmbnWork); ++L) {
 		long clear = 0, drawn = 0;
-		for (int k = 0; k < 9 && !work_stopping(&mmbnWork); ++k) {
+		for (int k = 0; k < 9 && !(drawn && clear) && !work_stopping(&mmbnWork); ++k) {
 			if (!mmbn_look(e, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
 				if ((emu_fb(e)[i] & 0xFFFFFF) == magenta) ++clear;
@@ -7181,6 +7274,7 @@ out:
 		/* (always logged: why the second screen keeps the logo on the net) */
 		fprintf(stderr, "%s: area %04X not mapped: %s\n", N->title, m->area, why);
 	}
+	mmbn_copy_done();
 	work_publish(&mmbnWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
@@ -7218,79 +7312,55 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		}
 		if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 		work_reset(&mmbnWork);
-		free(m->px);
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
-		if (st != 4 || mmbnSettledFor < 30 || busy) return NULL;
+		if (st != 4 || mmbnSettledFor < 30 || busy || work_busy(&mmbnDescWork)) return NULL;
 		if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 		work_reset(&mmbnWork);
 		int tw = emu_read8(live, N->bgdm), th = emu_read8(live, N->bgdm + 1);
 		if (tw < 30 || th < 20) return NULL;
+		if (!mmbn_take_copy()) return NULL;
 		m->area = area;
 		m->w = tw * 8, m->h = th * 8, m->x0 = -tw * 4, m->y0 = -th * 4;
-		if (!(m->px = calloc((size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD), 4))) {
+		if (!(m->px = mmbn_map_room(live, area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
+			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
 		size_t sz = emu_state_size(live);
 		if (sz > mmbnJobSize) free(mmbnJob), mmbnJob = malloc(sz), mmbnJobSize = mmbnJob ? sz : 0;
 		if (!mmbnJob || !emu_state_save(live, mmbnJob)) {
-			free(m->px);
+			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
 		snprintf(mmbnRom, sizeof(mmbnRom), "%s", rom);
 		mmbnN = N;
+		mmbnMapJob.map = m, mmbnMapJob.work = &mmbnWork, mmbnMapJob.thread = &mmbnThread;
 		work_begin(&mmbnWork);
 		/* in exact runs (the tests), and with no threads, made here */
 		if (emu_sync_work() || pthread_create(&mmbnThread, NULL, mmbn_worker, NULL)) mmbnThread = 0, mmbn_worker(NULL);
 	}
 	/* (the logo meanwhile: it's quick) */
 	if (work_busy(&mmbnWork)) return NULL;
+	if (work_state(&mmbnWork) == WORK_CANCELLED) {
+		mmbn_map_drop(); /* (called off for a chip's description: made again) */
+		return NULL;
+	}
 	if (m->failed && m->early) {
 		/* again in a second, for at most ten seconds */
 		if (mmbnEarlyArea != area) mmbnEarlyArea = area, mmbnEarly = 0;
 		if (++mmbnEarly <= 10) {
 			if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 			work_reset(&mmbnWork);
-			free(m->px);
 			memset(m, 0, sizeof(*m));
 			mmbnSettledFor = -30;
 		}
 		return NULL;
 	}
 	if (!__atomic_load_n(&m->done, __ATOMIC_ACQUIRE) || m->failed) return NULL; /* (the logo meanwhile: it's quick) */
-	/* a third of the size: each pixel the mean of 3x3 of the picture's,
-	 * centred on MegaMan (his screen position: x + y, (y - x) / 2 - z), but
-	 * kept within the area's edges; an area smaller than the screen in
-	 * its middle */
-	enum { Z = MMBN_Z };
-	int camx = (int16_t) emu_read16(live, N->cam + 4), camy = (int16_t) emu_read16(live, N->cam + 6);
-	uint32_t pos = emu_read32(live, N->cam + 0x10);
-	if (pos >= 0x02000000 && pos < 0x02040000) {
-		int x = (int32_t) emu_read32(live, pos) >> 16, y = (int32_t) emu_read32(live, pos + 4) >> 16;
-		int z = (int32_t) emu_read32(live, pos + 8) >> 16; /* (his height: on a raised floor, higher up) */
-		camx = x + y, camy = (y - x) / 2 - z;
-	}
-	int left = camx - GBA_W * Z / 2 - m->x0, top = camy - GBA_H * Z / 2 - m->y0;
-	if (m->ex1 - m->ex0 <= GBA_W * Z) left = (m->ex0 + m->ex1) / 2 - GBA_W * Z / 2;
-	else if (left < m->ex0) left = m->ex0;
-	else if (left > m->ex1 - GBA_W * Z) left = m->ex1 - GBA_W * Z;
-	if (m->ey1 - m->ey0 <= GBA_H * Z) top = (m->ey0 + m->ey1) / 2 - GBA_H * Z / 2;
-	else if (top < m->ey0) top = m->ey0;
-	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
-	mmbn_view(m, left, top, out);
-	/* his head where he stands, at the game's size: centred on where his
-	 * sprite, at a third, would be */
-	if (m->headH) {
-		int hx = (camx - m->x0 - left) / Z - m->headW / 2, hy = (camy - m->y0 - top - m->headDown / 2) / Z - m->headH / 2;
-		for (int r = 0; r < m->headH; ++r) {
-			if (hy + r < 0 || hy + r >= GBA_H) continue;
-			for (int c = 0; c < m->headW; ++c)
-				if (m->head[r * 24 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = m->head[r * 24 + c];
-		}
-	}
+	mmbn_map_draw(live, N->cam, 0x10, m, out);
 	return out;
 }
 
@@ -7302,16 +7372,22 @@ static void pmm_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
-void profile_live_end(void) {
-	work_stop(&mmbnWork);
+void profile_live_stop(void) {
+	work_stop(&mmbnWork), work_stop(&mmbnDescWork);
+	if (mmbnMapJob.work) work_stop(mmbnMapJob.work);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
+	if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
+	mmbn_map_drop(); /* (Battle Network 4's and 6's worker too: they run the same copy) */
+}
+void profile_live_end(void) {
+	profile_live_stop();
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
 	free(mmbnJob);
 	mmbnJob = NULL;
 	mmbnJobSize = 0;
-	free(mmbnMap.px);
+	mmbn_map_free();
 	memset(&mmbnMap, 0, sizeof(mmbnMap));
-	work_reset(&mmbnWork);
+	work_reset(&mmbnWork), work_reset(&mmbnDescWork);
 	for (int i = 0; i < SCRATCH_N; ++i) free(scratch[i].p);
 	memset(scratch, 0, sizeof(scratch));
 	bgd_live_end();
@@ -7383,15 +7459,10 @@ static const MmbnDesc mmbnDesc[4] = {
 	  .cardBox = true, .fill = { 5, 150 }, .band = { { 0, 150 }, { 1, 150 }, { 2, 150 }, { 3, 150 }, { 4, 150 } } },
 };
 static const MmbnDesc* mmbnD = &mmbnDesc[0]; /* the live game's, set as a job starts (read by the worker) */
-static pthread_t mmbnDescThread;
-static WorkHandoff mmbnDescWork;
 static uint8_t* mmbnDescJob;
 static size_t mmbnDescJobSize;
-static Emu mmbnDescEmu;
-static bool mmbnDescEmuOpen;
 BIG_FILE(uint32_t, mmbnDescPx, GBA_W * GBA_H) /* the worker's picture, read once it's published */
 static char mmbnDescRom[1024];
-static char mmbnDescOpened[1024]; /* the ROM the copy has open */
 
 static bool mmbn_desc_up(Emu* e, const MmbnDesc* D) {
 	if (emu_read8(e, D->mode) != (D->battle ? D->battle : 8) || emu_read8(e, D->custom) != 4) return false;
@@ -7523,18 +7594,15 @@ static const char* mmbn_desc_window(const MmbnDesc* D, const uint32_t* full, con
 static void* mmbn_desc_worker(void* arg) {
 	(void) arg;
 	const MmbnDesc* D = mmbnD;
-	Emu* e = &mmbnDescEmu;
+	Emu* e = NULL;
 	const char* why = NULL;
-	BIG(uint8_t, tmp, 0x80000);
 	BIG(uint32_t, full, GBA_W * GBA_H);
 	BIG(uint32_t, part, GBA_W * GBA_H);
 	BIG(uint32_t, bgs, GBA_W * GBA_H);
 	uint32_t* const mmbnDescPx = mmbnDescPxGet();
-	if ((!tmp || !full || !part || !bgs || !mmbnDescPx) && (why = "no memory")) goto out; /* (issue #140) */
-	if (mmbnDescEmuOpen && strcmp(mmbnDescOpened, mmbnDescRom)) emu_close(e), mmbnDescEmuOpen = false; /* (another game) */
-	if (!mmbnDescEmuOpen) mmbnDescEmuOpen = emu_open(e, mmbnDescRom, NULL, false);
-	if (!mmbnDescEmuOpen && (why = "the ROM didn't open")) goto out;
-	snprintf(mmbnDescOpened, sizeof(mmbnDescOpened), "%s", mmbnDescRom);
+	if ((!full || !part || !bgs || !mmbnDescPx) && (why = "no memory")) goto out; /* (issue #140) */
+	e = mmbn_copy(mmbnDescRom);
+	if (!e && (why = "the ROM didn't open")) goto out;
 	if (!emu_state_load(e, mmbnDescJob) && (why = "the game's moment didn't load")) goto out;
 	uint32_t at = D->custom + D->step;
 	if (emu_read8(e, at) != D->desc) {
@@ -7545,7 +7613,9 @@ static void* mmbn_desc_worker(void* arg) {
 	}
 	for (int f = 0; f < (D->ownBox ? 3 : 10); ++f) emu_frame_blind(e, 0); /* (its box drawn, its text printed) */
 	if (work_stopping(&mmbnDescWork) && (why = "called off")) goto out;
-	if ((emu_state_size(e) > 0x80000 || !emu_state_save(e, tmp)) && (why = "state save failed")) goto out;
+	/* (kept over the game's moment, loaded and done with: as large as this emulator's states are) */
+	uint8_t* const tmp = mmbnDescJob;
+	if (!emu_state_save(e, tmp) && (why = "state save failed")) goto out;
 	/* (the layers take effect as the display registers are loaded) */
 	emu_state_load(e, tmp);
 	emu_frame(e, 0);
@@ -7568,6 +7638,7 @@ static void* mmbn_desc_worker(void* arg) {
 out:
 	/* (always logged: the tests look for it) */
 	fprintf(stderr, "Mega Man Battle Network: chip description %s%s\n", why ? "not taken: " : "taken", why ? why : "");
+	mmbn_copy_done();
 	work_publish(&mmbnDescWork, why ? WORK_FAILED : WORK_READY);
 	return NULL;
 }
@@ -7577,8 +7648,15 @@ out:
 static bool mmbnDescHave;       /* mmbn_desc_view's picture holds this custom screen's last description */
 static uint8_t mmbnDescKey[12]; /* what it was taken for: the cursor (the chips picked) */
 static bool mmbnDescKeyed;
+static bool mmbnDescOld;        /* a state was loaded since the job running began: its picture is another moment's */
 static int mmbnDescTries;       /* failed tries for this key: again after half a second, three at most */
 static int mmbnDescWait;
+
+/* a state was loaded: the last chip isn't this moment's, wherever the cursor is */
+void profile_state_loaded(void) {
+	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
+	mmbnDescOld = work_busy(&mmbnDescWork);
+}
 
 /* the chip's description while choosing chips (the games' rule 7); NULL otherwise */
 static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc* D) {
@@ -7590,7 +7668,8 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 	int ws = work_state(&mmbnDescWork);
 	if (ws != WORK_IDLE && ws != WORK_BUSY) {
 		if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
-		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, PICTURE_BYTES), mmbnDescHave = true, mmbnDescTries = 0;
+		if (mmbnDescOld) mmbnDescOld = false;
+		else if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, PICTURE_BYTES), mmbnDescHave = true, mmbnDescTries = 0;
 		else if (ws == WORK_FAILED) ++mmbnDescTries, mmbnDescWait = 30;
 		work_reset(&mmbnDescWork);
 	}
@@ -7614,6 +7693,12 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 	if (newKey) mmbnDescTries = 0, mmbnDescWait = 0;
 	bool retry = !mmbnDescHave && mmbnDescTries && mmbnDescTries < 3 && !mmbnDescWait;
 	if ((s == D->chips || s == D->desc) && !work_busy(&mmbnDescWork) && (newKey || retry)) {
+		if (mmbnMapJob.work && work_busy(mmbnMapJob.work)) {
+			/* (the copy is making the net's map: called off, and asked again next frame) */
+			work_stop(mmbnMapJob.work);
+			return mmbnDescHave ? out : NULL;
+		}
+		if (!mmbn_take_copy()) return mmbnDescHave ? out : NULL;
 		size_t sz = emu_state_size(live);
 		if (sz > mmbnDescJobSize) free(mmbnDescJob), mmbnDescJob = malloc(sz), mmbnDescJobSize = mmbnDescJob ? sz : 0;
 		if (mmbnDescJob && emu_state_save(live, mmbnDescJob)) {
@@ -7631,7 +7716,7 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 				++mmbnDescTries, mmbnDescWait = 30;
 				work_reset(&mmbnDescWork);
 			}
-		}
+		} else mmbn_copy_done();
 	}
 	return mmbnDescHave ? out : NULL;
 }
@@ -7986,9 +8071,8 @@ static const char* mmbn3_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the window without the NAVIGATOR box (BG3) or sprites, then MegaMan
 	 * (sprites, under BG2's style name) from a frame with sprites, left of
 	 * the MEGA BUSTER box and above the NAVIGATOR box */
-	BIG(uint8_t, tmp, 0x80000);
-	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
-	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp); /* (the layers take effect as the display registers are loaded) */
 	emu_frame(s, 0);
@@ -8109,11 +8193,6 @@ typedef struct {
 	uint8_t* job;        /* the state it starts from */
 	size_t jobSize;
 	char rom[1024];      /* the ROM the map is asked for */
-	char opened[1024];   /* the one the copy holds (opened again for another:
-	                      * Red Sun, then Blue Moon from the game list, the copy
-	                      * still held Red Sun and no map was made) */
-	Emu emu;
-	bool emuOpen;
 	/* the frame thread's, as mmbnSettledArea... (reset by profiles_shutdown) */
 	uint16_t settledArea, earlyArea;
 	int settledFor, early;
@@ -8264,17 +8343,25 @@ static int mmbn4_unseen(const MmbnMap* m, int tx, int ty, int (*spots)[2], int n
 		}
 	return n ? found : any;
 }
+/* a finished map's rows, made side by side, spread to where MMBN_PX has them, blank pixels before each (there's room for
+ * them after the last: mmbn_map_room), for mmbn_means */
+static void mmbn_map_pad(MmbnMap* m) {
+	const size_t w = (size_t) m->w;
+	for (int y = m->h - 1; y >= 0; --y) {
+		memmove(&MMBN_PX(m, 0, y), m->px + (size_t) y * w, w * sizeof(uint32_t));
+		memset(&MMBN_PX(m, -MMBN_PAD, y), 0, MMBN_PAD * sizeof(uint32_t));
+	}
+	memset(m->px, 0, (w + MMBN_PAD) * MMBN_PAD * sizeof(uint32_t));
+}
 static void* mmbn_iso_worker(void* arg) {
 	const MmbnIso* G = arg;
 	MmbnIsoRun* R = G->run;
-	Emu* e = &R->emu;
+	Emu* e = mmbn_copy(R->rom);
 	MmbnMap* m = &R->map;
 	struct timespec t0;
 	clock_gettime(CLOCK_MONOTONIC, &t0);
 	const char* why = NULL;
-	if (R->emuOpen && strcmp(R->opened, R->rom)) emu_close(e), R->emuOpen = false; /* (another game) */
-	if (!R->emuOpen && (R->emuOpen = emu_open(e, R->rom, NULL, false))) snprintf(R->opened, sizeof(R->opened), "%s", R->rom);
-	if (!R->emuOpen && (why = "the ROM didn't open")) goto out;
+	if (!e && (why = "the ROM didn't open")) goto out;
 	if (!emu_state_load(e, R->job) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, G->cam + G->posAt);
@@ -8305,7 +8392,7 @@ static void* mmbn_iso_worker(void* arg) {
 	unsigned layers = 0;
 	for (int L = 1; L <= 2 && !work_stopping(&R->work); ++L) {
 		long clear = 0, drawn = 0;
-		for (int k = 0; k < 9 && !work_stopping(&R->work); ++k) {
+		for (int k = 0; k < 9 && !(drawn && clear) && !work_stopping(&R->work); ++k) {
 			if (!mmbn_iso_look(e, G, area, pos, X0 + W * (1 + k % 3) / 4, Y0 + H * (1 + k / 3) / 4, 1u << L, &cx, &cy)) continue;
 			const uint32_t* fb = emu_fb(e);
 			for (int i = 0; i < GBA_W * GBA_H; ++i) {
@@ -8363,6 +8450,8 @@ static void* mmbn_iso_worker(void* arg) {
 	if (!work_stopping(&R->work)) {
 		mmbn_map_edges(m);
 		mmbn_iso_head(e, G, area, pos, m);
+		mmbn_map_pad(m);
+		if (!mmbn_means(m) && (why = "no memory for its view")) goto out;
 		m->done = true;
 		struct timespec t1;
 		clock_gettime(CLOCK_MONOTONIC, &t1);
@@ -8374,6 +8463,7 @@ out:
 		m->done = m->failed = true;
 		fprintf(stderr, "%s: area %04X not mapped: %s\n", G->name, m->area, why);
 	}
+	mmbn_copy_done();
 	work_publish(&R->work, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
@@ -8399,11 +8489,10 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		}
 		if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
 		work_reset(&R->work);
-		free(m->px);
 		memset(m, 0, sizeof(*m));
 	}
 	if (!m->px) {
-		if (st != 4 || R->settledFor < 30 || busy) return NULL;
+		if (st != 4 || R->settledFor < 30 || busy || work_busy(&mmbnDescWork)) return NULL;
 		if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
 		work_reset(&R->work);
 		/* the area: the camera's bounds, and half a screen round them */
@@ -8411,31 +8500,37 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		int bx0 = (int32_t) emu_read32(live, b) >> 16, bx1 = (int32_t) emu_read32(live, b + 4) >> 16;
 		int by1 = (int32_t) emu_read32(live, b + 8) >> 16, by0 = (int32_t) emu_read32(live, b + 12) >> 16;
 		if (bx1 < bx0 || by1 < by0 || bx1 - bx0 > 4000 || by1 - by0 > 4000) return NULL;
+		if (!mmbn_take_copy()) return NULL;
 		m->area = area;
 		m->x0 = bx0 - GBA_W / 2, m->y0 = by0 - GBA_H / 2;
 		m->w = bx1 - bx0 + GBA_W, m->h = by1 - by0 + GBA_H;
-		if (!(m->px = calloc((size_t) m->w * m->h, 4))) {
+		if (!(m->px = mmbn_map_room(live, area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
+			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
 		size_t sz = emu_state_size(live);
 		if (sz > R->jobSize) free(R->job), R->job = malloc(sz), R->jobSize = R->job ? sz : 0;
 		if (!R->job || !emu_state_save(live, R->job)) {
-			free(m->px);
+			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
 		snprintf(R->rom, sizeof(R->rom), "%s", rom);
+		mmbnMapJob.map = m, mmbnMapJob.work = &R->work, mmbnMapJob.thread = &R->thread;
 		work_begin(&R->work);
 		if (emu_sync_work() || pthread_create(&R->thread, NULL, mmbn_iso_worker, (void*) G)) R->thread = 0, mmbn_iso_worker((void*) G);
 	}
 	if (work_busy(&R->work)) return NULL;
+	if (work_state(&R->work) == WORK_CANCELLED) {
+		mmbn_map_drop(); /* (called off for a chip's description: made again) */
+		return NULL;
+	}
 	if (m->failed && m->early) {
 		if (R->earlyArea != area) R->earlyArea = area, R->early = 0;
 		if (++R->early <= 10) {
 			if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
 			work_reset(&R->work);
-			free(m->px);
 			memset(m, 0, sizeof(*m));
 			R->settledFor = -30;
 		}
@@ -8445,12 +8540,10 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 	mmbn_map_draw(live, G->cam, G->posAt, m, out);
 	return out;
 }
-/* (profiles_shutdown, at every game's end) the copy, its map and the counts gone */
+/* (profiles_shutdown, at every game's end) its map and the counts gone (the copy: mmbnEmu, closed there) */
 static void mmbn_iso_forget(MmbnIsoRun* R) {
 	work_stop(&R->work);
 	if (R->thread) pthread_join(R->thread, NULL), R->thread = 0;
-	if (R->emuOpen) emu_close(&R->emu), R->emuOpen = false;
-	free(R->map.px);
 	memset(&R->map, 0, sizeof(R->map));
 	free(R->job), R->job = NULL, R->jobSize = 0;
 	work_reset(&R->work);
@@ -8522,9 +8615,8 @@ static const char* mmbn4_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the screen without its message box (BG3) or sprites, then its top
 	 * with the sprites (the layers take effect as the display registers
 	 * are loaded) */
-	BIG(uint8_t, tmp, 0x80000);
-	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
-	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x06);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
@@ -8726,9 +8818,8 @@ static const char* mmbn6_compose(Emu* s, const void* state, uint32_t* out, int w
 	/* the screen without its NAVIGATOR box (BG0) or sprites, then its top
 	 * with the sprites (the layers take effect as the display registers are
 	 * loaded) */
-	BIG(uint8_t, tmp, 0x80000);
-	if (!tmp) return "out of memory"; /* (no memory for it: issue #140) */
-	if (emu_state_size(s) > (sizeof(uint8_t) * (0x80000)) || !emu_state_save(s, tmp)) return "state save failed";
+	uint8_t* tmp = compose_state(s, 0);
+	if (!tmp || !emu_state_save(s, tmp)) return "state save failed";
 	emu_layers(s, 0x0E);
 	emu_state_load(s, tmp);
 	emu_frame(s, 0);
@@ -16450,11 +16541,11 @@ void profiles_shutdown(void) {
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
 	if (mplThread) pthread_join(mplThread, NULL), mplThread = 0;
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
-	if (mmbnDescEmuOpen) emu_close(&mmbnDescEmu), mmbnDescEmuOpen = false;
 	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
 	if (mplEmuOpen) emu_close(&mplEmu), mplEmuOpen = false;
-	free(mmbnMap.px);
+	mmbn_map_free();
 	memset(&mmbnMap, 0, sizeof(mmbnMap));
+	memset(&mmbnMapJob, 0, sizeof(mmbnMapJob));
 	free(mmbnJob), mmbnJob = NULL, mmbnJobSize = 0;
 	free(mmbnDescJob), mmbnDescJob = NULL, mmbnDescJobSize = 0;
 	free(bgdMap.px);
@@ -16468,7 +16559,7 @@ void profiles_shutdown(void) {
 	memset(&mplLayout, 0, sizeof(mplLayout));
 	/* the Battle Network views' own counts and the last chip description */
 	mmbnSettledArea = mmbnEarlyArea = 0, mmbnSettledFor = mmbnEarly = 0;
-	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
+	mmbnDescHave = mmbnDescKeyed = mmbnDescOld = false, mmbnDescTries = mmbnDescWait = 0;
 	/* Baldur's Gate's settle count and its X, read from the cartridge again */
 	bgdSettledKey = 0, bgdSettledFor = 0, bgdXMade = false;
 	/* Season of Ice's settle count and Spyro's head, taken again */
@@ -18828,6 +18919,36 @@ static void pmc_pacmania(MapProfile* p) {
 	p->gameBelow = true; /* (the game on the bottom screen, the maze above it on the top: the owner's ask, Dec 23) */
 }
 
+/* The Sims Bustin' Out (docs/games/the-sims-bustin-out.md). The game's screen is a byte in IWRAM
+ * (0x03004350 in the first release, ASIE; 0x03004340 in its Rev 1, the header's version byte 1, and
+ * in Japan's The Sims, B4PJ: tools/romxref.py): 1 playing (outdoors and in), 2 an object's menu of
+ * actions, 11 the pause menu (SELECT), 12 the title, 15 a conversation, 19 Create-a-Sim, 22 the map
+ * (the pause menu's Show Map). */
+#define TSB_V_MODE 0xF0000180  /* the screen byte, wherever this release keeps it */
+#define TSB_V_NOMAP 0xF0000181 /* 1 where the map isn't the game's to show: the logo (TSB-3) */
+#define TSB_PLAY 1
+#define TSB_ACTIONS 2
+#define TSB_PAUSE 11
+#define TSB_TITLE 12
+#define TSB_TALK 15
+#define TSB_CAS 19
+#define TSB_MAP 22
+static uint32_t tsb_mode_addr(Emu* e) {
+	return (e->gameCode[3] == 'J' || emu_read8(e, 0x080000BC)) ? 0x03004340 : 0x03004350;
+}
+static uint32_t tsb_virt(Emu* e, uint32_t addr) {
+	uint8_t m = emu_read8(e, tsb_mode_addr(e));
+	if (addr == TSB_V_MODE) return m;
+	if (addr == TSB_V_NOMAP) return m != TSB_PLAY && m != TSB_ACTIONS && m != TSB_PAUSE && m != TSB_TALK && m != TSB_MAP;
+	return 0;
+}
+/* The Sims (Japan): no language list, its own lettering (TSB-1) */
+static void tsb_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskSIMSJ;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -18996,6 +19117,8 @@ static const MapProfile profiles[] = {
 		         .colors = { 0x000000, 0xFFFFFF, 0xCEDECE, 0xCEDECE, 0x94A594, 0x637363, 0x637363, 0x314231, 0x000000 } },
 		.mem = { { 0x03000C70, 0xFF, 0x05, 1 } },
 		.live = { { 0x03000C70, 0xFF, 0x04, 1 } },
+		/* GAME OVER, the ending, the title, the file menu: the logo, until the next map (MZM-5) */
+		.menu = { { METROID_V_OFFGAME, 0, 1, 1 } }, .virt = mzm_virt,
 		/* pause page, 0x030016C8: 0 the map (and in play), 1 the Status, 0x0A Easy Sleep, 0x0B / 0x0C turning;
 		 * paused on one, the second screen shows the other (MZM-6) */
 		.pageA = { { 0x03000C70, 0xFF, 0x05, 1 }, { 0x030016C8, 0xFF, 0x00, 1 } },
@@ -19048,6 +19171,8 @@ static const MapProfile profiles[] = {
 		.gridX = 0, .gridY = 0, .gridCell = 8,
 		.mem = { { 0x03000BDE, 0xFF, 0x03, 1 } },
 		.live = { { 0x03000BDE, 0xFF, 0x01, 1 } },
+		/* GAME OVER, the ending, the title, the file menu: the logo, until the next map (MF-5) */
+		.menu = { { METROID_V_OFFGAME, 0, 1, 1 } }, .virt = mf_virt,
 		/* pause page, 0x030000CF: 1 map, 2 Status, 0 in play (MF-6) */
 		.pageA = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x01, 1 } },
 		.pageB = { { 0x03000BDE, 0xFF, 0x03, 1 }, { 0x030000CF, 0xFF, 0x02, 1 } },
@@ -22560,6 +22685,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn_compose,
 		/* choosing chips, the chip's description (MMBN-7); on the net,
 		 * the area's map (MMBN-6) */
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn1_live_view,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22584,6 +22710,7 @@ static const MapProfile profiles[] = {
 		.codes = { "AE2E" },
 		.title = "Mega Man Battle Network 2",
 		.compose = mmbn2_compose,
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn2_live_view, /* (and the chip's description, MMBN2-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22609,6 +22736,7 @@ static const MapProfile profiles[] = {
 		.codes = { "A3XE" },
 		.title = "Mega Man Battle Network 3",
 		.compose = mmbn3_compose,
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn3_live_view, /* (and the chip's description, MMBN3-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22637,6 +22765,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn4_compose,
 		.virt = mmbn4_virt,
 		/* on the net, the area's map (MMBN4-6) */
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn4_desc_live_view, /* (and the chip's description, MMBN4-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22662,6 +22791,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn6_compose,
 		.virt = mmbn6_virt,
 		/* on the net, the area's map (MMBN6-6) */
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn6_desc_live_view, /* (and the chip's description, MMBN6-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -24453,6 +24583,34 @@ static const MapProfile profiles[] = {
 		 * cleared, from the edges and inside the letters' counters (PMC-1) */
 		.logo = { .steps = { { 0, 600 } }, .layer = 0, .minY = 12, .maxY = 46, .edgeClear = { 0x9B1635 }, .edgeClearAll = true },
 	},
+	{
+		/* The Sims Bustin' Out (USA and Europe in one ROM, and its Rev 1; Japan's The Sims: tsb_jpn):
+		 * the game's own town map, SELECT's Show Map, opened on the hidden copy while the Sim is in
+		 * the world; the logo where the map can't be the game's (TSB-2, TSB-3). See tsb_virt. */
+		.codes = { "ASIE" },
+		.title = "The Sims Bustin' Out",
+		.virt = tsb_virt,
+		/* SELECT pauses (the pause menu with Show Map chosen), A opens the map: the town, the
+		 * view on the lot the Sim is on, a little Sim (a sprite) bobbing on it (TSB-2) */
+		.open = { { K_SELECT, 4 }, { 0, 40 }, { K_A, 4 } },
+		.settleMax = 150, .openWithin = 120, .stableFrames = 2,
+		.maxDiff = 260, /* (the marker bobs: 11x17 pixels) */
+		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
+		.bgColor = 0x000000, .minForeground = 20000, .tolerance = 8,
+		/* the map up on the copy (its view moves with the lot, so no fixed pixels) */
+		.mem = { { TSB_V_MODE, 0xFF, TSB_MAP, 1 } },
+		/* taken while the Sim is playing, outdoors or in (TSB-2) */
+		.live = { { TSB_V_MODE, 0xFF, TSB_PLAY, 1 } },
+		/* the title and Create-a-Sim: the map dropped, the logo (TSB-3) */
+		.menu = { { TSB_V_MODE, 0xFF, TSB_TITLE, 1, true, TSB_CAS } },
+		/* anywhere else the game can't open its map (a loading screen, a mini-game): the logo,
+		 * the map kept for after (TSB-3) */
+		.logoIf = { { TSB_V_NOMAP, 0, 1, 4 } },
+		.logoIfLast = true,
+		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
+		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -24572,6 +24730,7 @@ static void nbc_jpn(MapProfile* p) {
 /* Metroid Fusion in Japan: the pause page byte is 4 higher, not 0x34 like the rest (MF-6) */
 static void mf_jpn(MapProfile* p) {
 	p->pageA[1].addr = p->pageB[1].addr = p->room[0].addr = 0x030000D3;
+	p->menu[0].addr = METROID_V_OFFGAME; /* (no RAM address: not moved with the rest; mf_virt has Japan's) (MF-5) */
 }
 /* Final Fantasy I & II in Europe: its language screen first (A:
  * English). In Japan: FINAL FANTASY I・II, the ADVANCE bar
@@ -25398,6 +25557,8 @@ static const Variant variants[] = {
 	{ "APC2", "APCE", 0, pmc_arrangement },
 	{ "APC3", "APCE", 0, pmc_pacattack },
 	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
+	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
